@@ -511,7 +511,7 @@ export class Game {
     if (!amount) return false;
     if (duration && duration !== "immediate") this.addStatus(player, { action: "modifySpeed", amount, duration, sourceId });
     else player.tempSpeed += amount;
-    if (amount > 0) player.comboFacts.speedGainedSinceLastTurn = true;
+    if (amount > 0) { player.comboFacts.speedGainedSinceLastTurn = true; if (this.isActive(player)) player.comboFacts.speedGainedThisTurn = true; }
     this.characterEvent(player, "speedChanged", { amount });
     return true;
   }
@@ -703,6 +703,10 @@ export class Game {
   }
 
   beginComboTurn(player) {
+    // "Since your last turn" covers your previous turn and everything after it: remember where this turn starts.
+    const facts = player.comboFacts;
+    facts.turnMarks = { played: facts.sinceLastTurnPlayed.length, attacks: facts.sinceLastTurnAttacks.length, blocks: facts.sinceLastTurnBlocks.length };
+    facts.speedGainedThisTurn = false;
     player.comboFacts.turnPlayed = [];
     player.comboFacts.turnAttacks = [];
     player.comboFacts.previousAttackBlocked = false;
@@ -723,13 +727,21 @@ export class Game {
     this.activateCombos(player, "onInitiate", null, "", { currentDefense: player.comboFacts.lastDefenseCard, currentDefenseBlocked: player.comboFacts.lastDefenseBlocked });
   }
 
+  /**
+   * End of your turn: drop the history from before this turn began, and keep this turn's, so that on your next
+   * turn "since your last turn" still includes what you did on this one ("Stance Kata this turn, Block before your
+   * next turn, then Attack on your next turn").
+   */
   closeComboTurn(player) {
-    player.comboFacts.sinceLastTurnPlayed = [];
-    player.comboFacts.sinceLastTurnAttacks = [];
-    player.comboFacts.sinceLastTurnBlocks = [];
-    player.comboFacts.lastDefenseCard = null;
-    player.comboFacts.lastDefenseBlocked = false;
-    player.comboFacts.speedGainedSinceLastTurn = false;
+    const facts = player.comboFacts;
+    const marks = facts.turnMarks ?? { played: facts.sinceLastTurnPlayed.length, attacks: facts.sinceLastTurnAttacks.length, blocks: facts.sinceLastTurnBlocks.length };
+    facts.sinceLastTurnPlayed = facts.sinceLastTurnPlayed.slice(marks.played);
+    facts.sinceLastTurnAttacks = facts.sinceLastTurnAttacks.slice(marks.attacks);
+    facts.sinceLastTurnBlocks = facts.sinceLastTurnBlocks.slice(marks.blocks);
+    facts.turnMarks = null;
+    facts.lastDefenseCard = null;
+    facts.lastDefenseBlocked = false;
+    facts.speedGainedSinceLastTurn = Boolean(facts.speedGainedThisTurn);
   }
 
   comboOffer(player) {
@@ -751,6 +763,8 @@ export class Game {
   }
 
   beginAscend(player) {
+    // "Buy a Weapon, then … before your next Ascend": purchases count until your next Ascend begins.
+    player.comboFacts.purchasesSinceLastAscend = [];
     player.turnStats.boughtCardThisAscend = false;
     player.marketPurchasesThisAscend = 0;
     player.beltCheckActionUsed = false;
@@ -823,6 +837,8 @@ export class Game {
     player.promotionHistory.push({ from: nextIndex - 1, to: nextIndex, belt: next.name, round: this.round, xp: player.xp });
     this.emit({ type: "promotion", player: player.id, from: nextIndex - 1, to: nextIndex, belt: next.name });
     this.characterEvent(player, "promotion", { belt: next.id });
+    // The next Belt's exam may already be met (a Combo triggered earlier counts for Red): file it now.
+    this.checkBeltExam(player);
     if (!this.legacyQuickDuel && this.mode.victory?.blackBelt && nextIndex === this.definition.progression.belts.length - 1) this.declareWinner(player, "black-belt");
     return true;
   }
@@ -863,6 +879,7 @@ export class Game {
     for (const combo of player.learnedCombos) {
       if (session?.includes(combo.catalogId)) { this.resolveComboPart(player, combo, trigger, currentCard, zone, event); continue; }
       if (!comboTimingAllows(combo, player)) continue;
+      if (event.onlyWithPayoff && !comboEffects(this.data, combo, trigger).length) continue;
       const result = evaluateCombo(this.data, combo, player, currentCard, zone, event);
       if (!result.supported) { this.unsupportedEffect(combo, { id: `combo-requirement:${combo.catalogId}`, resolver: result.reason }); continue; }
       if (!result.eligible) continue;
@@ -1903,7 +1920,7 @@ export class Game {
       else if (action === "restrictReaction") this.addStatus(effect.target === "opponent" ? effectContext.opponent : player, { action: "restrictReaction", duration: "nextAttack", sourceId: card.instanceId });
       else if (action === "untargetable") this.addStatus(player, { action: "untargetable", duration: "nextTurn", sourceId: card.instanceId });
       else if (action === "restrictConsumable") this.addStatus(player, { action: "restrictConsumable", duration: effect.duration ?? "endOfTurn", sourceId: card.instanceId });
-      else if (action === "setSpeed") { const before = this.currentSpeed(player); this.addStatus(player, { action: "speedRestore", amount: player.speed, duration: effect.duration ?? "endOfRound", sourceId: card.instanceId }); player.speed = amount; if (this.currentSpeed(player) !== before) { if (this.currentSpeed(player) > before) player.comboFacts.speedGainedSinceLastTurn = true; this.characterEvent(player, "speedChanged", { amount: this.currentSpeed(player) - before }); } }
+      else if (action === "setSpeed") { const before = this.currentSpeed(player); this.addStatus(player, { action: "speedRestore", amount: player.speed, duration: effect.duration ?? "endOfRound", sourceId: card.instanceId }); player.speed = amount; if (this.currentSpeed(player) !== before) { if (this.currentSpeed(player) > before) { player.comboFacts.speedGainedSinceLastTurn = true; if (this.isActive(player)) player.comboFacts.speedGainedThisTurn = true; } this.characterEvent(player, "speedChanged", { amount: this.currentSpeed(player) - before }); } }
       else if (action === "modifyDefenseUntilNextTurn") this.addStatus(player, { action: "modifyDefense", amount, duration: "nextTurn", sourceId: card.instanceId });
       else if (action === "restrictAttack") this.addStatus(player, { action: "restrictAttack", duration: "nextHonor", sourceId: card.instanceId });
       else if (action === "modifyCost") this.addStatus(player, { action, amount, duration: effect.duration ?? "nextPurchase", sourceId: card.instanceId });
@@ -2363,6 +2380,9 @@ export class Game {
     // "After you play a Kata …": Equipment that watches a card resolve.
     this.applyEquipmentTrigger(player, "afterResolve", { opponent: this.opponentOf(player), resolvedCard: card }, { side: "own" });
     this.finishOneUseCard(player, card);
+    // A Combo can finish on a non-Attack card ("Attack, Attack, then a Consumable"): check, on your own turn, the
+    // Combos whose payoff happens after a card resolves. Only those, so no other Combo is spent before its payoff.
+    if (ownTurn) this.activateCombos(player, "afterResolve", card, "", { onlyWithPayoff: true });
     this.checkBeltExam(player);
     if (equipment) this.characterEvent(player, "equip", { card, fromHand: true });
     this.cardPlayedEvent(player, card);

@@ -148,7 +148,9 @@ function requirementSatisfied(requirement, context) {
     case "purchaseHistory": return context.purchasesSinceLastAscend.filter((fact) => {
       if (requirement.window && fact.window !== requirement.window) return false;
       if (requirement.family && lower(fact.family) !== lower(requirement.family)) return false;
-      if (requirement.tag && !fact.tags.some((tag) => lower(tag) === lower(requirement.tag) || lower(tag).includes(lower(requirement.tag)))) return false;
+      // "Buy a Weapon": the card's type counts as well as its printed tags.
+      const tags = [...fact.tags, fact.family].filter(Boolean);
+      if (requirement.tag && !tags.some((tag) => lower(tag) === lower(requirement.tag) || lower(tag).includes(lower(requirement.tag)))) return false;
       return !(requirement.tagsAny ?? []).length || (requirement.tagsAny ?? []).some((candidate) => fact.tags.some((tag) => lower(tag) === lower(candidate) || lower(tag).includes(lower(candidate))));
     }).length >= Number(requirement.amount ?? 1);
     case "minimumAttackHits": return (requirement.window === "round" ? context.roundAttacks.filter((fact) => fact.hit).length : context.turnAttacks.filter((fact) => fact.hit).length + (context.currentAttackHit ? 1 : 0)) >= Number(requirement.amount ?? 1);
@@ -192,10 +194,11 @@ export function comboContext(data, player, currentCard, currentZone, event = {})
     ...roundPlayed.map((fact) => ({ ...fact, window: "round" })),
     ...sinceLastTurnPlayed.map((fact) => ({ ...fact, window: "sinceLastTurn" })),
   ];
+  // Attack facts store only the Catalog ID; requirements match on the card, so look it up.
   const attackFacts = [
-    ...turnAttacks.map((fact) => ({ ...fact, window: "turn" })),
-    ...roundAttacks.map((fact) => ({ ...fact, window: "round" })),
-    ...sinceLastTurnAttacks.map((fact) => ({ ...fact, window: "sinceLastTurn" })),
+    ...cardsForFacts(data, turnAttacks).map((fact) => ({ ...fact, window: "turn" })),
+    ...cardsForFacts(data, roundAttacks).map((fact) => ({ ...fact, window: "round" })),
+    ...cardsForFacts(data, sinceLastTurnAttacks).map((fact) => ({ ...fact, window: "sinceLastTurn" })),
   ];
   const startingHand = facts.startingHandIds.map((id) => cardFor(data, id)).filter(Boolean);
   return {
