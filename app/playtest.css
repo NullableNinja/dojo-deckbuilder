@@ -2714,15 +2714,6 @@ body:has(.playtest-shell--live .match-result) { overflow: hidden; }
 .playtest-shell--live .fighter-panel.is-enemy .fighter-belt-badge { min-width: 58px; max-width: 68px; margin-inline: 2px; overflow: hidden; border: 2px solid var(--belt-edge, #b8ad92); border-radius: 6px 2px 7px 3px; padding: 5px 7px; color: var(--belt-fg, #17211d); background: var(--belt-bg, #f5f0df); box-shadow: 2px 3px 0 rgba(15, 15, 11, .28); line-height: 1; text-overflow: ellipsis; white-space: nowrap; transform: none; }
 .playtest-shell--live .fighter-belt-badge small,
 .playtest-shell--live .fighter-panel.is-enemy .fighter-belt-badge small { max-width: 100%; overflow: hidden; color: var(--belt-sub, currentColor); text-overflow: ellipsis; white-space: nowrap; }
-.playtest-shell--live .fighter-belt-badge[data-belt="white"] { --belt-bg:#f5f0df; --belt-fg:#17211d; --belt-sub:#5e5c52; --belt-edge:#c9c1aa; }
-.playtest-shell--live .fighter-belt-badge[data-belt="gold"] { --belt-bg:#e0b42b; --belt-fg:#211b0c; --belt-sub:#4e3b08; --belt-edge:#f4d763; }
-.playtest-shell--live .fighter-belt-badge[data-belt="orange"] { --belt-bg:#e88939; --belt-fg:#24170c; --belt-sub:#5b2f0d; --belt-edge:#f4ae69; }
-.playtest-shell--live .fighter-belt-badge[data-belt="green"] { --belt-bg:#58a86a; --belt-fg:#102417; --belt-sub:#173c23; --belt-edge:#85c692; }
-.playtest-shell--live .fighter-belt-badge[data-belt="purple"] { --belt-bg:#8055a2; --belt-fg:#fff8e7; --belt-sub:#ead9f6; --belt-edge:#ad87ca; }
-.playtest-shell--live .fighter-belt-badge[data-belt="blue"] { --belt-bg:#4f83bf; --belt-fg:#fffaf0; --belt-sub:#dbeaff; --belt-edge:#80a9d8; }
-.playtest-shell--live .fighter-belt-badge[data-belt="red"] { --belt-bg:#c94a3d; --belt-fg:#fff7e8; --belt-sub:#ffd9d3; --belt-edge:#e67a6e; }
-.playtest-shell--live .fighter-belt-badge[data-belt="brown"] { --belt-bg:#7f5233; --belt-fg:#fff7e8; --belt-sub:#ead5c4; --belt-edge:#aa7957; }
-.playtest-shell--live .fighter-belt-badge[data-belt="black"] { --belt-bg:#171b18; --belt-fg:#fff8e7; --belt-sub:#d7ddd9; --belt-edge:#626a64; }
 .playtest-shell--live .fighter-focus-seal,
 .playtest-shell--live .fighter-panel.is-enemy .fighter-focus-seal { width: calc(25% - 3.75px); min-width: calc(25% - 3.75px); max-width: calc(25% - 3.75px); height: 46px; min-height: 46px; grid-template-columns: 23px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 5px; align-items: center; justify-self: end; overflow: hidden; margin: 0; border: 1px solid #b7a783; border-radius: 6px 2px 7px 3px; padding: 5px; box-sizing: border-box; color: #30473b; background: rgba(255, 250, 236, .68); box-shadow: none; transform: none; }
 .playtest-shell--live .fighter-focus-seal svg { grid-row: 1 / 3; width: 21px; height: 21px; stroke: var(--mat-green); }
@@ -3441,23 +3432,6 @@ body:has(.playtest-shell--live .match-result) { overflow: hidden; }
    while the older prototype rules are retired in later consolidation work.
    ======================================================================== */
 
-.playtest-shell--live .fighter-belt-badge[data-belt="white"] { --belt-bg: #f5f0df !important; --belt-fg: #17211d !important; --belt-sub: #5e5c52 !important; --belt-edge: #c9c1aa !important; }
-.playtest-shell--live .fighter-belt-badge[data-belt="gold"] { --belt-bg: #e0b42b !important; --belt-fg: #211b0c !important; --belt-sub: #4e3b08 !important; --belt-edge: #f4d763 !important; }
-.playtest-shell--live .fighter-belt-badge[data-belt="orange"] { --belt-bg: #e88939 !important; --belt-fg: #24170c !important; --belt-sub: #5b2f0d !important; --belt-edge: #f4ae69 !important; }
-.playtest-shell--live .fighter-belt-badge[data-belt="green"] { --belt-bg: #58a86a !important; --belt-fg: #102417 !important; --belt-sub: #173c23 !important; --belt-edge: #85c692 !important; }
-.playtest-shell--live .fighter-belt-badge[data-belt="purple"] { --belt-bg: #8055a2 !important; --belt-fg: #fff8e7 !important; --belt-sub: #ead9f6 !important; --belt-edge: #ad87ca !important; }
-.playtest-shell--live .fighter-belt-badge[data-belt="blue"] { --belt-bg: #4f83bf !important; --belt-fg: #fffaf0 !important; --belt-sub: #dbeaff !important; --belt-edge: #80a9d8 !important; }
-.playtest-shell--live .fighter-belt-badge[data-belt="red"] { --belt-bg: #c94a3d !important; --belt-fg: #fff7e8 !important; --belt-sub: #ffd9d3 !important; --belt-edge: #e67a6e !important; }
-.playtest-shell--live .fighter-belt-badge[data-belt="brown"] { --belt-bg: #7f5233 !important; --belt-fg: #fff7e8 !important; --belt-sub: #ead5c4 !important; --belt-edge: #aa7957 !important; }
-.playtest-shell--live .fighter-belt-badge[data-belt="black"] { --belt-bg: #171b18 !important; --belt-fg: #fff8e7 !important; --belt-sub: #d7ddd9 !important; --belt-edge: #626a64 !important; }
-
-.playtest-shell--live .fighter-belt-badge {
-  color: var(--belt-fg, var(--pf-ink)) !important;
-  border-color: var(--belt-edge, var(--pf-line-strong)) !important;
-  background: var(--belt-bg, var(--pf-surface-raised)) !important;
-  box-shadow: 3px 4px 0 color-mix(in srgb, var(--belt-edge, var(--pf-brass)) 58%, transparent) !important;
-}
-.playtest-shell--live .fighter-belt-badge small { color: var(--belt-sub, currentColor) !important; }
 
 .playtest-shell--live .fighter-focus-seal {
   color: var(--pf-ink) !important;
@@ -5441,7 +5415,10 @@ body:has(> .scene-reveal) .playtest-shell--live > .playtest-vfx-layer { display:
 .playtest-shell.mat-v3 .fighter-card-heading { border: 0 !important; padding: 0 !important; background: transparent !important; }
 .playtest-shell.mat-v3 .fighter-card-heading span { color: var(--stage-gold) !important; font-family: var(--pf-label) !important; font-size: 11px !important; letter-spacing: .14em !important; }
 .playtest-shell.mat-v3 .fighter-dossier-name { color: var(--stage-cream) !important; font-family: var(--pf-display) !important; font-size: 24px !important; line-height: 1 !important; text-shadow: 3px 3px 0 var(--stage-ink-deep); }
-.playtest-shell.mat-v3 .fighter-belt-badge { border: 2px solid var(--stage-ink-deep) !important; color: #17263a !important; background: var(--stage-cream) !important; box-shadow: 2px 3px 0 var(--stage-ink-deep) !important; transform: rotate(3deg); }
+/* The belt badge wears its belt's colour (palette above: --belt-color / --belt-ink), so rank reads at a glance as well as in words. */
+.playtest-shell.mat-v3 .fighter-belt-badge { border: 2px solid var(--stage-ink-deep) !important; color: var(--belt-ink) !important; background: var(--belt-color) !important; box-shadow: 2px 3px 0 var(--stage-ink-deep) !important; transform: rotate(3deg); }
+/* Black on the dark mat needs an edge of its own: a brass inner rule, like the bar on a real black belt. */
+.playtest-shell.mat-v3 .fighter-belt-badge[data-belt="black"] { box-shadow: inset 0 0 0 2px var(--pf-brass), 2px 3px 0 var(--stage-ink-deep) !important; }
 /* The standee itself */
 .playtest-shell.mat-v3 .fighter-panel-art.fighter-card-illustration {
   position: relative !important; overflow: visible !important; border: 0 !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; padding: 0 !important; cursor: pointer;
