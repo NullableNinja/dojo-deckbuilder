@@ -63,3 +63,13 @@
     .playtest-shell:not(.motion-off):not(.motion-reduced) .qd-choice__zones button, .playtest-shell:not(.motion-off):not(.motion-reduced) .qd-choice__options button { transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease; }
   }
   @keyframes qd-choice-in { from { opacity: 0; transform: translateY(14px) scale(.97); } to { opacity: 1; transform: none; } }
+
+/* The fighter panel's Loadout button (opens app/loadout-panel.tsx). In the mat, so unlayered like the mat's own rules. */
+.playtest-shell--live .fighter-loadout { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; margin-top: 6px; padding: 4px 10px; border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); background: var(--pf-surface); color: var(--pf-ink); text-align: left; cursor: pointer; }
+.playtest-shell--live .fighter-loadout:hover { border-color: var(--pf-ink); }
+.playtest-shell--live .fighter-loadout:focus-visible { outline: 3px solid var(--pf-blue); outline-offset: 2px; }
+.playtest-shell--live .fighter-loadout__label { font-family: var(--pf-display); font-size: 13px; letter-spacing: .04em; text-transform: uppercase; }
+.playtest-shell--live .fighter-loadout__gear { display: flex; gap: 3px; }
+.playtest-shell--live .fighter-loadout__gear i { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 3px; background: var(--pf-ink); color: var(--pf-canvas); font-family: var(--pf-mono); font-size: 9px; font-style: normal; font-weight: 900; }
+.playtest-shell--live .fighter-loadout__gear i.is-exhausted { background: var(--pf-surface-dim); color: var(--pf-muted); outline: 1px dashed var(--pf-line-strong); }
+.playtest-shell--live .fighter-loadout small { margin-left: auto; color: var(--pf-muted); font-family: var(--pf-mono); font-size: 9px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }

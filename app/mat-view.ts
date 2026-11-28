@@ -4,6 +4,7 @@ import { clashCardByCatalogId, type EngineCard } from "./clash-engine.ts";
 import arenaEffectsJson from "../content/experimental/status-effects.json" with { type: "json" };
 import type { EngineEvent, EngineGame, EnginePending, EngineSeat, EngineStatus } from "./engine-session.ts";
 import { previewAttack, previewDefense } from "../engine/preview.mjs";
+import { cloneGame } from "../engine/game-clone.mjs";
 const ARENA_EFFECTS = arenaEffectsJson.effects as { id: string; name: string; durationUnit?: string }[];
 
 export type MatPhase = "player-initiate" | "player-yell" | "player-ascend" | "defense-window" | "reversal-window" | "ai-ready";
@@ -27,12 +28,102 @@ export function matPhase(game: EngineGame, human: number): MatPhase {
   return "ai-ready";
 }
 
+/** The numbers on the fighter panel: the totals from the loadout ledger, so ATK includes Weapons and SPD every modifier. */
 export function seatStats(game: EngineGame, seat: EngineSeat) {
-  return {
-    atk: seat.atk + game.statusValue(seat, "modifyAttackPower"),
-    def: seat.def + game.statusValue(seat, "modifyDefense"),
-    speed: seat.speed + seat.tempSpeed,
+  const ledger = loadoutLedger(game, seat);
+  return { atk: ledger.atk.total, def: seat.def + game.statusValue(seat, "modifyDefense"), speed: ledger.speed.total };
+}
+
+export type LedgerPart = { label: string; value: number; detail?: string };
+export type LedgerLine = { total: number; parts: LedgerPart[] };
+type LedgerEngine = EngineGame & {
+  weaponAttackBonus?: (seat: EngineSeat, context: object) => number;
+  printedArmorDefense?: (seat: EngineSeat, zone: string) => number;
+  currentSpeed?: (seat: EngineSeat) => number;
+  staticEquipmentSpeed?: (card: EngineCard) => { modifier: number; floor: number };
+  applyPassiveEquipment?: (seat: EngineSeat, opponent: EngineSeat, context: object) => { attackPowerModifier?: number; defenseModifier?: number; armorDefense?: number };
+};
+type PassiveTotals = { attack: number; armor: Record<string, number>; defense: Record<string, number> };
+
+/**
+ * What the Equipment's always-on ("passive") effects add, per zone, exactly as combat computes it. Evaluating an
+ * effect can mark it used, so this runs on a private copy of the game and the real table is never touched.
+ */
+function passiveEquipmentTotals(game: EngineGame, seat: EngineSeat): PassiveTotals {
+  const none: PassiveTotals = { attack: 0, armor: { High: 0, Mid: 0, Low: 0 }, defense: { High: 0, Mid: 0, Low: 0 } };
+  if (!seat.equipment.length || typeof (game as LedgerEngine).applyPassiveEquipment !== "function") return none;
+  try {
+    const seatIndex = game.players.indexOf(seat);
+    const attempt = () => {
+      const copy = cloneGame(game) as LedgerEngine;
+      const own = copy.players[seatIndex];
+      const opponent = copy.players.find((player) => player !== own) ?? own;
+      return { copy, own, opponent };
+    };
+    const attackRun = attempt();
+    const attack = attackRun.copy.applyPassiveEquipment!(attackRun.own, attackRun.opponent, { opponent: attackRun.opponent, attacking: true }).attackPowerModifier ?? 0;
+    const totals: PassiveTotals = { attack, armor: {}, defense: {} };
+    for (const zone of ["High", "Mid", "Low"]) {
+      const run = attempt();
+      const result = run.copy.applyPassiveEquipment!(run.own, run.opponent, { opponent: run.opponent, zone, defensePlayed: false });
+      totals.armor[zone] = result.armorDefense ?? 0;
+      totals.defense[zone] = result.defenseModifier ?? 0;
+    }
+    return totals;
+  } catch {
+    return none;
+  }
+}
+const num = (value: unknown) => Number.parseInt(String(value ?? 0), 10) || 0;
+
+/**
+ * Where every number on a fighter comes from: printed fighter stat, Belt bonus, Equipment, active effects. Every
+ * line sums to the engine's own total; whatever the parts do not explain is shown as "Other effects", so nothing is
+ * hidden. ATK is the Attack Power before the Attack card's own Power; DEF is per zone because Armor covers zones.
+ */
+export function loadoutLedger(game: EngineGame, seat: EngineSeat, { equipmentEffects = false } = {}) {
+  const engine = game as LedgerEngine;
+  const passive = equipmentEffects ? passiveEquipmentTotals(game, seat) : null;
+  const fighter = seat.character as EngineCard;
+  const belt = (seat as EngineSeat & { beltBonus?: { atk: number; def: number; speed: number } }).beltBonus ?? { atk: 0, def: 0, speed: 0 };
+  const weapons = seat.equipment.filter((card) => card.subtype === "Weapon");
+  const printedWeapons = weapons.reduce((total, card) => total + num(card.stats?.["Attack Bonus"]), 0);
+  const weaponTotal = engine.weaponAttackBonus ? engine.weaponAttackBonus(seat, {}) : printedWeapons;
+  const line = (total: number, parts: LedgerPart[]): LedgerLine => {
+    const shown = parts.filter((part) => part.value !== 0 || part.label === "Fighter");
+    const rest = total - shown.reduce((sum, part) => sum + part.value, 0);
+    return { total, parts: rest ? [...shown, { label: "Other effects", value: rest }] : shown };
   };
+  const atkEffects = game.statusValue(seat, "modifyAttackPower");
+  const atk = line(seat.atk + weaponTotal + atkEffects + (passive?.attack ?? 0), [
+    { label: "Fighter", value: num(fighter.stats?.ATK) },
+    { label: "Belt", value: belt.atk },
+    ...weapons.map((card) => ({ label: card.name, value: num(card.stats?.["Attack Bonus"]), detail: "Weapon" })),
+    { label: "Location on Weapons", value: weaponTotal - printedWeapons },
+    { label: "Equipment effects", value: passive?.attack ?? 0 },
+    { label: "Active effects", value: atkEffects },
+  ]);
+  const defEffects = game.statusValue(seat, "modifyDefense");
+  const def = Object.fromEntries(["High", "Mid", "Low"].map((zone) => {
+    const armor = (engine.printedArmorDefense ? engine.printedArmorDefense(seat, zone) : 0) + (passive?.armor[zone] ?? 0);
+    const gear = passive?.defense[zone] ?? 0;
+    return [zone, line(seat.def + armor + gear + defEffects, [
+      { label: "Fighter", value: num(fighter.stats?.DEF) },
+      { label: "Belt", value: belt.def },
+      { label: "Armor", value: armor },
+      { label: "Equipment effects", value: gear },
+      { label: "Active effects", value: defEffects },
+    ])];
+  })) as Record<"High" | "Mid" | "Low", LedgerLine>;
+  const equipmentSpeed = seat.equipment.reduce((total, card) => total + (engine.staticEquipmentSpeed?.(card).modifier ?? 0), 0);
+  const speedEffects = game.statusValue(seat, "modifySpeed") + (seat.tempSpeed ?? 0);
+  const speed = line(engine.currentSpeed ? engine.currentSpeed(seat) : seat.speed + (seat.tempSpeed ?? 0), [
+    { label: "Fighter", value: num(fighter.stats?.Speed) },
+    { label: "Belt", value: belt.speed },
+    { label: "Equipment", value: equipmentSpeed },
+    { label: "Active effects", value: speedEffects },
+  ]);
+  return { atk, def, speed, effects: statusLabels(seat) };
 }
 
 const DURATION_LABEL: Record<string, string> = {
