@@ -1,0 +1,77 @@
+/* Hit feedback on the fighter portrait (app/hit-feedback.tsx). Tokens only, so light and dark are both designed:
+   the number is a paper tag (surface + ink border + offset shadow) whose fill flips with the theme.
+   Ember/danger = damage, block accent = a stopped hit, brass = HP gained. Every mark is owned by the portrait
+   and moves with it. Unlayered and prefixed by the mat, because the mat's own stylesheet is unlayered. */
+.playtest-shell--live .hit-fx { position: absolute; inset: 0; z-index: 3; overflow: hidden; pointer-events: none; }
+
+/* The floating HP number */
+.playtest-shell--live .hit-fx__number { position: absolute; top: var(--row, 40%); left: 50%; display: inline-flex; align-items: baseline; gap: 3px; padding: 2px 10px 3px; border: 2px solid var(--pf-ink); border-radius: var(--pf-radius-small); background: var(--pf-surface-raised); color: var(--pf-danger); box-shadow: 3px 3px 0 var(--pf-ink); font-family: var(--pf-display); font-size: 30px; line-height: 1; transform: translate(-50%, -50%) rotate(-4deg); opacity: 0; animation: hit-fx-fade 1.4s ease-out both; }
+.playtest-shell--live .hit-fx__number small { font-family: var(--pf-mono); font-size: 10px; font-weight: 900; letter-spacing: .08em; color: var(--pf-ink-soft); }
+.playtest-shell--live .hit-fx__number.is-heavy { font-size: 42px; border-color: var(--pf-danger); box-shadow: 4px 4px 0 var(--pf-danger); }
+.playtest-shell--live .hit-fx__number.is-gain { color: var(--pf-brass-text); border-color: var(--pf-brass); box-shadow: 3px 3px 0 var(--pf-brass); transform: translate(-50%, -50%) rotate(3deg); }
+
+/* The zone mark: a row across the portrait at High, Mid or Low */
+.playtest-shell--live .hit-fx__mark { position: absolute; left: 0; right: 0; top: var(--row, 50%); height: 0; filter: drop-shadow(3px 3px 0 var(--pf-ink)); }
+.playtest-shell--live .hit-fx__burst { position: absolute; left: 50%; top: 0; width: 150px; height: 150px; background: var(--pf-brass); clip-path: polygon(50% 0, 59% 32%, 90% 12%, 70% 42%, 100% 50%, 70% 58%, 90% 88%, 59% 68%, 50% 100%, 41% 68%, 10% 88%, 30% 58%, 0 50%, 30% 42%, 10% 12%, 41% 32%); transform: translate(-50%, -50%) scale(0); opacity: 0; }
+.playtest-shell--live .hit-fx__slash { position: absolute; left: 50%; top: 0; width: 115%; height: 20px; background: var(--pf-action); clip-path: polygon(0 50%, 18% 22%, 82% 0, 100% 45%, 84% 100%, 16% 78%); transform: translate(-50%, -50%) rotate(-18deg) scaleX(0); transform-origin: 0 50%; }
+.playtest-shell--live .hit-fx__slash--cross { transform: translate(-50%, -50%) rotate(16deg) scaleX(0); transform-origin: 100% 50%; height: 12px; background: var(--pf-surface-raised); }
+.playtest-shell--live .hit-fx__mark.is-heavy .hit-fx__slash { height: 30px; }
+.playtest-shell--live .hit-fx__mark.is-heavy .hit-fx__burst { width: 210px; height: 210px; background: var(--pf-danger); }
+.playtest-shell--live .hit-fx__shred { position: absolute; left: 50%; top: 0; width: 13px; height: 8px; background: var(--pf-surface-raised); clip-path: polygon(0 10%, 100% 0, 85% 100%, 8% 85%); transform: translate(-50%, -50%); opacity: 0; }
+.playtest-shell--live .hit-fx__shred:nth-child(3n) { background: var(--pf-action); }
+
+/* A block: a stamped shield at the zone */
+.playtest-shell--live .hit-fx__shield { position: absolute; left: 50%; top: 0; display: grid; justify-items: center; gap: 1px; padding: 6px 14px; border: 3px double var(--pf-accent-block, var(--pf-blue)); border-radius: 50% 50% 46% 46% / 30% 30% 70% 70%; background: var(--pf-surface-raised); color: var(--pf-accent-block, var(--pf-blue)); box-shadow: 3px 3px 0 var(--pf-ink); transform: translate(-50%, -50%) rotate(-6deg); }
+.playtest-shell--live .hit-fx__shield b { font-family: var(--pf-display); font-size: 20px; line-height: 1; letter-spacing: .04em; }
+.playtest-shell--live .hit-fx__shield small { font-family: var(--pf-mono); font-size: 9px; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; color: var(--pf-ink-soft); }
+
+/* Motion: only when nobody asked for less of it */
+@media (prefers-reduced-motion: no-preference) {
+  .playtest-shell--live:not(.motion-off):not(.motion-reduced) .hit-fx__number.is-loss { animation: hit-fx-number-loss 1.4s cubic-bezier(.2, .9, .3, 1.1) both; }
+  .playtest-shell--live:not(.motion-off):not(.motion-reduced) .hit-fx__number.is-gain { animation: hit-fx-number-gain 1.4s ease-out both; }
+  .playtest-shell--live:not(.motion-off):not(.motion-reduced) .hit-fx__slash { animation: hit-fx-slash .5s cubic-bezier(.2, .9, .2, 1) .04s both; }
+  .playtest-shell--live:not(.motion-off):not(.motion-reduced) .hit-fx__slash--cross { animation: hit-fx-slash-cross .5s cubic-bezier(.2, .9, .2, 1) .12s both; }
+  .playtest-shell--live:not(.motion-off):not(.motion-reduced) .hit-fx__burst { animation: hit-fx-burst .42s cubic-bezier(.2, .9, .3, 1.2) both; }
+  .playtest-shell--live:not(.motion-off):not(.motion-reduced) .hit-fx__shred { animation: hit-fx-shred .9s cubic-bezier(.15, .8, .3, 1) both; }
+  .playtest-shell--live:not(.motion-off):not(.motion-reduced) .hit-fx__shield { animation: hit-fx-stamp .9s cubic-bezier(.2, .9, .3, 1.4) both; }
+}
+@media (prefers-reduced-motion: reduce) { .playtest-shell--live .hit-fx__mark { display: none; } }
+.playtest-shell--live.motion-off .hit-fx__mark, .playtest-shell--live.motion-reduced .hit-fx__mark { display: none; }
+
+@keyframes hit-fx-fade { 0% { opacity: 0; } 10%, 75% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes hit-fx-number-loss {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(2.2) rotate(-4deg); }
+  12% { opacity: 1; transform: translate(-50%, -50%) scale(.92) rotate(-4deg); }
+  20% { transform: translate(-50%, -50%) scale(1.05) rotate(-4deg); }
+  70% { opacity: 1; transform: translate(-50%, -110%) scale(1) rotate(-6deg); }
+  100% { opacity: 0; transform: translate(-50%, -170%) scale(.9) rotate(-8deg); }
+}
+@keyframes hit-fx-number-gain {
+  0% { opacity: 0; transform: translate(-50%, -20%) scale(.7) rotate(3deg); }
+  18% { opacity: 1; transform: translate(-50%, -50%) scale(1.08) rotate(3deg); }
+  75% { opacity: 1; transform: translate(-50%, -130%) scale(1) rotate(2deg); }
+  100% { opacity: 0; transform: translate(-50%, -180%) scale(1) rotate(2deg); }
+}
+@keyframes hit-fx-slash {
+  0% { transform: translate(-50%, -50%) rotate(-18deg) scaleX(0); opacity: 1; }
+  35% { transform: translate(-50%, -50%) rotate(-18deg) scaleX(1); opacity: 1; }
+  100% { transform: translate(-50%, -50%) rotate(-18deg) scaleX(1); opacity: 0; }
+}
+@keyframes hit-fx-slash-cross {
+  0% { transform: translate(-50%, -50%) rotate(16deg) scaleX(0); opacity: 1; }
+  35% { transform: translate(-50%, -50%) rotate(16deg) scaleX(1); opacity: 1; }
+  100% { transform: translate(-50%, -50%) rotate(16deg) scaleX(1); opacity: 0; }
+}
+@keyframes hit-fx-burst { 0% { opacity: 1; transform: translate(-50%, -50%) scale(.2) rotate(0); } 35% { opacity: 1; transform: translate(-50%, -50%) scale(1.05) rotate(12deg); } 100% { opacity: 0; transform: translate(-50%, -50%) scale(1.2) rotate(18deg); } }
+@keyframes hit-fx-shred {
+  0% { opacity: 1; transform: translate(-50%, -50%) rotate(var(--a)) translateX(0) scale(var(--s)); }
+  70% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -50%) rotate(var(--a)) translateX(var(--d)) translateY(24px) rotate(200deg) scale(var(--s)); }
+}
+@keyframes hit-fx-stamp {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(1.8) rotate(-14deg); }
+  25% { opacity: 1; transform: translate(-50%, -50%) scale(.94) rotate(-6deg); }
+  35% { transform: translate(-50%, -50%) scale(1) rotate(-6deg); }
+  80% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1) rotate(-6deg); }
+}
