@@ -1706,11 +1706,6 @@
   .chapter-footer button { min-height: 44px; color: var(--pf-ink); text-align: left; }
 }
 @layer responsive {
-  @media (max-width: 1100px) {
-
-
-
-  }
   @media (max-width: 860px) {
 
 
@@ -1724,9 +1719,6 @@
     .rule-article { padding: 24px; }
 
     .rule-search-results { grid-template-columns: 1fr; }
-  }
-  @media (min-width: 861px) and (max-width: 1100px) {
-
   }
   @media (max-width: 600px) {
     .header-inner { min-height: 62px; }
@@ -2086,10 +2078,9 @@
   }
   /* Touch targets: inputs fill their visible boxes; filter chips and selects reach 44px. */
   @media (max-width: 860px) {
-    .search-box, .search-box input, .roster-toolbar-actions label, .roster-toolbar-actions input, .search-page-input input { min-height: 44px; }
-    .search-box input, .roster-toolbar-actions input { align-self: stretch; }
-    .library-control select, .binder-toggle, .type-filters button, .search-dashboard-filter-heading button,
-    .roster-toolbar-actions button, .playtest-shell--setup select { min-height: 44px; }
+    .search-box, .search-box input, .search-page-input input { min-height: 44px; }
+    .search-box input { align-self: stretch; }
+    .library-control select, .binder-toggle, .type-filters button, .search-dashboard-filter-heading button, .playtest-shell--setup select { min-height: 44px; }
     .search-dashboard-filter-heading button { min-width: 44px; }
   }
   @media (prefers-reduced-motion: reduce) { .thumb-bar-item.is-play { transform: none; } }
