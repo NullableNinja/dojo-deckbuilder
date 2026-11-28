@@ -11,7 +11,7 @@ import type { EngineCard } from "./clash-engine.ts";
 import { EngineSession, newSeed, type SessionMode, type TableOptions, type EngineAction, type EngineGame, type EnginePending, type EngineSeat, type SavedSession } from "./engine-session.ts";
 import { choicePrompt, choiceTitle, fightLog, findInstance, incomingAttack, latestExchange, livePreviews, matPhase, reasonLabel, seatStats, statusLabels, type Exchange, type MatPhase, type PreviewLine, type PreviewTone } from "./mat-view.ts";
 import cardPlaceholderUrl from "./assets/art/card-placeholder-v2.webp";
-import { PayrollSlip } from "./career-payroll";
+import { PayrollDialog, PayrollSlip } from "./career-payroll";
 import { comboRequirementText } from "./combo-engine.ts";
 import { beltRequirements, stripeStatus, type BeltRequirements, type StripeStatus } from "./belt-progress.ts";
 import { arenaCardDecor, arenaMomentsFor, type ArenaSeatState } from "./arena-card-fx";
@@ -111,6 +111,7 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
   const [deskView, setDeskView] = useState<DeskView | null>(null);
   const [inspected, setInspected] = useState<MatCard | null>(null);
   const [logOpen, setLogOpen] = useState(false);
+  const [payrollOpen, setPayrollOpen] = useState(true);
   const [equipChoices, setEquipChoices] = useState<EngineAction[] | null>(null);
   const [vfx, setVfx] = useState<Vfx | null>(null);
   const [sceneReveal, setSceneReveal] = useState<{ key: number; card: MatCard; previous: string | null; opening: boolean } | null>(null);
@@ -273,7 +274,8 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
       <HudFighter seat={computer} side="ai" title={computer.isBoss ? bossTitle(game) : "COMPUTER"} />
     </header>
 
-    {over && <ResultCertificate game={game} payroll={<PayrollSlip session={session} motion={motion} startDelay={2000} />} onRematch={onRematch} onExit={onExit} />}
+    {over && <ResultCertificate game={game} payroll={<button type="button" className="button ghost result-payroll-reopen" onClick={() => setPayrollOpen(true)}>View this match's payroll</button>} onRematch={onRematch} onExit={onExit} />}
+    {over && <PayrollDialog open={payrollOpen} onClose={() => setPayrollOpen(false)} delay={reducedMotion ? 300 : 1900}><PayrollSlip session={session} motion={motion} startDelay={500} /></PayrollDialog>}
 
     <section className="playtest-arena">
       <div className="mat-stage" aria-hidden="true">{currentLocation && artistUrl(currentLocation) && <img src={artistUrl(currentLocation)} alt="" decoding="async" />}<span className="mat-stage-burst" /><span className="mat-stage-curtain mat-stage-curtain--left" /><span className="mat-stage-curtain mat-stage-curtain--right" /><span className="mat-stage-floor" /></div>

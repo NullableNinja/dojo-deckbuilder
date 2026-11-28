@@ -1,7 +1,9 @@
 // "Department payroll": the stamped slip on an engine table's result screen. It records the finished
 // match in the career once (app/career-match.ts) and shows what it paid: Merit, tickets and stubs,
 // any Clearance Level reached with its rewards, and the wallet afterwards.
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+import { UnlockReveal, type Unlock } from "./unlock-reveal";
 import { careerStore, economy, walletOf, type Payroll, type PayrollLine } from "./career";
 import { recordSessionResult } from "./career-match";
 import type { EngineSession } from "./engine-session";
@@ -119,6 +121,9 @@ function FiledSlip({ payroll, motion, startDelay }: { payroll: Payroll; motion?:
   const meterNext = shown.meter.level === input.before.level ? economy.levelProgress(input.meritAfter - payroll.merit - payroll.meritFromTickets).next : economy.levelProgress(meritAfter).next;
   const headline = `+${payroll.merit} Merit${payroll.tickets ? ` · +${plural(payroll.tickets, "Booster Ticket")}` : ""}${payroll.stubs ? ` · +${plural(payroll.stubs, "Ticket Stub")}` : ""}`;
   const skipNow = () => { skip(); headingRef.current?.focus(); };
+  // New fighters and Bosses are unmasked on their own stage once the slip has filed.
+  const unlocks = useMemo<Unlock[]>(() => [...payroll.unlocked.characters.map((catalogId) => ({ catalogId, kind: "fighter" as const })), ...payroll.unlocked.bosses.map((catalogId) => ({ catalogId, kind: "boss" as const }))], [payroll]);
+  const [revealDone, setRevealDone] = useState(false);
 
   return <section className={`payroll-slip${still ? " is-still" : ""}${levelled ? " has-level-up" : ""}${finished ? " is-filed" : " is-filing"}${shown.levelUpShown && !finished ? " is-flash" : ""}`} aria-labelledby="payroll-title" onClick={finished ? undefined : skipNow}>
     <span className={`payroll-stamp${shown.stamped ? " is-stamped" : ""}`} aria-hidden="true">{levelled ? "Promoted" : "Paid"}</span>
@@ -143,9 +148,38 @@ function FiledSlip({ payroll, motion, startDelay }: { payroll: Payroll; motion?:
       <span className="payroll-meter" aria-hidden="true"><i className={shown.meter.reset ? "is-reset" : ""} style={{ width: `${shown.meter.pct}%` }} /></span>
     </div>
     {!finished && <button type="button" className="button ghost payroll-skip" onClick={(event) => { event.stopPropagation(); skipNow(); }}>Skip</button>}
+    {finished && unlocks.length > 0 && !revealDone && <UnlockReveal unlocks={unlocks} level={payroll.levelAfter} motion={motion} onDone={() => { setRevealDone(true); headingRef.current?.focus(); }} />}
     {finished && <div className="payroll-links">
       {wallet.tickets > 0 && <button type="button" className="button ghost payroll-open" onClick={() => navigate({ page: "cards" })}>Open packs in the Card Library <span aria-hidden="true">→</span></button>}
       <button type="button" className="button ghost payroll-open" onClick={() => navigate({ page: "collection" })}>See your Collection <span aria-hidden="true">→</span></button>
     </div>}
   </section>;
+}
+
+/**
+ * The payroll as its own pop-up above the match result: it opens once the K.O. has landed, files the slip, and
+ * closes to reveal the result certificate (which keeps a button to reopen it). Rendered on the page body so no
+ * animated mat layer can re-anchor it. Closes itself when there is no slip to show.
+ */
+export function PayrollDialog({ open, onClose, delay, children }: { open: boolean; onClose: () => void; delay: number; children: ReactNode }) {
+  const [ready, setReady] = useState(delay <= 0);
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => { if (ready) return; const timer = window.setTimeout(() => setReady(true), delay); return () => window.clearTimeout(timer); }, [ready, delay]);
+  useLayoutEffect(() => { if (ready && open && bodyRef.current && !bodyRef.current.querySelector(".payroll-slip")) onClose(); });
+  useEffect(() => {
+    if (!ready || !open) return;
+    closeRef.current?.focus();
+    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape" && !document.querySelector(".unlock-reveal")) { event.preventDefault(); onClose(); } };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [ready, open]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (!ready) return null;
+  return createPortal(<div className="payroll-dialog" role="dialog" aria-modal="true" aria-label="Payroll for this match" hidden={!open}>
+    <div className="payroll-dialog__sheet">
+      <button type="button" ref={closeRef} className="payroll-dialog__close" onClick={onClose} aria-label="Close the payroll and see the result">×</button>
+      <div ref={bodyRef}>{children}</div>
+      <footer><button type="button" className="button primary" onClick={onClose}>See the result <span aria-hidden="true">→</span></button></footer>
+    </div>
+  </div>, document.body);
 }

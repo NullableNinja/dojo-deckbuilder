@@ -1,0 +1,63 @@
+/* The unmasking (app/unlock-reveal.tsx). A stage-dark room in both themes (stage tokens), a spotlight, the paper
+   mask over the silhouette, then the tear, the name stamp and confetti. Motion lives behind
+   prefers-reduced-motion and the game's motion setting (.is-still shows the revealed state at once). */
+@layer components {
+  .unlock-reveal { --ink-on-stage: #fff7ea; position: fixed; inset: 0; z-index: 2147483647; display: grid; place-items: center; padding: 16px; overflow: hidden; background: radial-gradient(circle at 50% 42%, var(--pf-stage-glow), var(--pf-stage-deep) 70%); color: var(--ink-on-stage); }
+  .unlock-reveal__rays { position: absolute; inset: -40%; background: repeating-conic-gradient(from 0deg, rgba(255, 247, 234, .06) 0 8deg, transparent 8deg 22deg); opacity: 0; transition: opacity .4s ease; }
+  .unlock-reveal.is-reveal .unlock-reveal__rays { opacity: 1; }
+  .unlock-reveal__stage { position: relative; z-index: 2; display: grid; justify-items: center; gap: 12px; width: min(460px, 100%); text-align: center; }
+  .unlock-reveal__eyebrow { color: var(--pf-brass-on-ink); font-family: var(--pf-mono); font-size: 10px; font-weight: 900; letter-spacing: .14em; text-transform: uppercase; }
+  .unlock-reveal__portrait { position: relative; width: min(280px, 70vw); aspect-ratio: 1; overflow: hidden; border: 4px solid var(--ink-on-stage); border-radius: var(--pf-radius); background: var(--pf-stage); box-shadow: 8px 8px 0 var(--pf-action), 0 30px 80px rgba(0, 0, 0, .5); }
+  .unlock-reveal__art { width: 100%; height: 100%; object-fit: cover; object-position: top center; filter: brightness(0); opacity: .9; transition: filter .5s ease, transform .5s cubic-bezier(.2, .9, .3, 1.3); }
+  .unlock-reveal.is-reveal .unlock-reveal__art { filter: none; transform: scale(1.04); }
+  .unlock-reveal__spot { position: absolute; inset: 0; background: radial-gradient(circle at 50% 30%, rgba(255, 247, 234, .28), transparent 60%); pointer-events: none; }
+  /* The silhouette under the spotlight, a "?" over it; the reveal flashes white and the colour pops in. */
+  .unlock-reveal__mask { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+  .unlock-reveal__mask i { display: none; }
+  .unlock-reveal__mask b { position: relative; color: var(--pf-brass-on-ink); font-family: var(--pf-display); font-size: 110px; opacity: .85; text-shadow: 4px 4px 0 var(--pf-stage-deep); }
+  .unlock-reveal__art { background: radial-gradient(circle at 50% 40%, rgba(255, 247, 234, .22), transparent 65%); }
+  .unlock-reveal.is-shake .unlock-reveal__mask b { color: var(--ink-on-stage); }
+  .unlock-reveal.is-reveal .unlock-reveal__mask b { opacity: 0; transform: scale(2.2); transition: opacity .25s ease, transform .3s ease; }
+  .unlock-reveal__portrait::after { content: ""; position: absolute; inset: 0; background: var(--ink-on-stage); opacity: 0; pointer-events: none; }
+  .unlock-reveal h2 { margin: 6px 0 0; color: var(--ink-on-stage); font-family: var(--pf-display); font-size: clamp(30px, 6vw, 48px); line-height: .95; text-transform: uppercase; text-shadow: 3px 3px 0 var(--pf-action); }
+  .unlock-reveal:not(.is-reveal) h2 { color: rgba(255, 247, 234, .6); font-size: 18px; text-shadow: none; text-transform: none; font-family: var(--pf-sans); font-style: italic; }
+  .unlock-reveal__details { display: grid; justify-items: center; gap: 6px; }
+  .unlock-reveal__stamp { padding: 3px 12px; border: 3px solid var(--pf-brass); color: var(--pf-brass-on-ink); font-family: var(--pf-display); font-size: 18px; letter-spacing: .08em; text-transform: uppercase; transform: rotate(-6deg); }
+  .unlock-reveal__stats { margin: 0; color: rgba(255, 247, 234, .85); font-family: var(--pf-mono); font-size: 12px; letter-spacing: .06em; }
+  .unlock-reveal__stats b { color: var(--ink-on-stage); font-size: 16px; }
+  .unlock-reveal__power { max-width: 40ch; margin: 0; color: rgba(255, 247, 234, .78); font-size: 13px; line-height: 1.5; }
+  .unlock-reveal__power b { color: var(--pf-brass-on-ink); }
+  .unlock-reveal__next { min-height: 52px; margin-top: 6px; padding-inline: 22px; }
+  .unlock-reveal__next:focus-visible { outline: 3px solid var(--pf-brass-on-ink); outline-offset: 3px; }
+
+  .unlock-reveal__confetti { position: absolute; inset: 0; z-index: 3; overflow: hidden; pointer-events: none; }
+  .unlock-reveal__confetti i { position: absolute; top: -20px; left: var(--x); width: 9px; height: 14px; background: var(--pf-action); transform: rotate(var(--r)); }
+  .unlock-reveal__confetti i:nth-child(4n + 1) { background: var(--pf-brass); }
+  .unlock-reveal__confetti i:nth-child(4n + 2) { background: var(--ink-on-stage); }
+  .unlock-reveal__confetti i:nth-child(4n + 3) { background: var(--pf-violet); width: 6px; height: 6px; border-radius: 50%; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .unlock-reveal:not(.is-still) .unlock-reveal__stage { animation: unlock-rise .45s cubic-bezier(.2, .9, .3, 1.2) both; }
+    .unlock-reveal:not(.is-still) .unlock-reveal__rays { animation: unlock-spin 18s linear infinite; }
+    .unlock-reveal.is-shake:not(.is-still) .unlock-reveal__portrait { animation: unlock-shake .8s steps(8) both; }
+    .unlock-reveal.is-mask:not(.is-still) .unlock-reveal__spot { animation: unlock-sweep 1.2s ease-in-out infinite alternate; }
+    .unlock-reveal.is-reveal:not(.is-still) .unlock-reveal__portrait { animation: unlock-pop .5s cubic-bezier(.2, .9, .3, 1.4) both; }
+    .unlock-reveal.is-reveal:not(.is-still) .unlock-reveal__portrait::after { animation: unlock-flash .6s ease-out both; }
+    .unlock-reveal.is-shake:not(.is-still) .unlock-reveal__art { animation: unlock-glow .8s ease-in-out both; }
+    .unlock-reveal.is-reveal:not(.is-still) h2 { animation: unlock-stamp .35s .15s cubic-bezier(.2, .9, .3, 1.5) both; }
+    .unlock-reveal.is-reveal:not(.is-still) .unlock-reveal__stamp { animation: unlock-stamp .3s .35s cubic-bezier(.2, .9, .3, 1.6) both; }
+    .unlock-reveal__confetti i { animation: unlock-fall 2.6s var(--d) cubic-bezier(.3, .6, .5, 1) both; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .unlock-reveal__art, .unlock-reveal__mask i, .unlock-reveal__rays { transition: none; }
+  }
+  @keyframes unlock-flash { 0% { opacity: .95; } 100% { opacity: 0; } }
+  @keyframes unlock-glow { 0%, 100% { filter: brightness(0); } 50% { filter: brightness(0) drop-shadow(0 0 18px var(--pf-brass)); } }
+  @keyframes unlock-rise { from { opacity: 0; transform: translateY(24px) scale(.96); } to { opacity: 1; transform: none; } }
+  @keyframes unlock-spin { to { transform: rotate(360deg); } }
+  @keyframes unlock-sweep { from { transform: translateX(-30%); } to { transform: translateX(30%); } }
+  @keyframes unlock-shake { 0%, 100% { transform: none; } 20% { transform: translate(-6px, 2px) rotate(-2deg); } 40% { transform: translate(6px, -2px) rotate(2deg); } 60% { transform: translate(-4px, 1px) rotate(-1deg); } 80% { transform: translate(4px, 0) rotate(1deg); } }
+  @keyframes unlock-pop { 0% { transform: scale(.9); } 60% { transform: scale(1.06); } 100% { transform: scale(1); } }
+  @keyframes unlock-stamp { from { opacity: 0; transform: scale(1.8) rotate(-6deg); } to { opacity: 1; transform: scale(1) rotate(-6deg); } }
+  @keyframes unlock-fall { 0% { transform: translateY(-20px) rotate(var(--r)); opacity: 1; } 100% { transform: translateY(110vh) rotate(calc(var(--r) + 540deg)); opacity: .8; } }
+}
