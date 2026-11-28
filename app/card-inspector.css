@@ -654,6 +654,10 @@ body:has(.universal-card-inspector-backdrop) {
   position: fixed !important;
   z-index: 2147483647 !important;
   inset: 0 !important;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: var(--pf-scrim);
   pointer-events: auto !important;
   isolation: isolate !important;
 }

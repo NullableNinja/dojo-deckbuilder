@@ -18,6 +18,7 @@ import { arenaCardDecor, arenaMomentsFor, type ArenaSeatState } from "./arena-ca
 import "./quick-duel-hand.css";
 import "./hp-bar.css";
 import "./experiment-panel.css";
+import "./choice-dialog.css";
 
 const CardInspector = lazyWithRetry(() => import("./card-inspector").then((module) => ({ default: module.CardInspector })));
 
@@ -296,7 +297,14 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
     </footer>
 
     {deskView && <AscendDesk game={game} view={deskView} legal={legal} onView={setDeskView} onAct={act} onInspect={setInspected} onClose={() => setDeskView(null)} onFinish={pass && phase === "player-ascend" ? () => act(pass) : null} />}
-    {equipChoices && <div className="playtest-inspector-backdrop effect-choice-backdrop"><section className="effect-choice-dialog paper-stack" role="dialog" aria-modal="true" aria-labelledby="equip-choice-title"><span className="eyebrow">Two Hands, no more</span><h2 id="equip-choice-title">Make room for {findInstance(game, equipChoices[0].cardId!)?.name}</h2><p>Your Hands are full. Equipping this Weapon discards {equipChoices.length > 1 ? "the Weapon you choose" : "the Weapon below"} first (rulebook: replacing an occupied slot discards the old Equipment).</p><div className="effect-choice-options">{equipChoices.map((action, index) => <button type="button" autoFocus={index === 0} key={(action.replaceCardIds ?? []).join("+") || index} onClick={() => { setEquipChoices(null); act(action); }}><span>DISCARD AND EQUIP</span><b>{(action.replaceCardIds ?? []).map((id) => findInstance(game, id)?.name ?? "Weapon").join(" + ")}</b><small>Discarded to free its Hands</small></button>)}<button type="button" onClick={() => setEquipChoices(null)}><span>CANCEL</span><b>Keep my Weapons</b><small>Do not equip</small></button></div></section></div>}
+    {equipChoices && <div className="qd-choice" role="presentation"><section className="qd-choice__sheet tone-action" role="dialog" aria-modal="true" aria-labelledby="equip-choice-title" aria-describedby="equip-choice-prompt">
+      <header className="qd-choice__head"><div><span className="qd-choice__eyebrow">Two Hands, no more</span><h2 id="equip-choice-title">Make room for {findInstance(game, equipChoices[0].cardId!)?.name}</h2><p id="equip-choice-prompt">Your Hands are full. Equipping this Weapon discards {equipChoices.length > 1 ? "the Weapon you choose" : "the Weapon below"} first.</p></div></header>
+      <div className="qd-choice__options has-cards">{equipChoices.map((action, index) => { const replaced = (action.replaceCardIds ?? []).map((id) => findInstance(game, id)).filter(Boolean) as MatCard[]; return <button type="button" className="is-card" autoFocus={index === 0} key={(action.replaceCardIds ?? []).join("+") || index} onClick={() => { setEquipChoices(null); act(action); }}>
+        {replaced[0] && <span className="qd-choice__art"><img src={artistUrl(replaced[0]) ?? cardPlaceholderUrl} alt="" /></span>}
+        <span className="qd-choice__text"><span className="qd-choice__kind">Discard and equip</span><b>{replaced.map((card) => card.name).join(" + ") || "Weapon"}</b><small>Discarded to free its Hands</small></span>
+      </button>; })}</div>
+      <footer className="qd-choice__secondary"><button type="button" onClick={() => setEquipChoices(null)}>Keep my Weapons</button></footer>
+    </section></div>}
     {dialogChoice && <ChoiceDialog game={game} pending={dialogChoice} zones={zonePreview.current} onChoose={choose} />}
     {logOpen && <div className="playtest-inspector-backdrop" onMouseDown={(event) => event.target === event.currentTarget && setLogOpen(false)}><section className="fight-log-dialog paper-stack" role="dialog" aria-modal="true" aria-labelledby="fight-log-title"><button className="modal-close" onClick={() => setLogOpen(false)} aria-label="Close fight log">×</button><span className="eyebrow">Department receipt</span><h2 id="fight-log-title">Fight log</h2><ol>{log.map((line, index) => <li key={`${index}-${line}`}>{line}</li>)}</ol></section></div>}
     {inspected && <Suspense fallback={null}><CardInspector card={inspected as never} imageUrl={artistUrl(inspected) ?? cardPlaceholderUrl} saved={false} positionLabel="Quick Duel card" onToggleSaved={() => undefined} onClose={() => setInspected(null)} /></Suspense>}
@@ -864,16 +872,58 @@ function AscendDesk({ game, view, legal, onView, onAct, onInspect, onClose, onFi
   </div>;
 }
 
+const SECONDARY_OPTION = /^(pass|skip|cancel|decline|keep)$/i;
+const SECONDARY_LABEL = /^(skip|keep|leave|decline|cancel|no\b)/i;
+const ZONE_LETTER: Record<string, string> = { High: "H", Mid: "M", Low: "L" };
+
+/**
+ * A decision the engine is waiting on: a centred sheet over the mat. Zones are three big buttons with their damage
+ * preview; cards show as small cards; "skip / keep / cancel" options sit in a quieter row. Number keys pick an
+ * option and Tab stays inside. It cannot be dismissed: the game needs an answer.
+ */
 function ChoiceDialog({ game, pending, zones, onChoose }: { game: EngineGame; pending: EnginePending; zones: PreviewLine["zones"] | null; onChoose: (optionId: string) => void }) {
-  const firstRef = useRef<HTMLButtonElement>(null);
-  useEffect(() => { firstRef.current?.focus(); }, [pending]);
-  // Choosing an Any-zone Attack's zone: each option carries its previewed damage, the best one marked.
-  const zoneDamage = (optionId: string) => pending.kind === "attack-zone" ? zones?.find((entry) => entry.zone.toLowerCase() === optionId.toLowerCase()) : undefined;
-  const best = pending.kind === "attack-zone" ? zones?.[0]?.zone : undefined;
-  return <div className="playtest-inspector-backdrop effect-choice-backdrop"><section className="effect-choice-dialog paper-stack" role="dialog" aria-modal="true" aria-labelledby="effect-choice-title">
-    <span className="eyebrow">Printed effect · your decision</span><h2 id="effect-choice-title">{choiceTitle(pending)}</h2><p>{choicePrompt(game, pending, HUMAN)}</p>
-    <div className="effect-choice-options">{pending.options.map((option, index) => { const card = findInstance(game, String((option as { cardId?: string }).cardId ?? option.id)); const damage = zoneDamage(option.id); return <button type="button" ref={index === 0 ? firstRef : undefined} onClick={() => onChoose(option.id)} key={option.id}><span>{card ? card.subtype || card.cardType : damage ? (damage.zone === best ? "BEST ZONE" : "ZONE") : "OPTION"}</span><b>{option.label}</b><small>{card ? card.rulesText?.slice(0, 80) ?? card.catalogId : damage ? `Preview: ${damage.amount} damage if unblocked` : ""}</small></button>; })}</div>
-  </section></div>;
+  const sheetRef = useRef<HTMLElement>(null);
+  const zoneChoice = pending.kind === "attack-zone";
+  const best = zoneChoice ? zones?.[0]?.zone : undefined;
+  const cardFor = (option: EnginePending["options"][number]) => findInstance(game, String((option as { cardId?: string }).cardId ?? option.id).replace(/^(discard|activate):/, ""));
+  const secondary = pending.options.filter((option) => SECONDARY_OPTION.test(option.id) || SECONDARY_LABEL.test(option.label));
+  const primary = pending.options.filter((option) => !secondary.includes(option));
+  const source = typeof pending.sourceCardId === "string" ? findInstance(game, pending.sourceCardId) : null;
+  const tone = pending.kind === "denied-attack" ? "stamp" : pending.kind === "status-reward" || (pending as { characterAbility?: string }).characterAbility ? "brass" : zoneChoice ? "action" : "ink";
+  useEffect(() => {
+    const sheet = sheetRef.current;
+    sheet?.querySelector<HTMLButtonElement>("button")?.focus();
+    const onKey = (event: KeyboardEvent) => {
+      const index = Number(event.key) - 1;
+      if (Number.isInteger(index) && index >= 0 && index < pending.options.length && !event.metaKey && !event.ctrlKey && !event.altKey) { event.preventDefault(); onChoose([...primary, ...secondary][index].id); return; }
+      if (event.key !== "Tab" || !sheet) return;
+      const buttons = [...sheet.querySelectorAll<HTMLButtonElement>("button")];
+      if (!buttons.length) return;
+      const first = buttons[0]; const last = buttons[buttons.length - 1];
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [pending]); // eslint-disable-line react-hooks/exhaustive-deps
+  const key = (option: EnginePending["options"][number]) => [...primary, ...secondary].indexOf(option) + 1;
+  return <div className="qd-choice" role="presentation">
+    <section ref={sheetRef} className={`qd-choice__sheet tone-${tone}`} role="dialog" aria-modal="true" aria-labelledby="qd-choice-title" aria-describedby="qd-choice-prompt">
+      <header className="qd-choice__head">
+        {source && <span className="qd-choice__source"><img src={artistUrl(source as MatCard) ?? cardPlaceholderUrl} alt="" /></span>}
+        <div><span className="qd-choice__eyebrow">Your decision{source ? ` · ${source.name}` : ""}</span><h2 id="qd-choice-title">{choiceTitle(pending)}</h2><p id="qd-choice-prompt">{choicePrompt(game, pending, HUMAN)}</p></div>
+      </header>
+      {zoneChoice ? <div className="qd-choice__zones">{primary.map((option) => { const damage = zones?.find((entry) => entry.zone.toLowerCase() === option.id.toLowerCase()); return <button type="button" key={option.id} className={option.id === best ? "is-best" : ""} onClick={() => onChoose(option.id)} aria-keyshortcuts={String(key(option))}>
+        <b aria-hidden="true">{ZONE_LETTER[option.id] ?? option.label[0]}</b><span>{option.label}</span>{damage && <small>{damage.amount} damage if unblocked</small>}{option.id === best && <em>Best zone</em>}<kbd aria-hidden="true">{key(option)}</kbd>
+      </button>; })}</div>
+        : <div className={`qd-choice__options${primary.some((option) => cardFor(option)) ? " has-cards" : ""}`}>{primary.map((option) => { const card = cardFor(option); return <button type="button" key={option.id} className={card ? "is-card" : "is-text"} onClick={() => onChoose(option.id)} aria-keyshortcuts={String(key(option))}>
+          {card && <span className="qd-choice__art"><img src={artistUrl(card as MatCard) ?? cardPlaceholderUrl} alt="" loading="lazy" /></span>}
+          <span className="qd-choice__text">{card && <span className="qd-choice__kind">{card.subtype || card.cardType}</span>}<b>{option.label}</b>{card?.rulesText && <small>{card.rulesText}</small>}</span>
+          <kbd aria-hidden="true">{key(option)}</kbd>
+        </button>; })}</div>}
+      {secondary.length > 0 && <footer className="qd-choice__secondary">{secondary.map((option) => <button type="button" key={option.id} onClick={() => onChoose(option.id)} aria-keyshortcuts={String(key(option))}>{option.label}<kbd aria-hidden="true">{key(option)}</kbd></button>)}</footer>}
+    </section>
+  </div>;
 }
 
 function ResultCertificate({ game, payroll, onRematch, onExit }: { game: EngineGame; payroll: React.ReactNode; onRematch: () => void; onExit: () => void }) {
