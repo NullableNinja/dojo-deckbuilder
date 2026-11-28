@@ -941,14 +941,14 @@ export class Game {
     return result.known && result.pass;
   }
 
-  offerCharacterChoice(player, resolver, options) {
-    return this.offerChoice(() => { this.pendingChoice = { kind: "structured", playerId: player.id, characterAbility: resolver, effectId: resolver, options }; return true; });
+  offerCharacterChoice(player, resolver, options, extra = {}) {
+    return this.offerChoice(() => { this.pendingChoice = { kind: "structured", playerId: player.id, characterAbility: resolver, effectId: resolver, ...extra, options }; return true; });
   }
 
   resolveCharacterChoice(pending, selected) {
     const player = this.players[pending.playerId];
     this.pendingChoice = null;
-    CHARACTER_ABILITIES[pending.characterAbility]?.choose?.({ game: this, player, selected, resolver: pending.characterAbility });
+    CHARACTER_ABILITIES[pending.characterAbility]?.choose?.({ game: this, player, selected, resolver: pending.characterAbility, pending });
     return true;
   }
 
@@ -1001,6 +1001,7 @@ export class Game {
     this.currentLocation = next; this.sceneChangedThisRound = true;
     this.emit({ type: "scene-change", location: next.catalogId });
     if (sceneChange && this.players) for (const player of this.players) { this.expireStatuses(player, "scene"); this.characterEvent(player, "sceneChange", { location: next.catalogId }); }
+    if (this.players) for (const player of this.players) this.characterEvent(player, "locationReveal", { kind: "location", card: next });
     return true;
   }
 
@@ -1766,7 +1767,6 @@ export class Game {
     if (resolver === "character.ignoreTemporaryAttackBonusesOnceGame") { context.opponentAttackPowerModifier = (context.opponentAttackPowerModifier ?? 0) - Math.max(0, context.attackPowerModifier ?? 0); return true; }
     if (resolver === "character.reduceLargeAttackModifier") { if (Math.abs(context.opponentAttackPowerModifier ?? 0) >= 2) context.opponentAttackPowerModifier -= amount || 1; return true; }
     if (resolver === "character.discardToChangeDeclaredZone") { this.offerChoice({ kind: "structured", playerId: player.id, effectId: effect.id ?? null, resolver, options: zones.map((zone) => ({ id: zone, label: zone })) }); return true; }
-    if (resolver === "character.revealReplacementOnceGame") { this.addStatus(player, { action: "revealReplacement", duration: "game", sourceId: card.instanceId }); this.offerChoice({ kind: "structured", playerId: player.id, effectId: effect.id ?? null, resolver, options: [{ id: "accept", label: "Replace the revealed card" }, { id: "skip", label: "Keep the revealed card" }] }); return true; }
     if (resolver === "character.comboRevealChoice") { const options = [...(this.comboDeck ?? [])].reverse().filter((candidate) => candidate.cardType === "Combo" || candidate.subtype === "Learned Combo").slice(0, 2).map((candidate) => ({ id: candidate.catalogId, label: candidate.name })); this.offerChoice({ kind: "structured", playerId: player.id, effectId: effect.id ?? null, resolver, options: options.length ? options : [{ id: "skip", label: "Skip" }] }); return true; }
     if (resolver === "character.junkDiscardToBottomCycle") { if (context.discardedCard) { this.moveCard(player, context.discardedCard, "deck"); player.deck.unshift(context.discardedCard); this.draw(player, 1); } return true; }
     if (resolver === "character.green.repeatModifiedCardTypeBonus") { if (context.modifiedCardType) add(context.modifiedCardType === "Defense" ? "modifyGuard" : "modifyAttackPower", amount || 1, "nextAttack"); return true; }
@@ -1785,6 +1785,13 @@ export class Game {
     // "You cannot be targeted by a Reversal until the start of your next turn."
     if (resolver === "defense.reversalTargetProtection") { this.addStatus(player, { action: "reversalProtection", duration: "throughNextTurn", sourceId: card.instanceId }); return true; } // DDB-RUL-119
 
+    // Ronin Reroll's ability runs on reveal events (engine/character-abilities.mjs); applied directly, it offers the
+    // same reroll for the current Location, or the newest Market card on its owner's turn.
+    if (resolver === "character.revealReplacementOnceGame") {
+      const card = this.currentLocation ?? this.market.at(-1);
+      if (card) CHARACTER_ABILITIES[resolver].resolve({ game: this, player, event: { kind: this.currentLocation ? "location" : "market", card }, resolver });
+      return true;
+    }
     if (resolver.startsWith("kata.")) {
       if (resolver === "kata.flowGrant") { player.nextAttackFlow = true; return true; }
       if (resolver === "kata.attackModifier") { player.nextAttackPower += Number(params.attackPowerBonus ?? amount ?? 0); this.changeSpeed(player, Number(params.attackSpeedBonus ?? 0)); return true; }
@@ -2425,6 +2432,28 @@ export class Game {
     const next = this.marketDeck.pop();
     if (!next) return;
     this.market.splice(index, 0, next); this.track(next, "offered");
+    for (const player of this.players ?? []) this.characterEvent(player, "marketReveal", { kind: "market", card: next, index });
+  }
+
+  /**
+   * "Discard it and reveal a replacement from the same deck" (a revealed Market card or the current Location).
+   * Returns false when the card is no longer where it was revealed.
+   */
+  replaceRevealedCard(player, reveal) {
+    if (reveal?.kind === "market") {
+      const index = this.market.findIndex((card) => card.instanceId === reveal.cardId);
+      if (index < 0) return false;
+      const [card] = this.market.splice(index, 1);
+      this.marketDiscard.push(card);
+      this.emit({ type: "reveal-replaced", player: player.id, kind: "market", card: card.catalogId });
+      this.refillMarketSlot(index);
+      return true;
+    }
+    if (reveal?.kind === "location" && this.currentLocation?.instanceId === reveal.cardId) {
+      this.emit({ type: "reveal-replaced", player: player.id, kind: "location", card: this.currentLocation.catalogId });
+      return this.revealLocation();
+    }
+    return false;
   }
 
   buy(player, card) {
@@ -2909,9 +2938,6 @@ export class Game {
         if (selected === "counter") player.nextAttackPower += 1;
         else if (selected === "discount") this.addStatus(player, { action: "modifyCost", amount: -1, duration: "nextPurchase", sourceId: pending.effectId });
         else return false;
-      } else if (pending.resolver === "character.revealReplacementOnceGame") {
-        if (!(selected === "accept" || selected === "skip")) return false;
-        if (selected === "accept") this.addStatus(player, { action: "replacementAccepted", duration: "game", sourceId: pending.effectId });
       } else if (pending.resolver === "character.comboRevealChoice") {
         if (selected !== "skip") this.addStatus(player, { action: "comboRevealChoice", value: selected, duration: "turn", sourceId: pending.effectId });
       } else if (pending.choiceKind) return this.resolveStructuredChoiceKind(pending, selected);

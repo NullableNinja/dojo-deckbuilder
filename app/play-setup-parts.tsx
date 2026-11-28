@@ -115,7 +115,7 @@ export function SavedTeams({ team, fighterById, available, onLoad }: { team: str
 }
 
 /** Match settings in a native modal dialog: focus stays inside, Escape closes, and focus returns to the opener. */
-export function SettingsDialog({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
+export function SettingsDialog({ open, onClose, title, children, onReset }: { open: boolean; onClose: () => void; title: string; children: ReactNode; onReset?: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const dialog = ref.current;
@@ -127,7 +127,107 @@ export function SettingsDialog({ open, onClose, title, children }: { open: boole
     <div className="play-settings__sheet">
       <header><span className="play-label">Match settings</span><h2 id="play-settings-title">{title}</h2><button type="button" className="play-settings__close" onClick={onClose} aria-label="Close match settings">×</button></header>
       <div className="play-settings__body">{children}</div>
-      <footer><button type="button" className="button primary" onClick={onClose}>Done</button></footer>
+      <footer><span className="play-settings__saved" aria-live="polite">Changes save automatically</span>{onReset && <button type="button" className="button ghost" onClick={onReset}>Reset to defaults</button>}<button type="button" className="button primary" onClick={onClose}>Done</button></footer>
     </div>
   </dialog>;
+}
+
+/** A fighter you have not unlocked: a silhouette and how to earn it, nothing more. */
+export function MysteryTile({ fighter, hint, onReveal }: { fighter: SetupFighter; hint: string; onReveal: (hint: string) => void }) {
+  return <button type="button" className="play-fighter play-fighter--mystery" aria-label={`Mystery fighter. ${hint}`} onClick={() => onReveal(hint)}>
+    <span className="play-fighter__art"><img src={fighterArt(fighter)} alt="" loading="lazy" decoding="async" draggable={false} /><b aria-hidden="true">?</b></span>
+    <span className="play-fighter__name">???</span>
+    <span className="play-fighter__lock" aria-hidden="true">{hint.replace(/^Unlocks at Clearance Level /, "CL ").replace(/^Complete the (.*) series$/, "$1")}</span>
+  </button>;
+}
+
+/** The fighter's unique ability as its own panel: the thing that makes this fighter play differently. */
+export function SignatureAbility({ fighter }: { fighter: SetupFighter }) {
+  const powers = fighterPowers(fighter.rulesText);
+  return <section className="play-signature" aria-label={`${fighter.name}'s signature ability`}>
+    <header><span className="play-signature__stamp" aria-hidden="true">★</span><span>Signature ability</span>{powers.length > 1 && <small>{powers.length} parts · grows with your Belt</small>}</header>
+    <PowerList fighter={fighter} />
+  </section>;
+}
+
+export type SettingsSummaryRow = { label: string; value: string; on?: boolean };
+
+/** The fight card's settings block: what this match will use, at a glance, and the way into the dialog. */
+export function SettingsSummary({ rows, onOpen }: { rows: SettingsSummaryRow[]; onOpen: () => void }) {
+  return <section className="play-settings-card" aria-label="Match settings">
+    <header><span className="play-settings-card__icon" aria-hidden="true"><i /><i /><i /></span><span>Match settings</span><button type="button" onClick={onOpen} aria-haspopup="dialog">Edit</button></header>
+    <dl>{rows.map((row) => <div key={row.label} className={row.on === false ? "is-off" : row.on ? "is-on" : ""}><dt>{row.label}</dt><dd>{row.value}</dd></div>)}</dl>
+  </section>;
+}
+
+/** An on/off switch (role="switch"), 44px tall with its label. */
+export function Switch({ checked, onChange, label, description, disabled }: { checked: boolean; onChange: (value: boolean) => void; label: string; description?: string; disabled?: boolean }) {
+  return <button type="button" role="switch" aria-checked={checked} className="play-switch" onClick={() => onChange(!checked)} disabled={disabled}>
+    <span className="play-switch__text"><b>{label}</b>{description && <small>{description}</small>}</span>
+    <span className="play-switch__track" aria-hidden="true"><i /></span>
+  </button>;
+}
+
+/** A segmented single choice (radio group with arrow keys). */
+export function Segmented<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: { id: T; label: string; hint?: string }[]; onChange: (value: T) => void }) {
+  const move = (event: KeyboardEvent<HTMLDivElement>) => {
+    const step = event.key === "ArrowRight" || event.key === "ArrowDown" ? 1 : event.key === "ArrowLeft" || event.key === "ArrowUp" ? -1 : 0;
+    if (!step) return;
+    event.preventDefault();
+    const index = options.findIndex((option) => option.id === value);
+    const next = options[(index + step + options.length) % options.length];
+    onChange(next.id);
+    (event.currentTarget.querySelector(`[data-id="${next.id}"]`) as HTMLButtonElement | null)?.focus();
+  };
+  const current = options.find((option) => option.id === value);
+  return <div className="play-segmented-field">
+    <span className="play-field-label" id={`seg-${label.replace(/\W+/g, "-")}`}>{label}</span>
+    <div className="play-segmented" role="radiogroup" aria-labelledby={`seg-${label.replace(/\W+/g, "-")}`} onKeyDown={move}>
+      {options.map((option) => <button type="button" role="radio" aria-checked={option.id === value} tabIndex={option.id === value ? 0 : -1} data-id={option.id} key={option.id} onClick={() => onChange(option.id)}>{option.label}</button>)}
+    </div>
+    {current?.hint && <small className="play-field-hint">{current.hint}</small>}
+  </div>;
+}
+
+/** Choice cards for the opponent's difficulty: the label, its eyebrow and what it means. */
+export function ChoiceCards<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: { id: T; title: string; eyebrow: string; detail: string; badge?: string }[]; onChange: (value: T) => void }) {
+  const move = (event: KeyboardEvent<HTMLDivElement>) => {
+    const step = event.key === "ArrowRight" || event.key === "ArrowDown" ? 1 : event.key === "ArrowLeft" || event.key === "ArrowUp" ? -1 : 0;
+    if (!step) return;
+    event.preventDefault();
+    const index = options.findIndex((option) => option.id === value);
+    const next = options[(index + step + options.length) % options.length];
+    onChange(next.id);
+    (event.currentTarget.querySelector(`[data-id="${next.id}"]`) as HTMLButtonElement | null)?.focus();
+  };
+  return <div className="play-choice-cards" role="radiogroup" aria-label={label} onKeyDown={move}>
+    {options.map((option) => <button type="button" role="radio" aria-checked={option.id === value} tabIndex={option.id === value ? 0 : -1} data-id={option.id} key={option.id} onClick={() => onChange(option.id)}>
+      <span className="play-choice-cards__eyebrow">{option.eyebrow}</span><b>{option.title}</b><small>{option.detail}</small>{option.badge && <em>{option.badge}</em>}
+    </button>)}
+  </div>;
+}
+
+export type SettingsTab = { id: string; label: string; badge?: string | number; content: ReactNode };
+
+/** The dialog's sections as tabs (vertical on wide screens, a scroller on phones), with arrow-key navigation. */
+export function SettingsTabs({ tabs, initial }: { tabs: SettingsTab[]; initial?: string }) {
+  const [active, setActive] = useState(initial ?? tabs[0]?.id);
+  const current = tabs.find((tab) => tab.id === active) ?? tabs[0];
+  const move = (event: KeyboardEvent<HTMLDivElement>) => {
+    const step = event.key === "ArrowDown" || event.key === "ArrowRight" ? 1 : event.key === "ArrowUp" || event.key === "ArrowLeft" ? -1 : 0;
+    if (!step && event.key !== "Home" && event.key !== "End") return;
+    event.preventDefault();
+    const index = tabs.findIndex((tab) => tab.id === current.id);
+    const next = event.key === "Home" ? tabs[0] : event.key === "End" ? tabs[tabs.length - 1] : tabs[(index + step + tabs.length) % tabs.length];
+    setActive(next.id);
+    (event.currentTarget.querySelector(`#play-tab-${next.id}`) as HTMLButtonElement | null)?.focus();
+  };
+  return <div className="play-tabs">
+    <div className="play-tabs__list" role="tablist" aria-orientation="vertical" aria-label="Settings sections" onKeyDown={move}>
+      {tabs.map((tab) => <button type="button" role="tab" id={`play-tab-${tab.id}`} aria-selected={tab.id === current.id} aria-controls={`play-panel-${tab.id}`} tabIndex={tab.id === current.id ? 0 : -1} key={tab.id} onClick={() => setActive(tab.id)}>
+        <span>{tab.label}</span>{tab.badge !== undefined && tab.badge !== 0 && tab.badge !== "" && <em>{tab.badge}</em>}
+      </button>)}
+    </div>
+    <div className="play-tabs__panel" role="tabpanel" id={`play-panel-${current.id}`} aria-labelledby={`play-tab-${current.id}`} tabIndex={0}>{current.content}</div>
+  </div>;
 }

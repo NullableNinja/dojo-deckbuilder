@@ -416,6 +416,27 @@ export const CHARACTER_ABILITIES = Object.freeze({
     resolve: ({ game, player }) => game.drawThenDiscard(player, 1, 1),
   },
 
+  // ---- Reveals ----------------------------------------------------------------------------------
+  // "Once per game, after a Market card or Location is revealed, discard it and reveal a replacement from the
+  // same deck." Offered for Market cards revealed on your own turn and for every Location reveal; it is spent only
+  // when you take it, so declining keeps it for later.
+  "character.revealReplacementOnceGame": {
+    on: ["marketReveal", "locationReveal"], limit: "game",
+    resolve: ({ game, player, event, resolver }) => {
+      if (!event.card || (event.kind === "market" && !game.isActive(player))) return false;
+      const where = event.kind === "market" ? "Market card" : "Location";
+      game.offerCharacterChoice(player, resolver, [{ id: "skip", label: `Keep ${event.card.name}` }, { id: "reroll", label: `Reroll it (once per game)` }], { reveal: { kind: event.kind, cardId: event.card.instanceId }, prompt: `${player.character.name}: the new ${where} is ${event.card.name}. Discard it and reveal a replacement?` });
+      return false;
+    },
+    choose: ({ game, player, selected, resolver, pending }) => {
+      if (selected !== "reroll" || !game.characterAbilityAvailable(player, resolver)) return true;
+      // Spend it first, so the replacement's own reveal does not offer a second reroll.
+      game.markCharacterUsed(player, resolver);
+      game.replaceRevealedCard(player, pending?.reveal);
+      return true;
+    },
+  },
+
   // ---- Speed, Scene, exams, promotion, opposing modifications --------------------------------
   "character.speedChangeCycle": { on: "speedChanged", limit: "round", resolve: ({ game, player }) => game.drawThenDiscard(player, 1, 1) },
   "character.sceneChangeCycle": { on: "sceneChange", limit: "round", resolve: ({ game, player }) => game.drawThenDiscard(player, 1, 1) },
