@@ -6,6 +6,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { poseForMoment, resolveSprite, restingPose, type PoseId, type PoseMoment, type ResolvedSprite } from "./fighter-sprites";
 import type { ArtCard } from "./card-art";
+import "./fighter-sprite.css";
 
 type SpriteGame = { events: { type: string; [key: string]: unknown }[]; winner: number | null; activePlayer: number; phase: string };
 type SpriteSeat = { id: number; hp: number; maxHp: number; focus: number; equipment: unknown[]; played: { subtype?: string; cardType?: string }[]; character: unknown };
@@ -56,5 +57,5 @@ export function FighterSprite({ card, pose, alt, still, fallback, onPose }: { ca
     ref.current.animate([{ scale: "0.08 1" }, { scale: "1.06 1" }, { scale: "1 1" }], { duration: 180, easing: "cubic-bezier(.2, .9, .3, 1.2)" });
   }, [sprite.url, still]);
   useEffect(() => { onPose?.({ ...sprite, wanted: pose }); }, [sprite.url, pose]); // eslint-disable-line react-hooks/exhaustive-deps
-  return <img ref={ref} src={sprite.url ?? fallback} alt={alt} decoding="async" data-pose={sprite.pose ?? "portrait"} data-sprite={sprite.source} />;
+  return <img ref={ref} className={sprite.source === "portrait" ? undefined : "fighter-sprite"} src={sprite.url ?? fallback} alt={alt} decoding="async" data-pose={sprite.pose ?? "portrait"} data-sprite={sprite.source} />;
 }

@@ -1,0 +1,10 @@
+/* Sprites on the mat standee (app/fighter-sprite.tsx). A sprite may be drawn on a wider canvas than the portrait
+   (Auntie Parry and Coupon Carl are square), so its box is wider than the standee and centred: the picture still
+   fits by height ("contain"), so a tall sprite looks exactly as before and a square one keeps its full height,
+   with wide flourishes spilling past the frame instead of shrinking the fighter. Unlayered, like the mat's rules. */
+.playtest-shell.mat-v3 .fighter-panel-art.fighter-card-illustration img.fighter-sprite,
+.playtest-shell.mat-v3 .fighter-panel.is-enemy .fighter-panel-art.fighter-card-illustration img.fighter-sprite {
+  width: 130% !important;
+  max-width: none !important;
+  margin-inline: -15% !important;
+}
