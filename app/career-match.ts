@@ -20,7 +20,8 @@ export function matchReceipt(session: EngineSession): Omit<MatchReceipt, "day" |
     matchId: matchIdFor(setup),
     mode: setup.mode,
     // A table with a card pool is a career table; without one it is Open Dojo (earns nothing).
-    table: setup.table?.cardPool ? "vs-bots" : "open-dojo",
+    // The Daily Bout is played with the full catalog so it is the same for everyone, and still pays.
+    table: setup.table?.cardPool || setup.event?.kind === "daily" ? "vs-bots" : "open-dojo",
     result: won ? "win" : "loss",
     rounds: game.round,
     difficulty: setup.difficulty,

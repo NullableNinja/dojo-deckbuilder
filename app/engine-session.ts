@@ -50,6 +50,8 @@ export type SessionSetup = {
   variant?: "arena";
   /** Fighter cards that are not in the catalog (the Test Arena's Dummy), by catalog ID. */
   characterCards?: EngineCard[];
+  /** A special match (the Daily Bout, Orientation Day, a puzzle, a Case File, a Field Test bout). The engine never reads it. */
+  event?: { kind: string; id?: string; day?: number };
 };
 /** `cardPool`: the Catalog IDs this table plays with (the seated players' collections); null is the full catalog. */
 /** `experiments`: optional v1.7 test packages (engine/experiments.mjs); left out when none are on. */

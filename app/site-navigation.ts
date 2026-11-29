@@ -88,6 +88,16 @@ const SITE_NAVIGATION_ITEMS: SiteNavigationItem[] = [
     order: 55,
   },
   {
+    page: "daily",
+    label: "Daily Bout",
+    shortLabel: "Daily",
+    description: "One seeded fight a day, the same for everyone.",
+    desktop: false,
+    mobileMenu: true,
+    mobileBottom: false,
+    order: 57,
+  },
+  {
     page: "rulings",
     label: "Rulings & Variants",
     shortLabel: "Rulings",

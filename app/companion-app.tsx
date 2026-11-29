@@ -32,6 +32,8 @@ import SearchPage from "./search-page";
 import DesignLab from "./design-lab";
 import SettingsPage from "./settings-page";
 import CollectionPage from "./collection-page";
+import { boutPair, dailyNumber } from "./daily-bout";
+import { launchDailyBout } from "./daily-launch";
 import { DailyClaim } from "./daily-claim";
 import { CareerBand, CareerPanel, CareerRing, useCareerSummary } from "./career-ui";
 import { ModeCard, modeMetaFor } from "./mode-card";
@@ -43,6 +45,7 @@ import { AVATAR_OPTIONS, applyThemeToDocument, readInitialTheme, readUserPrefere
 // The game client is the largest chunk; load it only when someone opens the mat.
 const PlaytestView = lazyWithRetry(() => import("./playtest"));
 const TestArena = lazyWithRetry(() => import("./test-arena"));
+const DailyBoutPage = lazyWithRetry(() => import("./daily-bout-ui"));
 const MatLoading = () => <div className="mat-loading" role="status"><b>Unfolding the mat…</b><span>Filing your fighter paperwork.</span></div>;
 
 const characterCardModules = import.meta.glob<string>("./assets/cards/characters/*.webp", {
@@ -216,6 +219,7 @@ const VIEW_LABELS: Record<SitePage, string> = {
   collection: "Collection",
   arena: "Test Arena",
   search: "Search",
+  daily: "Daily Bout",
 };
 const CARD_IMAGE_URLS: Record<string, string> = {
   ...CHARACTER_CARD_URLS,
@@ -342,12 +346,8 @@ const HOME_FIGHTERS: HomeFighter[] = cardData.cards
   .filter((card) => card.cardType === "Character")
   .flatMap((card) => { const art = FIGHTER_CUTOUTS[fighterSlug(card.name)]; return art ? [{ card, art }] : []; });
 const PRINTED_CARDS = cardData.cards.filter((card) => hasCardArt(card) && isFeaturable(card));
-const boutFor = (seed: number): [number, number] => {
-  const total = HOME_FIGHTERS.length;
-  const left = ((seed * 7919) % total + total) % total;
-  const right = (left + 1 + ((seed * 104_729) % (total - 1) + (total - 1)) % (total - 1)) % total;
-  return [left, right];
-};
+// Today's pairing is the Daily Bout (app/daily-bout.ts); a shuffled pairing is an exhibition.
+const boutFor = (seed: number): [number, number] => boutPair(seed, HOME_FIGHTERS.length);
 const fighterStat = (card: CardEntry, key: string) => card.stats?.[key] ?? "—";
 
 function FighterStandee({ fighter, side }: { fighter: HomeFighter; side: "left" | "right" }) {
@@ -393,8 +393,9 @@ function HomeView({ goTo, displayName, avatar }: { goTo: (view: ViewId) => void;
         <FighterStandee fighter={HOME_FIGHTERS[right]} side="right" />
       </div>
       <div className="bout-actions shell">
-        <button type="button" className="bout-fight" onClick={() => goTo("playtest")}>Fight now <span aria-hidden="true">→</span></button>
+        <button type="button" className="bout-fight" onClick={() => daily ? launchDailyBout() : goTo("playtest")}>{daily ? "Fight the Daily Bout" : "Fight now"} <span aria-hidden="true">→</span></button>
         <button type="button" className="bout-shuffle" onClick={() => setBoutSeed((seed) => seed + 1)}><span aria-hidden="true">↻</span> Shuffle the bout</button>
+        {daily && <button type="button" className="bout-daily-link" onClick={() => navigate({ page: "daily" })}>Daily #{dailyNumber(dayNumber())} · streaks and receipts</button>}
         <p className="bout-note">{HOME_FIGHTERS.length} fighters on file · {cardData.total} cards · 4 formats · one very tired clipboard</p>
       </div>
       <p className="sr-only" aria-live="polite">{HOME_FIGHTERS[left].card.name} versus {HOME_FIGHTERS[right].card.name}</p>
@@ -920,7 +921,7 @@ export default function CompanionApp() {
       {globalResults.length > 0 ? renderGlobalResults("global-results", "dojo-global-results") : <div className="search-palette-empty">{globalSearch.trim().length >= 2 ? <p>No matching filing number. Try a shorter search.</p> : <><span>Try a filing</span><div>{["Basic Jab", "Tempo", "Combo", "Belt", "Reaction"].map((hint) => <button type="button" key={hint} onClick={() => { setGlobalSearch(hint); searchInputRef.current?.focus(); }}>{hint}</button>)}</div></>}</div>}
       <footer className="search-palette-foot" aria-hidden="true"><span><kbd>↑</kbd><kbd>↓</kbd> choose</span><span><kbd>Enter</kbd> open</span><span><kbd>Esc</kbd> close</span></footer>
     </div></div>}
-    <div key={routeKey} className="view-stage">{route.page === "home" && <HomeView goTo={goTo} displayName={displayName} avatar={avatar} />}{route.page === "playtest" && <Suspense fallback={<MatLoading />}><PlaytestView goTo={goTo} /></Suspense>}{route.page === "quickstart" && <QuickStartView goTo={goTo} />}{route.page === "story" && <StoryView goTo={goTo} />}{route.page === "rules" && <RulesReader initialChapterId={route.chapterId ?? ""} initialSectionId={route.sectionId ?? ""} headerArt={headerRulesUrl} />}{route.page === "cards" && <CardLibrary cardId={route.cardId} headerArt={headerCardsUrl} imageUrlFor={cardImageUrl} hasArt={hasCardArt} />}{route.page === "collection" && <CollectionPage />}{route.page === "arena" && internalLabAvailable && <Suspense fallback={<MatLoading />}><TestArena /></Suspense>}{route.page === "arena" && !internalLabAvailable && <HomeView goTo={goTo} displayName={displayName} avatar={avatar} />}{route.page === "rulings" && <RulingsView initialTab={route.tab ?? "official"} initialQuery={route.query ?? ""} />}{route.page === "glossary" && <GlossaryPage initialQuery={route.term ?? ""} headerArt={headerGlossaryUrl} />}{route.page === "lab" && internalLabAvailable && <DesignLab theme={theme} onToggleTheme={toggleTheme} onToast={pushToast} />}{route.page === "lab" && !internalLabAvailable && <HomeView goTo={goTo} displayName={displayName} avatar={avatar} />}{route.page === "settings" && <SettingsPage theme={theme} accent={accent} displayName={displayName} avatar={avatar} presentationPreferences={presentationPreferences} onPresentationPreferencesChange={changePresentationPreferences} onToggleTheme={toggleTheme} onAccentChange={(next) => { setAccent(next); pushToast({ kind: "stamp", eyebrow: "Personal settings", title: `${next.toLocaleUpperCase()} accent filed`, message: "The whole website has received the memo.", duration: 2800 }); }} onNameChange={(next) => setDisplayName(next)} onAvatarChange={(next) => { setAvatar(next); pushToast({ kind: "stamp", eyebrow: "Personal settings", title: "Avatar filed", message: "The new field agent has been cleared for the dojo.", duration: 2800 }); }} onToast={pushToast} />}{route.page === "search" && <SearchPage query={route.query ?? ""} />}</div>
+    <div key={routeKey} className="view-stage">{route.page === "home" && <HomeView goTo={goTo} displayName={displayName} avatar={avatar} />}{route.page === "playtest" && <Suspense fallback={<MatLoading />}><PlaytestView goTo={goTo} /></Suspense>}{route.page === "quickstart" && <QuickStartView goTo={goTo} />}{route.page === "story" && <StoryView goTo={goTo} />}{route.page === "rules" && <RulesReader initialChapterId={route.chapterId ?? ""} initialSectionId={route.sectionId ?? ""} headerArt={headerRulesUrl} />}{route.page === "cards" && <CardLibrary cardId={route.cardId} headerArt={headerCardsUrl} imageUrlFor={cardImageUrl} hasArt={hasCardArt} />}{route.page === "collection" && <CollectionPage />}{route.page === "daily" && <Suspense fallback={<MatLoading />}><DailyBoutPage /></Suspense>}{route.page === "arena" && internalLabAvailable && <Suspense fallback={<MatLoading />}><TestArena /></Suspense>}{route.page === "arena" && !internalLabAvailable && <HomeView goTo={goTo} displayName={displayName} avatar={avatar} />}{route.page === "rulings" && <RulingsView initialTab={route.tab ?? "official"} initialQuery={route.query ?? ""} />}{route.page === "glossary" && <GlossaryPage initialQuery={route.term ?? ""} headerArt={headerGlossaryUrl} />}{route.page === "lab" && internalLabAvailable && <DesignLab theme={theme} onToggleTheme={toggleTheme} onToast={pushToast} />}{route.page === "lab" && !internalLabAvailable && <HomeView goTo={goTo} displayName={displayName} avatar={avatar} />}{route.page === "settings" && <SettingsPage theme={theme} accent={accent} displayName={displayName} avatar={avatar} presentationPreferences={presentationPreferences} onPresentationPreferencesChange={changePresentationPreferences} onToggleTheme={toggleTheme} onAccentChange={(next) => { setAccent(next); pushToast({ kind: "stamp", eyebrow: "Personal settings", title: `${next.toLocaleUpperCase()} accent filed`, message: "The whole website has received the memo.", duration: 2800 }); }} onNameChange={(next) => setDisplayName(next)} onAvatarChange={(next) => { setAvatar(next); pushToast({ kind: "stamp", eyebrow: "Personal settings", title: "Avatar filed", message: "The new field agent has been cleared for the dojo.", duration: 2800 }); }} onToast={pushToast} />}{route.page === "search" && <SearchPage query={route.query ?? ""} />}</div>
     <nav className="thumb-bar" aria-label="Quick navigation">{MOBILE_BOTTOM_NAVIGATION.map((item) => { const active = navigationItemIsActive(item, route); return <button type="button" key={item.page} className={`thumb-bar-item${item.page === "playtest" ? " is-play" : ""}${active ? " is-active" : ""}`} aria-current={active ? "page" : undefined} onClick={() => goTo(item.page)}><span aria-hidden="true">{item.mobileBottomIcon}</span><b>{item.shortLabel}</b></button>; })}</nav>
     <footer className="site-footer"><div className="shell footer-inner"><div className="brand footer-brand"><BrandMark /><span><b>DOJO</b><em>PAPER-FU // DECKBUILDER</em></span></div><p>Build your deck. Earn your belt. File the incident.</p><span>Filed with the Department. Probably correctly.</span></div></footer>
     {scrollProgress > .2 && <button className="back-to-top" onClick={() => window.scrollTo({ top: 0, behavior: paperScrollBehavior() })} aria-label="Back to top"><span aria-hidden="true">↑</span><b>Top</b></button>}

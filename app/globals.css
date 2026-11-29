@@ -2232,6 +2232,8 @@
   .bout-shuffle:hover { color: #fffaf0; background: var(--pf-stage); }
   .bout-shuffle span { font-size: 20px; }
   .bout-note { flex-basis: 100%; margin: 4px 0 0; color: #17263a; font-family: var(--pf-mono); font-size: 11px; letter-spacing: .06em; text-align: center; text-transform: uppercase; }
+  .bout-daily-link { flex-basis: 100%; min-height: 44px; border: 0; padding: 0 6px; color: #17263a; background: none; font: 700 12px/1 var(--pf-mono); letter-spacing: .08em; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; text-transform: uppercase; cursor: pointer; }
+  .bout-daily-link:focus-visible { outline: 3px solid var(--pf-stage); outline-offset: 2px; }
   .bout-fight:focus-visible, .bout-shuffle:focus-visible { outline: 3px solid var(--pf-stage); outline-offset: 4px; }
 
   /* Shared block heading: a numbered folder tab and a big title. */
