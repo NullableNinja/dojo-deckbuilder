@@ -1,0 +1,52 @@
+/* Personnel Files: a cabinet of manila folders and an open file. Manila and ink tokens in both themes. */
+@layer components {
+  .personnel-page { display: grid; gap: 22px; padding-block: 28px 56px; color: var(--pf-ink); }
+  .personnel-cabinet { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px 12px; margin: 0; padding: 0; list-style: none; }
+  .personnel-folder { position: relative; width: 100%; min-height: 200px; display: grid; justify-items: center; align-content: start; gap: 6px; padding: 26px 10px 12px; border: 1.5px solid color-mix(in srgb, var(--pf-manila-ink) 40%, transparent); border-radius: 3px 8px 4px 4px; color: var(--pf-manila-ink); background: var(--pf-manila); box-shadow: 3px 4px 0 color-mix(in srgb, var(--pf-manila-deep) 80%, transparent); cursor: pointer; }
+  .personnel-folder:hover, .personnel-folder.is-open { transform: translateY(-3px); box-shadow: 4px 7px 0 var(--pf-manila-deep); }
+  .personnel-folder:focus-visible { outline: 3px solid var(--pf-brass); outline-offset: 3px; }
+  .personnel-folder-tab { position: absolute; top: -14px; left: 10px; max-width: calc(100% - 20px); overflow: hidden; padding: 4px 10px; border: 1.5px solid color-mix(in srgb, var(--pf-manila-ink) 40%, transparent); border-bottom: 0; border-radius: 6px 6px 0 0; background: var(--pf-manila); font: 700 11px/1.2 var(--pf-label); letter-spacing: .04em; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap; }
+  .personnel-folder img { width: 100%; height: 110px; object-fit: contain; }
+  .personnel-folder.is-empty img { filter: grayscale(1) contrast(.8); opacity: .55; }
+  .personnel-folder-line { font: 700 13px/1.2 var(--pf-mono); }
+  .personnel-folder.is-empty .personnel-folder-line { font-size: 11px; opacity: .75; }
+  .personnel-seals { display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; }
+  .personnel-seals li { display: grid; place-items: center; width: 22px; height: 22px; border: 2px dashed color-mix(in srgb, var(--pf-manila-ink) 45%, transparent); border-radius: 50%; font-size: 12px; }
+  .personnel-seals li.is-earned { border-style: solid; color: #17263a; }
+  .personnel-seals li.is-bronze.is-earned { background: #d08b52; }
+  .personnel-seals li.is-silver.is-earned { background: #cfd6de; }
+  .personnel-seals li.is-gold.is-earned { background: #f0c64a; }
+
+  .personnel-file { position: relative; padding: 28px 24px 22px; border: 1.5px solid color-mix(in srgb, var(--pf-manila-ink) 40%, transparent); border-radius: 4px 10px 4px 4px; color: var(--pf-manila-ink); background: var(--pf-manila); box-shadow: 6px 7px 0 var(--pf-manila-deep); }
+  .personnel-tab { position: absolute; top: -16px; left: 18px; padding: 5px 12px; border-radius: 6px 6px 0 0; background: var(--pf-manila); font: 700 11px/1 var(--pf-mono); letter-spacing: .08em; }
+  .personnel-file .modal-close { position: absolute; top: 10px; right: 10px; }
+  .personnel-file-grid { display: grid; grid-template-columns: minmax(180px, 280px) minmax(0, 1fr); gap: 24px; }
+  .personnel-file figure { display: grid; gap: 8px; margin: 0; justify-items: center; }
+  .personnel-file figure img { width: 100%; max-height: 340px; object-fit: contain; }
+  .personnel-file figcaption { padding: 4px 10px; border: 2px solid currentColor; font: 700 12px/1.2 var(--pf-label); text-align: center; text-transform: uppercase; }
+  .personnel-file .eyebrow { color: inherit; opacity: .8; }
+  .personnel-file h2 { margin: 2px 0 6px; font: 400 clamp(30px, 4vw, 44px)/1 var(--pf-display); text-transform: uppercase; }
+  .personnel-file h3 { margin: 16px 0 6px; font: 700 13px/1.2 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; }
+  .personnel-flavor { margin: 0; font-style: italic; }
+  .personnel-stats { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
+  .personnel-stats div { min-width: 92px; padding: 6px 10px; border-left: 4px solid currentColor; background: color-mix(in srgb, var(--pf-surface-raised) 55%, transparent); }
+  .personnel-stats dt { font: 700 10px/1.2 var(--pf-mono); text-transform: uppercase; opacity: .8; }
+  .personnel-stats dd { margin: 2px 0 0; font: 400 26px/1 var(--pf-display); }
+  .personnel-seal-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+  .personnel-seal-list li { display: grid; grid-template-columns: 110px minmax(0, 1fr) 120px; gap: 10px; align-items: center; }
+  .personnel-seal-list span { font-size: 13px; }
+  .personnel-seal-list i { height: 10px; overflow: hidden; border: 1.5px solid currentColor; border-radius: 2px; }
+  .personnel-seal-list em { display: block; height: 100%; background: currentColor; }
+  .personnel-seal-list li.is-earned b::after { content: " ★"; }
+  .personnel-favourites { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; padding: 0; list-style: none; }
+  .personnel-favourites button { display: grid; gap: 4px; width: 112px; min-height: 44px; padding: 6px; border: 1.5px solid currentColor; border-radius: 4px; color: inherit; background: transparent; text-align: center; cursor: pointer; }
+  .personnel-favourites img { width: 100%; aspect-ratio: 5 / 7; object-fit: cover; border-radius: 3px; }
+  .personnel-favourites span { font: 700 12px/1.2 var(--pf-sans); }
+  .personnel-favourites small { opacity: .8; }
+  .personnel-powers { margin: 0; padding-left: 18px; line-height: 1.45; }
+  .personnel-quote { margin: 0; padding: 8px 12px; border-left: 4px solid var(--pf-action); background: color-mix(in srgb, var(--pf-surface-raised) 55%, transparent); font-weight: 700; }
+  .personnel-rival { margin: 8px 0 0; }
+  .personnel-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 18px; }
+  .personnel-actions .button { min-height: 44px; }
+  @media (max-width: 760px) { .personnel-file-grid { grid-template-columns: 1fr; } .personnel-seal-list li { grid-template-columns: 1fr; } }
+}

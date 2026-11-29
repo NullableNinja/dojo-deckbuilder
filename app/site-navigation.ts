@@ -98,6 +98,16 @@ const SITE_NAVIGATION_ITEMS: SiteNavigationItem[] = [
     order: 57,
   },
   {
+    page: "personnel",
+    label: "Personnel Files",
+    shortLabel: "Files",
+    description: "Every fighter's record, seals and favourite cards.",
+    desktop: false,
+    mobileMenu: true,
+    mobileBottom: false,
+    order: 55.5,
+  },
+  {
     page: "kata",
     label: "Kata Problems",
     shortLabel: "Puzzles",

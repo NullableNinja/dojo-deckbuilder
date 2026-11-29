@@ -1,8 +1,5 @@
 /* Kata Problems: the list (#kata), the goal strip over the puzzle mat, and the solved / not-yet sheet. */
 .kata-page { display: grid; gap: 22px; padding-block: 28px 56px; color: var(--pf-ink); }
-.kata-tally { display: grid; justify-items: center; padding: 10px 18px; border: 3px double var(--pf-brass); }
-.kata-tally b { font: 400 44px/1 var(--pf-display); }
-.kata-tally span { color: var(--pf-ink-soft); font: 700 11px/1.2 var(--pf-mono); text-transform: uppercase; }
 .kata-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
 .kata-list button { position: relative; width: 100%; height: 100%; min-height: 170px; display: grid; align-content: start; gap: 6px; padding: 16px 18px; border: 1.5px solid var(--pf-line-strong); border-top: 6px solid var(--pf-blue); border-radius: 4px; color: var(--pf-ink); background: var(--pf-surface-raised); box-shadow: var(--pf-shadow-paper); text-align: left; cursor: pointer; }
 .kata-list button:hover { border-color: var(--pf-action); }

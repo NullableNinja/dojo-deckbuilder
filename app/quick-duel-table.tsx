@@ -24,6 +24,8 @@ import { DailyReceipt } from "./daily-bout-ui";
 import type { FriendMeta } from "./friend-duel";
 import { FaceOff } from "./face-off";
 import { KoComic, koStory } from "./ko-comic";
+import { recordPersonnel } from "./personnel";
+import { matchIdFor } from "./career";
 import { voiceLine } from "./fighter-voices";
 import { orientationFacts } from "./orientation";
 import { commentaryFor, type CommentaryLine } from "./commentary";
@@ -167,6 +169,11 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
   const [facingOff, setFacingOff] = useState(() => game.players.length === 2 && session.decisions.length === 0 && game.round === 1 && game.winner === null);
   // The finished match as setup + decisions, taken once, for the Incident Report and the replay archive.
   const finished = useMemo(() => game.winner !== null ? session.save() : null, [game.winner !== null]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Personnel Files: every finished match against the computer is filed under the fighter you played.
+  useEffect(() => {
+    if (!finished || friendly || session.setup.position || session.setup.humanSeats.length !== 1) return;
+    recordPersonnel({ id: `${matchIdFor(session.setup)}:${finished.decisions.length}`, saved: finished, events: game.events, winner: game.winner, rounds: game.round, seat: HUMAN, at: new Date().toISOString() });
+  }, [finished]); // eslint-disable-line react-hooks/exhaustive-deps
   const commentaryOn = commentaryEnabled.use();
   const [commentary, setCommentary] = useState<CommentaryLine[]>([]);
 
