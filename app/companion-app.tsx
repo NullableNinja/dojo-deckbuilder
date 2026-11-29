@@ -34,6 +34,7 @@ import SettingsPage from "./settings-page";
 import CollectionPage from "./collection-page";
 import { boutPair, dailyNumber } from "./daily-bout";
 import { launchDailyBout } from "./daily-launch";
+import { BulletinBoard } from "./bulletin-board";
 import { launchOrientation, orientationStatus, skipOrientation } from "./orientation-launch";
 import { DailyClaim } from "./daily-claim";
 import { CareerBand, CareerPanel, CareerRing, useCareerSummary } from "./career-ui";
@@ -414,6 +415,8 @@ function HomeView({ goTo, displayName, avatar }: { goTo: (view: ViewId) => void;
       <div><span className="eyebrow">First day at the Department?</span><h2 id="orientation-band-title">Orientation Day: learn by fighting.</h2><p>A guided first match against the Crash Test Dummy. The Orientation Officer explains each part of the round the moment you need it. About ten minutes, and it pays Merit.</p></div>
       <div className="orientation-band-actions"><button type="button" className="button primary" onClick={launchOrientation}>Start Orientation Day</button><button type="button" className="button ghost" onClick={() => { setOriented(true); skipOrientation(); }}>I know the drill</button></div>
     </section>}
+
+    <BulletinBoard />
 
     {/* 2. Formats. */}
     <section className="shell home-block" aria-labelledby="formats-title">
