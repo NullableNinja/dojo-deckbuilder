@@ -23,6 +23,7 @@ import { foleyCuesFor } from "./foley-cues";
 import { DailyReceipt } from "./daily-bout-ui";
 import type { FriendMeta } from "./friend-duel";
 import { FaceOff } from "./face-off";
+import { KoComic, koStory } from "./ko-comic";
 import { voiceLine } from "./fighter-voices";
 import { orientationFacts } from "./orientation";
 import { commentaryFor, type CommentaryLine } from "./commentary";
@@ -159,6 +160,10 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
   const reducedMotion = cardMotionDisabled(motion);
   const sound = useFoleySettings();
   // The Face-off plays once, before the first bell of a new two-fighter match (not on a resumed save).
+  // The K.O. Comic Strip plays once when a match ends on a knockout, before the result and payroll.
+  const story = useMemo(() => game.winner !== null ? koStory(game) : null, [game.winner !== null]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [comicDone, setComicDone] = useState(false);
+  const comicOpen = Boolean(story) && !comicDone && !resultless;
   const [facingOff, setFacingOff] = useState(() => game.players.length === 2 && session.decisions.length === 0 && game.round === 1 && game.winner === null);
   // The finished match as setup + decisions, taken once, for the Incident Report and the replay archive.
   const finished = useMemo(() => game.winner !== null ? session.save() : null, [game.winner !== null]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -336,9 +341,10 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
       <HudFighter seat={computer} side="ai" title={computer.isBoss ? bossTitle(game) : opponentTitle ?? "COMPUTER"} kicker={opponentTitle ? "OPPONENT" : undefined} />
     </header>
 
-    {over && !resultless && <ResultCertificate game={game} friendly={friendly} report={finished && game.players.length === 2 ? <><IncidentReportPanel saved={finished} labels={game.players.map((seat) => seat.character.name)} />{!friendly && !session.setup.position && <SenseiReviewPanel saved={finished} />}</> : null} addendum={session.setup.event?.kind === "daily" ? <DailyReceipt game={game} setup={session.setup} /> : orienting ? <OrientationDiploma won={game.winner === HUMAN} /> : null} payroll={<button type="button" className="button ghost result-payroll-reopen" onClick={() => setPayrollOpen(true)}>View this match's payroll</button>} onRematch={onRematch} onExit={onExit} />}
+    {comicOpen && story && <KoComic game={game} story={story} still={reducedMotion} onDone={() => setComicDone(true)} />}
+    {over && !resultless && !comicOpen && <ResultCertificate game={game} friendly={friendly} report={finished && game.players.length === 2 ? <><IncidentReportPanel saved={finished} labels={game.players.map((seat) => seat.character.name)} />{!friendly && !session.setup.position && <SenseiReviewPanel saved={finished} />}</> : null} addendum={session.setup.event?.kind === "daily" ? <DailyReceipt game={game} setup={session.setup} /> : orienting ? <OrientationDiploma won={game.winner === HUMAN} /> : null} payroll={<button type="button" className="button ghost result-payroll-reopen" onClick={() => setPayrollOpen(true)}>View this match's payroll</button>} onRematch={onRematch} onExit={onExit} />}
     {loadoutSeat !== null && <LoadoutPanel game={game} seat={game.players[loadoutSeat]} title={loadoutSeat === HUMAN ? "You" : "Opponent"} onInspect={(card) => { setLoadoutSeat(null); setInspected(card as MatCard); }} onClose={() => setLoadoutSeat(null)} />}
-    {over && !friendly && !resultless && <PayrollDialog open={payrollOpen} onClose={() => setPayrollOpen(false)} delay={reducedMotion ? 300 : 1900}><PayrollSlip session={session} motion={motion} startDelay={500} /></PayrollDialog>}
+    {over && !friendly && !resultless && !comicOpen && <PayrollDialog open={payrollOpen} onClose={() => setPayrollOpen(false)} delay={reducedMotion ? 300 : 1900}><PayrollSlip session={session} motion={motion} startDelay={500} /></PayrollDialog>}
 
     <section className="playtest-arena">
       <div className="mat-stage" aria-hidden="true">{currentLocation && artistUrl(currentLocation) && <img src={artistUrl(currentLocation)} alt="" decoding="async" />}<span className="mat-stage-burst" /><span className="mat-stage-curtain mat-stage-curtain--left" /><span className="mat-stage-curtain mat-stage-curtain--right" /><span className="mat-stage-floor" /></div>
