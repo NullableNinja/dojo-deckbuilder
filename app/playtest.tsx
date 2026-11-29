@@ -62,6 +62,7 @@ import { economy, playableBosses, playableCharacters } from "./career";
 import { useCareer } from "./use-career";
 import { SetupPayroll } from "./career-ui";
 import { ExperimentPanel } from "./experiment-panel";
+import { VictoryTape } from "./victory-tape";
 import { ChoiceCards, FighterStats, FighterTile, ModeSwitcher, MysteryTile, RandomButton, SavedTeams, Segmented, SettingsDialog, SettingsSummary, SettingsTabs, SignatureAbility, Switch, fighterArt } from "./play-setup-parts";
 import { experimentsOnCount, experimentsTableOption, loadExperimentSettings, saveExperimentSettings, visualOn, type ExperimentSettings } from "./experiment-settings";
 
@@ -5199,7 +5200,7 @@ export default function PlaytestView({ goTo }: { goTo: (view: "rules" | "cards" 
       </div>
     </header>
     {match.winner && <section className={`match-result paper-stack ${match.winner === "player" ? "is-victory" : "is-defeat"}`}>
-      {match.winner === "player" && <div className="victory-confetti" aria-hidden="true">{Array.from({ length: 44 }, (_, index) => <i className={`confetti-bit confetti-bit--${["action", "brass", "guard", "violet", "blue", "paper"][index % 6]}`} style={{ left: `${(index * 37) % 100}%`, animationDelay: `${(index % 11) * .09}s`, animationDuration: `${2.35 + (index % 7) * .18}s`, "--confetti-drift": `${((index % 9) - 4) * 12}px` } as CSSProperties} key={index} />)}</div>}
+      {match.winner === "player" && <VictoryTape />}
       <div className="ko-slam" aria-hidden="true"><b>K.O.!</b><span>{match.winner === "player" ? "Opponent filed under defeated" : "You have been filed under defeated"}</span></div>
       <div className="victory-certificate">
         <div className="victory-stamp"><span>{match.winner === "player" ? "VICTORY" : "CLOSED"}</span><b>{match.winner === "player" ? "CERTIFIED" : "FIELD TEST"}</b></div>

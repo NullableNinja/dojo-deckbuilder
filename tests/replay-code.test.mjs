@@ -60,6 +60,19 @@ test("the Incident Report samples every round and names the biggest hit", () => 
   assert.equal(report.biggestHit?.damage ?? 0, Math.max(0, ...hits));
 });
 
+test("the Incident Report's breakdowns add up to the damage dealt", () => {
+  const session = playOut(31);
+  const report = incidentReport(session.save());
+  for (const seat of [0, 1]) {
+    const dealt = report.totals[seat].dealt;
+    assert.equal(report.damageByRound.reduce((sum, round) => sum + round.dealt[seat], 0), dealt, `seat ${seat}: rounds add up`);
+    assert.equal(report.zones.reduce((sum, zone) => sum + zone.hits[seat], 0) <= report.totals[seat].hits, true, "zone hits never exceed hits");
+  }
+  assert.equal(report.damageByRound.length, session.game.round, "one bar per round, quiet rounds included");
+  assert.equal(report.cardDamage.reduce((sum, entry) => sum + entry.damage, 0), report.totals[0].dealt, "your cards add up to your damage");
+  assert.deepEqual(report.cardDamage[0], report.mvp ?? undefined);
+});
+
 test("the turning point is when the winner took the lead for good", () => {
   const timeline = [{ round: 0, hp: [25, 25] }, { round: 1, hp: [20, 25] }, { round: 2, hp: [14, 22] }, { round: 3, hp: [12, 10] }, { round: 4, hp: [9, 0] }];
   assert.deepEqual(turningPoint(timeline, 0, 0), { round: 3, kind: "comeback" });

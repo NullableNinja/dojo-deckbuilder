@@ -14,6 +14,7 @@ import cardPlaceholderUrl from "./assets/art/card-placeholder-v2.webp";
 import { PayrollDialog, PayrollSlip } from "./career-payroll";
 import { LoadoutPanel } from "./loadout-panel";
 import { HitFeedback, type Impact } from "./hit-feedback";
+import { StampBurst, VictoryTape } from "./victory-tape";
 import { FighterSprite, useFighterPose, type LivePose } from "./fighter-sprite";
 import type { PoseId } from "./fighter-sprites";
 import { comboRequirementText } from "./combo-engine.ts";
@@ -122,6 +123,8 @@ export default function QuickDuelMat({ start, startKey, rulesVersion, table, dif
  */
 const SeatContext = createContext({ me: 0, them: 1 });
 const useSeats = () => useContext(SeatContext);
+/** How long the mat holds a promotion (the BELT UP! moment) before the Ascend desk returns. */
+const PROMOTION_CEREMONY_MS = 1900;
 const IMPACT_WORDS = [
   { min: 7, scale: 1.55, words: ["HIYAH!!", "KA-BLAM!", "OVERTIME!"] },
   { min: 5, scale: 1.32, words: ["WHAM!", "KRAK!", "STAMPED!"] },
@@ -200,6 +203,19 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
 
   const afterMove = () => { onSave(session); rerender(); };
   const act = (action: EngineAction) => { if (session.act(action)) { setSelectedId(null); afterMove(); } };
+  // A promotion is a moment: the desk steps aside so the mat's promotion (and the fighter's Belt Up pose) is seen,
+  // then the desk returns on the Market so the rest of Ascend (and any Focus the Belt granted) is still spent.
+  const ceremony = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(ceremony.current), []);
+  const deskAct = (action: EngineAction) => {
+    act(action);
+    if (action.type !== "promote") return;
+    setDeskView(null);
+    window.clearTimeout(ceremony.current);
+    ceremony.current = window.setTimeout(() => {
+      if (game.phase === "Ascend" && game.activePlayer === HUMAN && game.winner === null) setDeskView((current) => current ?? "market");
+    }, reducedMotion ? 400 : PROMOTION_CEREMONY_MS);
+  };
   const choose = (optionId: string) => { if (session.choose(optionId)) { setSelectedId(null); afterMove(); } };
 
   // The computer seat (and automatic Honor) moves one visible beat at a time.
@@ -224,7 +240,8 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
   // The Ascend desk opens on its own when the player's Ascend begins.
   useEffect(() => {
     // Open on the Belt step when a promotion is already available, otherwise on the Market.
-    if (phase === "player-ascend" && game.phase === "Ascend") setDeskView((current) => current ?? (game.canPromote(game.players[HUMAN]) ? "belt" : "market"));
+    // Always open on the Market (step 1): a ready promotion shows as a banner there, so shopping is never skipped.
+    if (phase === "player-ascend" && game.phase === "Ascend") setDeskView((current) => current ?? "market");
     if (phase !== "player-ascend") setDeskView(null);
   }, [phase, game.phase]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -242,7 +259,7 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
     if (!next) return;
     const id = ++vfxSerial.current;
     setVfx({ id, ...next });
-    const timer = window.setTimeout(() => setVfx((current) => current?.id === id ? null : current), next.promotion ? 1700 : 1100);
+    const timer = window.setTimeout(() => setVfx((current) => current?.id === id ? null : current), next.promotion ? PROMOTION_CEREMONY_MS : 1100);
     return () => window.clearTimeout(timer);
   }, [tick]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -380,7 +397,7 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
       <span className="qd-mat-rules">Rules {game.definition.rulesVersion} · engine</span>
     </footer>
 
-    {deskView && <AscendDesk game={game} view={deskView} legal={legal} note={lesson ? <OrientationCoach key={lesson.id} inline lesson={lesson} progress={orientation.progress} onDismiss={() => orientation.dismiss(lesson.id)} onSkip={orientation.skip} /> : null} onView={setDeskView} onAct={act} onInspect={setInspected} onClose={() => setDeskView(null)} onFinish={pass && phase === "player-ascend" ? () => act(pass) : null} />}
+    {deskView && <AscendDesk game={game} view={deskView} legal={legal} note={lesson ? <OrientationCoach key={lesson.id} inline lesson={lesson} progress={orientation.progress} onDismiss={() => orientation.dismiss(lesson.id)} onSkip={orientation.skip} /> : null} onView={setDeskView} onAct={deskAct} onInspect={setInspected} onClose={() => setDeskView(null)} onFinish={pass && phase === "player-ascend" ? () => act(pass) : null} />}
     {equipChoices && <div className="qd-choice" role="presentation"><section className="qd-choice__sheet tone-action" role="dialog" aria-modal="true" aria-labelledby="equip-choice-title" aria-describedby="equip-choice-prompt">
       <header className="qd-choice__head"><div><span className="qd-choice__eyebrow">Two Hands, no more</span><h2 id="equip-choice-title">Make room for {findInstance(game, equipChoices[0].cardId!)?.name}</h2><p id="equip-choice-prompt">Your Hands are full. Equipping this Weapon discards {equipChoices.length > 1 ? "the Weapon you choose" : "the Weapon below"} first.</p></div></header>
       <div className="qd-choice__options has-cards">{equipChoices.map((action, index) => { const replaced = (action.replaceCardIds ?? []).map((id) => findInstance(game, id)).filter(Boolean) as MatCard[]; return <button type="button" className="is-card" autoFocus={index === 0} key={(action.replaceCardIds ?? []).join("+") || index} onClick={() => { setEquipChoices(null); act(action); }}>
@@ -1044,10 +1061,10 @@ function ResultCertificate({ game, payroll, addendum, report, friendly, onRematc
   const winnerLine = voiceLine(winner.catalogId ?? "", "win", game.round + game.seed);
   const loserLine = loser && !loser.isBoss ? voiceLine(loser.character.catalogId ?? "", "lose", game.seed) : null;
   return <section className={`match-result paper-stack ${won ? "is-victory" : "is-defeat"}`}>
-    {won && <div className="victory-confetti" aria-hidden="true">{Array.from({ length: 44 }, (_, index) => <i className={`confetti-bit confetti-bit--${["action", "brass", "guard", "violet", "blue", "paper"][index % 6]}`} style={{ left: `${(index * 37) % 100}%`, animationDelay: `${(index % 11) * .09}s` }} key={index} />)}</div>}
+    {won && <VictoryTape />}
     <div className="ko-slam" aria-hidden="true"><b>K.O.!</b><span>{won ? "Opponent filed under defeated" : "You have been filed under defeated"}</span></div>
     <div className="victory-certificate">
-      <div className="victory-stamp"><span>{won ? "VICTORY" : "CLOSED"}</span><b>{won ? "CERTIFIED" : "FIELD TEST"}</b></div>
+      <div className="victory-stamp">{won && <StampBurst />}<span>{won ? "VICTORY" : "CLOSED"}</span><b>{won ? "CERTIFIED" : "FIELD TEST"}</b></div>
       <div className="victory-fighter">
         <div className="victory-art-frame">{art ? <img src={art} alt={winner.name} /> : <NativeCardArt card={winner} />}<span>{won ? "OFFICIAL WINNER" : "OFFICIAL PROBLEM"}</span></div>
         <div className="victory-copy">{winnerLine && <blockquote className="victory-quote">“{winnerLine}” <cite>{winner.name}</cite></blockquote>}<span className="eyebrow">Department of Questionably Regulated Martial Arts · {reasonLabel(game.reason)}</span><h2>{friendly ? `${winner.name} wins the friendly.` : won ? `${winner.name} remains standing!` : `${winner.name} wins the field test.`}</h2>{loserLine && loser && <p className="victory-retort">{loser.character.name}: “{loserLine}”</p>}<p>{friendly ? "No payroll for friendlies. Bragging rights have been filed in triplicate." : won ? "Confetti has been authorized and the clipboard has been notified." : "The Department has approved an immediate rematch."}</p></div>

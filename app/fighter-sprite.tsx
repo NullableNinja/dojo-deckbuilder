@@ -13,6 +13,8 @@ type SpriteSeat = { id: number; hp: number; maxHp: number; focus: number; equipm
 export type LivePose = ResolvedSprite & { wanted: PoseId };
 
 const HOLD_MS = 1200;
+/** Poses that are a ceremony rather than a reaction stay up for the whole moment. */
+const LONG_HOLD: Partial<Record<PoseId, number>> = { "belt-up-bow": 1900, "combo-flourish": 1500 };
 const isKata = (card: { subtype?: string; cardType?: string }) => /kata/i.test(`${card.subtype ?? ""} ${card.cardType ?? ""}`);
 const snapshot = (seat: SpriteSeat) => ({ hp: seat.hp, focus: seat.focus, equipment: seat.equipment.length, statuses: (seat as { arena?: { effects?: unknown[] } }).arena?.effects?.length ?? 0, kata: seat.played.filter(isKata).length });
 
@@ -37,7 +39,7 @@ export function useFighterPose({ game, seat, vfx, vfxId, zone, damage, reversal,
     if (!pose) return;
     setMoment(pose);
     window.clearTimeout(hold.current);
-    hold.current = window.setTimeout(() => setMoment(null), HOLD_MS);
+    hold.current = window.setTimeout(() => setMoment(null), LONG_HOLD[pose] ?? HOLD_MS);
   }, [vfxId, game.events.length, now.hp, now.focus, now.equipment, now.statuses, now.kata]); // eslint-disable-line react-hooks/exhaustive-deps
   if (pinned) return pinned;
   if (game.winner !== null) return restingPose(seat, game);

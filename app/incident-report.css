@@ -33,10 +33,10 @@
   .hp-chart-tooltip > span:first-child { color: var(--pf-ink-soft); font: 700 10px/1.2 var(--pf-mono); text-transform: uppercase; }
   .hp-chart-tooltip b { font-size: 15px; }
   .hp-chart-table summary { min-height: 44px; display: inline-flex; align-items: center; color: var(--pf-ink-soft); font: 700 12px/1 var(--pf-label); letter-spacing: .06em; text-transform: uppercase; cursor: pointer; }
-  .hp-chart-table table, .incident-totals { width: 100%; border-collapse: collapse; font: 500 13px/1.3 var(--pf-sans); }
-  .hp-chart-table th, .hp-chart-table td, .incident-totals th, .incident-totals td { padding: 5px 8px; border-bottom: 1px solid var(--pf-line); text-align: right; }
-  .hp-chart-table th:first-child, .incident-totals th:first-child { text-align: left; }
-  .incident-totals thead th { color: var(--pf-ink-soft); font: 700 11px/1.2 var(--pf-mono); text-transform: uppercase; }
+  .hp-chart-table table { width: 100%; border-collapse: collapse; font: 500 13px/1.3 var(--pf-sans); }
+  .hp-chart-table th, .hp-chart-table td { padding: 5px 8px; border-bottom: 1px solid var(--pf-line); text-align: right; }
+  .hp-chart-table th:first-child { text-align: left; }
+  .hp-chart-table thead th { color: var(--pf-ink-soft); font: 700 11px/1.2 var(--pf-mono); text-transform: uppercase; }
 
   .incident-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0; }
   .incident-facts div { border-left: 4px solid var(--pf-brass); padding: 6px 12px; background: var(--pf-surface); }
@@ -46,6 +46,57 @@
   .incident-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
   .incident-actions .button { min-height: 44px; }
   .incident-actions [role="status"] { color: var(--pf-ink-soft); font-size: 13px; }
+
+  /* The charts (app/incident-charts.tsx). Marks use the validated you/them pair; text keeps text tokens. */
+  .incident-chart { display: grid; gap: 8px; margin: 0; min-width: 0; }
+  .incident-chart-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px 22px; align-items: start; }
+  .chart-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0; padding: 0; list-style: none; font: 600 13px/1.2 var(--pf-sans); color: var(--pf-ink); }
+  .chart-legend i, .chart-tip i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; vertical-align: -1px; border-radius: 2px; }
+  :is(.chart-legend, .chart-tip) .is-you i { background: var(--pf-chart-you); }
+  :is(.chart-legend, .chart-tip) .is-them i { background: var(--pf-chart-them); }
+  .chart-box { position: relative; }
+  .chart-box svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .chart-bar.is-you { fill: var(--pf-chart-you); }
+  .chart-bar.is-them { fill: var(--pf-chart-them); }
+  .chart-hit { fill: transparent; }
+  .chart-hit:hover { fill: color-mix(in srgb, var(--pf-ink) 6%, transparent); }
+  .chart-tip { position: absolute; z-index: 3; display: grid; gap: 2px; min-width: 140px; padding: 8px 10px; border: 1.5px solid var(--pf-line-strong); border-radius: 4px; color: var(--pf-ink); background: var(--pf-surface-raised); box-shadow: 3px 3px 0 var(--pf-line-strong); font: 500 12px/1.35 var(--pf-sans); pointer-events: none; transform: translate(12px, -110%); white-space: nowrap; }
+  .chart-tip > span:first-child { color: var(--pf-ink-soft); font: 700 10px/1.2 var(--pf-mono); text-transform: uppercase; }
+  .chart-tip b { font-size: 14px; }
+  .chart-empty { margin: 0; color: var(--pf-ink-soft); font-size: 13px; }
+
+  /* Tale of the tape: one split bar per total, the two shares meeting in the middle. */
+  .tape { display: grid; gap: 7px; }
+  .tape-row { display: grid; grid-template-columns: 30px minmax(0, 1fr) 30px; grid-template-areas: "name name name" "a track b"; align-items: center; column-gap: 8px; row-gap: 3px; }
+  .tape-name { grid-area: name; color: var(--pf-ink-soft); font: 700 10px/1.2 var(--pf-mono); letter-spacing: .08em; text-transform: uppercase; text-align: center; }
+  .tape-value { font: 700 14px/1 var(--pf-sans); color: var(--pf-ink); text-align: right; }
+  .tape-row .tape-value:last-child { text-align: left; }
+  .tape-track { grid-area: track; display: flex; gap: 2px; height: 16px; }
+  .tape-seg { display: block; min-width: 0; height: 100%; }
+  .tape-seg.is-you { background: var(--pf-chart-you); border-radius: 4px 0 0 4px; }
+  .tape-seg.is-them { background: var(--pf-chart-them); border-radius: 0 4px 4px 0; }
+  .tape-seg.is-none { flex: 1; border: 1px dashed var(--pf-line-strong); border-radius: 4px; }
+
+  /* Horizontal bars: rounded at the data end, square at the baseline. */
+  .hbars { display: grid; gap: 8px; }
+  .hbar-row, .hbar-group { display: grid; grid-template-columns: minmax(70px, 38%) minmax(0, 1fr) 28px; align-items: center; gap: 8px; }
+  .hbar-label { overflow: hidden; color: var(--pf-ink); font: 600 12.5px/1.2 var(--pf-sans); text-overflow: ellipsis; white-space: nowrap; }
+  .hbar-track { display: block; height: 14px; }
+  .hbar { display: block; height: 100%; min-width: 2px; border-radius: 0 4px 4px 0; }
+  .hbar.is-you { background: var(--pf-chart-you); }
+  .hbar.is-them { background: var(--pf-chart-them); }
+  .hbar-value { color: var(--pf-ink); font: 700 13px/14px var(--pf-sans); }
+  .hbar-stack { display: grid; gap: 3px; }
+  .hbar-group .hbar-track { height: 13px; }
+  .hbar-group .hbar-value { font-size: 12px; line-height: 13px; }
+
+  /* Phones: the SVG charts scale down with the screen, so their text is set larger in chart units to stay ~10px.
+     The HP lines' end labels give way to the legend above the chart, which already names both fighters. */
+  @media (max-width: 560px) {
+    :is(.hp-chart, .incident-chart) :is(.hp-chart-grid text, .hp-chart-x) { font-size: 22px; }
+    .hp-chart-turn text { font-size: 20px; }
+    .hp-chart-label { display: none; }
+  }
 
   /* Instant Replay page */
   .replay-page { display: grid; gap: 22px; padding-block: 28px 56px; color: var(--pf-ink); }

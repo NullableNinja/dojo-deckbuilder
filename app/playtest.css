@@ -1424,15 +1424,6 @@
 .victory-signature span { color: #826f4e; font-size: 7px; font-weight: 900; letter-spacing: .13em; text-transform: uppercase; }
 .victory-signature b { font-family: cursive; font-size: 18px; }
 .victory-signature small { color: #7a725f; font-size: 7px; }
-.victory-confetti { position: fixed; z-index: 106; inset: 0; overflow: hidden; pointer-events: none; }
-.victory-confetti i { position: absolute; top: -34px; width: 9px; height: 18px; background: #df563f; animation: production-confetti 2.8s linear infinite; }
-.victory-confetti i:nth-child(3n) { background: #e5b93e; }
-.victory-confetti i:nth-child(3n + 1) { background: #63af86; }
-
-@keyframes production-confetti {
-  to { transform: translate3d(22px, calc(100dvh + 70px), 0) rotate(560deg); }
-}
-
 /* Dark mode preserves the paper hierarchy without turning the mat neon. */
 :root[data-theme="dark"] .site-frame:has(.playtest-shell--live) {
   background:
@@ -3723,26 +3714,6 @@ body:has(.playtest-shell--live .match-result) { overflow: hidden; }
   .playtest-shell--live .hand-panel > header { grid-template-columns: minmax(0, 1fr); }
   .playtest-shell--live .hand-panel > header > .playtest-action-dock { grid-column: 1; }
   .playtest-shell--live > .playtest-utility-dock { position: relative; bottom: auto; margin-bottom: env(safe-area-inset-bottom); }
-}
-
-/* Victory filing uses the Paper-Fu print palette rather than the old green
-   fallback. Each strip remains legible in light and dark themes. */
-.victory-confetti i { width: 8px; height: 16px; background: var(--confetti-color, var(--pf-action)); animation-name: production-confetti-paper; }
-.victory-confetti .confetti-bit--action { --confetti-color: var(--pf-action); }
-.victory-confetti .confetti-bit--brass { --confetti-color: var(--pf-brass); }
-.victory-confetti .confetti-bit--guard { --confetti-color: var(--pf-guard); }
-.victory-confetti .confetti-bit--violet { --confetti-color: var(--pf-violet); }
-.victory-confetti .confetti-bit--blue { --confetti-color: var(--pf-blue); }
-.victory-confetti .confetti-bit--paper { --confetti-color: var(--pf-surface-raised); }
-@keyframes production-confetti-paper {
-  0% { opacity: 0; transform: translate3d(0, -16px, 0) rotate(-16deg); }
-  8% { opacity: 1; }
-  42% { transform: translate3d(var(--confetti-drift, 22px), 43dvh, 0) rotate(210deg); }
-  100% { opacity: .9; transform: translate3d(calc(var(--confetti-drift, 22px) * -1), calc(100dvh + 70px), 0) rotate(620deg); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .victory-confetti i { animation: none !important; opacity: .9; transform: translateY(18px) rotate(18deg); }
 }
 
 /* Legacy aliases remain for the prototype's semantic selectors, but their

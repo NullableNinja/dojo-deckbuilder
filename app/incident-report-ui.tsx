@@ -1,5 +1,5 @@
-// The Incident Report on a finished match: an HP-by-round chart, the biggest hit, the turning point, the MVP
-// card and the totals, with buttons to watch the replay or copy its link. Every number comes from
+// The Incident Report on a finished match: an HP-by-round chart, damage by round, the tale of the tape, your damage
+// by card, where the hits landed, and the biggest hit, the turning point and the MVP card, with buttons to watch the replay or copy its link. Every number comes from
 // app/incident-report.ts, which replays the match in the engine.
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { clashCardByCatalogId } from "./clash-engine.ts";
@@ -9,6 +9,7 @@ import { archiveMatch } from "./replay-archive.ts";
 import { matchIdFor } from "./career.ts";
 import { navigate, serializeRoute } from "./routing";
 import type { SavedSession } from "./engine-session.ts";
+import { DamageByCard, DamageByRound, DamageByZone, TaleOfTheTape } from "./incident-charts";
 import "./incident-report.css";
 
 const nameOf = (catalogId: string) => clashCardByCatalogId(catalogId)?.name ?? "a card";
@@ -41,6 +42,12 @@ export function HpChart({ report, labels }: { report: IncidentReport; labels: st
     setFocus(event.key === "Home" ? 0 : event.key === "End" ? points.length - 1 : Math.max(0, Math.min(points.length - 1, current + (event.key === "ArrowLeft" ? -1 : 1))));
   };
   const focused = focus !== null ? points[focus] : null;
+  // End labels: at each line's last point, nudged apart when the two lines finish close together.
+  const labelY = (() => {
+    const ends = series.map((entry) => ({ seat: entry.seat, y: y(points.at(-1)?.hp[entry.seat] ?? 0) + 4 })).sort((a, b) => a.y - b.y);
+    for (let index = 1; index < ends.length; index += 1) if (ends[index].y - ends[index - 1].y < 16) ends[index].y = ends[index - 1].y + 16;
+    return new Map(ends.map((end) => [end.seat, end.y]));
+  })();
   return <figure className="hp-chart">
     <figcaption className="hp-chart-head"><b>HP after each round</b><ul className="hp-chart-legend">{series.map((entry) => <li key={entry.seat} className={entry.className}><i aria-hidden="true" />{entry.label}</li>)}</ul></figcaption>
     <div className="hp-chart-plot">
@@ -51,7 +58,7 @@ export function HpChart({ report, labels }: { report: IncidentReport; labels: st
         {series.map((entry) => <g key={entry.seat} className={`hp-chart-series ${entry.className}`}>
           <polyline points={points.map((point, index) => `${x(index)},${y(point.hp[entry.seat])}`).join(" ")} />
           {points.map((point, index) => <circle key={point.round} cx={x(index)} cy={y(point.hp[entry.seat])} r={4} />)}
-          <text className="hp-chart-label" x={x(points.length - 1) + 10} y={y(points.at(-1)?.hp[entry.seat] ?? 0) + 4}>{entry.label} · {points.at(-1)?.hp[entry.seat] ?? 0}</text>
+          <text className="hp-chart-label" x={x(points.length - 1) + 10} y={labelY.get(entry.seat)}>{entry.label} · {points.at(-1)?.hp[entry.seat] ?? 0}</text>
         </g>)}
         {focused && <line className="hp-chart-crosshair" x1={x(focus!)} x2={x(focus!)} y1={top} y2={top + plotH} />}
         <rect className="hp-chart-hit" x={left - 10} y={top} width={plotW + 20} height={plotH} onPointerMove={pick} onPointerDown={pick} onPointerLeave={() => setFocus(null)} />
@@ -74,6 +81,7 @@ const TURN_TEXT = { "lead-change": "took the lead for good", "wire-to-wire": "pu
 export function IncidentFindings({ report, labels, human }: { report: IncidentReport; labels: string[]; human: number }) {
   const winnerName = report.winner !== null ? labels[report.winner] ?? "The winner" : null;
   const other = 1 - human;
+  const series = [{ seat: human, label: labels[human] ?? "You", className: "is-you" as const }, { seat: other, label: labels[other] ?? "Opponent", className: "is-them" as const }];
   return <>
     <HpChart report={report} labels={labels} />
     <dl className="incident-facts">
@@ -81,10 +89,12 @@ export function IncidentFindings({ report, labels, human }: { report: IncidentRe
       {report.turningPoint && winnerName && <div><dt>Turning point</dt><dd><b>R{report.turningPoint.round}</b> {winnerName} {TURN_TEXT[report.turningPoint.kind]}</dd></div>}
       {report.mvp && <div><dt>Your MVP card</dt><dd><b>{report.mvp.damage}</b> damage from {nameOf(report.mvp.card)}</dd></div>}
     </dl>
-    <table className="incident-totals"><caption className="sr-only">Totals for both fighters</caption>
-      <thead><tr><th scope="col" /><th scope="col">{labels[human]}</th><th scope="col">{labels[other]}</th></tr></thead>
-      <tbody>{([["Damage dealt", "dealt"], ["Hits", "hits"], ["Blocks", "blocks"], ["Cards bought", "purchases"], ["Promotions", "promotions"], ["Combos", "combos"]] as const).map(([label, key]) => <tr key={key}><th scope="row">{label}</th><td>{report.totals[human]?.[key] ?? 0}</td><td>{report.totals[other]?.[key] ?? 0}</td></tr>)}</tbody>
-    </table>
+    <DamageByRound report={report} series={series} />
+    <div className="incident-chart-grid">
+      <TaleOfTheTape report={report} series={series} />
+      <DamageByCard report={report} you={series[0]} />
+      <DamageByZone report={report} series={series} />
+    </div>
   </>;
 }
 

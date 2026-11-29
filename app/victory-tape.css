@@ -1,0 +1,51 @@
+/* The win celebration (app/victory-tape.tsx): receipt-paper ticker tape and a burst of shredded paperwork from the
+   CERTIFIED stamp. One pass, then gone. Tokens only: paper, manila receipt, ember and brass, so light and dark are
+   both designed. Unlayered: it lives on the mat, whose own stylesheet is unlayered. */
+.victory-tape { position: fixed; inset: 0; z-index: 106; overflow: hidden; pointer-events: none; }
+.victory-tape__strip {
+  --tape: var(--pf-surface-raised); --print: color-mix(in srgb, var(--pf-ink) 22%, transparent);
+  position: absolute; top: calc(var(--len) * -1 - 20px); left: var(--x); width: 11px; height: var(--len); opacity: 0;
+  /* Printed receipt lines across the strip, perforated (dashed) edges down both sides. */
+  background:
+    repeating-linear-gradient(180deg, transparent 0 7px, var(--print) 7px 8px),
+    var(--tape);
+  border-inline: 1px dashed color-mix(in srgb, var(--pf-ink) 30%, transparent);
+  box-shadow: 2px 3px 0 color-mix(in srgb, var(--pf-ink) 18%, transparent);
+  transform-origin: 50% 0;
+}
+.victory-tape__strip.is-receipt { --tape: var(--pf-manila, var(--pf-brass-soft)); }
+/* After hours the "paper" strips stay paper-light (the dark theme's ink is the cream), not grey. */
+:root[data-theme="dark"] .victory-tape__strip.is-paper, :root[data-theme="dark"] .stamp-burst__shred.is-paper { --tape: var(--pf-ink); --print: color-mix(in srgb, var(--pf-canvas) 35%, transparent); background-color: var(--pf-ink); }
+.victory-tape__strip.is-ember { --tape: var(--pf-action); --print: color-mix(in srgb, var(--pf-canvas) 30%, transparent); width: 8px; }
+.victory-tape__strip.is-brass { --tape: var(--pf-brass); --print: color-mix(in srgb, var(--pf-ink) 18%, transparent); width: 8px; }
+
+.stamp-burst { position: absolute; inset: 0; pointer-events: none; }
+.stamp-burst__shine { position: absolute; inset: 0; overflow: hidden; border-radius: 50%; }
+.stamp-burst__shine::before { content: ""; position: absolute; inset: -20% auto -20% -60%; width: 40%; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--pf-brass) 55%, transparent), transparent); transform: skewX(-18deg); opacity: 0; }
+.stamp-burst__shred { position: absolute; top: 50%; left: 50%; width: 12px; height: 7px; background: var(--pf-surface-raised); clip-path: polygon(0 15%, 100% 0, 88% 100%, 6% 82%); opacity: 0; }
+.stamp-burst__shred.is-receipt { background: var(--pf-manila, var(--pf-brass-soft)); }
+.stamp-burst__shred.is-ember { background: var(--pf-action); }
+.stamp-burst__shred.is-brass { background: var(--pf-brass); }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Timed to the result: the K.O. slam, then the certificate lands at ~1.7s (playtest.css), and that is the cue. */
+  .playtest-shell:not(.motion-off):not(.motion-reduced) .victory-tape__strip { animation: victory-tape-fall var(--fall) cubic-bezier(.25, .6, .4, 1) calc(var(--delay) + 1.2s) both; }
+  .playtest-shell:not(.motion-off):not(.motion-reduced) .stamp-burst__shred { animation: stamp-burst-shred 1.1s cubic-bezier(.15, .8, .3, 1) 1.75s both; }
+  .playtest-shell:not(.motion-off):not(.motion-reduced) .stamp-burst__shine::before { animation: stamp-burst-shine .9s ease-in-out 1.9s both; }
+}
+/* Reduced motion, or the mat's motion setting off: no celebration at all; the stamp alone says it. */
+@media (prefers-reduced-motion: reduce) { .victory-tape, .stamp-burst { display: none; } }
+.playtest-shell.motion-off :is(.victory-tape, .stamp-burst), .playtest-shell.motion-reduced :is(.victory-tape, .stamp-burst) { display: none; }
+
+@keyframes victory-tape-fall {
+  0% { opacity: 1; transform: translate3d(0, 0, 0) rotate(0deg) skewY(0deg); }
+  35% { transform: translate3d(var(--sway), 38dvh, 0) rotate(calc(var(--spin) * .4)) skewY(8deg); }
+  70% { opacity: 1; transform: translate3d(calc(var(--sway) * -.6), 72dvh, 0) rotate(calc(var(--spin) * .75)) skewY(-6deg); }
+  100% { opacity: 0; transform: translate3d(calc(var(--sway) * .3), calc(100dvh + 40px), 0) rotate(var(--spin)) skewY(0deg); }
+}
+@keyframes stamp-burst-shred {
+  0% { opacity: 1; transform: translate(-50%, -50%) rotate(var(--angle)) translateX(0) rotate(0deg) scale(.6); }
+  60% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -50%) rotate(var(--angle)) translateX(var(--dist)) translateY(30px) rotate(var(--turn)) scale(1); }
+}
+@keyframes stamp-burst-shine { 0% { opacity: 0; left: -60%; } 20% { opacity: 1; } 100% { opacity: 0; left: 120%; } }
