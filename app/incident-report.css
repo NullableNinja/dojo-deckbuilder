@@ -49,11 +49,6 @@
 
   /* Instant Replay page */
   .replay-page { display: grid; gap: 22px; padding-block: 28px 56px; color: var(--pf-ink); }
-  .replay-hero { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; padding: 22px 24px; border: 2px solid var(--pf-line-strong); border-left: 8px solid var(--pf-blue); border-radius: 4px; background: var(--pf-surface-raised); }
-  .replay-hero .eyebrow { color: var(--pf-brass-text); }
-  .replay-hero h1 { margin: 4px 0 8px; font: 400 clamp(34px, 5vw, 56px)/.95 var(--pf-display); text-transform: uppercase; }
-  .replay-hero p { margin: 0; max-width: 60ch; color: var(--pf-ink-soft); }
-  .replay-hero .button { min-height: 44px; }
   .replay-error, .replay-quiet, .replay-empty { margin: 0; color: var(--pf-ink-soft); }
   .replay-error { border-left: 4px solid var(--pf-danger); padding: 8px 12px; background: var(--pf-surface-raised); color: var(--pf-ink); }
 

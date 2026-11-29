@@ -1,0 +1,46 @@
+/* Kata Problems: the list (#kata), the goal strip over the puzzle mat, and the solved / not-yet sheet. */
+.kata-page { display: grid; gap: 22px; padding-block: 28px 56px; color: var(--pf-ink); }
+.kata-tally { display: grid; justify-items: center; padding: 10px 18px; border: 3px double var(--pf-brass); }
+.kata-tally b { font: 400 44px/1 var(--pf-display); }
+.kata-tally span { color: var(--pf-ink-soft); font: 700 11px/1.2 var(--pf-mono); text-transform: uppercase; }
+.kata-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
+.kata-list button { position: relative; width: 100%; height: 100%; min-height: 170px; display: grid; align-content: start; gap: 6px; padding: 16px 18px; border: 1.5px solid var(--pf-line-strong); border-top: 6px solid var(--pf-blue); border-radius: 4px; color: var(--pf-ink); background: var(--pf-surface-raised); box-shadow: var(--pf-shadow-paper); text-align: left; cursor: pointer; }
+.kata-list button:hover { border-color: var(--pf-action); }
+.kata-list button:focus-visible { outline: 3px solid var(--pf-brass); outline-offset: 3px; }
+.kata-list button.is-solved { border-top-color: var(--pf-brass); }
+.kata-list-number { color: var(--pf-brass-text); font: 700 11px/1 var(--pf-mono); letter-spacing: .08em; text-transform: uppercase; }
+:root[data-theme="dark"] .kata-list-number { color: var(--pf-brass); }
+.kata-list b { font: 400 24px/1 var(--pf-display); text-transform: uppercase; }
+.kata-list-brief { color: var(--pf-ink-soft); font-size: 14px; line-height: 1.45; }
+.kata-list-meta { margin-top: auto; color: var(--pf-action); font: 600 13px/1 var(--pf-sans); letter-spacing: .1em; }
+.kata-list-stamp { position: absolute; top: 14px; right: 12px; padding: 4px 8px; border: 3px solid var(--pf-action); color: var(--pf-action); font: 400 16px/1 var(--pf-display); transform: rotate(10deg); }
+
+/* The goal strip floats over the top of the puzzle mat, under the HUD on phones. */
+.kata-goal { position: fixed; top: 124px; left: 50%; z-index: 52; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; width: min(760px, calc(100vw - 32px)); padding: 10px 12px; border: 3px solid var(--pf-stage-edge); border-left: 8px solid var(--pf-brass); border-radius: 4px; color: var(--pf-ink); background: var(--pf-surface-raised); box-shadow: 4px 5px 0 var(--pf-stage-edge); transform: translateX(-50%); }
+.kata-goal-number { padding: 6px 8px; color: #fffaf0; background: var(--pf-stage); font: 400 18px/1 var(--pf-display); }
+.kata-goal b { display: block; font: 400 20px/1.05 var(--pf-display); text-transform: uppercase; }
+.kata-goal div > span { display: block; color: var(--pf-ink-soft); font-size: 13px; line-height: 1.35; }
+.kata-goal em { display: block; margin-top: 4px; color: var(--pf-ink); font-size: 13px; }
+.kata-goal-actions { display: flex; gap: 6px; }
+.kata-goal-actions button { min-width: 44px; min-height: 44px; padding: 0 10px; border: 2px solid var(--pf-line-strong); border-radius: 6px; color: var(--pf-ink); background: var(--pf-surface); font: 700 12px/1 var(--pf-label); text-transform: uppercase; cursor: pointer; }
+.kata-goal-actions button[aria-pressed="true"] { border-color: var(--pf-brass); }
+.kata-goal-actions button:focus-visible { outline: 3px solid var(--pf-brass); outline-offset: 2px; }
+@media (max-width: 860px) {
+  .kata-goal { top: 104px; grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 8px 10px; }
+  .kata-goal-number { display: none; }
+  .kata-goal b { font-size: 16px; }
+}
+
+.kata-sheet { position: fixed; inset: 0; z-index: 150; display: grid; place-items: center; padding: 16px; background: color-mix(in srgb, var(--pf-stage-deep) 80%, transparent); backdrop-filter: blur(5px); }
+.kata-sheet-card { position: relative; display: grid; gap: 12px; width: min(560px, 100%); padding: 28px; border: 3px solid var(--pf-stage-edge); border-radius: 6px; color: var(--pf-ink); background: var(--pf-surface-raised); box-shadow: 8px 9px 0 var(--pf-brass); }
+.kata-sheet-card.is-failed { box-shadow: 8px 9px 0 var(--pf-ink-soft); }
+.kata-sheet-card .eyebrow { color: var(--pf-brass-text); }
+:root[data-theme="dark"] .kata-sheet-card .eyebrow { color: var(--pf-brass); }
+.kata-sheet-card h2 { margin: 0; padding-right: 90px; font: 400 clamp(26px, 4vw, 36px)/1 var(--pf-display); text-transform: uppercase; }
+.kata-sheet-card p { margin: 0; color: var(--pf-ink-soft); line-height: 1.5; }
+.kata-stamp { position: absolute; top: 18px; right: 18px; padding: 6px 10px; border: 4px solid var(--pf-action); color: var(--pf-action); font: 400 22px/1 var(--pf-display); transform: rotate(10deg); }
+.is-failed .kata-stamp { border-color: var(--pf-ink-soft); color: var(--pf-ink-soft); }
+.kata-solution { margin: 0; padding-left: 22px; line-height: 1.6; }
+.kata-sheet-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.kata-sheet-actions .button { min-height: 44px; }
+@media (prefers-reduced-motion: reduce) { .kata-stamp, .kata-list-stamp { transform: none; } }

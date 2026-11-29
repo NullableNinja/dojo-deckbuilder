@@ -98,6 +98,16 @@ const SITE_NAVIGATION_ITEMS: SiteNavigationItem[] = [
     order: 57,
   },
   {
+    page: "kata",
+    label: "Kata Problems",
+    shortLabel: "Puzzles",
+    description: "Find the knockout: puzzles on the real engine.",
+    desktop: false,
+    mobileMenu: true,
+    mobileBottom: false,
+    order: 57.5,
+  },
+  {
     page: "duel",
     label: "Fight a Friend",
     shortLabel: "Friends",

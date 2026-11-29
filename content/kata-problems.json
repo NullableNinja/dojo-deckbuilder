@@ -1,0 +1,222 @@
+{
+  "$comment": "Kata Problems: puzzles on the real engine. Each starts at the start of your Yell from a position (engine/positions.mjs) and asks for a knockout before your Yell ends. The defender's HP is the most damage the position can deal, found by the solver in app/kata-problems.ts and checked by tests/kata-problems.test.mjs, so only the best lines win. Forks can add problems: the test refuses any that has no solution.",
+  "version": 1,
+  "problems": [
+    {
+      "id": "order-of-operations",
+      "number": 1,
+      "title": "Order of Operations",
+      "difficulty": 1,
+      "brief": "Two kicks, one dummy. Steve is on 10 HP and out of Defense cards. Knock him out this Yell.",
+      "hint": "Back Kick likes to go first. Hook Kick likes to follow a Low Attack.",
+      "lesson": "Many cards care about order: first Attack this turn, second Attack, or what came earlier. Read the conditions before you swing.",
+      "fighters": [
+        "DDB-CHR-CORE-030",
+        "DDB-CHR-CORE-033"
+      ],
+      "seed": 11,
+      "position": {
+        "seats": [
+          {
+            "hand": [
+              "DDB-ATK-CORE-029",
+              "DDB-ATK-CORE-005"
+            ],
+            "deckTop": [
+              "DDB-STA-CORE-001"
+            ]
+          },
+          {
+            "hp": 10,
+            "hand": [
+              "DDB-STA-CORE-001",
+              "DDB-STA-CORE-001"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "second-wind",
+      "number": 2,
+      "title": "Second Wind",
+      "difficulty": 1,
+      "brief": "A Jab, a flying kick and a breath. Steve is on 6 HP with nothing to block with.",
+      "hint": "Flying Front Kick wants to be the second Attack. Breathing Drill boosts whatever comes next.",
+      "lesson": "A boost such as Breathing Drill is worth the same on any Attack, so spend your planning on the cards whose bonus depends on position.",
+      "fighters": [
+        "DDB-CHR-CORE-030",
+        "DDB-CHR-CORE-033"
+      ],
+      "seed": 12,
+      "position": {
+        "seats": [
+          {
+            "hand": [
+              "DDB-ATK-CORE-022",
+              "DDB-STA-CORE-003",
+              "DDB-STA-CORE-005"
+            ],
+            "deckTop": [
+              "DDB-STA-CORE-001"
+            ]
+          },
+          {
+            "hp": 6,
+            "hand": [
+              "DDB-STA-CORE-001",
+              "DDB-STA-CORE-001"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "read-the-room",
+      "number": 3,
+      "title": "Read the Room",
+      "difficulty": 2,
+      "brief": "Emotional Support Headbutt hits hardest when your hand is smaller than Steve's. He is holding two cards and has 11 HP.",
+      "hint": "Empty your hand before the Headbutt. The Drill goes right before it.",
+      "lesson": "Hand size is a resource. Some cards reward you for having played everything else first.",
+      "fighters": [
+        "DDB-CHR-CORE-030",
+        "DDB-CHR-CORE-033"
+      ],
+      "seed": 13,
+      "position": {
+        "seats": [
+          {
+            "hand": [
+              "DDB-ATK-CORE-018",
+              "DDB-STA-CORE-002",
+              "DDB-STA-CORE-004",
+              "DDB-STA-CORE-005"
+            ],
+            "deckTop": [
+              "DDB-STA-CORE-001"
+            ]
+          },
+          {
+            "hp": 11,
+            "hand": [
+              "DDB-STA-CORE-001",
+              "DDB-STA-CORE-001"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "flow-state",
+      "number": 4,
+      "title": "Flow State",
+      "difficulty": 2,
+      "brief": "Back Kick gives your next Attack Flow, and a Flow Attack draws a card. The top of your deck is a Flying Knee. Steve has 16 HP.",
+      "hint": "Get the Flow onto an Attack, draw the Knee, then make sure the Low Attacks still line up.",
+      "lesson": "Flow turns one Attack into a draw. Plan the card you draw into your turn.",
+      "fighters": [
+        "DDB-CHR-CORE-030",
+        "DDB-CHR-CORE-033"
+      ],
+      "seed": 14,
+      "position": {
+        "seats": [
+          {
+            "hand": [
+              "DDB-ATK-CORE-005",
+              "DDB-ATK-CORE-029",
+              "DDB-STA-CORE-005"
+            ],
+            "deckTop": [
+              "DDB-ATK-CORE-023",
+              "DDB-STA-CORE-001"
+            ]
+          },
+          {
+            "hp": 16,
+            "hand": [
+              "DDB-STA-CORE-001",
+              "DDB-STA-CORE-001"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "swing-batter",
+      "number": 5,
+      "title": "Swing, Batter",
+      "difficulty": 2,
+      "brief": "You walked in with a Baseball Bat and three Attacks. Steve has 18 HP.",
+      "hint": "The Bat adds to every Attack and a little extra to the first. Hook Kick still wants a Low Attack before it.",
+      "lesson": "A Weapon's Attack Bonus counts on every Attack. Cards that pay for being first stack with it.",
+      "fighters": [
+        "DDB-CHR-CORE-030",
+        "DDB-CHR-CORE-033"
+      ],
+      "seed": 15,
+      "position": {
+        "seats": [
+          {
+            "hand": [
+              "DDB-ATK-CORE-029",
+              "DDB-STA-CORE-004",
+              "DDB-STA-CORE-003"
+            ],
+            "equipment": [
+              "DDB-WPN-CORE-001"
+            ],
+            "deckTop": [
+              "DDB-STA-CORE-001"
+            ]
+          },
+          {
+            "hp": 18,
+            "hand": [
+              "DDB-STA-CORE-001",
+              "DDB-STA-CORE-001"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "find-the-gap",
+      "number": 6,
+      "title": "Find the Gap",
+      "difficulty": 3,
+      "brief": "Steve has 11 HP, a High Guard and a Low Guard, and he will use them. Get the most out of five cards.",
+      "hint": "A Guard can only stop one Attack. Decide which Attack you can afford to have blocked.",
+      "lesson": "A defender's Guard is spent on the first Attack it can stop. Bait it with your weakest card in that zone.",
+      "fighters": [
+        "DDB-CHR-CORE-030",
+        "DDB-CHR-CORE-033"
+      ],
+      "seed": 16,
+      "position": {
+        "seats": [
+          {
+            "hand": [
+              "DDB-ATK-CORE-005",
+              "DDB-ATK-CORE-029",
+              "DDB-STA-CORE-003",
+              "DDB-STA-CORE-002",
+              "DDB-STA-CORE-005"
+            ],
+            "deckTop": [
+              "DDB-STA-CORE-001"
+            ]
+          },
+          {
+            "hp": 11,
+            "hand": [
+              "DDB-STA-CORE-009",
+              "DDB-STA-CORE-010"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
