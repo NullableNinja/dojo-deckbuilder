@@ -6,22 +6,11 @@ import { artistUrl } from "./card-art";
 import { resolveSprite, type PoseId } from "./fighter-sprites";
 import { clashCardByCatalogId } from "./clash-engine.ts";
 import { playFoley } from "./paper-foley";
-import type { EngineEvent, EngineGame } from "./engine-session.ts";
+import type { EngineGame } from "./engine-session.ts";
+import type { KoStory } from "./ko-story.ts";
+export { koStory } from "./ko-story.ts";
 import cardPlaceholderUrl from "./assets/art/card-placeholder-v2.webp";
 import "./ko-comic.css";
-
-export type KoStory = { attacker: number; defender: number; card: string; damage: number; zone: string | null; round: number };
-
-/** The last strike before the knockout, or null when the K.O. did not come from an Attack. */
-export function koStory(game: EngineGame): KoStory | null {
-  const events = game.events as EngineEvent[];
-  const ko = [...events].reverse().find((event) => event.type === "knockout");
-  if (!ko) return null;
-  const koIndex = events.lastIndexOf(ko);
-  const strike = [...events.slice(0, koIndex)].reverse().find((event) => event.type === "attack");
-  if (!strike || strike.defender !== ko.player || Number(strike.damage) <= 0) return null;
-  return { attacker: Number(strike.attacker), defender: Number(strike.defender), card: String(strike.card), damage: Number(strike.damage), zone: typeof strike.zone === "string" ? strike.zone : null, round: Number(strike.round) || game.round };
-}
 
 const WORDS = [{ min: 7, words: ["KA-BLAM!", "OVERTIME!", "HIYAH!!"] }, { min: 4, words: ["WHAM!", "KRAK!", "STAMPED!"] }, { min: 0, words: ["POW!", "BONK!", "FILED!"] }];
 const HOLD_MS = 5600;
