@@ -1,0 +1,51 @@
+/* Cosmetics worn across the site: the card back (pack openings and the Wardrobe) and the mat frame (engine
+   mats). Set by <html data-card-back> and <html data-mat-frame> from app/cosmetics.ts. Designed for both themes:
+   the backs are printed objects (the same in both), the frames sit on the stage edge. */
+.cosmetic-back { display: grid; place-items: center; align-content: center; gap: 6px; border: 3px solid #fffaf0; border-radius: 7px; color: #f0dca9; background: repeating-linear-gradient(45deg, #183f62 0 10px, #1d4a72 10px 20px); }
+.cosmetic-back b { font: 400 18px/1 var(--pf-display); letter-spacing: .06em; text-transform: uppercase; }
+.cosmetic-back small { font: 700 9px/1 var(--pf-mono); letter-spacing: .1em; text-transform: uppercase; }
+
+/* Carbon Copy: blue carbon paper with a ghosted duplicate of the lettering. */
+:root[data-card-back="carbon-copy"] .pack-card-back, .cosmetic-back--carbon-copy { color: #dfe8ff; background: radial-gradient(circle at 30% 20%, rgba(255, 255, 255, .18), transparent 40%), linear-gradient(160deg, #22327a, #121a4a); }
+:root[data-card-back="carbon-copy"] .pack-card-back b, .cosmetic-back--carbon-copy b { text-shadow: 3px 2px 0 rgba(170, 190, 255, .45); }
+/* Red Tape: crossed bands of red tape over manila. */
+:root[data-card-back="level-15"] .pack-card-back, .cosmetic-back--level-15 { color: #fffaf0; background: linear-gradient(30deg, transparent 42%, #c23b2e 42% 52%, transparent 52%), linear-gradient(-30deg, transparent 46%, #a0291f 46% 56%, transparent 56%), #dcc48e; }
+:root[data-card-back="level-15"] .pack-card-back b, .cosmetic-back--level-15 b { padding: 2px 8px; background: #c23b2e; }
+/* Brass Seal: an embossed brass medallion on ink. */
+:root[data-card-back="level-20"] .pack-card-back, .cosmetic-back--level-20 { color: #17263a; background: radial-gradient(circle, #f0c64a 0 32%, #c7962e 33% 36%, transparent 37%), radial-gradient(circle, rgba(240, 198, 74, .18) 1.5px, transparent 1.8px) 0 0 / 10px 10px, #16181b; }
+/* Classified: manila with redaction bars and a stamp. */
+:root[data-card-back="level-25"] .pack-card-back, .cosmetic-back--level-25 { color: #a0291f; background: linear-gradient(#17263a, #17263a) 18% 28% / 64% 8px no-repeat, linear-gradient(#17263a, #17263a) 18% 72% / 50% 8px no-repeat, #dcc48e; }
+:root[data-card-back="level-25"] .pack-card-back b, .cosmetic-back--level-25 b { padding: 2px 8px; border: 3px double #a0291f; transform: rotate(-8deg); }
+
+/* Mat frames on the engine mat's arena. */
+:root[data-mat-frame="orange-diploma"] .playtest-shell--engine .playtest-arena { outline: 6px double #e8833a; outline-offset: 4px; border-radius: 10px; }
+:root[data-mat-frame="black-diploma"] .playtest-shell--engine .playtest-arena { outline: 6px double #e3b457; outline-offset: 4px; border-radius: 10px; box-shadow: 0 0 0 14px #16181b, 0 0 0 16px #e3b457; }
+
+/* The Wardrobe and the Diploma wall (Collection page). */
+.wardrobe-row { display: grid; gap: 8px; }
+.wardrobe-row h3 { margin: 6px 0 0; font: 700 13px/1.2 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; color: var(--pf-ink); }
+.wardrobe-row ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.wardrobe-item { width: 100%; height: 100%; min-height: 44px; display: grid; justify-items: center; align-content: start; gap: 6px; padding: 10px; border: 2px solid var(--pf-line-strong); border-radius: 4px; color: var(--pf-ink); background: var(--pf-surface-raised); text-align: center; cursor: pointer; }
+.wardrobe-item.is-on { border-color: var(--pf-action); box-shadow: 4px 4px 0 var(--pf-action); }
+.wardrobe-item.is-locked { cursor: not-allowed; opacity: .55; }
+.wardrobe-item:focus-visible { outline: 3px solid var(--pf-brass); outline-offset: 2px; }
+.wardrobe-item small { color: var(--pf-ink-soft); font-size: 12px; line-height: 1.3; }
+.wardrobe-item .cosmetic-back { width: 84px; aspect-ratio: 5 / 7; }
+.wardrobe-frame { display: grid; place-items: center; width: 110px; height: 70px; border-radius: 6px; background: var(--pf-stage); }
+.wardrobe-frame i { width: 74px; height: 40px; border-radius: 4px; background: var(--pf-stage-glow); }
+.wardrobe-frame--orange-diploma i { outline: 4px double #e8833a; outline-offset: 3px; }
+.wardrobe-frame--black-diploma i { outline: 4px double #e3b457; outline-offset: 3px; box-shadow: 0 0 0 9px #16181b, 0 0 0 10px #e3b457; }
+.wardrobe-title { padding: 6px 10px; border: 2px solid var(--pf-ink); font: 700 11px/1.2 var(--pf-mono); letter-spacing: .06em; text-transform: uppercase; }
+.diploma-wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+.diploma-frame { display: block; padding: 8px; border-radius: 3px; background: linear-gradient(135deg, #6b4a2b, #3e2a18); box-shadow: 4px 6px 0 rgba(0, 0, 0, .3); }
+.diploma-paper { position: relative; display: grid; justify-items: center; gap: 6px; padding: 16px 10px 14px; border: 2px solid var(--diploma); color: #17263a; background: #fffaf0; text-align: center; }
+.diploma-paper small { font: 700 9px/1.2 var(--pf-mono); letter-spacing: .08em; text-transform: uppercase; color: #526157; }
+.diploma-paper b { font: 400 20px/1 var(--pf-display); text-transform: uppercase; }
+.diploma-paper em { font-size: 12px; color: #3b4a42; }
+.diploma-ribbon { width: 38px; height: 38px; border-radius: 50%; background: var(--diploma); box-shadow: 0 0 0 3px #fffaf0, 0 0 0 5px var(--diploma); }
+.diploma-wall .is-locked .diploma-frame { filter: grayscale(1); opacity: .45; }
+@media (prefers-reduced-motion: reduce) { .cosmetic-back b { transform: none !important; } }
+.wardrobe-item .cosmetic-back { overflow: hidden; }
+.wardrobe-item .cosmetic-back b { font-size: 12px; }
+.wardrobe-item .cosmetic-back small { font-size: 6px; letter-spacing: .06em; }
+@media (max-width: 760px) { .diploma-wall { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .diploma-paper b { font-size: 15px; } }

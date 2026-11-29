@@ -10,6 +10,7 @@ import { careerStore, economy, type Reward } from "./career";
 import { useCareer } from "./use-career";
 import { navigate } from "./routing";
 import "./collection-page.css";
+import { DiplomaWall, Wardrobe } from "./wardrobe";
 
 type CatalogCard = { catalogId: string; name: string; image?: string };
 const CARDS = new Map((cardsJson as unknown as { cards: CatalogCard[] }).cards.map((card) => [card.catalogId, card]));
@@ -133,6 +134,9 @@ export default function CollectionPage() {
         })}
       </ul>
     </section>
+
+    <Wardrobe level={summary.level} />
+    <DiplomaWall level={summary.level} />
 
     <section className="collection-block collection-earn" aria-labelledby="earn-title">
       <header><span className="eyebrow">How Merit works</span><h2 id="earn-title">Every finished match pays</h2></header>

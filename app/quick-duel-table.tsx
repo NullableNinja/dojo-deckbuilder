@@ -25,6 +25,8 @@ import type { FriendMeta } from "./friend-duel";
 import { FaceOff } from "./face-off";
 import { KoComic, koStory } from "./ko-comic";
 import { recordPersonnel } from "./personnel";
+import { titleName, useEquipped } from "./cosmetics";
+import { careerStore, economy } from "./career";
 import { matchIdFor } from "./career";
 import { voiceLine } from "./fighter-voices";
 import { orientationFacts } from "./orientation";
@@ -161,6 +163,8 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
   const seenLocation = useRef<string | null>(null);
   const reducedMotion = cardMotionDisabled(motion);
   const sound = useFoleySettings();
+  const cosmetics = useEquipped();
+  const wornTitle = titleName(cosmetics, economy.levelFor(careerStore.get().state?.merit ?? 0));
   // The Face-off plays once, before the first bell of a new two-fighter match (not on a resumed save).
   // The K.O. Comic Strip plays once when a match ends on a knockout, before the result and payroll.
   const story = useMemo(() => game.winner !== null ? koStory(game) : null, [game.winner !== null]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -343,7 +347,7 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
     {vfx && <><div className="playtest-vfx-layer" aria-hidden="true"><div className={`playtest-vfx-cue playtest-vfx-cue--combat playtest-vfx-cue--${vfx.tone}${vfx.accent ? ` arena-cue arena-cue--${vfx.accent}` : ""}`} style={{ "--cue-scale": vfx.cueScale ?? 1 } as CSSProperties} key={vfx.id}><strong>{vfx.cue}</strong><small>{vfx.announcement}</small></div>{vfx.promotion && <div className={`playtest-belt-promotion playtest-belt-promotion--${vfx.promotion.side === "human" ? "player" : "ai"}`} key={`promotion-${vfx.id}`}><span>{vfx.promotion.side === "human" ? "CERTIFICATION APPROVED" : "OPPONENT FILING"}</span><strong>{vfx.promotion.belt} BELT</strong><small>{vfx.promotion.previous} → {vfx.promotion.belt}</small></div>}</div><div className="playtest-vfx-announcer" role="status" aria-live="polite">{vfx.announcement}</div></>}
 
     <header className="playtest-topbar battle-versus-hud">
-      <HudFighter seat={human} side="player" title={agentName} />
+      <HudFighter seat={human} side="player" title={agentName} kicker={friendly ? undefined : wornTitle} />
       <div className="versus-center" aria-label={`Round ${game.round}`}><span>ROUND</span><b>{game.round}</b>{experimentsOn > 0 && <em className="versus-experiments" title="Experimental updates are on for this match (set in the match setup)">TEST RULES · {experimentsOn}</em>}</div>
       <HudFighter seat={computer} side="ai" title={computer.isBoss ? bossTitle(game) : opponentTitle ?? "COMPUTER"} kicker={opponentTitle ? "OPPONENT" : undefined} />
     </header>
@@ -419,7 +423,7 @@ function HudFighter({ seat, side, title, kicker }: { seat: EngineSeat; side: "pl
   return <div className={`battle-hud-fighter battle-hud-fighter--${side} hp-tier-${healthTier(seat.hp, seat.maxHp)} hp-band-${hpBand(percent)}${moods.map((mood) => ` hp-${mood}`).join("")}`} style={{ "--hp-progress": `${percent}%` } as CSSProperties}>
     {/* Phones: the fighter columns scroll away during an exchange, so the HUD carries a small portrait token. */}
     {portrait && <picture key={hurt} className={`hud-portrait${hurt ? " is-hurt" : ""}`} aria-hidden="true"><img src={portrait} alt="" decoding="async" /></picture>}
-    <span><small>{side === "player" ? "YOU" : seat.isBoss ? "BOSS" : kicker ?? "COMPUTER"} · {seat.character.name}</small></span><b>{title}</b>
+    <span><small>{side === "player" ? (kicker && kicker !== "Field Agent" ? `YOU · ${kicker}` : "YOU") : seat.isBoss ? "BOSS" : kicker ?? "COMPUTER"} · {seat.character.name}</small></span><b>{title}</b>
     <div className="hp-row"><strong>{seat.hp}<small> HP</small></strong><i role="progressbar" aria-label={`${seat.character.name} health${moods.length ? `, ${moods.join(", ")}` : ""}`} aria-valuemin={0} aria-valuemax={seat.maxHp} aria-valuenow={seat.hp}>
       <em className="hp-trail" style={{ width: `${Math.max(trail, percent)}%` }} />
       <em className="hp-fill" style={{ width: `${percent}%` }}>

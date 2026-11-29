@@ -1,0 +1,32 @@
+{
+  "$comment": "Cosmetics earned on the Clearance Level track (content/packs.json names them by id). Presentation only: none changes a rule. Diplomas follow the plan in docs/packs-and-progression-plan.md.",
+  "version": 1,
+  "cardBacks": [
+    { "id": "card-back:department-issue", "name": "Department Issue", "level": 1, "blurb": "Ink-blue, brass lettering, regulation everything." },
+    { "id": "card-back:carbon-copy", "name": "Carbon Copy", "level": 3, "blurb": "A smudged duplicate of a duplicate. Legally binding in two colours." },
+    { "id": "card-back:level-15", "name": "Red Tape", "level": 15, "blurb": "Bound in so much red tape that nothing gets out. Including the card." },
+    { "id": "card-back:level-20", "name": "Brass Seal", "level": 20, "blurb": "Embossed with the Department seal. Do not lick." },
+    { "id": "card-back:level-25", "name": "Classified", "level": 25, "blurb": "Manila, redacted, and stamped twice for emphasis." }
+  ],
+  "matFrames": [
+    { "id": "mat-frame:none", "name": "No frame", "level": 1, "blurb": "The mat as issued." },
+    { "id": "mat-frame:orange-diploma", "name": "Orange Diploma Frame", "level": 7, "blurb": "A warm double rule around the mat, the colour of your seventh level." },
+    { "id": "mat-frame:black-diploma", "name": "Black Diploma Frame", "level": 30, "blurb": "Gilt corners on black lacquer. Only Licensed Black Diplomas fight inside it." }
+  ],
+  "titles": [
+    { "id": "title:none", "name": "Field Agent", "level": 1 },
+    { "id": "title:certified-field-agent", "name": "Certified Field Agent", "level": 10 },
+    { "id": "title:licensed-black-diploma", "name": "Licensed Black Diploma", "level": 30 }
+  ],
+  "diplomas": [
+    { "belt": "White", "level": 1, "color": "#f5f1e6" },
+    { "belt": "Gold", "level": 3, "color": "#e8c24a" },
+    { "belt": "Orange", "level": 6, "color": "#e8833a" },
+    { "belt": "Green", "level": 9, "color": "#3f8f5a" },
+    { "belt": "Purple", "level": 12, "color": "#7a4f9e" },
+    { "belt": "Blue", "level": 15, "color": "#2f6db0" },
+    { "belt": "Red", "level": 19, "color": "#c23b2e" },
+    { "belt": "Brown", "level": 23, "color": "#7a4e2d" },
+    { "belt": "Black", "level": 27, "color": "#16181b" }
+  ]
+}

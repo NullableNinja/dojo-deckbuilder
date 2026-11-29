@@ -35,6 +35,8 @@ import CollectionPage from "./collection-page";
 import { boutPair, dailyNumber } from "./daily-bout";
 import { launchDailyBout } from "./daily-launch";
 import { BulletinBoard } from "./bulletin-board";
+import { applyCosmetics, equipped } from "./cosmetics";
+import "./cosmetics.css";
 import { launchOrientation, orientationStatus, skipOrientation } from "./orientation-launch";
 import { DailyClaim } from "./daily-claim";
 import { CareerBand, CareerPanel, CareerRing, useCareerSummary } from "./career-ui";
@@ -593,6 +595,8 @@ export default function CompanionApp() {
   const [avatar, setAvatar] = useState<AvatarKey>(initialAvatar);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const careerSummary = useCareerSummary();
+  // Worn cosmetics (card back, mat frame) follow the Clearance Level as it changes.
+  useEffect(() => { applyCosmetics(equipped(), careerSummary?.level ?? 1); }, [careerSummary?.level]);
   const [globalSearch, setGlobalSearch] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
   const searchRestoreRef = useRef<HTMLElement | null>(null);
