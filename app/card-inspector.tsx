@@ -3,6 +3,7 @@
 import { Component, useEffect, useRef, useState, type ErrorInfo, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import cardEffectsJson from "./data/card-effects.json";
+import { FieldDataPanel } from "./field-data";
 
 type CardEntry = {
   id: string;
@@ -440,6 +441,7 @@ function CardInspectorContent({
             {buildPaths.length > 0 && <div><span>Build paths</span><p>{buildPaths.map((path) => <b key={path}>{path}</b>)}</p></div>}
           </section>}
 
+          <FieldDataPanel catalogId={card.catalogId} />
           {related}
           <DesignNotes card={card} entry={resolvedEffectEntry} />
         </section>

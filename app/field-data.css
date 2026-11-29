@@ -1,0 +1,14 @@
+/* Field Data in the card Dossier: a ledger of simulator numbers. Text tokens only; no chart, no colour coding. */
+@layer components {
+  .field-data { display: grid; gap: 10px; margin-top: 16px; padding: 14px 16px; border: 1.5px dashed var(--pf-line-strong); border-radius: 4px; background: var(--pf-surface); color: var(--pf-ink); }
+  .field-data .eyebrow { color: var(--pf-brass-text); }
+  :root[data-theme="dark"] .field-data .eyebrow { color: var(--pf-brass); }
+  .field-data h3 { margin: 2px 0 0; font: 400 20px/1 var(--pf-display); text-transform: uppercase; }
+  .field-data dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin: 0; }
+  .field-data dl div { display: grid; gap: 2px; border-left: 4px solid var(--pf-blue); padding: 4px 10px; }
+  .field-data dt { color: var(--pf-ink-soft); font: 700 10px/1.2 var(--pf-mono); letter-spacing: .06em; text-transform: uppercase; }
+  .field-data dd { margin: 0; font: 400 26px/1 var(--pf-display); }
+  .field-data small { color: var(--pf-ink-soft); font-size: 12px; }
+  .field-data p { margin: 0; line-height: 1.45; }
+  .field-data-note { font-style: italic; }
+}
