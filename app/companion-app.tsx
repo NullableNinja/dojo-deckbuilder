@@ -204,6 +204,11 @@ const DOWNLOADS = {
   defenseEquipmentSources: `${import.meta.env.BASE_URL}downloads/Dojo_Deckbuilder_v2.3_Defensive_Equipment_Editable_ORA.zip`,
   consumableSources: `${import.meta.env.BASE_URL}downloads/Dojo_Deckbuilder_v2.3_Consumable_Cards_Editable_ORA.zip`,
 };
+// Pictures dropped into app/assets/index/<page>.webp win over the built-in ones (see the README there).
+const INDEX_ART_FILES = Object.fromEntries(Object.entries(import.meta.glob<string>("./assets/index/*.{webp,png,jpg,jpeg}", { eager: true, query: "?url", import: "default" }))
+  .map(([path, url]) => [path.split("/").at(-1)!.replace(/\.[a-z]+$/i, ""), url]));
+/** The placeholder's monogram: the initials of the tile's label ("Daily Bout" → "DB"). */
+const indexMonogram = (label: string) => label.split(/[\s&]+/).filter(Boolean).slice(0, 2).map((word) => word[0]).join("").toUpperCase();
 const INDEX_ART: Partial<Record<SitePage, string>> = {
   home: heroPaperFuUrl,
   playtest: indexPlayArtUrl,
@@ -932,9 +937,10 @@ export default function CompanionApp() {
     {menuOpen && <><button className="menu-scrim" onClick={() => closeMenu()} aria-label="Close the Dojo Index" tabIndex={-1} /><aside className="dojo-index" id="mobile-menu" role="dialog" aria-modal="true" aria-labelledby="dojo-index-title">
       <div className="dojo-index-inner shell">
         <div className="dojo-index-heading"><div><span className="eyebrow">Dojo Index · drawer 01</span><h2 id="dojo-index-title">Where to, Agent?</h2></div><button className="mobile-menu-close" onClick={() => closeMenu()} aria-label="Close the Dojo Index">×</button></div>
-        <nav className="dojo-index-cards" aria-label="All site pages">{MOBILE_MENU_NAVIGATION.map((item, index) => { const active = navigationItemIsActive(item, route); const art = INDEX_ART[item.page]; return <button type="button" key={item.page} className={`index-card${active ? " is-active" : ""}${item.page === "playtest" ? " is-play" : ""}`} aria-current={active ? "page" : undefined} onClick={() => goTo(item.page)} style={{ "--index-tilt": `${((index % 3) - 1) * .6}deg` } as CSSProperties}>
+        <nav className="dojo-index-cards" aria-label="All site pages">{MOBILE_MENU_NAVIGATION.map((item, index) => { const active = navigationItemIsActive(item, route); const art = INDEX_ART_FILES[item.page] ?? INDEX_ART[item.page]; return <button type="button" key={item.page} className={`index-card${active ? " is-active" : ""}${item.page === "playtest" ? " is-play" : ""}`} aria-current={active ? "page" : undefined} onClick={() => goTo(item.page)} style={{ "--index-tilt": `${((index % 3) - 1) * .6}deg` } as CSSProperties}>
           <span className="index-card-tab">{String(index + 1).padStart(2, "0")}</span>
-          {art && <span className="index-card-art"><img src={art} alt="" loading="lazy" decoding="async" /></span>}{!art && item.page === "collection" && careerSummary && <span className="index-card-art index-card-art--career" aria-hidden="true"><CareerRing fraction={careerSummary.fraction} size={78} stroke={6}><b>{careerSummary.level}</b><small>Level</small></CareerRing></span>}
+          {art ? <span className="index-card-art"><img src={art} alt="" loading="lazy" decoding="async" /></span> : <span className="index-card-art index-card-art--pending" aria-hidden="true"><i className="index-card-monogram">{indexMonogram(item.label)}</i><em>Art pending</em></span>}
+          {item.page === "collection" && careerSummary && <span className="index-card-level" aria-hidden="true"><CareerRing fraction={careerSummary.fraction} size={58} stroke={5}><b>{careerSummary.level}</b><small>Level</small></CareerRing></span>}
           <span className="index-card-copy"><b>{item.label}</b><small>{item.description}</small></span>
           {active && <span className="index-card-stamp" aria-hidden="true">You are here</span>}
         </button>; })}</nav>
