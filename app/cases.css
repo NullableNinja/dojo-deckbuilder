@@ -1,0 +1,40 @@
+/* Department Case Files: manila case folders and a briefing sheet. Manila tokens in both themes. */
+@layer components {
+  .cases-page { display: grid; gap: 22px; padding-block: 28px 56px; color: var(--pf-ink); }
+  .case-folders { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+  .case-folder { position: relative; width: 100%; height: 100%; min-height: 180px; display: grid; align-content: start; gap: 8px; padding: 18px 16px 14px; border: 1.5px solid color-mix(in srgb, var(--pf-manila-ink) 40%, transparent); border-radius: 4px 12px 4px 4px; color: var(--pf-manila-ink); background: var(--pf-manila); box-shadow: 4px 5px 0 var(--pf-manila-deep); text-align: left; cursor: pointer; }
+  .case-folder.is-chosen { box-shadow: 5px 6px 0 var(--pf-action); border-color: var(--pf-action); }
+  .case-folder.is-sealed { cursor: not-allowed; filter: grayscale(.7); opacity: .6; }
+  .case-folder:focus-visible { outline: 3px solid var(--pf-brass); outline-offset: 3px; }
+  .case-folder-number { font: 700 11px/1 var(--pf-mono); letter-spacing: .08em; text-transform: uppercase; }
+  .case-folder b { font: 400 24px/1 var(--pf-display); text-transform: uppercase; }
+  .case-folder-bosses { display: flex; gap: 4px; }
+  .case-folder-bosses img { width: 56px; height: 56px; object-fit: contain; border-radius: 50%; background: color-mix(in srgb, var(--pf-manila-deep) 60%, transparent); }
+  .case-folder small { font-size: 13px; }
+  .case-folder-stamp { position: absolute; top: 14px; right: 12px; padding: 4px 8px; border: 3px double #a0291f; color: #a0291f; font: 400 16px/1 var(--pf-display); transform: rotate(10deg); }
+  .case-briefing { position: relative; display: grid; gap: 12px; padding: 24px; border: 2px solid var(--pf-line-strong); border-left: 10px solid var(--pf-action); border-radius: 4px; background: var(--pf-surface-raised); box-shadow: var(--pf-shadow-paper); }
+  .case-briefing .eyebrow { color: var(--pf-brass-text); }
+  :root[data-theme="dark"] .case-briefing .eyebrow { color: var(--pf-brass); }
+  .case-briefing h2 { margin: 0; padding-right: 140px; font: 400 clamp(28px, 4vw, 42px)/1 var(--pf-display); text-transform: uppercase; }
+  .case-briefing > p { margin: 0; max-width: 70ch; line-height: 1.55; }
+  .case-stamp { position: absolute; top: 18px; right: 18px; padding: 6px 10px; border: 4px double var(--pf-action); color: var(--pf-action); font: 400 18px/1 var(--pf-display); transform: rotate(6deg); }
+  .case-ladder { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+  .case-ladder li { display: grid; justify-items: center; gap: 4px; padding: 10px; border-radius: 4px; color: #fffaf0; background: var(--pf-stage); text-align: center; }
+  .case-ladder img { width: 100%; max-height: 150px; object-fit: contain; }
+  .case-ladder small { color: #f0dca9; font: 700 10px/1 var(--pf-mono); letter-spacing: .1em; text-transform: uppercase; }
+  .case-ladder b { font: 400 18px/1.05 var(--pf-display); text-transform: uppercase; }
+  .case-twist { padding: 8px 12px; border-left: 4px solid var(--pf-brass); background: var(--pf-surface); }
+  .case-team { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 12px; border: 1.5px dashed var(--pf-line-strong); border-radius: 4px; }
+  .case-team legend { padding: 0 4px; font: 700 12px/1.2 var(--pf-label); letter-spacing: .06em; text-transform: uppercase; }
+  .case-team label { display: grid; gap: 4px; font: 700 11px/1.2 var(--pf-mono); text-transform: uppercase; }
+  .case-team select { min-height: 44px; padding: 0 10px; border: 1.5px solid var(--pf-line-strong); border-radius: 2px; color: var(--pf-ink); background: var(--pf-surface); font: 500 14px/1 var(--pf-sans); text-transform: none; }
+  .case-briefing .bout-fight { justify-self: start; }
+  .case-verdict { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: center; margin-top: 14px; padding: 16px 18px; border: 2px solid var(--pf-line-strong); border-left: 8px solid var(--pf-action); border-radius: 4px; color: var(--pf-ink); background: var(--pf-surface-raised); text-align: left; }
+  .case-verdict-stamp { padding: 8px 12px; border: 4px double var(--pf-action); color: var(--pf-action); font: 400 22px/.95 var(--pf-display); text-align: center; transform: rotate(-8deg); }
+  .case-verdict.is-open .case-verdict-stamp { border-color: var(--pf-ink-soft); color: var(--pf-ink-soft); }
+  .case-verdict h3 { margin: 0 0 4px; font: 400 22px/1 var(--pf-display); text-transform: uppercase; }
+  .case-verdict p { margin: 0 0 8px; color: var(--pf-ink-soft); }
+  .case-verdict .button { min-height: 44px; }
+  @media (max-width: 760px) { .case-team, .case-ladder, .case-verdict { grid-template-columns: 1fr; } .case-verdict-stamp { justify-self: start; } .case-briefing h2 { padding-right: 0; } .case-stamp { position: static; justify-self: start; } }
+  @media (prefers-reduced-motion: reduce) { .case-stamp, .case-folder-stamp, .case-verdict-stamp { transform: none; } }
+}

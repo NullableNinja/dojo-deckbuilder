@@ -51,6 +51,8 @@ export type SessionSetup = {
   variant?: "arena";
   /** Fighter cards that are not in the catalog (the Test Arena's Dummy), by catalog ID. */
   characterCards?: EngineCard[];
+  /** Boss Blitz: the three Boss Profiles for Rival, Mini-Boss and Final Boss (a Case File), by Catalog ID. */
+  bossProfiles?: string[];
   /** Start mid-fight (engine/positions.mjs): HP, hands, Equipment, Focus, XP, round. Applied before the first decision. */
   position?: { round?: number; seats?: { hp?: number; maxHp?: number; focus?: number; xp?: number; hand?: string[]; equipment?: string[]; deckTop?: string[]; discard?: string[] }[] };
   /** A special match (the Daily Bout, Orientation Day, a puzzle, a Case File, a Field Test bout). The engine never reads it. */
@@ -110,6 +112,7 @@ export class EngineSession {
       strategies: Array.from({ length: seats }, () => "balanced"),
       ...(this.setup.table ? { table: this.setup.table } : {}),
       ...(setup.variant === "arena" ? { variant: "arena", arenaEffects } : {}),
+      ...(setup.bossProfiles ? { bossProfiles: setup.bossProfiles } : {}),
     }) as unknown as EngineGame;
     if (setup.position) applyPosition(this.game, setup.position);
     this.game.advanceAutomaticEvents();

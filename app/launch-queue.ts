@@ -21,6 +21,8 @@ export type LaunchRequest = {
   restore?: SavedSession;
   /** The seat this device plays (a postcard), or the first seat to show (pass-and-play). */
   viewSeat?: number;
+  /** Boss Blitz: the Bosses to face, in ladder order (a Case File). */
+  bossProfiles?: string[];
   /** A match between friends: pass-and-play or a postcard duel. */
   friends?: FriendMeta;
 };

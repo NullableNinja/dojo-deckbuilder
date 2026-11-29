@@ -4,7 +4,7 @@ import { careerStore, matchIdFor, type CareerStore, type MatchReceipt, type Payr
 import type { EngineSession } from "./engine-session.ts";
 
 /** Special matches that pay Merit even though they are played with the full catalog. */
-const PAYING_EVENTS = new Set(["daily", "orientation", "incident"]);
+const PAYING_EVENTS = new Set(["daily", "orientation", "incident", "case"]);
 
 type SeatFacts = { id: number; team?: number | string; isBoss?: boolean };
 type BossFacts = { stageIndex?: number; bossRules?: { stages: { id: string }[] } };

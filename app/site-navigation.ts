@@ -98,6 +98,16 @@ const SITE_NAVIGATION_ITEMS: SiteNavigationItem[] = [
     order: 57,
   },
   {
+    page: "cases",
+    label: "Case Files",
+    shortLabel: "Cases",
+    description: "A Boss Blitz campaign: four cases, every Boss on file.",
+    desktop: false,
+    mobileMenu: true,
+    mobileBottom: false,
+    order: 55.2,
+  },
+  {
     page: "personnel",
     label: "Personnel Files",
     shortLabel: "Files",
