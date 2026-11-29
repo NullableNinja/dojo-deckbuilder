@@ -98,6 +98,16 @@ const SITE_NAVIGATION_ITEMS: SiteNavigationItem[] = [
     order: 57,
   },
   {
+    page: "duel",
+    label: "Fight a Friend",
+    shortLabel: "Friends",
+    description: "Pass and play, or a postcard duel by link.",
+    desktop: false,
+    mobileMenu: true,
+    mobileBottom: false,
+    order: 56,
+  },
+  {
     page: "replay",
     label: "Instant Replay",
     shortLabel: "Replays",

@@ -61,25 +61,43 @@ function unpackSetup(packed: SessionSetup & { table?: { pool?: { bits?: Record<s
   return { ...packed, table: { ...table, cardPool: pool ? decodeCardSet(pool).sort() : table.cardPool ?? null } };
 }
 
-export async function encodeReplay(saved: SavedSession): Promise<string | null> {
-  const indices = decisionIndices(saved);
-  if (!indices) return null;
-  const bytes = new TextEncoder().encode(JSON.stringify({ s: packSetup(saved.setup), i: packIndices(indices) }));
+/** Any small JSON object as "<prefix>.<z|j>.<base64url>" (deflate-raw when the browser can). */
+export async function encodeBlob(prefix: string, value: unknown) {
+  const bytes = new TextEncoder().encode(JSON.stringify(value));
   const [mode, body] = canCompress() ? ["z", await pipeBytes(bytes, new CompressionStream("deflate-raw"))] : ["j", bytes];
-  return `${REPLAY_PREFIX}.${mode}.${toBase64Url(body)}`;
+  return `${prefix}.${mode}.${toBase64Url(body)}`;
 }
 
-export async function decodeReplay(code: string): Promise<SavedSession | null> {
+export async function decodeBlob<T>(prefix: string, code: string): Promise<T | null> {
   try {
-    const [prefix, mode, body] = code.trim().split(".");
-    if (prefix !== REPLAY_PREFIX || !body) return null;
+    const [found, mode, body] = code.trim().split(".");
+    if (found !== prefix || !body) return null;
     const raw = fromBase64Url(body);
-    const text = new TextDecoder().decode(mode === "z" ? await pipeBytes(raw, new DecompressionStream("deflate-raw")) : raw);
-    const parsed = JSON.parse(text) as { s: SessionSetup; i: string };
-    const setup = unpackSetup(parsed.s);
-    const decisions = decisionsFromIndices(setup, unpackIndices(parsed.i));
-    return decisions ? { format: 1, setup, decisions } : null;
+    return JSON.parse(new TextDecoder().decode(mode === "z" ? await pipeBytes(raw, new DecompressionStream("deflate-raw")) : raw)) as T;
   } catch {
     return null;
   }
+}
+
+/** A match (setup + decisions as indices) plus any extra fields, under a prefix. */
+export async function encodeMatch<Extra extends object>(prefix: string, saved: SavedSession, extra?: Extra): Promise<string | null> {
+  const indices = decisionIndices(saved);
+  return indices ? encodeBlob(prefix, { s: packSetup(saved.setup), i: packIndices(indices), ...(extra ? { x: extra } : {}) }) : null;
+}
+
+export async function decodeMatch<Extra extends object>(prefix: string, code: string): Promise<{ saved: SavedSession; extra: Extra | null } | null> {
+  const parsed = await decodeBlob<{ s: SessionSetup; i: string; x?: Extra }>(prefix, code);
+  if (!parsed?.s) return null;
+  try {
+    const setup = unpackSetup(parsed.s);
+    const decisions = decisionsFromIndices(setup, unpackIndices(parsed.i ?? ""));
+    return decisions ? { saved: { format: 1, setup, decisions }, extra: parsed.x ?? null } : null;
+  } catch {
+    return null;
+  }
+}
+
+export const encodeReplay = (saved: SavedSession) => encodeMatch(REPLAY_PREFIX, saved);
+export async function decodeReplay(code: string): Promise<SavedSession | null> {
+  return (await decodeMatch(REPLAY_PREFIX, code))?.saved ?? null;
 }
