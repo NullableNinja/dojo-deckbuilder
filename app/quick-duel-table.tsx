@@ -19,6 +19,8 @@ import type { PoseId } from "./fighter-sprites";
 import { comboRequirementText } from "./combo-engine.ts";
 import { beltRequirements, stripeStatus, type BeltRequirements, type StripeStatus } from "./belt-progress.ts";
 import { arenaCardDecor, arenaMomentsFor, type ArenaSeatState } from "./arena-card-fx";
+import { foleyCuesFor } from "./foley-cues";
+import { playFoleyCues, setFoleySettings, useFoleySettings } from "./paper-foley";
 import "./quick-duel-hand.css";
 import "./hp-bar.css";
 import "./experiment-panel.css";
@@ -127,6 +129,7 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
   const seenEvents = useRef(game.events.length);
   const seenLocation = useRef<string | null>(null);
   const reducedMotion = cardMotionDisabled(motion);
+  const sound = useFoleySettings();
 
   const human = game.players[HUMAN];
   const computer = game.players[COMPUTER];
@@ -172,6 +175,7 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
   useEffect(() => {
     const fresh = game.events.slice(seenEvents.current);
     seenEvents.current = game.events.length;
+    playFoleyCues(foleyCuesFor(fresh, HUMAN));
     const next = vfxFor(fresh, game, belts);
     if (!next) return;
     const id = ++vfxSerial.current;
@@ -302,7 +306,7 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
 
     {/* Mat utilities float as small chips beside the hand toggle (wide screens) or after the mat (phones). */}
     <footer className="qd-mat-utilities" aria-label="Quick Duel utilities">
-      <button type="button" onClick={() => setLogOpen(true)}>Fight log</button><button type="button" onClick={() => setDeskView("market")}>Market</button><button type="button" onClick={() => setDeskView("belt")}>Belt ledger</button><button type="button" onClick={onExit}>Leave the mat</button>
+      <button type="button" onClick={() => setLogOpen(true)}>Fight log</button><button type="button" onClick={() => setDeskView("market")}>Market</button><button type="button" onClick={() => setDeskView("belt")}>Belt ledger</button><button type="button" onClick={onExit}>Leave the mat</button><button type="button" className="qd-sound-toggle" aria-pressed={sound.enabled} title={sound.enabled ? "Sound on (Paper Foley)" : "Sound off"} onClick={() => setFoleySettings({ enabled: !sound.enabled })}><span className="qd-sound-icon" aria-hidden="true">{sound.enabled ? "♪" : "×"}</span><span className="qd-sound-label">{sound.enabled ? "Sound on" : "Sound off"}</span></button>
       <span className="qd-mat-rules">Rules {game.definition.rulesVersion} · engine</span>
     </footer>
 

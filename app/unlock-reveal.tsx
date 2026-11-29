@@ -8,6 +8,7 @@ import { clashCardByCatalogId } from "./clash-engine.ts";
 import { cardMotionDisabled } from "./card-motion";
 import { fighterPowers } from "./fighter-abilities";
 import cardPlaceholderUrl from "./assets/art/card-placeholder-v2.webp";
+import { playFoley } from "./paper-foley";
 import "./unlock-reveal.css";
 
 export type Unlock = { catalogId: string; kind: "fighter" | "boss" };
@@ -25,8 +26,9 @@ export function UnlockReveal({ unlocks, level, motion, onDone }: { unlocks: Unlo
   useEffect(() => {
     if (still) { setStage("reveal"); return; }
     setStage("mask");
-    const shake = window.setTimeout(() => setStage("shake"), 900);
-    const reveal = window.setTimeout(() => setStage("reveal"), 1700);
+    playFoley("slide");
+    const shake = window.setTimeout(() => { setStage("shake"); playFoley("crackle"); }, 900);
+    const reveal = window.setTimeout(() => { setStage("reveal"); playFoley("victory"); }, 1700);
     return () => { window.clearTimeout(shake); window.clearTimeout(reveal); };
   }, [index, still]);
   useEffect(() => {

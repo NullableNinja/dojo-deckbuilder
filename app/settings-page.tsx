@@ -9,6 +9,7 @@ import { RULE_CHAPTERS } from "./rule-chapters";
 import { navigate } from "./routing";
 import { useCareer } from "./use-career";
 import "./settings-record.css";
+import { playFoley, setFoleySettings, useFoleySettings } from "./paper-foley";
 import { ACCENT_OPTIONS, AVATAR_OPTIONS, DEFAULT_USER_PREFERENCES, type AccentKey, type AvatarKey, type PresentationPreferences } from "./user-preferences";
 
 type Theme = "light" | "dark";
@@ -98,6 +99,8 @@ export default function SettingsPage({ theme, accent, displayName, avatar, prese
       </section>
     </div>
 
+    <SoundSettings />
+
     <section className="settings-section paper-stack" aria-labelledby="rhythm-title">
       <div className="settings-section-heading"><div><span className="eyebrow">04 / Interface rhythm</span><h2 id="rhythm-title">Tune the tempo</h2><p>These preferences travel with your profile so the website keeps the same rhythm wherever you go.</p></div></div>
       <div className="settings-control-grid">
@@ -119,3 +122,16 @@ export default function SettingsPage({ theme, accent, displayName, avatar, prese
   </main>;
 }
 
+/** Paper Foley: on/off, volume and a few test sounds. Kept in its own store (app/paper-foley.ts) so the mat's mute chip and this page agree. */
+function SoundSettings() {
+  const sound = useFoleySettings();
+  const percent = Math.round(sound.volume * 100);
+  return <section className="settings-section paper-stack" aria-labelledby="sound-title">
+    <div className="settings-section-heading"><div><span className="eyebrow">Sound department</span><h2 id="sound-title">Paper Foley</h2><p>Every sound in the dojo is made from office supplies: a rubber stamp for a Block, a paper tear for a Hit, a desk bell for each round, a filing drawer for a K.O. Sound is never the only signal; everything you hear is also shown.</p></div></div>
+    <div className="settings-choice-grid"><SettingChoice label="Sound on" detail="Stamps, tears and bells" selected={sound.enabled} onClick={() => { setFoleySettings({ enabled: true }); playFoley("stamp"); }} /><SettingChoice label="Silent filing" detail="No sound at all" selected={!sound.enabled} onClick={() => setFoleySettings({ enabled: false })} /></div>
+    <div className="settings-control-grid settings-sound-controls">
+      <label className="settings-control"><span>Volume · {percent}%</span><input type="range" min={0} max={100} step={5} value={percent} disabled={!sound.enabled} onChange={(event) => setFoleySettings({ volume: Number(event.target.value) / 100 })} onPointerUp={() => playFoley("tear", 0.9)} onKeyUp={() => playFoley("tick")} /><small>Applies to the whole site and every match.</small></label>
+      <div className="settings-control"><span>Test the props</span><div className="settings-sound-tests">{([["stamp", "Block"], ["tear", "Hit"], ["tear-heavy", "Heavy hit"], ["bell", "Round"], ["register", "Purchase"], ["fanfare", "Belt up"], ["knockout", "K.O."]] as const).map(([id, label]) => <button key={id} type="button" className="button ghost" disabled={!sound.enabled} onClick={() => playFoley(id)}>{label}</button>)}</div><small>Your browser starts sound after your first tap on the page.</small></div>
+    </div>
+  </section>;
+}
