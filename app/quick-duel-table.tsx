@@ -7,7 +7,7 @@ import { artistUrl, fighterIllustrationUrl, locationTheme, presentationSlug } fr
 import { cardMotionDisabled } from "./card-motion";
 import { SceneReveal } from "./scene-reveal";
 import { useCardMotion } from "./use-card-motion";
-import type { EngineCard } from "./clash-engine.ts";
+import { clashCardByCatalogId, type EngineCard } from "./clash-engine.ts";
 import { EngineSession, newSeed, type SessionMode, type SessionSetup, type TableOptions, type EngineAction, type EngineGame, type EnginePending, type EngineSeat, type SavedSession } from "./engine-session.ts";
 import { choicePrompt, choiceTitle, fightLog, findInstance, incomingAttack, latestExchange, livePreviews, matPhase, reasonLabel, seatStats, statusLabels, type Exchange, type MatPhase, type PreviewLine, type PreviewTone } from "./mat-view.ts";
 import cardPlaceholderUrl from "./assets/art/card-placeholder-v2.webp";
@@ -22,6 +22,9 @@ import { arenaCardDecor, arenaMomentsFor, type ArenaSeatState } from "./arena-ca
 import { foleyCuesFor } from "./foley-cues";
 import { DailyReceipt } from "./daily-bout-ui";
 import { orientationFacts } from "./orientation";
+import { commentaryFor, type CommentaryLine } from "./commentary";
+import { CommentaryDesk, CommentaryTranscript } from "./commentary-desk";
+import { commentaryEnabled } from "./local-toggle";
 import { OrientationCoach, OrientationDiploma, useOrientation } from "./orientation-coach";
 import { playFoleyCues, setFoleySettings, useFoleySettings } from "./paper-foley";
 import "./quick-duel-hand.css";
@@ -134,6 +137,8 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
   const seenLocation = useRef<string | null>(null);
   const reducedMotion = cardMotionDisabled(motion);
   const sound = useFoleySettings();
+  const commentaryOn = commentaryEnabled.use();
+  const [commentary, setCommentary] = useState<CommentaryLine[]>([]);
 
   const human = game.players[HUMAN];
   const computer = game.players[COMPUTER];
@@ -177,9 +182,14 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
 
   // Combat, promotion and scene-change effects, read from the engine's event log.
   useEffect(() => {
-    const fresh = game.events.slice(seenEvents.current);
+    const firstIndex = seenEvents.current;
+    const fresh = game.events.slice(firstIndex);
     seenEvents.current = game.events.length;
     playFoleyCues(foleyCuesFor(fresh, HUMAN));
+    if (commentaryEnabled.get()) {
+      const calls = commentaryFor(fresh, firstIndex, { fighter: (seat) => typeof seat === "number" ? game.players[seat]?.character.name ?? "A fighter" : "A fighter", card: (id) => typeof id === "string" ? findCardName(game, id) : "a card", hp: (seat) => typeof seat === "number" ? game.players[seat]?.hp ?? 0 : 0 });
+      if (calls.length) setCommentary((current) => [...current, ...calls].slice(-80));
+    }
     const next = vfxFor(fresh, game, belts);
     if (!next) return;
     const id = ++vfxSerial.current;
@@ -304,6 +314,7 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
         <div className="fighter-column fighter-column--player">{human.roster && <EngineRosterRail seat={human} tags={legal.filter((action) => action.type === "tag")} onTag={act} />}<SeatPanel game={game} seat={human} sprites={sprites} moment={vfx ? { id: vfx.id, zone: vfx.impact?.zone ?? null, damage: vfx.impact?.damage ?? 0, reversal: vfx.impact?.reversal ?? false } : null} impact={vfx?.impact?.side === "human" ? vfx.impact : null} impactKey={vfx?.id} still={reducedMotion} onLoadout={() => setLoadoutSeat(human.id)} overlay={seatOverlay?.(human)} decor={seatDecor?.(human)} label="You" vfx={vfx?.human} vfxVariant={vfx ? vfx.id % 5 : undefined} onInspect={setInspected} onOpenCombo={() => setDeskView("combo")} /></div>
         <div className="combat-stage-column">
           <CombatStage game={game} phase={phase} location={currentLocation} selected={selected} incoming={incoming} exchange={exchange} log={log} coach={guided ? coach : null} preview={selectedPreview} takeTheHit={previews.takeTheHit} onInspect={setInspected} onDropCard={(instanceId) => { const card = human.hand.find((entry) => entry.instanceId === instanceId); if (card) commitHandCard(card); }} />
+          {commentaryOn && <CommentaryDesk lines={lesson ? [] : commentary} still={reducedMotion} />}
           {phase === "ai-ready" && !over && <span className="ai-thinking"><i /><i /><i /> {game.pendingChoice ? "Computer is deciding" : "Clipboard thinking"}</span>}
         </div>
         <div className={`fighter-column fighter-column--enemy${computer.isBoss ? " fighter-column--boss" : ""}`}>{computer.roster && <EngineRosterRail seat={computer} tags={[]} />}<SeatPanel game={game} seat={computer} sprites={sprites} moment={vfx ? { id: vfx.id, zone: vfx.impact?.zone ?? null, damage: vfx.impact?.damage ?? 0, reversal: vfx.impact?.reversal ?? false } : null} impact={vfx?.impact?.side === "computer" ? vfx.impact : null} impactKey={vfx?.id} still={reducedMotion} onLoadout={() => setLoadoutSeat(computer.id)} overlay={seatOverlay?.(computer)} decor={seatDecor?.(computer)} label={computer.isBoss ? `Boss · ${bossTitle(game)}` : "Computer"} enemy vfx={vfx?.computer} vfxVariant={vfx ? vfx.id % 5 : undefined} onInspect={setInspected} /></div>
@@ -330,7 +341,7 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
     </section></div>}
     {lesson && !modalOpen && <OrientationCoach key={lesson.id} lesson={lesson} progress={orientation.progress} onDismiss={() => orientation.dismiss(lesson.id)} onSkip={orientation.skip} />}
     {dialogChoice && <ChoiceDialog game={game} pending={dialogChoice} zones={zonePreview.current} onChoose={choose} />}
-    {logOpen && <div className="playtest-inspector-backdrop" onMouseDown={(event) => event.target === event.currentTarget && setLogOpen(false)}><section className="fight-log-dialog paper-stack" role="dialog" aria-modal="true" aria-labelledby="fight-log-title"><button className="modal-close" onClick={() => setLogOpen(false)} aria-label="Close fight log">×</button><span className="eyebrow">Department receipt</span><h2 id="fight-log-title">Fight log</h2><ol>{log.map((line, index) => <li key={`${index}-${line}`}>{line}</li>)}</ol></section></div>}
+    {logOpen && <div className="playtest-inspector-backdrop" onMouseDown={(event) => event.target === event.currentTarget && setLogOpen(false)}><section className="fight-log-dialog paper-stack" role="dialog" aria-modal="true" aria-labelledby="fight-log-title"><button className="modal-close" onClick={() => setLogOpen(false)} aria-label="Close fight log">×</button><span className="eyebrow">Department receipt</span><h2 id="fight-log-title">Fight log</h2><ol>{log.map((line, index) => <li key={`${index}-${line}`}>{line}</li>)}</ol><CommentaryTranscript lines={commentary} /></section></div>}
     {inspected && <Suspense fallback={null}><CardInspector card={inspected as never} imageUrl={artistUrl(inspected) ?? cardPlaceholderUrl} saved={false} positionLabel="Quick Duel card" onToggleSaved={() => undefined} onClose={() => setInspected(null)} /></Suspense>}
   </main>;
 }
@@ -414,6 +425,11 @@ function EngineRosterRail({ seat, tags, onTag }: { seat: EngineSeat; tags: Engin
 }
 
 const ids = (cards: EngineCard[]) => cards.map((card) => card.id ?? card.catalogId);
+
+/** A card's printed name from anywhere in the catalog (commentary names cards that have left the table). */
+function findCardName(game: EngineGame, catalogId: string) {
+  return clashCardByCatalogId(catalogId)?.name ?? findName(game, catalogId) ?? "a card";
+}
 
 function findName(game: EngineGame, catalogId: string) {
   return [game.currentLocation, ...game.market].find((card) => card?.catalogId === catalogId)?.name ?? null;
