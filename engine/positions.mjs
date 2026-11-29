@@ -4,7 +4,7 @@
 // It never changes a rule and never names a card in code: cards come from the position's own Catalog IDs.
 
 /**
- * @typedef {{ hp?: number, maxHp?: number, focus?: number, xp?: number, hand?: string[], equipment?: string[], deckTop?: string[], discard?: string[] }} SeatPosition
+ * @typedef {{ hp?: number, maxHp?: number, focus?: number, xp?: number, hand?: string[], equipment?: string[], deckTop?: string[], discard?: string[], deck?: string[], redeal?: boolean }} SeatPosition
  * @typedef {{ round?: number, seats?: SeatPosition[] }} Position
  */
 
@@ -31,6 +31,10 @@ export function applyPosition(game, position = {}) {
       player.deck.unshift(...player.hand.splice(0));
       player.hand.push(...instances(game, seat.hand, `seat ${index} hand`));
     }
+    // deck: extra cards shuffled into the deck with the game's own seeded RNG (a Field Test run's purchases).
+    if (seat.deck?.length) { player.deck.push(...instances(game, seat.deck, `seat ${index} deck`)); game.rng.shuffle(player.deck); }
+    // redeal: the opening hand goes back, the deck is shuffled, and a fresh hand is drawn.
+    if (seat.redeal) { player.deck.push(...player.hand.splice(0)); game.rng.shuffle(player.deck); game.draw(player, game.definition.turn.handSize); }
     // deckTop lists the next draws in order: the first is drawn first, so it goes last.
     if (seat.deckTop) player.deck.push(...instances(game, seat.deckTop, `seat ${index} deck`).reverse());
     if (seat.discard) player.discard.push(...instances(game, seat.discard, `seat ${index} discard`));

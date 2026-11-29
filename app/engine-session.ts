@@ -54,7 +54,7 @@ export type SessionSetup = {
   /** Boss Blitz: the three Boss Profiles for Rival, Mini-Boss and Final Boss (a Case File), by Catalog ID. */
   bossProfiles?: string[];
   /** Start mid-fight (engine/positions.mjs): HP, hands, Equipment, Focus, XP, round. Applied before the first decision. */
-  position?: { round?: number; seats?: { hp?: number; maxHp?: number; focus?: number; xp?: number; hand?: string[]; equipment?: string[]; deckTop?: string[]; discard?: string[] }[] };
+  position?: { round?: number; seats?: { hp?: number; maxHp?: number; focus?: number; xp?: number; hand?: string[]; equipment?: string[]; deckTop?: string[]; discard?: string[]; deck?: string[]; redeal?: boolean }[] };
   /** A special match (the Daily Bout, Orientation Day, a puzzle, a Case File, a Field Test bout). The engine never reads it. */
   event?: { kind: string; id?: string; day?: number };
 };
