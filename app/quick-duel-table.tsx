@@ -24,6 +24,7 @@ import { DailyReceipt } from "./daily-bout-ui";
 import { orientationFacts } from "./orientation";
 import { commentaryFor, type CommentaryLine } from "./commentary";
 import { CommentaryDesk, CommentaryTranscript } from "./commentary-desk";
+import { IncidentReportPanel } from "./incident-report-ui";
 import { commentaryEnabled } from "./local-toggle";
 import { OrientationCoach, OrientationDiploma, useOrientation } from "./orientation-coach";
 import { playFoleyCues, setFoleySettings, useFoleySettings } from "./paper-foley";
@@ -137,6 +138,8 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
   const seenLocation = useRef<string | null>(null);
   const reducedMotion = cardMotionDisabled(motion);
   const sound = useFoleySettings();
+  // The finished match as setup + decisions, taken once, for the Incident Report and the replay archive.
+  const finished = useMemo(() => game.winner !== null ? session.save() : null, [game.winner !== null]); // eslint-disable-line react-hooks/exhaustive-deps
   const commentaryOn = commentaryEnabled.use();
   const [commentary, setCommentary] = useState<CommentaryLine[]>([]);
 
@@ -304,7 +307,7 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
       <HudFighter seat={computer} side="ai" title={computer.isBoss ? bossTitle(game) : "COMPUTER"} />
     </header>
 
-    {over && <ResultCertificate game={game} addendum={session.setup.event?.kind === "daily" ? <DailyReceipt game={game} setup={session.setup} /> : orienting ? <OrientationDiploma won={game.winner === HUMAN} /> : null} payroll={<button type="button" className="button ghost result-payroll-reopen" onClick={() => setPayrollOpen(true)}>View this match's payroll</button>} onRematch={onRematch} onExit={onExit} />}
+    {over && <ResultCertificate game={game} report={finished && game.players.length === 2 ? <IncidentReportPanel saved={finished} labels={game.players.map((seat) => seat.character.name)} /> : null} addendum={session.setup.event?.kind === "daily" ? <DailyReceipt game={game} setup={session.setup} /> : orienting ? <OrientationDiploma won={game.winner === HUMAN} /> : null} payroll={<button type="button" className="button ghost result-payroll-reopen" onClick={() => setPayrollOpen(true)}>View this match's payroll</button>} onRematch={onRematch} onExit={onExit} />}
     {loadoutSeat !== null && <LoadoutPanel game={game} seat={game.players[loadoutSeat]} title={loadoutSeat === HUMAN ? "You" : "Opponent"} onInspect={(card) => { setLoadoutSeat(null); setInspected(card as MatCard); }} onClose={() => setLoadoutSeat(null)} />}
     {over && <PayrollDialog open={payrollOpen} onClose={() => setPayrollOpen(false)} delay={reducedMotion ? 300 : 1900}><PayrollSlip session={session} motion={motion} startDelay={500} /></PayrollDialog>}
 
@@ -979,7 +982,7 @@ function ChoiceDialog({ game, pending, zones, onChoose }: { game: EngineGame; pe
   </div>;
 }
 
-function ResultCertificate({ game, payroll, addendum, onRematch, onExit }: { game: EngineGame; payroll: React.ReactNode; addendum?: ReactNode; onRematch: () => void; onExit: () => void }) {
+function ResultCertificate({ game, payroll, addendum, report, onRematch, onExit }: { game: EngineGame; payroll: React.ReactNode; addendum?: ReactNode; report?: ReactNode; onRematch: () => void; onExit: () => void }) {
   const won = game.winner === HUMAN;
   const winner = game.players[game.winner ?? 0].character as MatCard;
   const art = artistUrl(winner);
@@ -996,6 +999,7 @@ function ResultCertificate({ game, payroll, addendum, onRematch, onExit }: { gam
       <dl className="match-report"><div><dt>{game.round}</dt><dd>Rounds</dd></div><div><dt>{human.xp}</dt><dd>XP filed</dd></div><div><dt>{human.purchases ?? 0}</dt><dd>Cards acquired</dd></div><div><dt>{human.learnedCombos.length}</dt><dd>Combos learned</dd></div></dl>
       {payroll}
       {addendum}
+      {report}
       <div className="victory-certificate-footer"><div className="victory-signature"><span>Certified by</span><b>Assistant Deputy Sensei, Filing Division</b><small>No one verified this signature.</small></div><div className="match-result-actions"><button className="button primary" onClick={onRematch}>Rematch</button><button className="button ghost" onClick={onExit}>Back to setup</button></div></div>
     </div>
   </section>;

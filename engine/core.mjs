@@ -1080,13 +1080,15 @@ export class Game {
     return this.cardEffects(card, "passive").some((effect) => effect.effect === "equipment.modifyDefenseContribution" && effect.duration === "whileEquipped" && num(effect.amount) === printed);
   }
 
-  evaluateConditions(effect, context) {
+  evaluateConditions(effect, rawContext) {
+    // Callers outside combat (the Weapon bonus on the mat's loadout panel) may not name an opponent.
+    const context = rawContext.opponent ? rawContext : { ...rawContext, opponent: this.opponentOf(rawContext.player) };
     // A Reversal is played outside its owner's turn, so it never counts as an Attack "this turn".
     const isReversal = Boolean(context.isReversal);
     // While an Attack is being declared it already counts as this turn's next Attack.
     const turnAttackCount = isReversal ? 0 : context.player.attackCount + (context.declaring ? 1 : 0);
     const values = {
-      isFastest: this.currentSpeed(context.player) > this.currentSpeed(context.opponent),
+      isFastest: Boolean(context.opponent) && this.currentSpeed(context.player) > this.currentSpeed(context.opponent),
       firstAttackThisTurn: turnAttackCount === 1,
       firstNormalAttackThisTurn: turnAttackCount === 1,
       focusSpentEarlierThisTurn: (context.player.turnStats.focusSpent ?? 0) > 0,

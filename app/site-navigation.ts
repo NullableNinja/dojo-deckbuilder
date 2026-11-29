@@ -98,6 +98,16 @@ const SITE_NAVIGATION_ITEMS: SiteNavigationItem[] = [
     order: 57,
   },
   {
+    page: "replay",
+    label: "Instant Replay",
+    shortLabel: "Replays",
+    description: "Watch your recent matches again, or a shared one.",
+    desktop: false,
+    mobileMenu: true,
+    mobileBottom: false,
+    order: 58,
+  },
+  {
     page: "rulings",
     label: "Rulings & Variants",
     shortLabel: "Rulings",

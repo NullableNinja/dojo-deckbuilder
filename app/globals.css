@@ -28,6 +28,8 @@
 @layer tokens {
   :root {
     color-scheme: light;
+    /* Two-series chart inks (Incident Report HP chart), validated for colour-blind separation on the paper surface. */
+    --pf-chart-you: #c84c35; --pf-chart-them: #2f6db0;
     --pf-canvas: #ded6c8;
     --pf-canvas-deep: #c7bdad;
     --pf-surface: #efe8dc;
@@ -106,6 +108,7 @@
      offset shadows read; the accent is used for action and highlights, never mixed into surfaces. */
   :root[data-theme="dark"] {
     color-scheme: dark;
+    --pf-chart-you: #e2654a; --pf-chart-them: #5b9be0;
     --pf-canvas: #202328; --pf-canvas-deep: #181a1e; --pf-surface: #2a2e34; --pf-surface-raised: #343941; --pf-surface-dim: #25292e;
     --pf-ink: #f3f1ec; --pf-ink-soft: #d5d3ce; --pf-muted: #a9adb3; --pf-faint: #81868d; --pf-line: rgba(243, 241, 236, .14); --pf-line-strong: rgba(243, 241, 236, .38);
     --pf-blue: #cfd3d8; --pf-blue-deep: #15171a; --pf-action: #f07a5f; --pf-action-deep: #b84535; --pf-brass: #e3b457; --pf-brass-soft: #5a4522; --pf-guard: #8fc6c4; --pf-guard-soft: #1e4046; --pf-violet: #c9adde; --pf-danger: #f0786d;
