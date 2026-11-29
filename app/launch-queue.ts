@@ -19,11 +19,14 @@ export type LaunchRequest = {
 };
 
 const KEY = "paper-fu-launch-v1";
+/** Fired after a launch is queued, so a #play page that is already open can take it at once. */
+export const LAUNCH_EVENT = "paper-fu-launch";
 let memory: LaunchRequest | null = null;
 
 export function queueLaunch(request: LaunchRequest) {
   memory = request;
   try { window.sessionStorage.setItem(KEY, JSON.stringify(request)); } catch { /* storage blocked: the in-memory copy is enough */ }
+  window.dispatchEvent(new Event(LAUNCH_EVENT));
 }
 
 /** Takes the queued request (once). */

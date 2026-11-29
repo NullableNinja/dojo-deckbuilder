@@ -1,0 +1,69 @@
+/* Orientation Day: the Orientation Officer's note (floating over the mat, or inline in the Ascend desk), the
+   pulse on the part of the mat it points at, and the Certificate of Orientation. Mat and Paper-Fu tokens only. */
+.orientation-coach {
+  position: fixed; top: 128px; left: 50%; z-index: calc(var(--layer-popover, 50) + 1);
+  display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 12px; align-items: start;
+  width: min(560px, calc(100vw - 32px)); padding: 12px 14px 12px 10px; transform: translateX(-50%) rotate(-.4deg);
+  border: 3px solid var(--pf-stage-edge); border-radius: 4px 10px 6px 8px; color: var(--mat-ink, var(--pf-ink)); background: var(--mat-surface, var(--pf-surface-raised));
+  box-shadow: 5px 6px 0 var(--pf-brass), 0 18px 40px rgba(0, 0, 0, .35);
+}
+.orientation-coach::before { content: ""; position: absolute; top: -9px; left: 50%; width: 84px; height: 18px; margin-left: -42px; background: color-mix(in srgb, var(--pf-brass) 55%, transparent); transform: rotate(-3deg); }
+.orientation-officer { width: 76px; height: 76px; overflow: hidden; border: 2px solid var(--pf-stage-edge); border-radius: 50%; background: var(--pf-stage); }
+.orientation-officer img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 10%; }
+.orientation-copy { display: grid; gap: 6px; min-width: 0; }
+.orientation-eyebrow { color: var(--pf-brass-text); font: 700 11px/1.2 var(--pf-mono); letter-spacing: .08em; text-transform: uppercase; }
+:root[data-theme="dark"] .orientation-eyebrow { color: var(--pf-brass); }
+.orientation-copy h2 { margin: 0; font: 400 22px/1.05 var(--pf-display); text-transform: uppercase; }
+.orientation-copy p { margin: 0; font-size: 15px; line-height: 1.45; }
+.orientation-actions { display: flex; flex-wrap: wrap; gap: 6px 10px; margin-top: 4px; }
+.orientation-ok { min-height: 44px; border: 2px solid var(--pf-stage-edge); border-radius: 8px 4px 8px 5px; padding: 0 16px; color: #fffaf0; background: var(--pf-action); box-shadow: 2px 3px 0 var(--pf-stage-edge); font: 400 16px/1 var(--pf-display); text-transform: uppercase; cursor: pointer; }
+.orientation-ok:hover { background: var(--pf-action-deep); }
+.orientation-quiet { min-height: 44px; border: 0; padding: 0 6px; color: var(--mat-ink-soft, var(--pf-ink-soft)); background: none; font: 700 12px/1 var(--pf-label); letter-spacing: .06em; text-decoration: underline; text-underline-offset: 3px; text-transform: uppercase; cursor: pointer; }
+.orientation-ok:focus-visible, .orientation-quiet:focus-visible, .orientation-chip:focus-visible { outline: 3px solid var(--pf-brass); outline-offset: 2px; }
+.orientation-chip {
+  position: fixed; top: 128px; right: 16px; z-index: calc(var(--layer-popover, 50) + 1); display: inline-flex; align-items: center; gap: 8px;
+  min-height: 44px; padding: 4px 14px 4px 4px; border: 2px solid var(--pf-stage-edge); border-radius: 999px; color: var(--mat-ink, var(--pf-ink)); background: var(--mat-surface, var(--pf-surface-raised));
+  box-shadow: 3px 4px 0 var(--pf-brass); font: 700 12px/1 var(--pf-label); letter-spacing: .06em; text-transform: uppercase; cursor: pointer;
+}
+.orientation-chip img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; object-position: 50% 10%; background: var(--pf-stage); }
+
+/* Inside the Ascend desk the note sits at the top of the desk body instead of floating. */
+.orientation-coach.orientation-coach--inline { position: relative; top: auto; left: auto; max-height: none; overflow: visible; z-index: auto; width: auto; margin-bottom: 12px; transform: none; box-shadow: 4px 5px 0 var(--pf-brass); }
+.orientation-coach--inline::before { display: none; }
+
+/* The part of the mat the Officer points at gets a brass pulse (a steady outline with reduced motion). */
+.playtest-shell[data-orientation-target="hand"] .qd-hand-fan-zone,
+.playtest-shell[data-orientation-target="pill"] .qd-action-pill .qd-pill-primary,
+.playtest-shell[data-orientation-target="readout"] .combat-stage > .impact-readout,
+.playtest-shell[data-orientation-target="hud"] .battle-versus-hud {
+  outline: 3px dashed var(--pf-brass); outline-offset: 4px; border-radius: 8px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .playtest-shell.motion-full[data-orientation-target="hand"] .qd-hand-fan-zone,
+  .playtest-shell.motion-full[data-orientation-target="pill"] .qd-action-pill .qd-pill-primary,
+  .playtest-shell.motion-full[data-orientation-target="readout"] .combat-stage > .impact-readout,
+  .playtest-shell.motion-full[data-orientation-target="hud"] .battle-versus-hud { animation: orientation-pulse 1.4s ease-in-out infinite; }
+  .orientation-coach:not(.orientation-coach--inline) { animation: orientation-drop .32s cubic-bezier(.2, .9, .3, 1.2) both; }
+}
+@keyframes orientation-pulse { 50% { outline-color: transparent; outline-offset: 9px; } }
+@keyframes orientation-drop { from { opacity: 0; transform: translate(-50%, -18px) rotate(-3deg); } }
+
+@media (max-width: 860px) {
+  /* Phones: under the HUD, clear of the hand and the action pill at the bottom. */
+  .orientation-coach { top: 108px; grid-template-columns: 52px minmax(0, 1fr); gap: 10px; padding: 10px; max-height: calc(100vh - 360px); overflow-y: auto; }
+  .orientation-officer { width: 52px; height: 52px; }
+  .orientation-copy h2 { font-size: 19px; }
+  .orientation-copy p { font-size: 14px; }
+  .orientation-chip { top: 108px; }
+}
+
+/* The Certificate of Orientation on the result. */
+.orientation-diploma { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px; align-items: center; margin-top: 14px; padding: 18px 20px; border: 4px double var(--pf-brass); border-radius: 4px; color: var(--pf-ink); background: color-mix(in srgb, var(--pf-brass) 12%, var(--pf-surface-raised)); text-align: left; }
+.orientation-diploma .eyebrow { color: var(--pf-brass-text); }
+.orientation-diploma h3 { margin: 2px 0 6px; font: 400 28px/1 var(--pf-display); text-transform: uppercase; }
+.orientation-diploma p { margin: 0 0 10px; color: var(--pf-ink-soft); }
+.orientation-diploma-seal { display: grid; place-items: center; width: 92px; height: 92px; border: 3px solid var(--pf-action); border-radius: 50%; color: var(--pf-action); font: 400 17px/1 var(--pf-display); letter-spacing: .04em; transform: rotate(-12deg); box-shadow: inset 0 0 0 4px color-mix(in srgb, var(--pf-action) 25%, transparent); }
+.orientation-next { display: flex; flex-wrap: wrap; gap: 10px; }
+.orientation-next .button { min-height: 44px; }
+@media (max-width: 640px) { .orientation-diploma { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .orientation-diploma-seal, .orientation-coach { transform: translateX(-50%); } .orientation-coach--inline, .orientation-diploma-seal { transform: none; } }

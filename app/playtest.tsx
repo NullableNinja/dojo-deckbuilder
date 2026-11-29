@@ -42,7 +42,7 @@ import { commitQuickDuelCharacterPurchase, previewQuickDuelCharacterPurchasePric
 import { applyQuickDuelPlaytestTransition, hostQuickDuelPlaytestCardEvent, prepareQuickDuelPlaytestAttack, publishQuickDuelPlaytestAttackDeclared, publishQuickDuelPlaytestCharacterEvent, publishQuickDuelPlaytestDamageIncoming, publishQuickDuelPlaytestDamageIncoming as publishCharacterDamageIncoming, publishQuickDuelPlaytestEquip, publishQuickDuelPlaytestLifecycleEvent, resolveQuickDuelPlaytestCharacterChoice, type QuickDuelPlaytestAttackDeclarationResult } from "./quick-duel-playtest-host";
 import type { PlaytestCombatExchange } from "../src/playtest-events";
 import { fetchRulesManifest, rulesSyncState, type RulesSyncState } from "./rules-client";
-import { takeLaunch } from "./launch-queue";
+import { LAUNCH_EVENT, takeLaunch } from "./launch-queue";
 import type { QuickDuelStart } from "./quick-duel-table";
 import { normalizePendingDamageChoice } from "./playtest-state-recovery";
 import { QUICK_DUEL_HOUSE_RULES, effectiveBeltThresholds, hasQuickDuelHouseRule, sanitizeQuickDuelHouseRuleIds, shouldRefreshMarketAtRoundEnd } from "./playtest-house-rules";
@@ -3162,6 +3162,12 @@ export default function PlaytestView({ goTo }: { goTo: (view: "rules" | "cards" 
     if (launch) return { start: launch, key: Date.now() };
     try { return window.localStorage.getItem(ENGINE_DUEL_STORAGE_KEY) ? { start: "resume", key: 0 } : null; } catch { return null; }
   });
+  // A launch queued while #play is already open (a "next bout" button on a result) starts at once.
+  useEffect(() => {
+    const onLaunch = () => { const launch = takeLaunch(); if (launch) setEngineDuel({ start: launch, key: Date.now() }); };
+    window.addEventListener(LAUNCH_EVENT, onLaunch);
+    return () => window.removeEventListener(LAUNCH_EVENT, onLaunch);
+  }, []);
   const [match, setRawMatch] = useState<Match | null>(() => {
     // The shared engine is the default game; an old saved Classic-mat game resumes only for players who chose Classic.
     if (settings.rulesEngine === "classic") try {

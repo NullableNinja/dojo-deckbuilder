@@ -2232,6 +2232,15 @@
   .bout-shuffle:hover { color: #fffaf0; background: var(--pf-stage); }
   .bout-shuffle span { font-size: 20px; }
   .bout-note { flex-basis: 100%; margin: 4px 0 0; color: #17263a; font-family: var(--pf-mono); font-size: 11px; letter-spacing: .06em; text-align: center; text-transform: uppercase; }
+  /* Home: Orientation Day invitation for agents who have not done it. */
+  .orientation-band { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 18px 24px; margin-block: 28px 8px; padding: 20px 24px; border: 2px solid var(--pf-line-strong); border-left: 8px solid var(--pf-brass); border-radius: 4px; color: var(--pf-ink); background: var(--pf-surface-raised); box-shadow: var(--pf-shadow-paper); }
+  .orientation-band .eyebrow { color: var(--pf-brass-text); }
+  .orientation-band h2 { margin: 4px 0 6px; font: 400 clamp(24px, 3vw, 34px)/1 var(--pf-display); text-transform: uppercase; }
+  .orientation-band p { margin: 0; max-width: 62ch; color: var(--pf-ink-soft); }
+  .orientation-band-stamp { display: grid; place-items: center; width: 84px; height: 84px; border: 3px solid var(--pf-action); border-radius: 50%; color: var(--pf-action); font: 400 15px/1 var(--pf-display); text-align: center; transform: rotate(-10deg); }
+  .orientation-band-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .orientation-band-actions .button { min-height: 44px; }
+  @media (max-width: 860px) { .orientation-band { grid-template-columns: 1fr; } .orientation-band-stamp { display: none; } }
   .bout-daily-link { flex-basis: 100%; min-height: 44px; border: 0; padding: 0 6px; color: #17263a; background: none; font: 700 12px/1 var(--pf-mono); letter-spacing: .08em; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; text-transform: uppercase; cursor: pointer; }
   .bout-daily-link:focus-visible { outline: 3px solid var(--pf-stage); outline-offset: 2px; }
   .bout-fight:focus-visible, .bout-shuffle:focus-visible { outline: 3px solid var(--pf-stage); outline-offset: 4px; }
