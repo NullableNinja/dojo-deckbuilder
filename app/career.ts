@@ -117,14 +117,14 @@ export function crc32(text: string) {
   return ((crc ^ 0xffffffff) >>> 0).toString(16).padStart(8, "0");
 }
 
-const toBase64Url = (bytes: Uint8Array) => btoa(Array.from(bytes, (byte) => String.fromCharCode(byte)).join("")).replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "");
-const fromBase64Url = (text: string) => Uint8Array.from(atob(text.replaceAll("-", "+").replaceAll("_", "/")), (char) => char.charCodeAt(0));
+export const toBase64Url = (bytes: Uint8Array) => btoa(Array.from(bytes, (byte) => String.fromCharCode(byte)).join("")).replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "");
+export const fromBase64Url = (text: string) => Uint8Array.from(atob(text.replaceAll("-", "+").replaceAll("_", "/")), (char) => char.charCodeAt(0));
 
-async function pipeBytes(bytes: Uint8Array, stream: CompressionStream | DecompressionStream) {
+export async function pipeBytes(bytes: Uint8Array, stream: CompressionStream | DecompressionStream) {
   const output = new Blob([bytes as BlobPart]).stream().pipeThrough(stream);
   return new Uint8Array(await new Response(output).arrayBuffer());
 }
-const canCompress = () => typeof CompressionStream === "function" && typeof DecompressionStream === "function";
+export const canCompress = () => typeof CompressionStream === "function" && typeof DecompressionStream === "function";
 
 /** Opened cards as one bitset per Catalog ID prefix ("DDB-ATK-CORE" → bits for 001, 002, …). */
 export function encodeCardSet(catalogIds: string[]) {

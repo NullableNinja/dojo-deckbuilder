@@ -1,0 +1,116 @@
+// The Daily Bout: one seeded fight per UTC day, the same for everyone. Same two fighters, same shuffle, same
+// Market, same opening Location, the full catalog and the default table. Only the decisions differ. Pure and
+// framework-free: the page, the mat and the tests share it.
+
+export const DAY_MS = 86_400_000;
+/** Daily Bout #1 is Nov 29, 2026 (UTC). */
+export const DAILY_EPOCH_DAY = Math.floor(Date.UTC(2026, 10, 29) / DAY_MS);
+export const DAILY_DIFFICULTY = "certified";
+export const DAILY_TABLE = { tempo: true, locations: true, balancedMarket: true, houseRules: [] as string[], cardPool: null };
+
+export const utcDay = (now = Date.now()) => Math.floor(now / DAY_MS);
+export const dailyNumber = (day: number) => day - DAILY_EPOCH_DAY + 1;
+export const dayLabel = (day: number) => new Date(day * DAY_MS).toLocaleDateString(undefined, { month: "short", day: "numeric", timeZone: "UTC" });
+
+/** Two different fighters from a list, picked by a seed. Home's "Bout of the day" uses the same pairing. */
+export function boutPair(seed: number, total: number): [number, number] {
+  if (total < 2) return [0, 0];
+  const left = ((seed * 7919) % total + total) % total;
+  const right = (left + 1 + ((seed * 104_729) % (total - 1) + (total - 1)) % (total - 1)) % total;
+  return [left, right];
+}
+
+/** A positive 31-bit engine seed for a day. Mixed so neighbouring days do not get neighbouring shuffles. */
+export function daySeed(day: number) {
+  let value = (day ^ 0x5f3759df) >>> 0;
+  value = Math.imul(value ^ (value >>> 16), 0x45d9f3b) >>> 0;
+  value = Math.imul(value ^ (value >>> 16), 0x45d9f3b) >>> 0;
+  value = (value ^ (value >>> 16)) >>> 0;
+  return (value % 2_147_483_646) + 1;
+}
+
+export type DailyBout = { day: number; number: number; seed: number; fighterId: string; opponentId: string };
+
+/** Today's bout from the ordered list of fighters that have stage art (the same list Home's VS card shows). */
+export function dailyBout(day: number, fighterIds: string[]): DailyBout {
+  const [left, right] = boutPair(day, fighterIds.length);
+  return { day, number: dailyNumber(day), seed: daySeed(day), fighterId: fighterIds[left], opponentId: fighterIds[right] };
+}
+
+// ---------- Results ----------
+
+export type DailyResult = {
+  day: number;
+  won: boolean;
+  rounds: number;
+  hpLeft: number;
+  opponentHpLeft: number;
+  /** One mark per round: "hit" you dealt more damage, "hurt" you took more, "even", and the last round "ko" or "down". */
+  strip: DailyMark[];
+  biggestHit: number;
+  fighterId: string;
+  opponentId: string;
+};
+export type DailyMark = "hit" | "hurt" | "even" | "ko" | "down";
+export type DailyRecord = { version: 1; results: Record<string, DailyResult> };
+
+type AttackEvent = { type: string; round?: number; attacker?: unknown; defender?: unknown; damage?: unknown };
+
+/** The round-by-round strip of a finished match, read from the engine's event log. */
+export function roundStrip(events: AttackEvent[], human: number, rounds: number, won: boolean): DailyMark[] {
+  const dealt = new Array(rounds).fill(0);
+  const taken = new Array(rounds).fill(0);
+  for (const event of events) {
+    if (event.type !== "attack") continue;
+    const round = Math.max(1, Math.min(rounds, Number(event.round) || 1)) - 1;
+    const damage = Math.max(0, Number(event.damage) || 0);
+    if (event.attacker === human) dealt[round] += damage; else if (event.defender === human) taken[round] += damage;
+  }
+  return dealt.map((amount, index) => index === rounds - 1 ? (won ? "ko" : "down") : amount > taken[index] ? "hit" : amount < taken[index] ? "hurt" : "even");
+}
+
+export function biggestHit(events: AttackEvent[], human: number) {
+  return events.reduce((best, event) => event.type === "attack" && event.attacker === human ? Math.max(best, Number(event.damage) || 0) : best, 0);
+}
+
+export const emptyRecord = (): DailyRecord => ({ version: 1, results: {} });
+
+/** The first finished match of a day is the official one; later replays of the same day are practice. */
+export function withResult(record: DailyRecord, result: DailyResult): { record: DailyRecord; official: boolean } {
+  if (record.results[result.day]) return { record, official: false };
+  return { record: { ...record, results: { ...record.results, [result.day]: result } }, official: true };
+}
+
+/** Days in a row with a filed result (played) and with a win, counted back from today (or yesterday, if today is still open). */
+export function streaks(record: DailyRecord, today: number) {
+  const count = (test: (result: DailyResult | undefined) => boolean) => {
+    let day = record.results[today] ? today : today - 1;
+    let total = 0;
+    while (test(record.results[day])) { total += 1; day -= 1; }
+    return total;
+  };
+  const played = count((result) => Boolean(result));
+  const wins = count((result) => Boolean(result?.won));
+  const all = Object.values(record.results);
+  return { played, wins, total: all.length, totalWins: all.filter((result) => result.won).length };
+}
+
+const MARK_EMOJI: Record<DailyMark, string> = { hit: "🟥", hurt: "🟦", even: "⬜", ko: "⭐", down: "📎" };
+
+/** The shareable receipt: no names of real people, just the bout and the strip. */
+export function shareText(result: DailyResult, names: { fighter: string; opponent: string }, url: string) {
+  const headline = result.won ? `WON in ${result.rounds} rounds · ${result.hpLeft} HP to spare` : `FILED UNDER DEFEATED in round ${result.rounds} · opponent at ${result.opponentHpLeft} HP`;
+  return [
+    `Paper-Fu Daily #${dailyNumber(result.day)} · ${names.fighter} vs ${names.opponent}`,
+    headline,
+    result.strip.map((mark) => MARK_EMOJI[mark]).join(""),
+    `Biggest hit: ${result.biggestHit}`,
+    url,
+  ].join("\n");
+}
+
+export function parseRecord(raw: unknown): DailyRecord {
+  if (!raw || typeof raw !== "object" || (raw as DailyRecord).version !== 1) return emptyRecord();
+  const results = (raw as DailyRecord).results;
+  return { version: 1, results: results && typeof results === "object" ? results : {} };
+}

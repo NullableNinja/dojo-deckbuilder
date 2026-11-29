@@ -1,0 +1,42 @@
+// The Department Bulletin: one board per week for everyone, every Incident is a real table variant.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { bulletinFor, INCIDENTS, weekOf } from "../app/bulletin.ts";
+import { DAILY_EPOCH_DAY } from "../app/daily-bout.ts";
+import game from "../content/dojo-game.json" with { type: "json" };
+import experiments from "../content/experimental/experiments.json" with { type: "json" };
+
+const counts = { fighters: 41, problems: 6, rivalries: 10 };
+
+test("the board changes on Monday and stays for the week", () => {
+  const monday = DAILY_EPOCH_DAY + 1; // Nov 30, 2026 is a Monday
+  const week = bulletinFor(monday, counts);
+  for (let day = monday; day < monday + 7; day += 1) assert.deepEqual(bulletinFor(day, counts), week);
+  assert.notDeepEqual(bulletinFor(monday + 7, counts).incident, week.incident);
+  assert.equal(weekOf(monday) - weekOf(monday - 1), 1);
+});
+
+test("featured picks are in range and the two fighters differ", () => {
+  for (let day = DAILY_EPOCH_DAY; day < DAILY_EPOCH_DAY + 400; day += 7) {
+    const board = bulletinFor(day, counts);
+    assert.ok(board.fighterIndex < 41 && board.opponentIndex < 41 && board.fighterIndex !== board.opponentIndex);
+    assert.ok(board.problemIndex < 6 && board.rivalryIndex < 10);
+  }
+});
+
+test("every Incident uses house rules and experiments the engine knows", () => {
+  const variants = new Set(game.definition.tableOptions.find((option) => option.id === "houseRules").variants.map((variant) => variant.id));
+  const modules = new Set(experiments.modules.map((module) => module.id));
+  for (const incident of INCIDENTS) {
+    for (const rule of incident.table.houseRules) assert.ok(variants.has(rule), `${incident.id}: ${rule}`);
+    for (const module of incident.table.experiments?.modules ?? []) assert.ok(modules.has(module), `${incident.id}: ${module}`);
+  }
+});
+
+test("every Incident table deals a real Quick Duel", async () => {
+  const { EngineSession } = await import("../app/engine-session.ts");
+  for (const incident of INCIDENTS) {
+    const session = new EngineSession({ mode: "quick-duel", seed: 3, fighters: ["DDB-CHR-CORE-001", "DDB-CHR-CORE-005"], humanSeats: [0], rulesVersion: "t", table: incident.table, difficulty: "certified", event: { kind: "incident", id: incident.id } });
+    assert.ok(session.game.players[0].hand.length > 0, incident.id);
+  }
+});

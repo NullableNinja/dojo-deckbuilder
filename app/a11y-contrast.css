@@ -14,4 +14,5 @@
   :root[data-theme="dark"][data-accent="hot-pink"] .button.primary { color: #23131c; }
   /* Home: the fighter-count footnote under the bout was navy on the dark stage floor (1:1). */
   :root[data-theme="dark"] .bout-note { color: var(--pf-ink-soft); }
+  :root[data-theme="dark"] .bout-daily-link { color: var(--pf-ink); }
 

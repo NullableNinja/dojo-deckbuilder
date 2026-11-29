@@ -3,6 +3,9 @@
 import { careerStore, matchIdFor, type CareerStore, type MatchReceipt, type Payroll } from "./career.ts";
 import type { EngineSession } from "./engine-session.ts";
 
+/** Special matches that pay Merit even though they are played with the full catalog. */
+const PAYING_EVENTS = new Set(["daily", "orientation", "incident", "case"]);
+
 type SeatFacts = { id: number; team?: number | string; isBoss?: boolean };
 type BossFacts = { stageIndex?: number; bossRules?: { stages: { id: string }[] } };
 
@@ -20,7 +23,8 @@ export function matchReceipt(session: EngineSession): Omit<MatchReceipt, "day" |
     matchId: matchIdFor(setup),
     mode: setup.mode,
     // A table with a card pool is a career table; without one it is Open Dojo (earns nothing).
-    table: setup.table?.cardPool ? "vs-bots" : "open-dojo",
+    // The Daily Bout and Orientation Day use the full catalog (the same table for everyone) and still pay.
+    table: setup.table?.cardPool || PAYING_EVENTS.has(setup.event?.kind ?? "") ? "vs-bots" : "open-dojo",
     result: won ? "win" : "loss",
     rounds: game.round,
     difficulty: setup.difficulty,

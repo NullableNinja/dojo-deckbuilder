@@ -11,7 +11,13 @@ export type SitePage =
   | "settings"
   | "collection"
   | "arena"
-  | "search";
+  | "cases"
+  | "personnel"
+  | "kata"
+  | "duel"
+  | "replay"
+  | "search"
+  | "daily";
 
 export type RulingsTab = "official" | "house";
 
@@ -28,7 +34,13 @@ export type SiteRoute =
   | { page: "settings" }
   | { page: "collection" }
   | { page: "arena" }
-  | { page: "search"; query?: string };
+  | { page: "cases" }
+  | { page: "personnel" }
+  | { page: "kata" }
+  | { page: "duel"; code?: string }
+  | { page: "replay"; code?: string }
+  | { page: "search"; query?: string }
+  | { page: "daily" };
 
 const SITE_PAGES = new Set<SitePage>([
   "home",
@@ -43,7 +55,13 @@ const SITE_PAGES = new Set<SitePage>([
   "settings",
   "collection",
   "arena",
+  "cases",
+  "personnel",
+  "kata",
+  "duel",
+  "replay",
   "search",
+  "daily",
 ]);
 
 const listeners = new Set<(route: SiteRoute) => void>();
@@ -121,6 +139,12 @@ export function parseRoute(location: string): SiteRoute {
     case "settings": return { page: "settings" };
     case "collection": return { page: "collection" };
     case "arena": return { page: "arena" };
+    case "cases": return { page: "cases" };
+    case "personnel": return { page: "personnel" };
+    case "kata": return { page: "kata" };
+    case "duel": { const code = nonEmpty(parts.join("/")); return code ? { page: "duel", code } : { page: "duel" }; }
+    case "replay": { const code = nonEmpty(parts.join("/")); return code ? { page: "replay", code } : { page: "replay" }; }
+    case "daily": return { page: "daily" };
     case "search": {
       const query = nonEmpty(parts.join("/"));
       return query ? { page: "search", query } : { page: "search" };
@@ -149,6 +173,12 @@ export function serializeRoute(route: SiteRoute): string {
     case "settings": return "#settings";
     case "collection": return "#collection";
     case "arena": return "#arena";
+    case "cases": return "#cases";
+    case "personnel": return "#personnel";
+    case "kata": return "#kata";
+    case "duel": return `#duel${route.code ? `/${encodePart(route.code)}` : ""}`;
+    case "replay": return `#replay${route.code ? `/${encodePart(route.code)}` : ""}`;
+    case "daily": return "#daily";
     case "search": return `#search${route.query ? `/${encodePart(route.query)}` : ""}`;
   }
 }
@@ -240,6 +270,12 @@ export const topLevelRoute = (page: SitePage): SiteRoute => {
     case "settings": return { page: "settings" };
     case "collection": return { page: "collection" };
     case "arena": return { page: "arena" };
+    case "cases": return { page: "cases" };
+    case "personnel": return { page: "personnel" };
+    case "kata": return { page: "kata" };
+    case "duel": return { page: "duel" };
+    case "replay": return { page: "replay" };
+    case "daily": return { page: "daily" };
     case "search": return { page: "search" };
   }
 };

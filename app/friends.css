@@ -1,0 +1,71 @@
+/* The Friends desk (#duel) and the friend mat's overlays: the pass-and-play privacy cover and the postcard to
+   send. Paper-Fu tokens only; the cover and postcard sit on the stage ink, which is dark in both themes. */
+@layer components {
+  .friends-page { display: grid; gap: 22px; padding-block: 28px 56px; color: var(--pf-ink); }
+  .friend-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
+  .friend-panel { display: grid; gap: 14px; padding: 22px 24px; border: 1.5px solid var(--pf-line-strong); border-radius: 4px; background: var(--pf-surface-raised); box-shadow: var(--pf-shadow-paper); }
+  .friend-panel .eyebrow { color: var(--pf-brass-text); }
+  .friend-panel h2 { margin: 0; font: 400 clamp(26px, 3vw, 36px)/1 var(--pf-display); text-transform: uppercase; }
+  .friend-panel > p { margin: 0; color: var(--pf-ink-soft); line-height: 1.5; }
+  .friend-panel .bout-fight { justify-self: start; }
+  .friend-names { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .friend-names label, .friend-name { display: grid; gap: 4px; font: 700 12px/1.2 var(--pf-label); letter-spacing: .05em; text-transform: uppercase; }
+  .friend-names input, .friend-name input, .friend-picker-tools input, .friend-postcard-link input { min-height: 44px; padding: 0 12px; border: 1.5px solid var(--pf-line-strong); border-radius: 2px; color: var(--pf-ink); background: var(--pf-surface); font: 500 15px/1 var(--pf-sans); text-transform: none; letter-spacing: 0; }
+
+  .friend-picker { min-width: 0; margin: 0; padding: 0; border: 0; }
+  .friend-picker legend { margin-bottom: 6px; font: 700 12px/1.2 var(--pf-label); letter-spacing: .05em; text-transform: uppercase; }
+  .friend-picker legend b { color: var(--pf-action); }
+  .friend-picker-tools { display: flex; gap: 8px; margin-bottom: 8px; }
+  .friend-picker-tools input { flex: 1; min-width: 0; }
+  .friend-picker-tools .button { min-height: 44px; }
+  .friend-picker-grid { display: grid; grid-auto-flow: column; grid-auto-columns: 88px; gap: 8px; overflow-x: auto; padding: 4px 2px 10px; scroll-snap-type: x proximity; }
+  .friend-picker-grid button { display: grid; gap: 4px; min-height: 44px; padding: 6px 4px; border: 2px solid var(--pf-line-strong); border-radius: 4px; color: var(--pf-ink); background: var(--pf-surface); scroll-snap-align: start; cursor: pointer; }
+  .friend-picker-grid button img { width: 100%; aspect-ratio: 1; object-fit: contain; }
+  .friend-picker-grid button span { font: 700 11px/1.15 var(--pf-sans); text-align: center; }
+  .friend-picker-grid button.is-chosen { border-color: var(--pf-action); box-shadow: 3px 3px 0 var(--pf-action); }
+  .friend-picker-grid button:focus-visible { outline: 3px solid var(--pf-brass); outline-offset: 2px; }
+
+  .friend-orders { display: grid; gap: 8px; margin: 0; padding: 12px 14px; border: 1.5px dashed var(--pf-line-strong); border-radius: 4px; }
+  .friend-orders legend { padding: 0 4px; font: 700 12px/1.2 var(--pf-label); letter-spacing: .05em; text-transform: uppercase; }
+  .friend-orders label { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 8px; align-items: start; min-height: 44px; cursor: pointer; }
+  .friend-orders input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--pf-action); }
+  .friend-orders b { display: block; }
+  .friend-orders span { color: var(--pf-ink-soft); font-size: 14px; line-height: 1.4; }
+  .friend-orders span b { color: var(--pf-ink); }
+  .friend-invite { display: grid; gap: 10px; padding: 14px; border: 2px solid var(--pf-brass); border-radius: 4px; background: color-mix(in srgb, var(--pf-brass) 10%, var(--pf-surface-raised)); }
+  .friend-invite p { margin: 0; }
+  .friend-host { display: flex; align-items: center; gap: 12px; margin: 0; }
+  .friend-host img { width: 84px; height: 84px; object-fit: contain; }
+
+  .friend-duels { display: grid; gap: 10px; }
+  .friend-duels h2 { margin: 0; font: 400 28px/1 var(--pf-display); text-transform: uppercase; }
+  .friend-duels ol { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+  .friend-duels li button { width: 100%; min-height: 72px; display: grid; gap: 3px; padding: 10px 14px; border: 1.5px solid var(--pf-line-strong); border-radius: 4px; color: var(--pf-ink); background: var(--pf-surface-raised); text-align: left; cursor: pointer; }
+  .friend-duels li button:hover { border-color: var(--pf-action); }
+  .friend-duels small { color: var(--pf-ink-soft); }
+  .friend-duel-status { justify-self: start; padding: 3px 8px; border: 2px solid currentColor; font: 700 11px/1 var(--pf-mono); letter-spacing: .06em; text-transform: uppercase; }
+  .friend-duel-status.is-your-move { color: var(--pf-action); }
+  .friend-duel-status.is-their-move, .friend-duel-status.is-invited { color: var(--pf-ink-soft); }
+  .friend-duel-status.is-finished { color: var(--pf-brass-text); }
+
+  @media (max-width: 860px) { .friend-columns, .friend-names { grid-template-columns: 1fr; } }
+}
+
+/* Overlays on the mat (outside layers so they sit above the mat's own rules). */
+.friend-handoff, .friend-postcard { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; padding: 16px; background: var(--pf-stage-deep); }
+.friend-postcard { background: color-mix(in srgb, var(--pf-stage-deep) 88%, transparent); backdrop-filter: blur(6px); }
+.friend-handoff-card, .friend-postcard-card { position: relative; display: grid; gap: 14px; width: min(560px, 100%); padding: 28px; border: 3px solid var(--pf-stage-edge); border-radius: 6px; color: var(--pf-ink); background: var(--pf-surface-raised); box-shadow: 8px 9px 0 var(--pf-action); }
+.friend-handoff-card .eyebrow, .friend-postcard-card .eyebrow { color: var(--pf-brass-text); }
+.friend-handoff-card h2, .friend-postcard-card h2 { margin: 0; font: 400 clamp(28px, 4vw, 40px)/1 var(--pf-display); text-transform: uppercase; }
+.friend-handoff-card p, .friend-postcard-card p { margin: 0; color: var(--pf-ink-soft); line-height: 1.5; }
+.friend-handoff-card .bout-fight { justify-self: start; }
+.friend-postcard-card { background: repeating-linear-gradient(-45deg, var(--pf-action) 0 10px, var(--pf-surface-raised) 10px 20px, var(--pf-blue) 20px 30px, var(--pf-surface-raised) 30px 40px) border-box; border: 8px solid transparent; }
+.friend-postcard-card > * { position: relative; }
+.friend-postcard-card::before { content: ""; position: absolute; inset: 0; border-radius: 2px; background: var(--pf-surface-raised); }
+.friend-postcard-stamp { position: absolute !important; top: 14px; right: 14px; padding: 6px 10px; border: 3px double var(--pf-action); color: var(--pf-action); font: 400 16px/1 var(--pf-display); transform: rotate(8deg); }
+.friend-postcard-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.friend-postcard-actions .button { min-height: 44px; }
+.friend-postcard-link { display: grid; gap: 4px; font: 700 12px/1.2 var(--pf-label); letter-spacing: .05em; text-transform: uppercase; }
+.friend-postcard-link input { min-height: 44px; padding: 0 12px; border: 1.5px solid var(--pf-line-strong); border-radius: 2px; color: var(--pf-ink); background: var(--pf-surface); font: 500 13px/1 var(--pf-mono); text-transform: none; }
+:root[data-theme="dark"] .friend-handoff-card .eyebrow, :root[data-theme="dark"] .friend-postcard-card .eyebrow { color: var(--pf-brass); }
+@media (prefers-reduced-motion: reduce) { .friend-postcard-stamp { transform: none; } }

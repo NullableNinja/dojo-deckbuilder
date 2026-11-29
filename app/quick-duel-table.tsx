@@ -1,14 +1,14 @@
 // Quick Duel on the canonical engine. The engine owns every rule; this component renders its
 // state with the Paper-Fu mat, offers the human seat its legal actions and choices, and lets the
 // computer seat play through EngineSession. No rules live here.
-import { Suspense, useEffect, useMemo, useRef, useState, type CSSProperties, type DragEvent, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
+import { createContext, Suspense, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type DragEvent, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
 import { lazyWithRetry } from "./lazy-with-retry";
 import { artistUrl, fighterIllustrationUrl, locationTheme, presentationSlug } from "./card-art";
 import { cardMotionDisabled } from "./card-motion";
 import { SceneReveal } from "./scene-reveal";
 import { useCardMotion } from "./use-card-motion";
-import type { EngineCard } from "./clash-engine.ts";
-import { EngineSession, newSeed, type SessionMode, type TableOptions, type EngineAction, type EngineGame, type EnginePending, type EngineSeat, type SavedSession } from "./engine-session.ts";
+import { clashCardByCatalogId, type EngineCard } from "./clash-engine.ts";
+import { EngineSession, newSeed, type SessionMode, type SessionSetup, type TableOptions, type EngineAction, type EngineGame, type EnginePending, type EngineSeat, type SavedSession } from "./engine-session.ts";
 import { choicePrompt, choiceTitle, fightLog, findInstance, incomingAttack, latestExchange, livePreviews, matPhase, reasonLabel, seatStats, statusLabels, type Exchange, type MatPhase, type PreviewLine, type PreviewTone } from "./mat-view.ts";
 import cardPlaceholderUrl from "./assets/art/card-placeholder-v2.webp";
 import { PayrollDialog, PayrollSlip } from "./career-payroll";
@@ -19,6 +19,25 @@ import type { PoseId } from "./fighter-sprites";
 import { comboRequirementText } from "./combo-engine.ts";
 import { beltRequirements, stripeStatus, type BeltRequirements, type StripeStatus } from "./belt-progress.ts";
 import { arenaCardDecor, arenaMomentsFor, type ArenaSeatState } from "./arena-card-fx";
+import { foleyCuesFor } from "./foley-cues";
+import { DailyReceipt } from "./daily-bout-ui";
+import type { FriendMeta } from "./friend-duel";
+import { FaceOff } from "./face-off";
+import { KoComic, koStory } from "./ko-comic";
+import { recordPersonnel } from "./personnel";
+import { CaseVerdict } from "./case-verdict";
+import { titleName, useEquipped } from "./cosmetics";
+import { careerStore, economy } from "./career";
+import { matchIdFor } from "./career";
+import { voiceLine } from "./fighter-voices";
+import { orientationFacts } from "./orientation";
+import { commentaryFor, type CommentaryLine } from "./commentary";
+import { CommentaryDesk, CommentaryTranscript } from "./commentary-desk";
+import { IncidentReportPanel } from "./incident-report-ui";
+import { SenseiReviewPanel } from "./sensei-review-ui";
+import { commentaryEnabled } from "./local-toggle";
+import { OrientationCoach, OrientationDiploma, useOrientation } from "./orientation-coach";
+import { playFoleyCues, setFoleySettings, useFoleySettings } from "./paper-foley";
 import "./quick-duel-hand.css";
 import "./hp-bar.css";
 import "./experiment-panel.css";
@@ -48,10 +67,21 @@ type TableProps = {
   nudge?: number;
   /** Posing sprites instead of the fixed portrait (Test Arena for now). `pinned` holds a pose per seat id. */
   sprites?: { pinned?: Partial<Record<number, PoseId>>; onPose?: (seatId: number, live: LivePose) => void };
+  /** The seat the mat is drawn for (0 against the computer; the seat to move in pass-and-play and postcards). */
+  viewSeat?: number;
+  /** The opponent's title on the HUD instead of "COMPUTER" (a friend's name). */
+  opponentTitle?: string;
+  /** A match between friends: no payroll, and the result names the winner instead of "you". */
+  friendly?: boolean;
+  /** No result certificate or payroll (a Kata Problem shows its own sheet). */
+  resultless?: boolean;
+  /** Answers a decision for a human seat that is not here (a postcard friend's standing orders), or null to wait. */
+  autoChoice?: (game: EngineGame, pending: EnginePending) => string | null;
 };
 
 export const ENGINE_DUEL_STORAGE_KEY = "ddb-engine-duel";
-export type QuickDuelStart = { mode?: SessionMode; fighterId: string; opponentId: string; team?: string[]; opponentTeam?: string[] } | "resume";
+/** A launch can fix the seed, table and difficulty (the Daily Bout, puzzles, Case Files); otherwise the player's settings apply. */
+export type QuickDuelStart = { mode?: SessionMode; fighterId: string; opponentId: string; team?: string[]; opponentTeam?: string[]; seed?: number; table?: TableOptions; difficulty?: string; event?: SessionSetup["event"]; restore?: SavedSession; viewSeat?: number; friends?: FriendMeta; bossProfiles?: string[] } | "resume";
 export type QuickDuelMatProps = Omit<TableProps, "session" | "sessionKey" | "onSave"> & { start: QuickDuelStart; startKey: number; rulesVersion: string; table: TableOptions; difficulty: string };
 
 function readSaved(): SavedSession | null {
@@ -71,7 +101,7 @@ export default function QuickDuelMat({ start, startKey, rulesVersion, table, dif
     }
     const mode = start.mode ?? "quick-duel";
     const rosters = mode === "tag-team" ? [start.team!, start.opponentTeam!] : mode === "dojo-drama" ? [start.team!] : undefined;
-    return new EngineSession({ mode, seed: newSeed(), fighters: rosters ? rosters.map((roster) => roster[0]) : [start.fighterId, start.opponentId], ...(rosters ? { rosters } : {}), humanSeats: [HUMAN], rulesVersion, table, difficulty });
+    return new EngineSession({ mode, seed: start.seed ?? newSeed(), fighters: rosters ? rosters.map((roster) => roster[0]) : [start.fighterId, start.opponentId], ...(rosters ? { rosters } : {}), humanSeats: [0], rulesVersion, table: start.table ?? table, difficulty: start.difficulty ?? difficulty, ...(start.event ? { event: start.event } : {}), ...(start.bossProfiles ? { bossProfiles: start.bossProfiles } : {}) });
   });
   useEffect(() => {
     if (!session) { clearSaved(); onExit(); }
@@ -86,8 +116,12 @@ export default function QuickDuelMat({ start, startKey, rulesVersion, table, dif
   return <QuickDuelTable {...props} session={session} sessionKey={startKey} onSave={save} onExit={() => { clearSaved(); onExit(); }} />;
 }
 
-const HUMAN = 0;
-const COMPUTER = 1;
+/**
+ * Whose eyes the mat sees through. Seat 0 against the computer; in pass-and-play and postcard duels the seat
+ * changes, so sub-components read it from context instead of assuming seat 0.
+ */
+const SeatContext = createContext({ me: 0, them: 1 });
+const useSeats = () => useContext(SeatContext);
 const IMPACT_WORDS = [
   { min: 7, scale: 1.55, words: ["HIYAH!!", "KA-BLAM!", "OVERTIME!"] },
   { min: 5, scale: 1.32, words: ["WHAM!", "KRAK!", "STAMPED!"] },
@@ -101,8 +135,10 @@ const isAttackCard = (card: EngineCard) => num(card.stats?.["Attack Power"]) > 0
 const isDefenseCard = (card: EngineCard) => num(card.stats?.Guard) > 0 && (card.subtype === "Defense" || (card as MatCard).details?.Type === "Defense");
 
 /** The engine-driven game mat. Exported for the Test Arena, which hosts it with the arena rule variant. */
-export function QuickDuelTable({ session, sessionKey, agentName, guided, motion, onSave, onExit, onRematch, seatOverlay, seatDecor: hostDecor, nudge, sprites }: TableProps) {
+export function QuickDuelTable({ session, sessionKey, agentName, guided, motion, onSave, onExit, onRematch, seatOverlay, seatDecor: hostDecor, nudge, sprites, viewSeat = 0, opponentTitle, friendly, autoChoice, resultless }: TableProps) {
   const game = session.game;
+  const HUMAN = viewSeat;
+  const COMPUTER = game.players.length === 2 ? 1 - viewSeat : (viewSeat === 0 ? 1 : 0);
   // With the Status effects experiment on, fighters wear their statuses the way the Test Arena shows them.
   const statusDecor = (game as EngineGame & { statusEffectsEnabled?: boolean }).statusEffectsEnabled
     ? (seat: EngineSeat) => arenaCardDecor((seat as EngineSeat & { arena?: ArenaSeatState }).arena, arenaMomentsFor(game, seat.id), seat.id === HUMAN ? "right" : "left")
@@ -127,6 +163,24 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
   const seenEvents = useRef(game.events.length);
   const seenLocation = useRef<string | null>(null);
   const reducedMotion = cardMotionDisabled(motion);
+  const sound = useFoleySettings();
+  const cosmetics = useEquipped();
+  const wornTitle = titleName(cosmetics, economy.levelFor(careerStore.get().state?.merit ?? 0));
+  // The Face-off plays once, before the first bell of a new two-fighter match (not on a resumed save).
+  // The K.O. Comic Strip plays once when a match ends on a knockout, before the result and payroll.
+  const story = useMemo(() => game.winner !== null ? koStory(game) : null, [game.winner !== null]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [comicDone, setComicDone] = useState(false);
+  const comicOpen = Boolean(story) && !comicDone && !resultless;
+  const [facingOff, setFacingOff] = useState(() => game.players.length === 2 && session.decisions.length === 0 && game.round === 1 && game.winner === null);
+  // The finished match as setup + decisions, taken once, for the Incident Report and the replay archive.
+  const finished = useMemo(() => game.winner !== null ? session.save() : null, [game.winner !== null]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Personnel Files: every finished match against the computer is filed under the fighter you played.
+  useEffect(() => {
+    if (!finished || friendly || session.setup.position || session.setup.humanSeats.length !== 1) return;
+    recordPersonnel({ id: `${matchIdFor(session.setup)}:${finished.decisions.length}`, saved: finished, events: game.events, winner: game.winner, rounds: game.round, seat: HUMAN, at: new Date().toISOString() });
+  }, [finished]); // eslint-disable-line react-hooks/exhaustive-deps
+  const commentaryOn = commentaryEnabled.use();
+  const [commentary, setCommentary] = useState<CommentaryLine[]>([]);
 
   const human = game.players[HUMAN];
   const computer = game.players[COMPUTER];
@@ -141,7 +195,7 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
   const selected = selectedId ? human.hand.find((card) => card.instanceId === selectedId) ?? null : null;
   const selectedAttack = selected ? legal.find((action) => action.type === "play-attack" && action.cardId === selected.instanceId) ?? null : null;
   const exchange = useMemo(() => latestExchange(game), [tick]); // eslint-disable-line react-hooks/exhaustive-deps
-  const log = useMemo(() => fightLog(game, HUMAN), [tick]); // eslint-disable-line react-hooks/exhaustive-deps
+  const log = useMemo(() => fightLog(game, HUMAN), [tick, HUMAN]); // eslint-disable-line react-hooks/exhaustive-deps
   const incoming = incomingAttack(game, HUMAN);
 
   const afterMove = () => { onSave(session); rerender(); };
@@ -150,10 +204,16 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
 
   // The computer seat (and automatic Honor) moves one visible beat at a time.
   useEffect(() => {
-    if (over || session.humanToAct()) return;
+    // A friend who is not at this device may have left standing orders for their defense windows.
+    const standing = !over && game.pendingChoice && game.pendingChoice.playerId !== HUMAN && autoChoice ? autoChoice(game, game.pendingChoice) : null;
+    if (standing) {
+      const timer = window.setTimeout(() => { session.choose(standing); afterMove(); }, reducedMotion ? 150 : 650);
+      return () => window.clearTimeout(timer);
+    }
+    if (over || facingOff || session.humanToAct()) return;
     const timer = window.setTimeout(() => { session.stepBots(); afterMove(); }, reducedMotion ? 150 : 650);
     return () => window.clearTimeout(timer);
-  }, [tick, over]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [tick, over, facingOff]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Hide has exactly one legal action; take it for the player.
   useEffect(() => {
@@ -170,9 +230,15 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
 
   // Combat, promotion and scene-change effects, read from the engine's event log.
   useEffect(() => {
-    const fresh = game.events.slice(seenEvents.current);
+    const firstIndex = seenEvents.current;
+    const fresh = game.events.slice(firstIndex);
     seenEvents.current = game.events.length;
-    const next = vfxFor(fresh, game, belts);
+    playFoleyCues(foleyCuesFor(fresh, HUMAN));
+    if (commentaryEnabled.get()) {
+      const calls = commentaryFor(fresh, firstIndex, { fighter: (seat) => typeof seat === "number" ? game.players[seat]?.character.name ?? "A fighter" : "A fighter", card: (id) => typeof id === "string" ? findCardName(game, id) : "a card", hp: (seat) => typeof seat === "number" ? game.players[seat]?.hp ?? 0 : 0 });
+      if (calls.length) setCommentary((current) => [...current, ...calls].slice(-80));
+    }
+    const next = vfxFor(fresh, game, belts, HUMAN);
     if (!next) return;
     const id = ++vfxSerial.current;
     setVfx({ id, ...next });
@@ -217,7 +283,7 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
   const coach = coachLine(game, phase, legal, selected, handChoice);
   // Live damage previews: what each playable Attack would do to the opponent, or each answer to you.
   // Computed by the engine on a private copy of the game; nothing here decides a rule.
-  const previews = useMemo(() => livePreviews(game, HUMAN, computer.id), [tick]); // eslint-disable-line react-hooks/exhaustive-deps
+  const previews = useMemo(() => livePreviews(game, HUMAN, computer.id), [tick, HUMAN]); // eslint-disable-line react-hooks/exhaustive-deps
   const selectedPreview = selected?.instanceId ? previews.byCard[selected.instanceId] ?? null : null;
 
   // The hand rests tucked low. A Defense or Reaction window raises it; so does a selected card.
@@ -252,13 +318,18 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
     return () => window.removeEventListener("keydown", onKey);
   }, [modalOpen, selectedId, handOpen]);
 
+  // Orientation Day: the Officer's lesson for this moment, read from the table (app/orientation.ts).
+  const orienting = session.setup.event?.kind === "orientation";
+  const orientation = useOrientation(orienting ? orientationFacts({ phase, round: game.round, over, legal, pendingKind: pending?.kind ?? null, human, canPromote: phase === "player-ascend" && game.canPromote(human), promotions: game.events.filter((event) => event.type === "promotion" && event.player === HUMAN).length }) : null);
+  const lesson = orientation.lesson;
+
   const selectedUse = selected && handCardEnabled(selected) ? selected : null;
   const promoteAction = phase === "player-ascend" ? legal.find((action) => action.type === "promote") : undefined;
   const recoverAction = phase === "player-ascend" ? legal.find((action) => action.type === "recover-training-stripe") : undefined;
   const passLabel = handChoice ? (handChoice.kind === "defense" ? "Take the hit" : handChoice.kind === "reversal" ? "Decline Reversal" : "No Reaction") : null;
   const pill = !over && <nav className={`qd-action-pill pill-${phase}`} aria-label="Next legal action">
     <dl className="qd-hand-counters" aria-label="Hand counters"><div><dt>Deck</dt><dd>{human.deck.length}</dd></div><div><dt>Discard</dt><dd>{human.discard.length}</dd></div><div><dt>Attacks</dt><dd>{human.attackCount ?? 0}</dd></div><div><dt>Practice</dt><dd>{human.practiceUsed ? "Used" : "Ready"}</dd></div><div className="is-focus"><dt>Focus</dt><dd>{human.focus}</dd></div></dl>
-    <p className="qd-action-pill-status"><span>{PHASE_WORD[phase]}</span><b>{dockLabel(game, phase, selected, handChoice)}</b></p>
+    <p className="qd-action-pill-status"><span>{PHASE_WORD[phase]}</span><b>{dockLabel(game, phase, selected, handChoice, HUMAN)}</b></p>
     <div className="qd-action-pill-buttons">
       {selectedUse && <button type="button" className="qd-pill-primary" onClick={() => commitHandCard(selectedUse)}>{useLabel(selectedUse, handChoice, primaryAction(legal, selectedUse))}</button>}
       {phase === "player-initiate" && pass && <button type="button" className={selectedUse ? "qd-pill-secondary" : "qd-pill-primary"} onClick={() => act(pass)}>Proceed to Yell →</button>}
@@ -271,19 +342,21 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
     {equipmentActions.length > 0 && <div className="qd-action-pill-extras" aria-label="Available Equipment actions">{equipmentActions.map((action) => { const item = findInstance(game, action.cardId!); return <button type="button" onClick={() => act(action)} key={action.cardId} title={item?.rulesText ?? undefined}><span>Exhaust</span><b>{item?.name ?? "Equipment"}</b></button>; })}</div>}
   </nav>;
 
-  return <main ref={shellRef} className={`playtest-shell playtest-shell--live playtest-shell--engine mat-v3 location-${locationTheme(currentLocation)} motion-${motion}${guided ? " playtest-shell--guided" : ""}${over ? " playtest-shell--finished" : ""}${vfx?.screen === "impact" ? ` ddb-vfx-screen-impact ddb-vfx-screen-v${vfx.id % 5}` : ""}${vfx?.screen === "scene" ? " ddb-vfx-scene" : ""} shell`}>
-    {sceneReveal && !over && <SceneReveal key={sceneReveal.key} card={sceneReveal.card} art={artistUrl(sceneReveal.card)} previousName={sceneReveal.previous} round={game.round} opening={sceneReveal.opening} targetSelector=".playtest-shell--live .combat-stage-heading > button" reducedMotion={reducedMotion} onDone={() => setSceneReveal(null)} />}
+  return <SeatContext.Provider value={{ me: HUMAN, them: COMPUTER }}><main ref={shellRef} data-orientation-target={lesson?.target} className={`playtest-shell playtest-shell--live playtest-shell--engine mat-v3 location-${locationTheme(currentLocation)} motion-${motion}${guided ? " playtest-shell--guided" : ""}${over ? " playtest-shell--finished" : ""}${vfx?.screen === "impact" ? ` ddb-vfx-screen-impact ddb-vfx-screen-v${vfx.id % 5}` : ""}${vfx?.screen === "scene" ? " ddb-vfx-scene" : ""} shell`}>
+    {facingOff && <FaceOff left={human} right={computer} seed={session.setup.seed} still={reducedMotion} onDone={() => setFacingOff(false)} />}
+    {sceneReveal && !over && !facingOff && <SceneReveal key={sceneReveal.key} card={sceneReveal.card} art={artistUrl(sceneReveal.card)} previousName={sceneReveal.previous} round={game.round} opening={sceneReveal.opening} targetSelector=".playtest-shell--live .combat-stage-heading > button" reducedMotion={reducedMotion} onDone={() => setSceneReveal(null)} />}
     {vfx && <><div className="playtest-vfx-layer" aria-hidden="true"><div className={`playtest-vfx-cue playtest-vfx-cue--combat playtest-vfx-cue--${vfx.tone}${vfx.accent ? ` arena-cue arena-cue--${vfx.accent}` : ""}`} style={{ "--cue-scale": vfx.cueScale ?? 1 } as CSSProperties} key={vfx.id}><strong>{vfx.cue}</strong><small>{vfx.announcement}</small></div>{vfx.promotion && <div className={`playtest-belt-promotion playtest-belt-promotion--${vfx.promotion.side === "human" ? "player" : "ai"}`} key={`promotion-${vfx.id}`}><span>{vfx.promotion.side === "human" ? "CERTIFICATION APPROVED" : "OPPONENT FILING"}</span><strong>{vfx.promotion.belt} BELT</strong><small>{vfx.promotion.previous} → {vfx.promotion.belt}</small></div>}</div><div className="playtest-vfx-announcer" role="status" aria-live="polite">{vfx.announcement}</div></>}
 
     <header className="playtest-topbar battle-versus-hud">
-      <HudFighter seat={human} side="player" title={agentName} />
+      <HudFighter seat={human} side="player" title={agentName} kicker={friendly ? undefined : wornTitle} />
       <div className="versus-center" aria-label={`Round ${game.round}`}><span>ROUND</span><b>{game.round}</b>{experimentsOn > 0 && <em className="versus-experiments" title="Experimental updates are on for this match (set in the match setup)">TEST RULES · {experimentsOn}</em>}</div>
-      <HudFighter seat={computer} side="ai" title={computer.isBoss ? bossTitle(game) : "COMPUTER"} />
+      <HudFighter seat={computer} side="ai" title={computer.isBoss ? bossTitle(game) : opponentTitle ?? "COMPUTER"} kicker={opponentTitle ? "OPPONENT" : undefined} />
     </header>
 
-    {over && <ResultCertificate game={game} payroll={<button type="button" className="button ghost result-payroll-reopen" onClick={() => setPayrollOpen(true)}>View this match's payroll</button>} onRematch={onRematch} onExit={onExit} />}
+    {comicOpen && story && <KoComic game={game} story={story} still={reducedMotion} onDone={() => setComicDone(true)} />}
+    {over && !resultless && !comicOpen && <ResultCertificate game={game} friendly={friendly} report={finished && game.players.length === 2 && session.setup.mode === "quick-duel" ? <><IncidentReportPanel saved={finished} labels={game.players.map((seat) => seat.character.name)} />{!friendly && !session.setup.position && <SenseiReviewPanel saved={finished} />}</> : null} addendum={session.setup.event?.kind === "daily" ? <DailyReceipt game={game} setup={session.setup} /> : orienting ? <OrientationDiploma won={game.winner === HUMAN} /> : session.setup.event?.kind === "case" && session.setup.event.id ? <CaseVerdict game={game} caseId={session.setup.event.id} won={game.winner === HUMAN} /> : null} payroll={<button type="button" className="button ghost result-payroll-reopen" onClick={() => setPayrollOpen(true)}>View this match's payroll</button>} onRematch={onRematch} onExit={onExit} />}
     {loadoutSeat !== null && <LoadoutPanel game={game} seat={game.players[loadoutSeat]} title={loadoutSeat === HUMAN ? "You" : "Opponent"} onInspect={(card) => { setLoadoutSeat(null); setInspected(card as MatCard); }} onClose={() => setLoadoutSeat(null)} />}
-    {over && <PayrollDialog open={payrollOpen} onClose={() => setPayrollOpen(false)} delay={reducedMotion ? 300 : 1900}><PayrollSlip session={session} motion={motion} startDelay={500} /></PayrollDialog>}
+    {over && !friendly && !resultless && !comicOpen && <PayrollDialog open={payrollOpen} onClose={() => setPayrollOpen(false)} delay={reducedMotion ? 300 : 1900}><PayrollSlip session={session} motion={motion} startDelay={500} /></PayrollDialog>}
 
     <section className="playtest-arena">
       <div className="mat-stage" aria-hidden="true">{currentLocation && artistUrl(currentLocation) && <img src={artistUrl(currentLocation)} alt="" decoding="async" />}<span className="mat-stage-burst" /><span className="mat-stage-curtain mat-stage-curtain--left" /><span className="mat-stage-curtain mat-stage-curtain--right" /><span className="mat-stage-floor" /></div>
@@ -291,6 +364,7 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
         <div className="fighter-column fighter-column--player">{human.roster && <EngineRosterRail seat={human} tags={legal.filter((action) => action.type === "tag")} onTag={act} />}<SeatPanel game={game} seat={human} sprites={sprites} moment={vfx ? { id: vfx.id, zone: vfx.impact?.zone ?? null, damage: vfx.impact?.damage ?? 0, reversal: vfx.impact?.reversal ?? false } : null} impact={vfx?.impact?.side === "human" ? vfx.impact : null} impactKey={vfx?.id} still={reducedMotion} onLoadout={() => setLoadoutSeat(human.id)} overlay={seatOverlay?.(human)} decor={seatDecor?.(human)} label="You" vfx={vfx?.human} vfxVariant={vfx ? vfx.id % 5 : undefined} onInspect={setInspected} onOpenCombo={() => setDeskView("combo")} /></div>
         <div className="combat-stage-column">
           <CombatStage game={game} phase={phase} location={currentLocation} selected={selected} incoming={incoming} exchange={exchange} log={log} coach={guided ? coach : null} preview={selectedPreview} takeTheHit={previews.takeTheHit} onInspect={setInspected} onDropCard={(instanceId) => { const card = human.hand.find((entry) => entry.instanceId === instanceId); if (card) commitHandCard(card); }} />
+          {commentaryOn && <CommentaryDesk lines={lesson ? [] : commentary} still={reducedMotion} />}
           {phase === "ai-ready" && !over && <span className="ai-thinking"><i /><i /><i /> {game.pendingChoice ? "Computer is deciding" : "Clipboard thinking"}</span>}
         </div>
         <div className={`fighter-column fighter-column--enemy${computer.isBoss ? " fighter-column--boss" : ""}`}>{computer.roster && <EngineRosterRail seat={computer} tags={[]} />}<SeatPanel game={game} seat={computer} sprites={sprites} moment={vfx ? { id: vfx.id, zone: vfx.impact?.zone ?? null, damage: vfx.impact?.damage ?? 0, reversal: vfx.impact?.reversal ?? false } : null} impact={vfx?.impact?.side === "computer" ? vfx.impact : null} impactKey={vfx?.id} still={reducedMotion} onLoadout={() => setLoadoutSeat(computer.id)} overlay={seatOverlay?.(computer)} decor={seatDecor?.(computer)} label={computer.isBoss ? `Boss · ${bossTitle(game)}` : "Computer"} enemy vfx={vfx?.computer} vfxVariant={vfx ? vfx.id % 5 : undefined} onInspect={setInspected} /></div>
@@ -302,11 +376,11 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
 
     {/* Mat utilities float as small chips beside the hand toggle (wide screens) or after the mat (phones). */}
     <footer className="qd-mat-utilities" aria-label="Quick Duel utilities">
-      <button type="button" onClick={() => setLogOpen(true)}>Fight log</button><button type="button" onClick={() => setDeskView("market")}>Market</button><button type="button" onClick={() => setDeskView("belt")}>Belt ledger</button><button type="button" onClick={onExit}>Leave the mat</button>
+      <button type="button" onClick={() => setLogOpen(true)}>Fight log</button><button type="button" onClick={() => setDeskView("market")}>Market</button><button type="button" onClick={() => setDeskView("belt")}>Belt ledger</button><button type="button" onClick={onExit}>Leave the mat</button><button type="button" className="qd-sound-toggle" aria-pressed={sound.enabled} title={sound.enabled ? "Sound on (Paper Foley)" : "Sound off"} onClick={() => setFoleySettings({ enabled: !sound.enabled })}><span className="qd-sound-icon" aria-hidden="true">{sound.enabled ? "♪" : "×"}</span><span className="qd-sound-label">{sound.enabled ? "Sound on" : "Sound off"}</span></button>
       <span className="qd-mat-rules">Rules {game.definition.rulesVersion} · engine</span>
     </footer>
 
-    {deskView && <AscendDesk game={game} view={deskView} legal={legal} onView={setDeskView} onAct={act} onInspect={setInspected} onClose={() => setDeskView(null)} onFinish={pass && phase === "player-ascend" ? () => act(pass) : null} />}
+    {deskView && <AscendDesk game={game} view={deskView} legal={legal} note={lesson ? <OrientationCoach key={lesson.id} inline lesson={lesson} progress={orientation.progress} onDismiss={() => orientation.dismiss(lesson.id)} onSkip={orientation.skip} /> : null} onView={setDeskView} onAct={act} onInspect={setInspected} onClose={() => setDeskView(null)} onFinish={pass && phase === "player-ascend" ? () => act(pass) : null} />}
     {equipChoices && <div className="qd-choice" role="presentation"><section className="qd-choice__sheet tone-action" role="dialog" aria-modal="true" aria-labelledby="equip-choice-title" aria-describedby="equip-choice-prompt">
       <header className="qd-choice__head"><div><span className="qd-choice__eyebrow">Two Hands, no more</span><h2 id="equip-choice-title">Make room for {findInstance(game, equipChoices[0].cardId!)?.name}</h2><p id="equip-choice-prompt">Your Hands are full. Equipping this Weapon discards {equipChoices.length > 1 ? "the Weapon you choose" : "the Weapon below"} first.</p></div></header>
       <div className="qd-choice__options has-cards">{equipChoices.map((action, index) => { const replaced = (action.replaceCardIds ?? []).map((id) => findInstance(game, id)).filter(Boolean) as MatCard[]; return <button type="button" className="is-card" autoFocus={index === 0} key={(action.replaceCardIds ?? []).join("+") || index} onClick={() => { setEquipChoices(null); act(action); }}>
@@ -315,10 +389,11 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
       </button>; })}</div>
       <footer className="qd-choice__secondary"><button type="button" onClick={() => setEquipChoices(null)}>Keep my Weapons</button></footer>
     </section></div>}
+    {lesson && !modalOpen && <OrientationCoach key={lesson.id} lesson={lesson} progress={orientation.progress} onDismiss={() => orientation.dismiss(lesson.id)} onSkip={orientation.skip} />}
     {dialogChoice && <ChoiceDialog game={game} pending={dialogChoice} zones={zonePreview.current} onChoose={choose} />}
-    {logOpen && <div className="playtest-inspector-backdrop" onMouseDown={(event) => event.target === event.currentTarget && setLogOpen(false)}><section className="fight-log-dialog paper-stack" role="dialog" aria-modal="true" aria-labelledby="fight-log-title"><button className="modal-close" onClick={() => setLogOpen(false)} aria-label="Close fight log">×</button><span className="eyebrow">Department receipt</span><h2 id="fight-log-title">Fight log</h2><ol>{log.map((line, index) => <li key={`${index}-${line}`}>{line}</li>)}</ol></section></div>}
+    {logOpen && <div className="playtest-inspector-backdrop" onMouseDown={(event) => event.target === event.currentTarget && setLogOpen(false)}><section className="fight-log-dialog paper-stack" role="dialog" aria-modal="true" aria-labelledby="fight-log-title"><button className="modal-close" onClick={() => setLogOpen(false)} aria-label="Close fight log">×</button><span className="eyebrow">Department receipt</span><h2 id="fight-log-title">Fight log</h2><ol>{log.map((line, index) => <li key={`${index}-${line}`}>{line}</li>)}</ol><CommentaryTranscript lines={commentary} /></section></div>}
     {inspected && <Suspense fallback={null}><CardInspector card={inspected as never} imageUrl={artistUrl(inspected) ?? cardPlaceholderUrl} saved={false} positionLabel="Quick Duel card" onToggleSaved={() => undefined} onClose={() => setInspected(null)} /></Suspense>}
-  </main>;
+  </main></SeatContext.Provider>;
 }
 
 const HP_BANDS = [80, 60, 40, 20]; // above 80% band 5 … below 20% band 1
@@ -331,21 +406,25 @@ function hpMood(seat: EngineSeat) {
   return [has("freeze") && "frozen", has("shock") && "shocked", has("poison") && "poisoned", has("burn") && "burning", guarded && "guarded", has("papercut") && "bleeding", has("wetfloor") && "soaked", has("brittle") && "creased", has("haste") && "rushed"].filter(Boolean) as string[];
 }
 
-function HudFighter({ seat, side, title }: { seat: EngineSeat; side: "player" | "ai"; title: string }) {
+function HudFighter({ seat, side, title, kicker }: { seat: EngineSeat; side: "player" | "ai"; title: string; kicker?: string }) {
   const percent = Math.max(0, Math.min(100, seat.hp / Math.max(1, seat.maxHp) * 100));
   // The chip trail: after a Hit the lost chunk shows in cream, then drains away; a heal flashes the bar.
   const [trail, setTrail] = useState(percent);
   const [healed, setHealed] = useState(0);
+  const [hurt, setHurt] = useState(0);
   const previous = useRef(percent);
   useEffect(() => {
     const before = previous.current; previous.current = percent;
     if (percent > before) { setTrail(percent); setHealed((value) => value + 1); return; }
-    if (percent < before) { const timer = window.setTimeout(() => setTrail(percent), 520); return () => window.clearTimeout(timer); }
+    if (percent < before) { setHurt((value) => value + 1); const timer = window.setTimeout(() => setTrail(percent), 520); return () => window.clearTimeout(timer); }
   }, [percent]);
+  const portrait = fighterIllustrationUrl(seat.character as MatCard) ?? artistUrl(seat.character as MatCard);
   const moods = hpMood(seat);
   const notches = Math.max(1, Math.floor(seat.maxHp / 5));
   return <div className={`battle-hud-fighter battle-hud-fighter--${side} hp-tier-${healthTier(seat.hp, seat.maxHp)} hp-band-${hpBand(percent)}${moods.map((mood) => ` hp-${mood}`).join("")}`} style={{ "--hp-progress": `${percent}%` } as CSSProperties}>
-    <span><small>{side === "player" ? "YOU" : seat.isBoss ? "BOSS" : "COMPUTER"} · {seat.character.name}</small></span><b>{title}</b>
+    {/* Phones: the fighter columns scroll away during an exchange, so the HUD carries a small portrait token. */}
+    {portrait && <picture key={hurt} className={`hud-portrait${hurt ? " is-hurt" : ""}`} aria-hidden="true"><img src={portrait} alt="" decoding="async" /></picture>}
+    <span><small>{side === "player" ? (kicker && kicker !== "Field Agent" ? `YOU · ${kicker}` : "YOU") : seat.isBoss ? "BOSS" : kicker ?? "COMPUTER"} · {seat.character.name}</small></span><b>{title}</b>
     <div className="hp-row"><strong>{seat.hp}<small> HP</small></strong><i role="progressbar" aria-label={`${seat.character.name} health${moods.length ? `, ${moods.join(", ")}` : ""}`} aria-valuemin={0} aria-valuemax={seat.maxHp} aria-valuenow={seat.hp}>
       <em className="hp-trail" style={{ width: `${Math.max(trail, percent)}%` }} />
       <em className="hp-fill" style={{ width: `${percent}%` }}>
@@ -373,6 +452,7 @@ function bossTitle(game: EngineGame) {
 
 /** Tag Team / Boss Blitz roster: who is active, who is benched, who is down, and the tag buttons. */
 function EngineRosterRail({ seat, tags, onTag }: { seat: EngineSeat; tags: EngineAction[]; onTag?: (action: EngineAction) => void }) {
+  const { me: HUMAN, them: COMPUTER } = useSeats();
   const roster = seat.roster ?? [];
   const side = seat.id === HUMAN ? "player" : "ai";
   const owner = side === "player" ? "Your team" : "Their team";
@@ -396,6 +476,11 @@ function EngineRosterRail({ seat, tags, onTag }: { seat: EngineSeat; tags: Engin
 }
 
 const ids = (cards: EngineCard[]) => cards.map((card) => card.id ?? card.catalogId);
+
+/** A card's printed name from anywhere in the catalog (commentary names cards that have left the table). */
+function findCardName(game: EngineGame, catalogId: string) {
+  return clashCardByCatalogId(catalogId)?.name ?? findName(game, catalogId) ?? "a card";
+}
 
 function findName(game: EngineGame, catalogId: string) {
   return [game.currentLocation, ...game.market].find((card) => card?.catalogId === catalogId)?.name ?? null;
@@ -428,7 +513,7 @@ function healthTier(hp: number, maxHp: number) {
   return ratio <= .34 ? "critical" : ratio <= .66 ? "warning" : "healthy";
 }
 
-function dockLabel(game: EngineGame, phase: MatPhase, selected: EngineCard | null, handChoice: EnginePending | null) {
+function dockLabel(game: EngineGame, phase: MatPhase, selected: EngineCard | null, handChoice: EnginePending | null, HUMAN: number) {
   if (handChoice) return handChoice.kind === "defense" ? `Defend ${handChoice.zone ?? ""} or take it` : handChoice.kind === "reversal" ? "Counter or decline" : "React or pass";
   if (game.pendingChoice?.playerId === HUMAN) return "Make your decision";
   if (phase === "player-initiate") return "Equipment first";
@@ -499,7 +584,7 @@ function impactOf(attack: { [key: string]: unknown }, side: "human" | "computer"
   return { side, zone: typeof attack.zone === "string" ? attack.zone : null, damage: Math.max(0, Number(attack.damage) || 0), ko, reversal: Boolean(attack.reversal) };
 }
 
-function vfxFor(events: { type: string; [key: string]: unknown }[], game: EngineGame, belts: EngineGame["definition"]["progression"]["belts"]): Omit<Vfx, "id"> | null {
+function vfxFor(events: { type: string; [key: string]: unknown }[], game: EngineGame, belts: EngineGame["definition"]["progression"]["belts"], HUMAN: number): Omit<Vfx, "id"> | null {
   const knockout = events.find((event) => event.type === "knockout");
   const attack = [...events].reverse().find((event) => event.type === "attack");
   const promotion = events.find((event) => event.type === "promotion");
@@ -707,6 +792,7 @@ function StageSlot({ card, side, label, onInspect }: { card: MatCard | null; sid
 }
 
 function CombatStage({ game, phase, location, selected, incoming, exchange, log, coach, preview, takeTheHit, onInspect, onDropCard }: { game: EngineGame; phase: MatPhase; location: MatCard | null; selected: EngineCard | null; incoming: EngineCard | null; exchange: Exchange | null; log: string[]; coach: string | null; preview: PreviewLine | null; takeTheHit: PreviewLine | null; onInspect: (card: MatCard) => void; onDropCard: (instanceId: string) => void }) {
+  const { me: HUMAN, them: COMPUTER } = useSeats();
   const humanCard = selected ?? (incoming ? null : exchange ? (exchange.attacker === HUMAN ? exchange.attackCard : exchange.defenseCard) : null);
   const computerCard = incoming ?? (exchange ? (exchange.attacker === COMPUTER ? exchange.attackCard : exchange.defenseCard) : null);
   const hotZone = game.pendingChoice?.zone ?? (selected ? selected.zone : exchange?.zone ?? exchange?.attackCard?.zone) ?? null;
@@ -804,6 +890,7 @@ function BeltCheck({ game, seat, req, live, promote, recover, onAct }: { game: E
 
 /** The Combo step: the offered Combo as its printed card, what it needs and what it pays, why you cannot learn it, and the Combos you know. */
 function ComboStation({ game, offer, learn, decline, onAct, onInspect }: { game: EngineGame; offer: MatCard | null; learn?: EngineAction; decline?: EngineAction; onAct: (action: EngineAction) => void; onInspect: (card: MatCard) => void }) {
+  const { me: HUMAN, them: COMPUTER } = useSeats();
   const human = game.players[HUMAN];
   const price = offer ? Number(offer.fpCost ?? 0) : 0;
   const blocker = !offer || learn ? null
@@ -835,7 +922,8 @@ function ComboStation({ game, offer, learn, decline, onAct, onInspect }: { game:
   </section>;
 }
 
-function AscendDesk({ game, view, legal, onView, onAct, onInspect, onClose, onFinish }: { game: EngineGame; view: DeskView; legal: EngineAction[]; onView: (view: DeskView) => void; onAct: (action: EngineAction) => void; onInspect: (card: MatCard) => void; onClose: () => void; onFinish: (() => void) | null }) {
+function AscendDesk({ game, view, legal, note, onView, onAct, onInspect, onClose, onFinish }: { game: EngineGame; view: DeskView; legal: EngineAction[]; note?: ReactNode; onView: (view: DeskView) => void; onAct: (action: EngineAction) => void; onInspect: (card: MatCard) => void; onClose: () => void; onFinish: (() => void) | null }) {
+  const { me: HUMAN, them: COMPUTER } = useSeats();
   const human = game.players[HUMAN];
   const offer = human.comboOffered as MatCard | null;
   const learn = legal.find((action) => action.type === "learn-combo");
@@ -869,6 +957,7 @@ function AscendDesk({ game, view, legal, onView, onAct, onInspect, onClose, onFi
       </header>
       <nav className="ascend-desk-stations" aria-label="Ascend steps">{STATION_ORDER.map((station, index) => <button type="button" key={station} className={`button ${view === station ? "primary" : "ghost"}${station === "belt" && req.ready ? " is-ready" : ""}`} aria-current={view === station ? "step" : undefined} onClick={() => onView(station)}><b aria-hidden="true">{index + 1}</b><span>{STATION_NAME[station]}</span><small>{stationNote(station)}</small></button>)}</nav>
       <div className="ascend-desk-body">
+        {note}
         {live && !req.ready && recover && view !== "belt" && <div className="ascend-promo-banner" role="status"><span><b>Training Stripe ready.</b> Spend it to recover {stripes.healHp} HP ({human.hp}/{human.maxHp}).</span><button type="button" className="button primary" onClick={() => onView("belt")}>Open Belt Check →</button></div>}
         {live && req.ready && view !== "belt" && <div className="ascend-promo-banner" role="status"><span><b>Promotion ready.</b> You qualify for {req.next?.name} Belt.</span><button type="button" className="button primary" onClick={() => onView("belt")}>Open Belt Check →</button></div>}
         {view === "market" && <section className="ascend-market" aria-label="Shared Market">
@@ -900,6 +989,7 @@ const ZONE_LETTER: Record<string, string> = { High: "H", Mid: "M", Low: "L" };
  * option and Tab stays inside. It cannot be dismissed: the game needs an answer.
  */
 function ChoiceDialog({ game, pending, zones, onChoose }: { game: EngineGame; pending: EnginePending; zones: PreviewLine["zones"] | null; onChoose: (optionId: string) => void }) {
+  const { me: HUMAN } = useSeats();
   const sheetRef = useRef<HTMLElement>(null);
   const zoneChoice = pending.kind === "attack-zone";
   const best = zoneChoice ? zones?.[0]?.zone : undefined;
@@ -944,11 +1034,15 @@ function ChoiceDialog({ game, pending, zones, onChoose }: { game: EngineGame; pe
   </div>;
 }
 
-function ResultCertificate({ game, payroll, onRematch, onExit }: { game: EngineGame; payroll: React.ReactNode; onRematch: () => void; onExit: () => void }) {
+function ResultCertificate({ game, payroll, addendum, report, friendly, onRematch, onExit }: { game: EngineGame; payroll: React.ReactNode; addendum?: ReactNode; report?: ReactNode; friendly?: boolean; onRematch: () => void; onExit: () => void }) {
+  const { me: HUMAN, them: COMPUTER } = useSeats();
   const won = game.winner === HUMAN;
   const winner = game.players[game.winner ?? 0].character as MatCard;
   const art = artistUrl(winner);
   const human = game.players[HUMAN];
+  const loser = game.players.find((seat) => seat.id !== game.winner);
+  const winnerLine = voiceLine(winner.catalogId ?? "", "win", game.round + game.seed);
+  const loserLine = loser && !loser.isBoss ? voiceLine(loser.character.catalogId ?? "", "lose", game.seed) : null;
   return <section className={`match-result paper-stack ${won ? "is-victory" : "is-defeat"}`}>
     {won && <div className="victory-confetti" aria-hidden="true">{Array.from({ length: 44 }, (_, index) => <i className={`confetti-bit confetti-bit--${["action", "brass", "guard", "violet", "blue", "paper"][index % 6]}`} style={{ left: `${(index * 37) % 100}%`, animationDelay: `${(index % 11) * .09}s` }} key={index} />)}</div>}
     <div className="ko-slam" aria-hidden="true"><b>K.O.!</b><span>{won ? "Opponent filed under defeated" : "You have been filed under defeated"}</span></div>
@@ -956,10 +1050,12 @@ function ResultCertificate({ game, payroll, onRematch, onExit }: { game: EngineG
       <div className="victory-stamp"><span>{won ? "VICTORY" : "CLOSED"}</span><b>{won ? "CERTIFIED" : "FIELD TEST"}</b></div>
       <div className="victory-fighter">
         <div className="victory-art-frame">{art ? <img src={art} alt={winner.name} /> : <NativeCardArt card={winner} />}<span>{won ? "OFFICIAL WINNER" : "OFFICIAL PROBLEM"}</span></div>
-        <div className="victory-copy"><span className="eyebrow">Department of Questionably Regulated Martial Arts · {reasonLabel(game.reason)}</span><h2>{won ? `${winner.name} remains standing!` : `${winner.name} wins the field test.`}</h2><p>{won ? "Confetti has been authorized and the clipboard has been notified." : "The Department has approved an immediate rematch."}</p></div>
+        <div className="victory-copy">{winnerLine && <blockquote className="victory-quote">“{winnerLine}” <cite>{winner.name}</cite></blockquote>}<span className="eyebrow">Department of Questionably Regulated Martial Arts · {reasonLabel(game.reason)}</span><h2>{friendly ? `${winner.name} wins the friendly.` : won ? `${winner.name} remains standing!` : `${winner.name} wins the field test.`}</h2>{loserLine && loser && <p className="victory-retort">{loser.character.name}: “{loserLine}”</p>}<p>{friendly ? "No payroll for friendlies. Bragging rights have been filed in triplicate." : won ? "Confetti has been authorized and the clipboard has been notified." : "The Department has approved an immediate rematch."}</p></div>
       </div>
       <dl className="match-report"><div><dt>{game.round}</dt><dd>Rounds</dd></div><div><dt>{human.xp}</dt><dd>XP filed</dd></div><div><dt>{human.purchases ?? 0}</dt><dd>Cards acquired</dd></div><div><dt>{human.learnedCombos.length}</dt><dd>Combos learned</dd></div></dl>
-      {payroll}
+      {!friendly && payroll}
+      {addendum}
+      {report}
       <div className="victory-certificate-footer"><div className="victory-signature"><span>Certified by</span><b>Assistant Deputy Sensei, Filing Division</b><small>No one verified this signature.</small></div><div className="match-result-actions"><button className="button primary" onClick={onRematch}>Rematch</button><button className="button ghost" onClick={onExit}>Back to setup</button></div></div>
     </div>
   </section>;

@@ -6,6 +6,7 @@ import { createPortal } from "react-dom";
 import type { UnlockSource } from "./collection";
 import { prefersReducedMotion } from "./paper-toast-context";
 import type { CardEntry } from "./search";
+import { playFoley } from "./paper-foley";
 import "./pack-ceremony.css";
 
 type PackCeremonyProps = {
@@ -60,6 +61,8 @@ export function PackCeremony({ source, cards, packNumber, remaining, mode, ticke
 
   // Each new pack hands focus to the main action, so Enter, Enter, Enter keeps ripping.
   useEffect(() => {
+    // Paper Foley: the wrapper rips, then the cards fan out and flip one after another.
+    if (!reduced) { playFoley("rip", 1.2); cards.forEach((_, index) => playFoley("card", 1, 260 + index * 110)); }
     dialogRef.current?.querySelector<HTMLElement>(".pack-ceremony-actions .button")?.focus({ preventScroll: true });
   }, [packNumber]);
 

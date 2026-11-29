@@ -1,0 +1,168 @@
+{
+  "$comment": "The Ringside Commentary Desk: what the two announcers say about engine events (app/commentary.ts picks the line). Presentation only; the engine never reads this. Placeholders: {attacker} {defender} {card} {damage} {zone} {belt} {fighter} {location} {round} {hp} {combo} {boss}. Forks can rewrite every line.",
+  "version": 1,
+  "announcers": {
+    "pbp": { "name": "Dale from Filing", "role": "Play-by-play", "avatar": "the-belt-collector" },
+    "color": { "name": "Compliance Officer Prue", "role": "Colour commentary", "avatar": "coach-karen" }
+  },
+  "lines": {
+    "round": {
+      "pbp": [
+        "Round {round}. Both fighters collect their Honor XP and a fresh sense of liability.",
+        "Here comes round {round}. The clipboard has been reset; the grudges have not.",
+        "Round {round} is open for filing.",
+        "Bell rings, round {round}. Please keep all limbs inside the designated zones."
+      ],
+      "color": [
+        "I've seen better footwork in a stapler recall.",
+        "My notes for this round so far: \"pending.\"",
+        "Somebody is going to need a form for this. Possibly several."
+      ]
+    },
+    "hit": {
+      "pbp": [
+        "{attacker} lands {card} {zone} on {defender}. That's {damage}.",
+        "{card} connects! {defender} takes {damage}.",
+        "{attacker} files a {zone} {card} straight into {defender}: {damage} damage.",
+        "Clean {zone} contact from {attacker}. {defender} is down {damage}."
+      ],
+      "color": [
+        "That's going in the incident report.",
+        "Textbook. Specifically, the textbook we confiscated.",
+        "You can hear the paperwork rustle from up here."
+      ]
+    },
+    "hit-big": {
+      "pbp": [
+        "OH! {card} for {damage}! {defender} felt that one in triplicate!",
+        "{attacker} unloads {card}! {damage} damage! Get the laminator!",
+        "A {damage}-point {card}! The front row has been asked to sign waivers!"
+      ],
+      "color": [
+        "That was not a regulation amount of force. I'm noting it anyway.",
+        "I'd like that replayed, slowed down, and notarised.",
+        "That's a career-defining hit, and also a liability-defining one."
+      ]
+    },
+    "block": {
+      "pbp": [
+        "{defender} blocks the {card}! Not a scratch.",
+        "Denied! {defender} reads the {zone} {card} and shuts it down.",
+        "{card} bounces off {defender}. Stamped: BLOCKED.",
+        "{attacker} swings {zone}, {defender} was already there."
+      ],
+      "color": [
+        "Proper guard. I may frame that.",
+        "That's what we call reading the memo.",
+        "Somebody did the pre-reading."
+      ]
+    },
+    "reversal": {
+      "pbp": [
+        "REVERSAL! {attacker} turns the block into a {card} for {damage}!",
+        "{attacker} catches it and sends it back: {card}, {damage} damage!"
+      ],
+      "color": [
+        "Return to sender. Postage due.",
+        "Counter-filings are legal. I checked twice."
+      ]
+    },
+    "knockout": {
+      "pbp": [
+        "DOWN GOES {fighter}! K.O.!",
+        "{fighter} is OUT! Somebody fetch the clipboard!",
+        "That's a knockout! {fighter} has been filed under defeated!"
+      ],
+      "color": [
+        "And that is why we have a Department.",
+        "I'll need that in writing. From a doctor.",
+        "Case closed. Possibly the fighter as well."
+      ]
+    },
+    "promotion": {
+      "pbp": [
+        "{fighter} is promoted to {belt} Belt!",
+        "Certification approved: {fighter} ties on the {belt} Belt!",
+        "New rank on the mat: {fighter}, {belt} Belt."
+      ],
+      "color": [
+        "The paperwork went through. Nobody is more surprised than me.",
+        "A {belt} Belt. I'll update the seating chart.",
+        "That belt comes with responsibilities. And a small laminated card."
+      ]
+    },
+    "combo": {
+      "pbp": [
+        "COMBO! {fighter} fires {combo}!",
+        "There it is: {combo}! {fighter} had that one planned!",
+        "{fighter} strings it together: {combo}!"
+      ],
+      "color": [
+        "Two kicks are a sentence. That was an essay.",
+        "Premeditated. Beautifully, admissibly premeditated."
+      ]
+    },
+    "purchase": {
+      "pbp": [
+        "{fighter} picks up {card} at the Market.",
+        "{fighter} adds {card} to the deck. Receipt filed.",
+        "Shopping break: {fighter} buys {card}."
+      ],
+      "color": [
+        "Smart buy. Mostly.",
+        "I hope they kept the receipt."
+      ]
+    },
+    "scene": {
+      "pbp": [
+        "Scene change! We're now fighting in {location}.",
+        "The venue has moved to {location}. Nobody asked the venue.",
+        "Welcome to {location}, everyone. Mind the hazards."
+      ],
+      "color": [
+        "I didn't approve this location. I didn't not approve it either.",
+        "Location rules apply to both fighters. Read the sign."
+      ]
+    },
+    "heal": {
+      "pbp": [
+        "{fighter} spends a Training Stripe and gets some HP back.",
+        "{fighter} patches up: Training Stripe spent."
+      ],
+      "color": [
+        "Self-care is permitted under section nine.",
+        "A tactical breather. Very bureaucratic of them."
+      ]
+    },
+    "close-call": {
+      "pbp": [
+        "{defender} is hanging on with {hp} HP!",
+        "{defender} at {hp}! One more and it's over!"
+      ],
+      "color": [
+        "I've started drafting the condolence memo. Just in case.",
+        "Still standing. Technically."
+      ]
+    },
+    "boss": {
+      "pbp": [
+        "Here comes the Boss: {boss}!",
+        "The next stage is up, and it's {boss}!"
+      ],
+      "color": [
+        "I have a complaint on file about this one. Several.",
+        "Bosses do not do paperwork. That's what makes them dangerous."
+      ]
+    },
+    "victory": {
+      "pbp": [
+        "It's over! {fighter} wins the field test!",
+        "{fighter} takes it! Stamp it, file it, frame it!"
+      ],
+      "color": [
+        "A result has been reached. Appeals go to the bin by the door.",
+        "That's a wrap. Somebody sweep up the confetti and the dignity."
+      ]
+    }
+  }
+}

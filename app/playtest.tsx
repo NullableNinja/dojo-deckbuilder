@@ -6,6 +6,8 @@ import { cardMotionDisabled } from "./card-motion";
 import { SceneReveal } from "./scene-reveal";
 const ClashTable = lazyWithRetry(() => import("./clash-table.tsx"));
 const QuickDuelMat = lazyWithRetry(() => import("./quick-duel-table.tsx"));
+const FriendMat = lazyWithRetry(() => import("./friend-table.tsx"));
+const KataMat = lazyWithRetry(() => import("./kata-mat.tsx"));
 /** Saved engine-driven Quick Duel (setup + decisions); see app/quick-duel-table.tsx. */
 const ENGINE_DUEL_STORAGE_KEY = "ddb-engine-duel";
 import cardPlaceholderUrl from "./assets/art/card-placeholder-v2.webp";
@@ -42,6 +44,8 @@ import { commitQuickDuelCharacterPurchase, previewQuickDuelCharacterPurchasePric
 import { applyQuickDuelPlaytestTransition, hostQuickDuelPlaytestCardEvent, prepareQuickDuelPlaytestAttack, publishQuickDuelPlaytestAttackDeclared, publishQuickDuelPlaytestCharacterEvent, publishQuickDuelPlaytestDamageIncoming, publishQuickDuelPlaytestDamageIncoming as publishCharacterDamageIncoming, publishQuickDuelPlaytestEquip, publishQuickDuelPlaytestLifecycleEvent, resolveQuickDuelPlaytestCharacterChoice, type QuickDuelPlaytestAttackDeclarationResult } from "./quick-duel-playtest-host";
 import type { PlaytestCombatExchange } from "../src/playtest-events";
 import { fetchRulesManifest, rulesSyncState, type RulesSyncState } from "./rules-client";
+import { clearLaunch, LAUNCH_EVENT, peekLaunch, takeLaunch } from "./launch-queue";
+import type { QuickDuelStart } from "./quick-duel-table";
 import { normalizePendingDamageChoice } from "./playtest-state-recovery";
 import { QUICK_DUEL_HOUSE_RULES, effectiveBeltThresholds, hasQuickDuelHouseRule, sanitizeQuickDuelHouseRuleIds, shouldRefreshMarketAtRoundEnd } from "./playtest-house-rules";
 import { QUICK_DUEL_TRAINING_STRIPE_HEAL_REQUEST_EVENT, quickDuelTrainingStripeHealingAvailability, spendQuickDuelTrainingStripeForHealing } from "./quick-duel-training-stripes.ts";
@@ -3154,9 +3158,19 @@ export default function PlaytestView({ goTo }: { goTo: (view: "rules" | "cards" 
   });
   const beltThresholds = useMemo(() => effectiveBeltThresholds(belts, settings.houseRuleIds), [settings.houseRuleIds]);
   const [clash, setClash] = useState<{ fighterId: string; opponents: number; key: number } | null>(null);
-  const [engineDuel, setEngineDuel] = useState<{ start: { mode?: "quick-duel" | "tag-team" | "dojo-drama"; fighterId: string; opponentId: string; team?: string[]; opponentTeam?: string[] } | "resume"; key: number } | null>(() => {
+  const [engineDuel, setEngineDuel] = useState<{ start: QuickDuelStart; key: number } | null>(() => {
+    // A special match queued by another page (the Daily Bout, Orientation Day, a puzzle, a Case File) starts first.
+    const launch = peekLaunch();
+    if (launch) return { start: launch, key: Date.now() };
     try { return window.localStorage.getItem(ENGINE_DUEL_STORAGE_KEY) ? { start: "resume", key: 0 } : null; } catch { return null; }
   });
+  // A launch queued while #play is already open (a "next bout" button on a result) starts at once.
+  useEffect(() => {
+    clearLaunch(); // the initializer only peeked, so a second StrictMode run still found it
+    const onLaunch = () => { const launch = takeLaunch(); if (launch) setEngineDuel({ start: launch, key: Date.now() }); };
+    window.addEventListener(LAUNCH_EVENT, onLaunch);
+    return () => window.removeEventListener(LAUNCH_EVENT, onLaunch);
+  }, []);
   const [match, setRawMatch] = useState<Match | null>(() => {
     // The shared engine is the default game; an old saved Classic-mat game resumes only for players who chose Classic.
     if (settings.rulesEngine === "classic") try {
@@ -4993,7 +5007,9 @@ export default function PlaytestView({ goTo }: { goTo: (view: "rules" | "cards" 
   const revealedScene = sceneReveal ? cardFor(sceneReveal.locationId) : null;
   const sceneRevealElement = sceneReveal && revealedScene && !match?.winner ? <SceneReveal key={sceneReveal.key} card={revealedScene} art={artistUrl(revealedScene)} previousName={sceneReveal.previousId ? cardFor(sceneReveal.previousId)?.name : null} round={sceneReveal.round} opening={sceneReveal.opening} targetSelector=".playtest-shell--live .combat-stage-heading > button" reducedMotion={cardMotionDisabled(settings.motion)} onDone={() => setSceneReveal(null)} /> : null;
   useCardMotion(liveShellRef, match && player ? { deck: player.deck, hand: player.hand, discard: player.discard, playArea: player.playArea, market: match.market } : null, settings.motion, duelSerial.current);
-  if (engineDuel) return <Suspense fallback={<section className="mat-loading paper-stack" aria-live="polite">Setting up the mat…</section>}><QuickDuelMat key={engineDuel.key} start={engineDuel.start} startKey={engineDuel.key} rulesVersion={activeRulesRevision} difficulty={settings.difficulty} table={{ tempo: settings.tempo, locations: settings.locations, balancedMarket: settings.balancedMarket, houseRules: settings.houseRuleIds, ...(experimentsTableOption(loadExperimentSettings()) ? { experiments: experimentsTableOption(loadExperimentSettings()) } : {}) }} agentName={agentName} guided={settings.guided} motion={settings.motion} sprites={visualOn(loadExperimentSettings(), "fighter-sprites") ? {} : undefined} onExit={() => setEngineDuel(null)} onRematch={() => begin(engineDuel.start === "resume" ? { fighterId: selectedId } : { mode: engineDuel.start.mode === "dojo-drama" ? "boss-blitz" : engineDuel.start.mode ?? "quick-duel", fighterId: engineDuel.start.fighterId, team: engineDuel.start.team })} /></Suspense>;
+  if (engineDuel && engineDuel.start !== "resume" && engineDuel.start.event?.kind === "kata" && engineDuel.start.event.id) return <Suspense fallback={<section className="mat-loading paper-stack" aria-live="polite">Setting up the mat…</section>}><KataMat key={engineDuel.key} problemId={engineDuel.start.event.id} guided={settings.guided} motion={settings.motion} /></Suspense>;
+  if (engineDuel && engineDuel.start !== "resume" && engineDuel.start.friends && engineDuel.start.restore) return <Suspense fallback={<section className="mat-loading paper-stack" aria-live="polite">Setting up the mat…</section>}><FriendMat key={engineDuel.key} saved={engineDuel.start.restore} meta={engineDuel.start.friends} viewSeat={engineDuel.start.viewSeat ?? 0} startKey={engineDuel.key} guided={settings.guided} motion={settings.motion} sprites={visualOn(loadExperimentSettings(), "fighter-sprites") ? {} : undefined} /></Suspense>;
+  if (engineDuel) return <Suspense fallback={<section className="mat-loading paper-stack" aria-live="polite">Setting up the mat…</section>}><QuickDuelMat key={engineDuel.key} start={engineDuel.start} startKey={engineDuel.key} rulesVersion={activeRulesRevision} difficulty={settings.difficulty} table={{ tempo: settings.tempo, locations: settings.locations, balancedMarket: settings.balancedMarket, houseRules: settings.houseRuleIds, ...(experimentsTableOption(loadExperimentSettings()) ? { experiments: experimentsTableOption(loadExperimentSettings()) } : {}) }} agentName={agentName} guided={settings.guided} motion={settings.motion} sprites={visualOn(loadExperimentSettings(), "fighter-sprites") ? {} : undefined} onExit={() => setEngineDuel(null)} onRematch={() => engineDuel.start !== "resume" && engineDuel.start.event ? setEngineDuel({ start: engineDuel.start, key: Date.now() }) : begin(engineDuel.start === "resume" ? { fighterId: selectedId } : { mode: engineDuel.start.mode === "dojo-drama" ? "boss-blitz" : engineDuel.start.mode ?? "quick-duel", fighterId: engineDuel.start.fighterId, team: engineDuel.start.team })} /></Suspense>;
   if (clash) return <Suspense fallback={<section className="mat-loading paper-stack" aria-live="polite">Setting up the Clash table…</section>}><ClashTable key={clash.key} fighterId={clash.fighterId} opponents={clash.opponents} onExit={() => setClash(null)} onRematch={() => setClash({ ...clash, key: clash.key + 1 })} artFor={(card) => artistUrl(card as unknown as CardEntry)} fighterArtFor={(card) => fighterIllustrationUrl(card as unknown as CardEntry)} placeholder={cardPlaceholderUrl} reducedMotion={cardMotionDisabled(settings.motion)} difficulty={settings.difficulty} /></Suspense>;
   if (!match || !player || !ai || !playerFighter || !aiFighter) return <SetupView selectedId={selectedId} setSelectedId={setSelectedId} settings={settings} setSettings={setSettings} begin={begin} mode={mode} setMode={setMode} goTo={goTo} />;
   const pendingAttack = match.selectedAttackId ? cardFor(match.selectedAttackId) : null;

@@ -11,6 +11,7 @@ import { navigate } from "./routing";
 import { plural, rewardLabel, titleCase } from "./career-labels";
 import { cardMotionDisabled } from "./card-motion";
 import { revealBeats, revealState, type RevealInput } from "./payroll-reveal";
+import { playFoley } from "./paper-foley";
 import "./career-payroll.css";
 
 // Labels for the earn rules' `when` vocabulary (content/packs.json earnRules.bonuses).
@@ -107,6 +108,15 @@ function FiledSlip({ payroll, motion, startDelay }: { payroll: Payroll; motion?:
   const merit = useTally(shown.totals.merit, still);
   const meterMerit = useTally(shown.merit, still, 900);
   const stampBeat = beats.findIndex((beat) => beat.kind === "stamp");
+  useEffect(() => {
+    // Paper Foley: each beat of the slip has its own office sound (a stamp per line, a register for tickets).
+    const beat = beats[done - 1];
+    if (still || !beat) return;
+    if (beat.kind === "line") playFoley(beat.tickets ? "register" : "stamp", 0.55);
+    else if (beat.kind === "exchange" || beat.kind === "collection") playFoley("register");
+    else if (beat.kind === "level-up") playFoley("fanfare");
+    else if (beat.kind === "stamp") playFoley("stamp", 1.15);
+  }, [done]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     // One short pulse as the stamp lands; a bonus on top of the stamp, never the only signal.
     if (!still && stampBeat >= 0 && done === stampBeat + 1 && typeof navigator.vibrate === "function") navigator.vibrate(levelled ? [14, 40, 14] : 10);

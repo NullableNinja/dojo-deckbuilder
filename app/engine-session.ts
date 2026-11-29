@@ -4,6 +4,7 @@
 import { createModeGame } from "../engine/game-factory.mjs";
 import { clashData, type EngineCard } from "./clash-engine.ts";
 import { difficultyPolicy } from "../engine/difficulty.mjs";
+import { applyPosition } from "../engine/positions.mjs";
 import { tableCardPool } from "./career.ts";
 import arenaEffects from "../content/experimental/status-effects.json" with { type: "json" };
 
@@ -50,6 +51,12 @@ export type SessionSetup = {
   variant?: "arena";
   /** Fighter cards that are not in the catalog (the Test Arena's Dummy), by catalog ID. */
   characterCards?: EngineCard[];
+  /** Boss Blitz: the three Boss Profiles for Rival, Mini-Boss and Final Boss (a Case File), by Catalog ID. */
+  bossProfiles?: string[];
+  /** Start mid-fight (engine/positions.mjs): HP, hands, Equipment, Focus, XP, round. Applied before the first decision. */
+  position?: { round?: number; seats?: { hp?: number; maxHp?: number; focus?: number; xp?: number; hand?: string[]; equipment?: string[]; deckTop?: string[]; discard?: string[]; deck?: string[]; redeal?: boolean }[] };
+  /** A special match (the Daily Bout, Orientation Day, a puzzle, a Case File, a Field Test bout). The engine never reads it. */
+  event?: { kind: string; id?: string; day?: number };
 };
 /** `cardPool`: the Catalog IDs this table plays with (the seated players' collections); null is the full catalog. */
 /** `experiments`: optional v1.7 test packages (engine/experiments.mjs); left out when none are on. */
@@ -105,7 +112,9 @@ export class EngineSession {
       strategies: Array.from({ length: seats }, () => "balanced"),
       ...(this.setup.table ? { table: this.setup.table } : {}),
       ...(setup.variant === "arena" ? { variant: "arena", arenaEffects } : {}),
+      ...(setup.bossProfiles ? { bossProfiles: setup.bossProfiles } : {}),
     }) as unknown as EngineGame;
+    if (setup.position) applyPosition(this.game, setup.position);
     this.game.advanceAutomaticEvents();
   }
 

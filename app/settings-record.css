@@ -47,4 +47,14 @@
     .career-record-diploma { justify-self: start; }
     .career-record-code .button { justify-self: stretch; }
   }
+
+  /* Paper Foley settings: a range slider in paper colours and a row of test-sound buttons. */
+  .settings-section[aria-labelledby="sound-title"] { margin-top: 22px; }
+  .settings-sound-controls { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+  .settings-sound-controls .settings-commentary { grid-column: 1 / -1; }
+  .settings-commentary .settings-choice-grid { margin-top: 0; }
+  .settings-sound-controls input[type="range"] { width: 100%; min-height: 44px; accent-color: var(--pf-action); }
+  .settings-sound-tests { display: flex; flex-wrap: wrap; gap: 8px; }
+  .settings-sound-tests .button { min-height: 44px; padding-inline: 14px; }
+  @media (max-width: 760px) { .settings-sound-controls { grid-template-columns: 1fr; } }
 }

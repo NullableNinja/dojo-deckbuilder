@@ -32,6 +32,12 @@ import SearchPage from "./search-page";
 import DesignLab from "./design-lab";
 import SettingsPage from "./settings-page";
 import CollectionPage from "./collection-page";
+import { boutPair, dailyNumber } from "./daily-bout";
+import { launchDailyBout } from "./daily-launch";
+import { BulletinBoard } from "./bulletin-board";
+import { applyCosmetics, equipped } from "./cosmetics";
+import "./cosmetics.css";
+import { launchOrientation, orientationStatus, skipOrientation } from "./orientation-launch";
 import { DailyClaim } from "./daily-claim";
 import { CareerBand, CareerPanel, CareerRing, useCareerSummary } from "./career-ui";
 import { ModeCard, modeMetaFor } from "./mode-card";
@@ -43,6 +49,12 @@ import { AVATAR_OPTIONS, applyThemeToDocument, readInitialTheme, readUserPrefere
 // The game client is the largest chunk; load it only when someone opens the mat.
 const PlaytestView = lazyWithRetry(() => import("./playtest"));
 const TestArena = lazyWithRetry(() => import("./test-arena"));
+const DailyBoutPage = lazyWithRetry(() => import("./daily-bout-ui"));
+const ReplayPage = lazyWithRetry(() => import("./replay-page"));
+const FriendsPage = lazyWithRetry(() => import("./friends-page"));
+const KataPage = lazyWithRetry(() => import("./kata-page"));
+const PersonnelPage = lazyWithRetry(() => import("./personnel-page"));
+const CasesPage = lazyWithRetry(() => import("./cases-page"));
 const MatLoading = () => <div className="mat-loading" role="status"><b>Unfolding the mat…</b><span>Filing your fighter paperwork.</span></div>;
 
 const characterCardModules = import.meta.glob<string>("./assets/cards/characters/*.webp", {
@@ -215,7 +227,13 @@ const VIEW_LABELS: Record<SitePage, string> = {
   settings: "Settings",
   collection: "Collection",
   arena: "Test Arena",
+  cases: "Case Files",
+  personnel: "Personnel Files",
+  kata: "Kata Problems",
+  duel: "Friends",
+  replay: "Instant Replay",
   search: "Search",
+  daily: "Daily Bout",
 };
 const CARD_IMAGE_URLS: Record<string, string> = {
   ...CHARACTER_CARD_URLS,
@@ -342,12 +360,8 @@ const HOME_FIGHTERS: HomeFighter[] = cardData.cards
   .filter((card) => card.cardType === "Character")
   .flatMap((card) => { const art = FIGHTER_CUTOUTS[fighterSlug(card.name)]; return art ? [{ card, art }] : []; });
 const PRINTED_CARDS = cardData.cards.filter((card) => hasCardArt(card) && isFeaturable(card));
-const boutFor = (seed: number): [number, number] => {
-  const total = HOME_FIGHTERS.length;
-  const left = ((seed * 7919) % total + total) % total;
-  const right = (left + 1 + ((seed * 104_729) % (total - 1) + (total - 1)) % (total - 1)) % total;
-  return [left, right];
-};
+// Today's pairing is the Daily Bout (app/daily-bout.ts); a shuffled pairing is an exhibition.
+const boutFor = (seed: number): [number, number] => boutPair(seed, HOME_FIGHTERS.length);
 const fighterStat = (card: CardEntry, key: string) => card.stats?.[key] ?? "—";
 
 function FighterStandee({ fighter, side }: { fighter: HomeFighter; side: "left" | "right" }) {
@@ -363,6 +377,7 @@ function FighterStandee({ fighter, side }: { fighter: HomeFighter; side: "left" 
 
 function HomeView({ goTo, displayName, avatar }: { goTo: (view: ViewId) => void; displayName: string; avatar: AvatarKey }) {
   const careerSummary = useCareerSummary();
+  const [oriented, setOriented] = useState(() => orientationStatus().completed);
   const [boutSeed, setBoutSeed] = useState(dayNumber);
   const [phaseIndex, setPhaseIndex] = useState(0);
   const [cardSeed, setCardSeed] = useState(dayNumber);
@@ -393,12 +408,21 @@ function HomeView({ goTo, displayName, avatar }: { goTo: (view: ViewId) => void;
         <FighterStandee fighter={HOME_FIGHTERS[right]} side="right" />
       </div>
       <div className="bout-actions shell">
-        <button type="button" className="bout-fight" onClick={() => goTo("playtest")}>Fight now <span aria-hidden="true">→</span></button>
+        <button type="button" className="bout-fight" onClick={() => daily ? launchDailyBout() : goTo("playtest")}>{daily ? "Fight the Daily Bout" : "Fight now"} <span aria-hidden="true">→</span></button>
         <button type="button" className="bout-shuffle" onClick={() => setBoutSeed((seed) => seed + 1)}><span aria-hidden="true">↻</span> Shuffle the bout</button>
+        {daily && <button type="button" className="bout-daily-link" onClick={() => navigate({ page: "daily" })}>Daily #{dailyNumber(dayNumber())} · streaks and receipts</button>}
         <p className="bout-note">{HOME_FIGHTERS.length} fighters on file · {cardData.total} cards · 4 formats · one very tired clipboard</p>
       </div>
       <p className="sr-only" aria-live="polite">{HOME_FIGHTERS[left].card.name} versus {HOME_FIGHTERS[right].card.name}</p>
     </section>
+
+    {!oriented && <section className="shell orientation-band" aria-labelledby="orientation-band-title">
+      <span className="orientation-band-stamp" aria-hidden="true">NEW<br />AGENT</span>
+      <div><span className="eyebrow">First day at the Department?</span><h2 id="orientation-band-title">Orientation Day: learn by fighting.</h2><p>A guided first match against the Crash Test Dummy. The Orientation Officer explains each part of the round the moment you need it. About ten minutes, and it pays Merit.</p></div>
+      <div className="orientation-band-actions"><button type="button" className="button primary" onClick={launchOrientation}>Start Orientation Day</button><button type="button" className="button ghost" onClick={() => { setOriented(true); skipOrientation(); }}>I know the drill</button></div>
+    </section>}
+
+    <BulletinBoard />
 
     {/* 2. Formats. */}
     <section className="shell home-block" aria-labelledby="formats-title">
@@ -438,7 +462,7 @@ function HomeView({ goTo, displayName, avatar }: { goTo: (view: ViewId) => void;
 
     {/* 6. Send them to the mat. */}
     <section className="home-final" aria-labelledby="final-title">
-      <div className="shell home-final-inner"><h2 id="final-title">The mat is waiting.<em>The clipboard is not.</em></h2><div><button type="button" className="bout-fight" onClick={() => goTo("playtest")}>Play Quick Duel <span aria-hidden="true">→</span></button><button type="button" className="button ghost" onClick={() => goTo("quickstart")}>Learn in 10 minutes</button><button type="button" className="button ghost" onClick={() => goTo("story")}>Read the backstory</button></div></div>
+      <div className="shell home-final-inner"><h2 id="final-title">The mat is waiting.<em>The clipboard is not.</em></h2><div><button type="button" className="bout-fight" onClick={() => goTo("playtest")}>Play Quick Duel <span aria-hidden="true">→</span></button><button type="button" className="button ghost" onClick={() => navigate({ page: "duel" })}>Fight a friend</button><button type="button" className="button ghost" onClick={() => goTo("quickstart")}>Learn in 10 minutes</button><button type="button" className="button ghost" onClick={() => goTo("story")}>Read the backstory</button></div></div>
     </section>
   </main>;
 }
@@ -447,7 +471,7 @@ function StoryView({ goTo }: { goTo: (view: ViewId) => void }) {
   const storyParagraphs = storyChapter?.intro.filter((block): block is Extract<RuleBlock, { kind: "paragraph" }> => block.kind === "paragraph").map((block) => block.text) ?? [];
   return <main className="page-shell shell story-page">
     <SectionHeader eyebrow="The Backstory" title="The field test was approved. The filing cabinet was not." intro="The official Paper-Fu origin, preserved by the Department of Competitive Safety and immediately declared ancient history." art={headerBackstoryUrl} />
-    <section className="story-lede paper-stack"><i className="fastener tape-strip story-tape" aria-hidden="true" /><span className="story-dropcap">P</span><div><span className="eyebrow">The Department’s original mistake</span><h2>{storyParagraphs[1]}</h2></div></section>
+    <section className="story-lede paper-stack"><i className="fastener tape-strip story-tape" aria-hidden="true" /><span className="story-dropcap" aria-hidden="true">{storyParagraphs[1]?.charAt(0)}</span><div><span className="eyebrow">The Department’s original mistake</span><h2><span className="sr-only">{storyParagraphs[1]}</span><span aria-hidden="true">{storyParagraphs[1]?.slice(1)}</span></h2></div></section>
     <EvidenceBoard exhibits={[
       { title: "The Expo", text: storyParagraphs[2], tag: "coupons · ferret · fire marshal" },
       { title: "The Cabinet", text: storyParagraphs[3], tag: "TAX RECEIPTS → ancient wisdom" },
@@ -468,8 +492,8 @@ function QuickStartView({ goTo }: { goTo: (view: ViewId) => void }) {
       <div className="quickstart-hero-copy">
         <div className="quickstart-kicker"><span className="quickstart-live-dot" /> Field briefing · 10-minute onboarding</div>
         <h1 id="quickstart-title">Learn the mat.<br /><em>Make it loud.</em></h1>
-        <p className="quickstart-hero-lede">The teach-at-the-table version of Paper-Fu: pick a format, build the fixed starter deck, then turn one readable round into a full-color tabletop sport.</p>
-        <div className="quickstart-hero-actions"><button className="button primary" onClick={() => jumpTo("quickstart-setup")}>Start with setup</button><button className="button ghost" onClick={() => goTo("rules")}>Keep the full rules nearby</button></div>
+        <p className="quickstart-hero-lede">The fastest way to learn is to play. Orientation Day is a guided first match: a real Quick Duel against the Crash Test Dummy, with the Orientation Officer explaining each step as it comes up. Prefer to read first? The briefing below walks one round.</p>
+        <div className="quickstart-hero-actions"><button className="button primary" onClick={launchOrientation}>Play Orientation Day →</button><button className="button ghost" onClick={() => jumpTo("quickstart-setup")}>Read the briefing</button><button className="button ghost" onClick={() => goTo("rules")}>Keep the full rules nearby</button></div>
       </div>
       <div className="quickstart-hero-visual"><div className="quickstart-hero-frame"><img src={headerQuickstartUrl} alt="A fighter chases a coupon-carrying ferret while an inspector tries to restore order" fetchPriority="high" decoding="async" /></div></div>
     </section>
@@ -573,6 +597,8 @@ export default function CompanionApp() {
   const [avatar, setAvatar] = useState<AvatarKey>(initialAvatar);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const careerSummary = useCareerSummary();
+  // Worn cosmetics (card back, mat frame) follow the Clearance Level as it changes.
+  useEffect(() => { applyCosmetics(equipped(), careerSummary?.level ?? 1); }, [careerSummary?.level]);
   const [globalSearch, setGlobalSearch] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
   const searchRestoreRef = useRef<HTMLElement | null>(null);
@@ -920,7 +946,7 @@ export default function CompanionApp() {
       {globalResults.length > 0 ? renderGlobalResults("global-results", "dojo-global-results") : <div className="search-palette-empty">{globalSearch.trim().length >= 2 ? <p>No matching filing number. Try a shorter search.</p> : <><span>Try a filing</span><div>{["Basic Jab", "Tempo", "Combo", "Belt", "Reaction"].map((hint) => <button type="button" key={hint} onClick={() => { setGlobalSearch(hint); searchInputRef.current?.focus(); }}>{hint}</button>)}</div></>}</div>}
       <footer className="search-palette-foot" aria-hidden="true"><span><kbd>↑</kbd><kbd>↓</kbd> choose</span><span><kbd>Enter</kbd> open</span><span><kbd>Esc</kbd> close</span></footer>
     </div></div>}
-    <div key={routeKey} className="view-stage">{route.page === "home" && <HomeView goTo={goTo} displayName={displayName} avatar={avatar} />}{route.page === "playtest" && <Suspense fallback={<MatLoading />}><PlaytestView goTo={goTo} /></Suspense>}{route.page === "quickstart" && <QuickStartView goTo={goTo} />}{route.page === "story" && <StoryView goTo={goTo} />}{route.page === "rules" && <RulesReader initialChapterId={route.chapterId ?? ""} initialSectionId={route.sectionId ?? ""} headerArt={headerRulesUrl} />}{route.page === "cards" && <CardLibrary cardId={route.cardId} headerArt={headerCardsUrl} imageUrlFor={cardImageUrl} hasArt={hasCardArt} />}{route.page === "collection" && <CollectionPage />}{route.page === "arena" && <Suspense fallback={<MatLoading />}><TestArena /></Suspense>}{route.page === "rulings" && <RulingsView initialTab={route.tab ?? "official"} initialQuery={route.query ?? ""} />}{route.page === "glossary" && <GlossaryPage initialQuery={route.term ?? ""} headerArt={headerGlossaryUrl} />}{route.page === "lab" && internalLabAvailable && <DesignLab theme={theme} onToggleTheme={toggleTheme} onToast={pushToast} />}{route.page === "lab" && !internalLabAvailable && <HomeView goTo={goTo} displayName={displayName} avatar={avatar} />}{route.page === "settings" && <SettingsPage theme={theme} accent={accent} displayName={displayName} avatar={avatar} presentationPreferences={presentationPreferences} onPresentationPreferencesChange={changePresentationPreferences} onToggleTheme={toggleTheme} onAccentChange={(next) => { setAccent(next); pushToast({ kind: "stamp", eyebrow: "Personal settings", title: `${next.toLocaleUpperCase()} accent filed`, message: "The whole website has received the memo.", duration: 2800 }); }} onNameChange={(next) => setDisplayName(next)} onAvatarChange={(next) => { setAvatar(next); pushToast({ kind: "stamp", eyebrow: "Personal settings", title: "Avatar filed", message: "The new field agent has been cleared for the dojo.", duration: 2800 }); }} onToast={pushToast} />}{route.page === "search" && <SearchPage query={route.query ?? ""} />}</div>
+    <div key={routeKey} className="view-stage">{route.page === "home" && <HomeView goTo={goTo} displayName={displayName} avatar={avatar} />}{route.page === "playtest" && <Suspense fallback={<MatLoading />}><PlaytestView goTo={goTo} /></Suspense>}{route.page === "quickstart" && <QuickStartView goTo={goTo} />}{route.page === "story" && <StoryView goTo={goTo} />}{route.page === "rules" && <RulesReader initialChapterId={route.chapterId ?? ""} initialSectionId={route.sectionId ?? ""} headerArt={headerRulesUrl} />}{route.page === "cards" && <CardLibrary cardId={route.cardId} headerArt={headerCardsUrl} imageUrlFor={cardImageUrl} hasArt={hasCardArt} />}{route.page === "collection" && <CollectionPage />}{route.page === "daily" && <Suspense fallback={<MatLoading />}><DailyBoutPage /></Suspense>}{route.page === "replay" && <Suspense fallback={<MatLoading />}><ReplayPage code={route.code} /></Suspense>}{route.page === "duel" && <Suspense fallback={<MatLoading />}><FriendsPage code={route.code} /></Suspense>}{route.page === "kata" && <Suspense fallback={<MatLoading />}><KataPage /></Suspense>}{route.page === "personnel" && <Suspense fallback={<MatLoading />}><PersonnelPage /></Suspense>}{route.page === "cases" && <Suspense fallback={<MatLoading />}><CasesPage /></Suspense>}{route.page === "arena" && internalLabAvailable && <Suspense fallback={<MatLoading />}><TestArena /></Suspense>}{route.page === "arena" && !internalLabAvailable && <HomeView goTo={goTo} displayName={displayName} avatar={avatar} />}{route.page === "rulings" && <RulingsView initialTab={route.tab ?? "official"} initialQuery={route.query ?? ""} />}{route.page === "glossary" && <GlossaryPage initialQuery={route.term ?? ""} headerArt={headerGlossaryUrl} />}{route.page === "lab" && internalLabAvailable && <DesignLab theme={theme} onToggleTheme={toggleTheme} onToast={pushToast} />}{route.page === "lab" && !internalLabAvailable && <HomeView goTo={goTo} displayName={displayName} avatar={avatar} />}{route.page === "settings" && <SettingsPage theme={theme} accent={accent} displayName={displayName} avatar={avatar} presentationPreferences={presentationPreferences} onPresentationPreferencesChange={changePresentationPreferences} onToggleTheme={toggleTheme} onAccentChange={(next) => { setAccent(next); pushToast({ kind: "stamp", eyebrow: "Personal settings", title: `${next.toLocaleUpperCase()} accent filed`, message: "The whole website has received the memo.", duration: 2800 }); }} onNameChange={(next) => setDisplayName(next)} onAvatarChange={(next) => { setAvatar(next); pushToast({ kind: "stamp", eyebrow: "Personal settings", title: "Avatar filed", message: "The new field agent has been cleared for the dojo.", duration: 2800 }); }} onToast={pushToast} />}{route.page === "search" && <SearchPage query={route.query ?? ""} />}</div>
     <nav className="thumb-bar" aria-label="Quick navigation">{MOBILE_BOTTOM_NAVIGATION.map((item) => { const active = navigationItemIsActive(item, route); return <button type="button" key={item.page} className={`thumb-bar-item${item.page === "playtest" ? " is-play" : ""}${active ? " is-active" : ""}`} aria-current={active ? "page" : undefined} onClick={() => goTo(item.page)}><span aria-hidden="true">{item.mobileBottomIcon}</span><b>{item.shortLabel}</b></button>; })}</nav>
     <footer className="site-footer"><div className="shell footer-inner"><div className="brand footer-brand"><BrandMark /><span><b>DOJO</b><em>PAPER-FU // DECKBUILDER</em></span></div><p>Build your deck. Earn your belt. File the incident.</p><span>Filed with the Department. Probably correctly.</span></div></footer>
     {scrollProgress > .2 && <button className="back-to-top" onClick={() => window.scrollTo({ top: 0, behavior: paperScrollBehavior() })} aria-label="Back to top"><span aria-hidden="true">↑</span><b>Top</b></button>}
