@@ -13,6 +13,7 @@ import { decodeReplay, REPLAY_PREFIX } from "./replay-code.ts";
 import { useArchivedMatches } from "./replay-archive.ts";
 import { incidentReport } from "./incident-report.ts";
 import { IncidentFindings, replayLink } from "./incident-report-ui";
+import { SenseiReviewPanel } from "./sensei-review-ui";
 import { navigate } from "./routing";
 import cardPlaceholderUrl from "./assets/art/card-placeholder-v2.webp";
 import "./incident-report.css";
@@ -118,6 +119,7 @@ function Viewer({ saved, code }: { saved: SavedSession; code: string | null }) {
       <div className="replay-speed" role="radiogroup" aria-label="Playback speed">{SPEEDS.map((value) => <button key={value} type="button" role="radio" aria-checked={speed === value} onClick={() => setSpeed(value)}>{value}×</button>)}</div>
     </div>
     {code && <div className="incident-actions"><button type="button" className="button ghost" onClick={async () => { try { await navigator.clipboard.writeText(replayLink(code)); setCopied("Replay link copied."); } catch { setCopied("Copying was blocked by the browser."); } }}>Copy replay link</button><span role="status" aria-live="polite">{copied}</span></div>}
+    {saved.setup.humanSeats.length === 1 && <SenseiReviewPanel saved={saved} onJump={(at) => { setPlaying(false); setIndex(Math.min(last, at)); window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }} />}
     {report && report.seats.length === 2 && <section className="incident-report" aria-labelledby="replay-report-title"><header><span className="eyebrow">Form IR-7</span><h2 id="replay-report-title">Incident Report</h2></header><IncidentFindings report={report} labels={labels} human={human} /></section>}
   </div>;
 }
