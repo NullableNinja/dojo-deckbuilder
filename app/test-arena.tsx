@@ -4,8 +4,9 @@
 // Combos and Belts. The console drawer puts effects on either fighter, loads an effect onto a fighter's next
 // Hit (the way a card would deliver it), hands out a Reimburse weapon and summons any catalog card, so every
 // effect can be seen landing (shake, cue, entrance) and lingering (the props stay on the fighter) in real combat.
+// The Sprites tab swaps in any fighter and shows its 25 poses on the mat (app/arena-sprite-console.tsx).
 // Internal tool, not in the site navigation.
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import effectsJson from "../content/experimental/status-effects.json";
 import dummyCard from "../content/experimental/arena-dummy.json";
 import experimentRegistry from "../content/experimental/experiments.json";
@@ -15,6 +16,9 @@ import { QuickDuelTable } from "./quick-duel-table";
 import { arenaCardDecor, arenaMomentsFor } from "./arena-card-fx";
 import { cardMotionDisabled } from "./card-motion";
 import { navigate } from "./routing";
+import { SpriteConsole } from "./arena-sprite-console";
+import { hasSprites, type PoseId } from "./fighter-sprites";
+import type { LivePose } from "./fighter-sprite";
 import "./test-arena.css";
 
 type ArenaState = { effects: { id: string; stacks: number; turns: number | null }[]; grace: Record<string, number>; armed: { effect: string; stacks: number } | null; reimburse: boolean; lastZone: string | null };
@@ -40,9 +44,9 @@ const passive = {
   chooseChoice: (game: EngineGame) => (game.pendingChoice?.options.some((option) => option.id === "pass") ? { optionId: "pass" } : game.defaultChoice()),
 };
 
-function newArenaSession(fights: boolean) {
+function newArenaSession(fights: boolean, fighters: [string, string]) {
   return new EngineSession({
-    mode: "quick-duel", seed: newSeed(), fighters: [DUMMY.catalogId, DUMMY.catalogId], humanSeats: [0], rulesVersion: "arena",
+    mode: "quick-duel", seed: newSeed(), fighters, humanSeats: [0], rulesVersion: "arena",
     table: { cardPool: null, experiments: { modules: ALL_EXPERIMENTS } }, characterCards: [DUMMY], variant: "arena", ...(fights ? { difficulty: "certified" } : {}),
   }, fights ? undefined : passive);
 }
@@ -50,9 +54,16 @@ function newArenaSession(fights: boolean) {
 export default function TestArena() {
   const [battle, setBattle] = useState(1);
   const [fights, setFights] = useState(true);
-  const session = useMemo(() => newArenaSession(fights), [battle, fights]);
+  // Any fighter can step in (the Sprites tab picks them); the first fighter with sprites starts on your side.
+  const roster = useMemo(() => [DUMMY, ...(newArenaSession(true, [DUMMY.catalogId, DUMMY.catalogId]).game as unknown as { data: { cards: EngineCard[] } }).data.cards.filter((card: EngineCard) => card.cardType === "Character" && !card.catalogId.startsWith("DDB-B"))], []);
+  const [fighters, setFighters] = useState<[string, string]>(() => [(roster.find((card) => hasSprites(card)) ?? DUMMY).catalogId, DUMMY.catalogId]);
+  const session = useMemo(() => newArenaSession(fights, fighters), [battle, fights, fighters]);
   const [nudge, setNudge] = useState(0);
   const [open, setOpen] = useState(true);
+  const [tab, setTab] = useState<"effects" | "sprites">("effects");
+  const [pinned, setPinned] = useState<Partial<Record<number, PoseId>>>({});
+  const [live, setLive] = useState<Partial<Record<number, LivePose>>>({});
+  const fighterCards = fighters.map((id) => roster.find((card) => card.catalogId === id) ?? DUMMY) as [EngineCard, EngineCard];
   const refresh = () => setNudge((value) => value + 1);
   const motion = cardMotionDisabled() ? "reduced" : "full";
   return <div className={`arena-host${open ? " has-console" : ""}`}>
@@ -68,13 +79,15 @@ export default function TestArena() {
       onRematch={() => setBattle((value) => value + 1)}
       seatDecor={(seat) => arenaCardDecor((seat as ArenaSeat).arena, arenaMomentsFor(session.game, seat.id), seat.id === 0 ? "right" : "left")}
       nudge={nudge}
+      sprites={{ pinned, onPose: (seatId, pose) => setLive((current) => current[seatId]?.url === pose.url && current[seatId]?.wanted === pose.wanted ? current : { ...current, [seatId]: pose }) }}
     />
     <button type="button" className="arena-console-tab" aria-expanded={open} aria-controls="arena-console" onClick={() => setOpen((value) => !value)}>{open ? "Hide console ▸" : "◂ Effects console"}</button>
-    {open && <ArenaConsole game={session.game as ArenaApi} fights={fights} onFights={(value) => { setFights(value); setBattle((n) => n + 1); }} onChange={refresh} onNewBattle={() => setBattle((n) => n + 1)} />}
+    {open && <ArenaConsole game={session.game as ArenaApi} fights={fights} onFights={(value) => { setFights(value); setBattle((n) => n + 1); }} onChange={refresh} onNewBattle={() => setBattle((n) => n + 1)} tab={tab} onTab={setTab}
+      sprites={<SpriteConsole fighters={fighterCards} roster={roster} onFighters={(ids) => { setPinned({}); setLive({}); setFighters(ids); setBattle((n) => n + 1); }} pinned={pinned} onPin={(seat, pose) => setPinned((current) => ({ ...current, [seat]: pose ?? undefined }))} live={live} />} />}
   </div>;
 }
 
-function ArenaConsole({ game, fights, onFights, onChange, onNewBattle }: { game: ArenaApi; fights: boolean; onFights: (value: boolean) => void; onChange: () => void; onNewBattle: () => void }) {
+function ArenaConsole({ game, fights, onFights, onChange, onNewBattle, tab, onTab, sprites }: { game: ArenaApi; fights: boolean; onFights: (value: boolean) => void; onChange: () => void; onNewBattle: () => void; tab: "effects" | "sprites"; onTab: (tab: "effects" | "sprites") => void; sprites: ReactNode }) {
   const [target, setTarget] = useState<0 | 1>(1);
   const [stacks, setStacks] = useState(1);
   const [query, setQuery] = useState("");
@@ -85,6 +98,8 @@ function ArenaConsole({ game, fights, onFights, onChange, onNewBattle }: { game:
   const hitter = target === 1 ? 0 : 1;
 
   return <aside className="arena-console" id="arena-console" aria-label="Arena effects console">
+    <div className="arena-seg arena-tabs" role="tablist" aria-label="Console">{(["effects", "sprites"] as const).map((name) => <button type="button" role="tab" aria-selected={tab === name} key={name} className={tab === name ? "is-on" : ""} onClick={() => onTab(name)}>{name === "effects" ? "Effects" : "Sprites"}</button>)}</div>
+    {tab === "sprites" ? <><header><span className="eyebrow">Test Arena · sprites</span><h2>Sprite console</h2><p>All 25 poses on the real mat. Pin a pose, play through them all, or let the fight choose: strikes by zone, guards, hits, K.O., Yell, Kata, Combos, buying, gearing up, healing.</p></header>{sprites}</> : <>
     <header><span className="eyebrow">Test Arena · rule variant on</span><h2>Effects console</h2><p>A real Quick Duel, Dummy against Dummy, with the draft effects switched on. Put an effect on a fighter, or load one onto a Hit, then play the turn out.</p></header>
 
     <section aria-label="Target">
@@ -138,5 +153,6 @@ function ArenaConsole({ game, fights, onFights, onChange, onNewBattle }: { game:
     </section>
 
     <details className="arena-rules"><summary>The draft rules</summary><ul>{EFFECTS.map((effect) => <li key={effect.id}><b>{effect.name}{effect.alias ? ` (${effect.alias})` : ""}.</b> {effect.summary}</li>)}<li><b>{REIMBURSE.name} ({REIMBURSE.alias}).</b> {REIMBURSE.summary}</li></ul></details>
+    </>}
   </aside>;
 }
