@@ -336,15 +336,19 @@ function HudFighter({ seat, side, title }: { seat: EngineSeat; side: "player" | 
   // The chip trail: after a Hit the lost chunk shows in cream, then drains away; a heal flashes the bar.
   const [trail, setTrail] = useState(percent);
   const [healed, setHealed] = useState(0);
+  const [hurt, setHurt] = useState(0);
   const previous = useRef(percent);
   useEffect(() => {
     const before = previous.current; previous.current = percent;
     if (percent > before) { setTrail(percent); setHealed((value) => value + 1); return; }
-    if (percent < before) { const timer = window.setTimeout(() => setTrail(percent), 520); return () => window.clearTimeout(timer); }
+    if (percent < before) { setHurt((value) => value + 1); const timer = window.setTimeout(() => setTrail(percent), 520); return () => window.clearTimeout(timer); }
   }, [percent]);
+  const portrait = fighterIllustrationUrl(seat.character as MatCard) ?? artistUrl(seat.character as MatCard);
   const moods = hpMood(seat);
   const notches = Math.max(1, Math.floor(seat.maxHp / 5));
   return <div className={`battle-hud-fighter battle-hud-fighter--${side} hp-tier-${healthTier(seat.hp, seat.maxHp)} hp-band-${hpBand(percent)}${moods.map((mood) => ` hp-${mood}`).join("")}`} style={{ "--hp-progress": `${percent}%` } as CSSProperties}>
+    {/* Phones: the fighter columns scroll away during an exchange, so the HUD carries a small portrait token. */}
+    {portrait && <picture key={hurt} className={`hud-portrait${hurt ? " is-hurt" : ""}`} aria-hidden="true"><img src={portrait} alt="" decoding="async" /></picture>}
     <span><small>{side === "player" ? "YOU" : seat.isBoss ? "BOSS" : "COMPUTER"} · {seat.character.name}</small></span><b>{title}</b>
     <div className="hp-row"><strong>{seat.hp}<small> HP</small></strong><i role="progressbar" aria-label={`${seat.character.name} health${moods.length ? `, ${moods.join(", ")}` : ""}`} aria-valuemin={0} aria-valuemax={seat.maxHp} aria-valuenow={seat.hp}>
       <em className="hp-trail" style={{ width: `${Math.max(trail, percent)}%` }} />
