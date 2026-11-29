@@ -4,7 +4,8 @@ import registry from "../content/experimental/experiments.json" with { type: "js
 import experimentalCards from "../content/experimental/experimental-cards.json" with { type: "json" };
 import retunes from "../content/experimental/retunes.json" with { type: "json" };
 import catalog from "./data/cards.json" with { type: "json" };
-import type { ExperimentSettings } from "./experiment-settings.ts";
+import { VISUAL_EXPERIMENTS, experimentsOnCount, type ExperimentSettings } from "./experiment-settings.ts";
+import { hasSprites } from "./fighter-sprites";
 import "./experiment-panel.css";
 
 type Module = { id: string; name: string; kind: string; group?: string; requires?: string[]; summary: string };
@@ -31,6 +32,10 @@ function entriesFor(module: Module): Entry[] {
   return [];
 }
 
+// Fighters with at least one sprite, for the Fighter sprites switch ("Drawn so far: …").
+const CHARACTERS = (catalog as unknown as { cards: { catalogId: string; name: string; cardType?: string }[] }).cards.filter((card) => card.cardType === "Character");
+const spritedFighters = () => CHARACTERS.filter((card) => hasSprites(card)).map((card) => card.name);
+
 const required = (id: string) => MODULES.filter((module) => module.requires?.includes(id)).map((module) => module.id);
 
 export function ExperimentPanel({ value, onChange, disabled }: { value: ExperimentSettings; onChange: (next: ExperimentSettings) => void; disabled?: boolean }) {
@@ -44,14 +49,17 @@ export function ExperimentPanel({ value, onChange, disabled }: { value: Experime
     onChange({ ...value, modules: MODULES.map((entry) => entry.id).filter((id) => next.has(id)) });
   };
   const toggleEntry = (id: string) => onChange({ ...value, exclude: value.exclude.includes(id) ? value.exclude.filter((entry) => entry !== id) : [...value.exclude, id] });
-  const count = value.modules.length;
+  const count = experimentsOnCount(value);
+  const total = MODULES.length + VISUAL_EXPERIMENTS.length;
+  const toggleVisual = (id: string) => onChange({ ...value, visuals: value.visuals.includes(id) ? value.visuals.filter((entry) => entry !== id) : [...value.visuals, id] });
+  const drawn = spritedFighters();
   return <fieldset className={`experiment-panel${disabled ? " is-disabled" : ""}`} disabled={disabled}>
     <legend>Experimental updates · v1.7 test</legend>
     <p>Try draft rules, new cards and card changes before they become official. Everything is off until you switch it on, and your choices are remembered on this device. {disabled ? "Choose the shared rules engine to use them." : "They apply to Quick Duel, Tag Team and Boss Blitz on the shared engine."}</p>
     <div className="experiment-panel__bulk">
-      <span className="experiment-panel__count">{count ? `${count} of ${MODULES.length} on` : "All off"}</span>
-      <button type="button" className="button ghost" onClick={() => onChange({ modules: MODULES.map((module) => module.id), exclude: value.exclude })}>Switch all on</button>
-      <button type="button" className="button ghost" onClick={() => onChange({ modules: [], exclude: value.exclude })} disabled={!count}>Switch all off</button>
+      <span className="experiment-panel__count">{count ? `${count} of ${total} on` : "All off"}</span>
+      <button type="button" className="button ghost" onClick={() => onChange({ modules: MODULES.map((module) => module.id), exclude: value.exclude, visuals: VISUAL_EXPERIMENTS.map((entry) => entry.id) })}>Switch all on</button>
+      <button type="button" className="button ghost" onClick={() => onChange({ modules: [], exclude: value.exclude, visuals: [] })} disabled={!count}>Switch all off</button>
     </div>
     {MODULES.map((module) => {
       const entries = entriesFor(module);
@@ -72,6 +80,17 @@ export function ExperimentPanel({ value, onChange, disabled }: { value: Experime
             </label>
           </li>)}</ul>
         </details>}
+      </div>;
+    })}
+    <h3 className="experiment-panel__group">Look and feel</h3>
+    {VISUAL_EXPERIMENTS.map((entry) => {
+      const enabled = value.visuals.includes(entry.id);
+      return <div className={`experiment-module${enabled ? " is-on" : ""}`} key={entry.id}>
+        <label className="experiment-module__switch">
+          <input type="checkbox" checked={enabled} onChange={() => toggleVisual(entry.id)} aria-describedby={`experiment-${entry.id}-summary`} />
+          <span><b>{entry.name}</b><small id={`experiment-${entry.id}-summary`}>{entry.summary}{entry.id === "fighter-sprites" ? ` Drawn so far: ${drawn.length ? drawn.join(", ") : "none yet"}.` : ""}</small></span>
+          <em className="experiment-module__tag">Visual</em>
+        </label>
       </div>;
     })}
   </fieldset>;

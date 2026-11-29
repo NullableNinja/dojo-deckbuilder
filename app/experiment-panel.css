@@ -9,6 +9,7 @@
   .experiment-panel__bulk .button { min-height: 44px; padding-inline: 12px; font-size: 10px; }
   .experiment-panel__count { margin-right: auto; color: var(--pf-ink-soft); font-family: var(--pf-mono); font-size: 9px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
 
+  .experiment-panel__group { margin: 16px 0 4px; color: var(--pf-brass-text); font-family: var(--pf-mono); font-size: 9px; font-weight: 900; letter-spacing: .11em; text-transform: uppercase; }
   .experiment-module { border-top: 1px solid var(--pf-line); }
   .experiment-module__switch { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: start; min-height: 44px; padding: 9px 0; cursor: pointer; }
   .experiment-module__switch input { width: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--pf-action); }
