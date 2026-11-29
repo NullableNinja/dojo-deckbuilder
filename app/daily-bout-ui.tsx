@@ -6,6 +6,7 @@ import { biggestHit, dailyNumber, dayLabel, roundStrip, shareText, streaks, utcD
 import { fileDailyResult, useDailyRecord } from "./daily-store.ts";
 import { fighterById as byId, fighterName, launchDailyBout, todaysBout } from "./daily-launch.ts";
 import { navigate, serializeRoute } from "./routing";
+import { faceOff } from "./fighter-voices.ts";
 import { playFoley } from "./paper-foley";
 import type { EngineGame, SessionSetup } from "./engine-session.ts";
 import "./daily-bout.css";
@@ -88,10 +89,11 @@ function untilNextBout(now: number) {
   return hours > 0 ? `${hours} h ${minutes} min` : `${minutes} min`;
 }
 
-function Standee({ catalogId, side }: { catalogId: string; side: "left" | "right" }) {
+function Standee({ catalogId, side, line }: { catalogId: string; side: "left" | "right"; line?: string | null }) {
   const card = byId.get(catalogId);
   if (!card) return null;
   return <figure className={`daily-standee daily-standee--${side}`}>
+    {line && <blockquote className="daily-taunt">“{line}”</blockquote>}
     <img src={fighterIllustrationUrl(card) ?? artistUrl(card)} alt="" decoding="async" />
     <figcaption><b>{card.name}</b><span>ATK {card.stats?.ATK ?? "—"} · DEF {card.stats?.DEF ?? "—"} · SPD {card.stats?.Speed ?? "—"}</span></figcaption>
   </figure>;
@@ -102,6 +104,7 @@ export default function DailyBoutPage() {
   useEffect(() => { const timer = window.setInterval(() => setNow(Date.now()), 30_000); return () => window.clearInterval(timer); }, []);
   const today = utcDay(now);
   const bout = todaysBout(today);
+  const talk = faceOff(bout.fighterId, bout.opponentId, bout.seed);
   const record = useDailyRecord();
   const result = record.results[today];
   const streak = streaks(record, today);
@@ -121,9 +124,10 @@ export default function DailyBoutPage() {
         {savedGame && <p className="daily-warning">Starting the Daily Bout replaces the match you have in progress.</p>}
       </div>
       <div className="daily-ring" aria-label={`${fighterName(bout.fighterId)} versus ${fighterName(bout.opponentId)}`}>
-        <Standee catalogId={bout.fighterId} side="left" />
+        <Standee catalogId={bout.fighterId} side="left" line={talk.left} />
         <b className="daily-vs" aria-hidden="true">VS</b>
-        <Standee catalogId={bout.opponentId} side="right" />
+        <Standee catalogId={bout.opponentId} side="right" line={talk.right} />
+        {talk.rivalry && <p className="daily-rivalry">Rivalry on file: <b>{talk.rivalry.name}</b></p>}
       </div>
     </section>
 

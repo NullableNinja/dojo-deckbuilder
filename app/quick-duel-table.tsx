@@ -22,6 +22,8 @@ import { arenaCardDecor, arenaMomentsFor, type ArenaSeatState } from "./arena-ca
 import { foleyCuesFor } from "./foley-cues";
 import { DailyReceipt } from "./daily-bout-ui";
 import type { FriendMeta } from "./friend-duel";
+import { FaceOff } from "./face-off";
+import { voiceLine } from "./fighter-voices";
 import { orientationFacts } from "./orientation";
 import { commentaryFor, type CommentaryLine } from "./commentary";
 import { CommentaryDesk, CommentaryTranscript } from "./commentary-desk";
@@ -153,6 +155,8 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
   const seenLocation = useRef<string | null>(null);
   const reducedMotion = cardMotionDisabled(motion);
   const sound = useFoleySettings();
+  // The Face-off plays once, before the first bell of a new two-fighter match (not on a resumed save).
+  const [facingOff, setFacingOff] = useState(() => game.players.length === 2 && session.decisions.length === 0 && game.round === 1 && game.winner === null);
   // The finished match as setup + decisions, taken once, for the Incident Report and the replay archive.
   const finished = useMemo(() => game.winner !== null ? session.save() : null, [game.winner !== null]); // eslint-disable-line react-hooks/exhaustive-deps
   const commentaryOn = commentaryEnabled.use();
@@ -186,10 +190,10 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
       const timer = window.setTimeout(() => { session.choose(standing); afterMove(); }, reducedMotion ? 150 : 650);
       return () => window.clearTimeout(timer);
     }
-    if (over || session.humanToAct()) return;
+    if (over || facingOff || session.humanToAct()) return;
     const timer = window.setTimeout(() => { session.stepBots(); afterMove(); }, reducedMotion ? 150 : 650);
     return () => window.clearTimeout(timer);
-  }, [tick, over]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [tick, over, facingOff]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Hide has exactly one legal action; take it for the player.
   useEffect(() => {
@@ -319,7 +323,8 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
   </nav>;
 
   return <SeatContext.Provider value={{ me: HUMAN, them: COMPUTER }}><main ref={shellRef} data-orientation-target={lesson?.target} className={`playtest-shell playtest-shell--live playtest-shell--engine mat-v3 location-${locationTheme(currentLocation)} motion-${motion}${guided ? " playtest-shell--guided" : ""}${over ? " playtest-shell--finished" : ""}${vfx?.screen === "impact" ? ` ddb-vfx-screen-impact ddb-vfx-screen-v${vfx.id % 5}` : ""}${vfx?.screen === "scene" ? " ddb-vfx-scene" : ""} shell`}>
-    {sceneReveal && !over && <SceneReveal key={sceneReveal.key} card={sceneReveal.card} art={artistUrl(sceneReveal.card)} previousName={sceneReveal.previous} round={game.round} opening={sceneReveal.opening} targetSelector=".playtest-shell--live .combat-stage-heading > button" reducedMotion={reducedMotion} onDone={() => setSceneReveal(null)} />}
+    {facingOff && <FaceOff left={human} right={computer} seed={session.setup.seed} still={reducedMotion} onDone={() => setFacingOff(false)} />}
+    {sceneReveal && !over && !facingOff && <SceneReveal key={sceneReveal.key} card={sceneReveal.card} art={artistUrl(sceneReveal.card)} previousName={sceneReveal.previous} round={game.round} opening={sceneReveal.opening} targetSelector=".playtest-shell--live .combat-stage-heading > button" reducedMotion={reducedMotion} onDone={() => setSceneReveal(null)} />}
     {vfx && <><div className="playtest-vfx-layer" aria-hidden="true"><div className={`playtest-vfx-cue playtest-vfx-cue--combat playtest-vfx-cue--${vfx.tone}${vfx.accent ? ` arena-cue arena-cue--${vfx.accent}` : ""}`} style={{ "--cue-scale": vfx.cueScale ?? 1 } as CSSProperties} key={vfx.id}><strong>{vfx.cue}</strong><small>{vfx.announcement}</small></div>{vfx.promotion && <div className={`playtest-belt-promotion playtest-belt-promotion--${vfx.promotion.side === "human" ? "player" : "ai"}`} key={`promotion-${vfx.id}`}><span>{vfx.promotion.side === "human" ? "CERTIFICATION APPROVED" : "OPPONENT FILING"}</span><strong>{vfx.promotion.belt} BELT</strong><small>{vfx.promotion.previous} → {vfx.promotion.belt}</small></div>}</div><div className="playtest-vfx-announcer" role="status" aria-live="polite">{vfx.announcement}</div></>}
 
     <header className="playtest-topbar battle-versus-hud">
@@ -1014,6 +1019,9 @@ function ResultCertificate({ game, payroll, addendum, report, friendly, onRematc
   const winner = game.players[game.winner ?? 0].character as MatCard;
   const art = artistUrl(winner);
   const human = game.players[HUMAN];
+  const loser = game.players.find((seat) => seat.id !== game.winner);
+  const winnerLine = voiceLine(winner.catalogId ?? "", "win", game.round + game.seed);
+  const loserLine = loser && !loser.isBoss ? voiceLine(loser.character.catalogId ?? "", "lose", game.seed) : null;
   return <section className={`match-result paper-stack ${won ? "is-victory" : "is-defeat"}`}>
     {won && <div className="victory-confetti" aria-hidden="true">{Array.from({ length: 44 }, (_, index) => <i className={`confetti-bit confetti-bit--${["action", "brass", "guard", "violet", "blue", "paper"][index % 6]}`} style={{ left: `${(index * 37) % 100}%`, animationDelay: `${(index % 11) * .09}s` }} key={index} />)}</div>}
     <div className="ko-slam" aria-hidden="true"><b>K.O.!</b><span>{won ? "Opponent filed under defeated" : "You have been filed under defeated"}</span></div>
@@ -1021,7 +1029,7 @@ function ResultCertificate({ game, payroll, addendum, report, friendly, onRematc
       <div className="victory-stamp"><span>{won ? "VICTORY" : "CLOSED"}</span><b>{won ? "CERTIFIED" : "FIELD TEST"}</b></div>
       <div className="victory-fighter">
         <div className="victory-art-frame">{art ? <img src={art} alt={winner.name} /> : <NativeCardArt card={winner} />}<span>{won ? "OFFICIAL WINNER" : "OFFICIAL PROBLEM"}</span></div>
-        <div className="victory-copy"><span className="eyebrow">Department of Questionably Regulated Martial Arts · {reasonLabel(game.reason)}</span><h2>{friendly ? `${winner.name} wins the friendly.` : won ? `${winner.name} remains standing!` : `${winner.name} wins the field test.`}</h2><p>{friendly ? "No payroll for friendlies. Bragging rights have been filed in triplicate." : won ? "Confetti has been authorized and the clipboard has been notified." : "The Department has approved an immediate rematch."}</p></div>
+        <div className="victory-copy">{winnerLine && <blockquote className="victory-quote">“{winnerLine}” <cite>{winner.name}</cite></blockquote>}<span className="eyebrow">Department of Questionably Regulated Martial Arts · {reasonLabel(game.reason)}</span><h2>{friendly ? `${winner.name} wins the friendly.` : won ? `${winner.name} remains standing!` : `${winner.name} wins the field test.`}</h2>{loserLine && loser && <p className="victory-retort">{loser.character.name}: “{loserLine}”</p>}<p>{friendly ? "No payroll for friendlies. Bragging rights have been filed in triplicate." : won ? "Confetti has been authorized and the clipboard has been notified." : "The Department has approved an immediate rematch."}</p></div>
       </div>
       <dl className="match-report"><div><dt>{game.round}</dt><dd>Rounds</dd></div><div><dt>{human.xp}</dt><dd>XP filed</dd></div><div><dt>{human.purchases ?? 0}</dt><dd>Cards acquired</dd></div><div><dt>{human.learnedCombos.length}</dt><dd>Combos learned</dd></div></dl>
       {!friendly && payroll}
