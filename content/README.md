@@ -93,6 +93,8 @@ CI must reject:
 
 ## Editing workflow
 
+Designing a new Weapon, shield, or armor card? Use the [equipment card-authoring guide](../docs/equipment-card-authoring.md) for construction grades and the proposed durability rules. These are design inputs, not live schema fields.
+
 For canonical game-data changes:
 
 1. Edit the appropriate source under `content/`: `dojo-game.json`, `rules.json`, `cards.json`, and/or `card-effects.json`.

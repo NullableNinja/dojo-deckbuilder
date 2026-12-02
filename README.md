@@ -8,7 +8,7 @@ The official interactive companion and Quick Duel field test for **Dojo Deckbuil
 
 ## Source of truth
 
-Game content is authored under `content/`.
+Game content is authored under `content/`. See the [equipment card-authoring guide](docs/equipment-card-authoring.md) when drafting Weapons, shields, or armor.
 
 - `content/dojo-game.json` — executable game definition and global configuration
 - `content/rules.json` — rules and rulings content
