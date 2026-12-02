@@ -1,0 +1,15 @@
+import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { buildReview } from "./card-redesign-review.mjs";
+const root = new URL("../", import.meta.url);
+const read = path => JSON.parse(readFileSync(new URL(path,root),"utf8"));
+const base = read("content/cards.json");
+const proposal = read("content/redesign/proposal.json");
+const { manifest, files, afterCards } = buildReview(base, proposal);
+const output = new URL("public/redesign/data/",root);
+mkdirSync(output,{recursive:true});
+const write=(url,data)=>writeFileSync(url,JSON.stringify(data)+"\n");
+write(new URL("manifest.json",output),manifest);
+for(const [name,rows] of Object.entries(files)) write(new URL(name,output),rows);
+const final = new URL("public/redesign/data/proposed-cards.json",root);
+write(final,{...manifest,cards:afterCards});
+console.log(`Projected ${manifest.total} cards (${manifest.newCount} new, ${manifest.revisedCount} revised).`);
