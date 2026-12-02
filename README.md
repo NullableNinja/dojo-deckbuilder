@@ -62,6 +62,10 @@ See `docs/ENGINE-ARCHITECTURE.md` for the executable-data boundary.
 
 Quick Duel presentation is intentionally consolidated into `app/globals.css`, `app/card-inspector.css`, and `app/playtest.css`; do not reintroduce one-off patch stylesheets.
 
+## Adding fighters and artwork
+
+See [Fighter assets](app/assets/fighters/README.md). Put portraits and sprite sets together in `app/assets/fighters/<fighter-slug>/`, edit canonical card JSON in `content/`, and regenerate application data. The live match's Experimental updates are the place to exercise draft status effects and sprites; the standalone Test Arena has been retired. Profile avatar art and printed card images are separate assets with different uses.
+
 ## Deployment
 
 `.github/workflows/deploy-pages.yml` runs the same `npm run verify` gate for pull requests and `main`, then deploys successful `main` builds to GitHub Pages.

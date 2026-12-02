@@ -2,7 +2,7 @@
 like the fighter cutouts in app/assets/fighters/. The illustration panel sits on a flat cream ground, so a
 flood fill from the panel's edges removes the ground; the printed seal is masked first.
 
-    python3 scripts/make-boss-cutouts.py            # writes app/assets/fighters/<boss-name-slug>.webp
+    python3 scripts/make-boss-cutouts.py            # writes app/assets/fighters/<boss-name-slug>/portrait.webp
 
 Presentation only: the printed cards, card IDs and rules are untouched. Re-run after replacing a Boss card
 image; swap in hand-drawn cutouts of the same file name at any time and they win automatically."""
@@ -119,7 +119,8 @@ def main() -> int:
         image = cutout(Path(file))
         scale = 760 / image.height
         image = image.resize((max(1, round(image.width * scale)), 760), Image.LANCZOS)
-        target = OUT / f"{slug(name)}.webp"
+        target = OUT / slug(name) / "portrait.webp"
+        target.parent.mkdir(parents=True, exist_ok=True)
         image.save(target, "WEBP", quality=88, method=6)
         print(f"{target.name}  {image.size[0]}x{image.size[1]}")
         done += 1

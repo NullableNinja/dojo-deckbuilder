@@ -60,13 +60,13 @@ type TableProps = {
   onSave: (session: EngineSession) => void;
   onExit: () => void;
   onRematch: () => void;
-  /** Extra layers drawn over each fighter's art (the Test Arena's lingering effects). */
+  /** Extra layers drawn over each fighter's art (lingering experimental effects). */
   seatOverlay?: (seat: EngineSeat) => ReactNode;
-  /** Effects on a fighter's whole card: a class for the panel and a layer drawn over it (the Test Arena). */
+  /** Effects on a fighter's whole card: a class for the panel and a layer drawn over it (the experimental status-effects feature). */
   seatDecor?: (seat: EngineSeat) => { className?: string; panel?: ReactNode } | null;
-  /** Change it to make the table re-read the game after an outside change (the Test Arena's console). */
+  /** Change it to make the table re-read the game after an outside change (the experimental status-effects feature's console). */
   nudge?: number;
-  /** Posing sprites instead of the fixed portrait (Test Arena for now). `pinned` holds a pose per seat id. */
+  /** Posing sprites instead of the fixed portrait (experimental fighter sprites). `pinned` holds a pose per seat id. */
   sprites?: { pinned?: Partial<Record<number, PoseId>>; onPose?: (seatId: number, live: LivePose) => void };
   /** The seat the mat is drawn for (0 against the computer; the seat to move in pass-and-play and postcards). */
   viewSeat?: number;
@@ -137,12 +137,12 @@ const num = (value: unknown) => Number.parseInt(String(value ?? 0), 10) || 0;
 const isAttackCard = (card: EngineCard) => num(card.stats?.["Attack Power"]) > 0;
 const isDefenseCard = (card: EngineCard) => num(card.stats?.Guard) > 0 && (card.subtype === "Defense" || (card as MatCard).details?.Type === "Defense");
 
-/** The engine-driven game mat. Exported for the Test Arena, which hosts it with the arena rule variant. */
+/** The engine-driven game mat. Exported for the experimental status-effects feature, which hosts it with the arena rule variant. */
 export function QuickDuelTable({ session, sessionKey, agentName, guided, motion, onSave, onExit, onRematch, seatOverlay, seatDecor: hostDecor, nudge, sprites, viewSeat = 0, opponentTitle, friendly, autoChoice, resultless }: TableProps) {
   const game = session.game;
   const HUMAN = viewSeat;
   const COMPUTER = game.players.length === 2 ? 1 - viewSeat : (viewSeat === 0 ? 1 : 0);
-  // With the Status effects experiment on, fighters wear their statuses the way the Test Arena shows them.
+  // With the Status effects experiment on, fighters wear their statuses the way the experimental status-effects feature shows them.
   const statusDecor = (game as EngineGame & { statusEffectsEnabled?: boolean }).statusEffectsEnabled
     ? (seat: EngineSeat) => arenaCardDecor((seat as EngineSeat & { arena?: ArenaSeatState }).arena, arenaMomentsFor(game, seat.id), seat.id === HUMAN ? "right" : "left")
     : undefined;
@@ -560,7 +560,7 @@ function coachLine(game: EngineGame, phase: MatPhase, legal: EngineAction[], sel
   return "The computer is taking its turn.";
 }
 
-/** Test Arena effects (engine/arena-rules.mjs `arena-effect` events) as mat cues: each effect has its own word and
+/** Experimental status effects (engine/arena-rules.mjs `arena-effect` events) as mat cues: each effect has its own word and
  *  colour, and only heavy, physical moments shake the screen (docs/status-effects-display.md). The prop itself plays
  *  on the fighter's card (app/arena-card-fx.tsx). */
 const LAND_WORD: Record<string, string> = { burn: "FWOOSH!", poison: "SPLORT!", freeze: "SEALED!", stapled: "KA-CHUNK!", redtape: "ZZZIP!", denied: "DENIED!", papercut: "SHHK!", wetfloor: "SPLOOSH!", barrier: "SNAP!", shock: "ZZZT!", haste: "RUSH!", brittle: "CRUMPLE!" };

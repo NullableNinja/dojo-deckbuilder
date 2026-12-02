@@ -1,7 +1,7 @@
 // Fighter sprites: 25 named poses per fighter, so a fighter on the mat changes pose with the fight (Paper-Fu
 // standee style) instead of always showing one image. Presentation only.
 //
-// Files live in app/assets/sprites/<fighter-slug>/ (see the README there). File names are matched loosely:
+// Files live in app/assets/fighters/<fighter-slug>/sprites/ (see app/assets/fighters/README.md). File names are matched loosely:
 // "ready-stance.webp", "01 Ready Stance.png" and "sensei-ducktape_strike-high.png" all work, and a bare number
 // ("07.png") is read as the pose's place in the list below.
 //
@@ -90,12 +90,12 @@ export function poseFromFileName(fileName: string, fighterSlug = ""): PoseId | n
   return index >= 1 && index <= POSE_IDS.length ? POSE_IDS[index - 1] : null;
 }
 
-const spriteModules = import.meta.glob<string>("./assets/sprites/*/*.{webp,png}", { eager: true, query: "?url", import: "default" });
+const spriteModules = import.meta.glob<string>("./assets/fighters/*/sprites/*.{webp,png}", { eager: true, query: "?url", import: "default" });
 
 type FighterSprites = { poses: Partial<Record<PoseId, string>>; unmatched: string[] };
 const SPRITES: Record<string, FighterSprites> = {};
 for (const [path, url] of Object.entries(spriteModules)) {
-  const [, fighter, file] = path.match(/\/sprites\/([^/]+)\/([^/]+)$/) ?? [];
+  const [, fighter, file] = path.match(/\/fighters\/([^/]+)\/sprites\/([^/]+)$/) ?? [];
   if (!fighter || !file) continue;
   const entry = SPRITES[fighter] ??= { poses: {}, unmatched: [] };
   const pose = poseFromFileName(file, fighter);

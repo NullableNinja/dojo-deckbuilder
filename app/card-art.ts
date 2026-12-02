@@ -5,7 +5,7 @@ import highGuardArtUrl from "./assets/starter/high-guard-art-v2.webp";
 export type ArtCard = { name: string; catalogId: string; image?: string | null; cardType?: string };
 
 const cardArtModules = import.meta.glob<string>("./assets/cards/{attacks,defenses,katas,consumables,defense-equipment,gear,weapons,reactions,combos,characters,starters,locations,bosses}/*.webp", { eager: true, query: "?url", import: "default" });
-const fighterIllustrationModules = import.meta.glob<string>("./assets/fighters/*.webp", { eager: true, query: "?url", import: "default" });
+const fighterIllustrationModules = import.meta.glob<string>("./assets/fighters/*/portrait.webp", { eager: true, query: "?url", import: "default" });
 
 const CARD_ART = Object.fromEntries(Object.entries(cardArtModules).map(([path, url]) => [`/cards/${path.split("/cards/")[1]}`, url]));
 const CARD_ART_BY_CATALOG_ID = Object.fromEntries(
@@ -17,7 +17,7 @@ const CARD_ART_BY_CATALOG_ID = Object.fromEntries(
 // Two starters have newer full-bleed art than their catalog image.
 const STARTER_ART_OVERRIDES: Record<string, string> = { "DDB-STA-CORE-003": starterJabArtUrl, "DDB-STA-CORE-009": highGuardArtUrl };
 const FIGHTER_ILLUSTRATION_BY_SLUG = Object.fromEntries(
-  Object.entries(fighterIllustrationModules).map(([path, url]) => [path.split("/").at(-1)?.replace(/\.webp$/i, ""), url]),
+  Object.entries(fighterIllustrationModules).map(([path, url]) => [path.split("/").at(-2), url]),
 );
 
 export function presentationSlug(value: string) {
