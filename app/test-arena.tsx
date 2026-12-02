@@ -4,7 +4,7 @@
 // Combos and Belts. The console drawer puts effects on either fighter, loads an effect onto a fighter's next
 // Hit (the way a card would deliver it), hands out a Reimburse weapon and summons any catalog card, so every
 // effect can be seen landing (shake, cue, entrance) and lingering (the props stay on the fighter) in real combat.
-// The Sprites tab swaps in any fighter and shows its 25 poses on the mat (app/arena-sprite-console.tsx).
+// The Sprites tab swaps in any fighter and shows the 32-pose sheet on the mat (app/arena-sprite-console.tsx).
 // Internal tool, not in the site navigation.
 import { useMemo, useState, type ReactNode } from "react";
 import effectsJson from "../content/experimental/status-effects.json";
@@ -17,7 +17,7 @@ import { arenaCardDecor, arenaMomentsFor } from "./arena-card-fx";
 import { cardMotionDisabled } from "./card-motion";
 import { navigate } from "./routing";
 import { SpriteConsole } from "./arena-sprite-console";
-import { hasSprites, type PoseId } from "./fighter-sprites";
+import { POSES, hasSprites, type PoseId } from "./fighter-sprites";
 import type { LivePose } from "./fighter-sprite";
 import "./test-arena.css";
 
@@ -99,7 +99,7 @@ function ArenaConsole({ game, fights, onFights, onChange, onNewBattle, tab, onTa
 
   return <aside className="arena-console" id="arena-console" aria-label="Arena effects console">
     <div className="arena-seg arena-tabs" role="tablist" aria-label="Console">{(["effects", "sprites"] as const).map((name) => <button type="button" role="tab" aria-selected={tab === name} key={name} className={tab === name ? "is-on" : ""} onClick={() => onTab(name)}>{name === "effects" ? "Effects" : "Sprites"}</button>)}</div>
-    {tab === "sprites" ? <><header><span className="eyebrow">Test Arena · sprites</span><h2>Sprite console</h2><p>All 25 poses on the real mat. Pin a pose, play through them all, or let the fight choose: strikes by zone, guards, hits, K.O., Yell, Kata, Combos, buying, gearing up, healing.</p></header>{sprites}</> : <>
+    {tab === "sprites" ? <><header><span className="eyebrow">Test Arena · sprites</span><h2>Sprite console</h2><p>All {POSES.length} poses on the real mat. Pin a pose, play through the sheet, or let the fight drive the poses tied to live events.</p></header>{sprites}</> : <>
     <header><span className="eyebrow">Test Arena · rule variant on</span><h2>Effects console</h2><p>A real Quick Duel, Dummy against Dummy, with the draft effects switched on. Put an effect on a fighter, or load one onto a Hit, then play the turn out.</p></header>
 
     <section aria-label="Target">

@@ -52,7 +52,7 @@ export function KoComic({ game, story, still, onDone }: { game: EngineGame; stor
         <span className="ko-burst" />
         <b className="ko-word">{word}</b>
         <span className="ko-damage">−{story.damage}</span>
-        <Figure game={game} seat={story.defender} pose={story.damage >= 7 ? "heavy-hit" : "hit-reel"} className="ko-figure--reel" />
+        <Figure game={game} seat={story.defender} pose={story.damage >= 7 ? "critical-impact" : "hit-reel"} className="ko-figure--reel" />
       </section>
       <section className="ko-panel ko-panel--3">
         <Figure game={game} seat={story.defender} pose="ko-flat" className="ko-figure--down" />
