@@ -1,6 +1,8 @@
 # Card library redesign — owner review
 Base: b06fb4f9642b3f551b3084c4b4104911b3d67aed (597 canonical cards). Proposed: 656 cards, 59 new, 209 revised, 388 unchanged.
  
+The 49 experimental candidates retain their actual prior draft as a Before card, independently of their New classification. The ten entirely new designs have no Before record.
+
 The authoritative review overlay is `proposal.json`. It contains the complete additions, revisions, proposed effect handoffs, durability classes, status definitions and combo policy. The active `content/cards.json` and engine remain untouched. Run `node scripts/generate-card-redesign.mjs` to regenerate the static review and full proposed catalog under `public/redesign/data/`. Run `node --test tests/card-redesign-review.test.mjs` to check the projection.
 
 Open `/redesign/index.html` on the repository's Vite dev server or a static server rooted at `public/`. The former owner-local prototype was not accessible from this session; this page is an independent replacement, not an exact visual reconstruction.
