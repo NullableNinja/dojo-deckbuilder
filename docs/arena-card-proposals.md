@@ -1,5 +1,7 @@
 # Paperwork module (v1.7): card build list
 
+**New equipment proposals:** Use the [equipment card-authoring guide](equipment-card-authoring.md). That draft durability system does not retroactively change the v1.7 experiments below.
+
 Status: **built as experimental updates, switchable in game.** Every card and change below is playable now: open the
 match setup and use **Experimental updates** to switch on a module, then open **Review the cards** to switch single cards
 or changes off. Each module and each card can be judged on its own; nothing touches the canonical catalog until it is
