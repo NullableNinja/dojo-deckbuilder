@@ -10,6 +10,6 @@ const slug = (name) => name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^
 test("each Boss Profile has a fighter cutout named after it", () => {
   const bosses = cards.filter((card) => card.catalogId.startsWith("DDB-BPR-"));
   assert.ok(bosses.length >= 10);
-  const missing = bosses.filter((card) => !existsSync(new URL(`../app/assets/fighters/${slug(card.name)}.webp`, import.meta.url))).map((card) => card.name);
+  const missing = bosses.filter((card) => !existsSync(new URL(`../app/assets/fighters/${slug(card.name)}/portrait.webp`, import.meta.url))).map((card) => card.name);
   assert.deepEqual(missing, []);
 });

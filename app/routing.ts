@@ -10,7 +10,6 @@ export type SitePage =
   | "lab"
   | "settings"
   | "collection"
-  | "arena"
   | "cases"
   | "personnel"
   | "kata"
@@ -33,7 +32,6 @@ export type SiteRoute =
   | { page: "lab" }
   | { page: "settings" }
   | { page: "collection" }
-  | { page: "arena" }
   | { page: "cases" }
   | { page: "personnel" }
   | { page: "kata" }
@@ -54,7 +52,6 @@ const SITE_PAGES = new Set<SitePage>([
   "lab",
   "settings",
   "collection",
-  "arena",
   "cases",
   "personnel",
   "kata",
@@ -138,7 +135,6 @@ export function parseRoute(location: string): SiteRoute {
     case "lab": return { page: "lab" };
     case "settings": return { page: "settings" };
     case "collection": return { page: "collection" };
-    case "arena": return { page: "arena" };
     case "cases": return { page: "cases" };
     case "personnel": return { page: "personnel" };
     case "kata": return { page: "kata" };
@@ -172,7 +168,6 @@ export function serializeRoute(route: SiteRoute): string {
     case "lab": return "#lab";
     case "settings": return "#settings";
     case "collection": return "#collection";
-    case "arena": return "#arena";
     case "cases": return "#cases";
     case "personnel": return "#personnel";
     case "kata": return "#kata";
@@ -269,7 +264,6 @@ export const topLevelRoute = (page: SitePage): SiteRoute => {
     case "lab": return { page: "lab" };
     case "settings": return { page: "settings" };
     case "collection": return { page: "collection" };
-    case "arena": return { page: "arena" };
     case "cases": return { page: "cases" };
     case "personnel": return { page: "personnel" };
     case "kata": return { page: "kata" };

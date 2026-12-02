@@ -20,3 +20,7 @@ test("other routes are unchanged", () => {
   assert.deepEqual(parseRoute("#rules/8-combat/reversal"), { page: "rules", chapterId: "8-combat", sectionId: "reversal" });
   assert.deepEqual(parseRoute("#players"), { page: "home" });
 });
+
+test("the retired Test Arena route falls back to home", () => {
+  assert.deepEqual(parseRoute("#arena"), { page: "home" });
+});
