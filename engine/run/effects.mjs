@@ -16,7 +16,7 @@ const SEAT_FIELDS = Object.freeze(["hp", "focus", "equipment"]);
 /** Every effect kind the run engine knows. */
 export const EFFECT_KINDS = Object.freeze([...NUMERIC_KINDS, ...Object.keys(CARD_KINDS), "flag.set", "flag.clear", ...Object.keys(EDGE_KINDS), "gamble"]);
 
-/** The kit never drops below these: an incident can hurt but never knocks you out (app/ladder/run-kit.ts applyEffects). */
+/** The kit never drops below these: an incident can hurt but never knocks you out (engine/ladder/kit.mjs applyEffects). */
 const KIT_FLOORS = Object.freeze({ hp: 1, maxHp: 10 });
 
 // ---------- Validation ----------
@@ -108,7 +108,7 @@ export function describeEffects(effects, names) {
 // ---------- Legacy form ----------
 
 /**
- * Today's object form (`{ hp, card: "market", gamble: { chance, win, lose } }`, app/ladder/run-kit.ts Effects) as an effect
+ * Today's object form (`{ hp, card: "market", gamble: { chance, win, lose } }`, engine/ladder/kit.mjs Effects) as an effect
  * list. Also reads the design studies' `flag`, `unflag`, `edge` and `nextBout` keys.
  */
 export function fromLegacyEffects(effects) {
