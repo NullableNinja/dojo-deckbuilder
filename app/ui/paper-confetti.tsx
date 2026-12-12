@@ -1,12 +1,14 @@
 // Paper confetti: the Department's celebration, shared by the pack opening and a won match. Strips, squares, dots and
 // little ticket stubs in ember, brass, ink-blue, paper and manila (gold added for a big moment), thrown once and
 // tumbling down. Seeded, so the same moment always throws the same confetti. Never in the way of a click; with reduced
-// motion it is not drawn at all (the CSS hides it, and callers skip it). It renders into the page body, so a dialog that
-// opens over the moment (the payroll slip after a win) never buries it under its blur.
+// motion it is not drawn at all (the CSS hides it, and callers skip it). One frame after mount it renders into the top
+// modal dialog (topModalDialog), else the page body: a celebration opens in <TopLayer>, the browser's top layer, which
+// would otherwise draw over confetti in the body (owner, Dec 12: on the phone the confetti fell BEHIND the pop-up).
 //   burst:   from one point near the middle of the screen (the pack opening).
 //   poppers: two party poppers from the bottom corners (a won match).
-import type { CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
+import { topModalDialog } from "../learn/tour/page-inert";
 import "./paper-confetti.css";
 
 /** A small seeded random (mulberry32). */
@@ -20,7 +22,18 @@ const SHAPES = ["strip", "square", "ticket", "strip", "dot", "curl"];
 
 type ConfettiMode = "burst" | "poppers";
 
+/** Where the confetti renders: the page body at first, then, one frame after mount (once the pop-up's dialog is open), the top modal dialog. */
+function useConfettiHost(): Element {
+  const [host, setHost] = useState<Element>(() => document.body);
+  useEffect(() => {
+    const frame = window.requestAnimationFrame(() => setHost(topModalDialog() ?? document.body));
+    return () => window.cancelAnimationFrame(frame);
+  }, []);
+  return host.isConnected ? host : document.body;
+}
+
 export function PaperConfetti({ seed, count, delay = 0, gold = false, mode = "burst", className = "" }: { seed: number; count: number; delay?: number; gold?: boolean; mode?: ConfettiMode; className?: string }) {
+  const host = useConfettiHost();
   const random = seeded(seed * 7919 + count);
   const colors = gold ? [...COLORS, ...GOLD, ...GOLD] : COLORS;
   const pieces = Array.from({ length: count }, (_, index) => {
@@ -43,5 +56,5 @@ export function PaperConfetti({ seed, count, delay = 0, gold = false, mode = "bu
   return createPortal(<div className={`paper-confetti paper-confetti--${mode} ${className}`} aria-hidden="true">{pieces.map((piece, index) => <i key={index} className={`is-${piece.side}`} style={{
     "--x": `${piece.x}vw`, "--dx": `${piece.dx}vw`, "--up": `${piece.up}vh`, "--fall": `${piece.fall}vh`, "--spin": `${piece.spin}deg`,
     "--t": `${piece.time}s`, "--wait": `${piece.wait}s`, "--c": piece.color, "--s": piece.size, "--tumble": `${piece.tumble}s`,
-  } as CSSProperties}><b className={`is-${piece.shape}`} /></i>)}</div>, document.body);
+  } as CSSProperties}><b className={`is-${piece.shape}`} /></i>)}</div>, host);
 }
