@@ -18,6 +18,7 @@ import { CAREER_KEY, canonicalCareer, careerRecordText, crc32, economy, parseSto
 import { CAREER_SCHEMA } from "../../engine/economy/collection.mjs";
 import { isHeavy, isSynced, recordName, recordSpec } from "./save-manifest.ts";
 import { stampOf, type SaveStamps } from "./save-store.ts";
+import { softFailure } from "./soft-failure.ts";
 import { CLOUD_RECORD_NAME, CLOUD_SAVE_MAX_BYTES, cloudSaveProblem } from "./cloud-save-rules.ts";
 
 export type CloudSave = { format: "paper-fu-profile"; version: 1; savedAt: string; keys: Record<string, string>; stamps: SaveStamps };
@@ -132,7 +133,7 @@ function careerContent(text: string | undefined, ledgerSource?: string): string 
   if (text === undefined || isNewerCareer(text)) return text;
   const state = parseStoredRecord(text);
   if (!state) return text;
-  try { return orderedJson(canonicalCareer(state, ledgerSource)); } catch { return text; }
+  try { return orderedJson(canonicalCareer(state, ledgerSource)); } catch (error) { softFailure("career-content", error); return text; }
 }
 
 /** Two copies of a record hold the same progress: the career by its content, any other record by its text. */
