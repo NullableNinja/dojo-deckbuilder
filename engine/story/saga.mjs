@@ -4,7 +4,7 @@
 // next unit of the Forge's material, and its Torn Page. Pure and framework-free: the app reads and writes localStorage
 // around these functions.
 import { retryFrom } from "./consolation.mjs";
-import { betterReceipt } from "./ledger.mjs";
+import { betterReceipt } from "./types.mjs";
 import { nightsOf } from "./night-shift.mjs";
 import { conditionMet } from "./conditions.mjs";
 import { emptyWorld, fireWorldChanges, revealedBy, worldOf } from "./world.mjs";

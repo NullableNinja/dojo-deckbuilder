@@ -5,7 +5,7 @@
 import { conditionMet } from "./conditions.mjs";
 import { nextRng, intBetween } from "./streams.mjs";
 import { enqueue, runFacts } from "./run-state.mjs";
-import { landOn, passOver, enterStart } from "./spaces.mjs";
+import { spaceResolvers } from "./types.mjs";
 
 /** Space kinds a board may use (§3.2). */
 export const SPACE_KINDS = Object.freeze(["start", "bout", "elite", "boss-gate", "event", "shop", "rest", "training", "story", "treasure", "hazard", "crossroads", "shortcut", "witness", "door", "key", "carbon"]);
@@ -130,7 +130,7 @@ const pipsLeft = (state) => state.move?.remaining ?? 0;
 export function jumpTo(env, state, id, log) {
   state.peg = id;
   log.push({ kind: "jump", to: id });
-  landOn(env, state, id, log, { exact: true });
+  spaceResolvers.landOn(env, state, id, log, { exact: true });
 }
 
 /**
@@ -151,21 +151,21 @@ export function continueMove(env, state, log) {
     state.move.remaining -= 1;
     state.passed[next] = (state.passed[next] ?? 0) + 1;
     log.push({ kind: "hop", to: next, left: state.move.remaining });
-    if (kindOf(env, state, next) === "start") enterStart(env, state, log, { exact: state.move.remaining === 0 });
+    if (kindOf(env, state, next) === "start") spaceResolvers.enterStart(env, state, log, { exact: state.move.remaining === 0 });
     if (kindOf(env, state, next) === "boss-gate" && gateOpen(env, state)) { state.move.remaining = 0; log.push({ kind: "forcedStop", at: next }); break; }
     if (state.move.remaining > 0 && storyStopWaiting(env, state, next)) {
       log.push({ kind: "halt", at: next, left: state.move.remaining });
       enqueue(state, { kind: "scene", scene: storyStopAt(env, state, next).scene, tile: next, halt: true });
       return;
     }
-    if (state.move.remaining > 0) passOver(env, state, next, log);
+    if (state.move.remaining > 0) spaceResolvers.passOver(env, state, next, log);
     if (state.queue.length && state.move.remaining > 0) return;
   }
   if (!state.move) return;
   const forced = state.move.remaining === 0 && kindOf(env, state, state.peg) === "boss-gate";
   state.move = null;
   log.push({ kind: "moveEnd", at: state.peg });
-  landOn(env, state, state.peg, log, { exact: !forced });
+  spaceResolvers.landOn(env, state, state.peg, log, { exact: !forced });
 }
 
 // ---------- Board-changing effects (§4.1) ----------
