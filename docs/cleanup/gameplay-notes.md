@@ -1,8 +1,9 @@
 ## From bug-hunt-3 (Dec 12)
 - (a) After a hand back, handBackSession rebuilds the Ringside session without the mat save's control/watched; taking over again files earlier hand-played turns as Auto. -> fixed by the one auto-play runtime (wave 2/3), add a test there.
-- (b) eliteReward excludes rare perks that were only offered (not taken); from level 3 elites often offer Desk Items only.
-- (c) Reloading mid-match with Auto on finishes the bout at once (75% Merit split) instead of resuming — matches the documented unattended rule; owner may want resume instead.
-- (d) Dojo Record export code leaves out the timesheet and PTO.
+- (b) eliteReward excludes rare perks that were only offered (not taken); from level 3 elites often offer Desk Items only. -> fixed in lane 14: only taken rares are ruled out; a rare never offered this chapter still comes first.
+- (c) Reloading mid-match with Auto on finishes the bout at once (75% Merit split) instead of resuming — matches the documented unattended rule; owner may want resume instead. -> lane 14 kept the rule (docs/auto-battle-plan.md §3.7) and the "finished" card now says why in one line.
+  - **Owner question:** should a reload with Auto on *resume* the bout on the mat, still on Auto, instead of finishing it? Today only a reload while the pop-up was watching resumes; a hidden tab, closing the app or a reload marks the save unattended and Auto plays it out (same ending, from the seed; Auto turns pay the 75% share). Resuming would mean telling a reload apart from closing the app (the mat sees both only as the page going hidden, `visibilitychange`), and a player who closes the app mid-bout would then find it waiting unfinished instead of filed. Keep finishing (current), or resume on reload?
+- (d) Dojo Record export code leaves out the timesheet and PTO. -> lane 14 (see its PR): exportCode/parseCode in app/career/career.ts carry them; mergeCareers already merges both.
 - (e) Ladder grudge matches are advertised as "walk on", but nothing skips them; only route choice avoids them (bug-hunt-8, rules question).
 
 ## From lane 02 (Dec 12)

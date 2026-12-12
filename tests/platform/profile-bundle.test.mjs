@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { bundleFromFile, bundleToFile, collectBundle, decodeTransfer, describeBundle, encodeTransfer, isBundle, LIMITS, loadBundle, PREFIX } from "../../app/platform/profile-bundle.ts";
-import { economy, exportCode, parseCode } from "../../app/career/career.ts";
+import { createCareerStore, economy, exportCode, parseCode } from "../../app/career/career.ts";
 
 function fakeStorage(entries = {}) {
   const data = new Map(Object.entries(entries));
@@ -43,6 +43,24 @@ test("the Dojo Record code now keeps foils and card stamps", async () => {
   const back = await parseCode(await exportCode(state));
   assert.deepEqual(back.foils, state.foils);
   assert.deepEqual(back.usage, state.usage);
+});
+
+test("the Dojo Record code carries the Timesheet and Paid Time Off; an older code without them still reads (gameplay-notes d)", async () => {
+  const state = { ...career(), timesheet: { day: "2026-12-11", used: 40, carried: 15, bySource: { "ladder-auto": 25, "story-auto": 15 } }, pto: { bank: 90 } };
+  const back = await parseCode(await exportCode(state));
+  assert.deepEqual(back.timesheet, state.timesheet, "the Timesheet round-trips");
+  assert.deepEqual(back.pto, state.pto, "the PTO bank round-trips");
+  assert.deepEqual([Object.keys(back.timesheet).sort(), Object.keys(back.pto)], [["bySource", "carried", "day", "used"], ["bank"]], "no account or device id rides along (decision 378)");
+  const { timesheet: _timesheet, pto: _pto, ...older } = state;
+  const old = await parseCode(await exportCode(older));
+  assert.equal(old.pto, undefined, "a code made before PTO banks nothing");
+  assert.equal(old.timesheet.used, 0, "a code made before the Timesheet reads as an empty one");
+  assert.deepEqual({ ...back, timesheet: undefined, pto: undefined }, { ...old, timesheet: undefined, pto: undefined }, "every other field is kept as before");
+  const store = createCareerStore({ storage: () => fakeStorage(), now: () => new Date("2026-12-11T12:00:00Z"), random: () => 0.42 });
+  store.get();
+  const { after } = await store.importCode(await exportCode(state));
+  assert.equal(after.pto?.bank, 90, "a new device takes the code's PTO bank");
+  assert.equal(after.timesheet.used, 40, "and its Timesheet day");
 });
 
 test("a save is untrusted: odd record names, oversized records and too many records are refused", () => {
