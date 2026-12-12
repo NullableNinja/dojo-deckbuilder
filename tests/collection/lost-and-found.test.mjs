@@ -1,0 +1,104 @@
+// Lost & Found (app/collection/lost-and-found-pack.ts): the day's pack comes from the real pack opener under a seed of
+// the day plus a per-install salt, it is claimed once a day, a refused filing never costs the day, it is off until
+// packs.json earnRules.lostAndFound turns it on, and it pays no Merit (scripts/measure/lost-and-found-measure.mjs).
+import assert from "node:assert/strict";
+import test from "node:test";
+import { loadEconomy } from "../../scripts/lib/economy-inputs.mjs";
+import { claimSlot, claimedToday, daySeed, foundPack, LOST_AND_FOUND_KEY, picksPerDay, readRecord, todayStatus } from "../../app/collection/lost-and-found-pack.ts";
+import { SAVE_RECORDS } from "../../app/platform/save-manifest.ts";
+import { measureLostAndFound } from "../../scripts/measure/lost-and-found-measure.mjs";
+
+const economy = loadEconomy();
+const fresh = (rngSeed = 7) => economy.newCareer({ profileId: `profile-${rngSeed}`, createdAt: "2026-12-11T09:00:00Z", rngSeed });
+const memory = () => { const data = new Map(); return { getItem: (key) => data.get(key) ?? null, setItem: (key, value) => data.set(key, String(value)), data }; };
+const record = (salt = 11) => ({ version: 1, salt, claimed: null });
+const fileInto = (holder) => (card) => { const filed = economy.claimCard(holder.state, card); if (filed.error) return false; holder.state = filed.state; return true; };
+
+test("the earn rule reads off by default and on from picksPerDay", () => {
+  assert.equal(picksPerDay(undefined), 0);
+  assert.equal(picksPerDay({}), 0);
+  assert.equal(picksPerDay({ lostAndFound: { picksPerDay: 0 } }), 0);
+  assert.equal(picksPerDay({ lostAndFound: { picksPerDay: "nope" } }), 0);
+  assert.equal(picksPerDay({ lostAndFound: { picksPerDay: 1 } }), 1);
+});
+
+test("the found pack is the real pack opener's, seeded by the day and the install", () => {
+  const state = fresh();
+  const pack = foundPack(economy, state, "2026-12-12", 11);
+  assert.ok(pack, "a fresh career has a series to find");
+  const series = economy.seriesStatus(state).find((entry) => entry.id === pack.seriesId);
+  assert.ok(series.unlocked && !series.complete);
+  const seed = daySeed("2026-12-12", 11);
+  const real = economy.openBooster({ ...state, rngSeed: seed, packSerial: 0, wallet: { ...state.wallet, "booster-ticket": 1 } }, pack.seriesId).cards;
+  assert.deepEqual([...pack.cards].sort(), [...real].sort(), "the same cards the pack opener draws for that seed");
+  assert.ok(pack.cards.every((card) => !economy.ownedCards(state).has(card)), "only cards the player does not own");
+  assert.ok(pack.owner.length > 0);
+  assert.deepEqual(foundPack(economy, state, "2026-12-12", 11), pack, "same day and install, same tray");
+  assert.equal(state.packSerial, 0, "nothing spent or filed on the real career");
+  assert.equal(state.wallet["booster-ticket"] ?? 0, fresh().wallet["booster-ticket"] ?? 0);
+});
+
+test("the seed differs per install and per day", () => {
+  const state = fresh();
+  const trays = new Set(Array.from({ length: 12 }, (_, salt) => JSON.stringify(foundPack(economy, state, "2026-12-12", salt + 1).cards)));
+  assert.ok(trays.size >= 10, `12 installs should see (nearly) 12 different trays, saw ${trays.size}`);
+  assert.notEqual(daySeed("2026-12-12", 5), daySeed("2026-12-13", 5));
+  assert.notEqual(daySeed("2026-12-12", 5), daySeed("2026-12-12", 6));
+});
+
+test("one claim a day: the first pick files the card, a second is refused, tomorrow opens again", () => {
+  const storage = memory();
+  const holder = { state: fresh() };
+  const today = foundPack(economy, holder.state, "2026-12-12", 11);
+  const first = claimSlot(record(), today, 2, { storage, picks: 1, file: fileInto(holder) });
+  assert.equal(first.error, null);
+  assert.equal(first.card, today.cards[2]);
+  assert.ok(economy.ownedCards(holder.state).has(first.card), "filed into the career");
+  assert.ok(claimedToday(first.record, "2026-12-12"));
+  assert.deepEqual(JSON.parse(storage.getItem(LOST_AND_FOUND_KEY)).claimed.cards, today.cards, "the tray is kept as it was");
+
+  const again = claimSlot(first.record, today, 0, { storage, picks: 1, file: fileInto(holder) });
+  assert.equal(again.error, "claimed");
+
+  const tomorrow = foundPack(economy, holder.state, "2026-12-13", 11);
+  assert.equal(claimSlot(first.record, tomorrow, 0, { storage, picks: 1, file: fileInto(holder) }).error, null);
+});
+
+test("off, empty, a bad slot or a refused filing never marks the day", () => {
+  const storage = memory();
+  const pack = foundPack(economy, fresh(), "2026-12-12", 11);
+  assert.equal(claimSlot(record(), pack, 0, { storage, picks: 0, file: () => true }).error, "off");
+  assert.equal(claimSlot(record(), null, 0, { storage, picks: 1, file: () => true }).error, "empty");
+  assert.equal(claimSlot(record(), pack, 99, { storage, picks: 1, file: () => true }).error, "bad-slot");
+  const refused = claimSlot(record(), pack, 0, { storage, picks: 1, file: () => false });
+  assert.equal(refused.error, "not-filed");
+  assert.equal(refused.record.claimed, null);
+  assert.equal(storage.getItem(LOST_AND_FOUND_KEY), null);
+});
+
+test("the install record keeps its salt, and an unreadable one starts fresh", () => {
+  const storage = memory();
+  const first = readRecord(storage, () => 42);
+  assert.equal(first.salt, 42);
+  assert.equal(readRecord(storage, () => 99).salt, 42, "the salt is kept");
+  storage.setItem(LOST_AND_FOUND_KEY, "{not json");
+  assert.equal(readRecord(storage, () => 7).salt, 7);
+  assert.ok(SAVE_RECORDS.some((spec) => `paper-fu:${spec.name}` === LOST_AND_FOUND_KEY), "listed in the save manifest");
+});
+
+test("the Today row shows only while on, and says when today's pick is taken", () => {
+  const pack = foundPack(economy, fresh(), "2026-12-12", 11);
+  assert.equal(todayStatus(record(), pack, "2026-12-12", 0).shown, false);
+  const open = todayStatus(record(), pack, "2026-12-12", 1);
+  assert.equal(open.shown, true);
+  assert.equal(open.done, false);
+  const taken = { ...record(), claimed: { day: "2026-12-12", owner: pack.owner, seriesId: pack.seriesId, cards: pack.cards, picked: 0 } };
+  assert.equal(todayStatus(taken, null, "2026-12-12", 1).done, true);
+});
+
+test("seeded sim: about one card a day and no Merit", () => {
+  const result = measureLostAndFound({ installs: 6, days: 10, economy });
+  assert.equal(result.with.found, 10, "one pick every day");
+  assert.ok(result.extraCardsPerDay > 0.9 && result.extraCardsPerDay <= 1, `extra cards a day ${result.extraCardsPerDay}`);
+  assert.equal(result.meritPerMinute, 0, "Lost & Found pays no Merit");
+});

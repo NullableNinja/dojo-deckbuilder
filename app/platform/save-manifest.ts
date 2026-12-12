@@ -115,6 +115,8 @@ export const SAVE_RECORDS: readonly SaveRecordSpec[] = [
   // browser never makes it look signed in before (app/platform/account-slots.ts offers that progress to its first account).
   ...local("internal", ["cloud-sync-v1"]),
   ...local("device", ["paper-fu-celebrated-series-v1"], { player: true }),
+  // Lost & Found (app/collection/lost-and-found-pack.ts): this install's salt for the daily found pack, and the last day's pick.
+  ...local("device", ["paper-fu-lost-and-found-v1"], { player: true }),
   // Matches in progress and the Forge's unfinished draft: this player's play, so they move with the account slot.
   ...local("device", ["ddb-engine-duel", "ddb-field-match", "paper-fu-forge-draft-v2"], { heavy: true, player: true }),
   // A bout Auto finished while its player was away (its card waits), and the ledger that files each result once.

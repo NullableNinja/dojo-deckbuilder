@@ -6,6 +6,7 @@ import { useRef, useState, type KeyboardEvent } from "react";
 import { careerStore, economy, TICKET, type CareerState, type SeriesStatus } from "../career/career";
 import { plural } from "../career/career-labels";
 import { collectionSeriesName, entryFor, imageFor, useCollectionFaces, CollectionCardArt } from "./collection-shelf";
+import { LostAndFound } from "./lost-and-found";
 import { PackCeremony } from "./pack-ceremony";
 import { packReveal, type PackReveal } from "./pack-reveal";
 import { PaperBag } from "./paper-bag";
@@ -131,6 +132,7 @@ export function PackCounter({ series, state, readOnly }: { series: SeriesStatus[
       <div className="pack-counter-bag"><PaperBag name={name} note={`${chosen.cardsPerPack} cards you do not own`} look={chosen.look} /></div>
     </div>
     <SeriesPicker series={series} chosen={chosen.id} onChoose={choose} />
+    <LostAndFound state={state} readOnly={readOnly} />
     {opened && source && live && <PackCeremony key={opened.serial}
       source={{ id: source.id, kind: "booster", name: collectionSeriesName(source.name), tagline: source.tagline, catalogIds: source.cards.map((card) => card.catalogId), look: live.look }}
       cards={opened.keys.map(entryFor)} packNumber={opened.serial} mode="career"
