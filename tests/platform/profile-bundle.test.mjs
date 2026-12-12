@@ -50,6 +50,7 @@ test("the Dojo Record code carries the Timesheet and Paid Time Off; an older cod
   const back = await parseCode(await exportCode(state));
   assert.deepEqual(back.timesheet, state.timesheet, "the Timesheet round-trips");
   assert.deepEqual(back.pto, state.pto, "the PTO bank round-trips");
+  assert.deepEqual([Object.keys(back.timesheet).sort(), Object.keys(back.pto)], [["bySource", "carried", "day", "used"], ["bank"]], "no account or device id rides along (decision 378)");
   const { timesheet: _timesheet, pto: _pto, ...older } = state;
   const old = await parseCode(await exportCode(older));
   assert.equal(old.pto, undefined, "a code made before PTO banks nothing");
