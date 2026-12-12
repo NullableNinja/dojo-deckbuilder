@@ -82,6 +82,7 @@ function finishedEvent(session: EngineSession, seat: number): FinishedEvent {
     // A Case File's task force clears all three stages on a win; otherwise the stage it reached.
     stagesCleared: game.winner === seat ? 3 : Math.max(0, Number((game as unknown as { stageIndex?: number }).stageIndex ?? 0)),
     foughtYourself: foughtYourself(session.turnSplit(seat)),
+    ...(session.turnSplit(seat).autoTurns > 0 ? { control: session.turnSplit(seat) } : {}),
   };
 }
 

@@ -5,8 +5,9 @@
 import config from "../../content/job-board.json" with { type: "json" };
 import contractDropIns from "#drop-ins/job-board";
 import { mergeById } from "../../engine/content/drop-ins.mjs";
-import { Rng } from "../../engine/rng.mjs";
+import { hashText as seedOf, textRng as rngFor } from "../../engine/run/seeds.mjs";
 import { worldAllows } from "../../engine/world-flags.mjs";
+import { localDay } from "./local-day.ts";
 import { completedOnDay, completeContract, readJobProgress, writeJobProgress } from "./job-progress.ts";
 
 type Tier = keyof typeof config.tiers;
@@ -28,17 +29,9 @@ const DAY_MS = 86_400_000;
 export const contractById = (id: string) => BY_ID.get(id);
 export const tierOf = (contract: Contract) => config.tiers[contract.tier];
 
-/** "2026-12-05" for a local date. */
-export const boardDay = (date = new Date()) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+/** The board's day: the player's local calendar date (app/today/local-day.ts), "2026-12-05". */
+export const boardDay = localDay;
 const dayIndex = (day: string) => { const [year, month, date] = day.split("-").map(Number); return Math.round((Date.UTC(year, month - 1, date) - EPOCH) / DAY_MS); };
-
-/** FNV-1a: a stable seed from text. */
-function seedOf(text: string) {
-  let hash = 0x811c9dc5;
-  for (let index = 0; index < text.length; index += 1) { hash ^= text.charCodeAt(index); hash = Math.imul(hash, 0x01000193); }
-  return (hash >>> 0) || 1;
-}
-const rngFor = (text: string) => { const rng = new Rng(seedOf(text)); for (let warm = 0; warm < 3; warm += 1) rng.next(); return rng; };
 
 /** How many contracts a day posts: between the configured min and max, seeded by the day. */
 function postedOn(index: number) {
@@ -104,7 +97,7 @@ export function parseContractEvent(id: string) {
 export const readJobs = () => readJobProgress((contractId) => contractById(contractId)?.client ?? "");
 /** The contracts completed on `day`. */
 export const completedOn = (day = boardDay()) => completedOnDay(readJobs(), day);
-/** File a won contract: who did it, for whom, and whether it was dispatched. Returns the progress before and after. */
+/** File a won contract: who did it, for whom, and whether a crew did it (an old save's). Returns the progress before and after. */
 export function fileCompletion(day: string, contract: Contract, fighters: string[], dispatched = false) {
   const before = readJobs();
   const after = writeJobProgress(completeContract(before, { day, contractId: contract.id, client: contract.client, fighters, ...(dispatched ? { dispatched } : {}), at: new Date().toISOString() }));

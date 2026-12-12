@@ -15,7 +15,7 @@ const characters = (list) => list.filter((card) => card.cardType === "Character"
 
 test("equivalence: every roster the digests deal from is the base roster", () => {
   assert.deepEqual(characters(cards.cards), BASE_ROSTER, "app/data/cards.json (forge-sparring, run-kit)");
-  assert.deepEqual(FIGHTER_CARDS.map((card) => card.catalogId), BASE_ROSTER, "card-index FIGHTER_CARDS (job-dispatch, quarterly-review)");
+  assert.deepEqual(FIGHTER_CARDS.map((card) => card.catalogId), BASE_ROSTER, "card-index FIGHTER_CARDS (quarterly-review)");
   assert.deepEqual(characters(clashData().cards), BASE_ROSTER, "clashData (away)");
   assert.deepEqual(FIGHTERS, BASE_ROSTER, "run-kit FIGHTERS (ladder)");
   assert.deepEqual(fighters.map((card) => card.catalogId), BASE_ROSTER, "tests/fixtures/game.mjs (engine-quick-duel)");

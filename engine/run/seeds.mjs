@@ -9,6 +9,13 @@ export function hashText(text) {
   return (hash >>> 0) || 1;
 }
 
+/** A warmed-up generator seeded from text (a day key, a contract id): the same text always draws the same numbers. */
+export function textRng(text) {
+  const rng = new Rng(hashText(text));
+  for (let warm = 0; warm < 3; warm += 1) rng.next();
+  return rng;
+}
+
 /** A stable share in [0, 1) for a piece of text: the same text always lands in the same place. */
 export const hashShare = (text) => hashText(text) / 2 ** 32;
 

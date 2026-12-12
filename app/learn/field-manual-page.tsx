@@ -8,7 +8,7 @@ import { SUPPORT_URL } from "../platform/support";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { TABLE_JUDGE_STEPS } from "../cards/canonical-presentation";
 import { FileSheet, OpenTheFile } from "../ui/file-sheet";
-import { FACTS, isManualTab, levelCountRows, manualEntry, MANUAL_TABS, matchPayRows, searchManual, tabEntries, tabTopics, type ManualEntry, type ManualTab } from "./field-manual";
+import { FACTS, isManualTab, levelCountRows, manualEntry, MANUAL_TABS, MODE_JOBS, matchPayRows, searchManual, tabEntries, tabTopics, type ManualEntry, type ManualTab } from "./field-manual";
 import { PageTabs, type PageTab } from "../ui/page-tabs";
 import { usePaperToast } from "../ui/paper-toast-context";
 import { navigate, replaceRoute, serializeRoute } from "../shell/routing";
@@ -146,6 +146,13 @@ function MatTab({ onOpen }: Opens) {
 
 function ModesTab({ onOpen }: Opens) {
   return <>
+    <section className="manual-paper is-lead" aria-labelledby="manual-jobs-title">
+      <h2 id="manual-jobs-title">Four jobs</h2>
+      <ol className="manual-jobs">{MODE_JOBS.map((job) => <li key={job.id} className="manual-job">
+        <h3>{job.label}</h3>
+        <p>{job.line}</p>
+      </li>)}</ol>
+    </section>
     <p className="manual-lede">Every way to play, and what it pays. <i className="manual-draft-stamp">Draft</i> <span className="sr-only">The pay lines are draft wording.</span></p>
     {tabTopics("modes").map((group) => <section key={group.topic} className="manual-topic" aria-label={group.topic}>
       <h2 className="manual-section-label">{group.topic}</h2>

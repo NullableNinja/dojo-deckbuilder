@@ -3,20 +3,20 @@
   "version": 1,
   "modes": [
     { "id": "quick-duel", "name": "Quick Duel", "pitch": "One fighter against the computer: the core game.", "pages": ["playtest"], "play": [], "evidence": {} },
-    { "id": "story-mode", "name": "Story Mode", "pitch": "Every fighter's testimony, six acts on one board.", "pages": ["campaigns"], "play": ["story-mode"], "evidence": {} },
-    { "id": "corporate-ladder", "name": "The Corporate Ladder", "pitch": "A roguelite climb: seven floors, one deck, HP that carries over. A good way to earn Merit.", "pages": ["fieldtest"], "play": ["fieldtest"], "evidence": {} },
-    { "id": "fundamentals", "name": "The Fundamentals", "pitch": "Four optional exams that teach the game, from the Dummy to Formless.", "pages": ["fundamentals"], "play": [], "evidence": {} },
+    { "id": "story-mode", "name": "Story Mode", "pitch": "Live their story: play the protagonist of each fighter's tale, one chapter board at a time, and change the world.", "pages": ["campaigns"], "play": ["story-mode"], "evidence": {} },
+    { "id": "corporate-ladder", "name": "The Corporate Ladder", "pitch": "Climb with your own fighter: seven floors, one deck and HP that carries over, by hand or on Standing Orders; the steady way to earn Merit.", "pages": ["fieldtest"], "play": ["fieldtest"], "evidence": {} },
+    { "id": "fundamentals", "name": "The Fundamentals", "pitch": "Get better: four optional exams that teach the game, from the Dummy to Formless.", "pages": ["fundamentals"], "play": [], "evidence": {} },
     { "id": "card-library", "name": "Card Library", "pitch": "Browse every card, filed and unfiled, and save favourites.", "pages": ["cards"], "play": [], "evidence": { "records": ["dojo-binder-v1", "paper-fu-card-picks-v1"], "career": ["packs"] } },
     { "id": "collection", "name": "Collection", "pitch": "The Pack Counter, your series, foils, the Supply Cabinet and the whole Clearance Level track.", "pages": ["collection"], "play": [], "evidence": { "career": ["packs"] } },
     { "id": "personnel", "name": "Personnel Files", "pitch": "Every fighter's record, seals, relationships and favourite cards.", "pages": ["personnel"], "play": [], "evidence": { "records": ["paper-fu-personnel-v1", "paper-fu-living-dojo-v1"] } },
-    { "id": "daily-bout", "name": "Daily Bout", "pitch": "One seeded fight a day, the same for everyone, with a streak to keep.", "pages": ["daily"], "play": ["daily"], "evidence": { "records": ["paper-fu-daily-v1"] } },
+    { "id": "daily-bout", "name": "Daily Bout", "pitch": "Today's fight: one seeded bout a day, the same for everyone, with a streak to keep.", "pages": ["daily"], "play": ["daily"], "evidence": { "records": ["paper-fu-daily-v1"] } },
     { "id": "replays", "name": "Instant Replay", "pitch": "Watch your recent matches again and share the best ones.", "pages": ["replay"], "play": [], "invite": true, "evidence": { "records": ["paper-fu-replays-v1"] } },
-    { "id": "kata", "name": "Kata Problems", "pitch": "Short puzzles on the real engine: find the knockout. They pay card backs and titles.", "pages": ["kata"], "play": ["kata"], "evidence": { "records": ["paper-fu-kata-v1"] } },
+    { "id": "kata", "name": "Kata Problems", "pitch": "Get better: short puzzles on the real engine where you find the knockout; they pay card backs and titles.", "pages": ["kata"], "play": ["kata"], "evidence": { "records": ["paper-fu-kata-v1"] } },
     { "id": "forge", "name": "The Card Forge", "pitch": "Design your own cards, put your favourite in your matches' Market, and spend Gold Stars on fighter upgrades.", "pages": ["forge"], "play": ["forge"], "invite": true, "evidence": { "records": ["paper-fu-forge-v3", "paper-fu-forge-v1", "paper-fu-forge-workshop-v1"] } },
-    { "id": "job-board", "name": "The Job Board", "pitch": "Three to five short contracts a day, each ending in a fight with a fee.", "pages": ["jobs"], "play": ["jobs"], "evidence": { "records": ["paper-fu-job-board-v1"] } },
+    { "id": "job-board", "name": "The Job Board", "pitch": "Today's work: three to five short contracts, each ending in a fight with a fee.", "pages": ["jobs"], "play": ["jobs"], "evidence": { "records": ["paper-fu-job-board-v1"] } },
     { "id": "case-files", "name": "Case Files", "pitch": "A Boss Fight series: four cases, a team you pick, every Boss on file.", "pages": ["cases"], "play": ["cases"], "evidence": { "records": ["paper-fu-cases-v1"] } },
     { "id": "boss-blitz", "name": "Boss Blitz", "pitch": "Your three-fighter team climbs a Boss ladder: Rival, Mini-Boss, Final Boss.", "pages": [], "play": ["boss-blitz"], "evidence": { "career": ["byMode:boss-blitz"] } },
-    { "id": "friend-duels", "name": "Fight a Friend", "pitch": "Pass one phone back and forth, or send a duel by link. A friend's link always opens.", "pages": ["duel"], "play": ["friends"], "invite": true, "evidence": { "records": ["paper-fu-postcards-v1"] } },
-    { "id": "quarterly-review", "name": "The Quarterly Review", "pitch": "The weekly boss: coach your agent from the corner; damage milestones pay once a week.", "pages": ["review"], "play": ["weekly"], "evidence": { "records": ["paper-fu-quarterly-review-v1"] } }
+    { "id": "friend-duels", "name": "Fight a Friend", "pitch": "Pass one phone back and forth, or send a duel by a link that always opens for a friend.", "pages": ["duel"], "play": ["friends"], "invite": true, "evidence": { "records": ["paper-fu-postcards-v1"] } },
+    { "id": "quarterly-review", "name": "The Quarterly Review", "pitch": "This week's work: the weekly boss; coach your agent from the corner, and damage milestones pay once a week.", "pages": ["review"], "play": ["weekly"], "evidence": { "records": ["paper-fu-quarterly-review-v1"] } }
   ]
 }

@@ -1226,16 +1226,16 @@ export function createEconomy(packs, cards, stamps = null, { secondPrintingSerie
   }
 
   /**
-   * The Job Board (packs.json earnRules.jobBoard): a contract won pays its tier's fee once per contract per day, as the
-   * receipt `contract:<day>:<contractId>`; a dispatched contract pays `dispatchShare` of it. The bout itself is paid as
-   * a match on top.
+   * Job Board (earnRules.jobBoard): a won contract's fee, once per day as `contract:<day>:<contractId>`, is a line of the
+   * bout's pay: its `control` sets Auto share, tickets and Clearance count (decision 268). `dispatched`: an old save's crew.
    */
-  function applyJobBoard(state, { day, contractId, tier, dispatched = false, at = null }) {
+  function applyJobBoard(state, { day, contractId, tier, control = null, dispatched = false, at = null }) {
     const fee = earn.jobBoard?.fees?.[tier];
     if (!fee) return noGrant(state, "no-fee");
-    const share = dispatched ? earn.jobBoard.dispatchShare ?? 1 : 1;
-    const paid = { merit: Math.round((fee.merit ?? 0) * share), [TICKET]: dispatched ? 0 : fee[TICKET] ?? 0, [STUB]: Math.floor((fee[STUB] ?? 0) * share) };
-    return grantOnce(state, { receiptId: `contract:${day}:${contractId}`, mode: "job-board", line: grantLine("contract-fee", paid, { tier, ...(dispatched ? { dispatched } : {}) }), at });
+    const autoShare = autoPlayShare(control), shares = controlShares(autoShare), cut = (count) => (autoShare.ticketsPaid ? count ?? 0 : 0);
+    const line = grantLine("contract-fee", { merit: wholeMerit((fee.merit ?? 0) * autoShare.rate), [TICKET]: cut(fee[TICKET]), [STUB]: cut(fee[STUB]) }, { tier, ...(dispatched ? { dispatched } : {}) });
+    countLines([line], [line.merit], unwatchedParts([line], shares), shares, "unwatched");
+    return grantOnce(state, { receiptId: `contract:${day}:${contractId}`, mode: "job-board", line, at });
   }
 
   /** A filled Job Board punch card (packs.json earnRules.jobBoard.punchCard) pays once, as `punch-card:<number>`. */

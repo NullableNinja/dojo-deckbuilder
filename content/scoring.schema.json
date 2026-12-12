@@ -1,0 +1,236 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "content/scoring.schema.json",
+  "title": "Scoring vocabulary",
+  "description": "Scoring rules and objective clauses read by engine/scoring.mjs over the engine event log. Checked by npm run scoring:check. The 'on' enum appears twice (rules and clause counts) and must match engine/scoring.mjs EVENT_KINDS.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "quarterRounds",
+    "rules",
+    "clauses"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "$comment": {
+      "type": "string"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "quarterRounds": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "rounds per quarter, for perQuarter caps"
+    },
+    "rules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "on",
+          "add"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "description": "a kebab-case id, never a card id or name"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "description": "plain words for a receipt or HUD"
+          },
+          "on": {
+            "type": "string",
+            "enum": [
+              "attack",
+              "block",
+              "knockout",
+              "purchase",
+              "combo",
+              "reaction",
+              "promotion"
+            ],
+            "description": "the engine event kind (engine/scoring.mjs EVENT_KINDS)"
+          },
+          "where": {
+            "type": "object",
+            "additionalProperties": false,
+            "minProperties": 1,
+            "description": "which events of that kind qualify; every field given must hold",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "enum": [
+                  "High",
+                  "Mid",
+                  "Low"
+                ],
+                "description": "the attack's zone"
+              },
+              "blocked": {
+                "type": "boolean",
+                "description": "true: the defense card stopped all damage; false: it did not"
+              },
+              "minDamage": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "at least this much damage dealt"
+              },
+              "lastOfRound": {
+                "type": "boolean",
+                "description": "true: the last event of this kind in its round (any seat)"
+              }
+            }
+          },
+          "add": {
+            "type": "object",
+            "additionalProperties": false,
+            "minProperties": 1,
+            "description": "what each qualifying event is worth",
+            "properties": {
+              "perEvent": {
+                "type": "number",
+                "minimum": 0,
+                "description": "points per event"
+              },
+              "ofDamage": {
+                "type": "number",
+                "minimum": 0,
+                "description": "points per point of damage the event dealt"
+              },
+              "floor": {
+                "type": "boolean",
+                "description": "round each event's points down to a whole number"
+              }
+            }
+          },
+          "cap": {
+            "type": "object",
+            "additionalProperties": false,
+            "minProperties": 1,
+            "description": "the most this rule pays, so it cannot be farmed",
+            "properties": {
+              "perQuarter": {
+                "type": "number",
+                "minimum": 0
+              },
+              "perDay": {
+                "type": "number",
+                "minimum": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    "clauses": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "label"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "description": "a kebab-case id, never a card id or name"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "won": {
+            "type": "boolean",
+            "description": "true: the judged seat won the match"
+          },
+          "minHp": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "the judged seat ends with at least this much HP"
+          },
+          "maxRounds": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "the match ends within this many rounds"
+          },
+          "counts": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "on"
+              ],
+              "properties": {
+                "on": {
+                  "type": "string",
+                  "enum": [
+                    "attack",
+                    "block",
+                    "knockout",
+                    "purchase",
+                    "combo",
+                    "reaction",
+                    "promotion"
+                  ],
+                  "description": "the engine event kind (engine/scoring.mjs EVENT_KINDS)"
+                },
+                "where": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "minProperties": 1,
+                  "description": "which events of that kind qualify; every field given must hold",
+                  "properties": {
+                    "zone": {
+                      "type": "string",
+                      "enum": [
+                        "High",
+                        "Mid",
+                        "Low"
+                      ],
+                      "description": "the attack's zone"
+                    },
+                    "blocked": {
+                      "type": "boolean",
+                      "description": "true: the defense card stopped all damage; false: it did not"
+                    },
+                    "minDamage": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "description": "at least this much damage dealt"
+                    },
+                    "lastOfRound": {
+                      "type": "boolean",
+                      "description": "true: the last event of this kind in its round (any seat)"
+                    }
+                  }
+                },
+                "min": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "max": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

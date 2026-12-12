@@ -21,6 +21,7 @@
     "preview": "vite preview",
     "game:generate": "node scripts/build/generate-game-data.mjs && node scripts/build/build-card-index.mjs && node scripts/build/build-refinable-cards.mjs",
     "game:check": "node scripts/check/check-generated-game-data.mjs",
+    "scoring:check": "node scripts/check/scoring-check.mjs",
     "packs:check": "node scripts/check/check-packs.mjs",
     "workflow:check": "node --experimental-strip-types scripts/check/workflow-check.mjs",
     "test": "node scripts/check/run-tests.mjs fast",

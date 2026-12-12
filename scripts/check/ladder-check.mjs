@@ -11,6 +11,7 @@ import { bandOf } from "../../engine/run/twists.mjs";
 import { stepRng } from "../../engine/run/seeds.mjs";
 import { mergeById } from "../../engine/content/drop-ins.mjs";
 import { readDropIns } from "../drop-ins/read.mjs";
+import { STORY_ONLY, reservedWordProblems } from "../lib/reserved-words.mjs";
 
 export const DECKS = Object.freeze(["office", "landing", "door", "wager", "errand", "payoff", "coffee-break", "notice"]);
 export const LANE_STOP_KINDS = Object.freeze(["rival", "event", "boon", "shop", "infirmary"]);
@@ -200,9 +201,19 @@ export function walkRuns(config, events, walks = WALKS) {
   return { errors: [...new Set(errors)].slice(0, 20), paid };
 }
 
+/** Reserved words: Story Mode's vocabulary stays out of the Ladder's data (scripts/lib/reserved-words.mjs). */
+export function checkReservedWords(config, events) {
+  const found = [
+    reservedWordProblems("content/field-test.json", config, STORY_ONLY, "Story Mode"),
+    ...events.map((event) => reservedWordProblems(`ladder event ${event.id}`, event, STORY_ONLY, "Story Mode")),
+  ];
+  return { errors: found.flatMap((each) => each.errors), warnings: found.flatMap((each) => each.warnings) };
+}
+
 /** Every check, as a report: `{ ok, sections: [{ name, errors }], stats }`. */
 export function ladderCheck(config, events) {
   const layouts = checkLayouts(config);
+  const reserved = checkReservedWords(config, events);
   const walk = walkRuns(config, events);
   const sections = [
     { name: "events and effects", errors: checkEvents(events) },
@@ -211,6 +222,7 @@ export function ladderCheck(config, events) {
     { name: "deck sizes", errors: checkDeckSizes(config, events) },
     { name: "seat-only twists, Cases, Notices; prizes", errors: checkSeatOnly(config, events) },
     { name: "Building Notice lines", errors: checkNotices(events) },
+    { name: "reserved words (no Story Mode words)", errors: reserved.errors, warnings: reserved.warnings },
     { name: `${WALKS} seeded walks (no repeats, nothing empty, every payoff reachable)`, errors: walk.errors },
   ];
   return { ok: sections.every((section) => !section.errors.length), sections, stats: { fork: layouts.stats, demand: deckDemand(config), paid: walk.paid } };
@@ -228,6 +240,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   for (const section of report.sections) {
     console.log(`  ${section.errors.length ? "FAIL" : "ok  "} ${section.name}`);
     for (const error of section.errors) console.log(`       - ${error}`);
+    for (const warning of section.warnings ?? []) console.log(`       ~ warning: ${warning}`);
   }
   process.exit(report.ok ? 0 : 1);
 }
