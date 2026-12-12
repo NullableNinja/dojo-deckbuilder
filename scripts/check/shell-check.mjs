@@ -15,11 +15,12 @@
 //   - the Field Agent ID card opens from the badge with focus on its title, keeps 30 Tabs inside, shows Settings
 //     without scrolling, and Escape closes it back to the badge.
 //
-//   npm run build && npm run shell:check
+//   npm run build && npm run shell:check   (build and check with the same GITHUB_REPOSITORY, or neither)
 //   npm run shell:check -- --base http://localhost:4700/dojo-deckbuilder/   (an already running server)
 import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
 import { createServer } from "node:net";
+import { pagesBase } from "../lib/pages-base.mjs";
 
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
@@ -49,7 +50,8 @@ async function serve() {
     child.stdout.on("data", (chunk) => { if (String(chunk).includes(String(port))) { clearTimeout(timer); resolve(); } });
     child.on("exit", (code) => reject(new Error(`vite preview exited ${code}`)));
   });
-  return { base: `http://localhost:${port}/dojo-deckbuilder/`, stop: () => child.kill() };
+  // The site's path, as the build took it (GITHUB_REPOSITORY, else the game's own repository name).
+  return { base: `http://localhost:${port}${pagesBase()}`, stop: () => child.kill() };
 }
 
 const server = flag("--base") ? { base: flag("--base"), stop: () => {} } : await serve();
