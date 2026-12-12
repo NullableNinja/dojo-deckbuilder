@@ -40,7 +40,7 @@ export function savedMatchFrom(raw: string | null, rulesVersion: string): SavedM
   let saved: StoredSession | null;
   try { saved = JSON.parse(raw) as StoredSession | null; } catch { return null; }
   const setup = saved?.setup;
-  if (saved?.format !== 1 || saved.unattended === true || saved.reel === true || !setup || setup.rulesVersion !== rulesVersion || !Array.isArray(setup.fighters) || isRetiredSave(saved)) return null;
+  if ((saved?.format !== 1 && saved?.format !== 2) || saved.unattended === true || saved.reel === true || !setup || setup.rulesVersion !== rulesVersion || !Array.isArray(setup.fighters) || isRetiredSave(saved)) return null;
   const [fighterId, opponentId] = setup.fighters as unknown[];
   if (typeof fighterId !== "string") return null;
   const kind = typeof setup.event?.kind === "string" ? setup.event.kind : undefined;
@@ -62,7 +62,7 @@ export function duelSaveToResume(raw: string | null): boolean {
   if (!raw) return false;
   try {
     const saved = JSON.parse(raw) as StoredSession | null;
-    if (saved?.format !== 1 || typeof saved.setup !== "object" || saved.setup === null) return false;
+    if ((saved?.format !== 1 && saved?.format !== 2) || typeof saved.setup !== "object" || saved.setup === null) return false;
     return !(saved.reel === true && saved.unattended !== true);
   } catch { return true; }
 }

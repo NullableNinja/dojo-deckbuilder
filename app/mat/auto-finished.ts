@@ -60,7 +60,7 @@ const browserStorage = (): Store | null => saveStorage;
 export function readFinishedAway(storage: Store | null = browserStorage()): FinishedAway | null {
   try {
     const parsed = JSON.parse(storage?.getItem(AWAY_KEY) ?? "null");
-    return parsed?.saved?.format === 1 ? parsed as FinishedAway : null;
+    return [1, 2].includes(parsed?.saved?.format) ? parsed as FinishedAway : null;
   } catch { /* storage blocked or the record unreadable: use the fallback */ return null; }
 }
 

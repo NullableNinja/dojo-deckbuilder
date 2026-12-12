@@ -125,7 +125,8 @@ test("taken over again after a hand-back, the turns played by hand the first tim
   // as any turn Auto made a decision in does (engine-session turnSplit).
   const finishedByHand = byHand - (onMat.game.activePlayer === 0 && !onMat.game.pendingChoice ? 1 : 0);
   assert.ok(split.turns - split.autoTurns >= Math.max(1, finishedByHand), `kept ${split.turns - split.autoTurns} of ${byHand} turns played by hand`);
-  // Without the hand-back's record, every earlier turn would be filed as Auto (the bug this guards against).
-  const lost = EngineSession.restore(takeOverSave(back.session, later)).turnSplit(0);
-  assert.equal(lost.turns - lost.autoTurns, 0);
+  // The handed-back session carries the mat's control log itself (gameplay-notes (a)), so a take-over that is not
+  // handed the hand-back's record still keeps the turns played by hand.
+  const kept = EngineSession.restore(takeOverSave(back.session, later)).turnSplit(0);
+  assert.deepEqual(kept, split);
 });

@@ -2,7 +2,7 @@
 // Quarterly Review) and the live pop-up that plays a bout handed to Auto (app/mat/live-bout-dock.tsx): each fighter's pose
 // for a beat, the caption that tells it, and one side of the stage (HP bar, paper standee, damage pop, speech balloon).
 // Presentation only: a beat says what happened, this draws it.
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { resolveSprite, type PoseId } from "./fighter-sprites";
 import { facingProps, type ArtCard } from "../cards/card-art";
 import type { ReelBeat, ReelSideIndex } from "./bout-reel";
@@ -48,5 +48,24 @@ export function ReelSide({ which, fighter, pose, beat, impact, hp, beatKey, line
       {beat?.kind === "promotion" && beat.player === which && <span key={beatKey} className="reel-pop is-belt" aria-hidden="true">{beat.belt} Belt</span>}
     </div>
     {line && <span key={`say-${beatKey}`} className={`reel-say reel-say--${which === 0 ? "left" : "right"}`}>{line}</span>}
+  </div>;
+}
+
+/**
+ * The one bout reel stage (docs/auto-play.md §6): both fighters, whatever the stage carries between them (announcer
+ * calls), and the finish stamp. The modal reel (a precomputed tape played at speed) and the live pop-up (a bout being
+ * stepped) both draw it, so a bout looks the same wherever it plays itself. `stamp`: the finish stamp's word, shown
+ * only on the finish beat. `lines` and `hpWords`: each side's speech balloon and HP band word, if any.
+ */
+export function BoutReel({ fighters, poses, beat, impact, hp, beatKey, lines, hpWords, stamp, className, children }: {
+  fighters: readonly [ReelFighter, ReelFighter]; poses: readonly [PoseId, PoseId]; beat: ReelBeat | null; impact: boolean;
+  hp: readonly [number, number]; beatKey: number | string;
+  lines?: readonly [string | null, string | null] | null; hpWords?: readonly [string, string];
+  stamp?: string | null; className?: string; children?: ReactNode;
+}) {
+  return <div className={`bout-reel__stage${className ? ` ${className}` : ""}`}>
+    {([0, 1] as const).map((side) => <ReelSide key={side} which={side} fighter={fighters[side]} pose={poses[side]} beat={beat} impact={impact} hp={hp[side]} beatKey={beatKey} line={lines?.[side]} hpWord={hpWords?.[side]} />)}
+    {children}
+    {stamp && beat?.kind === "finish" && <span className={`bout-reel__stamp${beat.winner === 0 ? " is-won" : " is-lost"}`} aria-hidden="true">{stamp}</span>}
   </div>;
 }

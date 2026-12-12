@@ -6,20 +6,13 @@
 import { loadSecondPrintingGameData } from "../../engine/rules-loader.mjs";
 import { Rng } from "../../engine/game-base.mjs";
 import { SecondPrintingGame } from "../../engine/game.mjs";
-import { DIFFICULTIES, difficultyPolicy } from "../../engine/bots/difficulty.mjs";
+import { DIFFICULTIES } from "../../engine/bots/difficulty.mjs";
+import { policyFor, seatedPolicy } from "../../engine/bout/policy.mjs";
 
 const positional = process.argv.slice(2).filter((arg) => !arg.startsWith("--"));
 const option = (name, fallback) => process.argv.find((arg) => arg.startsWith(`--${name}=`))?.slice(name.length + 3) ?? fallback;
 const games = Math.max(2, Number.parseInt(positional[0] ?? "300", 10) || 300);
 const seedStart = Number.parseInt(option("seed", "1"), 10) || 1;
-
-/** One controller for the whole table that asks each seat's own policy. */
-export function seatedPolicy(policies) {
-  return {
-    chooseAction: (game, legal) => policies[game.activePlayer].chooseAction(game, legal),
-    chooseChoice: (game, pending) => policies[pending.playerId].chooseChoice(game, pending),
-  };
-}
 
 function fightersFor(data, seed) {
   const fighters = data.cards.filter((card) => card.cardType === "Character");
@@ -31,14 +24,14 @@ function fightersFor(data, seed) {
 
 function playMatchup(data, [left, right], count) {
   const tally = { games: 0, wins: { [left]: 0, [right]: 0 }, failures: 0, rounds: 0, roundLimit: 0 };
-  const policies = { [left]: difficultyPolicy(left), [right]: difficultyPolicy(right) };
+  const policies = { [left]: policyFor(left), [right]: policyFor(right) };
   for (let index = 0; index < count; index += 1) {
     const seed = seedStart + Math.floor(index / 2);
     const seats = index % 2 === 0 ? [left, right] : [right, left];
     const fighters = fightersFor(data, seed);
     try {
       const game = new SecondPrintingGame(data, { seed, characters: fighters });
-      const result = game.run({ policy: seatedPolicy(seats.map((level) => policies[level])) });
+      const result = game.run({ policy: seatedPolicy((seat) => policies[seats[seat]]) });
       if (result.invariantFailures.length) tally.failures += 1;
       tally.games += 1; tally.rounds += result.rounds;
       if (result.reason === "round-limit") tally.roundLimit += 1;
