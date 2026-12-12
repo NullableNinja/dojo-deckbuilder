@@ -11,77 +11,54 @@
 .job-punch-line { margin: 0 0 8px; font-weight: 600; }
 .jobs-fighter { display: grid; gap: 4px; max-width: 360px; margin: 0 0 20px; color: var(--pf-muted); font: 800 12px/1.3 var(--pf-mono); letter-spacing: .03em; text-transform: uppercase; }
 .jobs-fighter select { min-height: 44px; padding: 0 10px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 2px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); font: 600 15px/1 var(--pf-sans); text-transform: none; letter-spacing: 0; }
-.jobs-board { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 26px 20px; margin: 0; padding: 12px 0 0; list-style: none; }
-.jobs-board > li { display: flex; }
-.job-card { position: relative; display: flex; flex-direction: column; gap: 10px; width: 100%; padding: 22px 20px 20px; border-top: 5px solid var(--job-accent); }
-.jobs-board > li:nth-child(3n + 1) .job-card { transform: rotate(-.6deg); }
-.jobs-board > li:nth-child(3n + 2) .job-card { transform: rotate(.5deg); }
-.job-card.is-routine { --job-accent: var(--pf-blue); }
-.job-card.is-standard { --job-accent: var(--pf-brass); }
-.job-card.is-hazardous { --job-accent: var(--pf-action); }
-.job-tape { top: -12px; left: 50%; translate: -50% 0; transform: rotate(-3deg); }
-.job-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-.job-tier { border: 2px solid var(--job-accent); padding: 4px 8px; color: var(--pf-ink); font: 800 12px/1 var(--pf-mono); letter-spacing: .03em; text-transform: uppercase; }
-.job-paid { border: 3px double var(--pf-action); padding: 4px 10px; color: var(--pf-action-text); font: 400 18px/1 var(--pf-impact); letter-spacing: .06em; text-transform: uppercase; transform: rotate(-8deg); }
-.job-card h2 { margin: 0; color: var(--pf-ink); font: 700 clamp(22px, 2.2vw, 26px)/1.1 var(--pf-display); }
-.job-client, .job-target { display: flex; align-items: center; gap: 10px; color: var(--pf-ink); font-weight: 700; }
-.job-client small, .job-target small { display: block; color: var(--pf-muted); font: 800 12px/1.4 var(--pf-mono); letter-spacing: .03em; text-transform: uppercase; }
-.job-face { display: grid; flex: none; place-items: end center; width: 48px; height: 48px; overflow: hidden; border: 2px solid var(--pf-line-strong); border-radius: 50%; background: var(--pf-surface-dim); }
+.jobs-status { margin: 0 0 10px; color: var(--pf-ink-soft); font: 700 13px/1.4 var(--pf-mono); letter-spacing: .02em; }
+
+/* The board: one row a contract (Job Board Phase 2: compact on every width, so a phone sees the day at a glance). The
+   tier colours the row's left rule; a carried contract is tagged with its posting day. */
+.jobs-board { display: grid; gap: 12px; max-width: 880px; margin: 0 0 20px; padding: 0; list-style: none; }
+.job-row { --job-accent: var(--pf-blue); position: relative; display: grid; border: 2px solid var(--pf-line-strong); border-left: 6px solid var(--job-accent); border-radius: var(--pf-radius-small); background: var(--pf-surface-raised); box-shadow: 3px 3px 0 var(--pf-line-strong); }
+.job-row.is-routine { --job-accent: var(--pf-blue); }
+.job-row.is-standard { --job-accent: var(--pf-brass); }
+.job-row.is-hazardous { --job-accent: var(--pf-action); }
+.job-row.is-done { background: var(--pf-surface); box-shadow: none; }
+.job-row-main { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 10px 12px; }
+.job-row-text { display: grid; gap: 4px; min-width: 0; }
+.job-row h2 { margin: 0; color: var(--pf-ink); font: 700 19px/1.15 var(--pf-display); overflow-wrap: anywhere; }
+.job-row h2:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+.job-row-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 0; color: var(--pf-ink-soft); font-size: 13px; }
+.job-tier { border: 2px solid var(--job-accent); padding: 3px 6px; color: var(--pf-ink); font: 800 11px/1 var(--pf-mono); letter-spacing: .03em; text-transform: uppercase; }
+.job-fee { color: var(--pf-ink); font-weight: 700; }
+.job-posted { border: 1px dashed var(--pf-line-strong); padding: 2px 6px; color: var(--pf-ink); font: 700 12px/1.2 var(--pf-mono); }
+.job-paid { border: 3px double var(--pf-action); padding: 2px 8px; color: var(--pf-action-text); font: 400 14px/1 var(--pf-impact); letter-spacing: .06em; text-transform: uppercase; transform: rotate(-6deg); }
+.job-take { min-width: 76px; min-height: 44px; }
+.job-face { display: grid; flex: none; place-items: end center; width: 44px; height: 44px; overflow: hidden; border: 2px solid var(--pf-line-strong); border-radius: 50%; background: var(--pf-surface-dim); }
 .job-face img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
 .job-face--target { border-color: var(--job-accent); }
+.job-row-more { border-top: 1px dashed var(--pf-line-strong); }
+.job-row-more > summary { display: flex; align-items: center; min-height: 44px; padding: 0 12px; color: var(--pf-ink-soft); font: 700 13px/1.2 var(--pf-mono); cursor: pointer; }
+.job-row-more > summary:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: -3px; }
+.job-row-body { display: grid; gap: 10px; padding: 0 12px 12px; }
+.job-client-line { margin: 0; color: var(--pf-ink); font-weight: 700; }
+.job-client-line small, .job-target small { color: var(--pf-muted); font: 800 12px/1.4 var(--pf-mono); letter-spacing: .03em; text-transform: uppercase; }
+.job-target { display: flex; align-items: center; gap: 10px; color: var(--pf-ink); font-weight: 700; }
+.job-target small { display: block; }
 .job-brief { margin: 0; color: var(--pf-ink-soft); font: italic 15px/1.55 Georgia, serif; }
-.job-terms { display: grid; gap: 4px; margin: 0; padding: 10px 0 0; border-top: 1px dashed var(--pf-line-strong); list-style: none; color: var(--pf-ink-soft); font-size: 13.5px; }
+.job-terms { display: grid; gap: 4px; margin: 0; padding: 8px 0 0; border-top: 1px dashed var(--pf-line-strong); list-style: none; color: var(--pf-ink-soft); font-size: 13.5px; }
 .job-terms li::first-letter { text-transform: uppercase; }
-.job-fee { color: var(--pf-ink); font-weight: 700; }
-.job-card .button { min-height: 44px; margin-top: auto; }
-.job-card.is-done { opacity: .9; }
-.job-card :is(button):focus-visible, .jobs-fighter select:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 3px; }
+.job-reroll { justify-self: start; min-height: 44px; }
+.job-reroll small { font-weight: 400; }
+.job-row :is(button):focus-visible, .jobs-fighter select:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 3px; }
 @media (max-width: 760px) { .jobs-records { grid-template-columns: 1fr; } }
 @media (max-width: 600px) {
-  .jobs-fighter { max-width: none; margin: 12px 0; padding: 10px; border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius); background: var(--pf-surface); }
+  .jobs-fighter { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px; max-width: none; margin: 10px 0; padding: 6px 10px; border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius); background: var(--pf-surface); }
   .jobs-fighter select { width: 100%; min-width: 0; font-size: 16px; }
-  .jobs-board > li .job-card { transform: none; }
-  .job-card { padding: 17px 14px 14px; }
-  .jobs-board { gap: 18px; }
-  .job-tape { display: none; }
-}
-
-/* Phones: today's contracts are one sideways row (one card a view, the next peeking), and each card is compact, so
-   the board is a screen and a bit, with "Take the job" on the first screen (mobile scoreboard: 4.4 screens). */
-@media (max-width: 600px), (max-height: 500px) and (orientation: landscape) {
-  .jobs-board { display: grid; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: min(90%, 340px); gap: 12px; margin-inline: -4px; padding: 6px 4px 12px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: 4px; }
-  .jobs-board > li { display: flex; scroll-snap-align: start; }
-  .job-card { gap: 8px; padding: 14px 12px 12px; }
-  .job-card h2 { font-size: 21px; }
-  .job-client, .job-target { gap: 8px; font-size: 14px; }
-  .job-card .job-face { width: 36px; height: 36px; }
-  .job-brief { font-size: 14px; line-height: 1.45; }
-  .job-terms { padding-top: 8px; font-size: 13px; }
-}
-@media (max-width: 600px) and (prefers-reduced-motion: no-preference) { .jobs-board { scroll-behavior: smooth; } }
-@media (max-width: 600px) {
-  .jobs-page > .page-hero { gap: 8px 12px; padding: 14px 14px 12px; }
-  .jobs-page > .page-hero .page-hero-tally { display: flex; align-items: baseline; gap: 6px; padding: 4px 10px; }
+  .jobs-board { gap: 10px; }
+  .job-row-main { gap: 10px; padding: 8px 10px; }
+  .job-row h2 { font-size: 17px; }
+  .job-face { width: 40px; height: 40px; }
+  .jobs-page > .page-hero { position: relative; gap: 8px 12px; padding: 14px 14px 12px; }
+  .jobs-page > .page-hero .page-hero-tally { position: absolute; right: 14px; bottom: 12px; display: flex; align-items: baseline; gap: 6px; padding: 4px 10px; }
   .jobs-page > .page-hero .page-hero-tally b { font-size: 24px; }
   .jobs-page > .page-hero .page-hero-tally span { font-size: 12px; }
-  .jobs-fighter { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px; margin: 10px 0; padding: 6px 10px; }
 }
-@media (max-width: 600px), (max-height: 500px) and (orientation: landscape) {
-  /* Client and target share a row; the terms read as one line; the button follows the card's words. */
-  .job-card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-content: start; column-gap: 10px; }
-  .job-card > * { grid-column: 1 / -1; order: 2; }
-  .job-card > :is(.job-tape, .job-head, h2) { order: 0; }
-  .job-card > .job-client { grid-column: 1; order: 1; }
-  .job-card > .job-target { grid-column: 2; order: 1; }
-  .job-card > :is(.job-client, .job-target) { align-items: start; font-size: 13.5px; line-height: 1.25; }
-  .job-terms { display: flex; flex-wrap: wrap; gap: 0 14px; }
-  .job-card .button { margin-top: 0; }
-}
-@media (max-width: 600px), (max-height: 500px) and (orientation: landscape) {
-  .jobs-board > li, .jobs-board .job-card { min-width: 0; }
-}
-@media (max-width: 600px) {
-  /* The tally sits beside "How it works" instead of on its own row. */
-  .jobs-page > .page-hero { position: relative; }
-  .jobs-page > .page-hero .page-hero-tally { position: absolute; right: 14px; bottom: 12px; }
-}
+@media (prefers-reduced-motion: reduce) { .job-paid { transform: none; } }

@@ -216,7 +216,7 @@ test("mobile audit batch 9: focus comes back, files open at the top, tiles fit, 
   assert.match(ladder, /if \(report\) \{ hadReport\.current = true; return; \}/, "Continue on a report moves focus on (ladder-4)");
   assert.match(read("app/ui/globals.css"), /\.starter-tabs \{ grid-template-columns: repeat\(2, minmax\(0, 1fr\)\); \}/, "the starter tiles fit their panel (reference-1)");
   assert.match(read("app/ladder/ladder-map.css"), /\.ladder-label \{[^}]*font: 800 12px/, "map stop names at 12px (ladder-6)");
-  assert.match(read("app/today/job-board.css"), /\.job-client small, \.job-target small \{[^}]*font: 800 12px/);
+  assert.match(read("app/today/job-board.css"), /\.job-client-line small, \.job-target small \{[^}]*font: 800 12px/);
   assert.match(read("app/mat/phone-mat.css"), /--pm-stand-w: min\(60vw, 240px, 28dvh\);/, "the standing card is sized by the height too (mat-5)");
 });
 
@@ -321,11 +321,12 @@ test("mobile-fix-19: selected tab and chip text holds its paper-on-ink pair what
   }
 });
 
-test("mobile-fix-21: Job Board as one sideways row on phones, 44px Manual chips and Play search", () => {
+test("mobile-fix-21 (Job Board Phase 2): compact contract rows, 44px Manual chips and Play search", () => {
   const css = read("app/today/job-board.css");
-  assert.match(css, /\.jobs-board \{ display: grid; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: min\(90%, 340px\);[^}]*scroll-snap-type: x mandatory;/, "contracts are one sideways row on phones (4.4 -> 1.4 screens)");
-  assert.match(read("app/today/job-board-page.tsx"), /<ul className="jobs-board" aria-label="Today's contracts" data-pager-ignore="">/, "the strip is not a page-swipe surface");
-  assert.match(css, /\.job-card > \.job-client \{ grid-column: 1; order: 1; \}/, "client and target share a row");
+  assert.match(css, /\.jobs-board \{ display: grid; gap: 12px;/, "contracts are compact rows, one under another (4.4 -> about 1.5 screens)");
+  assert.match(css, /\.job-row-main \{ display: grid; grid-template-columns: auto minmax\(0, 1fr\) auto;/, "client face, title, tier and fee, and Take share a row");
+  assert.match(css, /\.job-take \{ min-width: 76px; min-height: 44px; \}/, "Take is a 44px target");
+  assert.match(css, /\.job-row-more > summary \{[^}]*min-height: 44px;/, "the brief opens from a 44px summary");
   assert.match(read("app/learn/field-manual-page.css"), /\.manual-chip \{ min-width: 44px; min-height: 44px;/, "short Manual chips (Hit, KO, XP) are 44px wide");
   assert.match(read("app/play/play-setup.css"), /\.play-search input \{ flex: 1; align-self: stretch; min-width: 0; min-height: 44px;/, "the fighter search field is 44px tall");
 });

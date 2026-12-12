@@ -3,7 +3,8 @@
 // settle path, so a verdict never pays anything itself.
 import { jobCardName } from "./job-cards";
 import { PayrollReceipt } from "../career/career-payroll";
-import { parseContractEvent, tierOf } from "./job-board";
+import { IN_TRAY_DAYS, parseContractEvent, tierOf } from "./job-board";
+import { grantWords, PUNCH_PRIZE } from "./job-pay";
 import { PUNCHES_PER_CARD } from "./job-progress";
 import { unsettled, type Settled } from "./job-settle";
 import { navigate } from "../shell/routing";
@@ -13,7 +14,7 @@ const shortCardName = (id: string) => jobCardName(id).split(",")[0];
 /** `filed`: what the mat filed when the match ended (app/result/match-kind-filers.ts); without it, nothing was paid. */
 export function JobVerdict({ eventId, won, filed }: { eventId: string; won: boolean; filed?: Settled }) {
   const parsed = parseContractEvent(eventId);
-  const { payroll, punch, punches, filledCard, trustedNow } = filed ?? unsettled();
+  const { payroll, punch, fullBoard, clearedBoard, punches, filledCard, trustedNow } = filed ?? unsettled();
   if (!parsed) return null;
   const { contract } = parsed;
   const client = shortCardName(contract.client);
@@ -21,9 +22,10 @@ export function JobVerdict({ eventId, won, filed }: { eventId: string; won: bool
     <span className="eyebrow">The Job Board · {tierOf(contract).label}</span>
     <p><b>{contract.title}</b>: {won
       ? `${client} signs off on the job.${payroll?.eligible ? "" : payroll?.reason === "already-paid" ? " The fee for this contract was already paid today." : ""}`
-      : `${client} is disappointed, but the contract stays on the board until midnight.`}</p>
-    {won && <p className="job-punch-line">{filledCard ? `Punch card #${filledCard} is full!` : `Punch card: ${punches} of ${PUNCHES_PER_CARD}.`}{trustedNow ? ` ${client} trusts you now: a classified record in their Personnel File is open.` : ""}</p>}
+      : `${client} is disappointed, but the contract stays on the board for ${IN_TRAY_DAYS} more days.`}</p>
+    {won && <p className="job-punch-line">{clearedBoard ? "Full board: all three of the day's contracts are done. " : ""}{filledCard ? `Punch card #${filledCard} is full: ${grantWords(PUNCH_PRIZE, "a prize")}!` : `Punch card: ${punches} of ${PUNCHES_PER_CARD}.`}{trustedNow ? ` ${client} trusts you now: a classified record in their Personnel File is open.` : ""}</p>}
     <FoldPay id="contract-fee" label="Job Board contract fee" payroll={payroll}>{payroll?.eligible ? <PayrollReceipt payroll={payroll} startDelay={200} /> : null}</FoldPay>
+    <FoldPay id="full-board" label="Job Board full-board bonus" payroll={fullBoard}>{fullBoard?.eligible ? <PayrollReceipt payroll={fullBoard} startDelay={300} /> : null}</FoldPay>
     <FoldPay id="punch-card" label="Job Board punch card" payroll={punch}>{punch?.eligible ? <PayrollReceipt payroll={punch} startDelay={400} /> : null}</FoldPay>
     <LeadOn label="Back to the Job Board" onPress={() => navigate({ page: "jobs" })} />
   </section>;
