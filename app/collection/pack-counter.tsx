@@ -87,8 +87,7 @@ export function PackCounter({ series, state, readOnly }: { series: SeriesStatus[
   if (!chosen) return null;
   const action = counterAction(state, chosen, readOnly);
   const choose = (id: string) => { setChosenId(id); keepSeries(id); };
-  const name = collectionSeriesName(chosen.name);
-  const unlock = nextUnlock(chosen);
+  const name = collectionSeriesName(chosen.name), unlock = nextUnlock(chosen);
 
   function open(seriesId: string) {
     const claimedBefore = careerStore.get().state?.claimedSeries ?? [];

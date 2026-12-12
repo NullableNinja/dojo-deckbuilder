@@ -9,6 +9,7 @@
 import { Rng } from "../../engine/rng.mjs";
 import livingIndex from "../data/living-dojo/index.json" with { type: "json" };
 import { saveKey } from "../platform/save-manifest.ts";
+import { softFailure } from "../platform/soft-failure.ts";
 
 export const LOST_AND_FOUND_KEY = saveKey("paper-fu-lost-and-found-v1");
 const TICKET = "booster-ticket";
@@ -68,14 +69,14 @@ export function readRecord(storage: Store, newSalt: () => number = randomSalt): 
   try {
     const parsed = JSON.parse(storage.getItem(LOST_AND_FOUND_KEY) ?? "null") as Partial<LostAndFoundRecord> | null;
     if (parsed?.version === 1 && Number.isInteger(parsed.salt)) return { version: 1, salt: parsed.salt as number, claimed: parsed.claimed ?? null };
-  } catch { /* unreadable: start fresh below */ }
+  } catch (error) { softFailure("lost-and-found: unreadable record, starting fresh", error); }
   const fresh: LostAndFoundRecord = { version: 1, salt: newSalt() >>> 0, claimed: null };
   writeRecord(storage, fresh);
   return fresh;
 }
 
 function writeRecord(storage: Store, record: LostAndFoundRecord) {
-  try { storage.setItem(LOST_AND_FOUND_KEY, JSON.stringify(record)); } catch { /* storage blocked: the salt lasts this visit */ }
+  try { storage.setItem(LOST_AND_FOUND_KEY, JSON.stringify(record)); } catch (error) { softFailure("lost-and-found: record not saved (storage blocked), the salt lasts this visit", error); }
 }
 
 function randomSalt(): number {
