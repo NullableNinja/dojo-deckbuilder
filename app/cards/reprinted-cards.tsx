@@ -15,7 +15,7 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "reac
 import { FileSheet } from "../ui/file-sheet";
 import { useRevealsOwed } from "../play/mode-reveal-stage";
 import {
-  listOffered, migratedHere, noteMayStart, noteOwed, parseReprintRecord, reprintedOwned, REPRINTS_SEEN_KEY, REPRINTS_SEEN_RECORD, SEEN,
+  listOffered, migratedHere, noteMayStart, noteOwed, reprintedOwned, REPRINTS_SEEN_RECORD, reprintsSeenRecord, SEEN,
   type ReprintedCard, type ReprintRecord,
 } from "./reprinted-cards-data";
 import { onSaveChange, saveStorage } from "../platform/save-store";
@@ -25,7 +25,7 @@ import { useCareer } from "../career/use-career";
 import "./reprinted-cards.css";
 
 // The record as this device holds it, shared by the Home note and the Collection link (read on first use).
-const readRecord = () => { try { return parseReprintRecord(saveStorage.getItem(REPRINTS_SEEN_KEY)); } catch { /* storage blocked or the record unreadable: use the fallback */ return null; } };
+const readRecord = () => reprintsSeenRecord.peek();
 let current: ReprintRecord | null | undefined;
 const listeners = new Set<() => void>();
 const setRecord = (next: ReprintRecord | null) => { current = next; for (const listener of [...listeners]) listener(); };
@@ -41,7 +41,7 @@ const useReprintRecord = () => useSyncExternalStore(subscribe, getRecord, getRec
 const markSeen = () => {
   if (getRecord()?.seen) return;
   setRecord(SEEN);
-  try { saveStorage.setItem(REPRINTS_SEEN_KEY, JSON.stringify(SEEN)); } catch { /* storage blocked: kept for this visit */ }
+  reprintsSeenRecord.write(SEEN); // false when storage is blocked: kept for this visit
 };
 
 /** The renamed cards this career owns (none without a career: "everything", or no storage), and whether the note is

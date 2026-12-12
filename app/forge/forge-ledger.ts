@@ -16,6 +16,7 @@ import { uidOfCatalogId } from "./forge-binder.ts";
 import { marketForged } from "./forge-five.ts";
 
 import { SAVE_PREFIX } from "../platform/save-manifest.ts";
+import { defineRecord } from "../platform/save-record.ts";
 export const LEDGER_KEY = "paper-fu-forge-field-v1";
 const STORAGE_PREFIX = SAVE_PREFIX;
 /** How many recent match ids the ledger remembers, so a result shown twice is recorded once. */
@@ -244,16 +245,18 @@ export function forgeReceiptSentence(lines: ForgeMatchLine[]): string {
 type StorageLike = Pick<Storage, "getItem" | "setItem">;
 
 /** A stored ledger, cleaned; an empty one when there is none or it is broken. Never throws. */
-export function readLedgerFrom(storage: StorageLike | null): ForgeLedger {
-  try {
-    const raw = JSON.parse(storage?.getItem(STORAGE_PREFIX + LEDGER_KEY) ?? "null");
-    if (raw?.v !== 1 || typeof raw.cards !== "object" || !raw.cards) return emptyLedger();
-    return { v: 1, cards: raw.cards, recorded: Array.isArray(raw.recorded) ? raw.recorded.filter((id: unknown) => typeof id === "string").slice(-REMEMBERED_MATCHES) : [] };
-  } catch { return emptyLedger(); }
-}
+export const ledgerRecord = defineRecord<ForgeLedger>({
+  key: STORAGE_PREFIX + LEDGER_KEY,
+  version: 1,
+  parse: (value) => {
+    const raw = value as { v?: unknown; cards?: unknown; recorded?: unknown } | null;
+    if (raw?.v !== 1 || typeof raw.cards !== "object" || !raw.cards) return null;
+    return { v: 1, cards: raw.cards as ForgeLedger["cards"], recorded: Array.isArray(raw.recorded) ? raw.recorded.filter((id: unknown): id is string => typeof id === "string").slice(-REMEMBERED_MATCHES) : [] };
+  },
+  empty: emptyLedger,
+});
+
+export const readLedgerFrom = (storage: StorageLike | null): ForgeLedger => ledgerRecord.read(storage);
 
 /** Write the ledger; `ok: false` when the browser would not keep it. */
-export function writeLedgerTo(storage: StorageLike | null, ledger: ForgeLedger): { ok: boolean } {
-  try { if (!storage) return { ok: false }; storage.setItem(STORAGE_PREFIX + LEDGER_KEY, JSON.stringify(ledger)); return { ok: true }; }
-  catch { /* storage blocked or the record unreadable: use the fallback */ return { ok: false }; }
-}
+export const writeLedgerTo = (storage: StorageLike | null, ledger: ForgeLedger): { ok: boolean } => ({ ok: ledgerRecord.write(ledger, storage) });

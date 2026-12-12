@@ -15,6 +15,7 @@ import { customCardProblems } from "../../engine/custom-cards.mjs";
 import { cleanDesign, costOf, effectsFor, FORGE_KINDS, FORGE_MENU, MENU_REVISION, specOf, type ForgeDesign, type ForgeKind } from "./card-forge.ts";
 
 import { SAVE_PREFIX } from "../platform/save-manifest.ts";
+import { defineRecord } from "../platform/save-record.ts";
 export const BINDER_V1_KEY = "paper-fu-forge-v1";
 export const BINDER_KEY = "paper-fu-forge-v3";
 const STORAGE_PREFIX = SAVE_PREFIX;
@@ -176,20 +177,16 @@ export function clearNotice(binder: Binder, uid: string): Binder {
 }
 
 /** The binder on this device: the v3 record, else the old v1 list migrated, else an empty binder. Never throws. */
+/** The v3 binder record; `readBinderFrom` falls back to the v1 list (another key) when it is missing. */
+export const binderRecord = defineRecord<Binder>({ key: STORAGE_PREFIX + BINDER_KEY, version: 3, deserialize: (text) => text, parse: (text) => parseBinder(text as string), empty: emptyBinder });
+const binderV1Record = defineRecord<Binder>({ key: STORAGE_PREFIX + BINDER_V1_KEY, version: 1, parse: migrateV1, empty: emptyBinder });
+
 export function readBinderFrom(storage: StorageLike | null): Binder {
-  try {
-    const stored = parseBinder(storage?.getItem(STORAGE_PREFIX + BINDER_KEY) ?? null);
-    if (stored) return stored;
-    const legacy = storage?.getItem(STORAGE_PREFIX + BINDER_V1_KEY);
-    return legacy ? migrateV1(JSON.parse(legacy)) : emptyBinder();
-  } catch { return emptyBinder(); }
+  return binderRecord.peek(storage) ?? binderV1Record.read(storage);
 }
 
 /** Write the binder; `ok: false` when the browser would not keep it (storage full or blocked). */
-export function writeBinderTo(storage: StorageLike | null, binder: Binder): { ok: boolean } {
-  try { if (!storage) return { ok: false }; storage.setItem(STORAGE_PREFIX + BINDER_KEY, JSON.stringify(binder)); return { ok: true }; }
-  catch { /* storage blocked or the record unreadable: use the fallback */ return { ok: false }; }
-}
+export const writeBinderTo = (storage: StorageLike | null, binder: Binder): { ok: boolean } => ({ ok: binderRecord.write(binder, storage) });
 
 /**
  * A profile bundle's records with the binder in v3 form: an older bundle that carries only the v1 list gets its v3

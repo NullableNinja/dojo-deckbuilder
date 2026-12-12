@@ -4,19 +4,18 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { prefersReducedMotion, usePaperToast } from "../ui/paper-toast-context";
 import "./quickstart-setup.css";
 import { visitStorage } from "../platform/save-store.ts";
-
+import { defineRecord } from "../platform/save-record.ts";
 import { saveKey } from "../platform/save-manifest.ts";
-// Setup is for tonight's game, so ticks last for this browser session only.
-const SETUP_STORAGE_KEY = saveKey("paper-fu-quickstart-setup");
 
-function readTicks(count: number) {
-  try {
-    const parsed = JSON.parse(visitStorage.getItem(SETUP_STORAGE_KEY) ?? "[]");
-    return new Set<number>(Array.isArray(parsed) ? parsed.filter((value): value is number => Number.isInteger(value) && value >= 0 && value < count) : []);
-  } catch { /* storage blocked or the record unreadable: use the fallback */
-    return new Set<number>();
-  }
-}
+// Setup is for tonight's game, so ticks last for this browser session only (visit storage).
+const setupTicksRecord = defineRecord<number[]>({
+  key: saveKey("paper-fu-quickstart-setup"),
+  version: 1,
+  parse: (value) => Array.isArray(value) ? value.filter((entry): entry is number => Number.isInteger(entry)) : null,
+  empty: () => [],
+});
+
+const readTicks = (count: number) => new Set<number>(setupTicksRecord.read(visitStorage).filter((value) => value >= 0 && value < count));
 
 export function QuickstartSetup({ steps, onPlay, children }: { steps: string[]; onPlay: () => void; children?: ReactNode }) {
   const [ticked, setTicked] = useState<Set<number>>(() => readTicks(steps.length));
@@ -25,7 +24,7 @@ export function QuickstartSetup({ steps, onPlay, children }: { steps: string[]; 
   const ready = ticked.size === steps.length;
   const wasReady = useRef(ready);
   useEffect(() => {
-    try { visitStorage.setItem(SETUP_STORAGE_KEY, JSON.stringify([...ticked])); } catch { /* storage blocked: ticks last this visit */ }
+    setupTicksRecord.write([...ticked], visitStorage); // false when storage is blocked: ticks last this visit
     if (ready && !wasReady.current) {
       setFreshlyReady(!prefersReducedMotion());
       pushToast({ kind: "stamp", eyebrow: "Setup complete", title: "Table ready", message: "Every item filed. Somebody say HIYAH.", duration: 3200 });

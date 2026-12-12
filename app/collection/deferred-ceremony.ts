@@ -5,6 +5,7 @@
 import type { Payroll, Reward } from "../career/career.ts";
 
 import { saveKey } from "../platform/save-manifest.ts";
+import { defineRecord } from "../platform/save-record.ts";
 type CeremonyUnlock = { catalogId: string; kind: "fighter" | "boss" };
 export type PendingCeremony = { level: number; rewards: Reward[]; unlocks: CeremonyUnlock[] };
 
@@ -28,29 +29,29 @@ export function mergeCeremonies(owed: PendingCeremony | null, next: PendingCerem
 }
 
 type Storage = { getItem(key: string): string | null; setItem(key: string, value: string): void; removeItem(key: string): void };
-const KEY = saveKey("paper-fu-ceremony-owed-v1");
+export const owedRecord = defineRecord<PendingCeremony | null>({
+  key: saveKey("paper-fu-ceremony-owed-v1"),
+  version: 1,
+  parse: (raw) => {
+    const value = raw as PendingCeremony | null;
+    return value && typeof value.level === "number" && Array.isArray(value.rewards) && Array.isArray(value.unlocks) ? value : null;
+  },
+  empty: () => null,
+});
 /** The highest level whose ceremony was already owed, so a result shown twice (a remount) never queues it twice. */
-const LEVEL_KEY = saveKey("paper-fu-ceremony-level-v1");
+export const owedLevelRecord = defineRecord<number>({ key: saveKey("paper-fu-ceremony-level-v1"), version: 1, deserialize: Number, serialize: String, parse: (level) => Number(level) || 0, empty: () => 0 });
 
 const session = (): Storage | null => { try { return globalThis.sessionStorage ?? null; } catch { /* storage blocked or the record unreadable: use the fallback */ return null; } };
 let memory: PendingCeremony | null = null;
 let memoryLevel = 0;
 const listeners = new Set<() => void>();
 
-function parse(raw: string | null): PendingCeremony | null {
-  try {
-    const value = JSON.parse(raw ?? "null") as PendingCeremony | null;
-    return value && typeof value.level === "number" && Array.isArray(value.rewards) && Array.isArray(value.unlocks) ? value : null;
-  } catch { return null; }
-}
-
 /** The last stored ceremony read, kept while its text is unchanged: the shell reads it as a useSyncExternalStore
  * snapshot, which must be the same object on every read or React re-renders until it gives up. */
 let lastRead: { raw: string | null; value: PendingCeremony | null } = { raw: null, value: null };
 function read(storage: Storage | null): PendingCeremony | null {
-  let raw: string | null = null;
-  try { raw = storage?.getItem(KEY) ?? null; } catch { /* blocked */ }
-  if (raw !== lastRead.raw) lastRead = { raw, value: parse(raw) };
+  const raw = owedRecord.raw(storage);
+  if (raw !== lastRead.raw) lastRead = { raw, value: owedRecord.fromText(raw) };
   return lastRead.value;
 }
 
@@ -62,18 +63,18 @@ export function oweCeremony(payroll: Parameters<typeof ceremonyOf>[0], storage: 
   const next = ceremonyOf(payroll);
   if (!next) return;
   let owedLevel = memoryLevel;
-  try { owedLevel = Math.max(owedLevel, Number(storage?.getItem(LEVEL_KEY) ?? 0) || 0); } catch { /* blocked */ }
+  owedLevel = Math.max(owedLevel, owedLevelRecord.read(storage));
   if (next.level <= owedLevel) return;
   memory = mergeCeremonies(owedCeremony(storage), next);
   memoryLevel = next.level;
-  try { storage?.setItem(KEY, JSON.stringify(memory)); storage?.setItem(LEVEL_KEY, String(next.level)); } catch { /* kept for this visit */ }
+  if (owedRecord.write(memory, storage)) owedLevelRecord.write(next.level, storage); // false when blocked: kept for this visit
   for (const listener of [...listeners]) listener();
 }
 
 /** The ceremony has played: nothing is owed any more. */
 export function settleCeremony(storage: Storage | null = session()) {
   memory = null;
-  try { storage?.removeItem(KEY); } catch { /* blocked */ }
+  owedRecord.clear(storage); // false when blocked
   for (const listener of [...listeners]) listener();
 }
 

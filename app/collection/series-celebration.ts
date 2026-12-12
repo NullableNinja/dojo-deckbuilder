@@ -6,29 +6,26 @@
 // Framework-free. Every read and write goes through the storage adapter (app/platform/save-store.ts) and is wrapped: blocked
 // storage celebrates nothing rather than celebrating forever.
 import { saveStorage, type StorageBackend } from "../platform/save-store.ts";
-
+import { defineRecord } from "../platform/save-record.ts";
 import { saveKey } from "../platform/save-manifest.ts";
+
 export const CELEBRATED_KEY = saveKey("paper-fu-celebrated-series-v1");
 type Store = Pick<StorageBackend, "getItem" | "setItem">;
 
+export const celebratedRecord = defineRecord<string[]>({
+  key: CELEBRATED_KEY,
+  version: 1,
+  parse: (value) => Array.isArray(value) ? value.filter((entry): entry is string => typeof entry === "string") : null,
+  empty: () => [],
+});
+
 /** The celebrated series, or null when this device has no record yet (or cannot keep one). */
 function readCelebrated(storage: Store): Set<string> | null {
-  try {
-    const parsed: unknown = JSON.parse(storage.getItem(CELEBRATED_KEY) ?? "null");
-    return Array.isArray(parsed) ? new Set(parsed.filter((entry): entry is string => typeof entry === "string")) : null;
-  } catch {
-    return null;
-  }
+  const ids = celebratedRecord.peek(storage);
+  return ids ? new Set(ids) : null;
 }
 
-function writeCelebrated(ids: Iterable<string>, storage: Store) {
-  try {
-    storage.setItem(CELEBRATED_KEY, JSON.stringify([...new Set(ids)].sort()));
-    return true;
-  } catch { /* storage blocked or the record unreadable: use the fallback */
-    return false;
-  }
-}
+const writeCelebrated = (ids: Iterable<string>, storage: Store) => celebratedRecord.write([...new Set(ids)].sort(), storage);
 
 /**
  * Claim the completions still to celebrate: the series complete now that this device has not celebrated. They are

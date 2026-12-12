@@ -3,13 +3,14 @@
 // app/forge/forge-ledger-record.ts, which needs the engine; this store does not, so Home can show the ledger cheaply.
 import { useSyncExternalStore } from "react";
 import { emptyLedger, forgetCard, LEDGER_KEY, readLedgerFrom, writeLedgerTo, type ForgeLedger } from "./forge-ledger.ts";
-import { saveKey } from "../platform/save-store.ts";
+import { saveKey, saveStorage } from "../platform/save-store.ts";
 import { watchRecord } from "../result/watched-record.ts";
 
 const listeners = new Set<() => void>();
 let cached: ForgeLedger | null = null;
 
-const storage = () => { try { return window.localStorage; } catch { /* storage blocked or the record unreadable: use the fallback */ return null; } };
+// Through the storage adapter, so the record carries its change time and sends the change notice cloud sync hears.
+const storage = () => saveStorage;
 const notify = () => { for (const listener of listeners) listener(); };
 // A cloud merge, a loaded save or another tab may replace the ledger: drop the cached copy and read it again.
 watchRecord(saveKey(LEDGER_KEY), () => { cached = null; notify(); });
