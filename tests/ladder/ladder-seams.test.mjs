@@ -1,0 +1,47 @@
+// The Corporate Ladder's append-only seams (lane 17): the run-start registry (app/ladder/run-starts.ts) and the
+// floor-staffing hook list (engine/ladder/floor-staffing.mjs). Later lanes add one line each; these tests pin the
+// shape they add to and that an empty hook list changes nothing.
+import assert from "node:assert/strict";
+import test from "node:test";
+import { readFileSync } from "node:fs";
+import { FLOOR_STAFFING_HOOKS, staffFloor } from "../../engine/ladder/floor-staffing.mjs";
+
+const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
+
+test("floor staffing: no hook answering keeps the dealt opponent", () => {
+  assert.deepEqual(FLOOR_STAFFING_HOOKS, [], "nothing staffs a floor until a lane adds its hook");
+  const context = { run: { id: "r" }, stop: { kind: "bout" }, opponentId: "dealt", rng: { next: () => 0.5 } };
+  assert.deepEqual(staffFloor(context), { opponentId: "dealt" });
+  assert.deepEqual(staffFloor(context, [() => null, () => ({})]), { opponentId: "dealt" }, "an answer without an opponent is no answer");
+});
+
+test("floor staffing: hooks are asked in order and the first answer wins", () => {
+  const asked = [];
+  const hooks = [
+    (context) => { asked.push("a"); return context.stop.kind === "boss" ? { opponentId: "boss-staff" } : null; },
+    () => { asked.push("b"); return { opponentId: "ghost", seat: { deck: ["x"] }, source: "former-employee" }; },
+    () => { asked.push("c"); return { opponentId: "never" }; },
+  ];
+  assert.deepEqual(staffFloor({ run: {}, stop: { kind: "bout" }, opponentId: "dealt", rng: { next: () => 0 } }, hooks), { opponentId: "ghost", seat: { deck: ["x"] }, source: "former-employee" });
+  assert.deepEqual(asked, ["a", "b"]);
+});
+
+test("run starts: one registry, one entry per line, and the page shows them through the run-start panel", () => {
+  const registry = read("app/ladder/run-starts.ts");
+  const list = registry.slice(registry.indexOf("export const RUN_STARTS"));
+  const entries = list.split("\n").filter((line) => /^\s+\{ id: "/.test(line));
+  assert.deepEqual(entries.map((line) => line.match(/id: "([^"]+)"/)[1]), ["fighter"]);
+  for (const line of entries) assert.match(line, /^\s+\{ id: "[a-z-]+", Panel: [A-Z]\w+ \},$/, "each run start is one line");
+  assert.match(read("app/ladder/ladder-run-start.tsx"), /RUN_STARTS\.map\(/);
+  assert.match(read("app/ladder/ladder-page.tsx"), /<RunStartPanel /);
+});
+
+test("the Ladder page is split by role, and the reel has its own slot in the run view", () => {
+  const page = read("app/ladder/ladder-page.tsx");
+  assert.ok(page.split("\n").length < 120, "the page shell stays small");
+  for (const part of ["ladder-run-start", "ladder-run-view", "ladder-timesheet-panel"]) assert.match(page, new RegExp(`from "\\./${part}"`));
+  const view = read("app/ladder/ladder-run-view.tsx");
+  assert.match(view, /from "\.\/ladder-floor-map"/);
+  assert.match(view, /from "\.\/ladder-reel-slot"/);
+  assert.doesNotMatch(view, /BoutReelDialog/, "reels are drawn by the reel slot only");
+});

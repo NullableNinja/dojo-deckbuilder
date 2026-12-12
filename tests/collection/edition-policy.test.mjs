@@ -79,7 +79,7 @@ test("every special match kind maps to a policy activity", () => {
 });
 
 test("pages ask the policy: no match-starting page names a printing itself", () => {
-  const pages = ["app/today/daily-launch.ts", "app/learn/orientation-launch.ts", "app/home/bulletin-board.tsx", "app/ladder/ladder-page.tsx", "app/today/job-board-page.tsx", "app/today/job-dispatch-panel.tsx", "app/today/quarterly-review-panel.tsx", "app/learn/fundamentals-page.tsx", "app/forge/card-forge-page.tsx", "app/career/personnel-page.tsx", "app/play/cases-page.tsx", "app/play/friends-page.tsx", "app/play/play-setup.tsx"];
+  const pages = ["app/today/daily-launch.ts", "app/learn/orientation-launch.ts", "app/home/bulletin-board.tsx", "app/ladder/ladder-fighters.ts", "app/today/job-board-page.tsx", "app/today/job-dispatch-panel.tsx", "app/today/quarterly-review-panel.tsx", "app/learn/fundamentals-page.tsx", "app/forge/card-forge-page.tsx", "app/career/personnel-page.tsx", "app/play/cases-page.tsx", "app/play/friends-page.tsx", "app/play/play-setup.tsx"];
   for (const page of pages) {
     const source = read(page);
     assert.doesNotMatch(source, /withEdition\([^)]*"(first|second)-printing"\)/, page);
