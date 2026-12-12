@@ -134,6 +134,6 @@
   .rule-section-pager .button { min-height: 48px; }
   .rule-section-pager .is-next { grid-column: 2; justify-content: space-between; text-align: left; overflow-wrap: anywhere; }
   .rule-section-pager .button:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 3px; }
-  .rule-section-head h2:focus { outline: none; }
-  .rule-section-head h2:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 4px; }
+  .rule-section-head h2:focus, .rule-article-title:focus { outline: none; }
+  .rule-section-head h2:focus-visible, .rule-article-title:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 4px; }
 }
