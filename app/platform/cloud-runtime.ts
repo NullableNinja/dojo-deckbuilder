@@ -7,9 +7,8 @@ import { cloudConfig, withoutTokenFragment } from "./cloud-config.ts";
 import { SYNC_MESSAGES, syncMessage, syncOnce, travelsToCloud, type StoreFailure, type SyncDevice, type SyncResult } from "./cloud-sync.ts";
 import type { Provider, SupabaseCloud } from "./cloud-supabase.ts";
 import { ACCOUNT_ONLY_RECORDS, recordName } from "./save-manifest.ts";
-import { applyRecords, listRecords, noticeOutsideWrites, onSaveChange, readStamps, saveKey, saveStorage, shownLive, visitStorage, watchAccountSwitches } from "./save-store.ts";
-import { createArrivalNotice } from "./arrival-notice.ts";
-import { shellBusyReason, subscribeShellBusy } from "../shell/shell-busy.ts";
+import { applyRecords, listRecords, noticeOutsideWrites, onSaveChange, readStamps, saveKey, saveStorage, visitStorage, watchAccountSwitches } from "./save-store.ts";
+import { noticeArrival } from "./sync-notice.ts";
 import type { ToastInput } from "../ui/paper-toast-context.ts";
 import { entitlements, KNOWN_ENTITLEMENTS, safePhotoUrl, type Entitlement } from "./account-identity.ts";
 
@@ -142,20 +141,14 @@ async function enterSlot(account: string) {
 }
 
 /**
- * Progress that arrived from another device: the career and watched records update in place; a record a page read once
- * shows after a refresh, which is offered once a visit and never over a bout, Autopilot or a pack (app/platform/arrival-notice.ts).
- * The toast lane is a polite live region, and this note is a "stamp" (role="status"), so it never interrupts a screen reader.
+ * Progress that arrived from another device: the career and records shown live update in place; anything a page read
+ * once waits for a refresh, offered once a visit and never over a bout, Autopilot or a pack (app/platform/sync-notice.ts).
+ * The toast lane is a polite live region and this note a "stamp" (role="status"): it never interrupts a screen reader.
  */
-const arrivals = createArrivalNotice({
-  shownLive: (name) => name === CAREER || shownLive(name), // the career store reads again on every merge (device.apply)
-  // Any hold, activities included (the toast lane itself waits for overlays and stray dialogs).
-  busy: () => shellBusyReason() !== null,
-  onBusyChange: subscribeShellBusy,
-  show: () => toast({ kind: "stamp", eyebrow: "Your saves", title: "Progress arrived from your other device", message: "Refresh to see it everywhere.", action: { label: "Refresh", onAct: () => window.location.reload() }, duration: 8000 }),
-});
 function announce(result: SyncResult | null) {
   if (reloadOwed) { window.location.reload(); return; }
-  if (result?.applied.length) arrivals.arrived(result.applied);
+  if (!result?.applied.length) return;
+  noticeArrival(result.applied, () => toast({ kind: "stamp", group: "cloud-arrival", eyebrow: "Your saves", title: "Progress arrived from your other device", message: "Refresh to see it everywhere.", action: { label: "Refresh", onAct: () => window.location.reload() }, duration: 8000 }));
 }
 
 const hasSession = () => saveStorage.getItem(saveKey("cloud-session-v1")) !== null;

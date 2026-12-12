@@ -10,8 +10,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { CAREER_KEY, canonicalCareer, careerRecordText, createCareerStore, crc32, economy, parseStoredRecord } from "../../app/career/career.ts";
 import { sameRecord, syncOnce } from "../../app/platform/cloud-sync.ts";
-import { createArrivalNotice } from "../../app/platform/arrival-notice.ts";
-import { holdShell, resetShellBusyForTests, shellBusyReason, subscribeShellBusy } from "../../app/shell/shell-busy.ts";
+import { noticeArrival, resetSyncNotice } from "../../app/platform/sync-notice.ts";
+import { resetSaveBackends, setSaveBackend, showLive } from "../../app/platform/save-store.ts";
+import { holdShell, resetShellBusyForTests } from "../../app/shell/shell-busy.ts";
 import { databaseRefusal } from "../fixtures/cloud-database.mjs";
 import { memoryStorage } from "../fixtures/veteran-device.mjs";
 
@@ -160,48 +161,45 @@ test("no data-loss path: both devices' unsynced progress survives, on both devic
   assert.equal(parseStoredRecord(laptop.state.records[CAREER]).merit, 950, "and reaches the laptop");
 });
 
-// ---------- The note ----------
+// ---------- The note (app/platform/sync-notice.ts; more in tests/platform/sync-notice.test.mjs) ----------
 
-function notice({ live = [] } = {}) {
-  let shown = 0;
-  const arrivals = createArrivalNotice({ shownLive: (name) => live.includes(name), busy: () => shellBusyReason() !== null, onBusyChange: subscribeShellBusy, show: () => { shown += 1; } });
-  return { arrivals, get shown() { return shown; } };
+function freshVisit() {
+  resetSyncNotice();
+  resetShellBusyForTests();
+  setSaveBackend("visit", () => memoryStorage());
 }
+test.afterEach(() => { resetSyncNotice(); resetShellBusyForTests(); resetSaveBackends(); });
 
-test("a remote write that merges cleanly into a live record updates silently", () => {
-  resetShellBusyForTests();
-  const note = notice({ live: [CAREER, "paper-fu-theme"] });
-  note.arrivals.arrived([CAREER]);
-  note.arrivals.arrived([CAREER, "paper-fu-theme"]);
-  assert.equal(note.shown, 0);
+test("a remote write that merges into the career or a record shown live updates silently", () => {
+  freshVisit();
+  let shown = 0;
+  const release = showLive("paper-fu-theme"); // a watched record (app/result/watched-record.ts) registers itself
+  assert.equal(noticeArrival([CAREER], () => { shown += 1; }), "silent");
+  assert.equal(noticeArrival([CAREER, "paper-fu-theme"], () => { shown += 1; }), "silent");
+  release();
+  assert.equal(noticeArrival(["paper-fu-theme"], () => { shown += 1; }), "shown", "once nothing shows it live, a refresh is needed");
+  assert.equal(shown, 1);
 });
 
-test("a record a page read once asks for a refresh, once a visit: a dismissed note stays dismissed", () => {
-  resetShellBusyForTests();
-  const note = notice({ live: [CAREER] });
-  note.arrivals.arrived([]);
-  assert.equal(note.shown, 0, "nothing arrived, nothing said");
-  note.arrivals.arrived([CAREER, "paper-fu-kata-v1"]);
-  assert.equal(note.shown, 1);
-  for (let sync = 0; sync < 10; sync += 1) note.arrivals.arrived(["paper-fu-kata-v1", "paper-fu-daily-v1"]);
-  assert.equal(note.shown, 1, "the rest of the visit stays quiet");
+test("a dismissed note stays dismissed for the visit, however many syncs bring progress", () => {
+  freshVisit();
+  let shown = 0;
+  assert.equal(noticeArrival([], () => { shown += 1; }), "silent", "nothing arrived, nothing said");
+  noticeArrival([CAREER, "paper-fu-kata-v1"], () => { shown += 1; });
+  for (let sync = 0; sync < 10; sync += 1) noticeArrival(["paper-fu-kata-v1", "paper-fu-daily-v1"], () => { shown += 1; });
+  assert.equal(shown, 1);
 });
 
-test("the note never interrupts a bout, Autopilot or a pack opening: it waits for a quiet shell", () => {
-  for (const reason of ["match", "autopilot", "pack"]) {
-    resetShellBusyForTests();
-    const note = notice();
-    const release = holdShell(reason);
-    note.arrivals.arrived(["paper-fu-kata-v1"]);
-    assert.equal(note.shown, 0, `held back during ${reason}`);
-    assert.ok(note.arrivals.waiting);
-    const other = holdShell("modal");
-    release();
-    assert.equal(note.shown, 0, "still busy");
-    other();
-    assert.equal(note.shown, 1, `shown once the ${reason} is over`);
-    holdShell("match")();
-    assert.equal(note.shown, 1, "and not again");
-  }
-  resetShellBusyForTests();
+test("held behind a bout, then a modal: shown once the shell is quiet, and only once", () => {
+  freshVisit();
+  let shown = 0;
+  const bout = holdShell("match");
+  noticeArrival(["paper-fu-kata-v1"], () => { shown += 1; });
+  const modal = holdShell("modal");
+  bout();
+  assert.equal(shown, 0, "still busy");
+  modal();
+  assert.equal(shown, 1);
+  holdShell("match")();
+  assert.equal(shown, 1, "and not again");
 });

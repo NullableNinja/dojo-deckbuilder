@@ -136,6 +136,9 @@ function careerContent(text: string | undefined, ledgerSource?: string): string 
   try { return orderedJson(canonicalCareer(state, ledgerSource)); } catch (error) { softFailure("career-content", error); return text; }
 }
 
+/** Two career records holding the same progress, however each is spelled (defaults filled in, keys in another order). */
+export const sameCareer = (left: string | undefined, right: string | undefined, ledgerSource?: string) => sameRecord(CAREER, left, right, ledgerSource);
+
 /** Two copies of a record hold the same progress: the career by its content, any other record by its text. */
 export function sameRecord(name: string, left: string | undefined, right: string | undefined, ledgerSource?: string): boolean {
   if (left === right) return true;
