@@ -1,13 +1,15 @@
-// The one live bout (docs/auto-battle-reel-plan.md §3.1–3.8): a match handed to Auto and left keeps playing in the app
-// shell's pop-up, at the mat's pace, until it ends, the player takes it back, or the page is hidden too long. This is the
-// same EngineSession object the mat was playing, moved here without a copy, a save or a replay; the pop-up only reads
-// it (app/mat/live-reel.ts). Framework-free: the clock, the stores and the filing are handed in, so Node tests drive it
+// The one auto-bout host (docs/auto-play.md §6; docs/auto-battle-reel-plan.md §3.1–3.8). Today it hosts the live bout:
+// a match handed to Auto and left keeps playing in the app shell's pop-up, at the mat's pace, until it ends, the player
+// takes it back, or the page is hidden too long. This is the same EngineSession object the mat was playing, moved here
+// without a copy, a save or a replay; the pop-up only reads it (app/mat/live-reel.ts). A mode plugs in through its
+// BoutMode adapter (app/mat/auto-bout-host.ts): how the result files and whether Take over and Hand back are offered. Framework-free: the clock, the stores and the filing are handed in, so Node tests drive it
 // without timers, and React reads it with useSyncExternalStore (subscribe / snapshot).
 import { autoStyleOf, autoWait, personToAct, readAutoSpeed, skipToResult, speedWords, stepPaced, takeSeatBack, writeAutoSpeed, type AutoSpeed, type AutoStyle } from "./auto-battle-controls.ts";
 import { clearFinishedAway, DUEL_SAVE_KEY, keepFinishedAway, LIVE_BOUT_EVENT, type FinishedAway } from "./auto-finished.ts";
 import { AWAY_GRACE_MS, AwayClock, finishedAwayOf, markUnattended, playsToEnd } from "./auto-runner.ts";
 import { BEAT_MS, type ReelBeat } from "./bout-reel.ts";
 import { EngineSession, type SavedSession } from "./engine-session.ts";
+import { popUpMode, summaryOf, type BoutMode } from "./auto-bout-host.ts";
 import { bystanders, chipLine, finishBeat, keyMoments, liveBeats, NOTHING_TOLD, resultMoment, stageFighter, stageHp, stagePair, type MomentsTold, type StageFighter, type StagePair } from "./live-reel.ts";
 import { fightLogEntries } from "./mat-view.ts";
 import { browserDeps, fileFinishedMatch, type FiledMatch } from "../result/match-filing.ts";
@@ -73,6 +75,8 @@ type LiveBoutDeps = {
   announceLive: () => void;
   readSpeed: () => AutoSpeed;
   writeSpeed: (speed: AutoSpeed) => void;
+  /** The mode's adapter; the shell pop-up's (filed by `file`) when left out. */
+  mode?: BoutMode;
 };
 
 const VIEW_KEY = saveKey("live-bout-view");
@@ -107,8 +111,10 @@ function stepCaption(session: EngineSession, from: number): string | null {
 const sameMatch = (left: SavedSession, right: SavedSession) =>
   left.setup.seed === right.setup.seed && left.decisions.length === right.decisions.length && JSON.stringify(left.setup.fighters) === JSON.stringify(right.setup.fighters);
 
-export class LiveBout {
+export class AutoBoutHost {
   private readonly deps: LiveBoutDeps;
+  /** The mode this host plays for (app/mat/auto-bout-host.ts). */
+  readonly mode: BoutMode;
   private session: EngineSession | null = null;
   private seat = 0;
   private pair: StagePair = [0, 1];
@@ -125,6 +131,7 @@ export class LiveBout {
 
   constructor(deps: LiveBoutDeps) {
     this.deps = deps;
+    this.mode = deps.mode ?? popUpMode(deps.file);
     this.state = this.blank();
   }
 
@@ -177,7 +184,7 @@ export class LiveBout {
    */
   release(mode: ReleaseMode): EngineSession | null {
     const session = this.live;
-    if (!session) return null;
+    if (!session || (mode === "take-over" && !this.mode.allowTakeOver)) return null;
     this.cancelTimers();
     this.cancelAway();
     if (mode === "take-over") takeSeatBack(session, this.seat);
@@ -334,7 +341,7 @@ export class LiveBout {
     if (!session || this.state.status !== "playing" || !session.over) return;
     this.cancelTimers();
     this.cancelAway();
-    const finished = finishedAwayOf(session, this.deps.file(session));
+    const finished = finishedAwayOf(session, this.mode.file(session, summaryOf(session)));
     try { this.deps.storage?.removeItem(DUEL_SAVE_KEY); } catch { /* storage blocked: the result was still filed */ }
     keepFinishedAway(finished, this.deps.storage);
     const facts = finished.facts;
@@ -427,6 +434,10 @@ const browserClock: Clock = {
   cancel: (handle) => window.clearTimeout(handle as number),
   now: () => performance.now(),
 };
+
+/** The pop-up's host by its older name (the shell, the mat and their tests use it). */
+export const LiveBout = AutoBoutHost;
+export type LiveBout = AutoBoutHost;
 
 let browserBout: LiveBout | null = null;
 
