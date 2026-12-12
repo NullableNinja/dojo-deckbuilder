@@ -10,7 +10,8 @@ import { closeReading, collectionKey, readingNeighbours, readTarget, tapRevealCa
 import { claimCelebrations, markCelebrated } from "../../app/collection/series-celebration.ts";
 
 const read = (file) => readFileSync(new URL(`../../app/${file}`, import.meta.url), "utf8");
-const ceremony = read("collection/pack-ceremony.tsx");
+// The ceremony and its parts (the modal behaviour, the card row, the footer) read as one.
+const ceremony = read("collection/pack-ceremony.tsx") + "\n" + read("collection/pack-ceremony-parts.tsx");
 const firstCards = JSON.parse(read("data/cards.json")).cards;
 const secondCards = JSON.parse(readFileSync(new URL("../../content/editions/second-printing/collectible.json", import.meta.url), "utf8")).cards;
 const PREFIX = JSON.parse(readFileSync(new URL("../../content/packs.json", import.meta.url), "utf8")).secondPrinting.keyPrefix;
