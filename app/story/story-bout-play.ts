@@ -3,8 +3,8 @@
 // engine with the run's printing. Watch shows it as the bout reel (app/story/story-watch.tsx); the odds worker plays it from a
 // fixed seed set for the bout card's odds and Quick-file (app/story/story-odds.worker.ts). No React, no storage: it runs in a
 // Web Worker. The same setup, seed and table always give the same result.
-import { difficultyPolicy } from "../../engine/bots/difficulty.mjs";
-import { EngineSession, type BotPolicy, type EngineGame, type SavedSession, type TableOptions } from "../mat/engine-session.ts";
+import { computerController } from "../../engine/seat-control.mjs";
+import { EngineSession, type Controller, type EngineGame, type SavedSession, type TableOptions } from "../mat/engine-session.ts";
 import type { ReelEvent } from "../mat/bout-reel";
 import { boutChapter } from "./story-chapter.ts";
 export { boutChapter };
@@ -20,26 +20,16 @@ export type BoutOutcome = { won: boolean; hpAfter: number; opponentHpAfter: numb
 const STEP_GUARD = 3000;
 const BOT_STEPS = 200;
 
-/** Seat 0 by one policy, seat 1 by another (whoever must act or answer now). */
-function seatPolicy(mine: BotPolicy, theirs: BotPolicy): BotPolicy {
-  const seatOf = (game: { pendingChoice?: { playerId: number } | null; activePlayer: number }) => game.pendingChoice ? game.pendingChoice.playerId : game.activePlayer;
-  return {
-    chooseAction: (game, legal) => (seatOf(game as never) === 0 ? mine : theirs).chooseAction(game, legal),
-    chooseChoice: (game, pending) => ((pending as { playerId: number }).playerId === 0 ? mine : theirs).chooseChoice(game, pending),
-  };
-}
+/** Who plays a watched Story bout: the protagonist at its best, the opponent at the bout's difficulty. */
+const watchControllers = (difficulty: string) => [computerController({ level: "master" }), computerController({ level: difficulty })] as Controller[];
 
 /** A bout ready to play: the session with the computer on both seats, and its game. */
-/** The policy a watched Story bout is played by: the protagonist at its best, the opponent at the bout's difficulty. */
-const watchPolicy = (difficulty: string) => seatPolicy(difficultyPolicy("master") as BotPolicy, difficultyPolicy(difficulty) as BotPolicy);
-
 export function sagaBoutSession(bout: BoutToPlay, table: TableOptions, event?: { kind: string; id: string; chapter?: string; finishes?: boolean; finishedBefore?: number }) {
-  const policy = watchPolicy(bout.difficulty);
   const { position, ...seating } = boutSeating(bout);
   const session = new EngineSession({
-    ...seating, seed: bout.seed, humanSeats: [], rulesVersion: "saga-bout",
+    ...seating, seed: bout.seed, humanSeats: [], controllers: watchControllers(bout.difficulty), rulesVersion: "saga-bout",
     table, difficulty: bout.difficulty, position: position as never, ...(event ? { event } : {}),
-  } as never, policy);
+  } as never);
   return { session, game: session.game as EngineGame & { reason: string; events: ReelEvent[] } };
 }
 
@@ -125,14 +115,19 @@ const WATCHED_STYLE = "balanced";
  * `before` is a bout handed back to Ringside (handBackSession): its decisions up to the hand-back keep the hands that
  * made them (a span played by hand stays the player's), and only the decisions since are Auto's.
  */
-export function takeOverSave(session: EngineSession, eventIndex: number, { speed = 1, event, before }: { speed?: number; event?: SavedSession["setup"]["event"]; before?: HandedBack } = {}): SavedSession | null {
+export function takeOverSave(session: EngineSession, eventIndex: number, { speed = 1, event, before: given }: { speed?: number; event?: SavedSession["setup"]["event"]; before?: HandedBack } = {}): SavedSession | null {
   const saved = session.save();
-  const setup = { ...saved.setup, humanSeats: [0], ...(event ? { event } : {}) };
+  // The mat plays the opponent at the setup's difficulty, as the watchers' own controllers did: they stay off the save.
+  const { controllers: _watchers, ...watchedSetup } = saved.setup;
+  const setup = { ...watchedSetup, humanSeats: [0], ...(event ? { event } : {}) };
+  // A bout handed back to Ringside carries its own hand-back in its control log (gameplay-notes (a)).
+  const before = given ?? handedBackOf(saved);
   const reached = (count: number) => {
-    const probe = EngineSession.restore({ format: 1, setup: saved.setup, decisions: saved.decisions.slice(0, count) });
+    const probe = EngineSession.restore({ format: saved.format, setup: saved.setup, decisions: saved.decisions.slice(0, count) });
     return Boolean(probe && (probe.game.events.length > eventIndex || probe.game.winner !== null));
   };
-  let low = 0;
+  // Never cut before the hand-back: what was played on the mat stays played (a take-over on the resumed opening).
+  let low = before?.at ?? 0;
   let high = saved.decisions.length;
   while (low < high) { const mid = Math.floor((low + high) / 2); if (reached(mid)) high = mid; else low = mid + 1; }
   const cut = low;
@@ -161,12 +156,30 @@ export function takeOverSave(session: EngineSession, eventIndex: number, { speed
 /** Where a bout was handed back from the mat: the decision it was handed back at, and who made the decisions before it. */
 type HandedBack = { at: number; control?: SavedSession["control"]; watched?: SavedSession["watched"] };
 
+/**
+ * Where a handed-back session was handed back: the last time the protagonist's seat went back to the computer, the
+ * hands that made every decision before it, and how they were watched. Null for a bout never taken over.
+ */
+function handedBackOf(saved: SavedSession): HandedBack | undefined {
+  const control = saved.control ?? [];
+  const back = control.filter((entry) => entry.seat === 0 && entry.controller.kind === "computer").at(-1);
+  if (!back) return undefined;
+  return { at: back.at, control: control.filter((entry) => entry.at < back.at && entry.controller.kind !== "computer"), watched: saved.watched };
+}
+
+/**
+ * Hand back: the mat's save rebuilt with the protagonist's seat handed back to the judgement it was watched with.
+ * The mat's control log and watch record stay on the session (gameplay-notes (a)), so a second Take over files
+ * the hand-played decisions as the player's, never as Auto's.
+ */
 export function handBackSession(saved: SavedSession) {
   const onMat = EngineSession.restore(saved);
   if (!onMat || onMat.game.winner !== null) return null;
   const split = onMat.turnSplit(0);
   const handTurns = Math.max(0, split.turns - split.autoTurns);
-  const session = EngineSession.restore({ format: 1, setup: { ...saved.setup, humanSeats: [] }, decisions: saved.decisions }, watchPolicy(saved.setup.difficulty ?? "certified"));
+  const controllers = watchControllers(saved.setup.difficulty ?? "certified");
+  const control = [...(saved.control ?? []), { at: saved.decisions.length, seat: 0, controller: controllers[0] }];
+  const session = EngineSession.restore({ format: 2, setup: { ...saved.setup, humanSeats: [0], controllers }, decisions: saved.decisions, control, ...(saved.watched ? { watched: saved.watched } : {}) });
   if (!session) return null;
   const game = session.game as EngineGame & { reason: string; events: ReelEvent[] };
   const before: HandedBack = { at: saved.decisions.length, control: saved.control, watched: saved.watched };
