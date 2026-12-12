@@ -10,7 +10,7 @@ import "./auto-finished.css";
 
 const AutoReel = lazy(() => import("./auto-reel"));
 
-export const FINISHED_WORDS = { title: "Your fighter finished the bout.", away: "While you were away", watched: "Auto played it out", seeResult: "See the result", watchBack: "Watch it back", done: "Done" } as const;
+export const FINISHED_WORDS = { title: "Your fighter finished the bout.", away: "While you were away", watched: "Auto played it out", awayWhy: "You left with Auto on (a reload counts), so Auto played it out from the match's seed: the ending you would have watched, with its turns paid at the Auto share of Merit.", seeResult: "See the result", watchBack: "Watch it back", done: "Done" } as const;
 
 /** Where the card sits: over the mat's arena, or in the live bout pop-up (which has its own live region and Done). */
 type FinishedPlacement = "mat" | "reel";
@@ -35,6 +35,7 @@ export function AutoFinishedCard({ facts, placement, onSee, onWatch, onDismiss, 
       </dl>
     </div>
     <MeritSplitLine words={facts.split} className="auto-finished-split" />
+    {eyebrow === FINISHED_WORDS.away && <p className="auto-finished-why">{FINISHED_WORDS.awayWhy}</p>}
     {children}
     <div className="auto-finished-actions">
       <button ref={seeRef} type="button" className="auto-start" onClick={onSee}>{FINISHED_WORDS.seeResult}</button>
