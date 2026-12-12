@@ -107,6 +107,13 @@
     "xp": "Rounds, Belts and bosses"
   },
   "modes": {
+    "$jobs": "The four jobs (docs/cleanup/story-ladder-overlap.md §4): what each kind of play is for, in the owner's words. Story and the Ladder keep their own words apart (npm run story:check and ladder:check).",
+    "jobs": [
+      { "id": "story", "label": "Live their story", "line": "Play a fighter's own story, one chapter board at a time: dice, a route, story choices, and a world that changes.", "modes": ["story-mode"] },
+      { "id": "ladder", "label": "Climb with your own fighter", "line": "Take a fighter you own up the floors: grow one deck, by hand or on Standing Orders. It is the steady Merit job.", "modes": ["corporate-ladder"] },
+      { "id": "today", "label": "Today", "line": "A few short pieces of work in five to ten minutes: the day's bout, the contracts and the week's boss.", "modes": ["daily-bout", "job-board", "quarterly-review"] },
+      { "id": "learn", "label": "Learn", "line": "Get better: exams that teach the game, and puzzles where you find the line.", "modes": ["fundamentals", "kata"] }
+    ],
     "groups": [
       {
         "id": "today",

@@ -51,6 +51,17 @@
   .manual-chain b { color: var(--pf-ink); }
   .manual-results { display: grid; gap: 4px; }
 
+  /* The Modes tab's four jobs: a numbered list on the lead sheet; each job's modes are chips that open their entry. */
+  .manual-jobs { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; counter-reset: manual-job; }
+  .manual-job { display: grid; grid-template-columns: 28px minmax(0, 1fr); column-gap: 10px; row-gap: 4px; padding: 10px 0; border-top: 1px solid var(--pf-line); counter-increment: manual-job; }
+  .manual-job::before { content: counter(manual-job); grid-row: 1 / span 3; color: var(--pf-action-text); font: 700 15px/1.25 var(--pf-mono); }
+  .manual-job h3 { margin: 0; color: var(--pf-ink); font: 700 15px/1.25 var(--pf-label); letter-spacing: .04em; text-transform: uppercase; }
+  .manual-job p { margin: 0; color: var(--pf-ink-soft); font-size: 14px; line-height: 1.4; }
+  .manual-job-modes { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 2px; }
+  @media (min-width: 861px) {
+    .manual-jobs { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; }
+  }
+
   /* Inside an entry's sheet. */
   .manual-meaning { color: var(--pf-ink); font-size: 16px; line-height: 1.55; }
   .manual-note { color: var(--pf-ink-soft); font-size: 14px; }
