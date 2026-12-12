@@ -79,3 +79,11 @@ test("the ratchet fails only on numbers that rose", () => {
     { metric: "silentCatches", baseline: 3, now: 4 },
   ]);
 });
+
+test("Merit grants outside the reward door are counted in app code, never in the career module", async () => {
+  const { meritGrants } = await import("../../scripts/check/code-health.mjs");
+  const code = blankNonCode("careerStore.recordMatch(receipt);\nstore.grantRewards({});\ncareerStore.fileResult(receipt);\n// careerStore.recordMatch(x)\n");
+  assert.equal(meritGrants("app/today/new-page.tsx", code), 2);
+  assert.equal(meritGrants("app/career/career.ts", code), 0, "the reward door itself may call the payers");
+  assert.equal(meritGrants("engine/economy/wallet.mjs", code), 0, "the engine is not app code");
+});
