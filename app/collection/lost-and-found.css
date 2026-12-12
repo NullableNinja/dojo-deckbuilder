@@ -37,7 +37,9 @@
 @layer responsive {
   @media (max-width: 600px) {
     .lost-found { padding: 16px 12px 12px; }
-    .lost-found-tray { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .lost-found-tray { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+    .lost-found-back { padding: 4px; font-size: 10px; letter-spacing: .06em; }
+    .lost-found-slot figcaption { font-size: 10px; letter-spacing: .02em; }
   }
   @media (prefers-reduced-motion: reduce) {
     .lost-found-back { transition: none; }

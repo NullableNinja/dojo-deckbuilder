@@ -48,8 +48,8 @@ export function LostAndFound({ state, readOnly }: { state: CareerState; readOnly
       <span className="eyebrow">Lost &amp; Found</span>
       <h3 id="lost-found-title">{tray.owner}'s locker</h3>
       <p>{done
-        ? <>You took one. The rest go back in the locker until tomorrow.</>
-        : <>An opened {seriesName(tray.seriesId)} pack, face down and shuffled. Take one card, sight unseen. It is yours to keep; the rest stay put.</>}</p>
+        ? <>You took one. The rest go back until tomorrow.</>
+        : <>An opened {seriesName(tray.seriesId)} pack, face down and shuffled. Take one, sight unseen.</>}</p>
     </div>
     <div className="lost-found-tray" ref={trayRef} role="group" aria-label={done ? "Today's tray, turned face up" : "Today's tray: pick one card"}>
       {tray.cards.map((card, slot) => {
@@ -57,7 +57,7 @@ export function LostAndFound({ state, readOnly }: { state: CareerState; readOnly
         return done
           ? <figure key={slot} className={`lost-found-slot is-face-up${mine ? " is-mine" : ""}`} tabIndex={mine ? -1 : undefined}>
             <CollectionCardArt cardKey={card} faces={faces} size="sm" />
-            <figcaption>{mine ? <b className="lost-found-stamp">Yours</b> : <span>Left behind</span>}</figcaption>
+            <figcaption>{mine ? <b className="lost-found-stamp">Yours</b> : <span>Left</span>}</figcaption>
           </figure>
           : <button key={slot} type="button" className="lost-found-slot lost-found-back" onClick={() => pick(slot)} aria-label={`Take card ${slot + 1} of ${tray.cards.length}, face down`}>
             <span aria-hidden="true">Inter-office</span>
