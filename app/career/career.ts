@@ -754,7 +754,7 @@ export function createCareerStore({ storage, now = () => new Date(), random = Ma
       return payroll;
     },
     /** File a won Job Board contract's fee, once per contract per day (packs.json earnRules.jobBoard). */
-    recordContract(result: { day: string; contractId: string; tier: string; dispatched?: boolean }): Payroll {
+    recordContract(result: { day: string; contractId: string; tier: string; control?: MatchReceipt["control"] | null; dispatched?: boolean }): Payroll {
       const current = get();
       if (current.status !== "career" || !current.state) return emptyPayroll(current.status === "everything" ? "unlock-everything" : "no-career");
       let payroll = emptyPayroll("no-career");
