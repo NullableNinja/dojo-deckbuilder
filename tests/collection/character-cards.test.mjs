@@ -115,7 +115,7 @@ test("every place a fighter is shown as a card wears the character face, and the
     "app/play/play-setup.tsx": "the Play dossier",
     "app/play/play-setup-parts.tsx": "the Play fighter picker",
     "app/career/personnel-page.tsx": "the Personnel Files, where fighters are browsed (the Card Library holds no fighters)",
-    "app/ladder/ladder-page.tsx": "the Corporate Ladder pick",
+    "app/ladder/ladder-fighter-pick.tsx": "the Corporate Ladder pick",
     "app/learn/fundamentals-page.tsx": "the Fundamentals examiners",
     "app/story/story-card.tsx": "Story Mode's Who fights",
     "app/forge/forge-gold-stars.tsx": "the Forge's fighter upgrade",

@@ -1,0 +1,24 @@
+// The run view's reel slot (app/ladder/ladder-run-view.tsx): where a bout plays out as a reel, either the bout the
+// player just auto-battled from its stop or a bout auto-continue played. The slot owns how a reel is shown; the run
+// view only says which reel is playing and what happens when it closes. Lane 23 (the reel) works here.
+import { BoutReelDialog } from "../mat/bout-reel-dialog";
+import { logBeforeReel } from "../mat/auto-continue";
+import type { AutoContinue } from "../mat/use-auto-continue";
+import type { Reel } from "./ladder-bout";
+import { ChainAfterSwitch, type useChainAfter } from "./ladder-chain-after";
+import { ChainTicker, handFloorNote } from "./ladder-orders-ui";
+import { cardName, currentStop, type FieldRun } from "./ladder-run";
+import { reelFighter, shortName } from "./ladder-fighters";
+
+/** A bout auto-continue played, told as a reel with the chain's ticker under it. */
+export function ChainReel({ run, chain }: { run: FieldRun; chain: AutoContinue }) {
+  const reel = chain.reel;
+  if (!reel) return null;
+  return <BoutReelDialog beats={reel.beats} start={reel.start} place={reel.place} cardName={cardName} fighters={[reelFighter(reel, 0), reelFighter(reel, 1)]} eyebrow={`Auto-continue · ${reel.place}`} finishLabel="Carry on" fastStart closeAfterMs={1400} onClose={chain.reelDone}
+    ticker={<ChainTicker compact entries={logBeforeReel(run.orderLog ?? [])} view={chain.view} handBack={chain.handBack} onStop={chain.stopNow} onHandBack={chain.toggleHandBack} />} />;
+}
+
+/** The bout the player auto-battled from its stop, told as a reel, with the switch that carries on into auto-continue. */
+export function BoutReel({ run, reel, place, chain, after, onClose }: { run: FieldRun; reel: Reel; place: string; chain: AutoContinue; after: ReturnType<typeof useChainAfter>; onClose: () => void }) {
+  return <><p className="field-flavor">The bout is under way…</p><BoutReelDialog beats={reel.beats} start={reel.start} place={place || reel.place} cardName={cardName} fighters={[reelFighter(reel, 0), reelFighter(reel, 1)]} onClose={onClose} finishLabel={after.on ? "Carry on" : undefined} closeAfterMs={after.on ? 1400 : undefined} ticker={<ChainAfterSwitch on={after.on} onToggle={after.toggle} closed={chain.handFloor < (currentStop(after.run() ?? run)?.floor ?? 0) + 1 ? handFloorNote(shortName(run.fighterId), chain.handFloor) : null} />} /></>;
+}
