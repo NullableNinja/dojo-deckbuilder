@@ -44,4 +44,7 @@ test("the Stop bar is pinned outside the dock and the sheets, shown whenever Aut
   const css = readFileSync("app/story/story.css", "utf8");
   assert.match(css, /\.saga-stopbar \{ position: fixed;/);
   assert.match(css, /\.saga-stopbar-button \{[^}]*min-height: 48px/);
+  // The bar never covers the board's top stats row: while it shows, the screen reserves its height.
+  assert.match(bar, /<span className="saga-stopbar-space" hidden \/>\{hostInto\(host,/, "a marker stays in the screen even when the bar portals into a dialog");
+  assert.match(css, /\.saga-page\.is-board \.saga-screen:has\(> \.saga-stopbar-space\) \{ --saga-stopbar-reserve: 63px; padding-top: var\(--saga-stopbar-reserve\); \}/);
 });
