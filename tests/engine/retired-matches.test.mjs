@@ -17,6 +17,7 @@ import { incidentReport } from "../../app/replay/incident-report.ts";
 import { senseiReview } from "../../app/learn/sensei-review.ts";
 import { finishUnattended } from "../../app/mat/auto-runner.ts";
 import { setSaveBackend } from "../../app/platform/save-store.ts";
+import { tableMatSource } from "../helpers/mat-source.mjs";
 
 EngineSession.cardPoolSource = () => null;
 EngineSession.careerSource = () => false;
@@ -184,7 +185,7 @@ test("the mat's Dossier shows each Market card's own Second Printing program, ne
   const session = new EngineSession(setupIn("second-printing"));
   assert.equal(sessionProgramEntry(session.game, { catalogId: FIGHTERS[0], name: "fighter" }), undefined);
   // The mat hands the Dossier this entry, with the Library's source and revision lines.
-  const mat = readFileSync(new URL("../../app/mat/match-table.tsx", import.meta.url), "utf8");
+  const mat = tableMatSource();
   assert.match(mat, /sessionProgramEntry\(game as unknown as ProgramSource, inspected\)/);
   assert.match(mat, /\{ effectEntry: inspectedEntry, effectRevision: PROGRAM_REVISION, effectSource: PROGRAM_SOURCE \}/);
   assert.match(mat, /\{\.\.\.inspectedProgram\} saved=\{false\} positionLabel="Quick Duel card"/);

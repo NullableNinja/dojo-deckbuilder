@@ -8,6 +8,7 @@ import test from "node:test";
 import { draftEntries, FACTS, fillFacts, manualEntry, MANUAL_ENTRIES, MANUAL_TABS, matchPayRows, searchManual, tabEntries, tabTopics } from "../../app/learn/field-manual.ts";
 import { parseRoute, serializeRoute } from "../../app/shell/routing.ts";
 import { PLACES } from "../../app/shell/site-navigation.ts";
+import { phoneMatFiles, tableMatFiles } from "../helpers/mat-source.mjs";
 
 const readJson = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"));
 const manual = readJson("../../content/field-manual.json");
@@ -174,6 +175,6 @@ test("term slips sit where the plan puts them, never on the mat", () => {
     assert.match(read(file), new RegExp(`<Term id="${id}">`), `${file} carries the ${id} slip`);
     assert.ok(manualEntry(id), `${id} is an entry`);
   }
-  for (const file of ["app/mat/phone-mat.tsx", "app/mat/match-table.tsx", "app/mat/mat-parts.tsx"]) assert.doesNotMatch(read(file), /<Term /, `${file}: no slips on the mat`);
+  for (const file of [...phoneMatFiles(), ...tableMatFiles()].map((name) => `app/mat/${name}`)) assert.doesNotMatch(read(file), /<Term /, `${file}: no slips on the mat`);
   assert.match(read("app/home/bulletin-board.tsx"), /No <Term id="tempo-advantage">Tempo<\/Term> \(going first still happens/);
 });

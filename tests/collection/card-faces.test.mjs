@@ -12,6 +12,7 @@ import { WHY_NOT_KINDS } from "../../engine/why-not.mjs";
 import { CARD_FACES, CARD_PRINTS, faceIdOf, faceRequirement, faceUnlocked, migrateFaceRecord, parseFaceRecord, printOf, wornFace } from "../../app/cards/card-style-rules.ts";
 import { recordSpec } from "../../app/platform/save-manifest.ts";
 import { softBreak } from "../../app/cards/card-name-breaks.ts";
+import { tableMatSource, phoneMatSource } from "../helpers/mat-source.mjs";
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
 const cards = JSON.parse(read("content/editions/second-printing/cards.json")).cards;
@@ -250,7 +251,7 @@ test("in a fan the badge word sits inside the strip, and the spine word never ru
   assert.match(pip, /\.pf-fan \.pf-face:has\(\.sf-word\) \.sf-spine > span \{ display: none; \}/, "a numbered card's word names the type");
   assert.match(pip, /\.sf-spine \{ place-items: start center; \}/, "the spine word starts under the badge");
   assert.match(read("app/cards/card-face-two-faces.css"), /\.pf-fan \.tf-spine:has\(\.tf-label\) \.tf-word \{ display: none; \}/, "Two Faces does the same");
-  assert.match(read("app/mat/phone-mat.tsx"), /className="pm-fan pf-fan"/, "the phone hand is a fan");
+  assert.match(phoneMatSource(), /className="pm-fan pf-fan"/, "the phone hand is a fan");
 });
 
 test("a pip card in the Market wears its price at the foot, so the name keeps the head", () => {
@@ -264,7 +265,7 @@ test("faces without a badge keep the hand's index chip; the fan fades as one she
   const hand = read("app/mat/phone-hand-card.tsx");
   assert.match(hand, /export function useBadgedFace[\s\S]*?hasDigitalFace\(card\) && face !== "case-file"/);
   assert.match(hand, /const mark = badged \? null : rasterIndex\(card\);/);
-  assert.match(read("app/mat/match-table.tsx"), /const badged = useBadgedFace\(card\);/, "the table hand keeps the file tab for Case File");
+  assert.match(tableMatSource(), /const badged = useBadgedFace\(card\);/, "the table hand keeps the file tab for Case File");
   const mat = read("app/mat/phone-mat.css");
   assert.match(mat, /\.phone-mat\.has-stand \.pm-fan \{ opacity: \.62; \}/);
   assert.doesNotMatch(mat, /\.phone-mat\.has-stand \.pm-slot \{ opacity/, "slots no longer fade one by one");

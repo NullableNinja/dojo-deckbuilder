@@ -14,6 +14,7 @@ import { createSecondPrintingData as createRewrittenData, SecondPrintingGame, CA
 const createSecondPrintingData = (base, pack) => createRewrittenData(base, pack, { starters: CANONICAL_STARTERS });
 import { comboLearningRules, strikeMomentum } from "../../engine/combos/learned-combos.mjs";
 import { difficultyPolicy } from "../../engine/bots/difficulty.mjs";
+import { tableMatSource, phoneMatSource } from "../helpers/mat-source.mjs";
 
 const read = (file) => JSON.parse(readFileSync(new URL(`../../content/editions/second-printing/${file}`, import.meta.url), "utf8"));
 const rules = read("learned-combos.json");
@@ -348,8 +349,8 @@ test("Ascend has no Combo step: Combos come by Belt draft and Breakthrough; the 
   }
 
   const source = (file) => readFileSync(new URL(`../../app/${file}`, import.meta.url), "utf8");
-  const table = source("mat/match-table.tsx");
-  const phone = source("mat/phone-mat.tsx");
+  const table = tableMatSource();
+  const phone = phoneMatSource();
   for (const [name, text] of [["table", table], ["phone", phone]]) {
     assert.doesNotMatch(text, /ComboStation|combo-station|"learn-combo"|"decline-combo"|comboOffered|offersCombosAtAscend/, `the ${name} mat has no Combo station`);
     assert.doesNotMatch(text, /view === "combo"|desk\("combo"\)/, `the ${name} mat's Ascend desk has no Combo step`);
@@ -402,7 +403,7 @@ test("The Momentum meter keeps out of the life bar's way on both mats", () => {
   assert.doesNotMatch(meter, /<(div|i|em)[\s>]/, "the meter is drawn without div, i or em elements");
   assert.match(source("mat/mat-momentum.css"), /\.battle-hud-fighter > \.mat-momentum \{[^}]*grid-row: 4/, "it is the score bar's own last row");
   // The phone strip's stats row clips (overflow hidden, no wrap): the meter is its own line, so statuses keep their room.
-  const strip = source("mat/phone-mat.tsx");
+  const strip = phoneMatSource();
   const row = strip.slice(strip.indexOf('<div className="pm-hud-row">'), strip.indexOf("</div>", strip.indexOf('<div className="pm-hud-row">')));
   assert.doesNotMatch(row, /MomentumMeter/);
   assert.match(strip, /<MomentumMeter game=\{game\} seat=\{seat\} compact \/>/);

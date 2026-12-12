@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { finishedBout, finishedBoutOf, finishedSeats, noteFinishedBout, readFinishedBouts } from "../../app/result/finished-bouts.ts";
 import { EngineSession } from "../../app/mat/engine-session.ts";
 import { clashData } from "../../app/mat/clash-engine.ts";
+import { tableMatSource } from "../helpers/mat-source.mjs";
 
 const memory = () => { const data = new Map(); return { getItem: (k) => data.get(k) ?? null, setItem: (k, v) => data.set(k, String(v)) }; };
 
@@ -44,7 +45,7 @@ test("a special match is noteable the moment it ends, before any result panel, a
 test("the mat notes a special match's result as it ends, not under the result panel that opens after the K.O. beat", async () => {
   const { readFileSync } = await import("node:fs");
   const read = (file) => readFileSync(new URL(`../../app/${file}`, import.meta.url), "utf8");
-  const mat = read("mat/match-table.tsx");
+  const mat = tableMatSource();
   // The mat files the whole match (app/result/match-filing.ts, which notes the bout) in the effect that runs when the match has
   // a winner, the same moment the duel's save is cleared (docs/auto-battle-plan.md §3.7).
   assert.match(mat, /if \(!finished \|\| friendly\) return;\s*setFiled\(fileFinishedMatch\(session, matFilingDeps\(\), \{ pays: !resultless \}\)\);\s*\}, \[finished\]\)/,

@@ -3,6 +3,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { tableMatSource, phoneMatSource } from "../helpers/mat-source.mjs";
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
 
@@ -231,7 +232,7 @@ test("mobile audit batch 11: the tour holds the page between steps, the FFA ring
   const overlay = read("app/learn/tour/spotlight-overlay.tsx");
   assert.match(overlay, /if \(host && view\.status === "running" && hold && props\.shield\) return createPortal\(<TourShield \/>, host\);/, "a hit between steps cannot be skipped past (mat-8)");
   assert.match(overlay, /useEffect\(\(\) => \(ref\.current \? inertAround\(\[ref\.current\]\) : undefined\), \[\]\);/, "taps and keys both wait");
-  assert.match(read("app/mat/match-table.tsx"), /shield=\{Boolean\(vfx\) && !facingOff && !packOpen && !sceneReveal && !over\}/, "only a hit playing out is shielded, never a moment the player answers");
+  assert.match(tableMatSource(), /shield=\{Boolean\(vfx\) && !facingOff && !packOpen && !sceneReveal && !over\}/, "only a hit playing out is shielded, never a moment the player answers");
   const mat = read("app/mat/phone-mat.css");
   assert.match(mat, /\.phone-mat \.pm-ring \{ overflow-x: auto; overflow-y: hidden;/, "the ring never clips a seat (modes-1)");
   assert.match(mat, /"top top" "briefing ring" "them hand"/, "sideways the ring keeps a row (modes-2)");
@@ -244,7 +245,7 @@ test("mobile audit batch 11: the tour holds the page between steps, the FFA ring
 test("mobile audit batch 12: coach call fits, Boss named, slimmer landscape bars, one clear button, Top steps aside", () => {
   assert.match(read("app/today/quarterly-review.css"), /\.bout-reel:has\(\.qr-call\) \.reel-standee img \{ height: clamp\(80px, 13vh, 120px\); \}/, "the three plans fit a short phone (ladder-5)");
   assert.match(read("app/today/quarterly-review.css"), /@media \(max-height: 500px\) and \(orientation: landscape\) \{\n  \.qr-call-plans \{ grid-template-columns: repeat\(3, minmax\(0, 1fr\)\); \}/, "sideways, the plans sit side by side");
-  assert.match(read("app/mat/phone-mat.tsx"), /const seatLabel = seat\.isBoss \? bossTitle\(game\) : name === title \? kicker : name;/, "the Boss's strip names the Boss (modes-13)");
+  assert.match(phoneMatSource(), /const seatLabel = seat\.isBoss \? bossTitle\(game\) : name === title \? kicker : name;/, "the Boss's strip names the Boss (modes-13)");
   assert.match(read("app/play/play-stepper.css"), /body \.play-ready \{ padding-block: 4px; gap: 10px; \}/, "a slim ready bar sideways (mat-6)");
   assert.match(read("app/ui/globals.css"), /\.search-box input\[type="search"\]::-webkit-search-cancel-button \{ -webkit-appearance: none; appearance: none; \}/, "one clear button (reference-10)");
   assert.match(read("app/ui/globals.css"), /:root\[data-app-route="jobs"\] \.back-to-top \{ display: none; \}/, "Top stays off the Job Board's buttons (ladder-7)");
@@ -259,7 +260,7 @@ test("mobile audit batch 13: polish (labels, brass, hover, sheets, tour ring, bu
   assert.match(read("app/cards/printing-page.css"), /@media \(hover: hover\) \{ \.sp-tile:hover/, "no sticky hover lift on touch (collection-14)");
   assert.match(read("app/forge/forge-pose-sheet.tsx"), /if \(at > 0\) cell\?\.scrollIntoView\(\{ block: "nearest" \}\);/, "the pose sheet opens with its close button in view (collection-16)");
   assert.match(read("app/mat/ffa-ring.css"), /\.hud-target \{[^}]*min-height: 44px;/, "tablet target chips are 44px (modes-14)");
-  assert.match(read("app/mat/match-table.tsx"), /usePreloadInspector\(\);/, "the inspector chunk loads while the mat is idle (mat-14)");
+  assert.match(tableMatSource(), /usePreloadInspector\(\);/, "the inspector chunk loads while the mat is idle (mat-14)");
   assert.match(read("app/learn/tour/spotlight-geometry.ts"), /export function clampBox\(/, "tour rings stay on screen (shell-11)");
   assert.match(read("app/home/bulletin-board.tsx"), /<BulletinSteps cork=\{cork\} \/>/, "the Bulletin says where you are and steps with buttons (shell-9)");
   for (const file of ["app/collection/collection-page.css", "app/collection/pack-counter.css"]) assert.doesNotMatch(read(file), /font(-size)?:[^;]*\b(9|10|11)px/, `${file}: 12px floor (collection-12)`);
