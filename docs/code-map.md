@@ -7,7 +7,7 @@ rename script; keep it current by hand when a folder is added.
 |---|---|
 | Home, Bulletin | `app/home/` |
 | Story (the Saga, Arc Ledger, Backstory) | `app/story/, engine/story/` |
-| Corporate Ladder | `app/ladder/, engine/run/ (engine/ladder/ after the run-layer lane)` |
+| Corporate Ladder | `app/ladder/ (pages and thin adapters), engine/ladder/ (run rules, Standing Orders), engine/run/ (the shared run layer)` |
 | Today: Daily Bout, Job Board, Quarterly Review | `app/today/` |
 | Play setup, Quick Duel / Tag Team / Free-for-All / Boss Blitz, Fight a Friend, Cases, house rules | `app/play/` |
 | The mat (every mode's table), Auto, Take over, bout reel | `app/mat/, src/mat-*.ts` |
