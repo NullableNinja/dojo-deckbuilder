@@ -5,9 +5,10 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { draftEntries, FACTS, fillFacts, manualEntry, MANUAL_ENTRIES, MANUAL_TABS, matchPayRows, searchManual, tabEntries, tabTopics } from "../../app/learn/field-manual.ts";
+import { draftEntries, FACTS, fillFacts, manualEntry, MANUAL_ENTRIES, MANUAL_TABS, MODE_JOBS, matchPayRows, searchManual, tabEntries, tabTopics } from "../../app/learn/field-manual.ts";
 import { parseRoute, serializeRoute } from "../../app/shell/routing.ts";
 import { PLACES } from "../../app/shell/site-navigation.ts";
+import { phoneMatFiles, tableMatFiles } from "../helpers/mat-source.mjs";
 
 const readJson = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"));
 const manual = readJson("../../content/field-manual.json");
@@ -174,6 +175,24 @@ test("term slips sit where the plan puts them, never on the mat", () => {
     assert.match(read(file), new RegExp(`<Term id="${id}">`), `${file} carries the ${id} slip`);
     assert.ok(manualEntry(id), `${id} is an entry`);
   }
-  for (const file of ["app/mat/phone-mat.tsx", "app/mat/match-table.tsx", "app/mat/mat-parts.tsx"]) assert.doesNotMatch(read(file), /<Term /, `${file}: no slips on the mat`);
+  for (const file of [...phoneMatFiles(), ...tableMatFiles()].map((name) => `app/mat/${name}`)) assert.doesNotMatch(read(file), /<Term /, `${file}: no slips on the mat`);
   assert.match(read("app/home/bulletin-board.tsx"), /No <Term id="tempo-advantage">Tempo<\/Term> \(going first still happens/);
+});
+
+test("the Modes tab opens on the four jobs, in the owner's words, each naming modes the tab lists", () => {
+  assert.deepEqual(MODE_JOBS.map((job) => job.label), ["Live their story", "Climb with your own fighter", "Today", "Learn"]);
+  for (const job of MODE_JOBS) {
+    assert.ok(job.line && job.entries.length, `${job.id} has a line and modes`);
+    for (const entry of job.entries) assert.equal(entry.tab, "modes", `${job.id}: ${entry.id} is on the Modes tab`);
+  }
+  assert.deepEqual(MODE_JOBS.find((job) => job.id === "story").entries.map((entry) => entry.mode), ["story-mode"]);
+  assert.deepEqual(MODE_JOBS.find((job) => job.id === "ladder").entries.map((entry) => entry.mode), ["corporate-ladder"]);
+});
+
+test("each job's modes pitch themselves in one sentence that leads with the job", () => {
+  const pitch = (id) => modes.modes.find((mode) => mode.id === id).pitch;
+  assert.match(pitch("story-mode"), /^Live their story: /);
+  assert.match(pitch("corporate-ladder"), /^Climb with your own fighter: /);
+  for (const id of ["daily-bout", "job-board", "quarterly-review", "fundamentals", "kata"]) assert.ok(pitch(id), id);
+  for (const mode of modes.modes) assert.ok(!/[.!?]\s/.test(mode.pitch.slice(0, -1)) && /\.$/.test(mode.pitch), `${mode.id}: one sentence`);
 });

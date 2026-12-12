@@ -3,7 +3,7 @@
 // Written only when the player changes it, never on load. Validated on every read (app/platform/avatar-picture.ts).
 import { useSyncExternalStore } from "react";
 import { BUILT_IN, parsePicture, type AvatarPicture } from "./avatar-picture.ts";
-import { onSaveChange, saveKey } from "./save-store.ts";
+import { onSaveChange, saveKey, showLive } from "./save-store.ts";
 import { defineRecord } from "./save-record.ts";
 
 export const PICTURE_RECORD = "paper-fu-picture-v1";
@@ -36,6 +36,6 @@ export const pictureStore = {
 };
 
 // A cloud merge or a restore can change the record under us: read it again.
-if (typeof window !== "undefined") onSaveChange(({ name }) => { if (name === PICTURE_RECORD) { current = null; announce(); } });
+if (typeof window !== "undefined") { onSaveChange(({ name }) => { if (name === PICTURE_RECORD) { current = null; announce(); } }); showLive(PICTURE_RECORD); }
 
 export const usePicture = () => useSyncExternalStore(pictureStore.subscribe, pictureStore.get, pictureStore.get);

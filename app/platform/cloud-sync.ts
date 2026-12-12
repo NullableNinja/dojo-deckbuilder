@@ -14,10 +14,11 @@
 //   - Writes say which revision they last saw; if another device wrote in between, download, merge and try again.
 //   - Before anything is sent, the save is checked against the database's own rules (app/platform/cloud-save-rules.ts). A
 //     record whose name the database refuses stays on the device instead of blocking the whole save.
-import { CAREER_KEY, careerRecordText, crc32, economy, parseStoredRecord } from "../career/career.ts";
+import { CAREER_KEY, canonicalCareer, careerRecordText, crc32, economy, parseStoredRecord } from "../career/career.ts";
 import { CAREER_SCHEMA } from "../../engine/economy/collection.mjs";
 import { isHeavy, isSynced, recordName, recordSpec } from "./save-manifest.ts";
 import { stampOf, type SaveStamps } from "./save-store.ts";
+import { softFailure } from "./soft-failure.ts";
 import { CLOUD_RECORD_NAME, CLOUD_SAVE_MAX_BYTES, cloudSaveProblem } from "./cloud-save-rules.ts";
 
 export type CloudSave = { format: "paper-fu-profile"; version: 1; savedAt: string; keys: Record<string, string>; stamps: SaveStamps };
@@ -120,17 +121,45 @@ export function mergeSaves(local: CloudSave, remote: CloudSave | null, now = new
   return { format: "paper-fu-profile", version: 1, savedAt: now.toISOString(), keys, stamps };
 }
 
-/** Records the device must write to hold the merged save (only the ones this build syncs). */
-function recordsToApply(local: Record<string, string>, merged: CloudSave): Record<string, string> {
-  return Object.fromEntries(Object.entries(merged.keys).filter(([name, value]) => travelsToCloud(name) && local[name] !== value));
+/** A value's JSON with every object's keys in order, so two careers holding the same progress read the same. */
+const orderedJson = (value: unknown): string => JSON.stringify(value, (_key, entry: unknown) => (
+  entry && typeof entry === "object" && !Array.isArray(entry) ? Object.fromEntries(Object.entries(entry).sort(([left], [right]) => left.localeCompare(right))) : entry));
+
+/**
+ * What a career record holds, whatever form it was written in: its canonical career (every default filled, the key
+ * order ignored). A newer build's or an unreadable record is its own text.
+ */
+function careerContent(text: string | undefined, ledgerSource?: string): string | undefined {
+  if (text === undefined || isNewerCareer(text)) return text;
+  const state = parseStoredRecord(text);
+  if (!state) return text;
+  try { return orderedJson(canonicalCareer(state, ledgerSource)); } catch (error) { softFailure("career-content", error); return text; }
+}
+
+/** Two career records holding the same progress, however each is spelled (defaults filled in, keys in another order). */
+export const sameCareer = (left: string | undefined, right: string | undefined, ledgerSource?: string) => sameRecord(CAREER, left, right, ledgerSource);
+
+/** Two copies of a record hold the same progress: the career by its content, any other record by its text. */
+export function sameRecord(name: string, left: string | undefined, right: string | undefined, ledgerSource?: string): boolean {
+  if (left === right) return true;
+  return name === CAREER && careerContent(left, ledgerSource) === careerContent(right, ledgerSource);
+}
+
+/**
+ * Records the device must write to hold the merged save (only the ones this build syncs). A record that holds what the
+ * device already has is left alone: only progress that really came from the cloud is written and reported.
+ */
+function recordsToApply(local: Record<string, string>, merged: CloudSave, ledgerSource?: string): Record<string, string> {
+  return Object.fromEntries(Object.entries(merged.keys).filter(([name, value]) => travelsToCloud(name) && !sameRecord(name, local[name], value, ledgerSource)));
 }
 
 /** A thrown failure in the sync's words: the service saying the player is signed out, or else no connection. */
 const thrownFailure = (error: unknown): StoreFailure => ((error as { kind?: unknown } | null)?.kind === "signed-out" ? "signed-out" : "offline");
 
-const sameRecords = (left: CloudSave, right: CloudSave) => {
+/** The merged save holds nothing the cloud lacks: no upload (a career in another form is not new progress). */
+const sameRecords = (left: CloudSave, right: CloudSave, ledgerSource?: string) => {
   const names = Object.keys(left.keys);
-  return names.length === Object.keys(right.keys).length && names.every((name) => left.keys[name] === right.keys[name]);
+  return names.length === Object.keys(right.keys).length && names.every((name) => sameRecord(name, left.keys[name], right.keys[name], ledgerSource));
 };
 
 export type SyncResult =
@@ -156,13 +185,14 @@ export async function syncOnce(backend: CloudBackend, device: SyncDevice, { atte
     const remoteSave = remote && isCloudSave(remote.save) ? remote.save : null;
     const { records, stamps } = device.read();
     if (isNewerCareer(records[CAREER]) || isNewerCareer(remoteSave?.keys[CAREER])) return { status: "outdated", applied: [...applied] };
-    const merged = mergeSaves(cloudSaveOf(records, stamps, now()), remoteSave, now(), device.ledgerSource?.());
-    const changes = recordsToApply(records, merged);
+    const ledgerSource = device.ledgerSource?.();
+    const merged = mergeSaves(cloudSaveOf(records, stamps, now()), remoteSave, now(), ledgerSource);
+    const changes = recordsToApply(records, merged, ledgerSource);
     if (Object.keys(changes).length) {
       device.apply(changes, merged.stamps);
       for (const name of Object.keys(changes)) applied.add(name);
     }
-    if (remote && remoteSave && sameRecords(merged, remoteSave)) return { status: "up-to-date", revision: remote.revision, applied: [...applied] };
+    if (remote && remoteSave && sameRecords(merged, remoteSave, ledgerSource)) return { status: "up-to-date", revision: remote.revision, applied: [...applied] };
     // Pre-flight: never send a save the database would refuse; say which rule it breaks instead.
     const problem = cloudSaveProblem(merged);
     if (problem) return { status: problem.rule === "size" ? "too-large" : "refused", applied: [...applied], problem: problem.words };

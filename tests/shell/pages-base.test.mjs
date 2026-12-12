@@ -24,3 +24,10 @@ test("the page, manifest and service worker name no repository path of their own
   const page = read("index.html").split("\n").filter((line) => !line.includes('localStorage.getItem("dojo-deckbuilder-v2:'));
   assert.ok(!page.some((line) => line.includes("-v2")), "only the pre-move theme record is read under the old name");
 });
+
+test("the shell check serves the build at the same base, so it passes with GITHUB_REPOSITORY set", () => {
+  const check = read("scripts/check/shell-check.mjs");
+  assert.match(check, /import \{ pagesBase \} from "\.\.\/lib\/pages-base\.mjs";/);
+  assert.match(check, /base: `http:\/\/localhost:\$\{port\}\$\{pagesBase\(\)\}`/);
+  assert.doesNotMatch(check, /localhost:\$\{port\}\/dojo-deckbuilder\//, "no hard-coded repository path");
+});

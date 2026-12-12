@@ -1,13 +1,13 @@
 // "Today" on Home (owner, Dec 5): what is still open today, so a returning player knows where to go. Story Mode
 // (always on offer: the run to continue, else the chapter picker), the Job
-// Board's contracts and crews, the Quarterly Review's attempts, the Daily Bout (owner, Dec 7: one quiet row, its number
+// Board's contracts, the Quarterly Review's attempts, the Daily Bout (owner, Dec 7: one quiet row, its number
 // and streak, never a to-do) and the Corporate Ladder. Reads the local stores only (Story Mode's small status record,
 // small status reader, never its data); every row links to its page.
-import { dailyNumber, streaks, utcDay } from "./daily-bout";
+import { dailyNumber, streaks } from "./daily-bout";
+import { localDayNumber } from "./local-day";
 import { readDailyRecord } from "./daily-store";
 import { fieldTestStatus } from "../ladder/ladder-status";
 import { boardFor, completedOn } from "./job-board";
-import { backIn, dispatchesOf } from "./job-dispatch";
 import { attemptsLeft, readReview, REVIEW } from "./quarterly-review";
 import { navigate } from "../shell/routing";
 import { sagaRunLine, sagaStatus } from "../story/story-status";
@@ -29,7 +29,7 @@ function storyModeRow(): Row {
 
 /** The Daily Bout, quietly: today's number, filed or not, and a streak once there is one worth naming. */
 function dailyRow(now: number): Row {
-  const today = utcDay(now);
+  const today = localDayNumber(now);
   const record = readDailyRecord();
   const filed = Boolean(record.results[today]);
   const streak = streaks(record, today).played;
@@ -41,14 +41,11 @@ function rows(now = Date.now()): Row[] {
   const board = boardFor(undefined, currentWorldFlags());
   const done = completedOn();
   const open = board.filter((contract) => !done.has(contract.id)).length;
-  const crews = dispatchesOf().filter((dispatch) => !dispatch.collected);
-  const back = crews.filter((dispatch) => Date.parse(dispatch.readyAt) <= now).length;
-  const out = crews.filter((dispatch) => Date.parse(dispatch.readyAt) > now).sort((a, b) => a.readyAt.localeCompare(b.readyAt));
   const left = attemptsLeft(readReview());
   const ladder = fieldTestStatus().active;
   return [
     storyModeRow(),
-    { id: "jobs", label: "Job Board", detail: back ? `${back} crew${back === 1 ? " is" : "s are"} back with a report` : open ? `${open} of ${board.length} contracts open${out.length ? ` · a crew is ${backIn(out[0].readyAt, now)}` : ""}` : "Every contract done today", done: !open && !back, go: () => navigate({ page: "jobs" }) },
+    { id: "jobs", label: "Job Board", detail: open ? `${open} of ${board.length} contracts open` : "Every contract done today", done: !open, go: () => navigate({ page: "jobs" }) },
     { id: "weekly", label: REVIEW.title, detail: left ? `${left} of ${REVIEW.attemptsPerDay} attempts left today` : "No attempts left today", done: !left, go: () => navigate({ page: "review" }) },
     dailyRow(now),
     ladder

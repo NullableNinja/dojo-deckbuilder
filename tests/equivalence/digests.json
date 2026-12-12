@@ -424,7 +424,7 @@
             "job-board": {
               "eligible": true,
               "merit": 110,
-              "payrollHash": "5d3358e428abb624"
+              "payrollHash": "0efb1e9d065d9bd8"
             },
             "ladder-run": {
               "eligible": true,
@@ -516,7 +516,7 @@
             "job-board": {
               "eligible": true,
               "merit": 110,
-              "payrollHash": "44117f709e473a60"
+              "payrollHash": "695061d40d625461"
             },
             "ladder-run": {
               "eligible": true,
@@ -608,7 +608,7 @@
             "job-board": {
               "eligible": true,
               "merit": 110,
-              "payrollHash": "6aee556905433ee0"
+              "payrollHash": "0f804058c4fec59c"
             },
             "ladder-run": {
               "eligible": true,
@@ -700,7 +700,7 @@
             "job-board": {
               "eligible": true,
               "merit": 110,
-              "payrollHash": "4990dec012b2b571"
+              "payrollHash": "1265605f2b18cc93"
             },
             "ladder-run": {
               "eligible": true,
@@ -792,7 +792,7 @@
             "job-board": {
               "eligible": true,
               "merit": 110,
-              "payrollHash": "a9fee7f00cc7d73e"
+              "payrollHash": "9c5f46df280e1a2a"
             },
             "ladder-run": {
               "eligible": true,
@@ -884,7 +884,7 @@
             "job-board": {
               "eligible": true,
               "merit": 110,
-              "payrollHash": "008334c5ecc02b0e"
+              "payrollHash": "00138138ec9f1446"
             },
             "ladder-run": {
               "eligible": true,
@@ -1295,170 +1295,6 @@
         }
       },
       "description": "a forged design's sparring report, three pairs, on both printings"
-    },
-    "job-board-dispatch": {
-      "cases": {
-        "job-21": {
-          "contractId": "job-21",
-          "crew": [
-            "DDB-CHR-CORE-020",
-            "DDB-CHR-CORE-021"
-          ],
-          "decisionHash": "4ec89439552e4f95",
-          "decisions": 441,
-          "eligible": true,
-          "finalHp": [
-            12,
-            0
-          ],
-          "merit": 20,
-          "opponents": [
-            "DDB-CHR-CORE-007",
-            "DDB-CHR-CORE-001",
-            "DDB-CHR-CORE-014"
-          ],
-          "payrollHash": "ae4262740c957383",
-          "reason": "last-fighter-standing",
-          "receiptHash": "a0dfcdabd0a9adf3",
-          "rounds": 14,
-          "stubs": 0,
-          "synergy": {
-            "focus": 1,
-            "friends": [
-              {
-                "a": "DDB-CHR-CORE-020",
-                "b": "DDB-CHR-CORE-021",
-                "type": "ally"
-              }
-            ],
-            "hpPenalty": 0,
-            "rivals": []
-          },
-          "team": [
-            "DDB-CHR-CORE-020",
-            "DDB-CHR-CORE-021",
-            "DDB-CHR-CORE-040"
-          ],
-          "tickets": 0,
-          "winner": 0,
-          "won": true
-        },
-        "job-31": {
-          "contractId": "job-31",
-          "crew": [
-            "DDB-CHR-CORE-020",
-            "DDB-CHR-CORE-021",
-            "DDB-CHR-CORE-022"
-          ],
-          "decisionHash": "086894bc668f66bb",
-          "decisions": 276,
-          "eligible": true,
-          "finalHp": [
-            21,
-            0
-          ],
-          "merit": 20,
-          "opponents": [
-            "DDB-CHR-CORE-012",
-            "DDB-CHR-CORE-007",
-            "DDB-CHR-CORE-024"
-          ],
-          "payrollHash": "ae4262740c957383",
-          "reason": "last-fighter-standing",
-          "receiptHash": "276124b5e40e9bf3",
-          "rounds": 9,
-          "stubs": 0,
-          "synergy": {
-            "focus": 1,
-            "friends": [
-              {
-                "a": "DDB-CHR-CORE-020",
-                "b": "DDB-CHR-CORE-021",
-                "type": "ally"
-              }
-            ],
-            "hpPenalty": 0,
-            "rivals": []
-          },
-          "team": [
-            "DDB-CHR-CORE-020",
-            "DDB-CHR-CORE-021",
-            "DDB-CHR-CORE-022"
-          ],
-          "tickets": 0,
-          "winner": 0,
-          "won": true
-        },
-        "job-34": {
-          "contractId": "job-34",
-          "crew": [
-            "DDB-CHR-CORE-020"
-          ],
-          "decisionHash": "f9d4d11182d36f33",
-          "decisions": 111,
-          "eligible": true,
-          "finalHp": [
-            13,
-            0
-          ],
-          "merit": 20,
-          "opponents": [
-            "DDB-CHR-CORE-021"
-          ],
-          "payrollHash": "ae4262740c957383",
-          "reason": "knockout",
-          "receiptHash": "0f2f96e44f77195d",
-          "rounds": 4,
-          "stubs": 0,
-          "synergy": {
-            "focus": 0,
-            "friends": [],
-            "hpPenalty": 0,
-            "rivals": []
-          },
-          "team": [
-            "DDB-CHR-CORE-020"
-          ],
-          "tickets": 0,
-          "winner": 0,
-          "won": true
-        },
-        "job-35": {
-          "contractId": "job-35",
-          "crew": [
-            "DDB-CHR-CORE-020"
-          ],
-          "decisionHash": "0d0dfff25cd376cf",
-          "decisions": 198,
-          "eligible": true,
-          "finalHp": [
-            17,
-            0
-          ],
-          "merit": 20,
-          "opponents": [
-            "DDB-CHR-CORE-038"
-          ],
-          "payrollHash": "ae4262740c957383",
-          "reason": "knockout",
-          "receiptHash": "1323d69d7bd5c7b6",
-          "rounds": 6,
-          "stubs": 0,
-          "synergy": {
-            "focus": 0,
-            "friends": [],
-            "hpPenalty": 0,
-            "rivals": []
-          },
-          "team": [
-            "DDB-CHR-CORE-020"
-          ],
-          "tickets": 0,
-          "winner": 0,
-          "won": true
-        }
-      },
-      "description": "every contract on 2026-12-11's board dispatched and paid when won"
     },
     "ladder-auto-styles": {
       "cases": {
@@ -1919,8 +1755,8 @@
     "save-round-trip": {
       "cases": {
         "full": {
-          "bundleHash": "d8fd26c89c85fdff",
-          "landedHash": "9d4d04957d1f6a58",
+          "bundleHash": "dcd0f8e34e648351",
+          "landedHash": "a44fc5d6ce7ce54f",
           "landedKeys": [
             "paper-fu:auto-finished-v1",
             "paper-fu:auto-speed",
@@ -1962,6 +1798,7 @@
             "paper-fu:paper-fu-fundamentals-v1",
             "paper-fu:paper-fu-highlight-binder-v1",
             "paper-fu:paper-fu-job-board-v1",
+            "paper-fu:paper-fu-job-board-v1-backup",
             "paper-fu:paper-fu-kata-v1",
             "paper-fu:paper-fu-ladder-orders-v1",
             "paper-fu:paper-fu-living-dojo-v1",
@@ -1987,7 +1824,7 @@
             "paper-fu:save-stamps",
             "paper-fu:signin-reminder-v1"
           ],
-          "records": 63,
+          "records": 64,
           "transferIsLossless": true
         },
         "light": {

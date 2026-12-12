@@ -121,6 +121,8 @@ export const SAVE_RECORDS: readonly SaveRecordSpec[] = [
   ...local("device", ["auto-finished-v1", "filed-matches-v1"], { heavy: true, player: true }),
   // The career as it was before the one-collection migration (cut-over M11): kept once, in the save file, to restore by hand.
   ...local("device", ["paper-fu-career-v1-before-one-collection"], { heavy: true, player: true }),
+  // The Job Board record as it was before the version 3 migration retired Dispatch (app/today/job-settle.ts): kept once, likewise.
+  ...local("device", ["paper-fu-job-board-v1-backup"], { heavy: true, player: true }),
   // The career's previous good record (app/career/career.ts restores a damaged career from it): the player's, like the career.
   ...local("internal", ["paper-fu-career-v1-backup"], { player: true }),
   // Account slots (app/platform/account-slots.ts): which account the records in use belong to and whether the guest's progress
@@ -148,6 +150,8 @@ export const SAVE_RECORDS: readonly SaveRecordSpec[] = [
     "cloud-arrival",
     // The service signed this device out and the page reloaded: the card says why, once (app/platform/cloud-runtime.ts).
     "cloud-signed-out",
+    // A sync brought progress the page shows only after a refresh, and the note saying so has shown (app/platform/sync-notice.ts).
+    "cloud-arrival-noted",
     // The phone pages' folder tabs (docs/design/pages/pages-plan.md): Home's lower folder, Personnel Files.
     "paper-fu-home-folder", "paper-fu-personnel-tab",
     // A level-up a match result owes its ceremony, played once the player leaves the result (app/collection/deferred-ceremony.ts).

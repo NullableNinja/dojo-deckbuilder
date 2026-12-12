@@ -5,7 +5,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useModalDialog } from "../ui/modal-dialog";
 import { sagaNames, sagaPortrait, sagaSprite } from "./story-assets";
-import { deckRows, optionView, spaceName, spaceRows, type BoutPay, type Decision, type Option, type SpaceInfo } from "./story-view.ts";
+import { choiceTitle, deckRows, optionView, spaceName, spaceRows, type BoutPay, type Decision, type Option, type SpaceInfo } from "./story-view.ts";
 import { useOddsList, type Odds } from "./story-odds";
 import { sagaTable } from "./story-launch";
 import { SpaceGlyph } from "./story-board";
@@ -54,10 +54,11 @@ export function ChoiceSheet({ decision, onChoose }: { decision: Extract<Decision
   // A card on offer is shown whole, one per page, with Take as its own button (SM2-163, SM2-164).
   const cards = options.filter(({ option }) => option.card);
   const rest = options.filter(({ option }) => !option.card);
-  return <Sheet label={pending.title ?? "A choice"}>
+  const title = choiceTitle(pending.title);
+  return <Sheet label={title ?? "A choice"}>
     <header className="saga-sheet-head">
       <span className="saga-eyebrow">{SOURCE[pending.source] ?? "Choice"}{pending.rarity && pending.rarity !== "common" ? ` · ${pending.rarity}` : ""}{voice ? ` · ${voice}` : ""}</span>
-      <h2>{pending.title ?? "Choose"}</h2>
+      <h2>{title ?? "Choose"}</h2>
     </header>
     {lines.map((line, index) => <p key={index} className={`saga-voice is-${line.delivery ?? pending.delivery ?? "plain"}`}>{line.text}</p>)}
     {cards.length > 0 && <SagaCardPages label="Cards on offer" autoFocus offers={cards.map(({ option, index, legal }) => {

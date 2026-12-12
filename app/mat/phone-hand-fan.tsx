@@ -1,0 +1,173 @@
+// The phone mat's hand: the fan along the bottom, and the card stood up to read before it is played.
+
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
+import type { EngineCard } from "./clash-engine.ts";
+import { CardPicture, PREVIEW_ICON, cardKind, hpText, previewClass, tourCard, type MatCard } from "./mat-parts";
+import { type PreviewLine } from "./mat-view.ts";
+import { carePackageCardWords } from "../play/care-package";
+import { CarePackageMark } from "../play/care-package-parts";
+import { RefinedMark, refinedCardWords } from "../cards/refined-mark";
+import { fanSlots, handCardWidth, pressMoved, spotlightSlots, uprightIndex, wideSlots } from "./hand-layouts";
+import { useHandLayout } from "./hand-layout-setting";
+import { liftedWhy, PhoneHandCard, playStateOf, useBadgedFace, useHandCardSpeech } from "./phone-hand-card";
+import { type HandWhy, type WhyReason } from "./why-chip.ts";
+import type { PhoneHand } from "./phone-mat";
+
+/** A small buzz as an extra cue (never the only one). Skipped where unsupported and whenever motion is reduced. */
+function buzz(still: boolean, pattern: number | number[] = 8) {
+  if (still || typeof navigator === "undefined" || typeof navigator.vibrate !== "function") return;
+  try { navigator.vibrate(pattern); } catch { /* some browsers refuse without a recent tap */ }
+}
+
+// ---------- Hand ----------
+
+/** Measures an element's width and keeps it current. */
+export function useWidth<T extends HTMLElement>() {
+  const ref = useRef<T>(null);
+  const [width, setWidth] = useState(360);
+  useLayoutEffect(() => {
+    const element = ref.current;
+    if (!element) return;
+    setWidth(element.clientWidth);
+    if (typeof ResizeObserver !== "function") return;
+    const observer = new ResizeObserver(() => setWidth(element.clientWidth));
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+  return [ref, width] as const;
+}
+
+export const SWIPE_PLAY = 72;
+export const LONG_PRESS_MS = 480;
+export const SWIPE_BROWSE = 44;
+
+export function PhoneHandFan({ hand, why, still, deck, discard, riffle, onInspect, auto }: { hand: PhoneHand; why: HandWhy; still: boolean; deck: number; discard: number; riffle?: ReactNode; onInspect: (card: MatCard) => void; auto: { pickId: string | null } | null }) {
+  const { cards, hint, preview, play } = hand;
+  // While Auto plays, the hand is only to look at: nothing is playable, a tap reads the card, and the card Auto is
+  // about to play stands up out of the fan instead of a card you picked.
+  const selectedId = auto ? null : hand.selectedId;
+  const select = auto ? () => undefined : hand.select;
+  const enabled = auto ? () => false : hand.enabled;
+  const [fanRef, width] = useWidth<HTMLOListElement>();
+  const layout = useHandLayout();
+  const cardWidth = handCardWidth(layout, width, cards.length);
+  const selectedIndex = cards.findIndex((card) => card.instanceId === selectedId);
+  const selected = selectedIndex >= 0 ? cards[selectedIndex] : null;
+  // The spotlight's upright card: the picked one, Auto's next play, the one last brought up, else the first playable.
+  const [peekId, setPeekId] = useState<string | null>(null);
+  const peekIndex = layout !== "spotlight" ? -1 : uprightIndex(cards.map((card) => ({ id: card.instanceId!, playable: enabled(card), junk: card.subtype === "Junk" })), { picked: selectedId, autoPick: auto?.pickId ?? null, peek: peekId });
+  const slots = layout === "wide" ? wideSlots(cards.length, width, cardWidth) : layout === "spotlight" ? spotlightSlots(cards.length, peekIndex, width, cardWidth) : fanSlots(cards.length, width, cardWidth);
+  const pickAt = (index: number) => {
+    if (auto) return;
+    const card = cards[Math.max(0, Math.min(cards.length - 1, index))];
+    if (!card) return;
+    // In the spotlight a swipe or an arrow brings a card upright; a tap picks it.
+    if (layout === "spotlight" && !selected) { if (card.instanceId !== peekId) { setPeekId(card.instanceId!); buzz(still, 4); } return; }
+    if (card.instanceId !== selectedId) { select(card.instanceId!); buzz(still, 4); }
+  };
+
+  // Sliding a finger sideways along the fan flips through the hand; the card under the finger stands up.
+  const scrub = useRef<{ id: number; x: number; y: number; active: boolean } | null>(null);
+  const indexAt = (clientX: number) => {
+    const box = fanRef.current?.getBoundingClientRect();
+    if (!box) return -1;
+    const x = clientX - (box.left + box.width / 2);
+    let best = -1, distance = Infinity;
+    slots.forEach((slot, index) => { const gap = Math.abs(slot.x - x); if (gap < distance) { best = index; distance = gap; } });
+    return best;
+  };
+  const onDown = (event: ReactPointerEvent<HTMLOListElement>) => { if (event.pointerType !== "mouse" && layout !== "rail") scrub.current = { id: event.pointerId, x: event.clientX, y: event.clientY, active: false }; };
+  const onMove = (event: ReactPointerEvent<HTMLOListElement>) => {
+    const now = scrub.current;
+    if (!now || now.id !== event.pointerId) return;
+    const dx = event.clientX - now.x, dy = event.clientY - now.y;
+    if (!now.active && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) { now.active = true; event.currentTarget.setPointerCapture(event.pointerId); }
+    if (now.active) pickAt(indexAt(event.clientX));
+  };
+  const onUp = () => { scrub.current = null; };
+
+  const onKey = (event: ReactKeyboardEvent<HTMLOListElement>) => {
+    // Arrows move on from the card in focus (in the spotlight, the upright one), else the picked card.
+    const focused = [...(fanRef.current?.querySelectorAll<HTMLButtonElement>(".pm-card") ?? [])].findIndex((button) => button === document.activeElement);
+    const from = Math.max(0, focused >= 0 ? focused : layout === "spotlight" && selectedIndex < 0 ? peekIndex : selectedIndex);
+    const to = ({ ArrowRight: from + 1, ArrowLeft: from - 1, Home: 0, End: cards.length - 1 } as Record<string, number>)[event.key];
+    if (to === undefined) return;
+    event.preventDefault();
+    pickAt(to);
+    window.requestAnimationFrame(() => fanRef.current?.querySelectorAll<HTMLButtonElement>(".pm-card")[Math.max(0, Math.min(cards.length - 1, to))]?.focus());
+  };
+
+  return <section className="pm-hand" data-hand={layout} aria-label="Your hand" style={{ "--pm-card-w": `${cardWidth}px` } as CSSProperties}>
+    <p className="pm-piles" aria-label={`Deck ${deck} cards, discard ${discard} cards`}><span><i aria-hidden="true">▤</i>{deck}{riffle}</span><span><i aria-hidden="true">⌫</i>{discard}</span></p>
+    <ol ref={fanRef} className="pm-fan pf-fan" data-pager-ignore="" aria-label={`Your hand, ${cards.length} card${cards.length === 1 ? "" : "s"}. ${auto ? "Auto is playing it; tap a card to read it." : hand.heading}`} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} onKeyDown={onKey}>
+      {cards.map((card, index) => {
+        const playable = enabled(card);
+        const isSelected = card.instanceId === selectedId;
+        return <PhoneHandCard key={card.instanceId} card={card} index={index} count={cards.length} slot={slots[index]} playable={playable} why={why(card.instanceId)} answering={Boolean(hand.answering)} selected={isSelected}
+          action={playable ? hint(card) : undefined} preview={playable ? preview(card) : null} auto={auto ? { pick: auto.pickId === card.instanceId } : null}
+          onPress={() => { if (auto) onInspect(card as MatCard); else if (isSelected && playable) play(card); else select(isSelected ? null : card.instanceId!); }} />;
+      })}
+    </ol>
+    {selected && <StandingCard key={selected.instanceId} card={selected} playable={enabled(selected)} why={why(selected.instanceId)} action={hint(selected)} preview={enabled(selected) ? preview(selected) : null} answering={Boolean(hand.answering)} still={still}
+      onPlay={() => { buzz(still, [6, 30, 12]); play(selected); }} onBrowse={(step) => pickAt(selectedIndex + step)} onInspect={() => onInspect(selected as MatCard)} onClose={() => select(null)} />}
+  </section>;
+}
+
+/**
+ * The card you picked, stood up and enlarged above the fan so it can be read (the Design Lab's hand treatment).
+ * Swipe it up to play it, sideways to flip to the next card, tap it to read every word in the inspector.
+ */
+export function StandingCard({ card, playable, why, action, preview, answering, still, onPlay, onBrowse, onInspect, onClose }: { card: EngineCard; playable: boolean; why: WhyReason; action?: string; preview: PreviewLine | null; answering: boolean; still: boolean; onPlay: () => void; onBrowse: (step: 1 | -1) => void; onInspect: () => void; onClose: () => void }) {
+  const [drag, setDrag] = useState({ x: 0, y: 0 });
+  const [leaving, setLeaving] = useState(false);
+  const start = useRef<{ id: number; x: number; y: number } | null>(null);
+  const moved = useRef(false);
+  const ready = playable && drag.y <= -SWIPE_PLAY;
+  // A long press opens the whole card in the inspector, like the Read button.
+  const press = useRef<number | undefined>(undefined);
+  const pressed = useRef(false);
+  useEffect(() => () => window.clearTimeout(press.current), []);
+  const onDown = (event: ReactPointerEvent<HTMLButtonElement>) => {
+    start.current = { id: event.pointerId, x: event.clientX, y: event.clientY }; moved.current = false; pressed.current = false;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    window.clearTimeout(press.current);
+    press.current = window.setTimeout(() => { if (!moved.current) { pressed.current = true; buzz(still, 6); onInspect(); } }, LONG_PRESS_MS);
+  };
+  const onMove = (event: ReactPointerEvent<HTMLButtonElement>) => {
+    const from = start.current;
+    if (!from || from.id !== event.pointerId) return;
+    if (pressMoved(event.clientX - from.x, event.clientY - from.y)) { moved.current = true; window.clearTimeout(press.current); }
+    const x = event.clientX - from.x, y = Math.min(0, event.clientY - from.y);
+    // A card that cannot be played only lifts a little, so the swipe never promises a play it cannot make.
+    setDrag({ x: Math.abs(x) > Math.abs(y) ? x : 0, y: playable ? Math.max(y, -SWIPE_PLAY * 1.6) : Math.max(y, -16) });
+  };
+  const onCancel = () => { window.clearTimeout(press.current); start.current = null; setDrag({ x: 0, y: 0 }); };
+  const onUp = () => {
+    window.clearTimeout(press.current);
+    const now = drag;
+    start.current = null;
+    setDrag({ x: 0, y: 0 });
+    if (playable && now.y <= -SWIPE_PLAY) { setLeaving(true); window.setTimeout(onPlay, still ? 0 : 140); return; }
+    if (Math.abs(now.x) >= SWIPE_BROWSE) onBrowse(now.x < 0 ? 1 : -1);
+  };
+  const state = playStateOf(playable, why);
+  const speech = useHandCardSpeech(card, state);
+  const badged = useBadgedFace(card);
+  const verb = (action ?? (answering ? "answer" : "play")).toLowerCase();
+  // Read and Back sit beside the card, never on it, so nothing covers its name, badge or price.
+  return <div className={`pm-stand${ready ? " is-ready" : ""}${leaving ? " is-leaving" : ""}${playable ? " is-playable" : ""}${badged ? " is-digital" : ""}`} style={{ "--dx": `${drag.x}px`, "--dy": `${drag.y}px`, "--tilt": `${drag.x / 24}deg` } as CSSProperties}>
+    {preview && <p className={`pm-stand-preview ${previewClass(preview)}`} aria-hidden="true"><i>{PREVIEW_ICON[preview.tone]}</i>{hpText(preview) ?? preview.headline}</p>}
+    <div className="pm-stand-row">
+      <button type="button" className="pm-stand-side pm-stand-read" onClick={onInspect} aria-label={`Read all of ${card.name}`}><span aria-hidden="true">⤢</span>Read</button>
+      <button type="button" className={`pm-stand-card pm-card--${cardKind(card)}`} {...tourCard("standing-card", card)} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onCancel}
+        onClick={() => { if (moved.current || pressed.current) return; if (playable) { setLeaving(true); window.setTimeout(onPlay, still ? 0 : 140); } else onInspect(); }}
+        aria-label={`${speech}${refinedCardWords(card)}${carePackageCardWords(card)}. ${playable ? `Tap again to ${verb}, or swipe up.` : `${liftedWhy(card, why)} Tap to read it.`}`}>
+        <CardPicture card={card} lazy={false} state={state} />
+        <CarePackageMark card={card} />
+        <RefinedMark card={card} />
+      </button>
+      <button type="button" className="pm-stand-side pm-stand-close" onClick={onClose} aria-label={`Put ${card.name} back in your hand`}><span aria-hidden="true">×</span>Back</button>
+    </div>
+    <p className={`pm-stand-hint${playable ? "" : " is-why"}`} aria-hidden="true">{playable ? <><span className="pm-swipe-arrow">↑</span> Swipe up or tap to {verb}</> : liftedWhy(card, why)}</p>
+  </div>;
+}

@@ -16,7 +16,8 @@ const GLYPHS: Record<string, string> = {
   elite: "M12 3l2.6 5.6 6 .7-4.5 4.1 1.3 6L12 16.6 6.6 19.4l1.3-6L3.4 9.3l6-.7z",
   "boss-gate": "M3 7h18M5 4h14M7 7v14m10-14v14M5 11h14",
   event: "M9 9a3 3 0 1 1 4.4 2.6c-.9.5-1.4 1.2-1.4 2.2V15m0 3.5v.5",
-  shop: "M4 8h16l-1.5 11h-13zM9 8V6a3 3 0 0 1 6 0v2",
+  // The Bake Sale: a stall with a scalloped awning over a trestle table (a board-game stall, never a vending machine).
+  shop: "M4 4h16l1 5H3zM3 9a3 3 0 0 0 6 0a3 3 0 0 0 6 0a3 3 0 0 0 6 0M5 12v8m14-8v8M4 15h16",
   rest: "M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zm11 1h1.5a2.5 2.5 0 0 1 0 5H16M8 3v3m3-3v3",
   training: "M3 10v4m3-6v8m12-8v8m3-6v4M6 12h12",
   story: "M12 6c-2-1.5-5-2-8-1.5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-13c-3-.5-6 0-8 1.5zm0 0v13",

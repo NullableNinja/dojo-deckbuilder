@@ -17,6 +17,8 @@ import { CAREER_SCHEMA, createEconomy, economyCards } from "../../engine/economy
 import { readTimesheet } from "../../engine/economy/timesheet.mjs";
 import { readPaidTimeOff } from "../../engine/economy/paid-time-off.mjs";
 import { saveStorage } from "../platform/save-store.ts";
+import { softFailure } from "../platform/soft-failure.ts";
+import { canCompress, crc32, decodeCardSet, encodeCardSet, fromBase64Url, pipeBytes, toBase64Url } from "./career-codec.ts";
 import { SAVE_PREFIX } from "../platform/save-manifest.ts";
 import { modesEvidenced } from "../play/mode-unlocks.ts";
 import { eventOffClock } from "../result/match-events.ts";
@@ -260,54 +262,7 @@ export const STUB = "ticket-stub";
 
 // ---- Checksums and codes --------------------------------------------------------------------
 
-const CRC_TABLE = Array.from({ length: 256 }, (_, index) => {
-  let value = index;
-  for (let bit = 0; bit < 8; bit += 1) value = value & 1 ? 0xedb88320 ^ (value >>> 1) : value >>> 1;
-  return value >>> 0;
-});
-
-/** CRC32 of a string's UTF-8 bytes, as 8 hex digits. */
-export function crc32(text: string) {
-  let crc = 0xffffffff;
-  for (const byte of new TextEncoder().encode(text)) crc = CRC_TABLE[(crc ^ byte) & 0xff] ^ (crc >>> 8);
-  return ((crc ^ 0xffffffff) >>> 0).toString(16).padStart(8, "0");
-}
-
-export const toBase64Url = (bytes: Uint8Array) => btoa(Array.from(bytes, (byte) => String.fromCharCode(byte)).join("")).replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "");
-export const fromBase64Url = (text: string) => Uint8Array.from(atob(text.replaceAll("-", "+").replaceAll("_", "/")), (char) => char.charCodeAt(0));
-
-export async function pipeBytes(bytes: Uint8Array, stream: CompressionStream | DecompressionStream) {
-  const output = new Blob([bytes as BlobPart]).stream().pipeThrough(stream);
-  return new Uint8Array(await new Response(output).arrayBuffer());
-}
-export const canCompress = () => typeof CompressionStream === "function" && typeof DecompressionStream === "function";
-
-/** Opened cards as one bitset per Catalog ID prefix ("DDB-ATK-CORE" → bits for 001, 002, …). */
-export function encodeCardSet(catalogIds: string[]) {
-  const groups = new Map<string, number[]>();
-  const loose: string[] = [];
-  for (const catalogId of catalogIds) {
-    const match = /^(.*)-(\d+)$/.exec(catalogId);
-    if (!match) { loose.push(catalogId); continue; }
-    groups.set(match[1], [...(groups.get(match[1]) ?? []), Number(match[2])]);
-  }
-  const bits = Object.fromEntries([...groups].map(([prefix, numbers]) => {
-    const bytes = new Uint8Array(Math.ceil((Math.max(...numbers) + 1) / 8));
-    for (const number of numbers) bytes[number >> 3] |= 1 << (number & 7);
-    return [prefix, toBase64Url(bytes)];
-  }));
-  return { bits, loose };
-}
-
-export function decodeCardSet(encoded: { bits?: Record<string, string>; loose?: string[] }, width = 3) {
-  const ids: string[] = [...(encoded.loose ?? [])];
-  for (const [prefix, text] of Object.entries(encoded.bits ?? {})) {
-    fromBase64Url(text).forEach((byte, index) => {
-      for (let bit = 0; bit < 8; bit += 1) if (byte & (1 << bit)) ids.push(`${prefix}-${String(index * 8 + bit).padStart(width, "0")}`);
-    });
-  }
-  return ids;
-}
+export { canCompress, crc32, decodeCardSet, encodeCardSet, fromBase64Url, pipeBytes, toBase64Url };
 
 /** A copyable Dojo Record code: PFC1.<z|j>.<base64url payload>.<crc32>. */
 export async function exportCode(state: CareerState) {
@@ -350,6 +305,17 @@ function asPurchases(value: unknown): Purchase[] {
 
 /** A career as stored on a device: { checksum, data }, never with this device's `ledgerSource` (kept in memory only). */
 export const careerRecordText = ({ ledgerSource: _device, ...state }: CareerState) => JSON.stringify({ checksum: crc32(JSON.stringify(state)), data: state });
+
+/** A career in the cloud merge's own form (economy.mergeCareers of it with itself: defaults filled, the merge's key order), so
+    a career this device writes never reads as changed to the next sync (app/platform/cloud-sync.ts). */
+export function canonicalCareer({ ledgerSource, ...stored }: CareerState, source = ledgerSource): CareerState {
+  const normal = normalizeState(stored as Record<string, unknown>);
+  return economy.mergeCareers(normal, normal, { source });
+}
+/** Its stored text; the career as it is should the merge ever fail (a write is never lost). */
+export function canonicalRecordText(state: CareerState): string {
+  try { return careerRecordText(canonicalCareer(state)); } catch (error) { softFailure("career-canonical-form", error); return careerRecordText(state); }
+}
 
 /** A career as stored on a device ({ checksum, data }); null when missing or damaged. */
 export function parseStoredRecord(text: string | null | undefined): CareerState | null {
@@ -483,7 +449,7 @@ export function createCareerStore({ storage, now = () => new Date(), random = Ma
       if (!target) return false;
       const previous = target.getItem(CAREER_KEY);
       if (previous && readRecord(CAREER_KEY).state) target.setItem(CAREER_BACKUP_KEY, previous);
-      target.setItem(CAREER_KEY, careerRecordText(state));
+      target.setItem(CAREER_KEY, canonicalRecordText(state));
       return true;
     } catch {
       return false;
@@ -736,7 +702,7 @@ export function createCareerStore({ storage, now = () => new Date(), random = Ma
       return payroll;
     },
     /** File a won Job Board contract's fee, once per contract per day (packs.json earnRules.jobBoard). */
-    recordContract(result: { day: string; contractId: string; tier: string; dispatched?: boolean }): Payroll {
+    recordContract(result: { day: string; contractId: string; tier: string; dispatched?: boolean; control?: MatchReceipt["control"] }): Payroll {
       const current = get();
       if (current.status !== "career" || !current.state) return emptyPayroll(current.status === "everything" ? "unlock-everything" : "no-career");
       let payroll = emptyPayroll("no-career");

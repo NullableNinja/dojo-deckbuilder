@@ -6,16 +6,17 @@ import { softFailure } from "../platform/soft-failure.ts";
 // Two kinds of hold:
 // - overlays (a modal, sheet or dialog, the Desk, the ID card, search, a pack opening, a reveal) cover the page, so
 //   toasts queue behind them as well;
-// - activities (a live match, a tour, the Card Forge's builder) fill the page but leave room for toasts.
+// - activities (a live match, Story Mode's autopilot, a tour, the Card Forge's builder) fill the page but leave room
+//   for toasts.
 //
 // Framework-free: React hooks live in app/shell-busy-hooks.ts. Nothing here touches the DOM unless asked to, so the
 // registry is testable in node.
 
 export type ShellHoldReason =
   | "modal" | "desk" | "agent-card" | "search" | "sealed" | "pack" | "reveal"
-  | "match" | "tour" | "builder";
+  | "match" | "autopilot" | "tour" | "builder";
 
-const ACTIVITY_REASONS: ReadonlySet<ShellHoldReason> = new Set(["match", "tour", "builder"]);
+const ACTIVITY_REASONS: ReadonlySet<ShellHoldReason> = new Set(["match", "autopilot", "tour", "builder"]);
 
 /** Whether a hold of this reason covers the page (and so also holds back toasts). */
 export const isOverlayReason = (reason: ShellHoldReason) => !ACTIVITY_REASONS.has(reason);

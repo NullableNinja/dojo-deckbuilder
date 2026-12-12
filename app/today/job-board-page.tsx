@@ -1,6 +1,6 @@
 // The Job Board (#jobs): today's contracts pinned to a board. Pick the fighter you take jobs as, read a contract and
 // take it; the bout is a Quick Duel set up from the contract (app/today/job-board.ts). The verdict under its result lives in
-// app/today/job-verdict.tsx.
+// app/today/job-verdict.tsx; the fee is filed with the bout (app/result/match-kind-filers.ts).
 import { useMemo, useState } from "react";
 import cardsJson from "../data/cards.json";
 import { artistUrl, facingProps, fighterIllustrationUrl } from "../cards/card-art";
@@ -12,10 +12,8 @@ import { BOARD, boardDay, boardFor, completedOn, contractSetup, readJobs, tierOf
 import { PUNCHES_PER_CARD, tallyJobs, TRUST_JOBS } from "./job-progress";
 import { COSMETICS, requirementLabel } from "../collection/cosmetics";
 import { OFFERS_AUTO, queueLaunch } from "../play/launch-queue";
-import { awayFighters } from "./job-dispatch";
-import { earlierDispatches } from "./job-dispatch-earlier";
-import { DispatchPanel } from "./job-dispatch-panel";
 import { jobCardName } from "./job-cards";
+import { settleRetiredDispatches } from "./job-settle";
 import { navigate } from "../shell/routing";
 import "./job-board.css";
 import { HeroIntro } from "../home/hero-intro";
@@ -42,7 +40,7 @@ function Portrait({ id, className }: { id: string; className: string }) {
   return <span className={className} aria-hidden="true">{url && <img src={url} alt="" loading="lazy" decoding="async" {...facingProps(url)} />}</span>;
 }
 
-function ContractCard({ contract, day, fighterId, done, roster, away, onChange }: { contract: Contract; day: string; fighterId: string; done: boolean; roster: string[]; away: Map<string, string>; onChange: () => void }) {
+function ContractCard({ contract, day, fighterId, done }: { contract: Contract; day: string; fighterId: string; done: boolean }) {
   const tier = tierOf(contract);
   const twists = twistLines(contract, cardName);
   const againstSelf = fighterId === contract.opponent;
@@ -70,7 +68,6 @@ function ContractCard({ contract, day, fighterId, done, roster, away, onChange }
     <button type="button" className={`button ${done ? "ghost" : "primary"}`} onClick={take} disabled={!fighterId || againstSelf}>
       {againstSelf ? "You can't take a job against yourself" : done ? "Fight it again" : "Take the job"} {!againstSelf && <span aria-hidden="true">→</span>}
     </button>
-    <DispatchPanel contract={contract} day={day} roster={roster} away={away} done={done} onChange={onChange} />
   </article>;
 }
 
@@ -96,29 +93,14 @@ function JobRecords() {
   </section>;
 }
 
-/** Crews sent on an earlier day: their contract is off today's board, so their report is read here. */
-function EarlierCrews({ day, onChange }: { day: string; onChange: () => void }) {
-  // Kept for the visit, so a report stays on screen after it is read.
-  const [crews] = useState(() => earlierDispatches(day).flatMap((dispatch) => { const contract = (BOARD.contracts as Contract[]).find((entry) => entry.id === dispatch.contractId); return contract ? [{ dispatch, contract }] : []; }));
-  if (!crews.length) return null;
-  return <section className="jobs-earlier" aria-labelledby="jobs-earlier-title">
-    <h2 id="jobs-earlier-title" className="eyebrow">Crews back from earlier jobs</h2>
-    <ul>{crews.map(({ dispatch, contract }) => <li key={dispatch.id} className="paper-stack">
-      <b>{contract.title}</b>
-      <DispatchPanel contract={contract} day={dispatch.day} roster={[]} away={new Map()} done onChange={onChange} />
-    </li>)}</ul>
-  </section>;
-}
-
 export default function JobBoardPage() {
+  // A save from before Dispatch was retired: its unpaid crews are settled once, before the board is read.
+  useState(settleRetiredDispatches);
   const day = boardDay();
   const board = boardFor(day, currentWorldFlags());
   const done = completedOn(day);
   const owns = useMemo(() => readCollection("career", careerStore.get()).owns, []);
-  const [, refresh] = useState(0);
-  const away = awayFighters();
-  const owned = CARDS.filter((card) => card.cardType === "Character" && owns(card.catalogId));
-  const roster = owned.filter((card) => !away.has(card.catalogId));
+  const roster = CARDS.filter((card) => card.cardType === "Character" && owns(card.catalogId));
   const [picked, setFighterId] = useState(() => roster[0]?.catalogId ?? "");
   const fighterId = roster.some((card) => card.catalogId === picked) ? picked : roster[0]?.catalogId ?? "";
   const finished = board.filter((contract) => done.has(contract.id)).length;
@@ -127,16 +109,15 @@ export default function JobBoardPage() {
       <div>
         <span className="eyebrow">Posted {LONG_DAY.format(new Date())} · new contracts at midnight</span>
         <h1 id="jobs-title">{BOARD.title}</h1>
-        <HeroIntro>Fighters around the Dojo need a hand. Each contract is a short story that ends in a fight. Win it and the client pays a fee, once per contract each day; the bout pays Merit as a match on top. Busy? Send a crew instead: they handle it on their own for half the fee. Everyone sees the same board today.</HeroIntro>
+        <HeroIntro>Fighters around the Dojo need a hand. Each contract is a short story that ends in a fight. Win it and the client pays a fee, once per contract each day; the bout pays Merit as a match on top. Busy? Hand the bout to Auto on the mat. Everyone sees the same board today.</HeroIntro>
       </div>
       <div className="page-hero-tally"><b>{finished}</b><span>of {board.length} done today</span></div>
     </header>
     <label className="jobs-fighter"><span>Taking jobs as</span>
       <select value={fighterId} onChange={(event) => setFighterId(event.target.value)}>{roster.map((card) => <option key={card.catalogId} value={card.catalogId}>{card.name}</option>)}</select>
     </label>
-    <EarlierCrews day={day} onChange={() => refresh((value) => value + 1)} />
     <ul className="jobs-board" aria-label="Today's contracts" data-pager-ignore="">{board.map((contract) => <li key={contract.id}>
-      <ContractCard contract={contract} day={day} fighterId={fighterId} done={done.has(contract.id)} roster={owned.map((card) => card.catalogId)} away={away} onChange={() => refresh((value) => value + 1)} />
+      <ContractCard contract={contract} day={day} fighterId={fighterId} done={done.has(contract.id)} />
     </li>)}</ul>
     <details className="reference-disclosure jobs-record-drawer"><summary>Contract records</summary><JobRecords /></details>
   </main>;

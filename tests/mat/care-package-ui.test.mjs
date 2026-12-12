@@ -18,6 +18,7 @@ import { decodeReplay, encodeReplay } from "../../app/replay/replay-code.ts";
 import { incidentReport } from "../../app/replay/incident-report.ts";
 import { nextKataProgress } from "../../app/learn/kata-progress.ts";
 import { loadEconomy } from "../../scripts/lib/economy-inputs.mjs";
+import { tableMatSource, phoneMatSource } from "../helpers/mat-source.mjs";
 
 EngineSession.cardPoolSource = () => null;
 EngineSession.careerSource = () => true;
@@ -156,10 +157,10 @@ test("the match summary, the replay and the Incident Report say \"Care Package u
   assert.match(read("replay/incident-report-ui.tsx"), /report\.carePackage && .*CARE_PACKAGE_USED/);
   assert.match(read("replay/replay-page.tsx"), /carePackageUsed\(saved\.setup\) && .*CARE_PACKAGE_USED/);
   assert.match(read("replay/replay-page.tsx"), /match\.carePackage \? .*CARE_PACKAGE_USED/);
-  assert.match(read("mat/match-table.tsx"), /carePackageOn\(game\.definition\) && <CarePackageNote/);
+  assert.match(tableMatSource(), /carePackageOn\(game\.definition\) && <CarePackageNote/);
   assert.match(read("play/care-package-parts.tsx"), /CARE_PACKAGE_USED/);
   // The reveal follows the match's own Combat motion too: Reduced or Off shows the five cards at once, like the device's.
-  assert.match(read("mat/match-table.tsx"), /<CarePackageReveal [^>]*still=\{reducedMotion\}/);
+  assert.match(tableMatSource(), /<CarePackageReveal [^>]*still=\{reducedMotion\}/);
   assert.match(read("collection/pack-ceremony.tsx"), /const reduced = still \|\| prefersReducedMotion\(\)/);
 });
 
@@ -175,11 +176,11 @@ test("the five pack cards wear a parcel mark in hand on both mats, and their lab
   const pack = [...session.game.players[0].deck, ...session.game.players[0].hand].filter(isCarePackageCard);
   assert.equal(pack.length, 5);
   const read = (file) => readFileSync(new URL(`../../app/${file}`, import.meta.url), "utf8");
-  const table = read("mat/match-table.tsx");
+  const table = tableMatSource();
   assert.match(table, /<CarePackageMark card=\{card\} \/>/, "desktop hand");
   assert.match(table, /\$\{carePackageCardWords\(card\)\}\. \$\{state\}/, "desktop hand label");
-  // The phone fan's card lives in its own file (app/mat/phone-hand-card.tsx); the card stood up stays in the mat.
-  const phone = read("mat/phone-mat.tsx") + read("mat/phone-hand-card.tsx");
+  // The phone fan's card (app/mat/phone-hand-card.tsx) and the card stood up (app/mat/phone-hand-fan.tsx) are both in the phone mat's family.
+  const phone = phoneMatSource();
   assert.equal(phone.match(/<CarePackageMark card=\{(card|selected)\} \/>/g)?.length, 2, "phone fan and the card stood up");
   assert.equal(phone.match(/carePackageCardWords\(card\)/g)?.length, 2, "phone labels");
   // A shape, not colour alone: the mark is a drawn parcel, hidden from screen readers (the label speaks instead).

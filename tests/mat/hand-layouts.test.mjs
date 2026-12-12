@@ -46,6 +46,7 @@ test("the card that stands up: the picked one, Auto's next play, the last brough
 
 import { readFileSync } from "node:fs";
 import { fanSlots, wideSlots } from "../../app/mat/hand-layouts.ts";
+import { phoneMatSource } from "../helpers/mat-source.mjs";
 const source = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
 
 test("the wide fan and the classic fan keep hand order and keep every card's centre on screen", () => {
@@ -68,12 +69,12 @@ test("the hand layout is the player's choice, kept in the user preferences throu
   assert.match(setting, /<HandLayoutPreview layout=\{id\} \/>/);
   assert.match(setting, /aria-pressed=\{on\}/);
   // The address no longer picks a layout.
-  assert.doesNotMatch(source("app/mat/phone-mat.tsx"), /\?hand=|handLayoutFrom|URLSearchParams/);
-  assert.match(source("app/mat/phone-mat.tsx"), /const layout = useHandLayout\(\);/);
+  assert.doesNotMatch(phoneMatSource(), /\?hand=|handLayoutFrom|URLSearchParams/);
+  assert.match(phoneMatSource(), /const layout = useHandLayout\(\);/);
 });
 
 test("every layout keeps the hand's keys, touch rules and reduced motion", () => {
-  const mat = source("app/mat/phone-mat.tsx");
+  const mat = phoneMatSource();
   const css = source("app/mat/phone-mat.css");
   // Keyboard: ← → Home End along the hand in every layout, from the card in focus.
   assert.match(mat, /\(\{ ArrowRight: from \+ 1, ArrowLeft: from - 1, Home: 0, End: cards\.length - 1 \} as Record<string, number>\)\[event\.key\]/);
@@ -107,7 +108,7 @@ test("the standing card's long press is a drag once the finger moves in any dire
   assert.equal(pressMoved(0, -40), true);
   assert.equal(pressMoved(-20, 0), true);
   assert.equal(pressMoved(3, -4), false, "a steady finger is still a long press");
-  const mat = source("app/mat/phone-mat.tsx");
+  const mat = phoneMatSource();
   assert.match(mat, /if \(pressMoved\(event\.clientX - from\.x, event\.clientY - from\.y\)\)/);
   assert.match(mat, /const onCancel = \(\) => \{ window\.clearTimeout\(press\.current\);/, "a cancelled pointer drops the long-press timer");
   assert.match(mat, /onPointerCancel=\{onCancel\}/);

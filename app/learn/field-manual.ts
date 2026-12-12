@@ -5,7 +5,8 @@
 //   Rulings      the official rulings (app/data/rules.json), by topic
 //   Rewards      drafts whose numbers come from content/packs.json ({{fact}} tokens, FACTS below)
 //   On the mat   drafts plus the Auto styles (content/auto-styles.json)
-//   Modes        the playable modes (content/modes.json), grouped, each with its pay line
+//   Modes        the four jobs (Story, the Ladder, Today, Learn), then the playable modes (content/modes.json), grouped,
+//                each with its pay line
 // Every new entry is a draft until the owner approves it, and the page stamps it so. Framework-free: the page, the
 // search and the term slips all read from here.
 import rulesJson from "../data/rules.json" with { type: "json" };
@@ -174,6 +175,17 @@ const BY_NAME = new Map(MANUAL_ENTRIES.map((entry) => [slugOf(entry.term), entry
 export const manualEntry = (id: string | undefined) => (id ? BY_ID.get(slugOf(id)) ?? BY_NAME.get(slugOf(id)) ?? null : null);
 export const tabEntries = (tab: ManualTab) => MANUAL_ENTRIES.filter((entry) => entry.tab === tab);
 export const draftEntries = () => MANUAL_ENTRIES.filter((entry) => entry.draft);
+
+/** One of the four jobs the modes do (docs/cleanup/story-ladder-overlap.md §4): its label, its line, its modes' entries. */
+export type ModeJob = { id: string; label: string; line: string; entries: ManualEntry[] };
+export const MODE_JOBS: readonly ModeJob[] = (manualJson.modes.jobs as { id: string; label: string; line: string; modes: string[] }[]).map((job) => ({
+  id: job.id, label: job.label, line: job.line,
+  entries: job.modes.map((id) => {
+    const entry = BY_ID.get(`mode-${id}`);
+    if (!entry) throw new Error(`content/field-manual.json job "${job.id}" names a mode the Modes tab does not list: ${id}`);
+    return entry;
+  }),
+}));
 
 /** A tab's entries in its topics, in the filed order (Terms by its five topics, Rulings by topic, A-Z inside each). */
 export function tabTopics(tab: ManualTab): { topic: string; entries: ManualEntry[] }[] {
