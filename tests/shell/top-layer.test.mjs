@@ -15,7 +15,7 @@ const OWN_PORTALS = {
   "app/shell/top-layer.tsx": "the top layer itself",
   "app/ui/file-sheet.tsx": "a native modal dialog already",
   "app/ui/term.tsx": "a non-modal slip that portals into the open dialog it sits in",
-  "app/ui/paper-confetti.tsx": "decoration, aria-hidden and click-through",
+  "app/ui/paper-confetti.tsx": "decoration, aria-hidden and click-through, that portals into the top modal dialog (topModalDialog)",
   "app/learn/tour/spotlight-overlay.tsx": "portals into the top modal dialog (topModalDialog)",
   "app/story/story-stopbar.tsx": "a non-modal bar that portals into the top modal dialog (topModalDialog) so Stop stays reachable",
   "app/labs/design-lab.tsx": "the internal Design Lab, never in production",
@@ -28,6 +28,14 @@ test("every modal overlay opens in the top layer, through TopLayer", () => {
   for (const file of ["app/cards/card-inspector.tsx", "app/ui/detail-modal.tsx", "app/collection/pack-ceremony.tsx", "app/result/match-result.tsx", "app/mat/ko-beat.tsx", "app/play/loadout-panel.tsx", "app/career/level-up-ceremony.tsx", "app/shell/unlock-reveal.tsx", "app/collection/series-celebration-host.tsx", "app/story/scene-reveal.tsx", "app/career/personnel-page.tsx"]) {
     assert.match(read(file), /<TopLayer[ >]/, `${file} opens in the top layer`);
   }
+});
+
+test("confetti falls over the pop-up it celebrates, not behind it (owner, Dec 12: on the phone it fell behind)", () => {
+  const source = read("app/ui/paper-confetti.tsx");
+  assert.match(source, /requestAnimationFrame\(\(\) => setHost\(topModalDialog\(\) \?\? document\.body\)\)/, "one frame after mount it moves into the top modal dialog");
+  assert.match(source, /createPortal\([\s\S]*, host\);/, "it renders into that host, not straight into the body");
+  assert.match(read("app/ui/paper-confetti.css"), /dialog\.top-layer > \.paper-confetti \{ z-index: 2147483647; \}/, "inside the layer it sits over the pop-up's content");
+  assert.doesNotMatch(read("app/career/level-up-ceremony.css"), /\.level-up \.paper-confetti/, "no rule for confetti nested in the ceremony: it never is");
 });
 
 test("overlays keep their old order: an unlock over the level-up over the payroll over a sheet over the page", async () => {
