@@ -6,7 +6,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { loadSecondPrintingGameData } from "../../engine/rules-loader.mjs";
 import { draftPool, marketDraftFilter } from "../../engine/run/draft.mjs";
-import { communityFailureOf, createCommunityCloud, FALLBACK_HANDLE, ghostsFromCloud, hiddenGhosts, mixCloudGhosts, pullsFromCloud, standingsFromCloud } from "../../app/platform/cloud-community.ts";
+import { communityFailureOf, createCommunityCloud, FALLBACK_HANDLE, lastCommunityProblem, ghostsFromCloud, hiddenGhosts, mixCloudGhosts, pullsFromCloud, standingsFromCloud } from "../../app/platform/cloud-community.ts";
 import { isSynced, recordSpec } from "../../app/platform/save-manifest.ts";
 import { resetSaveBackends, saveKey, setSaveBackend } from "../../app/platform/save-store.ts";
 import { memoryStorage } from "../fixtures/veteran-device.mjs";
@@ -48,8 +48,11 @@ test("signed out: nothing is sent, reads are empty", async () => {
 });
 
 test("offline or a refused read is an empty list, never an error", async () => {
-  const community = createCommunityCloud(config, { fetch: async () => { throw new TypeError("offline"); }, accessToken: async () => "token" });
+  const community = createCommunityCloud(config, { fetch: async () => { throw new TypeError("network down"); }, accessToken: async () => "token" });
   assert.deepEqual(await community.ghosts(4, pool), []);
+  assert.equal(lastCommunityProblem(), "network down", "the reason is kept for the console, never shown");
+  const tokenless = createCommunityCloud(config, { fetch: async () => new Response("[]"), accessToken: async () => { throw new Error("refresh failed"); } });
+  assert.deepEqual(await tokenless.fileRivalryKos("day-shift", 1), { ok: false, reason: "offline" });
   const refused = createCommunityCloud(config, { fetch: async () => new Response('{"message":"permission denied for table ladder_ghosts"}', { status: 401 }), accessToken: async () => "token" });
   assert.deepEqual(await refused.ghosts(4, pool), []);
   assert.deepEqual(await refused.rivalryStandings(new Set(["day-shift"])), []);

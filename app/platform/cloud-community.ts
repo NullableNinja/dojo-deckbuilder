@@ -36,6 +36,12 @@ const CATALOG_PATTERN = /^[A-Z0-9][A-Z0-9-]{0,31}$/;
 const SIDE_PATTERN = /^[a-z0-9-]{1,32}$/;
 const DAY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
+/** Why the last community read or write fell back (for the console and tests); the player is never shown it. */
+let lastProblem: string | null = null;
+export const lastCommunityProblem = () => lastProblem;
+/** A fallback that keeps the reason it was needed. */
+const fallback = <T>(value: T) => (error: unknown): T => { lastProblem = error instanceof Error ? error.message : String(error); return value; };
+
 /** The rivalry season a moment falls in (the same count as the database's). */
 export function rivalrySeasonOf(at: Date): number {
   const day = Math.floor(at.getTime() / DAY_MS) - Math.floor(Date.parse(`${RIVALRY_SEASON_START}T00:00:00Z`) / DAY_MS);
@@ -85,7 +91,7 @@ function readHidden(): ReadonlySet<string> {
   try {
     const kept: unknown = JSON.parse(visitStorage.getItem(HIDDEN_RECORD) ?? "[]");
     hiddenCache = new Set(Array.isArray(kept) ? kept.filter((id): id is string => typeof id === "string" && ID_PATTERN.test(id)).slice(-HIDDEN_CAP) : []);
-  } catch { /* storage blocked or the record unreadable: nothing hidden yet */ hiddenCache = new Set(); }
+  } catch (error) { hiddenCache = fallback(new Set<string>())(error); /* storage blocked or the record unreadable: nothing hidden yet */ }
   return hiddenCache;
 }
 
@@ -98,7 +104,7 @@ export const hiddenGhosts = {
     if (!ID_PATTERN.test(cloudId) || readHidden().has(cloudId)) return;
     const next = [...readHidden(), cloudId].slice(-HIDDEN_CAP);
     hiddenCache = new Set(next);
-    try { visitStorage.setItem(HIDDEN_RECORD, JSON.stringify(next)); } catch { /* storage blocked: hidden for this visit */ }
+    try { visitStorage.setItem(HIDDEN_RECORD, JSON.stringify(next)); } catch (error) { fallback(null)(error); /* storage blocked: hidden while the page is open */ }
     for (const listener of hiddenListeners) listener();
   },
   /** For tests and an account switch: read the record again next time. */
@@ -152,38 +158,41 @@ export function communityFailureOf(status: number, text: string): CommunityFailu
   return "refused";
 }
 
+/** The requests: the player's token, the anon key, no cookies, no redirects. Failures become reasons, never throws. */
+function transport(config: CloudConfig | null, deps: Deps) {
+  async function call(path: string, body?: unknown): Promise<Response | CommunityFailure> {
+    if (!config) return "off";
+    const token = await deps.accessToken().catch(fallback(undefined));
+    if (token === undefined) return "offline";
+    if (!token) return "signed-out";
+    const headers: Record<string, string> = { apikey: config.anonKey, Authorization: `Bearer ${token}` };
+    if (body !== undefined) headers["Content-Type"] = "application/json";
+    const init: RequestInit = { method: body === undefined ? "GET" : "POST", headers, body: body === undefined ? undefined : JSON.stringify(body), credentials: "omit", cache: "no-store", redirect: "error" };
+    return deps.fetch(`${config.url}${path}`, init).catch(fallback<CommunityFailure>("offline"));
+  }
+  return {
+    async read(path: string, body?: unknown): Promise<unknown[]> {
+      const response = await call(path, body);
+      if (typeof response === "string" || !response.ok) return [];
+      const rows: unknown = await response.json().catch(fallback([]));
+      return Array.isArray(rows) ? rows : [];
+    },
+    async write<T>(path: string, body: unknown, valueOf: (answer: unknown) => T | null): Promise<CommunityResult<T>> {
+      const response = await call(path, body);
+      if (typeof response === "string") return { ok: false, reason: response };
+      if (!response.ok) return { ok: false, reason: communityFailureOf(response.status, await response.text().catch(fallback(""))) };
+      const value = valueOf(await response.json().catch(fallback(null)));
+      return value === null ? { ok: false, reason: "refused" } : { ok: true, value };
+    },
+  };
+}
+
 /**
  * The community service. With no config (sign-in off) every read is an empty list and every write answers "off",
  * without a request. Reads never throw: any failure is an empty list.
  */
 export function createCommunityCloud(config: CloudConfig | null, deps: Deps) {
-  async function call(path: string, body?: unknown): Promise<Response | CommunityFailure> {
-    if (!config) return "off";
-    let token: string | null;
-    try { token = await deps.accessToken(); } catch { return "offline"; }
-    if (!token) return "signed-out";
-    const headers: Record<string, string> = { apikey: config.anonKey, Authorization: `Bearer ${token}` };
-    if (body !== undefined) headers["Content-Type"] = "application/json";
-    try {
-      return await deps.fetch(`${config.url}${path}`, { method: body === undefined ? "GET" : "POST", headers, body: body === undefined ? undefined : JSON.stringify(body), credentials: "omit", cache: "no-store", redirect: "error" });
-    } catch {
-      return "offline";
-    }
-  }
-  async function read(path: string, body?: unknown): Promise<unknown[]> {
-    const response = await call(path, body);
-    if (typeof response === "string" || !response.ok) return [];
-    const rows: unknown = await response.json().catch(() => []);
-    return Array.isArray(rows) ? rows : [];
-  }
-  async function write<T>(path: string, body: unknown, valueOf: (answer: unknown) => T | null): Promise<CommunityResult<T>> {
-    const response = await call(path, body);
-    if (typeof response === "string") return { ok: false, reason: response };
-    if (!response.ok) return { ok: false, reason: communityFailureOf(response.status, await response.text().catch(() => "")) };
-    const value = valueOf(await response.json().catch(() => null));
-    return value === null ? { ok: false, reason: "refused" } : { ok: true, value };
-  }
-
+  const { read, write } = transport(config, deps);
   return {
     /** Real players' legal, unreported ghosts for a floor (newest first), or none. */
     async ghosts(floor: number, pool: GhostPool, limit = 20): Promise<CommunityGhost[]> {
