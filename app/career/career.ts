@@ -321,7 +321,7 @@ export async function exportCode(state: CareerState) {
     ...(state.levelFloor ? { lf: state.levelFloor } : {}), ...(state.keptRoster?.length ? { kr: state.keptRoster } : {}), ...(state.modesUsed?.length ? { mu: state.modesUsed } : {}),
     ...(state.collectionMigration ? { cm: state.collectionMigration } : {}),
     ...(state.ledger ? { lg: state.ledger } : {}), ...(state.claimedGrants?.length ? { cg: state.claimedGrants } : {}),
-    ...(state.storyFinishes && Object.keys(state.storyFinishes).length ? { sf: state.storyFinishes } : {}),
+    ...(state.storyFinishes && Object.keys(state.storyFinishes).length ? { sf: state.storyFinishes } : {}), ...(state.timesheet ? { ts: state.timesheet } : {}), ...(state.pto ? { pt: state.pto } : {}),
   });
   const bytes = new TextEncoder().encode(payload);
   const [mode, body] = canCompress() ? ["z", await pipeBytes(bytes, new CompressionStream("deflate-raw"))] : ["j", bytes];
@@ -381,7 +381,7 @@ export async function parseCode(code: string): Promise<CareerState> {
     merit: data.m, meritOnly: data.mo, claimedLevels: data.l, bonusRewards: data.b, streak: data.st, stats: data.x, foils: data.f, usage: data.u,
     claimedSeries: data.cs, purchases: data.pu,
     claimedQuarters: data.q, curveRevision: data.cv, levelFloor: data.lf, keptRoster: data.kr, modesUsed: data.mu, collectionMigration: data.cm,
-    ledger: data.lg, claimedGrants: data.cg, storyFinishes: data.sf,
+    ledger: data.lg, claimedGrants: data.cg, storyFinishes: data.sf, timesheet: data.ts, pto: data.pt,
   });
 }
 
