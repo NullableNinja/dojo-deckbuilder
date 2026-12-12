@@ -7,7 +7,7 @@
 // When the browser refuses a write, the choice is held for the rest of the visit, as the old in-page copy did.
 // Framework-free, for Node tests.
 import { recordName } from "../platform/save-manifest.ts";
-import { onSaveChange, saveStorage } from "../platform/save-store.ts";
+import { onSaveChange, saveStorage, showLive } from "../platform/save-store.ts";
 
 type Listener = () => void;
 const held = new Map<string, string>();
@@ -35,6 +35,7 @@ export function writeWatched(key: string, value: string) {
 export function watchRecord(key: string, listener: Listener): () => void {
   const name = recordName(key);
   const stopNotices = onSaveChange((change) => { if (change.name === name) listener(); });
+  const stopLive = name ? showLive(name) : () => undefined;
   const listeners = heldListeners.get(key) ?? new Set<Listener>();
   listeners.add(listener);
   heldListeners.set(key, listeners);
@@ -42,6 +43,7 @@ export function watchRecord(key: string, listener: Listener): () => void {
   if (typeof window !== "undefined") window.addEventListener("storage", otherTab);
   return () => {
     stopNotices();
+    stopLive();
     listeners.delete(listener);
     if (typeof window !== "undefined") window.removeEventListener("storage", otherTab);
   };

@@ -45,6 +45,26 @@ const listeners = new Set<ChangeListener>();
 /** Hear about every write to a record kept on the device. Returns the unsubscribe function. */
 export function onSaveChange(listener: ChangeListener) { listeners.add(listener); return () => { listeners.delete(listener); }; }
 
+// ---------- Records shown live ----------
+
+const liveReaders = new Map<string, number>();
+/**
+ * Say that something on the page shows `name` live (it reads the record again on every change notice), so a cloud merge
+ * that writes it updates the page in place and needs no refresh. Returns the release.
+ */
+export function showLive(name: string): () => void {
+  liveReaders.set(name, (liveReaders.get(name) ?? 0) + 1);
+  let released = false;
+  return () => {
+    if (released) return;
+    released = true;
+    const left = (liveReaders.get(name) ?? 1) - 1;
+    if (left > 0) liveReaders.set(name, left); else liveReaders.delete(name);
+  };
+}
+/** Whether a merge that writes `name` shows on the page without a refresh. */
+export const shownLive = (name: string) => (liveReaders.get(name) ?? 0) > 0;
+
 // ---------- Change times ----------
 
 const STAMPS = `${SAVE_PREFIX}save-stamps`;

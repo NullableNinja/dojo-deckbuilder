@@ -351,6 +351,22 @@ function asPurchases(value: unknown): Purchase[] {
 /** A career as stored on a device: { checksum, data }, never with this device's `ledgerSource` (kept in memory only). */
 export const careerRecordText = ({ ledgerSource: _device, ...state }: CareerState) => JSON.stringify({ checksum: crc32(JSON.stringify(state)), data: state });
 
+/**
+ * A career in the form the cloud merge writes (economy.mergeCareers of the career with itself): every default filled in
+ * and the keys in the merge's order. Same progress, same text, so a career this device writes never reads as changed
+ * to the next sync (app/platform/cloud-sync.ts). `source`: the ledger source the wallet is booked to.
+ */
+export function canonicalCareer(state: CareerState, source: string | undefined = state.ledgerSource): CareerState {
+  const { ledgerSource: _device, ...stored } = state;
+  const normal = normalizeState(stored as Record<string, unknown>);
+  return economy.mergeCareers(normal, normal, { source });
+}
+
+/** The career's stored text in the canonical form; the career as it is should the merge ever fail (a write is never lost). */
+export function canonicalRecordText(state: CareerState): string {
+  try { return careerRecordText(canonicalCareer(state)); } catch { return careerRecordText(state); }
+}
+
 /** A career as stored on a device ({ checksum, data }); null when missing or damaged. */
 export function parseStoredRecord(text: string | null | undefined): CareerState | null {
   if (!text) return null;
@@ -483,7 +499,7 @@ export function createCareerStore({ storage, now = () => new Date(), random = Ma
       if (!target) return false;
       const previous = target.getItem(CAREER_KEY);
       if (previous && readRecord(CAREER_KEY).state) target.setItem(CAREER_BACKUP_KEY, previous);
-      target.setItem(CAREER_KEY, careerRecordText(state));
+      target.setItem(CAREER_KEY, canonicalRecordText(state));
       return true;
     } catch {
       return false;

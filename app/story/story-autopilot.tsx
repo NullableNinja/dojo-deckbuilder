@@ -4,6 +4,7 @@
 // radio buttons, so arrow keys and screen readers work as for any choice; each is a 44px target. While a finger is down on
 // it, or the keyboard focus is in it, auto-play waits (onHold), so it can be changed calmly mid-run.
 import { useId } from "react";
+import { useShellHold } from "../shell/shell-busy-hooks";
 
 export type AutopilotMode = "off" | "roll" | "steer";
 export const autopilotMode = ({ roll, steer }: { roll: boolean; steer: boolean }): AutopilotMode => (!roll ? "off" : steer ? "steer" : "roll");
@@ -20,6 +21,8 @@ export function Autopilot({ mode, running, onChange, onHold }: {
   onHold: (held: boolean) => void;
 }) {
   const name = useId();
+  // A run on autopilot has the player's attention: nothing that can wait (a sync's refresh note) interrupts it.
+  useShellHold("autopilot", running);
   return <fieldset className={`saga-autopilot${running ? " is-running" : ""}`} onPointerDown={() => onHold(true)} onPointerUp={() => onHold(false)} onPointerCancel={() => onHold(false)}
     // Keyboard focus holds auto-play while the player picks; a tap's focus does not (it would stall the run it started).
     onFocus={(event) => onHold((event.target as HTMLElement).matches(":focus-visible"))} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) onHold(false); }}>
