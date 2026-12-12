@@ -92,10 +92,13 @@ test("the Collection is one folder with the Pack Counter first, and how Merit is
   // One tap from the page head: turn to the Dojo Record and unfold the table there.
   assert.match(page, /className="text-link collection-earn-link" onClick=\{showEarning\}>How Merit is earned/);
   assert.match(page, /const showEarning = \(\) => \{ chooseTab\("record"\); setEarnOpen\(true\);/);
-  assert.match(page, /<details className="collection-block collection-earn" id="merit-earned" open=\{earnOpen\}/);
+  // The Dojo Record and Unlocks tabs are their own sections (app/collection/collection-record.tsx, collection-unlocks.tsx).
+  const record = read("app/collection/collection-record.tsx");
+  assert.match(page, /<CollectionRecord summary=\{summary\} state=\{state\} earnOpen=\{earnOpen\} onEarnToggle=\{setEarnOpen\}/);
+  assert.match(record, /<details className="collection-block collection-earn" id="merit-earned" open=\{earnOpen\}/);
   // Sideways lists on phones never turn the folder.
-  assert.match(page, /id="level-track" data-pager-ignore=""/);
-  assert.match(page, /<ul className="unlock-grid" data-pager-ignore="">/);
+  assert.match(record, /id="level-track" data-pager-ignore=""/);
+  assert.match(read("app/collection/collection-unlocks.tsx"), /<ul className="unlock-grid" data-pager-ignore="">/);
 });
 
 test("Petty Cash is explained in one short line (owner: shorten its description)", () => {
