@@ -8,6 +8,7 @@ import { resultView, withClaimedPrimary, caseNumber } from "../../app/result/res
 import { initialFlow, resultFlow, skipsBeat, KO_BEAT_MS } from "../../app/result/result-flow.ts";
 import { ceremonyOf, mergeCeremonies, oweCeremony, owedCeremony, settleCeremony, resetCeremonyMemory } from "../../app/collection/deferred-ceremony.ts";
 import { decidedItWords, tapeRows, turningPoint, turningPointRows } from "../../app/replay/incident-report.ts";
+import { tableMatSource } from "../helpers/mat-source.mjs";
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
 const base = { won: true, round: 7, opponent: "Blurred Monk", caseNo: "0413", comic: true, sensei: true, replay: true };
@@ -137,7 +138,7 @@ test("the level-up ceremony never plays over the result", () => {
   const result = read("app/result/match-result.tsx");
   assert.match(result, /ceremony=\{false\}/, "the payroll sheet keeps the ceremony back");
   assert.doesNotMatch(result, /LevelUpCeremony|UnlockReveal/);
-  const table = read("app/mat/match-table.tsx");
+  const table = tableMatSource();
   assert.doesNotMatch(table, /PayrollDialog|ResultCertificate/, "no payroll pop-up and no old certificate on the mat");
 });
 

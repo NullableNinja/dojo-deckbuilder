@@ -21,11 +21,12 @@ import { editionFor, withSwitch } from "../../app/play/edition-policy.ts";
 import { withEdition } from "../../app/play/editions.ts";
 import cardsJson from "../../app/data/cards.json" with { type: "json" };
 import secondPrintingCards from "../../content/editions/second-printing/cards.json" with { type: "json" };
+import { phoneMatSource, tableMatFiles, tableMatSource } from "../helpers/mat-source.mjs";
 
 const fundamentals = JSON.parse(readFileSync(new URL("../../content/fundamentals.json", import.meta.url), "utf8"));
 const source = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
 /** The code that runs the first-match tour: none of it may name a guide (the rotation is data in the tour files). */
-const TOUR_CODE = ["app/mat/match-table.tsx", "app/learn/orientation-launch.ts", "app/learn/orientation.ts", "app/learn/tour/guided-tours.tsx", "app/learn/tour/first-match.ts", "app/learn/tour/mat-tour-facts.ts", "app/learn/tour/tour-runner.ts", "app/learn/tour/tour-script.ts", "app/learn/tour/use-tour.ts", "app/learn/tour/spotlight-overlay.tsx", "app/learn/tour/tours.ts", "app/learn/tour/tour-starters.ts"];
+const TOUR_CODE = [...tableMatFiles().map((name) => `app/mat/${name}`), "app/learn/orientation-launch.ts", "app/learn/orientation.ts", "app/learn/tour/guided-tours.tsx", "app/learn/tour/first-match.ts", "app/learn/tour/mat-tour-facts.ts", "app/learn/tour/tour-runner.ts", "app/learn/tour/tour-script.ts", "app/learn/tour/use-tour.ts", "app/learn/tour/spotlight-overlay.tsx", "app/learn/tour/tours.ts", "app/learn/tour/tour-starters.ts"];
 const TRAINERS = ["Alice", "Bob", "The Dummy", "Formless"];
 
 EngineSession.cardPoolSource = () => null;
@@ -369,7 +370,7 @@ test("every fact the copy fills in is one the mat provides", () => {
 });
 
 test("every control the tour lights has its data-tour hook on the mat (phone and table layouts)", () => {
-  const sources = ["app/mat/phone-mat.tsx", "app/mat/phone-hand-card.tsx", "app/mat/match-table.tsx", "app/mat/mat-parts.tsx"].map((path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8")).join("\n");
+  const sources = [phoneMatSource(), tableMatSource()].join("\n");
   const literal = new Set([...sources.matchAll(/data-tour="([^"]+)"/g), ...sources.matchAll(/tourCard\("([^"]+)"/g), ...sources.matchAll(/"(hud-self|hud-opponent)"/g)].flatMap((match) => match[1].split(" ")));
   const dockIds = [...readFileSync(new URL("../../app/mat/mat-parts.tsx", import.meta.url), "utf8").matchAll(/buttons\.push\(\{ id: "([^"]+)"/g)].map((match) => `dock-${match[1]}`);
   assert.match(sources, /data-tour=\{`dock-\$\{button\.id\}`\}/);

@@ -7,6 +7,7 @@ import { readFileSync } from "node:fs";
 import { duelSaveToResume, savedMatchFrom } from "../../app/mat/saved-match.ts";
 import { homeHero } from "../../app/home/home-hero.ts";
 import { LEGACY_THEME_STORAGE_KEY, THEME_STORAGE_KEY, migrateThemeChoice, saveThemeChoice } from "../../app/platform/theme-choice.ts";
+import { tableMatSource } from "../helpers/mat-source.mjs";
 
 const REVISION = "v-test";
 /** A kept match as the mat writes it now: a Second Printing table, stamped. */
@@ -37,7 +38,7 @@ test("Home never offers to resume a retired (First Printing) match; Play still o
     assert.equal(duelSaveToResume(raw), true, `${name}: Play opens the mat on it, so the player can take it out`);
   }
   assert.ok(savedMatchFrom(saved(), REVISION), "a Second Printing match is still offered");
-  const mat = readFileSync(new URL("../../app/mat/match-table.tsx", import.meta.url), "utf8");
+  const mat = tableMatSource();
   assert.match(mat, /if \(isRetiredSave\(saved\)\) return \{ session: null, finishedAway: false, retired: \{ kept: true \} \}/, "the mat shows a kept retired match's notice");
 });
 
@@ -49,7 +50,7 @@ test("Play never opens the mat on a record that is not a mat save (the M11 smoke
   assert.equal(duelSaveToResume(JSON.stringify({ format: 1 })), false);
   assert.equal(duelSaveToResume(JSON.stringify({ format: 1, setup: null })), false);
   assert.equal(duelSaveToResume("null"), false);
-  const mat = readFileSync(new URL("../../app/mat/match-table.tsx", import.meta.url), "utf8");
+  const mat = tableMatSource();
   assert.match(mat, /if \(!saved\?\.setup \|\| saved\.setup\.rulesVersion !== options\.rulesVersion\)/, "the mat's own resume guards a save with no setup");
 });
 
@@ -108,7 +109,7 @@ test("the shell writes the theme only when the player chooses one", () => {
 });
 
 test("the mat asks before leaving (the auto-battle Leave sheet), and the fight log is never opened by the mat itself", () => {
-  const table = readFileSync(new URL("../../app/mat/match-table.tsx", import.meta.url), "utf8");
+  const table = tableMatSource();
   assert.match(table, /<LeaveMatSheet open=\{leaveOpen\}/);
   assert.doesNotMatch(table, /onClick=\{onExit\}>Leave the mat/, "Leave the mat goes through the sheet");
   const opens = [...table.matchAll(/setLogOpen\(true\)/g)].length;

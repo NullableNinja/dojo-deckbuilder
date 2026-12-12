@@ -8,6 +8,7 @@ import { readFileSync } from "node:fs";
 import { loadGameData } from "../../engine/rules-loader.mjs";
 import { createSecondPrintingData, SecondPrintingGame, POSITIVE_STATUSES } from "../../engine/game.mjs";
 import { MAT_STATUS_IDS, statusPolarity, statusTakesOverAttack, statusVfx } from "../../app/mat/status-cues.ts";
+import { phoneMatSource } from "../helpers/mat-source.mjs";
 
 const read = (path) => JSON.parse(readFileSync(new URL(`../../${path}`, import.meta.url), "utf8"));
 const spStatuses = read("content/editions/second-printing/statuses.json").statuses;
@@ -77,7 +78,7 @@ test("a status that helps never takes over an attack's moment; one that hurts th
 });
 
 test("the phone mat plays a status on the fighter who gained it, in both themes and with reduced motion", () => {
-  const phone = readFileSync(new URL("../../app/mat/phone-mat.tsx", import.meta.url), "utf8");
+  const phone = phoneMatSource();
   assert.match(phone, /className=\{`pm-status-moment is-\$\{status\.polarity\}`\}/);
   const css = readFileSync(new URL("../../app/mat/phone-mat.css", import.meta.url), "utf8");
   assert.match(css, /\.pm-status-moment\.is-positive \{ --pf-status-ink: var\(--pf-brass\); \}/);

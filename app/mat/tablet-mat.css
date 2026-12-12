@@ -212,3 +212,52 @@
   .auto-bar--desk .auto-takeover { min-height: 50px; }
   .auto-bar--desk .auto-skip { flex: 0 1 auto; }
 }
+
+/* ---------- Tag Team / Boss Blitz team rail on a tablet (long-pages decision 7) ----------
+   The rail shows portraits and HP only, in one row, so it never takes width from the mat; its "Team" button opens the
+   team sheet (app/mat/mat-team-sheet.tsx) with names, HP numbers and the Tag in buttons. Off a tablet the button is
+   hidden and the rail is the full one. */
+.playtest-shell.mat-v3 .roster-sheet-open { display: none; }
+@media (min-width: 761px) and (max-width: 1023px), (min-width: 761px) and (max-width: 1100px) and (orientation: portrait) {
+  .playtest-shell.mat-v3 .roster-rail > header { align-items: center; }
+  .playtest-shell.mat-v3 .roster-rail > header b { display: none; }
+  .playtest-shell.mat-v3 .roster-sheet-open {
+    display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+    min-width: 44px; min-height: 44px; margin: -10px -4px -10px auto; padding: 0 10px;
+    border: 2px solid var(--pf-stage-edge); border-radius: 8px 3px 8px 3px;
+    color: var(--pf-on-action); background: var(--pf-action);
+    font: 700 11px/1 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; cursor: pointer;
+  }
+  .playtest-shell.mat-v3 .roster-sheet-open::after { content: "›"; font-size: 14px; }
+  .playtest-shell.mat-v3 .roster-sheet-open:focus-visible { outline: 3px solid var(--pf-focus-on-stage); outline-offset: 2px; }
+  .playtest-shell.mat-v3 .roster-rail ol { grid-template-columns: repeat(auto-fit, minmax(30px, 1fr)); gap: 4px; }
+  .playtest-shell.mat-v3 .roster-slot { grid-template-columns: 1fr; grid-template-rows: auto auto; justify-items: center; gap: 3px; padding: 3px; }
+  .playtest-shell.mat-v3 .roster-portrait { grid-row: auto; }
+  .playtest-shell.mat-v3 .roster-copy { width: 100%; }
+  .playtest-shell.mat-v3 .roster-copy > b,
+  .playtest-shell.mat-v3 .roster-copy small,
+  .playtest-shell.mat-v3 .roster-action { display: none; }
+}
+
+/* The team sheet itself (a FileSheet in document.body, so it is not scoped to the mat): paper, ink and the ember HP bar. */
+.team-sheet .team-sheet-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.team-sheet .team-sheet-row {
+  display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 10px;
+  border: 1px solid var(--pf-line-strong); border-radius: 10px 3px 10px 3px; padding: 8px 10px;
+  color: var(--pf-ink); background: var(--pf-surface-raised);
+}
+.team-sheet .team-sheet-row.is-active { border-color: var(--pf-action); box-shadow: inset 3px 0 0 var(--pf-action); }
+.team-sheet .team-sheet-row.is-ko { color: var(--pf-muted); }
+.team-sheet .team-sheet-row.is-ko .team-sheet-portrait img { filter: grayscale(1); opacity: .6; }
+.team-sheet .team-sheet-portrait { width: 48px; height: 48px; overflow: hidden; border: 2px solid var(--pf-line-strong); border-radius: 50%; background: var(--pf-surface); }
+.team-sheet .team-sheet-portrait img { width: 100%; height: 100%; object-fit: cover; object-position: center 15%; }
+.team-sheet .team-sheet-copy { min-width: 0; display: grid; gap: 4px; }
+.team-sheet .team-sheet-copy > b { overflow: hidden; font: 700 15px/1.15 var(--pf-label); text-overflow: ellipsis; white-space: nowrap; }
+.team-sheet .team-sheet-copy small { color: var(--pf-muted); font: 600 12px/1.2 var(--pf-mono); }
+.team-sheet .team-sheet-hp { height: 6px; overflow: hidden; border-radius: 3px; background: var(--pf-line); }
+.team-sheet .team-sheet-hp i { display: block; height: 100%; background: var(--pf-action); }
+.team-sheet .team-sheet-tag {
+  min-width: 44px; min-height: 44px; padding: 0 14px; border: 0; border-radius: 8px 3px 8px 3px;
+  color: var(--pf-on-action); background: var(--pf-action); font: 700 13px/1 var(--pf-label); letter-spacing: .04em; cursor: pointer;
+}
+.team-sheet .team-sheet-tag:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }

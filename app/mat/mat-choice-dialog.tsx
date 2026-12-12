@@ -1,0 +1,62 @@
+// A decision the engine asks the mat's human seat to answer in a dialog.
+
+import { useEffect, useRef } from "react";
+import { artistUrl } from "../cards/card-art";
+import { useSheetTabTrap } from "./sheet-tab-trap";
+import { type EngineGame, type EnginePending } from "./engine-session.ts";
+import { choicePrompt, choiceTitle, findInstance, type PreviewLine } from "./mat-view.ts";
+import cardPlaceholderUrl from "../assets/art/card-placeholder-v2.webp";
+import { CardPicture, useSeats, type MatCard } from "./mat-parts";
+
+export const SECONDARY_OPTION = /^(pass|skip|cancel|decline|keep)$/i;
+export const SECONDARY_LABEL = /^(skip|keep|leave|decline|cancel|no\b)/i;
+export const ZONE_LETTER: Record<string, string> = { High: "H", Mid: "M", Low: "L" };
+
+/**
+ * A decision the engine is waiting on: a centred sheet over the mat. Zones are three big buttons with their damage
+ * preview; cards show as small cards; "skip / keep / cancel" options sit in a quieter row. Number keys pick an
+ * option and Tab stays inside. It cannot be dismissed: the game needs an answer.
+ */
+export function ChoiceDialog({ game, pending, zones, onChoose }: { game: EngineGame; pending: EnginePending; zones: PreviewLine["zones"] | null; onChoose: (optionId: string) => void }) {
+  const { me: HUMAN } = useSeats();
+  const sheetRef = useRef<HTMLElement>(null);
+  const zoneChoice = pending.kind === "attack-zone";
+  const best = zoneChoice ? zones?.[0]?.zone : undefined;
+  const cardFor = (option: EnginePending["options"][number]) => findInstance(game, String((option as { cardId?: string }).cardId ?? option.id).replace(/^(discard|activate):/, ""));
+  const secondary = pending.options.filter((option) => SECONDARY_OPTION.test(option.id) || SECONDARY_LABEL.test(option.label));
+  const primary = pending.options.filter((option) => !secondary.includes(option));
+  const source = typeof pending.sourceCardId === "string" ? findInstance(game, pending.sourceCardId) : null;
+  // A Combo learned at a promotion or by Breakthrough is a certification moment: brass, like a reward.
+  const tone = pending.kind === "denied-attack" ? "stamp" : pending.kind === "status-reward" || pending.kind.startsWith("combo-") || (pending as { characterAbility?: string }).characterAbility ? "brass" : zoneChoice ? "action" : "ink";
+  useEffect(() => {
+    const sheet = sheetRef.current;
+    sheet?.querySelector<HTMLButtonElement>("button")?.focus();
+    const onKey = (event: KeyboardEvent) => {
+      const index = Number(event.key) - 1;
+      if (Number.isInteger(index) && index >= 0 && index < pending.options.length && !event.metaKey && !event.ctrlKey && !event.altKey) { event.preventDefault(); onChoose([...primary, ...secondary][index].id); }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [pending]); // eslint-disable-line react-hooks/exhaustive-deps
+  useSheetTabTrap(sheetRef);
+  const key = (option: EnginePending["options"][number]) => [...primary, ...secondary].indexOf(option) + 1;
+  return <div className="qd-choice" role="presentation">
+    <section ref={sheetRef} className={`qd-choice__sheet tone-${tone}`} data-tour={`choice-${pending.kind}`} role="dialog" aria-modal="true" aria-labelledby="qd-choice-title" aria-describedby="qd-choice-prompt">
+      <header className="qd-choice__head">
+        {source && <span className="qd-choice__source"><img src={artistUrl(source as MatCard) ?? cardPlaceholderUrl} alt="" /></span>}
+        <div><span className="qd-choice__eyebrow">Your decision{source ? ` · ${source.name}` : ""}</span><h2 id="qd-choice-title">{choiceTitle(pending)}</h2><p id="qd-choice-prompt">{choicePrompt(game, pending, HUMAN)}</p></div>
+      </header>
+      {zoneChoice ? <div className="qd-choice__zones">{primary.map((option) => { const damage = zones?.find((entry) => entry.zone.toLowerCase() === option.id.toLowerCase()); return <button type="button" key={option.id} className={option.id === best ? "is-best" : ""} onClick={() => onChoose(option.id)} aria-keyshortcuts={String(key(option))}>
+        <b aria-hidden="true">{ZONE_LETTER[option.id] ?? option.label[0]}</b><span>{option.label}</span>{damage && <small>{damage.amount} damage if unblocked</small>}{option.id === best && <em>Best zone</em>}<kbd aria-hidden="true">{key(option)}</kbd>
+      </button>; })}</div>
+        : <div className={`qd-choice__options${primary.some((option) => cardFor(option)) ? " has-cards" : ""}`}>{primary.map((option) => { const card = cardFor(option); return <button type="button" key={option.id} className={card ? "is-card" : "is-text"} onClick={() => onChoose(option.id)} aria-keyshortcuts={String(key(option))}>
+          {card && <span className="qd-choice__art"><CardPicture card={card} /></span>}
+          <span className="qd-choice__text">{card && <span className="qd-choice__kind">{card.subtype || card.cardType}</span>}<b>{option.label}</b>{card?.rulesText && <small>{card.rulesText}</small>}</span>
+          <kbd aria-hidden="true">{key(option)}</kbd>
+        </button>; })}</div>}
+      {secondary.length > 0 && <footer className="qd-choice__secondary">{secondary.map((option) => <button type="button" key={option.id} onClick={() => onChoose(option.id)} aria-keyshortcuts={String(key(option))}>{option.label}<kbd aria-hidden="true">{key(option)}</kbd></button>)}</footer>}
+    </section>
+  </div>;
+}
+
+/** The one in-match line: a speech bubble by the speaker's side for a few seconds. Never blocks input. */

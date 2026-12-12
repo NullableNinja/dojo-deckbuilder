@@ -1,0 +1,149 @@
+// The session a mat plays: which match it opens on (a launch, a save, a bout handed back from the pop-up), keeping
+// its save up to date, starting it over, and what happens to it when the player leaves. No rules live here.
+import { useEffect, useRef, useState } from "react";
+import { EngineSession, type SavedSession, type TableOptions } from "./engine-session.ts";
+import { newMatSession, type MatLaunch } from "./mat-session.ts";
+import { careerStore } from "../career/career";
+import { isRetiredSave } from "../play/retired-match.ts";
+import { DUEL_SAVE_KEY, finishSavedDuel, markUnattended } from "./auto-runner";
+import { liveBout, type LiveOrigin, type ReleaseMode } from "./live-bout.ts";
+import { browserDeps, fileFinishedMatch } from "../result/match-filing";
+import { recordForgeMatch } from "../forge/forge-ledger-record";
+import { eventReturn } from "../result/match-events";
+import { navigate } from "../shell/routing";
+import { saveStorage } from "../platform/save-store.ts";
+import { usePaperToast } from "../ui/paper-toast-context";
+import { AUTO_WORDS } from "./auto-battle-controls.ts";
+
+/** The mat's filing deps: the browser's stores, with the Forge ledger (already loaded here) recorded at once for the receipt. */
+export const matFilingDeps = () => browserDeps({ recordForge: (session) => recordForgeMatch(session) });
+
+/** A launch can fix the seed, table and difficulty (the Daily Bout, puzzles, Case Files); otherwise the player's settings apply. */
+export type QuickDuelStart = MatLaunch | "resume";
+
+type SessionOptions = { rulesVersion: string; table: TableOptions; difficulty: string };
+
+function readSaved(): SavedSession | null {
+  try { return JSON.parse(saveStorage.getItem(DUEL_SAVE_KEY) ?? "null") as SavedSession | null; } catch { return null; }
+}
+
+export function clearSaved() {
+  try { saveStorage.removeItem(DUEL_SAVE_KEY); } catch { /* storage blocked: nothing was saved */ }
+}
+
+/** `retired`: the match asked for is a retired First Printing match (app/play/retired-match.ts), so the mat shows the one
+ * message instead of a table; `kept` when it is the mat's own save, which the message's Remove clears. */
+export type Opening = { session: EngineSession | null; finishedAway: boolean; returned?: ReleaseMode; arrivedFinished?: boolean; retired?: { kept: boolean } };
+
+/**
+ * The session a mat opens with: a launch's new match, a finished save to show its result ("See the result" on the
+ * card), or the saved duel. A bout handed back from the pop-up is the very session it was playing (no replay,
+ * docs/auto-battle-reel-plan.md §3.1). A save left to Auto (unattended) is not resumed: the table plays it to its end at
+ * once and opens on the "Your fighter finished the bout" card (docs/auto-battle-plan.md §3.7). It only reads, so it may
+ * run twice; the mat lets go of the pop-up's session once it is mounted.
+ */
+export function openingSession(start: QuickDuelStart, options: SessionOptions): Opening {
+  if (start !== "resume") {
+    if (start.restore && isRetiredSave(start.restore)) return { session: null, finishedAway: false, retired: { kept: false } };
+    const session = start.restore ? EngineSession.restore(start.restore) : newMatSession(start, { ...options, player: careerStore.get().state?.profileId ?? "" });
+    // A finished save opened by "See the result" (the Auto pop-up's card): the player saw the ending already.
+    return { session, finishedAway: false, arrivedFinished: Boolean(start.restore && session?.over) };
+  }
+  const saved = readSaved();
+  if (!saved?.setup || saved.setup.rulesVersion !== options.rulesVersion) return { session: null, finishedAway: false };
+  if (isRetiredSave(saved)) return { session: null, finishedAway: false, retired: { kept: true } };
+  const released = liveBout().peekReleased(saved);
+  if (released) return { session: released.session, finishedAway: false, returned: released.mode };
+  const session = EngineSession.restore(saved);
+  return { session, finishedAway: Boolean(saved.unattended && session?.allOnAuto()) };
+}
+
+/** Where "Hand it to Auto and go" takes the player: the mode's home when it has one (Story Mode, the Ladder), else Home. */
+function goToModeHome(kind: string | undefined) {
+  const returnTo = eventReturn(kind);
+  if (returnTo) window.location.hash = returnTo.hash;
+  else navigate({ page: "home" });
+}
+
+export type MatchSession = {
+  session: EngineSession | null;
+  opening: Opening;
+  /** How many times the bout was started over; the table remounts on each. */
+  restarts: number;
+  save: (current: EngineSession) => void;
+  restartBout: () => void;
+  markUnattended: (flag: boolean) => void;
+  leave: (fate: "hand-off" | "keep" | "abandon") => void;
+};
+
+/** Starts (or resumes) a Quick Duel session and keeps its save up to date. */
+export function useMatchSession(start: QuickDuelStart, options: SessionOptions, onExit: () => void): MatchSession {
+  // Take over from the start swaps in the same match from the first bell; the table remounts with it.
+  const [restarts, setRestarts] = useState(0);
+  const unattended = useRef(false);
+  const toast = usePaperToast();
+  const [opening] = useState(() => openingSession(start, options));
+  const [session, setSession] = useState<EngineSession | null>(opening.session);
+  const live = useRef(session);
+  live.current = session;
+  // Leaving by "Keep it for later" or "Abandon" decides the match's fate; any other way out with Auto on hands it over.
+  const decided = useRef(false);
+  // How the bout reaches the pop-up when the mat goes: by the Leave sheet, or any other way out (Back, another page).
+  const leaving = useRef<LiveOrigin>("back");
+  const save = (current: EngineSession) => {
+    try {
+      if (current.over) saveStorage.removeItem(DUEL_SAVE_KEY);
+      else saveStorage.setItem(DUEL_SAVE_KEY, JSON.stringify(unattended.current ? markUnattended(current.save()) : current.save()));
+    } catch { /* storage full or blocked: the duel continues unsaved */ }
+  };
+  /**
+   * Auto holds every seat its person owns: the bout moves to the pop-up and plays on. If the pop-up cannot take it (it
+   * is already playing another), mark the save unattended, then finish and file it now (decision 249).
+   */
+  const handOffIfOnAuto = (current: EngineSession | null, origin: LiveOrigin) => {
+    if (!current || current.over || !current.allOnAuto()) return;
+    if (liveBout().adopt(current, origin)) return;
+    unattended.current = true;
+    save(current);
+    finishSavedDuel(undefined, (finished) => fileFinishedMatch(finished, matFilingDeps()), { rulesVersion: options.rulesVersion });
+  };
+  // The pop-up's session is the mat's now.
+  useEffect(() => { liveBout().clearReleased(); }, []);
+  // Leaving the mat with Auto holding the seat (another page, the Index, the Leave sheet): the bout plays on in the
+  // pop-up on the page you went to (docs/auto-battle-reel-plan.md §3.1). Checked a moment after unmount, so a
+  // development remount is not a leave, and the mat's own Auto timers are gone before the pop-up paces the session.
+  const mounted = useRef(false);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      window.setTimeout(() => { if (!mounted.current && !decided.current) handOffIfOnAuto(live.current, leaving.current); }, 0);
+    };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!session && opening.retired) return;
+    if (!session) { clearSaved(); onExit(); return; }
+    // A new duel is saved before its first move, so a reload during the face-off resumes it (a launched special
+    // match, such as a Story Mode bout, would otherwise be lost: its launch request is taken on arrival).
+    if (start !== "resume") save(session);
+  }, [session]); // eslint-disable-line react-hooks/exhaustive-deps
+  const restartBout = () => {
+    if (!session) return;
+    const next = session.restart();
+    unattended.current = false;
+    save(next);
+    setSession(next);
+    setRestarts((count) => count + 1);
+    toast({ kind: "note", eyebrow: "Take over", title: AUTO_WORDS.restarted, message: "Same fighters, same shuffle, same Market. You have the seat.", duration: 3600 });
+  };
+  const markUnattendedNow = (flag: boolean) => { unattended.current = flag; if (session) save(session); };
+  const leave = (fate: "hand-off" | "keep" | "abandon") => {
+    // Handing it to Auto leaves the match's fate to the pop-up: the mat's unmount moves it there (above).
+    if (fate === "hand-off") { leaving.current = "leave"; goToModeHome(session?.setup.event?.kind); return; }
+    decided.current = true;
+    if (fate === "keep" && session) { save(session); navigate({ page: "home" }); return; }
+    clearSaved();
+    onExit();
+  };
+  return { session, opening, restarts, save, restartBout, markUnattended: markUnattendedNow, leave };
+}
