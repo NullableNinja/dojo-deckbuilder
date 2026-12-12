@@ -61,6 +61,8 @@ function ContractRow({ posting, today, fighterId, reroll }: RowProps) {
   };
   const titleId = `${contract.id}-${day}-title`;
   const swapIn = reroll ? rerollFor(today, contract.id) : undefined;
+  const [open, setOpen] = useState(false);
+  const bodyId = `${contract.id}-${day}-terms`;
   return <article className={`job-row is-${contract.tier}${done ? " is-done" : ""}${carried ? " is-carried" : ""}`} aria-labelledby={titleId}>
     <div className="job-row-main">
       <Portrait id={contract.client} className="job-face" />
@@ -77,10 +79,11 @@ function ContractRow({ posting, today, fighterId, reroll }: RowProps) {
         aria-label={againstSelf ? `${contract.title}: you can't take a job against yourself` : `${done ? "Fight again" : "Take"}: ${contract.title}`}>
         {againstSelf ? "Not you" : done ? "Again" : "Take"}
       </button>
+      <button type="button" className="job-more" aria-expanded={open} aria-controls={bodyId} onClick={() => setOpen(!open)}>
+        <span className="sr-only">Brief and terms: {contract.title}</span><span aria-hidden="true">{open ? "−" : "+"}</span>
+      </button>
     </div>
-    <details className="job-row-more">
-      <summary>Brief and terms</summary>
-      <div className="job-row-body">
+    {open && <div className="job-row-body" id={bodyId}>
         <p className="job-client-line"><small>Posted by</small> {shortName(contract.client)}{carried ? ` on ${weekdayOf(day)}` : ""}</p>
         <p className="job-brief">{contract.brief}</p>
         <div className="job-target"><Portrait id={contract.opponent} className="job-face job-face--target" /><span><small>The job</small>Beat {shortName(contract.opponent)}</span></div>
@@ -90,8 +93,7 @@ function ContractRow({ posting, today, fighterId, reroll }: RowProps) {
           <li>Fee: {feeLabel(contract.tier)}{done ? " (paid)" : ""}</li>
         </ul>
         {reroll && swapIn && <button type="button" className="button ghost job-reroll" onClick={reroll}>Swap for another {tier.label} job <small>(one swap a day)</small></button>}
-      </div>
-    </details>
+      </div>}
   </article>;
 }
 

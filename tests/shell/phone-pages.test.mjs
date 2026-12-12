@@ -324,9 +324,9 @@ test("mobile-fix-19: selected tab and chip text holds its paper-on-ink pair what
 test("mobile-fix-21 (Job Board Phase 2): compact contract rows, 44px Manual chips and Play search", () => {
   const css = read("app/today/job-board.css");
   assert.match(css, /\.jobs-board \{ display: grid; gap: 12px;/, "contracts are compact rows, one under another (4.4 -> about 1.5 screens)");
-  assert.match(css, /\.job-row-main \{ display: grid; grid-template-columns: auto minmax\(0, 1fr\) auto;/, "client face, title, tier and fee, and Take share a row");
+  assert.match(css, /\.job-row-main \{ display: grid; grid-template-columns: auto minmax\(0, 1fr\) auto auto;/, "client face, title, tier and fee, Take and the brief toggle share a row");
   assert.match(css, /\.job-take \{ min-width: 76px; min-height: 44px; \}/, "Take is a 44px target");
-  assert.match(css, /\.job-row-more > summary \{[^}]*min-height: 44px;/, "the brief opens from a 44px summary");
+  assert.match(css, /\.job-more \{ display: grid; place-items: center; width: 44px; height: 44px;/, "the brief opens from a 44px toggle");
   assert.match(read("app/learn/field-manual-page.css"), /\.manual-chip \{ min-width: 44px; min-height: 44px;/, "short Manual chips (Hit, KO, XP) are 44px wide");
   assert.match(read("app/play/play-setup.css"), /\.play-search input \{ flex: 1; align-self: stretch; min-width: 0; min-height: 44px;/, "the fighter search field is 44px tall");
 });
