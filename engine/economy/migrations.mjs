@@ -1,0 +1,180 @@
+/**
+ * Migrations: moving a career saved under an earlier level track, moving it to one collection (cut-over M10), and
+ * merging two copies of a career. Part of createEconomy (collection.mjs); every function here reads the economy context `e`.
+ */
+import { mergeUsage } from "./card-stamps.mjs";
+import { mergePaidTimeOff } from "./paid-time-off.mjs";
+import { mergeTimesheets } from "./timesheet.mjs";
+import { addWallet, bookWallet, mergeCounts, mergeLedgers, openLedger, sortedUnique, walletOfLedger } from "./wallet.mjs";
+import { ownedFoils } from "./packs.mjs";
+import { COLLECTION_MIGRATION } from "./career-schema.mjs";
+import { ledgerOf } from "./payroll.mjs";
+
+/**
+ * What a career saved before the migration owned: ownedCards, every key it opened (First Printing IDs included, which
+ * the catalog no longer holds) and the cards of the retired Starter Kits it chose.
+ */
+export function ownedBeforeMigration(e, state) {
+  const { ownedCards, retiredKits } = e;
+  return new Set([...ownedCards(state), ...state.opened, ...(state.starterKits ?? []).flatMap((id) => retiredKits.get(id) ?? [])]);
+}
+
+// ---- A retuned track: move a career saved under an earlier one --------------------------------
+/**
+ * A career saved under an earlier revision of the track (content/packs.json levelTrack.previousRevisions) moves to
+ * this one once: the same level and the same share of the way to the next (so nobody is demoted and nobody loses
+ * progress), every fighter and Boss it had unlocked kept, the new table's `backPay` rewards paid for the levels it
+ * already held, and its foil-order progress (cards stamped to the cheap order price, in completed series, not yet
+ * foil) converted into Foil Sheets. A revision the data does not describe keeps its Merit as it is.
+ */
+export function migrateCurve(e, state) {
+  const { curveRevision, finalLevel, foilDraw, foilOrderSheets, ladder, levelByNumber, packs, payRewards, previousRevisions } = e;
+  const from = Number(state.curveRevision) || 1;
+  if (from >= curveRevision) return state.claimedQuarters ? state : { ...state, claimedQuarters: [] };
+  const old = previousRevisions.get(from);
+  const base = { ...openLedger(state), curveRevision, claimedQuarters: state.claimedQuarters ?? [], keptRoster: state.keptRoster ?? [] };
+  if (!old) return base;
+  const totals = old.meritTotals;
+  const oldLevel = totals.reduce((reached, total, index) => (state.merit >= total ? index + 1 : reached), 1);
+  let merit;
+  if (oldLevel >= totals.length) {
+    const span = packs.levelTrack.afterFinalLevel?.meritPerReward ?? 0;
+    merit = finalLevel.meritTotal + Math.round(((state.merit - totals.at(-1)) * span) / Math.max(1, old.afterFinalMeritPerReward ?? span));
+  } else {
+    const share = (state.merit - totals[oldLevel - 1]) / Math.max(1, totals[oldLevel] - totals[oldLevel - 1]);
+    const low = levelByNumber.get(oldLevel)?.meritTotal ?? 0;
+    const high = levelByNumber.get(oldLevel + 1)?.meritTotal ?? low;
+    merit = Math.round(low + share * (high - low));
+  }
+  const kept = [
+    ...(old.startingCharacters ?? []),
+    ...Object.entries(old.characterLevels ?? {}).filter(([, level]) => level <= oldLevel).map(([id]) => id),
+    ...Object.entries(old.bossLevels ?? {}).filter(([, level]) => level <= oldLevel).map(([id]) => id),
+  ];
+  let wallet = state.wallet;
+  for (const level of state.claimedLevels ?? []) {
+    const rewards = (levelByNumber.get(level)?.rewards ?? []).filter((reward) => (old.backPay ?? []).includes(reward.kind));
+    wallet = payRewards(wallet, rewards);
+  }
+  // Foil-order progress (cards stamped to the cheap order price) becomes Foil Sheets (stamps.mjs).
+  if (old.foilOrderConversion && foilDraw && ladder) wallet = addWallet(wallet, foilDraw.currency, foilOrderSheets(state, old.foilOrderConversion));
+  // The level and the share of the way to the next are kept. A track that needs more Merit for that raises it; one
+  // that needs less keeps the rest as Merit only, so lifetime Merit (and Petty Cash) never drops.
+  const meritOnly = (Number(state.meritOnly) || 0) + Math.max(0, state.merit - merit);
+  // The back pay is booked once per career and revision, so two copies of the same career moving merge to one.
+  return bookWallet({ ...base, merit: Math.max(0, merit), meritOnly, wallet, levelFloor: Math.max(Number(state.levelFloor) || 1, oldLevel), keptRoster: [...new Set([...base.keptRoster, ...kept])].sort() }, `curve:${curveRevision}:${state.profileId}`);
+}
+
+// ---- Import -------------------------------------------------------------------------------
+/**
+ * Merge an imported career into this one. Nothing is ever lost: opened cards and kits are
+ * unioned, the higher Merit wins, and the wallet ledgers merge source by source (see "The wallet ledger"), so a
+ * spend stays spent, the same copy adds nothing twice and each device's earnings count once. `source`: the device
+ * the merged career is booked to from here on (default: the local copy's).
+ */
+/** Shop receipts: the union by receipt id, oldest first, so two devices' purchases are both kept and none twice. */
+export function mergePurchases(local = [], imported = []) {
+  const byId = new Map([...local, ...imported].map((receipt) => [receipt.id, receipt]));
+  return [...byId.values()].sort((left, right) => String(left.at ?? "").localeCompare(String(right.at ?? "")) || String(left.id).localeCompare(String(right.id)));
+}
+
+export function mergeCareers(e, localState, importedState, { source = localState.ledgerSource } = {}) {
+  const { migrateCurve, migrateToOneCollection, settle } = e;
+  // Both copies move to this track first, so Merit is compared on one curve, each with its wallet booked first.
+  // Once either copy holds one collection, both do, so an older import never arrives half-moved.
+  const oneCollection = [localState, importedState].some((state) => state.collectionMigration?.version >= COLLECTION_MIGRATION);
+  const ready = (state) => { const booked = bookWallet(state); return migrateCurve(oneCollection ? migrateToOneCollection(booked).state : booked); };
+  const local = ready(localState);
+  const imported = ready(importedState);
+  const ledger = mergeLedgers(local.ledger, imported.ledger);
+  const modes = new Set([...Object.keys(local.stats.byMode), ...Object.keys(imported.stats.byMode)]);
+  const maxStats = (left = { wins: 0, losses: 0 }, right = { wins: 0, losses: 0 }) => ({ wins: Math.max(left.wins, right.wins), losses: Math.max(left.losses, right.losses) });
+  const histories = [...local.packHistory, ...imported.packHistory.filter((entry) => !local.packHistory.some((mine) => mine.serial === entry.serial && mine.series === entry.series))];
+  const receipts = [...local.receipts, ...imported.receipts.filter((entry) => !local.receipts.some((mine) => mine.matchId === entry.matchId))].slice(-100);
+  const merged = {
+    ...local,
+    packSerial: Math.max(local.packSerial, imported.packSerial),
+    starterKits: [...new Set([...local.starterKits, ...imported.starterKits])],
+    opened: [...new Set([...local.opened, ...imported.opened])],
+    foils: [...new Set([...(local.foils ?? []), ...(imported.foils ?? [])])],
+    usage: mergeUsage(local.usage, imported.usage),
+    packHistory: histories,
+    ledger,
+    wallet: walletOfLedger(ledger, local.wallet, imported.wallet),
+    ...(source ? { ledgerSource: source } : {}),
+    merit: Math.max(local.merit, imported.merit),
+    meritOnly: Math.max(Number(local.meritOnly) || 0, Number(imported.meritOnly) || 0),
+    claimedLevels: [...new Set([...local.claimedLevels, ...imported.claimedLevels].map(Number))].sort((left, right) => left - right),
+    claimedSeries: sortedUnique([...(local.claimedSeries ?? []), ...(imported.claimedSeries ?? [])]),
+    purchases: mergePurchases(local.purchases, imported.purchases),
+    claimedQuarters: [...new Set([...(local.claimedQuarters ?? []), ...(imported.claimedQuarters ?? [])])],
+    levelFloor: Math.max(Number(local.levelFloor) || 1, Number(imported.levelFloor) || 1),
+    keptRoster: [...new Set([...(local.keptRoster ?? []), ...(imported.keptRoster ?? [])])].sort(),
+    modesUsed: [...new Set([...(local.modesUsed ?? []), ...(imported.modesUsed ?? [])])].sort(),
+    ...(oneCollection ? { collectionMigration: [local.collectionMigration, imported.collectionMigration].filter(Boolean).sort((left, right) => right.version - left.version)[0] } : {}),
+    bonusRewards: Math.max(local.bonusRewards, imported.bonusRewards),
+    streak: { current: Math.max(local.streak.current, imported.streak.current), best: Math.max(local.streak.best, imported.streak.best), lastWinDay: [local.streak.lastWinDay, imported.streak.lastWinDay].filter(Boolean).sort().pop() ?? null },
+    stats: { wins: Math.max(local.stats.wins, imported.stats.wins), losses: Math.max(local.stats.losses, imported.stats.losses), byMode: Object.fromEntries([...modes].map((mode) => [mode, maxStats(local.stats.byMode[mode], imported.stats.byMode[mode])])) },
+    receipts,
+    claimedGrants: sortedUnique([...(local.claimedGrants ?? []), ...(imported.claimedGrants ?? [])]),
+    // Two devices' Timesheets: the later day, the larger use and the smaller bank (engine/economy/timesheet.mjs).
+    timesheet: mergeTimesheets(ledgerOf(local), ledgerOf(imported)),
+    capped: undefined,
+    // Paid Time Off: the smaller bank, so merging never mints it (engine/economy/paid-time-off.mjs).
+    pto: mergePaidTimeOff(local.pto, imported.pto),
+    // Story chapter finishes: the larger count per chapter (a replay on either device counts).
+    storyFinishes: mergeCounts(local.storyFinishes, imported.storyFinishes),
+  };
+  return settle(merged).state;
+}
+
+// ---- One collection (cut-over M10; run by the switch, M11) ---------------------------------
+/**
+ * Moves a career to one collection: every First Printing card it owns (a plain catalog ID, or a card of a retired
+ * Starter Kit it chose) also becomes its Second Printing card of the same catalog ID ("SP:" key), a First Printing
+ * foil becomes that card's Second Printing foil, and First Printing card stamps (plays and wins) are added into the
+ * Second Printing key so no card loses a rung. A twin is any key the catalog holds, so no First Printing card is read.
+ * Nothing is removed: the career owns the union. A series whose retired First Printing booster was already claimed
+ * counts as claimed (its Foil Sheets are not paid twice), and every fighter and Boss unlocked now, by either, is kept.
+ * Versioned and idempotent (`collectionMigration`, which the career store keeps through every reload), so a second run
+ * changes nothing; merging an older career into a migrated one migrates it first. Returns the new state and a
+ * summary: the cards added, the foils carried, the stamps merged, the series counted as claimed and the cards whose
+ * name changed (from the frozen reprints list).
+ */
+export function migrateToOneCollection(e, state) {
+  const { cardsById, keyPrefix, ownedBeforeMigration, packById, renames, retiredSeries, unlockedRoster } = e;
+  if (state.collectionMigration?.version >= COLLECTION_MIGRATION) return { state, summary: { already: true, added: [], foils: [], stamps: [], series: [], renamed: [] } };
+  const twin = (id) => (id.startsWith(keyPrefix) ? null : cardsById.has(`${keyPrefix}${id}`) ? `${keyPrefix}${id}` : null);
+  const owned = ownedBeforeMigration(state);
+  const added = [...owned].map(twin).filter((key) => key && !owned.has(key));
+  const foilsHeld = new Set(state.foils ?? []);
+  const foils = [...foilsHeld].map(twin).filter((key) => key && !foilsHeld.has(key));
+  const usage = { ...(state.usage ?? {}) };
+  const stamps = [];
+  for (const [key, entry] of Object.entries(state.usage ?? {})) {
+    const to = twin(key);
+    if (!to || !(entry.plays || entry.wins)) continue;
+    const into = usage[to] ?? { plays: 0, wins: 0 };
+    usage[to] = { ...into, plays: (into.plays ?? 0) + (entry.plays ?? 0), wins: (into.wins ?? 0) + (entry.wins ?? 0) };
+    stamps.push(to);
+  }
+  const renamed = added.map((key) => ({ catalogId: key.slice(keyPrefix.length), ...renames[key.slice(keyPrefix.length)] }))
+    .filter((entry) => entry.from && entry.to && entry.from !== entry.to);
+  // A series whose retired First Printing booster was already claimed is recorded as claimed, so the cards this adds
+  // never pay its Foil Sheets a second time; every fighter and Boss unlocked now is kept, the fighter of a claimed
+  // retired booster included, whatever happens to the series later.
+  const claimed = new Set(state.claimedSeries ?? []);
+  const series = [...claimed].map((id) => retiredSeries.get(id)).filter((id) => id && packById.has(id) && !claimed.has(id));
+  const claimedSeries = sortedUnique([...claimed, ...series]);
+  const roster = unlockedRoster({ ...state, claimedSeries });
+  const next = {
+    ...state, opened: [...state.opened, ...added], ...(foils.length || state.foils ? { foils: [...(state.foils ?? []), ...foils] } : {}),
+    ...(stamps.length || state.usage ? { usage } : {}),
+    claimedSeries, keptRoster: sortedUnique([...(state.keptRoster ?? []), ...roster.characters, ...roster.bosses]),
+    collectionMigration: { version: COLLECTION_MIGRATION, added: added.length, foils: foils.length, renamed: renamed.length },
+  };
+  return { state: next, summary: { already: false, added, foils, stamps, series: sortedUnique(series), renamed } };
+}
+
+/** The functions here that read the economy context, for createEconomy to bind. */
+export const migrationsOps = { ownedBeforeMigration, migrateCurve, mergeCareers, migrateToOneCollection };
