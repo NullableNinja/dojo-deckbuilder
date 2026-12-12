@@ -4,6 +4,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { topModalDialog } from "../learn/tour/page-inert";
+import { useShellHold } from "../shell/shell-busy-hooks";
 
 type Stopping = "after-roll" | "stopped" | null;
 
@@ -13,6 +14,8 @@ export function StopAutopilot({ on, busy, onStop }: { on: boolean; busy: boolean
   useEffect(() => { if (stopping === "after-roll" && !busy) setStopping("stopped"); }, [stopping, busy]);
   useEffect(() => { if (stopping !== "stopped") return; const timer = window.setTimeout(() => setStopping(null), 4000); return () => window.clearTimeout(timer); }, [stopping]);
   useEscapeWhile(on, stop);
+  // Autopilot running holds the shell: notes that can wait (a sync's "progress arrived") wait for it to end.
+  useShellHold("autopilot", on);
   const host = useModalHost(on || stopping !== null);
   if (!on && !stopping) return null;
   return hostInto(host, <div className="saga-stopbar">

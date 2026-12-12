@@ -120,17 +120,31 @@ export function mergeSaves(local: CloudSave, remote: CloudSave | null, now = new
   return { format: "paper-fu-profile", version: 1, savedAt: now.toISOString(), keys, stamps };
 }
 
-/** Records the device must write to hold the merged save (only the ones this build syncs). */
-function recordsToApply(local: Record<string, string>, merged: CloudSave): Record<string, string> {
-  return Object.fromEntries(Object.entries(merged.keys).filter(([name, value]) => travelsToCloud(name) && local[name] !== value));
+/**
+ * Two career records with the same content, however each is spelled: a career this device stored and the same career
+ * after a merge differ in text (defaults filled in, keys in the merge's order), never in what they hold.
+ */
+export function sameCareer(left: string | undefined, right: string | undefined, ledgerSource?: string): boolean {
+  if (left === right) return true;
+  const canonical = (text: string | undefined) => { const state = parseStoredRecord(text); return state ? careerRecordText(economy.mergeCareers(state, state, { source: ledgerSource })) : null; };
+  const one = canonical(left);
+  return one !== null && one === canonical(right);
+}
+/** Same record content: the career by what it holds, any other record by its text. */
+const sameRecord = (name: string, left: string | undefined, right: string | undefined, ledgerSource?: string) =>
+  name === CAREER ? sameCareer(left, right, ledgerSource) : left === right;
+
+/** Records the device must write to hold the merged save (only the ones this build syncs, and only real changes). */
+function recordsToApply(local: Record<string, string>, merged: CloudSave, ledgerSource?: string): Record<string, string> {
+  return Object.fromEntries(Object.entries(merged.keys).filter(([name, value]) => travelsToCloud(name) && !sameRecord(name, local[name], value, ledgerSource)));
 }
 
 /** A thrown failure in the sync's words: the service saying the player is signed out, or else no connection. */
 const thrownFailure = (error: unknown): StoreFailure => ((error as { kind?: unknown } | null)?.kind === "signed-out" ? "signed-out" : "offline");
 
-const sameRecords = (left: CloudSave, right: CloudSave) => {
+const sameRecords = (left: CloudSave, right: CloudSave, ledgerSource?: string) => {
   const names = Object.keys(left.keys);
-  return names.length === Object.keys(right.keys).length && names.every((name) => left.keys[name] === right.keys[name]);
+  return names.length === Object.keys(right.keys).length && names.every((name) => sameRecord(name, left.keys[name], right.keys[name], ledgerSource));
 };
 
 export type SyncResult =
@@ -156,13 +170,14 @@ export async function syncOnce(backend: CloudBackend, device: SyncDevice, { atte
     const remoteSave = remote && isCloudSave(remote.save) ? remote.save : null;
     const { records, stamps } = device.read();
     if (isNewerCareer(records[CAREER]) || isNewerCareer(remoteSave?.keys[CAREER])) return { status: "outdated", applied: [...applied] };
-    const merged = mergeSaves(cloudSaveOf(records, stamps, now()), remoteSave, now(), device.ledgerSource?.());
-    const changes = recordsToApply(records, merged);
+    const source = device.ledgerSource?.();
+    const merged = mergeSaves(cloudSaveOf(records, stamps, now()), remoteSave, now(), source);
+    const changes = recordsToApply(records, merged, source);
     if (Object.keys(changes).length) {
       device.apply(changes, merged.stamps);
       for (const name of Object.keys(changes)) applied.add(name);
     }
-    if (remote && remoteSave && sameRecords(merged, remoteSave)) return { status: "up-to-date", revision: remote.revision, applied: [...applied] };
+    if (remote && remoteSave && sameRecords(merged, remoteSave, source)) return { status: "up-to-date", revision: remote.revision, applied: [...applied] };
     // Pre-flight: never send a save the database would refuse; say which rule it breaks instead.
     const problem = cloudSaveProblem(merged);
     if (problem) return { status: problem.rule === "size" ? "too-large" : "refused", applied: [...applied], problem: problem.words };
