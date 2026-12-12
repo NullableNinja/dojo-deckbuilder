@@ -4,7 +4,7 @@
  */
 import { chargeTimesheet, readTimesheet, timesheetExempt, timesheetStatus } from "./timesheet.mjs";
 import { creditPaidTimeOff, readPaidTimeOff, spendPaidTimeOff } from "./paid-time-off.mjs";
-import { STUB, TICKET, addWallet, alreadyPaid, creditMerit, tally, unwatchedParts, wholeMerit } from "./wallet.mjs";
+import { STUB, TICKET, addWallet, alreadyPaid, creditMerit, tally, wholeMerit } from "./wallet.mjs";
 
 /** `total` split over `weights` in proportion, in whole numbers that add up to it (largest remainder, ties to the earlier). */
 export function shareOut(total, weights) {
@@ -129,6 +129,11 @@ export function controlShares(e, autoShare) {
   const handedOff = unwatchedTurns > 0 && handTurns / turns < (clearanceRules?.handOffFullCreditShare ?? 0);
   const watchedWeight = watchedTurnsWeight(autoTurns - unwatchedTurns, autoShare.line.watchedSpeeds);
   return handedOff ? { hand: 0, watched, unwatched: unwatched + hand, watchedWeight } : { hand, watched, unwatched, watchedWeight };
+}
+
+/** How much of each line was earned without the player watching, by a match's control shares. */
+export function unwatchedParts(lines, shares) {
+  return lines.map((line) => Math.min(line.merit, wholeMerit(line.merit * shares.unwatched)));
 }
 
 // ---- Clearance (packs.json earnRules.clearance): what counts toward the level -------------------------------------
