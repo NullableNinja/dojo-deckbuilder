@@ -102,3 +102,16 @@ test("seeded sim: about one card a day and no Merit", () => {
   assert.ok(result.extraCardsPerDay > 0.9 && result.extraCardsPerDay <= 1, `extra cards a day ${result.extraCardsPerDay}`);
   assert.equal(result.meritPerMinute, 0, "Lost & Found pays no Merit");
 });
+
+test("the install's salt and claim never leave the device: a save bundle leaves them behind", async () => {
+  const { isExported } = await import("../../app/platform/save-manifest.ts");
+  const { collectBundle } = await import("../../app/platform/profile-bundle.ts");
+  assert.equal(isExported("paper-fu-lost-and-found-v1"), false);
+  const storage = memory();
+  readRecord(storage, () => 42);
+  storage.setItem("paper-fu:paper-fu-theme", "dark");
+  const keys = (store) => Object.assign(store, { get length() { return store.data.size; }, key: (index) => [...store.data.keys()][index] ?? null, removeItem: (key) => store.data.delete(key) });
+  const bundle = collectBundle(keys(storage), { light: false }, new Date("2026-12-12T12:00:00Z"));
+  assert.equal("paper-fu-lost-and-found-v1" in bundle.keys, false);
+  assert.equal(bundle.keys["paper-fu-theme"], "dark", "other records still travel");
+});
