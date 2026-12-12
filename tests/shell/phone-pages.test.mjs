@@ -284,9 +284,9 @@ test("mobile audit batch 16: owner calls LP-2, LP-3 and LP-5 (compact Library, f
   assert.match(builder, /\{narrow && <DockPrice design=\{design\} \/>\}/, "the price rides in the Back/Next row (LP-3)");
   assert.doesNotMatch(builder, /CostMeter design=\{design\} compact/);
   assert.match(read("app/forge/card-forge.css"), /\.forge-dock\.is-fixed \.forge-dock-buttons \{ grid-template-columns: minmax\(76px, auto\) auto minmax\(0, 1fr\);/);
+  // LP-5 paging (one section per view, footer on the last page) is tested as behaviour in tests/learn/rules-paging.test.mjs.
   const rules = read("app/learn/rules-reader.tsx");
-  assert.match(rules, /\{pageSection && <SectionPager sections=\{selected\.sections\} at=\{sectionAt\} onSection=\{chooseSection\} \/>\}/, "one Rules section per view with Next on phones (LP-5)");
-  assert.match(rules, /\{onLastPage && <footer className="chapter-footer" ref=\{footerRef\}>/, "the chapter footer and its certification wait for the last section");
+  assert.match(rules, /const view = sectionView\(selected\.sections, activeSectionId, paged, mark\?\.scope === INTRO_KEY\);/, "the reader pages with the tested rule (LP-5)");
   assert.match(rules, /const openedAt = chapterOpenedAt\.current\.at;/, "reading time counts from opening the chapter");
   assert.match(read("app/learn/reference-pages.tsx"), /<span className="quickstart-hero-more">/, "Quick Start hero keeps one line on phones (LP-5)");
   assert.match(read("app/shell/mobile-pages.css"), /\.quickstart-v2 \.quickstart-hero-visual, \.quickstart-v2 \.quickstart-hero-more, \.quickstart-v2 \.quickstart-rules-link/);

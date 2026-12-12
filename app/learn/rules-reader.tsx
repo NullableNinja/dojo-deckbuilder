@@ -1,293 +1,56 @@
 // Full Rules reader: chapter index with Certified Reader stamps, paragraph-level search, glossary
 // hovercards, Department Notice callouts, Official Example exhibits and pocket reference cards.
 // Presentation only: every word comes from app/data/rules.json through canonical-presentation.ts.
-import { createContext, Fragment, useContext, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
-import { COMBAT_FORMULA_TEXT, PHASES, RULE_PRIORITY } from "../cards/canonical-presentation";
-import { blockText, chapterNumber, escapeRegExp, RULE_CHAPTERS, type RuleBlock, type RuleChapter, type RuleSection } from "./rule-chapters";
+// The parts live beside it: rule-blocks.tsx (a passage), rules-glossary.tsx (hovercards), rules-search.ts,
+// rules-certified.ts, pocket-reference.tsx and rules-paging.ts (one section per view on phones, owner call LP-5).
+import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
+import { chapterNumber, blockText, RULE_CHAPTERS, type RuleChapter, type RuleSection } from "./rule-chapters";
 import { paperScrollBehavior, prefersReducedMotion, usePaperToast } from "../ui/paper-toast-context";
-import { PERSONAL_STORAGE_KEYS, readStoredList, writeStoredList } from "../career/personal-record";
 import { navigate, serializeRoute, type SiteRoute } from "../shell/routing";
-import { ALL_GLOSSARY_ENTRIES, normalizeSearchQuery } from "../shell/search";
 import { SectionHeader } from "../ui/section-header";
 import { useMediaQuery } from "../ui/use-media-query";
-import { slugOf } from "../platform/slug.ts";
+import { RichRuleBlocks } from "./rule-blocks";
+import { HovercardContext } from "./rules-glossary";
+import { MAX_SEARCH_RESULTS, searchRules, type SearchHit } from "./rules-search";
+import { useCertifiedChapters } from "./rules-certified";
+import { PocketReference } from "./pocket-reference";
+import { introParts, PAGED_MEDIA, partOf, sectionView } from "./rules-paging";
 import "./rules-reader.css";
 
 const INTRO_KEY = "intro";
-const MAX_SEARCH_RESULTS = 60;
 
 const chapterBlocks = (chapter: RuleChapter) => [...chapter.intro, ...chapter.sections.flatMap((section) => section.content)];
 const readingMinutes = (chapter: RuleChapter) => Math.max(1, Math.round(chapterBlocks(chapter).map(blockText).join(" ").split(/\s+/).length / 200));
 
-/** A single-cell rule table is a notice: "TITLE\nbody". */
-const splitNotice = (cell: string) => {
-  const [first, ...rest] = cell.split("\n");
-  return rest.length && first === first.toLocaleUpperCase() ? { title: first, body: rest.join(" ") } : { title: "", body: cell };
-};
-
-const GOLDEN_RULE = RULE_CHAPTERS.flatMap(chapterBlocks)
-  .flatMap((block) => block.kind === "table" ? block.rows.flat().map(String) : [])
-  .find((text) => text.startsWith("THE GOLDEN RULE\n"))
-  ?.replace("THE GOLDEN RULE\n", "") ?? "";
-
-// ---- Glossary hovercards -------------------------------------------------------------------------
-
-/** Defined terms so common in rules prose that underlining them would be noise. */
-const HOVERCARD_SKIP = new Set(["Attack", "Defense", "Damage", "Draw", "Discard", "Round", "Hit", "Printed", "Ready", "Slot", "Tag", "Combo", "Equip", "Equipment", "Destroy"]);
-const GLOSSARY_MEANINGS = new Map(ALL_GLOSSARY_ENTRIES.map((entry) => [entry.term, entry.meaning]));
-const HOVERCARD_TERMS = ALL_GLOSSARY_ENTRIES.map((entry) => entry.term).filter((term) => !HOVERCARD_SKIP.has(term)).sort((a, b) => b.length - a.length);
-const HOVERCARD_PATTERN = new RegExp(`\\b(${HOVERCARD_TERMS.map(escapeRegExp).join("|")})\\b`, "g");
-
-const HovercardContext = createContext<{ openKey: string; setOpenKey: (key: string) => void }>({ openKey: "", setOpenKey: () => undefined });
-
-function GlossaryTerm({ term, entryKey, children }: { term: string; entryKey: string; children: ReactNode }) {
-  const { openKey, setOpenKey } = useContext(HovercardContext);
-  const open = openKey === entryKey;
-  const popoverId = useId();
-  const buttonRef = useRef<HTMLButtonElement>(null);
-  const hoverTimer = useRef<number | undefined>(undefined);
-  const openedByHover = useRef(false);
-  useEffect(() => {
-    if (!open) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
-      setOpenKey("");
-      buttonRef.current?.focus({ preventScroll: true });
-    };
-    const onPointerDown = (event: PointerEvent) => {
-      if (!(event.target instanceof Element) || !event.target.closest(`[data-hovercard="${popoverId}"]`)) setOpenKey("");
-    };
-    document.addEventListener("keydown", onKeyDown);
-    document.addEventListener("pointerdown", onPointerDown);
-    return () => { document.removeEventListener("keydown", onKeyDown); document.removeEventListener("pointerdown", onPointerDown); };
-  }, [open, popoverId, setOpenKey]);
-  useEffect(() => () => window.clearTimeout(hoverTimer.current), []);
-  const canHover = () => window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-  const onPointerEnter = () => {
-    if (!canHover() || open) return;
-    hoverTimer.current = window.setTimeout(() => { openedByHover.current = true; setOpenKey(entryKey); }, 320);
-  };
-  const onPointerLeave = () => {
-    window.clearTimeout(hoverTimer.current);
-    if (open && openedByHover.current) setOpenKey("");
-  };
-  const toggle = () => {
-    window.clearTimeout(hoverTimer.current);
-    openedByHover.current = false;
-    setOpenKey(open ? "" : entryKey);
-  };
-  return <span className="gloss" data-hovercard={popoverId} onPointerEnter={onPointerEnter} onPointerLeave={onPointerLeave}>
-    <button ref={buttonRef} type="button" className="gloss-term" aria-expanded={open} aria-controls={open ? popoverId : undefined} onClick={toggle}>{children}</button>
-    {open && <span className="gloss-card" id={popoverId} role="note" aria-label={`${term} definition`}>
-      <span className="gloss-card-label">Defined term</span>
-      <b>{term}</b>
-      <span className="gloss-card-meaning">{GLOSSARY_MEANINGS.get(term)}</span>
-      <button type="button" className="gloss-card-link" onClick={() => navigate({ page: "manual", tab: "terms", entry: slugOf(term) })}>Open in the Field Manual <span aria-hidden="true">→</span></button>
-    </span>}
-  </span>;
-}
-
-function highlight(text: string, term: string): ReactNode {
-  if (!term) return text;
-  const parts = text.split(new RegExp(`(${escapeRegExp(term)})`, "gi"));
-  return parts.map((part, index) => index % 2 ? <mark key={index}>{part}</mark> : part);
-}
-
-/**
- * Rules prose with the first use of each defined term per section turned into a hovercard.
- * A plain function, not a component: it must run in order while the section renders so that
- * "first use" is decided once per render (a component would render later, and twice in StrictMode).
- */
-function inlineRuleText(text: string, scope: string, usedTerms: Set<string>, mark: string): ReactNode {
-  const pieces = text.split(HOVERCARD_PATTERN);
-  return <>{pieces.map((piece, index) => {
-    const isTerm = index % 2 === 1;
-    if (isTerm && !usedTerms.has(piece)) {
-      usedTerms.add(piece);
-      return <GlossaryTerm key={index} term={piece} entryKey={`${scope}:${piece}`}>{highlight(piece, mark)}</GlossaryTerm>;
-    }
-    return <Fragment key={index}>{highlight(piece, mark)}</Fragment>;
-  })}</>;
-}
-
-// ---- Rule blocks ---------------------------------------------------------------------------------
-
-function RuleNotice({ cell, mark }: { cell: string; mark: string }) {
-  const { title, body } = splitNotice(cell);
-  return <aside className="rule-notice">
-    <span className="rule-notice-label" aria-hidden="true">Department notice</span>
-    {title && <strong>{highlight(title, mark)}</strong>}
-    <p>{highlight(body, mark)}</p>
-  </aside>;
-}
-
-function RuleTable({ rows, mark }: { rows: (string | number)[][]; mark: string }) {
-  if (!rows.length) return null;
-  if (rows.length === 1 || (rows[0]?.length === 1 && rows.length <= 2)) {
-    return <>{rows.flat().filter(Boolean).map((cell, index) => <RuleNotice key={index} cell={String(cell)} mark={mark} />)}</>;
-  }
-  const [head, ...body] = rows;
-  return <div className="table-scroll"><table className="rule-table"><thead><tr>{head.map((cell, index) => <th scope="col" key={index}>{cell}</th>)}</tr></thead><tbody>{body.map((row, rowIndex) => <tr key={rowIndex}>{row.map((cell, cellIndex) => <td data-label={String(head[cellIndex] ?? "")} key={cellIndex}>{highlight(String(cell), mark)}</td>)}</tr>)}</tbody></table></div>;
-}
-
-function RichRuleBlocks({ blocks, scope, mark }: { blocks: RuleBlock[]; scope: string; mark: string }) {
-  const usedTerms = new Set<string>();
-  const content: ReactNode[] = [];
-  let bullets: { text: string; index: number }[] = [];
-  const flush = () => {
-    if (!bullets.length) return;
-    content.push(<ul className="rule-bullets" key={`bullets-${bullets[0].index}`}>{bullets.map(({ text, index }) => <li key={index} data-block={`${scope}:${index}`}>{inlineRuleText(text, scope, usedTerms, mark)}</li>)}</ul>);
-    bullets = [];
-  };
-  blocks.forEach((block, index) => {
-    if (block.kind === "bullet") return void bullets.push({ text: block.text, index });
-    flush();
-    content.push(block.kind === "table"
-      ? <div key={`table-${index}`} data-block={`${scope}:${index}`}><RuleTable rows={block.rows} mark={mark} /></div>
-      : <p key={`p-${index}`} data-block={`${scope}:${index}`}>{inlineRuleText(block.text, scope, usedTerms, mark)}</p>);
-  });
-  flush();
-  return <>{content}</>;
-}
-
-// ---- Certified Reader -----------------------------------------------------------------------------
-
-function readCertified() {
-  const known = new Set(RULE_CHAPTERS.map((chapter) => chapter.id));
-  return new Set(readStoredList(PERSONAL_STORAGE_KEYS.rulesCertified).filter((id) => known.has(id)));
-}
-
-function useCertifiedChapters() {
-  const [certified, setCertified] = useState<Set<string>>(readCertified);
-  const save = (next: Set<string>) => writeStoredList(PERSONAL_STORAGE_KEYS.rulesCertified, next);
-  const certify = (chapterId: string) => setCertified((current) => {
-    if (current.has(chapterId)) return current;
-    const next = new Set(current).add(chapterId);
-    save(next);
-    return next;
-  });
-  const reset = () => { const next = new Set<string>(); save(next); setCertified(next); };
-  return { certified, certify, reset };
-}
-
-// ---- Search to the paragraph ---------------------------------------------------------------------
-
-type SearchHit = { chapter: RuleChapter; section?: RuleSection; blockIndex: number; before: string; hit: string; after: string };
-
-function searchRules(query: string): SearchHit[] {
-  const term = normalizeSearchQuery(query);
-  if (term.length < 2) return [];
-  const hits: SearchHit[] = [];
-  const consider = (chapter: RuleChapter, section: RuleSection | undefined, blocks: RuleBlock[]) => blocks.forEach((block, blockIndex) => {
-    const text = blockText(block).replace(/\s+/g, " ");
-    const at = text.toLocaleLowerCase().indexOf(term);
-    if (at < 0 || hits.length >= MAX_SEARCH_RESULTS) return;
-    const start = Math.max(0, at - 70);
-    const end = Math.min(text.length, at + term.length + 90);
-    hits.push({ chapter, section, blockIndex, before: `${start > 0 ? "…" : ""}${text.slice(start, at)}`, hit: text.slice(at, at + term.length), after: `${text.slice(at + term.length, end)}${end < text.length ? "…" : ""}` });
-  });
-  RULE_CHAPTERS.forEach((chapter) => {
-    consider(chapter, undefined, chapter.intro);
-    chapter.sections.forEach((section) => consider(chapter, section, section.content));
-  });
-  return hits;
-}
-
-// ---- Pocket reference ----------------------------------------------------------------------------
-
-function PocketReference({ onOpen }: { onOpen: (chapterNumber: number, sectionId?: string) => void }) {
-  const formulaLines = COMBAT_FORMULA_TEXT.split(/(?<=\.)\s+/).filter(Boolean);
-  return <details className="pocket-reference" open>
-    <summary><span className="eyebrow">Pocket reference</span><b>Four cards worth keeping by the mat</b><span className="pocket-reference-toggle" aria-hidden="true" /></summary>
-    <div className="pocket-cards">
-      <article className="pocket-card pocket-card--phases">
-        <h3>The H.I.Y.A.H. round</h3>
-        <ol>{PHASES.map((phase) => <li key={phase.name}><b aria-hidden="true">{phase.letter}</b><span><strong>{phase.name}</strong> {phase.when}</span></li>)}</ol>
-        <button type="button" onClick={() => onOpen(6)}>Chapter 06 <span aria-hidden="true">→</span></button>
-      </article>
-      <article className="pocket-card pocket-card--formula">
-        <h3>Final combat formula</h3>
-        <ul>{formulaLines.map((line) => <li key={line}>{line}</li>)}</ul>
-        <button type="button" onClick={() => onOpen(8, "final-combat-formula")}>Chapter 08 <span aria-hidden="true">→</span></button>
-      </article>
-      <article className="pocket-card pocket-card--priority">
-        <h3>Rule priority</h3>
-        <ol className="pocket-numbered">{RULE_PRIORITY.slice(0, 4).map((line) => <li key={line}>{line}</li>)}</ol>
-        <button type="button" onClick={() => onOpen(15, "repeating-loops")}>Chapter 15 <span aria-hidden="true">→</span></button>
-      </article>
-      <article className="pocket-card pocket-card--golden">
-        <h3>The golden rule</h3>
-        <p>{GOLDEN_RULE}</p>
-        <span className="pocket-card-stamp" aria-hidden="true">The card wins</span>
-        <button type="button" onClick={() => onOpen(1)}>Chapter 01 <span aria-hidden="true">→</span></button>
-      </article>
-    </div>
-  </details>;
-}
-
-// ---- Reader --------------------------------------------------------------------------------------
-
 type Highlight = { term: string; scope: string; blockIndex: number };
+type Part = { chapterId: string; at: number };
 
-const PAGED_MEDIA = "(max-width: 760px), (max-height: 500px) and (orientation: landscape)";
+/** A section-less chapter's intro, cut into phone-sized parts. */
+const chapterIntroParts = (chapter: RuleChapter) => chapter.sections.length ? [[0, chapter.intro.length] as [number, number]]
+  : introParts(chapter.intro.map((block) => ({ words: blockText(block).split(/\s+/).length, bullet: block.kind === "bullet" })));
+type Certified = ReturnType<typeof useCertifiedChapters>;
 
-/** On a phone: where you are in the chapter, the section before, and Next to the section after. */
-function SectionPager({ sections, at, onSection }: { sections: RuleSection[]; at: number; onSection: (id: string) => void }) {
-  const before = sections[at - 1];
-  const after = sections[at + 1];
-  return <nav className="rule-section-pager" aria-label="Sections in this chapter">
-    <span className="rule-section-count">Section {at + 1} of {sections.length}</span>
-    <div>
-      {before && <button type="button" className="button ghost" onClick={() => onSection(before.id)}><span aria-hidden="true">←</span> Back</button>}
-      {after && <button type="button" className="button primary is-next" onClick={() => onSection(after.id)}>Next: {after.title} <span aria-hidden="true">→</span></button>}
-    </div>
-  </nav>;
-}
+// ---- Effects -------------------------------------------------------------------------------------
 
-export function RulesReader({ initialChapterId = "", initialSectionId = "", headerArt }: { initialChapterId?: string; initialSectionId?: string; headerArt: string }) {
-  const validChapter = (id: string) => RULE_CHAPTERS.some((chapter) => chapter.id === id) ? id : RULE_CHAPTERS[0]?.id ?? "";
-  const [selectedId, setSelectedId] = useState(() => validChapter(initialChapterId));
-  const [query, setQuery] = useState("");
-  const [activeSectionId, setActiveSectionId] = useState(initialSectionId);
-  const [mark, setMark] = useState<Highlight | null>(null);
-  const [openKey, setOpenKey] = useState("");
-  const [freshStamp, setFreshStamp] = useState("");
-  const { certified, certify, reset } = useCertifiedChapters();
-  const pushToast = usePaperToast();
-  const footerRef = useRef<HTMLElement>(null);
-  // Phones read a chapter one section at a time, with Next, so no view runs past a few screens (owner call LP-5,
-  // mobile audit reference-5). Wider screens keep the whole chapter on one scroll with its section index.
-  const paged = useMediaQuery(PAGED_MEDIA);
-  const chapterOpenedAt = useRef({ id: "", at: 0 });
-  useEffect(() => { setSelectedId(validChapter(initialChapterId)); }, [initialChapterId]);
-  const selected = RULE_CHAPTERS.find((chapter) => chapter.id === selectedId) ?? RULE_CHAPTERS[0];
-  const selectedIndex = RULE_CHAPTERS.findIndex((chapter) => chapter.id === selected.id);
-  const previous = RULE_CHAPTERS[selectedIndex - 1];
-  const next = RULE_CHAPTERS[selectedIndex + 1];
-  const hits = useMemo(() => searchRules(query), [query]);
-  const hovercards = useMemo(() => ({ openKey, setOpenKey }), [openKey]);
-  const sectionAt = Math.max(0, selected.sections.findIndex((section) => section.id === activeSectionId));
-  const pageSection = paged ? selected.sections[sectionAt] : undefined;
-  const onLastPage = !pageSection || sectionAt === selected.sections.length - 1;
-  const shownSections = pageSection ? [pageSection] : selected.sections;
-  const showIntro = !pageSection || sectionAt === 0 || mark?.scope === INTRO_KEY;
-
-  // Section tracking for the index.
+/** Wide screens follow the reader's scroll to light the section index; phones page, so the active section is chosen. */
+function useSectionTracking(selected: RuleChapter, initialSectionId: string, paged: boolean, setActiveSectionId: (update: (current: string) => string) => void) {
   useEffect(() => {
     const sectionIds = selected.sections.map((section) => section.id);
-    if (!sectionIds.length) { setActiveSectionId(""); return; }
+    if (!sectionIds.length) { setActiveSectionId(() => ""); return; }
     setActiveSectionId((current) => initialSectionId && sectionIds.includes(initialSectionId) ? initialSectionId : sectionIds.includes(current) ? current : sectionIds[0]);
     const sections = sectionIds.map((id) => document.getElementById(id)).filter((node): node is HTMLElement => node instanceof HTMLElement);
     if (paged || !sections.length || !("IntersectionObserver" in window)) return;
     const observer = new IntersectionObserver((entries) => {
       const visible = entries.filter((entry) => entry.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-      if (visible[0]) setActiveSectionId(visible[0].target.id);
+      if (visible[0]) setActiveSectionId(() => visible[0].target.id);
     }, { rootMargin: "-18% 0px -68% 0px", threshold: 0 });
     sections.forEach((section) => observer.observe(section));
     return () => observer.disconnect();
   }, [initialSectionId, selected.id, paged]);
+}
 
-  // Deep links land on their section; a search hit lands on its paragraph and flashes it.
+/** Deep links land on their section; a search hit lands on its paragraph and flashes it. */
+function useLandOnTarget(initialSectionId: string, query: string, selectedId: string, mark: Highlight | null) {
   useEffect(() => {
     if (query) return;
     const frame = window.requestAnimationFrame(() => {
@@ -301,10 +64,16 @@ export function RulesReader({ initialChapterId = "", initialSectionId = "", head
       }
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [initialSectionId, query, selected.id, mark]);
+  }, [initialSectionId, query, selectedId, mark]);
+}
 
-  // Reaching the end of a chapter after spending a fair share of its reading time certifies it,
-  // so jumping straight to a footer from search does not count as reading.
+/**
+ * Reaching the end of a chapter after spending a fair share of its reading time certifies it,
+ * so jumping straight to a footer from search does not count as reading.
+ */
+function useChapterCertification(selected: RuleChapter, { certified, certify }: Certified, onLastPage: boolean, footerRef: RefObject<HTMLElement | null>, onFresh: (id: string) => void) {
+  const pushToast = usePaperToast();
+  const chapterOpenedAt = useRef({ id: "", at: 0 });
   useEffect(() => {
     // The reading time counts from opening the chapter, not from reaching its last section page on a phone.
     if (chapterOpenedAt.current.id !== selected.id) chapterOpenedAt.current = { id: selected.id, at: Date.now() };
@@ -320,7 +89,7 @@ export function RulesReader({ initialChapterId = "", initialSectionId = "", head
       if (wait > 0) { window.clearTimeout(timer); timer = window.setTimeout(tryCertify, wait); return; }
       observer.disconnect();
       certify(selected.id);
-      setFreshStamp(selected.id);
+      onFresh(selected.id);
       const total = new Set(certified).add(selected.id).size;
       pushToast(total === RULE_CHAPTERS.length
         ? { kind: "critical", eyebrow: "All chapters certified", title: "Licensed Rules Lawyer", message: "Every chapter read. The Department regrets to inform your table that you are now correct.", duration: 5200 }
@@ -333,19 +102,123 @@ export function RulesReader({ initialChapterId = "", initialSectionId = "", head
     observer.observe(footer);
     return () => { observer.disconnect(); window.clearTimeout(timer); };
   }, [selected.id, certified, onLastPage]);
+}
 
-  const scrollToReader = () => window.requestAnimationFrame(() => document.getElementById("rule-reader")?.scrollIntoView({ behavior: paperScrollBehavior(), block: "start" }));
+async function copySectionLink(chapterId: string, section: RuleSection, pushToast: ReturnType<typeof usePaperToast>) {
+  const route: SiteRoute = { page: "rules", chapterId, sectionId: section.id };
+  const url = `${window.location.origin}${window.location.pathname}${serializeRoute(route)}`;
+  try {
+    await navigator.clipboard.writeText(url);
+    pushToast({ kind: "success", eyebrow: "Permalink filed", title: "Link copied", message: section.title, duration: 2400 });
+  } catch {
+    pushToast({ kind: "note", eyebrow: "Copy this link", title: section.title, message: url, duration: 6000 });
+  }
+}
+
+// ---- Parts of the page ---------------------------------------------------------------------------
+
+function RulesTools({ query, onQuery, selected, certified, onChapter }: { query: string; onQuery: (query: string) => void; selected: RuleChapter; certified: Set<string>; onChapter: (id: string) => void }) {
+  const certifiedCount = RULE_CHAPTERS.filter((chapter) => certified.has(chapter.id)).length;
+  return <div className="reference-tools rules-tools">
+    <div className="rules-toolbar"><label className="search-box large"><span aria-hidden="true">⌕</span><input type="search" value={query} onChange={(event) => onQuery(event.target.value)} placeholder="Search all rules" aria-label="Search all rules" />{query && <button type="button" onClick={() => onQuery("")} aria-label="Clear rules search">×</button>}</label><span className="source-badge">{RULE_CHAPTERS.length} chapters</span></div>
+    {!query && <label className="mobile-chapter-picker"><span>Jump to a chapter · {certifiedCount} of {RULE_CHAPTERS.length} certified</span><select value={selected.id} onChange={(event) => onChapter(event.target.value)}>{RULE_CHAPTERS.map((chapter) => <option value={chapter.id} key={chapter.id}>{chapterNumber(chapter)} · {chapter.title}{certified.has(chapter.id) ? " ✓" : ""}</option>)}</select></label>}
+  </div>;
+}
+
+function SearchResults({ query, hits, onHit }: { query: string; hits: SearchHit[]; onHit: (hit: SearchHit) => void }) {
+  return <section className="rule-search-results" aria-live="polite">
+    <h2>{query.trim().length < 2 ? "Keep typing…" : `${hits.length}${hits.length === MAX_SEARCH_RESULTS ? "+" : ""} matching passage${hits.length === 1 ? "" : "s"}`}</h2>
+    {hits.length ? hits.map((hit) => <button type="button" key={`${hit.chapter.id}-${hit.section?.id ?? INTRO_KEY}-${hit.blockIndex}`} onClick={() => onHit(hit)}>
+      <span>Chapter {chapterNumber(hit.chapter)} · {hit.chapter.title}</span>
+      <h3>{hit.section?.title ?? "Chapter overview"}</h3>
+      <p>{hit.before}<mark>{hit.hit}</mark>{hit.after}</p>
+    </button>) : query.trim().length >= 2 && <div className="empty-state"><strong>No rule found.</strong><p>Try a shorter term or search the Card Library for printed card text.</p></div>}
+  </section>;
+}
+
+function SectionButtons({ selected, activeSectionId, onSection }: { selected: RuleChapter; activeSectionId: string; onSection: (id: string) => void }) {
+  return <>{selected.sections.map((section) => <button type="button" aria-current={activeSectionId === section.id ? "location" : undefined} className={activeSectionId === section.id ? "active" : ""} onClick={() => onSection(section.id)} key={section.id}>{section.title}</button>)}</>;
+}
+
+function ChapterIndex({ selected, activeSectionId, certifiedState, onChapter, onSection }: { selected: RuleChapter; activeSectionId: string; certifiedState: Certified; onChapter: (id: string) => void; onSection: (id: string) => void }) {
+  const { certified, reset } = certifiedState;
+  const certifiedCount = RULE_CHAPTERS.filter((chapter) => certified.has(chapter.id)).length;
+  return <aside className="chapter-nav" aria-label="Rule chapters">
+    <div className="reader-progress">
+      <span>Reading record</span>
+      <b>{certifiedCount}<small> / {RULE_CHAPTERS.length} certified</small></b>
+      <span className="reader-progress-meter" aria-hidden="true"><i style={{ width: `${(certifiedCount / RULE_CHAPTERS.length) * 100}%` }} /></span>
+      {certifiedCount > 0 && <button type="button" className="reader-progress-reset" onClick={reset}>Shred the record</button>}
+    </div>
+    {RULE_CHAPTERS.map((chapter) => <button type="button" aria-current={chapter.id === selected.id ? "page" : undefined} className={`${chapter.id === selected.id ? "active" : ""}${certified.has(chapter.id) ? " is-certified" : ""}`} onClick={() => onChapter(chapter.id)} key={chapter.id}><b>{chapterNumber(chapter)}</b><span>{chapter.title}{certified.has(chapter.id) && <span className="sr-only"> (certified)</span>}</span>{certified.has(chapter.id) && <i className="chapter-seal" aria-hidden="true">✓</i>}</button>)}
+    {selected.sections.length > 0 && <nav className="chapter-subsection-nav" aria-label={`${selected.title} sections`}><span>In this chapter</span><SectionButtons selected={selected} activeSectionId={activeSectionId} onSection={onSection} /></nav>}
+  </aside>;
+}
+
+/** On a phone: where you are in the chapter, the page before, and Next to the page after. */
+export function SectionPager({ noun, at, count, nextTitle, onStep }: { noun: string; at: number; count: number; nextTitle?: string; onStep: (at: number) => void }) {
+  return <nav className="rule-section-pager" aria-label={`${noun}s in this chapter`}>
+    <span className="rule-section-count">{noun} {at + 1} of {count}</span>
+    <div>
+      {at > 0 && <button type="button" className="button ghost" onClick={() => onStep(at - 1)}><span aria-hidden="true">←</span> Back</button>}
+      {at < count - 1 && <button type="button" className="button primary is-next" onClick={() => onStep(at + 1)}>Next{nextTitle ? `: ${nextTitle}` : ""} <span aria-hidden="true">→</span></button>}
+    </div>
+  </nav>;
+}
+
+function RuleSectionView({ chapter, section, mark, onCopyLink }: { chapter: RuleChapter; section: RuleSection; mark: string; onCopyLink: (section: RuleSection) => void }) {
+  const exhibit = /example/i.test(section.title);
+  return <section id={section.id} className={exhibit ? "rule-exhibit" : undefined}>
+    {exhibit && <span className="rule-exhibit-label" aria-hidden="true">Official example · Exhibit {chapterNumber(chapter)}-A</span>}
+    <div className="rule-section-head"><h2 tabIndex={-1}>{section.title}</h2><button type="button" className="section-permalink" onClick={() => onCopyLink(section)} aria-label={`Copy link to ${section.title}`} title="Copy link to this section">¶</button></div>
+    <RichRuleBlocks blocks={section.content} scope={section.id} mark={mark} />
+  </section>;
+}
+
+function ChapterFooter({ selected, isCertified, fresh, footerRef, onChapter }: { selected: RuleChapter; isCertified: boolean; fresh: boolean; footerRef: RefObject<HTMLElement | null>; onChapter: (id: string) => void }) {
+  const previous = RULE_CHAPTERS[RULE_CHAPTERS.indexOf(selected) - 1];
+  const next = RULE_CHAPTERS[RULE_CHAPTERS.indexOf(selected) + 1];
+  return <footer className="chapter-footer" ref={footerRef}>
+    <div className={`chapter-stamp${isCertified ? " is-certified" : ""}${fresh && !prefersReducedMotion() ? " is-fresh" : ""}`} aria-live="polite">
+      {isCertified ? <><b>Certified reader</b><small>Chapter {chapterNumber(selected)} · on file</small></> : <><b>End of chapter {chapterNumber(selected)}</b><small>Read to here to certify it</small></>}
+    </div>
+    <div className="chapter-footer-links">
+      {previous && <button type="button" onClick={() => onChapter(previous.id)}><span aria-hidden="true">←</span> {previous.title}</button>}
+      {next && <button type="button" className="is-next" onClick={() => onChapter(next.id)}>Next: {next.title} <span aria-hidden="true">→</span></button>}
+    </div>
+  </footer>;
+}
+
+// ---- Reader --------------------------------------------------------------------------------------
+
+const validChapter = (id: string) => RULE_CHAPTERS.some((chapter) => chapter.id === id) ? id : RULE_CHAPTERS[0]?.id ?? "";
+
+/** The reader's state: the chapter, the section being read, the search and the highlighted hit. */
+function useRulesState(initialChapterId: string, initialSectionId: string) {
+  const [selectedId, setSelectedId] = useState(() => validChapter(initialChapterId));
+  const [query, setQuery] = useState("");
+  const [activeSectionId, setActiveSectionId] = useState(initialSectionId);
+  const [mark, setMark] = useState<Highlight | null>(null);
+  const [openKey, setOpenKey] = useState("");
+  const [part, setPart] = useState<Part>({ chapterId: "", at: 0 });
+  useEffect(() => { setSelectedId(validChapter(initialChapterId)); }, [initialChapterId]);
+  const selected = RULE_CHAPTERS.find((chapter) => chapter.id === selectedId) ?? RULE_CHAPTERS[0];
+  const hovercards = useMemo(() => ({ openKey, setOpenKey }), [openKey]);
+  // The intro part being read; another chapter always opens on its first part.
+  const partAt = part.chapterId === selected.id ? part.at : 0;
+  return { selectedId, setSelectedId, selected, query, setQuery, activeSectionId, setActiveSectionId, mark, setMark, setOpenKey, hovercards, partAt, setPart };
+}
+
+/** Moving around the rules: a chapter, a section, a search hit or a pocket card. Every move updates the address. */
+function useRulesNavigation(state: ReturnType<typeof useRulesState>, paged: boolean) {
+  const { selected, query, setSelectedId, setQuery, setActiveSectionId, setMark, setOpenKey, setPart } = state;
   const chooseChapter = (id: string) => {
-    setSelectedId(id);
-    setQuery("");
-    setMark(null);
-    setOpenKey("");
+    setSelectedId(id); setQuery(""); setMark(null); setOpenKey("");
     navigate({ page: "rules", chapterId: id });
-    scrollToReader();
+    window.requestAnimationFrame(() => document.getElementById("rule-reader")?.scrollIntoView({ behavior: paperScrollBehavior(), block: "start" }));
   };
   const chooseSection = (id: string) => {
-    setActiveSectionId(id);
-    setMark(null);
+    setActiveSectionId(id); setMark(null);
     navigate({ page: "rules", chapterId: selected.id, sectionId: id });
     window.requestAnimationFrame(() => {
       const section = document.getElementById(id);
@@ -354,87 +227,70 @@ export function RulesReader({ initialChapterId = "", initialSectionId = "", head
       if (paged) section?.querySelector<HTMLElement>(".rule-section-head h2")?.focus({ preventScroll: true });
     });
   };
+  const choosePart = (at: number) => {
+    setPart({ chapterId: selected.id, at }); setMark(null);
+    window.requestAnimationFrame(() => {
+      document.getElementById("rule-reader")?.scrollIntoView({ behavior: paperScrollBehavior(), block: "start" });
+      document.querySelector<HTMLElement>(".rule-article-title")?.focus({ preventScroll: true });
+    });
+  };
   const chooseHit = (hit: SearchHit) => {
+    if (!hit.section) setPart({ chapterId: hit.chapter.id, at: partOf(chapterIntroParts(hit.chapter), hit.blockIndex) });
     setMark({ term: query.trim(), scope: hit.section?.id ?? INTRO_KEY, blockIndex: hit.blockIndex });
-    setQuery("");
-    setSelectedId(hit.chapter.id);
+    setQuery(""); setSelectedId(hit.chapter.id);
     navigate({ page: "rules", chapterId: hit.chapter.id, sectionId: hit.section?.id });
   };
   const openPocket = (number: number, sectionId?: string) => {
     const chapter = RULE_CHAPTERS.find((entry) => entry.number === number);
     if (!chapter) return;
     if (!sectionId) return chooseChapter(chapter.id);
-    setSelectedId(chapter.id);
-    setMark(null);
+    setSelectedId(chapter.id); setMark(null);
     navigate({ page: "rules", chapterId: chapter.id, sectionId });
   };
-  const copySectionLink = async (section: RuleSection) => {
-    const route: SiteRoute = { page: "rules", chapterId: selected.id, sectionId: section.id };
-    const url = `${window.location.origin}${window.location.pathname}${serializeRoute(route)}`;
-    try {
-      await navigator.clipboard.writeText(url);
-      pushToast({ kind: "success", eyebrow: "Permalink filed", title: "Link copied", message: section.title, duration: 2400 });
-    } catch {
-      pushToast({ kind: "note", eyebrow: "Copy this link", title: section.title, message: url, duration: 6000 });
-    }
-  };
-  const markFor = (scope: string) => mark && mark.scope === scope ? mark.term : "";
-  const certifiedCount = RULE_CHAPTERS.filter((chapter) => certified.has(chapter.id)).length;
-  const isCertified = certified.has(selected.id);
+  return { chooseChapter, chooseSection, choosePart, chooseHit, openPocket };
+}
 
-  return <HovercardContext.Provider value={hovercards}><main className="rules-page shell page-shell">
+export function RulesReader({ initialChapterId = "", initialSectionId = "", headerArt }: { initialChapterId?: string; initialSectionId?: string; headerArt: string }) {
+  const state = useRulesState(initialChapterId, initialSectionId);
+  const { selected, query, setQuery, activeSectionId, mark } = state;
+  const certifiedState = useCertifiedChapters();
+  const [freshStamp, setFreshStamp] = useState("");
+  const pushToast = usePaperToast();
+  const footerRef = useRef<HTMLElement>(null);
+  // Phones read a chapter one section at a time, with Next, so no view runs past a few screens (owner call LP-5,
+  // mobile audit reference-5). Wider screens keep the whole chapter on one scroll with its section index.
+  const paged = useMediaQuery(PAGED_MEDIA);
+  const view = sectionView(selected.sections, activeSectionId, paged, mark?.scope === INTRO_KEY);
+  const parts = paged ? chapterIntroParts(selected) : [[0, selected.intro.length] as [number, number]];
+  const [introFrom, introTo] = parts[state.partAt] ?? parts[0] ?? [0, 0];
+  const onLastPage = view.onLastPage && state.partAt >= parts.length - 1;
+  const hits = useMemo(() => searchRules(query), [query]);
+  const { chooseChapter, chooseSection, choosePart, chooseHit, openPocket } = useRulesNavigation(state, paged);
+  useSectionTracking(selected, initialSectionId, paged, state.setActiveSectionId);
+  useLandOnTarget(initialSectionId, query, selected.id, mark);
+  useChapterCertification(selected, certifiedState, onLastPage, footerRef, setFreshStamp);
+  const markFor = (scope: string) => mark && mark.scope === scope ? mark.term : "";
+
+  return <HovercardContext.Provider value={state.hovercards}><main className="rules-page shell page-shell">
     <SectionHeader eyebrow="Official game guide" title="Full rules." intro="Find a chapter, search a term, and get back to the table." art={headerArt} />
-    <div className="reference-tools rules-tools">
-      <div className="rules-toolbar"><label className="search-box large"><span aria-hidden="true">⌕</span><input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search all rules" aria-label="Search all rules" />{query && <button type="button" onClick={() => setQuery("")} aria-label="Clear rules search">×</button>}</label><span className="source-badge">{RULE_CHAPTERS.length} chapters</span></div>
-      {!query && <label className="mobile-chapter-picker"><span>Jump to a chapter · {certifiedCount} of {RULE_CHAPTERS.length} certified</span><select value={selected.id} onChange={(event) => chooseChapter(event.target.value)}>{RULE_CHAPTERS.map((chapter) => <option value={chapter.id} key={chapter.id}>{chapterNumber(chapter)} · {chapter.title}{certified.has(chapter.id) ? " ✓" : ""}</option>)}</select></label>}
-    </div>
-    {!query && <PocketReference onOpen={openPocket} />}
-    {query ? <section className="rule-search-results" aria-live="polite">
-      <h2>{query.trim().length < 2 ? "Keep typing…" : `${hits.length}${hits.length === MAX_SEARCH_RESULTS ? "+" : ""} matching passage${hits.length === 1 ? "" : "s"}`}</h2>
-      {hits.length ? hits.map((hit) => <button type="button" key={`${hit.chapter.id}-${hit.section?.id ?? INTRO_KEY}-${hit.blockIndex}`} onClick={() => chooseHit(hit)}>
-        <span>Chapter {chapterNumber(hit.chapter)} · {hit.chapter.title}</span>
-        <h3>{hit.section?.title ?? "Chapter overview"}</h3>
-        <p>{hit.before}<mark>{hit.hit}</mark>{hit.after}</p>
-      </button>) : query.trim().length >= 2 && <div className="empty-state"><strong>No rule found.</strong><p>Try a shorter term or search the Card Library for printed card text.</p></div>}
-    </section> :
+    <RulesTools query={query} onQuery={setQuery} selected={selected} certified={certifiedState.certified} onChapter={chooseChapter} />
+    {!query && <PocketReference onOpen={openPocket} folded={paged} />}
+    {query ? <SearchResults query={query} hits={hits} onHit={chooseHit} /> :
       <div className="rules-layout" id="rule-reader">
-        <aside className="chapter-nav" aria-label="Rule chapters">
-          <div className="reader-progress">
-            <span>Reading record</span>
-            <b>{certifiedCount}<small> / {RULE_CHAPTERS.length} certified</small></b>
-            <span className="reader-progress-meter" aria-hidden="true"><i style={{ width: `${(certifiedCount / RULE_CHAPTERS.length) * 100}%` }} /></span>
-            {certifiedCount > 0 && <button type="button" className="reader-progress-reset" onClick={reset}>Shred the record</button>}
-          </div>
-          {RULE_CHAPTERS.map((chapter) => <button type="button" aria-current={chapter.id === selected.id ? "page" : undefined} className={`${chapter.id === selected.id ? "active" : ""}${certified.has(chapter.id) ? " is-certified" : ""}`} onClick={() => chooseChapter(chapter.id)} key={chapter.id}><b>{chapterNumber(chapter)}</b><span>{chapter.title}{certified.has(chapter.id) && <span className="sr-only"> (certified)</span>}</span>{certified.has(chapter.id) && <i className="chapter-seal" aria-hidden="true">✓</i>}</button>)}
-          {selected.sections.length > 0 && <nav className="chapter-subsection-nav" aria-label={`${selected.title} sections`}><span>In this chapter</span>{selected.sections.map((section) => <button type="button" aria-current={activeSectionId === section.id ? "location" : undefined} className={activeSectionId === section.id ? "active" : ""} onClick={() => chooseSection(section.id)} key={section.id}>{section.title}</button>)}</nav>}
-        </aside>
+        <ChapterIndex selected={selected} activeSectionId={activeSectionId} certifiedState={certifiedState} onChapter={chooseChapter} onSection={chooseSection} />
         <article className="rule-article paper-stack">
           <header>
             <span>Chapter {chapterNumber(selected)} · about {readingMinutes(selected)} min read</span>
             {/* The page heading is "Full rules." above; a chapter is the next level down. */}
-            <h2 className="rule-article-title">{selected.title}</h2>
-            {isCertified && <span className="chapter-certified-tab">Certified reader</span>}
+            <h2 className="rule-article-title" tabIndex={-1}>{selected.title}</h2>
+            {certifiedState.certified.has(selected.id) && <span className="chapter-certified-tab">Certified reader</span>}
           </header>
-          {selected.sections.length > 0 && <details className="rule-section-picker"><summary>Sections in this chapter</summary><nav className="rule-section-nav" aria-label={`${selected.title} sections`}>{selected.sections.map((section) => <button type="button" aria-current={activeSectionId === section.id ? "location" : undefined} className={activeSectionId === section.id ? "active" : ""} onClick={() => chooseSection(section.id)} key={section.id}>{section.title}</button>)}</nav></details>}
-          {showIntro && <RichRuleBlocks blocks={selected.intro} scope={INTRO_KEY} mark={markFor(INTRO_KEY)} />}
-          {shownSections.map((section) => {
-            const exhibit = /example/i.test(section.title);
-            return <section id={section.id} key={section.id} className={exhibit ? "rule-exhibit" : undefined}>
-              {exhibit && <span className="rule-exhibit-label" aria-hidden="true">Official example · Exhibit {chapterNumber(selected)}-A</span>}
-              <div className="rule-section-head"><h2 tabIndex={-1}>{section.title}</h2><button type="button" className="section-permalink" onClick={() => void copySectionLink(section)} aria-label={`Copy link to ${section.title}`} title="Copy link to this section">¶</button></div>
-              <RichRuleBlocks blocks={section.content} scope={section.id} mark={markFor(section.id)} />
-            </section>;
-          })}
-          {pageSection && <SectionPager sections={selected.sections} at={sectionAt} onSection={chooseSection} />}
-          {onLastPage && <footer className="chapter-footer" ref={footerRef}>
-            <div className={`chapter-stamp${isCertified ? " is-certified" : ""}${freshStamp === selected.id && !prefersReducedMotion() ? " is-fresh" : ""}`} aria-live="polite">
-              {isCertified ? <><b>Certified reader</b><small>Chapter {chapterNumber(selected)} · on file</small></> : <><b>End of chapter {chapterNumber(selected)}</b><small>Read to here to certify it</small></>}
-            </div>
-            <div className="chapter-footer-links">
-              {previous && <button type="button" onClick={() => chooseChapter(previous.id)}><span aria-hidden="true">←</span> {previous.title}</button>}
-              {next && <button type="button" className="is-next" onClick={() => chooseChapter(next.id)}>Next: {next.title} <span aria-hidden="true">→</span></button>}
-            </div>
-          </footer>}
+          {selected.sections.length > 0 && <details className="rule-section-picker"><summary>Sections in this chapter</summary><nav className="rule-section-nav" aria-label={`${selected.title} sections`}><SectionButtons selected={selected} activeSectionId={activeSectionId} onSection={chooseSection} /></nav></details>}
+          {view.showIntro && <RichRuleBlocks blocks={selected.intro.slice(introFrom, introTo)} from={introFrom} scope={INTRO_KEY} mark={markFor(INTRO_KEY)} />}
+          {view.shown.map((section) => <RuleSectionView key={section.id} chapter={selected} section={section} mark={markFor(section.id)} onCopyLink={(target) => void copySectionLink(selected.id, target, pushToast)} />)}
+          {view.pageSection && <SectionPager noun="Section" at={view.at} count={selected.sections.length} nextTitle={selected.sections[view.at + 1]?.title} onStep={(at) => chooseSection(selected.sections[at].id)} />}
+          {parts.length > 1 && <SectionPager noun="Part" at={state.partAt} count={parts.length} onStep={choosePart} />}
+          {onLastPage && <ChapterFooter selected={selected} isCertified={certifiedState.certified.has(selected.id)} fresh={freshStamp === selected.id} footerRef={footerRef} onChapter={chooseChapter} />}
         </article>
       </div>}
   </main></HovercardContext.Provider>;
