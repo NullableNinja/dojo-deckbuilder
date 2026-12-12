@@ -1,0 +1,381 @@
+/* Personnel Files: a drawer of hanging manila folders; a file opens as a folder spread (the clipped photo inside the
+   front cover, the typed record sheet with index dividers on the back cover); and the Investigation Archive. One
+   folder system, manila and paper tokens in both themes. */
+@layer components {
+  .personnel-page { display: grid; gap: 22px; padding-block: 28px 56px; color: var(--pf-ink); }
+  /* Grid children may shrink below their content (the tab strip scrolls inside the file instead of widening it). */
+  .personnel-page > *, .pf-open > *, .pf-open-spread > *, .pf-sheet, .personnel-panel-grid > * { min-width: 0; }
+  .personnel-seals { display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; }
+  .personnel-seals li { display: grid; place-items: center; width: 22px; height: 22px; border: 2px dashed color-mix(in srgb, var(--pf-manila-ink) 45%, transparent); border-radius: 50%; font-size: 12px; }
+  .personnel-seals li.is-earned { border-style: solid; color: #17263a; }
+  .personnel-seals li.is-bronze.is-earned { background: #d08b52; }
+  .personnel-seals li.is-silver.is-earned { background: #cfd6de; }
+  .personnel-seals li.is-gold.is-earned { background: #f0c64a; }
+
+  .personnel-seal-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+  .personnel-seal-list li { display: grid; grid-template-columns: 110px minmax(0, 1fr) 120px; gap: 10px; align-items: center; }
+  .personnel-seal-list span { font-size: 13px; }
+  .personnel-seal-list i { height: 10px; overflow: hidden; border: 1.5px solid currentColor; border-radius: 2px; }
+  .personnel-seal-list em { display: block; height: 100%; background: currentColor; }
+  .personnel-seal-list li.is-earned b::after { content: " ★"; }
+  .personnel-favourites { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; padding: 0; list-style: none; }
+  .personnel-favourites button { display: grid; gap: 4px; width: 112px; min-height: 44px; padding: 6px; border: 1.5px solid currentColor; border-radius: 4px; color: inherit; background: transparent; text-align: center; cursor: pointer; }
+  .personnel-favourites img { width: 100%; aspect-ratio: 5 / 7; object-fit: cover; border-radius: 3px; }
+  .personnel-favourites span { font: 700 12px/1.2 var(--pf-sans); }
+  .personnel-favourites small { opacity: .8; }
+  .personnel-powers { margin: 0; padding-left: 18px; line-height: 1.45; }
+  .personnel-quote { margin: 0; padding: 8px 12px; border-left: 4px solid var(--pf-action); background: color-mix(in srgb, var(--pf-surface-raised) 55%, transparent); font-weight: 700; }
+
+
+  /* File tabs: manila index tabs along the top of the file's body. */
+  .personnel-tabs { display: flex; gap: 4px; margin: 22px -6px 0; padding: 0 6px; overflow-x: auto; border-bottom: 2px solid color-mix(in srgb, var(--pf-manila-ink) 45%, transparent); scrollbar-width: thin; }
+  .personnel-tabs button { flex: 0 0 auto; min-height: 44px; display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border: 1.5px solid color-mix(in srgb, var(--pf-manila-ink) 35%, transparent); border-bottom: 0; border-radius: 6px 6px 0 0; color: inherit; background: color-mix(in srgb, var(--pf-manila-deep) 35%, var(--pf-manila)); font: 700 12px/1 var(--pf-label); letter-spacing: .06em; text-transform: uppercase; cursor: pointer; }
+  .personnel-tabs button.is-on { position: relative; top: 2px; background: var(--pf-surface-raised); color: var(--pf-ink); }
+  .personnel-tabs button:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: -3px; }
+  .personnel-tabs small { padding: 2px 5px; border-radius: 8px; background: color-mix(in srgb, var(--pf-manila-ink) 14%, transparent); font: 700 12px/1 var(--pf-mono); }
+  .personnel-panel { padding: 18px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 1.5px solid color-mix(in srgb, var(--pf-manila-ink) 35%, transparent); border-top: 0; }
+  .personnel-panel:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+  .personnel-panel h3:first-child { margin-top: 0; }
+  .personnel-panel p { line-height: 1.55; }
+  .personnel-empty { margin: 0; color: var(--pf-ink-soft); font-style: italic; }
+  .personnel-panel-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(240px, 1fr); gap: 24px; align-items: start; }
+  .personnel-bio p { margin: 0 0 6px; }
+  .personnel-sheet { display: grid; gap: 6px; padding: 14px; border: 1.5px dashed var(--pf-line-strong); border-radius: 4px; background: var(--pf-surface); }
+  .personnel-sheet dl { display: grid; gap: 8px; margin: 0; }
+  .personnel-sheet dt { color: var(--pf-ink-soft); font: 700 12px/1.2 var(--pf-mono); letter-spacing: .06em; text-transform: uppercase; }
+  .personnel-sheet dd { margin: 2px 0 0; font-size: 14px; line-height: 1.45; }
+  .personnel-sheet .personnel-quote { font-size: 14px; }
+
+  /* Relationships, with the overheard exchange folded away. */
+  .personnel-relations { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+  .personnel-relations > li { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 14px; padding: 12px; border: 1.5px solid var(--pf-line); border-left: 5px solid var(--pf-blue); border-radius: 4px; background: var(--pf-surface); }
+  .personnel-relations > li.is-rival, .personnel-relations > li.is-nemesis { border-left-color: var(--pf-action); }
+  .personnel-relations > li.is-ally, .personnel-relations > li.is-friend, .personnel-relations > li.is-family { border-left-color: var(--pf-brass); }
+  .personnel-relations img { width: 72px; height: 88px; object-fit: contain; }
+  .personnel-relations h4 { margin: 2px 0 4px; font: 700 16px/1.3 var(--pf-sans); }
+  .personnel-relations p { margin: 0; font-size: 14px; }
+  .personnel-relation-type { display: inline-flex; gap: 8px; align-items: center; color: var(--pf-ink-soft); font: 700 12px/1.2 var(--pf-mono); letter-spacing: .08em; text-transform: uppercase; }
+  .personnel-relation-type i { color: var(--pf-action); font-style: normal; letter-spacing: 2px; }
+  .personnel-overheard-toggle { min-height: 44px; margin-top: 6px; padding: 0; border: 0; color: var(--pf-action); background: none; font: 700 12px/1.2 var(--pf-label); letter-spacing: .05em; text-transform: uppercase; cursor: pointer; }
+  .personnel-overheard-toggle:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+  .personnel-overheard { display: grid; gap: 6px; margin: 0; padding: 10px 12px; border-left: 3px solid var(--pf-line-strong); list-style: none; font-size: 14px; line-height: 1.45; }
+  .personnel-overheard b { margin-right: 6px; font: 700 11px/1.2 var(--pf-label); letter-spacing: .05em; text-transform: uppercase; }
+
+  /* The Story tab (app/career/personnel-story.tsx): the fighter's chapters as filed in Story Mode, read-only. Won chapters
+     carry a brass check (certification); an unwon one is a dashed, untitled slot. Tokens only, so both themes follow. */
+  .personnel-story { display: grid; gap: 14px; min-width: 0; }
+  .personnel-story header p { margin: 0 0 6px; }
+  .personnel-story .eyebrow { margin-bottom: 4px; }
+  /* The story's title stays a title inside the record sheet (whose panel headings are small typed labels). */
+  .pf-sheet .personnel-panel .personnel-story-title { margin: 2px 0 6px; color: var(--pf-ink); font: 400 26px/1.05 var(--pf-display); letter-spacing: 0; text-transform: uppercase; }
+  .personnel-story-progress { color: var(--pf-ink-soft); font-size: 14px; }
+  .personnel-story-chapters { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .personnel-story-chapters > li { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 12px; align-items: center; padding: 10px 12px; border: 1.5px solid var(--pf-line); border-radius: 4px; background: var(--pf-surface); }
+  .personnel-story-chapters > li.is-open { border-style: dashed; }
+  .personnel-story-number { display: grid; place-items: center; width: 32px; height: 32px; border: 2px solid var(--pf-ink-soft); border-radius: 50%; color: var(--pf-ink-soft); font: 400 18px/1 var(--pf-display); }
+  .personnel-story-chapters > li.is-won .personnel-story-number { border-color: var(--pf-brass-text); color: var(--pf-brass-text); }
+  .personnel-story-copy { display: grid; gap: 3px; min-width: 0; }
+  .personnel-story-copy small { color: var(--pf-ink-soft); font: 700 12px/1.2 var(--pf-mono); letter-spacing: .06em; text-transform: uppercase; }
+  .personnel-story-copy b { font: 400 19px/1.1 var(--pf-display); text-transform: uppercase; overflow-wrap: anywhere; }
+  .personnel-story-chapters > li.is-open .personnel-story-copy b { color: var(--pf-ink-soft); font: italic 400 14px/1.3 var(--pf-sans); text-transform: none; }
+  .personnel-story-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .personnel-story-actions .button { min-height: 44px; }
+
+  /* Classified records: stamped, and redacted until earned. */
+  .personnel-classified { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+  .personnel-classified > li { position: relative; padding: 30px 14px 14px; border: 1.5px solid var(--pf-line-strong); border-radius: 4px; background: var(--pf-surface); }
+  .personnel-classified p { margin: 0; }
+  .personnel-classified-stamp { position: absolute; top: 8px; left: 12px; padding: 2px 8px; border: 2px solid var(--pf-action); color: var(--pf-action); font: 700 12px/1.3 var(--pf-mono); letter-spacing: .1em; text-transform: uppercase; transform: rotate(-2deg); }
+  .personnel-classified > li.is-highly_classified .personnel-classified-stamp { border-style: double; border-width: 4px; }
+  .personnel-redacted { color: var(--pf-ink-soft); }
+  .personnel-redacted span[aria-hidden] { display: block; margin-bottom: 6px; color: var(--pf-ink); letter-spacing: 1px; word-break: break-all; }
+  .personnel-case-links, .personnel-lore { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .personnel-case-links button { width: 100%; min-height: 52px; display: grid; gap: 2px; padding: 10px 12px; border: 1.5px dashed var(--pf-line-strong); border-radius: 4px; color: var(--pf-ink); background: var(--pf-surface); text-align: left; cursor: pointer; }
+  .personnel-case-links button:hover { border-style: solid; border-color: var(--pf-action); }
+  .personnel-case-links button:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+  .personnel-case-links small { color: var(--pf-ink-soft); font: 700 12px/1.2 var(--pf-mono); letter-spacing: .06em; text-transform: uppercase; }
+  .personnel-lore li { padding: 8px 0; border-bottom: 1px dashed var(--pf-line); }
+  .personnel-lore p { margin: 4px 0 0; font-size: 14px; }
+
+  /* The Investigation Archive under the cabinet. */
+  .archive { display: grid; gap: 16px; padding-top: 10px; border-top: 2px solid var(--pf-ink); }
+  .archive > header h2 { margin: 2px 0 6px; font: 400 clamp(26px, 3.2vw, 36px)/1 var(--pf-display); text-transform: uppercase; }
+  .archive > header p { margin: 0; max-width: 72ch; color: var(--pf-ink-soft); line-height: 1.5; }
+  .archive-cases { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
+  .archive-case { position: relative; display: grid; gap: 8px; align-content: start; padding: 16px; border: 1.5px solid var(--pf-line-strong); border-radius: 4px; background: var(--pf-surface-raised); box-shadow: var(--pf-shadow-paper); scroll-margin-top: 96px; }
+  .archive-case:focus-visible, .archive-case.is-focused { outline: 3px solid var(--pf-focus); outline-offset: 3px; }
+  .archive-case.is-sealed { border-style: dashed; background: var(--pf-surface); }
+  .archive-case.is-open { grid-column: 1 / -1; }
+  .archive-case header { display: grid; gap: 4px; }
+  .archive-case h3 { margin: 0; padding-right: 110px; font: 400 21px/1.1 var(--pf-display); text-transform: uppercase; }
+  .archive-case header small { color: var(--pf-ink-soft); font-size: 12.5px; }
+  .archive-case p { margin: 0; line-height: 1.5; }
+  .archive-case h4 { margin: 8px 0 2px; font: 700 12px/1.2 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; }
+  .archive-case h4 small { color: var(--pf-ink-soft); font: 500 12px/1.2 var(--pf-sans); letter-spacing: 0; text-transform: none; }
+  .archive-case-stamp { position: absolute; top: 12px; right: 12px; padding: 3px 7px; border: 2px solid var(--pf-ink-soft); color: var(--pf-ink-soft); font: 700 12px/1.2 var(--pf-mono); letter-spacing: .1em; text-transform: uppercase; transform: rotate(4deg); }
+  .archive-case.is-teaser .archive-case-stamp { border-color: var(--pf-brass-text); color: var(--pf-brass-text); }
+  .archive-case.is-open .archive-case-stamp { border-color: var(--pf-action); color: var(--pf-action); }
+  :root[data-theme="dark"] .archive-case.is-teaser .archive-case-stamp { border-color: var(--pf-brass); color: var(--pf-brass); }
+  .archive-evidence { font-size: 14px; }
+  .archive-report { display: grid; gap: 6px; padding: 14px; border: 1.5px solid color-mix(in srgb, var(--pf-manila-ink) 40%, transparent); border-radius: 3px; color: var(--pf-manila-ink); background: var(--pf-manila); font-family: var(--pf-mono); font-size: 13.5px; }
+  .archive-report .eyebrow { color: inherit; }
+  .archive-nodes, .archive-witnesses, .archive-unresolved { display: grid; gap: 6px; margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.45; }
+  .archive-witnesses { list-style: none; padding-left: 0; }
+  .archive-witnesses li { padding-left: 10px; border-left: 3px solid var(--pf-line-strong); font-style: italic; }
+  .archive-witnesses b { margin-right: 6px; font-style: normal; }
+  .archive-unresolved li::marker { content: "? "; color: var(--pf-action); font-weight: 700; }
+  .archive-cast { padding: 6px 14px 12px; border: 1px dashed var(--pf-line-strong); border-radius: 4px; background: var(--pf-surface); }
+  .archive-cast summary { min-height: 44px; display: flex; align-items: center; gap: 8px; cursor: pointer; font: 700 13px/1.2 var(--pf-label); letter-spacing: .06em; text-transform: uppercase; }
+  .archive-cast summary small { color: var(--pf-ink-soft); font: 500 12px/1.2 var(--pf-sans); letter-spacing: 0; text-transform: none; }
+  .archive-cast summary:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+  .archive-cast ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; font-size: 14px; }
+  .archive-cast span { color: var(--pf-ink-soft); }
+
+  @media (max-width: 860px) { .personnel-panel-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 760px) {
+    .personnel-seal-list li { grid-template-columns: 1fr; }
+    .personnel-panel { padding: 14px 12px; }
+    .personnel-relations > li { grid-template-columns: 52px minmax(0, 1fr); }
+    .personnel-relations img { width: 52px; height: 64px; }
+    .archive-cases { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) { .personnel-folder:hover, .personnel-folder:hover .personnel-folder-sheet { transform: none; } .personnel-classified-stamp, .archive-case-stamp { transform: none; } }
+
+  /* ---------- The file as a pop-up: fly out of the cabinet, stamp, swing the cover open ---------- */
+  .file-modal { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; padding: 24px; background: color-mix(in srgb, var(--pf-stage-deep) 74%, transparent); backdrop-filter: blur(6px); animation: file-backdrop-in .28s ease both; }
+  .file-modal-dialog { width: min(1120px, 100%); min-width: 0; max-height: calc(100dvh - 48px); outline: none; perspective: 1800px; }
+  .file-modal-frame, .file-modal-sheet { min-width: 0; }
+  .file-modal-frame { position: relative; }
+  .file-modal-sheet { max-height: calc(100dvh - 48px); overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; padding-top: 18px; scrollbar-width: thin; }
+  .file-modal-sheet > .pf-open { animation: file-page-in .32s cubic-bezier(.2, .8, .3, 1) both; }
+  .file-modal.is-flying .file-modal-sheet { visibility: hidden; }
+  /* While the cover swings open, the inside of the folder (photo, actions, the bar above) fades in behind it. */
+  .file-modal.is-hinging :is(.pf-open-left, .pf-open-nav) { animation: file-reveal .36s .2s ease both; }
+  .file-modal.is-closing { animation: file-backdrop-out .2s ease both; }
+  .file-modal.is-closing .file-modal-dialog { animation: file-fold-away .2s ease both; }
+
+
+  @keyframes file-backdrop-in { from { background: transparent; backdrop-filter: blur(0); } }
+  @keyframes file-backdrop-out { to { background: transparent; backdrop-filter: blur(0); } }
+  @keyframes file-stamp { from { opacity: 0; transform: rotate(-12deg) scale(2.4); } to { opacity: 1; transform: rotate(-12deg) scale(1); } }
+  @keyframes file-cover-open { 0% { transform: rotateY(0); } 70% { opacity: 1; } 100% { transform: rotateY(-168deg); opacity: 0; } }
+  @keyframes file-reveal { from { opacity: 0; transform: translateY(12px) scale(.985); } }
+  @keyframes file-fold-away { to { opacity: 0; transform: translateY(16px) scale(.94) rotateX(8deg); } }
+  @keyframes file-page-in { from { opacity: 0; transform: translateX(28px) rotate(.6deg); } }
+
+  @media (max-width: 760px) {
+    .file-modal { padding: 0; place-items: stretch; }
+    .file-modal-dialog { width: 100%; max-height: 100dvh; }
+    .file-modal-sheet { max-height: 100dvh; height: 100dvh; padding: 22px 8px 12px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .file-modal, .file-modal-dialog, .file-modal-sheet, .file-modal-sheet > .pf-open, .pf-cover, .pf-cover-stamp { animation: none !important; }
+  }
+  :root:is([data-motion="reduced"], [data-motion="off"]) .file-modal-sheet > .pf-open { animation: none; }
+
+
+}
+
+/* ---------- The drawer: hanging manila folders ---------- */
+@layer components {
+  .personnel-cabinet { display: grid; grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: 30px 16px; margin: 0; padding: 26px 18px 22px; list-style: none; background: linear-gradient(var(--pf-canvas-deep), var(--pf-canvas-deep)) 0 0 / 100% 10px no-repeat, var(--pf-surface-dim); border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius); box-shadow: inset 0 14px 18px -12px rgba(0, 0, 0, .25); }
+  .personnel-folder { --tab-slot: 0; position: relative; display: block; width: 100%; aspect-ratio: 5 / 5.2; padding: 0; color: var(--pf-manila-ink); background: none; border: 0; text-align: left; cursor: pointer; transition: transform .18s cubic-bezier(.2, .9, .3, 1); }
+  .personnel-folder:hover { transform: translateY(-4px); }
+  .personnel-folder:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 6px; }
+  .personnel-folder.is-lifted { visibility: hidden; }
+  /* The back panel and its tab: a third-cut tab, left, middle or right by position in the drawer. */
+  .personnel-folder-back { position: absolute; inset: 14px 0 0; background: var(--pf-manila-deep); border: 1px solid color-mix(in srgb, var(--pf-manila-ink) 35%, transparent); border-radius: 3px 3px 4px 4px; }
+  .personnel-folder-tab { position: absolute; bottom: 100%; left: calc(var(--tab-slot) * 21%); width: 58%; min-width: 0; overflow: hidden; padding: 3px 8px 2px; background: var(--pf-manila-deep); border: 1px solid color-mix(in srgb, var(--pf-manila-ink) 35%, transparent); border-bottom: 0; border-radius: 6px 6px 0 0; font: 700 12px/1.3 var(--pf-mono); letter-spacing: .05em; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap; }
+  /* The record sheet inside, with the photo clipped to it; it rises when you reach for the folder. */
+  .personnel-folder-sheet { position: absolute; inset: 24px 8% 20% 8%; display: grid; place-items: start center; overflow: hidden; background: var(--pf-surface-raised); border: 1px solid var(--pf-line); box-shadow: 0 1px 0 var(--pf-line); transform: rotate(-1.2deg); transition: transform .22s cubic-bezier(.2, .9, .3, 1); }
+  .personnel-folder:hover .personnel-folder-sheet, .personnel-folder:focus-visible .personnel-folder-sheet { transform: translateY(-12px) rotate(-1.2deg); }
+  .personnel-folder-sheet img { width: 80%; height: 64%; margin-top: 8px; object-fit: contain; object-position: center top; }
+  .personnel-folder.is-empty .personnel-folder-sheet img { filter: grayscale(1) contrast(.85); opacity: .6; }
+  /* The front panel: shorter than the back, its top edge slightly scalloped like a real folder, with a typed label. */
+  .personnel-folder-front { position: absolute; inset: 62% 0 0; display: grid; align-content: end; gap: 6px; padding: 10px 10px 9px; background: var(--pf-manila); border: 1px solid color-mix(in srgb, var(--pf-manila-ink) 35%, transparent); border-radius: 2px 2px 4px 4px; box-shadow: 0 -2px 0 color-mix(in srgb, #fff 18%, transparent) inset, 0 4px 0 var(--pf-manila-deep); }
+  .personnel-folder-label { justify-self: start; max-width: 100%; overflow: hidden; padding: 3px 8px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 1px solid var(--pf-line); font: 700 12px/1.25 var(--pf-mono); text-overflow: ellipsis; white-space: nowrap; transform: rotate(-.6deg); }
+  .personnel-folder-foot { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .personnel-folder-foot .personnel-seals li { width: 18px; height: 18px; font-size: 10px; }
+  .personnel-folder-chapters { padding: 2px 6px; border: 1.5px dashed color-mix(in srgb, var(--pf-manila-ink) 50%, transparent); border-radius: 3px; font: 700 9px/1.2 var(--pf-mono); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+  .personnel-folder-chapters.is-done { border-style: solid; color: var(--pf-on-action); background: var(--pf-action-deep); }
+  /* A paper clip, shared by the folder photo and the open file's photo. */
+  .pf-clip { position: absolute; top: -6px; left: 18%; z-index: 2; width: 12px; height: 34px; border: 2px solid color-mix(in srgb, var(--pf-ink) 55%, #9aa4b1); border-radius: 7px; }
+  .pf-clip::after { content: ""; position: absolute; inset: 5px 2px 7px; border: 2px solid; border-color: inherit; border-radius: 5px; }
+  @media (max-width: 600px) {
+    .personnel-cabinet { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 10px; padding: 22px 10px 16px; }
+    /* Long names (Baron von Backflip) take a second line on the tab rather than an ellipsis (three for the longest). */
+    .personnel-folder-tab { width: 70%; left: calc(var(--tab-slot) * 15%); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-height: 1.15; white-space: normal; }
+    .personnel-folder-label { font-size: 11px; }
+    .personnel-folder-chapters { display: none; }
+    .personnel-folder-record { display: none; }
+  }
+}
+
+/* ---------- The open folder ---------- */
+@layer components {
+  /* On wide screens the two panels scroll on their own; the dialog itself does not. */
+  .file-modal-sheet:has(.pf-open) { overflow: hidden; }
+  .pf-open { --pf-nav-h: 64px; --pf-left-w: 36%; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: var(--pf-nav-h) minmax(0, 1fr); max-height: calc(100dvh - 66px); color: var(--pf-ink); }
+  .pf-open-nav { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) 48px; align-items: center; gap: 12px; padding: 0 4px 10px; color: #fffaf0; }
+  .pf-open-step { display: inline-flex; align-items: center; gap: 10px; min-width: 0; min-height: 44px; padding: 4px 8px; color: inherit; background: none; border: 0; border-radius: var(--pf-radius-small); font: inherit; text-align: left; cursor: pointer; }
+  .pf-open-step.is-next { justify-self: end; text-align: right; }
+  .pf-open-step > span:not([aria-hidden]) { display: grid; min-width: 0; }
+  .pf-open-step small { color: var(--pf-brass-on-ink); font: 800 12px/1.3 var(--pf-mono); letter-spacing: .1em; text-transform: uppercase; }
+  .pf-open-step b { overflow: hidden; font: 400 16px/1.2 var(--pf-display); text-overflow: ellipsis; white-space: nowrap; }
+  .pf-open-step:disabled { cursor: default; opacity: .45; }
+  .pf-open-step:not(:disabled):hover b { text-decoration: underline; }
+  .pf-open-count { padding: 4px 12px; border: 1px solid color-mix(in srgb, #fffaf0 45%, transparent); border-radius: 999px; font: 800 11px/1.3 var(--pf-mono); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
+  .pf-open-close { width: 44px; height: 44px; color: var(--pf-manila-ink); background: var(--pf-manila); border: 1px solid color-mix(in srgb, var(--pf-manila-ink) 40%, transparent); border-radius: 50%; font-size: 24px; line-height: 1; cursor: pointer; }
+  .pf-open :is(.pf-open-step, .pf-open-close):focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+
+  /* The spread: two manila panels meeting at the spine, the left one being the inside of the front cover. */
+  .pf-open-spread { display: grid; grid-template-columns: var(--pf-left-w) minmax(0, 1fr); min-height: 0; border-radius: 6px; box-shadow: var(--pf-shadow-lifted); }
+  .pf-open-left { display: grid; align-content: start; gap: 14px; padding: 26px 22px; overflow-y: auto; color: var(--pf-manila-ink); background: linear-gradient(90deg, transparent 92%, rgba(0, 0, 0, .12)), var(--pf-manila); border: 1px solid color-mix(in srgb, var(--pf-manila-ink) 35%, transparent); border-right: 0; border-radius: 6px 0 0 6px; }
+  .pf-photo { position: relative; margin: 0 auto; width: min(100%, 300px); padding: 12px 12px 8px; background: var(--pf-surface-raised); border: 1px solid var(--pf-line); box-shadow: 3px 4px 0 color-mix(in srgb, var(--pf-manila-ink) 25%, transparent); transform: rotate(-1.5deg); }
+  .pf-photo > .pf-face { width: 100%; }
+  .pf-photo figcaption { margin-top: 6px; color: var(--pf-muted); font: 700 11px/1.3 var(--pf-mono); letter-spacing: .08em; text-align: center; text-transform: uppercase; }
+  .pf-open-left .personnel-seals { justify-content: center; }
+  .pf-file-number { margin: 0; text-align: center; font: 700 12px/1.3 var(--pf-mono); letter-spacing: .08em; }
+  .pf-file-number span { opacity: .7; text-transform: uppercase; }
+  .pf-open-actions { display: grid; gap: 8px; }
+  .pf-open-actions > * { width: 100%; min-height: 44px; justify-content: center; }
+
+  .pf-open-right { position: relative; min-height: 0; padding: 18px 20px 0 16px; overflow-y: auto; overscroll-behavior: contain; background: linear-gradient(90deg, rgba(0, 0, 0, .14), transparent 4%), var(--pf-manila-deep); border: 1px solid color-mix(in srgb, var(--pf-manila-ink) 35%, transparent); border-left: 1px solid color-mix(in srgb, var(--pf-manila-ink) 45%, transparent); border-radius: 0 6px 6px 0; }
+  .pf-open-tab { position: absolute; top: 0; right: 26px; padding: 2px 14px; color: var(--pf-manila-ink); background: var(--pf-manila); border: 1px solid color-mix(in srgb, var(--pf-manila-ink) 35%, transparent); border-top: 0; border-radius: 0 0 6px 6px; font: 700 11px/1.5 var(--pf-mono); letter-spacing: .06em; text-transform: uppercase; }
+  /* The record sheet: paper on the back cover, a couple of sheets beneath it. */
+  .pf-sheet { position: relative; margin: 14px 0 22px; padding: 22px 26px 26px; background: var(--pf-surface-raised); border: 1px solid var(--pf-line); box-shadow: 3px 3px 0 var(--pf-surface), 6px 6px 0 color-mix(in srgb, var(--pf-surface) 70%, transparent), 0 10px 20px rgba(0, 0, 0, .12); }
+  .pf-letterhead { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; margin: -6px 0 16px; padding-bottom: 8px; border-bottom: 3px double var(--pf-line-strong); color: var(--pf-muted); font: 700 12px/1.4 var(--pf-mono); letter-spacing: .12em; text-transform: uppercase; }
+  .pf-sheet-kicker { color: var(--pf-action-text); font: 800 11px/1.3 var(--pf-mono); letter-spacing: .1em; text-transform: uppercase; }
+  .pf-sheet h2 { margin: 4px 0 4px; font: 400 clamp(30px, 4vw, 44px)/1 var(--pf-display); text-transform: uppercase; }
+  .pf-sheet-flavor { margin: 0 0 14px; color: var(--pf-ink-soft); font-style: italic; line-height: 1.5; }
+  /* Typed form fields: label above, value in a ruled box. */
+  .pf-sheet-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); gap: 0; margin: 0 0 16px; border: 1px solid var(--pf-line-strong); }
+  .pf-sheet-fields > div { display: flex; flex-direction: column-reverse; gap: 2px; padding: 8px 10px; border-right: 1px solid var(--pf-line); }
+  .pf-sheet-fields > div:last-child { border-right: 0; }
+  .pf-sheet-fields dt { color: var(--pf-muted); font: 700 12px/1.3 var(--pf-mono); letter-spacing: .1em; text-transform: uppercase; }
+  .pf-sheet-fields dd { margin: 0; font: 700 18px/1.2 var(--pf-mono); }
+  .pf-sheet-wants { margin: 0 0 18px; padding: 10px 14px; border-left: 4px solid var(--pf-action); background: var(--pf-surface); }
+  .pf-sheet-wants > span { display: block; margin-bottom: 4px; color: var(--pf-action-text); font: 800 12px/1.3 var(--pf-mono); letter-spacing: .12em; text-transform: uppercase; }
+  .pf-sheet-wants p { margin: 0; font-size: 16px; line-height: 1.5; }
+  /* Index dividers along the top of the sheet's sections. */
+  .pf-sheet .personnel-tabs { flex-wrap: wrap; margin: 0 -6px; padding: 0 6px; gap: 4px 3px; overflow: visible; border-bottom: 2px solid var(--pf-manila-deep); }
+  .pf-sheet .personnel-tabs button { position: relative; top: 2px; min-height: 40px; padding: 6px 12px; color: var(--pf-manila-ink); background: color-mix(in srgb, var(--pf-manila) 70%, var(--pf-surface-raised)); border: 1px solid color-mix(in srgb, var(--pf-manila-ink) 30%, transparent); border-bottom: 0; border-radius: 6px 6px 0 0; font: 700 11px/1.2 var(--pf-mono); letter-spacing: .06em; text-transform: uppercase; }
+  .pf-sheet .personnel-tabs button.is-on { color: var(--pf-manila-ink); background: var(--pf-manila); z-index: 1; }
+  /* The ‹ 2 of 6 › pager at the end of the dividers on wide screens; its own row on phones (below). */
+  .pf-sheet .personnel-tabs-dock { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; column-gap: 10px; }
+  .pf-sheet .personnel-tabs-dock .page-tabs-pager { padding-bottom: 4px; }
+  .pf-sheet .personnel-panel { padding: 16px 2px 0; color: var(--pf-ink); background: none; border: 0; }
+  .pf-sheet .personnel-panel h3 { color: var(--pf-action-text); font: 800 11px/1.3 var(--pf-mono); letter-spacing: .12em; text-transform: uppercase; }
+  .pf-sheet .personnel-panel p { line-height: 1.6; }
+
+  /* The closed folder's front cover: it flies out of the drawer over the record, then swings open on the spine. */
+  .pf-cover { position: absolute; top: calc(18px + var(--pf-nav-h, 64px)); right: 0; bottom: 0; left: var(--pf-left-w, 36%); z-index: 4; display: grid; place-content: center; justify-items: center; color: var(--pf-manila-ink); background: var(--pf-manila); border: 1px solid color-mix(in srgb, var(--pf-manila-ink) 40%, transparent); border-radius: 2px 6px 6px 2px; box-shadow: 0 4px 0 var(--pf-manila-deep); transform-origin: left center; backface-visibility: hidden; }
+  .pf-cover-tab { position: absolute; bottom: 100%; right: 26px; padding: 3px 14px; background: var(--pf-manila); border: 1px solid color-mix(in srgb, var(--pf-manila-ink) 40%, transparent); border-bottom: 0; border-radius: 6px 6px 0 0; font: 700 11px/1.4 var(--pf-mono); letter-spacing: .06em; text-transform: uppercase; }
+  .pf-cover-label { display: grid; gap: 4px; justify-items: center; padding: 14px 22px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 1px solid var(--pf-line); font-family: var(--pf-mono); text-align: center; transform: rotate(-1deg); }
+  .pf-cover-label b { font: 400 clamp(26px, 3.4vw, 38px)/1.05 var(--pf-display); text-transform: uppercase; }
+  .pf-cover-label small { font: 700 11px/1.3 var(--pf-mono); letter-spacing: .12em; text-transform: uppercase; opacity: .75; }
+  .pf-cover-stamp { position: absolute; top: 16%; right: 8%; padding: 5px 12px; border: 5px double #a0291f; color: #a0291f; font: 400 clamp(20px, 2.6vw, 30px)/1 var(--pf-display); letter-spacing: .04em; text-transform: uppercase; transform: rotate(-12deg); opacity: 0; mix-blend-mode: multiply; }
+  :root[data-theme="dark"] .pf-cover-stamp { mix-blend-mode: normal; color: #e0705f; border-color: #e0705f; }
+  .file-modal.is-flying .pf-cover-stamp { animation: file-stamp .2s 360ms cubic-bezier(.3, 1.6, .5, 1) both; }
+  .file-modal.is-hinging .pf-cover-stamp { opacity: 1; }
+  .file-modal.is-hinging .pf-cover { animation: pf-cover-swing .52s cubic-bezier(.45, .05, .3, 1) both; }
+  @keyframes pf-cover-swing { 0% { transform: rotateY(0); } 80% { opacity: 1; } 100% { transform: rotateY(-178deg); opacity: 0; } }
+
+  @media (max-width: 820px) {
+    /* Phones and narrow tablets: the folder opens to one column, photo and actions above the record. */
+    .file-modal-sheet:has(.pf-open) { overflow-y: auto; }
+    .pf-open { --pf-nav-h: 56px; max-height: none; grid-template-rows: auto auto; }
+    .pf-open-nav { position: sticky; top: 0; z-index: 5; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 48px; padding: 6px 4px; background: color-mix(in srgb, var(--pf-stage-deep) 92%, transparent); }
+    .pf-open-count { display: none; }
+    .pf-open-spread { display: block; }
+    .pf-open-left { grid-template-columns: 120px minmax(0, 1fr); align-items: start; padding: 16px; border-right: 1px solid color-mix(in srgb, var(--pf-manila-ink) 35%, transparent); border-bottom: 0; border-radius: 6px 6px 0 0; overflow: visible; }
+    .pf-photo { grid-row: span 3; padding: 6px; }
+    .pf-open-right { padding: 14px 10px 0; border-left: 1px solid color-mix(in srgb, var(--pf-manila-ink) 35%, transparent); border-radius: 0 0 6px 6px; overflow: visible; }
+    .pf-sheet { padding: 18px 14px 20px; }
+    /* Phones: the file's tabs stay at the top of the sheet while a long section scrolls, at full touch height. */
+    /* The tabs and the ‹ 2 of 6 › pager stick together just under the sticky previous/next bar (56px). */
+    .pf-sheet .personnel-tabs-dock { position: sticky; top: 56px; z-index: 3; display: block; margin: 0 -14px; padding: 6px 14px 0; background: var(--pf-surface-raised); }
+    .pf-sheet .personnel-tabs { flex-wrap: nowrap; overflow-x: auto; margin: 0 -14px; padding: 0 14px; }
+    .pf-sheet .personnel-tabs-dock .page-tabs-pager { padding: 4px 0; }
+    .pf-sheet .personnel-panel { scroll-margin-top: 170px; }
+    .pf-sheet .personnel-tabs button { min-height: 44px; }
+    .pf-open-left .pf-file-number, .pf-open-left .personnel-seals { justify-content: flex-start; text-align: left; }
+    .pf-cover { inset: calc(22px + var(--pf-nav-h, 56px)) 8px 12px; }
+    .file-modal.is-hinging .pf-cover { animation: file-fold-away .3s ease both; }
+  }
+}
+
+/* ---------- Personnel Files as a folder: Your files · Seals · Archive (docs/design/pages/pages-plan.md, M7) ---------- */
+@layer components {
+  .personnel-folder-tabs { margin-top: 14px; }
+
+  /* Seals, said once: the key, then the files closest to their next seal. */
+  .personnel-seals-guide { display: grid; gap: 18px; }
+  .personnel-seals-guide h2 { margin: 0 0 8px; font: 400 clamp(20px, 2.6vw, 26px)/1.05 var(--pf-display); text-transform: uppercase; }
+  .personnel-seals-guide p { margin: 8px 0 0; color: var(--pf-ink-soft); font-size: 14px; line-height: 1.45; }
+  .personnel-seal-key { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .personnel-seal-key > li { display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: center; gap: 10px; padding: 8px 10px; color: var(--pf-manila-ink); background: var(--pf-manila); border: 1px solid var(--pf-manila-deep); border-radius: var(--pf-radius-small); }
+  .personnel-seal-key b { font: 700 13px/1.2 var(--pf-label); letter-spacing: .06em; text-transform: uppercase; }
+  .personnel-seal-key > li > span { font-size: 14px; line-height: 1.3; }
+  .personnel-seal-next { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .personnel-seal-next button { display: grid; grid-template-columns: 44px minmax(0, 1fr) 72px; align-items: center; gap: 10px; width: 100%; min-height: 56px; padding: 6px 10px; color: var(--pf-ink); background: var(--pf-surface); border: 1.5px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); text-align: left; cursor: pointer; }
+  .personnel-seal-next button:hover { border-color: var(--pf-action); }
+  .personnel-seal-next button:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+  .personnel-seal-next img { width: 44px; height: 44px; object-fit: contain; object-position: center top; }
+  .personnel-seal-next span { display: grid; gap: 2px; min-width: 0; }
+  .personnel-seal-next b { font: 400 17px/1.05 var(--pf-display); text-transform: uppercase; }
+  .personnel-seal-next small { color: var(--pf-ink-soft); font-size: 12.5px; line-height: 1.25; }
+  .personnel-seal-next i { height: 10px; overflow: hidden; border: 1.5px solid var(--pf-ink-soft); border-radius: 2px; }
+  .personnel-seal-next em { display: block; height: 100%; background: var(--pf-brass); }
+
+  /* Sealed cases wait in one closed drawer; the one sentence on how a case opens sits in the archive's header. */
+  .archive-sealed { border: 1.5px dashed var(--pf-line-strong); border-radius: 4px; background: var(--pf-surface); }
+  .archive-sealed summary { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 2px 12px; min-height: 56px; padding: 8px 14px; cursor: pointer; list-style: none; }
+  .archive-sealed summary::-webkit-details-marker { display: none; }
+  .archive-sealed summary:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+  .archive-sealed summary .archive-case-stamp { position: static; grid-row: span 2; }
+  .archive-sealed summary b { font: 400 19px/1.1 var(--pf-display); text-transform: uppercase; }
+  .archive-sealed summary small { color: var(--pf-ink-soft); font-size: 12.5px; }
+  .archive-sealed summary small::after { content: " ›"; color: var(--pf-action-text); }
+  .archive-sealed[open] summary small::after { content: " ⌄"; }
+  .archive-sealed ul { display: grid; gap: 0; margin: 0; padding: 0 14px 8px; list-style: none; }
+  .archive-sealed-case { display: grid; gap: 2px; padding: 9px 0; border-top: 1px dashed var(--pf-line); scroll-margin-top: 96px; }
+  .archive-sealed-case:focus-visible, .archive-sealed-case.is-focused { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+  .archive-sealed-case b { font: 400 16px/1.1 var(--pf-display); text-transform: uppercase; }
+  .archive-sealed-case small { color: var(--pf-ink-soft); font-size: 12.5px; line-height: 1.4; }
+
+  /* Phones: the drawer is one sideways row of folders (app/play/roster-strip.tsx); it never grows taller with the roster. */
+  .personnel-cabinet.roster-strip { --tile: 176px; }
+  @media (max-width: 860px) {
+    .personnel-cabinet.roster-strip { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 168px; gap: 12px; padding: 24px 12px 14px; overflow-x: auto; }
+    .personnel-cabinet.roster-strip .personnel-folder-record { display: none; }
+    .personnel-cabinet.roster-strip .personnel-folder:hover { transform: none; }
+  }
+  @media (max-width: 600px) {
+    .personnel-cabinet.roster-strip { grid-auto-columns: 152px; padding: 22px 10px 12px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .archive-sealed .archive-case-stamp { transform: none; } }
+}
+
+/* Phones: the record's header is short, so the file's section tabs are on the first screen of the pop-up (mobile audit
+   reference-5, owner calls): the letterhead (decoration) folds away and the six fields sit three to a row. */
+@layer components {
+  @media (max-width: 600px), (max-height: 500px) and (orientation: landscape) {
+    .pf-sheet .pf-letterhead { display: none; }
+    .pf-sheet .pf-sheet-flavor { margin-bottom: 10px; }
+    .pf-sheet .pf-sheet-fields { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 10px; }
+    .pf-sheet .pf-sheet-fields > div { padding: 6px 8px; border-bottom: 1px solid var(--pf-line); }
+    .pf-sheet .pf-sheet-fields > div:nth-child(3n) { border-right: 0; }
+    .pf-sheet .pf-sheet-fields dd { font-size: 16px; }
+    .pf-sheet .pf-sheet-wants { margin-bottom: 12px; padding: 8px 12px; }
+    .pf-sheet .pf-sheet-wants p { font-size: 15px; line-height: 1.4; }
+  }
+}
+@layer components {
+  .personnel-glance > summary { display: flex; align-items: center; justify-content: space-between; min-height: 48px; color: var(--pf-ink); font: 800 14px/1.2 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; cursor: pointer; list-style: none; }
+  .personnel-glance > summary::-webkit-details-marker { display: none; }
+  .personnel-glance > summary::after { content: "›"; font-size: 24px; transition: rotate .18s ease; }
+  .personnel-glance[open] > summary::after { rotate: 90deg; }
+  .personnel-glance > summary:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { .personnel-glance > summary::after { transition: none; } }
+}

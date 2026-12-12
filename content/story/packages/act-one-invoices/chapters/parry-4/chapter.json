@@ -1,0 +1,122 @@
+{
+  "id": "parry-4",
+  "title": "One More Chair",
+  "livingDojoNode": null,
+  "canonId": "ending",
+  "location": "night-shift-reception-kiosk",
+  "titleCard": null,
+  "board": {
+    "topology": "switchback",
+    "file": "board.json"
+  },
+  "objective": {
+    "kind": "collect",
+    "count": 3,
+    "label": "Set three places at the table",
+    "reward": [
+      {
+        "kind": "hp",
+        "amount": "full"
+      },
+      {
+        "kind": "deskItem.add",
+        "offer": 2
+      }
+    ]
+  },
+  "laps": {
+    "max": 3,
+    "gateOpens": {
+      "allOf": [
+        {
+          "storyStopsSeen": "all"
+        },
+        {
+          "lapsDone": 2
+        }
+      ]
+    },
+    "mutations": [
+      {
+        "onLap": 2,
+        "label": "Dinner is nearly ready",
+        "effects": [
+          {
+            "kind": "board.plant",
+            "tileKind": "rest",
+            "ahead": [
+              2,
+              8
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "storyStops": [
+    {
+      "scene": "parry-4.open",
+      "opensOnLap": 1
+    },
+    {
+      "scene": "parry-4.mid",
+      "opensOnLap": 1
+    },
+    {
+      "scene": "parry-4.pre-boss",
+      "opensOnLap": 2
+    }
+  ],
+  "bouts": {
+    "fights": {
+      "count": 2,
+      "opponents": [
+        "DDB-CHR-CORE-029",
+        "DDB-CHR-CORE-012"
+      ],
+      "difficulty": "student"
+    },
+    "elite": {
+      "opponentId": "DDB-CHR-CORE-033",
+      "difficultySteps": 1
+    },
+    "boss": {
+      "opponentId": "DDB-CHR-CORE-014",
+      "scene": "parry-4.vs",
+      "onWin": "parry-4.won",
+      "onLoss": "parry-4.lost"
+    },
+    "carbons": [
+      "DDB-CHR-CORE-029",
+      "DDB-CHR-CORE-012"
+    ]
+  },
+  "events": {
+    "file": "events.json",
+    "act": "I",
+    "mix": {
+      "chapter": 0.5,
+      "act": 0.2,
+      "global": 0.3
+    }
+  },
+  "rewards": {
+    "firstClear": [
+      {
+        "kind": "forgeMaterial",
+        "id": "gold-star",
+        "amount": 2,
+        "for": "protagonist"
+      }
+    ]
+  },
+  "consolation": {
+    "tornPage": {
+      "id": "torn-parry-4-chair",
+      "title": "A Seating Plan",
+      "text": "A seating plan on a napkin. Three places drawn. A fourth, smaller, in different ink: 'one more chair.'"
+    }
+  },
+  "worldChanges": [],
+  "retells": []
+}

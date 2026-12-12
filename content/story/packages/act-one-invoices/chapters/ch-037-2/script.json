@@ -1,0 +1,218 @@
+{
+  "scenes": {
+    "ch-037-2.open": {
+      "backdrop": "elevator-of-poor-decisions",
+      "legacyIds": [
+        "037-chapter-2:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-037",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-015",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Noon.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "Honorable Trash Panda presents a notice recovered from the recycling cage: the Dojo's original membership notice, from before the copier.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b3",
+          "kind": "caption",
+          "text": "Salvage fee requested: three acorns.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-037-2.mid": {
+      "backdrop": "elevator-of-poor-decisions",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-037",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-015",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "I request three acorns for the salvage work. Not ownership of the notice. A knight is paid for the labor, never for the treasure.",
+          "speaker": "DDB-CHR-CORE-015"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Also, it smelled of yogurt. That was extra labor.",
+          "speaker": "DDB-CHR-CORE-015"
+        }
+      ]
+    },
+    "ch-037-2.pre-boss": {
+      "backdrop": "elevator-of-poor-decisions",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-037",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-015",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Minutes: Article Four of our constitution is under a ketchup stain. We copied it off that notice the day we joined.",
+          "speaker": "DDB-CHR-CORE-037"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Chairnut: Nobody has read it since. Bottom: It was a very good ketchup.",
+          "speaker": "DDB-CHR-CORE-037"
+        },
+        {
+          "id": "b3",
+          "kind": "action",
+          "text": "Panda lays the notice face down on the mat, between the two corners, where nobody can read it until the bout is done."
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "Minutes: A fair fee. Chairnut: Let us do a ceremonial bout before the exchange. Bottom: No selling any body parts this time.",
+          "speaker": "DDB-CHR-CORE-037"
+        }
+      ]
+    },
+    "ch-037-2.vs": {
+      "backdrop": "elevator-of-poor-decisions",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-037",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-015",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "An honorable bargain. Win or lose, the notice is yours to present, and my acorns carry no surprise amendments.",
+          "speaker": "DDB-CHR-CORE-015"
+        }
+      ]
+    },
+    "ch-037-2.won": {
+      "backdrop": "elevator-of-poor-decisions",
+      "legacyIds": [
+        "037-chapter-2:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-037",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-015",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Chairnut: The evidence is ours to present. Thank you, trash knight.",
+          "speaker": "DDB-CHR-CORE-037"
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "Minutes reads the notice aloud: 'Membership charged per uniform. The uniform is the member.'"
+        },
+        {
+          "id": "b3",
+          "kind": "caption",
+          "text": "Entered: the old Dojo charged membership by uniform. That is where the door register's Monday count came from.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b4",
+          "kind": "caption",
+          "text": "On paper, the member was never the squirrels. It was the gi.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b5",
+          "kind": "line",
+          "text": "Bottom: So the gi is the member, and we just live in it? Chairnut: I negotiated paying per uniform. I did not agree to BE the uniform.",
+          "speaker": "DDB-CHR-CORE-037"
+        },
+        {
+          "id": "b6",
+          "kind": "line",
+          "text": "Minutes: Article Four, restored.",
+          "speaker": "DDB-CHR-CORE-037"
+        },
+        {
+          "id": "b7",
+          "kind": "line",
+          "text": "A fair exchange. Keep your constitution and, on my honor, give Bottom a break.",
+          "speaker": "DDB-CHR-CORE-015"
+        }
+      ]
+    },
+    "ch-037-2.lost": {
+      "backdrop": "elevator-of-poor-decisions",
+      "legacyIds": [
+        "037-chapter-2:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-037",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-015",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Bottom: You earned the acorns. Keep them.",
+          "speaker": "DDB-CHR-CORE-037"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "The notice is yours to present regardless. We may dispute the acorns next round.",
+          "speaker": "DDB-CHR-CORE-015"
+        }
+      ]
+    }
+  }
+}

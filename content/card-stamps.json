@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "description": "Card stamps: every card is playable; using a card in matches that pay earns its stamps, one ladder per card. Each rung unlocks a digital card style for that card, and the last one its foil printing. Plays count Attack and support cards a player plays in a finished match that pays (the career's earn rules); wins count those plays in matches the player won. Thresholds are data, so they can be tuned.",
+  "ladder": [
+    { "id": "filed", "name": "Filed", "plays": 1, "wins": 0, "unlocks": "proof" },
+    { "id": "approved", "name": "Approved", "plays": 10, "wins": 0, "unlocks": "index" },
+    { "id": "certified", "name": "Certified", "plays": 25, "wins": 10, "unlocks": "comic" },
+    { "id": "distinguished", "name": "Distinguished", "plays": 50, "wins": 20, "unlocks": "poster" },
+    { "id": "gold", "name": "Gold Seal", "plays": 100, "wins": 40, "unlocks": "foil" }
+  ]
+}

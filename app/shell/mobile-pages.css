@@ -1,0 +1,140 @@
+@layer components {
+  .reference-disclosure {
+    border: 1px solid var(--pf-line-strong);
+    border-radius: var(--pf-radius);
+    background: var(--pf-surface-raised);
+  }
+
+  .reference-disclosure > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 46px;
+    padding: 8px 14px;
+    color: var(--pf-ink);
+    font: 700 16px/1.2 var(--pf-label);
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .reference-disclosure > summary::-webkit-details-marker { display: none; }
+  .reference-disclosure > summary::after { content: "+" / ""; color: var(--pf-action-text); font: 400 21px/1 var(--pf-display); }
+  .reference-disclosure[open] > summary { border-bottom: 1px solid var(--pf-line); }
+  .reference-disclosure[open] > summary::after { content: "−" / ""; }
+  .reference-disclosure > summary:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: -3px; }
+  .jobs-record-drawer { margin-block-start: 24px; }
+  .jobs-record-drawer .jobs-records { margin: 0; padding: 14px; }
+  .settings-avatar-picker .settings-avatar-grid { margin: 0; padding: 12px; }
+  .settings-hero .settings-saved { color: var(--pf-brass-on-ink); }
+
+  .personnel-finder { display: flex; align-items: center; gap: 12px; margin-block: 18px 10px; }
+  .personnel-finder > span { flex: none; color: var(--pf-ink-soft); font: 700 13px/1.25 var(--pf-label); text-transform: uppercase; }
+  .reference-tools input[type="search"]::-webkit-search-cancel-button { appearance: none; }
+}
+
+@layer responsive {
+  @media (max-width: 860px), (max-width: 1000px) and (max-height: 500px) and (orientation: landscape) {
+    .site-frame > .view-stage .page-shell { padding-block-start: clamp(14px, 3vw, 25px); }
+    .page-hero { gap: 10px 14px; padding: 15px 16px; border: 1.5px solid var(--pf-line-strong); border-left: 5px solid var(--pf-action); border-radius: var(--pf-radius); }
+    .page-hero h1 { font-size: clamp(28px, 7.5vw, 43px); overflow-wrap: anywhere; }
+    .page-hero .page-hero-tally { max-width: 100%; color: var(--pf-ink); background: var(--pf-surface); }
+    .settings-hero { min-height: 0; margin-bottom: 14px; padding: 18px 17px; }
+    .settings-hero-copy h1 { font-size: clamp(33px, 9vw, 50px); line-height: 1; }
+    .settings-hero-copy p { margin-top: 8px; font-size: 14px; line-height: 1.45; }
+    .settings-hero .settings-saved { margin-top: 8px; }
+    .settings-sections .page-tabpanel > :first-child { margin-block-start: 0; }
+    .settings-section { padding: 16px; }
+    .settings-page :is(input:not([type="checkbox"]):not([type="range"]), select, textarea) { min-height: 44px; min-width: 0; font-size: 16px; }
+    .reference-tools .search-box { min-width: 0; width: 100%; }
+    .reference-tools .search-box :is(input, button) { min-height: 44px; }
+    .reference-tools .search-box button { min-width: 44px; }
+    .reference-tools .search-box input { min-width: 0; font-size: 16px; }
+    .rules-tools { margin-bottom: 14px; }
+    .rules-tools .mobile-chapter-picker { margin: 8px 0 0; }
+    .mobile-chapter-picker select { width: 100%; padding-inline: 10px; font-size: 16px; }
+    /* Search and the chapter picker share one row, so the pinned tools are one 52px strip instead of 167px and the page
+       keeps most of the screen for reading (mobile audit reference-2). The picker's label stays for screen readers. */
+    .rules-tools:has(.mobile-chapter-picker) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; gap: 8px; }
+    .rules-tools .rules-toolbar { min-width: 0; }
+    .rules-tools .mobile-chapter-picker { margin: 0; }
+    .rules-tools .mobile-chapter-picker > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .rules-tools .mobile-chapter-picker select { min-height: 44px; }
+  }
+
+  @media (max-width: 860px) and (min-height: 640px) {
+    .reference-tools { position: sticky; top: var(--pf-mobile-header-space); z-index: 9; padding: 4px 0 0; background: var(--pf-canvas); }
+    .reference-tools.personnel-finder { margin-block-start: 12px; }
+    .rules-page :is(.rules-layout, .rule-article section) { scroll-margin-top: calc(var(--pf-mobile-header-space) + 145px); }
+  }
+
+  @media (max-width: 600px) {
+    .site-frame > .view-stage .page-shell.shell { width: calc(100% - max(12px, env(safe-area-inset-left, 0px)) - max(12px, env(safe-area-inset-right, 0px))); }
+    .section-header {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) clamp(62px, 22vw, 110px);
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding: 14px;
+      border-top-width: 4px;
+      border-radius: var(--pf-radius);
+      box-shadow: 3px 4px 0 var(--pf-stage-edge);
+    }
+    .section-header h1 { font-size: clamp(28px, 8vw, 40px); line-height: .98; overflow-wrap: anywhere; }
+    .section-header-copy > p { margin-top: 8px; font-size: 13.5px; line-height: 1.45; }
+    .section-header-foot { display: none; }
+    /* min-height 0 and centred: the desktop frame (min-height 210px, stretched) left the picture a strip over blank
+       paper (mobile audit story-9). */
+    .section-header .section-header-art { position: relative; inset: auto; display: block; width: 100%; height: auto; min-height: 0; align-self: center; margin: 0; border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); box-shadow: 2px 3px 0 var(--pf-stage-edge); }
+    .section-header-art img { width: 100%; height: auto; min-height: 0; aspect-ratio: 4 / 5; object-fit: cover; }
+    .section-header-art :is(.section-header-art-label, .section-header-art-stamp), .section-header-art::before, .section-header-art::after { display: none; }
+    /* The picture fills the tile above its label (the label band is 52px: globals.css pads the picture to clear it).
+       Never cap the picture's own box: with that padding a small cap leaves no room to draw the fighter. */
+    .settings-avatar-choice { min-height: 148px; }
+    .settings-avatar-choice span small { display: none; }
+    .settings-sections .page-tabs button { padding-inline: 8px; }
+    .settings-sections .page-tabs button b { font-size: clamp(14px, 4.2vw, 16px); }
+    .quickstart-v2 .quickstart-hero-actions { display: grid; grid-template-columns: 1fr; }
+    .quickstart-v2 .quickstart-hero-actions .button { width: 100%; }
+    .search-page .search-dashboard-total strong { font-size: 36px; }
+    .search-page .search-dashboard-filters { flex-wrap: nowrap; min-width: 0; overflow-x: auto; padding: 0 4px 4px; overscroll-behavior-x: contain; }
+    .search-page .search-dashboard-filters > button { flex: 0 0 auto; min-height: 44px; }
+  }
+
+  @media (orientation: landscape) and (max-height: 500px) {
+    .site-frame > .view-stage .page-shell { padding-block-start: 12px; }
+    .section-header .section-header-art { display: none; }
+    .section-header { display: block; }
+  }
+}
+
+/* Quick Start on phones: a one-line hero (the first sentence, the title on one line, Play, and the briefing as a link)
+   so the briefing's tabs are on the first screen (owner call LP-5, mobile audit reference-5). */
+@layer responsive {
+  @media (max-width: 600px), (max-height: 500px) and (orientation: landscape) {
+    .quickstart-v2 .quickstart-hero { grid-template-columns: minmax(0, 1fr); gap: 0; margin-bottom: 20px; padding: 18px 16px 14px; }
+    .quickstart-v2 .quickstart-hero-visual, .quickstart-v2 .quickstart-hero-more, .quickstart-v2 .quickstart-rules-link, .quickstart-v2 .quickstart-hero h1 br { display: none; }
+    .quickstart-v2 .quickstart-hero h1 { font-size: clamp(28px, 8.4vw, 40px); line-height: 1; }
+    .quickstart-v2 .quickstart-hero h1 em::before { content: " "; }
+    .quickstart-v2 .quickstart-hero-lede { margin: 8px 0 12px; }
+    .quickstart-v2 .quickstart-hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
+    .quickstart-v2 .quickstart-hero-actions .button.primary { width: auto; flex: 1 1 auto; }
+    .quickstart-v2 .quickstart-hero .quickstart-briefing-link { width: auto; min-height: 44px; padding-inline: 4px; border: 0; background: none; box-shadow: none; text-decoration: underline; text-underline-offset: 3px; }
+  }
+}
+
+/* Phones: on the hub pages that share the page hero, the tally is one short line instead of a 60px box and the hero
+   is tighter, so each hub's main action comes up the page (mobile scoreboard, mobile-fix-22). The Ladder's hero is
+   the Ladder team's. */
+@layer responsive {
+  @media (max-width: 600px) {
+    :is(.fundamentals-page, .kata-page, .cases-page, .personnel-page) > .page-hero { gap: 8px 12px; padding: 14px 14px 12px; }
+    :is(.fundamentals-page, .kata-page, .cases-page, .personnel-page) > .page-hero .page-hero-tally { display: flex; align-items: baseline; gap: 6px; padding: 4px 10px; }
+    :is(.fundamentals-page, .kata-page, .cases-page, .personnel-page) > .page-hero .page-hero-tally b { font-size: 24px; }
+    :is(.fundamentals-page, .kata-page, .cases-page, .personnel-page) > .page-hero .page-hero-tally span { font-size: 12px; }
+    :is(.fundamentals-page, .kata-page, .cases-page, .personnel-page) > .page-hero dl.page-hero-tally { gap: 12px; }
+  }
+}

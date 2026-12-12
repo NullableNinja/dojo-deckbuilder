@@ -1,0 +1,106 @@
+{
+ "printing": "second",
+ "seeds": 500,
+ "summary": {
+  "spd": {
+   "label": "+1 SPD (everything Speed touches)",
+   "n": 500,
+   "base": 0.444,
+   "variant": 0.608,
+   "change": 0.164,
+   "margin95": 0.04448977560143587,
+   "flippedToWin": 112,
+   "flippedToLoss": 30
+  },
+  "atk": {
+   "label": "+1 ATK",
+   "n": 500,
+   "base": 0.444,
+   "variant": 0.814,
+   "change": 0.37,
+   "margin95": 0.043791786457305436,
+   "flippedToWin": 189,
+   "flippedToLoss": 4
+  },
+  "def": {
+   "label": "+1 DEF",
+   "n": 500,
+   "base": 0.444,
+   "variant": 0.77,
+   "change": 0.326,
+   "margin95": 0.042959731305347276,
+   "flippedToWin": 168,
+   "flippedToLoss": 5
+  },
+  "hp": {
+   "label": "+1 max HP",
+   "n": 500,
+   "base": 0.444,
+   "variant": 0.474,
+   "change": 0.03,
+   "margin95": 0.014967604295835445,
+   "flippedToWin": 15,
+   "flippedToLoss": 0
+  },
+  "initiative": {
+   "label": "+1 SPD for turn order only",
+   "n": 500,
+   "base": 0.444,
+   "variant": 0.534,
+   "change": 0.09,
+   "margin95": 0.043509597218317264,
+   "flippedToWin": 86,
+   "flippedToLoss": 41
+  },
+  "tempo": {
+   "label": "+1 SPD for Tempo Advantage only",
+   "n": 500,
+   "base": 0.444,
+   "variant": 0.528,
+   "change": 0.084,
+   "margin95": 0.030005078741782956,
+   "flippedToWin": 52,
+   "flippedToLoss": 10
+  },
+  "spdNoTempo": {
+   "label": "+1 SPD with the Tempo table setting off (base also off)",
+   "n": 500,
+   "base": 0.464,
+   "variant": 0.516,
+   "change": 0.052,
+   "margin95": 0.04345612842160212,
+   "flippedToWin": 75,
+   "flippedToLoss": 49
+  },
+  "spd2": {
+   "label": "+2 SPD",
+   "n": 500,
+   "base": 0.444,
+   "variant": 0.684,
+   "change": 0.24,
+   "margin95": 0.046956130978530734,
+   "flippedToWin": 146,
+   "flippedToLoss": 26
+  }
+ },
+ "context": {
+  "equalPrintedSpeedShare": 0.586,
+  "fasterFighterWinsTempoOn": {
+   "n": 207,
+   "fasterWinRate": 0.22705314009661837
+  },
+  "fasterFighterWinsTempoOff": {
+   "n": 207,
+   "fasterWinRate": 0.12560386473429952
+  },
+  "roundsTempoOn": 5.602,
+  "roundsTempoOff": 5.926,
+  "tempoSpendsPerMatch": 5.926,
+  "tempoAttackSpendsPerMatch": 5.776,
+  "tempoGuardSpendsPerMatch": 0.15,
+  "tempoCrossedHitLinePerMatch": 0.928,
+  "matchesWithAnyTempo": 1,
+  "equalSpeedMatchesWithTempo": 1,
+  "errors": 0
+ }
+}

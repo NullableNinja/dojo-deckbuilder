@@ -1,0 +1,217 @@
+{
+  "scenes": {
+    "ch-008-2.open": {
+      "backdrop": "pneumatic-records-transfer-room",
+      "legacyIds": [
+        "008-chapter-2:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-008",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-015",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Four p. m. The hall cupboard under the old serving table. A second crate, stencilled EXHIBITION, unopened in ten years. Mr.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "Kwon has chalked a cross on it. The Honorable Trash Panda is sitting on it.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "Again, custodian? Last time thou didst condemn a whole crate, and it held a lid still waiting for its dish.",
+          "speaker": "DDB-CHR-CORE-015"
+        }
+      ]
+    },
+    "ch-008-2.mid": {
+      "backdrop": "pneumatic-records-transfer-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-008",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-015",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "The loading-dock crate was lost property. This one was only filed as lost property.",
+          "speaker": "DDB-CHR-CORE-008"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Somebody packed up the Exhibition tables and never came back for it. Every object in it gives the slips something to cite.",
+          "speaker": "DDB-CHR-CORE-008"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "Then thou wouldst empty the castle to sweep the hall. Behold: the original citation, rescued from the bin by mine own paws.",
+          "speaker": "DDB-CHR-CORE-015"
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "The copies answer to this, not to the crate.",
+          "speaker": "DDB-CHR-CORE-015"
+        }
+      ]
+    },
+    "ch-008-2.pre-boss": {
+      "backdrop": "pneumatic-records-transfer-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-008",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-015",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "action",
+          "text": "Kwon looks at the crate. Then, briefly, at his own locker, where a small dirty toy truck has waited years for its owner."
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "We'll inspect it together. A short bout settles who supervises the salvage. The mold goes regardless.",
+          "speaker": "DDB-CHR-CORE-008"
+        }
+      ]
+    },
+    "ch-008-2.vs": {
+      "backdrop": "pneumatic-records-transfer-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-008",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-015",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "An honorable contest! The named mug shall be spared. The mold may appeal to its own government.",
+          "speaker": "DDB-CHR-CORE-015"
+        }
+      ]
+    },
+    "ch-008-2.won": {
+      "backdrop": "pneumatic-records-transfer-room",
+      "legacyIds": [
+        "008-chapter-2:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-008",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-015",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Hazards out. Treasures stay. Sorted by hand, one at a time, the way it should have been.",
+          "speaker": "DDB-CHR-CORE-008"
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "Under a folded tablecloth at the bottom of the crate: a gravy boat, without a chip."
+        },
+        {
+          "id": "b3",
+          "kind": "action",
+          "text": "An insurance adjuster's evidence tag is still tied to its handle."
+        },
+        {
+          "id": "b4",
+          "kind": "caption",
+          "text": "The tag reads: 'Exhibit 3: outside vendor goods, 18:40.' At the Exhibition the food was not judged until seven forty-five p.m.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b5",
+          "kind": "line",
+          "text": "That is the boat Parry caught. Not a drop spilled. I was holding the mop. The adjuster labelled it an hour before anyone tasted anything.",
+          "speaker": "DDB-CHR-CORE-008"
+        },
+        {
+          "id": "b6",
+          "kind": "line",
+          "text": "Then it is a relic, and I shall not eat from it. Not even a little. Not even the bit on the rim.",
+          "speaker": "DDB-CHR-CORE-015"
+        },
+        {
+          "id": "b7",
+          "kind": "line",
+          "text": "The lid had no dish. This boat has a tag. Keep the tag on it, and file the original citation. The copies can cite the bins.",
+          "speaker": "DDB-CHR-CORE-008"
+        }
+      ]
+    },
+    "ch-008-2.lost": {
+      "backdrop": "pneumatic-records-transfer-room",
+      "legacyIds": [
+        "008-chapter-2:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-008",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-015",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "You have the worse standards and the better judgment. Annoying.",
+          "speaker": "DDB-CHR-CORE-008"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "I yield the hazardous crate. The mug has requested an appeal.",
+          "speaker": "DDB-CHR-CORE-015"
+        }
+      ]
+    }
+  }
+}

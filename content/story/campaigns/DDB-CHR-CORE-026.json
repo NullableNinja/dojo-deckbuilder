@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "fighterId": "DDB-CHR-CORE-026",
+  "opening": [
+    { "kind": "narration", "delivery": "night_book", "text": "Entry. A memo came down from upstairs for Mr. Clip. He read it at my desk, then read it again, which for Mr. Clip is a kind of shouting. Pen courtesy of Gramma. It has a pom-pom on it." },
+    { "kind": "narration", "delivery": "narrator_caption", "text": "Memo from upstairs: 'Mr. Clip is promoted to Executive Attachment Device, effective at once. Duties: attach the enclosed paragraph to every registration on file. Dictated but not read. D.C.'" },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-026", "sourceDialogueId": "DDB-CHR-CORE-026-v3-090", "text": "Executive Attachment Device? They have mistaken my entire personality for a billing feature." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-026", "text": "I like keeping things together. I always have. I was retired once for liking it too much. Nobody warned me I could be promoted for it." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-026", "text": "I attach what belongs together, when the people involved say so. That's the job. This memo would like it to be a different job." }
+  ],
+  "chapters": {
+    "026-chapter-1": {
+      "scene": "Paper Crane refuses Mr. Clip's compulsory clasp, and they spar to test whether a folded document holds without him. If Clip is not holding anything, what is he? And what exactly has he been ordered to attach to everyone?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Ten a.m. Mr. Clip attempts a compulsory attachment. Paper Crane declines it." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-027", "text": "My folds hold without your clasp. You are not required to keep me in one piece." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-026", "text": "You fold. I hold. That is how this has always worked. If I'm not holding anything, what exactly am I?" },
+        { "kind": "action", "text": "Crane folds its application into a shape that stands up on its own, and sets it on the edge of the mat." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-027", "text": "A wire with an opinion. Test it. If my form holds through a bout, you attach nothing to me." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-026", "sourceDialogueId": "DDB-CHR-CORE-026-v3-091", "text": "Fine. A bout to test your form without my assistance. If it holds, the unsolicited tutorial stays disabled." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-026", "sourceDialogueId": "DDB-CHR-CORE-026-v3-094", "text": "Your fold works. I didn't have to be the attachment." },
+        { "kind": "action", "text": "Clip unfolds the enclosure from the memo. He has carried it all week without reading it. He reads it aloud." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-026", "text": "'The Administrator may recover any cost arising from the premises from any registered party, in any amount the Administrator deems instructional.'" },
+        { "kind": "narration", "delivery": "minutes", "text": "The paragraph is entered in full. It is numbered 9 in the margin. It is the 'Agreement, cl. 9' that every invoice cites." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-027", "text": "Any cost. Any party. Any amount. That is not a paragraph. That is a net." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-026", "sourceDialogueId": "DDB-CHR-CORE-026-v3-097", "text": "Fine. Leave the page loose. I'll cope." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-027", "text": "I have not torn the page. You may attempt a less permanent attachment." }
+      ]
+    },
+    "026-chapter-2": {
+      "scene": "Sentry Bobby's inventory tag and student card have been clipped together into one debt, and the clip is Clip's own work. Clip means to separate them, after a bout to prove Bobby is still his own opponent. What has been holding them together?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Two p.m. Sentry Bobby presents two records fastened into one debt: an inventory tag and a student card. The fastening is Mr. Clip's own work. Mr. Clip is mortified." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-031", "text": "My inventory tag and my student card have been fastened to the same debt. Can you separate them without changing who I am?" },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-026", "text": "I did this. The memo told me to, but the bend is mine. Let me take it back." },
+        { "kind": "action", "text": "The two records are pinned flat to Bobby's base, where he can see them." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-026", "sourceDialogueId": "DDB-CHR-CORE-026-v3-092", "text": "I have identified the terrible feature. First let's test that you're still registered as my independent opponent; then we detach the records." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-031", "text": "Fine. I can take a hit. Just don't let the computer file it as equipment depreciation." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-026", "sourceDialogueId": "DDB-CHR-CORE-026-v3-095", "text": "Separated. Both records intact. No unauthorized debt." },
+        { "kind": "action", "text": "Between the tag and the card is the page that held them: a copy of Clause 9, folded under to fit the clip. Unfolded, its bottom edge is a footer." },
+        { "kind": "narration", "delivery": "minutes", "text": "The footer gives the document's title: 'Roof & Shared Services Agreement (the Roof Rider)'. The header is torn off. The signature block is missing." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-031", "text": "An agreement takes two signatures. Somebody agreed to this. Who signed it?" },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-026", "text": "Saved as two separate files. No attachments. If anybody clicks 'merge all', I am going to become a very large office hazard." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-026", "sourceDialogueId": "DDB-CHR-CORE-026-v3-098", "text": "You've made your point. I'll release the attachment before I leave." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-031", "text": "They're still separate, Clip. I'm not going anywhere while you try again." }
+      ]
+    },
+    "026-chapter-3": {
+      "scene": "The executive attachment order goes before the Board. Clip and Crane file their protest with one page loose on purpose, and the Board demands the original Agreement. At the back of the hall, Sensei Ducktape sits with his toolbox on his knees. What will the front office produce?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Seven p.m. The Open Hearing. Mr. Clip and Paper Crane protest the executive attachment order. Their protest is filed with its last page loose." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-027", "text": "The last page of the protest is loose. It does not need your clasp to be valid." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-026", "sourceDialogueId": "DDB-CHR-CORE-026-v3-093", "text": "Then one last demonstration: I'll fight without attaching it or you. No helpful pop-ups. No compulsory merging." },
+        { "kind": "dialogue", "speakerId": "STORY-BOARD", "text": "Before the demonstration: the Board orders the Administrator to produce the original Roof & Shared Services Agreement." },
+        { "kind": "action", "text": "Crane lays the loose page beside the mat, where everyone can see it." },
+        { "kind": "narration", "delivery": "narrator_caption", "text": "At the back of the hall, Sensei Ducktape sits with his toolbox on his knees." }
+      ],
+      "victory": [
+        { "kind": "narration", "delivery": "minutes", "text": "Seven forty p.m. The front office's reply comes down the stairs, stamped: 'The original is not in our possession.' Sensei Ducktape stands." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-030", "text": "I signed a roof agreement. Ten years ago. I didn't read it. A courier brought it: standard roof agreement, sign here, here and here, plans to follow by post. It was the Roof Rider. The plans never came." },
+        { "kind": "action", "text": "He opens his toolbox: his signature page, countersigned with three staple holes and no name; a copy of Schedule A; a denial letter. He hands them to the Board." },
+        { "kind": "narration", "delivery": "minutes", "text": "Into the Minutes: Schedule A, an unnumbered insurer's report. 'Section 2: store-bought goods. Section 4: unlicensed private instruction. Section 7: elderly participant, unfit to continue.' Gramma Uppercut leaves, forgetting her knitting." },
+        { "kind": "dialogue", "speakerId": "STORY-BOARD", "text": "Finding. The Dojo signed something with the Administrator. What it agreed to is not established until the original pages are found." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-026", "sourceDialogueId": "DDB-CHR-CORE-026-v3-099", "text": "I can let go. Even when I lose." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-027", "text": "No permanent changes applied. We may attempt the demonstration again." }
+      ]
+    }
+  },
+  "ending": [
+    { "kind": "narration", "delivery": "night_book", "text": "Entry. Late. The hall emptied slowly. Mrs. Parry stayed until the end. She said 'store-bought' once, to nobody. She looked at Gramma's chair a long time, then took the knitting home to keep it dry." },
+    { "kind": "narration", "delivery": "narrator_caption", "text": "After the hall empties, Clip writes on the loose page in his own small hand: NOT EVERYTHING NEEDS ME. He leaves it where it is." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-026", "text": "Leave that page loose. Not everything needs a clip. Oh, that felt good." },
+    { "kind": "narration", "delivery": "night_book", "text": "He spent the rest of the evening not correcting it. Twice he reached for it. Twice he didn't. Pen courtesy of Paper Crane, who was very nervous about the ink. Quiet night." }
+  ],
+  "postCredits": [
+    { "kind": "narration", "delivery": "narrator_caption", "text": "A help request appears: HOW TO REMOVE A PAPERCLIP. Clip types CAREFULLY, pauses, and adds ASK FIRST." }
+  ],
+  "storyMode": {
+    "tease": "Mr. Clip has been promoted. He does not look happy.",
+    "bridge": "Sensei signed it. He said so, standing, in front of everyone. He signed one thing. So whose signature is on the slip upstairs?"
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "id": "arc-036",
+  "title": "Your Memories Are Not Temporary Files",
+  "protagonistId": "DDB-CHR-CORE-036",
+  "protagonistTags": [
+    "terminal"
+  ],
+  "act": "II",
+  "cover": "covers/arc-036",
+  "tease": "The terminal pinged at three a.m.: UPDATE AVAILABLE.",
+  "opensAfter": {
+    "allOf": [
+      {
+        "arcComplete": "arc-parry"
+      },
+      {
+        "arcComplete": "arc-006"
+      },
+      {
+        "arcComplete": "arc-033"
+      },
+      {
+        "arcComplete": "arc-005"
+      }
+    ]
+  },
+  "introducedIn": null,
+  "chapters": [
+    "ch-036-1",
+    "ch-036-2",
+    "ch-036-3",
+    "ch-036-4"
+  ],
+  "next": [],
+  "keepsake": {
+    "offer": 3
+  },
+  "rewards": {
+    "onComplete": [
+      {
+        "kind": "forgeMaterial",
+        "id": "gold-star",
+        "amount": 6,
+        "for": "protagonist"
+      }
+    ]
+  },
+  "path": "key"
+}

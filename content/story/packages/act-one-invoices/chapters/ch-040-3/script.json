@@ -1,0 +1,201 @@
+{
+  "scenes": {
+    "ch-040-3.open": {
+      "backdrop": "rain-slick-service-corridor",
+      "legacyIds": [
+        "040-chapter-3:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-040",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-041",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Six p.m. The Board hears the spring lock. The rider's ground: 'involuntary rebound constitutes an attack on paying customers.'",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Involuntary? I've watched him for a year. He comes back on three, every time. That's not an accident. That's footwork without feet.",
+          "speaker": "DDB-CHR-CORE-041"
+        }
+      ]
+    },
+    "ch-040-3.mid": {
+      "backdrop": "rain-slick-service-corridor",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-040",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-041",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "[squeak] Ready, spin cycle. Please leave enough space for the return swing.",
+          "speaker": "DDB-CHR-CORE-040"
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "Wynn walks a wide circle around Davey's base and checks that the stem is unlocked."
+        }
+      ]
+    },
+    "ch-040-3.pre-boss": {
+      "backdrop": "rain-slick-service-corridor",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-040",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-041",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Circle's clear, spring's unlocked. I'll show them a spin, you show them a rebound, and they can try to find the attack.",
+          "speaker": "DDB-CHR-CORE-041"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "[thump] Two thumps, start. One thump, stop. My signals, not my reflexes. Nobody else's. Somebody write that down.",
+          "speaker": "DDB-CHR-CORE-040"
+        }
+      ]
+    },
+    "ch-040-3.vs": {
+      "backdrop": "rain-slick-service-corridor",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-040",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-041",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Davey's signals are entered as filed by Davey: two thumps to start, one to stop.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-040-3.won": {
+      "backdrop": "rain-slick-service-corridor",
+      "legacyIds": [
+        "040-chapter-3:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-040",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-041",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "[boing] The spring stays. Great hair, by the way.",
+          "speaker": "DDB-CHR-CORE-040"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Finding, for the duration of these proceedings: items of equipment registered at these premises are persons, not property, and may decline a",
+          "speaker": "STORY-BOARD"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "strike. The Board cites the statement of Sentry Bobby, on this record.",
+          "speaker": "STORY-BOARD"
+        },
+        {
+          "id": "b4",
+          "kind": "caption",
+          "text": "The spring lock is refused. Fairly Reasonable Mutual is notified by post.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b5",
+          "kind": "line",
+          "text": "Funny. That firm sent me an exclusive policy last week. I'd be the only insured spinner in the building. Very flattering.",
+          "speaker": "DDB-CHR-CORE-041"
+        },
+        {
+          "id": "b6",
+          "kind": "line",
+          "text": "I haven't signed it.",
+          "speaker": "DDB-CHR-CORE-041"
+        },
+        {
+          "id": "b7",
+          "kind": "line",
+          "text": "[squeak] Read the exclusions first. Then read them again. Then ask me what they wrote about my spring.",
+          "speaker": "DDB-CHR-CORE-040"
+        }
+      ]
+    },
+    "ch-040-3.lost": {
+      "backdrop": "rain-slick-service-corridor",
+      "legacyIds": [
+        "040-chapter-3:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-040",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-041",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "[thump] Good demonstration. Do not ask me to do your footwork.",
+          "speaker": "DDB-CHR-CORE-040"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Again, with more room around the base. The wind's on our side, not theirs.",
+          "speaker": "DDB-CHR-CORE-041"
+        }
+      ]
+    }
+  }
+}

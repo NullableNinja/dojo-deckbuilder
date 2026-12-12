@@ -1,0 +1,194 @@
+{
+  "scenes": {
+    "ch-005-2.open": {
+      "backdrop": "no-parking-loading-dock",
+      "legacyIds": [
+        "005-chapter-2:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-005",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-006",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "action",
+          "text": "Carl fans out coupons like a priest preparing a very cheap exorcism."
+        }
+      ]
+    },
+    "ch-005-2.mid": {
+      "backdrop": "no-parking-loading-dock",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-005",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-006",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "The fee cancels itself if you dispute it in the correct box. I found the cancellation clause.",
+          "speaker": "DDB-CHR-CORE-006"
+        }
+      ]
+    },
+    "ch-005-2.pre-boss": {
+      "backdrop": "no-parking-loading-dock",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-005",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-006",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "You've been selling these coupons for years. Prove you can defend your terms, and I'll use the original clause in my appeal.",
+          "speaker": "DDB-CHR-CORE-005"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "A challenge, then. If you win, I'll show you page six, where they charge you for disagreeing with page five.",
+          "speaker": "DDB-CHR-CORE-006"
+        }
+      ]
+    },
+    "ch-005-2.vs": {
+      "backdrop": "no-parking-loading-dock",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-005",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-006",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entry. Another notice at my desk. Coach Karen will not file a loophole she has not personally tested. She is testing it now.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "Sensei is watching from the door with his tea.",
+          "delivery": "night_book"
+        }
+      ]
+    },
+    "ch-005-2.won": {
+      "backdrop": "no-parking-loading-dock",
+      "legacyIds": [
+        "005-chapter-2:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-005",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-006",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Fine print upheld. I hate how much I enjoyed that.",
+          "speaker": "DDB-CHR-CORE-005"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "Page six of the fee schedule charges you for disagreeing with page five. Every fee cites one document: 'the Agreement, cl. 9'.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b3",
+          "kind": "caption",
+          "text": "Coach Karen underlined it twice.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b4",
+          "kind": "action",
+          "text": "Sensei, reading over her shoulder, goes quiet. He says nothing. He finishes his tea."
+        },
+        {
+          "id": "b5",
+          "kind": "caption",
+          "text": "Later. He came to the desk with his mug.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b6",
+          "kind": "line",
+          "text": "Night desk. 'The Agreement.' Which agreement is that?",
+          "speaker": "DDB-CHR-CORE-030"
+        },
+        {
+          "id": "b7",
+          "kind": "caption",
+          "text": "I told him I did not know. He did not ask again.",
+          "delivery": "night_book"
+        }
+      ]
+    },
+    "ch-005-2.lost": {
+      "backdrop": "no-parking-loading-dock",
+      "legacyIds": [
+        "005-chapter-2:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-005",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-006",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "I can't believe I'm saying this: show me the rest of the receipt.",
+          "speaker": "DDB-CHR-CORE-005"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "The loophole remains valid even if you personally have terrible luck.",
+          "speaker": "DDB-CHR-CORE-006"
+        }
+      ]
+    }
+  }
+}

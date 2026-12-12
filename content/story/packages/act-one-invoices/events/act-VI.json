@@ -1,0 +1,327 @@
+[
+  {
+    "id": "act-vi-inc-the-tarp",
+    "title": "The Tarp",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "act",
+      "invoices"
+    ],
+    "canonEvent": "EVT-10",
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "Rain on the roof. The tarp over the hall sags, and the bucket under it is nearly full."
+      },
+      {
+        "delivery": "night_book",
+        "text": "Ten years of buckets. Every one a cost recovered, and fifteen per cent of it to the landlord."
+      }
+    ],
+    "options": [
+      {
+        "label": "Empty the bucket",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Hold the ladder while Sensei tapes it",
+        "effects": [
+          {
+            "kind": "maxHp",
+            "amount": 2
+          },
+          {
+            "kind": "hp",
+            "amount": -1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "act-vi-inc-nobody-on-the-line",
+    "title": "Nobody on the Line",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "act",
+      "invoices"
+    ],
+    "canonEvent": "EVT-13",
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "Entry. The front desk phone rang at three a.m. Nobody on the line. I answered it anyway. It is in my job description, and it is polite."
+      }
+    ],
+    "options": [
+      {
+        "label": "Answer the next one, politely",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Let it ring",
+        "effects": [
+          {
+            "kind": "move",
+            "steps": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "act-vi-inc-written-down",
+    "title": "Written Down",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "act",
+      "invoices"
+    ],
+    "canonEvent": "EVT-25",
+    "delivery": "minutes",
+    "text": [
+      {
+        "delivery": "minutes",
+        "text": "Lee's bell rings as you pass under it. Nobody is near the rope."
+      },
+      {
+        "delivery": "night_book",
+        "text": "The bell rings for whatever is written down. Somewhere in this building, somebody has written down now."
+      }
+    ],
+    "options": [
+      {
+        "label": "Find the paper it rang for",
+        "effects": []
+      },
+      {
+        "label": "Keep walking",
+        "effects": [
+          {
+            "kind": "move",
+            "steps": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "requires": {
+      "chapterWon": "ch-020-1"
+    }
+  },
+  {
+    "id": "act-vi-enc-lights-out",
+    "title": "Lights Out",
+    "rarity": "common",
+    "kind": "bout",
+    "tags": [
+      "act",
+      "invoices"
+    ],
+    "canonEvent": "EVT-25",
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "The building is dark; a phantom mess calls up a Carbon of Custodian Kwon, citation book open, to cite you for it."
+      }
+    ],
+    "options": [
+      {
+        "label": "Contest the invoice",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "act-vi-enc-endless-shift",
+    "title": "Endless Shift",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "act",
+      "invoices"
+    ],
+    "canonEvent": "EVT-25",
+    "delivery": "overheard",
+    "text": [
+      {
+        "delivery": "overheard",
+        "text": "The clock prints infinity; ring Lee's bell to skip ahead."
+      }
+    ],
+    "options": [
+      {
+        "label": "Go now",
+        "effects": [
+          {
+            "kind": "move",
+            "steps": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "act-vi-enc-wet-floor",
+    "title": "Wet Floor",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "act",
+      "invoices"
+    ],
+    "canonEvent": "EVT-25",
+    "delivery": "minutes",
+    "text": [
+      {
+        "delivery": "minutes",
+        "text": "Chief Inspector Buffer's sign."
+      }
+    ],
+    "options": [
+      {
+        "label": "Walk across",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": -3
+          }
+        ]
+      },
+      {
+        "label": "Walk the long way",
+        "effects": [
+          {
+            "kind": "move",
+            "steps": -1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "act-vi-enc-plumbing-issue",
+    "title": "Plumbing Issue",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "act",
+      "invoices"
+    ],
+    "canonEvent": "EVT-12",
+    "delivery": "overheard",
+    "text": [
+      {
+        "delivery": "overheard",
+        "text": "Toner on the stairs; follow it toward Room 6."
+      }
+    ],
+    "options": [
+      {
+        "label": "Take a note",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 2
+          },
+          {
+            "kind": "board.reveal",
+            "ahead": 6
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "requires": {
+      "chapterWon": "ch-017-3"
+    }
+  },
+  {
+    "id": "act-vi-enc-the-lid",
+    "title": "The Lid",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "act",
+      "invoices"
+    ],
+    "canonEvent": "EVT-08",
+    "delivery": "overheard",
+    "text": [
+      {
+        "delivery": "overheard",
+        "text": "An orange lid on the key hook."
+      },
+      {
+        "delivery": "night_book",
+        "text": "I have a guess whose this is. I am frequently wrong about lids."
+      }
+    ],
+    "options": [
+      {
+        "label": "Take a note",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 2
+          },
+          {
+            "kind": "board.reveal",
+            "ahead": 6
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  }
+]

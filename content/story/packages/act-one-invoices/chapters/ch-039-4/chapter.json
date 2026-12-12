@@ -1,0 +1,123 @@
+{
+  "id": "ch-039-4",
+  "title": "Draft: The Event of the Afterlife, the ending",
+  "source": "classic",
+  "livingDojoNode": null,
+  "canonId": "039-ending",
+  "location": "equipment-locker-room",
+  "titleCard": null,
+  "board": {
+    "topology": "ring-wings",
+    "file": "board.json"
+  },
+  "objective": {
+    "kind": "collect",
+    "count": 3,
+    "label": "Draft: take three witness statements",
+    "reward": [
+      {
+        "kind": "maxHp",
+        "amount": 3
+      },
+      {
+        "kind": "token.add",
+        "token": "reroll"
+      }
+    ]
+  },
+  "laps": {
+    "max": 3,
+    "gateOpens": {
+      "allOf": [
+        {
+          "storyStopsSeen": "all"
+        },
+        {
+          "lapsDone": 2
+        }
+      ]
+    },
+    "mutations": [
+      {
+        "onLap": 2,
+        "label": "Draft: the office fills up",
+        "effects": [
+          {
+            "kind": "board.plant",
+            "tileKind": "hazard",
+            "ahead": [
+              2,
+              7
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "storyStops": [
+    {
+      "scene": "ch-039-4.open",
+      "opensOnLap": 1
+    },
+    {
+      "scene": "ch-039-4.mid",
+      "opensOnLap": 1
+    },
+    {
+      "scene": "ch-039-4.pre-boss",
+      "opensOnLap": 2
+    }
+  ],
+  "bouts": {
+    "fights": {
+      "count": 2,
+      "opponents": [
+        "DDB-CHR-CORE-013",
+        "DDB-CHR-CORE-024"
+      ],
+      "difficulty": "certified"
+    },
+    "elite": {
+      "opponentId": "DDB-CHR-CORE-025",
+      "difficultySteps": 1
+    },
+    "boss": {
+      "opponentId": "DDB-CHR-CORE-041",
+      "difficulty": "student",
+      "scene": "ch-039-4.vs",
+      "onWin": "ch-039-4.won",
+      "onLoss": "ch-039-4.lost"
+    },
+    "carbons": [
+      "DDB-CHR-CORE-013",
+      "DDB-CHR-CORE-024"
+    ]
+  },
+  "events": {
+    "act": "III",
+    "mix": {
+      "chapter": 0,
+      "act": 0.5,
+      "global": 0.5
+    }
+  },
+  "rewards": {
+    "firstClear": [
+      {
+        "kind": "forgeMaterial",
+        "id": "gold-star",
+        "amount": 2,
+        "for": "protagonist"
+      }
+    ]
+  },
+  "consolation": {
+    "tornPage": {
+      "id": "torn-ch-039-4",
+      "title": "Draft: The Event of the Afterlife, page 4",
+      "text": "Draft: a page torn from The Event of the Afterlife. The rest of it is still on file."
+    }
+  },
+  "worldChanges": [],
+  "retells": []
+}

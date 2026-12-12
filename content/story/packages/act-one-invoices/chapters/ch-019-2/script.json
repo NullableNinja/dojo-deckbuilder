@@ -1,0 +1,200 @@
+{
+  "scenes": {
+    "ch-019-2.open": {
+      "backdrop": "compliance-recording-studio",
+      "legacyIds": [
+        "019-chapter-2:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-019",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-038",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Ten a.m. The side entrance. Tia Three Gates hangs three route tags on a hook and hands Mr. Knuckleton a blank statement.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Three ways to refuse that contract. One: don't sign. Two: send it back. Three: say no out loud, in front of witnesses.",
+          "speaker": "DDB-CHR-CORE-038"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "None of them involve punching the person holding it.",
+          "speaker": "DDB-CHR-CORE-038"
+        }
+      ]
+    },
+    "ch-019-2.mid": {
+      "backdrop": "compliance-recording-studio",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-019",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-038",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Third one. Hard.",
+          "speaker": "DDB-CHR-CORE-019"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "And the teacup plan? Silence isn't a gate. It's a wall with a contract taped to it. Somebody always walks around a wall.",
+          "speaker": "DDB-CHR-CORE-038"
+        }
+      ]
+    },
+    "ch-019-2.pre-boss": {
+      "backdrop": "compliance-recording-studio",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-019",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-038",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "action",
+          "text": "Knuckleton looks at the three tags for a long time. Then at the door."
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Show me. We spar. I pick one.",
+          "speaker": "DDB-CHR-CORE-019"
+        }
+      ]
+    },
+    "ch-019-2.vs": {
+      "backdrop": "compliance-recording-studio",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-019",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-038",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Good. Every gate is a move. By the end, pick one. Your answer can be one word.",
+          "speaker": "DDB-CHR-CORE-038"
+        }
+      ]
+    },
+    "ch-019-2.won": {
+      "backdrop": "compliance-recording-studio",
+      "legacyIds": [
+        "019-chapter-2:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-019",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-038",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Front gate open. Walk through.",
+          "speaker": "DDB-CHR-CORE-019"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Good. A sentence is a move too.",
+          "speaker": "DDB-CHR-CORE-038"
+        },
+        {
+          "id": "b3",
+          "kind": "action",
+          "text": "He writes one word on the blank statement: NO. Under it he signs his own name, slowly, in full."
+        },
+        {
+          "id": "b4",
+          "kind": "caption",
+          "text": "On the way out: a new sticker on the side entrance. PREMIUM ROUTE. Tia Three Gates did not put it there.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b5",
+          "kind": "line",
+          "text": "Premium? It's my side door. It was free this morning. Somebody is putting prices on my gates.",
+          "speaker": "DDB-CHR-CORE-038"
+        },
+        {
+          "id": "b6",
+          "kind": "line",
+          "text": "Door open. Fists mine.",
+          "speaker": "DDB-CHR-CORE-019"
+        }
+      ]
+    },
+    "ch-019-2.lost": {
+      "backdrop": "compliance-recording-studio",
+      "legacyIds": [
+        "019-chapter-2:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-019",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-038",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Better way. Fine.",
+          "speaker": "DDB-CHR-CORE-019"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "You still have a choice. Pick your route and try it.",
+          "speaker": "DDB-CHR-CORE-038"
+        }
+      ]
+    }
+  }
+}

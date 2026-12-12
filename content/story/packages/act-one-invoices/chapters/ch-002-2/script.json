@@ -1,0 +1,205 @@
+{
+  "scenes": {
+    "ch-002-2.open": {
+      "backdrop": "mail-canal-sorting-dock",
+      "legacyIds": [
+        "002-chapter-2:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-002",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-041",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Eleven a.m. Ms. Wynn tapes a square on the stage, one metre a side. The Baron attempts to negotiate its borders.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-002-2.mid": {
+      "backdrop": "mail-canal-sorting-dock",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-002",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-041",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Your bond has one discount: landings inside a marked square. Your last landing was in the refreshments.",
+          "speaker": "DDB-CHR-CORE-041"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Spar with me and finish every move inside the tape.",
+          "speaker": "DDB-CHR-CORE-041"
+        }
+      ]
+    },
+    "ch-002-2.pre-boss": {
+      "backdrop": "mail-canal-sorting-dock",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-002",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-041",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "One square? My dear, you have reduced my kingdom to a bathmat.",
+          "speaker": "DDB-CHR-CORE-002"
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "Wynn steps into the square, spins twice, and stops exactly where she started. The Baron looks personally offended."
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "Wynn, where is the drama in surviving every landing?",
+          "speaker": "DDB-CHR-CORE-002"
+        }
+      ]
+    },
+    "ch-002-2.vs": {
+      "backdrop": "mail-canal-sorting-dock",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-002",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-041",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "In the part where you get to do it again tomorrow. Defend your bathmat, Your Majesty. I want to see you finish on your feet.",
+          "speaker": "DDB-CHR-CORE-041"
+        }
+      ]
+    },
+    "ch-002-2.won": {
+      "backdrop": "mail-canal-sorting-dock",
+      "legacyIds": [
+        "002-chapter-2:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-002",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-041",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "I landed! Nobody clap until the adjuster signs.",
+          "speaker": "DDB-CHR-CORE-002"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Congratulations. You've discovered the bottom half of a backflip. Now read page two.",
+          "speaker": "DDB-CHR-CORE-041"
+        },
+        {
+          "id": "b3",
+          "kind": "action",
+          "text": "Wynn turns the bond to its price schedule."
+        },
+        {
+          "id": "b4",
+          "kind": "action",
+          "text": "Every line is weighted by one reference: 'Prior damage to premises, per adjuster's file, Wellness Exhibition.'"
+        },
+        {
+          "id": "b5",
+          "kind": "caption",
+          "text": "Airborne acts: twelve times the standard rate. Spinners, dancers and springs: hazard.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b6",
+          "kind": "caption",
+          "text": "The adjuster's ten-year-old file is being used to price performers out of the building.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b7",
+          "kind": "line",
+          "text": "They're not insuring the ceiling, Baron. They're renting out the hole in it.",
+          "speaker": "DDB-CHR-CORE-041"
+        },
+        {
+          "id": "b8",
+          "kind": "line",
+          "text": "My dear, I have finally discovered restraint. It looks sensational in red.",
+          "speaker": "DDB-CHR-CORE-002"
+        }
+      ]
+    },
+    "ch-002-2.lost": {
+      "backdrop": "mail-canal-sorting-dock",
+      "legacyIds": [
+        "002-chapter-2:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-002",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-041",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Oh. The square was not where I decided to put it.",
+          "speaker": "DDB-CHR-CORE-002"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "It's not a failed landing if you admit where you landed. Try again.",
+          "speaker": "DDB-CHR-CORE-041"
+        }
+      ]
+    }
+  }
+}

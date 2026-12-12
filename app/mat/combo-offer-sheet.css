@@ -1,0 +1,31 @@
+/* The Combo offer sheet (app/mat/combo-offer-sheet.tsx): the mat's decision sheet (app/mat/choice-dialog.css) with picks.
+   Tokens only, so light and dark are both designed. A picked card is stamped in brass (a reward); a card picked to
+   forget is stamped in ink and dimmed. Unlayered, like the decision sheet it extends. Words on the brass Learn button
+   use the manila ink (dark in both themes): the theme's ink turns cream in dark mode and would vanish on brass. */
+.combo-offer-sheet .qd-choice__options button.is-picked { border-color: var(--pf-brass); box-shadow: 4px 4px 0 var(--pf-brass); }
+.combo-offer-sheet .qd-choice__options button.is-forget.is-picked { border-color: var(--pf-ink); box-shadow: 4px 4px 0 var(--pf-ink); }
+.combo-offer-sheet .qd-choice__options button.is-forget.is-picked .qd-choice__art { opacity: .55; }
+.combo-offer-sheet .qd-choice__options button.is-forget .qd-choice__kind { color: var(--pf-ink-soft); }
+.combo-offer-sheet .qd-choice__options button:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+.combo-offer-sheet__step { margin: 0; color: var(--pf-ink-soft); font-family: var(--pf-mono); font-size: 10px; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; }
+/* The answers stay in reach while a full player scrolls past the cards to learn and to forget (a phone sheet scrolls):
+   pinned to the sheet's bottom edge (its 18px padding), on the sheet's own paper so cards slide under it. */
+.combo-offer-sheet__actions { position: sticky; bottom: -18px; z-index: 1; align-items: center; margin-bottom: -18px; padding-bottom: 18px; background: var(--pf-surface-raised); }
+.combo-offer-sheet__actions button { padding: 0 16px; }
+.qd-choice__secondary button.combo-offer-sheet__learn { border: 2px solid var(--pf-ink); background: var(--pf-brass); color: var(--pf-manila-ink); font-family: var(--pf-display); font-size: 14px; letter-spacing: .03em; text-transform: uppercase; box-shadow: 3px 3px 0 var(--pf-ink); }
+.qd-choice__secondary button.combo-offer-sheet__learn:hover:not(:disabled) { color: var(--pf-manila-ink); }
+.qd-choice__secondary button.combo-offer-sheet__learn:disabled { border-style: dashed; background: transparent; color: var(--pf-muted); box-shadow: none; cursor: not-allowed; }
+@media (max-width: 560px) {
+  .combo-offer-sheet__actions { justify-content: stretch; }
+  .combo-offer-sheet__actions button { flex: 1 1 auto; }
+  .combo-offer-sheet__actions .combo-offer-sheet__learn { flex-basis: 100%; order: -1; }
+}
+
+/* The quiet Breakthrough chip beside the mat (both mats' extras rows): a solid brass edge, like a reward waiting to be
+   opened (a usable Combo's edge is ember). On the phone's ink dock its kicker stays brass on ink. */
+.qd-action-pill-extras button.is-offer,
+.phone-mat .pm-chips button.is-offer { min-height: 44px; border-style: solid; border-color: var(--pf-brass); border-left-width: 6px; }
+.qd-action-pill-extras button.is-offer span { color: var(--pf-ink); }
+.phone-mat .pm-chips button.is-offer span { color: var(--pf-brass-on-ink); }
+.qd-action-pill-extras button.is-offer:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+.phone-mat .pm-chips button.is-offer:focus-visible { outline: 3px solid var(--pf-focus-on-stage); outline-offset: 2px; }

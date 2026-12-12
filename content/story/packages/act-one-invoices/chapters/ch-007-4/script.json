@@ -1,0 +1,142 @@
+{
+  "scenes": {
+    "ch-007-4.open": {
+      "backdrop": "permit-office-rooftop-garden",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-007",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-040",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entry. C-07 has sent the lab a reply to its recall notice. One line: 'Subject withdrawn.' The salvage order is still on file with the Board.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "C-07 is still here, with its own dents.",
+          "delivery": "night_book"
+        }
+      ]
+    },
+    "ch-007-4.mid": {
+      "backdrop": "permit-office-rooftop-garden",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-007",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-040",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "C-07 places a miniature seat belt on its bedside table. This time it is not attached to anything.",
+          "delivery": "narrator_caption"
+        }
+      ]
+    },
+    "ch-007-4.pre-boss": {
+      "backdrop": "permit-office-rooftop-garden",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-007",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-040",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Test terminated by the subject. Results inconclusive. Life continues. Outstanding.",
+          "speaker": "DDB-CHR-CORE-007"
+        }
+      ]
+    },
+    "ch-007-4.vs": {
+      "backdrop": "permit-office-rooftop-garden",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-007",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-040",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Pen courtesy of Mr. Broski. It is warm, and I have decided not to ask why. Quiet night.",
+          "delivery": "night_book"
+        }
+      ]
+    },
+    "ch-007-4.won": {
+      "backdrop": "permit-office-rooftop-garden",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-007",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-040",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "C-07 schedules an experiment called DO NOTHING. The result is twelve minutes of sitting pleasantly. The lab is not invited.",
+          "delivery": "narrator_caption"
+        }
+      ]
+    },
+    "ch-007-4.lost": {
+      "backdrop": "permit-office-rooftop-garden",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-007",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-040",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Draft: Entry. Not tonight. The file stays open on the desk.",
+          "delivery": "night_book"
+        }
+      ]
+    }
+  }
+}

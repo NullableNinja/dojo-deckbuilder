@@ -1,0 +1,271 @@
+{
+  "scenes": {
+    "ch-040-1.open": {
+      "backdrop": "rain-slick-service-corridor",
+      "legacyIds": [
+        "040-chapter-1:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-040",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-009",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entry. Monday. Two ten a. m. Something in the equipment cage is thumping in four-four time. I went to look. It was Davey, the striking bag.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "He stopped when I looked, which I thought was polite.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b3",
+          "kind": "action",
+          "text": "A notice is taped to the bag's stem: SPRING LOCK ORDER. Item: striking bag, three-segment."
+        },
+        {
+          "id": "b4",
+          "kind": "action",
+          "text": "Stem to be fixed in the upright position, pending hazard review."
+        },
+        {
+          "id": "b5",
+          "kind": "line",
+          "text": "[thump] They want to lock my spring. My spring would like to file an objection.",
+          "speaker": "DDB-CHR-CORE-040"
+        },
+        {
+          "id": "b6",
+          "kind": "line",
+          "text": "[creak] I want three things. My spring. My own practice hours. And credit for the rebound. First class, I put a student in the shoe rack.",
+          "speaker": "DDB-CHR-CORE-040"
+        },
+        {
+          "id": "b7",
+          "kind": "line",
+          "text": "They blamed the student.",
+          "speaker": "DDB-CHR-CORE-040"
+        },
+        {
+          "id": "b8",
+          "kind": "line",
+          "text": "[squeak] Locked, I'm a post. Posts don't get practice hours. Posts get coats.",
+          "speaker": "DDB-CHR-CORE-040"
+        },
+        {
+          "id": "b9",
+          "kind": "caption",
+          "text": "Ten fifteen a.m. The Temporary Auditor inventories the equipment cage with a clipboard and a payment terminal.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b10",
+          "kind": "line",
+          "text": "Have you been inventoried? It's very quick. You won't feel depreciated. Item nine: striking bag, three-segment, makes noises.",
+          "speaker": "NPC-TEMP-AUDITOR"
+        }
+      ]
+    },
+    "ch-040-1.mid": {
+      "backdrop": "rain-slick-service-corridor",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-040",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-009",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "action",
+          "text": "Davey rocks back at the word 'noises' and springs upright. The auditor's clipboard goes into the shoe rack."
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "[creak] That one wasn't a sentence. That one was a reflex. I'm working on it. [thump] Item nine objects.",
+          "speaker": "DDB-CHR-CORE-040"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "Item nine has been objecting for a year. Nobody reads the caption.",
+          "speaker": "DDB-CHR-CORE-040"
+        }
+      ]
+    },
+    "ch-040-1.pre-boss": {
+      "backdrop": "rain-slick-service-corridor",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-040",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-009",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "That's not noise, baby, that's a backbeat. Three thumps and a rest. Nobody lands a rest by accident.",
+          "speaker": "DDB-CHR-CORE-009"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "Mr. Dan contests the entry 'makes noises' under the Demonstration Clause: a rhythm bout, with Davey to signal the start and the stop.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b3",
+          "kind": "caption",
+          "text": "Entered.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "[thump] Yes. My signal means ready. My next stop signal means stop.",
+          "speaker": "DDB-CHR-CORE-040"
+        }
+      ]
+    },
+    "ch-040-1.vs": {
+      "backdrop": "rain-slick-service-corridor",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-040",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-009",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Understood. You set the beat, darling. Nobody rents you out as a drum tonight.",
+          "speaker": "DDB-CHR-CORE-009"
+        }
+      ]
+    },
+    "ch-040-1.won": {
+      "backdrop": "rain-slick-service-corridor",
+      "legacyIds": [
+        "040-chapter-1:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-040",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-009",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "[boing] That's my beat. Nobody else owns it.",
+          "speaker": "DDB-CHR-CORE-040"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "Item nine is amended to 'communicates by thump'.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b3",
+          "kind": "caption",
+          "text": "His registration is dated the night last year when the copier upstairs went strange (the front office called it plumbing).",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b4",
+          "kind": "caption",
+          "text": "The form is still wedged between his second and third pads.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b5",
+          "kind": "caption",
+          "text": "Two lines further down, the same inventory lists the Board's new field clerk: 'Equipment: field clerk, one unit.'",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b6",
+          "kind": "caption",
+          "text": "Entered as the second line on the Recruit's record, and held for the Board's ruling.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b7",
+          "kind": "line",
+          "text": "Well, look at that. They put our field clerk in the cage with us.",
+          "speaker": "DDB-CHR-CORE-009"
+        },
+        {
+          "id": "b8",
+          "kind": "line",
+          "text": "[thump] Welcome to the cage, field clerk. Rule one: nobody hits you without asking. Rule two: see rule one.",
+          "speaker": "DDB-CHR-CORE-040"
+        }
+      ]
+    },
+    "ch-040-1.lost": {
+      "backdrop": "rain-slick-service-corridor",
+      "legacyIds": [
+        "040-chapter-1:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-040",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-009",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "[squeak] Again, slower. The captions missed a word.",
+          "speaker": "DDB-CHR-CORE-040"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Slow count this time. Let the captions catch up with the groove.",
+          "speaker": "DDB-CHR-CORE-009"
+        }
+      ]
+    }
+  }
+}

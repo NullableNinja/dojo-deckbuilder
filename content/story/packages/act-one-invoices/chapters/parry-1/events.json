@@ -1,0 +1,941 @@
+[
+  {
+    "id": "parry-1-e01-forty-one-invoices",
+    "title": "Forty-One Invoices",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "parry-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "Entry. Forty-one invoices in an orange dish. Mrs. Parry is reading them aloud, one by one, to nobody."
+      }
+    ],
+    "options": [
+      {
+        "label": "Sort them by date",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          },
+          {
+            "kind": "board.reveal",
+            "ahead": 6
+          }
+        ]
+      },
+      {
+        "label": "Sort them by outrage",
+        "effects": [
+          {
+            "kind": "focus",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "parry-1-e02-steve-trips",
+    "title": "Steve Trips",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "parry-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "Steve trips over the mat edge. Parry's hand is already out."
+      }
+    ],
+    "options": [
+      {
+        "label": "Catch him",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": -1
+          },
+          {
+            "kind": "flag.set",
+            "flag": "arc.parry-caught-steve"
+          },
+          {
+            "kind": "xp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Let the floor teach him",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          },
+          {
+            "kind": "flag.set",
+            "flag": "arc.parry-let-him-fall"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "parry-1-e03-knitting-bag",
+    "title": "The Knitting Bag",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "parry-1"
+    ],
+    "delivery": "overheard",
+    "text": [
+      {
+        "delivery": "overheard",
+        "text": "\"The lid is in the knitting bag.\" \"I know where the lid is, Gramma.\""
+      }
+    ],
+    "options": [
+      {
+        "label": "Peek in the bag",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 3
+          },
+          {
+            "kind": "iou",
+            "dueAt": "nextBout",
+            "label": "Gramma noticed: 2 HP at the next bout",
+            "effects": [
+              {
+                "kind": "hp",
+                "amount": -2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Ask nicely",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "parry-1-e04-casserole-smell",
+    "title": "Something in the Oven",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "parry-1"
+    ],
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "OVEN ON. DO NOT OPEN. (THIS MEANS YOU, STEVE.)"
+      }
+    ],
+    "options": [
+      {
+        "label": "Open it anyway",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 6
+          },
+          {
+            "kind": "card.add",
+            "pool": "market",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "label": "Guard the oven",
+        "effects": [
+          {
+            "kind": "focus",
+            "amount": 1
+          },
+          {
+            "kind": "xp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "parry-1-e05-falling-class-sign-up",
+    "title": "Falling Class Sign-Up",
+    "rarity": "common",
+    "kind": "board",
+    "tags": [
+      "parry-1"
+    ],
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "Sign-up sheet: Falling Class, 7 p.m. Twelve names. One of them is Parry's, in Gramma's writing."
+      }
+    ],
+    "replayOnly": true,
+    "options": [
+      {
+        "label": "Cross it out",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 2
+          },
+          {
+            "kind": "board.plant",
+            "tileKind": "hazard",
+            "ahead": [
+              2,
+              6
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave it",
+        "effects": [
+          {
+            "kind": "board.plant",
+            "tileKind": "training",
+            "ahead": [
+              1,
+              4
+            ]
+          },
+          {
+            "kind": "xp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "parry-1-e06-invoice-printer",
+    "title": "The Invoice Printer Warms Up",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "parry-1"
+    ],
+    "delivery": "overheard",
+    "text": [
+      {
+        "delivery": "overheard",
+        "text": "Somewhere upstairs, a printer starts printing. It does not stop."
+      }
+    ],
+    "options": [
+      {
+        "label": "Unplug it",
+        "effects": [
+          {
+            "kind": "board.door",
+            "state": "open"
+          },
+          {
+            "kind": "xp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Read the first page",
+        "effects": [
+          {
+            "kind": "flag.set",
+            "flag": "run.read-invoice"
+          },
+          {
+            "kind": "xp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "next": [
+      {
+        "event": "parry-1-e07-invoice-reply",
+        "delay": {
+          "laps": 1
+        },
+        "if": {
+          "flag": "run.read-invoice"
+        }
+      }
+    ]
+  },
+  {
+    "id": "parry-1-e07-invoice-reply",
+    "title": "The Invoice Replies",
+    "rarity": "uncommon",
+    "kind": "bout",
+    "tags": [
+      "parry-1"
+    ],
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "A second invoice: for reading the first invoice."
+      }
+    ],
+    "options": [
+      {
+        "label": "Pay it",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": -3
+          },
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Contest it",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "chainOnly": true
+  },
+  {
+    "id": "parry-1-e08-spare-chair",
+    "title": "A Spare Chair",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "parry-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "Entry. There is a spare chair at the edge of the mat. Nobody remembers bringing it."
+      }
+    ],
+    "replayOnly": true,
+    "options": [
+      {
+        "label": "Sit for a minute",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 5
+          }
+        ]
+      },
+      {
+        "label": "Offer it to a student",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 2
+          },
+          {
+            "kind": "focus",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "parry-1-e09-mustard-receipt",
+    "title": "The Mustard Receipt",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "parry-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "Entry. One jar of mustard, sold the morning of the Exhibition. Navy yarn stuck to the receipt."
+      }
+    ],
+    "replayOnly": true,
+    "options": [
+      {
+        "label": "Pin it to the corkboard",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          },
+          {
+            "kind": "flag.set",
+            "flag": "arc.mustard-receipt"
+          }
+        ]
+      },
+      {
+        "label": "Return it to the shop",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "parry-1-e10-gramma-tea",
+    "title": "Gramma Pours Tea",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "parry-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "\"Sit. You hover. Hovering is bad for the knees.\""
+      }
+    ],
+    "replayOnly": true,
+    "options": [
+      {
+        "label": "Drink the tea",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 4
+          },
+          {
+            "kind": "iou",
+            "dueAt": "nextBout",
+            "label": "Gramma's advice: +1 Focus",
+            "effects": [
+              {
+                "kind": "focus",
+                "amount": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Refuse politely",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "parry-1-e11-lid-rumour",
+    "title": "A Rumour About the Lid",
+    "rarity": "common",
+    "kind": "board",
+    "tags": [
+      "parry-1"
+    ],
+    "delivery": "overheard",
+    "text": [
+      {
+        "delivery": "overheard",
+        "text": "\"I heard the lid isn't even hers.\" \"Whose is it then?\""
+      }
+    ],
+    "replayOnly": true,
+    "options": [
+      {
+        "label": "Follow the rumour",
+        "effects": [
+          {
+            "kind": "move",
+            "to": {
+              "nearest": "witness"
+            }
+          }
+        ]
+      },
+      {
+        "label": "Ignore it",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "parry-1-e12-class-photo",
+    "title": "The Falling Class Photo",
+    "rarity": "rare",
+    "kind": "choice",
+    "tags": [
+      "parry-1"
+    ],
+    "delivery": "bulletin",
+    "text": [
+      {
+        "delivery": "bulletin",
+        "text": "Falling Class, group photo. Everyone is mid-fall except Parry."
+      }
+    ],
+    "replayOnly": true,
+    "options": [
+      {
+        "label": "Fall for the photo",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": -2
+          },
+          {
+            "kind": "xp",
+            "amount": 6
+          }
+        ]
+      },
+      {
+        "label": "Hold everyone up",
+        "effects": [
+          {
+            "kind": "bout.next",
+            "seat": "opponent",
+            "hp": -2
+          },
+          {
+            "kind": "maxHp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "parry-1-e13-drying-fee",
+    "title": "The Drying Fee",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "parry-1"
+    ],
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "RECEIPT. Tea towel, one, used to dry the orange dish. Drying fee: 2 Receipts. Thank you for drying with us."
+      }
+    ],
+    "options": [
+      {
+        "label": "Pay it",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": -2
+          },
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Fold the towel into a sling",
+        "effects": [
+          {
+            "kind": "card.add",
+            "pool": "equipment",
+            "count": 1,
+            "to": "equipment"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "parry-1-e14-lid-sign-out",
+    "title": "The Lid Sign-Out Sheet",
+    "rarity": "common",
+    "kind": "board",
+    "tags": [
+      "parry-1"
+    ],
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "LID SIGNED OUT: GRAMMA. EXPECTED BACK: SOON. DEFINE SOON."
+      }
+    ],
+    "options": [
+      {
+        "label": "Write a date",
+        "effects": [
+          {
+            "kind": "flag.set",
+            "flag": "run.lid-dated"
+          },
+          {
+            "kind": "xp",
+            "amount": 2
+          },
+          {
+            "kind": "board.reveal",
+            "ahead": 6
+          }
+        ]
+      },
+      {
+        "label": "Go and ask a witness",
+        "effects": [
+          {
+            "kind": "move",
+            "to": {
+              "nearest": "witness"
+            }
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "parry-1-e15-warm-up-circle",
+    "title": "Warm-Up Circle",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "parry-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "\"Circle up. Gramma leads the stretches tonight, and Gramma does not count out loud.\""
+      }
+    ],
+    "options": [
+      {
+        "label": "Stretch with her",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 3
+          },
+          {
+            "kind": "focus",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Count for her",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          },
+          {
+            "kind": "board.reveal",
+            "ahead": 6
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "parry-1-e16-lost-lid-minutes",
+    "title": "Lost Property Minutes",
+    "rarity": "uncommon",
+    "kind": "bout",
+    "tags": [
+      "parry-1"
+    ],
+    "delivery": "minutes",
+    "text": [
+      {
+        "delivery": "minutes",
+        "text": "Minutes: One orange lid reported lost. One orange lid reported found. Same lid. Motion to stop reporting it: carried."
+      }
+    ],
+    "options": [
+      {
+        "label": "Second the motion",
+        "effects": [
+          {
+            "kind": "token.add",
+            "token": "nudge",
+            "amount": 1
+          },
+          {
+            "kind": "xp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Object to the minutes",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "parry-1-e17-sink-duty",
+    "title": "Sink Duty",
+    "rarity": "common",
+    "kind": "curse",
+    "tags": [
+      "parry-1"
+    ],
+    "delivery": "overheard",
+    "text": [
+      {
+        "delivery": "overheard",
+        "text": "\"Whose turn is the sink?\" \"Parry's.\" \"It's always Parry's.\" \"That's why it's clean.\""
+      }
+    ],
+    "options": [
+      {
+        "label": "Wash up",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": -1
+          },
+          {
+            "kind": "card.remove"
+          },
+          {
+            "kind": "xp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Delegate",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 2
+          },
+          {
+            "kind": "curse.add",
+            "curse": "rude"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "parry-1-e18-mat-inspection",
+    "title": "Mat Inspection",
+    "rarity": "uncommon",
+    "kind": "board",
+    "tags": [
+      "parry-1"
+    ],
+    "delivery": "bulletin",
+    "text": [
+      {
+        "delivery": "bulletin",
+        "text": "Bulletin: the mats will be inspected tonight. Anyone caught falling on an uninspected mat will be asked to fall again."
+      }
+    ],
+    "options": [
+      {
+        "label": "Inspect them yourself",
+        "effects": [
+          {
+            "kind": "board.plant",
+            "tileKind": "training",
+            "ahead": [
+              2,
+              6
+            ]
+          },
+          {
+            "kind": "xp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Hide the worst mat",
+        "effects": [
+          {
+            "kind": "board.swap",
+            "within": 6
+          },
+          {
+            "kind": "receipts",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "parry-1-e19-casserole-deposit",
+    "title": "The Casserole Deposit",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "parry-1"
+    ],
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "RECEIPT. Deposit on one casserole dish, refundable on return of the dish. Dish: not returned. Lid: see Gramma."
+      }
+    ],
+    "options": [
+      {
+        "label": "Claim the deposit",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 4
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.claimed-deposit"
+          }
+        ]
+      },
+      {
+        "label": "Let the deposit ride",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 1
+          },
+          {
+            "kind": "iou",
+            "dueAt": "bossGate",
+            "label": "The deposit comes back: heal 6 at the boss gate",
+            "effects": [
+              {
+                "kind": "hp",
+                "amount": 6
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  }
+]

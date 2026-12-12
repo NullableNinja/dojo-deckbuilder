@@ -1,0 +1,210 @@
+{
+  "scenes": {
+    "ch-020-3.open": {
+      "backdrop": "office-cubicle-maze",
+      "legacyIds": [
+        "020-chapter-3:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-020",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-039",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Thursday. Four p.m. The Open Hearing. Mr. Lee asks to enter a page of his old bell log. The Board asks for a demonstration first.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-020-3.mid": {
+      "backdrop": "office-cubicle-maze",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-020",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-039",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Write the end time on the booking, Val. Don't tell me.",
+          "speaker": "DDB-CHR-CORE-020"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "If the bell ends the bout on the dot with my hands nowhere near it, they have to believe me.",
+          "speaker": "DDB-CHR-CORE-020"
+        }
+      ]
+    },
+    "ch-020-3.pre-boss": {
+      "backdrop": "office-cubicle-maze",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-020",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-039",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Written, signed and folded where you can't see it. Ladies and gentlemen, an exhibition with an end time.",
+          "speaker": "DDB-CHR-CORE-039"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Keep your hands where I can see them, Lee.",
+          "speaker": "DDB-CHR-CORE-039"
+        },
+        {
+          "id": "b3",
+          "kind": "action",
+          "text": "Lee hangs the bell on a hook by the mat and steps away from it."
+        },
+        {
+          "id": "b4",
+          "kind": "action",
+          "text": "He puts his hands in his pockets, then takes them out, in case that looks suspicious."
+        }
+      ]
+    },
+    "ch-020-3.vs": {
+      "backdrop": "office-cubicle-maze",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-020",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-039",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "If I'm late for this, I'm late on purpose. That's new. I'm growing.",
+          "speaker": "DDB-CHR-CORE-020"
+        }
+      ]
+    },
+    "ch-020-3.won": {
+      "backdrop": "office-cubicle-maze",
+      "legacyIds": [
+        "020-chapter-3:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-020",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-039",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Four twenty p.m. The bell rings with nobody near it. Ms. Val unfolds the booking: 'Ends four-twenty p.m.' The Board notes it.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "Lee opens his bell log, ten years old, at the night of the Wellness Exhibition. In his own hand: 'Opening bell 19:52."
+        },
+        {
+          "id": "b3",
+          "kind": "action",
+          "text": "Rang before I touched it.'"
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "My bell rang three seconds before the gravy boat hit.",
+          "speaker": "DDB-CHR-CORE-020"
+        },
+        {
+          "id": "b5",
+          "kind": "line",
+          "text": "It rings for what's written down. So somebody wrote down the time of that fight before there was a fight. I'd like somebody to check.",
+          "speaker": "DDB-CHR-CORE-020"
+        },
+        {
+          "id": "b6",
+          "kind": "line",
+          "text": "Order. Fairly Reasonable Mutual will produce its original report on the Wellness Exhibition to this Board.",
+          "speaker": "STORY-BOARD"
+        },
+        {
+          "id": "b7",
+          "kind": "caption",
+          "text": "Ten twenty-five p. m. Mr. Lee lifts the closing notice off the lobby wall.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b8",
+          "kind": "caption",
+          "text": "He holds the frame in both hands, as if it might be late for something.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-020-3.lost": {
+      "backdrop": "office-cubicle-maze",
+      "legacyIds": [
+        "020-chapter-3:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-020",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-039",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "I missed the test window. At least I know where the real clock is now.",
+          "speaker": "DDB-CHR-CORE-020"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "The end time is still written down. Apparently that's all it takes. Again.",
+          "speaker": "DDB-CHR-CORE-039"
+        }
+      ]
+    }
+  }
+}

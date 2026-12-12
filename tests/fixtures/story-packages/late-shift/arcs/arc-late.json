@@ -1,0 +1,25 @@
+{
+  "id": "arc-late",
+  "title": "The Late Shift",
+  "protagonistId": "DDB-CHR-CORE-001",
+  "protagonistTags": [
+    "domestic"
+  ],
+  "act": "I",
+  "chapters": [
+    "late-1",
+    "late-2",
+    "late-3",
+    "late-4"
+  ],
+  "rewards": {
+    "onComplete": [
+      {
+        "kind": "forgeMaterial",
+        "id": "gold-star",
+        "amount": 6,
+        "for": "protagonist"
+      }
+    ]
+  }
+}

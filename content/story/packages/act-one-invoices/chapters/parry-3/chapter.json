@@ -1,0 +1,150 @@
+{
+  "id": "parry-3",
+  "title": "Falling Class",
+  "livingDojoNode": "001-chapter-3",
+  "canonId": "parry-3",
+  "location": "first-aid-certification-classroom",
+  "titleCard": "campaigns/001/001-chapter-3",
+  "board": {
+    "topology": "two-loops",
+    "file": "board.json"
+  },
+  "objective": {
+    "kind": "exact",
+    "count": 1,
+    "label": "Land exactly on the Front Desk",
+    "reward": [
+      {
+        "kind": "card.add",
+        "pool": "market",
+        "offer": 3
+      }
+    ]
+  },
+  "laps": {
+    "max": 3,
+    "gateOpens": {
+      "allOf": [
+        {
+          "storyStopsSeen": "all"
+        },
+        {
+          "lapsDone": 2
+        }
+      ]
+    },
+    "mutations": [
+      {
+        "onLap": 2,
+        "label": "The mats are rolled out again",
+        "effects": [
+          {
+            "kind": "board.plant",
+            "tileKind": "training",
+            "ahead": [
+              2,
+              6
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "storyStops": [
+    {
+      "scene": "parry-3.open",
+      "opensOnLap": 1
+    },
+    {
+      "scene": "parry-3.mid",
+      "opensOnLap": 1
+    },
+    {
+      "scene": "parry-3.pre-boss",
+      "opensOnLap": 2
+    }
+  ],
+  "bouts": {
+    "fights": {
+      "count": 2,
+      "opponents": [
+        "DDB-CHR-CORE-012",
+        "DDB-CHR-CORE-005"
+      ],
+      "difficulty": "student"
+    },
+    "elite": {
+      "opponentId": "DDB-CHR-CORE-023",
+      "difficultySteps": 1
+    },
+    "boss": {
+      "opponentId": "DDB-CHR-CORE-033",
+      "scene": "parry-3.vs",
+      "onWin": "parry-3.won",
+      "onLoss": "parry-3.lost"
+    },
+    "carbons": [
+      "DDB-CHR-CORE-012",
+      "DDB-CHR-CORE-005"
+    ]
+  },
+  "events": {
+    "file": "events.json",
+    "act": "I",
+    "mix": {
+      "chapter": 0.5,
+      "act": 0.2,
+      "global": 0.3
+    }
+  },
+  "rewards": {
+    "firstClear": [
+      {
+        "kind": "forgeMaterial",
+        "id": "gold-star",
+        "amount": 2,
+        "for": "protagonist"
+      }
+    ]
+  },
+  "consolation": {
+    "tornPage": {
+      "id": "torn-parry-3-register",
+      "title": "The Register's Corner",
+      "text": "One corner of the Falling Class register: twelve names, eleven ticks. Beside Parry's, in pencil: 'caught everyone.'"
+    }
+  },
+  "worldChanges": [
+    {
+      "id": "wc-falling-class-audit",
+      "when": "win",
+      "bulletin": {
+        "headline": "Falling Class is now audited.",
+        "body": "Draft: someone has asked who signed the Falling Class register. The Corporate Ladder has a new stop about it."
+      },
+      "effects": [
+        {
+          "kind": "flag.set",
+          "flag": "world.falling-class-audit"
+        },
+        {
+          "kind": "ladder.eventAdd",
+          "events": [
+            "world-falling-class-audit"
+          ],
+          "flag": "world.falling-class-audit"
+        },
+        {
+          "kind": "banter.add",
+          "lines": [
+            "world-audit-gramma-1",
+            "world-audit-parry-1",
+            "world-audit-steve-1"
+          ],
+          "flag": "world.falling-class-audit"
+        }
+      ]
+    }
+  ],
+  "retells": []
+}

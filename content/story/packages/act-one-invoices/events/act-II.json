@@ -1,0 +1,233 @@
+[
+  {
+    "id": "act-ii-enc-inventory-tag",
+    "title": "Inventory Tag",
+    "rarity": "common",
+    "kind": "bout",
+    "tags": [
+      "act",
+      "invoices"
+    ],
+    "canonEvent": "EVT-18",
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "A tag tries to attach to you; a Carbon of Bobby, tag pinned to its chest, its clipboard leaning on its base, recites the inventory number."
+      }
+    ],
+    "options": [
+      {
+        "label": "Contest the invoice",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "requires": {
+      "chapterWon": "ch-040-3"
+    }
+  },
+  {
+    "id": "act-ii-enc-stop-card",
+    "title": "Stop Card",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "act",
+      "invoices"
+    ],
+    "canonEvent": "EVT-19",
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "You may give the stop signal for a reward."
+      }
+    ],
+    "options": [
+      {
+        "label": "Fight",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Give the stop signal",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "act-ii-enc-salvage-trolley",
+    "title": "Salvage Trolley Sighting",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "act",
+      "invoices"
+    ],
+    "canonEvent": "EVT-18",
+    "delivery": "minutes",
+    "text": [
+      {
+        "delivery": "minutes",
+        "text": "Madam Misdemeanor's trolley rattles past; hide, or follow."
+      }
+    ],
+    "options": [
+      {
+        "label": "Hide",
+        "effects": []
+      },
+      {
+        "label": "Follow it",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "act-ii-enc-sponsor-envelope",
+    "title": "Sponsor Envelope",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "act",
+      "invoices"
+    ],
+    "canonEvent": "EVT-19",
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "A fireproof envelope offers \"disposable\" glory."
+      }
+    ],
+    "options": [
+      {
+        "label": "Decline",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 6
+          }
+        ]
+      },
+      {
+        "label": "Open it",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "act-ii-enc-factory-reset",
+    "title": "Factory Reset",
+    "rarity": "common",
+    "kind": "bout",
+    "tags": [
+      "act",
+      "invoices"
+    ],
+    "canonEvent": "EVT-21",
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "The terminal pings UPDATE AVAILABLE; refuse it and fight off a Carbon of the Rebooter."
+      }
+    ],
+    "options": [
+      {
+        "label": "Contest the invoice",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "act-ii-enc-membership-by-uniform",
+    "title": "Membership by Uniform",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "act",
+      "invoices"
+    ],
+    "canonEvent": "EVT-24",
+    "delivery": "minutes",
+    "text": [
+      {
+        "delivery": "minutes",
+        "text": "The register says four members. Count them yourself."
+      },
+      {
+        "delivery": "night_book",
+        "text": "I will write down your count, not mine."
+      }
+    ],
+    "options": [
+      {
+        "label": "Three squirrels",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Four members",
+        "effects": []
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  }
+]

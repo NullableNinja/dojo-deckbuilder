@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Status proposal (content/additions/statuses/<slug>.json)",
+  "type": "object",
+  "required": ["name", "cap", "rules"],
+  "additionalProperties": false,
+  "properties": {
+    "$comment": { "type": "string" },
+    "name": { "type": "string", "minLength": 1, "maxLength": 24, "description": "the status's printed name" },
+    "cap": { "type": "integer", "minimum": 1, "maximum": 9 },
+    "rules": { "type": "string", "minLength": 1, "maxLength": 400, "description": "what it does, in rules English" },
+    "reminder": { "type": "string", "maxLength": 140 }
+  }
+}

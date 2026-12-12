@@ -1,0 +1,159 @@
+{
+  "scenes": {
+    "ch-002-4.open": {
+      "backdrop": "mail-canal-sorting-dock",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-002",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-028",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entry. Saturday, late. One show out of three went on. Two audiences went home with forms instead of refunds.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "The Baron landed every move inside a square of tape. Noted.",
+          "delivery": "night_book"
+        }
+      ]
+    },
+    "ch-002-4.mid": {
+      "backdrop": "mail-canal-sorting-dock",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-002",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-028",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Let the Minutes record a gracious royal abdication. Of the solo spotlight only. The mustache remains sovereign.",
+          "speaker": "DDB-CHR-CORE-002"
+        }
+      ]
+    },
+    "ch-002-4.pre-boss": {
+      "backdrop": "mail-canal-sorting-dock",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-002",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-028",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "action",
+          "text": "He climbs to the lighting booth and lights Dan's last number himself. Dan looks magnificent. The Baron does not leave the floor once."
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Daniel. I have always been afraid of being applauded for nothing. Tonight they applauded a landing. Do not tell anyone I said so.",
+          "speaker": "DDB-CHR-CORE-002"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "The last bow belongs to both of us. I shall take the second-to-last, third-to-last and fourth-to-last.",
+          "speaker": "DDB-CHR-CORE-002"
+        }
+      ]
+    },
+    "ch-002-4.vs": {
+      "backdrop": "mail-canal-sorting-dock",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-002",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-028",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "His lighting credit reads: His Airborne Excellency, temporarily operating below altitude. Pen courtesy of the Baron.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "It has a plume, and he wants it back. Quiet night.",
+          "delivery": "night_book"
+        }
+      ]
+    },
+    "ch-002-4.won": {
+      "backdrop": "mail-canal-sorting-dock",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-002",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-028",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "A ceiling repair estimate arrives addressed to His Airborne Excellency. He hands it to his lawyer's empty chair and takes a very low bow.",
+          "delivery": "narrator_caption"
+        }
+      ]
+    },
+    "ch-002-4.lost": {
+      "backdrop": "mail-canal-sorting-dock",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-002",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-028",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Draft: Entry. Not tonight. The file stays open on the desk.",
+          "delivery": "night_book"
+        }
+      ]
+    }
+  }
+}

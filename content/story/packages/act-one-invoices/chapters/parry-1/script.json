@@ -1,0 +1,310 @@
+{
+  "scenes": {
+    "parry-1.open": {
+      "backdrop": "break-room-sink",
+      "legacyIds": [
+        "001-chapter-1:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-001",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-014",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entry. Mrs. Parry has come to collect her orange casserole dish. Mrs. Gramma left it at my desk this evening.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "It contains forty-one invoices and a note. It does not contain a lid.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "Rescue of one Steve, from a falling drill. Rescue of one Steve, from a vending machine. Rescue of one Steve, from his own shoelaces.",
+          "speaker": "DDB-CHR-CORE-001"
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "All billed to Steve.",
+          "speaker": "DDB-CHR-CORE-001"
+        },
+        {
+          "id": "b5",
+          "kind": "line",
+          "text": "Someone's started charging for emergency help. Over my dead casserole.",
+          "speaker": "DDB-CHR-CORE-001"
+        },
+        {
+          "id": "b6",
+          "kind": "action",
+          "text": "The note, in Gramma's hand: 'Dish returned. Lid held until you stop hovering over the boy. Class at seven. G.'"
+        },
+        {
+          "id": "b7",
+          "kind": "line",
+          "text": "Nobody gets billed for being looked after. Not Steve, not the kids, not the strays. I feed them and I fight for them, in that order.",
+          "speaker": "DDB-CHR-CORE-001"
+        },
+        {
+          "id": "b8",
+          "kind": "line",
+          "text": "Then I get my lid back.",
+          "speaker": "DDB-CHR-CORE-001"
+        },
+        {
+          "id": "b9",
+          "kind": "caption",
+          "text": "Entry. Seven p. m. Mrs. Parry went into Mrs. Gramma's falling class with the dish under one arm. Mrs.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b10",
+          "kind": "caption",
+          "text": "Gramma has the lid in her knitting bag. Twelve students are pretending not to watch.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b11",
+          "kind": "line",
+          "text": "Every time the boy trips in my class, you catch him before the floor can teach him anything.",
+          "speaker": "DDB-CHR-CORE-014"
+        },
+        {
+          "id": "b12",
+          "kind": "line",
+          "text": "And every time, one of those prints out with his name on it. Is this about the lid or the boy?",
+          "speaker": "DDB-CHR-CORE-014"
+        },
+        {
+          "id": "c1",
+          "kind": "choice",
+          "prompt": "What does Parry promise Gramma?",
+          "options": [
+            {
+              "label": "To stand back and let Steve fall",
+              "effects": [
+                {
+                  "kind": "flag.set",
+                  "flag": "arc.parry-stands-back"
+                },
+                {
+                  "kind": "xp",
+                  "amount": 3
+                }
+              ]
+            },
+            {
+              "label": "Nothing, yet",
+              "effects": [
+                {
+                  "kind": "flag.set",
+                  "flag": "arc.parry-hovering"
+                },
+                {
+                  "kind": "focus",
+                  "amount": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "parry-1.mid": {
+      "backdrop": "break-room-sink",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-001",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-014",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Both. Steve can't learn to block if I'm always blocking for him. Show me how you teach a beginner to fall.",
+          "speaker": "DDB-CHR-CORE-001"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "If I can stand there and watch without catching anybody, the lid comes home.",
+          "speaker": "DDB-CHR-CORE-001"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "We'll see, dear. And stop reading those invoices out in my class. I don't read other people's post.",
+          "speaker": "DDB-CHR-CORE-014"
+        }
+      ]
+    },
+    "parry-1.pre-boss": {
+      "backdrop": "break-room-sink",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-001",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-014",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "action",
+          "text": "Parry waves an invoice at her anyway. Gramma knits faster: navy yarn, straight out of the knitting bag."
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "You put MUSTARD in my potato salad, you absolute war criminal.",
+          "speaker": "DDB-CHR-CORE-001"
+        }
+      ]
+    },
+    "parry-1.vs": {
+      "backdrop": "break-room-sink",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-001",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-014",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Ten years, and still a war crime. Watching is for people who can, dear. You'll be the beginner. Hands up.",
+          "speaker": "DDB-CHR-CORE-014"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Fall properly once and the lid comes home.",
+          "speaker": "DDB-CHR-CORE-014"
+        }
+      ]
+    },
+    "parry-1.won": {
+      "backdrop": "break-room-sink",
+      "legacyIds": [
+        "001-chapter-1:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-001",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-014",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "The Grand Reopening, the night we hosted the 19th Family Wellness Exhibition. My potato salad. Your mustard. A judge saying 'store-bought'.",
+          "speaker": "DDB-CHR-CORE-001"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "A gravy boat. A chair through the roof. And you called it innovation.",
+          "speaker": "DDB-CHR-CORE-001"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "And now this. 'Instructional, per Incident Report WX-19, section 4 (Family Wellness Exhibition).'",
+          "speaker": "DDB-CHR-CORE-001"
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "They're billing help under the insurance report from that night.",
+          "speaker": "DDB-CHR-CORE-001"
+        },
+        {
+          "id": "b5",
+          "kind": "action",
+          "text": "Gramma goes quiet at 'WX-19'. Her needles stop."
+        },
+        {
+          "id": "b6",
+          "kind": "line",
+          "text": "It was a teaspoon, dear.",
+          "speaker": "DDB-CHR-CORE-014"
+        },
+        {
+          "id": "b7",
+          "kind": "caption",
+          "text": "Mrs. Parry noticed. She let it go. Mrs. Gramma handed back the lid, and Mrs.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b8",
+          "kind": "caption",
+          "text": "Parry agreed to let the boy try his guard before she interferes. Noted.",
+          "delivery": "night_book"
+        }
+      ]
+    },
+    "parry-1.lost": {
+      "backdrop": "break-room-sink",
+      "legacyIds": [
+        "001-chapter-1:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-001",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-014",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Oh, you old menace. You made your point with your fist.",
+          "speaker": "DDB-CHR-CORE-001"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Up you get. You fell beautifully, dear. Again?",
+          "speaker": "DDB-CHR-CORE-014"
+        }
+      ]
+    }
+  }
+}

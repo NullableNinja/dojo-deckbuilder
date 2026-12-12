@@ -1,0 +1,225 @@
+{
+  "scenes": {
+    "ch-011-1.open": {
+      "backdrop": "assembly-chair-storage-room",
+      "legacyIds": [
+        "011-chapter-1:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-011",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-032",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entry. Saturday. A letter came for El Pollo Rojo from the fried-chicken chain he used to wrestle for.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "It claims his mask, his comb, his feathers, and every egg laid on company time. Noted.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "They say I belong to the company. The company can kiss my glorious red feathers.",
+          "speaker": "DDB-CHR-CORE-011"
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "This mask has survived a fryer sponsorship, a lobster and a piñata. If they want it, it is war. I have the declaration pre-written.",
+          "speaker": "DDB-CHR-CORE-011"
+        },
+        {
+          "id": "b5",
+          "kind": "line",
+          "text": "In glitter.",
+          "speaker": "DDB-CHR-CORE-011"
+        },
+        {
+          "id": "b6",
+          "kind": "action",
+          "text": "Then he stops, and thinks of the mascots he used to work birthdays with: a fox, a taco, a very tired cupcake. Nobody has seen them in years."
+        },
+        {
+          "id": "b7",
+          "kind": "line",
+          "text": "And who fights for them? A retired mascot has nobody to read its small print. I will free the mask, then I will free the rest.",
+          "speaker": "DDB-CHR-CORE-011"
+        },
+        {
+          "id": "b8",
+          "kind": "caption",
+          "text": "Noon. The company's second letter has arrived. Sir Kixalot has witnessed the mask once already; the company did not notice.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b9",
+          "kind": "caption",
+          "text": "Pollo is drafting a declaration of war on a napkin. The knight has brought no cushion.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-011-1.mid": {
+      "backdrop": "assembly-chair-storage-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-011",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-032",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "A helmet belongs to the warrior who wears it. Thy employer has confused a costume with a crown deed. Put down the napkin.",
+          "speaker": "DDB-CHR-CORE-032"
+        }
+      ]
+    },
+    "ch-011-1.pre-boss": {
+      "backdrop": "assembly-chair-storage-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-011",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-032",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Knight, witness my mask in a real match. Let the spectators see who performs under it, not whose logo used to be on it.",
+          "speaker": "DDB-CHR-CORE-011"
+        }
+      ]
+    },
+    "ch-011-1.vs": {
+      "backdrop": "assembly-chair-storage-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-011",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-032",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "A ceremonial challenge! Win or lose, thy face remains thine. Now guard thy glorious beak.",
+          "speaker": "DDB-CHR-CORE-032"
+        }
+      ]
+    },
+    "ch-011-1.won": {
+      "backdrop": "assembly-chair-storage-room",
+      "legacyIds": [
+        "011-chapter-1:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-011",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-032",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "The mask is mine by right of extremely silly combat.",
+          "speaker": "DDB-CHR-CORE-011"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Nobody takes it off me. Not a manager, not a fan, not a letter. When it comes off, I decide. That is the whole fight.",
+          "speaker": "DDB-CHR-CORE-011"
+        },
+        {
+          "id": "b3",
+          "kind": "caption",
+          "text": "The company's claim is examined: bought from Sunnyfold Rights & Licensing, after the ledger copied Pollo's old mascot licensing record onto",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b4",
+          "kind": "caption",
+          "text": "his registration. The letterhead goes on the Corkboard, over the Sunnyfold page already there.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b5",
+          "kind": "line",
+          "text": "The crown recognizes thy right to be ridiculous without royalties.",
+          "speaker": "DDB-CHR-CORE-032"
+        },
+        {
+          "id": "b6",
+          "kind": "line",
+          "text": "You may knight the mask. Do not knight the chicken restaurant that claimed it.",
+          "speaker": "DDB-CHR-CORE-011"
+        }
+      ]
+    },
+    "ch-011-1.lost": {
+      "backdrop": "assembly-chair-storage-room",
+      "legacyIds": [
+        "011-chapter-1:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-011",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-032",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Your oath still stands. I will wear mine into the appeal.",
+          "speaker": "DDB-CHR-CORE-011"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "A knight can yield and still retain his helmet. Try again, noble bird.",
+          "speaker": "DDB-CHR-CORE-032"
+        }
+      ]
+    }
+  }
+}

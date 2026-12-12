@@ -1,0 +1,123 @@
+{
+  "id": "ch-038-4",
+  "title": "Draft: No VIP Entrance to a Broken Nose, the ending",
+  "source": "classic",
+  "livingDojoNode": null,
+  "canonId": "038-ending",
+  "location": "employee-recreation-cabinet-room",
+  "titleCard": null,
+  "board": {
+    "topology": "ring-wings",
+    "file": "board.json"
+  },
+  "objective": {
+    "kind": "collect",
+    "count": 3,
+    "label": "Draft: take three witness statements",
+    "reward": [
+      {
+        "kind": "maxHp",
+        "amount": 3
+      },
+      {
+        "kind": "token.add",
+        "token": "reroll"
+      }
+    ]
+  },
+  "laps": {
+    "max": 3,
+    "gateOpens": {
+      "allOf": [
+        {
+          "storyStopsSeen": "all"
+        },
+        {
+          "lapsDone": 2
+        }
+      ]
+    },
+    "mutations": [
+      {
+        "onLap": 2,
+        "label": "Draft: the office fills up",
+        "effects": [
+          {
+            "kind": "board.plant",
+            "tileKind": "hazard",
+            "ahead": [
+              2,
+              7
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "storyStops": [
+    {
+      "scene": "ch-038-4.open",
+      "opensOnLap": 1
+    },
+    {
+      "scene": "ch-038-4.mid",
+      "opensOnLap": 1
+    },
+    {
+      "scene": "ch-038-4.pre-boss",
+      "opensOnLap": 2
+    }
+  ],
+  "bouts": {
+    "fights": {
+      "count": 2,
+      "opponents": [
+        "DDB-CHR-CORE-016",
+        "DDB-CHR-CORE-022"
+      ],
+      "difficulty": "master"
+    },
+    "elite": {
+      "opponentId": "DDB-CHR-CORE-010",
+      "difficultySteps": 1
+    },
+    "boss": {
+      "opponentId": "DDB-CHR-CORE-027",
+      "difficulty": "certified",
+      "scene": "ch-038-4.vs",
+      "onWin": "ch-038-4.won",
+      "onLoss": "ch-038-4.lost"
+    },
+    "carbons": [
+      "DDB-CHR-CORE-016",
+      "DDB-CHR-CORE-022"
+    ]
+  },
+  "events": {
+    "act": "V",
+    "mix": {
+      "chapter": 0,
+      "act": 0.5,
+      "global": 0.5
+    }
+  },
+  "rewards": {
+    "firstClear": [
+      {
+        "kind": "forgeMaterial",
+        "id": "gold-star",
+        "amount": 2,
+        "for": "protagonist"
+      }
+    ]
+  },
+  "consolation": {
+    "tornPage": {
+      "id": "torn-ch-038-4",
+      "title": "Draft: No VIP Entrance to a Broken Nose, page 4",
+      "text": "Draft: a page torn from No VIP Entrance to a Broken Nose. The rest of it is still on file."
+    }
+  },
+  "worldChanges": [],
+  "retells": []
+}

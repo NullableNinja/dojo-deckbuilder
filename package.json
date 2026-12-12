@@ -1,0 +1,74 @@
+{
+  "name": "dojo-deckbuilder",
+  "version": "2.0.0-dev.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "imports": {
+    "#drop-ins/*": {
+      "node": "./scripts/drop-ins/*.mjs",
+      "default": "./app/drop-ins/*.ts"
+    }
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build && node scripts/check/verify-card-inspector-bundle.mjs && node scripts/check/check-bundle-budget.mjs && node scripts/check/check-layer-order.mjs",
+    "build:offline": "tsc --noEmit && vite build --mode offline && node scripts/check/verify-card-inspector-bundle.mjs",
+    "package:offline": "npm run build:offline && node scripts/build/package-offline.mjs",
+    "preview": "vite preview",
+    "game:generate": "node scripts/build/generate-game-data.mjs && node scripts/build/build-card-index.mjs && node scripts/build/build-refinable-cards.mjs",
+    "game:check": "node scripts/check/check-generated-game-data.mjs",
+    "packs:check": "node scripts/check/check-packs.mjs",
+    "workflow:check": "node --experimental-strip-types scripts/check/workflow-check.mjs",
+    "test": "node scripts/check/run-tests.mjs fast",
+    "test:slow": "node scripts/check/run-tests.mjs slow",
+    "test:all": "node scripts/check/run-tests.mjs all",
+    "health": "node scripts/check/code-health.mjs",
+    "digests:record": "node scripts/build/record-digests.mjs",
+    "verify": "npm run game:generate && npm run game:check && npm run content:check && git diff --exit-code -- content/card-effects.json app/data && npm test && npm run test:slow && npm run workflow:check && npm run build",
+    "simulate:modes": "node scripts/measure/simulate-modes.mjs",
+    "engine:fingerprint": "node scripts/measure/engine-regression-fingerprint.mjs",
+    "field-data": "node --experimental-strip-types scripts/measure/field-data.mjs 3000",
+    "balance": "node scripts/measure/balance-report.mjs 2 certified",
+    "editions:build": "node scripts/build/build-cards.mjs && node scripts/build/build-card-index.mjs && node scripts/build/build-refinable-cards.mjs",
+    "cards:trial": "node scripts/measure/card-trials.mjs",
+    "story:check": "node scripts/story/check-story-mode.mjs",
+    "story:import": "node scripts/story/story-import.mjs",
+    "story:schema": "node scripts/story/story-schema.mjs",
+    "story:assets": "node scripts/story/story-asset-inventory.mjs --check",
+    "measure:story": "node scripts/story/measure-story-mode.mjs",
+    "auto:styles": "node --experimental-strip-types scripts/measure/auto-styles-report.mjs",
+    "shell:check": "node scripts/check/shell-check.mjs",
+    "reminder:check": "node scripts/check/reminder-check.mjs",
+    "audit:story": "node scripts/story/audit-story.mjs",
+    "story:script": "node scripts/story/story-script.mjs",
+    "budget": "node --experimental-strip-types scripts/measure/phone-budget.mjs",
+    "cards:character-check": "node scripts/check/character-card-check.mjs",
+    "cards:index": "node scripts/build/build-card-index.mjs && node scripts/build/build-refinable-cards.mjs",
+    "perf:budget": "node scripts/check/check-bundle-budget.mjs dist --report",
+    "perf:audit": "node scripts/measure/perf-audit.mjs",
+    "ladder:measure": "node --experimental-strip-types --no-warnings scripts/measure/ladder-measure.mjs",
+    "ladder:check": "node scripts/check/ladder-check.mjs",
+    "ladder:balance": "node --experimental-strip-types --no-warnings scripts/measure/ladder-balance.mjs",
+    "check:story-budget": "node scripts/check/check-bundle-budget.mjs",
+    "content:check": "node --experimental-strip-types --no-warnings scripts/check/content-check.mjs",
+    "art:intake": "node scripts/build/art-intake.mjs"
+  },
+  "dependencies": {
+    "qrcode-generator": "2.0.4",
+    "react": "19.2.6",
+    "react-dom": "19.2.6"
+  },
+  "devDependencies": {
+    "@electron/packager": "^20.3.0",
+    "@types/react": "19.2.14",
+    "@types/react-dom": "19.2.3",
+    "@vitejs/plugin-react": "6.0.2",
+    "electron": "^44.4.3",
+    "typescript": "5.9.3",
+    "vite": "8.0.13"
+  }
+}

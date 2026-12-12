@@ -1,0 +1,155 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Dojo Universe Expansion v1 (development only)",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "namespace",
+    "status",
+    "sourceCommit",
+    "sourceRepository",
+    "worldBackstory",
+    "timeline",
+    "activities",
+    "training",
+    "kataLinks",
+    "trainingFinale",
+    "majorCampaigns",
+    "existingBosses",
+    "newBossConcepts",
+    "legends",
+    "corporateLadder",
+    "canon",
+    "issues",
+    "projects",
+    "sources",
+    "rulesSync",
+    "rewardPolicy",
+    "artPolicy",
+    "crossReferences"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "namespace": {
+      "type": "string"
+    },
+    "status": {
+      "const": "development_proposal_not_runtime"
+    },
+    "sourceCommit": {
+      "type": "string"
+    },
+    "sourceRepository": {
+      "type": "string"
+    },
+    "worldBackstory": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "timeline": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "activities": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "training": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      },
+      "minItems": 4,
+      "maxItems": 4
+    },
+    "kataLinks": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      },
+      "minItems": 18,
+      "maxItems": 18
+    },
+    "trainingFinale": {
+      "type": "object"
+    },
+    "majorCampaigns": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "existingBosses": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "newBossConcepts": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "legends": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "corporateLadder": {
+      "type": "object"
+    },
+    "canon": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "projects": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "rulesSync": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "rewardPolicy": {
+      "type": "object"
+    },
+    "artPolicy": {
+      "type": "object"
+    },
+    "crossReferences": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    }
+  },
+  "additionalProperties": false
+}

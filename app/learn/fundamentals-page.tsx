@@ -1,0 +1,211 @@
+// The Fundamentals (#fundamentals) as a case file read left to right: one exhibit per examiner (A The Dummy, B Alice,
+// C Bob, D Formless), then the certificate. Folder tabs are the app's page tabs, so the file turns like every other
+// pager (swipe, ‹ › counter, arrow keys, Home/End; app/ui/page-tabs.tsx). Each exhibit is the examiner's dossier: who
+// they are, what they teach, the exam, recommended Kata Problems (practice, never a gate) and the techniques those
+// use. Practice and techniques come from the printing the exam is dealt in, so a Second Printing exam links Second
+// Printing problems and cards (#cards/second-printing/<id>). Passed exhibits are stamped and stay open to review; the
+// next ones are sealed, not hidden. Which page opens, and the turn after a pass: app/learn/fundamentals-file.ts.
+import { useEffect, useMemo, useState } from "react";
+import cardsJson from "../data/cards.json";
+import { fighterIllustrationUrl } from "../cards/card-art";
+import { CharacterCard } from "../cards/character-card";
+import { examinerCharacter } from "../cards/character-card-model.ts";
+import { careerStore } from "../career/career";
+import { readCollection } from "../collection/collection";
+import { matchEdition } from "../result/match-edition";
+import { withEdition, type Edition } from "../play/editions";
+import { newSeed } from "../mat/engine-session";
+import { EXAMINERS, examSetup, FUNDAMENTALS, passedCount, practiceFor, readFundamentals, techniquesFor, type Examiner, type FundamentalsProgress } from "./fundamentals";
+import { CERTIFICATE_PAGE, exhibitLetter, exhibitState, FILE_PAGES, fileShift, openingPage, readSeenPassed, rememberSeenPassed, sealedUntil, shiftAnnouncement, type ExhibitState, type FileShift } from "./fundamentals-file";
+import { launchKata } from "./kata-launch";
+import { readKataProgress } from "./kata-progress";
+import { NEEDS_THE_PLAYER, queueLaunch } from "../play/launch-queue";
+import { PageTabs, type PageAdvance, type PageTab } from "../ui/page-tabs";
+import { paperScrollBehavior, prefersReducedMotion } from "../ui/paper-toast-context";
+import { navigate, serializeRoute } from "../shell/routing";
+import "./fundamentals.css";
+import { HeroIntro } from "../home/hero-intro";
+import { useMediaQuery } from "../ui/use-media-query";
+
+type Card = { catalogId: string; name: string; cardType: string };
+const CARDS = (cardsJson as unknown as { cards: Card[] }).cards;
+// Exams are dealt with Locations off (a plain table for learning), in the printing the edition policy names.
+const EXAM_TABLE = { tempo: true, locations: false, balancedMarket: true, houseRules: [] as string[] };
+const FILE_ID = "fundamentals-file";
+// How long the just-passed exhibit shows its fresh stamp before the file turns to the next page.
+const SHIFT_DELAY_MS = 1100;
+
+const portraitOf = (examiner: Examiner) => fighterIllustrationUrl({ name: examiner.name, catalogId: "" });
+
+/** Fetches every examiner's portrait up front, so a page turn never slides in an empty photo frame. */
+function usePortraitsPreloaded() {
+  useEffect(() => { for (const examiner of EXAMINERS) { const url = portraitOf(examiner); if (url) new Image().src = url; } }, []);
+}
+
+const signedOn = (iso: string | undefined) => {
+  const date = new Date(iso ?? "");
+  return Number.isNaN(date.getTime()) ? "on file" : date.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+};
+
+function exhibitStatus(state: ExhibitState, index: number, passedAt: string | undefined) {
+  if (state === "passed") return `Signed off ${signedOn(passedAt)}`;
+  return state === "open" ? "Open: your exam" : sealedUntil(index);
+}
+
+function fileTabs(progress: FundamentalsProgress): PageTab<string>[] {
+  const hint = { passed: "Certified", open: "Open", sealed: "Sealed" } as const;
+  return FILE_PAGES.map((id, index) => {
+    const state = exhibitState(progress, index);
+    return index === CERTIFICATE_PAGE
+      ? { id, label: "Certificate", hint: state === "passed" ? "Filed" : "Sealed" }
+      : { id, label: EXAMINERS[index].name, hint: `Exhibit ${exhibitLetter(index)} · ${hint[state]}` };
+  });
+}
+
+/** Brings the file into view when it sits in the lower half of the screen (phones: below the hero), so the turn is seen. */
+function revealFile() {
+  const file = document.getElementById(`${FILE_ID}-panel`)?.closest(".page-tabs-shell");
+  if (file && file.getBoundingClientRect().top > window.innerHeight / 2) file.scrollIntoView({ block: "start", behavior: paperScrollBehavior() });
+}
+
+/** After a pass the file waits a beat on the fresh stamp, then turns to the next page (at once with reduced motion). Turning by hand first cancels it. */
+function useShiftAfterPass(shift: FileShift | null) {
+  const [pending, setPending] = useState(shift !== null);
+  const [advance, setAdvance] = useState<PageAdvance<string> | null>(null);
+  // After the app has put the new page at its top (its own effect), on the next frame.
+  useEffect(() => {
+    if (!shift) return;
+    const frame = window.requestAnimationFrame(revealFile);
+    return () => window.cancelAnimationFrame(frame);
+  }, [shift]);
+  useEffect(() => {
+    if (!shift || !pending) return;
+    const timer = window.setTimeout(() => {
+      setPending(false);
+      setAdvance({ to: FILE_PAGES[shift.to], announce: shiftAnnouncement(shift.to) });
+    }, prefersReducedMotion() ? 0 : SHIFT_DELAY_MS);
+    return () => window.clearTimeout(timer);
+  }, [shift, pending]);
+  return { advance, cancel: () => setPending(false) };
+}
+
+type ExhibitProps = { examiner: Examiner; index: number; progress: FundamentalsProgress; fighterId: string; edition: Edition; justPassed: boolean };
+
+function Exhibit({ examiner, index, progress, fighterId, edition, justPassed }: ExhibitProps) {
+  const state = exhibitState(progress, index);
+  const attempts = progress.attempts[examiner.id] ?? 0;
+  const portrait = portraitOf(examiner);
+  const titleId = `${examiner.id}-title`;
+  const takeExam = () => {
+    const setup = examSetup(examiner, fighterId, newSeed());
+    queueLaunch({ ...setup, table: withEdition(EXAM_TABLE, edition), auto: NEEDS_THE_PLAYER });
+    navigate({ page: "playtest" });
+  };
+  return <article className={`exhibit paper-stack is-${state}${justPassed ? " is-just-passed" : ""}`} aria-labelledby={titleId}>
+    <figure className="exhibit-photo" aria-hidden="true">
+      <span className="tape-strip exhibit-tape" />
+      <CharacterCard fighter={examinerCharacter(examiner)} art={portrait} lazy={false} decorative />
+      {state === "passed" && <span className="exhibit-stamp is-certified">Certified</span>}
+      {state === "sealed" && <span className="exhibit-stamp is-sealed">Sealed</span>}
+    </figure>
+    <div className="exhibit-body">
+      <p className="exhibit-label"><b>Exhibit {exhibitLetter(index)}</b><span>{examiner.stage}</span><span className="exhibit-status">{exhibitStatus(state, index, progress.passed[examiner.id])}</span></p>
+      <h2 id={titleId}>{examiner.name}</h2>
+      <p className="exhibit-bio">{examiner.bio}</p>
+      <p className="exhibit-lesson"><b>Lesson:</b> {examiner.lesson}</p>
+      <blockquote className="exhibit-intro">{examiner.intro}</blockquote>
+      {/* The facts sit above the pinned box, so on a phone only the button rides above the thumb bar (mobile audit reference-3). */}
+      <p className="exhibit-facts">{examiner.hp} HP · {examiner.difficulty} difficulty · no special powers{attempts ? ` · ${attempts} attempt${attempts === 1 ? "" : "s"}` : ""}</p>
+      <div className="exhibit-action pf-pinned-cta">
+        <button type="button" className={`button ${state === "passed" ? "ghost" : "primary"}`} onClick={takeExam} disabled={state === "sealed" || !fighterId}>
+          {state === "sealed" ? sealedUntil(index) : state === "passed" ? "Take it again" : "Take the exam"} {state !== "sealed" && <span aria-hidden="true">→</span>}
+        </button>
+      </div>
+      <StudyNotes examiner={examiner} edition={edition} />
+    </div>
+  </article>;
+}
+
+/** The examiner's recommended Kata Problems and the cards they use, in the exam's printing. */
+function StudyNotes({ examiner, edition }: { examiner: Examiner; edition: Edition }) {
+  const solved = readKataProgress();
+  const practice = practiceFor(examiner, edition);
+  const techniques = techniquesFor(examiner, edition);
+  // Phones fold the study notes behind one row, so an exhibit is the examiner and the exam (mobile audit reference-5).
+  const phone = useMediaQuery("(max-width: 760px), (max-height: 500px) and (orientation: landscape)");
+  const notes = <>
+    <div className="exhibit-practice">
+      <h3>Recommended practice <small>· Kata Problems</small></h3>
+      <ul>{practice.map((problem) => <li key={problem.id}><button type="button" onClick={() => launchKata(problem)}><span>{solved[problem.id]?.solvedAt ? "✓" : `#${problem.number}`}</span>{problem.title}</button></li>)}</ul>
+    </div>
+    {techniques.length > 0 && <div className="exhibit-techniques">
+      <h3>Techniques to study <small>· cards</small></h3>
+      <ul>{techniques.map((card) => <li key={card.catalogId}><a href={serializeRoute({ page: "cards", cardId: card.catalogId })}>{card.name}</a></li>)}</ul>
+    </div>}
+  </>;
+  if (!phone) return notes;
+  return <details className="exhibit-study">
+    <summary>Study notes <small>{practice.length} Kata {practice.length === 1 ? "Problem" : "Problems"}{techniques.length ? ` · ${techniques.length} ${techniques.length === 1 ? "card" : "cards"}` : ""}</small></summary>
+    {notes}
+  </details>;
+}
+
+/** The last page: sealed until all four exams are passed, then the certification and where the binder points next. */
+function Certificate({ progress }: { progress: FundamentalsProgress }) {
+  const state = exhibitState(progress, CERTIFICATE_PAGE);
+  const { finale } = FUNDAMENTALS;
+  return <article className={`exhibit-certificate paper-stack is-${state}`} aria-labelledby="fundamentals-certificate-title">
+    <span className="tape-strip exhibit-tape" aria-hidden="true" />
+    {state === "passed" && <span className="exhibit-stamp is-certified" aria-hidden="true">Certified</span>}
+    <p className="exhibit-label"><b>Certificate</b><span>Closes the file</span><span className="exhibit-status">{state === "passed" ? "Filed" : sealedUntil(CERTIFICATE_PAGE)}</span></p>
+    <h2 id="fundamentals-certificate-title">Certified Recruit</h2>
+    {state === "passed" ? <>
+      <p>{finale.narration}</p>
+      <p><b>{finale.certification}</b> {finale.next}</p>
+      <div className="certificate-next">
+        <button type="button" className="button primary" onClick={() => navigate({ page: "campaigns", story: {} })}>Begin Story Mode <span aria-hidden="true">→</span></button>
+        <button type="button" className="button ghost" onClick={() => navigate({ page: "cards" })}>Visit the Library</button>
+      </div>
+    </> : <p>Pass all four exhibits and the Department files this certificate with the title Certified Recruit. The exams are recommended, never required.</p>}
+    <ol className="certificate-index" aria-label="The exhibits">{EXAMINERS.map((examiner, index) => {
+      const exhibit = exhibitState(progress, index);
+      return <li key={examiner.id} className={`is-${exhibit}`}><b>{exhibitLetter(index)}</b><span>{examiner.name}</span><small>{exhibitStatus(exhibit, index, progress.passed[examiner.id])}</small></li>;
+    })}</ol>
+  </article>;
+}
+
+export default function FundamentalsPage() {
+  const progress = useMemo(readFundamentals, []);
+  const owns = useMemo(() => readCollection("career", careerStore.get()).owns, []);
+  const roster = CARDS.filter((card) => card.cardType === "Character" && owns(card.catalogId));
+  const [fighterId, setFighterId] = useState(() => roster[0]?.catalogId ?? "");
+  // The printing the exams are dealt in decides which Kata set and Card Library tab the examiners point to.
+  const edition = matchEdition("exam");
+  // A pass since the file was last open turns it from that exhibit to the next page; otherwise it opens on the next exam.
+  const [shift] = useState(() => fileShift(progress, readSeenPassed()));
+  useEffect(() => rememberSeenPassed(progress), [progress]);
+  const [page, setPage] = useState(() => FILE_PAGES[shift ? shift.from : openingPage(progress)]);
+  const { advance, cancel } = useShiftAfterPass(shift);
+  usePortraitsPreloaded();
+  const at = FILE_PAGES.indexOf(page);
+  const turn = (next: string) => { cancel(); setPage(next); };
+
+  return <main className="page-shell shell fundamentals-page" aria-labelledby="fundamentals-title">
+    <header className="page-hero">
+      <div>
+        <span className="eyebrow">Train · the four introductory encounters</span>
+        <h1 id="fundamentals-title">{FUNDAMENTALS.title}</h1>
+        <HeroIntro>New recruits start with a patient sack of flour and finish with an examiner who changes the question. Each exam teaches one part of the game; the Kata Problems beside it are good practice but never required. Exams pay Merit like any match, and passing all four earns the title Certified Recruit.</HeroIntro>
+      </div>
+      <div className="page-hero-tally"><b>{passedCount(progress)}</b><span>of {EXAMINERS.length} exams passed</span></div>
+    </header>
+    <label className="jobs-fighter exam-fighter"><span>Taking the exams as</span>
+      <select value={fighterId} onChange={(event) => setFighterId(event.target.value)}>{roster.map((card) => <option key={card.catalogId} value={card.catalogId}>{card.name}</option>)}</select>
+    </label>
+    <PageTabs id={FILE_ID} label="The Fundamentals case file" className="exam-file" tabs={fileTabs(progress)} value={page} onChange={turn} advance={advance}>
+      {at === CERTIFICATE_PAGE
+        ? <Certificate progress={progress} />
+        : <Exhibit examiner={EXAMINERS[at]} index={at} progress={progress} fighterId={fighterId} edition={edition} justPassed={shift?.from === at} />}
+    </PageTabs>
+  </main>;
+}

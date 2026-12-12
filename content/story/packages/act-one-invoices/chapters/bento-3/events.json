@@ -1,0 +1,848 @@
+[
+  {
+    "id": "bento-3-e01-donation-jar",
+    "title": "The Donation Jar",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "bento-3"
+    ],
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "Draft: PAY WHAT YOU CAN. (NOT IN THE QUEUE. BY THE DOOR.)"
+      }
+    ],
+    "options": [
+      {
+        "label": "Move it by the door",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          },
+          {
+            "kind": "focus",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Count it",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "bento-3-e02-queue-tickets",
+    "title": "Queue Tickets",
+    "rarity": "common",
+    "kind": "board",
+    "tags": [
+      "bento-3"
+    ],
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "Draft: TICKET 001. TICKET 002. TICKET 001 (AGAIN)."
+      }
+    ],
+    "options": [
+      {
+        "label": "Re-number the queue",
+        "effects": [
+          {
+            "kind": "move",
+            "steps": 1
+          },
+          {
+            "kind": "xp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Serve whoever is first",
+        "effects": [
+          {
+            "kind": "objective.progress",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "bento-3-e03-parry-ladle",
+    "title": "Parry's Ladle",
+    "rarity": "uncommon",
+    "kind": "bout",
+    "tags": [
+      "bento-3"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "Draft: Parry holds out her ladle. 'It has served more soup than your terminal has.'"
+      }
+    ],
+    "options": [
+      {
+        "label": "Let her serve",
+        "effects": [
+          {
+            "kind": "bout.next",
+            "seat": "you",
+            "focus": 1
+          },
+          {
+            "kind": "xp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Serve side by side",
+        "effects": [
+          {
+            "kind": "card.copy"
+          },
+          {
+            "kind": "xp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "bento-3-e04-fee-notice",
+    "title": "The Fee Notice",
+    "rarity": "common",
+    "kind": "curse",
+    "tags": [
+      "bento-3"
+    ],
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "Draft: Memo: a fee now applies to free meals. The fee is free. Please pay it."
+      }
+    ],
+    "options": [
+      {
+        "label": "Pay the free fee",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": -1
+          },
+          {
+            "kind": "curse.clear"
+          }
+        ]
+      },
+      {
+        "label": "Refuse in writing",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          },
+          {
+            "kind": "curse.add",
+            "curse": "rude"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "bento-3-e05-recipe-box",
+    "title": "The Recipe Box",
+    "rarity": "rare",
+    "kind": "choice",
+    "tags": [
+      "bento-3"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "Draft: Entry. The recipe box is labelled CLASSIFIED. It is also labelled RICE."
+      }
+    ],
+    "options": [
+      {
+        "label": "Open it",
+        "effects": [
+          {
+            "kind": "card.add",
+            "pool": "market",
+            "offer": 3
+          },
+          {
+            "kind": "objective.progress",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Keep it shut",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 5
+          },
+          {
+            "kind": "deskItem.add"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "bento-3-e06-late-delivery",
+    "title": "A Late Delivery",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "bento-3"
+    ],
+    "delivery": "overheard",
+    "text": [
+      {
+        "delivery": "overheard",
+        "text": "Draft: Overheard at the back door: 'It says FREE on the invoice. That's not a price.'"
+      }
+    ],
+    "options": [
+      {
+        "label": "Sign for it",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 3
+          },
+          {
+            "kind": "hp",
+            "amount": -1
+          }
+        ]
+      },
+      {
+        "label": "Send it back",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "bento-3-e07-steam-table",
+    "title": "The Steam Table",
+    "rarity": "common",
+    "kind": "board",
+    "tags": [
+      "bento-3"
+    ],
+    "delivery": "bulletin",
+    "text": [
+      {
+        "delivery": "bulletin",
+        "text": "Draft: Bulletin: the steam table is for food, not for sitting on during disputes."
+      }
+    ],
+    "options": [
+      {
+        "label": "Clear the table",
+        "effects": [
+          {
+            "kind": "board.plant",
+            "tileKind": "rest",
+            "ahead": [
+              2,
+              6
+            ]
+          },
+          {
+            "kind": "xp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Sit on it anyway",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 3
+          },
+          {
+            "kind": "focus",
+            "amount": -1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "bento-3-e08-auditor",
+    "title": "The Auditor's Clipboard",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "bento-3"
+    ],
+    "delivery": "minutes",
+    "text": [
+      {
+        "delivery": "minutes",
+        "text": "Draft: Minutes: an auditor has asked whether 'older than the fee' can be proven."
+      }
+    ],
+    "options": [
+      {
+        "label": "Show the old receipt",
+        "effects": [
+          {
+            "kind": "objective.progress",
+            "amount": 1
+          },
+          {
+            "kind": "xp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Argue from memory",
+        "effects": [
+          {
+            "kind": "bout.next",
+            "seat": "you",
+            "focus": 1
+          },
+          {
+            "kind": "hp",
+            "amount": -2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "bento-3-e09-spare-container",
+    "title": "Another Spare Container",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "bento-3"
+    ],
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "Draft: ANOTHER SPARE CONTAINER. FOR WHOEVER IS NEXT."
+      }
+    ],
+    "options": [
+      {
+        "label": "Fill it",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          },
+          {
+            "kind": "focus",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Stack it",
+        "effects": [
+          {
+            "kind": "deskItem.add"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "bento-3-e10-rush-hour",
+    "title": "Rush Hour",
+    "rarity": "uncommon",
+    "kind": "bout",
+    "tags": [
+      "bento-3"
+    ],
+    "delivery": "narrator_caption",
+    "text": [
+      {
+        "delivery": "narrator_caption",
+        "text": "Draft: The queue reaches the door, and then the corridor."
+      }
+    ],
+    "options": [
+      {
+        "label": "Hold the line",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "fight"
+          },
+          {
+            "kind": "receipts",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Open a second hatch",
+        "effects": [
+          {
+            "kind": "move",
+            "steps": 2
+          },
+          {
+            "kind": "xp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "bento-3-e11-rice-water",
+    "title": "Rice Water",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "bento-3"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "Draft: Bento pours the rice water into a cup. 'Nothing is wasted in this kitchen.'"
+      }
+    ],
+    "options": [
+      {
+        "label": "Drink it",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Water the basil",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 2
+          },
+          {
+            "kind": "focus",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "bento-3-e12-the-stamp",
+    "title": "The FREE Stamp",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "bento-3"
+    ],
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "Draft: STAMP: FREE. INK: RED. MOOD: FIRM."
+      }
+    ],
+    "options": [
+      {
+        "label": "Stamp every receipt",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          },
+          {
+            "kind": "hp",
+            "amount": -1
+          }
+        ]
+      },
+      {
+        "label": "Save the ink",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 2
+          },
+          {
+            "kind": "token.add",
+            "token": "nudge"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "bento-3-e13-broski-heat",
+    "title": "Broski Brings the Heat",
+    "rarity": "uncommon",
+    "kind": "curse",
+    "tags": [
+      "bento-3"
+    ],
+    "delivery": "overheard",
+    "text": [
+      {
+        "delivery": "overheard",
+        "text": "Draft: Overheard: 'I can keep it warm. Just warm. Probably.'"
+      }
+    ],
+    "replayOnly": true,
+    "options": [
+      {
+        "label": "Let him help",
+        "effects": [
+          {
+            "kind": "bout.next",
+            "seat": "you",
+            "focus": 2
+          },
+          {
+            "kind": "curse.add",
+            "curse": "itchy"
+          }
+        ]
+      },
+      {
+        "label": "Thank him and decline",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 2
+          },
+          {
+            "kind": "curse.clear"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "bento-3-e14-old-menu",
+    "title": "The Old Menu",
+    "rarity": "common",
+    "kind": "board",
+    "tags": [
+      "bento-3"
+    ],
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "Draft: Memo: the first menu is older than the fee. It is also sticky."
+      }
+    ],
+    "replayOnly": true,
+    "options": [
+      {
+        "label": "Frame it",
+        "effects": [
+          {
+            "kind": "board.reveal",
+            "ahead": 6
+          },
+          {
+            "kind": "objective.progress",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Wipe it down",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "bento-3-e15-lost-tray",
+    "title": "A Lost Tray",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "bento-3"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "Draft: Entry. A tray with one dumpling on it, unclaimed since noon."
+      }
+    ],
+    "replayOnly": true,
+    "options": [
+      {
+        "label": "Eat it",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 2
+          },
+          {
+            "kind": "xp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Hand it in",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "bento-3-e16-ladle-duel",
+    "title": "A Ladle Duel",
+    "rarity": "rare",
+    "kind": "bout",
+    "tags": [
+      "bento-3"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "Draft: Parry raises her ladle. Bento raises his. Nobody remembers why."
+      }
+    ],
+    "replayOnly": true,
+    "options": [
+      {
+        "label": "Duel for the pot",
+        "effects": [
+          {
+            "kind": "bout.next",
+            "seat": "opponent",
+            "hp": -2
+          },
+          {
+            "kind": "card.add",
+            "pool": "market",
+            "offer": 3
+          }
+        ]
+      },
+      {
+        "label": "Call it a draw",
+        "effects": [
+          {
+            "kind": "focus",
+            "amount": 1
+          },
+          {
+            "kind": "xp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "bento-3-e17-closing-count",
+    "title": "The Closing Count",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "bento-3"
+    ],
+    "delivery": "minutes",
+    "text": [
+      {
+        "delivery": "minutes",
+        "text": "Draft: Minutes: every meal tonight is to be counted. Twice."
+      }
+    ],
+    "replayOnly": true,
+    "options": [
+      {
+        "label": "Count twice",
+        "effects": [
+          {
+            "kind": "objective.progress",
+            "amount": 1
+          },
+          {
+            "kind": "focus",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Count once, carefully",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          },
+          {
+            "kind": "token.add",
+            "token": "reroll"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "bento-3-e18-last-serving",
+    "title": "The Last Serving",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "bento-3"
+    ],
+    "delivery": "narrator_caption",
+    "text": [
+      {
+        "delivery": "narrator_caption",
+        "text": "Draft: One bowl left, and two people in the queue."
+      }
+    ],
+    "replayOnly": true,
+    "options": [
+      {
+        "label": "Split it",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          },
+          {
+            "kind": "focus",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Cook another",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": -2
+          },
+          {
+            "kind": "card.copy"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  }
+]

@@ -1,0 +1,123 @@
+{
+  "id": "ch-009-1",
+  "title": "The Eight-Count Disaster",
+  "source": "classic",
+  "livingDojoNode": "009-chapter-1",
+  "canonId": "ch-009-1",
+  "location": "policy-reference-library",
+  "titleCard": "campaigns/009/009-chapter-1",
+  "board": {
+    "topology": "ring-wings",
+    "file": "board.json"
+  },
+  "objective": {
+    "kind": "collect",
+    "count": 3,
+    "label": "Draft: take three witness statements",
+    "reward": [
+      {
+        "kind": "maxHp",
+        "amount": 3
+      },
+      {
+        "kind": "token.add",
+        "token": "reroll"
+      }
+    ]
+  },
+  "laps": {
+    "max": 3,
+    "gateOpens": {
+      "allOf": [
+        {
+          "storyStopsSeen": "all"
+        },
+        {
+          "lapsDone": 2
+        }
+      ]
+    },
+    "mutations": [
+      {
+        "onLap": 2,
+        "label": "Draft: the office fills up",
+        "effects": [
+          {
+            "kind": "board.plant",
+            "tileKind": "hazard",
+            "ahead": [
+              2,
+              7
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "storyStops": [
+    {
+      "scene": "ch-009-1.open",
+      "opensOnLap": 1
+    },
+    {
+      "scene": "ch-009-1.mid",
+      "opensOnLap": 1
+    },
+    {
+      "scene": "ch-009-1.pre-boss",
+      "opensOnLap": 2
+    }
+  ],
+  "bouts": {
+    "fights": {
+      "count": 2,
+      "opponents": [
+        "DDB-CHR-CORE-041",
+        "DDB-CHR-CORE-028"
+      ],
+      "difficulty": "certified"
+    },
+    "elite": {
+      "opponentId": "DDB-CHR-CORE-013",
+      "difficultySteps": 1
+    },
+    "boss": {
+      "opponentId": "DDB-CHR-CORE-002",
+      "difficulty": "student",
+      "scene": "ch-009-1.vs",
+      "onWin": "ch-009-1.won",
+      "onLoss": "ch-009-1.lost"
+    },
+    "carbons": [
+      "DDB-CHR-CORE-041",
+      "DDB-CHR-CORE-028"
+    ]
+  },
+  "events": {
+    "act": "III",
+    "mix": {
+      "chapter": 0,
+      "act": 0.5,
+      "global": 0.5
+    }
+  },
+  "rewards": {
+    "firstClear": [
+      {
+        "kind": "forgeMaterial",
+        "id": "gold-star",
+        "amount": 2,
+        "for": "protagonist"
+      }
+    ]
+  },
+  "consolation": {
+    "tornPage": {
+      "id": "torn-ch-009-1",
+      "title": "Draft: The Last Dance, Again, page 1",
+      "text": "Draft: a page torn from The Last Dance, Again. The rest of it is still on file."
+    }
+  },
+  "worldChanges": [],
+  "retells": []
+}

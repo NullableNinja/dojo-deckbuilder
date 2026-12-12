@@ -1,0 +1,277 @@
+{
+  "scenes": {
+    "ch-027-1.open": {
+      "backdrop": "renovation-procurement-bay",
+      "legacyIds": [
+        "027-chapter-1:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-027",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-026",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entry. Nine p. m. A records order came down the stairs for Paper Crane, with a cassette clipped to it.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "Crane read the order standing very still, the way paper stands in a draught.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "Cassette transcript: ... item one thousand, a rejected application, is currently folded. Flatten it for archival storage.",
+          "speaker": "STORY-CLIPWELL"
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "Creased records are not accepted. Do thank the item for its patience, full stop.",
+          "speaker": "STORY-CLIPWELL"
+        },
+        {
+          "id": "b5",
+          "kind": "line",
+          "text": "They want to flatten the thousandth sheet. I have a different shape in mind.",
+          "speaker": "DDB-CHR-CORE-027"
+        },
+        {
+          "id": "b6",
+          "kind": "line",
+          "text": "I was folded from a rejection. I would like, once, to be accepted as I am. Creases included. Especially the creases.",
+          "speaker": "DDB-CHR-CORE-027"
+        },
+        {
+          "id": "b7",
+          "kind": "caption",
+          "text": "Then Crane folded the order into a perfect square, found one corner half a millimetre out, and folded it twice more.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b8",
+          "kind": "caption",
+          "text": "The roof dripped into the bucket by the door. Crane moved three chairs away. Noted.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b9",
+          "kind": "caption",
+          "text": "Ten a.m. The Archive. Mr. Clip arrives with a clasp and a proposal. Paper Crane moves its wing out of reach.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b10",
+          "kind": "line",
+          "text": "Records management flattens loose items. It doesn't flatten attached ones. One small clasp on your number and you're filed, folded and safe.",
+          "speaker": "DDB-CHR-CORE-026"
+        },
+        {
+          "id": "b11",
+          "kind": "line",
+          "text": "I'm offering. Not insisting. I've been practising that.",
+          "speaker": "DDB-CHR-CORE-026"
+        }
+      ]
+    },
+    "ch-027-1.mid": {
+      "backdrop": "renovation-procurement-bay",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-027",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-026",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Clip, a page need not be held to be complete.",
+          "speaker": "DDB-CHR-CORE-027"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Last time you were ordered to clasp me. This time you are asking. I still decline, but I appreciate the improvement.",
+          "speaker": "DDB-CHR-CORE-027"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "Fastened to a file, I am not safe. I am stored.",
+          "speaker": "DDB-CHR-CORE-027"
+        }
+      ]
+    },
+    "ch-027-1.pre-boss": {
+      "backdrop": "renovation-procurement-bay",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-027",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-026",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "action",
+          "text": "Clip looks at the clasp in his own loop for a long moment, then sets it down on the table, where Crane can see it and nobody is wearing it."
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "No. Spar with me without the clasp. If my form survives, leave my application loose.",
+          "speaker": "DDB-CHR-CORE-027"
+        }
+      ]
+    },
+    "ch-027-1.vs": {
+      "backdrop": "renovation-procurement-bay",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-027",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-026",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Challenge accepted. I shall attempt not to offer assistance, even if your technique makes my support documentation cry.",
+          "speaker": "DDB-CHR-CORE-026"
+        }
+      ]
+    },
+    "ch-027-1.won": {
+      "backdrop": "renovation-procurement-bay",
+      "legacyIds": [
+        "027-chapter-1:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-027",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-026",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "I am secure because I chose these folds.",
+          "speaker": "DDB-CHR-CORE-027"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "Paper Crane's application number is entered loose. The record stands without a clasp.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b3",
+          "kind": "caption",
+          "text": "Approval does not require attachment to another record.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "Your form is stable without my intervention. How personally offensive.",
+          "speaker": "DDB-CHR-CORE-026"
+        },
+        {
+          "id": "b5",
+          "kind": "line",
+          "text": "Speaking of attachments: upstairs wants a slip clipped to the Dojo's renewal application.",
+          "speaker": "DDB-CHR-CORE-026"
+        },
+        {
+          "id": "b6",
+          "kind": "action",
+          "text": "Clip holds up a small slip: 'Rejected: creased.' He has read it."
+        },
+        {
+          "id": "b7",
+          "kind": "action",
+          "text": "He has carried it all week, the way you carry a letter you do not want to post."
+        },
+        {
+          "id": "b8",
+          "kind": "line",
+          "text": "It is the nine hundred and ninety-ninth. I clipped the other nine hundred and ninety-eight without reading them. This one I read first.",
+          "speaker": "DDB-CHR-CORE-026"
+        },
+        {
+          "id": "b9",
+          "kind": "line",
+          "text": "I still have to clip it. I am telling you, so that this time somebody else knows what it says.",
+          "speaker": "DDB-CHR-CORE-026"
+        },
+        {
+          "id": "b10",
+          "kind": "line",
+          "text": "Creased is not a reason. It is a description.",
+          "speaker": "DDB-CHR-CORE-027"
+        }
+      ]
+    },
+    "ch-027-1.lost": {
+      "backdrop": "renovation-procurement-bay",
+      "legacyIds": [
+        "027-chapter-1:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-027",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-026",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "You can hold the page briefly. You may not hold me forever.",
+          "speaker": "DDB-CHR-CORE-027"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "I can refrain from attaching you while you try again. Tremendous progress for me.",
+          "speaker": "DDB-CHR-CORE-026"
+        }
+      ]
+    }
+  }
+}

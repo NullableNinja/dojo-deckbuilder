@@ -1,0 +1,20 @@
+{
+  "id": "late-shift",
+  "title": "Late Shift (writer test)",
+  "version": "0.0.1",
+  "schemaVersion": 1,
+  "saga": {
+    "acts": [
+      "I"
+    ],
+    "arcs": [
+      "arc-late"
+    ]
+  },
+  "credits": "A tiny package written only in JSON, to prove a writer needs no code.",
+  "aliases": {
+    "LEAD": "DDB-CHR-CORE-001"
+  },
+  "curses": {},
+  "rules": {}
+}

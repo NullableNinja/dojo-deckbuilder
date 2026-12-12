@@ -1,0 +1,241 @@
+{
+  "scenes": {
+    "ch-022-1.open": {
+      "backdrop": "pneumatic-records-transfer-room",
+      "legacyIds": [
+        "022-chapter-1:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-022",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-038",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entry. Two enrollment notices arrived for Ms. Margo Two-Forms: Form A and Form B. Each says the other is a forgery. Each bills her in full.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "She read both twice: once formally, once not.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "Just reconciling! Two enrollments, two of everything. Please don't take it personally. You're an asset class. Twice!",
+          "speaker": "NPC-TEMP-AUDITOR"
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "They have rejected both of my perfectly valid forms. Time for the third option: spite.",
+          "speaker": "DDB-CHR-CORE-022"
+        },
+        {
+          "id": "b5",
+          "kind": "line",
+          "text": "I'm one person with two styles. I'd like both recognized, as one. I will choose how to prove it as soon as I've compared every option.",
+          "speaker": "DDB-CHR-CORE-022"
+        },
+        {
+          "id": "b6",
+          "kind": "line",
+          "text": "Twice.",
+          "speaker": "DDB-CHR-CORE-022"
+        },
+        {
+          "id": "b7",
+          "kind": "caption",
+          "text": "She keeps two calendars, two sets of notes and, she says, one very tired kitchen table. She asked me which notice was the real her.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b8",
+          "kind": "caption",
+          "text": "I said I only sign for deliveries. Noted.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b9",
+          "kind": "caption",
+          "text": "Ten a.m. The training floor. Tia Three Gates hangs three route tags across the mat. Margo Two-Forms begins calculating six permutations.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-022-1.mid": {
+      "backdrop": "pneumatic-records-transfer-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-022",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-038",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "You are comparing six permutations when you only need to choose a gate. Want to test that on the mat?",
+          "speaker": "DDB-CHR-CORE-038"
+        }
+      ]
+    },
+    "ch-022-1.pre-boss": {
+      "backdrop": "pneumatic-records-transfer-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-022",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-038",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "One bout. I'll pick a form when I need it, without consulting the other form first.",
+          "speaker": "DDB-CHR-CORE-022"
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "Margo tucks both enrollment bills under her left shoe, the red one, so she cannot read them during the bout."
+        }
+      ]
+    },
+    "ch-022-1.vs": {
+      "backdrop": "pneumatic-records-transfer-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-022",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-038",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Good. Changing your mind afterward is allowed. We are practicing decisions, not taking out a mortgage on one.",
+          "speaker": "DDB-CHR-CORE-038"
+        }
+      ]
+    },
+    "ch-022-1.won": {
+      "backdrop": "pneumatic-records-transfer-room",
+      "legacyIds": [
+        "022-chapter-1:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-022",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-038",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "One decision! That was terrifying. Somebody take away my comparison spreadsheet.",
+          "speaker": "DDB-CHR-CORE-022"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "There. One decision. The other two routes survived the insult.",
+          "speaker": "DDB-CHR-CORE-038"
+        },
+        {
+          "id": "b3",
+          "kind": "action",
+          "text": "Tia slides the two bills out from under the red shoe and lays them side by side. Two mat fees. Two locker rents. Two lunch surcharges."
+        },
+        {
+          "id": "b4",
+          "kind": "action",
+          "text": "Same day, same hour, same body."
+        },
+        {
+          "id": "b5",
+          "kind": "caption",
+          "text": "Both bills cite 'the Agreement, cl. 9': any cost, from any registered party.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b6",
+          "kind": "caption",
+          "text": "Two enrollments make two registered parties, and two of every cost.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b7",
+          "kind": "line",
+          "text": "They didn't split you, Margo. They doubled the bill. Two of you are worth twice as much to them as one.",
+          "speaker": "DDB-CHR-CORE-038"
+        },
+        {
+          "id": "b8",
+          "kind": "line",
+          "text": "So I'm not a contradiction. I'm a revenue stream. That's almost flattering. Almost.",
+          "speaker": "DDB-CHR-CORE-022"
+        }
+      ]
+    },
+    "ch-022-1.lost": {
+      "backdrop": "pneumatic-records-transfer-room",
+      "legacyIds": [
+        "022-chapter-1:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-022",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-038",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "You picked faster. Teach me that, please.",
+          "speaker": "DDB-CHR-CORE-022"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Pick again. Committing once doesn't mean signing a lifetime contract.",
+          "speaker": "DDB-CHR-CORE-038"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "fighterId": "DDB-CHR-CORE-001",
+  "opening": [
+    { "kind": "narration", "delivery": "night_book", "text": "Entry. Mrs. Parry has come to collect her orange casserole dish. Mrs. Gramma left it at my desk this evening. It contains forty-one invoices and a note. It does not contain a lid." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-001", "text": "Rescue of one Steve, from a falling drill. Rescue of one Steve, from a vending machine. Rescue of one Steve, from his own shoelaces. All billed to Steve." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-001", "sourceDialogueId": "DDB-CHR-CORE-001-v3-090", "text": "Someone's started charging for emergency help. Over my dead casserole." },
+    { "kind": "action", "text": "The note, in Gramma's hand: 'Dish returned. Lid held until you stop hovering over the boy. Class at seven. G.'" },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-001", "text": "Nobody gets billed for being looked after. Not Steve, not the kids, not the strays. I feed them and I fight for them, in that order. Then I get my lid back." }
+  ],
+  "chapters": {
+    "001-chapter-1": {
+      "scene": "Gramma has sent back Parry's orange dish full of rescue invoices in Steve's name, and kept the lid. Every time Parry catches Steve in falling class, another invoice prints. Gramma makes Parry the beginner: fall properly once, and the lid comes home. Who is sending the invoices?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "night_book", "text": "Entry. Seven p.m. Mrs. Parry went into Mrs. Gramma's falling class with the dish under one arm. Mrs. Gramma has the lid in her knitting bag. Twelve students are pretending not to watch." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-014", "text": "Every time the boy trips in my class, you catch him before the floor can teach him anything. And every time, one of those prints out with his name on it. Is this about the lid or the boy?" },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-001", "text": "Both. Steve can't learn to block if I'm always blocking for him. Show me how you teach a beginner to fall. If I can stand there and watch without catching anybody, the lid comes home." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-014", "text": "We'll see, dear. And stop reading those invoices out in my class. I don't read other people's post." },
+        { "kind": "action", "text": "Parry waves an invoice at her anyway. Gramma knits faster: navy yarn, straight out of the knitting bag." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-001", "sourceDialogueId": "DDB-CHR-CORE-001-v3-031", "text": "You put MUSTARD in my potato salad, you absolute war criminal." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-014", "text": "Ten years, and still a war crime. Watching is for people who can, dear. You'll be the beginner. Hands up. Fall properly once and the lid comes home." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-001", "text": "The Grand Reopening, the night we hosted the 19th Family Wellness Exhibition. My potato salad. Your mustard. A judge saying 'store-bought'. A gravy boat. A chair through the roof. And you called it innovation." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-001", "text": "And now this. 'Instructional, per Incident Report WX-19, section 4 (Family Wellness Exhibition).' They're billing help under the insurance report from that night." },
+        { "kind": "action", "text": "Gramma goes quiet at 'WX-19'. Her needles stop." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-014", "text": "It was a teaspoon, dear." },
+        { "kind": "narration", "delivery": "night_book", "text": "Mrs. Parry noticed. She let it go. Mrs. Gramma handed back the lid, and Mrs. Parry agreed to let the boy try his guard before she interferes. Noted." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-001", "sourceDialogueId": "DDB-CHR-CORE-001-v3-097", "text": "Oh, you old menace. You made your point with your fist." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-014", "text": "Up you get. You fell beautifully, dear. Again?" }
+      ]
+    },
+    "001-chapter-2": {
+      "scene": "The week the invoices start, a cheerful auditor from the office upstairs installs payment terminals at Bento's serving hatch and on the front desk. Bento's free lunch is now 'paid instruction'. Parry and Bento file a Demonstration Notice to prove a meal is not a purchase. But whose terminal is it?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "night_book", "text": "Entry. Six ten p.m. A cheerful man in a visitor badge installed a payment terminal at Mr. Bento's serving hatch, and another on my desk. I did not order one. It faces away from me." },
+        { "kind": "dialogue", "speakerId": "NPC-TEMP-AUDITOR", "text": "Just reconciling! I'm from the office upstairs. Any meal that helps a student win counts as paid instruction now. It's a fee, not a judgement." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-023", "text": "So a dumpling is now a lesson. I would like to see the syllabus." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-001", "text": "Same rule that's billing my rescues. Somebody has decided a kindness is a lesson, and lessons cost." },
+        { "kind": "narration", "delivery": "night_book", "text": "Any registered party may contest a record in a witnessed bout. The Department decides by post. Mrs. Parry and Mr. Bento filed a notice at the front desk. I stamped it with the date stamp. It is the only stamp I have." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-001", "sourceDialogueId": "DDB-CHR-CORE-001-v3-092", "text": "Then let's give him a proper demonstration. You and I spar, and every spectator gets a free meal whether we win or lose." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-023", "text": "Agreed. The auditor may watch. He may not touch the rice." }
+      ],
+      "victory": [
+        { "kind": "narration", "delivery": "night_book", "text": "I read the fee line back for the notice: 'in any amount the Administrator deems instructional.' Behind me, Sensei put his mug down very carefully." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-030", "text": "Every office has an administrator, Bento. Eat your lunch." },
+        { "kind": "action", "text": "Bento turns the new terminal around. The casing says FOLDWELL SHARED SERVICES. Nobody knows the name. Sensei shrugs and goes back to his tea." },
+        { "kind": "narration", "delivery": "night_book", "text": "I know that logo. It is on my pay slip. I did not know it was upstairs." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-001", "sourceDialogueId": "DDB-CHR-CORE-001-v3-095", "text": "Excellent. Put the auditor's receipt underneath the hot dish." },
+        { "kind": "narration", "delivery": "night_book", "text": "Everyone ate, win or lose, as filed. I have logged the bout in this book. Nobody else is writing it down." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-001", "sourceDialogueId": "DDB-CHR-CORE-001-v3-098", "text": "You've beaten me, but those kids are still eating for free." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-023", "text": "Have a dumpling. You don't have to win to qualify. That's rather the point." }
+      ]
+    },
+    "001-chapter-3": {
+      "scene": "Renewal year. Every instructor on the Dojo's books must file one honest, unassisted demonstration, and the ledger has put Steve on the books as an instructor. If Parry helps him, he is billed and the demonstration is void. Can Parry keep her hands to herself long enough for Steve to stand on his own?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "night_book", "text": "Entry. Seven p.m. A letter from the Department. Renewal year: every instructor on the Dojo's books files one honest, unassisted demonstration of technique." },
+        { "kind": "narration", "delivery": "night_book", "text": "The ledger is the billing book on the registration terminal. This week it started printing invoices nobody wrote. It has put Mr. Steve on the books as an instructor." },
+        { "kind": "narration", "delivery": "night_book", "text": "If anyone helps Mr. Steve, the ledger bills him for the help and the demonstration is void as assisted." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-033", "text": "So if I get it wrong, I fail. And if Parry helps, I get an invoice and also fail. I'd like to hear about the other options." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-001", "sourceDialogueId": "DDB-CHR-CORE-001-v3-093", "text": "Show me what you've learned in a practice bout, sweetheart. I'll attack; you make your own decisions. Then you show our visitor the guard." },
+        { "kind": "action", "text": "The visitor is the Recruit: newly certified, white belt, sitting very straight at the edge of the mat." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-033", "text": "Hi. I'm Steve. I'm not the teacher. Well. Apparently I am. Please don't copy anything I do with the granola bar." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-001", "text": "And I won't lift a finger. Not one. Somebody hold my handbag so I can't." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-001", "sourceDialogueId": "DDB-CHR-CORE-001-v3-096", "text": "You kept your guard without my help. Now show that beginner what you did. I'll stay here." },
+        { "kind": "action", "text": "Steve shows the Recruit one guard, slowly, twice. Parry keeps both hands behind her back the entire time." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-030", "text": "The ledger keeps rewriting who people are. Enough bad records and the license lapses." },
+        { "kind": "narration", "delivery": "night_book", "text": "Demonstration filed: unassisted. The Licensing Tournament renews the licenses that fall due. Ours falls due at this one. I have started counting the days. Noted." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-001", "text": "He did it. Somebody distract me before I congratulate him with a casserole." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-001", "sourceDialogueId": "DDB-CHR-CORE-001-v3-099", "text": "Well, I suppose I have to stop calling you helpless. I need a new hobby." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-033", "text": "I think that was the first thing I've ever done without supervision. That's unsettling. Can we go again so I can be sure?" }
+      ]
+    }
+  },
+  "ending": [
+    { "kind": "narration", "delivery": "night_book", "text": "Entry. Thursday. Mrs. Parry's dinner. She has set one more chair than there are guests. She says it is for anyone who hasn't yet found their way home." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-001", "text": "Steve, put that rescue invoice in the bin. You earned your own lunch." },
+    { "kind": "action", "text": "Steve does. Under his plate, where the invoice sat, Parry has put a small handwritten recipe card." },
+    { "kind": "narration", "delivery": "night_book", "text": "No invoice has printed in the falling class since Mrs. Parry stopped catching. Noted." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-001", "text": "I'm not catching you anymore, sweetheart. I'm feeding you. It turns out those are two different things." },
+    { "kind": "narration", "delivery": "night_book", "text": "The empty chair stayed empty. Mrs. Parry kept a plate warm for it anyway." }
+  ],
+  "postCredits": [
+    { "kind": "narration", "delivery": "night_book", "text": "Twelve-oh-two a.m. The lid Mrs. Gramma returned fits a different dish. Mrs. Parry has labelled it NOT A CRISIS and asked to use the desk phone." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-001", "text": "Gramma. It's me. W X nineteen. You went quiet. Where did they get section 4?" },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-014", "text": "Does the scarf want another stripe, dear? I think it wants another stripe. Goodnight, Parry." }
+  ],
+  "storyMode": {
+    "tease": "Mrs. Parry has come to collect her dish.",
+    "bridge": "Twelve-oh-four a.m. Parry called Gramma; I heard 'W X nineteen', then Gramma changing the subject to yarn. When I read out 'Administrator' tonight, Sensei put his mug down very carefully."
+  }
+}

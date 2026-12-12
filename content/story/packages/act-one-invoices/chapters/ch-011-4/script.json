@@ -1,0 +1,146 @@
+{
+  "scenes": {
+    "ch-011-4.open": {
+      "backdrop": "assembly-chair-storage-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-011",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-032",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "action",
+          "text": "Pollo writes a thank-you card in tiny, elegant handwriting for every head that went home, and hides the last one beneath his championship"
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "buckle."
+        }
+      ]
+    },
+    "ch-011-4.mid": {
+      "backdrop": "assembly-chair-storage-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-011",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-032",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "The point is not what's under the mask, amigo. It's who decides when it comes off. Today, nobody. Tomorrow, also nobody.",
+          "speaker": "DDB-CHR-CORE-011"
+        }
+      ]
+    },
+    "ch-011-4.pre-boss": {
+      "backdrop": "assembly-chair-storage-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-011",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-032",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entry. The league's first dinner was Mr. Bento's vegetarian dumplings, under the sign that says NO MEAL DEAL. Seven heads, seven chairs.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Independent league, independent mask. No meal deals. The rooster is free!",
+          "speaker": "DDB-CHR-CORE-011"
+        }
+      ]
+    },
+    "ch-011-4.vs": {
+      "backdrop": "assembly-chair-storage-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-011",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-032",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Pen courtesy of El Pollo Rojo. It came with a thank-you card. The card is longer than tonight's Minutes. Quiet night.",
+          "delivery": "night_book"
+        }
+      ]
+    },
+    "ch-011-4.won": {
+      "backdrop": "assembly-chair-storage-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-011",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-032",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "A new poster says CHICKEN MAIN EVENT. He checks that it depicts his mask, not a menu, before autographing it.",
+          "delivery": "narrator_caption"
+        }
+      ]
+    },
+    "ch-011-4.lost": {
+      "backdrop": "assembly-chair-storage-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-011",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-032",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Draft: Entry. Not tonight. The file stays open on the desk.",
+          "delivery": "night_book"
+        }
+      ]
+    }
+  }
+}

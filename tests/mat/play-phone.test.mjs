@@ -1,0 +1,61 @@
+// #play on a phone (the owner, Dec 12: "I think the play screen needs a do-over for mobile"): one screen, a ticket and
+// one Fight, each choice a sheet away. Presentation only; the browser walk is scripts/probes/play-phone-check.mjs.
+import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
+import test from "node:test";
+
+const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
+const phone = read("app/play/play-phone.tsx");
+const css = read("app/play/play-phone.css");
+const setup = read("app/play/play-setup.tsx");
+
+test("phones get the one-screen ticket; wider screens keep the three-step desk", () => {
+  assert.match(setup, /useMediaQuery\("\(max-width: 760px\)"\)/);
+  assert.match(setup, /if \(phone\) return <><FirstMatchOffer \/><PlayPhone /);
+  assert.match(setup, /<SetupStep id="play-step-mode"/, "the desk is still there for tablets and desktops");
+});
+
+test("Play is the setup and the routing to the shared-engine mats: the classic mat is gone (cut-over M12)", () => {
+  for (const spec of ["../mat/match-table.tsx","./friend-table.tsx","../learn/kata-mat.tsx"]) assert.ok(setup.includes(`import("${spec}")`), spec);
+  assert.match(setup, /return <SetupView /, "no match open: the setup");
+  assert.doesNotMatch(setup, /rulesEngine|classicTable|clash-table|ClashTable|playtest-shell--live/);
+  assert.equal(existsSync(new URL("../../app/clash-table.tsx", import.meta.url)), false);
+});
+
+test("a new player is asked \"First match?\" on the phone ticket as on the desk (the one-screen Play had dropped it)", () => {
+  const phoneBranch = setup.slice(setup.indexOf("if (phone) return"), setup.indexOf("return <main className=\"playtest-shell playtest-shell--setup"));
+  const deskBranch = setup.slice(setup.indexOf("return <main className=\"playtest-shell playtest-shell--setup"));
+  assert.match(phoneBranch, /<FirstMatchOffer \/>/, "the phone branch mounts the offer");
+  assert.match(deskBranch.slice(0, 200), /<FirstMatchOffer \/>/, "the desk branch still mounts it");
+});
+
+test("closed modes are never drawn on the phone (decision 287): one open game is a plain row", () => {
+  assert.match(phone, /access\.forPlayCard\(id\)\?\.open === false/);
+  assert.match(phone, /modes\.length > 1/);
+  assert.match(phone, /play-phone-row is-static/);
+});
+
+test("the fighter is the Character card (decision 283), and no printing is chosen or named", () => {
+  assert.match(phone, /<CharacterCard /);
+  assert.doesNotMatch(phone, /PrintingField|Printing/);
+  assert.match(setup, /settingsPanel=\{settingsPanel\}/, "the rules sheet gets the tabs without the printing picker");
+  assert.match(setup, /const readySummary = `\$\{modeName\} · \$\{fighterSummary\}`;/, "the desk's ready bar no longer names the printing");
+});
+
+test("Fight's accessible name starts with its visible word, and a waiting team says what is missing", () => {
+  assert.match(phone, />Fight <span aria-hidden="true">→<\/span><span className="sr-only">/);
+  assert.match(phone, /Pick \$\{missing\} more fighter/);
+});
+
+test("switching to a team format carries the current fighter into the team", () => {
+  assert.match(setup, /setTeam\(\(current\) => current\.length \? current : \[selectedId\]\)/);
+});
+
+test("the phone stylesheet uses tokens, no green, no clip-path, and 44px targets", () => {
+  assert.doesNotMatch(css, /--pf-guard|--pf-health-high|#[0-9a-f]{6}\b/i, "no green and no raw colours");
+  assert.doesNotMatch(css, /clip-path/, "the ticket's tape and shadow are never clipped");
+  for (const rule of [".play-phone-chip", ".play-sheet__done", ".play-recent", ".play-phone-row"]) {
+    const block = css.slice(css.indexOf(`${rule} {`)).split("}")[0];
+    assert.match(block, /(min-height|height): (4[4-9]|5\d|6\d)px/, `${rule} is at least 44px tall`);
+  }
+});

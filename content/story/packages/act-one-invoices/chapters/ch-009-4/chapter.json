@@ -1,0 +1,123 @@
+{
+  "id": "ch-009-4",
+  "title": "Draft: The Last Dance, Again, the ending",
+  "source": "classic",
+  "livingDojoNode": null,
+  "canonId": "009-ending",
+  "location": "policy-reference-library",
+  "titleCard": null,
+  "board": {
+    "topology": "ring-wings",
+    "file": "board.json"
+  },
+  "objective": {
+    "kind": "collect",
+    "count": 3,
+    "label": "Draft: take three witness statements",
+    "reward": [
+      {
+        "kind": "maxHp",
+        "amount": 3
+      },
+      {
+        "kind": "token.add",
+        "token": "reroll"
+      }
+    ]
+  },
+  "laps": {
+    "max": 3,
+    "gateOpens": {
+      "allOf": [
+        {
+          "storyStopsSeen": "all"
+        },
+        {
+          "lapsDone": 2
+        }
+      ]
+    },
+    "mutations": [
+      {
+        "onLap": 2,
+        "label": "Draft: the office fills up",
+        "effects": [
+          {
+            "kind": "board.plant",
+            "tileKind": "hazard",
+            "ahead": [
+              2,
+              7
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "storyStops": [
+    {
+      "scene": "ch-009-4.open",
+      "opensOnLap": 1
+    },
+    {
+      "scene": "ch-009-4.mid",
+      "opensOnLap": 1
+    },
+    {
+      "scene": "ch-009-4.pre-boss",
+      "opensOnLap": 2
+    }
+  ],
+  "bouts": {
+    "fights": {
+      "count": 2,
+      "opponents": [
+        "DDB-CHR-CORE-039",
+        "DDB-CHR-CORE-024"
+      ],
+      "difficulty": "certified"
+    },
+    "elite": {
+      "opponentId": "DDB-CHR-CORE-025",
+      "difficultySteps": 1
+    },
+    "boss": {
+      "opponentId": "DDB-CHR-CORE-028",
+      "difficulty": "student",
+      "scene": "ch-009-4.vs",
+      "onWin": "ch-009-4.won",
+      "onLoss": "ch-009-4.lost"
+    },
+    "carbons": [
+      "DDB-CHR-CORE-039",
+      "DDB-CHR-CORE-024"
+    ]
+  },
+  "events": {
+    "act": "III",
+    "mix": {
+      "chapter": 0,
+      "act": 0.5,
+      "global": 0.5
+    }
+  },
+  "rewards": {
+    "firstClear": [
+      {
+        "kind": "forgeMaterial",
+        "id": "gold-star",
+        "amount": 2,
+        "for": "protagonist"
+      }
+    ]
+  },
+  "consolation": {
+    "tornPage": {
+      "id": "torn-ch-009-4",
+      "title": "Draft: The Last Dance, Again, page 4",
+      "text": "Draft: a page torn from The Last Dance, Again. The rest of it is still on file."
+    }
+  },
+  "worldChanges": [],
+  "retells": []
+}

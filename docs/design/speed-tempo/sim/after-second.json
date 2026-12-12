@@ -1,0 +1,33 @@
+{
+ "printing": "second",
+ "engine": "Option C as built (turn.tempo)",
+ "tiers": {
+  "SPD4vs3": {
+   "n": 308,
+   "winRate": 0.30194805194805197,
+   "se": 0.026159812657746695
+  },
+  "SPD2vs3": {
+   "n": 112,
+   "winRate": 0.7232142857142857,
+   "se": 0.04227623685073537
+  }
+ },
+ "paired": {
+  "spd": {
+   "n": 200,
+   "base": 0.475,
+   "variant": 0.685,
+   "change": 0.21,
+   "margin95": 0.07557915215987825,
+   "flippedToWin": 55,
+   "flippedToLoss": 13
+  }
+ },
+ "tempo": {
+  "spends": 2160,
+  "matches": 420,
+  "attack": {},
+  "guard": {}
+ }
+}

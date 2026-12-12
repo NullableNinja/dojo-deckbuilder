@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "fighterId": "DDB-CHR-CORE-031",
+  "opening": [
+    { "kind": "narration", "delivery": "night_book", "text": "Entry. Monday. Six a.m. A second invoice for Sentry Bobby, the training bag at the front door. The first is still taped to his base. I taped this one beside it, where he could read it. He has no hands. Noted." },
+    { "kind": "action", "text": "DEPRECIATION. One freestanding training bag (equipment), gently used." },
+    { "kind": "narration", "delivery": "night_book", "text": "The first invoice bills him as a student for every punch. This one depreciates him as equipment for the same punches. Same punches. Two bills." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-031", "sourceDialogueId": "DDB-CHR-CORE-031-v3-090", "text": "My attendance says student. My inventory says equipment. My pay says nothing. We need to talk." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-031", "text": "Twelve years. The previous owner ordered me from a supply company to be hit, and I was. Every punch, every bad review, every new year's resolution. Nobody asked. They just swung." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-031", "text": "I want two things. A line on the roster that says fighter. And a say in when the punching stops. I have never said no. I'm not sure this face does no." }
+  ],
+  "chapters": {
+    "031-chapter-1": {
+      "scene": "Three squirrels in one green gi try to slip past the door on one membership. Bobby counts three tails and one uniform. Their headcount dispute becomes a bout, with Bobby to certify the count. One fighter, or three?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Monday. Seven forty a.m. The front door. A green gi approaches. Three tails are visible. Sentry Bobby counts them without moving his head." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-037", "text": "Chairnut: One athlete! Minutes: Three signatures, if we let them rent the legs. Bottom: Can somebody please count me before my neck gives out?" },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-031", "sourceDialogueId": "DDB-CHR-CORE-031-v3-030", "text": "Three signatures. One uniform. No renting out the legs." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-031", "text": "The register wants one number. You want three. I want somebody to admit a body can be unusual and still be a fighter. That includes the one with no arms." },
+        { "kind": "narration", "delivery": "minutes", "text": "Entered under the Demonstration Clause: a headcount bout at the door. The sentry certifies the count." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-031", "sourceDialogueId": "DDB-CHR-CORE-031-v3-091", "text": "Let's test your team entry in a bout. Then testify that a nonstandard body can be a fighter, not a rental item." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-037", "text": "Minutes: Agreed. Chairnut: One registered team. Bottom: Three individuals. Finally, arithmetic I can sit behind." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-031", "sourceDialogueId": "DDB-CHR-CORE-031-v3-094", "text": "One entry for your team. One entry for me. Each person gets a name; nobody gets rented out as spare parts." },
+        { "kind": "narration", "delivery": "minutes", "text": "The door register is read aloud. It counts members as the old membership did: one per uniform. One gi, one member. Sentry Bobby wears a belt and no uniform, and is listed under equipment." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-037", "text": "Minutes: It counts gis, not squirrels? Noted for later. Chairnut: Outrageous! Bottom: Also, why does it want four signatures from one gi?" },
+        { "kind": "action", "text": "The register's last line asks for a fourth signature. The line above it is smudged. Nobody can read whose it was meant to be." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-031", "text": "I would raise my hand in favor of three. Let's pretend the first part happened. The fourth I'm not certifying until somebody shows me a fourth tail." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-031", "sourceDialogueId": "DDB-CHR-CORE-031-v3-097", "text": "Fine. I will accept your count if you accept my name." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-037", "text": "Bottom: We can try again. At least you're not charging us by the tail." }
+      ]
+    },
+    "031-chapter-2": {
+      "scene": "Mr. Clip arrives mortified: Bobby's student card and his original inventory tag have been fastened to one rental debt, and the fastening is Clip's own, under a new title from upstairs. They spar before Clip lets go. Is Bobby a student or a rental?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Two p.m. Mr. Clip lays two records on the front counter, fastened together: Sentry Bobby's student card and his original inventory tag. Between them, a rental debt." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-026", "text": "I've found your tag and your student record attached to one debt. I would love to tell you someone else did it. The bend is mine." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-031", "text": "So I'm a student you can bill and a bag you can rent. On one sheet. Very efficient. I'd applaud, but you know." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-026", "text": "There was a memo. Dictated but not read. I am now an Executive Attachment Device. It says attach. Apparently that includes people." },
+        { "kind": "action", "text": "Clip pins both records flat to Bobby's base, where Bobby can see them." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-031", "sourceDialogueId": "DDB-CHR-CORE-031-v3-092", "text": "Let's demonstrate that I can fight under my own name before you disconnect the records. And don't try to shake my hand." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-026", "text": "Fine. A bout first, then I unbend. Handshake function disabled on both sides." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-031", "sourceDialogueId": "DDB-CHR-CORE-031-v3-095", "text": "There. I can be made of molded rubber without belonging to the front office." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-026", "text": "The memo says attach the enclosed paragraph to every registration on file. I read it this week. I should have read it before I bent. Bobby, you're registered." },
+        { "kind": "narration", "delivery": "minutes", "text": "The student card is read. Registered: the night of the Carbon Copy Incident. Cause: an attendance form that fell behind the base of the training bag at the front door." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-031", "text": "A form fell over. That's my enrollment. Twelve years of punches, and a piece of paper slipped down the back." },
+        { "kind": "action", "text": "Between the tag and the card is the page that held them: a copied paragraph. Wherever it is attached to a registration, a debt comes with it. It goes on the Corkboard. Clip lets go. Two records, two piles. The debt lands on nobody." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-031", "text": "The tag records what I was made for. It doesn't get to decide what I do tomorrow." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-031", "sourceDialogueId": "DDB-CHR-CORE-031-v3-098", "text": "Keep both records. Don't bind my consent to my serial number." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-026", "text": "Both files remain intact. We go again before I unbend anything. I am not proud of this bend." }
+      ]
+    },
+    "031-chapter-3": {
+      "scene": "At the Open Hearing, Coach Karen presents Bobby's statement. She does not ask him to sit, or raise a hand. She asks him the one thing nobody has asked him in twelve years: when does this bout end?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Seven p.m. The Open Hearing. Coach Karen presents the statement of Sentry Bobby. A witness chair is set out. The witness has a practical objection to it." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-005", "text": "I am not asking you to sit in that chair or raise a hand. I said once that anyone who calls you furniture answers to me. I meant it. So: one question first." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-005", "text": "Bobby. When does this bout end?" },
+        { "kind": "action", "text": "Bobby does not answer at once. Twelve years of being hit, nine of them at this door, and nobody has asked him that." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-031", "sourceDialogueId": "DDB-CHR-CORE-031-v3-093", "text": "I'll take a voluntary bout with you, Coach. When I say stop, the demonstration ends. That's the evidence I want on record." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-005", "text": "Agreed. Secretary, write that down exactly. If this hearing calls him a piece of furniture after that, I'll have something very personal to say." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-031", "text": "Stop." },
+        { "kind": "action", "text": "Karen lowers her guard at once. The bout ends with the score unfinished." },
+        { "kind": "narration", "delivery": "minutes", "text": "Seven nineteen p.m. The witness said stop. The bout stopped. The first bout on this record ended by the witness's own word. Kept on the record of these proceedings." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-031", "sourceDialogueId": "DDB-CHR-CORE-031-v3-096", "text": "Statement accepted. My face is still unhappy. I am not." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-005", "text": "Testimony admitted. Whoever billed you for receiving punches is getting a formal escalation. In triplicate. With a diagram." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-031", "text": "Twelve years I've been standing up for myself. Literally. I just needed the paperwork to catch up." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-031", "sourceDialogueId": "DDB-CHR-CORE-031-v3-099", "text": "Enough. That is my word, not a manufacturer defect." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-005", "text": "Noted, and obeyed. You're still a witness, Bobby. We go again when you say." }
+      ]
+    }
+  },
+  "ending": [
+    { "kind": "narration", "delivery": "night_book", "text": "Entry. Late. The hall emptied. Mr. Bobby stayed at the front door. I asked whether anyone had told him to. He said no. Noted." },
+    { "kind": "narration", "delivery": "narrator_caption", "text": "A new sign by the entrance: VOLUNTARY PRACTICE. ASK THE SENTRY FIRST. Someone has finally checked the sand in his base." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-031", "text": "I am a fighter. I am staying by the door because I want to, not because somebody left me on a pallet." },
+    { "kind": "narration", "delivery": "night_book", "text": "He may still volunteer as a target. But he decides who hits him. Two students asked him tonight. He said yes to one. Quiet night." }
+  ],
+  "postCredits": [
+    { "kind": "narration", "delivery": "narrator_caption", "text": "A coat lands on his shoulder. A note appears at the front desk: SENTRIES ARE NOT HANGERS. Someone retrieves the coat, with an apology." }
+  ],
+  "storyMode": {
+    "tease": "First witness of the week: the sentry at the door. He asks that nobody hang their coat on him.",
+    "bridge": "Count at the door tonight: three squirrels. The register wants four signatures."
+  }
+}

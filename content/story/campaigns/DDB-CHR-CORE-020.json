@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "fighterId": "DDB-CHR-CORE-020",
+  "intertitles": {
+    "nodes": {
+      "020-chapter-1": "Slot 1 · Monday · Yesterday's Reservation",
+      "020-chapter-2": "Slot 2 · Wednesday · The Last Bus",
+      "020-chapter-3": "Slot 3 · Thursday · A Two-Minute Miracle"
+    }
+  },
+  "opening": [
+    { "kind": "narration", "delivery": "night_book", "text": "Entry. Monday. Mr. Lee rang closing at ten-thirty last night, as he has every night for a year. Nothing closed. He apologized to the bell, then to me, then to the door." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-020", "text": "One job. Ring the bell, the building closes, everybody goes home. For a year I ring it and the building just stands there, like it didn't hear me. Which it did. I was very loud." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-020", "text": "I'd like one real closing. Joe on his bus. Everyone home. That's the whole list. It's a short list. I keep being late for it." },
+    { "kind": "action", "text": "He nods at the frame by the lobby door, beside the license certificate. PREMISES CLOSING NOTICE. Closing: 10:30 p.m. Timekeeper: the Dojo bell. It is in writing. It has not worked once all year." },
+    { "kind": "action", "text": "At six p.m. the bell on his belt rings by itself. Nobody has booked six p.m. Lee apologizes to it anyway." },
+    { "kind": "narration", "delivery": "night_book", "text": "Pen courtesy of Mr. Lee. It has a tiny clock in the cap. The clock is wrong, but it is wrong consistently, which he says makes it the most reliable thing he owns." }
+  ],
+  "chapters": {
+    "020-chapter-1": {
+      "scene": "Monday of the last week. Two of Val's booking slips carry the same written time, and both ring Lee's bell, pulling him across two doorways at once. A timed bout on the working clock is meant to find the real one. Which seven o'clock is now?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Monday. Six fifty p.m. Ms. Val brings two booking slips for the small hall. Both read 'Monday, seven p.m.' Mr. Lee is carrying a chair for Ms. Val and a bucket for Mr. Joe." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-039", "text": "Two slips, one room, one seven o'clock. I need to know which one is real before somebody books the air." },
+        { "kind": "action", "text": "Seven p.m. Both slips ring the bell. Lee sets the chair down in one doorway and the bucket in the other, and stands between them." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-020", "text": "Two slips, one written time, both ringing. Last time two slips rang like this, a woman walked out of a Tuesday with no date." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-020", "sourceDialogueId": "DDB-CHR-CORE-020-v3-091", "text": "Let's do a timed bout against the working clock. We can use the bell to establish which appointment is actually now." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-039", "text": "Fine. And no ringing yesterday's bell; I refuse to pay rent for a second Tuesday." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-020", "sourceDialogueId": "DDB-CHR-CORE-020-v3-094", "text": "One route, one deadline. No more imaginary errands." },
+        { "kind": "action", "text": "Val turns both slips over. Same handwriting. Same time. Neither is the clock's. Lee stares at them for a long moment, then at his bell." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-020", "text": "It isn't late. It's never been late. The bell rings for whatever is written down." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-039", "text": "So it's not unreliable, Lee. It's obedient. To anyone with a pen. Please do not tell the clients." },
+        { "kind": "narration", "delivery": "minutes", "text": "That night Mr. Lee writes 'ten-thirty' in his own bell log. At ten-thirty the bell rings it, with no hand on it. The building stays open." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-020", "text": "So it'll ring for my handwriting. It just won't close anything for it. That's my whole career in one sentence." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-020", "sourceDialogueId": "DDB-CHR-CORE-020-v3-097", "text": "I'll take the later slot. I'm done apologizing for physics." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-039", "text": "Come back to the clock. The schedule can wait for you for once." }
+      ]
+    },
+    "020-chapter-2": {
+      "scene": "Wednesday. Lee and Joe race the last bus, the ten-forty, which Joe misses every night. The plan: one short bout, then the actual closing bell, and both of them leave. Is there an actual closing bell?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Wednesday. Ten fifteen p.m. Mr. Joe stands at the exit with his mop. His time sheet has a start and no end. The last bus is at ten-forty." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-017", "text": "Every night I watch the ten-forty go. Same driver. He waves now. I think he feels sorry for me." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-020", "sourceDialogueId": "DDB-CHR-CORE-020-v3-092", "text": "Let's test the route from mat to bus. One short bout, then I'll ring the actual closing bell and we'll both leave." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-017", "text": "You got it. And if you win by running into the broom cupboard, I'm not clocking back in to get you." },
+        { "kind": "action", "text": "Lee puts a coffee on the bench for Joe, lid on. Joe leans Dolores the mop against the wall, where she can watch." }
+      ],
+      "victory": [
+        { "kind": "narration", "delivery": "minutes", "text": "Ten thirty p.m. Mr. Lee rings closing. Nothing closes. Ten forty p.m. Wednesday's last bus leaves without them. The driver waves." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-017", "text": "Same as every night. Go home, kid. You could've made that one." },
+        { "kind": "action", "text": "Later, at the front desk, Lee reads the Minutes of the ghost's hearing twice. Beside them, one of Monday's copied slips. Its footer: 'Premises to be attended at all hours.' He looks up at the frame on the lobby wall." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-020", "text": "The copy says all hours. The one in the frame says ten-thirty. And since the ghost's hearing, the original wins." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-020", "text": "Tomorrow I'm taking it to the bell. Before it expires with the license." },
+        { "kind": "narration", "delivery": "minutes", "text": "Then a question he cannot put down: if the bell rings for paper, what paper did it ring for on the night of the Wellness Exhibition? He goes looking for his bell log from that night." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-020", "sourceDialogueId": "DDB-CHR-CORE-020-v3-098", "text": "Fine, old man. I'm staying until you hand me the keys." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-017", "text": "We'll try again, kid. No bus should be a boss fight." }
+      ]
+    },
+    "020-chapter-3": {
+      "scene": "Thursday afternoon at the Open Hearing. Lee asks to enter a page of his old bell log, and the Board wants a demonstration first. Val books an exhibition with a written end time and hides it from him. Can the bell end a bout on the dot with Lee's hands nowhere near it?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Thursday. Four p.m. The Open Hearing. Mr. Lee asks to enter a page of his old bell log. The Board asks for a demonstration first." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-020", "text": "Write the end time on the booking, Val. Don't tell me. If the bell ends the bout on the dot with my hands nowhere near it, they have to believe me." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-039", "text": "Written, signed and folded where you can't see it. Ladies and gentlemen, an exhibition with an end time. Keep your hands where I can see them, Lee." },
+        { "kind": "action", "text": "Lee hangs the bell on a hook by the mat and steps away from it. He puts his hands in his pockets, then takes them out, in case that looks suspicious." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-020", "text": "If I'm late for this, I'm late on purpose. That's new. I'm growing." }
+      ],
+      "victory": [
+        { "kind": "narration", "delivery": "minutes", "text": "Four twenty p.m. The bell rings with nobody near it. Ms. Val unfolds the booking: 'Ends four-twenty p.m.' The Board notes it." },
+        { "kind": "action", "text": "Lee opens his bell log, ten years old, at the night of the Wellness Exhibition. In his own hand: 'Opening bell 19:52. Rang before I touched it.'" },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-020", "sourceDialogueId": "DDB-CHR-CORE-020-v3-079", "text": "My bell rang three seconds before the gravy boat hit." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-020", "text": "It rings for what's written down. So somebody wrote down the time of that fight before there was a fight. I'd like somebody to check." },
+        { "kind": "dialogue", "speakerId": "STORY-BOARD", "text": "Order. Fairly Reasonable Mutual will produce its original report on the Wellness Exhibition to this Board." },
+        { "kind": "narration", "delivery": "minutes", "text": "Ten twenty-five p.m. Mr. Lee lifts the closing notice off the lobby wall. He holds the frame in both hands, as if it might be late for something." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-020", "sourceDialogueId": "DDB-CHR-CORE-020-v3-099", "text": "I missed the test window. At least I know where the real clock is now." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-039", "text": "The end time is still written down. Apparently that's all it takes. Again." }
+      ]
+    }
+  },
+  "ending": [
+    { "kind": "narration", "delivery": "night_book", "text": "Entry. Thursday. Ten twenty-six p.m. Mr. Lee is crossing the lobby with the frame. The Temporary Auditor stops him with a form." },
+    { "kind": "dialogue", "speakerId": "NPC-TEMP-AUDITOR", "text": "Just reconciling! Could you run this upstairs on your way? It's only a quick one. Any time tonight is fine. Well, now is best." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-020", "text": "No. There isn't time." },
+    { "kind": "action", "text": "The Auditor waits for the apology. It does not come. Lee checks the clock. Ten twenty-eight. Joe and the bell are ten steps away. Closing is at ten-thirty." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-020", "sourceDialogueId": "DDB-CHR-CORE-020-v3-100", "text": "Two minutes early. I might actually buy a lottery ticket." },
+    { "kind": "narration", "delivery": "night_book", "text": "He said no to an errand. In a year I have never seen him do it. Ten-thirty. He held the original up to the bell and it rang closing. The building closed. Mr. Lee made the ten-forty. Mr. Joe locked up. Quiet night." }
+  ],
+  "postCredits": [
+    { "kind": "narration", "delivery": "narrator_caption", "text": "His calendar shows a free afternoon. He checks it for a trap, then takes a nap." }
+  ],
+  "storyMode": {
+    "tease": "Lee's bell rang twice tonight for one written time.",
+    "bridge": "If Lee is right, someone wrote down the time of the fight before there was a fight. At ten twenty-five he took the closing notice off the lobby wall."
+  }
+}

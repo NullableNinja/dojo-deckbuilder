@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- The cascade-layer order, before any stylesheet: the build drops globals.css's order statement and may link a
+         shared chunk (an "@layer components" sheet) ahead of the main CSS, which would otherwise rank components
+         below reset and base in production only. Keep in step with the first line of app/ui/globals.css. -->
+    <style>@layer reset, tokens, base, components, utilities, responsive, shell;</style>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
+    <!-- No address (with a sign-in code in it, for a moment) is ever sent to another site. -->
+    <meta name="referrer" content="no-referrer" />
+    <meta name="ddb-build" content="__DDB_BUILD__" />
+    <meta name="theme-color" content="#fffaf0" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#181a1e" media="(prefers-color-scheme: dark)" />
+    <!-- Theme before first paint (the app module is deferred, so without this a dark-mode visitor first sees the light
+         canvas). Mirrors readInitialTheme/applyThemeToDocument in app/platform/user-preferences.ts; the two colours are the
+         --pf-surface-raised (light header) and dark --pf-canvas-deep tokens, checked by tests/shell/theme-tokens.test.mjs. -->
+    <script>
+      (function () {
+        var root = document.documentElement, theme = null, accent = null;
+        try {
+          // The record under the save prefix (app/platform/save-manifest.ts saveKey), then its copy from before the repository move
+          // (moveSavePrefix copies it on the app's first start), then the pre-Dec-3 bare record (migrateThemeChoice).
+          theme = localStorage.getItem("paper-fu:paper-fu-theme") || localStorage.getItem("dojo-deckbuilder-v2:paper-fu-theme") || localStorage.getItem("paper-fu-theme");
+          accent = (JSON.parse(localStorage.getItem("paper-fu:paper-fu-user-profile-v1") || localStorage.getItem("dojo-deckbuilder-v2:paper-fu-user-profile-v1") || "null") || {}).accent;
+        } catch (error) { /* storage blocked: use the system theme */ }
+        if (theme !== "light" && theme !== "dark") theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        root.dataset.theme = theme;
+        root.style.colorScheme = theme;
+        if (typeof accent === "string" && /^[a-z-]+$/.test(accent)) root.dataset.accent = accent;
+        var chrome = theme === "dark" ? "#181a1e" : "#fffaf0";
+        document.querySelectorAll('meta[name="theme-color"]').forEach(function (meta) { meta.content = chrome; });
+      })();
+    </script>
+    <meta name="application-name" content="Dojo Deckbuilder" />
+    <meta name="robots" content="index,follow" />
+    <meta
+      name="description"
+      content="Paper-Fu is the official interactive companion for Dojo Deckbuilder: learn the rules, search the live card catalog, settle rulings, and fight a Quick Duel."
+    />
+    <link rel="canonical" href="https://nullableninja.github.io%BASE_URL%" />
+    <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />
+    <link rel="manifest" href="%BASE_URL%manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="%BASE_URL%icons/apple-touch-icon.png" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Dojo" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Dojo Deckbuilder" />
+    <meta property="og:title" content="Dojo Deckbuilder — Paper. Fists. Filing." />
+    <meta property="og:description" content="Paper-Fu card combat with government forms, dramatic yelling, and a rules engine that keeps receipts." />
+    <meta property="og:url" content="https://nullableninja.github.io%BASE_URL%" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Dojo Deckbuilder — Paper. Fists. Filing." />
+    <meta name="twitter:description" content="The official Paper-Fu companion for Dojo Deckbuilder." />
+    <title>Dojo Deckbuilder — Paper. Fists. Filing.</title>
+    <script type="application/ld+json">
+      {"@context":"https://schema.org","@type":"Game","name":"Dojo Deckbuilder","description":"A comedic martial-arts deckbuilding card game with the official interactive Paper-Fu companion.","url":"https://nullableninja.github.io%BASE_URL%","genre":["Deck-building game","Card game"],"gamePlatform":"Tabletop"}
+    </script>
+  </head>
+  <body>
+    <!-- Paper cut-out outline for fighter art (decision 213): 3px paper, then 1px ink, grown from the picture's own shape.
+         Used through the --pf-cutout token in app/ui/globals.css. -->
+    <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+      <filter id="pf-cutout" x="-8%" y="-6%" width="116%" height="112%" color-interpolation-filters="sRGB">
+        <feMorphology in="SourceAlpha" operator="dilate" radius="3" result="paper-shape" />
+        <feMorphology in="SourceAlpha" operator="dilate" radius="4" result="ink-shape" />
+        <feFlood style="flood-color: var(--pf-cutout-ink, #17263a)" />
+        <feComposite in2="ink-shape" operator="in" result="ink" />
+        <feFlood style="flood-color: var(--pf-cutout-paper, #fffaf0)" />
+        <feComposite in2="paper-shape" operator="in" result="paper" />
+        <feMerge><feMergeNode in="ink" /><feMergeNode in="paper" /><feMergeNode in="SourceGraphic" /></feMerge>
+      </filter>
+    </svg>
+    <div id="root"></div>
+    <script type="module" src="/src/mat-vfx-runtime.ts"></script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

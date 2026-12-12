@@ -1,0 +1,75 @@
+{
+  "scenes": {
+    "late1.lights": {
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "delivery": "night_book",
+          "text": "The dojo lights click off at nine. Someone is still inside."
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "speaker": "LEAD",
+          "text": "Hello? I can hear the mop bucket."
+        },
+        {
+          "id": "b3",
+          "kind": "choice",
+          "prompt": "Follow the sound?",
+          "options": [
+            {
+              "label": "Follow it",
+              "effects": [
+                {
+                  "kind": "flag.set",
+                  "flag": "arc.followed"
+                }
+              ]
+            },
+            {
+              "label": "Turn the lights back on",
+              "effects": [
+                {
+                  "kind": "xp",
+                  "amount": 2
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "late1.footsteps": {
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "delivery": "night_book",
+          "text": "Footsteps on the mat. Bare feet. Very quiet."
+        }
+      ]
+    },
+    "late1.vs": {
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-014",
+          "text": "You should have gone home."
+        }
+      ]
+    },
+    "late1.won": {
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "delivery": "night_book",
+          "text": "The lights come back on. The mop bucket is gone."
+        }
+      ]
+    }
+  }
+}

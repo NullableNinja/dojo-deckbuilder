@@ -1,0 +1,271 @@
+{
+  "scenes": {
+    "ch-041-1.open": {
+      "backdrop": "renovation-procurement-bay",
+      "legacyIds": [
+        "041-chapter-1:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-041",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-002",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entry. Tuesday. A courier delivered Ms. Wynn's insurance policy again. The first copy came weeks ago, plain.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "This one came in a padded envelope with a ribbon, and a deadline. Nothing I have ever signed for came with a ribbon.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b3",
+          "kind": "caption",
+          "text": "Fairly Reasonable Mutual. Exclusive Performer Policy. Insured: Whirlwind Wynn, sole rotational performer on the premises.",
+          "delivery": "narrator_caption"
+        },
+        {
+          "id": "b4",
+          "kind": "caption",
+          "text": "Final notice: please sign by Friday.",
+          "delivery": "narrator_caption"
+        },
+        {
+          "id": "b5",
+          "kind": "line",
+          "text": "They want to insure my spin and ban everyone else's.",
+          "speaker": "DDB-CHR-CORE-041"
+        },
+        {
+          "id": "b6",
+          "kind": "action",
+          "text": "She turns a scuffed token from the Last Dance over her knuckles while she reads the exclusions. There are a great many exclusions."
+        },
+        {
+          "id": "b7",
+          "kind": "line",
+          "text": "It's flattering. So is a very expensive cage.",
+          "speaker": "DDB-CHR-CORE-041"
+        },
+        {
+          "id": "b8",
+          "kind": "line",
+          "text": "I want room for every kind of motion in this building, and I don't want an insurer deciding which ones count as skill.",
+          "speaker": "DDB-CHR-CORE-041"
+        },
+        {
+          "id": "b9",
+          "kind": "caption",
+          "text": "Eleven a. m. The Baron announces a solo finale for Friday's exhibition: a reverse somersault from the lighting rig.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b10",
+          "kind": "caption",
+          "text": "The rig has not been consulted.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b11",
+          "kind": "line",
+          "text": "On Saturday they applauded a landing. On Friday they shall applaud the same landing, from considerably higher. Alone.",
+          "speaker": "DDB-CHR-CORE-002"
+        },
+        {
+          "id": "b12",
+          "kind": "line",
+          "text": "Restraint, my dear, but with altitude.",
+          "speaker": "DDB-CHR-CORE-002"
+        }
+      ]
+    },
+    "ch-041-1.mid": {
+      "backdrop": "renovation-procurement-bay",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-041",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-002",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Altitude is the problem, Your Excellency. Saturday was one landing. Friday is the same landing from the rig.",
+          "speaker": "DDB-CHR-CORE-041"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "I'm scoring this one on landings.",
+          "speaker": "DDB-CHR-CORE-041"
+        },
+        {
+          "id": "b3",
+          "kind": "action",
+          "text": "Wynn re-tapes Saturday's square; one corner has lifted. Then she adjusts the Baron's stance, his cape and his chin, in that order."
+        }
+      ]
+    },
+    "ch-041-1.pre-boss": {
+      "backdrop": "renovation-procurement-bay",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-041",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-002",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "My dear, you are correcting my chin. My chin has never once been wrong.",
+          "speaker": "DDB-CHR-CORE-002"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Practice bout inside the square, Your Excellency. You may keep the flourish if you finish on your feet.",
+          "speaker": "DDB-CHR-CORE-041"
+        }
+      ]
+    },
+    "ch-041-1.vs": {
+      "backdrop": "renovation-procurement-bay",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-041",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-002",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entered as an exhibition bout, scored on controlled landings.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-041-1.won": {
+      "backdrop": "renovation-procurement-bay",
+      "legacyIds": [
+        "041-chapter-1:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-041",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-002",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "You can keep the applause. Just finish on your feet.",
+          "speaker": "DDB-CHR-CORE-041"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "Ms. Wynn's policy is read into the Minutes. She would be the only insured spinner in the building.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b3",
+          "kind": "caption",
+          "text": "Every other rotating, airborne or rebounding act is excluded.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "Safe, and alone. I learned to spin in the Last Dance's basement. Everybody danced at once. Nobody was safe. Best room I've ever been in.",
+          "speaker": "DDB-CHR-CORE-041"
+        },
+        {
+          "id": "b5",
+          "kind": "line",
+          "text": "On Saturday I kept a landing square clear by the stage while three shows collided. That square was for anybody who needed it.",
+          "speaker": "DDB-CHR-CORE-041"
+        },
+        {
+          "id": "b6",
+          "kind": "line",
+          "text": "This policy is for me.",
+          "speaker": "DDB-CHR-CORE-041"
+        },
+        {
+          "id": "b7",
+          "kind": "action",
+          "text": "The policy's hazard ratings come on a separate letterhead: 'Recoverable Assets Ltd. (a division)'. It goes on the Corkboard."
+        },
+        {
+          "id": "b8",
+          "kind": "line",
+          "text": "Alone is a dreadful place to land, my dear. I have tried it. The applause is very thin up there.",
+          "speaker": "DDB-CHR-CORE-002"
+        }
+      ]
+    },
+    "ch-041-1.lost": {
+      "backdrop": "renovation-procurement-bay",
+      "legacyIds": [
+        "041-chapter-1:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-041",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-002",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Fine, you had style. Now show me the safer version.",
+          "speaker": "DDB-CHR-CORE-041"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "The square remains intact. Permit me one more spectacular attempt at restraint.",
+          "speaker": "DDB-CHR-CORE-002"
+        }
+      ]
+    }
+  }
+}

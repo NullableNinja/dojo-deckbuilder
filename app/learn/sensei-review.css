@@ -1,0 +1,18 @@
+/* Sensei's Review: tear-off slips under the Incident Report. Paper surfaces and text tokens in both themes. */
+@layer components {
+  .sensei-review { display: grid; gap: 12px; margin-top: 14px; padding: 18px 20px; border: 2px solid var(--pf-line-strong); border-left: 8px solid var(--pf-action); border-radius: 4px; color: var(--pf-ink); background: var(--pf-surface-raised); text-align: left; }
+  .sensei-review header { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 14px; align-items: center; }
+  .sensei-review header img { width: 72px; height: 72px; object-fit: cover; object-position: 50% 10%; border: 2px solid var(--pf-line-strong); border-radius: 50%; background: var(--pf-surface-dim); }
+  .sensei-review .eyebrow { color: var(--pf-brass-text); }
+  :root[data-theme="dark"] .sensei-review .eyebrow { color: var(--pf-brass); }
+  .sensei-review h3 { margin: 2px 0 4px; font: 400 24px/1 var(--pf-display); text-transform: uppercase; }
+  .sensei-review header p { margin: 0; color: var(--pf-ink-soft); font-size: 14px; }
+  .sensei-review ol { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .sensei-note { display: grid; gap: 4px; padding: 10px 14px; border: 1.5px dashed var(--pf-line-strong); border-radius: 3px; background: var(--pf-surface); }
+  .sensei-note b { font: 700 12px/1.2 var(--pf-label); letter-spacing: .06em; text-transform: uppercase; }
+  .sensei-note span { line-height: 1.45; }
+  .sensei-note .button { justify-self: start; min-height: 44px; margin-top: 4px; }
+  .sensei-note.is-praise { border: 2px solid var(--pf-brass); background: color-mix(in srgb, var(--pf-brass) 12%, var(--pf-surface)); }
+  .sensei-note.is-praise b::before { content: "★ "; color: var(--pf-brass-text); }
+  @media (max-width: 640px) { .sensei-review header { grid-template-columns: 1fr; } .sensei-review header img { display: none; } }
+}

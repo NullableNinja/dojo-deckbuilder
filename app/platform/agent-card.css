@@ -1,0 +1,129 @@
+/* The Field Agent ID card (app/platform/agent-card.tsx), variant C: a clipped ID card on a steel clip, dropping from the badge.
+   A modal dialog in the top layer. Tokens only; light and dark designed together. */
+@layer shell {
+  .agent-card {
+    position: fixed; inset: calc(var(--pf-mobile-header-space) + 6px) 8px auto auto;
+    width: min(400px, calc(100vw - 16px)); max-width: none; max-height: calc(100dvh - var(--pf-mobile-header-space) - 14px);
+    margin: 0; padding: 18px 0 0; overflow: auto; overscroll-behavior: contain; border: 0; color: var(--pf-ink); background: transparent;
+  }
+  .agent-card::backdrop { background: color-mix(in srgb, var(--pf-ink) 28%, transparent); }
+  :root[data-theme="dark"] .agent-card::backdrop { background: rgba(0, 0, 0, .55); }
+  @media (prefers-reduced-motion: no-preference) { :root:not([data-motion="reduced"]) .agent-card[open] { animation: pf-card-drop .28s cubic-bezier(.2, 1.25, .4, 1); transform-origin: 85% -20px; } }
+  @keyframes pf-card-drop { from { opacity: 0; transform: translateY(-14px) rotate(-1.5deg); } }
+  .agent-card-clip { position: absolute; top: 2px; left: 50%; z-index: 2; width: 56px; height: 22px; border: 2px solid var(--pf-line-strong); border-radius: 6px 6px 3px 3px; background: linear-gradient(var(--pf-surface-raised), var(--pf-surface-dim)); transform: translateX(-50%); }
+  .agent-card-close { position: absolute; top: 26px; right: 10px; z-index: 3; width: 44px; height: 44px; display: grid; place-items: center; border: 1.5px solid var(--pf-line-strong); border-radius: 50%; color: var(--pf-ink); background: var(--pf-surface-raised); cursor: pointer; }
+  .agent-card-face { position: relative; display: grid; gap: 12px; padding: 0 14px 16px; border: 1.5px solid var(--pf-ink); background: var(--pf-surface-raised); clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%); box-shadow: 4px 5px 0 var(--pf-shadow-ink-color); }
+  .agent-card-tape { position: absolute; top: -6px; left: 16px; width: 64px; height: 18px; background: color-mix(in srgb, var(--pf-manila) 78%, transparent); transform: rotate(-4deg); }
+  .agent-card-band { margin: 0 -14px; padding: 10px 60px 8px 14px; color: var(--pf-on-blue); background: var(--pf-blue); font: 700 11px/1.2 var(--pf-label); letter-spacing: .14em; text-transform: uppercase; }
+  .agent-card-id { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 12px; align-items: start; }
+  .agent-card-photo { position: relative; width: 96px; height: 112px; border: 1.5px solid var(--pf-ink); background: var(--pf-manila); }
+  .agent-card-photo img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  .agent-card-stamp { position: absolute; right: -8px; bottom: 10px; left: -8px; padding: 3px 0; border: 2.5px solid currentColor; color: var(--pf-brass-text); background: color-mix(in srgb, var(--pf-surface-raised) 72%, transparent); font: 400 12px/1 var(--pf-impact); letter-spacing: .12em; text-align: center; text-transform: uppercase; transform: rotate(-8deg); }
+  .agent-card-stamp--local { border-style: dashed; color: var(--pf-ink-soft); }
+  .agent-card-stamp--onfile { border-style: double; border-width: 4px; }
+  .agent-card-stamp--attn, .agent-card-stamp--hold { color: var(--pf-action-text); }
+  .agent-card-copy { display: grid; gap: 4px; min-width: 0; }
+  .agent-card-copy h2 { margin: 0; padding-right: 34px; font: 400 24px/1 var(--pf-display); text-transform: uppercase; overflow-wrap: break-word; }
+  .agent-card-copy h2:focus { outline: none; }
+  .agent-card-copy h2:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 3px; }
+  .agent-card-no { color: var(--pf-muted); font: 700 11px/1.2 var(--pf-mono); letter-spacing: .14em; text-transform: uppercase; }
+  /* The worn title and the way to the Wardrobe, side by side under the agent number. */
+  .agent-card-look { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+  .agent-card-look:empty { display: none; }
+  .agent-card-wardrobe { min-height: 44px; display: inline-flex; align-items: center; gap: 4px; padding: 0 2px; border: 0; border-bottom: 1.5px solid currentColor; color: var(--pf-blue); background: none; font: 700 12px/1 var(--pf-label); letter-spacing: .1em; text-transform: uppercase; cursor: pointer; }
+  :root[data-theme="dark"] .agent-card-wardrobe { color: var(--pf-ink); }
+  .agent-card-wardrobe:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+  /* The worn title (the Wardrobe), as a small filed plate under the agent number. */
+  .agent-card-title-plate { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border: 1.5px solid var(--pf-ink); color: var(--pf-ink); background: var(--pf-surface); font: 700 11px/1.3 var(--pf-label); letter-spacing: .1em; text-transform: uppercase; }
+  /* The Founder: brass certification on ink, one of a kind (an account entitlement, app/platform/account-identity.ts). */
+  .agent-card-title-plate.is-founder { border: 3px double var(--pf-brass-text); color: var(--pf-brass-text); background: var(--pf-surface-raised); box-shadow: 2px 2px 0 var(--pf-ink); }
+  .agent-card-title-plate.is-founder i { font-style: normal; }
+  /* The Founder's Frame on the card itself: a brass rule inside the edge, ink corner brackets, a brass band foot. */
+  .agent-card.is-founder .agent-card-face { box-shadow: inset 0 0 0 3px var(--pf-surface-raised), inset 0 0 0 5px var(--pf-brass); background-image:
+      linear-gradient(var(--pf-ink), var(--pf-ink)), linear-gradient(var(--pf-ink), var(--pf-ink)), linear-gradient(var(--pf-ink), var(--pf-ink)), linear-gradient(var(--pf-ink), var(--pf-ink));
+    background-size: 18px 3px, 3px 18px, 18px 3px, 3px 18px; background-repeat: no-repeat;
+    background-position: 8px calc(100% - 8px), 8px calc(100% - 8px), calc(100% - 8px) calc(100% - 8px), calc(100% - 8px) calc(100% - 8px); }
+  .agent-card.is-founder .agent-card-band { box-shadow: inset 0 -4px 0 var(--pf-brass); }
+  .agent-card-copy p { margin: 0; color: var(--pf-ink-soft); font-size: 14px; }
+  .agent-card-copy p b { color: var(--pf-ink); font: 400 17px/1 var(--pf-display); }
+  .agent-card-rename summary { min-height: 44px; display: flex; align-items: center; color: var(--pf-ink-soft); font: 700 13px/1 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
+  .agent-card-strip { width: 100%; min-height: 56px; display: flex; align-items: center; gap: 10px; padding: 8px 12px; border: 1.5px solid var(--pf-line-strong); color: var(--pf-ink); background: var(--pf-surface); font: inherit; text-align: left; }
+  button.agent-card-strip { cursor: pointer; }
+  .agent-card-strip--out { border-color: var(--pf-action-deep); border-left-width: 6px; }
+  .agent-card-strip--in { border-left: 6px solid var(--pf-brass); }
+  .agent-card-strip--attention { border-left: 6px solid var(--pf-action); }
+  .agent-card-dot { flex: none; width: 10px; height: 10px; border: 2px solid var(--pf-ink-soft); border-radius: 50%; }
+  .agent-card-strip--in .agent-card-dot { border-color: var(--pf-brass-text); background: var(--pf-brass); }
+  .agent-card-strip--out .agent-card-dot, .agent-card-strip--attention .agent-card-dot { border-color: var(--pf-action-text); }
+  .agent-card-strip-copy { flex: 1; min-width: 0; display: grid; gap: 2px; }
+  .agent-card-strip-copy b { font: 700 15px/1.1 var(--pf-label); letter-spacing: .05em; text-transform: uppercase; }
+  .agent-card-strip-copy small { color: var(--pf-muted); font-size: 13px; }
+  .agent-card-go { flex: none; color: var(--pf-action-text); font: 700 13px/1 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; }
+  .agent-card-quick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .agent-card-quick button { min-height: 64px; display: grid; align-content: center; justify-items: center; gap: 3px; padding: 6px 4px; border: 1.5px solid var(--pf-ink); color: var(--pf-ink); background: var(--pf-surface-raised); box-shadow: 3px 3px 0 var(--pf-line-strong); font: inherit; cursor: pointer; }
+  .agent-card-quick button:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--pf-line-strong); }
+  .agent-card-quick b { font: 700 15px/1 var(--pf-label); letter-spacing: .06em; text-transform: uppercase; }
+  .agent-card-quick small { color: var(--pf-muted); font-size: 12px; }
+  .agent-card-quick--two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .agent-card-extras { display: grid; gap: 6px; }
+  .agent-card-link { min-height: 48px; display: flex; align-items: center; gap: 8px; padding: 6px 12px; border: 1.5px solid var(--pf-line-strong); color: var(--pf-ink); background: var(--pf-surface); font: 700 14px/1.1 var(--pf-label); letter-spacing: .05em; text-transform: uppercase; text-align: left; cursor: pointer; }
+  .agent-card-link small { flex: 1; color: var(--pf-muted); font: 500 12px/1.2 var(--pf-sans); letter-spacing: 0; text-transform: none; }
+  .agent-card-note { margin: 0; color: var(--pf-ink-soft); font-size: 13px; }
+  .agent-card-rename > summary::-webkit-details-marker { display: none; }
+  .agent-card-rename > summary::after { content: "+"; margin-left: auto; color: var(--pf-action-text); font-family: var(--pf-mono); }
+  .agent-card-rename[open] > summary::after { content: "−"; }
+  .agent-card-lighting { display: grid; gap: 6px; }
+  .agent-card-lighting > span { font: 700 12px/1 var(--pf-label); letter-spacing: .12em; text-transform: uppercase; color: var(--pf-muted); }
+  .agent-card-lighting [role="radiogroup"] { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; padding: 2px; border: 1.5px solid var(--pf-line-strong); border-radius: 6px; background: var(--pf-surface); }
+  .agent-card-lighting [role="radio"] { min-height: 44px; border: 0; border-radius: 4px; color: var(--pf-ink); background: transparent; font: 700 14px/1 var(--pf-label); letter-spacing: .06em; text-transform: uppercase; cursor: pointer; }
+  .agent-card-lighting [role="radio"][aria-checked="true"] { color: var(--pf-on-blue); background: var(--pf-blue); }
+  .agent-card-barcode { height: 22px; margin: 2px 0 0; background: repeating-linear-gradient(90deg, var(--pf-ink) 0 2px, transparent 2px 4px, var(--pf-ink) 4px 5px, transparent 5px 9px); opacity: .55; }
+  .agent-card :is(button, [tabindex]):focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+  /* The turn: the face in view arrives with a quarter flip (no motion when reduced motion is asked for). */
+  @media (prefers-reduced-motion: no-preference) { :root:not([data-motion="reduced"]) .agent-card-face { animation: pf-card-turn .32s ease-out; } }
+  @keyframes pf-card-turn { from { transform: perspective(900px) rotateY(-70deg); opacity: .4; } }
+  .agent-card-backhead { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-right: 40px; }
+  .agent-card-mini { position: relative; width: 58px; height: 64px; flex: none; border: 1.5px solid var(--pf-ink); background: var(--pf-manila); transform: rotate(2deg); }
+  .agent-card-mini img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  .agent-card-mini .agent-card-stamp { right: -12px; left: -12px; bottom: 8px; padding: 2px 0; border-width: 2px; font-size: 8px; }
+  /* The Badge Office */
+  .badge-office { display: grid; gap: 12px; }
+  .office-title { margin: 0; font: 400 24px/1 var(--pf-display); text-transform: uppercase; }
+  .office-title:focus { outline: none; }
+  .office-title:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 3px; }
+  .office-why, .office-fine { margin: 0; color: var(--pf-ink-soft); font-size: 15px; line-height: 1.45; }
+  .office-fine { font-size: 13px; color: var(--pf-muted); }
+  .office-why b { color: var(--pf-ink); }
+  .office-onfile { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+  .office-onfile li { padding: 4px 8px; border: 1.5px dashed var(--pf-line-strong); color: var(--pf-ink-soft); font: 700 12px/1.2 var(--pf-label); letter-spacing: .06em; text-transform: uppercase; }
+  .office-providers { display: grid; gap: 8px; }
+  .office-or { margin: 0; color: var(--pf-muted); font: 700 12px/1 var(--pf-label); letter-spacing: .14em; text-align: center; text-transform: uppercase; }
+  .office-field { display: grid; gap: 6px; }
+  .office-field label { font: 700 13px/1.2 var(--pf-label); letter-spacing: .06em; text-transform: uppercase; }
+  .office-field input { min-height: 48px; padding: 0 12px; border: 1.5px solid var(--pf-ink); color: var(--pf-ink); background: var(--pf-surface); font: 16px/1.2 var(--pf-sans); }
+  .office-field input[aria-invalid="true"] { border-color: var(--pf-action-text); }
+  .office-field input:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+  .office-error { color: var(--pf-action-text); font-weight: 700; font-size: 14px; margin: 0; }
+  .office-block { width: 100%; min-height: 48px; justify-content: center; }
+  .office-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .office-row .button { min-height: 44px; }
+  .office-quiet { min-height: 44px; padding: 0 6px; border: 0; color: var(--pf-ink-soft); background: transparent; font: 600 14px/1 var(--pf-sans); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .office-quiet:disabled { opacity: .5; cursor: default; }
+  .office-danger { color: var(--pf-danger, var(--pf-action-text)); }
+  .office-callout { display: grid; gap: 4px; padding: 10px 12px; border: 1.5px solid var(--pf-line-strong); border-left-width: 6px; background: var(--pf-surface); }
+  .office-callout b { font-weight: 800; }
+  .office-callout span, .office-callout li { color: var(--pf-ink-soft); font-size: 14px; }
+  .office-callout ul { margin: 0; padding-left: 18px; }
+  .office-callout.is-ember { border-left-color: var(--pf-action); }
+  .office-callout.is-brass { border-left-color: var(--pf-brass); }
+  .office-callout.is-danger { border-left-color: var(--pf-danger, var(--pf-action)); }
+  .office-chip { justify-self: start; padding: 2px 8px; border: 2px solid var(--pf-brass-text); color: var(--pf-brass-text) !important; font: 400 12px/1.2 var(--pf-impact) !important; letter-spacing: .1em; text-transform: uppercase; }
+  .office-kv { display: grid; gap: 6px; margin: 0; }
+  .office-kv div { display: grid; gap: 2px; padding: 8px 0; border-top: 1px solid var(--pf-line); }
+  .office-kv dt { font: 700 12px/1.2 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; color: var(--pf-muted); }
+  .office-kv dd { margin: 0; }
+  .office-lists { display: grid; gap: 8px; }
+  .office-check { min-height: 44px; display: flex; align-items: center; gap: 10px; font-weight: 600; }
+  .office-check input { width: 22px; height: 22px; }
+  @media (min-width: 700px) { .agent-card { right: 16px; } }
+}

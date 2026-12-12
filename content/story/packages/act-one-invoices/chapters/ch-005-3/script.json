@@ -1,0 +1,201 @@
+{
+  "scenes": {
+    "ch-005-3.open": {
+      "backdrop": "no-parking-loading-dock",
+      "legacyIds": [
+        "005-chapter-3:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-005",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-022",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "action",
+          "text": "Margo lays two stamped copies of one complaint on the mat. Each insists the other is the copy."
+        }
+      ]
+    },
+    "ch-005-3.mid": {
+      "backdrop": "no-parking-loading-dock",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-005",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-022",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "This notice says I'm two instructors. The other says you're two complaint officers. It's an impressively expensive misunderstanding.",
+          "speaker": "DDB-CHR-CORE-022"
+        }
+      ]
+    },
+    "ch-005-3.pre-boss": {
+      "backdrop": "no-parking-loading-dock",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-005",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-022",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "And my petition goes nowhere while there are two of it. I filed that complaint in a temper. Possibly twice.",
+          "speaker": "DDB-CHR-CORE-005"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "We're settling which form stands in a practice bout. Then we submit one appeal together, not two competing complaints.",
+          "speaker": "DDB-CHR-CORE-005"
+        },
+        {
+          "id": "b3",
+          "kind": "caption",
+          "text": "Entry. One notice, two copies, two signatures. I have filed it once.",
+          "delivery": "night_book"
+        }
+      ]
+    },
+    "ch-005-3.vs": {
+      "backdrop": "no-parking-loading-dock",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-005",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-022",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Agreed. Formally: one appeal. Informally: I will not open a third file, even if you defeat both of my theoretical selves.",
+          "speaker": "DDB-CHR-CORE-022"
+        }
+      ]
+    },
+    "ch-005-3.won": {
+      "backdrop": "no-parking-loading-dock",
+      "legacyIds": [
+        "005-chapter-3:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-005",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-022",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "One appeal. On the record: three hundred of those queued complaints are mine, about cups. Withdraw them. Leave one.",
+          "speaker": "DDB-CHR-CORE-005"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "I point the clipboard at whoever is actually responsible: whoever wrote 'the Agreement, cl. 9'.",
+          "speaker": "DDB-CHR-CORE-005"
+        },
+        {
+          "id": "b3",
+          "kind": "caption",
+          "text": "Karen's petition reaches the Department.",
+          "delivery": "narrator_caption"
+        },
+        {
+          "id": "b4",
+          "kind": "caption",
+          "text": "The Licensing Board will sit here, at the Dojo: an Open Hearing, with the license renewal as its deadline.",
+          "delivery": "narrator_caption"
+        },
+        {
+          "id": "b5",
+          "kind": "caption",
+          "text": "Six fifty p. m. The Department's recording secretary came ahead of the Board to book the hall.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b6",
+          "kind": "caption",
+          "text": "She signed the slip at my desk: Tuesday, seven p. m. No date.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b7",
+          "kind": "caption",
+          "text": "At seven the bell rang by itself. She went to look at the hall. The hall is empty. Noted.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b8",
+          "kind": "caption",
+          "text": "The Board sits without her and appoints the night receptionist acting recording secretary. The Minutes are headed: 'Recorded by: TEMP'.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-005-3.lost": {
+      "backdrop": "no-parking-loading-dock",
+      "legacyIds": [
+        "005-chapter-3:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-005",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-022",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "That was my mistake. Please record that before I change my mind.",
+          "speaker": "DDB-CHR-CORE-005"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "You can object to the result without manufacturing another result. Here, try again.",
+          "speaker": "DDB-CHR-CORE-022"
+        }
+      ]
+    }
+  }
+}

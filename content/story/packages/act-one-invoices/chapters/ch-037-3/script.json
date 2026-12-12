@@ -1,0 +1,212 @@
+{
+  "scenes": {
+    "ch-037-3.open": {
+      "backdrop": "elevator-of-poor-decisions",
+      "legacyIds": [
+        "037-chapter-3:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-037",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-039",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Six p.m. The Open Hearing. Venue Val has set three chairs at the edge of the mat, with place cards.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Three chairs, one team entry. Before I seat anyone at a hearing, I want proof that any one of you can veto a dangerous move.",
+          "speaker": "DDB-CHR-CORE-039"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "Exits clear, please. Tails included.",
+          "speaker": "DDB-CHR-CORE-039"
+        }
+      ]
+    },
+    "ch-037-3.mid": {
+      "backdrop": "elevator-of-poor-decisions",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-037",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-039",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Bottom: I have never vetoed anything. I have been outvoted onto my own face. Chairnut: Point of order, that was a great formation.",
+          "speaker": "DDB-CHR-CORE-037"
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "Bottom looks at the place card marked BOTTOM for a long moment."
+        }
+      ]
+    },
+    "ch-037-3.pre-boss": {
+      "backdrop": "elevator-of-poor-decisions",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-037",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-039",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Chairnut: Motion to test it in a bout! Minutes: Seconded. Bottom: I suppose. Minutes: Three affirmative votes.",
+          "speaker": "DDB-CHR-CORE-037"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Lovely. If any one of you calls stop, I stop it. The chairs are yours regardless of the score.",
+          "speaker": "DDB-CHR-CORE-039"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "I've already printed the place cards, and I do not reprint.",
+          "speaker": "DDB-CHR-CORE-039"
+        }
+      ]
+    },
+    "ch-037-3.vs": {
+      "backdrop": "elevator-of-poor-decisions",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-037",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-039",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Also before the Board: the door register's request for four signatures from one gi. The Board asks for the count to be explained.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-037-3.won": {
+      "backdrop": "elevator-of-poor-decisions",
+      "legacyIds": [
+        "037-chapter-3:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-037",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-039",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Chairnut: Tower stack! Bottom: No. Minutes: Veto recorded. The stack does not happen.",
+          "speaker": "DDB-CHR-CORE-037"
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "Val stops the demonstration."
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "ALL: One team. Three chairs. No mandatory stacking.",
+          "speaker": "DDB-CHR-CORE-037"
+        },
+        {
+          "id": "b4",
+          "kind": "caption",
+          "text": "The fourth count, explained. The copier counted the gi as a member, as the old notice did, and then counted three squirrels. Four.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b5",
+          "kind": "caption",
+          "text": "There is no fourth squirrel.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b6",
+          "kind": "line",
+          "text": "Finding. Three members, each with a vote. The gi has no vote.",
+          "speaker": "STORY-BOARD"
+        },
+        {
+          "id": "b7",
+          "kind": "line",
+          "text": "Capacity confirmed. I refuse to book a person as a folding accessory. Or a uniform as a guest.",
+          "speaker": "DDB-CHR-CORE-039"
+        }
+      ]
+    },
+    "ch-037-3.lost": {
+      "backdrop": "elevator-of-poor-decisions",
+      "legacyIds": [
+        "037-chapter-3:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-037",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-039",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Chairnut: We lost. Bottom: And I got to call stop. Minutes: That result is going in the record.",
+          "speaker": "DDB-CHR-CORE-037"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Keep the chairs. We'll repeat the demonstration when everybody votes yes.",
+          "speaker": "DDB-CHR-CORE-039"
+        }
+      ]
+    }
+  }
+}

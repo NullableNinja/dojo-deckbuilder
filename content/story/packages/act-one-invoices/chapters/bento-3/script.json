@@ -1,0 +1,192 @@
+{
+  "scenes": {
+    "bento-3.open": {
+      "backdrop": "canteen-tray-return-conveyor",
+      "legacyIds": [
+        "023-chapter-3:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-023",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-001",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entry. Last notice of the week. Donations in a jar by the door; the queue does not pass the jar.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "The kitchen goes back to its staff if the free meal is older than the fee.",
+          "delivery": "night_book"
+        }
+      ]
+    },
+    "bento-3.mid": {
+      "backdrop": "canteen-tray-return-conveyor",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-023",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-001",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Then prove it's older. You've fed people for years, Bento. Show them the paperwork.",
+          "speaker": "DDB-CHR-CORE-001"
+        }
+      ]
+    },
+    "bento-3.pre-boss": {
+      "backdrop": "canteen-tray-return-conveyor",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-023",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-001",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "The recipe box is classified.",
+          "speaker": "DDB-CHR-CORE-023"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "So is my patience, dear. Open it.",
+          "speaker": "DDB-CHR-CORE-001"
+        },
+        {
+          "id": "b3",
+          "kind": "action",
+          "text": "Bento puts the recipe box on the counter, unopened, and picks up his rice paddle instead."
+        }
+      ]
+    },
+    "bento-3.vs": {
+      "backdrop": "canteen-tray-return-conveyor",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-023",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-001",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Then one friendly round, Parry. Both of us serve when the bell rings, regardless of the result.",
+          "speaker": "DDB-CHR-CORE-023"
+        }
+      ]
+    },
+    "bento-3.won": {
+      "backdrop": "canteen-tray-return-conveyor",
+      "legacyIds": [
+        "023-chapter-3:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-023",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-001",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "action",
+          "text": "The recipe box, opened: years of dated cards."
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "Among them, the potato-salad card Parry lent the free-lunch program, long before anyone billed a meal."
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "We were giving it away before they thought to sell it. Both of us. That is the evidence.",
+          "speaker": "DDB-CHR-CORE-023"
+        },
+        {
+          "id": "b4",
+          "kind": "action",
+          "text": "In the margin of the potato-salad card, in somebody else's hand: 'needs nerve'."
+        },
+        {
+          "id": "b5",
+          "kind": "caption",
+          "text": "Mrs. Parry looked at the margin for a very long time. Then she said, 'Somebody has opinions.' Whose recipe it is remains her business.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b6",
+          "kind": "line",
+          "text": "Parry, take the ladle. Broski, the heat, low. I will do the rice. Only the rice.",
+          "speaker": "DDB-CHR-CORE-023"
+        }
+      ]
+    },
+    "bento-3.lost": {
+      "backdrop": "canteen-tray-return-conveyor",
+      "legacyIds": [
+        "023-chapter-3:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-023",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-001",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Take the serving spoon. I will wash the dishes.",
+          "speaker": "DDB-CHR-CORE-023"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "It's still free. We'll repeat the demonstration until the auditor gets it.",
+          "speaker": "DDB-CHR-CORE-001"
+        }
+      ]
+    }
+  }
+}

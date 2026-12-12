@@ -1,0 +1,26 @@
+/* The kraft paper booster bag (app/collection/paper-bag.tsx). A printed object: the same colours in light and dark. */
+@layer components {
+  .paper-bag {
+    --bag-tape: #2f4b6e; --bag-ink: #1d3a5f;
+    --bag-w: 168px; position: relative; display: grid; align-content: center; justify-items: center; gap: 10px;
+    width: var(--bag-w); aspect-ratio: 5 / 7; padding: 30% 12px 16%; color: #3b2f17; text-align: center;
+    background: repeating-linear-gradient(92deg, rgba(90, 60, 20, .05) 0 2px, transparent 2px 7px), linear-gradient(170deg, #d8b98a 0%, #c9a46c 55%, #b78f57 100%);
+    clip-path: polygon(0 6%, 100% 4%, 100% 96%, 95% 100%, 90% 96%, 85% 100%, 80% 96%, 75% 100%, 70% 96%, 65% 100%, 60% 96%, 55% 100%, 50% 96%, 45% 100%, 40% 96%, 35% 100%, 30% 96%, 25% 100%, 20% 96%, 15% 100%, 10% 96%, 5% 100%, 0 96%);
+    filter: drop-shadow(6px 8px 0 rgba(0, 0, 0, .28));
+  }
+  .paper-bag--sm { --bag-w: 64px; gap: 4px; padding: 30% 4px 14%; }
+  .paper-bag--lg { --bag-w: min(220px, 52vw); }
+  .paper-bag-fold { position: absolute; inset: 6% 0 auto; height: 16%; background: linear-gradient(180deg, rgba(0, 0, 0, .12), transparent 70%), #c49a62; border-bottom: 2px solid rgba(80, 55, 20, .35); }
+  .paper-bag-tape { position: absolute; top: 2%; left: 38%; width: 24%; height: 16%; background: var(--bag-tape); opacity: .92; transform: rotate(-3deg); box-shadow: 0 1px 0 rgba(0, 0, 0, .25); }
+  .paper-bag-mark { display: grid; place-items: center; width: 44%; aspect-ratio: 1; border: 3px solid var(--bag-ink); color: var(--bag-ink); font: 400 clamp(11px, calc(var(--bag-w) * .1), 20px)/.9 var(--pf-display); text-transform: uppercase; transform: rotate(-4deg); }
+  .paper-bag-mark small { font: 700 clamp(6px, calc(var(--bag-w) * .045), 9px)/1 var(--pf-label); letter-spacing: .1em; }
+  .paper-bag-label { max-width: 92%; padding: 5px 8px; background: #fffaf0; color: #3b2f17; box-shadow: 2px 2px 0 rgba(0, 0, 0, .25); font: 400 clamp(10px, calc(var(--bag-w) * .085), 18px)/1 var(--pf-display); text-transform: uppercase; transform: rotate(3deg); text-wrap: balance; }
+  .paper-bag-note { color: #3b2f17; font: 700 clamp(7px, calc(var(--bag-w) * .05), 11px)/1.2 var(--pf-label); letter-spacing: .1em; text-transform: uppercase; }
+  /* Small bags (the series picker) carry the mark only; the series name is printed under them. */
+  .paper-bag--sm :is(.paper-bag-label, .paper-bag-note, .paper-bag-stamp) { display: none; }
+  /* A series' stamp: inked in its tape colour in the bag's bottom margin, below the note, like a rubber stamp on a parcel. */
+  .paper-bag-stamp { position: absolute; right: 9%; bottom: 6%; padding: 2px 6px; border: 2px solid var(--bag-tape); border-radius: 3px; color: var(--bag-tape); background: rgba(255, 250, 240, .35);
+    font: 700 clamp(7px, calc(var(--bag-w) * .055), 12px)/1.1 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; transform: rotate(-9deg); mix-blend-mode: multiply; }
+  .paper-bag--sm .paper-bag-mark { width: 58%; border-width: 2px; font-size: 8px; }
+  .paper-bag--sm .paper-bag-mark small { display: none; }
+}

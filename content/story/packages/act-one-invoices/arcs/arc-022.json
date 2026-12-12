@@ -1,0 +1,43 @@
+{
+  "id": "arc-022",
+  "title": "Form A, Form B, Bite Me",
+  "protagonistId": "DDB-CHR-CORE-022",
+  "protagonistTags": [
+    "split"
+  ],
+  "act": "V",
+  "cover": "covers/arc-022",
+  "tease": "Margo has been charged for both halves of herself.",
+  "opensAfter": {
+    "allOf": [
+      {
+        "arcComplete": "arc-015"
+      },
+      {
+        "arcComplete": "arc-034"
+      }
+    ]
+  },
+  "introducedIn": null,
+  "chapters": [
+    "ch-022-1",
+    "ch-022-2",
+    "ch-022-3",
+    "ch-022-4"
+  ],
+  "next": [],
+  "keepsake": {
+    "offer": 3
+  },
+  "rewards": {
+    "onComplete": [
+      {
+        "kind": "forgeMaterial",
+        "id": "gold-star",
+        "amount": 4,
+        "for": "protagonist"
+      }
+    ]
+  },
+  "path": "side"
+}

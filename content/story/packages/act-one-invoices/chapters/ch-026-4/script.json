@@ -1,0 +1,148 @@
+{
+  "scenes": {
+    "ch-026-4.open": {
+      "backdrop": "rain-slick-service-corridor",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-026",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-040",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entry. Late. The hall emptied slowly. Mrs. Parry stayed until the end. She said 'store-bought' once, to nobody.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "She looked at Gramma's chair a long time, then took the knitting home to keep it dry.",
+          "delivery": "night_book"
+        }
+      ]
+    },
+    "ch-026-4.mid": {
+      "backdrop": "rain-slick-service-corridor",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-026",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-040",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "After the hall empties, Clip writes on the loose page in his own small hand: NOT EVERYTHING NEEDS ME. He leaves it where it is.",
+          "delivery": "narrator_caption"
+        }
+      ]
+    },
+    "ch-026-4.pre-boss": {
+      "backdrop": "rain-slick-service-corridor",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-026",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-040",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Leave that page loose. Not everything needs a clip. Oh, that felt good.",
+          "speaker": "DDB-CHR-CORE-026"
+        }
+      ]
+    },
+    "ch-026-4.vs": {
+      "backdrop": "rain-slick-service-corridor",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-026",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-040",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "He spent the rest of the evening not correcting it. Twice he reached for it. Twice he didn't.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "Pen courtesy of Paper Crane, who was very nervous about the ink. Quiet night.",
+          "delivery": "night_book"
+        }
+      ]
+    },
+    "ch-026-4.won": {
+      "backdrop": "rain-slick-service-corridor",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-026",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-040",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "A help request appears: HOW TO REMOVE A PAPERCLIP. Clip types CAREFULLY, pauses, and adds ASK FIRST.",
+          "delivery": "narrator_caption"
+        }
+      ]
+    },
+    "ch-026-4.lost": {
+      "backdrop": "rain-slick-service-corridor",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-026",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-040",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Draft: Entry. Not tonight. The file stays open on the desk.",
+          "delivery": "night_book"
+        }
+      ]
+    }
+  }
+}

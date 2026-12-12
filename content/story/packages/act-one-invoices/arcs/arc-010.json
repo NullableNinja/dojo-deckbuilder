@@ -1,0 +1,43 @@
+{
+  "id": "arc-010",
+  "title": "Please Do Not Erase Me",
+  "protagonistId": "DDB-CHR-CORE-010",
+  "protagonistTags": [
+    "comic"
+  ],
+  "act": "V",
+  "cover": "covers/arc-010",
+  "tease": "Foldwell's brand desk would like a tidier Doodle.",
+  "opensAfter": {
+    "allOf": [
+      {
+        "arcComplete": "arc-015"
+      },
+      {
+        "arcComplete": "arc-034"
+      }
+    ]
+  },
+  "introducedIn": null,
+  "chapters": [
+    "ch-010-1",
+    "ch-010-2",
+    "ch-010-3",
+    "ch-010-4"
+  ],
+  "next": [],
+  "keepsake": {
+    "offer": 3
+  },
+  "rewards": {
+    "onComplete": [
+      {
+        "kind": "forgeMaterial",
+        "id": "gold-star",
+        "amount": 6,
+        "for": "protagonist"
+      }
+    ]
+  },
+  "path": "key"
+}

@@ -1,0 +1,29 @@
+{
+ "printing": "second",
+ "rule": "A-lead",
+ "label": "Tempo = Speed lead (max +2)",
+ "reprice": false,
+ "tiers": {
+  "SPD4vs3": {
+   "n": 308,
+   "winRate": 0.3409090909090909,
+   "se": 0.027009503056141214
+  },
+  "SPD2vs3": {
+   "n": 112,
+   "winRate": 0.7053571428571429,
+   "se": 0.04307680473351712
+  }
+ },
+ "paired": {
+  "spd": {
+   "n": 200,
+   "base": 0.44,
+   "variant": 0.625,
+   "change": 0.185,
+   "margin95": 0.07095165173850501,
+   "flippedToWin": 48,
+   "flippedToLoss": 11
+  }
+ }
+}

@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Kata Problem (content/additions/kata-problems/<id>.json)",
+  "type": "object",
+  "required": ["id", "number", "title", "difficulty", "brief", "hint", "lesson", "fighters", "seed", "position", "solution", "nearMisses"],
+  "additionalProperties": false,
+  "properties": {
+    "$comment": { "type": "string" },
+    "id": { "type": "string", "pattern": "^sp-kata-[0-9]{2,3}$", "description": "sp-kata- plus the problem number, two digits (sp-kata-19)" },
+    "number": { "type": "integer", "minimum": 19, "description": "the next free number after the set's last problem (18 today)" },
+    "title": { "type": "string", "minLength": 1, "maxLength": 60 },
+    "difficulty": { "type": "integer", "minimum": 1, "maximum": 5 },
+    "brief": { "type": "string", "minLength": 1, "maxLength": 240 },
+    "hint": { "type": "string", "minLength": 1, "maxLength": 240 },
+    "lesson": { "type": "string", "minLength": 1, "maxLength": 240 },
+    "fighters": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "string", "pattern": "^DDB-CHR-CORE-[0-9]{3}$" }, "description": "your fighter, then the opponent, by catalog ID" },
+    "seed": { "type": "integer" },
+    "position": { "type": "object", "required": ["seats"], "properties": { "seats": { "type": "array", "minItems": 2, "maxItems": 2 } } },
+    "solution": { "type": "array", "minItems": 1, "items": { "type": "string" }, "description": "the winning line, one action per entry, e.g. \"Attack Basic Body Kick\"" },
+    "alsoWins": { "type": "array", "items": { "type": "array", "items": { "type": "string" } } },
+    "nearMisses": { "type": "array", "minItems": 1, "items": { "type": "array", "items": { "type": "string" } } },
+    "form": { "type": "object", "additionalProperties": false, "required": ["title"], "properties": { "title": { "type": "string", "maxLength": 40 }, "blurb": { "type": "string", "maxLength": 200 } }, "description": "only on the first problem of a new Form: its heading" }
+  }
+}

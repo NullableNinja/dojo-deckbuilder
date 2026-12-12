@@ -1,0 +1,43 @@
+{
+  "id": "arc-027",
+  "title": "The Thousandth Rejection",
+  "protagonistId": "DDB-CHR-CORE-027",
+  "protagonistTags": [
+    "split"
+  ],
+  "act": "V",
+  "cover": "covers/arc-027",
+  "tease": "Paper Crane has been asked to lie flat.",
+  "opensAfter": {
+    "allOf": [
+      {
+        "arcComplete": "arc-015"
+      },
+      {
+        "arcComplete": "arc-034"
+      }
+    ]
+  },
+  "introducedIn": null,
+  "chapters": [
+    "ch-027-1",
+    "ch-027-2",
+    "ch-027-3",
+    "ch-027-4"
+  ],
+  "next": [],
+  "keepsake": {
+    "offer": 3
+  },
+  "rewards": {
+    "onComplete": [
+      {
+        "kind": "forgeMaterial",
+        "id": "gold-star",
+        "amount": 4,
+        "for": "protagonist"
+      }
+    ]
+  },
+  "path": "side"
+}

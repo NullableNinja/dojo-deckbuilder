@@ -1,0 +1,164 @@
+{
+  "scenes": {
+    "ch-006-4.open": {
+      "backdrop": "office-cubicle-maze",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-006",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-033",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entry. The Department's reply came by post: copies void, original torn in half and returned. The copied memberships have stopped renewing.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "I timed it. Twelve minutes. Nothing.",
+          "delivery": "night_book"
+        }
+      ]
+    },
+    "ch-006-4.mid": {
+      "backdrop": "office-cubicle-maze",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-006",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-033",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "No lifetime debt. No cancellation charge. The receipt is gone. The pickles remain legendary.",
+          "speaker": "DDB-CHR-CORE-006"
+        }
+      ]
+    },
+    "ch-006-4.pre-boss": {
+      "backdrop": "office-cubicle-maze",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-006",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-033",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "action",
+          "text": "Carl puts the two halves of the four-cent receipt back in the sleeve marked PRICELESS."
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "He leaves the mustard receipt at the front desk for safekeeping, in an envelope he has also marked PRICELESS."
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "Good. Leave that one with the desk, Carl. What I have to say about it, I'm saving.",
+          "speaker": "DDB-CHR-CORE-001"
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "An original voids its copies. I gave up the best deal I ever got. Turns out that was the best deal in the room. Don't tell anyone.",
+          "speaker": "DDB-CHR-CORE-006"
+        },
+        {
+          "id": "b5",
+          "kind": "line",
+          "text": "It'll ruin the market.",
+          "speaker": "DDB-CHR-CORE-006"
+        }
+      ]
+    },
+    "ch-006-4.vs": {
+      "backdrop": "office-cubicle-maze",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-006",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-033",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Received for safekeeping: one envelope marked PRICELESS. It is in my drawer, under the spare stapler. I have not opened it. Quiet night.",
+          "delivery": "night_book"
+        }
+      ]
+    },
+    "ch-006-4.won": {
+      "backdrop": "office-cubicle-maze",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-006",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-033",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Mrs. Parry offered Mr. Carl a free biscuit. He accepted it without asking the tax rate. Noted.",
+          "delivery": "night_book"
+        }
+      ]
+    },
+    "ch-006-4.lost": {
+      "backdrop": "office-cubicle-maze",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-006",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-033",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Draft: Entry. Not tonight. The file stays open on the desk.",
+          "delivery": "night_book"
+        }
+      ]
+    }
+  }
+}

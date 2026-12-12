@@ -1,0 +1,247 @@
+{
+  "scenes": {
+    "ch-014-1.open": {
+      "backdrop": "belt-testing-annex-room-4",
+      "legacyIds": [
+        "014-chapter-1:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-014",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-001",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entry. In my own notebook now. A casserole dish came to the desk for Gramma Uppercut.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "Inside, a retirement notice quoting 'Incident Report WX-19, section 7: elderly participant, unfit to continue.'",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b3",
+          "kind": "action",
+          "text": "Gramma reads it twice. She checks the date, then checks whether her fist still works. It does."
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "A piece of paper says I'm too old to teach. I have paper that says my first husband was a good idea.",
+          "speaker": "DDB-CHR-CORE-014"
+        },
+        {
+          "id": "b5",
+          "kind": "line",
+          "text": "Forty years I've taught people how to fall down and get back up. I'm not stopping because a form fell on me.",
+          "speaker": "DDB-CHR-CORE-014"
+        },
+        {
+          "id": "b6",
+          "kind": "caption",
+          "text": "Her knitting is behind my desk. Mrs. Parry took it home the night Sensei stood up, to keep it dry, and left it with me the next week.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b7",
+          "kind": "caption",
+          "text": "'For when she asks.' She has not asked. The scarf is very long.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b8",
+          "kind": "caption",
+          "text": "Six p. m. Mrs. Parry arrives with the notice and Mr. Carl's receipt, signed out of the front-desk drawer this morning. One jar of mustard.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b9",
+          "kind": "caption",
+          "text": "Navy yarn stuck to it.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b10",
+          "kind": "line",
+          "text": "Where did they get section 4, darling? And section 7? You went white at that report number the first week of invoices.",
+          "speaker": "DDB-CHR-CORE-001"
+        },
+        {
+          "id": "b11",
+          "kind": "line",
+          "text": "Lots of people knit, you said.",
+          "speaker": "DDB-CHR-CORE-001"
+        }
+      ]
+    },
+    "ch-014-1.mid": {
+      "backdrop": "belt-testing-annex-room-4",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-014",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-001",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "It was a teaspoon, dear.",
+          "speaker": "DDB-CHR-CORE-014"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "I've been saving something since that week, sweetheart. It wasn't the receipt. It was my mouth, shut. I'm finished saving it.",
+          "speaker": "DDB-CHR-CORE-001"
+        }
+      ]
+    },
+    "ch-014-1.pre-boss": {
+      "backdrop": "belt-testing-annex-room-4",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-014",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-001",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "action",
+          "text": "Gramma moves the teapot off the mat herself, and takes off her cardigan."
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Not over tea, and not with that face. Spar with me first. I talk better once I've been hit.",
+          "speaker": "DDB-CHR-CORE-014"
+        }
+      ]
+    },
+    "ch-014-1.vs": {
+      "backdrop": "belt-testing-annex-room-4",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-014",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-001",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Deal, Gramma. Win or lose, I won't let a form decide when you're done. I still want my dish back.",
+          "speaker": "DDB-CHR-CORE-001"
+        }
+      ]
+    },
+    "ch-014-1.won": {
+      "backdrop": "belt-testing-annex-room-4",
+      "legacyIds": [
+        "014-chapter-1:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-014",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-001",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Yes, it was planned. Not to beat you. So you'd win. That judge marked down timid salads, and your card hadn't changed in years.",
+          "speaker": "DDB-CHR-CORE-014"
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "From her cardigan pocket, a folded letter, ten years soft. 'Our ref.: Incident Report WX-19.' The number she went quiet at."
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "My injury claim's denial letter said store-bought goods.",
+          "speaker": "DDB-CHR-CORE-014"
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "For ten years I've thought my teaspoon is why the claim failed, why we owed the landlord, why Sensei had to sign.",
+          "speaker": "DDB-CHR-CORE-014"
+        },
+        {
+          "id": "b5",
+          "kind": "line",
+          "text": "Ten years. Ten years of Thursdays, and you let me pass you the beans.",
+          "speaker": "DDB-CHR-CORE-001"
+        },
+        {
+          "id": "b6",
+          "kind": "caption",
+          "text": "Mrs. Parry is furious about the ten years. Then she is quiet. Then they spar again, until the tea goes cold.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-014-1.lost": {
+      "backdrop": "belt-testing-annex-room-4",
+      "legacyIds": [
+        "014-chapter-1:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-014",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-001",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "You can help me without deciding I'm finished, dear.",
+          "speaker": "DDB-CHR-CORE-014"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "You lost a round, not your entire career. Quit being dramatic.",
+          "speaker": "DDB-CHR-CORE-001"
+        }
+      ]
+    }
+  }
+}

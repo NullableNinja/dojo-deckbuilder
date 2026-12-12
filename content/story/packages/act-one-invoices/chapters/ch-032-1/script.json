@@ -1,0 +1,225 @@
+{
+  "scenes": {
+    "ch-032-1.open": {
+      "backdrop": "certification-franchise-office",
+      "legacyIds": [
+        "032-chapter-1:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-032",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-011",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entry. Thursday. An invoice came for Sir Kixalot, addressed to a kingdom that does not exist: 'Chivalry License, annual.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "Fee per person defended.' He read it twice and put his helmet on. Noted.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "The crown has been invoiced. I hereby challenge the office to a duel of questionable jurisdiction.",
+          "speaker": "DDB-CHR-CORE-032"
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "A fee for each person defended! Last month I defended a cat from a sprinkler. Do I owe for the cat? Do I owe for the sprinkler?",
+          "speaker": "DDB-CHR-CORE-032"
+        },
+        {
+          "id": "b5",
+          "kind": "action",
+          "text": "He takes a certificate of knighthood from his helmet and holds it up to the light, as evidence."
+        },
+        {
+          "id": "b6",
+          "kind": "line",
+          "text": "A knight earns his honor by deeds, not by paper. It says so right here, on this paper.",
+          "speaker": "DDB-CHR-CORE-032"
+        },
+        {
+          "id": "b7",
+          "kind": "line",
+          "text": "A man knighted me with a bread knife and I had it laminated.",
+          "speaker": "DDB-CHR-CORE-032"
+        },
+        {
+          "id": "b8",
+          "kind": "caption",
+          "text": "Eleven a. m. The practice hall.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b9",
+          "kind": "caption",
+          "text": "Sir Kixalot places a red cushion in the centre of the mat, then a proclamation, then a second, larger cushion.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-032-1.mid": {
+      "backdrop": "certification-franchise-office",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-032",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-011",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "My mask is not a corporate lease! Bawk. That was a declaration, not an endorsement.",
+          "speaker": "DDB-CHR-CORE-011"
+        }
+      ]
+    },
+    "ch-032-1.pre-boss": {
+      "backdrop": "certification-franchise-office",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-032",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-011",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Then fight beneath thy chosen crest in a ceremonial bout. I shall witness the warrior, not the employer's logo.",
+          "speaker": "DDB-CHR-CORE-032"
+        }
+      ]
+    },
+    "ch-032-1.vs": {
+      "backdrop": "certification-franchise-office",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-032",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-011",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Gladly, knight. Skip the second cushion. If the company asks for my face back, tell it I am out of stock.",
+          "speaker": "DDB-CHR-CORE-011"
+        }
+      ]
+    },
+    "ch-032-1.won": {
+      "backdrop": "certification-franchise-office",
+      "legacyIds": [
+        "032-chapter-1:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-032",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-011",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Let the mask stand as proof of thy own promise.",
+          "speaker": "DDB-CHR-CORE-032"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Nobody licensed it, amigo. I put it on and I keep my word inside it. That is the whole ceremony.",
+          "speaker": "DDB-CHR-CORE-011"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "No cushion? No fanfare? By the boot. I have been polishing the cushion and forgetting the man sitting on it.",
+          "speaker": "DDB-CHR-CORE-032"
+        },
+        {
+          "id": "b4",
+          "kind": "caption",
+          "text": "Sir Kixalot's chivalry invoice is examined: a fee for each person defended.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b5",
+          "kind": "caption",
+          "text": "Its letterhead, Sunnyfold Rights & Licensing, goes on the Corkboard beside the others.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b6",
+          "kind": "line",
+          "text": "A fee to defend someone turns kindness into a purchase. I shall not pay it. Nor shall I charge it. That second part is new.",
+          "speaker": "DDB-CHR-CORE-032"
+        }
+      ]
+    },
+    "ch-032-1.lost": {
+      "backdrop": "certification-franchise-office",
+      "legacyIds": [
+        "032-chapter-1:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-032",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-011",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Thou hast bested me. I still swear to uphold thy right.",
+          "speaker": "DDB-CHR-CORE-032"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "I keep my mask, you keep your helmet. We fight again with dignity.",
+          "speaker": "DDB-CHR-CORE-011"
+        }
+      ]
+    }
+  }
+}

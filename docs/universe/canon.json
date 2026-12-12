@@ -1,0 +1,107 @@
+[
+  {
+    "id": "C-01",
+    "title": "Paper-Fu origin",
+    "status": "verified_repository",
+    "statement": "Municipal Demonstration Expo, Department of Competitive Safety, TAX RECEIPTS cabinet, standardized registered techniques and annual Licensing Tournament. Preserve these facts.",
+    "source": "content/rules.json chapter 1"
+  },
+  {
+    "id": "C-02",
+    "title": "Carbon Copy Incident",
+    "status": "proposed",
+    "statement": "Separate later incident in Living Dojo; do not conflate with original cabinet collapse.",
+    "source": "Draft 7 roster.world"
+  },
+  {
+    "id": "C-03",
+    "title": "First bosses",
+    "status": "approved_direction",
+    "statement": "Dummy prologue, then Alice, Bob, Formless. Training emphasis and scripts proposed.",
+    "source": "Founder briefing"
+  },
+  {
+    "id": "C-04",
+    "title": "Six major campaigns",
+    "status": "approved_direction",
+    "statement": "Card Crew plus five additional major campaigns. Card Crew unchanged pending recovery of source.",
+    "source": "Founder briefing"
+  },
+  {
+    "id": "C-05",
+    "title": "Corporate Ladder",
+    "status": "verified_repository",
+    "statement": "Public name The Corporate Ladder; seven floors including Break Room; field-test internal identifiers remain.",
+    "source": "content/field-test.json"
+  },
+  {
+    "id": "C-06",
+    "title": "No faction systems",
+    "status": "approved_direction",
+    "statement": "Institutional affiliations are narrative relationships only; no factions, memberships, bonuses or separate politics. Supersedes the optional faction exploration in the new briefing.",
+    "source": "Earlier explicit founder decision"
+  },
+  {
+    "id": "C-07",
+    "title": "Artwork priority",
+    "status": "approved_direction",
+    "statement": "Use existing artwork. Optional boss pose extensions and scene art deferred; no release dependency.",
+    "source": "Earlier explicit founder decision"
+  },
+  {
+    "id": "C-08",
+    "title": "Dialogue revision",
+    "status": "proposed",
+    "statement": "Draft 7 ledger is reviewable content, not deployed. Actual runtime may display independent taunts. Separate solo remarks from atomic dialogue.",
+    "source": "Draft 7 handoff; app/mat/banter.ts"
+  },
+  {
+    "id": "C-09",
+    "title": "Editions",
+    "status": "verified_repository",
+    "statement": "Canonical content and generated data are distinct; Second Printing proposals are not executable just because records exist.",
+    "source": "AGENTS.md; content/dojo-game.json; redesign/exports"
+  },
+  {
+    "id": "C-10",
+    "title": "Legendary guests",
+    "status": "approved_direction",
+    "statement": "Weekly challenge and archive, target 25; identities and likenesses subject to review, no permanent story loss.",
+    "source": "Founder briefing"
+  },
+  {
+    "id": "C-11",
+    "title": "Training ecosystem",
+    "status": "approved_direction",
+    "statement": "Connect Kata Problems, training bosses, library, collection and Forge. Exact reward cards, gates and exercises-to-exam links are proposals.",
+    "source": "Current conversation"
+  },
+  {
+    "id": "C-12",
+    "title": "Backstory replacement",
+    "status": "proposed",
+    "statement": "New expanded prose preserves old origin and adds later events and world institutions. Publish after source/canon approval.",
+    "source": "This hub"
+  },
+  {
+    "id": "C-13",
+    "title": "Rewards",
+    "status": "proposed",
+    "statement": "Cosmetic/narrative trophies and training rewards should reuse existing progression; no automatic new card ownership or competitive bonuses.",
+    "source": "Founder briefing and current conversation"
+  },
+  {
+    "id": "C-14",
+    "title": "Card Crew source",
+    "status": "pending_verification",
+    "statement": "No verified campaign script located in inspected tree. Do not invent or retcon it.",
+    "source": "Repository tree inspection"
+  },
+  {
+    "id": "C-15",
+    "title": "Forge actors",
+    "status": "verified_repository",
+    "statement": "Actor packs are visual assets, not playable bosses; Alice20, Bob20, form20, dummy12 per publication handoff.",
+    "source": "redesign/handoff/PUBLISHED-FOR-CODEX.md"
+  }
+]

@@ -1,0 +1,58 @@
+{
+  "id": "late-1",
+  "title": "Lights Out",
+  "laps": {
+    "max": 3,
+    "gateOpens": {
+      "allOf": [
+        {
+          "storyStopsSeen": "all"
+        },
+        {
+          "lapsDone": 2
+        }
+      ]
+    }
+  },
+  "storyStops": [
+    {
+      "scene": "late1.lights",
+      "opensOnLap": 1
+    },
+    {
+      "scene": "late1.footsteps",
+      "opensOnLap": 2
+    }
+  ],
+  "bouts": {
+    "fights": {
+      "count": 2,
+      "opponents": [
+        "DDB-CHR-CORE-012"
+      ],
+      "difficulty": "student"
+    },
+    "elite": {
+      "opponentId": "DDB-CHR-CORE-006",
+      "difficultySteps": 1
+    },
+    "boss": {
+      "opponentId": "DDB-CHR-CORE-014",
+      "scene": "late1.vs",
+      "onWin": "late1.won"
+    }
+  },
+  "events": {
+    "act": "I"
+  },
+  "rewards": {
+    "firstClear": [
+      {
+        "kind": "forgeMaterial",
+        "id": "gold-star",
+        "amount": 2,
+        "for": "protagonist"
+      }
+    ]
+  }
+}

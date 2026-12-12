@@ -1,0 +1,206 @@
+{
+  "scenes": {
+    "ch-013-2.open": {
+      "backdrop": "basement-lost-property-office",
+      "legacyIds": [
+        "013-chapter-2:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-013",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-008",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Three p.m. Custodian Kwon confiscates one sample jar. It is now two sample jars. He seals both.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "I found glitter in a sealed light switch. You have two minutes to prove that new tray contains the stuff.",
+          "speaker": "DDB-CHR-CORE-008"
+        }
+      ]
+    },
+    "ch-013-2.mid": {
+      "backdrop": "basement-lost-property-office",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-013",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-008",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "I know. My sparkle goes places it wasn't invited. And somebody always has to get it out again, and that somebody is never me.",
+          "speaker": "DDB-CHR-CORE-013"
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "Kwon unrolls a containment mat and tapes its edges. Twice."
+        }
+      ]
+    },
+    "ch-013-2.pre-boss": {
+      "backdrop": "basement-lost-property-office",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-013",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-008",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Let's spar inside the marked area. If sparkle gets out, I help you clean it up on paid time.",
+          "speaker": "DDB-CHR-CORE-013"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Paid time. Acceptable. Vacuum on standby.",
+          "speaker": "DDB-CHR-CORE-008"
+        }
+      ]
+    },
+    "ch-013-2.vs": {
+      "backdrop": "basement-lost-property-office",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-013",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-008",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entered as a containment test: one bout inside a marked tray, sparkle included.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-013-2.won": {
+      "backdrop": "basement-lost-property-office",
+      "legacyIds": [
+        "013-chapter-2:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-013",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-008",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Safe AND fabulous. Put THAT on the incident report.",
+          "speaker": "DDB-CHR-CORE-013"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Containment acceptable. The rest of you is still a public hazard.",
+          "speaker": "DDB-CHR-CORE-008"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "Since we're filing things. My show was one of Saturday's three. It was going to be my brightest yet. It never went on.",
+          "speaker": "DDB-CHR-CORE-013"
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "My crew still swept until two in the morning, and nobody has paid them.",
+          "speaker": "DDB-CHR-CORE-013"
+        },
+        {
+          "id": "b5",
+          "kind": "action",
+          "text": "She takes an invoice out of her glove and lays it flat. It has been folded very small."
+        },
+        {
+          "id": "b6",
+          "kind": "caption",
+          "text": "Read into the Minutes: the events desk took a cleanup charge with every booking. Wages paid to the crew: none.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b7",
+          "kind": "caption",
+          "text": "Issued from: Events Desk, Room 6.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b8",
+          "kind": "line",
+          "text": "They charged for the cleaning and kept the money. Unacceptable.",
+          "speaker": "DDB-CHR-CORE-008"
+        }
+      ]
+    },
+    "ch-013-2.lost": {
+      "backdrop": "basement-lost-property-office",
+      "legacyIds": [
+        "013-chapter-2:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-013",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-008",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "You're right, Kwon. I don't get to make my mess your entire life.",
+          "speaker": "DDB-CHR-CORE-013"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Sweep the square. We repeat the test after I locate a second vacuum.",
+          "speaker": "DDB-CHR-CORE-008"
+        }
+      ]
+    }
+  }
+}

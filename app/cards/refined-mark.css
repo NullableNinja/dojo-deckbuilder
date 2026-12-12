@@ -1,0 +1,16 @@
+/* The refined card's mark (app/cards/refined-mark.tsx): brass certification, owned by the card it is printed on, never
+   green. Placed like the Care Package mark (app/play/care-package.css), below it so both can show: on the left edge in a
+   fanned hand (the next card covers the right side), top right on a card shown whole. Both themes come from the tokens. */
+@layer components {
+  .refined-mark {
+    position: absolute; top: 31px; right: 5px; z-index: 2; display: grid; place-items: center; min-width: 30px; height: 18px; padding: 0 4px;
+    color: var(--pf-brass-text); background: color-mix(in srgb, var(--pf-brass-soft) 70%, var(--pf-surface-raised)); border: 1.5px solid var(--pf-brass);
+    border-radius: 3px; box-shadow: 1px 1px 0 var(--pf-line-strong); font: 900 8px/1 var(--pf-mono); letter-spacing: .06em; text-transform: uppercase;
+    white-space: nowrap; pointer-events: none; transform: rotate(-3deg);
+  }
+  .qd-hand-card-face > .refined-mark { right: auto; left: 5px; }
+  .pm-card > .refined-mark { top: 76px; right: auto; left: 4px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .refined-mark { transform: none; }
+}

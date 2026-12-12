@@ -1,0 +1,8 @@
+{
+  "$comment": "The Second Printing's Tempo rule (owner decision: Speed & Tempo study Option C, the same rule as the First Printing; engine/tempo.mjs reads it). Authored by hand; scripts/build/build-cards.mjs copies it into runtime.json and createSecondPrintingData lays it over the First Printing's turn.tempo, so the printings can be tuned apart later without code. Whoever goes first this round holds Tempo: +1 on one Attack or one Defense, or +2 when 2 or more Speed ahead at Honor; a Speed tie alternates the first seat round by round; a Location that adds to Tempo adds on top; a Boss never holds Tempo. The 11 Speed-4 fighters are re-priced one card at a time in the per-card pass (docs/design/speed-tempo/speed-4-fighters.md), not by a printing-wide rule.",
+  "holder": "acts-first",
+  "tieBreak": "alternate",
+  "perSpeedLead": 1,
+  "max": 2,
+  "bosses": false
+}

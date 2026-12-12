@@ -1,0 +1,260 @@
+{
+  "scenes": {
+    "ch-002-1.open": {
+      "backdrop": "mail-canal-sorting-dock",
+      "legacyIds": [
+        "002-chapter-1:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-002",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-009",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entry. Monday. The hall has been booked for Saturday three times. Each booking says EXCLUSIVE. Each is sold under the name The Last Dance.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "The Baron headlines all three. Noted.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "Three reservations, one stage, no ceiling bond. Clearly a problem for a nobleman.",
+          "speaker": "DDB-CHR-CORE-002"
+        },
+        {
+          "id": "b4",
+          "kind": "caption",
+          "text": "Notice from the events desk: 'Any act that leaves the floor must post a ceiling bond before performing.'",
+          "delivery": "narrator_caption"
+        },
+        {
+          "id": "b5",
+          "kind": "caption",
+          "text": "The bond quoted for the Baron is larger than his estate, which is a locker.",
+          "delivery": "narrator_caption"
+        },
+        {
+          "id": "b6",
+          "kind": "line",
+          "text": "I have been banned from finer ceilings than this.",
+          "speaker": "DDB-CHR-CORE-002"
+        },
+        {
+          "id": "b7",
+          "kind": "line",
+          "text": "But never priced out of one.",
+          "speaker": "DDB-CHR-CORE-002"
+        },
+        {
+          "id": "b8",
+          "kind": "line",
+          "text": "Three audiences have been promised three finales, and on Saturday they shall see that I am more than one famous fall. Nobody touch the cape.",
+          "speaker": "DDB-CHR-CORE-002"
+        },
+        {
+          "id": "b9",
+          "kind": "caption",
+          "text": "Five p. m. Rehearsal. Mr. Dan lays the three posters across the stage. Same hall, same Saturday, same name: The Last Dance.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b10",
+          "kind": "caption",
+          "text": "Each one says EXCLUSIVE.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b11",
+          "kind": "line",
+          "text": "Baby, you sold the same finale to three audiences. The opener's settled. Now we need a closing number before we need a new chandelier.",
+          "speaker": "DDB-CHR-CORE-009"
+        }
+      ]
+    },
+    "ch-002-1.mid": {
+      "backdrop": "mail-canal-sorting-dock",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-002",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-009",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "I sold nothing. The events desk sold the hall. I merely promised each audience the finest finale of its life. Three times. With variations.",
+          "speaker": "DDB-CHR-CORE-002"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Val says the copier did it, the night it went strange.",
+          "speaker": "DDB-CHR-CORE-009"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "One Saturday booking in her ledger came out as three, and the events desk sold every copy as exclusive.",
+          "speaker": "DDB-CHR-CORE-009"
+        }
+      ]
+    },
+    "ch-002-1.pre-boss": {
+      "backdrop": "mail-canal-sorting-dock",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-002",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-009",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "action",
+          "text": "The Baron tries to stand on all three posters at once. He nearly manages it."
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Very well, a dance-fight to settle the closing number. The victor closes the show; the other gets a perfectly respectable spotlight.",
+          "speaker": "DDB-CHR-CORE-002"
+        }
+      ]
+    },
+    "ch-002-1.vs": {
+      "backdrop": "mail-canal-sorting-dock",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-002",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-009",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Deal. And a collision with the drum kit counts as a percussion solo, not a victory.",
+          "speaker": "DDB-CHR-CORE-009"
+        }
+      ]
+    },
+    "ch-002-1.won": {
+      "backdrop": "mail-canal-sorting-dock",
+      "legacyIds": [
+        "002-chapter-1:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-002",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-009",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "I won the closing number, my dear. You may have the opening, the middle, and the entire insurance deductible.",
+          "speaker": "DDB-CHR-CORE-002"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "They're selling our club's name, and the club's been gone nine years. The back of that poster says Leasehold, baby.",
+          "speaker": "DDB-CHR-CORE-009"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "Same landlord who flattened the Last Dance owns this strip mall.",
+          "speaker": "DDB-CHR-CORE-009"
+        },
+        {
+          "id": "b4",
+          "kind": "action",
+          "text": "The Baron unfolds his ceiling bond at last. It is issued by Fairly Reasonable Mutual."
+        },
+        {
+          "id": "b5",
+          "kind": "caption",
+          "text": "The bond's schedule lists the hall ceiling: 'Previously damaged; excluded (Wellness Exhibition, chair).' The entry is ten years old.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b6",
+          "kind": "caption",
+          "text": "The roof has been broken for ten years, and the insurer has it in writing.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b7",
+          "kind": "line",
+          "text": "Previously damaged? By whom? I have not even arrived yet.",
+          "speaker": "DDB-CHR-CORE-002"
+        }
+      ]
+    },
+    "ch-002-1.lost": {
+      "backdrop": "mail-canal-sorting-dock",
+      "legacyIds": [
+        "002-chapter-1:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-002",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-009",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "You beat me on the beat. That's an intolerable pun.",
+          "speaker": "DDB-CHR-CORE-002"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "You can have another number. Nobody gets another chandelier.",
+          "speaker": "DDB-CHR-CORE-009"
+        }
+      ]
+    }
+  }
+}

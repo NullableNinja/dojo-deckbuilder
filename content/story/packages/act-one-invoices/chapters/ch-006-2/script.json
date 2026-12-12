@@ -1,0 +1,180 @@
+{
+  "scenes": {
+    "ch-006-2.open": {
+      "backdrop": "office-cubicle-maze",
+      "legacyIds": [
+        "006-chapter-2:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-006",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-033",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "action",
+          "text": "Steve takes a spare granola bar out of his belt pouch and holds it out. He does not scan it."
+        }
+      ]
+    },
+    "ch-006-2.mid": {
+      "backdrop": "office-cubicle-maze",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-006",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-033",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Here's a granola bar. I got two. You don't owe me anything.",
+          "speaker": "DDB-CHR-CORE-033"
+        }
+      ]
+    },
+    "ch-006-2.pre-boss": {
+      "backdrop": "office-cubicle-maze",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-006",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-033",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "That can't be the entire transaction. I'll trade you a friendly spar for it, at least.",
+          "speaker": "DDB-CHR-CORE-006"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "We can spar if you want, but the bar's free regardless. Also, unrelated, my coffee order has a black belt attached to it now. Is that you?",
+          "speaker": "DDB-CHR-CORE-033"
+        },
+        {
+          "id": "b3",
+          "kind": "action",
+          "text": "Carl reads Steve's coffee receipt. His pencil stops moving."
+        }
+      ]
+    },
+    "ch-006-2.vs": {
+      "backdrop": "office-cubicle-maze",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-006",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-033",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Those are my terms on somebody else's voucher. Not me. Spar first. I think better when I'm being hit.",
+          "speaker": "DDB-CHR-CORE-006"
+        }
+      ]
+    },
+    "ch-006-2.won": {
+      "backdrop": "office-cubicle-maze",
+      "legacyIds": [
+        "006-chapter-2:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-006",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-033",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "You were serious. A gift. Goodness. Let me buy you dinner. No, wait.",
+          "speaker": "DDB-CHR-CORE-006"
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "The coffee receipt, under the coffee: 'Rank: black belt (instructor). Renews.'"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "The copy didn't stay on the paper, Steve. It attached itself to you. Copies attach to people now.",
+          "speaker": "DDB-CHR-CORE-006"
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "I'd like to be detached, please. Gently. I'm holding a coffee.",
+          "speaker": "DDB-CHR-CORE-033"
+        },
+        {
+          "id": "b5",
+          "kind": "action",
+          "text": "Carl eats the granola bar. He does not produce a receipt. He looks, briefly, like a man who has seen the ocean."
+        }
+      ]
+    },
+    "ch-006-2.lost": {
+      "backdrop": "office-cubicle-maze",
+      "legacyIds": [
+        "006-chapter-2:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-006",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-033",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Okay, I owe you nothing. That's a deeply unsettling number.",
+          "speaker": "DDB-CHR-CORE-006"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "You can still have it. That's what free means, I think.",
+          "speaker": "DDB-CHR-CORE-033"
+        }
+      ]
+    }
+  }
+}

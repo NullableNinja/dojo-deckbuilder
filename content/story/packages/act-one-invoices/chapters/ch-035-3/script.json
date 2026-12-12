@@ -1,0 +1,195 @@
+{
+  "scenes": {
+    "ch-035-3.open": {
+      "backdrop": "corporate-conference-room",
+      "legacyIds": [
+        "035-chapter-3:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-035",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-034",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Five p. m. The Open Hearing.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "The Belt Collector lays out two rank records for the same student: the original, signed by an instructor, and the copy, revoked under the",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b3",
+          "kind": "caption",
+          "text": "Nerfhammer's rule.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-035-3.mid": {
+      "backdrop": "corporate-conference-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-035",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-034",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Every rank your rule revoked became a belt someone could buy. I know. I was the someone.",
+          "speaker": "DDB-CHR-CORE-034"
+        }
+      ]
+    },
+    "ch-035-3.pre-boss": {
+      "backdrop": "corporate-conference-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-035",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-034",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Let's do a final baseline bout without the disputed clause, then compare the result to the sale ledger.",
+          "speaker": "DDB-CHR-CORE-035"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Deal. The belts already went home. Now the ranks do. It turns out the actual exploit was the auction, not the belts.",
+          "speaker": "DDB-CHR-CORE-034"
+        },
+        {
+          "id": "b3",
+          "kind": "action",
+          "text": "The Nerfhammer sets his hammer down beside the two records, handle first."
+        }
+      ]
+    },
+    "ch-035-3.vs": {
+      "backdrop": "corporate-conference-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-035",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-034",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "And if the data says I am the overtuned one, I accept the patch. Write that down, night desk.",
+          "speaker": "DDB-CHR-CORE-035"
+        }
+      ]
+    },
+    "ch-035-3.won": {
+      "backdrop": "corporate-conference-room",
+      "legacyIds": [
+        "035-chapter-3:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-035",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-034",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "The fraudulent clause is gone. Your rank is yours.",
+          "speaker": "DDB-CHR-CORE-035"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "Every automatic revocation under the copied rule is stopped. The revoked ranks go back to the records they came from.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "Proposed, for the Board: only the ordinary approval process may alter a record. That includes me. Especially me.",
+          "speaker": "DDB-CHR-CORE-035"
+        },
+        {
+          "id": "b4",
+          "kind": "caption",
+          "text": "Entered in the annex to the Board's ruling, with the Nerfhammer's name beside it, at his request, as its first test case.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b5",
+          "kind": "line",
+          "text": "Reversal approved. I am nerfing the only part of this system that was actually overperforming: greed.",
+          "speaker": "DDB-CHR-CORE-035"
+        }
+      ]
+    },
+    "ch-035-3.lost": {
+      "backdrop": "corporate-conference-room",
+      "legacyIds": [
+        "035-chapter-3:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-035",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-034",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "I lost the bout. The copied clause still goes to review.",
+          "speaker": "DDB-CHR-CORE-035"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "We can settle another round. The belts remain frozen from sale.",
+          "speaker": "DDB-CHR-CORE-034"
+        }
+      ]
+    }
+  }
+}

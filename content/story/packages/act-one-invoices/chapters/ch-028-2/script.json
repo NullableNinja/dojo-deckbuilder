@@ -1,0 +1,200 @@
+{
+  "scenes": {
+    "ch-028-2.open": {
+      "backdrop": "server-room",
+      "legacyIds": [
+        "028-chapter-2:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-028",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-009",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Six p.m. Rehearsal. Mr. Dan drops the needle on a record. Mr. Pete begins a joke before the first note has finished.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-028-2.mid": {
+      "backdrop": "server-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-028",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-009",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Baby, the music needs a whole chorus without you interrupting. Want to rehearse the fight to the actual record?",
+          "speaker": "DDB-CHR-CORE-009"
+        }
+      ]
+    },
+    "ch-028-2.pre-boss": {
+      "backdrop": "server-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-028",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-009",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "I'll wait for your count, Dan. One bout with no joke jammed in where the beat should be.",
+          "speaker": "DDB-CHR-CORE-028"
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "Pete's interview script lies open on the turntable lid. It is very thick for a show that is mostly other people."
+        }
+      ]
+    },
+    "ch-028-2.vs": {
+      "backdrop": "server-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-028",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-009",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Beautiful. If the bass player hears another pun before the chorus, he's charging you for therapy.",
+          "speaker": "DDB-CHR-CORE-009"
+        }
+      ]
+    },
+    "ch-028-2.won": {
+      "backdrop": "server-room",
+      "legacyIds": [
+        "028-chapter-2:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-028",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-009",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "That silence was on purpose. Incredible.",
+          "speaker": "DDB-CHR-CORE-028"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Now read your script, baby. Count the rests. Go on. I'll wait.",
+          "speaker": "DDB-CHR-CORE-009"
+        },
+        {
+          "id": "b3",
+          "kind": "caption",
+          "text": "The script gives the host lines to say for each guest.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b4",
+          "kind": "caption",
+          "text": "Page four: 'MIMEN (read by host): I am grateful to the front office for this opportunity.'",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b5",
+          "kind": "caption",
+          "text": "Rider: 'All pauses of the guest are the property of the rights holder.'",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b6",
+          "kind": "action",
+          "text": "The rights came on Sunnyfold Rights & Licensing letterhead. It goes on the Corkboard."
+        },
+        {
+          "id": "b7",
+          "kind": "line",
+          "text": "They want me to make a joke out of other people's lives. That is a terrible contract, even for me.",
+          "speaker": "DDB-CHR-CORE-028"
+        },
+        {
+          "id": "b8",
+          "kind": "line",
+          "text": "I'd be speaking for Mimen. Word by word. Putting words in the one mouth in this building that has never needed any.",
+          "speaker": "DDB-CHR-CORE-028"
+        },
+        {
+          "id": "b9",
+          "kind": "line",
+          "text": "I'm paid to fill silences, Dan. Not to own them.",
+          "speaker": "DDB-CHR-CORE-028"
+        }
+      ]
+    },
+    "ch-028-2.lost": {
+      "backdrop": "server-room",
+      "legacyIds": [
+        "028-chapter-2:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-028",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-009",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Okay, the bass solo earned the room. I'll stop fighting it.",
+          "speaker": "DDB-CHR-CORE-028"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Again from the top. This time leave the chorus some oxygen.",
+          "speaker": "DDB-CHR-CORE-009"
+        }
+      ]
+    }
+  }
+}

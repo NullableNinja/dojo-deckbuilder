@@ -1,0 +1,5056 @@
+{
+  "schemaVersion": 1,
+  "plan": 1,
+  "sources": [
+    "docs/story/story-mode.md (round 7: §1-§3, §5-§8, §10)",
+    "docs/story-mode-roguelike.md (owner, Dec 6; wins for the board and the run)",
+    "docs/story/BIBLE.md §2, §4, EVT-14",
+    "docs/story/campaign-briefs.json storyMode",
+    "content/field-test.json (Ladder values)",
+    "docs/story-mode-build-plan.md §3"
+  ],
+  "notes": "Story Mode data (owner decisions 205-207). Read by app/story/classic-story-data.ts; checked by scripts/story/story-mode-check.mjs (npm run story:check). `draft: true` marks words the docs describe but do not give; the run never deals a draft item. Box deliveries: night_book (her diary), minutes (the official record), transcript (Clipwell's dictations, printed), stage_direction (what happens), spoken (a fighter or supporting cast speaking, with speakerId). Conditions (`when`, `requires`, `witnessOffer`) are data, evaluated by conditionMet() only.",
+  "settings": {
+    "defaultPath": "key",
+    "defaultLength": "standard"
+  },
+  "run": {
+    "startingHp": 25,
+    "spareUniforms": 1,
+    "rerollsPerRun": 1,
+    "maxRerollsPerRun": 2,
+    "offers": 3,
+    "vendingHpCost": 4,
+    "winHealShareOfLost": 0.5,
+    "eliteHpBonus": 5,
+    "deskItemCap": 5,
+    "auditorFee": 3,
+    "dinnerHeal": 12,
+    "dummyHeal": 4,
+    "loanersPerPage": 2
+  },
+  "board": {
+    "standard": {
+      "stretches": 4,
+      "risky": [
+        4,
+        5
+      ],
+      "safe": [
+        5,
+        6
+      ]
+    },
+    "short": {
+      "stretches": 1,
+      "risky": [
+        3,
+        3
+      ],
+      "safe": [
+        3,
+        3
+      ]
+    },
+    "spinner": [
+      1,
+      3
+    ],
+    "lanes": {
+      "risky": {
+        "weights": {
+          "encounter": 4,
+          "torn-page": 2,
+          "mystery": 2,
+          "vending": 1
+        },
+        "guarantee": {
+          "elite": 1
+        }
+      },
+      "safe": {
+        "weights": {
+          "dinner": 2,
+          "dummy": 2,
+          "lost-found": 2,
+          "supply": 2,
+          "witness": 1,
+          "auditor": 1,
+          "mystery": 2,
+          "encounter": 1,
+          "torn-page": 1
+        },
+        "maxPerPage": {
+          "dinner": 1,
+          "auditor": 1,
+          "witness": 1
+        }
+      }
+    },
+    "mystery": {
+      "incident": 2,
+      "encounter": 1,
+      "find": 1
+    },
+    "eliteCarbon": {
+      "hpBonusFrom": "run.eliteHpBonus",
+      "difficultySteps": 1
+    }
+  },
+  "prologue": {
+    "coldOpen": "se-cold-open",
+    "fundamentalsStop": true,
+    "lastLine": "One new white belt, certified. Minutes, not opinions."
+  },
+  "acts": [
+    {
+      "id": "I",
+      "title": "The Invoice in the Casserole Dish",
+      "question": "Why is help being billed?",
+      "board": "The strip mall: kitchen, grocery, serving hatch, front desk",
+      "opener": {
+        "text": "The door upstairs says ADMINISTRATOR and nothing else. At three a.m. there is a light under it, and nobody works up there at three a.m.",
+        "delivery": "night_book"
+      },
+      "doorOpen": false,
+      "bouts": {
+        "difficulty": "student",
+        "opponentHp": 16
+      },
+      "chapters": {
+        "difficulty": "student",
+        "opponentHp": 14
+      },
+      "elites": [
+        {
+          "bossProfileId": "DDB-BPR-CORE-009",
+          "stage": "rival",
+          "page": "DDB-CHR-CORE-006",
+          "placement": {
+            "type": "beforeNode",
+            "node": "006-chapter-3"
+          },
+          "eventId": "EVT-07",
+          "reason": "The lobby's cursed vending machine has swallowed the lunch-line's change; refunds are now \"instruction fees\".",
+          "encounter": {
+            "id": "story-i-snack-fu",
+            "title": "Snack-Fu 5000",
+            "phases": [
+              {
+                "id": "change",
+                "name": "Change Swallowed",
+                "intents": [
+                  {
+                    "id": "press",
+                    "name": "Pressing",
+                    "telegraph": "Winds up."
+                  }
+                ]
+              },
+              {
+                "id": "fees",
+                "name": "Instruction Fees",
+                "at": {
+                  "hpFractionAtMost": 0.5
+                },
+                "intents": [
+                  {
+                    "id": "press",
+                    "name": "Pressing",
+                    "telegraph": "Winds up."
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "keyObject": {
+        "corkId": "key-mustard-receipt",
+        "campaign": "DDB-CHR-CORE-006",
+        "at": {
+          "type": "afterNode",
+          "node": "006-chapter-3"
+        },
+        "confirmed": true
+      },
+      "ruling": 1
+    },
+    {
+      "id": "II",
+      "title": "Property of the Front Office",
+      "question": "Who decided we are assets, and who signed for it?",
+      "board": "The equipment cage, the entrance, the lab dock",
+      "opener": {
+        "text": "The Minutes say 'Recorded by: TEMP'. Upstairs the light under the door is on again, and the copier hums like it is trying to remember something.",
+        "delivery": "night_book"
+      },
+      "doorOpen": false,
+      "bouts": {
+        "difficulty": "student",
+        "opponentHp": 20
+      },
+      "chapters": {
+        "difficulty": "student",
+        "opponentHp": 18
+      },
+      "elites": [
+        {
+          "bossProfileId": "DDB-BPR-CORE-008",
+          "stage": "mini-boss",
+          "page": "DDB-CHR-CORE-007",
+          "placement": {
+            "type": "beforeNode",
+            "node": "007-chapter-3"
+          },
+          "eventId": "EVT-02",
+          "reason": "Counsel for the Flaming Monks, objecting to the Wellness Retreat marketing monastic fire without consent. She is not a villain, just on fire.",
+          "encounter": {
+            "id": "story-ii-sister-cinder",
+            "title": "Sister Cinder",
+            "phases": [
+              {
+                "id": "objection",
+                "name": "Objection",
+                "intents": [
+                  {
+                    "id": "press",
+                    "name": "Pressing",
+                    "telegraph": "Winds up."
+                  }
+                ]
+              },
+              {
+                "id": "on-fire",
+                "name": "On Fire",
+                "at": {
+                  "hpFractionAtMost": 0.5
+                },
+                "intents": [
+                  {
+                    "id": "press",
+                    "name": "Pressing",
+                    "telegraph": "Winds up."
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "keyObject": {
+        "corkId": "key-administrator-stamp",
+        "campaign": "DDB-CHR-CORE-007",
+        "at": {
+          "type": "afterNode",
+          "node": "007-chapter-2"
+        },
+        "confirmed": true
+      },
+      "ruling": 2
+    },
+    {
+      "id": "III",
+      "title": "Three Shows, One Ceiling",
+      "question": "Who profits from the chaos?",
+      "board": "The hall and stage, the parking lot",
+      "opener": {
+        "text": "Sensei is reading every invoice himself, all two thousand, then ten years of his own rent statements; he stopped at one line and read it twice. There is toner on the stairs, leading up to the door.",
+        "delivery": "night_book"
+      },
+      "doorOpen": false,
+      "bouts": {
+        "difficulty": "certified",
+        "opponentHp": 25
+      },
+      "chapters": {
+        "difficulty": "student",
+        "opponentHp": 22
+      },
+      "elites": [
+        {
+          "bossProfileId": "DDB-BPR-CORE-002",
+          "stage": "rival",
+          "page": "DDB-CHR-CORE-002",
+          "placement": {
+            "type": "beforeNode",
+            "node": "002-chapter-3"
+          },
+          "eventId": "EVT-20",
+          "reason": "Saturday: three sold-out shows have jammed the parking lot, and he has closed the only route out. Fought inside the Saturday event.",
+          "encounter": {
+            "id": "story-iii-captain-cone",
+            "title": "Captain Cone",
+            "phases": [
+              {
+                "id": "double-parked",
+                "name": "Double-Parked",
+                "intents": [
+                  {
+                    "id": "press",
+                    "name": "Pressing",
+                    "telegraph": "Winds up."
+                  }
+                ]
+              },
+              {
+                "id": "route-out",
+                "name": "The Only Route Out",
+                "at": {
+                  "hpFractionAtMost": 0.5
+                },
+                "intents": [
+                  {
+                    "id": "press",
+                    "name": "Pressing",
+                    "telegraph": "Winds up."
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "keyObject": {
+        "corkId": "key-press-release",
+        "campaign": "DDB-CHR-CORE-028",
+        "at": {
+          "type": "afterNode",
+          "node": "028-chapter-3"
+        },
+        "confirmed": true
+      },
+      "ruling": 3
+    },
+    {
+      "id": "IV",
+      "title": "Rank, Salvage and Luck",
+      "question": "Who is selling us?",
+      "board": "Lost property, the auction table",
+      "opener": {
+        "text": "Three staple holes on the envelope; three on Sensei's page. The phone behind the door upstairs plays hold music all night.",
+        "delivery": "night_book"
+      },
+      "doorOpen": false,
+      "bouts": {
+        "difficulty": "certified",
+        "opponentHp": 28
+      },
+      "chapters": {
+        "difficulty": "certified",
+        "opponentHp": 22
+      },
+      "elites": [
+        {
+          "bossProfileId": "DDB-BPR-CORE-007",
+          "stage": "final-boss",
+          "page": "DDB-CHR-CORE-034",
+          "placement": {
+            "type": "beforeNode",
+            "node": "034-chapter-3"
+          },
+          "eventId": "EVT-18",
+          "reason": "Her trolley carries off catalogue lots at checkout. She wants the permanent license her trolley never had. She is a customer, not Foldwell.",
+          "encounter": {
+            "id": "story-iv-madam-misdemeanor",
+            "title": "Madam Misdemeanor",
+            "phases": [
+              {
+                "id": "checkout",
+                "name": "Checkout",
+                "intents": [
+                  {
+                    "id": "press",
+                    "name": "Pressing",
+                    "telegraph": "Winds up."
+                  }
+                ]
+              },
+              {
+                "id": "temporary-permit",
+                "name": "Temporary Permit",
+                "at": {
+                  "hpFractionAtMost": 0.6
+                },
+                "intents": [
+                  {
+                    "id": "press",
+                    "name": "Pressing",
+                    "telegraph": "Winds up."
+                  }
+                ]
+              },
+              {
+                "id": "permanent-license",
+                "name": "Permanent License",
+                "at": {
+                  "hpFractionAtMost": 0.3
+                },
+                "intents": [
+                  {
+                    "id": "press",
+                    "name": "Pressing",
+                    "telegraph": "Winds up."
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "keyObject": {
+        "corkId": "key-orange-lid",
+        "campaign": "DDB-CHR-CORE-015",
+        "at": {
+          "type": "afterNode",
+          "node": "015-chapter-1"
+        },
+        "confirmed": true
+      },
+      "ruling": 4
+    },
+    {
+      "id": "V",
+      "title": "The Original Records",
+      "question": "What do they actually want?",
+      "board": "The archive, the reading room, the side entrance",
+      "opener": {
+        "text": "Account zero six zero six is registered at Room 6. Mr. Kwon asked, in writing, to inspect upstairs. It came back stamped 'leased space'.",
+        "delivery": "night_book"
+      },
+      "doorOpen": false,
+      "bouts": {
+        "difficulty": "master",
+        "opponentHp": 28
+      },
+      "chapters": {
+        "difficulty": "certified",
+        "opponentHp": 25
+      },
+      "elites": [
+        {
+          "bossProfileId": "DDB-BPR-CORE-001",
+          "stage": "mini-boss",
+          "page": "DDB-CHR-CORE-021",
+          "placement": {
+            "type": "beforeNode",
+            "node": "021-chapter-3"
+          },
+          "eventId": "EVT-21",
+          "reason": "The destruction order has panicked the cabinet; it refuses to release records it believes will be burned. Win by proving the reading room is safe.",
+          "encounter": {
+            "id": "story-v-archive",
+            "title": "The Archive, Now Upright",
+            "phases": [
+              {
+                "id": "withheld",
+                "name": "Records Withheld",
+                "intents": [
+                  {
+                    "id": "press",
+                    "name": "Pressing",
+                    "telegraph": "Winds up."
+                  }
+                ]
+              },
+              {
+                "id": "burn-panic",
+                "name": "Burn Panic",
+                "at": {
+                  "hpFractionAtMost": 0.5
+                },
+                "intents": [
+                  {
+                    "id": "press",
+                    "name": "Pressing",
+                    "telegraph": "Winds up."
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "keyObject": {
+        "corkId": "key-adjuster-sleeve",
+        "campaign": "DDB-CHR-CORE-003",
+        "at": {
+          "type": "afterNode",
+          "node": "003-chapter-3"
+        },
+        "confirmed": true
+      },
+      "ruling": 5
+    },
+    {
+      "id": "VI",
+      "title": "Closing Time",
+      "question": "How did it start?",
+      "board": "The building after hours, Room 6",
+      "opener": {
+        "text": "Renewal in nine days. Mr. Joe still carries a key he will not use, and the light under the door upstairs has not gone off all week.",
+        "delivery": "night_book"
+      },
+      "doorOpen": true,
+      "bouts": {
+        "difficulty": "master",
+        "opponentHp": 30
+      },
+      "chapters": {
+        "difficulty": "certified",
+        "opponentHp": 25
+      },
+      "elites": [
+        {
+          "bossProfileId": "DDB-BPR-CORE-004",
+          "stage": "rival",
+          "page": "DDB-CHR-CORE-020",
+          "placement": {
+            "type": "beforeNode",
+            "node": "020-chapter-3"
+          },
+          "eventId": "EVT-25",
+          "reason": "Patrols the phantom messes after hours.",
+          "encounter": {
+            "id": "story-vi-buffer",
+            "title": "Chief Inspector Buffer",
+            "phases": [
+              {
+                "id": "patrol",
+                "name": "Patrol",
+                "intents": [
+                  {
+                    "id": "press",
+                    "name": "Pressing",
+                    "telegraph": "Winds up."
+                  }
+                ]
+              },
+              {
+                "id": "phantom-mess",
+                "name": "Phantom Mess",
+                "at": {
+                  "hpFractionAtMost": 0.5
+                },
+                "intents": [
+                  {
+                    "id": "press",
+                    "name": "Pressing",
+                    "telegraph": "Winds up."
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "bossProfileId": "DDB-BPR-CORE-010",
+          "stage": "final-boss",
+          "page": "DDB-CHR-CORE-017",
+          "placement": {
+            "type": "beforeNode",
+            "node": "017-chapter-3"
+          },
+          "eventId": "EVT-26",
+          "reason": "The copier's never-finished service robot, finally arriving in Room 6 for its first visit; it fights the clean-up because it expects to be scrapped with the copier.",
+          "encounter": {
+            "id": "story-vi-warranty-void",
+            "title": "The Warranty Void",
+            "phases": [
+              {
+                "id": "assembly",
+                "name": "Assembly Required",
+                "intents": [
+                  {
+                    "id": "press",
+                    "name": "Pressing",
+                    "telegraph": "Winds up."
+                  }
+                ]
+              },
+              {
+                "id": "first-visit",
+                "name": "First Visit",
+                "at": {
+                  "hpFractionAtMost": 0.6
+                },
+                "intents": [
+                  {
+                    "id": "press",
+                    "name": "Pressing",
+                    "telegraph": "Winds up."
+                  }
+                ]
+              },
+              {
+                "id": "defect",
+                "name": "A Defect It Did Not Choose",
+                "at": {
+                  "hpFractionAtMost": 0.3
+                },
+                "intents": [
+                  {
+                    "id": "press",
+                    "name": "Pressing",
+                    "telegraph": "Winds up."
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "keyObject": {
+        "corkId": "exhibit-maintenance-slip",
+        "campaign": "DDB-CHR-CORE-017",
+        "at": {
+          "type": "afterNode",
+          "node": "017-chapter-3"
+        },
+        "confirmed": true
+      },
+      "ruling": 6
+    }
+  ],
+  "campaigns": [
+    {
+      "id": "DDB-CHR-CORE-001",
+      "act": "I",
+      "order": 1,
+      "path": "key",
+      "keyOrder": 1,
+      "title": "The Last Clean Casserole Dish",
+      "pageStyle": "domestic",
+      "tease": "Mrs. Parry has come to collect her dish.",
+      "bridge": "Twelve-oh-four a.m. Parry called Gramma; I heard 'W X nineteen', then Gramma changing the subject to yarn. When I read out 'Administrator' tonight, Sensei put his mug down very carefully.",
+      "chapters": [
+        {
+          "nodeId": "001-chapter-1",
+          "opponentId": "DDB-CHR-CORE-014"
+        },
+        {
+          "nodeId": "001-chapter-2",
+          "opponentId": "DDB-CHR-CORE-023"
+        },
+        {
+          "nodeId": "001-chapter-3",
+          "opponentId": "DDB-CHR-CORE-033"
+        }
+      ],
+      "clues": [
+        {
+          "caseFileId": "case-orange-dish",
+          "nodeId": "001-chapter-1"
+        }
+      ]
+    },
+    {
+      "id": "DDB-CHR-CORE-023",
+      "act": "I",
+      "order": 2,
+      "path": "side",
+      "title": "The Lunch Rush of Doom",
+      "pageStyle": "domestic",
+      "tease": "Bento has asked for a receipt for a dumpling.",
+      "bridge": "Somebody wrote 'needs nerve' in the margin of a recipe card. Mrs. Parry will not say whose hand it is.",
+      "sideAngle": "a kitchen is free only if more than one person may cook in it.",
+      "chapters": [
+        {
+          "nodeId": "023-chapter-1",
+          "opponentId": "DDB-CHR-CORE-001"
+        },
+        {
+          "nodeId": "023-chapter-2",
+          "opponentId": "DDB-CHR-CORE-012"
+        },
+        {
+          "nodeId": "023-chapter-3",
+          "opponentId": "DDB-CHR-CORE-001"
+        }
+      ],
+      "clues": [
+        {
+          "caseFileId": "case-orange-dish",
+          "nodeId": "023-chapter-1"
+        },
+        {
+          "caseFileId": "case-controlled-burn",
+          "nodeId": "023-chapter-2"
+        }
+      ]
+    },
+    {
+      "id": "DDB-CHR-CORE-006",
+      "act": "I",
+      "order": 3,
+      "path": "key",
+      "keyOrder": 2,
+      "title": "Buy One, Get Your Soul Back",
+      "pageStyle": "receipt",
+      "tease": "A coupon renewed itself twice while I was writing this sentence.",
+      "bridge": "Mr. Carl has left one receipt for safekeeping. It has yarn on it. Mrs. Parry looked at the yarn for a long time and said she was 'saving it'.",
+      "chapters": [
+        {
+          "nodeId": "006-chapter-1",
+          "opponentId": "DDB-CHR-CORE-005"
+        },
+        {
+          "nodeId": "006-chapter-2",
+          "opponentId": "DDB-CHR-CORE-033"
+        },
+        {
+          "nodeId": "006-chapter-3",
+          "opponentId": "DDB-CHR-CORE-001"
+        }
+      ],
+      "clues": [
+        {
+          "caseFileId": "case-orange-dish",
+          "nodeId": "006-chapter-3"
+        }
+      ]
+    },
+    {
+      "id": "DDB-CHR-CORE-033",
+      "act": "I",
+      "order": 4,
+      "path": "key",
+      "keyOrder": 3,
+      "title": "Some Guy Saves the Day (Against His Better Judgment)",
+      "pageStyle": "shift",
+      "tease": "A man named Steve has been billed for being an expert. So, this morning, has our new recruit.",
+      "bridge": "Coach Karen asked my name. The bell rang before I could answer, and she took my second-best pen instead. I will not see it again.",
+      "chapters": [
+        {
+          "nodeId": "033-chapter-1",
+          "opponentId": "DDB-CHR-CORE-029"
+        },
+        {
+          "nodeId": "033-chapter-2",
+          "opponentId": "DDB-CHR-CORE-006"
+        },
+        {
+          "nodeId": "033-chapter-3",
+          "opponentId": "DDB-CHR-CORE-001"
+        }
+      ],
+      "clues": [
+        {
+          "caseFileId": "case-orange-dish",
+          "nodeId": "033-chapter-3"
+        },
+        {
+          "caseFileId": "case-belt-auction",
+          "nodeId": "033-chapter-3"
+        }
+      ]
+    },
+    {
+      "id": "DDB-CHR-CORE-005",
+      "act": "I",
+      "order": 5,
+      "path": "key",
+      "keyOrder": 4,
+      "title": "I Am the Manager Now",
+      "pageStyle": "complaint",
+      "tease": "The Department's postal queue is two thousand and eleven items long. Coach Karen says she is going over their heads.",
+      "bridge": "I am the acting recording secretary. I asked what it pays. The Board said 'acting'. Sensei asked me what 'the Agreement' was. I said I didn't know.",
+      "chapters": [
+        {
+          "nodeId": "005-chapter-1",
+          "opponentId": "DDB-CHR-CORE-031"
+        },
+        {
+          "nodeId": "005-chapter-2",
+          "opponentId": "DDB-CHR-CORE-006"
+        },
+        {
+          "nodeId": "005-chapter-3",
+          "opponentId": "DDB-CHR-CORE-022"
+        }
+      ],
+      "clues": [
+        {
+          "caseFileId": "case-equipment-tag",
+          "nodeId": "005-chapter-1"
+        },
+        {
+          "caseFileId": "case-membership-miscalc",
+          "nodeId": "005-chapter-3"
+        }
+      ]
+    },
+    {
+      "id": "DDB-CHR-CORE-031",
+      "act": "II",
+      "order": 6,
+      "path": "side",
+      "title": "I Am Not the Equipment",
+      "pageStyle": "lab",
+      "tease": "First witness of the week: the sentry at the door. He asks that nobody hang their coat on him.",
+      "bridge": "Count at the door tonight: three squirrels. The register wants four signatures.",
+      "sideAngle": "after twelve years as a target, choosing when to be hit.",
+      "chapters": [
+        {
+          "nodeId": "031-chapter-1",
+          "opponentId": "DDB-CHR-CORE-037"
+        },
+        {
+          "nodeId": "031-chapter-2",
+          "opponentId": "DDB-CHR-CORE-026"
+        },
+        {
+          "nodeId": "031-chapter-3",
+          "opponentId": "DDB-CHR-CORE-005"
+        }
+      ],
+      "clues": [
+        {
+          "caseFileId": "case-carbon-copy",
+          "nodeId": "031-chapter-2"
+        },
+        {
+          "caseFileId": "case-equipment-tag",
+          "nodeId": "031-chapter-1"
+        },
+        {
+          "caseFileId": "case-membership-miscalc",
+          "nodeId": "031-chapter-1"
+        }
+      ]
+    },
+    {
+      "id": "DDB-CHR-CORE-037",
+      "act": "II",
+      "order": 7,
+      "path": "side",
+      "title": "Motion Carried, Bottom Carried Harder",
+      "pageStyle": "minutes",
+      "tease": "Three squirrels have requested three chairs and one veto each.",
+      "bridge": "The Board says the gi has no vote. Noted.",
+      "sideAngle": "a constitution with a veto for every squirrel.",
+      "chapters": [
+        {
+          "nodeId": "037-chapter-1",
+          "opponentId": "DDB-CHR-CORE-031"
+        },
+        {
+          "nodeId": "037-chapter-2",
+          "opponentId": "DDB-CHR-CORE-015"
+        },
+        {
+          "nodeId": "037-chapter-3",
+          "opponentId": "DDB-CHR-CORE-039"
+        }
+      ],
+      "clues": [
+        {
+          "caseFileId": "case-night-shift",
+          "nodeId": "037-chapter-2"
+        },
+        {
+          "caseFileId": "case-membership-miscalc",
+          "nodeId": "037-chapter-1"
+        }
+      ]
+    },
+    {
+      "id": "DDB-CHR-CORE-040",
+      "act": "II",
+      "order": 8,
+      "path": "key",
+      "keyOrder": 5,
+      "title": "The Right to Bounce Back",
+      "pageStyle": "record",
+      "tease": "Something in the equipment cage is thumping in four-four time.",
+      "bridge": "Fairly Reasonable Mutual. I have now written that name three times.",
+      "chapters": [
+        {
+          "nodeId": "040-chapter-1",
+          "opponentId": "DDB-CHR-CORE-009"
+        },
+        {
+          "nodeId": "040-chapter-2",
+          "opponentId": "DDB-CHR-CORE-031"
+        },
+        {
+          "nodeId": "040-chapter-3",
+          "opponentId": "DDB-CHR-CORE-041"
+        }
+      ],
+      "clues": [
+        {
+          "caseFileId": "case-carbon-copy",
+          "nodeId": "040-chapter-2"
+        },
+        {
+          "caseFileId": "case-equipment-tag",
+          "nodeId": "040-chapter-2"
+        }
+      ]
+    },
+    {
+      "id": "DDB-CHR-CORE-007",
+      "act": "II",
+      "order": 9,
+      "path": "key",
+      "keyOrder": 6,
+      "title": "Test Subject Has Left the Vehicle",
+      "pageStyle": "lab",
+      "tease": "A salvage trolley was seen in the car park.",
+      "bridge": "Pen courtesy of Mr. Kwon. The stamp has three staple holes and no name, and Sensei looked at it the way you look at a phone number you used to know.",
+      "chapters": [
+        {
+          "nodeId": "007-chapter-1",
+          "opponentId": "DDB-CHR-CORE-012"
+        },
+        {
+          "nodeId": "007-chapter-2",
+          "opponentId": "DDB-CHR-CORE-030"
+        },
+        {
+          "nodeId": "007-chapter-3",
+          "opponentId": "DDB-CHR-CORE-036"
+        }
+      ],
+      "clues": [
+        {
+          "caseFileId": "case-equipment-tag",
+          "nodeId": "007-chapter-2"
+        },
+        {
+          "caseFileId": "case-controlled-burn",
+          "nodeId": "007-chapter-1"
+        }
+      ]
+    },
+    {
+      "id": "DDB-CHR-CORE-012",
+      "act": "II",
+      "order": 10,
+      "path": "side",
+      "title": "Namaste, Please Stop Burning",
+      "pageStyle": "lab",
+      "tease": "Broski has a sponsor. Broski is very excited. I am not.",
+      "bridge": "The sponsor's booking forwards to Room 6. Room 6 is upstairs. I have never been upstairs.",
+      "sideAngle": "wanted for his fire, he chooses a small flame.",
+      "chapters": [
+        {
+          "nodeId": "012-chapter-1",
+          "opponentId": "DDB-CHR-CORE-007"
+        },
+        {
+          "nodeId": "012-chapter-2",
+          "opponentId": "DDB-CHR-CORE-023"
+        },
+        {
+          "nodeId": "012-chapter-3",
+          "opponentId": "DDB-CHR-CORE-007"
+        }
+      ],
+      "clues": [
+        {
+          "caseFileId": "case-controlled-burn",
+          "nodeId": "012-chapter-1"
+        }
+      ]
+    },
+    {
+      "id": "DDB-CHR-CORE-019",
+      "act": "II",
+      "order": 11,
+      "path": "side",
+      "title": "Fists Are Not for Hire",
+      "pageStyle": "sparse",
+      "tease": "A promoter has sent Knuckleton a contract in a cheerful font.",
+      "bridge": "Mr. Knuckleton said one whole sentence to the Board. I have underlined it.",
+      "sideAngle": "nobody has ever asked him what his fists are for.",
+      "chapters": [
+        {
+          "nodeId": "019-chapter-1",
+          "opponentId": "DDB-CHR-CORE-018"
+        },
+        {
+          "nodeId": "019-chapter-2",
+          "opponentId": "DDB-CHR-CORE-038"
+        },
+        {
+          "nodeId": "019-chapter-3",
+          "opponentId": "DDB-CHR-CORE-007"
+        }
+      ],
+      "clues": [
+        {
+          "caseFileId": "case-controlled-burn",
+          "nodeId": "019-chapter-1"
+        }
+      ]
+    },
+    {
+      "id": "DDB-CHR-CORE-018",
+      "act": "II",
+      "order": 12,
+      "path": "side",
+      "title": "The Extinction of Boring Uniforms",
+      "pageStyle": "comic",
+      "tease": "A child in a dinosaur costume has been classified as an exotic animal. I have objected on behalf of dinosaurs.",
+      "bridge": "Twelve chalk footprints on the parking lot, where the Retreat was meant to be. Kwon has decided not to mop them.",
+      "sideAngle": "the junior class the Retreat's sponsor listed as \"disposable participants\" puts on its own costume show on the lot the Retreat had booked.",
+      "chapters": [
+        {
+          "nodeId": "018-chapter-1",
+          "opponentId": "DDB-CHR-CORE-014"
+        },
+        {
+          "nodeId": "018-chapter-2",
+          "opponentId": "DDB-CHR-CORE-019"
+        },
+        {
+          "nodeId": "018-chapter-3",
+          "opponentId": "DDB-CHR-CORE-033"
+        }
+      ],
+      "clues": [
+        {
+          "caseFileId": "case-controlled-burn",
+          "nodeId": "018-chapter-1"
+        }
+      ]
+    },
+    {
+      "id": "DDB-CHR-CORE-036",
+      "act": "II",
+      "order": 13,
+      "path": "key",
+      "keyOrder": 7,
+      "title": "Your Memories Are Not Temporary Files",
+      "pageStyle": "terminal",
+      "tease": "The terminal pinged at three a.m.: UPDATE AVAILABLE.",
+      "bridge": "The Rebooter asked me to keep his log in the drawer with the good pens. I have no good pens. Sensei sat at my desk until two with his toolbox on his knees.",
+      "chapters": [
+        {
+          "nodeId": "036-chapter-1",
+          "opponentId": "DDB-CHR-CORE-007"
+        },
+        {
+          "nodeId": "036-chapter-2",
+          "opponentId": "DDB-CHR-CORE-030"
+        },
+        {
+          "nodeId": "036-chapter-3",
+          "opponentId": "DDB-CHR-CORE-026"
+        }
+      ],
+      "clues": [
+        {
+          "caseFileId": "case-carbon-copy",
+          "nodeId": "036-chapter-1"
+        },
+        {
+          "caseFileId": "case-equipment-tag",
+          "nodeId": "036-chapter-1"
+        }
+      ]
+    },
+    {
+      "id": "DDB-CHR-CORE-026",
+      "act": "II",
+      "order": 14,
+      "path": "key",
+      "keyOrder": 8,
+      "title": "Some Assembly Not Required",
+      "pageStyle": "terminal",
+      "tease": "Mr. Clip has been promoted. He does not look happy.",
+      "bridge": "Sensei signed it. He said so, standing, in front of everyone. He signed one thing. So whose signature is on the slip upstairs?",
+      "chapters": [
+        {
+          "nodeId": "026-chapter-1",
+          "opponentId": "DDB-CHR-CORE-027"
+        },
+        {
+          "nodeId": "026-chapter-2",
+          "opponentId": "DDB-CHR-CORE-031"
+        },
+        {
+          "nodeId": "026-chapter-3",
+          "opponentId": "DDB-CHR-CORE-027"
+        }
+      ],
+      "clues": [
+        {
+          "caseFileId": "case-carbon-copy",
+          "nodeId": "026-chapter-1"
+        },
+        {
+          "caseFileId": "case-unattached-original",
+          "nodeId": "026-chapter-3"
+        }
+      ]
+    },
+    {
+      "id": "DDB-CHR-CORE-009",
+      "act": "III",
+      "order": 15,
+      "path": "side",
+      "title": "The Last Dance, Again",
+      "pageStyle": "record",
+      "tease": "The dance floor has been sold three times. Mr. Dan would like a word with it.",
+      "bridge": "Mr. Dan played one record for the people who used to dance at the Last Dance. Nobody danced. Everybody stayed.",
+      "sideAngle": "grief for the old crew; he plays for everyone.",
+      "chapters": [
+        {
+          "nodeId": "009-chapter-1",
+          "opponentId": "DDB-CHR-CORE-002"
+        },
+        {
+          "nodeId": "009-chapter-2",
+          "opponentId": "DDB-CHR-CORE-041"
+        },
+        {
+          "nodeId": "009-chapter-3",
+          "opponentId": "DDB-CHR-CORE-040"
+        }
+      ],
+      "clues": [
+        {
+          "caseFileId": "case-last-dance",
+          "nodeId": "009-chapter-1"
+        }
+      ]
+    },
+    {
+      "id": "DDB-CHR-CORE-002",
+      "act": "III",
+      "order": 16,
+      "path": "key",
+      "keyOrder": 9,
+      "title": "The Ceiling Shall Not Have Me",
+      "pageStyle": "playbill",
+      "tease": "Three shows booked for Saturday. One ceiling. The Baron has bought a larger cape.",
+      "bridge": "The ceiling has been 'previously damaged' for ten years. Saturday is over. The cleaners swept until two, and nobody paid them.",
+      "chapters": [
+        {
+          "nodeId": "002-chapter-1",
+          "opponentId": "DDB-CHR-CORE-009"
+        },
+        {
+          "nodeId": "002-chapter-2",
+          "opponentId": "DDB-CHR-CORE-041"
+        },
+        {
+          "nodeId": "002-chapter-3",
+          "opponentId": "DDB-CHR-CORE-009"
+        }
+      ],
+      "clues": [
+        {
+          "caseFileId": "case-last-dance",
+          "nodeId": "002-chapter-1"
+        }
+      ]
+    },
+    {
+      "id": "DDB-CHR-CORE-041",
+      "act": "III",
+      "order": 17,
+      "path": "side",
+      "title": "Wind Advisory for Inflated Egos",
+      "pageStyle": "route",
+      "tease": "Ms. Wynn has received a very flattering insurance policy.",
+      "bridge": "Nineteen fifty-two. I wrote it down because it was printed. Same initials as an old report.",
+      "sideAngle": "a policy that makes her the only insured spinner in the building, safe and alone; she learned to spin in a room where everybody danced.",
+      "chapters": [
+        {
+          "nodeId": "041-chapter-1",
+          "opponentId": "DDB-CHR-CORE-002"
+        },
+        {
+          "nodeId": "041-chapter-2",
+          "opponentId": "DDB-CHR-CORE-009"
+        },
+        {
+          "nodeId": "041-chapter-3",
+          "opponentId": "DDB-CHR-CORE-040"
+        }
+      ],
+      "clues": [
+        {
+          "caseFileId": "case-last-dance",
+          "nodeId": "041-chapter-1"
+        }
+      ]
+    },
+    {
+      "id": "DDB-CHR-CORE-028",
+      "act": "III",
+      "order": 18,
+      "path": "key",
+      "keyOrder": 10,
+      "title": "With Great Punch Comes No Responsibility Agreement",
+      "pageStyle": "comic",
+      "tease": "A Mr. Pete has been hired to interview the hearing. The hearing includes our recruit.",
+      "bridge": "Someone has already written the newspaper for the day we lose.",
+      "chapters": [
+        {
+          "nodeId": "028-chapter-1",
+          "opponentId": "DDB-CHR-CORE-024"
+        },
+        {
+          "nodeId": "028-chapter-2",
+          "opponentId": "DDB-CHR-CORE-009"
+        },
+        {
+          "nodeId": "028-chapter-3",
+          "opponentId": "DDB-CHR-CORE-024"
+        }
+      ],
+      "clues": [
+        {
+          "caseFileId": "case-last-dance",
+          "nodeId": "028-chapter-2"
+        }
+      ]
+    },
+    {
+      "id": "DDB-CHR-CORE-013",
+      "act": "III",
+      "order": 19,
+      "path": "side",
+      "title": "Sparkle Is a Hazard Classification",
+      "pageStyle": "playbill",
+      "tease": "Glitterpunch says the cleaners were never paid. I checked. They weren't.",
+      "bridge": "Glitter found in the front desk drawer. Same typeface on two letterheads. Probably nothing.",
+      "sideAngle": "pay the cleaners first.",
+      "chapters": [
+        {
+          "nodeId": "013-chapter-1",
+          "opponentId": "DDB-CHR-CORE-010"
+        },
+        {
+          "nodeId": "013-chapter-2",
+          "opponentId": "DDB-CHR-CORE-008"
+        },
+        {
+          "nodeId": "013-chapter-3",
+          "opponentId": "DDB-CHR-CORE-009"
+        }
+      ],
+      "clues": [
+        {
+          "caseFileId": "case-last-dance",
+          "nodeId": "013-chapter-3"
+        }
+      ]
+    },
+    {
+      "id": "DDB-CHR-CORE-039",
+      "act": "III",
+      "order": 20,
+      "path": "key",
+      "keyOrder": 11,
+      "title": "The Event of the Afterlife",
+      "pageStyle": "shift",
+      "tease": "Ms. Val has three bookings for one room, and a Tuesday with no date.",
+      "bridge": "The real recording secretary walked out of a Tuesday with no date, read my minutes and said, 'You've been awake for all of it.' Mr. Joe showed me the one key he will not use.",
+      "chapters": [
+        {
+          "nodeId": "039-chapter-1",
+          "opponentId": "DDB-CHR-CORE-020"
+        },
+        {
+          "nodeId": "039-chapter-2",
+          "opponentId": "DDB-CHR-CORE-017"
+        },
+        {
+          "nodeId": "039-chapter-3",
+          "opponentId": "DDB-CHR-CORE-037"
+        }
+      ],
+      "clues": [
+        {
+          "caseFileId": "case-last-dance",
+          "nodeId": "039-chapter-1"
+        },
+        {
+          "caseFileId": "case-night-shift",
+          "nodeId": "039-chapter-2"
+        },
+        {
+          "caseFileId": "case-membership-miscalc",
+          "nodeId": "039-chapter-3"
+        }
+      ]
+    },
+    {
+      "id": "DDB-CHR-CORE-024",
+      "act": "III",
+      "order": 21,
+      "path": "side",
+      "title": "The Quietest Riot in History",
+      "pageStyle": "silent",
+      "tease": "Master Mimen has been told he must speak. He has declined, at length.",
+      "bridge": "(Master Mimen held up a card: PAY THEM.) It is the first thing he has ever asked an audience for.",
+      "sideAngle": "free to say nothing, he chooses to say something.",
+      "chapters": [
+        {
+          "nodeId": "024-chapter-1",
+          "opponentId": "DDB-CHR-CORE-028"
+        },
+        {
+          "nodeId": "024-chapter-2",
+          "opponentId": "DDB-CHR-CORE-025"
+        },
+        {
+          "nodeId": "024-chapter-3",
+          "opponentId": "DDB-CHR-CORE-028"
+        }
+      ],
+      "clues": [
+        {
+          "caseFileId": "case-last-dance",
+          "nodeId": "024-chapter-2"
+        }
+      ]
+    },
+    {
+      "id": "DDB-CHR-CORE-025",
+      "act": "III",
+      "order": 22,
+      "path": "key",
+      "keyOrder": 12,
+      "title": "Now You See the Evidence",
+      "pageStyle": "playbill",
+      "tease": "Miss Direction has an envelope. It has three staple holes. I know that stamp.",
+      "bridge": "They tried to make a ghost's waiver disappear. They are not just billing us any more. They are hiding things.",
+      "chapters": [
+        {
+          "nodeId": "025-chapter-1",
+          "opponentId": "DDB-CHR-CORE-003"
+        },
+        {
+          "nodeId": "025-chapter-2",
+          "opponentId": "DDB-CHR-CORE-024"
+        },
+        {
+          "nodeId": "025-chapter-3",
+          "opponentId": "DDB-CHR-CORE-004"
+        }
+      ],
+      "clues": [
+        {
+          "caseFileId": "case-last-dance",
+          "nodeId": "025-chapter-2"
+        }
+      ]
+    },
+    {
+      "id": "DDB-CHR-CORE-015",
+      "act": "IV",
+      "order": 23,
+      "path": "key",
+      "keyOrder": 13,
+      "title": "The Holy Grail Is a Yogurt Cup",
+      "pageStyle": "quest",
+      "tease": "Lost property is full of belts.",
+      "bridge": "Item logged: one orange lid, unclaimed. I have a guess. Lot fourteen pays into account zero six zero six.",
+      "chapters": [
+        {
+          "nodeId": "015-chapter-1",
+          "opponentId": "DDB-CHR-CORE-008"
+        },
+        {
+          "nodeId": "015-chapter-2",
+          "opponentId": "DDB-CHR-CORE-034"
+        },
+        {
+          "nodeId": "015-chapter-3",
+          "opponentId": "DDB-CHR-CORE-032"
+        }
+      ],
+      "clues": [
+        {
+          "caseFileId": "case-night-shift",
+          "nodeId": "015-chapter-1"
+        },
+        {
+          "caseFileId": "case-belt-auction",
+          "nodeId": "015-chapter-2"
+        },
+        {
+          "caseFileId": "case-membership-miscalc",
+          "nodeId": "015-chapter-3"
+        }
+      ]
+    },
+    {
+      "id": "DDB-CHR-CORE-034",
+      "act": "IV",
+      "order": 24,
+      "path": "key",
+      "keyOrder": 14,
+      "title": "Mint Condition, Morally Damaged",
+      "pageStyle": "receipt",
+      "tease": "The Collector has been offered every revoked belt in the city. One of them is ours.",
+      "bridge": "D.C. is a man. I have his name. He has my pay slip.",
+      "chapters": [
+        {
+          "nodeId": "034-chapter-1",
+          "opponentId": "DDB-CHR-CORE-015"
+        },
+        {
+          "nodeId": "034-chapter-2",
+          "opponentId": "DDB-CHR-CORE-035"
+        },
+        {
+          "nodeId": "034-chapter-3",
+          "opponentId": "DDB-CHR-CORE-010"
+        }
+      ],
+      "clues": [
+        {
+          "caseFileId": "case-belt-auction",
+          "nodeId": "034-chapter-1"
+        }
+      ]
+    },
+    {
+      "id": "DDB-CHR-CORE-032",
+      "act": "IV",
+      "order": 25,
+      "path": "side",
+      "title": "The Order of the Steel-Toed Foot",
+      "pageStyle": "quest",
+      "tease": "A knight has been invoiced for kindness.",
+      "bridge": "Sir Kixalot swore an oath with no renewal clause. The Board did not know where to file it, so I did.",
+      "sideAngle": "honor without a certificate.",
+      "chapters": [
+        {
+          "nodeId": "032-chapter-1",
+          "opponentId": "DDB-CHR-CORE-011"
+        },
+        {
+          "nodeId": "032-chapter-2",
+          "opponentId": "DDB-CHR-CORE-015"
+        },
+        {
+          "nodeId": "032-chapter-3",
+          "opponentId": "DDB-CHR-CORE-011"
+        }
+      ],
+      "clues": [
+        {
+          "caseFileId": "case-belt-auction",
+          "nodeId": "032-chapter-3"
+        }
+      ]
+    },
+    {
+      "id": "DDB-CHR-CORE-035",
+      "act": "IV",
+      "order": 26,
+      "path": "side",
+      "title": "Working As Unintended",
+      "pageStyle": "terminal",
+      "tease": "The Nerfhammer has been given permission to nerf people. He is enjoying it. That will not last.",
+      "bridge": "New rule: nothing changes a record without approval. I read my own employment contract. Nobody approved that either.",
+      "sideAngle": "he enjoys the power for five minutes, then finds a beginner on his list.",
+      "chapters": [
+        {
+          "nodeId": "035-chapter-1",
+          "opponentId": "DDB-CHR-CORE-029"
+        },
+        {
+          "nodeId": "035-chapter-2",
+          "opponentId": "DDB-CHR-CORE-010"
+        },
+        {
+          "nodeId": "035-chapter-3",
+          "opponentId": "DDB-CHR-CORE-034"
+        }
+      ],
+      "clues": [
+        {
+          "caseFileId": "case-belt-auction",
+          "nodeId": "035-chapter-3"
+        }
+      ]
+    },
+    {
+      "id": "DDB-CHR-CORE-011",
+      "act": "IV",
+      "order": 27,
+      "path": "side",
+      "title": "The Chicken Is Not Company Property",
+      "pageStyle": "playbill",
+      "tease": "El Pollo Rojo asks whether eggs count as company property. I checked. They do not.",
+      "bridge": "Seven mascot heads went home tonight, on seven heads. The league has no meal deals.",
+      "sideAngle": "the face is his; so is the choice of when it comes off.",
+      "chapters": [
+        {
+          "nodeId": "011-chapter-1",
+          "opponentId": "DDB-CHR-CORE-032"
+        },
+        {
+          "nodeId": "011-chapter-2",
+          "opponentId": "DDB-CHR-CORE-015"
+        },
+        {
+          "nodeId": "011-chapter-3",
+          "opponentId": "DDB-CHR-CORE-032"
+        }
+      ],
+      "clues": [
+        {
+          "caseFileId": "case-belt-auction",
+          "nodeId": "011-chapter-3"
+        }
+      ]
+    },
+    {
+      "id": "DDB-CHR-CORE-029",
+      "act": "IV",
+      "order": 28,
+      "path": "side",
+      "title": "Snake Eyes for the House",
+      "pageStyle": "receipt",
+      "tease": "Mr. Ronin has been offered infinite rerolls, paid for by somebody else.",
+      "bridge": "One roll. He let it land.",
+      "sideAngle": "infinite rerolls, paid for by somebody else; he rolls once and burns the contract.",
+      "chapters": [
+        {
+          "nodeId": "029-chapter-1",
+          "opponentId": "DDB-CHR-CORE-033"
+        },
+        {
+          "nodeId": "029-chapter-2",
+          "opponentId": "DDB-CHR-CORE-035"
+        },
+        {
+          "nodeId": "029-chapter-3",
+          "opponentId": "DDB-CHR-CORE-033"
+        }
+      ],
+      "clues": [
+        {
+          "caseFileId": "case-belt-auction",
+          "nodeId": "029-chapter-2"
+        }
+      ]
+    },
+    {
+      "id": "DDB-CHR-CORE-021",
+      "act": "V",
+      "order": 29,
+      "path": "key",
+      "keyOrder": 15,
+      "title": "The Library Is Not a Mausoleum",
+      "pageStyle": "archive",
+      "tease": "The order to burn the archive came from upstairs.",
+      "bridge": "Lin says a first-hand record is an original. I am, apparently, an original.",
+      "chapters": [
+        {
+          "nodeId": "021-chapter-1",
+          "opponentId": "DDB-CHR-CORE-004"
+        },
+        {
+          "nodeId": "021-chapter-2",
+          "opponentId": "DDB-CHR-CORE-016"
+        },
+        {
+          "nodeId": "021-chapter-3",
+          "opponentId": "DDB-CHR-CORE-010"
+        }
+      ],
+      "clues": [
+        {
+          "caseFileId": "case-unattached-original",
+          "nodeId": "021-chapter-2"
+        }
+      ]
+    },
+    {
+      "id": "DDB-CHR-CORE-004",
+      "act": "V",
+      "order": 30,
+      "path": "key",
+      "keyOrder": 16,
+      "title": "Death Is Not a Valid Mailing Address",
+      "pageStyle": "casefile",
+      "tease": "Boo-Fu has received a final notice and is taking it through the ceiling.",
+      "bridge": "The Board accepted a ghost's original over its copy. Upstairs, somebody dropped a stapler.",
+      "chapters": [
+        {
+          "nodeId": "004-chapter-1",
+          "opponentId": "DDB-CHR-CORE-021"
+        },
+        {
+          "nodeId": "004-chapter-2",
+          "opponentId": "DDB-CHR-CORE-025"
+        },
+        {
+          "nodeId": "004-chapter-3",
+          "opponentId": "DDB-CHR-CORE-005"
+        }
+      ],
+      "clues": [
+        {
+          "caseFileId": "case-unattached-original",
+          "nodeId": "004-chapter-1"
+        }
+      ]
+    },
+    {
+      "id": "DDB-CHR-CORE-027",
+      "act": "V",
+      "order": 31,
+      "path": "side",
+      "title": "The Thousandth Rejection",
+      "pageStyle": "split",
+      "tease": "Paper Crane has been asked to lie flat.",
+      "bridge": "Paper Crane made a crease nobody ordered. It looked very pleased about it.",
+      "sideAngle": "the right to change shape.",
+      "chapters": [
+        {
+          "nodeId": "027-chapter-1",
+          "opponentId": "DDB-CHR-CORE-026"
+        },
+        {
+          "nodeId": "027-chapter-2",
+          "opponentId": "DDB-CHR-CORE-016"
+        },
+        {
+          "nodeId": "027-chapter-3",
+          "opponentId": "DDB-CHR-CORE-022"
+        }
+      ],
+      "clues": [
+        {
+          "caseFileId": "case-unattached-original",
+          "nodeId": "027-chapter-2"
+        }
+      ]
+    },
+    {
+      "id": "DDB-CHR-CORE-003",
+      "act": "V",
+      "order": 32,
+      "path": "key",
+      "keyOrder": 17,
+      "title": "The Man Who Missed His Own Hearing",
+      "pageStyle": "archive",
+      "tease": "The Blurred Monk has been invited to three meetings at once.",
+      "bridge": "The man at the door was writing at eighteen forty-one. I would like to know what.",
+      "chapters": [
+        {
+          "nodeId": "003-chapter-1",
+          "opponentId": "DDB-CHR-CORE-025"
+        },
+        {
+          "nodeId": "003-chapter-2",
+          "opponentId": "DDB-CHR-CORE-021"
+        },
+        {
+          "nodeId": "003-chapter-3",
+          "opponentId": "DDB-CHR-CORE-025"
+        }
+      ],
+      "clues": [
+        {
+          "caseFileId": "case-unattached-original",
+          "nodeId": "003-chapter-2"
+        }
+      ]
+    },
+    {
+      "id": "DDB-CHR-CORE-016",
+      "act": "V",
+      "order": 33,
+      "path": "key",
+      "keyOrder": 18,
+      "title": "In Permanent Ink, Against Orders",
+      "pageStyle": "archive",
+      "tease": "Ink Fist's signature is on forty verdicts he never signed.",
+      "bridge": "A signature proves presence, not consent. Sensei's was signed on top of something with a line that ends 'authorized by'.",
+      "chapters": [
+        {
+          "nodeId": "016-chapter-1",
+          "opponentId": "DDB-CHR-CORE-021"
+        },
+        {
+          "nodeId": "016-chapter-2",
+          "opponentId": "DDB-CHR-CORE-010"
+        },
+        {
+          "nodeId": "016-chapter-3",
+          "opponentId": "DDB-CHR-CORE-027"
+        }
+      ],
+      "clues": [
+        {
+          "caseFileId": "case-unattached-original",
+          "nodeId": "016-chapter-1"
+        }
+      ]
+    },
+    {
+      "id": "DDB-CHR-CORE-022",
+      "act": "V",
+      "order": 34,
+      "path": "side",
+      "title": "Form A, Form B, Bite Me",
+      "pageStyle": "split",
+      "tease": "Margo has been charged for both halves of herself.",
+      "bridge": "One sheet, two seals. Ms. Margo says it would make a very good renewal application, if anyone filed one.",
+      "sideAngle": "one person, any number of forms; choosing without apologizing.",
+      "chapters": [
+        {
+          "nodeId": "022-chapter-1",
+          "opponentId": "DDB-CHR-CORE-038"
+        },
+        {
+          "nodeId": "022-chapter-2",
+          "opponentId": "DDB-CHR-CORE-005"
+        },
+        {
+          "nodeId": "022-chapter-3",
+          "opponentId": "DDB-CHR-CORE-027"
+        }
+      ],
+      "clues": [
+        {
+          "caseFileId": "case-unattached-original",
+          "nodeId": "022-chapter-3"
+        },
+        {
+          "caseFileId": "case-membership-miscalc",
+          "nodeId": "022-chapter-2"
+        }
+      ]
+    },
+    {
+      "id": "DDB-CHR-CORE-010",
+      "act": "V",
+      "order": 35,
+      "path": "key",
+      "keyOrder": 19,
+      "title": "Please Do Not Erase Me",
+      "pageStyle": "comic",
+      "tease": "Foldwell's brand desk would like a tidier Doodle.",
+      "bridge": "Fifteen per cent of every recovery to the landlord. That is why the roof leaks. Sensei read it twice.",
+      "chapters": [
+        {
+          "nodeId": "010-chapter-1",
+          "opponentId": "DDB-CHR-CORE-013"
+        },
+        {
+          "nodeId": "010-chapter-2",
+          "opponentId": "DDB-CHR-CORE-016"
+        },
+        {
+          "nodeId": "010-chapter-3",
+          "opponentId": "DDB-CHR-CORE-035"
+        }
+      ],
+      "clues": [
+        {
+          "caseFileId": "case-carbon-copy",
+          "nodeId": "010-chapter-3"
+        },
+        {
+          "caseFileId": "case-unattached-original",
+          "nodeId": "010-chapter-2"
+        }
+      ]
+    },
+    {
+      "id": "DDB-CHR-CORE-038",
+      "act": "V",
+      "order": 36,
+      "path": "key",
+      "keyOrder": 20,
+      "title": "No VIP Entrance to a Broken Nose",
+      "pageStyle": "route",
+      "tease": "Tia has found a toll booth on the side door.",
+      "bridge": "If the license lapses, they get the lease and every one of us on their books. Still persons, the Board says. Persons with accounts.",
+      "chapters": [
+        {
+          "nodeId": "038-chapter-1",
+          "opponentId": "DDB-CHR-CORE-022"
+        },
+        {
+          "nodeId": "038-chapter-2",
+          "opponentId": "DDB-CHR-CORE-019"
+        },
+        {
+          "nodeId": "038-chapter-3",
+          "opponentId": "DDB-CHR-CORE-031"
+        }
+      ],
+      "clues": [
+        {
+          "caseFileId": "case-controlled-burn",
+          "nodeId": "038-chapter-2"
+        },
+        {
+          "caseFileId": "case-membership-miscalc",
+          "nodeId": "038-chapter-3"
+        }
+      ]
+    },
+    {
+      "id": "DDB-CHR-CORE-008",
+      "act": "VI",
+      "order": 37,
+      "path": "side",
+      "title": "The Floor Is Not Your Mother",
+      "pageStyle": "inspection",
+      "tease": "Mr. Kwon has asked to show me a stain.",
+      "bridge": "Kwon showed me the stain and said, 'Evidence of life.' The tag on the gravy boat says eighteen forty. The food was judged at seven forty-five.",
+      "sideAngle": "telling danger from evidence of life.",
+      "chapters": [
+        {
+          "nodeId": "008-chapter-1",
+          "opponentId": "DDB-CHR-CORE-017"
+        },
+        {
+          "nodeId": "008-chapter-2",
+          "opponentId": "DDB-CHR-CORE-015"
+        },
+        {
+          "nodeId": "008-chapter-3",
+          "opponentId": "DDB-CHR-CORE-013"
+        }
+      ],
+      "clues": [
+        {
+          "caseFileId": "case-night-shift",
+          "nodeId": "008-chapter-1"
+        }
+      ]
+    },
+    {
+      "id": "DDB-CHR-CORE-020",
+      "act": "VI",
+      "order": 38,
+      "path": "key",
+      "keyOrder": 21,
+      "title": "Better Late Than Eternally Employed",
+      "pageStyle": "shift",
+      "tease": "Lee's bell rang twice tonight for one written time.",
+      "bridge": "If Lee is right, someone wrote down the time of the fight before there was a fight. At ten twenty-five he took the closing notice off the lobby wall.",
+      "chapters": [
+        {
+          "nodeId": "020-chapter-1",
+          "opponentId": "DDB-CHR-CORE-039"
+        },
+        {
+          "nodeId": "020-chapter-2",
+          "opponentId": "DDB-CHR-CORE-017"
+        },
+        {
+          "nodeId": "020-chapter-3",
+          "opponentId": "DDB-CHR-CORE-039"
+        }
+      ],
+      "clues": [
+        {
+          "caseFileId": "case-night-shift",
+          "nodeId": "020-chapter-2"
+        }
+      ]
+    },
+    {
+      "id": "DDB-CHR-CORE-017",
+      "act": "VI",
+      "order": 39,
+      "path": "key",
+      "keyOrder": 22,
+      "title": "Clock Out or Die Trying",
+      "pageStyle": "shift",
+      "tease": "Mr. Joe's time sheet says his shift ends at infinity.",
+      "bridge": "This morning the front office took the Night Book from my desk. Agency property, they said. They took the one with the coffee ring. You are reading the other one.",
+      "chapters": [
+        {
+          "nodeId": "017-chapter-1",
+          "opponentId": "DDB-CHR-CORE-008"
+        },
+        {
+          "nodeId": "017-chapter-2",
+          "opponentId": "DDB-CHR-CORE-020"
+        },
+        {
+          "nodeId": "017-chapter-3",
+          "opponentId": "DDB-CHR-CORE-039"
+        }
+      ],
+      "clues": [
+        {
+          "caseFileId": "case-night-shift",
+          "nodeId": "017-chapter-2"
+        }
+      ]
+    },
+    {
+      "id": "DDB-CHR-CORE-014",
+      "act": "VI",
+      "order": 40,
+      "path": "key",
+      "keyOrder": 23,
+      "title": "The Scarf of Unreasonable Length",
+      "pageStyle": "domestic",
+      "tease": "Mrs. Parry has signed Mr. Carl's receipt out of the drawer. Gramma has received a retirement notice in a casserole dish.",
+      "bridge": "Gramma told the Board everything. Parry left the room, then came back with two plates. I gave Gramma her knitting back.",
+      "chapters": [
+        {
+          "nodeId": "014-chapter-1",
+          "opponentId": "DDB-CHR-CORE-001"
+        },
+        {
+          "nodeId": "014-chapter-2",
+          "opponentId": "DDB-CHR-CORE-018"
+        },
+        {
+          "nodeId": "014-chapter-3",
+          "opponentId": "DDB-CHR-CORE-010"
+        }
+      ],
+      "clues": [
+        {
+          "caseFileId": "case-orange-dish",
+          "nodeId": "014-chapter-1"
+        },
+        {
+          "caseFileId": "case-controlled-burn",
+          "nodeId": "014-chapter-2"
+        }
+      ]
+    },
+    {
+      "id": "DDB-CHR-CORE-030",
+      "act": "VI",
+      "order": 41,
+      "path": "key",
+      "keyOrder": 24,
+      "title": "The Fix That Stuck Too Long",
+      "pageStyle": "inspection",
+      "tease": "The signature on the slip is still unexplained. Sensei has asked to see it.",
+      "bridge": "He signed it at my desk ten years ago, on top of the slip, after the roof, after the mustard. Tomorrow is the Renewal.",
+      "chapters": [
+        {
+          "nodeId": "030-chapter-1",
+          "opponentId": "DDB-CHR-CORE-036"
+        },
+        {
+          "nodeId": "030-chapter-2",
+          "opponentId": "DDB-CHR-CORE-007"
+        },
+        {
+          "nodeId": "030-chapter-3",
+          "opponentId": "DDB-CHR-CORE-036"
+        }
+      ],
+      "clues": [
+        {
+          "caseFileId": "case-carbon-copy",
+          "nodeId": "030-chapter-1"
+        },
+        {
+          "caseFileId": "case-equipment-tag",
+          "nodeId": "030-chapter-2"
+        }
+      ]
+    }
+  ],
+  "encounters": [
+    {
+      "id": "enc-rescue-invoice",
+      "act": "I",
+      "title": "Rescue Invoice",
+      "eventId": "EVT-17",
+      "kind": "carbon-bout",
+      "text": [
+        {
+          "text": "A Carbon arrives to bill you for being helped up last chapter.",
+          "delivery": "night_book"
+        }
+      ],
+      "carbonOf": "random-eligible",
+      "availableAfter": "001-chapter-1",
+      "win": {
+        "corkboard": "torn-wx19-s4"
+      }
+    },
+    {
+      "id": "enc-twelve-minute-renewal",
+      "act": "I",
+      "title": "Twelve-Minute Renewal",
+      "eventId": "EVT-13",
+      "kind": "carbon-bout",
+      "text": [
+        {
+          "text": "A coupon renews in your pocket; a Carbon of Carl collects.",
+          "delivery": "night_book"
+        }
+      ],
+      "carbonOf": "DDB-CHR-CORE-006",
+      "excludedOnPage": "DDB-CHR-CORE-006",
+      "availableAfter": "006-chapter-1",
+      "win": {
+        "corkboard": "torn-renewal-clause"
+      }
+    },
+    {
+      "id": "enc-free-lunch",
+      "act": "I",
+      "title": "Free Lunch",
+      "eventId": "EVT-17",
+      "kind": "heal",
+      "text": [
+        {
+          "text": "Bento's queue. Bento says a meal is not a purchase.",
+          "delivery": "night_book"
+        }
+      ],
+      "effects": {
+        "hp": 6
+      }
+    },
+    {
+      "id": "enc-bell-rings-early",
+      "act": "I",
+      "title": "The Bell Rings Early",
+      "eventId": "EVT-09",
+      "kind": "move",
+      "text": [
+        {
+          "text": "Lee's bell rings before you land.",
+          "delivery": "night_book"
+        },
+        {
+          "text": "Somebody check the time on that.",
+          "delivery": "night_book"
+        }
+      ],
+      "effects": {
+        "move": 1
+      }
+    },
+    {
+      "id": "enc-not-store-bought",
+      "act": "I",
+      "title": "Not Store-Bought",
+      "eventId": "EVT-08",
+      "kind": "scene",
+      "text": [
+        {
+          "text": "A circuit judge's old scorecard blows past.",
+          "delivery": "stage_direction"
+        },
+        {
+          "text": "\"Tastes store-bought.\"",
+          "delivery": "night_book"
+        }
+      ],
+      "effects": {}
+    },
+    {
+      "id": "enc-inventory-tag",
+      "act": "II",
+      "title": "Inventory Tag",
+      "eventId": "EVT-18",
+      "kind": "carbon-bout",
+      "text": [
+        {
+          "text": "A tag tries to attach to you; a Carbon of Bobby, tag pinned to its chest, its clipboard leaning on its base, recites the inventory number.",
+          "delivery": "stage_direction"
+        }
+      ],
+      "carbonOf": "DDB-CHR-CORE-031",
+      "excludedOnPage": "DDB-CHR-CORE-031",
+      "availableAfter": "040-chapter-3",
+      "win": {
+        "corkboard": "precedent-equipment-person"
+      }
+    },
+    {
+      "id": "enc-stop-card",
+      "act": "II",
+      "title": "Stop Card",
+      "eventId": "EVT-19",
+      "kind": "choice",
+      "text": [
+        {
+          "text": "You may give the stop signal for a reward.",
+          "delivery": "stage_direction"
+        }
+      ],
+      "carbonOf": "random-eligible",
+      "choices": [
+        {
+          "label": "Fight",
+          "effects": {
+            "bout": {
+              "carbonOf": "random-eligible"
+            }
+          }
+        },
+        {
+          "label": "Give the stop signal",
+          "effects": {
+            "skip": true,
+            "hp": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": "enc-salvage-trolley",
+      "act": "II",
+      "title": "Salvage Trolley Sighting",
+      "eventId": "EVT-18",
+      "kind": "choice",
+      "text": [
+        {
+          "text": "Madam Misdemeanor's trolley rattles past; hide, or follow.",
+          "delivery": "stage_direction"
+        }
+      ],
+      "carbonOf": "random-eligible",
+      "choices": [
+        {
+          "label": "Hide",
+          "effects": {
+            "skip": true
+          }
+        },
+        {
+          "label": "Follow it",
+          "effects": {
+            "bout": {
+              "carbonOf": "random-eligible"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "enc-sponsor-envelope",
+      "act": "II",
+      "title": "Sponsor Envelope",
+      "eventId": "EVT-19",
+      "kind": "choice",
+      "text": [
+        {
+          "text": "A fireproof envelope offers \"disposable\" glory.",
+          "delivery": "stage_direction"
+        }
+      ],
+      "carbonOf": "DDB-CHR-CORE-012",
+      "excludedOnPage": "DDB-CHR-CORE-012",
+      "choices": [
+        {
+          "label": "Decline",
+          "effects": {
+            "hp": 6
+          }
+        },
+        {
+          "label": "Open it",
+          "effects": {
+            "bout": {
+              "carbonOf": "DDB-CHR-CORE-012"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "enc-factory-reset",
+      "act": "II",
+      "title": "Factory Reset",
+      "eventId": "EVT-21",
+      "kind": "carbon-bout",
+      "text": [
+        {
+          "text": "The terminal pings UPDATE AVAILABLE; refuse it and fight off a Carbon of the Rebooter.",
+          "delivery": "stage_direction"
+        }
+      ],
+      "carbonOf": "DDB-CHR-CORE-036",
+      "excludedOnPage": "DDB-CHR-CORE-036"
+    },
+    {
+      "id": "enc-membership-by-uniform",
+      "act": "II",
+      "title": "Membership by Uniform",
+      "eventId": "EVT-24",
+      "kind": "choice",
+      "text": [
+        {
+          "text": "The register says four members. Count them yourself.",
+          "delivery": "stage_direction"
+        },
+        {
+          "text": "I will write down your count, not mine.",
+          "delivery": "night_book"
+        }
+      ],
+      "choices": [
+        {
+          "label": "Three squirrels",
+          "effects": {
+            "hp": 3
+          }
+        },
+        {
+          "label": "Four members",
+          "effects": {}
+        }
+      ]
+    },
+    {
+      "id": "enc-three-playbills",
+      "act": "III",
+      "title": "Three Playbills",
+      "eventId": "EVT-20",
+      "kind": "choice",
+      "availableBefore": "002-chapter-3",
+      "text": [
+        {
+          "text": "Choose one show; the other two refund.",
+          "delivery": "stage_direction"
+        }
+      ],
+      "choices": [
+        {
+          "label": "The first show",
+          "effects": {
+            "hp": 2,
+            "corkboard": "torn-playbill-1"
+          }
+        },
+        {
+          "label": "The second show",
+          "effects": {
+            "hp": 2,
+            "corkboard": "torn-playbill-2"
+          }
+        },
+        {
+          "label": "The third show",
+          "effects": {
+            "hp": 2,
+            "corkboard": "torn-playbill-3"
+          }
+        }
+      ]
+    },
+    {
+      "id": "enc-adjusters-clipboard",
+      "act": "III",
+      "title": "The Adjuster's Clipboard",
+      "eventId": "EVT-09",
+      "kind": "carbon-bout",
+      "text": [
+        {
+          "text": "An exclusion form for something you did last week; contest it.",
+          "delivery": "stage_direction"
+        }
+      ],
+      "carbonOf": "random-eligible"
+    },
+    {
+      "id": "enc-compulsory-interview",
+      "act": "III",
+      "title": "Compulsory Interview",
+      "eventId": "EVT-21",
+      "kind": "choice",
+      "text": [
+        {
+          "text": "A microphone on a stand.",
+          "delivery": "stage_direction"
+        }
+      ],
+      "choices": [
+        {
+          "label": "Decline",
+          "effects": {
+            "flag": "declined-interview",
+            "corkboard": "prop-mimen-thanks"
+          }
+        },
+        {
+          "label": "Speak",
+          "effects": {}
+        }
+      ]
+    },
+    {
+      "id": "enc-exclusive-booking",
+      "act": "III",
+      "title": "Exclusive Booking",
+      "eventId": "EVT-20",
+      "kind": "carbon-bout",
+      "text": [
+        {
+          "text": "A Carbon claims your space was sold to it.",
+          "delivery": "stage_direction"
+        }
+      ],
+      "carbonOf": "random-eligible"
+    },
+    {
+      "id": "enc-deposit-withheld",
+      "act": "III",
+      "title": "Deposit Withheld",
+      "eventId": "EVT-20",
+      "kind": "scene",
+      "text": [
+        {
+          "text": "The narrator finds the refunds routed upstairs.",
+          "delivery": "stage_direction"
+        }
+      ],
+      "effects": {}
+    },
+    {
+      "id": "enc-cleanup-not-included",
+      "act": "III",
+      "title": "Cleanup Not Included",
+      "eventId": "EVT-20",
+      "kind": "choice",
+      "text": [
+        {
+          "text": "Help the unpaid crew, and the credits gain a name.",
+          "delivery": "stage_direction"
+        }
+      ],
+      "choices": [
+        {
+          "label": "Help them",
+          "effects": {
+            "hp": 6,
+            "witnessGratitude": "page"
+          }
+        },
+        {
+          "label": "Walk on",
+          "effects": {}
+        }
+      ]
+    },
+    {
+      "id": "enc-another-lot",
+      "act": "IV",
+      "title": "Another Lot",
+      "eventId": "EVT-14",
+      "kind": "carbon-bout",
+      "text": [
+        {
+          "text": "A register page lists another fighter's registration as a lot. A Carbon of that fighter collects.",
+          "delivery": "stage_direction"
+        }
+      ],
+      "carbonOf": "random-eligible",
+      "availableAfter": "015-chapter-2",
+      "win": {
+        "corkboard": "torn-another-lot"
+      }
+    },
+    {
+      "id": "enc-finders-keepers",
+      "act": "IV",
+      "title": "Finders Keepers?",
+      "eventId": "EVT-22",
+      "kind": "choice",
+      "text": [
+        {
+          "text": "Return a named belt, or keep it.",
+          "delivery": "stage_direction"
+        }
+      ],
+      "choices": [
+        {
+          "label": "Return it",
+          "effects": {
+            "witnessGratitude": "page",
+            "flag": "returned-belt"
+          }
+        },
+        {
+          "label": "Keep it",
+          "effects": {}
+        }
+      ]
+    },
+    {
+      "id": "enc-one-roll",
+      "act": "IV",
+      "title": "One Roll",
+      "eventId": "EVT-22",
+      "kind": "choice",
+      "text": [
+        {
+          "text": "Ronin's die. Accept the result, and you get it.",
+          "delivery": "stage_direction"
+        }
+      ],
+      "choices": [
+        {
+          "label": "Roll once",
+          "effects": {
+            "gamble": {
+              "chance": 0.5,
+              "win": {
+                "maxHp": 3
+              },
+              "lose": {
+                "hp": -3
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "enc-revoked",
+      "act": "IV",
+      "title": "Revoked!",
+      "eventId": "EVT-22",
+      "kind": "carbon-bout",
+      "text": [
+        {
+          "text": "A Carbon of the Nerfhammer marks you overtuned.",
+          "delivery": "stage_direction"
+        }
+      ],
+      "carbonOf": "DDB-CHR-CORE-035",
+      "excludedOnPage": "DDB-CHR-CORE-035"
+    },
+    {
+      "id": "enc-chivalry-license",
+      "act": "IV",
+      "title": "Chivalry License",
+      "eventId": "EVT-14",
+      "kind": "carbon-bout",
+      "text": [
+        {
+          "text": "A fee for defending someone. Contest it.",
+          "delivery": "stage_direction"
+        }
+      ],
+      "carbonOf": "random-eligible"
+    },
+    {
+      "id": "enc-mascot-head-crate",
+      "act": "IV",
+      "title": "Mascot Head Crate",
+      "eventId": "EVT-14",
+      "kind": "choice",
+      "text": [
+        {
+          "text": "A crate of retired mascot heads. Return them; the narrator logs it.",
+          "delivery": "stage_direction"
+        }
+      ],
+      "choices": [
+        {
+          "label": "Return them",
+          "effects": {
+            "witnessGratitude": "page"
+          }
+        },
+        {
+          "label": "Leave the crate",
+          "effects": {}
+        }
+      ]
+    },
+    {
+      "id": "enc-destruction-order",
+      "act": "V",
+      "title": "Destruction Order",
+      "eventId": "EVT-21",
+      "kind": "loaner",
+      "text": [
+        {
+          "text": "Rescue a card from the burn bin.",
+          "delivery": "stage_direction"
+        }
+      ],
+      "effects": {
+        "loaner": "market"
+      }
+    },
+    {
+      "id": "enc-carbon-offset",
+      "act": "V",
+      "title": "Carbon Offset",
+      "eventId": "EVT-23",
+      "kind": "puzzle",
+      "availableAfter": "021-chapter-3",
+      "text": [
+        {
+          "text": "Ink Fist's lesson: tell the copy from the original.",
+          "delivery": "stage_direction"
+        }
+      ],
+      "choices": [
+        {
+          "label": "The one with the pressed stroke",
+          "effects": {
+            "corkboard": "torn-carbon-offset"
+          }
+        },
+        {
+          "label": "The one with the even line",
+          "effects": {}
+        }
+      ]
+    },
+    {
+      "id": "enc-duplicate-you",
+      "act": "V",
+      "title": "Duplicate You",
+      "eventId": "EVT-23",
+      "kind": "carbon-bout",
+      "text": [
+        {
+          "text": "A Carbon of your own fighter claims to be the original.",
+          "delivery": "stage_direction"
+        },
+        {
+          "text": "One name, one person.",
+          "delivery": "night_book"
+        }
+      ],
+      "carbonOf": "run-fighter",
+      "requires": {
+        "runFighterJunior": false
+      }
+    },
+    {
+      "id": "enc-reading-room",
+      "act": "V",
+      "title": "Reading Room",
+      "eventId": "EVT-23",
+      "kind": "loaner",
+      "text": [
+        {
+          "text": "Lin lends a technique for this page.",
+          "delivery": "stage_direction"
+        }
+      ],
+      "effects": {
+        "loaner": "market"
+      }
+    },
+    {
+      "id": "enc-toll-booth",
+      "act": "V",
+      "title": "Toll Booth",
+      "eventId": "EVT-13",
+      "kind": "choice",
+      "text": [
+        {
+          "text": "The side door charges.",
+          "delivery": "stage_direction"
+        }
+      ],
+      "choices": [
+        {
+          "label": "Take Tia's third gate",
+          "effects": {
+            "move": -1
+          }
+        },
+        {
+          "label": "Pay",
+          "effects": {
+            "hp": -3
+          }
+        }
+      ]
+    },
+    {
+      "id": "enc-margin-doodle",
+      "act": "V",
+      "title": "Margin Doodle",
+      "eventId": "EVT-12",
+      "kind": "scene",
+      "text": [
+        {
+          "text": "A crayon doodle in the Night Book's margin waves at you.",
+          "delivery": "stage_direction"
+        },
+        {
+          "text": "I don't know how that got there.",
+          "delivery": "night_book"
+        }
+      ],
+      "effects": {}
+    },
+    {
+      "id": "enc-lights-out",
+      "act": "VI",
+      "title": "Lights Out",
+      "eventId": "EVT-25",
+      "kind": "carbon-bout",
+      "text": [
+        {
+          "text": "The building is dark; a phantom mess calls up a Carbon of Custodian Kwon, citation book open, to cite you for it.",
+          "delivery": "stage_direction"
+        }
+      ],
+      "carbonOf": "DDB-CHR-CORE-008",
+      "excludedOnPage": "DDB-CHR-CORE-008"
+    },
+    {
+      "id": "enc-endless-shift",
+      "act": "VI",
+      "title": "Endless Shift",
+      "eventId": "EVT-25",
+      "kind": "move",
+      "availableBefore": "017-chapter-2",
+      "text": [
+        {
+          "text": "The clock prints infinity; ring Lee's bell to skip ahead.",
+          "delivery": "stage_direction"
+        }
+      ],
+      "effects": {
+        "move": 2
+      }
+    },
+    {
+      "id": "enc-wet-floor",
+      "act": "VI",
+      "title": "Wet Floor",
+      "eventId": "EVT-25",
+      "kind": "choice",
+      "text": [
+        {
+          "text": "Chief Inspector Buffer's sign.",
+          "delivery": "stage_direction"
+        }
+      ],
+      "choices": [
+        {
+          "label": "Walk across",
+          "effects": {
+            "hp": -3
+          }
+        },
+        {
+          "label": "Walk the long way",
+          "effects": {
+            "move": -1
+          }
+        }
+      ]
+    },
+    {
+      "id": "enc-plumbing-issue",
+      "act": "VI",
+      "title": "Plumbing Issue",
+      "eventId": "EVT-12",
+      "kind": "scene",
+      "availableAfter": "017-chapter-3",
+      "text": [
+        {
+          "text": "Toner on the stairs; follow it toward Room 6.",
+          "delivery": "stage_direction"
+        }
+      ],
+      "effects": {
+        "corkboard": "torn-maintenance-slip"
+      }
+    },
+    {
+      "id": "enc-the-lid",
+      "act": "VI",
+      "title": "The Lid",
+      "eventId": "EVT-08",
+      "kind": "scene",
+      "text": [
+        {
+          "text": "An orange lid on the key hook.",
+          "delivery": "stage_direction"
+        },
+        {
+          "text": "I have a guess whose this is. I am frequently wrong about lids.",
+          "delivery": "night_book"
+        }
+      ],
+      "effects": {}
+    }
+  ],
+  "incidents": [
+    {
+      "id": "inc-help-itemized",
+      "act": "I",
+      "eventId": "EVT-17",
+      "title": "Help, Itemized",
+      "text": [
+        {
+          "text": "Entry. The Recruit helped a student up off the mat. An invoice reached my desk before the student was standing: 'Assistance, instructional, per WX-19 section 4.'",
+          "delivery": "night_book"
+        }
+      ],
+      "choices": [
+        {
+          "label": "File a Demonstration Notice",
+          "effects": {
+            "bout": {
+              "carbonOf": "random-eligible"
+            }
+          }
+        },
+        {
+          "label": "Help the next one up anyway",
+          "effects": {
+            "hp": -2,
+            "witnessGratitude": "page"
+          }
+        }
+      ],
+      "availableAfter": "001-chapter-2"
+    },
+    {
+      "id": "inc-second-witness",
+      "act": "I",
+      "eventId": "EVT-05",
+      "title": "The Second Witness",
+      "text": [
+        {
+          "text": "Entry. A student filed a Demonstration Notice at my desk to contest a fee. The bout needs two witnesses. She has one, and she is looking at the Recruit.",
+          "delivery": "night_book"
+        }
+      ],
+      "choices": [
+        {
+          "label": "Stand as her second witness",
+          "effects": {
+            "maxHp": 2
+          }
+        },
+        {
+          "label": "You are due on the mat",
+          "effects": {
+            "move": 1
+          }
+        }
+      ],
+      "availableAfter": "001-chapter-2"
+    },
+    {
+      "id": "inc-benefit-in-kind",
+      "act": "I",
+      "eventId": "EVT-13",
+      "title": "A Benefit in Kind",
+      "text": [
+        {
+          "text": "Entry. Mrs. Parry left a tub of leftovers on the front desk for whoever trains late. The terminal has listed it as a benefit in kind. Mrs. Parry has covered the terminal with a tea towel.",
+          "delivery": "night_book"
+        }
+      ],
+      "choices": [
+        {
+          "label": "Eat it now",
+          "effects": {
+            "hp": 5
+          }
+        },
+        {
+          "label": "Keep the tub for later",
+          "effects": {
+            "deskItem": "desk-leftovers-tub"
+          }
+        }
+      ],
+      "availableAfter": "001-chapter-2"
+    },
+    {
+      "id": "inc-original-in-the-bin",
+      "act": "V",
+      "eventId": "EVT-21",
+      "title": "The Original in the Bin",
+      "text": [
+        {
+          "text": "In the burn bin, under the destruction order: an original attendance slip. Its copy sits safe on the open shelf.",
+          "delivery": "stage_direction"
+        },
+        {
+          "text": "The original outranks the copy. Somebody upstairs would rather it didn't.",
+          "delivery": "night_book"
+        }
+      ],
+      "choices": [
+        {
+          "label": "Carry it to Librarian Lin",
+          "effects": {
+            "maxHp": 2
+          }
+        },
+        {
+          "label": "Leave it to the bin",
+          "effects": {}
+        }
+      ],
+      "availableAfter": "021-chapter-1"
+    },
+    {
+      "id": "inc-two-fees-one-student",
+      "act": "V",
+      "eventId": "EVT-23",
+      "title": "Two Fees, One Student",
+      "text": [
+        {
+          "text": "A class register lists one student twice, Form A and Form B, and bills both. The student is standing in front of you, once.",
+          "delivery": "stage_direction"
+        },
+        {
+          "text": "One name, one person. The register has not caught up.",
+          "delivery": "night_book"
+        }
+      ],
+      "choices": [
+        {
+          "label": "Strike the duplicate",
+          "effects": {
+            "bout": {
+              "carbonOf": "random-eligible"
+            }
+          }
+        },
+        {
+          "label": "Pay both fees for now",
+          "effects": {
+            "hp": -3
+          }
+        }
+      ],
+      "availableAfter": "003-chapter-2"
+    },
+    {
+      "id": "inc-sign-here",
+      "act": "V",
+      "eventId": "EVT-23",
+      "title": "Sign Here",
+      "text": [
+        {
+          "text": "A sign-in sheet on the reading room door: 'Sign to confirm attendance.' Under the line, the small print runs on to a second page.",
+          "delivery": "stage_direction"
+        },
+        {
+          "text": "Ink Fist says a signature proves you were there. It does not prove what you agreed to. I would read the second page.",
+          "delivery": "night_book"
+        }
+      ],
+      "choices": [
+        {
+          "label": "Read both pages first",
+          "effects": {
+            "maxHp": 2,
+            "move": -1
+          }
+        },
+        {
+          "label": "Sign it unread",
+          "effects": {
+            "gamble": {
+              "chance": 0.5,
+              "win": {
+                "hp": 3
+              },
+              "lose": {
+                "hp": -4
+              }
+            }
+          }
+        }
+      ],
+      "availableAfter": "016-chapter-3"
+    },
+    {
+      "id": "inc-the-tarp",
+      "act": "VI",
+      "eventId": "EVT-10",
+      "title": "The Tarp",
+      "text": [
+        {
+          "text": "Rain on the roof. The tarp over the hall sags, and the bucket under it is nearly full.",
+          "delivery": "stage_direction"
+        },
+        {
+          "text": "Ten years of buckets. Every one a cost recovered, and fifteen per cent of it to the landlord.",
+          "delivery": "night_book"
+        }
+      ],
+      "choices": [
+        {
+          "label": "Empty the bucket",
+          "effects": {
+            "hp": 3
+          }
+        },
+        {
+          "label": "Hold the ladder while Sensei tapes it",
+          "effects": {
+            "maxHp": 2,
+            "hp": -1
+          }
+        }
+      ]
+    },
+    {
+      "id": "inc-nobody-on-the-line",
+      "act": "VI",
+      "eventId": "EVT-13",
+      "title": "Nobody on the Line",
+      "text": [
+        {
+          "text": "Entry. The front desk phone rang at three a.m. Nobody on the line. I answered it anyway. It is in my job description, and it is polite.",
+          "delivery": "night_book"
+        }
+      ],
+      "choices": [
+        {
+          "label": "Answer the next one, politely",
+          "effects": {
+            "hp": 3
+          }
+        },
+        {
+          "label": "Let it ring",
+          "effects": {
+            "move": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "inc-written-down",
+      "act": "VI",
+      "eventId": "EVT-25",
+      "title": "Written Down",
+      "text": [
+        {
+          "text": "Lee's bell rings as you pass under it. Nobody is near the rope.",
+          "delivery": "stage_direction"
+        },
+        {
+          "text": "The bell rings for whatever is written down. Somewhere in this building, somebody has written down now.",
+          "delivery": "night_book"
+        }
+      ],
+      "choices": [
+        {
+          "label": "Find the paper it rang for",
+          "effects": {
+            "gamble": {
+              "chance": 0.5,
+              "win": {
+                "card": "market"
+              },
+              "lose": {
+                "hp": -2
+              }
+            }
+          }
+        },
+        {
+          "label": "Keep walking",
+          "effects": {
+            "move": 1
+          }
+        }
+      ],
+      "availableAfter": "020-chapter-1"
+    }
+  ],
+  "specialEvents": [
+    {
+      "id": "se-cold-open",
+      "act": "prologue",
+      "title": "Cold Open",
+      "eventIds": [
+        "EVT-13",
+        "EVT-15"
+      ],
+      "placement": {
+        "type": "prologue"
+      },
+      "boxes": [
+        {
+          "text": "Entry. Tuesday. Eleven fifty-two p.m. A casserole dish has been delivered to the front desk. It contains invoices. It does not contain casserole. Noted.",
+          "delivery": "night_book"
+        },
+        {
+          "text": "Earlier that day.",
+          "delivery": "night_book"
+        }
+      ]
+    },
+    {
+      "id": "se-memo-from-upstairs",
+      "act": "I",
+      "title": "A Memo From Upstairs",
+      "eventIds": [
+        "EVT-11",
+        "EVT-28"
+      ],
+      "placement": {
+        "type": "afterPage",
+        "campaign": "DDB-CHR-CORE-033"
+      },
+      "boxes": [
+        {
+          "text": "A memo with an ordinary FRONT OFFICE rubber stamp tells her to accept every invoice.",
+          "delivery": "stage_direction"
+        },
+        {
+          "text": "Dictated but not read. D.C.",
+          "delivery": "transcript",
+          "speakerId": "STORY-CLIPWELL"
+        },
+        {
+          "text": "D.C. Probably a department code.",
+          "delivery": "night_book"
+        }
+      ]
+    },
+    {
+      "id": "se-first-minutes",
+      "act": "I",
+      "title": "The First Minutes",
+      "eventIds": [
+        "EVT-16"
+      ],
+      "placement": {
+        "type": "actEnd",
+        "act": "I"
+      },
+      "boxes": [
+        {
+          "text": "The Board appoints her acting recording secretary and enters her Night Book for Act I as the first Minutes.",
+          "delivery": "stage_direction"
+        },
+        {
+          "text": "Recorded by: TEMP",
+          "delivery": "minutes"
+        }
+      ],
+      "awards": {
+        "ruling": 1
+      }
+    },
+    {
+      "id": "se-witness-line",
+      "act": "II",
+      "title": "Witness Line",
+      "eventIds": [
+        "EVT-18",
+        "EVT-28"
+      ],
+      "placement": {
+        "type": "afterPage",
+        "campaign": "DDB-CHR-CORE-040"
+      },
+      "boxes": [
+        {
+          "text": "She is told to sign, as witness, the front office's execution of a salvage order brought by an outside claim holder.",
+          "delivery": "stage_direction"
+        },
+        {
+          "text": "She refuses. Her pens are confiscated as \"Foldwell property\".",
+          "delivery": "stage_direction"
+        },
+        {
+          "text": "From now on she borrows pens, and keeps a tally of who lent which.",
+          "delivery": "stage_direction"
+        }
+      ]
+    },
+    {
+      "id": "se-stop-signal",
+      "act": "II",
+      "title": "Stop Signal",
+      "eventIds": [
+        "EVT-19"
+      ],
+      "placement": {
+        "type": "afterPage",
+        "campaign": "DDB-CHR-CORE-007"
+      },
+      "boxes": [
+        {
+          "text": "The Board asks the Recruit to demonstrate stopping a bout on request, and adopts the stop signal for every demonstration.",
+          "delivery": "stage_direction"
+        }
+      ]
+    },
+    {
+      "id": "se-ducktape-statement",
+      "act": "II",
+      "title": "Ducktape's Statement",
+      "eventIds": [
+        "EVT-37",
+        "EVT-09"
+      ],
+      "placement": {
+        "type": "afterNode",
+        "node": "026-chapter-3"
+      },
+      "boxes": [
+        {
+          "text": "\"Not in our possession.\"",
+          "delivery": "minutes"
+        },
+        {
+          "text": "Ducktape stands, confesses and opens his toolbox.",
+          "delivery": "stage_direction"
+        },
+        {
+          "text": "The narrator reads Schedule A's grounds into the Minutes.",
+          "delivery": "stage_direction"
+        },
+        {
+          "text": "Gramma leaves and forgets her knitting.",
+          "delivery": "stage_direction"
+        }
+      ],
+      "awards": {
+        "ruling": 2
+      }
+    },
+    {
+      "id": "se-saturday",
+      "act": "III",
+      "title": "Saturday",
+      "eventIds": [
+        "EVT-20"
+      ],
+      "placement": {
+        "type": "beforeNode",
+        "node": "002-chapter-3"
+      },
+      "boxes": [
+        {
+          "text": "All three Last Dance shows arrive at once. Captain Cone jams the parking lot.",
+          "delivery": "stage_direction"
+        },
+        {
+          "text": "The Baron's duet is the one show that goes on; Val keeps the exits open.",
+          "delivery": "stage_direction"
+        },
+        {
+          "text": "Mr. Dan holds the floor.",
+          "delivery": "stage_direction",
+          "requires": {
+            "campaignComplete": "DDB-CHR-CORE-009"
+          }
+        },
+        {
+          "text": "At 2 a.m. the crew sweeps up. Nobody pays them.",
+          "delivery": "stage_direction"
+        }
+      ],
+      "elite": true,
+      "witnessOffer": {
+        "campaignComplete": "DDB-CHR-CORE-009"
+      }
+    },
+    {
+      "id": "se-do-not-editorialize",
+      "act": "III",
+      "title": "Do Not Editorialize",
+      "eventIds": [
+        "EVT-11",
+        "EVT-21"
+      ],
+      "placement": {
+        "type": "afterPage",
+        "campaign": "DDB-CHR-CORE-028"
+      },
+      "boxes": [
+        {
+          "text": "A memo tells her to stop \"editorializing\". A cassette is clipped to it.",
+          "delivery": "stage_direction"
+        },
+        {
+          "text": "Cassette transcript: ...and thank the night desk for her enthusiasm, full stop. Dictated but not read.",
+          "delivery": "transcript",
+          "speakerId": "STORY-CLIPWELL"
+        },
+        {
+          "text": "That night she starts writing the whole Night Book out again, by hand, in her own notebook, and moves the original memos into it.",
+          "delivery": "stage_direction"
+        }
+      ],
+      "awards": {
+        "corkboard": [
+          "exhibit-private-night-book"
+        ]
+      }
+    },
+    {
+      "id": "se-the-envelope",
+      "act": "III",
+      "title": "The Envelope",
+      "eventIds": [
+        "EVT-21"
+      ],
+      "placement": {
+        "type": "actEnd",
+        "act": "III"
+      },
+      "boxes": [
+        {
+          "text": "Miss Direction lays the stamped envelope on the front desk.",
+          "delivery": "stage_direction"
+        }
+      ],
+      "awards": {
+        "ruling": 3
+      }
+    },
+    {
+      "id": "se-recoverable-assets",
+      "act": "IV",
+      "title": "Recoverable Assets",
+      "eventIds": [
+        "EVT-14",
+        "EVT-28"
+      ],
+      "placement": {
+        "type": "afterPage",
+        "campaign": "DDB-CHR-CORE-034"
+      },
+      "boxes": [
+        {
+          "text": "The register is read into the Minutes, lot by lot, against the Rebooter's log, and the Board takes the log into its custody. They give her a receipt.",
+          "delivery": "stage_direction"
+        },
+        {
+          "text": "Nobody has ever given me a receipt.",
+          "delivery": "night_book"
+        },
+        {
+          "text": "She rings the number on the letterhead: hold music, then a recorded message.",
+          "delivery": "stage_direction"
+        },
+        {
+          "text": "Your call is important to the Administrator.",
+          "delivery": "transcript",
+          "speakerId": "STORY-CLIPWELL"
+        }
+      ]
+    },
+    {
+      "id": "se-the-house",
+      "act": "IV",
+      "title": "The House",
+      "eventIds": [
+        "EVT-14",
+        "EVT-21"
+      ],
+      "placement": {
+        "type": "actEnd",
+        "act": "IV"
+      },
+      "boxes": [
+        {
+          "text": "The front office hands her a renewal of her agency contract with a \"retention bonus\" and a confidentiality clause.",
+          "delivery": "stage_direction"
+        },
+        {
+          "text": "One roll. He let it land. So will I.",
+          "delivery": "night_book",
+          "requires": {
+            "campaignComplete": "DDB-CHR-CORE-029"
+          }
+        },
+        {
+          "text": "She declines, and declares the Night Book, both copies, evidence.",
+          "delivery": "stage_direction"
+        }
+      ],
+      "choice": [
+        {
+          "label": "She declines",
+          "effects": {}
+        }
+      ],
+      "awards": {
+        "ruling": 4
+      }
+    },
+    {
+      "id": "se-thousandth-filing",
+      "act": "V",
+      "title": "The Thousandth Filing",
+      "eventIds": [
+        "EVT-21",
+        "EVT-16"
+      ],
+      "placement": {
+        "type": "afterPage",
+        "campaign": "DDB-CHR-CORE-010"
+      },
+      "boxes": [
+        {
+          "text": "The renewal application comes back from upstairs stamped \"Rejected: creased\", for the 999th time.",
+          "delivery": "stage_direction"
+        },
+        {
+          "text": "Creases are a quality issue, full stop.",
+          "delivery": "transcript",
+          "speakerId": "STORY-CLIPWELL"
+        },
+        {
+          "text": "Folded one sheet, two seals.",
+          "delivery": "stage_direction",
+          "requires": {
+            "campaignComplete": "DDB-CHR-CORE-022"
+          }
+        },
+        {
+          "text": "She stops waiting for a thousandth and takes it to the Board herself, creases and all. The Board accepts it as filed and sets the renewal date.",
+          "delivery": "stage_direction"
+        }
+      ]
+    },
+    {
+      "id": "se-unit-6",
+      "act": "V",
+      "title": "Unit 6",
+      "eventIds": [
+        "EVT-10",
+        "EVT-12"
+      ],
+      "placement": {
+        "type": "afterNode",
+        "node": "038-chapter-3"
+      },
+      "boxes": [
+        {
+          "text": "Plan 2 and the carbon of Clause 12, pinned inside the toll booth: the plan the courier promised Sensei \"to follow by post\".",
+          "delivery": "stage_direction"
+        }
+      ],
+      "awards": {
+        "ruling": 5
+      }
+    },
+    {
+      "id": "se-closure-order",
+      "act": "VI",
+      "title": "The Closure Order",
+      "eventIds": [
+        "EVT-26"
+      ],
+      "placement": {
+        "type": "beforeNode",
+        "node": "017-chapter-3"
+      },
+      "boxes": [
+        {
+          "text": "The Board closes the building, leased space included.",
+          "delivery": "stage_direction"
+        },
+        {
+          "text": "She minutes the order and hands it to Joe. He takes the Room 6 key off his own ring.",
+          "delivery": "stage_direction"
+        }
+      ]
+    },
+    {
+      "id": "se-fourth-night",
+      "act": "VI",
+      "title": "Entry. My Fourth Night",
+      "eventIds": [
+        "EVT-12",
+        "EVT-26"
+      ],
+      "placement": {
+        "type": "duringNode",
+        "node": "017-chapter-3",
+        "when": "afterWin"
+      },
+      "boxes": [
+        {
+          "text": "Entry. My fourth night. Eleven forty p.m.",
+          "delivery": "night_book"
+        },
+        {
+          "text": "A noise upstairs like a printer clearing its throat.",
+          "delivery": "night_book"
+        },
+        {
+          "text": "Then paper came down the stairs, more paper than there was upstairs, and toner seeped through the ceiling tiles.",
+          "delivery": "night_book"
+        },
+        {
+          "text": "Every phone rang at once with nobody on any of them.",
+          "delivery": "night_book"
+        },
+        {
+          "text": "Mr. Joe stood at the bottom of the stairs with his keys in his hand and did not go up.",
+          "delivery": "night_book"
+        },
+        {
+          "text": "In the morning the office upstairs said: plumbing. I wrote down: plumbing.",
+          "delivery": "night_book"
+        },
+        {
+          "text": "Quiet night.",
+          "delivery": "night_book"
+        }
+      ],
+      "maxBoxes": 7
+    },
+    {
+      "id": "se-agency-property",
+      "act": "VI",
+      "title": "Agency Property",
+      "eventIds": [
+        "EVT-21",
+        "EVT-28"
+      ],
+      "placement": {
+        "type": "afterPage",
+        "campaign": "DDB-CHR-CORE-017"
+      },
+      "boxes": [
+        {
+          "text": "The morning after Room 6 opens, the front office takes the official Night Book from her desk. It takes the copy with the coffee ring.",
+          "delivery": "stage_direction"
+        }
+      ]
+    },
+    {
+      "id": "se-bobs-certificate",
+      "act": "VI",
+      "title": "Bob's Certificate",
+      "eventIds": [
+        "EVT-08",
+        "EVT-09",
+        "EVT-27"
+      ],
+      "placement": {
+        "type": "beforeNode",
+        "node": "014-chapter-3"
+      },
+      "boxes": [
+        {
+          "text": "Bob, the Fundamentals examiner, brings the folding chair's certificate.",
+          "delivery": "stage_direction"
+        },
+        {
+          "text": "\"Awarded to Folding Chair, 7:55 p.m.\", signed by the event judge.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    {
+      "id": "se-five-exhibits",
+      "act": "VI",
+      "title": "Five Exhibits",
+      "eventIds": [
+        "EVT-28"
+      ],
+      "placement": {
+        "type": "afterPage",
+        "campaign": "DDB-CHR-CORE-030"
+      },
+      "boxes": [
+        {
+          "text": "The Corkboard becomes the evidence folder for the Renewal: the five exhibits are pinned in a row, ready to present.",
+          "delivery": "stage_direction"
+        }
+      ],
+      "awards": {
+        "corkboard": [
+          "exhibit-wx19-original",
+          "exhibit-roof-rider",
+          "exhibit-maintenance-slip",
+          "exhibit-private-night-book",
+          "exhibit-transaction-log"
+        ]
+      }
+    }
+  ],
+  "deskItems": [
+    {
+      "id": "desk-orange-lid",
+      "name": "The orange lid",
+      "flavor": "Item logged: one orange lid, unclaimed.",
+      "eventId": "EVT-08",
+      "availableAfter": "034-chapter-1",
+      "effect": {
+        "maxHp": 3
+      }
+    },
+    {
+      "id": "desk-leftovers-tub",
+      "name": "A Thursday Dinner leftovers tub",
+      "flavor": "Mustard on the side. As a hope.",
+      "eventId": "EVT-08",
+      "availableAfter": "001-chapter-1",
+      "effect": {
+        "healAfterWin": 3
+      }
+    },
+    {
+      "id": "desk-backup-drive",
+      "name": "The Rebooter's backup drive",
+      "flavor": "The Rebooter asked me to keep his log in the drawer with the good pens.",
+      "eventId": "EVT-21",
+      "availableAfter": "036-chapter-3",
+      "effect": {
+        "rerolls": 1
+      }
+    },
+    {
+      "id": "desk-borrowed-pen",
+      "name": "A borrowed pen, courtesy of Mr. Kwon",
+      "flavor": "Pen courtesy of Mr. Kwon.",
+      "eventId": "EVT-18",
+      "availableAfter": "040-chapter-3",
+      "flag": "borrowed-pen",
+      "effect": {
+        "focus": 1
+      }
+    },
+    {
+      "id": "desk-priceless-sleeve",
+      "name": "Carl's PRICELESS sleeve",
+      "flavor": "Mr. Carl has left one receipt for safekeeping.",
+      "eventId": "EVT-13",
+      "availableAfter": "006-chapter-3",
+      "effect": {
+        "equipment": "random"
+      }
+    },
+    {
+      "id": "desk-spare-side-key",
+      "name": "The spare side key",
+      "flavor": "The spare side key goes on the hook.",
+      "eventId": "EVT-10",
+      "availableAfter": "038-chapter-3",
+      "effect": {
+        "spare": 1
+      }
+    }
+  ],
+  "corkboard": [
+    {
+      "id": "key-mustard-receipt",
+      "kind": "key-object",
+      "title": "The mustard receipt",
+      "text": [
+        {
+          "text": "A second receipt in Carl's PRICELESS sleeve: one jar of mustard, sold the morning of the Exhibition, navy yarn stuck to it.",
+          "delivery": "stage_direction"
+        }
+      ],
+      "act": "I"
+    },
+    {
+      "id": "key-administrator-stamp",
+      "kind": "key-object",
+      "title": "The Administrator's stamp",
+      "text": [
+        {
+          "text": "The order under C-07's chest decal; on it is the Administrator's stamp, three staple holes and no name.",
+          "delivery": "stage_direction"
+        }
+      ],
+      "act": "II"
+    },
+    {
+      "id": "key-press-release",
+      "kind": "key-object",
+      "title": "The press release",
+      "text": [
+        {
+          "text": "The script's last page: a press release for renewal day.",
+          "delivery": "stage_direction"
+        },
+        {
+          "text": "\"Dojo License Lapses; Foldwell Steps In\"",
+          "delivery": "minutes"
+        }
+      ],
+      "act": "III"
+    },
+    {
+      "id": "key-orange-lid",
+      "kind": "key-object",
+      "title": "The orange lid",
+      "text": [
+        {
+          "text": "An orange lid out of a condemned crate: \"Wellness Exh., unclaimed\".",
+          "delivery": "stage_direction"
+        }
+      ],
+      "act": "IV"
+    },
+    {
+      "id": "key-adjuster-sleeve",
+      "kind": "key-object",
+      "title": "The edge of the lobby photograph",
+      "text": [
+        {
+          "text": "Timestamped 18:41: a sleeve with an FRM badge, a clipboard, a shadow. The adjuster was writing an hour early.",
+          "delivery": "stage_direction"
+        }
+      ],
+      "act": "V"
+    },
+    {
+      "id": "exhibit-wx19-original",
+      "kind": "exhibit",
+      "title": "The insurer's original WX-19",
+      "text": [
+        {
+          "text": "Received at 18:40, its incident time printed in advance and its exclusions a menu of twenty, four ticked afterwards.",
+          "delivery": "stage_direction"
+        }
+      ],
+      "act": "VI",
+      "exhibit": 1,
+      "pinnedAt": {
+        "type": "afterNode",
+        "node": "014-chapter-3"
+      }
+    },
+    {
+      "id": "exhibit-roof-rider",
+      "kind": "exhibit",
+      "title": "What survives of the Roof Rider",
+      "text": [
+        {
+          "text": "The Rider's scorched first page: the parties, the WX-19 recital, the landlord's fifteen per cent.",
+          "delivery": "stage_direction"
+        }
+      ],
+      "act": "V",
+      "exhibit": 2,
+      "pinnedAt": {
+        "type": "afterNode",
+        "node": "010-chapter-3"
+      }
+    },
+    {
+      "id": "exhibit-maintenance-slip",
+      "kind": "exhibit",
+      "title": "The maintenance slip",
+      "text": [
+        {
+          "text": "The slip from Room 6's tray, with the ghost signature.",
+          "delivery": "stage_direction"
+        }
+      ],
+      "act": "VI",
+      "exhibit": 3
+    },
+    {
+      "id": "exhibit-private-night-book",
+      "kind": "exhibit",
+      "title": "The private Night Book",
+      "text": [
+        {
+          "text": "The whole Night Book, written out again by hand in her own notebook, with the original memos inside.",
+          "delivery": "stage_direction"
+        }
+      ],
+      "act": "III",
+      "exhibit": 4
+    },
+    {
+      "id": "exhibit-transaction-log",
+      "kind": "exhibit",
+      "title": "The Rebooter's transaction log",
+      "text": [
+        {
+          "text": "The transaction log saved: transfers to account -0606.",
+          "delivery": "stage_direction"
+        }
+      ],
+      "act": "II",
+      "exhibit": 5,
+      "pinnedAt": {
+        "type": "afterPage",
+        "campaign": "DDB-CHR-CORE-036"
+      }
+    },
+    {
+      "id": "letterhead-placement-desk-nine",
+      "kind": "letterhead",
+      "title": "Placement Desk Nine",
+      "text": [
+        {
+          "text": "A \"Placement Desk Nine\" stamp on Steve's voucher.",
+          "delivery": "stage_direction"
+        }
+      ],
+      "act": "I",
+      "slidesTogether": "claims-catalogue",
+      "pinnedAt": {
+        "type": "afterPage",
+        "campaign": "DDB-CHR-CORE-033"
+      }
+    },
+    {
+      "id": "letterhead-salvage-bureau",
+      "kind": "letterhead",
+      "title": "Salvage Opportunities Bureau",
+      "text": [
+        {
+          "text": "C-07's salvage claim was bought from a \"Salvage Opportunities Bureau\".",
+          "delivery": "stage_direction"
+        }
+      ],
+      "act": "II",
+      "slidesTogether": "claims-catalogue",
+      "pinnedAt": {
+        "type": "afterNode",
+        "node": "007-chapter-1"
+      }
+    },
+    {
+      "id": "letterhead-recoverable-assets",
+      "kind": "letterhead",
+      "title": "Recoverable Assets Ltd. (a division)",
+      "text": [
+        {
+          "text": "The lock order is a hazard rider from Fairly Reasonable Mutual, the firm whose adjuster wrote the Exhibition report.",
+          "delivery": "stage_direction"
+        }
+      ],
+      "act": "II",
+      "slidesTogether": "claims-catalogue",
+      "pinnedAt": {
+        "type": "afterPage",
+        "campaign": "DDB-CHR-CORE-040"
+      }
+    },
+    {
+      "id": "letterhead-sunnyfold",
+      "kind": "letterhead",
+      "title": "Sunnyfold Rights & Licensing",
+      "text": [
+        {
+          "text": "The interviews are front-office publicity, and the script gives Pete lines to say for his guests.",
+          "delivery": "stage_direction"
+        }
+      ],
+      "act": "III",
+      "slidesTogether": "claims-catalogue",
+      "pinnedAt": {
+        "type": "afterPage",
+        "campaign": "DDB-CHR-CORE-028"
+      }
+    },
+    {
+      "id": "precedent-equipment-person",
+      "kind": "precedent",
+      "title": "Registered equipment is a person",
+      "text": [
+        {
+          "text": "The Board's first finding that registered equipment is a person.",
+          "delivery": "minutes"
+        }
+      ],
+      "act": "II",
+      "availableAfter": "040-chapter-3"
+    },
+    {
+      "id": "precedent-ghost-original",
+      "kind": "precedent",
+      "title": "A ghost's original",
+      "text": [
+        {
+          "text": "The Board accepts a ghost's original over its copy.",
+          "delivery": "minutes"
+        }
+      ],
+      "act": "V",
+      "pinnedAt": {
+        "type": "afterPage",
+        "campaign": "DDB-CHR-CORE-004"
+      }
+    },
+    {
+      "id": "precedent-strong-not-property",
+      "kind": "precedent",
+      "title": "Strong does not mean property",
+      "text": [
+        {
+          "text": "\"Strong does not mean property.\"",
+          "delivery": "minutes"
+        }
+      ],
+      "act": "II",
+      "pinnedAt": {
+        "type": "afterPage",
+        "campaign": "DDB-CHR-CORE-019"
+      }
+    },
+    {
+      "id": "precedent-voluntary-service",
+      "kind": "precedent",
+      "title": "An oath with no renewal clause",
+      "text": [
+        {
+          "text": "Voluntary service is not a cost.",
+          "delivery": "minutes"
+        }
+      ],
+      "act": "IV",
+      "pinnedAt": {
+        "type": "afterPage",
+        "campaign": "DDB-CHR-CORE-032"
+      }
+    },
+    {
+      "id": "precedent-ordinary-approval",
+      "kind": "precedent",
+      "title": "Nothing changes a record without approval",
+      "text": [
+        {
+          "text": "Only the ordinary approval process may alter a record.",
+          "delivery": "minutes"
+        }
+      ],
+      "act": "IV",
+      "pinnedAt": {
+        "type": "afterPage",
+        "campaign": "DDB-CHR-CORE-035"
+      }
+    },
+    {
+      "id": "precedent-change-shape",
+      "kind": "precedent",
+      "title": "A document may change shape",
+      "text": [
+        {
+          "text": "A document may change shape and stay valid.",
+          "delivery": "minutes"
+        }
+      ],
+      "act": "V",
+      "pinnedAt": {
+        "type": "afterPage",
+        "campaign": "DDB-CHR-CORE-027"
+      }
+    },
+    {
+      "id": "prop-needs-nerve",
+      "kind": "prop",
+      "title": "A recipe card",
+      "text": [
+        {
+          "text": "A recipe card with \"needs nerve\" in the margin.",
+          "delivery": "stage_direction"
+        }
+      ],
+      "act": "I",
+      "pinnedAt": {
+        "type": "afterPage",
+        "campaign": "DDB-CHR-CORE-023"
+      }
+    },
+    {
+      "id": "prop-attachment-power",
+      "kind": "prop",
+      "title": "Clip's attachment power",
+      "text": [
+        {
+          "text": "From a memo: Mr. Clip is to attach the enclosed paragraph to every registration on file. Wherever it is attached, a debt comes with it.",
+          "delivery": "stage_direction"
+        }
+      ],
+      "act": "II",
+      "pinnedAt": {
+        "type": "afterPage",
+        "campaign": "DDB-CHR-CORE-031"
+      }
+    },
+    {
+      "id": "prop-fourth-count",
+      "kind": "prop",
+      "title": "The fourth count",
+      "text": [
+        {
+          "text": "The fourth count was the gi.",
+          "delivery": "stage_direction"
+        }
+      ],
+      "act": "II",
+      "pinnedAt": {
+        "type": "afterPage",
+        "campaign": "DDB-CHR-CORE-037"
+      }
+    },
+    {
+      "id": "prop-room-6-booking",
+      "kind": "prop",
+      "title": "The Retreat's booking",
+      "text": [
+        {
+          "text": "The sponsor's booking forwards to Room 6.",
+          "delivery": "stage_direction"
+        }
+      ],
+      "act": "II",
+      "pinnedAt": {
+        "type": "afterPage",
+        "campaign": "DDB-CHR-CORE-012"
+      }
+    },
+    {
+      "id": "prop-reduced-happiness",
+      "kind": "prop",
+      "title": "A \"reduced happiness\" seminar",
+      "text": [
+        {
+          "text": "The front office booked the best room for its own \"reduced happiness\" seminar and billed the Dojo.",
+          "delivery": "stage_direction"
+        }
+      ],
+      "act": "III",
+      "pinnedAt": {
+        "type": "afterPage",
+        "campaign": "DDB-CHR-CORE-009"
+      }
+    },
+    {
+      "id": "prop-wynn-policy",
+      "kind": "prop",
+      "title": "Wynn's policy",
+      "text": [
+        {
+          "text": "The policy's prior-incident line, \"WX-19 · incident time 19:52\", and the adjuster's initials.",
+          "delivery": "stage_direction"
+        }
+      ],
+      "act": "III",
+      "pinnedAt": {
+        "type": "afterPage",
+        "campaign": "DDB-CHR-CORE-041"
+      }
+    },
+    {
+      "id": "prop-sparkle-letterhead",
+      "kind": "prop",
+      "title": "The sparkle rights' letterhead",
+      "text": [
+        {
+          "text": "The sparkle rights' letterhead is in the same typeface as C-07's salvage claim.",
+          "delivery": "stage_direction"
+        }
+      ],
+      "act": "III",
+      "pinnedAt": {
+        "type": "afterPage",
+        "campaign": "DDB-CHR-CORE-013"
+      }
+    },
+    {
+      "id": "prop-mimen-thanks",
+      "kind": "prop",
+      "title": "Mimen's thank-you card",
+      "text": [
+        {
+          "text": "(Master Mimen holds up a card: THANK YOU FOR THE QUIET.)",
+          "delivery": "stage_direction"
+        }
+      ],
+      "act": "III"
+    },
+    {
+      "id": "prop-rejected-creased",
+      "kind": "prop",
+      "title": "Rejected: creased",
+      "text": [
+        {
+          "text": "Clip has clipped \"rejected: creased\" to the Dojo's renewal 999 times.",
+          "delivery": "stage_direction"
+        }
+      ],
+      "act": "V",
+      "pinnedAt": {
+        "type": "afterPage",
+        "campaign": "DDB-CHR-CORE-027"
+      }
+    },
+    {
+      "id": "prop-gravy-boat-tag",
+      "kind": "prop",
+      "title": "The gravy boat's tag",
+      "text": [
+        {
+          "text": "\"Exhibit 3: outside vendor goods, 18:40\"",
+          "delivery": "stage_direction"
+        }
+      ],
+      "act": "VI",
+      "pinnedAt": {
+        "type": "afterPage",
+        "campaign": "DDB-CHR-CORE-008"
+      }
+    },
+    {
+      "id": "torn-night-book-casserole",
+      "kind": "torn-page",
+      "title": "The Night Book, Tuesday",
+      "text": [
+        {
+          "text": "Entry. Tuesday. Eleven fifty-two p.m. A casserole dish has been delivered to the front desk. It contains invoices. It does not contain casserole. Noted.",
+          "delivery": "night_book"
+        }
+      ],
+      "act": "I"
+    },
+    {
+      "id": "torn-wx19-s4",
+      "kind": "torn-page",
+      "title": "An invoice citation",
+      "text": [
+        {
+          "text": "Incident Report WX-19, section 4 (Family Wellness Exhibition).",
+          "delivery": "minutes"
+        }
+      ],
+      "act": "I",
+      "availableAfter": "001-chapter-1"
+    },
+    {
+      "id": "torn-instructional",
+      "kind": "torn-page",
+      "title": "The fee line",
+      "text": [
+        {
+          "text": "\"In any amount the Administrator deems instructional.\"",
+          "delivery": "minutes"
+        }
+      ],
+      "act": "I",
+      "availableAfter": "001-chapter-2"
+    },
+    {
+      "id": "torn-renewal-clause",
+      "kind": "torn-page",
+      "title": "The renewal clause",
+      "text": [
+        {
+          "text": "\"One lifetime of karate, four cents. This lifetime renews every twelve minutes.\"",
+          "delivery": "minutes"
+        },
+        {
+          "text": "Each copy carries a renewal clause the one before it did not.",
+          "delivery": "stage_direction"
+        }
+      ],
+      "act": "I",
+      "availableAfter": "006-chapter-1"
+    },
+    {
+      "id": "torn-repair-log",
+      "kind": "torn-page",
+      "title": "The repair log",
+      "text": [
+        {
+          "text": "The repair log's oldest ticket, \"warning light taped\", six years ago; under it, sixty service visits, each \"deferred per authorization on file: maintenance slip, Room 6\".",
+          "delivery": "minutes"
+        }
+      ],
+      "act": "II",
+      "availableAfter": "036-chapter-1"
+    },
+    {
+      "id": "torn-schedule-a",
+      "kind": "torn-page",
+      "title": "Schedule A",
+      "text": [
+        {
+          "text": "Schedule A's grounds: \"store-bought goods\".",
+          "delivery": "minutes"
+        }
+      ],
+      "act": "II",
+      "availableAfter": "026-chapter-3"
+    },
+    {
+      "id": "torn-ceiling-bond",
+      "kind": "torn-page",
+      "title": "The Baron's ceiling bond",
+      "text": [
+        {
+          "text": "The ceiling: \"previously damaged (Wellness Exhibition, chair)\".",
+          "delivery": "minutes"
+        }
+      ],
+      "act": "III",
+      "availableAfter": "002-chapter-3"
+    },
+    {
+      "id": "torn-playbill-1",
+      "kind": "torn-page",
+      "title": "A playbill (first show)",
+      "text": [
+        {
+          "text": "THE LAST DANCE. Saturday, the hall. EXCLUSIVE. The Baron von Backflip, in the finest finale of your life.",
+          "delivery": "stage_direction"
+        }
+      ],
+      "act": "III"
+    },
+    {
+      "id": "torn-playbill-2",
+      "kind": "torn-page",
+      "title": "A playbill (second show)",
+      "text": [
+        {
+          "text": "THE LAST DANCE. Saturday, the hall. EXCLUSIVE. The Baron von Backflip, in a finale with variations.",
+          "delivery": "stage_direction"
+        }
+      ],
+      "act": "III"
+    },
+    {
+      "id": "torn-playbill-3",
+      "kind": "torn-page",
+      "title": "A playbill (third show)",
+      "text": [
+        {
+          "text": "THE LAST DANCE. Saturday, the hall. EXCLUSIVE. The Baron von Backflip. Please do not touch the cape.",
+          "delivery": "stage_direction"
+        }
+      ],
+      "act": "III"
+    },
+    {
+      "id": "torn-lot-14",
+      "kind": "torn-page",
+      "title": "A register page",
+      "text": [
+        {
+          "text": "A register page for \"Lot 14\" remits to account -0606.",
+          "delivery": "minutes"
+        }
+      ],
+      "act": "IV",
+      "availableAfter": "015-chapter-2"
+    },
+    {
+      "id": "torn-another-lot",
+      "kind": "torn-page",
+      "title": "Another lot",
+      "text": [
+        {
+          "text": "\"Lot: one registration, holder named overleaf. Remit to: account -0606.\"",
+          "delivery": "minutes"
+        }
+      ],
+      "act": "IV",
+      "availableAfter": "015-chapter-2"
+    },
+    {
+      "id": "torn-authorized-by",
+      "kind": "torn-page",
+      "title": "The back of Sensei's counterpart",
+      "text": [
+        {
+          "text": "A grid and a line ending \"...authorized by\".",
+          "delivery": "stage_direction"
+        }
+      ],
+      "act": "V",
+      "availableAfter": "016-chapter-3"
+    },
+    {
+      "id": "torn-fifteen-per-cent",
+      "kind": "torn-page",
+      "title": "The Rider, scorched",
+      "text": [
+        {
+          "text": "Fifteen per cent of every recovery to the landlord.",
+          "delivery": "night_book"
+        }
+      ],
+      "act": "V",
+      "availableAfter": "010-chapter-3"
+    },
+    {
+      "id": "torn-carbon-offset",
+      "kind": "torn-page",
+      "title": "A carbon and a stroke",
+      "text": [
+        {
+          "text": "The method, as entered: date, pressure, offset. A stroke presses into the page from the front. A carbon sits a hair to one side, its dent rising from behind.",
+          "delivery": "minutes"
+        }
+      ],
+      "act": "V",
+      "availableAfter": "021-chapter-3"
+    },
+    {
+      "id": "torn-closing-notice",
+      "kind": "torn-page",
+      "title": "The closing notice",
+      "text": [
+        {
+          "text": "\"Premises to be attended at all hours.\"",
+          "delivery": "minutes"
+        }
+      ],
+      "act": "VI",
+      "availableAfter": "017-chapter-2"
+    },
+    {
+      "id": "torn-bell-log",
+      "kind": "torn-page",
+      "title": "Lee's old bell log",
+      "text": [
+        {
+          "text": "19:52, \"rang before I touched it\".",
+          "delivery": "minutes"
+        }
+      ],
+      "act": "VI",
+      "availableAfter": "020-chapter-3"
+    },
+    {
+      "id": "torn-maintenance-slip",
+      "kind": "torn-page",
+      "title": "The slip",
+      "text": [
+        {
+          "text": "The toner on the stairs ends at Room 6's door. The slip from its in-tray: 'Service deferral authorized by', and a signature nobody remembers.",
+          "delivery": "stage_direction"
+        }
+      ],
+      "act": "VI",
+      "availableAfter": "017-chapter-3"
+    }
+  ],
+  "record": [
+    {
+      "line": 1,
+      "text": "Instructor credential (black belt), issued in error.",
+      "added": {
+        "type": "afterPage",
+        "campaign": "DDB-CHR-CORE-033"
+      },
+      "struckBy": 1
+    },
+    {
+      "line": 2,
+      "text": "Equipment: field clerk, one unit.",
+      "added": {
+        "type": "afterPage",
+        "campaign": "DDB-CHR-CORE-040"
+      },
+      "struckBy": 2
+    },
+    {
+      "line": 3,
+      "text": "Compulsory interview: one hour, billable.",
+      "added": {
+        "type": "afterPage",
+        "campaign": "DDB-CHR-CORE-028"
+      },
+      "struckBy": 3
+    },
+    {
+      "line": 4,
+      "text": "Lot 22: one white belt (revocable).",
+      "added": {
+        "type": "afterNode",
+        "node": "015-chapter-2"
+      },
+      "struckBy": 4
+    },
+    {
+      "line": 5,
+      "text": "Duplicate enrollment: the Recruit (Form A), the Recruit (Form B).",
+      "added": {
+        "type": "afterPage",
+        "campaign": "DDB-CHR-CORE-003"
+      },
+      "struckBy": 5
+    },
+    {
+      "line": 6,
+      "text": "Registered party, assignable under cl. 12.",
+      "added": {
+        "type": "afterPage",
+        "campaign": "DDB-CHR-CORE-038"
+      },
+      "struckBy": 6
+    }
+  ],
+  "rulings": [
+    {
+      "n": 1,
+      "title": "The Board Will Hear It",
+      "findings": [
+        "Open Hearing granted; the Act I bouts entered from the Night Book."
+      ],
+      "struckLine": 1,
+      "annex": [
+        {
+          "campaign": "DDB-CHR-CORE-023",
+          "precedent": "A kitchen is free only if more than one person may cook in it."
+        }
+      ]
+    },
+    {
+      "n": 2,
+      "title": "Persons, Not Property",
+      "findings": [
+        "Registered equipment and unusual bodies are persons; every demonstration has a stop signal.",
+        "The Wellness Retreat, which offered no stop signal, failed inspection and its booking is cancelled."
+      ],
+      "struckLine": 2,
+      "annex": [
+        {
+          "campaign": "DDB-CHR-CORE-031",
+          "precedent": "After twelve years as a target, he chooses when to be hit."
+        },
+        {
+          "campaign": "DDB-CHR-CORE-037",
+          "precedent": "The Board says the gi has no vote."
+        },
+        {
+          "campaign": "DDB-CHR-CORE-012",
+          "precedent": "Wanted for his fire, he chooses a small flame."
+        },
+        {
+          "campaign": "DDB-CHR-CORE-019",
+          "precedent": "Strong does not mean property."
+        },
+        {
+          "campaign": "DDB-CHR-CORE-018",
+          "precedent": "Pretending is not cheating."
+        }
+      ]
+    },
+    {
+      "n": 3,
+      "title": "No Compelled Testimony; Tampering Noted",
+      "findings": [
+        "No testimony can be compelled.",
+        "Tampering noted."
+      ],
+      "struckLine": 3,
+      "annex": [
+        {
+          "campaign": "DDB-CHR-CORE-009",
+          "precedent": "He plays for everyone."
+        },
+        {
+          "campaign": "DDB-CHR-CORE-041",
+          "precedent": "She learned to spin in a room where everybody danced."
+        },
+        {
+          "campaign": "DDB-CHR-CORE-013",
+          "precedent": "Pay the cleaners first."
+        },
+        {
+          "campaign": "DDB-CHR-CORE-024",
+          "precedent": "PAY THEM."
+        }
+      ]
+    },
+    {
+      "n": 4,
+      "title": "The Catalogue Is Frozen",
+      "findings": [
+        "The Catalogue is frozen.",
+        "Owner before finder; gifts are not costs."
+      ],
+      "struckLine": 4,
+      "annex": [
+        {
+          "campaign": "DDB-CHR-CORE-032",
+          "precedent": "Voluntary service is not a cost."
+        },
+        {
+          "campaign": "DDB-CHR-CORE-035",
+          "precedent": "Only the ordinary approval process may alter a record."
+        },
+        {
+          "campaign": "DDB-CHR-CORE-011",
+          "precedent": "The face is his; so is the choice of when it comes off."
+        },
+        {
+          "campaign": "DDB-CHR-CORE-029",
+          "precedent": "One roll. He let it land."
+        }
+      ]
+    },
+    {
+      "n": 5,
+      "title": "Originals Outrank Copies",
+      "findings": [
+        "One name, one person; a witness's own diary is an original; the renewal application is accepted as filed."
+      ],
+      "struckLine": 5,
+      "annex": [
+        {
+          "campaign": "DDB-CHR-CORE-027",
+          "precedent": "A document may change shape and stay valid."
+        },
+        {
+          "campaign": "DDB-CHR-CORE-022",
+          "precedent": "One person, any number of forms."
+        }
+      ]
+    },
+    {
+      "n": 6,
+      "title": "Renewal",
+      "findings": [
+        "The last line on the Recruit's record is struck; the ledger is closed; Clauses 9 and 12 are struck; the license is renewed; the interim rulings become permanent."
+      ],
+      "struckLine": 6,
+      "annex": [
+        {
+          "campaign": "DDB-CHR-CORE-008",
+          "precedent": "Evidence of life."
+        }
+      ]
+    }
+  ],
+  "thursdayDinner": [
+    {
+      "act": "I",
+      "when": {
+        "all": []
+      },
+      "lines": [
+        {
+          "text": "Mustard on the side. As a warning.",
+          "delivery": "spoken",
+          "speakerId": "DDB-CHR-CORE-001"
+        },
+        {
+          "text": "Mustard on the side. As a hope.",
+          "delivery": "spoken",
+          "speakerId": "DDB-CHR-CORE-014"
+        }
+      ]
+    },
+    {
+      "act": "II",
+      "when": {
+        "nodeNotWon": "026-chapter-3"
+      },
+      "lines": [
+        {
+          "text": "Carl's receipt had yarn on it.",
+          "delivery": "spoken",
+          "speakerId": "DDB-CHR-CORE-001"
+        },
+        {
+          "text": "Lots of people knit, dear.",
+          "delivery": "spoken",
+          "speakerId": "DDB-CHR-CORE-014"
+        },
+        {
+          "text": "Navy.",
+          "delivery": "spoken",
+          "speakerId": "DDB-CHR-CORE-001"
+        },
+        {
+          "text": "Pass the beans.",
+          "delivery": "spoken",
+          "speakerId": "DDB-CHR-CORE-014"
+        }
+      ]
+    },
+    {
+      "act": "III",
+      "when": {
+        "firstPageOfAct": true
+      },
+      "lines": [
+        {
+          "text": "You've gone quiet about the mustard, dear.",
+          "delivery": "spoken",
+          "speakerId": "DDB-CHR-CORE-014"
+        },
+        {
+          "text": "I'm saving it.",
+          "delivery": "spoken",
+          "speakerId": "DDB-CHR-CORE-001"
+        }
+      ]
+    },
+    {
+      "act": "III",
+      "when": {
+        "all": []
+      },
+      "lines": [
+        {
+          "text": "The Baron's ceiling is 'previously damaged'. Since the Exhibition. Funny.",
+          "delivery": "spoken",
+          "speakerId": "DDB-CHR-CORE-001"
+        },
+        {
+          "text": "Gramma passes the potatoes without a word.",
+          "delivery": "stage_direction"
+        }
+      ]
+    },
+    {
+      "act": "IV",
+      "when": {
+        "nodeWon": "034-chapter-1"
+      },
+      "lines": [
+        {
+          "text": "That belt the Collector wears...",
+          "delivery": "spoken",
+          "speakerId": "DDB-CHR-CORE-014"
+        },
+        {
+          "text": "I saw.",
+          "delivery": "spoken",
+          "speakerId": "DDB-CHR-CORE-001"
+        },
+        {
+          "text": "Neither has dessert.",
+          "delivery": "stage_direction"
+        }
+      ]
+    },
+    {
+      "act": "V",
+      "when": {
+        "all": []
+      },
+      "lines": [
+        {
+          "text": "Parry sets an extra chair.",
+          "delivery": "stage_direction"
+        },
+        {
+          "text": "Who's that for?",
+          "delivery": "spoken",
+          "speakerId": "DDB-CHR-CORE-014"
+        },
+        {
+          "text": "Whoever has something to explain.",
+          "delivery": "spoken",
+          "speakerId": "DDB-CHR-CORE-001"
+        }
+      ]
+    },
+    {
+      "act": "VI",
+      "when": {
+        "pageIs": "DDB-CHR-CORE-030"
+      },
+      "lines": [
+        {
+          "text": "Pass the mustard.",
+          "delivery": "spoken",
+          "speakerId": "DDB-CHR-CORE-001"
+        },
+        {
+          "text": "...Really?",
+          "delivery": "spoken",
+          "speakerId": "DDB-CHR-CORE-014"
+        },
+        {
+          "text": "On the side. I'm not an animal.",
+          "delivery": "spoken",
+          "speakerId": "DDB-CHR-CORE-001"
+        }
+      ]
+    },
+    {
+      "act": "VI",
+      "when": {
+        "nodeNotWon": "014-chapter-3"
+      },
+      "lines": [
+        {
+          "text": "Parry and Gramma sat at opposite ends.",
+          "delivery": "night_book"
+        }
+      ]
+    },
+    {
+      "act": "coda",
+      "when": {
+        "all": []
+      },
+      "lines": [
+        {
+          "text": "The Night Receptionist sits in the empty chair. There is mustard on the side. The roof does not drip into it. Nobody mentions either.",
+          "delivery": "night_book"
+        }
+      ]
+    }
+  ],
+  "auditor": [
+    {
+      "speakerId": "NPC-TEMP-AUDITOR",
+      "act": "I",
+      "when": {
+        "all": []
+      },
+      "line": "Just reconciling! It's a fee, not a judgement. Is the complimentary biscuit a benefit in kind?"
+    },
+    {
+      "speakerId": "NPC-TEMP-AUDITOR",
+      "act": "II",
+      "when": {
+        "all": []
+      },
+      "line": "Have you been inventoried? It's very quick. You won't feel depreciated."
+    },
+    {
+      "speakerId": "NPC-TEMP-AUDITOR",
+      "act": "III",
+      "when": {
+        "all": []
+      },
+      "line": "The press would love a quote from you. That one's billable, sorry."
+    },
+    {
+      "speakerId": "NPC-TEMP-AUDITOR",
+      "act": "IV",
+      "when": {
+        "nodeWon": "015-chapter-2"
+      },
+      "line": "Your belt's in Lot twenty-two. I could get you a good price on it. On you, I mean."
+    },
+    {
+      "speakerId": "NPC-TEMP-AUDITOR",
+      "act": "IV",
+      "when": {
+        "all": [
+          {
+            "pageIs": "DDB-CHR-CORE-015"
+          },
+          {
+            "nodeNotWon": "015-chapter-2"
+          }
+        ]
+      },
+      "line": "Stocktaking week! Everything gets a little number. Nothing personal."
+    },
+    {
+      "speakerId": "NPC-TEMP-AUDITOR",
+      "act": "V",
+      "when": {
+        "all": []
+      },
+      "line": "Please don't take it personally. You're an asset class."
+    },
+    {
+      "speakerId": "NPC-TEMP-AUDITOR",
+      "act": "VI",
+      "when": {
+        "nodeWon": "017-chapter-3"
+      },
+      "line": "I only ever reconciled. Do you think I'll need a reference?"
+    },
+    {
+      "speakerId": "NPC-TEMP-AUDITOR",
+      "act": "finale",
+      "when": {
+        "all": []
+      },
+      "line": "He sits in the public gallery with his terminal in his lap, switched off, and claps when the Dummy falls over.",
+      "delivery": "stage_direction"
+    }
+  ],
+  "dummy": [
+    {
+      "act": "I",
+      "line": "Entry. The training Dummy has been issued a rescue invoice for being helped off the floor. It has filed no notice to contest it. It seems to be thinking about it.",
+      "when": {
+        "all": []
+      },
+      "delivery": "night_book"
+    },
+    {
+      "act": "II",
+      "line": "The equipment register lists the training Dummy twice: once as a student, once as equipment. It seems fine with both.",
+      "when": {
+        "all": []
+      },
+      "delivery": "night_book"
+    },
+    {
+      "act": "III",
+      "line": "The training Dummy has somehow sold out three shows. It has not left its corner of the hall. The reviews are very good.",
+      "when": {
+        "all": []
+      },
+      "delivery": "night_book"
+    },
+    {
+      "act": "IV",
+      "line": "Register page, last line: 'Lot 0: one training Dummy. Priceless (unsellable).' The only line on the page I agree with.",
+      "when": {
+        "nodeWon": "015-chapter-2"
+      },
+      "delivery": "night_book"
+    },
+    {
+      "act": "V",
+      "line": "Librarian Lin has filed the training Dummy's attendance certificate with the building's oldest originals. It has never missed a class.",
+      "when": {
+        "nodeWon": "021-chapter-1"
+      },
+      "delivery": "night_book"
+    },
+    {
+      "act": "VI",
+      "line": "The Board appoints the training Dummy a non-voting member. Reason, as minuted: 'It has never once interrupted.'",
+      "when": {
+        "all": []
+      },
+      "delivery": "minutes"
+    },
+    {
+      "act": "finale",
+      "line": "The training Dummy falls over in what Alice insists is applause.",
+      "when": {
+        "all": []
+      },
+      "delivery": "stage_direction"
+    }
+  ],
+  "witnesses": {
+    "sources": [
+      "campaign-fighter",
+      "chapter-opponents"
+    ],
+    "perPage": 1,
+    "assists": [
+      "focus",
+      "loaner"
+    ],
+    "focus": 1,
+    "loaner": "market",
+    "line": "ally_intro"
+  },
+  "nightBook": {
+    "flags": [
+      {
+        "id": "one-hp-win",
+        "label": "A win at 1 HP"
+      },
+      {
+        "id": "third-retry",
+        "label": "The third retry on one page"
+      },
+      {
+        "id": "returned-belt",
+        "label": "A belt returned"
+      },
+      {
+        "id": "declined-interview",
+        "label": "An interview declined"
+      },
+      {
+        "id": "witness-helped",
+        "label": "A Witness helped"
+      },
+      {
+        "id": "borrowed-pen",
+        "label": "A borrowed pen"
+      },
+      {
+        "id": "side-testimony-played",
+        "label": "A side testimony played"
+      },
+      {
+        "id": "outtake",
+        "label": "An Outtake"
+      }
+    ],
+    "tallyFlag": "borrowed-pen",
+    "callbacks": [
+      {
+        "flag": "third-retry",
+        "line": "Third attempt. I have stopped writing the time."
+      },
+      {
+        "flag": "one-hp-win",
+        "line": "Won on the last of everything. I wrote the result down slowly, in case it fell over."
+      },
+      {
+        "flag": "returned-belt",
+        "line": "A belt went back to the name sewn under it. The register had it as a lot. I have it as a belt."
+      },
+      {
+        "flag": "declined-interview",
+        "line": "The Recruit declined an interview. I minuted the silence in full. It was the best thing said all week."
+      },
+      {
+        "flag": "witness-helped",
+        "line": "Somebody stepped into the Recruit's corner today. No invoice followed. I waited up for one."
+      },
+      {
+        "flag": "borrowed-pen",
+        "line": "The tally of borrowed pens grows. I give every one back. Nobody has given me back mine."
+      },
+      {
+        "flag": "side-testimony-played",
+        "line": "One more testimony on the record. Nobody had to give it. I wrote it down neatly, for that reason."
+      },
+      {
+        "flag": "outtake",
+        "line": "The Recruit went down tonight and got up again. I kept the page. I keep all of them."
+      }
+    ]
+  },
+  "claimsCleared": {
+    "start": 2113
+  },
+  "carbons": {
+    "neverFighters": [
+      "DDB-CHR-CORE-018"
+    ],
+    "presentation": {
+      "DDB-CHR-CORE-024": "silent-slip",
+      "DDB-CHR-CORE-037": "silent-slip",
+      "DDB-CHR-CORE-040": "slip-on-stem",
+      "DDB-CHR-CORE-031": "pinned-tag"
+    },
+    "invoiceLine": "AMOUNT DUE: ONE REMATCH"
+  },
+  "finale": {
+    "act": "VI",
+    "ruling": 6,
+    "opensAfter": "se-five-exhibits",
+    "speakerId": "STORY-CLIPWELL",
+    "claims": [
+      {
+        "id": "claim-deferrals",
+        "claim": "The Licensee authorized every deferral. It's signed.",
+        "exhibit": 3,
+        "ruling": "A carbon proves presence, not consent."
+      },
+      {
+        "id": "claim-clause-9",
+        "claim": "Clause 9 is in a signed agreement.",
+        "exhibit": 2,
+        "ruling": "A clause written on a bad-faith report binds nobody."
+      },
+      {
+        "id": "claim-valid-claims",
+        "claim": "Every claim we sold was a valid claim.",
+        "exhibit": 5,
+        "ruling": "Copies of claims are void, and so is every sale of them."
+      },
+      {
+        "id": "claim-diary-copy",
+        "claim": "The witness's diary is a copy.",
+        "exhibit": 4,
+        "ruling": "A witness's own hand is an original.",
+        "extraLine": {
+          "text": "A copier copies. A witness remembers.",
+          "delivery": "spoken",
+          "speakerId": "DDB-CHR-CORE-021"
+        }
+      },
+      {
+        "id": "claim-roof",
+        "claim": "The roof was the tenant's own fault. The insurer said so.",
+        "exhibit": 1,
+        "ruling": "Bad faith goes back to where it started. The insurer reopens the claims."
+      }
+    ],
+    "wrongLine": {
+      "corkId": "key-orange-lid",
+      "line": "That is a lid."
+    },
+    "dryLine": {
+      "line": "That is a very good exhibit. For something else."
+    },
+    "contest": {
+      "line": "Every invoice was technically authorized.",
+      "recordLine": 6
+    },
+    "boss": {
+      "bossProfileId": "DDB-BPR-CORE-005",
+      "stage": "mini-boss",
+      "eventId": "EVT-28",
+      "encounter": {
+        "id": "story-finale-clipwell",
+        "title": "Director Clipwell and the Three Staplers of Doom",
+        "phases": [
+          {
+            "id": "enrollment",
+            "name": "Enrollment",
+            "intents": [
+              {
+                "id": "press",
+                "name": "Pressing",
+                "telegraph": "Winds up."
+              }
+            ]
+          },
+          {
+            "id": "late-fees",
+            "name": "Late Fees",
+            "at": {
+              "hpFractionAtMost": 0.6
+            },
+            "intents": [
+              {
+                "id": "press",
+                "name": "Pressing",
+                "telegraph": "Winds up."
+              }
+            ]
+          },
+          {
+            "id": "termination-notice",
+            "name": "Termination Notice",
+            "at": {
+              "hpFractionAtMost": 0.3
+            },
+            "intents": [
+              {
+                "id": "press",
+                "name": "Pressing",
+                "telegraph": "Winds up."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "victory": [
+      {
+        "text": "The last line on the Recruit's record is struck; the ledger is closed; Clauses 9 and 12 are struck; the license is renewed.",
+        "delivery": "stage_direction"
+      },
+      {
+        "text": "Coach Karen returns the second-best pen. Ida Holloway signs the Minutes, in full; the Department's recording secretary signs beneath her as witness and hands them back.",
+        "delivery": "stage_direction"
+      },
+      {
+        "text": "Yours. You were awake for all of it.",
+        "delivery": "spoken",
+        "speakerId": "STORY-RECORDING-SECRETARY"
+      }
+    ],
+    "signature": "My name is Ida Holloway. I was there. Every night.",
+    "coda": [
+      {
+        "image": "roofers",
+        "caption": "Roofers on the roof.",
+        "line": "Roofers on the roof, paid by the people who should have paid ten years ago. The bucket in the hall has retired."
+      },
+      {
+        "image": "tarp",
+        "caption": "Ducktape folding the tarp.",
+        "line": "Sensei took the tarp down and folded it into a square. He kept the tape."
+      },
+      {
+        "image": "empty-chair",
+        "caption": "Ida in the empty chair.",
+        "line": "Mrs. Parry keeps a chair for anyone who hasn't yet found their way home. I sat in it. Nobody asked me to move."
+      },
+      {
+        "image": "mustard",
+        "caption": "Mustard on the side.",
+        "line": "Mustard on the side. Not as a warning, this time. As a hope."
+      }
+    ],
+    "postCredits": [
+      {
+        "text": "The insurer's cheque with the adjuster's initials.",
+        "delivery": "stage_direction"
+      },
+      {
+        "text": "Gramma's yarn.",
+        "delivery": "stage_direction"
+      },
+      {
+        "text": "Kwon delivering the crews' envelopes.",
+        "delivery": "stage_direction"
+      },
+      {
+        "text": "The Baron's \"royal dividend\" spent on Dan's drink tickets, in lemonade.",
+        "delivery": "stage_direction"
+      },
+      {
+        "text": "The lid tried on the orange dish. It fits neither.",
+        "delivery": "stage_direction"
+      },
+      {
+        "text": "Chairman Foldwell reading the Minutes.",
+        "delivery": "stage_direction"
+      },
+      {
+        "text": "\"The lease is still mine.\"",
+        "delivery": "stage_direction"
+      },
+      {
+        "text": "The copier's last hum.",
+        "delivery": "stage_direction"
+      },
+      {
+        "text": "A recall notice.",
+        "delivery": "stage_direction"
+      },
+      {
+        "text": "A league poster.",
+        "delivery": "stage_direction"
+      },
+      {
+        "text": "A missing manual.",
+        "delivery": "stage_direction"
+      }
+    ],
+    "cameos": [
+      "DDB-BPR-CORE-003",
+      "DDB-BPR-CORE-006"
+    ],
+    "fullRuling": {
+      "title": "The Board's ruling on the Renewal",
+      "eventId": "EVT-28",
+      "source": "docs/story/BIBLE.md EVT-28 (What happens; How exhibit 4 is admitted; Victory), verbatim",
+      "exhibits": [
+        "The insurer's original WX-19.",
+        "What survives of the Roof Rider (the scorched front page, Ducktape's counterpart signature page, Schedule A, Plan 2 with the carbon of Clause 12, Clip's copies of Clause 9).",
+        "The maintenance slip, entered with the other papers found in Room 6 (EVT-26), among them the events desk's file of unpaid cleanup invoices with the retained cleanup charges, and its deposit ledger of withheld deposits, for the three Last Dance shows.",
+        "The Night Book: the narrator's private book, admitted as a first-hand original.",
+        "The Rebooter's unedited transaction log, in the Board's custody since Act IV."
+      ],
+      "findings": [
+        "Ducktape's carbon on the slip is presence, not consent (Ink Fist's method), so the deferrals were never authorized.",
+        "Clause 9 skips the ordinary approval process (the Nerfhammer's rule where his testimony is on the record; otherwise the Board's own finding that a copied clause never went through approval) and rests on a recital from a report written in bad faith (WX-19, proven in Gramma's campaign).",
+        "Originals outrank copies, and one name is one person (Archive rule; Boo-Fu, Lin, the Blurred Monk; Margo in the annex), so the copier's claims and duplicate registrations are void, and so is every claim bought from them.",
+        "Gifts and voluntary service are not \"costs\" (Panda; Kixalot in the annex).",
+        "The front office knew the claims were copied and sold them anyway: the Night Book proves the knowledge (the memos to accept every invoice and to stop editorializing, the salvage orders she was told to witness), and the transaction log proves the sales. On the Room 6 events-desk papers (exhibit 3), the Board orders the Administrator to pay the cleanup charges it retained, which were collected for cleanup, to the three Last Dance shows' cleanup crews as back wages, and to make up any shortfall itself; and to refund the deposits it withheld to the bookers who paid them, since ruling 3 voids the triple-sold bookings. Nobody wronged is paid with another wronged person's money.",
+        "Bad faith goes back to its source. WX-19 is struck from the Department's record and referred to the Department as a bad-faith report. As a Department-approved event insurer, Fairly Reasonable Mutual must reopen the Dojo's roof claim and Gramma's wrist claim and pay both with ten years' interest, or lose its approval for every sanctioned event. The roof money goes straight to the roofer, not to the named insured, since the landlord has already billed the tenant for that damage every month for ten years. Policies priced on hazard ratings bought from the catalogue (Wynn's exclusive policy, Davey's spring lock, the Baron's ceiling bond) are void as bought claims, and their premiums refunded. The Administrator must refund its share of ten years of \"premises service charge\"."
+      ],
+      "admission": [
+        "The front office produces the confiscated official Night Book and makes two objections. First, the diary is \"agency property\". Second, by the witness's own words the private book is \"a second copy\", and the Board has ruled that originals outrank copies, so the official book outranks it.",
+        "The first fails on its face: the private book is her own notebook, written in her own time.",
+        "Librarian Lin answers the second: \"A copier copies. A witness remembers. She wrote every line again herself, by hand, from her own memory and her own notes. A witness's own re-writing of her own diary is a fresh first-hand record, not a mechanical copy. And the memos inside it are not copies at all: they are the originals, which she moved there the night she started it.\"",
+        "Where Paper Crane's testimony is on the record, its ruling supports her: a record may change shape and stay valid. The Board rules that once the front office has produced the official book, both books are before it, and they agree everywhere except where the official one is missing the memos.",
+        "The Department's recording secretary, who watched the narrator work in Act III, logs exhibit 4 in and certifies its chain of custody: \"Received from the witness's own hand.\""
+      ],
+      "orders": "The last line on the Recruit's record is struck, the ledger is closed, Clauses 9 and 12 are struck, the license is renewed, the five Interim Rulings become permanent precedent, and the copier's retirement is confirmed."
+    }
+  }
+}

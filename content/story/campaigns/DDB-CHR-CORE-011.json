@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "fighterId": "DDB-CHR-CORE-011",
+  "opening": [
+    { "kind": "narration", "delivery": "night_book", "text": "Entry. Saturday. A letter came for El Pollo Rojo from the fried-chicken chain he used to wrestle for. It claims his mask, his comb, his feathers, and every egg laid on company time. Noted." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-011", "sourceDialogueId": "DDB-CHR-CORE-011-v3-090", "text": "They say I belong to the company. The company can kiss my glorious red feathers." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-011", "text": "This mask has survived a fryer sponsorship, a lobster and a piñata. If they want it, it is war. I have the declaration pre-written. In glitter." },
+    { "kind": "action", "text": "Then he stops, and thinks of the mascots he used to work birthdays with: a fox, a taco, a very tired cupcake. Nobody has seen them in years." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-011", "text": "And who fights for them? A retired mascot has nobody to read its small print. I will free the mask, then I will free the rest." }
+  ],
+  "chapters": {
+    "011-chapter-1": {
+      "scene": "The chicken company has sent Pollo a second letter about his mask, and he is drafting a declaration of war on a napkin. Sir Kixalot offers a witnessed bout instead, so everyone can see who wears the mask by choice. How does a chicken chain come to claim a face?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Noon. The company's second letter has arrived. Sir Kixalot has witnessed the mask once already; the company did not notice. Pollo is drafting a declaration of war on a napkin. The knight has brought no cushion." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-032", "text": "A helmet belongs to the warrior who wears it. Thy employer has confused a costume with a crown deed. Put down the napkin." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-011", "sourceDialogueId": "DDB-CHR-CORE-011-v3-091", "text": "Knight, witness my mask in a real match. Let the spectators see who performs under it, not whose logo used to be on it." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-032", "text": "A ceremonial challenge! Win or lose, thy face remains thine. Now guard thy glorious beak." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-011", "sourceDialogueId": "DDB-CHR-CORE-011-v3-094", "text": "The mask is mine by right of extremely silly combat." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-011", "text": "Nobody takes it off me. Not a manager, not a fan, not a letter. When it comes off, I decide. That is the whole fight." },
+        { "kind": "narration", "delivery": "minutes", "text": "The company's claim is examined: bought from Sunnyfold Rights & Licensing, after the ledger copied Pollo's old mascot licensing record onto his registration. The letterhead goes on the Corkboard, over the Sunnyfold page already there." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-032", "text": "The crown recognizes thy right to be ridiculous without royalties." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-011", "text": "You may knight the mask. Do not knight the chicken restaurant that claimed it." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-011", "sourceDialogueId": "DDB-CHR-CORE-011-v3-097", "text": "Your oath still stands. I will wear mine into the appeal." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-032", "text": "A knight can yield and still retain his helmet. Try again, noble bird." }
+      ]
+    },
+    "011-chapter-2": {
+      "scene": "Honorable Trash Panda finds a crate in lost property: retired mascot heads, each with a lot number tied to its ear, waiting for a trolley. Pollo knows every face in it. They spar for the honor of carrying the crate home. Who are the heads waiting for?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Three p.m. Lost property. Honorable Trash Panda climbs out of a crate holding three mascot heads. One smells suspiciously of nachos. Each has a lot number tied to its ear." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-015", "text": "Behold, abandoned mascot heads! Their owners may yet be alive, so I have not claimed them. Also, they are watching me." },
+        { "kind": "action", "text": "Pollo lifts out a fox, then a taco, then a cupcake, and says each name out loud." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-011", "text": "That's the Fox from the car wash. That's Big Taco Tony. That's Muffin. These aren't costumes, amigo. These are my colleagues. Let's spar for the honor of carrying them home." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-015", "text": "A noble contest. I will surrender the carrying rights, but not the half sandwich I found beneath the fox." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-011", "text": "Last time my mask went to auction, you pulled it out and never looked under it. I trust you with theirs, amigo." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-011", "sourceDialogueId": "DDB-CHR-CORE-011-v3-095", "text": "We rescued the costumes. Nobody is forced to put them on." },
+        { "kind": "action", "text": "The tag on the taco reads: 'Retired mascot head, abandoned. Sold by the lot. Salvage Opportunities Bureau.' Inside, in marker, the performer's own name." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-011", "text": "Abandoned? Tony wore that through forty birthday parties and a hailstorm. Every head goes home on its own head. Not in a lot." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-015", "text": "I entrust the crate to thee. Please return the nacho fox to its family." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-011", "text": "Every retired mascot gets its head back. Except the nacho one. That one's getting a very long bath." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-011", "sourceDialogueId": "DDB-CHR-CORE-011-v3-098", "text": "Take the crate, amigo. I trust those little hands." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-015", "text": "The heads are safe. We can settle the carrying rights another round." }
+      ]
+    },
+    "011-chapter-3": {
+      "scene": "The company's contract has a rematch clause: Pollo must defend the mask in public. He invokes it in a roped-off parking lot, before seven retired mascots, and makes it the first bout of a league run by the people inside the costumes. Sir Kixalot is the first challenger. Can a mask be defended without being owned?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Seven p.m. The parking lot, roped off. Seven retired mascots stand at ringside in their own heads. The company's contract lies folded outside the ring, open at the rematch clause." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-011", "text": "The rematch clause says I must defend the mask in public. Bueno. Public is here. And tonight it is the first match of our own league." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-011", "sourceDialogueId": "DDB-CHR-CORE-011-v3-093", "text": "One last match to christen the league. No admission royalty, no company mascot, just you and me." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-032", "text": "Then let our duel be the first entry in an independent record. Guard thy beak, brave rooster!" }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-011", "sourceDialogueId": "DDB-CHR-CORE-011-v3-096", "text": "Witnessed! Signed! The rooster has a union card!" },
+        { "kind": "narration", "delivery": "minutes", "text": "The league's oath is filed with the Board: every performer owns their own face, their own name, and the choice of when either comes off. No meal deals." },
+        { "kind": "narration", "delivery": "minutes", "text": "The Board's form asks for the champion's legal name. Pollo writes it, seals it in an envelope and hands it over. The Board accepts it sealed." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-032", "text": "I dub thee champion of thy own face. No annual renewal." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-011", "text": "Bawk! That was the sound of a contract becoming somebody else's problem." },
+        { "kind": "action", "text": "The company's claim goes back to the company, stamped by the Board: declined." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-011", "sourceDialogueId": "DDB-CHR-CORE-011-v3-099", "text": "I'll fight another day. But the mask doesn't go back." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-032", "text": "Thy mask stays on, win or lose. Another pass of arms awaits." }
+      ]
+    }
+  },
+  "ending": [
+    { "kind": "action", "text": "Pollo writes a thank-you card in tiny, elegant handwriting for every head that went home, and hides the last one beneath his championship buckle." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-011", "text": "The point is not what's under the mask, amigo. It's who decides when it comes off. Today, nobody. Tomorrow, also nobody." },
+    { "kind": "narration", "delivery": "night_book", "text": "Entry. The league's first dinner was Mr. Bento's vegetarian dumplings, under the sign that says NO MEAL DEAL. Seven heads, seven chairs." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-011", "sourceDialogueId": "DDB-CHR-CORE-011-v3-100", "text": "Independent league, independent mask. No meal deals. The rooster is free!" },
+    { "kind": "narration", "delivery": "night_book", "text": "Pen courtesy of El Pollo Rojo. It came with a thank-you card. The card is longer than tonight's Minutes. Quiet night." }
+  ],
+  "postCredits": [
+    { "kind": "narration", "delivery": "narrator_caption", "text": "A new poster says CHICKEN MAIN EVENT. He checks that it depicts his mask, not a menu, before autographing it." }
+  ],
+  "storyMode": {
+    "tease": "El Pollo Rojo asks whether eggs count as company property. I checked. They do not.",
+    "bridge": "Seven mascot heads went home tonight, on seven heads. The league has no meal deals."
+  }
+}

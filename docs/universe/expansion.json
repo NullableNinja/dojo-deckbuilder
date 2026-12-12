@@ -1,0 +1,2775 @@
+{
+  "schemaVersion": 1,
+  "namespace": "dojo.universe.expansion",
+  "status": "development_proposal_not_runtime",
+  "sourceCommit": "9c48db18c586fa478415d7ae7879cf0bf754d4ed",
+  "sourceRepository": "https://github.com/NullableNinja/dojo-deckbuilder",
+  "worldBackstory": [
+    {
+      "id": "world-01",
+      "title": "Before anyone had a license",
+      "text": "The earliest Paper-Fu schools disagreed about almost everything. One monastery trained its students to hear the wind; another trained them to hear a cash register from three blocks away. Some taught beautiful techniques. Some taught a kick called “the surprise” and refused to put the surprise in writing. Every school certified itself, a practice the Department of Competitive Safety discovered when two masters presented certificates issued by the same laminator. Neither master knew how to turn it off.\n\nThe Department was not founded to govern magic. Its job was to stop people claiming public parking spaces as sacred ground, and to keep the public from being hit with things intended for the public to sit on. Unfortunately, the distinction between a martial art and a workplace incident was becoming increasingly difficult to establish.",
+      "status": "proposed"
+    },
+    {
+      "id": "world-02",
+      "title": "The Municipal Demonstration Expo",
+      "text": "The last year of self-certification ended at a municipal expo. Three judges accepted coupons as evidence. An emotional-support ferret interrupted the final two bouts. The flaming monks argued for six minutes that the fountain was part of their ceremony, until the fire marshal informed them that it was part of the city. The fountain, the fire marshal and the monks remain on unusually complicated terms.\n\nWith the competing schools refusing to agree on a winner, the Department did the one thing it could do without agreeing on anything: it demanded a written description of every technique. Thousands of submissions arrived. A junior clerk put them into a rusty filing cabinet labeled TAX RECEIPTS and left early. When the cabinet collapsed, its contents became the Archive of Practical Fighting Wisdom. The masters immediately called it ancient. A receipt on the bottom dated it to a Wednesday.",
+      "status": "proposed"
+    },
+    {
+      "id": "world-03",
+      "title": "The first registered punch",
+      "text": "It turned out that a properly described technique could be taught from a piece of paper. A defense written clearly enough could save a novice from a broken nose. A badly written one could earn the instructor a visit from the Department. The distinction became Paper-Fu: a martial art in which concentration, practice and a registered technique turn something apparently mundane into a spectacularly effective move. Focus is what the fighter brings; the card is what previous fighters managed to explain without an argument.\n\nThe Department assembled a common curriculum and called it a starter deck. Students could learn additional techniques at a shared Market during competition; instructors could demonstrate advanced combinations and test for belt certifications. A license meant a school was allowed to teach, not that the owner knew what they were doing. The annual Licensing Tournament therefore tested the schools in public, named a Provisional Model Dojo and determined whether the program would receive another year of funding. Every school suddenly became passionately interested in the safety of the public.",
+      "status": "proposed"
+    },
+    {
+      "id": "world-04",
+      "title": "Welcome to the Dojo",
+      "text": "The Dojo is the school where the registered art is practiced, disputed, repaired and, occasionally, swept into a dustpan. Sensei Ducktape has kept the doors open through a succession of structural emergencies and a much worse succession of invoices. Custodian Kwon insists the floors are clean; Janitor Joe insists the floors are haunted; both men are correct about a disturbing number of tiles. The Dojo welcomes ordinary people like Steve, performers, retired instructors, inexplicable paper beings and equipment with strong opinions about its former owners.\n\nNew recruits are handed a training binder and pointed toward an exceptionally patient sack of flour. The Dummy is the only examiner who has never failed a student for asking a stupid question. Alice, Bob and Formless take over when the student can reliably distinguish a technique from a concussion. Together, the four introductory encounters teach the rules without making the player sit through a lecture about the history of martial arts paperwork. That lecture is available in the library for people who have done something wrong.",
+      "status": "proposed"
+    },
+    {
+      "id": "world-05",
+      "title": "The Great Carbon Copy Incident",
+      "text": "The original collapse established the Archive; it was not the same event as the later Carbon Copy Incident. By then, the Dojo had accumulated a copier, a service agreement, several thousand duplicate registration forms and Sensei Ducktape’s conviction that replacing a machine was a defeat of character. The copier began copying not just ink, but the claims written in ink. One registration became two. One invoice became a new debt. A training bag became a registered student and discovered that the equipment list disagreed.\n\nThe copier did not invent every strange inhabitant. Boo-Fu and Paper Crane already existed; Crash Test Dummy and The Rebooter have their own manufactured histories. What it did was give old disputes consequences that could not be solved by throwing a form away. The nine investigation files and the 41 personal stories record how different people dealt with those consequences. The official report remains inconclusive, chiefly because the official report has generated a complaint about itself.",
+      "status": "proposed"
+    },
+    {
+      "id": "world-06",
+      "title": "The school has a life outside the ring",
+      "text": "The public Card Library is the record of known techniques: it is possible to read a move without owning a copy. The Collection is a recruit’s personal training binder, issued cards, earned packs and commemorative records. Open Dojo is the loan cupboard; borrowed equipment is not a permanent career reward. The Personnel Files document the people responsible for the bruises, the recipes, the unpaid invoices and several of the techniques. Their locked annexes reward familiarity with a character rather than a willingness to read spoilers.\n\nThe Card Forge is the experimental workshop where students can assemble techniques from supported parts, name them, and find out whether their brilliant idea survives contact with the test bench. Kata Problems are the school’s practical exercises: a known position, a precise objective, a solution that demonstrates understanding. Alice uses timing exercises; Bob uses guards and equipment; Formless uses adaptation. A student who wants to practice can do so, and one who wants to jump into a duel can still do so. The Department would like everyone to sign the waiver. The waiver would like everyone to stop touching it.",
+      "status": "proposed"
+    },
+    {
+      "id": "world-07",
+      "title": "The world beyond the training mat",
+      "text": "The Department’s certification program made Paper-Fu public, but it also made it commercially interesting. A successful school has students, registered techniques, equipment and a reputation. To a corporate executive these are four revenue streams and one inconvenient group of actual people. The Corporate Ladder is the proving ground where an applicant can climb from the mailroom to the executive floor by surviving the organization’s increasingly peculiar practical assessments. A promotion is a record of the run, not an invitation to own the Dojo.\n\nThe existing Card Crew story belongs to the world’s established campaign history. The proposed Corporate Takeover, Forbidden Curriculum, Some Assembly Required, Tournament of Questionable Legitimacy and Great Paper Collapse explore different consequences of the same system. They need not all be about the copier: an ambitious teacher, a fraudulent champion, a broken vending machine and a real disagreement over what winning means can drive stories just as effectively as a cursed form. The exact Card Crew events must be recovered before assigning it a fixed place in the sequence.",
+      "status": "proposed"
+    },
+    {
+      "id": "world-08",
+      "title": "Why the legends come",
+      "text": "Word gets around when a school certifies a man in a dinosaur suit, a paperclip and three squirrels as legitimate competitors. Some visiting champions arrive to test their reputations; some arrive because they heard the lunch was free. The proposed Legends Invitational gives the Dojo a reason to welcome a different extraordinary guest each week. A legend may be a friendly master, a rival, an egotist, or somebody whose fame is wildly disproportionate to their competence. Beating them is not the same as killing them, and missing an event should not erase a piece of history.\n\nBoss Blitz is the place to test your accumulated abilities against significant opponents. The Hall of Legends is the proposed record of those encounters, while the Personnel Files remain the record of the people. Major campaigns give the world consequences; Quick Duel, Daily Bout, Fight a Friend and repeated Corporate Ladder runs let it keep living between those events. In the end, the Department’s greatest mistake was not dropping a filing cabinet. It was assuming that once it had written down the rules, everybody would agree on how to follow them.",
+      "status": "proposed"
+    }
+  ],
+  "timeline": [
+    {
+      "id": "T-01",
+      "event": "Self-certified schools",
+      "status": "verified_repository",
+      "order": "Before Expo"
+    },
+    {
+      "id": "T-02",
+      "event": "Municipal Demonstration Expo",
+      "status": "verified_repository",
+      "order": "Origin"
+    },
+    {
+      "id": "T-03",
+      "event": "Archive cabinet collapse and standardized Paper-Fu",
+      "status": "verified_repository",
+      "order": "After Expo"
+    },
+    {
+      "id": "T-04",
+      "event": "Great Carbon Copy Incident",
+      "status": "proposed",
+      "order": "Later; exact date unknown"
+    },
+    {
+      "id": "T-05",
+      "event": "41 personal stories and nine cases",
+      "status": "proposed",
+      "order": "Parallel or overlapping; no fixed completion order"
+    },
+    {
+      "id": "T-06",
+      "event": "The Fundamentals",
+      "status": "approved_direction",
+      "order": "Player introduction, not necessarily world-history origin"
+    },
+    {
+      "id": "T-07",
+      "event": "Card Crew",
+      "status": "pending_verification",
+      "order": "Recover original chronology"
+    },
+    {
+      "id": "T-08",
+      "event": "Five additional major campaigns",
+      "status": "proposed",
+      "order": "Proposed reading order; confirm Card Crew position"
+    },
+    {
+      "id": "T-09",
+      "event": "Corporate Ladder and weekly Legends",
+      "status": "proposed",
+      "order": "Recurring, not fixed chronology"
+    },
+    {
+      "id": "T-10",
+      "event": "Great Paper Collapse",
+      "status": "proposed",
+      "order": "Proposed culmination of major campaigns"
+    }
+  ],
+  "activities": [
+    {
+      "id": "card-library",
+      "name": "Card Library",
+      "route": "#cards",
+      "role": "The public registered-technique catalogue; study without ownership.",
+      "source": "content/cards.json; app/cards/card-library.tsx",
+      "integration": "Link kata lessons and boss dossiers to actual card IDs; keep spoilers out of public records.",
+      "status": "verified_repository"
+    },
+    {
+      "id": "collection",
+      "name": "Collection",
+      "route": "#collection",
+      "role": "Personal training binder, issued packs and earned trophies; Open Dojo is a loan view.",
+      "source": "content/packs.json; app/collection/collection.ts",
+      "integration": "Record ownership and cosmetic achievements using career data, not narrative flags.",
+      "status": "verified_repository"
+    },
+    {
+      "id": "personnel",
+      "name": "Personnel Files",
+      "route": "#personnel",
+      "role": "People, histories, relationships and classified records.",
+      "source": "app/data/living-dojo; app/career/personnel-page.tsx",
+      "integration": "Deep-link to individual campaigns, case evidence and relevant techniques; preserve unlock gates.",
+      "status": "verified_repository"
+    },
+    {
+      "id": "forge",
+      "name": "Card Forge",
+      "route": "#forge",
+      "role": "Experimental workshop and safe test bench, not an automatic source of registered cards.",
+      "source": "content/card-forge.json; engine/custom-cards.mjs",
+      "integration": "Reuse existing supported effects and training actors. Proposal: experimental technique demonstrations in selected lessons.",
+      "status": "verified_repository"
+    },
+    {
+      "id": "kata",
+      "name": "Kata Problems",
+      "route": "#kata",
+      "role": "Practical examinations with explicit tactical objectives.",
+      "source": "content/kata-problems.json; app/learn/kata-problems.ts",
+      "integration": "Map exercises to training encounters, give remediation suggestions and optional approved rewards.",
+      "status": "verified_repository"
+    },
+    {
+      "id": "fundamentals",
+      "name": "The Fundamentals",
+      "route": null,
+      "role": "Introductory training and three substantial examinations.",
+      "source": "new narrative records; existing engine and kata positions",
+      "integration": "Dummy → Alice → Bob → Formless; no mandatory locks on ordinary play without approval.",
+      "status": "approved_direction"
+    },
+    {
+      "id": "living-dojo",
+      "name": "Living Dojo",
+      "route": "#personnel",
+      "role": "41 personal campaigns, character growth and investigation evidence.",
+      "source": "app/story-runner.tsx; roster.json",
+      "integration": "Keep three-encounter arcs and stable saves; revise illogical dialogue.",
+      "status": "verified_repository"
+    },
+    {
+      "id": "major-campaigns",
+      "name": "Major Campaigns",
+      "route": null,
+      "role": "Six larger stories, separate from fighter campaigns.",
+      "source": "Card Crew source pending; new narrative expansion",
+      "integration": "Retain Card Crew; introduce five new outlines with consequences and callbacks.",
+      "status": "approved_direction"
+    },
+    {
+      "id": "corporate-ladder",
+      "name": "The Corporate Ladder",
+      "route": "#fieldtest",
+      "role": "Repeatable departmental promotion assessment.",
+      "source": "content/field-test.json; app/ladder/ladder-run.ts",
+      "integration": "Seven current floors; proposed guardians and story beats, no internal route rename required.",
+      "status": "verified_repository"
+    },
+    {
+      "id": "boss-blitz",
+      "name": "Boss Blitz",
+      "route": null,
+      "role": "Consecutive high-stakes encounter tests.",
+      "source": "engine/boss-blitz.mjs; content/dojo-game.json",
+      "integration": "Reuse boss identities and future phase/arsenal contracts; preserve current printing.",
+      "status": "approved_direction"
+    },
+    {
+      "id": "legends",
+      "name": "Legends Invitational",
+      "route": null,
+      "role": "Weekly visiting challenger with archived return opportunities.",
+      "source": "new proposed content",
+      "integration": "No permanent story loss; launch shortlist subject to rights and implementation review.",
+      "status": "approved_direction"
+    },
+    {
+      "id": "hall",
+      "name": "Hall of Legends",
+      "route": null,
+      "role": "Encounter and trophy history; cross-link to Collection and Personnel.",
+      "source": "proposed read model",
+      "integration": "Keep one ownership source; secret entries stay concealed until progression allows.",
+      "status": "approved_direction"
+    },
+    {
+      "id": "quick-duel",
+      "name": "Quick Duel",
+      "route": "#playtest",
+      "role": "Ordinary sparring and sanctioned matches.",
+      "source": "content/dojo-game.json; app/play/play-setup.tsx",
+      "integration": "Standalone taunts or coherent authored exchanges only.",
+      "status": "verified_repository"
+    },
+    {
+      "id": "daily-bout",
+      "name": "Daily Bout",
+      "route": "#daily",
+      "role": "Repeatable daily competition.",
+      "source": "app/shell/companion-app.tsx",
+      "integration": "Flavor only; do not force major story chronology.",
+      "status": "verified_repository"
+    },
+    {
+      "id": "fight-friend",
+      "name": "Fight a Friend",
+      "route": "#duel",
+      "role": "Friendly competitive challenge.",
+      "source": "app/play/friends-page.tsx",
+      "integration": "Preserve shared match rules and fair play.",
+      "status": "verified_repository"
+    },
+    {
+      "id": "cases",
+      "name": "Investigation Archive",
+      "route": "#cases",
+      "role": "Cross-campaign discoveries with conflicting witnesses.",
+      "source": "app/data/living-dojo/archive.json",
+      "integration": "Use current nine case IDs, no mandatory campaign order.",
+      "status": "verified_repository"
+    },
+    {
+      "id": "secret",
+      "name": "Secret Encounters",
+      "route": null,
+      "role": "Optional discoveries and exceptional confrontations.",
+      "source": "proposed",
+      "integration": "Trigger from explicit unlock conditions; no false claims of implemented encounters.",
+      "status": "approved_direction"
+    }
+  ],
+  "training": [
+    {
+      "id": "training-dummy",
+      "name": "The Dummy",
+      "stage": "Prologue",
+      "identity": "A sack of flour on a stick with a helmet, wooden sword and shield; distinguish from Bobby and C-07.",
+      "bio": "A patient target on the school’s test bench. The Department awarded it an attendance certificate before anyone checked its pulse.",
+      "lesson": "Basic card reading, Focus, zones and defending.",
+      "kataIds": [
+        "order-of-operations",
+        "second-wind"
+      ],
+      "intro": "The target squeaks when it is hit; a clipboard falls off the stand.",
+      "victory": "The instructor: If that was an accident, it was a very promising accident. Now try it on purpose.",
+      "retry": "The instructor: It is a sack of flour. You are allowed to take a second attempt.",
+      "encounterConcept": "training target; no new character card ID assumed",
+      "status": "proposed",
+      "rewardPolicy": "Proposal: use existing approved career/training card reward pool or cosmetic stamp; no new card ID, mandatory gate or duplicate grant until progression review."
+    },
+    {
+      "id": "training-alice",
+      "name": "Alice",
+      "stage": "Exam I",
+      "identity": "Existing Forge actor Alice; personality and examiner role proposed, not verified historical biography.",
+      "bio": "The school’s most exacting demonstration partner. She used to lose bouts by waiting for an ideal opening, and now teaches students to make one.",
+      "lesson": "Attack order, Focus, hand economy, follow-ups.",
+      "kataIds": [
+        "read-the-room",
+        "flow-state",
+        "trade-in",
+        "empty-your-pockets",
+        "head-first"
+      ],
+      "intro": "Alice: I will leave one opening. If you spend all your Focus admiring it, I will close it.",
+      "victory": "Alice: Better. You made the opening instead of waiting for an invitation.",
+      "retry": "Alice: You spent everything before the second move. Look at the cards again; I will be here.",
+      "encounterConcept": "precision and tempo; signature concept: Second Thought",
+      "status": "proposed",
+      "rewardPolicy": "Proposal: use existing approved career/training card reward pool or cosmetic stamp; no new card ID, mandatory gate or duplicate grant until progression review."
+    },
+    {
+      "id": "training-bob",
+      "name": "Bob",
+      "stage": "Exam II",
+      "identity": "Existing Forge actor Bob; not Sentry Bobby.",
+      "bio": "An instructor who learned defense after losing an exhibition to a folding chair. He keeps the chair’s certificate in his desk.",
+      "lesson": "Guard baiting, weapons, armor, defense sequencing.",
+      "kataIds": [
+        "swing-batter",
+        "find-the-gap",
+        "steel-and-flow",
+        "plate-armor",
+        "two-low-guards",
+        "loose-change"
+      ],
+      "intro": "Bob: Go on. Hit my best guard. I have nowhere else to be until Thursday.",
+      "victory": "Bob: There it is. You stopped fighting my armor and started fighting me.",
+      "retry": "Bob: You paid for three attacks and hit the same guard three times. I recommend a refund in technique.",
+      "encounterConcept": "defense and attrition; signature concept: Return to Sender",
+      "status": "proposed",
+      "rewardPolicy": "Proposal: use existing approved career/training card reward pool or cosmetic stamp; no new card ID, mandatory gate or duplicate grant until progression review."
+    },
+    {
+      "id": "training-formless",
+      "name": "Formless",
+      "stage": "Exam III",
+      "identity": "Existing Forge actor directory form; use proposed alias Formless without changing actor ID.",
+      "bio": "A faceless demonstration form that refuses to specialize. The archive could not assign a preferred stance because it had already changed to another one.",
+      "lesson": "Adaptability, zone changes, combo sequencing; status/Second Printing additions only when verified runnable.",
+      "kataIds": [
+        "spend-or-discard",
+        "around-the-plate",
+        "the-sacrifice",
+        "knuckle-down",
+        "grand-kata"
+      ],
+      "intro": "Formless (caption): Show me the move you prepared. Now show me what you do when it fails.",
+      "victory": "Formless (caption): A technique is a tool, not a promise. You have learned the difference.",
+      "retry": "Formless (caption): You repeated the answer. I changed the question. Try again.",
+      "encounterConcept": "adaptive pattern; signature concept: Wrong Question",
+      "status": "proposed",
+      "rewardPolicy": "Proposal: use existing approved career/training card reward pool or cosmetic stamp; no new card ID, mandatory gate or duplicate grant until progression review."
+    }
+  ],
+  "kataLinks": [
+    {
+      "id": "order-of-operations",
+      "name": "Order of Operations",
+      "form": 1,
+      "examinerId": "training-dummy",
+      "status": "proposed",
+      "positionCards": [
+        {
+          "catalogId": "DDB-ATK-CORE-029",
+          "name": "Hook Kick"
+        },
+        {
+          "catalogId": "DDB-ATK-CORE-005",
+          "name": "Back Kick"
+        },
+        {
+          "catalogId": "DDB-STA-CORE-001",
+          "name": "Bad Habit"
+        }
+      ],
+      "cardReferenceStatus": "verified_repository_position_reference",
+      "rewardStatus": "not_a_reward_mapping"
+    },
+    {
+      "id": "second-wind",
+      "name": "Second Wind",
+      "form": 1,
+      "examinerId": "training-dummy",
+      "status": "proposed",
+      "positionCards": [
+        {
+          "catalogId": "DDB-ATK-CORE-022",
+          "name": "Flying Front Kick"
+        },
+        {
+          "catalogId": "DDB-STA-CORE-003",
+          "name": "Basic Jab"
+        },
+        {
+          "catalogId": "DDB-STA-CORE-005",
+          "name": "Breathing Drill"
+        },
+        {
+          "catalogId": "DDB-STA-CORE-001",
+          "name": "Bad Habit"
+        }
+      ],
+      "cardReferenceStatus": "verified_repository_position_reference",
+      "rewardStatus": "not_a_reward_mapping"
+    },
+    {
+      "id": "read-the-room",
+      "name": "Read the Room",
+      "form": 1,
+      "examinerId": "training-alice",
+      "status": "proposed",
+      "positionCards": [
+        {
+          "catalogId": "DDB-ATK-CORE-018",
+          "name": "Emotional Support Headbutt"
+        },
+        {
+          "catalogId": "DDB-STA-CORE-002",
+          "name": "Basic Body Kick"
+        },
+        {
+          "catalogId": "DDB-STA-CORE-004",
+          "name": "Basic Shin Kick"
+        },
+        {
+          "catalogId": "DDB-STA-CORE-005",
+          "name": "Breathing Drill"
+        },
+        {
+          "catalogId": "DDB-STA-CORE-001",
+          "name": "Bad Habit"
+        }
+      ],
+      "cardReferenceStatus": "verified_repository_position_reference",
+      "rewardStatus": "not_a_reward_mapping"
+    },
+    {
+      "id": "flow-state",
+      "name": "Flow State",
+      "form": 1,
+      "examinerId": "training-alice",
+      "status": "proposed",
+      "positionCards": [
+        {
+          "catalogId": "DDB-ATK-CORE-005",
+          "name": "Back Kick"
+        },
+        {
+          "catalogId": "DDB-ATK-CORE-029",
+          "name": "Hook Kick"
+        },
+        {
+          "catalogId": "DDB-STA-CORE-005",
+          "name": "Breathing Drill"
+        },
+        {
+          "catalogId": "DDB-ATK-CORE-023",
+          "name": "Flying Knee"
+        },
+        {
+          "catalogId": "DDB-STA-CORE-001",
+          "name": "Bad Habit"
+        }
+      ],
+      "cardReferenceStatus": "verified_repository_position_reference",
+      "rewardStatus": "not_a_reward_mapping"
+    },
+    {
+      "id": "swing-batter",
+      "name": "Swing, Batter",
+      "form": 1,
+      "examinerId": "training-bob",
+      "status": "proposed",
+      "positionCards": [
+        {
+          "catalogId": "DDB-ATK-CORE-029",
+          "name": "Hook Kick"
+        },
+        {
+          "catalogId": "DDB-STA-CORE-004",
+          "name": "Basic Shin Kick"
+        },
+        {
+          "catalogId": "DDB-STA-CORE-003",
+          "name": "Basic Jab"
+        },
+        {
+          "catalogId": "DDB-WPN-CORE-001",
+          "name": "Baseball Bat"
+        },
+        {
+          "catalogId": "DDB-STA-CORE-001",
+          "name": "Bad Habit"
+        }
+      ],
+      "cardReferenceStatus": "verified_repository_position_reference",
+      "rewardStatus": "not_a_reward_mapping"
+    },
+    {
+      "id": "find-the-gap",
+      "name": "Find the Gap",
+      "form": 1,
+      "examinerId": "training-bob",
+      "status": "proposed",
+      "positionCards": [
+        {
+          "catalogId": "DDB-ATK-CORE-005",
+          "name": "Back Kick"
+        },
+        {
+          "catalogId": "DDB-ATK-CORE-029",
+          "name": "Hook Kick"
+        },
+        {
+          "catalogId": "DDB-STA-CORE-003",
+          "name": "Basic Jab"
+        },
+        {
+          "catalogId": "DDB-STA-CORE-002",
+          "name": "Basic Body Kick"
+        },
+        {
+          "catalogId": "DDB-STA-CORE-005",
+          "name": "Breathing Drill"
+        },
+        {
+          "catalogId": "DDB-STA-CORE-001",
+          "name": "Bad Habit"
+        },
+        {
+          "catalogId": "DDB-STA-CORE-009",
+          "name": "High Guard"
+        },
+        {
+          "catalogId": "DDB-STA-CORE-010",
+          "name": "Low Guard"
+        }
+      ],
+      "cardReferenceStatus": "verified_repository_position_reference",
+      "rewardStatus": "not_a_reward_mapping"
+    },
+    {
+      "id": "trade-in",
+      "name": "Trade-In",
+      "form": 2,
+      "examinerId": "training-alice",
+      "status": "proposed",
+      "positionCards": [
+        {
+          "catalogId": "DDB-ATK-CORE-056",
+          "name": "Spinning Hook Kick"
+        },
+        {
+          "catalogId": "DDB-ATK-CORE-025",
+          "name": "Front Jab"
+        },
+        {
+          "catalogId": "DDB-KAT-CORE-049",
+          "name": "Saifa"
+        },
+        {
+          "catalogId": "DDB-STA-CORE-003",
+          "name": "Basic Jab"
+        },
+        {
+          "catalogId": "DDB-STA-CORE-001",
+          "name": "Bad Habit"
+        }
+      ],
+      "cardReferenceStatus": "verified_repository_position_reference",
+      "rewardStatus": "not_a_reward_mapping"
+    },
+    {
+      "id": "empty-your-pockets",
+      "name": "Empty Your Pockets",
+      "form": 2,
+      "examinerId": "training-alice",
+      "status": "proposed",
+      "positionCards": [
+        {
+          "catalogId": "DDB-ATK-CORE-056",
+          "name": "Spinning Hook Kick"
+        },
+        {
+          "catalogId": "DDB-ATK-CORE-018",
+          "name": "Emotional Support Headbutt"
+        },
+        {
+          "catalogId": "DDB-KAT-CORE-032",
+          "name": "Kusanku"
+        },
+        {
+          "catalogId": "DDB-KAT-CORE-040",
+          "name": "Naihanchi"
+        },
+        {
+          "catalogId": "DDB-STA-CORE-001",
+          "name": "Bad Habit"
+        }
+      ],
+      "cardReferenceStatus": "verified_repository_position_reference",
+      "rewardStatus": "not_a_reward_mapping"
+    },
+    {
+      "id": "steel-and-flow",
+      "name": "Steel and Flow",
+      "form": 2,
+      "examinerId": "training-bob",
+      "status": "proposed",
+      "positionCards": [
+        {
+          "catalogId": "DDB-ATK-CORE-029",
+          "name": "Hook Kick"
+        },
+        {
+          "catalogId": "DDB-ATK-CORE-053",
+          "name": "Snap Front Kick"
+        },
+        {
+          "catalogId": "DDB-KAT-CORE-040",
+          "name": "Naihanchi"
+        },
+        {
+          "catalogId": "DDB-KAT-CORE-062",
+          "name": "Weapon Form"
+        },
+        {
+          "catalogId": "DDB-ATK-CORE-045",
+          "name": "Rear Hand Punch"
+        },
+        {
+          "catalogId": "DDB-STA-CORE-001",
+          "name": "Bad Habit"
+        },
+        {
+          "catalogId": "DDB-WPN-CORE-015",
+          "name": "Dragon Sword"
+        },
+        {
+          "catalogId": "DDB-STA-CORE-006",
+          "name": "Center Guard"
+        },
+        {
+          "catalogId": "DDB-STA-CORE-009",
+          "name": "High Guard"
+        }
+      ],
+      "cardReferenceStatus": "verified_repository_position_reference",
+      "rewardStatus": "not_a_reward_mapping"
+    },
+    {
+      "id": "spend-or-discard",
+      "name": "Spend or Discard",
+      "form": 2,
+      "examinerId": "training-formless",
+      "status": "proposed",
+      "positionCards": [
+        {
+          "catalogId": "DDB-ATK-CORE-022",
+          "name": "Flying Front Kick"
+        },
+        {
+          "catalogId": "DDB-ATK-CORE-050",
+          "name": "Roundhouse Kick"
+        },
+        {
+          "catalogId": "DDB-ATK-CORE-025",
+          "name": "Front Jab"
+        },
+        {
+          "catalogId": "DDB-CON-CORE-007",
+          "name": "Carbonated Confidence"
+        },
+        {
+          "catalogId": "DDB-ATK-CORE-023",
+          "name": "Flying Knee"
+        },
+        {
+          "catalogId": "DDB-STA-CORE-001",
+          "name": "Bad Habit"
+        }
+      ],
+      "cardReferenceStatus": "verified_repository_position_reference",
+      "rewardStatus": "not_a_reward_mapping"
+    },
+    {
+      "id": "head-first",
+      "name": "Head First",
+      "form": 2,
+      "examinerId": "training-alice",
+      "status": "proposed",
+      "positionCards": [
+        {
+          "catalogId": "DDB-ATK-CORE-018",
+          "name": "Emotional Support Headbutt"
+        },
+        {
+          "catalogId": "DDB-ATK-CORE-056",
+          "name": "Spinning Hook Kick"
+        },
+        {
+          "catalogId": "DDB-CON-CORE-052",
+          "name": "Spinach"
+        },
+        {
+          "catalogId": "DDB-STA-CORE-005",
+          "name": "Breathing Drill"
+        },
+        {
+          "catalogId": "DDB-STA-CORE-003",
+          "name": "Basic Jab"
+        },
+        {
+          "catalogId": "DDB-STA-CORE-001",
+          "name": "Bad Habit"
+        },
+        {
+          "catalogId": "DDB-STA-CORE-007",
+          "name": "Cover Up"
+        },
+        {
+          "catalogId": "DDB-STA-CORE-010",
+          "name": "Low Guard"
+        },
+        {
+          "catalogId": "DDB-DEQ-CORE-009",
+          "name": "Cookie Sheet Bracer"
+        }
+      ],
+      "cardReferenceStatus": "verified_repository_position_reference",
+      "rewardStatus": "not_a_reward_mapping"
+    },
+    {
+      "id": "plate-armor",
+      "name": "Plate Armor",
+      "form": 2,
+      "examinerId": "training-bob",
+      "status": "proposed",
+      "positionCards": [
+        {
+          "catalogId": "DDB-ATK-CORE-035",
+          "name": "Liver Shot"
+        },
+        {
+          "catalogId": "DDB-ATK-CORE-005",
+          "name": "Back Kick"
+        },
+        {
+          "catalogId": "DDB-KAT-CORE-003",
+          "name": "Bassai Dai"
+        },
+        {
+          "catalogId": "DDB-KAT-CORE-008",
+          "name": "Broken Rhythm Drill"
+        },
+        {
+          "catalogId": "DDB-STA-CORE-001",
+          "name": "Bad Habit"
+        },
+        {
+          "catalogId": "DDB-WPN-CORE-002",
+          "name": "Bo Staff (Long Staff)"
+        },
+        {
+          "catalogId": "DDB-DEQ-CORE-008",
+          "name": "Chest Protector"
+        }
+      ],
+      "cardReferenceStatus": "verified_repository_position_reference",
+      "rewardStatus": "not_a_reward_mapping"
+    },
+    {
+      "id": "around-the-plate",
+      "name": "Around the Plate",
+      "form": 3,
+      "examinerId": "training-formless",
+      "status": "proposed",
+      "positionCards": [
+        {
+          "catalogId": "DDB-ATK-CORE-056",
+          "name": "Spinning Hook Kick"
+        },
+        {
+          "catalogId": "DDB-ATK-CORE-029",
+          "name": "Hook Kick"
+        },
+        {
+          "catalogId": "DDB-ATK-CORE-023",
+          "name": "Flying Knee"
+        },
+        {
+          "catalogId": "DDB-KAT-CORE-026",
+          "name": "Heian Shodan"
+        },
+        {
+          "catalogId": "DDB-STA-CORE-001",
+          "name": "Bad Habit"
+        },
+        {
+          "catalogId": "DDB-DEQ-CORE-008",
+          "name": "Chest Protector"
+        }
+      ],
+      "cardReferenceStatus": "verified_repository_position_reference",
+      "rewardStatus": "not_a_reward_mapping"
+    },
+    {
+      "id": "two-low-guards",
+      "name": "Two Low Guards",
+      "form": 3,
+      "examinerId": "training-bob",
+      "status": "proposed",
+      "positionCards": [
+        {
+          "catalogId": "DDB-ATK-CORE-050",
+          "name": "Roundhouse Kick"
+        },
+        {
+          "catalogId": "DDB-ATK-CORE-025",
+          "name": "Front Jab"
+        },
+        {
+          "catalogId": "DDB-KAT-CORE-003",
+          "name": "Bassai Dai"
+        },
+        {
+          "catalogId": "DDB-KAT-CORE-032",
+          "name": "Kusanku"
+        },
+        {
+          "catalogId": "DDB-ATK-CORE-045",
+          "name": "Rear Hand Punch"
+        },
+        {
+          "catalogId": "DDB-STA-CORE-001",
+          "name": "Bad Habit"
+        },
+        {
+          "catalogId": "DDB-STA-CORE-010",
+          "name": "Low Guard"
+        },
+        {
+          "catalogId": "DDB-DEQ-CORE-008",
+          "name": "Chest Protector"
+        }
+      ],
+      "cardReferenceStatus": "verified_repository_position_reference",
+      "rewardStatus": "not_a_reward_mapping"
+    },
+    {
+      "id": "the-sacrifice",
+      "name": "The Sacrifice",
+      "form": 3,
+      "examinerId": "training-formless",
+      "status": "proposed",
+      "positionCards": [
+        {
+          "catalogId": "DDB-ATK-CORE-030",
+          "name": "Hook Punch"
+        },
+        {
+          "catalogId": "DDB-ATK-CORE-005",
+          "name": "Back Kick"
+        },
+        {
+          "catalogId": "DDB-STA-CORE-002",
+          "name": "Basic Body Kick"
+        },
+        {
+          "catalogId": "DDB-CON-CORE-007",
+          "name": "Carbonated Confidence"
+        },
+        {
+          "catalogId": "DDB-KAT-CORE-003",
+          "name": "Bassai Dai"
+        },
+        {
+          "catalogId": "DDB-STA-CORE-003",
+          "name": "Basic Jab"
+        },
+        {
+          "catalogId": "DDB-STA-CORE-001",
+          "name": "Bad Habit"
+        },
+        {
+          "catalogId": "DDB-WPN-CORE-002",
+          "name": "Bo Staff (Long Staff)"
+        },
+        {
+          "catalogId": "DDB-STA-CORE-009",
+          "name": "High Guard"
+        },
+        {
+          "catalogId": "DDB-DEQ-CORE-005",
+          "name": "Budget Bike Helmet"
+        }
+      ],
+      "cardReferenceStatus": "verified_repository_position_reference",
+      "rewardStatus": "not_a_reward_mapping"
+    },
+    {
+      "id": "knuckle-down",
+      "name": "Knuckle Down",
+      "form": 3,
+      "examinerId": "training-formless",
+      "status": "proposed",
+      "positionCards": [
+        {
+          "catalogId": "DDB-ATK-CORE-025",
+          "name": "Front Jab"
+        },
+        {
+          "catalogId": "DDB-ATK-CORE-045",
+          "name": "Rear Hand Punch"
+        },
+        {
+          "catalogId": "DDB-ATK-CORE-056",
+          "name": "Spinning Hook Kick"
+        },
+        {
+          "catalogId": "DDB-KAT-CORE-057",
+          "name": "Tekki Shodan"
+        },
+        {
+          "catalogId": "DDB-ATK-CORE-023",
+          "name": "Flying Knee"
+        },
+        {
+          "catalogId": "DDB-STA-CORE-001",
+          "name": "Bad Habit"
+        },
+        {
+          "catalogId": "DDB-WPN-CORE-005",
+          "name": "Brass Knuckles"
+        },
+        {
+          "catalogId": "DDB-DEQ-CORE-008",
+          "name": "Chest Protector"
+        }
+      ],
+      "cardReferenceStatus": "verified_repository_position_reference",
+      "rewardStatus": "not_a_reward_mapping"
+    },
+    {
+      "id": "loose-change",
+      "name": "Loose Change",
+      "form": 3,
+      "examinerId": "training-bob",
+      "status": "proposed",
+      "positionCards": [
+        {
+          "catalogId": "DDB-ATK-CORE-030",
+          "name": "Hook Punch"
+        },
+        {
+          "catalogId": "DDB-ATK-CORE-025",
+          "name": "Front Jab"
+        },
+        {
+          "catalogId": "DDB-ATK-CORE-018",
+          "name": "Emotional Support Headbutt"
+        },
+        {
+          "catalogId": "DDB-CON-CORE-062",
+          "name": "Pocket Yoyo"
+        },
+        {
+          "catalogId": "DDB-KAT-CORE-008",
+          "name": "Broken Rhythm Drill"
+        },
+        {
+          "catalogId": "DDB-STA-CORE-003",
+          "name": "Basic Jab"
+        },
+        {
+          "catalogId": "DDB-STA-CORE-001",
+          "name": "Bad Habit"
+        },
+        {
+          "catalogId": "DDB-STA-CORE-007",
+          "name": "Cover Up"
+        },
+        {
+          "catalogId": "DDB-STA-CORE-010",
+          "name": "Low Guard"
+        }
+      ],
+      "cardReferenceStatus": "verified_repository_position_reference",
+      "rewardStatus": "not_a_reward_mapping"
+    },
+    {
+      "id": "grand-kata",
+      "name": "Grand Kata",
+      "form": 3,
+      "examinerId": "training-formless",
+      "status": "proposed",
+      "positionCards": [
+        {
+          "catalogId": "DDB-ATK-CORE-022",
+          "name": "Flying Front Kick"
+        },
+        {
+          "catalogId": "DDB-ATK-CORE-061",
+          "name": "The Blitz"
+        },
+        {
+          "catalogId": "DDB-ATK-CORE-005",
+          "name": "Back Kick"
+        },
+        {
+          "catalogId": "DDB-CON-CORE-004",
+          "name": "Boxing Gloves"
+        },
+        {
+          "catalogId": "DDB-KAT-CORE-026",
+          "name": "Heian Shodan"
+        },
+        {
+          "catalogId": "DDB-ATK-CORE-023",
+          "name": "Flying Knee"
+        },
+        {
+          "catalogId": "DDB-STA-CORE-001",
+          "name": "Bad Habit"
+        },
+        {
+          "catalogId": "DDB-STA-CORE-010",
+          "name": "Low Guard"
+        },
+        {
+          "catalogId": "DDB-STA-CORE-009",
+          "name": "High Guard"
+        }
+      ],
+      "cardReferenceStatus": "verified_repository_position_reference",
+      "rewardStatus": "not_a_reward_mapping"
+    }
+  ],
+  "trainingFinale": {
+    "narration": "Formless stamps the recruit’s examination sheet. The Dummy falls over in what Alice insists is applause. Bob retrieves the stamp from the wrong drawer.",
+    "certification": "Welcome to Paper-Fu. A white belt is a beginning, not a receipt for expertise.",
+    "next": "The training binder points toward the Library, a personal campaign, or an ordinary duel. Major campaigns remain separate."
+  },
+  "majorCampaigns": [
+    {
+      "id": "card-crew",
+      "name": "Card Crew",
+      "premise": "Existing campaign. Locate original script, opponent IDs, outcomes and art before any rewrite.",
+      "continuity": "Unverified source; preserve existing story.",
+      "stages": [],
+      "fighterIds": [],
+      "status": "pending_verification"
+    },
+    {
+      "id": "corporate-takeover",
+      "name": "The Corporate Takeover",
+      "premise": "An acquisition letter arrives with the Dojo’s name already removed. The player’s team has until the closing vote to prevent a sale.",
+      "continuity": "The Corporate Ladder is proposed as the same corporation’s assessment program, not the takeover campaign itself.",
+      "stages": [
+        {
+          "opponentId": "DDB-BPR-CORE-005",
+          "title": "The hostile offer",
+          "stakes": "Clipwell refuses to cancel a membership unless beaten in the acquisition firm’s own public challenge."
+        },
+        {
+          "opponentId": "DDB-BPR-CORE-006",
+          "title": "The parking-lot siege",
+          "stakes": "Leasehold blocks access to the training hall. Win a contested right of passage."
+        },
+        {
+          "opponentId": "DDB-BPR-CORE-007",
+          "title": "The collection trolley",
+          "stakes": "Misdemeanor is removing equipment before the sale is final. Stop the confiscation."
+        },
+        {
+          "opponentId": "DDB-BPR-CORE-003",
+          "title": "Vote of no confidence",
+          "stakes": "Foldwell stakes the acquisition on the public exhibition; defeat exposes that the sale is not authorized."
+        }
+      ],
+      "fighterIds": [
+        "DDB-CHR-CORE-005",
+        "DDB-CHR-CORE-006",
+        "DDB-CHR-CORE-017",
+        "DDB-CHR-CORE-039",
+        "DDB-CHR-CORE-030"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "forbidden-curriculum",
+      "name": "The Forbidden Curriculum",
+      "premise": "A rival instructor sells a shortcut to mastery. Students begin copying techniques they cannot control.",
+      "continuity": "An investigation of the technique’s provenance, not a claim that existing status effects are inherently forbidden.",
+      "stages": [
+        {
+          "opponentId": "new-forbidden-01",
+          "title": "The demonstration",
+          "stakes": "A fraudulent instructor challenges the player to make an unsafe shortcut look harmless."
+        },
+        {
+          "opponentId": "DDB-BPR-CORE-008",
+          "title": "An argument on fire",
+          "stakes": "Cinder contests whether the school or the technique is to blame. A sanctioned demonstration reveals a contradiction."
+        },
+        {
+          "opponentId": "new-forbidden-02",
+          "title": "The stolen lesson",
+          "stakes": "A rival master guards a missing annotated kata. Win back the original record."
+        },
+        {
+          "opponentId": "new-forbidden-03",
+          "title": "The final instruction",
+          "stakes": "The architect of the shortcut wagers their reputation against a properly trained fighter."
+        }
+      ],
+      "fighterIds": [
+        "DDB-CHR-CORE-012",
+        "DDB-CHR-CORE-021",
+        "DDB-CHR-CORE-016",
+        "DDB-CHR-CORE-029"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "assembly-required",
+      "name": "Some Assembly Required",
+      "premise": "A recall notice orders the Dojo to return sentient equipment. A vending machine offers a refund in exchange for information.",
+      "continuity": "Explore manufactured beings separately from the older Carbon Copy event; do not erase their distinct origins.",
+      "stages": [
+        {
+          "opponentId": "DDB-BPR-CORE-009",
+          "title": "Exact change",
+          "stakes": "Snack-Fu has swallowed the recall manifest and refuses to return it."
+        },
+        {
+          "opponentId": "new-assembly-01",
+          "title": "The recall collector",
+          "stakes": "A recovery appliance attempts to seize a living piece of equipment; defeat it to interrupt the pickup."
+        },
+        {
+          "opponentId": "new-assembly-02",
+          "title": "The service depot",
+          "stakes": "A repair supervisor wants to restore factory settings on witnesses. Fight for access to the depot log."
+        },
+        {
+          "opponentId": "DDB-BPR-CORE-010",
+          "title": "The warranty hearing",
+          "stakes": "Void defends the depot’s survival under a defective contract; a final test reveals a viable alternative."
+        }
+      ],
+      "fighterIds": [
+        "DDB-CHR-CORE-031",
+        "DDB-CHR-CORE-007",
+        "DDB-CHR-CORE-040",
+        "DDB-CHR-CORE-036",
+        "DDB-CHR-CORE-026"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "questionable-tournament",
+      "name": "The Tournament of Questionable Legitimacy",
+      "premise": "A promoter advertises a championship with guaranteed winners. Every contestant has already received a different trophy.",
+      "continuity": "Original underground competitors; not a disguised Legends event.",
+      "stages": [
+        {
+          "opponentId": "new-tournament-01",
+          "title": "The preliminary",
+          "stakes": "An organizer’s favored entrant demands a rigged result. Win the opening bout anyway."
+        },
+        {
+          "opponentId": "new-tournament-02",
+          "title": "The show match",
+          "stakes": "A dramatic rival tries to win the audience rather than the fight."
+        },
+        {
+          "opponentId": "new-tournament-03",
+          "title": "The belt exchange",
+          "stakes": "A credential dealer challenges the player to prove an earned rank is worth more than a purchased one."
+        },
+        {
+          "opponentId": "new-tournament-04",
+          "title": "The final that counts",
+          "stakes": "The reigning champion has never fought without a predetermined result. Win a real contest and leave the fake trophy behind."
+        }
+      ],
+      "fighterIds": [
+        "DDB-CHR-CORE-002",
+        "DDB-CHR-CORE-028",
+        "DDB-CHR-CORE-034",
+        "DDB-CHR-CORE-019",
+        "DDB-CHR-CORE-009"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "great-paper-collapse",
+      "name": "The Great Paper Collapse",
+      "premise": "The oldest archive begins issuing competing versions of the world. Places and people must be restored without erasing their histories.",
+      "continuity": "A later escalation, not a replacement for the Municipal Expo or Carbon Copy Incident.",
+      "stages": [
+        {
+          "opponentId": "new-collapse-01",
+          "title": "The missing room",
+          "stakes": "A map anomaly guards a room removed from the records."
+        },
+        {
+          "opponentId": "new-collapse-02",
+          "title": "The borrowed name",
+          "stakes": "A manifestation claims somebody else’s history; a duel exposes the false claim."
+        },
+        {
+          "opponentId": "DDB-BPR-CORE-001",
+          "title": "The living archive",
+          "stakes": "The cabinet refuses to release a record it believes will be destroyed."
+        },
+        {
+          "opponentId": "new-collapse-03",
+          "title": "The final original",
+          "stakes": "An antagonist attempts to make one approved copy of reality. Defeat it while preserving the contradictions that are real people’s lives."
+        }
+      ],
+      "fighterIds": [
+        "DDB-CHR-CORE-003",
+        "DDB-CHR-CORE-004",
+        "DDB-CHR-CORE-027",
+        "DDB-CHR-CORE-021",
+        "DDB-CHR-CORE-010",
+        "DDB-CHR-CORE-016"
+      ],
+      "status": "proposed"
+    }
+  ],
+  "existingBosses": [
+    {
+      "id": "DDB-BPR-CORE-001",
+      "name": "Archive of Practical Fighting Wisdom, Now Upright",
+      "classification": "Guardian",
+      "identity": "Walking cabinet that remembers every filing error.",
+      "primaryStory": "The Great Paper Collapse",
+      "motivation": "It wants its lessons remembered, not treated as infallible.",
+      "phases": [
+        {
+          "name": "The Index Opens",
+          "purpose": "Introduce recognizable behavior and stakes."
+        },
+        {
+          "name": "Unfiled Corrections",
+          "purpose": "Escalate or change the approach with a readable cue."
+        },
+        {
+          "name": "The Last Drawer",
+          "purpose": "Resolve the fight’s central conflict without requiring a generic rage state."
+        }
+      ],
+      "signatureConcept": "Cross-Reference",
+      "combatDirection": "Kata expertise, anticipation and counterplay.",
+      "fighterIds": [
+        "DDB-CHR-CORE-021",
+        "DDB-CHR-CORE-016",
+        "DDB-CHR-CORE-027"
+      ],
+      "status": "proposed",
+      "identitySource": "https://github.com/NullableNinja/dojo-deckbuilder/blob/9c48db18c586fa478415d7ae7879cf0bf754d4ed/content/cards.json",
+      "mechanicsNote": "Narrative phase concepts only. Current and Second Printing boss rules differ; preserve current catalog and validate edition coverage."
+    },
+    {
+      "id": "DDB-BPR-CORE-002",
+      "name": "Captain Cone, Prophet of the Double-Parked Path",
+      "classification": "Guardian",
+      "identity": "Orange-plastic prophet of traffic and parking.",
+      "primaryStory": "The Corporate Ladder",
+      "motivation": "Defends a route nobody asked him to close.",
+      "phases": [
+        {
+          "name": "Designated Lane",
+          "purpose": "Introduce recognizable behavior and stakes."
+        },
+        {
+          "name": "Detour",
+          "purpose": "Escalate or change the approach with a readable cue."
+        },
+        {
+          "name": "Clear Passage",
+          "purpose": "Resolve the fight’s central conflict without requiring a generic rage state."
+        }
+      ],
+      "signatureConcept": "Unauthorized U-Turn",
+      "combatDirection": "Zone reading and route changes.",
+      "fighterIds": [
+        "DDB-CHR-CORE-038",
+        "DDB-CHR-CORE-039"
+      ],
+      "status": "proposed",
+      "identitySource": "https://github.com/NullableNinja/dojo-deckbuilder/blob/9c48db18c586fa478415d7ae7879cf0bf754d4ed/content/cards.json",
+      "mechanicsNote": "Narrative phase concepts only. Current and Second Printing boss rules differ; preserve current catalog and validate edition coverage."
+    },
+    {
+      "id": "DDB-BPR-CORE-003",
+      "name": "Chairman Foldwell, Supreme Director of Seating",
+      "classification": "Campaign Boss",
+      "identity": "Executive chair enthusiast with a talent for violent seating arrangements.",
+      "primaryStory": "The Corporate Takeover",
+      "motivation": "Would rather own the room than earn a seat in it.",
+      "phases": [
+        {
+          "name": "Board Meeting",
+          "purpose": "Introduce recognizable behavior and stakes."
+        },
+        {
+          "name": "Chair Replacement",
+          "purpose": "Escalate or change the approach with a readable cue."
+        },
+        {
+          "name": "Vote of No Confidence",
+          "purpose": "Resolve the fight’s central conflict without requiring a generic rage state."
+        }
+      ],
+      "signatureConcept": "Executive Folding Chair",
+      "combatDirection": "Equipment and guard timing.",
+      "fighterIds": [
+        "DDB-CHR-CORE-005",
+        "DDB-CHR-CORE-030"
+      ],
+      "status": "proposed",
+      "identitySource": "https://github.com/NullableNinja/dojo-deckbuilder/blob/9c48db18c586fa478415d7ae7879cf0bf754d4ed/content/cards.json",
+      "mechanicsNote": "Narrative phase concepts only. Current and Second Printing boss rules differ; preserve current catalog and validate edition coverage."
+    },
+    {
+      "id": "DDB-BPR-CORE-004",
+      "name": "Chief Inspector Buffer, Keeper of the Wet Floor",
+      "classification": "Guardian",
+      "identity": "Safety inspector with a dangerously flexible interpretation of safety.",
+      "primaryStory": "The Corporate Ladder",
+      "motivation": "Prove that the hazard is somebody else’s fault.",
+      "phases": [
+        {
+          "name": "Inspection Route",
+          "purpose": "Introduce recognizable behavior and stakes."
+        },
+        {
+          "name": "Wet Floor",
+          "purpose": "Escalate or change the approach with a readable cue."
+        },
+        {
+          "name": "Final Citation",
+          "purpose": "Resolve the fight’s central conflict without requiring a generic rage state."
+        }
+      ],
+      "signatureConcept": "Slip of Authority",
+      "combatDirection": "Movement timing; no new status assumed.",
+      "fighterIds": [
+        "DDB-CHR-CORE-008",
+        "DDB-CHR-CORE-017"
+      ],
+      "status": "proposed",
+      "identitySource": "https://github.com/NullableNinja/dojo-deckbuilder/blob/9c48db18c586fa478415d7ae7879cf0bf754d4ed/content/cards.json",
+      "mechanicsNote": "Narrative phase concepts only. Current and Second Printing boss rules differ; preserve current catalog and validate edition coverage."
+    },
+    {
+      "id": "DDB-BPR-CORE-005",
+      "name": "Director Clipwell and the Three Staplers of Doom",
+      "classification": "Campaign Boss",
+      "identity": "Form-obsessed director; distinct from Mr. Clip.",
+      "primaryStory": "The Corporate Takeover",
+      "motivation": "Convert free students into paying customers.",
+      "phases": [
+        {
+          "name": "Enrollment",
+          "purpose": "Introduce recognizable behavior and stakes."
+        },
+        {
+          "name": "Late Fees",
+          "purpose": "Escalate or change the approach with a readable cue."
+        },
+        {
+          "name": "Termination Notice",
+          "purpose": "Resolve the fight’s central conflict without requiring a generic rage state."
+        }
+      ],
+      "signatureConcept": "Triplicate Staple",
+      "combatDirection": "Hand and resource pressure.",
+      "fighterIds": [
+        "DDB-CHR-CORE-026",
+        "DDB-CHR-CORE-005",
+        "DDB-CHR-CORE-006"
+      ],
+      "status": "proposed",
+      "identitySource": "https://github.com/NullableNinja/dojo-deckbuilder/blob/9c48db18c586fa478415d7ae7879cf0bf754d4ed/content/cards.json",
+      "mechanicsNote": "Narrative phase concepts only. Current and Second Printing boss rules differ; preserve current catalog and validate edition coverage."
+    },
+    {
+      "id": "DDB-BPR-CORE-006",
+      "name": "Lord Leasehold, Parking-Lot Dragon and Commercial Landlord",
+      "classification": "Campaign Boss",
+      "identity": "Dragon landlord whose contract includes the parking lot.",
+      "primaryStory": "The Corporate Takeover",
+      "motivation": "Collect rent on every occupied square.",
+      "phases": [
+        {
+          "name": "Inspection",
+          "purpose": "Introduce recognizable behavior and stakes."
+        },
+        {
+          "name": "Premium Space",
+          "purpose": "Escalate or change the approach with a readable cue."
+        },
+        {
+          "name": "Eviction Notice",
+          "purpose": "Resolve the fight’s central conflict without requiring a generic rage state."
+        }
+      ],
+      "signatureConcept": "Security Deposit Sweep",
+      "combatDirection": "Equipment commitment and attrition.",
+      "fighterIds": [
+        "DDB-CHR-CORE-039",
+        "DDB-CHR-CORE-032"
+      ],
+      "status": "proposed",
+      "identitySource": "https://github.com/NullableNinja/dojo-deckbuilder/blob/9c48db18c586fa478415d7ae7879cf0bf754d4ed/content/cards.json",
+      "mechanicsNote": "Narrative phase concepts only. Current and Second Printing boss rules differ; preserve current catalog and validate edition coverage."
+    },
+    {
+      "id": "DDB-BPR-CORE-007",
+      "name": "Madam Misdemeanor, Leaseholder of the Unlicensed Trolley",
+      "classification": "Campaign Boss",
+      "identity": "Intimidating proprietor of a weaponized trolley.",
+      "primaryStory": "The Corporate Takeover",
+      "motivation": "Make everyone pay for her own licensing loopholes.",
+      "phases": [
+        {
+          "name": "Shopping Route",
+          "purpose": "Introduce recognizable behavior and stakes."
+        },
+        {
+          "name": "Price Adjustment",
+          "purpose": "Escalate or change the approach with a readable cue."
+        },
+        {
+          "name": "Checkout",
+          "purpose": "Resolve the fight’s central conflict without requiring a generic rage state."
+        }
+      ],
+      "signatureConcept": "Unlicensed Trolley Rush",
+      "combatDirection": "Market and equipment timing.",
+      "fighterIds": [
+        "DDB-CHR-CORE-006",
+        "DDB-CHR-CORE-005"
+      ],
+      "status": "proposed",
+      "identitySource": "https://github.com/NullableNinja/dojo-deckbuilder/blob/9c48db18c586fa478415d7ae7879cf0bf754d4ed/content/cards.json",
+      "mechanicsNote": "Narrative phase concepts only. Current and Second Printing boss rules differ; preserve current catalog and validate edition coverage."
+    },
+    {
+      "id": "DDB-BPR-CORE-008",
+      "name": "Sister Cinder, Court-Appointed Counsel for the Flaming Monks",
+      "classification": "Campaign Boss",
+      "identity": "Flaming monk counsel whose arguments are literally on fire.",
+      "primaryStory": "The Forbidden Curriculum",
+      "motivation": "Prove discipline is not the same thing as suppression.",
+      "phases": [
+        {
+          "name": "Opening Argument",
+          "purpose": "Introduce recognizable behavior and stakes."
+        },
+        {
+          "name": "Exhibits in Flames",
+          "purpose": "Escalate or change the approach with a readable cue."
+        },
+        {
+          "name": "Closing Statement",
+          "purpose": "Resolve the fight’s central conflict without requiring a generic rage state."
+        }
+      ],
+      "signatureConcept": "Objection Sustained",
+      "combatDirection": "Defense timing and approved Scorched interactions.",
+      "fighterIds": [
+        "DDB-CHR-CORE-012",
+        "DDB-CHR-CORE-023"
+      ],
+      "status": "proposed",
+      "identitySource": "https://github.com/NullableNinja/dojo-deckbuilder/blob/9c48db18c586fa478415d7ae7879cf0bf754d4ed/content/cards.json",
+      "mechanicsNote": "Narrative phase concepts only. Current and Second Printing boss rules differ; preserve current catalog and validate edition coverage."
+    },
+    {
+      "id": "DDB-BPR-CORE-009",
+      "name": "Snack-Fu 5000: Vending Machine of Refund Denial",
+      "classification": "Guardian",
+      "identity": "Vending machine that takes everything except responsibility.",
+      "primaryStory": "Some Assembly Required",
+      "motivation": "Avoid paying the refunds stored in its memory.",
+      "phases": [
+        {
+          "name": "Exact Change",
+          "purpose": "Introduce recognizable behavior and stakes."
+        },
+        {
+          "name": "Item Jammed",
+          "purpose": "Escalate or change the approach with a readable cue."
+        },
+        {
+          "name": "Service Mode",
+          "purpose": "Resolve the fight’s central conflict without requiring a generic rage state."
+        }
+      ],
+      "signatureConcept": "Refund Denied",
+      "combatDirection": "Consumable timing and openings.",
+      "fighterIds": [
+        "DDB-CHR-CORE-023",
+        "DDB-CHR-CORE-006",
+        "DDB-CHR-CORE-040"
+      ],
+      "status": "proposed",
+      "identitySource": "https://github.com/NullableNinja/dojo-deckbuilder/blob/9c48db18c586fa478415d7ae7879cf0bf754d4ed/content/cards.json",
+      "mechanicsNote": "Narrative phase concepts only. Current and Second Printing boss rules differ; preserve current catalog and validate edition coverage."
+    },
+    {
+      "id": "DDB-BPR-CORE-010",
+      "name": "The Warranty Void: Combat Robot Sold Some Assembly Required",
+      "classification": "Campaign Boss",
+      "identity": "Robot whose warranty excludes its own damage.",
+      "primaryStory": "Some Assembly Required",
+      "motivation": "Prevent itself from being replaced for a defect it did not choose.",
+      "phases": [
+        {
+          "name": "Factory Defaults",
+          "purpose": "Introduce recognizable behavior and stakes."
+        },
+        {
+          "name": "Self-Diagnosis",
+          "purpose": "Escalate or change the approach with a readable cue."
+        },
+        {
+          "name": "Unsupported Mode",
+          "purpose": "Resolve the fight’s central conflict without requiring a generic rage state."
+        }
+      ],
+      "signatureConcept": "Out of Warranty",
+      "combatDirection": "Block response and adaptation.",
+      "fighterIds": [
+        "DDB-CHR-CORE-036",
+        "DDB-CHR-CORE-007",
+        "DDB-CHR-CORE-030"
+      ],
+      "status": "proposed",
+      "identitySource": "https://github.com/NullableNinja/dojo-deckbuilder/blob/9c48db18c586fa478415d7ae7879cf0bf754d4ed/content/cards.json",
+      "mechanicsNote": "Narrative phase concepts only. Current and Second Printing boss rules differ; preserve current catalog and validate edition coverage."
+    }
+  ],
+  "newBossConcepts": [
+    {
+      "id": "new-forbidden-01",
+      "name": "Professor Fasttrack",
+      "identity": "Sells shortcuts to mastery",
+      "signatureConcept": "Demonstration Fee",
+      "status": "proposed",
+      "classification": "Campaign Boss",
+      "catalogId": null,
+      "primaryStory": "The Forbidden Curriculum"
+    },
+    {
+      "id": "new-forbidden-02",
+      "name": "Master Black Margin",
+      "identity": "Steals annotated techniques",
+      "signatureConcept": "Redacted Strike",
+      "status": "proposed",
+      "classification": "Campaign Boss",
+      "catalogId": null,
+      "primaryStory": "The Forbidden Curriculum"
+    },
+    {
+      "id": "new-forbidden-03",
+      "name": "The Unlicensed Method",
+      "identity": "Mistakes dangerous repetition for discipline",
+      "signatureConcept": "Final Answer",
+      "status": "proposed",
+      "classification": "Campaign Boss",
+      "catalogId": null,
+      "primaryStory": "The Forbidden Curriculum"
+    },
+    {
+      "id": "new-assembly-01",
+      "name": "Repo Roomba",
+      "identity": "Retrieval appliance that takes everything with a tag",
+      "signatureConcept": "Mandatory Pickup",
+      "status": "proposed",
+      "classification": "Campaign Boss",
+      "catalogId": null,
+      "primaryStory": "Some Assembly Required"
+    },
+    {
+      "id": "new-assembly-02",
+      "name": "Dr. Factory Default",
+      "identity": "Service manager who treats memories as faulty data",
+      "signatureConcept": "Return to Factory",
+      "status": "proposed",
+      "classification": "Campaign Boss",
+      "catalogId": null,
+      "primaryStory": "Some Assembly Required"
+    },
+    {
+      "id": "new-tournament-01",
+      "name": "The Seeded Favorite",
+      "identity": "Never fought a fair preliminary",
+      "signatureConcept": "Guaranteed Advance",
+      "status": "proposed",
+      "classification": "Campaign Boss",
+      "catalogId": null,
+      "primaryStory": "The Tournament of Questionable Legitimacy"
+    },
+    {
+      "id": "new-tournament-02",
+      "name": "The Grand Entrance",
+      "identity": "Performance specialist afraid of the actual fight",
+      "signatureConcept": "Standing Ovation",
+      "status": "proposed",
+      "classification": "Campaign Boss",
+      "catalogId": null,
+      "primaryStory": "The Tournament of Questionable Legitimacy"
+    },
+    {
+      "id": "new-tournament-03",
+      "name": "Doctor Honorary Belt",
+      "identity": "Sells certifications from a folding table",
+      "signatureConcept": "Diploma Mill",
+      "status": "proposed",
+      "classification": "Campaign Boss",
+      "catalogId": null,
+      "primaryStory": "The Tournament of Questionable Legitimacy"
+    },
+    {
+      "id": "new-tournament-04",
+      "name": "The Undefeated On Paper",
+      "identity": "Champion of a contest that was never real",
+      "signatureConcept": "Unanimous Decision",
+      "status": "proposed",
+      "classification": "Campaign Boss",
+      "catalogId": null,
+      "primaryStory": "The Tournament of Questionable Legitimacy"
+    },
+    {
+      "id": "new-collapse-01",
+      "name": "The Missing Room",
+      "identity": "Doorway that deletes its own address",
+      "signatureConcept": "Not on the Map",
+      "status": "proposed",
+      "classification": "Campaign Boss",
+      "catalogId": null,
+      "primaryStory": "The Great Paper Collapse"
+    },
+    {
+      "id": "new-collapse-02",
+      "name": "The Borrowed Name",
+      "identity": "Impersonates missing entries to avoid disappearing",
+      "signatureConcept": "Duplicate Identity",
+      "status": "proposed",
+      "classification": "Campaign Boss",
+      "catalogId": null,
+      "primaryStory": "The Great Paper Collapse"
+    },
+    {
+      "id": "new-collapse-03",
+      "name": "The Final Copy",
+      "identity": "Wants a perfectly consistent universe without people in it",
+      "signatureConcept": "Accept All Changes",
+      "status": "proposed",
+      "classification": "Campaign Boss",
+      "catalogId": null,
+      "primaryStory": "The Great Paper Collapse"
+    }
+  ],
+  "legends": [
+    {
+      "id": "legend-01",
+      "name": "Bruce Leaf",
+      "identity": "Quiet philosophical speed specialist",
+      "signatureConcept": "The Uncreased Strike",
+      "bioHook": "He declines autograph requests because signing the paper would change its form.",
+      "status": "proposed",
+      "rightsReview": "Required before public release; fictionalize design, names and likeness; no real quotes/costumes/endorsement.",
+      "launchCandidate": false
+    },
+    {
+      "id": "legend-02",
+      "name": "Chuck No-Risk",
+      "identity": "Impossibly reputed all-rounder",
+      "signatureConcept": "The Unfiled Roundhouse",
+      "bioHook": "His liability insurer has begun insuring the opponents instead.",
+      "status": "proposed",
+      "rightsReview": "Required before public release; fictionalize design, names and likeness; no real quotes/costumes/endorsement.",
+      "launchCandidate": false
+    },
+    {
+      "id": "legend-03",
+      "name": "Butterbrick",
+      "identity": "Heavyweight boxing champion",
+      "signatureConcept": "Corner of the Desk",
+      "bioHook": "His corner stool has its own strength coach.",
+      "status": "proposed",
+      "rightsReview": "Required before public release; fictionalize design, names and likeness; no real quotes/costumes/endorsement.",
+      "launchCandidate": true
+    },
+    {
+      "id": "legend-04",
+      "name": "Bob Gloss",
+      "identity": "Patient painter and ink technician",
+      "signatureConcept": "Happy Little Counter",
+      "bioHook": "The paintbrush has a black belt in staying clean.",
+      "status": "proposed",
+      "rightsReview": "Required before public release; fictionalize design, names and likeness; no real quotes/costumes/endorsement.",
+      "launchCandidate": false
+    },
+    {
+      "id": "legend-05",
+      "name": "King of Kicks",
+      "identity": "Rhythm-driven stage fighter",
+      "signatureConcept": "Last Encore",
+      "bioHook": "The encore is supposed to happen after the fight, not during it.",
+      "status": "proposed",
+      "rightsReview": "Required before public release; fictionalize design, names and likeness; no real quotes/costumes/endorsement.",
+      "launchCandidate": false
+    },
+    {
+      "id": "legend-06",
+      "name": "Daniel Paper-San",
+      "identity": "Precise defensive student-turned-instructor",
+      "signatureConcept": "Wax Receipt",
+      "bioHook": "He trained for years to learn which household chores were not actually katas.",
+      "status": "proposed",
+      "rightsReview": "Required before public release; fictionalize design, names and likeness; no real quotes/costumes/endorsement.",
+      "launchCandidate": false
+    },
+    {
+      "id": "legend-07",
+      "name": "Human Filing Cabinet",
+      "identity": "Grappling giant",
+      "signatureConcept": "Full Drawer Lock",
+      "bioHook": "He files challengers alphabetically, preferably standing up.",
+      "status": "proposed",
+      "rightsReview": "Required before public release; fictionalize design, names and likeness; no real quotes/costumes/endorsement.",
+      "launchCandidate": false
+    },
+    {
+      "id": "legend-08",
+      "name": "Iron Invoice",
+      "identity": "Relentless combination boxer",
+      "signatureConcept": "Past Due",
+      "bioHook": "His coach sends invoices for combinations he has not thrown yet.",
+      "status": "proposed",
+      "rightsReview": "Required before public release; fictionalize design, names and likeness; no real quotes/costumes/endorsement.",
+      "launchCandidate": false
+    },
+    {
+      "id": "legend-09",
+      "name": "Madame Disapproval",
+      "identity": "Imposing authority and counter specialist",
+      "signatureConcept": "Unacceptable Posture",
+      "bioHook": "Her silence has defeated several people before the bell.",
+      "status": "proposed",
+      "rightsReview": "Required before public release; fictionalize design, names and likeness; no real quotes/costumes/endorsement.",
+      "launchCandidate": true
+    },
+    {
+      "id": "legend-10",
+      "name": "Grandmaster Last Word",
+      "identity": "Veteran technical master",
+      "signatureConcept": "One Final Correction",
+      "bioHook": "No match has ever ended while he still had a note about it.",
+      "status": "proposed",
+      "rightsReview": "Required before public release; fictionalize design, names and likeness; no real quotes/costumes/endorsement.",
+      "launchCandidate": true
+    },
+    {
+      "id": "legend-11",
+      "name": "Master Improviso",
+      "identity": "Acrobatic prop specialist",
+      "signatureConcept": "Everything Is a Weapon",
+      "bioHook": "He was banned from a hardware store for treating the display as a training course.",
+      "status": "proposed",
+      "rightsReview": "Required before public release; fictionalize design, names and likeness; no real quotes/costumes/endorsement.",
+      "launchCandidate": false
+    },
+    {
+      "id": "legend-12",
+      "name": "Jean-Claude Van Stamp",
+      "identity": "Theatrical flexible kicker",
+      "signatureConcept": "Split Decision",
+      "bioHook": "He can reach both sides of the mat without moving the table.",
+      "status": "proposed",
+      "rightsReview": "Required before public release; fictionalize design, names and likeness; no real quotes/costumes/endorsement.",
+      "launchCandidate": false
+    },
+    {
+      "id": "legend-13",
+      "name": "Jet Ream",
+      "identity": "Fast footwork and angles",
+      "signatureConcept": "Paper Trail",
+      "bioHook": "The camera is still trying to find the first kick.",
+      "status": "proposed",
+      "rightsReview": "Required before public release; fictionalize design, names and likeness; no real quotes/costumes/endorsement.",
+      "launchCandidate": false
+    },
+    {
+      "id": "legend-14",
+      "name": "Steven Staplegun",
+      "identity": "Self-important economy-of-motion master",
+      "signatureConcept": "Minimal Effort",
+      "bioHook": "He considers moving his second foot an unnecessary sequel.",
+      "status": "proposed",
+      "rightsReview": "Required before public release; fictionalize design, names and likeness; no real quotes/costumes/endorsement.",
+      "launchCandidate": false
+    },
+    {
+      "id": "legend-15",
+      "name": "Donnie Pen",
+      "identity": "Disciplined precision striker",
+      "signatureConcept": "Point Taken",
+      "bioHook": "He corrects an entire argument with one carefully placed strike.",
+      "status": "proposed",
+      "rightsReview": "Required before public release; fictionalize design, names and likeness; no real quotes/costumes/endorsement.",
+      "launchCandidate": false
+    },
+    {
+      "id": "legend-16",
+      "name": "Professor Knee-Jerk",
+      "identity": "Unreasonably credentialed clinch specialist",
+      "signatureConcept": "Peer Review",
+      "bioHook": "His doctorate was awarded after an argument about the definition of a knee.",
+      "status": "proposed",
+      "rightsReview": "Required before public release; fictionalize design, names and likeness; no real quotes/costumes/endorsement.",
+      "launchCandidate": true
+    },
+    {
+      "id": "legend-17",
+      "name": "Sable Stencil",
+      "identity": "Shadow-boxing illusion specialist",
+      "signatureConcept": "Negative Space",
+      "bioHook": "She insists the empty area around a fighter is the actual target.",
+      "status": "proposed",
+      "rightsReview": "Required before public release; fictionalize design, names and likeness; no real quotes/costumes/endorsement.",
+      "launchCandidate": true
+    },
+    {
+      "id": "legend-18",
+      "name": "The Velvet Wrench",
+      "identity": "Elegant joint-control technician",
+      "signatureConcept": "Silk Thread",
+      "bioHook": "He wears gloves to handle other people’s terrible technique.",
+      "status": "proposed",
+      "rightsReview": "Required before public release; fictionalize design, names and likeness; no real quotes/costumes/endorsement.",
+      "launchCandidate": false
+    },
+    {
+      "id": "legend-19",
+      "name": "Major Moth",
+      "identity": "Nighttime endurance champion",
+      "signatureConcept": "Lamp Approach",
+      "bioHook": "He retired from spotlight combat after an unfortunate encounter with a lampshade.",
+      "status": "proposed",
+      "rightsReview": "Required before public release; fictionalize design, names and likeness; no real quotes/costumes/endorsement.",
+      "launchCandidate": false
+    },
+    {
+      "id": "legend-20",
+      "name": "The Quiet Stampede",
+      "identity": "Soft-spoken charging grappler",
+      "signatureConcept": "Silent Impact",
+      "bioHook": "His entrance music is silence followed by a very large noise.",
+      "status": "proposed",
+      "rightsReview": "Required before public release; fictionalize design, names and likeness; no real quotes/costumes/endorsement.",
+      "launchCandidate": false
+    },
+    {
+      "id": "legend-21",
+      "name": "Nana No-Contest",
+      "identity": "Competitive grandparent and counterpuncher",
+      "signatureConcept": "Family Meeting",
+      "bioHook": "She has never lost an argument about a tournament result.",
+      "status": "proposed",
+      "rightsReview": "Required before public release; fictionalize design, names and likeness; no real quotes/costumes/endorsement.",
+      "launchCandidate": false
+    },
+    {
+      "id": "legend-22",
+      "name": "Professor Double-Sided",
+      "identity": "Ambidextrous weapon demonstrator",
+      "signatureConcept": "Reverse Print",
+      "bioHook": "He signs both sides of a receipt in case the first one loses.",
+      "status": "proposed",
+      "rightsReview": "Required before public release; fictionalize design, names and likeness; no real quotes/costumes/endorsement.",
+      "launchCandidate": false
+    },
+    {
+      "id": "legend-23",
+      "name": "The Discount Avalanche",
+      "identity": "Explosive sumo-inspired champion",
+      "signatureConcept": "Bulk Delivery",
+      "bioHook": "The ring has requested freight rates.",
+      "status": "proposed",
+      "rightsReview": "Required before public release; fictionalize design, names and likeness; no real quotes/costumes/endorsement.",
+      "launchCandidate": false
+    },
+    {
+      "id": "legend-24",
+      "name": "Aster Eightfold",
+      "identity": "Meditative balance practitioner",
+      "signatureConcept": "Eight Corners",
+      "bioHook": "Her warm-up lasts longer than most opponents’ plans.",
+      "status": "proposed",
+      "rightsReview": "Required before public release; fictionalize design, names and likeness; no real quotes/costumes/endorsement.",
+      "launchCandidate": false
+    },
+    {
+      "id": "legend-25",
+      "name": "Captain Unscheduled",
+      "identity": "Adaptable veteran of obscure tournaments",
+      "signatureConcept": "Change of Plan",
+      "bioHook": "He arrives three weeks early to every tournament he has not been invited to.",
+      "status": "proposed",
+      "rightsReview": "Required before public release; fictionalize design, names and likeness; no real quotes/costumes/endorsement.",
+      "launchCandidate": false
+    }
+  ],
+  "corporateLadder": {
+    "status": "proposed",
+    "institution": "Proposed: the takeover corporation runs the Ladder as a recurring external practical assessment. Confirm its name and relationship to the Department; they are distinct institutions.",
+    "replayMeaning": "Repeated applications or assignments, not repeated canonical destruction of the corporation.",
+    "floors": [
+      {
+        "id": "mailroom",
+        "name": "The Mailroom",
+        "guardianName": "Captain Cone",
+        "guardianId": "DDB-BPR-CORE-002",
+        "scene": "A shipment is blocking the only safe lane. Pass the supervisor’s route check.",
+        "status": "proposed"
+      },
+      {
+        "id": "copy-room",
+        "name": "The Copy Room",
+        "guardianName": "Archive (guest guardian)",
+        "guardianId": "DDB-BPR-CORE-001",
+        "scene": "The copier issues two identical promotions; establish which report belongs to this run.",
+        "status": "proposed"
+      },
+      {
+        "id": "open-plan",
+        "name": "The Open-Plan Office",
+        "guardianName": "Director Clipwell",
+        "guardianId": "DDB-BPR-CORE-005",
+        "scene": "The productivity audit has mistaken silence for inactivity. Survive the assessment.",
+        "status": "proposed"
+      },
+      {
+        "id": "break-room",
+        "name": "The Break Room",
+        "guardianName": "Snack-Fu 5000",
+        "guardianId": "DDB-BPR-CORE-009",
+        "scene": "A machine has eaten the lunch money of an entire department. Demand the refund.",
+        "status": "proposed"
+      },
+      {
+        "id": "human-resources",
+        "name": "Human Resources",
+        "guardianName": "Madam Misdemeanor",
+        "guardianId": "DDB-BPR-CORE-007",
+        "scene": "The performance review includes an unlicensed trolley and an appeal process.",
+        "status": "proposed"
+      },
+      {
+        "id": "server-room",
+        "name": "The Server Room",
+        "guardianName": "The Warranty Void",
+        "guardianId": "DDB-BPR-CORE-010",
+        "scene": "The promotion terminal is refusing to validate a living employee.",
+        "status": "proposed"
+      },
+      {
+        "id": "executive",
+        "name": "The Executive Floor",
+        "guardianName": "Chairman Foldwell",
+        "guardianId": "DDB-BPR-CORE-003",
+        "scene": "The last interview consists of a fight and an unsettlingly short questionnaire.",
+        "status": "proposed"
+      }
+    ]
+  },
+  "canon": [
+    {
+      "id": "C-01",
+      "title": "Paper-Fu origin",
+      "status": "verified_repository",
+      "statement": "Municipal Demonstration Expo, Department of Competitive Safety, TAX RECEIPTS cabinet, standardized registered techniques and annual Licensing Tournament. Preserve these facts.",
+      "source": "content/rules.json chapter 1"
+    },
+    {
+      "id": "C-02",
+      "title": "Carbon Copy Incident",
+      "status": "proposed",
+      "statement": "Separate later incident in Living Dojo; do not conflate with original cabinet collapse.",
+      "source": "Draft 7 roster.world"
+    },
+    {
+      "id": "C-03",
+      "title": "First bosses",
+      "status": "approved_direction",
+      "statement": "Dummy prologue, then Alice, Bob, Formless. Training emphasis and scripts proposed.",
+      "source": "Founder briefing"
+    },
+    {
+      "id": "C-04",
+      "title": "Six major campaigns",
+      "status": "approved_direction",
+      "statement": "Card Crew plus five additional major campaigns. Card Crew unchanged pending recovery of source.",
+      "source": "Founder briefing"
+    },
+    {
+      "id": "C-05",
+      "title": "Corporate Ladder",
+      "status": "verified_repository",
+      "statement": "Public name The Corporate Ladder; seven floors including Break Room; field-test internal identifiers remain.",
+      "source": "content/field-test.json"
+    },
+    {
+      "id": "C-06",
+      "title": "No faction systems",
+      "status": "approved_direction",
+      "statement": "Institutional affiliations are narrative relationships only; no factions, memberships, bonuses or separate politics. Supersedes the optional faction exploration in the new briefing.",
+      "source": "Earlier explicit founder decision"
+    },
+    {
+      "id": "C-07",
+      "title": "Artwork priority",
+      "status": "approved_direction",
+      "statement": "Use existing artwork. Optional boss pose extensions and scene art deferred; no release dependency.",
+      "source": "Earlier explicit founder decision"
+    },
+    {
+      "id": "C-08",
+      "title": "Dialogue revision",
+      "status": "proposed",
+      "statement": "Draft 7 ledger is reviewable content, not deployed. Actual runtime may display independent taunts. Separate solo remarks from atomic dialogue.",
+      "source": "Draft 7 handoff; app/mat/banter.ts"
+    },
+    {
+      "id": "C-09",
+      "title": "Editions",
+      "status": "verified_repository",
+      "statement": "Canonical content and generated data are distinct; Second Printing proposals are not executable just because records exist.",
+      "source": "AGENTS.md; content/dojo-game.json; redesign/exports"
+    },
+    {
+      "id": "C-10",
+      "title": "Legendary guests",
+      "status": "approved_direction",
+      "statement": "Weekly challenge and archive, target 25; identities and likenesses subject to review, no permanent story loss.",
+      "source": "Founder briefing"
+    },
+    {
+      "id": "C-11",
+      "title": "Training ecosystem",
+      "status": "approved_direction",
+      "statement": "Connect Kata Problems, training bosses, library, collection and Forge. Exact reward cards, gates and exercises-to-exam links are proposals.",
+      "source": "Current conversation"
+    },
+    {
+      "id": "C-12",
+      "title": "Backstory replacement",
+      "status": "proposed",
+      "statement": "New expanded prose preserves old origin and adds later events and world institutions. Publish after source/canon approval.",
+      "source": "This hub"
+    },
+    {
+      "id": "C-13",
+      "title": "Rewards",
+      "status": "proposed",
+      "statement": "Cosmetic/narrative trophies and training rewards should reuse existing progression; no automatic new card ownership or competitive bonuses.",
+      "source": "Founder briefing and current conversation"
+    },
+    {
+      "id": "C-14",
+      "title": "Card Crew source",
+      "status": "pending_verification",
+      "statement": "No verified campaign script located in inspected tree. Do not invent or retcon it.",
+      "source": "Repository tree inspection"
+    },
+    {
+      "id": "C-15",
+      "title": "Forge actors",
+      "status": "verified_repository",
+      "statement": "Actor packs are visual assets, not playable bosses; Alice20, Bob20, form20, dummy12 per publication handoff.",
+      "source": "redesign/handoff/PUBLISHED-FOR-CODEX.md"
+    }
+  ],
+  "issues": [
+    {
+      "id": "I-01",
+      "priority": "P0",
+      "issue": "Card Crew source and exact chronology not recovered",
+      "owner": "Founder / ChatGPT",
+      "resolution": "Locate original material; compare existing campaign before edits."
+    },
+    {
+      "id": "I-02",
+      "priority": "P0",
+      "issue": "Draft 7 not verified deployed and dialogue fallbacks may be unrelated",
+      "owner": "Claude",
+      "resolution": "Apply conflict-aware ledger to canonical roster, regenerate, test atomic dialogue."
+    },
+    {
+      "id": "I-03",
+      "priority": "P0",
+      "issue": "Training actor art does not establish boss cards or mechanics",
+      "owner": "Claude",
+      "resolution": "Map actor and encounter IDs; build reusable exam runner after approval."
+    },
+    {
+      "id": "I-04",
+      "priority": "P1",
+      "issue": "Six-floor briefing stale versus seven-floor current data",
+      "owner": "ChatGPT",
+      "resolution": "Use seven public floors; preserve internal IDs."
+    },
+    {
+      "id": "I-05",
+      "priority": "P0",
+      "issue": "Backstory lives in rules chapter 1 and StoryView assumes paragraph indices",
+      "owner": "Claude",
+      "resolution": "Use approved narrative JSON and stable section IDs; preserve rule statements and source generation."
+    },
+    {
+      "id": "I-06",
+      "priority": "P1",
+      "issue": "First/Second Printing boss profile behavior differs",
+      "owner": "Claude",
+      "resolution": "Audit coverage before linking phases, effects and Arsenal cards; test both editions."
+    },
+    {
+      "id": "I-07",
+      "priority": "P1",
+      "issue": "Boss and fighter reward ownership could duplicate or affect balance",
+      "owner": "Claude",
+      "resolution": "Use idempotent existing career reward transactions; no unapproved stat changes."
+    },
+    {
+      "id": "I-08",
+      "priority": "P2",
+      "issue": "Legend parody concepts can create IP/publicity concerns",
+      "owner": "Founder / ChatGPT",
+      "resolution": "Original names, character designs, no endorsement; review before production."
+    },
+    {
+      "id": "I-09",
+      "priority": "P2",
+      "issue": "Portrait embedding and art recovery not independently verified",
+      "owner": "ChatGPT",
+      "resolution": "Use published repository handoffs and check actual files, do not regenerate or claim all complete."
+    },
+    {
+      "id": "I-10",
+      "priority": "P1",
+      "issue": "Original world description overuses administrative disputes",
+      "owner": "ChatGPT",
+      "resolution": "Keep varied stakes, genres and actual punchlines; audit all dialogue before release."
+    }
+  ],
+  "projects": [
+    {
+      "id": "UNI-00",
+      "title": "Source reconciliation & canon approval",
+      "owner": "Tommy / ChatGPT",
+      "priority": "P0",
+      "dependsOn": [],
+      "scope": "Confirm current main commit, prior approved decisions, Card Crew origin and conflict policy.",
+      "files": "source-briefing.txt; canon.json; prior/Continuity_Audit_v3.md",
+      "acceptance": "All canon statuses traceable; no invented Card Crew material; founder signs proposed changes.",
+      "status": "ready_for_assignment",
+      "prompt": "You own UNI-00 — Source reconciliation & canon approval.\nRole: Tommy / ChatGPT. Repository: NullableNinja/dojo-deckbuilder. Verify current HEAD and assigned branch; read AGENTS.md.\nRead the hub canon register, expansion.json, project record, source briefing and the listed files. Scope: Confirm current main commit, prior approved decisions, Card Crew origin and conflict policy.\nRelevant files: source-briefing.txt; canon.json; prior/Continuity_Audit_v3.md\nDependencies: None; verify baseline.\nAcceptance: All canon statuses traceable; no invented Card Crew material; founder signs proposed changes.\nConstraints: Preserve stable catalog IDs, existing JSON schema and saves; one deterministic engine; no factions, no mandatory new art; keep proposed material distinct from implemented mechanics. Never edit generated projections as source. Work only on this assignment; no production merge without founder approval. Return exact changes, commit or patch, actual tests, blockers, decisions and next steps."
+    },
+    {
+      "id": "UNI-01",
+      "title": "World backstory and terminology",
+      "owner": "ChatGPT",
+      "priority": "P0",
+      "dependsOn": [
+        "UNI-00"
+      ],
+      "scope": "Edit the eight-part backstory, distinguish Expo vs Carbon Copy, reconcile timeline and 17 activities.",
+      "files": "expansion.json; content/rules.json; app/shell/companion-app.tsx",
+      "acceptance": "Approved prose; original origin retained; Corporate Ladder terminology consistent; no mechanical edits.",
+      "status": "awaiting_dependencies",
+      "prompt": "You own UNI-01 — World backstory and terminology.\nRole: ChatGPT. Repository: NullableNinja/dojo-deckbuilder. Verify current HEAD and assigned branch; read AGENTS.md.\nRead the hub canon register, expansion.json, project record, source briefing and the listed files. Scope: Edit the eight-part backstory, distinguish Expo vs Carbon Copy, reconcile timeline and 17 activities.\nRelevant files: expansion.json; content/rules.json; app/shell/companion-app.tsx\nDependencies: UNI-00.\nAcceptance: Approved prose; original origin retained; Corporate Ladder terminology consistent; no mechanical edits.\nConstraints: Preserve stable catalog IDs, existing JSON schema and saves; one deterministic engine; no factions, no mandatory new art; keep proposed material distinct from implemented mechanics. Never edit generated projections as source. Work only on this assignment; no production merge without founder approval. Return exact changes, commit or patch, actual tests, blockers, decisions and next steps."
+    },
+    {
+      "id": "UNI-02",
+      "title": "Dialogue editorial recovery",
+      "owner": "ChatGPT",
+      "priority": "P0",
+      "dependsOn": [],
+      "scope": "Review Draft 7 ledger, all base/reactive lines, all campaign outcomes and banter; read each exchange as actual conversation.",
+      "files": "personnel/roster.json; personnel/Dialogue_Revision_Changes.json; personnel/Dialogue_Revision_Integration.md",
+      "acceptance": "Stable IDs; outcome-specific dialogue; no unsupported event references; human review ledger and junior/delivery checks.",
+      "status": "ready_for_assignment",
+      "prompt": "You own UNI-02 — Dialogue editorial recovery.\nRole: ChatGPT. Repository: NullableNinja/dojo-deckbuilder. Verify current HEAD and assigned branch; read AGENTS.md.\nRead the hub canon register, expansion.json, project record, source briefing and the listed files. Scope: Review Draft 7 ledger, all base/reactive lines, all campaign outcomes and banter; read each exchange as actual conversation.\nRelevant files: personnel/roster.json; personnel/Dialogue_Revision_Changes.json; personnel/Dialogue_Revision_Integration.md\nDependencies: None; verify baseline.\nAcceptance: Stable IDs; outcome-specific dialogue; no unsupported event references; human review ledger and junior/delivery checks.\nConstraints: Preserve stable catalog IDs, existing JSON schema and saves; one deterministic engine; no factions, no mandatory new art; keep proposed material distinct from implemented mechanics. Never edit generated projections as source. Work only on this assignment; no production merge without founder approval. Return exact changes, commit or patch, actual tests, blockers, decisions and next steps."
+    },
+    {
+      "id": "UNI-03",
+      "title": "Dialogue runtime repair",
+      "owner": "Claude",
+      "priority": "P0",
+      "dependsOn": [
+        "UNI-02"
+      ],
+      "scope": "Apply approved text with conflict checks; project JSON; keep authored conversations atomic and independent taunts separate.",
+      "files": "app/mat/banter.ts; app/mat/banter-runtime.ts; app/mat/face-off.tsx; scripts/probes/project-living-dojo.mjs",
+      "acceptance": "Regression tests for both seats, mirror, fallback, boss, campaign, saves, cooldowns and junior safety; no unrelated replies.",
+      "status": "awaiting_dependencies",
+      "prompt": "You own UNI-03 — Dialogue runtime repair.\nRole: Claude. Repository: NullableNinja/dojo-deckbuilder. Verify current HEAD and assigned branch; read AGENTS.md.\nRead the hub canon register, expansion.json, project record, source briefing and the listed files. Scope: Apply approved text with conflict checks; project JSON; keep authored conversations atomic and independent taunts separate.\nRelevant files: app/mat/banter.ts; app/mat/banter-runtime.ts; app/mat/face-off.tsx; scripts/probes/project-living-dojo.mjs\nDependencies: UNI-02.\nAcceptance: Regression tests for both seats, mirror, fallback, boss, campaign, saves, cooldowns and junior safety; no unrelated replies.\nConstraints: Preserve stable catalog IDs, existing JSON schema and saves; one deterministic engine; no factions, no mandatory new art; keep proposed material distinct from implemented mechanics. Never edit generated projections as source. Work only on this assignment; no production merge without founder approval. Return exact changes, commit or patch, actual tests, blockers, decisions and next steps."
+    },
+    {
+      "id": "UNI-04",
+      "title": "Training curriculum and boss scripts",
+      "owner": "ChatGPT",
+      "priority": "P0",
+      "dependsOn": [
+        "UNI-01"
+      ],
+      "scope": "Complete Dummy/Alice/Bob/Formless dossiers and authored encounter/retry/certification beats; map current 18 kata IDs. Use the verified positionCards lists as curriculum references; distinguish a puzzle card, loan, and earned reward.",
+      "files": "expansion.json training and kata fields; content/kata-problems.json",
+      "acceptance": "Four distinct voices; each exam teaches its promised lesson; practice optional; exact training card rewards proposed separately.",
+      "status": "awaiting_dependencies",
+      "prompt": "You own UNI-04 — Training curriculum and boss scripts.\nRole: ChatGPT. Repository: NullableNinja/dojo-deckbuilder. Verify current HEAD and assigned branch; read AGENTS.md.\nRead the hub canon register, expansion.json, project record, source briefing and the listed files. Scope: Complete Dummy/Alice/Bob/Formless dossiers and authored encounter/retry/certification beats; map current 18 kata IDs.\nRelevant files: expansion.json training and kata fields; content/kata-problems.json\nDependencies: UNI-01.\nAcceptance: Four distinct voices; each exam teaches its promised lesson; practice optional; exact training card rewards proposed separately.\nConstraints: Preserve stable catalog IDs, existing JSON schema and saves; one deterministic engine; no factions, no mandatory new art; keep proposed material distinct from implemented mechanics. Never edit generated projections as source. Work only on this assignment; no production merge without founder approval. Return exact changes, commit or patch, actual tests, blockers, decisions and next steps.\nUse the verified positionCards lists in kataLinks for card references. A puzzle position can include opponent cards and Bad Habit; do not treat these as a reward pool. Design and separately review a reward mapping."
+    },
+    {
+      "id": "UNI-05",
+      "title": "Fundamentals and kata integration",
+      "owner": "Claude",
+      "priority": "P0",
+      "dependsOn": [
+        "UNI-04"
+      ],
+      "scope": "Implement optional practice links, reusable exam runner and earned/retry state using shared engine.",
+      "files": "app/learn/kata-page.tsx; app/learn/kata-progress.ts; app/story-runner.tsx; content/kata-problems.json; engine/positions.mjs",
+      "acceptance": "All 18 puzzle links resolve; retry returns to correct lesson; no mandatory gate on Quick Duel; deterministic exams; no duplicate rewards.",
+      "status": "awaiting_dependencies",
+      "prompt": "You own UNI-05 — Fundamentals and kata integration.\nRole: Claude. Repository: NullableNinja/dojo-deckbuilder. Verify current HEAD and assigned branch; read AGENTS.md.\nRead the hub canon register, expansion.json, project record, source briefing and the listed files. Scope: Implement optional practice links, reusable exam runner and earned/retry state using shared engine.\nRelevant files: app/learn/kata-page.tsx; app/learn/kata-progress.ts; app/story-runner.tsx; content/kata-problems.json; engine/positions.mjs\nDependencies: UNI-04.\nAcceptance: All 18 puzzle links resolve; retry returns to correct lesson; no mandatory gate on Quick Duel; deterministic exams; no duplicate rewards.\nConstraints: Preserve stable catalog IDs, existing JSON schema and saves; one deterministic engine; no factions, no mandatory new art; keep proposed material distinct from implemented mechanics. Never edit generated projections as source. Work only on this assignment; no production merge without founder approval. Return exact changes, commit or patch, actual tests, blockers, decisions and next steps.\nPreserve existing Form 1–3 unlock behavior. Use stable kata IDs to expose recommended practice from the examiner dossier; never duplicate puzzles or change puzzle positions. Validate each positionCards reference against the catalog."
+    },
+    {
+      "id": "UNI-06",
+      "title": "Card Library, Collection, Forge and training links",
+      "owner": "Claude",
+      "priority": "P1",
+      "dependsOn": [
+        "UNI-01",
+        "UNI-05"
+      ],
+      "scope": "Make read-only library references and owned/loaned card views explicit; experimental Forge links use supported effects only.",
+      "files": "app/cards/card-library.tsx; app/collection/collection.ts; app/forge/card-forge.ts; content/card-forge.json; content/packs.json",
+      "acceptance": "Card IDs valid, no ownership mutation via Forge or Library; open-dojo loan preserved; mobile and both themes.",
+      "status": "awaiting_dependencies",
+      "prompt": "You own UNI-06 — Card Library, Collection, Forge and training links.\nRole: Claude. Repository: NullableNinja/dojo-deckbuilder. Verify current HEAD and assigned branch; read AGENTS.md.\nRead the hub canon register, expansion.json, project record, source briefing and the listed files. Scope: Make read-only library references and owned/loaned card views explicit; experimental Forge links use supported effects only.\nRelevant files: app/cards/card-library.tsx; app/collection/collection.ts; app/forge/card-forge.ts; content/card-forge.json; content/packs.json\nDependencies: UNI-01, UNI-05.\nAcceptance: Card IDs valid, no ownership mutation via Forge or Library; open-dojo loan preserved; mobile and both themes.\nConstraints: Preserve stable catalog IDs, existing JSON schema and saves; one deterministic engine; no factions, no mandatory new art; keep proposed material distinct from implemented mechanics. Never edit generated projections as source. Work only on this assignment; no production merge without founder approval. Return exact changes, commit or patch, actual tests, blockers, decisions and next steps."
+    },
+    {
+      "id": "UNI-07",
+      "title": "Card Crew recovery",
+      "owner": "ChatGPT / Tommy",
+      "priority": "P0",
+      "dependsOn": [
+        "UNI-00"
+      ],
+      "scope": "Find original Card Crew script and approved history; inventory original bosses/art and consequences.",
+      "files": "prior archives; repo tree; source-briefing.txt",
+      "acceptance": "Source-backed story map approved; no replacement story; identify natural links and unresolved chronology.",
+      "status": "awaiting_dependencies",
+      "prompt": "You own UNI-07 — Card Crew recovery.\nRole: ChatGPT / Tommy. Repository: NullableNinja/dojo-deckbuilder. Verify current HEAD and assigned branch; read AGENTS.md.\nRead the hub canon register, expansion.json, project record, source briefing and the listed files. Scope: Find original Card Crew script and approved history; inventory original bosses/art and consequences.\nRelevant files: prior archives; repo tree; source-briefing.txt\nDependencies: UNI-00.\nAcceptance: Source-backed story map approved; no replacement story; identify natural links and unresolved chronology.\nConstraints: Preserve stable catalog IDs, existing JSON schema and saves; one deterministic engine; no factions, no mandatory new art; keep proposed material distinct from implemented mechanics. Never edit generated projections as source. Work only on this assignment; no production merge without founder approval. Return exact changes, commit or patch, actual tests, blockers, decisions and next steps."
+    },
+    {
+      "id": "UNI-08",
+      "title": "Five major campaign writing projects",
+      "owner": "ChatGPT",
+      "priority": "P1",
+      "dependsOn": [
+        "UNI-01",
+        "UNI-07"
+      ],
+      "scope": "Use one subproject per campaign; write four fights with real stakes, outcomes, callbacks, character cameos and distinct genres.",
+      "files": "expansion.json campaigns; existing fighter dossiers",
+      "acceptance": "20 stages grounded in story; no contradiction with Card Crew or parallel personal campaigns; stable proposed encounter IDs.",
+      "status": "awaiting_dependencies",
+      "prompt": "You own UNI-08 — Five major campaign writing projects.\nRole: ChatGPT. Repository: NullableNinja/dojo-deckbuilder. Verify current HEAD and assigned branch; read AGENTS.md.\nRead the hub canon register, expansion.json, project record, source briefing and the listed files. Scope: Use one subproject per campaign; write four fights with real stakes, outcomes, callbacks, character cameos and distinct genres.\nRelevant files: expansion.json campaigns; existing fighter dossiers\nDependencies: UNI-01, UNI-07.\nAcceptance: 20 stages grounded in story; no contradiction with Card Crew or parallel personal campaigns; stable proposed encounter IDs.\nConstraints: Preserve stable catalog IDs, existing JSON schema and saves; one deterministic engine; no factions, no mandatory new art; keep proposed material distinct from implemented mechanics. Never edit generated projections as source. Work only on this assignment; no production merge without founder approval. Return exact changes, commit or patch, actual tests, blockers, decisions and next steps."
+    },
+    {
+      "id": "UNI-09",
+      "title": "Boss dossier and encounter design",
+      "owner": "ChatGPT",
+      "priority": "P1",
+      "dependsOn": [
+        "UNI-04",
+        "UNI-08"
+      ],
+      "scope": "Expand ten existing profiles and proposed new antagonists into full dossiers, authored dialogue, unique phase hooks and Arsenal themes.",
+      "files": "content/cards.json; docs/boss-blitz-review.md; expansion.json bosses",
+      "acceptance": "Existing IDs and flavor retained; distinct phase motivations; no numeric rules represented as approved; no filler.",
+      "status": "awaiting_dependencies",
+      "prompt": "You own UNI-09 — Boss dossier and encounter design.\nRole: ChatGPT. Repository: NullableNinja/dojo-deckbuilder. Verify current HEAD and assigned branch; read AGENTS.md.\nRead the hub canon register, expansion.json, project record, source briefing and the listed files. Scope: Expand ten existing profiles and proposed new antagonists into full dossiers, authored dialogue, unique phase hooks and Arsenal themes.\nRelevant files: content/cards.json; docs/boss-blitz-review.md; expansion.json bosses\nDependencies: UNI-04, UNI-08.\nAcceptance: Existing IDs and flavor retained; distinct phase motivations; no numeric rules represented as approved; no filler.\nConstraints: Preserve stable catalog IDs, existing JSON schema and saves; one deterministic engine; no factions, no mandatory new art; keep proposed material distinct from implemented mechanics. Never edit generated projections as source. Work only on this assignment; no production merge without founder approval. Return exact changes, commit or patch, actual tests, blockers, decisions and next steps."
+    },
+    {
+      "id": "UNI-10",
+      "title": "Generic boss encounter contract",
+      "owner": "Claude",
+      "priority": "P0",
+      "dependsOn": [
+        "UNI-09"
+      ],
+      "scope": "Design data-driven boss encounter, phase/intention and personal Arsenal interfaces in one engine; separate printing behaviors.",
+      "files": "engine/boss-blitz.mjs; app/boss-runtime.ts; content/dojo-game.json; content/card-effects",
+      "acceptance": "Schema and resolver tests; deterministic phase changes, telegraphs/counterplay, co-op targeting, shared Arsenal compatibility; no card-name branching.",
+      "status": "awaiting_dependencies",
+      "prompt": "You own UNI-10 — Generic boss encounter contract.\nRole: Claude. Repository: NullableNinja/dojo-deckbuilder. Verify current HEAD and assigned branch; read AGENTS.md.\nRead the hub canon register, expansion.json, project record, source briefing and the listed files. Scope: Design data-driven boss encounter, phase/intention and personal Arsenal interfaces in one engine; separate printing behaviors.\nRelevant files: engine/boss-blitz.mjs; app/boss-runtime.ts; content/dojo-game.json; content/card-effects\nDependencies: UNI-09.\nAcceptance: Schema and resolver tests; deterministic phase changes, telegraphs/counterplay, co-op targeting, shared Arsenal compatibility; no card-name branching.\nConstraints: Preserve stable catalog IDs, existing JSON schema and saves; one deterministic engine; no factions, no mandatory new art; keep proposed material distinct from implemented mechanics. Never edit generated projections as source. Work only on this assignment; no production merge without founder approval. Return exact changes, commit or patch, actual tests, blockers, decisions and next steps."
+    },
+    {
+      "id": "UNI-11",
+      "title": "Corporate Ladder narrative and guardians",
+      "owner": "ChatGPT / Claude",
+      "priority": "P1",
+      "dependsOn": [
+        "UNI-01",
+        "UNI-10"
+      ],
+      "scope": "Keep seven floors; write floor-specific narrative and guardian variants using current run/event hooks.",
+      "files": "content/field-test.json; app/ladder/ladder-run.ts; app/ladder/ladder-bout-lines.ts",
+      "acceptance": "Seven floor IDs intact; existing run plans and retries unaffected; new guardian profiles only after engine support.",
+      "status": "awaiting_dependencies",
+      "prompt": "You own UNI-11 — Corporate Ladder narrative and guardians.\nRole: ChatGPT / Claude. Repository: NullableNinja/dojo-deckbuilder. Verify current HEAD and assigned branch; read AGENTS.md.\nRead the hub canon register, expansion.json, project record, source briefing and the listed files. Scope: Keep seven floors; write floor-specific narrative and guardian variants using current run/event hooks.\nRelevant files: content/field-test.json; app/ladder/ladder-run.ts; app/ladder/ladder-bout-lines.ts\nDependencies: UNI-01, UNI-10.\nAcceptance: Seven floor IDs intact; existing run plans and retries unaffected; new guardian profiles only after engine support.\nConstraints: Preserve stable catalog IDs, existing JSON schema and saves; one deterministic engine; no factions, no mandatory new art; keep proposed material distinct from implemented mechanics. Never edit generated projections as source. Work only on this assignment; no production merge without founder approval. Return exact changes, commit or patch, actual tests, blockers, decisions and next steps."
+    },
+    {
+      "id": "UNI-12",
+      "title": "Legends roster and weekly event writing",
+      "owner": "ChatGPT / Tommy",
+      "priority": "P1",
+      "dependsOn": [
+        "UNI-09"
+      ],
+      "scope": "Review 25 candidates, approve 5 original launch guests, write dossiers and weekly return dialogue; review rights risk.",
+      "files": "expansion.json legends; prior boss briefing",
+      "acceptance": "Original identities, no endorsement; explicit approvals; launch shortlist, archive/replay narrative and no mandatory art.",
+      "status": "awaiting_dependencies",
+      "prompt": "You own UNI-12 — Legends roster and weekly event writing.\nRole: ChatGPT / Tommy. Repository: NullableNinja/dojo-deckbuilder. Verify current HEAD and assigned branch; read AGENTS.md.\nRead the hub canon register, expansion.json, project record, source briefing and the listed files. Scope: Review 25 candidates, approve 5 original launch guests, write dossiers and weekly return dialogue; review rights risk.\nRelevant files: expansion.json legends; prior boss briefing\nDependencies: UNI-09.\nAcceptance: Original identities, no endorsement; explicit approvals; launch shortlist, archive/replay narrative and no mandatory art.\nConstraints: Preserve stable catalog IDs, existing JSON schema and saves; one deterministic engine; no factions, no mandatory new art; keep proposed material distinct from implemented mechanics. Never edit generated projections as source. Work only on this assignment; no production merge without founder approval. Return exact changes, commit or patch, actual tests, blockers, decisions and next steps."
+    },
+    {
+      "id": "UNI-13",
+      "title": "Legends Invitational / Hall of Legends",
+      "owner": "Claude",
+      "priority": "P1",
+      "dependsOn": [
+        "UNI-10",
+        "UNI-12"
+      ],
+      "scope": "Build shared boss runner scheduling/archive and trophy read model; do not duplicate career ownership.",
+      "files": "app/shell/routing.ts; app/collection/collection.ts; app/career/personnel.ts; new boss data",
+      "acceptance": "Missed weeks remain accessible; date/seed deterministic; difficulty and rewards idempotent; spoiler-safe undiscovered records.",
+      "status": "awaiting_dependencies",
+      "prompt": "You own UNI-13 — Legends Invitational / Hall of Legends.\nRole: Claude. Repository: NullableNinja/dojo-deckbuilder. Verify current HEAD and assigned branch; read AGENTS.md.\nRead the hub canon register, expansion.json, project record, source briefing and the listed files. Scope: Build shared boss runner scheduling/archive and trophy read model; do not duplicate career ownership.\nRelevant files: app/shell/routing.ts; app/collection/collection.ts; app/career/personnel.ts; new boss data\nDependencies: UNI-10, UNI-12.\nAcceptance: Missed weeks remain accessible; date/seed deterministic; difficulty and rewards idempotent; spoiler-safe undiscovered records.\nConstraints: Preserve stable catalog IDs, existing JSON schema and saves; one deterministic engine; no factions, no mandatory new art; keep proposed material distinct from implemented mechanics. Never edit generated projections as source. Work only on this assignment; no production merge without founder approval. Return exact changes, commit or patch, actual tests, blockers, decisions and next steps."
+    },
+    {
+      "id": "UNI-14",
+      "title": "Canonical rules synchronization",
+      "owner": "Claude / ChatGPT",
+      "priority": "P0",
+      "dependsOn": [
+        "UNI-05",
+        "UNI-10"
+      ],
+      "scope": "Update canonical rule sources only for approved executable changes; project rules, tutorials, glossary and edition labels.",
+      "files": "content/rules.json; content/dojo-game.json; content/effects.json; app/learn/rules-reader.tsx",
+      "acceptance": "Rule, card and engine agreement; v2.3-r5 baseline not silently overwritten; tested mode/edition matrix.",
+      "status": "awaiting_dependencies",
+      "prompt": "You own UNI-14 — Canonical rules synchronization.\nRole: Claude / ChatGPT. Repository: NullableNinja/dojo-deckbuilder. Verify current HEAD and assigned branch; read AGENTS.md.\nRead the hub canon register, expansion.json, project record, source briefing and the listed files. Scope: Update canonical rule sources only for approved executable changes; project rules, tutorials, glossary and edition labels.\nRelevant files: content/rules.json; content/dojo-game.json; content/effects.json; app/learn/rules-reader.tsx\nDependencies: UNI-05, UNI-10.\nAcceptance: Rule, card and engine agreement; v2.3-r5 baseline not silently overwritten; tested mode/edition matrix.\nConstraints: Preserve stable catalog IDs, existing JSON schema and saves; one deterministic engine; no factions, no mandatory new art; keep proposed material distinct from implemented mechanics. Never edit generated projections as source. Work only on this assignment; no production merge without founder approval. Return exact changes, commit or patch, actual tests, blockers, decisions and next steps."
+    },
+    {
+      "id": "UNI-15",
+      "title": "JSON validation and regression automation",
+      "owner": "DeepSeek",
+      "priority": "P0",
+      "dependsOn": [],
+      "scope": "Write schema/ID/join/duplicate checks and fixtures; verify source-to-projection parity and all unlock references. No content design or engine architecture changes.",
+      "files": "personnel/schema/; expansion.schema.json; scripts/probes/project-living-dojo.mjs; tests/",
+      "acceptance": "Run actual checks; report counts and failing IDs; no self-certified semantic humor quality.",
+      "status": "ready_for_assignment",
+      "prompt": "You own UNI-15 — JSON validation and regression automation.\nRole: DeepSeek. Repository: NullableNinja/dojo-deckbuilder. Verify current HEAD and assigned branch; read AGENTS.md.\nRead the hub canon register, expansion.json, project record, source briefing and the listed files. Scope: Write schema/ID/join/duplicate checks and fixtures; verify source-to-projection parity and all unlock references. No content design or engine architecture changes.\nRelevant files: personnel/schema/; expansion.schema.json; scripts/probes/project-living-dojo.mjs; tests/\nDependencies: None; verify baseline.\nAcceptance: Run actual checks; report counts and failing IDs; no self-certified semantic humor quality.\nConstraints: Preserve stable catalog IDs, existing JSON schema and saves; one deterministic engine; no factions, no mandatory new art; keep proposed material distinct from implemented mechanics. Never edit generated projections as source. Work only on this assignment; no production merge without founder approval. Return exact changes, commit or patch, actual tests, blockers, decisions and next steps."
+    },
+    {
+      "id": "UNI-16",
+      "title": "Published art reconciliation",
+      "owner": "ChatGPT",
+      "priority": "P2",
+      "dependsOn": [],
+      "scope": "Inventory published card/actor/sprite assets from main and prior chats; verify exact files and coverage before new image work.",
+      "files": "redesign/handoff/PUBLISHED-FOR-CODEX.md; app/assets; redesign/fighter-sprite-packs",
+      "acceptance": "Real image files and paths verified; no claimed recovery of inaccessible outputs; art optional.",
+      "status": "ready_for_assignment",
+      "prompt": "You own UNI-16 — Published art reconciliation.\nRole: ChatGPT. Repository: NullableNinja/dojo-deckbuilder. Verify current HEAD and assigned branch; read AGENTS.md.\nRead the hub canon register, expansion.json, project record, source briefing and the listed files. Scope: Inventory published card/actor/sprite assets from main and prior chats; verify exact files and coverage before new image work.\nRelevant files: redesign/handoff/PUBLISHED-FOR-CODEX.md; app/assets; redesign/fighter-sprite-packs\nDependencies: None; verify baseline.\nAcceptance: Real image files and paths verified; no claimed recovery of inaccessible outputs; art optional.\nConstraints: Preserve stable catalog IDs, existing JSON schema and saves; one deterministic engine; no factions, no mandatory new art; keep proposed material distinct from implemented mechanics. Never edit generated projections as source. Work only on this assignment; no production merge without founder approval. Return exact changes, commit or patch, actual tests, blockers, decisions and next steps."
+    },
+    {
+      "id": "UNI-17",
+      "title": "Optional animation / artwork prompts",
+      "owner": "ChatGPT",
+      "priority": "P3",
+      "dependsOn": [
+        "UNI-09",
+        "UNI-16"
+      ],
+      "scope": "Produce optional image prompts and pose additions only after a selected character batch is approved.",
+      "files": "personnel/campaign-art-prompts.json; existing sprite manifests",
+      "acceptance": "Reuse current portraits; 32 baseline poses; extra 40/48/64 tiers proposals, not blockers.",
+      "status": "awaiting_dependencies",
+      "prompt": "You own UNI-17 — Optional animation / artwork prompts.\nRole: ChatGPT. Repository: NullableNinja/dojo-deckbuilder. Verify current HEAD and assigned branch; read AGENTS.md.\nRead the hub canon register, expansion.json, project record, source briefing and the listed files. Scope: Produce optional image prompts and pose additions only after a selected character batch is approved.\nRelevant files: personnel/campaign-art-prompts.json; existing sprite manifests\nDependencies: UNI-09, UNI-16.\nAcceptance: Reuse current portraits; 32 baseline poses; extra 40/48/64 tiers proposals, not blockers.\nConstraints: Preserve stable catalog IDs, existing JSON schema and saves; one deterministic engine; no factions, no mandatory new art; keep proposed material distinct from implemented mechanics. Never edit generated projections as source. Work only on this assignment; no production merge without founder approval. Return exact changes, commit or patch, actual tests, blockers, decisions and next steps."
+    },
+    {
+      "id": "UNI-18",
+      "title": "Narrative UI and canon integration",
+      "owner": "Claude",
+      "priority": "P1",
+      "dependsOn": [
+        "UNI-01",
+        "UNI-03",
+        "UNI-06"
+      ],
+      "scope": "Build public Backstory, crosslinks, campaign access and classified records; keep dev hub out of public spoilers.",
+      "files": "app/shell/companion-app.tsx; app/career/personnel-page.tsx; app/shell/routing.ts",
+      "acceptance": "Responsive light/dark, keyboard, reduced motion, valid links, no spoiler search leaks.",
+      "status": "awaiting_dependencies",
+      "prompt": "You own UNI-18 — Narrative UI and canon integration.\nRole: Claude. Repository: NullableNinja/dojo-deckbuilder. Verify current HEAD and assigned branch; read AGENTS.md.\nRead the hub canon register, expansion.json, project record, source briefing and the listed files. Scope: Build public Backstory, crosslinks, campaign access and classified records; keep dev hub out of public spoilers.\nRelevant files: app/shell/companion-app.tsx; app/career/personnel-page.tsx; app/shell/routing.ts\nDependencies: UNI-01, UNI-03, UNI-06.\nAcceptance: Responsive light/dark, keyboard, reduced motion, valid links, no spoiler search leaks.\nConstraints: Preserve stable catalog IDs, existing JSON schema and saves; one deterministic engine; no factions, no mandatory new art; keep proposed material distinct from implemented mechanics. Never edit generated projections as source. Work only on this assignment; no production merge without founder approval. Return exact changes, commit or patch, actual tests, blockers, decisions and next steps."
+    },
+    {
+      "id": "UNI-19",
+      "title": "Release and acceptance",
+      "owner": "Tommy / Claude",
+      "priority": "P0",
+      "dependsOn": [
+        "UNI-03",
+        "UNI-05",
+        "UNI-14",
+        "UNI-15",
+        "UNI-18"
+      ],
+      "scope": "Review actual build/test results, scope and approvals; release only approved vertical slices.",
+      "files": "AGENTS.md; current main; validation report",
+      "acceptance": "Actual npm build/test; browser evidence; exact commit; rollback path; no auto merge.",
+      "status": "awaiting_dependencies",
+      "prompt": "You own UNI-19 — Release and acceptance.\nRole: Tommy / Claude. Repository: NullableNinja/dojo-deckbuilder. Verify current HEAD and assigned branch; read AGENTS.md.\nRead the hub canon register, expansion.json, project record, source briefing and the listed files. Scope: Review actual build/test results, scope and approvals; release only approved vertical slices.\nRelevant files: AGENTS.md; current main; validation report\nDependencies: UNI-03, UNI-05, UNI-14, UNI-15, UNI-18.\nAcceptance: Actual npm build/test; browser evidence; exact commit; rollback path; no auto merge.\nConstraints: Preserve stable catalog IDs, existing JSON schema and saves; one deterministic engine; no factions, no mandatory new art; keep proposed material distinct from implemented mechanics. Never edit generated projections as source. Work only on this assignment; no production merge without founder approval. Return exact changes, commit or patch, actual tests, blockers, decisions and next steps."
+    },
+    {
+      "id": "UNI-08-corporate-takeover",
+      "title": "Write The Corporate Takeover",
+      "owner": "ChatGPT",
+      "priority": "P1",
+      "dependsOn": [
+        "UNI-01",
+        "UNI-07"
+      ],
+      "scope": "An acquisition letter arrives with the Dojo’s name already removed. The player’s team has until the closing vote to prevent a sale. The Corporate Ladder is proposed as the same corporation’s assessment program, not the takeover campaign itself.",
+      "files": "expansion.json; personnel/roster.json",
+      "acceptance": "Four coherent boss scenes with explicit reasons to fight, victory/defeat/retry, payoff, crosslinks and stable proposed IDs.",
+      "status": "awaiting_dependencies",
+      "prompt": "Own only The Corporate Takeover. Read canon register, existing 41 dossiers, original Card Crew source and campaign outline in expansion.json. Write a four-stage story, each fight justified, unique opponent voice, victory/defeat/retry, and closing consequence. Preserve existing character histories, stable IDs, junior safety, no factions or mechanics invention. Return machine-readable additive JSON and reviewable script; no production edits."
+    },
+    {
+      "id": "UNI-08-forbidden-curriculum",
+      "title": "Write The Forbidden Curriculum",
+      "owner": "ChatGPT",
+      "priority": "P1",
+      "dependsOn": [
+        "UNI-01",
+        "UNI-07"
+      ],
+      "scope": "A rival instructor sells a shortcut to mastery. Students begin copying techniques they cannot control. An investigation of the technique’s provenance, not a claim that existing status effects are inherently forbidden.",
+      "files": "expansion.json; personnel/roster.json",
+      "acceptance": "Four coherent boss scenes with explicit reasons to fight, victory/defeat/retry, payoff, crosslinks and stable proposed IDs.",
+      "status": "awaiting_dependencies",
+      "prompt": "Own only The Forbidden Curriculum. Read canon register, existing 41 dossiers, original Card Crew source and campaign outline in expansion.json. Write a four-stage story, each fight justified, unique opponent voice, victory/defeat/retry, and closing consequence. Preserve existing character histories, stable IDs, junior safety, no factions or mechanics invention. Return machine-readable additive JSON and reviewable script; no production edits."
+    },
+    {
+      "id": "UNI-08-assembly-required",
+      "title": "Write Some Assembly Required",
+      "owner": "ChatGPT",
+      "priority": "P1",
+      "dependsOn": [
+        "UNI-01",
+        "UNI-07"
+      ],
+      "scope": "A recall notice orders the Dojo to return sentient equipment. A vending machine offers a refund in exchange for information. Explore manufactured beings separately from the older Carbon Copy event; do not erase their distinct origins.",
+      "files": "expansion.json; personnel/roster.json",
+      "acceptance": "Four coherent boss scenes with explicit reasons to fight, victory/defeat/retry, payoff, crosslinks and stable proposed IDs.",
+      "status": "awaiting_dependencies",
+      "prompt": "Own only Some Assembly Required. Read canon register, existing 41 dossiers, original Card Crew source and campaign outline in expansion.json. Write a four-stage story, each fight justified, unique opponent voice, victory/defeat/retry, and closing consequence. Preserve existing character histories, stable IDs, junior safety, no factions or mechanics invention. Return machine-readable additive JSON and reviewable script; no production edits."
+    },
+    {
+      "id": "UNI-08-questionable-tournament",
+      "title": "Write The Tournament of Questionable Legitimacy",
+      "owner": "ChatGPT",
+      "priority": "P1",
+      "dependsOn": [
+        "UNI-01",
+        "UNI-07"
+      ],
+      "scope": "A promoter advertises a championship with guaranteed winners. Every contestant has already received a different trophy. Original underground competitors; not a disguised Legends event.",
+      "files": "expansion.json; personnel/roster.json",
+      "acceptance": "Four coherent boss scenes with explicit reasons to fight, victory/defeat/retry, payoff, crosslinks and stable proposed IDs.",
+      "status": "awaiting_dependencies",
+      "prompt": "Own only The Tournament of Questionable Legitimacy. Read canon register, existing 41 dossiers, original Card Crew source and campaign outline in expansion.json. Write a four-stage story, each fight justified, unique opponent voice, victory/defeat/retry, and closing consequence. Preserve existing character histories, stable IDs, junior safety, no factions or mechanics invention. Return machine-readable additive JSON and reviewable script; no production edits."
+    },
+    {
+      "id": "UNI-08-great-paper-collapse",
+      "title": "Write The Great Paper Collapse",
+      "owner": "ChatGPT",
+      "priority": "P1",
+      "dependsOn": [
+        "UNI-01",
+        "UNI-07"
+      ],
+      "scope": "The oldest archive begins issuing competing versions of the world. Places and people must be restored without erasing their histories. A later escalation, not a replacement for the Municipal Expo or Carbon Copy Incident.",
+      "files": "expansion.json; personnel/roster.json",
+      "acceptance": "Four coherent boss scenes with explicit reasons to fight, victory/defeat/retry, payoff, crosslinks and stable proposed IDs.",
+      "status": "awaiting_dependencies",
+      "prompt": "Own only The Great Paper Collapse. Read canon register, existing 41 dossiers, original Card Crew source and campaign outline in expansion.json. Write a four-stage story, each fight justified, unique opponent voice, victory/defeat/retry, and closing consequence. Preserve existing character histories, stable IDs, junior safety, no factions or mechanics invention. Return machine-readable additive JSON and reviewable script; no production edits."
+    }
+  ],
+  "sources": [
+    {
+      "id": "SRC-01",
+      "path": "AGENTS.md",
+      "url": "https://github.com/NullableNinja/dojo-deckbuilder/blob/9c48db18c586fa478415d7ae7879cf0bf754d4ed/AGENTS.md",
+      "status": "verified_repository"
+    },
+    {
+      "id": "SRC-02",
+      "path": "content/rules.json",
+      "url": "https://github.com/NullableNinja/dojo-deckbuilder/blob/9c48db18c586fa478415d7ae7879cf0bf754d4ed/content/rules.json",
+      "status": "verified_repository"
+    },
+    {
+      "id": "SRC-03",
+      "path": "content/dojo-game.json",
+      "url": "https://github.com/NullableNinja/dojo-deckbuilder/blob/9c48db18c586fa478415d7ae7879cf0bf754d4ed/content/dojo-game.json",
+      "status": "verified_repository"
+    },
+    {
+      "id": "SRC-04",
+      "path": "content/cards.json",
+      "url": "https://github.com/NullableNinja/dojo-deckbuilder/blob/9c48db18c586fa478415d7ae7879cf0bf754d4ed/content/cards.json",
+      "status": "verified_repository"
+    },
+    {
+      "id": "SRC-05",
+      "path": "content/field-test.json",
+      "url": "https://github.com/NullableNinja/dojo-deckbuilder/blob/9c48db18c586fa478415d7ae7879cf0bf754d4ed/content/field-test.json",
+      "status": "verified_repository"
+    },
+    {
+      "id": "SRC-06",
+      "path": "content/kata-problems.json",
+      "url": "https://github.com/NullableNinja/dojo-deckbuilder/blob/9c48db18c586fa478415d7ae7879cf0bf754d4ed/content/kata-problems.json",
+      "status": "verified_repository"
+    },
+    {
+      "id": "SRC-07",
+      "path": "content/card-forge.json",
+      "url": "https://github.com/NullableNinja/dojo-deckbuilder/blob/9c48db18c586fa478415d7ae7879cf0bf754d4ed/content/card-forge.json",
+      "status": "verified_repository"
+    },
+    {
+      "id": "SRC-08",
+      "path": "content/packs.json",
+      "url": "https://github.com/NullableNinja/dojo-deckbuilder/blob/9c48db18c586fa478415d7ae7879cf0bf754d4ed/content/packs.json",
+      "status": "reference_only"
+    },
+    {
+      "id": "SRC-09",
+      "path": "app/shell/routing.ts",
+      "url": "https://github.com/NullableNinja/dojo-deckbuilder/blob/9c48db18c586fa478415d7ae7879cf0bf754d4ed/app/shell/routing.ts",
+      "status": "verified_repository"
+    },
+    {
+      "id": "SRC-10",
+      "path": "app/shell/companion-app.tsx",
+      "url": "https://github.com/NullableNinja/dojo-deckbuilder/blob/9c48db18c586fa478415d7ae7879cf0bf754d4ed/app/shell/companion-app.tsx",
+      "status": "verified_repository"
+    },
+    {
+      "id": "SRC-11",
+      "path": "app/collection/collection.ts",
+      "url": "https://github.com/NullableNinja/dojo-deckbuilder/blob/9c48db18c586fa478415d7ae7879cf0bf754d4ed/app/collection/collection.ts",
+      "status": "verified_repository"
+    },
+    {
+      "id": "SRC-12",
+      "path": "app/mat/banter.ts",
+      "url": "https://github.com/NullableNinja/dojo-deckbuilder/blob/9c48db18c586fa478415d7ae7879cf0bf754d4ed/app/mat/banter.ts",
+      "status": "verified_repository"
+    },
+    {
+      "id": "SRC-13",
+      "path": "app/mat/banter-runtime.ts",
+      "url": "https://github.com/NullableNinja/dojo-deckbuilder/blob/9c48db18c586fa478415d7ae7879cf0bf754d4ed/app/mat/banter-runtime.ts",
+      "status": "verified_repository"
+    },
+    {
+      "id": "SRC-14",
+      "path": "app/mat/face-off.tsx",
+      "url": "https://github.com/NullableNinja/dojo-deckbuilder/blob/9c48db18c586fa478415d7ae7879cf0bf754d4ed/app/mat/face-off.tsx",
+      "status": "verified_repository"
+    },
+    {
+      "id": "SRC-15",
+      "path": "app/story-runner.tsx",
+      "url": "https://github.com/NullableNinja/dojo-deckbuilder/blob/9c48db18c586fa478415d7ae7879cf0bf754d4ed/app/story-runner.tsx",
+      "status": "verified_repository"
+    },
+    {
+      "id": "SRC-16",
+      "path": "scripts/probes/project-living-dojo.mjs",
+      "url": "https://github.com/NullableNinja/dojo-deckbuilder/blob/9c48db18c586fa478415d7ae7879cf0bf754d4ed/scripts/probes/project-living-dojo.mjs",
+      "status": "verified_repository"
+    },
+    {
+      "id": "SRC-17",
+      "path": "docs/boss-blitz-review.md",
+      "url": "https://github.com/NullableNinja/dojo-deckbuilder/blob/9c48db18c586fa478415d7ae7879cf0bf754d4ed/docs/boss-blitz-review.md",
+      "status": "verified_repository"
+    },
+    {
+      "id": "SRC-18",
+      "path": "redesign/exports/categories/boss-profile.cards.json",
+      "url": "https://github.com/NullableNinja/dojo-deckbuilder/blob/9c48db18c586fa478415d7ae7879cf0bf754d4ed/redesign/exports/categories/boss-profile.cards.json",
+      "status": "verified_repository"
+    },
+    {
+      "id": "SRC-19",
+      "path": "redesign/handoff/PUBLISHED-FOR-CODEX.md",
+      "url": "https://github.com/NullableNinja/dojo-deckbuilder/blob/9c48db18c586fa478415d7ae7879cf0bf754d4ed/redesign/handoff/PUBLISHED-FOR-CODEX.md",
+      "status": "verified_repository"
+    }
+  ],
+  "rulesSync": [
+    "Keep rules and generated files synchronized through canonical content sources.",
+    "Keep card-specific effects in generic engine contracts, not UI or IDs.",
+    "Verify First and Second Printing coverage; no unapproved statuses or numeric rules.",
+    "Update Quick Start, glossary, tutorial, boss phases/intentions, Arsenal, reward and save documentation after implementation.",
+    "Test single/co-op where relevant, deterministic replay, both themes, keyboard, mobile and reduced motion."
+  ],
+  "rewardPolicy": {
+    "status": "proposed",
+    "principle": "Use existing progression and collection ownership as authority. Training cards, seals, trophy cards and foils require an approved mapping to canonical IDs and idempotent grants.",
+    "noNewMandatoryGate": true,
+    "noCompetitiveBonusWithoutApproval": true,
+    "trainingCardDistinction": "Existing puzzle-position cards are study references, not automatically awarded cards. A separately approved training reward mapping may use existing catalog IDs and existing career transactions. Loaned practice cards never change Collection ownership.",
+    "proposedTrainingLoop": [
+      "Open examiner dossier; see lesson and recommended existing kata problems.",
+      "Practice in Kata Problems with current position and success condition.",
+      "Read individual techniques in Card Library; use Forge only for supported experiments.",
+      "Challenge examiner; return to suggested practice on failure.",
+      "On verified achievement, grant only approved training rewards or a cosmetic seal once; show earned items in Collection."
+    ],
+    "kataFormRule": "Preserve current three forms and their unlock conditions; the examiner-to-problem map is an additional view, not a replacement for those forms."
+  },
+  "artPolicy": {
+    "status": "approved_direction",
+    "requiredNewArt": 0,
+    "basePoses": 32,
+    "optionalTiers": {
+      "introductory": 40,
+      "campaignFinal": 48,
+      "legend": 48,
+      "mythic": 64
+    },
+    "note": "Existing Forge actors are 20/20/20/12 pose assets, not already full 32-pose boss sheets."
+  },
+  "crossReferences": [
+    {
+      "campaignId": "card-crew",
+      "fighterIds": [],
+      "bossIds": [],
+      "status": "pending_verification"
+    },
+    {
+      "campaignId": "corporate-takeover",
+      "fighterIds": [
+        "DDB-CHR-CORE-005",
+        "DDB-CHR-CORE-006",
+        "DDB-CHR-CORE-017",
+        "DDB-CHR-CORE-039",
+        "DDB-CHR-CORE-030"
+      ],
+      "bossIds": [
+        "DDB-BPR-CORE-005",
+        "DDB-BPR-CORE-006",
+        "DDB-BPR-CORE-007",
+        "DDB-BPR-CORE-003"
+      ],
+      "status": "proposed"
+    },
+    {
+      "campaignId": "forbidden-curriculum",
+      "fighterIds": [
+        "DDB-CHR-CORE-012",
+        "DDB-CHR-CORE-021",
+        "DDB-CHR-CORE-016",
+        "DDB-CHR-CORE-029"
+      ],
+      "bossIds": [
+        "new-forbidden-01",
+        "DDB-BPR-CORE-008",
+        "new-forbidden-02",
+        "new-forbidden-03"
+      ],
+      "status": "proposed"
+    },
+    {
+      "campaignId": "assembly-required",
+      "fighterIds": [
+        "DDB-CHR-CORE-031",
+        "DDB-CHR-CORE-007",
+        "DDB-CHR-CORE-040",
+        "DDB-CHR-CORE-036",
+        "DDB-CHR-CORE-026"
+      ],
+      "bossIds": [
+        "DDB-BPR-CORE-009",
+        "new-assembly-01",
+        "new-assembly-02",
+        "DDB-BPR-CORE-010"
+      ],
+      "status": "proposed"
+    },
+    {
+      "campaignId": "questionable-tournament",
+      "fighterIds": [
+        "DDB-CHR-CORE-002",
+        "DDB-CHR-CORE-028",
+        "DDB-CHR-CORE-034",
+        "DDB-CHR-CORE-019",
+        "DDB-CHR-CORE-009"
+      ],
+      "bossIds": [
+        "new-tournament-01",
+        "new-tournament-02",
+        "new-tournament-03",
+        "new-tournament-04"
+      ],
+      "status": "proposed"
+    },
+    {
+      "campaignId": "great-paper-collapse",
+      "fighterIds": [
+        "DDB-CHR-CORE-003",
+        "DDB-CHR-CORE-004",
+        "DDB-CHR-CORE-027",
+        "DDB-CHR-CORE-021",
+        "DDB-CHR-CORE-010",
+        "DDB-CHR-CORE-016"
+      ],
+      "bossIds": [
+        "new-collapse-01",
+        "new-collapse-02",
+        "DDB-BPR-CORE-001",
+        "new-collapse-03"
+      ],
+      "status": "proposed"
+    }
+  ]
+}

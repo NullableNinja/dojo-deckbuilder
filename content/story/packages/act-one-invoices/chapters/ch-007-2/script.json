@@ -1,0 +1,201 @@
+{
+  "scenes": {
+    "ch-007-2.open": {
+      "backdrop": "permit-office-rooftop-garden",
+      "legacyIds": [
+        "007-chapter-2:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-007",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-030",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Your knee joint's cracked. The one with the logo melted in it. I can fix it, but I won't touch it until you say yes.",
+          "speaker": "DDB-CHR-CORE-030"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "I need to see how it behaves under a light spar first. Inspect the joint, not the rest of me.",
+          "speaker": "DDB-CHR-CORE-007"
+        }
+      ]
+    },
+    "ch-007-2.mid": {
+      "backdrop": "permit-office-rooftop-garden",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-007",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-030",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "action",
+          "text": "Steadying C-07 for the inspection, the Recruit notices a lifting corner of the chest decal and points to it."
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Permission granted. Peel it. I've wondered what's under there since the factory.",
+          "speaker": "DDB-CHR-CORE-007"
+        }
+      ]
+    },
+    "ch-007-2.pre-boss": {
+      "backdrop": "permit-office-rooftop-garden",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-007",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-030",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "The decal is peeled back.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "Under it: a folded salvage order from an outside buyer, endorsed by the Administrator for collection on the premises.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "Affixed to the goods, as the regulations require. Under the decal, where the goods couldn't read it. Elegant. Horrible. Mostly horrible.",
+          "speaker": "DDB-CHR-CORE-007"
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "Then we fix what you ask me to fix, and nobody collects anything today. Light spar. We stop when you say.",
+          "speaker": "DDB-CHR-CORE-030"
+        }
+      ]
+    },
+    "ch-007-2.vs": {
+      "backdrop": "permit-office-rooftop-garden",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-007",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-030",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Sensei, tape is not a consent form.",
+          "speaker": "DDB-CHR-CORE-007"
+        }
+      ]
+    },
+    "ch-007-2.won": {
+      "backdrop": "permit-office-rooftop-garden",
+      "legacyIds": [
+        "007-chapter-2:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-007",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-030",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Repair the knee. Leave the dents. Those are mine.",
+          "speaker": "DDB-CHR-CORE-007"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "All right. We fix the joint, not the person attached to it.",
+          "speaker": "DDB-CHR-CORE-030"
+        },
+        {
+          "id": "b3",
+          "kind": "caption",
+          "text": "The salvage order is laid face up on the workbench. The Administrator's endorsement is a stamp: three staple holes, no name.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b4",
+          "kind": "caption",
+          "text": "Sensei looks at the stamp a beat too long. He has seen it once before, on a page he keeps in his toolbox.",
+          "delivery": "narrator_caption"
+        },
+        {
+          "id": "b5",
+          "kind": "caption",
+          "text": "He says nothing. He takes the toolbox home that night.",
+          "delivery": "narrator_caption"
+        }
+      ]
+    },
+    "ch-007-2.lost": {
+      "backdrop": "permit-office-rooftop-garden",
+      "legacyIds": [
+        "007-chapter-2:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-007",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-030",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "I am requesting a break, Sensei. Write that in the report.",
+          "speaker": "DDB-CHR-CORE-007"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Fine. You said stop. We stop.",
+          "speaker": "DDB-CHR-CORE-030"
+        }
+      ]
+    }
+  }
+}

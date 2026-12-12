@@ -1,0 +1,890 @@
+{
+  "schemaVersion": 6,
+  "incidents": [
+    {
+      "id": "incident-carbon-copy",
+      "title": "The Great Carbon Copy Incident",
+      "era": "during_carbon_copy",
+      "status": "proposed_lore",
+      "fighters": [
+        "DDB-CHR-CORE-030",
+        "DDB-CHR-CORE-026",
+        "DDB-CHR-CORE-036",
+        "DDB-CHR-CORE-031",
+        "DDB-CHR-CORE-040",
+        "DDB-CHR-CORE-010"
+      ],
+      "establishedCore": "The copier replicated claims and registrations rather than only sheets. The old machine did not create every supernatural fighter. Its service record is overdue and the cause remains disputed.",
+      "proposedEvidence": "An overdue maintenance slip has an extra carbon image of a signature nobody remembers putting there.",
+      "witnessAccounts": [
+        {
+          "id": "incident-carbon-copy-account-030",
+          "fighterId": "DDB-CHR-CORE-030",
+          "text": "It was a service call. Somebody asked for twenty copies of a problem and the damn machine obliged.",
+          "delivery": "spoken",
+          "reliability": "subjective_account",
+          "spoiler": true
+        },
+        {
+          "id": "incident-carbon-copy-account-026",
+          "fighterId": "DDB-CHR-CORE-026",
+          "text": "It was a forced migration. I was not offered a decline button.",
+          "delivery": "spoken",
+          "reliability": "subjective_account",
+          "spoiler": true
+        },
+        {
+          "id": "incident-carbon-copy-account-036",
+          "fighterId": "DDB-CHR-CORE-036",
+          "text": "The diagnostic log indicates an impossible duplicate, not a universal origin event.",
+          "delivery": "spoken",
+          "reliability": "subjective_account",
+          "spoiler": true
+        },
+        {
+          "id": "incident-carbon-copy-account-031",
+          "fighterId": "DDB-CHR-CORE-031",
+          "text": "The inventory number is older than the student record. I remember both.",
+          "delivery": "spoken",
+          "reliability": "subjective_account",
+          "spoiler": true
+        },
+        {
+          "id": "incident-carbon-copy-account-040",
+          "fighterId": "DDB-CHR-CORE-040",
+          "text": "[thump] They were charging me for a fresh dent before I had made one.",
+          "delivery": "captioned_bag_noise_no_voice",
+          "reliability": "subjective_account",
+          "spoiler": true
+        },
+        {
+          "id": "incident-carbon-copy-account-010",
+          "fighterId": "DDB-CHR-CORE-010",
+          "text": "I drew a door in the margin. That does not prove the copier walked through it.",
+          "delivery": "spoken",
+          "reliability": "subjective_account",
+          "spoiler": true
+        }
+      ],
+      "unresolved": "The service slip cannot establish who first authorized the duplicate.",
+      "caseFileId": "case-carbon-copy",
+      "notFaction": true,
+      "unlock": {
+        "kind": "any_campaign_completed",
+        "fighterIds": [
+          "DDB-CHR-CORE-030",
+          "DDB-CHR-CORE-026",
+          "DDB-CHR-CORE-036",
+          "DDB-CHR-CORE-031",
+          "DDB-CHR-CORE-040",
+          "DDB-CHR-CORE-010"
+        ]
+      },
+      "fullAccountUnlock": {
+        "kind": "all_campaigns_completed",
+        "fighterIds": [
+          "DDB-CHR-CORE-030",
+          "DDB-CHR-CORE-026",
+          "DDB-CHR-CORE-036",
+          "DDB-CHR-CORE-031",
+          "DDB-CHR-CORE-040",
+          "DDB-CHR-CORE-010"
+        ]
+      }
+    },
+    {
+      "id": "incident-last-dance",
+      "title": "The Night of Three Sold-Out Shows",
+      "era": "during_duplicate_ledger",
+      "status": "proposed_lore",
+      "fighters": [
+        "DDB-CHR-CORE-002",
+        "DDB-CHR-CORE-009",
+        "DDB-CHR-CORE-013",
+        "DDB-CHR-CORE-024",
+        "DDB-CHR-CORE-025",
+        "DDB-CHR-CORE-028",
+        "DDB-CHR-CORE-041",
+        "DDB-CHR-CORE-039"
+      ],
+      "establishedCore": "The old club closed before the copier incident; later bookings reuse its name and sell three exclusive events on one floor. The mirror ball survived. Different performances preserve different pieces of the same venue problem.",
+      "proposedEvidence": "A playbill with three incompatible start times and one cleanup line.",
+      "witnessAccounts": [
+        {
+          "id": "incident-last-dance-account-002",
+          "fighterId": "DDB-CHR-CORE-002",
+          "text": "I sold three houses. Nobody explained why there was only one ceiling.",
+          "delivery": "spoken",
+          "reliability": "subjective_account",
+          "spoiler": true
+        },
+        {
+          "id": "incident-last-dance-account-009",
+          "fighterId": "DDB-CHR-CORE-009",
+          "text": "Three events, baby. All of them in the wrong key.",
+          "delivery": "spoken",
+          "reliability": "subjective_account",
+          "spoiler": true
+        },
+        {
+          "id": "incident-last-dance-account-013",
+          "fighterId": "DDB-CHR-CORE-013",
+          "text": "My glitter was on the ceiling before the insurance rider arrived.",
+          "delivery": "spoken",
+          "reliability": "subjective_account",
+          "spoiler": true
+        },
+        {
+          "id": "incident-last-dance-account-024",
+          "fighterId": "DDB-CHR-CORE-024",
+          "text": "(holds up three playbills, mimes one ceiling falling, points to the cleanup crew)",
+          "delivery": "silent_gesture_or_written_note",
+          "reliability": "subjective_account",
+          "spoiler": true
+        },
+        {
+          "id": "incident-last-dance-account-025",
+          "fighterId": "DDB-CHR-CORE-025",
+          "text": "An illusion can make an empty room look full. A ledger shouldn't.",
+          "delivery": "spoken",
+          "reliability": "subjective_account",
+          "spoiler": true
+        },
+        {
+          "id": "incident-last-dance-account-028",
+          "fighterId": "DDB-CHR-CORE-028",
+          "text": "It was the night my opening joke became a closing statement.",
+          "delivery": "spoken",
+          "reliability": "subjective_account",
+          "spoiler": true
+        },
+        {
+          "id": "incident-last-dance-account-041",
+          "fighterId": "DDB-CHR-CORE-041",
+          "text": "The interesting problem was the landing space, not the applause.",
+          "delivery": "spoken",
+          "reliability": "subjective_account",
+          "spoiler": true
+        },
+        {
+          "id": "incident-last-dance-account-039",
+          "fighterId": "DDB-CHR-CORE-039",
+          "text": "An exclusive booking is singular. The office appears to disagree.",
+          "delivery": "spoken",
+          "reliability": "subjective_account",
+          "spoiler": true
+        }
+      ],
+      "unresolved": "Which booking was entered first is unresolved; no one is required to have completed a campaign.",
+      "caseFileId": "case-last-dance",
+      "notFaction": true,
+      "unlock": {
+        "kind": "any_campaign_completed",
+        "fighterIds": [
+          "DDB-CHR-CORE-002",
+          "DDB-CHR-CORE-009",
+          "DDB-CHR-CORE-013",
+          "DDB-CHR-CORE-024",
+          "DDB-CHR-CORE-025",
+          "DDB-CHR-CORE-028",
+          "DDB-CHR-CORE-041",
+          "DDB-CHR-CORE-039"
+        ]
+      },
+      "fullAccountUnlock": {
+        "kind": "all_campaigns_completed",
+        "fighterIds": [
+          "DDB-CHR-CORE-002",
+          "DDB-CHR-CORE-009",
+          "DDB-CHR-CORE-013",
+          "DDB-CHR-CORE-024",
+          "DDB-CHR-CORE-025",
+          "DDB-CHR-CORE-028",
+          "DDB-CHR-CORE-041",
+          "DDB-CHR-CORE-039"
+        ]
+      }
+    },
+    {
+      "id": "incident-orange-dish",
+      "title": "The Competitive Casserole Catastrophe",
+      "era": "before_carbon_copy",
+      "status": "proposed_lore",
+      "fighters": [
+        "DDB-CHR-CORE-001",
+        "DDB-CHR-CORE-014",
+        "DDB-CHR-CORE-023",
+        "DDB-CHR-CORE-006",
+        "DDB-CHR-CORE-033"
+      ],
+      "establishedCore": "The casserole feud began over a disputed mustard substitution; Parry's potluck demonstration is older than the duplicate rescue invoices. Later meals become a target of the ledger's rescue-as-instruction fees.",
+      "proposedEvidence": "An orange lid, recipe card, and modern receipt kept together by mistake.",
+      "witnessAccounts": [
+        {
+          "id": "incident-orange-dish-account-001",
+          "fighterId": "DDB-CHR-CORE-001",
+          "text": "Mustard was not a creative choice. It was an attack on the lineage.",
+          "delivery": "spoken",
+          "reliability": "subjective_account",
+          "spoiler": true
+        },
+        {
+          "id": "incident-orange-dish-account-014",
+          "fighterId": "DDB-CHR-CORE-014",
+          "text": "It was a teaspoon, dear. She has been screaming for decades.",
+          "delivery": "spoken",
+          "reliability": "subjective_account",
+          "spoiler": true
+        },
+        {
+          "id": "incident-orange-dish-account-023",
+          "fighterId": "DDB-CHR-CORE-023",
+          "text": "The disputed dish is edible. The disputed recipe is classified.",
+          "delivery": "spoken",
+          "reliability": "subjective_account",
+          "spoiler": true
+        },
+        {
+          "id": "incident-orange-dish-account-006",
+          "fighterId": "DDB-CHR-CORE-006",
+          "text": "I have a receipt for mustard at a terrifying discount. I decline to identify the purchaser.",
+          "delivery": "spoken",
+          "reliability": "subjective_account",
+          "spoiler": true
+        },
+        {
+          "id": "incident-orange-dish-account-033",
+          "fighterId": "DDB-CHR-CORE-033",
+          "text": "I thought the dish was communal. I'm still not sure which part was a crime.",
+          "delivery": "spoken",
+          "reliability": "subjective_account",
+          "spoiler": true
+        }
+      ],
+      "unresolved": "The recipe author and precise origin of the surviving lid remain private; the mustard disagreement is not evidence of a crime.",
+      "caseFileId": "case-orange-dish",
+      "notFaction": true,
+      "unlock": {
+        "kind": "any_campaign_completed",
+        "fighterIds": [
+          "DDB-CHR-CORE-001",
+          "DDB-CHR-CORE-014",
+          "DDB-CHR-CORE-023",
+          "DDB-CHR-CORE-006",
+          "DDB-CHR-CORE-033"
+        ]
+      },
+      "fullAccountUnlock": {
+        "kind": "all_campaigns_completed",
+        "fighterIds": [
+          "DDB-CHR-CORE-001",
+          "DDB-CHR-CORE-014",
+          "DDB-CHR-CORE-023",
+          "DDB-CHR-CORE-006",
+          "DDB-CHR-CORE-033"
+        ]
+      }
+    },
+    {
+      "id": "incident-equipment-tag",
+      "title": "The Recall That Recalled a Person",
+      "era": "during_duplicate_ledger",
+      "status": "proposed_lore",
+      "fighters": [
+        "DDB-CHR-CORE-007",
+        "DDB-CHR-CORE-031",
+        "DDB-CHR-CORE-040",
+        "DDB-CHR-CORE-036",
+        "DDB-CHR-CORE-005",
+        "DDB-CHR-CORE-030"
+      ],
+      "establishedCore": "C-07 is articulated automotive lab equipment, Bobby a molded torso bag, Davey a spring-mounted bag and Rebooter a manufactured robot. A duplicated ledger tries to treat autonomous people as assets; they object through different records.",
+      "proposedEvidence": "Four distinct object labels with one common error in the ownership field.",
+      "witnessAccounts": [
+        {
+          "id": "incident-equipment-tag-account-007",
+          "fighterId": "DDB-CHR-CORE-007",
+          "text": "The form says subject removable. That is not consent to remove the subject.",
+          "delivery": "spoken",
+          "reliability": "subjective_account",
+          "spoiler": true
+        },
+        {
+          "id": "incident-equipment-tag-account-031",
+          "fighterId": "DDB-CHR-CORE-031",
+          "text": "It says gently used. I would like the word gently investigated.",
+          "delivery": "spoken",
+          "reliability": "subjective_account",
+          "spoiler": true
+        },
+        {
+          "id": "incident-equipment-tag-account-040",
+          "fighterId": "DDB-CHR-CORE-040",
+          "text": "[squeak] They want to immobilize the part of me that moves. Very efficient.",
+          "delivery": "captioned_bag_noise_no_voice",
+          "reliability": "subjective_account",
+          "spoiler": true
+        },
+        {
+          "id": "incident-equipment-tag-account-036",
+          "fighterId": "DDB-CHR-CORE-036",
+          "text": "Restoring factory settings is not restoring a person.",
+          "delivery": "spoken",
+          "reliability": "subjective_account",
+          "spoiler": true
+        },
+        {
+          "id": "incident-equipment-tag-account-005",
+          "fighterId": "DDB-CHR-CORE-005",
+          "text": "I have three complaints. The fourth is about the premise of the first three.",
+          "delivery": "spoken",
+          "reliability": "subjective_account",
+          "spoiler": true
+        },
+        {
+          "id": "incident-equipment-tag-account-030",
+          "fighterId": "DDB-CHR-CORE-030",
+          "text": "I can replace the part. Not the person.",
+          "delivery": "spoken",
+          "reliability": "subjective_account",
+          "spoiler": true
+        }
+      ],
+      "unresolved": "The originating lab's full contract and Bobby's unexplained spoken sentience remain intentionally unknown.",
+      "caseFileId": "case-equipment-tag",
+      "notFaction": true,
+      "unlock": {
+        "kind": "any_campaign_completed",
+        "fighterIds": [
+          "DDB-CHR-CORE-007",
+          "DDB-CHR-CORE-031",
+          "DDB-CHR-CORE-040",
+          "DDB-CHR-CORE-036",
+          "DDB-CHR-CORE-005",
+          "DDB-CHR-CORE-030"
+        ]
+      },
+      "fullAccountUnlock": {
+        "kind": "all_campaigns_completed",
+        "fighterIds": [
+          "DDB-CHR-CORE-007",
+          "DDB-CHR-CORE-031",
+          "DDB-CHR-CORE-040",
+          "DDB-CHR-CORE-036",
+          "DDB-CHR-CORE-005",
+          "DDB-CHR-CORE-030"
+        ]
+      }
+    },
+    {
+      "id": "incident-night-shift",
+      "title": "The Shift That Never Ended",
+      "era": "during_duplicate_ledger",
+      "status": "proposed_lore",
+      "fighters": [
+        "DDB-CHR-CORE-008",
+        "DDB-CHR-CORE-017",
+        "DDB-CHR-CORE-020",
+        "DDB-CHR-CORE-039",
+        "DDB-CHR-CORE-015",
+        "DDB-CHR-CORE-037"
+      ],
+      "establishedCore": "Duplicate inspection slips cause phantom messes, while duplicated schedules erase turnaround time. Joe's infinite shift and Lee's conflicting closing times are connected by the ledger, not a single mandatory campaign order. The salvage crate has an ordinary return policy.",
+      "proposedEvidence": "A bin manifest, timeclock strip and three different end times for one shift.",
+      "witnessAccounts": [
+        {
+          "id": "incident-night-shift-account-008",
+          "fighterId": "DDB-CHR-CORE-008",
+          "text": "I inspected the spill. The citation created another spill. That is not a solvent problem.",
+          "delivery": "spoken",
+          "reliability": "subjective_account",
+          "spoiler": true
+        },
+        {
+          "id": "incident-night-shift-account-017",
+          "fighterId": "DDB-CHR-CORE-017",
+          "text": "I was billed for the privilege of being awake on Wednesday.",
+          "delivery": "spoken",
+          "reliability": "subjective_account",
+          "spoiler": true
+        },
+        {
+          "id": "incident-night-shift-account-020",
+          "fighterId": "DDB-CHR-CORE-020",
+          "text": "I was on time for the last bus. The last bus was late to the calendar.",
+          "delivery": "spoken",
+          "reliability": "subjective_account",
+          "spoiler": true
+        },
+        {
+          "id": "incident-night-shift-account-039",
+          "fighterId": "DDB-CHR-CORE-039",
+          "text": "The room had three clients and exactly zero turnover minutes.",
+          "delivery": "spoken",
+          "reliability": "subjective_account",
+          "spoiler": true
+        },
+        {
+          "id": "incident-night-shift-account-015",
+          "fighterId": "DDB-CHR-CORE-015",
+          "text": "Thou cannot call a bin abandoned while the custodian is standing beside it.",
+          "delivery": "spoken",
+          "reliability": "subjective_account",
+          "spoiler": true
+        },
+        {
+          "id": "incident-night-shift-account-037",
+          "fighterId": "DDB-CHR-CORE-037",
+          "text": "Minutes: Three people volunteered to carry one crate. Bottom: I request the crate be carried horizontally.",
+          "delivery": "named_squirrel_speakers_as_written",
+          "reliability": "subjective_account",
+          "spoiler": true
+        }
+      ],
+      "unresolved": "The first duplicate timestamp and the contents of an unclaimed crate are unresolved.",
+      "caseFileId": "case-night-shift",
+      "notFaction": true,
+      "unlock": {
+        "kind": "any_campaign_completed",
+        "fighterIds": [
+          "DDB-CHR-CORE-008",
+          "DDB-CHR-CORE-017",
+          "DDB-CHR-CORE-020",
+          "DDB-CHR-CORE-039",
+          "DDB-CHR-CORE-015",
+          "DDB-CHR-CORE-037"
+        ]
+      },
+      "fullAccountUnlock": {
+        "kind": "all_campaigns_completed",
+        "fighterIds": [
+          "DDB-CHR-CORE-008",
+          "DDB-CHR-CORE-017",
+          "DDB-CHR-CORE-020",
+          "DDB-CHR-CORE-039",
+          "DDB-CHR-CORE-015",
+          "DDB-CHR-CORE-037"
+        ]
+      }
+    },
+    {
+      "id": "incident-controlled-burn",
+      "title": "The Wellness Retreat That Failed Inspection",
+      "era": "during_duplicate_ledger",
+      "status": "proposed_lore",
+      "fighters": [
+        "DDB-CHR-CORE-012",
+        "DDB-CHR-CORE-007",
+        "DDB-CHR-CORE-018",
+        "DDB-CHR-CORE-019",
+        "DDB-CHR-CORE-014",
+        "DDB-CHR-CORE-038",
+        "DDB-CHR-CORE-023"
+      ],
+      "establishedCore": "The old wellness event and the later unsafe sponsorship are distinct incidents. Broski really produces flame; the junior class is a supervised exhibition. The shared problem is consent and access, not blaming a child for an adult's spectacle.",
+      "proposedEvidence": "A scorched retreat flyer and an intact junior exhibition permission slip kept on separate pages.",
+      "witnessAccounts": [
+        {
+          "id": "incident-controlled-burn-account-012",
+          "fighterId": "DDB-CHR-CORE-012",
+          "text": "Bro, the sponsor wanted disposable participants. I thought they meant the cups.",
+          "delivery": "spoken",
+          "reliability": "subjective_account",
+          "spoiler": true
+        },
+        {
+          "id": "incident-controlled-burn-account-007",
+          "fighterId": "DDB-CHR-CORE-007",
+          "text": "The protocol had no voluntary withdrawal field. That was the whole problem.",
+          "delivery": "spoken",
+          "reliability": "subjective_account",
+          "spoiler": true
+        },
+        {
+          "id": "incident-controlled-burn-account-018",
+          "fighterId": "DDB-CHR-CORE-018",
+          "text": "The dinosaur show had pillows! Everybody got to pick a costume!",
+          "delivery": "spoken",
+          "reliability": "subjective_account",
+          "spoiler": true
+        },
+        {
+          "id": "incident-controlled-burn-account-019",
+          "fighterId": "DDB-CHR-CORE-019",
+          "text": "Stop means stop.",
+          "delivery": "spoken",
+          "reliability": "subjective_account",
+          "spoiler": true
+        },
+        {
+          "id": "incident-controlled-burn-account-014",
+          "fighterId": "DDB-CHR-CORE-014",
+          "text": "If the class isn't allowed to fall safely, I won't teach it.",
+          "delivery": "spoken",
+          "reliability": "subjective_account",
+          "spoiler": true
+        },
+        {
+          "id": "incident-controlled-burn-account-038",
+          "fighterId": "DDB-CHR-CORE-038",
+          "text": "The exit is not a privilege. It stays open.",
+          "delivery": "spoken",
+          "reliability": "subjective_account",
+          "spoiler": true
+        },
+        {
+          "id": "incident-controlled-burn-account-023",
+          "fighterId": "DDB-CHR-CORE-023",
+          "text": "We can have warm lunch without a warm ceiling.",
+          "delivery": "spoken",
+          "reliability": "subjective_account",
+          "spoiler": true
+        }
+      ],
+      "unresolved": "Do not confirm injuries or portray unsafe junior sparring. The retreat's sponsor was not identified by name.",
+      "caseFileId": "case-controlled-burn",
+      "notFaction": true,
+      "unlock": {
+        "kind": "any_campaign_completed",
+        "fighterIds": [
+          "DDB-CHR-CORE-012",
+          "DDB-CHR-CORE-007",
+          "DDB-CHR-CORE-018",
+          "DDB-CHR-CORE-019",
+          "DDB-CHR-CORE-014",
+          "DDB-CHR-CORE-038",
+          "DDB-CHR-CORE-023"
+        ]
+      },
+      "fullAccountUnlock": {
+        "kind": "all_campaigns_completed",
+        "fighterIds": [
+          "DDB-CHR-CORE-012",
+          "DDB-CHR-CORE-007",
+          "DDB-CHR-CORE-018",
+          "DDB-CHR-CORE-019",
+          "DDB-CHR-CORE-014",
+          "DDB-CHR-CORE-038",
+          "DDB-CHR-CORE-023"
+        ]
+      }
+    },
+    {
+      "id": "incident-belt-auction",
+      "title": "The Auction of Unclaimed Rank",
+      "era": "during_duplicate_ledger",
+      "status": "proposed_lore",
+      "fighters": [
+        "DDB-CHR-CORE-034",
+        "DDB-CHR-CORE-035",
+        "DDB-CHR-CORE-032",
+        "DDB-CHR-CORE-011",
+        "DDB-CHR-CORE-015",
+        "DDB-CHR-CORE-029",
+        "DDB-CHR-CORE-033"
+      ],
+      "establishedCore": "The Collector's clothing includes genuine belts and keepsakes; the duplicate ledger offers fraudulent confiscated ranks. Kixalot and Pollo resist exploitative credentials, Panda returns property, Ronin and Steve dispute proof-by-luck. Not all purchased belts are fake.",
+      "proposedEvidence": "A provenance sheet next to a rejected promotional certificate.",
+      "witnessAccounts": [
+        {
+          "id": "incident-belt-auction-account-034",
+          "fighterId": "DDB-CHR-CORE-034",
+          "text": "A receipt is evidence of payment. It is not evidence of honor. I learned that expensively.",
+          "delivery": "spoken",
+          "reliability": "subjective_account",
+          "spoiler": true
+        },
+        {
+          "id": "incident-belt-auction-account-035",
+          "fighterId": "DDB-CHR-CORE-035",
+          "text": "One upset is not proof of an illegal ability. The crowd will be furious.",
+          "delivery": "spoken",
+          "reliability": "subjective_account",
+          "spoiler": true
+        },
+        {
+          "id": "incident-belt-auction-account-032",
+          "fighterId": "DDB-CHR-CORE-032",
+          "text": "Thou cannot buy a noble deed in a gift shop.",
+          "delivery": "spoken",
+          "reliability": "subjective_account",
+          "spoiler": true
+        },
+        {
+          "id": "incident-belt-auction-account-011",
+          "fighterId": "DDB-CHR-CORE-011",
+          "text": "The promoter sold my face with the title. The mask was not for sale.",
+          "delivery": "spoken",
+          "reliability": "subjective_account",
+          "spoiler": true
+        },
+        {
+          "id": "incident-belt-auction-account-015",
+          "fighterId": "DDB-CHR-CORE-015",
+          "text": "An object may be lost without becoming mine.",
+          "delivery": "spoken",
+          "reliability": "subjective_account",
+          "spoiler": true
+        },
+        {
+          "id": "incident-belt-auction-account-029",
+          "fighterId": "DDB-CHR-CORE-029",
+          "text": "A pretty result does not make a fair bet.",
+          "delivery": "spoken",
+          "reliability": "subjective_account",
+          "spoiler": true
+        },
+        {
+          "id": "incident-belt-auction-account-033",
+          "fighterId": "DDB-CHR-CORE-033",
+          "text": "I thought my belt was part of the welcome package.",
+          "delivery": "spoken",
+          "reliability": "subjective_account",
+          "spoiler": true
+        }
+      ],
+      "unresolved": "The old belt's exact owner and Steve's other mistaken credentials remain open; no new mechanical ranking is authorized.",
+      "caseFileId": "case-belt-auction",
+      "notFaction": true,
+      "unlock": {
+        "kind": "any_campaign_completed",
+        "fighterIds": [
+          "DDB-CHR-CORE-034",
+          "DDB-CHR-CORE-035",
+          "DDB-CHR-CORE-032",
+          "DDB-CHR-CORE-011",
+          "DDB-CHR-CORE-015",
+          "DDB-CHR-CORE-029",
+          "DDB-CHR-CORE-033"
+        ]
+      },
+      "fullAccountUnlock": {
+        "kind": "all_campaigns_completed",
+        "fighterIds": [
+          "DDB-CHR-CORE-034",
+          "DDB-CHR-CORE-035",
+          "DDB-CHR-CORE-032",
+          "DDB-CHR-CORE-011",
+          "DDB-CHR-CORE-015",
+          "DDB-CHR-CORE-029",
+          "DDB-CHR-CORE-033"
+        ]
+      }
+    },
+    {
+      "id": "incident-unattached-original",
+      "title": "The File That Would Not Stay Filed",
+      "era": "during_duplicate_ledger",
+      "status": "proposed_lore",
+      "fighters": [
+        "DDB-CHR-CORE-003",
+        "DDB-CHR-CORE-004",
+        "DDB-CHR-CORE-010",
+        "DDB-CHR-CORE-016",
+        "DDB-CHR-CORE-021",
+        "DDB-CHR-CORE-026",
+        "DDB-CHR-CORE-027",
+        "DDB-CHR-CORE-022"
+      ],
+      "establishedCore": "Boo-Fu and Crane predate the copier incident. Doodle is literal notebook paper; Clip is a discontinued document-assistant mascot; Lin protects originals; Ink's prior signatures and Margo's split-color traditions remain distinct.",
+      "proposedEvidence": "A margin note with two incompatible interpretations and one original crease.",
+      "witnessAccounts": [
+        {
+          "id": "incident-unattached-original-account-003",
+          "fighterId": "DDB-CHR-CORE-003",
+          "text": "One name suffices. The echo cannot sign.",
+          "delivery": "spoken",
+          "reliability": "subjective_account",
+          "spoiler": true
+        },
+        {
+          "id": "incident-unattached-original-account-004",
+          "fighterId": "DDB-CHR-CORE-004",
+          "text": "My waiver is not my obituary, unless you ask a very bad receptionist.",
+          "delivery": "spoken",
+          "reliability": "subjective_account",
+          "spoiler": true
+        },
+        {
+          "id": "incident-unattached-original-account-010",
+          "fighterId": "DDB-CHR-CORE-010",
+          "text": "I put an X in the margin to keep the page, not to erase it.",
+          "delivery": "spoken",
+          "reliability": "subjective_account",
+          "spoiler": true
+        },
+        {
+          "id": "incident-unattached-original-account-016",
+          "fighterId": "DDB-CHR-CORE-016",
+          "text": "My signature proves I was there. It does not prove the statement was true.",
+          "delivery": "spoken",
+          "reliability": "subjective_account",
+          "spoiler": true
+        },
+        {
+          "id": "incident-unattached-original-account-021",
+          "fighterId": "DDB-CHR-CORE-021",
+          "text": "Do not replace the original with the cleaner version.",
+          "delivery": "spoken",
+          "reliability": "subjective_account",
+          "spoiler": true
+        },
+        {
+          "id": "incident-unattached-original-account-026",
+          "fighterId": "DDB-CHR-CORE-026",
+          "text": "An attachment is not a personality. I speak from an unfortunate amount of experience.",
+          "delivery": "spoken",
+          "reliability": "subjective_account",
+          "spoiler": true
+        },
+        {
+          "id": "incident-unattached-original-account-027",
+          "fighterId": "DDB-CHR-CORE-027",
+          "text": "A new crease may preserve the original words.",
+          "delivery": "spoken",
+          "reliability": "subjective_account",
+          "spoiler": true
+        },
+        {
+          "id": "incident-unattached-original-account-022",
+          "fighterId": "DDB-CHR-CORE-022",
+          "text": "Both forms can be valid without creating two people.",
+          "delivery": "spoken",
+          "reliability": "subjective_account",
+          "spoiler": true
+        }
+      ],
+      "unresolved": "The sealed testimony, the monk's former name and Boo's actual origin are private or unknown, not future reveals promised to the player.",
+      "caseFileId": "case-unattached-original",
+      "notFaction": true,
+      "unlock": {
+        "kind": "any_campaign_completed",
+        "fighterIds": [
+          "DDB-CHR-CORE-003",
+          "DDB-CHR-CORE-004",
+          "DDB-CHR-CORE-010",
+          "DDB-CHR-CORE-016",
+          "DDB-CHR-CORE-021",
+          "DDB-CHR-CORE-026",
+          "DDB-CHR-CORE-027",
+          "DDB-CHR-CORE-022"
+        ]
+      },
+      "fullAccountUnlock": {
+        "kind": "all_campaigns_completed",
+        "fighterIds": [
+          "DDB-CHR-CORE-003",
+          "DDB-CHR-CORE-004",
+          "DDB-CHR-CORE-010",
+          "DDB-CHR-CORE-016",
+          "DDB-CHR-CORE-021",
+          "DDB-CHR-CORE-026",
+          "DDB-CHR-CORE-027",
+          "DDB-CHR-CORE-022"
+        ]
+      }
+    },
+    {
+      "id": "incident-membership-miscalc",
+      "title": "The Fourth Count That Wasn't",
+      "era": "during_duplicate_ledger",
+      "status": "proposed_lore",
+      "fighters": [
+        "DDB-CHR-CORE-037",
+        "DDB-CHR-CORE-031",
+        "DDB-CHR-CORE-038",
+        "DDB-CHR-CORE-039",
+        "DDB-CHR-CORE-022",
+        "DDB-CHR-CORE-005",
+        "DDB-CHR-CORE-015"
+      ],
+      "establishedCore": "Three named squirrels share one gi. An old form contains a smudged count of four; that is an accounting rumor, not proof of a fourth squirrel. Bobby guards a chosen station; Tia and Val keep real access clear; Margo's two forms represent one person.",
+      "proposedEvidence": "A smudged occupancy record and three signed witness boxes.",
+      "witnessAccounts": [
+        {
+          "id": "incident-membership-miscalc-account-037",
+          "fighterId": "DDB-CHR-CORE-037",
+          "text": "Chairnut: Three. Minutes: Three. Bottom: Still three, and please lower the clipboard.",
+          "delivery": "named_squirrel_speakers_as_written",
+          "reliability": "subjective_account",
+          "spoiler": true
+        },
+        {
+          "id": "incident-membership-miscalc-account-031",
+          "fighterId": "DDB-CHR-CORE-031",
+          "text": "I can see three bodies. I cannot inspect the inside of a sleeve.",
+          "delivery": "spoken",
+          "reliability": "subjective_account",
+          "spoiler": true
+        },
+        {
+          "id": "incident-membership-miscalc-account-038",
+          "fighterId": "DDB-CHR-CORE-038",
+          "text": "Three tags, one person. The same logic works for a shared gi in reverse.",
+          "delivery": "spoken",
+          "reliability": "subjective_account",
+          "spoiler": true
+        },
+        {
+          "id": "incident-membership-miscalc-account-039",
+          "fighterId": "DDB-CHR-CORE-039",
+          "text": "Three chairs, one team entry. This is not a complicated event plan.",
+          "delivery": "spoken",
+          "reliability": "subjective_account",
+          "spoiler": true
+        },
+        {
+          "id": "incident-membership-miscalc-account-022",
+          "fighterId": "DDB-CHR-CORE-022",
+          "text": "Two copies of three signatures are not six squirrels.",
+          "delivery": "spoken",
+          "reliability": "subjective_account",
+          "spoiler": true
+        },
+        {
+          "id": "incident-membership-miscalc-account-005",
+          "fighterId": "DDB-CHR-CORE-005",
+          "text": "If the fourth count was a clerical error, I will require the original correction.",
+          "delivery": "spoken",
+          "reliability": "subjective_account",
+          "spoiler": true
+        },
+        {
+          "id": "incident-membership-miscalc-account-015",
+          "fighterId": "DDB-CHR-CORE-015",
+          "text": "The salvage crate contained three acorns and a crumb. Thou cannot count the crumb as a tenant.",
+          "delivery": "spoken",
+          "reliability": "subjective_account",
+          "spoiler": true
+        }
+      ],
+      "unresolved": "Do not create a fourth squirrel, resolve the smudge as a person, or add a playable character. The source of the mark remains uncertain.",
+      "caseFileId": "case-membership-miscalc",
+      "notFaction": true,
+      "unlock": {
+        "kind": "any_campaign_completed",
+        "fighterIds": [
+          "DDB-CHR-CORE-037",
+          "DDB-CHR-CORE-031",
+          "DDB-CHR-CORE-038",
+          "DDB-CHR-CORE-039",
+          "DDB-CHR-CORE-022",
+          "DDB-CHR-CORE-005",
+          "DDB-CHR-CORE-015"
+        ]
+      },
+      "fullAccountUnlock": {
+        "kind": "all_campaigns_completed",
+        "fighterIds": [
+          "DDB-CHR-CORE-037",
+          "DDB-CHR-CORE-031",
+          "DDB-CHR-CORE-038",
+          "DDB-CHR-CORE-039",
+          "DDB-CHR-CORE-022",
+          "DDB-CHR-CORE-005",
+          "DDB-CHR-CORE-015"
+        ]
+      }
+    }
+  ]
+}

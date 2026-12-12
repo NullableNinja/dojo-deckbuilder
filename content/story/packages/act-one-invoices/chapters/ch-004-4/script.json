@@ -1,0 +1,154 @@
+{
+  "scenes": {
+    "ch-004-4.open": {
+      "backdrop": "night-shift-reception-kiosk",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-004",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-003",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entry. Late. Mr. Boo-Fu's name went into the residents' list in ink. He asked me to read it back to him three times. I did, three times.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "Noted.",
+          "delivery": "night_book"
+        }
+      ]
+    },
+    "ch-004-4.mid": {
+      "backdrop": "night-shift-reception-kiosk",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-004",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-003",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "The Board asked what I was before. I said: resident. They wrote it down. First answer I've ever given that nobody crossed out.",
+          "speaker": "DDB-CHR-CORE-004"
+        }
+      ]
+    },
+    "ch-004-4.pre-boss": {
+      "backdrop": "night-shift-reception-kiosk",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-004",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-003",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Boo hangs his lease in the archive beside the memorial, where the flowers never seem to wilt. He changes them anyway.",
+          "delivery": "narrator_caption"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "I'm officially a resident. Now if anyone needs me, I'll be haunting the lease.",
+          "speaker": "DDB-CHR-CORE-004"
+        }
+      ]
+    },
+    "ch-004-4.vs": {
+      "backdrop": "night-shift-reception-kiosk",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-004",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-003",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "He asked for help today, out loud, in front of everyone. The shredder has returned to ordinary duties. Pen courtesy of Mr. Boo-Fu.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "It is very cold, and it writes slightly to the left. Quiet night.",
+          "delivery": "night_book"
+        }
+      ]
+    },
+    "ch-004-4.won": {
+      "backdrop": "night-shift-reception-kiosk",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-004",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-003",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "A census form asks for household members. Boo checks OTHER, then watches the form develop a tiny ghost of its own.",
+          "delivery": "narrator_caption"
+        }
+      ]
+    },
+    "ch-004-4.lost": {
+      "backdrop": "night-shift-reception-kiosk",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-004",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-003",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Draft: Entry. Not tonight. The file stays open on the desk.",
+          "delivery": "night_book"
+        }
+      ]
+    }
+  }
+}

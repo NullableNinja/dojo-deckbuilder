@@ -1,0 +1,230 @@
+{
+  "scenes": {
+    "ch-008-1.open": {
+      "backdrop": "pneumatic-records-transfer-room",
+      "legacyIds": [
+        "008-chapter-1:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-008",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-017",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entry. Nine days to the Renewal. Eleven p. m. Mr. Kwon cleaned a coffee ring off the front desk.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "A copied inspection slip came down the stairs, and two more rings arrived. Neither had a cup. Noted.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "Every citation has spawned another mess. I am going to have words with the copier. Several. In writing.",
+          "speaker": "DDB-CHR-CORE-008"
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "An empty building would pass inspection. No feet, no cups, no Joe. I have thought about it more often than is healthy.",
+          "speaker": "DDB-CHR-CORE-008"
+        },
+        {
+          "id": "b5",
+          "kind": "caption",
+          "text": "Then he swept the lobby anyway, around Mr. Joe, asleep upright on Dolores, and did not cite either of them.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b6",
+          "kind": "caption",
+          "text": "The grey rings were back by midnight. Quiet night.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b7",
+          "kind": "caption",
+          "text": "Ten p.m. The main corridor. Mr. Joe rolls in his mop bucket and counts the stains. Eleven. Yesterday there were six.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-008-1.mid": {
+      "backdrop": "pneumatic-records-transfer-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-008",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-017",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "I cleaned the same spill twice and it came back. It's reproducing. I'm not paid to be a father.",
+          "speaker": "DDB-CHR-CORE-017"
+        }
+      ]
+    },
+    "ch-008-1.pre-boss": {
+      "backdrop": "pneumatic-records-transfer-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-008",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-017",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "They are grey, Joe. No smell. No footprints. Nobody made them. That is not dirt. That is paperwork, on the floor.",
+          "speaker": "DDB-CHR-CORE-008"
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "Kwon reads a slip aloud: 'Finding: coffee ring, front desk.' Behind him, on the front desk, a grey coffee ring appears."
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "The copied checklist is creating the mess, Joe. Let's settle our cleaning methods on the mat, then retrieve the original.",
+          "speaker": "DDB-CHR-CORE-008"
+        }
+      ]
+    },
+    "ch-008-1.vs": {
+      "backdrop": "pneumatic-records-transfer-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-008",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-017",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Fine. Winner gets the proper checklist. Loser does not get any extra unpaid work. We're both too old for this.",
+          "speaker": "DDB-CHR-CORE-017"
+        }
+      ]
+    },
+    "ch-008-1.won": {
+      "backdrop": "pneumatic-records-transfer-room",
+      "legacyIds": [
+        "008-chapter-1:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-008",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-017",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "We use the original checklist. One spill, one cleanup, and one signature. No more magical photocopies.",
+          "speaker": "DDB-CHR-CORE-008"
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "They lay the copied slips out on the mat in rows. Every one carries the same file mark: 'Issued: premises file, Room 6.'"
+        },
+        {
+          "id": "b3",
+          "kind": "caption",
+          "text": "Also noted: Chief Inspector Buffer, Keeper of the Wet Floor, has been patrolling the phantom messes after hours, citing each one the slips",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b4",
+          "kind": "caption",
+          "text": "call up. Nobody sent for him.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b5",
+          "kind": "line",
+          "text": "I asked in writing to inspect Room 6. It came back stamped 'leased space'. I have not set foot in it since they took it. Six years.",
+          "speaker": "DDB-CHR-CORE-008"
+        },
+        {
+          "id": "b6",
+          "kind": "line",
+          "text": "Me neither. Not since they took it. Don't ask about the key.",
+          "speaker": "DDB-CHR-CORE-017"
+        },
+        {
+          "id": "b7",
+          "kind": "line",
+          "text": "We will present a unified front. We will not share a mop head.",
+          "speaker": "DDB-CHR-CORE-008"
+        }
+      ]
+    },
+    "ch-008-1.lost": {
+      "backdrop": "pneumatic-records-transfer-room",
+      "legacyIds": [
+        "008-chapter-1:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-008",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-017",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "I concede the method, not the quality of your bucket.",
+          "speaker": "DDB-CHR-CORE-008"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "You can win the next round. The stain will still be here. It's apparently management.",
+          "speaker": "DDB-CHR-CORE-017"
+        }
+      ]
+    }
+  }
+}

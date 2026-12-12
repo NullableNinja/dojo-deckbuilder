@@ -1,0 +1,199 @@
+{
+  "scenes": {
+    "ch-011-2.open": {
+      "backdrop": "assembly-chair-storage-room",
+      "legacyIds": [
+        "011-chapter-2:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-011",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-015",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Three p. m. Lost property. Honorable Trash Panda climbs out of a crate holding three mascot heads. One smells suspiciously of nachos.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "Each has a lot number tied to its ear.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-011-2.mid": {
+      "backdrop": "assembly-chair-storage-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-011",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-015",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Behold, abandoned mascot heads! Their owners may yet be alive, so I have not claimed them. Also, they are watching me.",
+          "speaker": "DDB-CHR-CORE-015"
+        }
+      ]
+    },
+    "ch-011-2.pre-boss": {
+      "backdrop": "assembly-chair-storage-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-011",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-015",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "action",
+          "text": "Pollo lifts out a fox, then a taco, then a cupcake, and says each name out loud."
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "That's the Fox from the car wash. That's Big Taco Tony. That's Muffin. These aren't costumes, amigo. These are my colleagues.",
+          "speaker": "DDB-CHR-CORE-011"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "Let's spar for the honor of carrying them home.",
+          "speaker": "DDB-CHR-CORE-011"
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "A noble contest. I will surrender the carrying rights, but not the half sandwich I found beneath the fox.",
+          "speaker": "DDB-CHR-CORE-015"
+        }
+      ]
+    },
+    "ch-011-2.vs": {
+      "backdrop": "assembly-chair-storage-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-011",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-015",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Last time my mask went to auction, you pulled it out and never looked under it. I trust you with theirs, amigo.",
+          "speaker": "DDB-CHR-CORE-011"
+        }
+      ]
+    },
+    "ch-011-2.won": {
+      "backdrop": "assembly-chair-storage-room",
+      "legacyIds": [
+        "011-chapter-2:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-011",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-015",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "We rescued the costumes. Nobody is forced to put them on.",
+          "speaker": "DDB-CHR-CORE-011"
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "The tag on the taco reads: 'Retired mascot head, abandoned. Sold by the lot. Salvage Opportunities Bureau.'"
+        },
+        {
+          "id": "b3",
+          "kind": "action",
+          "text": "Inside, in marker, the performer's own name."
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "Abandoned? Tony wore that through forty birthday parties and a hailstorm. Every head goes home on its own head. Not in a lot.",
+          "speaker": "DDB-CHR-CORE-011"
+        },
+        {
+          "id": "b5",
+          "kind": "line",
+          "text": "I entrust the crate to thee. Please return the nacho fox to its family.",
+          "speaker": "DDB-CHR-CORE-015"
+        },
+        {
+          "id": "b6",
+          "kind": "line",
+          "text": "Every retired mascot gets its head back. Except the nacho one. That one's getting a very long bath.",
+          "speaker": "DDB-CHR-CORE-011"
+        }
+      ]
+    },
+    "ch-011-2.lost": {
+      "backdrop": "assembly-chair-storage-room",
+      "legacyIds": [
+        "011-chapter-2:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-011",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-015",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Take the crate, amigo. I trust those little hands.",
+          "speaker": "DDB-CHR-CORE-011"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "The heads are safe. We can settle the carrying rights another round.",
+          "speaker": "DDB-CHR-CORE-015"
+        }
+      ]
+    }
+  }
+}

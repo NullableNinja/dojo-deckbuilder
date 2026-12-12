@@ -1,0 +1,187 @@
+{
+  "scenes": {
+    "ch-030-3.open": {
+      "backdrop": "bulk-records-pallet-bay",
+      "legacyIds": [
+        "030-chapter-3:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-030",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-036",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Four p.m. The Rebooter disconnects the registration terminal from the ledger. The screen asks, 'Connection lost. Retry?' He does not.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-030-3.mid": {
+      "backdrop": "bulk-records-pallet-bay",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-030",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-036",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "The terminal is disconnected from the ledger. A full replacement can now be tested without erasing people.",
+          "speaker": "DDB-CHR-CORE-036"
+        }
+      ]
+    },
+    "ch-030-3.pre-boss": {
+      "backdrop": "bulk-records-pallet-bay",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-030",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-036",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "One final systems check on the mat. Then the copier goes. Not patched. Not 'temporary'. Gone.",
+          "speaker": "DDB-CHR-CORE-030"
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "Out of habit his hand finds the tape roll on his belt. He looks at it, and puts it back."
+        }
+      ]
+    },
+    "ch-030-3.vs": {
+      "backdrop": "bulk-records-pallet-bay",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-030",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-036",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Understood. No involuntary resets. No new duct tape on the power switch. I have made that the first acceptance criterion.",
+          "speaker": "DDB-CHR-CORE-036"
+        }
+      ]
+    },
+    "ch-030-3.won": {
+      "backdrop": "bulk-records-pallet-bay",
+      "legacyIds": [
+        "030-chapter-3:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-030",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-036",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "The test worked. Now we can replace the machine without replacing anybody using it.",
+          "speaker": "DDB-CHR-CORE-030"
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "The old Duplicator goes down the stairs on a trolley, out of the side door and onto the Scrap Pile. Its warning light is still on."
+        },
+        {
+          "id": "b3",
+          "kind": "action",
+          "text": "Nobody tapes it."
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "Replacement approved. Existing students retained. No souls listed under consumables.",
+          "speaker": "DDB-CHR-CORE-036"
+        },
+        {
+          "id": "b5",
+          "kind": "caption",
+          "text": "On the Corkboard, five exhibits are pinned in a row for the Renewal: the insurer's original WX-19; what survives of the Roof Rider; the",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b6",
+          "kind": "caption",
+          "text": "slip; the private Night Book; the Rebooter's transaction log.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b7",
+          "kind": "line",
+          "text": "Good. Somebody take a picture before I ruin it with nostalgia.",
+          "speaker": "DDB-CHR-CORE-030"
+        }
+      ]
+    },
+    "ch-030-3.lost": {
+      "backdrop": "bulk-records-pallet-bay",
+      "legacyIds": [
+        "030-chapter-3:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-030",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-036",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "You win. I'm still signing the replacement order. After I read it.",
+          "speaker": "DDB-CHR-CORE-030"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "The terminal is still disconnected. We can repeat the safe test.",
+          "speaker": "DDB-CHR-CORE-036"
+        }
+      ]
+    }
+  }
+}

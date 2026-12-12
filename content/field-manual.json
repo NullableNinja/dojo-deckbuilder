@@ -1,0 +1,717 @@
+{
+  "$comment": "The Field Manual (docs/design/pages/pages-plan.md M4-M6; app/learn/field-manual.ts). The Manual is presentation over data: glossary, house-rule and ruling text stay in app/data/rules.json, Auto styles in content/auto-styles.json, modes in content/modes.json. This file holds only what has no home elsewhere: the topic each glossary term is filed under, the Modes tab's grouping and pay lines, and the new entries. Every new entry is `draft: true` (shown with a draft stamp) until the owner approves it. Numbers are never typed here: a {{fact}} is filled from content/packs.json or the rules data (app/learn/field-manual.ts FACTS), so a retune of the pay moves the Manual with it. `related` and `seen` are entry ids and place ids (app/shell/site-navigation.ts).",
+  "version": 1,
+  "tabs": [
+    {
+      "id": "terms",
+      "label": "Terms"
+    },
+    {
+      "id": "house",
+      "label": "House rules"
+    },
+    {
+      "id": "rulings",
+      "label": "Rulings"
+    },
+    {
+      "id": "rewards",
+      "label": "Rewards"
+    },
+    {
+      "id": "mat",
+      "label": "On the mat"
+    },
+    {
+      "id": "modes",
+      "label": "Modes"
+    }
+  ],
+  "topics": {
+    "terms": [
+      "Fighting",
+      "Cards and gear",
+      "Focus and Market",
+      "Combos",
+      "Rounds, Belts and bosses"
+    ],
+    "rewards": [
+      "Earning",
+      "Packs",
+      "Forge",
+      "Look"
+    ],
+    "mat": [
+      "Momentum",
+      "Auto battle",
+      "Auto styles"
+    ]
+  },
+  "termTopics": {
+    "attack": "Fighting",
+    "attack-power": "Fighting",
+    "blocked": "Fighting",
+    "current-speed": "Fighting",
+    "damage": "Fighting",
+    "defense": "Fighting",
+    "direct-damage": "Fighting",
+    "guard": "Fighting",
+    "hit": "Fighting",
+    "interfere": "Fighting",
+    "ko": "Fighting",
+    "piercing-x": "Fighting",
+    "reaction": "Fighting",
+    "reversal": "Fighting",
+    "revive": "Fighting",
+    "tempo-advantage": "Fighting",
+    "unblockable": "Fighting",
+    "zone": "Fighting",
+    "anytime": "Cards and gear",
+    "armor": "Cards and gear",
+    "consumable": "Cards and gear",
+    "destroy": "Cards and gear",
+    "discard": "Cards and gear",
+    "draw": "Cards and gear",
+    "equip": "Cards and gear",
+    "equipment": "Cards and gear",
+    "exhaust": "Cards and gear",
+    "golden-rule": "Cards and gear",
+    "hand-size": "Cards and gear",
+    "junk": "Cards and gear",
+    "kata": "Cards and gear",
+    "on-reveal": "Cards and gear",
+    "ongoing": "Cards and gear",
+    "printed": "Cards and gear",
+    "ready": "Cards and gear",
+    "slot": "Cards and gear",
+    "status-effect": "Cards and gear",
+    "defense-practice": "Focus and Market",
+    "flow": "Focus and Market",
+    "focus": "Focus and Market",
+    "focus-cost": "Focus and Market",
+    "focus-value": "Focus and Market",
+    "market": "Focus and Market",
+    "market-mercy": "Focus and Market",
+    "aftermath-combo": "Combos",
+    "combo": "Combos",
+    "finishing-technique": "Combos",
+    "modifier-combo": "Combos",
+    "belt-exam": "Rounds, Belts and bosses",
+    "boss-profile": "Rounds, Belts and bosses",
+    "boss-stage": "Rounds, Belts and bosses",
+    "enraged": "Rounds, Belts and bosses",
+    "max-hp": "Rounds, Belts and bosses",
+    "round": "Rounds, Belts and bosses",
+    "scene-change": "Rounds, Belts and bosses",
+    "tag": "Rounds, Belts and bosses",
+    "xp": "Rounds, Belts and bosses"
+  },
+  "modes": {
+    "groups": [
+      {
+        "id": "today",
+        "label": "Today",
+        "modes": [
+          "daily-bout",
+          "quarterly-review",
+          "job-board"
+        ]
+      },
+      {
+        "id": "own",
+        "label": "On your own",
+        "modes": [
+          "quick-duel",
+          "story-mode",
+          "corporate-ladder",
+          "case-files",
+          "boss-blitz"
+        ]
+      },
+      {
+        "id": "learn",
+        "label": "Learn",
+        "modes": [
+          "fundamentals",
+          "kata"
+        ]
+      },
+      {
+        "id": "others",
+        "label": "With others",
+        "modes": [
+          "friend-duels"
+        ]
+      }
+    ],
+    "pay": {
+      "quick-duel": "Standard pay",
+      "story-mode": "Standard pay",
+      "corporate-ladder": "Merit ×{{ladderMultiplier}}",
+      "case-files": "Standard pay",
+      "boss-blitz": "Merit ×{{blitzEffort}} for the effort",
+      "daily-bout": "Standard pay",
+      "quarterly-review": "Damage milestones pay once a week",
+      "job-board": "A fee of {{jobFeeRange}} Merit",
+      "fundamentals": "Merit per exam",
+      "kata": "Wardrobe items",
+      "friend-duels": "Merit only, no tickets"
+    }
+  },
+  "entries": [
+    {
+      "id": "belt",
+      "term": "Belt",
+      "tab": "terms",
+      "topic": "Rounds, Belts and bosses",
+      "gist": "Your rank inside one match, White to Black",
+      "meaning": "Your rank inside one match, White to Black. Promote during Ascend when you have the XP and your Belt Exam is passed. A Belt is not your career rank: that is your Clearance Level.",
+      "alias": [
+        "belts",
+        "rank"
+      ],
+      "seen": [],
+      "related": [
+        "belt-exam",
+        "xp",
+        "clearance-level"
+      ],
+      "draft": true
+    },
+    {
+      "id": "hiyah",
+      "term": "H.I.Y.A.H.",
+      "tab": "terms",
+      "topic": "Rounds, Belts and bosses",
+      "gist": "The five phases of every turn",
+      "meaning": "The five phases of every turn, in order: Honor, Initiate, Yell, Ascend, Hide.",
+      "alias": [
+        "HIYAH",
+        "Honor",
+        "Initiate",
+        "Yell",
+        "Ascend",
+        "Hide",
+        "phases"
+      ],
+      "seen": [],
+      "related": [
+        "round"
+      ],
+      "draft": true
+    },
+    {
+      "id": "location",
+      "term": "Location",
+      "tab": "terms",
+      "topic": "Rounds, Belts and bosses",
+      "gist": "The shared place the fight happens in",
+      "meaning": "The shared place the fight happens in. Its On Reveal and Ongoing text apply until a Scene Change replaces it.",
+      "alias": [
+        "locations"
+      ],
+      "seen": [],
+      "related": [
+        "on-reveal",
+        "ongoing",
+        "scene-change"
+      ],
+      "draft": true
+    },
+    {
+      "id": "learned-combo",
+      "term": "Learned Combo",
+      "tab": "terms",
+      "topic": "Combos",
+      "gist": "A Combo you know, not a card in your hand",
+      "meaning": "A Combo you know. It is not a card in your hand: you learn it at a Belt promotion or by Breakthrough, and spend Momentum to use it.",
+      "alias": [
+        "learned combos"
+      ],
+      "seen": [],
+      "related": [
+        "combo",
+        "momentum",
+        "breakthrough",
+        "learned-combo-draft"
+      ],
+      "draft": true
+    },
+    {
+      "id": "tempo",
+      "term": "Tempo",
+      "tab": "terms",
+      "topic": "Fighting",
+      "gist": "Whoever goes first holds it: {{tempoBase}}, or {{tempoMax}} at a Speed lead of {{tempoMaxLead}}",
+      "meaning": "Tempo is the bonus for going first. At Honor the fastest fighter goes first and holds Tempo for the round: once, {{tempoBase}} on one Attack or one Defense, or {{tempoMax}} when {{tempoMaxLead}} or more Speed ahead. On a Speed tie the first seat alternates round by round, so somebody holds Tempo every round. A Boss never holds it. Tempo is also a Field setting that switches the bonus on or off: when the Bulletin says Tempo is suspended, the faster fighter still goes first but nobody gets the bonus.",
+      "alias": [
+        "tempo field setting",
+        "field setting",
+        "speed bonus",
+        "goes first",
+        "going first",
+        "first seat"
+      ],
+      "seen": [
+        "home"
+      ],
+      "related": [
+        "tempo-advantage",
+        "current-speed"
+      ],
+      "draft": true
+    },
+    {
+      "id": "merit",
+      "term": "Merit",
+      "tab": "rewards",
+      "topic": "Earning",
+      "gist": "Career points from every finished match",
+      "meaning": "Career experience. Every finished match pays it: a win {{winMerit}}, a loss {{lossMerit}}, and the first win of the day {{firstWinMerit}} more. Merit raises your Clearance Level. It is never the in-match XP. Merit earned without you playing (what Auto played while you were not watching, sparring reports, the Paid Time Off bonus) counts for less toward your level; the rest is filed as Merit only. Merit only is still yours (it fills Petty Cash); it just does not move your Clearance Level.",
+      "alias": [
+        "XP",
+        "career points",
+        "experience"
+      ],
+      "seen": [
+        "home",
+        "collection",
+        "jobs",
+        "review",
+        "save"
+      ],
+      "related": [
+        "clearance-level",
+        "xp"
+      ],
+      "draft": true
+    },
+    {
+      "id": "clearance-level",
+      "term": "Clearance Level",
+      "tab": "rewards",
+      "topic": "Earning",
+      "gist": "Your career rank, from the first level to {{levelCount}}",
+      "meaning": "Your career rank, from the first level to {{levelCount}}, raised by Merit. Each level pays something: a booster series, a Booster Ticket, a fighter, a mode, a Diploma. Merit you earn playing by hand counts in full toward it; Auto turns you watch at normal speed count {{watchedShare}}, and Merit earned without you counts {{withoutYouShare}}.",
+      "alias": [
+        "level",
+        "CL",
+        "career level"
+      ],
+      "seen": [
+        "home",
+        "collection",
+        "forge",
+        "save"
+      ],
+      "related": [
+        "merit",
+        "diploma"
+      ],
+      "draft": true
+    },
+    {
+      "id": "merit-only",
+      "term": "Merit only",
+      "tab": "rewards",
+      "topic": "Earning",
+      "gist": "Merit that is yours to keep but does not raise your level",
+      "meaning": "Every Merit a match pays is yours. Playing yourself counts in full toward your Clearance Level; Auto turns you watched count {{watchedShare}}, and play without you counts {{withoutYouShare}}. The rest is filed as Merit only: it fills Petty Cash and is still yours to spend, it just does not move your level.",
+      "alias": [
+        "merit only",
+        "toward your level",
+        "counts toward level"
+      ],
+      "seen": [
+        "playtest",
+        "fieldtest"
+      ],
+      "related": [
+        "merit",
+        "clearance-level",
+        "auto-battle"
+      ],
+      "draft": true
+    },
+    {
+      "id": "timesheet",
+      "term": "Timesheet",
+      "tab": "rewards",
+      "topic": "Earning",
+      "gist": "How much unattended play pays each day",
+      "meaning": "Play that happens without you (the Ladder's auto battle, Auto left running, sparring reports) draws on one daily Timesheet of {{timesheetDaily}} Merit. Unused hours carry over for up to {{timesheetCarryDays}} days. Once it is full, that kind of play pays no more Merit until tomorrow; playing yourself is never charged.",
+      "alias": [
+        "timesheet",
+        "daily limit",
+        "unattended play"
+      ],
+      "seen": [
+        "playtest",
+        "fieldtest"
+      ],
+      "related": [
+        "merit",
+        "auto-battle"
+      ],
+      "draft": true
+    },
+    {
+      "id": "diploma",
+      "term": "Diploma",
+      "tab": "rewards",
+      "topic": "Earning",
+      "gist": "Your Clearance Level's colour",
+      "meaning": "The colour of your Clearance Level, borrowed from the Belts: {{diplomaLadder}}.",
+      "alias": [
+        "diplomas"
+      ],
+      "seen": [
+        "collection",
+        "save"
+      ],
+      "related": [
+        "clearance-level",
+        "belt"
+      ],
+      "draft": true
+    },
+    {
+      "id": "booster-ticket",
+      "term": "Booster Ticket",
+      "tab": "rewards",
+      "topic": "Packs",
+      "gist": "Opens one booster",
+      "meaning": "Opens one booster of your choice from the series you have unlocked. A win pays {{winTickets}}.",
+      "alias": [
+        "ticket",
+        "tickets",
+        "booster"
+      ],
+      "seen": [
+        "home",
+        "collection",
+        "review",
+        "save"
+      ],
+      "related": [
+        "ticket-stub",
+        "series"
+      ],
+      "draft": true
+    },
+    {
+      "id": "ticket-stub",
+      "term": "Ticket Stub",
+      "tab": "rewards",
+      "topic": "Packs",
+      "gist": "{{stubsPerTicket}} stubs make a ticket",
+      "meaning": "Partial credit. A loss pays {{lossStubs}}; {{stubsPerTicket}} stubs become one Booster Ticket.",
+      "alias": [
+        "stub",
+        "stubs"
+      ],
+      "seen": [
+        "collection",
+        "review",
+        "save"
+      ],
+      "related": [
+        "booster-ticket"
+      ],
+      "draft": true
+    },
+    {
+      "id": "starter-kit",
+      "term": "Starter Kit",
+      "tab": "rewards",
+      "topic": "Packs",
+      "gist": "Your first deck",
+      "meaning": "The deck you choose when you start. Each kit belongs to one series; later levels offer another kit.",
+      "alias": [
+        "kit",
+        "starter deck"
+      ],
+      "seen": [
+        "cards",
+        "collection"
+      ],
+      "related": [
+        "series"
+      ],
+      "draft": true
+    },
+    {
+      "id": "series",
+      "term": "Series",
+      "tab": "rewards",
+      "topic": "Packs",
+      "gist": "A family of boosters",
+      "meaning": "A family of boosters with its own cards. Clearance Levels unlock more series; finishing one pays a fighter.",
+      "alias": [
+        "booster series"
+      ],
+      "seen": [
+        "collection"
+      ],
+      "related": [
+        "booster-ticket",
+        "starter-kit"
+      ],
+      "draft": true
+    },
+    {
+      "id": "foil",
+      "term": "Foil",
+      "tab": "rewards",
+      "topic": "Packs",
+      "gist": "Shiny copy, same rules",
+      "meaning": "A shiny copy of a card. It plays exactly like the plain card.",
+      "alias": [
+        "foils",
+        "shiny"
+      ],
+      "seen": [
+        "collection"
+      ],
+      "related": [
+        "foil-sheet"
+      ],
+      "draft": true
+    },
+    {
+      "id": "foil-sheet",
+      "term": "Foil Sheet",
+      "tab": "rewards",
+      "topic": "Packs",
+      "gist": "Draws one foil",
+      "meaning": "Draws one foil: a card you do not hold in foil yet, never a repeat. Clearance Level milestones, level-ups and events pay them.",
+      "alias": [
+        "foil sheets"
+      ],
+      "seen": [
+        "collection"
+      ],
+      "related": [
+        "foil"
+      ],
+      "draft": true
+    },
+    {
+      "id": "gold-star",
+      "term": "Gold Star",
+      "tab": "rewards",
+      "topic": "Forge",
+      "gist": "Spend one in the Forge Workshop",
+      "meaning": "A rare Department stamp. Spend one in the Forge Workshop to file a Field Commendation (a Fighter Upgrade) or to refine a card.",
+      "alias": [
+        "gold stars",
+        "stars"
+      ],
+      "seen": [
+        "collection",
+        "forge"
+      ],
+      "related": [
+        "fighter-upgrade",
+        "forge-five"
+      ],
+      "draft": true
+    },
+    {
+      "id": "fighter-upgrade",
+      "term": "Fighter Upgrade",
+      "tab": "rewards",
+      "topic": "Forge",
+      "gist": "Filed with a Gold Star",
+      "meaning": "A Field Commendation filed with a Gold Star: a small, permanent improvement to one fighter. The Workshop says which modes it counts in.",
+      "alias": [
+        "field commendation",
+        "upgrade",
+        "commendation"
+      ],
+      "seen": [
+        "forge"
+      ],
+      "related": [
+        "gold-star"
+      ],
+      "draft": true
+    },
+    {
+      "id": "forge-five",
+      "term": "Forge Five",
+      "tab": "rewards",
+      "topic": "Forge",
+      "gist": "Your starred forged cards, in the Market",
+      "meaning": "The cards you star in your Card Forge binder. They join the Market in your own matches.",
+      "alias": [
+        "forged cards",
+        "binder"
+      ],
+      "seen": [
+        "forge",
+        "collection"
+      ],
+      "related": [
+        "gold-star"
+      ],
+      "draft": true
+    },
+    {
+      "id": "wardrobe",
+      "term": "Wardrobe",
+      "tab": "rewards",
+      "topic": "Look",
+      "gist": "Card backs, mat frames, titles",
+      "meaning": "The card backs, mat frames, board tokens and titles you have earned. Kata Problems and Clearance Levels pay them.",
+      "alias": [
+        "card back",
+        "mat frame",
+        "title",
+        "cosmetics"
+      ],
+      "seen": [
+        "collection",
+        "kata"
+      ],
+      "related": [
+        "clearance-level"
+      ],
+      "draft": true
+    },
+    {
+      "id": "seals",
+      "term": "Seals",
+      "tab": "rewards",
+      "topic": "Look",
+      "gist": "A fighter's Bronze, Silver and Gold marks",
+      "meaning": "Bronze, Silver and Gold marks on a fighter's Personnel File, for playing and winning with that fighter.",
+      "alias": [
+        "seal",
+        "bronze",
+        "silver",
+        "gold seal"
+      ],
+      "seen": [
+        "personnel"
+      ],
+      "draft": true
+    },
+    {
+      "id": "field-agent",
+      "term": "Field Agent",
+      "tab": "rewards",
+      "topic": "Look",
+      "gist": "You, and your ID card",
+      "meaning": "You: your name, your avatar and the ID card at the top right, which holds your Settings and your saves.",
+      "alias": [
+        "agent",
+        "ID card",
+        "profile"
+      ],
+      "seen": [
+        "settings"
+      ],
+      "draft": true
+    },
+    {
+      "id": "momentum",
+      "term": "Momentum",
+      "tab": "mat",
+      "topic": "Momentum",
+      "gist": "Hits and Blocks fill it; Combos spend it",
+      "meaning": "A meter on the mat. Your own Hits and Blocks fill it; a Learned Combo spends it.",
+      "alias": [
+        "meter"
+      ],
+      "seen": [
+        "playtest"
+      ],
+      "related": [
+        "learned-combo",
+        "breakthrough"
+      ],
+      "draft": true
+    },
+    {
+      "id": "breakthrough",
+      "term": "Breakthrough",
+      "tab": "mat",
+      "topic": "Momentum",
+      "gist": "Learn a Combo by doing it",
+      "meaning": "Perform a Combo's pattern you do not know yet and you may be offered it to learn: a quiet chip beside the mat, at most once a match.",
+      "alias": [
+        "breakthroughs"
+      ],
+      "seen": [
+        "playtest",
+        "settings"
+      ],
+      "related": [
+        "learned-combo",
+        "momentum"
+      ],
+      "draft": true
+    },
+    {
+      "id": "learned-combo-draft",
+      "term": "Learned Combo draft",
+      "tab": "mat",
+      "topic": "Momentum",
+      "gist": "One pick per Belt promotion",
+      "meaning": "At each Belt promotion you pick a Combo from one draft sheet. When your list is full you choose what to forget on the same sheet.",
+      "alias": [
+        "combo draft"
+      ],
+      "seen": [
+        "playtest"
+      ],
+      "related": [
+        "learned-combo",
+        "belt"
+      ],
+      "draft": true
+    },
+    {
+      "id": "auto-battle",
+      "term": "Auto battle",
+      "tab": "mat",
+      "topic": "Auto battle",
+      "gist": "The bot plays your fighter",
+      "meaning": "Hand your seat to Auto for some turns or the whole match, in a style you pick. Every Merit line is paid between {{allAutoShare}} (all Auto) and in full (all yours); tickets and stubs need at least {{ticketsNeedSelf}} of the turns played yourself. The Corporate Ladder's one-tap auto battle pays {{ladderAutoShare}} of the Merit and draws on the Timesheet.",
+      "alias": [
+        "auto",
+        "autoplay",
+        "bot"
+      ],
+      "seen": [
+        "playtest",
+        "fieldtest"
+      ],
+      "related": [
+        "take-over",
+        "auto-style-balanced"
+      ],
+      "draft": true
+    },
+    {
+      "id": "take-over",
+      "term": "Take over",
+      "tab": "mat",
+      "topic": "Auto battle",
+      "gist": "Play it yourself",
+      "meaning": "Stop the auto battle and play yourself, from here or from the start.",
+      "alias": [
+        "take over from here",
+        "take over from the start"
+      ],
+      "seen": [
+        "playtest"
+      ],
+      "related": [
+        "auto-battle"
+      ],
+      "draft": true
+    }
+  ]
+}

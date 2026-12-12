@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "fighterId": "DDB-CHR-CORE-027",
+  "opening": [
+    { "kind": "narration", "delivery": "night_book", "text": "Entry. Nine p.m. A records order came down the stairs for Paper Crane, with a cassette clipped to it. Crane read the order standing very still, the way paper stands in a draught." },
+    { "kind": "dialogue", "speakerId": "STORY-CLIPWELL", "text": "Cassette transcript: ...item one thousand, a rejected application, is currently folded. Flatten it for archival storage. Creased records are not accepted. Do thank the item for its patience, full stop." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-027", "sourceDialogueId": "DDB-CHR-CORE-027-v3-090", "text": "They want to flatten the thousandth sheet. I have a different shape in mind." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-027", "text": "I was folded from a rejection. I would like, once, to be accepted as I am. Creases included. Especially the creases." },
+    { "kind": "narration", "delivery": "night_book", "text": "Then Crane folded the order into a perfect square, found one corner half a millimetre out, and folded it twice more. The roof dripped into the bucket by the door. Crane moved three chairs away. Noted." }
+  ],
+  "chapters": {
+    "027-chapter-1": {
+      "scene": "Mr. Clip has a kinder idea than flattening: clip Crane's application number to the archive file, so it counts as filed and stays folded. He is asking this time, not insisting. Crane holds that approval does not need a clasp, and they spar on it. Does a page need holding to be complete?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Ten a.m. The Archive. Mr. Clip arrives with a clasp and a proposal. Paper Crane moves its wing out of reach." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-026", "text": "Records management flattens loose items. It doesn't flatten attached ones. One small clasp on your number and you're filed, folded and safe. I'm offering. Not insisting. I've been practising that." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-027", "sourceDialogueId": "DDB-CHR-CORE-027-v3-035", "text": "Clip, a page need not be held to be complete." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-027", "text": "Last time you were ordered to clasp me. This time you are asking. I still decline, but I appreciate the improvement. Fastened to a file, I am not safe. I am stored." },
+        { "kind": "action", "text": "Clip looks at the clasp in his own loop for a long moment, then sets it down on the table, where Crane can see it and nobody is wearing it." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-027", "sourceDialogueId": "DDB-CHR-CORE-027-v3-091", "text": "No. Spar with me without the clasp. If my form survives, leave my application loose." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-026", "text": "Challenge accepted. I shall attempt not to offer assistance, even if your technique makes my support documentation cry." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-027", "sourceDialogueId": "DDB-CHR-CORE-027-v3-094", "text": "I am secure because I chose these folds." },
+        { "kind": "narration", "delivery": "minutes", "text": "Paper Crane's application number is entered loose. The record stands without a clasp. Approval does not require attachment to another record." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-026", "text": "Your form is stable without my intervention. How personally offensive. Speaking of attachments: upstairs wants a slip clipped to the Dojo's renewal application." },
+        { "kind": "action", "text": "Clip holds up a small slip: 'Rejected: creased.' He has read it. He has carried it all week, the way you carry a letter you do not want to post." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-026", "text": "It is the nine hundred and ninety-ninth. I clipped the other nine hundred and ninety-eight without reading them. This one I read first. I still have to clip it. I am telling you, so that this time somebody else knows what it says." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-027", "text": "Creased is not a reason. It is a description." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-027", "sourceDialogueId": "DDB-CHR-CORE-027-v3-097", "text": "You can hold the page briefly. You may not hold me forever." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-026", "text": "I can refrain from attaching you while you try again. Tremendous progress for me." }
+      ]
+    },
+    "027-chapter-2": {
+      "scene": "Crane's wing took a crease in the morning's bout, and Crane can think of nothing else. Ink Fist offers to read the line of appeal folded into that wing without flattening it, and they spar to show the fold is part of Crane's guard. What is folded into the wing?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Two p.m. The reading desk. Paper Crane presents its left wing, creased in this morning's bout. Crane has asked three people whether it shows. It does not show." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-027", "sourceDialogueId": "DDB-CHR-CORE-027-v3-063", "text": "My wing has an unauthorized crease." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-016", "text": "There is a line of appeal folded into that wing. I can read it without flattening you." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-027", "text": "Read that line. The older crease further in stays closed. And cork the ink. I have seen what one drop does to a wing. It is not a stain. It is a biography." },
+        { "kind": "action", "text": "Ink Fist corks the bottle, carries it to the far side of the room, and rests his inky hand on a blotter, well away from the paper." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-016", "text": "Then it stays closed. One line, read in place. Nothing unfolded that you have not chosen." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-027", "sourceDialogueId": "DDB-CHR-CORE-027-v3-092", "text": "Let's demonstrate that the fold is part of my guard. After the bout, sign beside my appeal, not over it." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-016", "text": "Beside, never over. A mark written over another hand is how a record starts to lie." }
+      ],
+      "victory": [
+        { "kind": "action", "text": "Crane opens the wing exactly one fold. Inside, in an old hand: 'Appeal. Let the next one be judged on skill, not paperwork.' Ink Fist initials the margin beside it." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-016", "text": "The appeal is original. Every fold since has kept it. A changed shape did not cancel it." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-027", "text": "Mr. Clip carries a slip that calls 'creased' a reason. How many times has that reason been used?" },
+        { "kind": "narration", "delivery": "minutes", "text": "Ink Fist asks for the front desk's delivery log. The acting recording secretary reads from it: 'Renewal application, returned from upstairs. Rejected: creased.' Nine hundred and ninety-eight entries." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-016", "text": "The Administrator files the Dojo's renewal and rejects it. Same mark, same reason, nine hundred and ninety-eight times. It has never left the building. That is not a review. It is a clock, waiting for the license to lapse." },
+        { "kind": "narration", "delivery": "minutes", "text": "The acting recording secretary notes that she signed for every one of them. She had believed upstairs was forwarding the Department's answers. The Department has never seen the application." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-027", "sourceDialogueId": "DDB-CHR-CORE-027-v3-098", "text": "A difficult crease. Help me preserve it, please." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-016", "text": "The ink is dry. Nothing has been lost. Try the fold again." }
+      ]
+    },
+    "027-chapter-3": {
+      "scene": "At the Open Hearing Crane asks the Board to accept its own application, creased and standing on its own, as filed. Margo Two-Forms, who has stitched two traditions into one uniform, helps present it. The Board's records order says a creased record is no record. Is a changed shape still valid?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Seven p.m. The Open Hearing. Paper Crane asks the Board to accept its own application, the sheet it was folded from, as filed: creased and standing on its own." },
+        { "kind": "dialogue", "speakerId": "STORY-BOARD", "text": "The records order before us says a creased record is no record. Demonstrate otherwise." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-022", "text": "Allow me. One sheet, two forms: an application and a crane. I've worn two traditions in one gi for years. Nobody gets to cut either of us down the middle." },
+        { "kind": "action", "text": "Margo lays her stitched belt on the table beside Crane's application number, knot uppermost, red half and blue half." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-027", "sourceDialogueId": "DDB-CHR-CORE-027-v3-093", "text": "Then demonstrate your two forms against my folds. One opponent each, one record each." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-022", "text": "Excellent. Both forms remain visible. Neither of us is going into the office laminator." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-027", "sourceDialogueId": "DDB-CHR-CORE-027-v3-096", "text": "My application became a life. No clerk gets to undo it." },
+        { "kind": "dialogue", "speakerId": "STORY-BOARD", "text": "Finding, for the annex: a document may change shape without becoming invalid. Paper Crane's application is accepted as filed. Creased." },
+        { "kind": "narration", "delivery": "minutes", "text": "No flattening is ordered. The records order from upstairs is set aside." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-022", "text": "Both versions remain. Neither of us has to become a blank piece of paper." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-027", "text": "A new fold, not a new owner. Now may I go somewhere without a laminator?" },
+        { "kind": "narration", "delivery": "minutes", "text": "The acting recording secretary writes the finding down twice: once here, once in her own book. A creased application is still an application." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-027", "sourceDialogueId": "DDB-CHR-CORE-027-v3-099", "text": "My shape is changing. That is not a surrender." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-022", "text": "The crease isn't a failure. Let's try another presentation." }
+      ]
+    }
+  },
+  "ending": [
+    { "kind": "narration", "delivery": "night_book", "text": "Entry. Late. Paper Crane studied its own wing under the lamp. Upstairs, the Dojo's application has its nine hundred and ninety-ninth slip. It has not come back down yet. Nine hundred and ninety-eight in my log. I am counting." },
+    { "kind": "action", "text": "Then, carefully, Crane adds a tiny fold to the tip of one wing. Nobody ordered it. It is not quite straight." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-027", "text": "It is half a millimetre out. I have decided to keep it." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-027", "sourceDialogueId": "DDB-CHR-CORE-027-v3-100", "text": "The wish survives. The new crease is mine." },
+    { "kind": "narration", "delivery": "night_book", "text": "At Thursday Dinner it re-folded Mrs. Parry's napkins and kept well away from the mustard. Noted." },
+    { "kind": "narration", "delivery": "night_book", "text": "Pencil courtesy of Mr. Clip, who clipped it to my notebook so it would not wander. I asked him to unclip it. He did, eventually. He says it felt good. Quiet night." }
+  ],
+  "postCredits": [
+    { "kind": "narration", "delivery": "narrator_caption", "text": "A loose sheet lands nearby. Crane leaves it untouched and waits for its owner to decide what it will become." }
+  ],
+  "storyMode": {
+    "tease": "Paper Crane has been asked to lie flat.",
+    "bridge": "Paper Crane made a crease nobody ordered. It looked very pleased about it."
+  }
+}

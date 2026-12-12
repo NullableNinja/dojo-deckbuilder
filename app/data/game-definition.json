@@ -1,0 +1,1036 @@
+{
+  "schemaVersion": 1,
+  "rulesVersion": "v2.3",
+  "rulesRevision": "v2.3-r5",
+  "source": "content/rules.json",
+  "mode": {
+    "id": "quick-duel",
+    "players": 2,
+    "startingHp": 25,
+    "blackBeltVictory": false,
+    "maxRounds": 40
+  },
+  "modes": [
+    {
+      "id": "quick-duel",
+      "title": "Quick Duel — Face-Punch Finals",
+      "rulesSection": "3-game-modes-victory",
+      "executable": {
+        "engine": true,
+        "playtest": true
+      },
+      "players": {
+        "min": 2,
+        "max": 2,
+        "default": 2
+      },
+      "roster": {
+        "size": 1,
+        "active": 1
+      },
+      "startingHp": 25,
+      "victory": {
+        "lastFighterStanding": true,
+        "blackBelt": false
+      },
+      "tagging": {
+        "enabled": false
+      },
+      "knockout": {
+        "xpForResponsiblePlayer": 2,
+        "replacement": "eliminate"
+      },
+      "maxRounds": 40,
+      "tiebreakers": [
+        "consciousFighters",
+        "totalCurrentHp",
+        "belt",
+        "xp",
+        "suddenDeath"
+      ],
+      "trainingStripes": true,
+      "rulings": [
+        "DDB-RUL-102",
+        "DDB-RUL-103",
+        "DDB-RUL-114"
+      ]
+    },
+    {
+      "id": "standard-clash",
+      "title": "Standard Clash",
+      "rulesSection": "3-game-modes-victory",
+      "executable": {
+        "engine": true,
+        "playtest": false
+      },
+      "players": {
+        "min": 2,
+        "max": 6,
+        "default": 3
+      },
+      "roster": {
+        "size": 1,
+        "active": 1,
+        "statusesStayWithFighter": true
+      },
+      "startingHp": 25,
+      "victory": {
+        "lastFighterStanding": true,
+        "blackBelt": true
+      },
+      "targeting": {
+        "attack": "any-opposing-active-fighter",
+        "unnamedOpponent": "combat-opponent-else-acting-player-chooses"
+      },
+      "tagging": {
+        "enabled": false
+      },
+      "knockout": {
+        "xpForResponsiblePlayer": 2,
+        "replacement": "eliminate"
+      },
+      "reactionWindow": {
+        "order": "affected-player-then-clockwise",
+        "defensesPerAttack": 1,
+        "interferePerBystander": 1
+      },
+      "maxRounds": 60,
+      "tiebreakers": [
+        "consciousFighters",
+        "totalCurrentHp",
+        "belt",
+        "xp",
+        "suddenDeath"
+      ],
+      "trainingStripes": false,
+      "rulings": [
+        "DDB-RUL-101",
+        "DDB-RUL-102",
+        "DDB-RUL-103",
+        "DDB-RUL-112",
+        "DDB-RUL-114"
+      ]
+    },
+    {
+      "id": "tag-team",
+      "title": "Tag Team: Swap-Fu",
+      "rulesSection": "13-tag-team-swap-fu",
+      "recommended": true,
+      "executable": {
+        "engine": true,
+        "playtest": false
+      },
+      "players": {
+        "min": 2,
+        "max": 6,
+        "default": 2
+      },
+      "roster": {
+        "size": 3,
+        "active": 1,
+        "chooseActiveBeforeOpeningHand": true,
+        "benchRecoversHp": false,
+        "statusesStayWithFighter": true
+      },
+      "startingHp": 25,
+      "victory": {
+        "lastFighterStanding": true,
+        "blackBelt": true
+      },
+      "targeting": {
+        "attack": "any-opposing-active-fighter",
+        "unnamedOpponent": "combat-opponent-else-acting-player-chooses"
+      },
+      "tagging": {
+        "enabled": true,
+        "phase": "Initiate",
+        "usesPerTurn": 1,
+        "beforeEquip": true,
+        "requiresConsciousBenched": true,
+        "refreshesTempo": false,
+        "reordersInitiative": false,
+        "duringAttackOrReaction": false
+      },
+      "knockout": {
+        "xpForResponsiblePlayer": 2,
+        "replacement": "owner-chooses-conscious-benched",
+        "replacementTriggersInitiate": false,
+        "replacementMayEquipThisTurn": false,
+        "turnContinuesAfterOwnKo": true,
+        "eliminateWhenRosterKnockedOut": true
+      },
+      "healing": {
+        "untargetedConsumable": "active-or-conscious-benched",
+        "reviveRequiresExplicitEffect": true
+      },
+      "beltStatRewards": "player-wide-applies-to-active",
+      "locationFirstTimeLimits": "per-player",
+      "maxRounds": 80,
+      "tiebreakers": [
+        "consciousFighters",
+        "totalCurrentHp",
+        "belt",
+        "xp",
+        "suddenDeath"
+      ],
+      "trainingStripes": false,
+      "variants": [
+        {
+          "id": "individual",
+          "title": "Individual Tag Team",
+          "default": true,
+          "summary": "Every player has three Characters and attacks any opponent."
+        },
+        {
+          "id": "dojo-war",
+          "title": "2v2 Dojo War",
+          "players": 4,
+          "teams": [
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              3
+            ]
+          ],
+          "seating": "teammates-opposite",
+          "friendlyTargeting": false,
+          "sharedVictory": true,
+          "rank": "individual",
+          "summary": "Teammates sit opposite each other, share victory, and may not target one another. XP and Belts stay individual unless Shared Rank is used."
+        },
+        {
+          "id": "shared-rank",
+          "title": "Shared Rank",
+          "appliesTo": [
+            "dojo-war"
+          ],
+          "rank": "shared",
+          "initiative": "individual",
+          "summary": "Teammates share one XP track, Belt, promotion tasks, and rewards. Each player keeps normal individual initiative."
+        }
+      ],
+      "rulings": [
+        "DDB-RUL-101",
+        "DDB-RUL-102",
+        "DDB-RUL-103",
+        "DDB-RUL-104",
+        "DDB-RUL-105",
+        "DDB-RUL-106",
+        "DDB-RUL-112",
+        "DDB-RUL-113",
+        "DDB-RUL-114",
+        "DDB-RUL-115"
+      ]
+    },
+    {
+      "id": "dojo-drama",
+      "title": "Dojo Drama: Boss Blitz",
+      "rulesSection": "14-dojo-drama-boss-blitz",
+      "executable": {
+        "engine": true,
+        "playtest": false
+      },
+      "players": {
+        "min": 1,
+        "max": 2,
+        "default": 1
+      },
+      "roster": {
+        "size": 3,
+        "active": 1,
+        "chooseActiveBeforeOpeningHand": true,
+        "benchRecoversHp": false
+      },
+      "startingHp": 25,
+      "victory": {
+        "lastFighterStanding": false,
+        "blackBelt": false,
+        "scenario": "final-boss-ko",
+        "styleVictory": "enter-final-stage-at-black-belt",
+        "loss": "all-player-fighters-knocked-out",
+        "coopSharedResult": true
+      },
+      "tagging": {
+        "enabled": true,
+        "phase": "Initiate",
+        "usesPerTurn": 1,
+        "beforeEquip": true,
+        "requiresConsciousBenched": true,
+        "refreshesTempo": false,
+        "reordersInitiative": false,
+        "duringAttackOrReaction": false
+      },
+      "knockout": {
+        "xpForResponsiblePlayer": 2,
+        "replacement": "owner-chooses-conscious-benched",
+        "replacementTriggersInitiate": false,
+        "replacementMayEquipThisTurn": false,
+        "turnContinuesAfterOwnKo": true,
+        "eliminateWhenRosterKnockedOut": true
+      },
+      "healing": {
+        "untargetedConsumable": "active-or-conscious-benched",
+        "reviveRequiresExplicitEffect": true
+      },
+      "beltStatRewards": "player-wide-applies-to-active",
+      "locationFirstTimeLimits": "per-player",
+      "maxRounds": 120,
+      "tiebreakers": [],
+      "trainingStripes": false,
+      "boss": {
+        "selection": {
+          "quick": "random-profile-by-stage-fit",
+          "challenge": "chosen-profiles",
+          "distinctProfiles": true
+        },
+        "profileContributes": [
+          "ATK",
+          "DEF",
+          "Speed",
+          "bossRule"
+        ],
+        "stages": [
+          {
+            "id": "rival",
+            "title": "Rival",
+            "stageCard": "DDB-BST-CORE-003",
+            "stageFit": "Rival",
+            "hp": 30,
+            "coopHp": 45,
+            "attackBonus": 0,
+            "attacksPerTurn": 1,
+            "coopAttacksPerTurn": 2,
+            "enrage": null
+          },
+          {
+            "id": "mini-boss",
+            "title": "Mini-Boss",
+            "stageCard": "DDB-BST-CORE-002",
+            "stageFit": "Mini-Boss",
+            "hp": 45,
+            "coopHp": 65,
+            "attackBonus": 1,
+            "attacksPerTurn": 1,
+            "coopAttacksPerTurn": 2,
+            "enrage": null
+          },
+          {
+            "id": "final-boss",
+            "title": "Final Boss",
+            "stageCard": "DDB-BST-CORE-001",
+            "stageFit": "Final Boss",
+            "hp": 60,
+            "coopHp": 85,
+            "attackBonus": 2,
+            "attacksPerTurn": 1,
+            "coopAttacksPerTurn": 2,
+            "enrage": {
+              "hpAtMost": 30,
+              "attacksPerTurn": 2,
+              "solo": true,
+              "coop": false
+            }
+          }
+        ],
+        "arsenal": {
+          "subtypes": [
+            "Boss Attack",
+            "Boss Defense",
+            "Boss Technique"
+          ],
+          "size": 32,
+          "freshShuffleEachStage": true,
+          "reshuffleDiscardWhenEmpty": true
+        },
+        "turn": {
+          "actsPerRound": 1,
+          "initiative": "current-speed",
+          "playerWinsSpeedTies": true,
+          "revealUntil": "Boss Attack",
+          "techniques": "resolve-immediately",
+          "defenses": "replace-boss-guard",
+          "attackPower": [
+            "printedAttackPower",
+            "profileAtk",
+            "stageAttackBonus",
+            "modifiers"
+          ]
+        },
+        "guard": {
+          "slots": 1,
+          "matchesAttackZone": true,
+          "discardAfterMatchedAttack": true,
+          "unmatchedStays": true
+        },
+        "targeting": {
+          "solo": "active-fighter",
+          "coop": "lowest-hp-active-first-then-different-player",
+          "ties": "random"
+        },
+        "restrictions": [
+          "no-hand",
+          "no-deck",
+          "no-focus",
+          "no-xp",
+          "no-market",
+          "no-combos",
+          "no-equipment",
+          "no-tag",
+          "no-tempo",
+          "immune-destroy",
+          "immune-instant-ko",
+          "immune-alternate-win"
+        ],
+        "playersMayUseTempoAgainstBoss": true,
+        "stageVictory": {
+          "xp": 5,
+          "replacesKoXp": true,
+          "finalStageXp": 2,
+          "healActiveHp": 8,
+          "coopHealsEachActive": true,
+          "sceneChange": true,
+          "marketRefresh": "replace-row-replaces-end-of-round-refresh",
+          "nextBossAt": "next-honor"
+        },
+        "bossKoTiming": {
+          "duringOwnYell": "finish-ascend-and-hide-others-skip-round",
+          "duringOtherPlayerTurn": "that-player-finishes-ascend-and-hide",
+          "outsidePlayerTurn": "transition-immediately"
+        }
+      },
+      "variants": [
+        {
+          "id": "solo",
+          "title": "Solo Boss Blitz",
+          "players": 1,
+          "default": true
+        },
+        {
+          "id": "coop",
+          "title": "Cooperative Dojo Drama",
+          "players": 2,
+          "summary": "Boss HP 45 / 65 / 85, two Boss Attacks per round targeting different players when possible, no Enrage, win or lose together."
+        }
+      ],
+      "rulings": [
+        "DDB-RUL-001",
+        "DDB-RUL-002",
+        "DDB-RUL-005",
+        "DDB-RUL-007",
+        "DDB-RUL-103",
+        "DDB-RUL-104",
+        "DDB-RUL-105",
+        "DDB-RUL-106",
+        "DDB-RUL-107",
+        "DDB-RUL-108",
+        "DDB-RUL-109",
+        "DDB-RUL-110",
+        "DDB-RUL-111",
+        "DDB-RUL-114",
+        "DDB-RUL-115"
+      ]
+    }
+  ],
+  "turn": {
+    "phases": [
+      "Honor",
+      "Initiate",
+      "Yell",
+      "Ascend",
+      "Hide"
+    ],
+    "phaseRules": [
+      {
+        "id": "Honor",
+        "timing": "once-per-round",
+        "actor": "all",
+        "automatic": [
+          "scene-change",
+          "on-reveal",
+          "survival-xp",
+          "refresh-tempo",
+          "determine-initiative"
+        ]
+      },
+      {
+        "id": "Initiate",
+        "timing": "start-of-turn",
+        "actor": "active-player",
+        "actions": [
+          "pass",
+          "equip",
+          "resolve-start-effects"
+        ]
+      },
+      {
+        "id": "Yell",
+        "timing": "main-phase",
+        "actor": "active-player",
+        "actions": [
+          "play-card",
+          "attack",
+          "defense-practice",
+          "combo",
+          "pass"
+        ]
+      },
+      {
+        "id": "Ascend",
+        "timing": "buy-and-belt-up",
+        "actor": "active-player",
+        "actions": [
+          "purchase",
+          "combo-attempt",
+          "promote",
+          "pass"
+        ]
+      },
+      {
+        "id": "Hide",
+        "timing": "cleanup",
+        "actor": "active-player",
+        "automatic": [
+          "resolve-end-effects",
+          "discard",
+          "draw-new-hand",
+          "clear-focus"
+        ],
+        "actions": [
+          "hide"
+        ]
+      }
+    ],
+    "handSize": 7,
+    "tempoAttackPower": 1,
+    "tempoDefenseGuard": 1,
+    "tempoUsesPerRound": 1,
+    "tempo": {
+      "$comment": "Tempo (owner decision, Speed & Tempo study Option C; engine/tempo.mjs). Whoever goes first this round holds Tempo: holder acts-first means the fighter who acts before the opposing fighter in the turn order Honor locks (in a duel, the fighter who goes first). A Speed tie alternates the first seat round by round (the referee marker). Tempo gives the base above (tempoAttackPower on an Attack, tempoDefenseGuard on a Defense), or perSpeedLead per point of Speed lead read at Honor, up to max: +1, or +2 when 2 or more Speed ahead. A card or Location that adds to Tempo adds on top. A Boss never holds Tempo.",
+      "holder": "acts-first",
+      "tieBreak": "alternate",
+      "perSpeedLead": 1,
+      "max": 2,
+      "bosses": false
+    },
+    "focusExpiresAt": "next-own-Hide"
+  },
+  "starterDeck": [
+    {
+      "catalogId": "DDB-STA-CORE-001",
+      "copies": 5
+    },
+    {
+      "catalogId": "DDB-STA-CORE-002",
+      "copies": 1
+    },
+    {
+      "catalogId": "DDB-STA-CORE-003",
+      "copies": 1
+    },
+    {
+      "catalogId": "DDB-STA-CORE-004",
+      "copies": 1
+    },
+    {
+      "catalogId": "DDB-STA-CORE-005",
+      "copies": 1
+    },
+    {
+      "catalogId": "DDB-STA-CORE-006",
+      "copies": 1
+    },
+    {
+      "catalogId": "DDB-STA-CORE-007",
+      "copies": 1
+    },
+    {
+      "catalogId": "DDB-STA-CORE-008",
+      "copies": 1
+    },
+    {
+      "catalogId": "DDB-STA-CORE-009",
+      "copies": 1
+    },
+    {
+      "catalogId": "DDB-STA-CORE-010",
+      "copies": 1
+    },
+    {
+      "catalogId": "DDB-STA-CORE-011",
+      "copies": 1
+    }
+  ],
+  "openingMulligan": {
+    "requiredTypes": [
+      "Attack",
+      "Kata"
+    ],
+    "attempts": 1
+  },
+  "openingPack": {
+    "source": "content/rules.json houseRules: care-package; engine/economy/opening-pack.mjs",
+    "summary": "Off by default. On (the Care Package house rule): before the opening hand, each listed seat opens one pack of Market cards from the table's printing, one card per slot, at the declared rarity, chosen with a seeded random stream of the match's own seed. The cards are shuffled into that seat's deck for this game only. A slot with no card of the declared rarity takes the lowest rarity that has one; a card that prints no rarity counts as unratedRarity.",
+    "enabled": false,
+    "seats": [
+      0
+    ],
+    "slots": [
+      {
+        "label": "Attack",
+        "subtype": "Attack"
+      },
+      {
+        "label": "Defense",
+        "subtype": "Defense"
+      },
+      {
+        "label": "Armor",
+        "subtype": "Defense Equipment"
+      },
+      {
+        "label": "Weapon",
+        "subtype": "Weapon"
+      },
+      {
+        "label": "Consumable",
+        "subtype": "Consumable"
+      }
+    ],
+    "rarity": "Common",
+    "rarityOrder": [
+      "Common",
+      "Uncommon",
+      "Rare",
+      "Epic",
+      "Legendary",
+      "Mythic"
+    ],
+    "unratedRarity": "Common"
+  },
+  "economy": {
+    "defensePractice": {
+      "usesPerTurn": 1,
+      "grantsPrintedFocus": true,
+      "triggersRulesText": false,
+      "grantsXp": false
+    },
+    "market": {
+      "rowSize": 7,
+      "decks": [
+        "Technique Deck",
+        "Item Deck"
+      ],
+      "refill": "top-card-after-purchase",
+      "stagnationRefresh": "after-full-round-without-purchase"
+    },
+    "badHabitFocus": {
+      "usesPerTurn": 1,
+      "catalogId": "DDB-STA-CORE-001",
+      "focusGain": 1,
+      "discardFromHand": true
+    }
+  },
+  "combat": {
+    "friendlyFire": {
+      "enabled": false,
+      "alliedAttacksPerRound": 1,
+      "summary": "Friendly Fire house rule: in team play a fighter may Attack an allied active fighter once per round; that Attack grants no XP, Belt task credit, KO reward, Tempo or Combo trigger to either teammate."
+    },
+    "attackFormula": [
+      "printedAttackPower",
+      "characterAtk",
+      "tempo",
+      "modifiers"
+    ],
+    "defenseFormula": [
+      "characterDef",
+      "guard",
+      "armor",
+      "modifiers"
+    ],
+    "damageFloor": 0,
+    "defensesPerAttack": 1,
+    "playerWinsBossSpeedTies": true
+  },
+  "equipment": {
+    "weaponHands": {
+      "source": "content/rules.json#9-equipment/weapons",
+      "summary": "A Character has two Hands. A Weapon occupies the Hands printed on it (one if none are printed). Equipping a Weapon that does not fit replaces equipped Weapons, which are discarded first.",
+      "capacity": 2,
+      "handsStat": "Hands",
+      "defaultHandsPerWeapon": 1,
+      "whenFull": "replace",
+      "restrictions": {
+        "noTwoHandedWeapon": {
+          "maxHandsPerWeapon": 1
+        }
+      }
+    },
+    "readiness": {
+      "source": "content/rules.json#armor-and-gear; glossary:Ready",
+      "summary": "Equipment enters play ready. All of a player's exhausted Equipment readies at that player's Initiate Phase. Set readyAt to \"honor\" to ready everyone's Equipment at Honor instead.",
+      "readyAt": "own-initiate"
+    },
+    "afterUse": {
+      "source": "content/rules.json#consumables; #items-and-tools; glossary:Consumable",
+      "summary": "A one-use card leaves play after it resolves. Consumables return to the box (out of the game) unless their own effects destroy them; every printed Reaction Item reads \"Destroy this\". A card whose own effect already moved it stays where that effect put it.",
+      "bySubtype": {
+        "Consumable": "box",
+        "Reaction Item": "destroy"
+      }
+    },
+    "consumableWindows": {
+      "source": "content/rules.json glossary:Anytime, glossary:Reaction; #consumables (\"Play them during their printed timing\")",
+      "summary": "Where a Consumable may be played, by its printed timing. \"incoming-attack\" is the defender's Reaction Window after an Attack targeting them is declared; a Reaction Consumable is offered there only when it answers that Attack (one of its effects is listed in incomingAttackActions). Cards played outside your own turn generate no printed Focus.",
+      "byTiming": {
+        "Turn": [
+          "Yell"
+        ],
+        "Anytime": [
+          "Yell",
+          "Ascend",
+          "incoming-attack"
+        ],
+        "Reaction": [
+          "incoming-attack"
+        ],
+        "Ascend": [
+          "Ascend"
+        ]
+      },
+      "incomingAttackActions": [
+        "preventDamage",
+        "modifyDefense",
+        "modifyDefenseContribution",
+        "untargetable"
+      ]
+    },
+    "durability": {
+      "source": "content/rules.json houseRules: durability; engine/durability.mjs",
+      "summary": "Second Printing only; the First Printing engine never reads this. Off: Weapons and Armor last the whole match and cost their printed price. On (the Durability house rule): they wear with each qualifying use, may break on a seeded d100, and cost their Wear price (fpCostByHouseRule.durability).",
+      "enabled": false,
+      "editions": [
+        "second-printing"
+      ]
+    }
+  },
+  "progression": {
+    "knockoutCompletesBeltTask": false,
+    "greenAbility": {
+      "unlockBelt": "green",
+      "resolverNamespace": "character.green.",
+      "summary": "A Character's Green Ability (its effects in the character.green. resolver namespace) unlocks immediately upon reaching Green Belt."
+    },
+    "xpPerHonor": 1,
+    "xpPerLegalAttack": 1,
+    "xpPerLegalDefense": 1,
+    "quickDuelUsesFullBeltRewards": false,
+    "beltCheckAction": {
+      "usesPerTurn": 1,
+      "choices": [
+        "promote",
+        "training-stripe-recovery"
+      ],
+      "summary": "During Belt Check, choose at most one certification action per turn: promote if eligible, or spend a previously earned Training Stripe to recover HP. Choosing either uses your Belt Check action for that turn."
+    },
+    "trainingStripes": {
+      "enabled": true,
+      "awardAt": "belt-check",
+      "maxHeld": 3,
+      "maxAwardsPerBelt": 3,
+      "clearOnPromotion": true,
+      "eligibility": {
+        "requiresNextBeltXp": true,
+        "requiresIncompleteNextBeltExam": true
+      },
+      "spend": {
+        "enabled": true,
+        "spendAt": "belt-check",
+        "stripeCost": 1,
+        "healHp": 2,
+        "usesPerTurn": 1,
+        "cannotExceedMaxHp": true,
+        "requiresFinalizedStripe": true
+      },
+      "summary": "At Belt Check, if you have enough XP for the next Belt but its Exam is still incomplete, gain one Training Stripe on your current Belt. A Belt may award at most three Training Stripes. During Belt Check, you may use your one certification action for the turn to spend one previously earned Training Stripe and recover 2 HP, up to your Max HP, instead of promoting. A Stripe earned during the current Belt Check becomes spendable on a later turn. Unspent Training Stripes clear when you promote."
+    },
+    "belts": [
+      {
+        "id": "white",
+        "name": "White",
+        "color": "#f5f0df",
+        "xp": 0,
+        "exam": {
+          "kind": "starting",
+          "title": "Orientation",
+          "summary": "Exist. Try not to sprain anything while shuffling."
+        },
+        "reward": {
+          "id": "none",
+          "summary": "No perk yet. The clipboard is merely observing."
+        }
+      },
+      {
+        "id": "gold",
+        "name": "Gold",
+        "color": "#e0b42b",
+        "xp": 3,
+        "exam": {
+          "kind": "three-zones",
+          "title": "Three-Gate Orientation",
+          "summary": "Make one legal High, Mid, and Low Attack across any number of turns."
+        },
+        "reward": {
+          "id": "promotion-focus",
+          "onPromotionFocus": 2,
+          "summary": "Certification stipend: gain 2 Focus when promoted."
+        }
+      },
+      {
+        "id": "orange",
+        "name": "Orange",
+        "color": "#e88939",
+        "xp": 6,
+        "exam": {
+          "kind": "two-attacks-hit",
+          "title": "Controlled Combination",
+          "summary": "Play two legal Attacks in one Yell and make at least one Hit."
+        },
+        "reward": {
+          "id": "attack-bonus",
+          "stat": "ATK",
+          "amount": 1,
+          "summary": "+1 ATK permanently."
+        }
+      },
+      {
+        "id": "green",
+        "name": "Green",
+        "color": "#58a86a",
+        "xp": 9,
+        "exam": {
+          "kind": "attack-and-defend",
+          "title": "Safety Demonstration",
+          "summary": "In one Honor, make a legal Attack and Block an opposing Attack."
+        },
+        "reward": {
+          "id": "speed-bonus",
+          "stat": "Speed",
+          "amount": 1,
+          "summary": "+1 SPD permanently."
+        }
+      },
+      {
+        "id": "purple",
+        "name": "Purple",
+        "color": "#8055a2",
+        "xp": 13,
+        "exam": {
+          "kind": "market-types",
+          "title": "Stockroom Fieldwork",
+          "summary": "Buy Market cards from two different card types across Ascends."
+        },
+        "reward": {
+          "id": "market-discount",
+          "amount": 1,
+          "summary": "First Market card each Ascend costs 1 less Focus."
+        }
+      },
+      {
+        "id": "blue",
+        "name": "Blue",
+        "color": "#4f83bf",
+        "xp": 17,
+        "exam": {
+          "kind": "equipment-count",
+          "title": "Field Loadout",
+          "summary": "Have two permanent Equipment cards attached at the same time."
+        },
+        "reward": {
+          "id": "hand-size",
+          "amount": 1,
+          "summary": "+1 card in every new hand."
+        }
+      },
+      {
+        "id": "red",
+        "name": "Red",
+        "color": "#c94a3d",
+        "xp": 22,
+        "exam": {
+          "kind": "combo",
+          "title": "Public Demonstration",
+          "summary": "Trigger one learned Combo."
+        },
+        "reward": {
+          "id": "impact-focus",
+          "amount": 1,
+          "summary": "First 3+ damage Hit each turn gains 1 Focus."
+        }
+      },
+      {
+        "id": "brown",
+        "name": "Brown",
+        "color": "#7f5233",
+        "xp": 28,
+        "exam": {
+          "kind": "mixed-turn",
+          "title": "Full Curriculum",
+          "summary": "Play four cards in one Yell including an Attack, Kata, and Equipment or Consumable."
+        },
+        "reward": {
+          "id": "defense-bonus",
+          "stat": "DEF",
+          "amount": 1,
+          "summary": "+1 DEF permanently."
+        }
+      },
+      {
+        "id": "black",
+        "name": "Black",
+        "color": "#171b18",
+        "xp": 35,
+        "exam": {
+          "kind": "ko",
+          "title": "Licensing Final",
+          "summary": "While Brown Belt, KO an opposing fighter."
+        },
+        "reward": {
+          "id": "licensed-win",
+          "summary": "Win the duel and receive the very serious certificate."
+        }
+      }
+    ]
+  },
+  "tableOptions": [
+    {
+      "id": "tempo",
+      "type": "boolean",
+      "label": "Tempo",
+      "default": true,
+      "description": "Whoever goes first this round holds Tempo (turn.tempo): once that round, +1 Attack Power on an Attack or +1 Guard on a Defense card, or +2 when 2 or more Speed ahead at Honor. A Speed tie alternates the first seat. Off: nobody has Tempo; Speed still decides who goes first."
+    },
+    {
+      "id": "locations",
+      "type": "boolean",
+      "label": "Locations",
+      "default": true,
+      "description": "A Location is revealed at every Honor and after a knockout. Off: no Location is in play and the scene never changes."
+    },
+    {
+      "id": "balancedMarket",
+      "type": "boolean",
+      "label": "Balanced opening Market",
+      "default": false,
+      "description": "The opening Market row starts with an affordable Attack, Defense and Kata from the shuffled Market Deck, then fills normally. Each comes from the cheapest price range that still holds plenty of different cards of its kind, so the same few cheap cards do not open every game. Off: the opening row is the top seven cards.",
+      "whenOn": {
+        "openingRowGuarantees": [
+          {
+            "kind": "Attack",
+            "maxCost": 3,
+            "minChoices": 12
+          },
+          {
+            "kind": "Defense",
+            "maxCost": 3,
+            "minChoices": 12
+          },
+          {
+            "kind": "Kata",
+            "maxCost": 3,
+            "minChoices": 12
+          }
+        ]
+      }
+    },
+    {
+      "id": "balancedMarketCaps",
+      "type": "choice",
+      "label": "Balanced Market price caps",
+      "default": null,
+      "choices": [
+        "fixed"
+      ],
+      "description": "How a balanced opening Market caps the price of its guaranteed cards. Left out (the default): each cap rises from maxCost until minChoices different cards qualify. fixed: each cap stays at maxCost, as at every table set up before table revision 3; saves, replays and postcards from those tables rebuild with it. Not a player setting."
+    },
+    {
+      "id": "learnedCombos",
+      "type": "choice",
+      "label": "Learned Combo learning (Second Printing)",
+      "default": null,
+      "choices": [
+        "off",
+        "v1"
+      ],
+      "description": "Whether and how Second Printing players learn Learned Combos (a free draft at each Belt promotion, Breakthrough discovery) and fill a Momentum meter with their own Hits and Blocks to use them (content/editions/second-printing/learned-combos.json). Left out (the default): they do, with the current rules (one draft sheet per promotion, a Combo offered to a player at most once a match, at most one quiet Breakthrough offer a match). off: no Combo is learned and no Momentum is gained, as at every Second Printing table set up before table revision 4. v1: the first learning rules (learned-combos.json earlierTables.v1: a Breakthrough prompt up to once a turn, drafts that may repeat a Combo, forgetting asked after the draft), as at every Second Printing table set up at table revision 4. Saves, replays and postcards from those tables rebuild with them. The First Printing ignores it. Not a player setting."
+    },
+    {
+      "id": "houseRules",
+      "type": "house-rule-list",
+      "label": "House rules",
+      "default": [],
+      "description": "Optional house rules from content/rules.json houseRules. Only rules with an engine variant below can be enabled. A variant that lists editions plays only in those editions; any other table refuses it. A variant marked assist helps one player (the Care Package): hosts keep it out of shared and friend matches.",
+      "variants": [
+        {
+          "id": "market-scramble",
+          "set": {
+            "economy.market.stagnationRefresh": "after-every-round"
+          }
+        },
+        {
+          "id": "steal-the-belt",
+          "set": {
+            "progression.knockoutCompletesBeltTask": true
+          }
+        },
+        {
+          "id": "friendly-fire",
+          "set": {
+            "combat.friendlyFire.enabled": true
+          }
+        },
+        {
+          "id": "fast-belts",
+          "beltThresholds": {
+            "fromBelt": "Orange",
+            "reduceBy": 3,
+            "minimumAbovePrevious": 1
+          }
+        },
+        {
+          "id": "durability",
+          "editions": [
+            "second-printing"
+          ],
+          "set": {
+            "equipment.durability.enabled": true
+          }
+        },
+        {
+          "id": "care-package",
+          "assist": true,
+          "set": {
+            "openingPack.enabled": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "cardPool",
+      "type": "catalog-id-list",
+      "label": "Card pool",
+      "default": null,
+      "description": "The cards this table plays with, as Catalog IDs: the union of the seated players' collections (content/packs.json). Only the pooled decks below are filtered; Starter, Character and Boss Arsenal cards are always in play. Empty (null): the full catalog, which is Open Dojo and the default for tests and simulations.",
+      "pooledDecks": [
+        "Technique Deck",
+        "Item Deck",
+        "Combo Deck",
+        "Location Deck",
+        "Boss Profile Deck"
+      ]
+    }
+  ]
+}

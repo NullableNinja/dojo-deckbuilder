@@ -1,0 +1,156 @@
+{
+  "id": "ch-021-3",
+  "title": "The Illustrated Archive",
+  "source": "classic",
+  "livingDojoNode": "021-chapter-3",
+  "canonId": "ch-021-3",
+  "location": "permit-office-rooftop-garden",
+  "titleCard": "campaigns/021/021-chapter-3",
+  "board": {
+    "topology": "two-loops",
+    "file": "board.json"
+  },
+  "objective": {
+    "kind": "collect",
+    "count": 3,
+    "label": "Draft: file three statements before closing",
+    "reward": [
+      {
+        "kind": "hp",
+        "amount": "full"
+      },
+      {
+        "kind": "deskItem.add",
+        "offer": 2
+      }
+    ]
+  },
+  "laps": {
+    "max": 3,
+    "gateOpens": {
+      "allOf": [
+        {
+          "storyStopsSeen": "all"
+        },
+        {
+          "lapsDone": 2
+        }
+      ]
+    },
+    "mutations": [
+      {
+        "onLap": 2,
+        "label": "Draft: closing time is called",
+        "effects": [
+          {
+            "kind": "board.plant",
+            "tileKind": "rest",
+            "ahead": [
+              2,
+              8
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "storyStops": [
+    {
+      "scene": "ch-021-3.open",
+      "opensOnLap": 1
+    },
+    {
+      "scene": "ch-021-3.mid",
+      "opensOnLap": 1
+    },
+    {
+      "scene": "ch-021-3.pre-boss",
+      "opensOnLap": 2
+    }
+  ],
+  "bouts": {
+    "fights": {
+      "count": 2,
+      "opponents": [
+        "DDB-CHR-CORE-004",
+        "DDB-CHR-CORE-027"
+      ],
+      "difficulty": "master"
+    },
+    "elite": {
+      "opponentId": "DDB-BPR-CORE-001",
+      "bossProfileId": "DDB-BPR-CORE-001",
+      "stage": "mini-boss",
+      "encounter": {
+        "id": "story-v-archive",
+        "title": "The Archive, Now Upright",
+        "phases": [
+          {
+            "id": "withheld",
+            "name": "Records Withheld",
+            "intents": [
+              {
+                "id": "press",
+                "name": "Pressing",
+                "telegraph": "Winds up."
+              }
+            ]
+          },
+          {
+            "id": "burn-panic",
+            "name": "Burn Panic",
+            "at": {
+              "hpFractionAtMost": 0.5
+            },
+            "intents": [
+              {
+                "id": "press",
+                "name": "Pressing",
+                "telegraph": "Winds up."
+              }
+            ]
+          }
+        ]
+      },
+      "difficultySteps": 1
+    },
+    "boss": {
+      "opponentId": "DDB-CHR-CORE-010",
+      "difficulty": "certified",
+      "scene": "ch-021-3.vs",
+      "onWin": "ch-021-3.won",
+      "onLoss": "ch-021-3.lost"
+    },
+    "carbons": [
+      "DDB-CHR-CORE-004",
+      "DDB-CHR-CORE-027"
+    ]
+  },
+  "events": {
+    "act": "V",
+    "mix": {
+      "chapter": 0,
+      "act": 0.5,
+      "global": 0.5
+    }
+  },
+  "rewards": {
+    "firstClear": [
+      {
+        "kind": "forgeMaterial",
+        "id": "gold-star",
+        "amount": 2,
+        "for": "protagonist"
+      }
+    ]
+  },
+  "consolation": {
+    "tornPage": {
+      "id": "torn-ch-021-3",
+      "title": "Draft: The Library Is Not a Mausoleum, page 3",
+      "text": "Draft: a page torn from The Library Is Not a Mausoleum. The rest of it is still on file."
+    }
+  },
+  "worldChanges": [],
+  "retells": []
+}

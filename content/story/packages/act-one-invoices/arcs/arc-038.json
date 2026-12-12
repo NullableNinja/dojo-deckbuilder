@@ -1,0 +1,43 @@
+{
+  "id": "arc-038",
+  "title": "No VIP Entrance to a Broken Nose",
+  "protagonistId": "DDB-CHR-CORE-038",
+  "protagonistTags": [
+    "route"
+  ],
+  "act": "V",
+  "cover": "covers/arc-038",
+  "tease": "Tia has found a toll booth on the side door.",
+  "opensAfter": {
+    "allOf": [
+      {
+        "arcComplete": "arc-015"
+      },
+      {
+        "arcComplete": "arc-034"
+      }
+    ]
+  },
+  "introducedIn": null,
+  "chapters": [
+    "ch-038-1",
+    "ch-038-2",
+    "ch-038-3",
+    "ch-038-4"
+  ],
+  "next": [],
+  "keepsake": {
+    "offer": 3
+  },
+  "rewards": {
+    "onComplete": [
+      {
+        "kind": "forgeMaterial",
+        "id": "gold-star",
+        "amount": 6,
+        "for": "protagonist"
+      }
+    ]
+  },
+  "path": "key"
+}

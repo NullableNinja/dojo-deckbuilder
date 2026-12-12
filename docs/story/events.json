@@ -1,0 +1,1637 @@
+{
+  "schemaVersion": 1,
+  "status": "proposal under temporary creative authority, round 7",
+  "notes": "Participants use canonical fighter IDs (DDB-CHR-CORE-xxx), boss IDs from docs/universe/expansion.json (DDB-BPR-CORE-xxx), supporting-cast NPC IDs, Fundamentals examiner IDs (training-*) and PLAYER-RECRUIT for the player's avatar. Chapter refs use campaign node IDs (e.g. 001-chapter-1) plus -opening, -ending and -post-credits. 'new' in sources marks connective lore introduced by docs/story/BIBLE.md. Round 2: events revised after canon checker round 1 (see canon-log.md); EVT-37 added. IDs are stable labels, not strict chronology. Optional fields: revealLayers (EVT-08), proof (EVT-09), revealOrder (EVT-14). Round 3: events revised after canon checker round 2 (issues R2-01 to R2-17); see canon-log.md. Round 4: events revised after canon checker round 3 (issues R3-01 to R3-11); see canon-log.md. Round 5: events revised after canon checker round 4 (issues R4-01 to R4-07); see canon-log.md. Round 6: events revised after canon checker round 5 (issues R5-01 to R5-06); see canon-log.md. EVT-16 gains a subEntries item (the recording secretary and the extra Tuesday); every event now has a 'why'. Round 7: events revised after a narrative director's cold read (issues CR-01 to CR-19, see canon-log.md). What happened is unchanged; how it is shown changed. New optional field 'presentation' (on EVT-08, -09, -11, -12, -14, -15, -16, -20, -23, -25, -26, -28, -37) says what the player sees on screen after round 7. Chapter refs in Act VI follow the new play order (Lee #38 before Joe #39). Refs to side testimonies are marked '(side)': they corroborate and never gate a reveal. Round 8 (final-check fixes, FINAL-01 to FINAL-11): every setUpIn, paidOffIn and revealLayers ref to a side-path brief now carries '(side)', as do the few side refs in prose.",
+  "events": [
+    {
+      "id": "EVT-01",
+      "name": "The Age of Self-Certification",
+      "era": "Era 0 - Before the License",
+      "status": "verified",
+      "when": "Generations before the hearing",
+      "where": "The city's competing schools",
+      "summary": "Every school certified itself until two masters showed certificates from the same laminator.",
+      "truth": "Self-certification collapsed under its own absurdity; it is why the Department exists and why 'who signed this?' is the oldest question in Paper-Fu.",
+      "why": "It is why Paper-Fu needs a Department at all, and why 'who signed this?' is the oldest question in the art.",
+      "participants": [],
+      "consequences": [
+        "The Department of Competitive Safety is founded to sort martial arts from workplace incidents."
+      ],
+      "knownBy": [
+        "public"
+      ],
+      "setUpIn": [
+        "prologue"
+      ],
+      "paidOffIn": [
+        "finale (EVT-28 closing narration)"
+      ],
+      "caseFileId": null,
+      "incidentId": null,
+      "sources": [
+        "content/world-story.json world-01",
+        "docs/universe/World_Backstory.md"
+      ]
+    },
+    {
+      "id": "EVT-02",
+      "name": "The Municipal Demonstration Expo",
+      "era": "Era 1 - The Expo Year",
+      "status": "verified",
+      "when": "The Expo year (long ago)",
+      "where": "Municipal expo grounds and fountain",
+      "summary": "The last year of self-certification ended in coupons as evidence, an emotional-support ferret and flaming monks arguing over a fountain.",
+      "truth": "As canon. New connective detail: the Flaming Monks' dispute with the city never ended; Sister Cinder has been their counsel ever since.",
+      "why": "The Expo is the art's public memory of judging gone wrong; the monks' unfinished dispute with the city is why Sister Cinder turns up wherever monastic fire is sold without consent (Act II).",
+      "participants": [
+        "DDB-BPR-CORE-008"
+      ],
+      "consequences": [
+        "The Department demands written techniques.",
+        "Sister Cinder's long litigation (proposed link) brings her to the Wellness Retreat (EVT-19)."
+      ],
+      "knownBy": [
+        "public"
+      ],
+      "setUpIn": [
+        "prologue",
+        "012-chapter-1 (side)"
+      ],
+      "paidOffIn": [
+        "Act II elite encounter (Sister Cinder)",
+        "EVT-19"
+      ],
+      "caseFileId": null,
+      "incidentId": null,
+      "sources": [
+        "docs/universe/canon.json C-01",
+        "content/world-story.json world-02",
+        "app/data/cards.json Sister Cinder flavor",
+        "new (Cinder link)"
+      ]
+    },
+    {
+      "id": "EVT-03",
+      "name": "The TAX RECEIPTS Collapse",
+      "era": "Era 1 - The Expo Year",
+      "status": "verified",
+      "when": "Shortly after the Expo (a Wednesday)",
+      "where": "Department office",
+      "summary": "Thousands of technique submissions in a cabinet labelled TAX RECEIPTS collapsed into the Archive of Practical Fighting Wisdom.",
+      "truth": "As canon. The Archive's founding rule - the original outranks the copy - becomes the legal backbone of Act V and the finale. Not the same event as the Carbon Copy Incident (C-02).",
+      "why": "It founded the Archive and its rule that the original outranks the copy, the legal backbone of Act V and the finale.",
+      "participants": [
+        "DDB-BPR-CORE-001"
+      ],
+      "consequences": [
+        "Standardized Paper-Fu.",
+        "The originals-outrank-copies rule used by Lin, Boo-Fu, Carl and the Board."
+      ],
+      "knownBy": [
+        "public"
+      ],
+      "setUpIn": [
+        "021-chapter-1"
+      ],
+      "paidOffIn": [
+        "Act V elite (Archive Upright)",
+        "EVT-28 ruling 3"
+      ],
+      "caseFileId": null,
+      "incidentId": null,
+      "sources": [
+        "docs/universe/canon.json C-01",
+        "content/world-story.json world-02"
+      ]
+    },
+    {
+      "id": "EVT-04",
+      "name": "The First Starter Deck",
+      "era": "Era 1 - The Expo Year",
+      "status": "verified curriculum; proposed duplicator",
+      "when": "The Expo year",
+      "where": "Department print room",
+      "summary": "The Department printed its common curriculum as the first starter deck - on the Department Duplicator.",
+      "truth": "The same ancient copier was later sold as surplus and came with the Dojo's lease in Room 6. The machine that made techniques reproducible later made claims reproducible.",
+      "why": "It explains why the old Department Duplicator is no ordinary copier: it printed the art's first registered techniques, so ten years of deferred service end in copied claims, not just copied ink.",
+      "participants": [],
+      "consequences": [
+        "The copier's latent power (EVT-12)."
+      ],
+      "knownBy": [
+        "Department archivists",
+        "Ducktape (unknowingly keeps a part of it in his tin)"
+      ],
+      "setUpIn": [
+        "036-chapter-2",
+        "030-chapter-1"
+      ],
+      "paidOffIn": [
+        "EVT-12",
+        "EVT-30"
+      ],
+      "caseFileId": null,
+      "incidentId": null,
+      "sources": [
+        "content/world-story.json world-03 (starter deck)",
+        "redesign/reference-inputs/2026-12-05/personnel-v7/roster.json DDB-CHR-CORE-030 biography.offMat (copier part)",
+        "new (duplicator link)"
+      ]
+    },
+    {
+      "id": "EVT-05",
+      "name": "The Demonstration Clause and the Licensing Tournament",
+      "era": "Era 1 - The Expo Year",
+      "status": "verified tournament; proposed clause",
+      "when": "Founding Licensing rules; tournament annually since",
+      "where": "Department of Competitive Safety",
+      "summary": "The Department rule that any registered party may contest a record by a sanctioned, witnessed demonstration bout; usable through the ordinary postal process long before the Open Hearing exists.",
+      "truth": "The Licensing Tournament tests schools publicly and decides funding and renewal (C-01). The Demonstration Clause is the 'challenge-by-sparring clause' Boo-Fu cites. Ordinary process: a Demonstration Notice filed at the front desk, two witnesses, a Department reviewer's decision by post. Every Act I contest uses it; the Night Receptionist logs them in the Night Book. By Act I's end the postal queue holds more than two thousand disputed records, so Karen petitions for the Board to sit on site (EVT-16). Clipwell finally invokes the Clause himself and loses. Round 7 (CR-18): a Department license runs five years, and each Tournament renews the licenses that fall due that year; the Dojo's falls due at this one (said once on screen, 001-chapter-3).",
+      "why": "It is why every campaign settles a paperwork dispute with a fight: the bout is the Department's lawful way to contest a record, and the Licensing Tournament is the clock.",
+      "participants": [],
+      "consequences": [
+        "The Open Hearing (EVT-16) runs on it.",
+        "Clipwell invokes it in the finale and loses."
+      ],
+      "knownBy": [
+        "public (rule)",
+        "Coach Karen (uses it first)"
+      ],
+      "setUpIn": [
+        "001-chapter-2",
+        "023-chapter-1 (side)",
+        "005-chapter-1",
+        "004-chapter-3"
+      ],
+      "paidOffIn": [
+        "005-chapter-3",
+        "EVT-16",
+        "EVT-28"
+      ],
+      "caseFileId": null,
+      "incidentId": null,
+      "sources": [
+        "docs/universe/canon.json C-01",
+        "redesign/reference-inputs/2026-12-05/personnel-v7/roster.json DDB-CHR-CORE-004 campaign node 004-chapter-3 scene (challenge-by-sparring clause)",
+        "new (clause name and scope)"
+      ]
+    },
+    {
+      "id": "EVT-06",
+      "name": "The Last Night of the Last Dance",
+      "era": "Era 2 - The Licensed Years",
+      "status": "verified bios; proposed landlord link",
+      "when": "Chandelier about Y-12; closure about Y-9",
+      "where": "The Last Dance basement disco",
+      "summary": "The Baron's somersault brought down the chandelier; Dan slowed the record so he could land; both were banned; the club later closed.",
+      "truth": "The lot was bought and demolished by Lord Leasehold, the same landlord who owns the Dojo's strip mall. The front office later resells the club's name for Dojo hall bookings.",
+      "why": "It ties the Baron, Dan and Wynn to the Last Dance, and Leasehold's ownership of the club is why the events desk can later sell the dead club's name (EVT-20).",
+      "participants": [
+        "DDB-CHR-CORE-002",
+        "DDB-CHR-CORE-009",
+        "DDB-CHR-CORE-041",
+        "DDB-CHR-CORE-030",
+        "DDB-BPR-CORE-006"
+      ],
+      "consequences": [
+        "Dan and the Baron's friendship and shared debt.",
+        "The Last Dance name resold (EVT-20)."
+      ],
+      "knownBy": [
+        "Dan",
+        "Baron",
+        "Wynn",
+        "Ducktape (keeps a hinge)"
+      ],
+      "setUpIn": [
+        "009-opening (side)"
+      ],
+      "paidOffIn": [
+        "009-chapter-1 (side)",
+        "002-chapter-1"
+      ],
+      "caseFileId": null,
+      "incidentId": null,
+      "sources": [
+        "redesign/reference-inputs/2026-12-05/personnel-v7/roster.json DDB-CHR-CORE-009 biography.origin",
+        "redesign/reference-inputs/2026-12-05/personnel-v7/roster.json DDB-CHR-CORE-002 biography.origin",
+        "redesign/reference-inputs/2026-12-05/personnel-v7/roster.json DDB-CHR-CORE-041 biography.origin",
+        "new (Leasehold link)"
+      ]
+    },
+    {
+      "id": "EVT-07",
+      "name": "Ducktape Inherits the Dojo",
+      "era": "Era 3 - The Reopening",
+      "status": "verified bios; proposed dates",
+      "when": "About Y-11",
+      "where": "Strip-mall unit owned by Lord Leasehold Commercial Properties",
+      "summary": "Ducktape inherits a failing dojo, three unpaid bills and a sword that breaks at the deed signing; the lease includes Room 6 and the old copier.",
+      "truth": "Ducktape inherits a failing strip-mall unit leased from Lord Leasehold; the ceremonial sword breaks at the deed signing and he tapes it. Joe already works nights there; Kwon is hired for the reopening; Boo-Fu is in the damp cabinet; Sentry Bobby, training equipment bought by the previous owner about Y-13, comes with the unit (twelve years of service by the Incident, nine at the entrance). The lease includes Room 6 and the old Department Duplicator, 'as is'. Later arrivals: Wavey Davey on clearance; the Rebooter.",
+      "why": "The lease brought Room 6 and the Duplicator under the Dojo's roof 'as is'; everything that goes wrong upstairs starts with what came with the unit.",
+      "participants": [
+        "DDB-CHR-CORE-030",
+        "DDB-CHR-CORE-017",
+        "DDB-CHR-CORE-008",
+        "DDB-CHR-CORE-004",
+        "DDB-BPR-CORE-009",
+        "DDB-BPR-CORE-006"
+      ],
+      "consequences": [
+        "The reopening event (EVT-08)."
+      ],
+      "knownBy": [
+        "Dojo staff"
+      ],
+      "setUpIn": [
+        "030-opening"
+      ],
+      "paidOffIn": [
+        "EVT-08"
+      ],
+      "caseFileId": null,
+      "incidentId": null,
+      "sources": [
+        "redesign/reference-inputs/2026-12-05/personnel-v7/roster.json DDB-CHR-CORE-030 biography.origin",
+        "redesign/reference-inputs/2026-12-05/personnel-v7/roster.json DDB-CHR-CORE-017 biography.origin",
+        "redesign/reference-inputs/2026-12-05/personnel-v7/roster.json DDB-CHR-CORE-008 biography.origin",
+        "new (dates, Room 6)"
+      ]
+    },
+    {
+      "id": "EVT-08",
+      "name": "The Great Mustard Atrocity",
+      "era": "Era 3 - The Reopening",
+      "status": "verified core; full account proposed",
+      "when": "About Y-10: the evening of the Dojo's Grand Reopening, held with the 19th Annual Family Wellness Exhibition",
+      "where": "Community food table, Dojo hall and strip-mall parking lot",
+      "summary": "Gramma swapped a teaspoon of discount jar mustard into Parry's treasured potato salad to help her win; a judge said 'tastes store-bought'; the fight that followed put a folding chair through the roof. The adjuster's report had been filled in an hour earlier.",
+      "truth": "Morning: Gramma buys a jar of sharp discount mustard from young Carl's clearance counter (navy yarn from her knitting bag sticks to the receipt). 6:38 p.m.: the Fairly Reasonable Mutual adjuster arrives (lobby photograph, 18:41). 6:40: he stamps his form RECEIVED and pre-fills the header (received time, registered timekeeper, incident time 19:52) above a printed checklist of about twenty standard exclusions, none ticked yet (after 8 p.m. he ticks four, in a heavier hand: roof/ceiling damage, store-bought goods, unlicensed instruction, unfit to continue); he tags the food table's serving ware 'Exhibit 3: outside vendor goods, 18:40'. About 7:30: while Parry fetches napkins, Gramma swaps a teaspoon of jar mustard in place of the recipe's own dressing, knowing the judge marks down 'timid' salads and wanting Parry to win. 7:45: judging. About 7:49: the judge says 'tastes store-bought'; Parry accuses the rival table; the fight starts from the remark, not from any paper. 7:52:00: Lee's bell, the event's registered timekeeper, rings before his hand moves, at the printed minute. 7:52:03: Parry catches the gravy boat and protects the entire dessert table without spilling a drop (her biography, unchanged); the potato salad goes over, mustard and all. 7:52-7:58: Gramma calls the falling drill; nobody is badly hurt; she sprains her wrist. 7:55: Parry redirects a folding chair through the roof; it lands in young Bob's exhibition bout and the judge awards the bout to the chair (signed certificate, 7:55). 8:00: Gramma teaches her Safe Falls session anyway, rank belt on. Afterwards everyone stays; Parry feeds them; Ducktape hires her; Kwon keeps the potato-salad-and-mustard stain; Gramma starts the navy scarf; an unclaimed orange lid goes to lost property. Rule: paper bound the bell (registered to a function, and named with a time in WX-19's pre-filled field 'Timekeeping device (registered): event bell', filled from the event permit, which listed the bell because the Dojo license's Premises Closing Notice names it the premises' registered timekeeper, EVT-25; the printed program named a bout, never the bell) but cannot bind people's conduct without their signature or registration.",
+      "why": "One teaspoon given out of love, one proud judge and a room that cared too much about lunch. Nothing sinister at the table; the paperwork was written before anyone sat down.",
+      "participants": [
+        "DDB-CHR-CORE-001",
+        "DDB-CHR-CORE-014",
+        "DDB-CHR-CORE-030",
+        "DDB-CHR-CORE-020",
+        "DDB-CHR-CORE-008",
+        "DDB-CHR-CORE-017",
+        "DDB-CHR-CORE-003",
+        "training-bob",
+        "NPC-INSURANCE-ADJUSTER"
+      ],
+      "consequences": [
+        "The mustard feud and the friendship.",
+        "Parry joins the Dojo; Gramma's first class there.",
+        "Lee's out-of-phase bell.",
+        "Kwon's grandfathered stain.",
+        "The cracked roof.",
+        "The adjuster's report (EVT-09) and everything after it."
+      ],
+      "knownBy": [
+        "Everyone: 'the mustard' as a joke",
+        "Parry: that Gramma put the mustard in (always); that it was bought that morning (Act I); assumes it was to beat her",
+        "Gramma: why she did it; believes her teaspoon caused the denial (her own letter, headed 'Our ref.: Incident Report WX-19', said 'store-bought goods'); never told. The report number is why she goes quiet in Act I",
+        "Ducktape: the denial's stated grounds, believed; his copy of the letter cites only 'the adjuster's findings', with no report number",
+        "Carl (not present; sold the jar that morning): keeps the receipt and declines to identify the purchaser; leaves it with the front desk in Act I",
+        "Kwon: what the stain is",
+        "Lee: the bell rang early",
+        "Bob: the chair's certificate",
+        "Blurred Monk: unknowingly in the 18:41 lobby photograph",
+        "Nobody: that the report was pre-filled before the fight and ticked after it"
+      ],
+      "setUpIn": [
+        "001-chapter-1",
+        "001-post-credits",
+        "023-chapter-3 (side)",
+        "006-chapter-3",
+        "012-chapter-1 (side; the Exhibition ended after the 19th)",
+        "018-chapter-1 (side)",
+        "026-chapter-3 (Schedule A read aloud)",
+        "041-chapter-3 (side; incident time 19:52)",
+        "034-chapter-1 (belt, 20:00 tag)",
+        "015-chapter-1 (unclaimed lid)",
+        "003-chapter-3 (lobby photograph)",
+        "008-chapter-2 (side; 18:40 evidence tag)",
+        "008-chapter-3 (side; stain)",
+        "020-chapter-3",
+        "Thursday Dinner board spaces (every act)",
+        "Act VI special event: Bob's Certificate",
+        "023-chapter-2 (side; 'There was no twentieth')",
+        "002-chapter-1 (ceiling 'previously damaged; excluded (Wellness Exhibition, chair)')"
+      ],
+      "paidOffIn": [
+        "014-opening",
+        "014-chapter-1",
+        "014-chapter-2",
+        "014-chapter-3",
+        "014-ending",
+        "EVT-27",
+        "EVT-28",
+        "Story Mode coda (mustard on the side; the lid fits neither dish)"
+      ],
+      "caseFileId": "case-orange-dish",
+      "incidentId": "incident-orange-dish",
+      "sources": [
+        "redesign/reference-inputs/2026-12-05/personnel-v7/roster.json world.incidents incident-orange-dish (establishedCore 'disputed mustard substitution'; witness accounts)",
+        "redesign/reference-inputs/2026-12-05/personnel-v7/roster.json world.caseFiles case-orange-dish reward (both cooks kept free meals; the lid fits neither)",
+        "redesign/reference-inputs/2026-12-05/personnel-v7/roster.json DDB-CHR-CORE-001 biography.origin and innerLife; dialogue[30]",
+        "redesign/reference-inputs/2026-12-05/personnel-v7/roster.json DDB-CHR-CORE-014 biography.origin (scarf since the Exhibition) and innerLife",
+        "redesign/reference-inputs/2026-12-05/personnel-v7/roster.json DDB-CHR-CORE-020 biography.origin and dialogue[78] (bell, gravy boat)",
+        "redesign/reference-inputs/2026-12-05/personnel-v7/roster.json DDB-CHR-CORE-008 personalProfile classified (stain)",
+        "content/fundamentals.json training-bob bio (folding chair)",
+        "new (full account, minute table, motive)"
+      ],
+      "revealLayers": [
+        {
+          "act": "I",
+          "what": "Parry's version of the night; the invoices cite WX-19 section 4 and Gramma goes quiet at the report number; Carl's receipt shows the jar was bought that morning; Parry suspects, says nothing.",
+          "where": [
+            "001-chapter-1",
+            "006-chapter-3",
+            "023-chapter-3 (side)"
+          ]
+        },
+        {
+          "act": "II",
+          "what": "Schedule A's grounds read aloud, including 'store-bought goods'; Parry connects it to the jar; Gramma leaves early.",
+          "where": [
+            "026-chapter-3",
+            "EVT-37"
+          ]
+        },
+        {
+          "act": "VI",
+          "what": "Why Gramma did it (so Parry would win) and her ten years of guilt; then proof the report was pre-written, so the guilt was misplaced.",
+          "where": [
+            "014-chapter-1",
+            "014-chapter-3",
+            "EVT-27"
+          ]
+        }
+      ],
+      "presentation": "On the key path the night is set up by Parry ch1, Carl ch3 (the Recruit finds the receipt), Clip ch3, Baron ch1, Panda ch1 (the Recruit finds the lid), Belt Collector ch1, Monk ch3 and Lee ch3, and by the Thursday Dinner exchange each act; side testimonies (Bento, Broski, Karatesaurus, Wynn, Kwon) add texture. Paid off in Gramma's campaign and a four-image coda."
+    },
+    {
+      "id": "EVT-09",
+      "name": "The Adjuster's Report (Incident Report WX-19) and the Denial",
+      "era": "Era 3 - The Reopening",
+      "status": "proposed",
+      "when": "Filled in at 6:40 p.m. on the night of EVT-08; denial letters weeks later",
+      "where": "The door of the Dojo hall; Fairly Reasonable Mutual's file",
+      "summary": "A report pre-filled from a checklist before anything happened, then ticked to deny the roof claim and Gramma's wrist claim.",
+      "truth": "Fairly Reasonable Mutual pays a bonus per denied claim. The adjuster pre-fills the header of every hall event (RECEIVED 18:40, the registered timekeeper, incident time 19:52, his closing slot) and labels any food table an outside vendor on the cover sheet's evidence list before anything is judged. Below the header the form prints his firm's standard checklist of about twenty exclusions, most absurd for a potluck ('livestock', 'flood', 'ceremonial fire'). He does not predict; he prints a menu and orders afterwards (round 7, CR-13). After 8 p.m. he ticked four, in a heavier hand: furniture damage to roof/ceiling, and section 2 (store-bought goods; his boilerplate, made to look true by the judge's remark), section 4 (Parry's rescues as unlicensed private instruction, origin of the 'old rule'), section 7 (Gramma unfit to continue, origin of her retirement notice). Leasehold, named insured on the building policy, received the full report. The denial letters state the grounds but not the cover sheet. Gramma's personal letter, from the insurer's personal-injury desk, is headed 'Our ref.: Incident Report WX-19' and quotes sections 2 and 7 by number; the Dojo's copy, forwarded to Ducktape by Leasehold's agent, cites only 'the adjuster's findings'. Fairly Reasonable Mutual is on the Department's list of approved event insurers (every Department-permitted event must carry one), which is why its adjuster was at the door and why the Department can act on a bad-faith finding. The printed time bound only Lee's bell; it caused nothing else.",
+      "why": "A denial bonus, and a checklist written before the event.",
+      "participants": [
+        "NPC-INSURANCE-ADJUSTER",
+        "DDB-CHR-CORE-001",
+        "DDB-CHR-CORE-014",
+        "DDB-CHR-CORE-020"
+      ],
+      "consequences": [
+        "The claim is denied; under the lease the Dojo owes the landlord for the roof (EVT-10).",
+        "The report's body becomes Schedule A of the Roof Rider; its section 4 is quoted in the recital that every copied invoice carries.",
+        "Gramma believes for ten years that her mustard caused the denial.",
+        "Lee's bell is bound to written times.",
+        "At the finale WX-19 is struck and referred as a bad-faith report; the insurer must reopen and pay the roof and wrist claims or lose its Department approval (EVT-28)."
+      ],
+      "knownBy": [
+        "The adjuster and the insurer (cover sheet)",
+        "Leasehold and Foldwell (body, as Schedule A; the number, quoted in the Rider's recital)",
+        "Gramma (grounds and report number, from her letter)",
+        "Ducktape (grounds only)",
+        "From Act II: the Board and the Dojo (Schedule A)",
+        "From Act VI: everyone (the original, produced under Board order)"
+      ],
+      "setUpIn": [
+        "001-chapter-1",
+        "026-chapter-3",
+        "041-chapter-3 (side)",
+        "003-chapter-3",
+        "008-chapter-2 (side)",
+        "020-chapter-3",
+        "002-chapter-1 ('previously damaged; excluded (Wellness Exhibition, chair)')",
+        "040-chapter-2 (the insurer first named)"
+      ],
+      "paidOffIn": [
+        "014-chapter-3",
+        "EVT-27",
+        "EVT-28 ruling 2",
+        "EVT-28 ruling 6 (WX-19 referred; roof and wrist claims reopened and paid; bought policies void)",
+        "Story Mode coda (roof repaired; cheque signed with the adjuster's initials)"
+      ],
+      "caseFileId": null,
+      "incidentId": null,
+      "sources": [
+        "redesign/reference-inputs/2026-12-05/personnel-v7/supporting-cast.json NPC-INSURANCE-ADJUSTER (recurring gag: exclusions for something a fighter did last week)",
+        "redesign/reference-inputs/2026-12-05/personnel-v7/roster.json DDB-CHR-CORE-001 biography.origin (adjuster 'gave her a black eye in the paperwork')",
+        "redesign/reference-inputs/2026-12-05/personnel-v7/roster.json DDB-CHR-CORE-014 biography.campaignArc (retirement notice)",
+        "new (insurer name, checklist, timestamps)"
+      ],
+      "proof": [
+        "Insurer's original: RECEIVED 18:40 and incident time 19:52 written in the same ink before anything happened; the exclusions a printed menu of about twenty, four ticked afterwards in a heavier hand; the cover sheet's evidence list already calling the food table 'Exhibit 3: outside vendor goods, 18:40' (014-chapter-3)",
+        "Bob's certificate: chair through the roof at 7:55, three minutes after an incident time the form had carried since 6:40 (Act VI special event)",
+        "Evidence tag 'Exhibit 3: outside vendor goods, 18:40' on the gravy boat (008-chapter-2, side; corroborates the cover sheet)",
+        "Lobby photograph 18:41: adjuster writing at the door (003-chapter-3)",
+        "Lee's bell answered 19:52 because it was on paper first (020-chapter-3, hypothesis)",
+        "Carl's receipt: one guest's purchase, not an outside food vendor (006-chapter-3)",
+        "Belt's 20:00 instructor tag: she continued (034-chapter-1)"
+      ],
+      "presentation": "Gramma ch3 shows the whole original checklist on screen, about twenty printed exclusions with four ticked in a different pressure, and the narrator's line: 'He doesn't predict. He prints a menu and orders afterwards.' The report reads as pre-filled and dishonest, never as prophecy."
+    },
+    {
+      "id": "EVT-10",
+      "name": "The Roof Rider",
+      "era": "Era 3 - The Reopening",
+      "status": "proposed (expands Ducktape's highly classified record)",
+      "when": "Weeks after EVT-08, at closing time",
+      "where": "Dojo front desk",
+      "summary": "The Roof & Shared Services Agreement: Ducktape signed a 'standard roof agreement' unread, on top of the copier's maintenance slip; Foldwell became Administrator, Leasehold took fifteen per cent, and for ten years the leak was billed to the Dojo as a 'premises service charge' on the rent.",
+      "truth": "Foldwell sells white-label 'shared services' to landlords, working under the landlord's name or the bare title 'Administrator'. It offered Leasehold fifteen per cent of every Clause 9 recovery and, if the Dojo's license lapsed, a premium anchor tenant ('Foldwell Dojo Express, Unit 6'). Foldwell's contracts desk, under Director Clipwell, drafted the Rider; Leasehold supplied WX-19 as named insured. Its body became Schedule A ('Findings'), retyped without the report number, header line or cover sheet; the number appears only in the recital on the front pages. Clause 9: the Administrator may recover any cost arising from the premises from any registered party, in any amount it deems instructional. Clause 12: if the license lapses, the Licensee's leasehold interest reverts to the Administrator and every registration held under the Licensee (memberships, enrollment contracts, instructor credentials, equipment registrations) is assigned to the Administrator, to be administered under Clause 9; the people stay persons but become Foldwell's accounts with no Department oversight, because the Board's interim rulings lapse with the license (Leasehold keeps the freehold). Plan 2 shows the premises after reversion, captioned 'Premises reverting per cl. 12 (Reversion)'; the plans stayed with the original and burned, but one copy of Plan 2, stapled to a carbon of Clause 12's page, came out of the copier on the Incident night (EVT-12) and is what Tia finds. A courier called it 'a standard roof agreement' and carried a pre-inked Administrator stamp. Ducktape signed the Administrator's original signature page on the courier's clipboard and his counterpart signature page at the front desk on top of the copier's carbon-backed maintenance slip; the signature pressed through onto 'Service deferral authorized by'. The courier stamped both signature pages on the spot with the triplicate stamp, left Ducktape his counterpart signature page and Schedule A 'for your records', and took the counterpart's front pages 'to attach the plans, to follow by post'; they never came. The original (front pages, plans, Schedule A, the Administrator's signature page) went to Foldwell and, ten years later, into the copier (EVT-12). Ducktape taped what he had in his toolbox lid with the denial letter. Before the Incident the only registered party was the Dojo itself, so each month Foldwell billed its 'premises cost recovery' for the leak to Leasehold, which added it to the Dojo's rent statement as 'Premises service charge' on its own letterhead, kept fifteen per cent and passed on the rest; no clause or Foldwell name ever appeared. Ducktape paid it for ten years, believing he was paying off the roof. The roof was never fixed because every leak is a recovery.",
+      "why": "Foldwell wanted a client and a captive tenant; Leasehold wanted a cut and a better tenant; Ducktape wanted the roof fixed and was ashamed.",
+      "participants": [
+        "DDB-CHR-CORE-030",
+        "DDB-BPR-CORE-006",
+        "DDB-BPR-CORE-005",
+        "NPC-FRONT-OFFICE"
+      ],
+      "consequences": [
+        "Foldwell becomes Administrator of the Dojo's lease.",
+        "The carbon ghost on the slip (EVT-11).",
+        "Clause 9 and its recital are later copied onto every registration (EVT-12, EVT-13).",
+        "Clause 12 becomes the motive (EVT-21, EVT-28).",
+        "Ten years of 'premises service charge' on the Dojo's rent; refunded by the Administrator at the finale, except Leasehold's fifteen per cent (EVT-31 hook)."
+      ],
+      "knownBy": [
+        "Leasehold and Foldwell: everything",
+        "Ducktape, before Story Mode: that he signed 'a standard roof agreement' unread; that the rent's service charge repays 'the roof'; that 'the Administrator' uses Room 6 'per your Agreement' (the Y-6 Leasehold letter), which he took to mean the landlord's billing people. He has never seen the name Foldwell, a clause number or the report number. One word on the Act I invoices matches: 'Administrator'",
+        "Ducktape, during Story Mode (denial in three steps): flinches at 001-chapter-2 (round 7; the same filing as 023-chapter-1, now a side testimony), when the line 'in any amount the Administrator deems instructional' is first read aloud at the front desk, and talks himself out of it, noted by the narrator; asks what 'the Agreement' is at 005-chapter-2, hoping it is a different one; knows at 007-chapter-2 (the stamp)",
+        "From Act II: the Board and the Dojo (Ducktape's statement, EVT-37); and, from 036-chapter-1, everyone knows a maintenance slip in Room 6 authorizes the copier's deferrals 'per signature on file', without knowing whose",
+        "From Act V: the parties, the recital, Leasehold's cut, Plan 2 and Clause 12",
+        "From Act VI: the carbon on the slip; that the service charge was Clause 9 (030-chapter-2; Ducktape suspects it from the Act III opener and 010-chapter-3 but cannot prove it until then)"
+      ],
+      "setUpIn": [
+        "001-chapter-2 ('deems instructional'; Ducktape flinches at 'the Administrator')",
+        "005-chapter-2",
+        "007-chapter-2",
+        "026-chapter-1",
+        "026-chapter-2",
+        "Bridge after campaign 15 (Ducktape reads his rent statements)",
+        "036-chapter-1 (the service log: deferrals 'per authorization on file: maintenance slip, Room 6')"
+      ],
+      "paidOffIn": [
+        "026-chapter-3 (EVT-37)",
+        "016-chapter-3",
+        "010-chapter-3",
+        "038-chapter-3",
+        "030-chapter-2",
+        "EVT-28",
+        "EVT-28 ruling 6 (service-charge refund ordered; roof repaired in the coda)"
+      ],
+      "caseFileId": null,
+      "incidentId": null,
+      "sources": [
+        "redesign/reference-inputs/2026-12-05/personnel-v7/roster.json DDB-CHR-CORE-030 personalProfile classified (bad contract in a toolbox)",
+        "redesign/reference-inputs/2026-12-05/personnel-v7/roster.json world.incidents incident-carbon-copy (extra carbon signature)",
+        "redesign/reference-inputs/2026-12-05/personnel-v7/roster.json DDB-CHR-CORE-001 dialogue (roof leaking into the potato salad)",
+        "docs/universe/expansion.json existingBosses DDB-BPR-CORE-006 (motivation: collect rent on every occupied square)",
+        "new (deal, clauses, courier, counterpart)",
+        "docs/universe/World_Backstory.md / world-03 ('a much worse succession of invoices')"
+      ]
+    },
+    {
+      "id": "EVT-11",
+      "name": "The Front Office Moves Upstairs",
+      "era": "Era 4 - The Deferred Years",
+      "status": "proposed",
+      "when": "About Y-6",
+      "where": "Room 6 (upstairs copy room)",
+      "summary": "Foldwell installs an on-site Administrator desk in Room 6; the copier's warning light comes on; Ducktape tapes it; the front office uses the slip's ghost signature to defer service for five years.",
+      "truth": "To cut costs Foldwell moved its billing on-site into Room 6, the Administrator's leased space under the Rider. Director Clipwell never visits. His triplicate stamp (three staple holes, no name) goes only where the Administrator itself must sign: countersignatures (the Rider's signature pages; engagements the front office commissions) and execution endorsements (salvage orders). Before the Incident everything sent to the tenant went out on Leasehold letterhead, unstamped; front-office memos carry an ordinary FRONT OFFICE rubber stamp. So before Act II Ducktape has seen the triplicate stamp once, on his own signature page. Ducktape learned of the move from a Leasehold letter ('Per your Agreement, the Administrator will take up the leased space (Room 6)') and took the occupants for the landlord's billing people, part of the roof deal. The word stayed with him: in Act I 'the Administrator' is the one word on the invoices that matches anything he has (001-chapter-2, EVT-37); the door said only ADMINISTRATOR and nobody used the name Foldwell. Under the new workload the copier's warning light came on; servicing was now 'the Administrator's side', so Ducktape taped it. The Administrator found the maintenance slip in the premises file with a signature on the deferral line and treated it as standing authorization. The Warranty Void, the service contractor's 'assembly required' robot, was always rescheduled and never finished. Management issued Joe a Room 6 key and told him the room was 'leased space, not your floor'; after the night of EVT-12 he refused to use it. The supply closet in Joe's biography is a separate, open mystery.",
+      "why": "Every deferred service was money saved; nobody on Foldwell's side ever asked whose signature was on the deferral line, and the overdue machine is what breaks in EVT-12.",
+      "participants": [
+        "NPC-FRONT-OFFICE",
+        "DDB-BPR-CORE-005",
+        "NPC-TEMP-AUDITOR",
+        "NPC-THE-INTERN",
+        "DDB-CHR-CORE-030",
+        "DDB-BPR-CORE-010",
+        "DDB-CHR-CORE-036"
+      ],
+      "consequences": [
+        "The copier overheats (EVT-12)."
+      ],
+      "knownBy": [
+        "Foldwell",
+        "Ducktape: the taped light and that 'the Administrator' uses Room 6, not the slip and not the name Foldwell",
+        "Joe: holds the Room 6 key, refuses it"
+      ],
+      "setUpIn": [
+        "036-chapter-1",
+        "030-chapter-1",
+        "017 biography (Room 6)",
+        "001-chapter-2 (Ducktape flinches at 'the Administrator')"
+      ],
+      "paidOffIn": [
+        "EVT-26",
+        "030-chapter-1"
+      ],
+      "caseFileId": null,
+      "incidentId": null,
+      "sources": [
+        "redesign/reference-inputs/2026-12-05/personnel-v7/roster.json DDB-CHR-CORE-030 campaign 030-chapter-1 (taped warning light six years ago)",
+        "redesign/reference-inputs/2026-12-05/personnel-v7/supporting-cast.json NPC-FRONT-OFFICE (signed response with no named signer)",
+        "docs/universe/expansion.json existingBosses DDB-BPR-CORE-005",
+        "new (Room 6, Clipwell as Administrator)"
+      ],
+      "presentation": "Clipwell's words reach the player before he is seen (round 7, CR-06): every memo from upstairs ends 'Dictated but not read. D.C.'; from Act III a dictation cassette comes with the memos (Do Not Editorialize); in Act IV his recorded message answers the letterhead's phone (both shown as printed transcripts; Story Mode is text only, owner decision 205); in Act V a dictation is clipped to the 999th rejection. The Temporary Auditor is the opposition's face on the board, the same apologetic man at the Auditor space every act, with lines that get worse ('Please don't take it personally. You're an asset class.'); never a boss. At the finale the Three Staplers' three-hole bite is shown to be the triplicate stamp."
+    },
+    {
+      "id": "EVT-12",
+      "name": "The Great Carbon Copy Incident",
+      "era": "Era 5 - The Incident",
+      "status": "verified core; proposed cause",
+      "when": "About Y-1, one night in the Night Receptionist's first week",
+      "where": "Room 6",
+      "summary": "Five years overdue, the old Department Duplicator, fed the Rider's original pages as a billing master, began copying claims instead of ink and burned the original in its feed path.",
+      "truth": "Overheated and fed the Roof Rider's original (front pages, Plans 1 and 2, Schedule A, the Administrator's signature page) as the master for a billing run ('always copy from the original'), the Duplicator copied claims: a registration, then names, ranks, inventory tags and waivers (world-05). It scorched the original in its feed path and jammed; the machine locked itself pending a service visit (the Warranty Void's, never made). Only ash reached the output tray, so the front office logged the original as burned; one scorched first page survives, wedged in the locked feed path where no person can reach it (Doodle retrieves it in 010-chapter-3). Clause 9 and its recital rode out onto every registration it touched. Of everything it printed that night, one stapled set came out whole, before the ash: a carbon of Clause 12's page with a copy of Plan 2 behind it. The front office kept it as the template for its 'premium unit' enrollment rule and later pinned it inside the side-door toll booth, behind the posted premium clause, where Tia finds it (038-chapter-3). It is a copy of the Plan 2 the courier promised Ducktape 'to follow by post' (EVT-10). The same night the copier ran the premises file's copy of the Premises Closing Notice together with the Rider's maintenance schedule clipped behind it (EVT-25). Doodle came out of a notebook page from Foldwell's mandatory new-starter induction at its headquarters (never on the premises; induction notebooks are sent on to each starter's site with their paperwork, and that week's batch for the Dojo's front office was in Room 6's tray; several starters sat it and the doodler stays unnamed); Clip off a promotional clip; Bobby and Davey were registered; C-07 got a student registration; Val's booking ledger came out with two copied papers: an undated duplicate of that week's Tuesday page (the extra Tuesday, EVT-16) and three conflicting copies of one Saturday evening's reservation, then most of a year away (EVT-20). It did not create Boo-Fu or Crane, or build C-07 or the Rebooter. What the front desk saw (round 7, CR-07): it was the narrator's fourth night. At 11:40 p.m. a noise upstairs 'like a printer clearing its throat'; paper came down the stairs and toner seeped through the ceiling tiles; every phone rang with nobody on the line; Joe stood at the foot of the stairs with his keys and did not go up. In the morning the office upstairs said 'plumbing', and she wrote 'plumbing'.",
+      "why": "An overdue machine with a powerful history, fed the Rider's original to save time, turned one bad contract into claims on everyone's registration; no one planned it, which is why the story blames those who exploited it.",
+      "participants": [
+        "DDB-CHR-CORE-010",
+        "DDB-CHR-CORE-026",
+        "DDB-CHR-CORE-031",
+        "DDB-CHR-CORE-040",
+        "DDB-CHR-CORE-007",
+        "NPC-NIGHT-RECEPTIONIST"
+      ],
+      "consequences": [
+        "The Duplicate Ledger (EVT-13).",
+        "The front office believes its only original of the Rider burned; every claim rests on copies (EVT-21).",
+        "One stapled set (Clause 12's page and a copy of Plan 2) survives whole and becomes the toll booth's template (038-chapter-3).",
+        "The duplicated closing notice ('Premises to be attended at all hours') gives Joe an endless shift (EVT-25)."
+      ],
+      "knownBy": [
+        "Public: that it happened ('official report inconclusive')",
+        "Classified: the cause, unlocked by Story Mode",
+        "The Night Receptionist: heard it from the front desk on her fourth night and logged it as 'plumbing' (her Night Book entry is shown at 017-chapter-3)"
+      ],
+      "setUpIn": [
+        "001-opening",
+        "026-opening",
+        "010-opening",
+        "006-chapter-1 (first plain statement that the machine copies claims, not ink)"
+      ],
+      "paidOffIn": [
+        "EVT-26",
+        "030-chapter-1",
+        "030-chapter-3",
+        "EVT-28",
+        "038-chapter-3 (the Plan 2 set)"
+      ],
+      "caseFileId": "case-carbon-copy",
+      "incidentId": "incident-carbon-copy",
+      "sources": [
+        "docs/universe/canon.json C-02",
+        "content/world-story.json world-05",
+        "redesign/reference-inputs/2026-12-05/personnel-v7/roster.json world.incidents incident-carbon-copy",
+        "redesign/reference-inputs/2026-12-05/personnel-v7/roster.json world.timeline",
+        "new (cause, Room 6)"
+      ],
+      "presentation": "The one flashback in Story Mode: the Night Book entry 'Entry. My fourth night.' (seven short lines), read as Room 6 opens in 017-chapter-3."
+    },
+    {
+      "id": "EVT-13",
+      "name": "The Duplicate Ledger",
+      "era": "Era 6 - The Duplicate Ledger",
+      "status": "verified core; proposed mechanism",
+      "when": "Claims copied on the Incident night (about Y-1); accrued silently through the quiet months; billed directly from the week of the casserole dish (start of Act I) to Y-0",
+      "where": "Registration terminal (wired to the copier)",
+      "summary": "Clause 9 was copied onto every registration, so the front office's ledger began billing everyone for everything.",
+      "truth": "Every registered person became a 'registered party' under the copied Clause 9. This is new: before the Incident the only registered party was the Dojo, billed quietly through the rent (EVT-10); now individuals are billed directly, citing 'the Agreement, cl. 9', which is why Act I discovers the clause number for the first time. The quiet months (new connective lore, canon-log O-48): from the Incident night the copied claims acted at once (Joe's endless shift; the extra Tuesday and the triple-booked future Saturday in Val's booking ledger; Doodle; the bell ringing for copied slips), and the ledger began charging each registered party, but it could only accrue. The front office's one way to collect was the landlord's rent statement, which reaches only the Licensee; billing individuals needed headquarters' sign-off and payment terminals of its own. The Temporary Auditor (on site since Y-6 in a visitor badge) spent those months 'reconciling the accruals'. In the week of the casserole dish the terminals arrived, FOLDWELL SHARED SERVICES on the casing, the only place the name appears on the premises; the auditor installed one on the night receptionist's desk and one at Bento's serving hatch (001-chapter-2), the ledger issued its backlog all at once and the Claims Catalogue listed its first lots. That is why Act I opens with a casserole dish full of invoices, why the memo to accept every invoice is an Act I memo, and why Act I is the first time anyone at the Dojo sees the name on its own premises. Only the narrator already knows the logo, from her agency pay slip; she did not know the office upstairs was Foldwell's ('I know that logo. It is on my pay slip. I did not know it was upstairs.', 001-chapter-2). The Dojo's own registration terminal carries no logo. Every invoice cites 'instructional per WX-19 section 4' from the copied recital. The ledger runs on the registration terminal, wired to the copier, and issues invoices on its own: rescue fees, meal buffs, complaint fees, punch rental, renewing coupons, duplicate enrollments, premium entrances, royal licenses, retirement notices (copied from Schedule A section 7), endless shifts (the duplicated Premises Closing Notice, EVT-25), revoked ranks. It distorts paperwork and identity claims only; it grants no powers.",
+      "why": "Billing individuals under the copied Clause 9 is what turns an accident into a business; the quiet months explain why Act I opens with a backlog of invoices all at once.",
+      "participants": [
+        "NPC-FRONT-OFFICE",
+        "NPC-TEMP-AUDITOR",
+        "DDB-CHR-CORE-036"
+      ],
+      "consequences": [
+        "The 41 campaigns' problems.",
+        "The Claims Catalogue (EVT-14)."
+      ],
+      "knownBy": [
+        "Everyone feels the claims from the Incident night; invoices reach people only from Act I; the mechanism is uncovered in Acts I-II",
+        "The narrator: the Foldwell name from her pay slip before Act I, but not that the front office upstairs is Foldwell's (learned in 001-chapter-2)"
+      ],
+      "setUpIn": [
+        "001-opening",
+        "023-chapter-1 (side)",
+        "001-chapter-2 (the FOLDWELL logo on the auditor's payment terminals; the narrator knows it from her pay slip)",
+        "005-chapter-2 ('the Agreement, cl. 9')"
+      ],
+      "paidOffIn": [
+        "026-chapter-1",
+        "EVT-28"
+      ],
+      "caseFileId": null,
+      "incidentId": null,
+      "sources": [
+        "redesign/reference-inputs/2026-12-05/personnel-v7/roster.json world.timeline (The duplicate ledger)",
+        "new (Clause 9 mechanism)",
+        "new (the quiet months; billing goes live in Act I; the narrator's pay slip), round 5, R4-01"
+      ]
+    },
+    {
+      "id": "EVT-14",
+      "name": "The Claims Catalogue",
+      "era": "Era 6 - The Duplicate Ledger",
+      "status": "proposed",
+      "when": "From the week of the casserole dish (start of Act I) to Y-0; revealed in Act IV",
+      "where": "Room 6 sale register",
+      "summary": "The Administrator sells copied claims as lots under four trading names, so no buyer sees one seller; all remit to one account, Room 6, Foldwell.",
+      "truth": "Salvage Opportunities Bureau: C-07's salvage (to the lab and the Retreat sponsor), retired mascot heads, Madam Misdemeanor's repossession orders. Every salvage order executed on the premises also carries the Administrator's routine execution endorsement (the triplicate stamp), as any landlord's agent would stamp an outside party's repossession; it is the only Foldwell mark on salvage paper. Sunnyfold Rights & Licensing: Broski's fire permit and Glitterpunch's sparkle (to the sponsor), Pete's interview rights, Pollo's mask, Chivalry Licenses. Recoverable Assets Ltd. (a division): performers' hazard ratings (to Fairly Reasonable Mutual: Wynn's policy, Davey's spring lock, the Baron's bond), revoked ranks (the Belt Collector's offer). Placement Desk Nine: Knuckleton's brute contract (to an unspecified promoter), Steve's executive referral. Ronin's reroll contract was issued directly as 'the house'. All four names remit to account -0606, registered at Room 6, owned by Foldwell Shared Services; Administrator of record D. Clipwell. The Rebooter's transaction log sits in the front-desk drawer from Act II until the register is read into the Minutes against it (Act IV special event 'Recoverable Assets'); the Board then takes it into its own custody as an exhibit.",
+      "why": "Selling claims multiplies revenue and spreads blame across buyers who think they each found a different seller.",
+      "participants": [
+        "NPC-FRONT-OFFICE",
+        "DDB-BPR-CORE-005",
+        "NPC-LAB-ADMIN",
+        "NPC-OLD-PROMOTER",
+        "NPC-INSURANCE-ADJUSTER",
+        "DDB-CHR-CORE-034"
+      ],
+      "consequences": [
+        "Act IV's unification of villains.",
+        "The Night Receptionist turns witness.",
+        "The transaction log goes into the Board's custody in Act IV and becomes finale exhibit 5."
+      ],
+      "knownBy": [
+        "Foldwell",
+        "Through Act III: buyers each know only their own seller",
+        "From Act II: everyone knows the front office executes salvage orders as the lease's Administrator (it looks like landlord-agent paperwork, not selling)",
+        "From Act IV: the Board, the Collector, the Nerfhammer, Panda, the Night Receptionist, the Dojo"
+      ],
+      "setUpIn": [
+        "007-chapter-1 (two sellers)",
+        "019-chapter-1 (side)",
+        "033-chapter-2",
+        "041-chapter-1 (side)",
+        "013-chapter-1 (side)",
+        "028-chapter-2",
+        "036-chapter-3 (log: transfers to account -0606)",
+        "040-chapter-2 (the insurer later revealed as a Recoverable Assets buyer)",
+        "007-chapter-2 (the Administrator's execution stamp on a Bureau order)",
+        "Act II special event: Witness Line"
+      ],
+      "paidOffIn": [
+        "015-chapter-2 (first connection)",
+        "034-chapter-2 (full register, authenticated against the log)",
+        "032-chapter-1 (side)",
+        "011-chapter-1 (side)",
+        "011-chapter-2 (side)",
+        "035-chapter-3 (side)",
+        "EVT-28 ruling 5"
+      ],
+      "caseFileId": null,
+      "incidentId": null,
+      "sources": [
+        "redesign/reference-inputs/2026-12-05/personnel-v7/roster.json DDB-CHR-CORE-035 campaign 035-chapter-3 (sale register)",
+        "redesign/reference-inputs/2026-12-05/personnel-v7/roster.json DDB-CHR-CORE-034 biography.campaignArc",
+        "docs/universe/expansion.json existingBosses DDB-BPR-CORE-007 (motivation)",
+        "new (trading names, account, reveal order)"
+      ],
+      "revealOrder": "Acts I-III: each buyer cites a different-looking seller; the Rebooter's log shows only transfers to an unnamed account. What the player does know by Act II: the front office stamps and executes salvage orders brought by outside claim holders, as the lease's Administrator (007-chapter-2; Witness Line). Act IV: Panda ch2 connects one lot to the account; Belt Collector ch2 produces the register and matches it to the log. The turn is that the office stamping the orders was also selling the claims, under all four names.",
+      "presentation": "The trading names are props (round 7, CR-03): each letterhead is pinned to the Corkboard when it turns up (Steve's voucher, C-07's salvage order, Davey's and the Baron's insurance papers, Pete's script). Only three chapter reveals speak about them: 007-chapter-1 (first seller), 013-chapter-1 (side: 'same typeface') and 015-chapter-2 (Lot 14 pays into -0606). Chapters that touch a bought claim reveal something about the person instead. In Act IV (034-chapter-2) the four letterheads slide together on the Corkboard onto one account number. The narrator then rings the letterhead's number and gets Clipwell's recorded message, shown as a transcript (Recoverable Assets special event)."
+    },
+    {
+      "id": "EVT-15",
+      "name": "The Recruit Arrives",
+      "era": "Era 6 - The Duplicate Ledger",
+      "status": "approved (decision 158)",
+      "when": "Y-0, start of Story Mode",
+      "where": "Dojo training floor",
+      "summary": "The player's recruit passes the Dummy, Alice, Bob and Formless and is certified; in Story Mode they become field clerk to the Open Hearing.",
+      "truth": "The player's recruit passes the Dummy, Alice, Bob and Formless and is certified as a white belt; in Story Mode becomes the hearing's field clerk and the board peg. In Act I the ledger copies Steve's erroneous qualification onto the Recruit; in Steve ch3 the Recruit and Steve refuse their false black belts together, the first refusals on record. The Recruit's record (round 7, CR-05): the Recruit is the newest registration on the Dojo's books, so the ledger copies one line onto it each act, struck at that act's Interim Ruling: I, 'Instructor credential (black belt), issued in error' (033-chapter-3); II, 'Equipment: field clerk, one unit' (Davey's campaign); III, 'Compulsory interview: one hour, billable' (Pete's); IV, 'Lot 22: one white belt (revocable)' (015-chapter-2; returned at 034-chapter-3); V, 'Duplicate enrollment: Form A and Form B' (the Monk's); and from 038-chapter-3, 'Registered party, assignable under cl. 12', the record Clipwell contests at the finale. One key object per act is found by the Recruit's own hand: the receipt (006-chapter-3), the stamp under the decal (007-chapter-2), the press release (028-chapter-3), the orange lid (015-chapter-1), the sleeve in the photograph (003-chapter-3), the slip (017-chapter-3).",
+      "why": "The Recruit is the player's place in the story: a certified white belt who carries the docket, stands in every corner and is the peg on the board.",
+      "participants": [
+        "PLAYER-RECRUIT",
+        "training-dummy",
+        "training-alice",
+        "training-bob",
+        "training-formless",
+        "NPC-NIGHT-RECEPTIONIST"
+      ],
+      "consequences": [
+        "Story Mode begins."
+      ],
+      "knownBy": [
+        "public"
+      ],
+      "setUpIn": [
+        "001-chapter-3"
+      ],
+      "paidOffIn": [
+        "033-chapter-3",
+        "each Interim Ruling (one record line struck per act)",
+        "EVT-28 (Clipwell contests the Recruit's record; the Recruit fights for it as a white belt)"
+      ],
+      "caseFileId": null,
+      "incidentId": null,
+      "sources": [
+        "docs/owner-decisions.md row 158",
+        "content/fundamentals.json",
+        "new (field clerk role)"
+      ],
+      "presentation": "The Recruit's registration card is always one tap away in Story Mode and shows the current copied line."
+    },
+    {
+      "id": "EVT-16",
+      "name": "The Open Hearing Convenes",
+      "era": "Era 6 - The Duplicate Ledger",
+      "status": "proposed (unifies existing hearings and tribunals)",
+      "when": "End of Act I",
+      "where": "The Dojo",
+      "summary": "Coach Karen's petition makes the Licensing Board convene an Open Hearing at the Dojo; each disputed record is contested by a minuted demonstration bout; the Night Receptionist is acting recording secretary.",
+      "truth": "With the Department's postal queue holding more than two thousand disputed records, Karen petitions for an on-site hearing. The Licensing Board convenes the Open Hearing at the Dojo: rulings on the spot, precedents, document orders. The Department's recording secretary, who came ahead of the Board to book the hall, is held in an undated copied Tuesday (see subEntries), so the Board appoints the Night Receptionist acting recording secretary and enters the Act I bouts retroactively from her Night Book. The secretary is freed in Val ch1 and declines to take the job back. The clock is the license renewal; if the claims stand, Clause 12 reverts the Dojo's lease to Foldwell and assigns every registration on its books to Foldwell, to bill under Clause 9. The Board sits under the Dojo's license, so every Interim Ruling is made 'for the duration of these proceedings, while the Licensee holds its license' and lapses with it; the Renewal Hearing makes them permanent.",
+      "why": "It turns more than twenty scattered hearings into one proceeding with a deadline, gives the narrator her office, and explains why the Department's own secretary was not there to take it (the extra Tuesday).",
+      "participants": [
+        "DDB-CHR-CORE-005",
+        "NPC-NIGHT-RECEPTIONIST",
+        "PLAYER-RECRUIT",
+        "NEW-DEPT-RECORDING-SECRETARY (unnamed; new, no existing NPC ID)"
+      ],
+      "consequences": [
+        "Acts II-VI.",
+        "The Renewal Hearing (EVT-28).",
+        "Interim Rulings 1-5, provisional until EVT-28 makes them permanent."
+      ],
+      "knownBy": [
+        "public"
+      ],
+      "setUpIn": [
+        "001-chapter-2",
+        "001-chapter-3",
+        "005-chapter-1",
+        "005-chapter-3 (the secretary's undated hall-booking slip)"
+      ],
+      "paidOffIn": [
+        "005-chapter-3",
+        "039-chapter-1 (secretary freed)",
+        "EVT-28",
+        "039-chapter-1 (Val: the slip had no date, so she writes one in)"
+      ],
+      "caseFileId": null,
+      "incidentId": null,
+      "sources": [
+        "redesign/reference-inputs/2026-12-05/personnel-v7/roster.json DDB-CHR-CORE-005 campaign",
+        "new (single hearing, acting secretary)",
+        "new (the recording secretary and the extra Tuesday), round 6, R5-01"
+      ],
+      "subEntries": [
+        {
+          "name": "The recording secretary and the extra Tuesday",
+          "when": "Held from the end of Act I (a Tuesday, a few days before the Board's first sitting) until Val ch1 (Act III, also a Tuesday)",
+          "truth": "The recording secretary and the extra Tuesday (new connective lore, canon-log O-50). Two different papers came out of Val's booking ledger on the Incident night: (a) the extra Tuesday, an undated duplicate of that week's Tuesday page (its date line scorched off), which nobody booked and which Val could not cancel in the quiet months because nobody could say which week it belonged to; and (b) the triple-booked Saturday, three copies of one Saturday evening's reservation then most of a year away, later sold as the three Last Dance shows (EVT-20, Act III). Only (a) concerns the secretary. When and why she came: at the end of Act I, after Karen's petition is accepted and a few days before the Board's first sitting, the Department's recording secretary comes ahead of the Board, as procedure requires for an on-site sitting, to book the hall and take custody of the postal queue's records. On a Tuesday evening she fills in a Department hall-booking form at the narrator's desk: 'Hall. Tuesday, 7:00 p.m. First sitting. Timekeeper: premises bell.' Department forms put the date on the docket's cover sheet, so her slip has a day and a time and no date (she means the following Tuesday; the date is on the cover sheet in her bag). She signs it at ten to seven; the top slip goes into Val's ledger, the counterfoil into the Board's docket. What held her: a booking slip summons its signer to its booked time, because signing a booking is agreeing to attend it (BIBLE 6.1: her own signature). At seven that same evening the bell rang for the slip's written time with no hand on it and the slip called her to its booking. A real Tuesday has a date and her slip had none, so the only matching time in the building was the extra Tuesday: she stepped into the hall and into a day that exists only on paper. Like every copied page it carries the duplicated Closing Notice, 'Premises to be attended at all hours' (EVT-25), so her booking never ended. The narrator logged 'The hall is empty. Noted.'; the Board sat without her. Every other copied booking names a real date, so at worst it calls its signer to an evening they were already attending, or to two at once (020-chapter-1); hers was the only one with no date. Why Val's slip freed her (039-chapter-1): Lee brings two papers with one written time that ring his bell every Tuesday at seven, the ledger's slip and the Board's counterfoil (handed to him as the hearing's timekeeper). Val dates the counterfoil for that evening (an original part of the form the secretary signed) and cancels the extra Tuesday. At seven the bell rings with no hand on it; the only live booking under her signature is a dated one, in the real hall, that evening, and it calls her there. She walks in through the hall door with a notebook that reads, on every page, 'Seven p.m. Hall empty.' In Act III nobody can yet say why a timestamp should call anyone anywhere; On screen Val explains it in plain words in 039-chapter-1 ('No date. So I'm giving her one.'); the rule that a booking summons its signer is backstage canon and is never named (round 7, CR-02).",
+          "participants": [
+            "NEW-DEPT-RECORDING-SECRETARY (unnamed; new, no existing NPC ID)",
+            "NPC-NIGHT-RECEPTIONIST",
+            "DDB-CHR-CORE-039",
+            "DDB-CHR-CORE-020"
+          ],
+          "setUpIn": [
+            "005-chapter-3 (narratorLine: the undated slip and the empty hall)",
+            "005-chapter-3 (Karen's ending scene)"
+          ],
+          "paidOffIn": [
+            "039-chapter-1 (freed by a dated counterfoil)",
+            "020-chapter-1 (Lee recalls it)",
+            "EVT-28 (she receives the exhibits and signs as witness)"
+          ],
+          "sources": [
+            "redesign/reference-inputs/2026-12-05/personnel-v7/roster.json DDB-CHR-CORE-039 campaign 039-chapter-1 ('The Calendar That Ate Tuesday'; 'the extra Tuesday'; two bookings with identical time stamps)",
+            "new (the secretary's booking, the undated slip, the counterfoil), round 6, R5-01"
+          ]
+        }
+      ],
+      "presentation": "On screen: the Minutes are headed 'Recorded by: TEMP' from Act II; the secretary's slip had no date, so it found the one Tuesday with no date; Val writes a date in, the bell rings by itself, the secretary walks out and asks the narrator 'And you are?' ('Night desk.'). The extra Tuesday is only ever called 'the Tuesday with no date' on screen."
+    },
+    {
+      "id": "EVT-17",
+      "name": "The Price of Help",
+      "era": "Era 6 - The Duplicate Ledger",
+      "status": "proposed grouping of existing arcs",
+      "when": "Act I",
+      "where": "Kitchen, serving hatch, front desk",
+      "summary": "Rescues, meals, coupons, a false instructor credential and complaints are all billed under Clause 9 and the WX-19 section 4 precedent.",
+      "truth": "Parry's rescue invoices, Bento's 'paid buff' meals, Carl's coupons renewing every twelve minutes, Steve's executive-class credential and Karen's complaint fees are one clause wearing five hats.",
+      "why": "Act I's thread: kindness is being invoiced, and every fee quotes the same clause and the same ten-year-old report, which points the player at the Mustard Atrocity.",
+      "participants": [
+        "DDB-CHR-CORE-001",
+        "DDB-CHR-CORE-023",
+        "DDB-CHR-CORE-006",
+        "DDB-CHR-CORE-033",
+        "DDB-CHR-CORE-005",
+        "NPC-TEMP-AUDITOR"
+      ],
+      "consequences": [
+        "The Open Hearing (EVT-16)."
+      ],
+      "knownBy": [
+        "Act I cast"
+      ],
+      "setUpIn": [
+        "001-opening"
+      ],
+      "paidOffIn": [
+        "005-chapter-3",
+        "EVT-28"
+      ],
+      "caseFileId": null,
+      "incidentId": null,
+      "sources": [
+        "redesign/reference-inputs/2026-12-05/personnel-v7/roster.json biographies 001, 023, 006, 033, 005 campaignArc"
+      ]
+    },
+    {
+      "id": "EVT-18",
+      "name": "The Recall That Recalled a Person",
+      "era": "Era 6 - The Duplicate Ledger",
+      "status": "verified",
+      "when": "Act II",
+      "where": "Entrance, equipment cage, lab, terminal",
+      "summary": "Bobby, Davey, C-07 and the Rebooter are listed as billable parties and as rentable, salvageable, resettable assets at once.",
+      "truth": "Bobby, Davey, C-07 and the Rebooter are listed as registered parties and as assets. The Board's ruling, 'persons, not property', is built from Bobby, Davey, C-07, the Rebooter, Clip and the squirrels. Like every interim ruling it holds only while the license holds (EVT-16), so Clause 12 still threatens them until the finale makes it permanent. Madam Misdemeanor executes the salvage orders for her own reason: each order comes with a temporary trolley permit, and she wants the permanent license her trolley never had. Round 7: on the key path the ruling is built from Davey, C-07, the Rebooter and Clip; Bobby's and the squirrels' side testimonies go into its annex.",
+      "why": "Listing people as property is the ledger's cruellest mutation; 'persons, not property' is the Board's answer, and Clause 12 keeps it at risk until the Renewal.",
+      "participants": [
+        "DDB-CHR-CORE-031",
+        "DDB-CHR-CORE-040",
+        "DDB-CHR-CORE-007",
+        "DDB-CHR-CORE-036",
+        "DDB-CHR-CORE-026",
+        "DDB-CHR-CORE-037",
+        "DDB-CHR-CORE-005",
+        "DDB-CHR-CORE-030",
+        "DDB-BPR-CORE-007",
+        "NPC-LAB-ADMIN"
+      ],
+      "consequences": [
+        "Precedent used in the finale; the setup for Some Assembly Required."
+      ],
+      "knownBy": [
+        "Act II cast"
+      ],
+      "setUpIn": [
+        "005-chapter-1"
+      ],
+      "paidOffIn": [
+        "031-chapter-3 (side)",
+        "036-chapter-3",
+        "030-chapter-2",
+        "038-chapter-3 (why the ruling does not defeat Clause 12)",
+        "EVT-28 (made permanent)"
+      ],
+      "caseFileId": "case-equipment-tag",
+      "incidentId": "incident-equipment-tag",
+      "sources": [
+        "redesign/reference-inputs/2026-12-05/personnel-v7/roster.json world.incidents incident-equipment-tag",
+        "new (Misdemeanor link)",
+        "docs/universe/expansion.json existingBosses DDB-BPR-CORE-007 motivation ('make everyone pay for her own licensing loopholes')"
+      ]
+    },
+    {
+      "id": "EVT-19",
+      "name": "The Wellness Retreat That Failed Inspection",
+      "era": "Era 6 - The Duplicate Ledger",
+      "status": "verified; proposed link",
+      "when": "Act II",
+      "where": "The old hall",
+      "summary": "A sponsor's '20th Annual Family Wellness Retreat' bought copied claims and listed 'disposable participants'; the fighters refused it.",
+      "truth": "A sponsor sold a '20th Annual Family Wellness Retreat' on the name of an event that ended after the 19th. It bought Broski's fire permit from Sunnyfold Rights & Licensing and C-07's salvage claim from the Salvage Opportunities Bureau, and listed 'disposable participants', including the junior class. Its booking address forwards to Room 6 because the events desk rented it the Dojo's own hall and parking lot. The sponsor's brand stays unnamed. Sister Cinder objects for the Flaming Monks. No injuries confirmed; no unsafe junior sparring shown. Round 8 (FINAL-05): on the key path the Retreat closes in one line of Interim Ruling 2's Minutes (it offered no stop signal, failed inspection and its booking is cancelled). Round 7 (CR-19): Karatesaurus's side testimony is the Retreat's answer: the junior class the sponsor listed as 'disposable participants' puts on its own costume show on the lot the Retreat had booked.",
+      "why": "It shows outside buyers using copied claims to endanger people, including juniors, and the fighters refusing together; it also shows the events desk renting out the Dojo's own hall.",
+      "participants": [
+        "DDB-CHR-CORE-012",
+        "DDB-CHR-CORE-007",
+        "DDB-CHR-CORE-018",
+        "DDB-CHR-CORE-019",
+        "DDB-CHR-CORE-014",
+        "DDB-CHR-CORE-038",
+        "DDB-CHR-CORE-023",
+        "DDB-BPR-CORE-008"
+      ],
+      "consequences": [
+        "The Board's consent rule: every demonstration has a stop signal."
+      ],
+      "knownBy": [
+        "Act II cast"
+      ],
+      "setUpIn": [
+        "023-chapter-2 (side)",
+        "007-chapter-1"
+      ],
+      "paidOffIn": [
+        "Interim Ruling 2",
+        "012-chapter-3 (side)",
+        "019-chapter-3 (side)",
+        "018-chapter-3 (side)"
+      ],
+      "caseFileId": "case-controlled-burn",
+      "incidentId": "incident-controlled-burn",
+      "sources": [
+        "redesign/reference-inputs/2026-12-05/personnel-v7/roster.json world.incidents incident-controlled-burn",
+        "new (20th Retreat, Room 6 address)"
+      ]
+    },
+    {
+      "id": "EVT-20",
+      "name": "The Night of Three Sold-Out Shows",
+      "era": "Era 6 - The Duplicate Ledger",
+      "status": "verified",
+      "when": "Reservation copied on the Incident night (about Y-1) for a Saturday evening then most of a year away; copies sold once billing went live (Act I); the show night is that Saturday, in Act III",
+      "where": "Dojo hall and parking lot",
+      "summary": "The events desk sold the hall three times a night under the Last Dance name; deposits went to Room 6 and the cleaners were never paid.",
+      "truth": "During the Incident the copier turned Val's booking ledger into three conflicting reservations for one Saturday evening, then most of a year away (Baron's roster arc); the show night falls in Act III. This is not the extra Tuesday (EVT-16), a different copied page. The events desk sold each copy as an exclusive booking under the Last Dance name, kept the deposits and never paid the cleaners. Each sponsor's booking fee included a cleanup charge, which the events desk also kept, so from the crews' side the sponsors never paid (writer note: keeps Glitterpunch's highly classified record true; never stated in Story Mode). Glitterpunch's brightest show was one of the three. Captain Cone jams the parking lot.",
+      "why": "It shows the front office selling the same thing three times and keeping other people's money, deposits and cleanup wages alike, which is what ruling 5 undoes.",
+      "participants": [
+        "DDB-CHR-CORE-002",
+        "DDB-CHR-CORE-009",
+        "DDB-CHR-CORE-013",
+        "DDB-CHR-CORE-024",
+        "DDB-CHR-CORE-025",
+        "DDB-CHR-CORE-028",
+        "DDB-CHR-CORE-041",
+        "DDB-CHR-CORE-039",
+        "DDB-BPR-CORE-002"
+      ],
+      "consequences": [
+        "Evidence of deliberate overselling.",
+        "The unpaid cleanup invoices and the deposit ledger are found in Room 6 (017-chapter-3); under ruling 5 the crews are paid their back wages from the retained cleanup charges, the Administrator making up any shortfall, and the withheld deposits are refunded to the bookers (EVT-28). Glitterpunch pays her own new show's crew herself, in gold foil, in 013-chapter-3 (side)."
+      ],
+      "knownBy": [
+        "Act III cast"
+      ],
+      "setUpIn": [
+        "009-opening (side)"
+      ],
+      "paidOffIn": [
+        "009-chapter-3 (side)",
+        "002-chapter-3",
+        "013-chapter-3 (side)",
+        "017-chapter-3 (invoices found in Room 6)",
+        "Story Mode coda (back wages for the three shows' crews; deposits refunded to the bookers)"
+      ],
+      "caseFileId": "case-last-dance",
+      "incidentId": "incident-last-dance",
+      "sources": [
+        "redesign/reference-inputs/2026-12-05/personnel-v7/roster.json world.incidents incident-last-dance",
+        "redesign/reference-inputs/2026-12-05/personnel-v7/roster.json DDB-CHR-CORE-002 biography.campaignArc (Val's booking ledger, three reservations)"
+      ],
+      "presentation": "Staged as one night (round 7, CR-16): the 'Saturday' special event on the Baron's page before 002-chapter-3. All three shows arrive at once; Captain Cone jams the lot (Act III elite); the Baron's duet goes on; Val keeps the exits open; any Witness the player already has may step in (by then only Dan's side testimony can be finished; he holds the floor); at 2 a.m. the crew sweeps up and nobody pays them. On screen it is only ever 'Saturday'."
+    },
+    {
+      "id": "EVT-21",
+      "name": "The Disappearing Originals",
+      "era": "Era 6 - The Duplicate Ledger",
+      "status": "proposed",
+      "when": "Acts III to V",
+      "where": "Archive, front desk, stage, terminal",
+      "summary": "Because its own original burned, the front office depends entirely on copies; as the renewal nears it destroys originals, scripts the outcome and sabotages the Dojo's renewal application.",
+      "truth": "The front office believes the Rider's original burned in the copier (EVT-12), so every billed claim rests on copies; a ruling that originals outrank copies would end the ledger. The front office hires Miss Direction to make Boo-Fu's waiver vanish, orders Lin's restricted cabinet burned, issues Boo a final notice, commissions compulsory interviews whose script ends with a pre-written renewal-day press release, pushes the Rebooter's reset to wipe equipment-witnesses, and, as Administrator, rejects the Dojo's renewal application 999 times 'for creases' so the license lapses and Clause 12 triggers. After Room 6 is opened it confiscates the official Night Book as 'agency property'; the narrator's private Night Book, written out again by hand in her own notebook, survives and becomes exhibit 4. Round 7: on the key path the 999th rejection arrives after 010-chapter-3, and the narrator files the application with the Board herself (The Thousandth Filing); Crane's and Margo's side testimonies add the fold and the ruling that a crease does not void a document.",
+      "why": "Protect a ledger built on copies and reach Clause 12.",
+      "participants": [
+        "DDB-CHR-CORE-025",
+        "DDB-CHR-CORE-004",
+        "DDB-CHR-CORE-021",
+        "DDB-CHR-CORE-028",
+        "DDB-CHR-CORE-024",
+        "DDB-CHR-CORE-036",
+        "NPC-FRONT-OFFICE"
+      ],
+      "consequences": [
+        "The Board's evidence-tampering finding; Act V's originals ruling."
+      ],
+      "knownBy": [
+        "From Act III: the Board"
+      ],
+      "setUpIn": [
+        "036-chapter-1",
+        "024-chapter-2 (side)",
+        "028-chapter-3",
+        "025-chapter-1",
+        "025-chapter-2",
+        "Act VI special event: Agency Property"
+      ],
+      "paidOffIn": [
+        "025-chapter-3",
+        "021-chapter-1",
+        "004-chapter-3",
+        "027-chapter-1 (side)",
+        "027-chapter-2 (side)",
+        "027-chapter-3 (side)",
+        "022-chapter-3 (side)",
+        "010-chapter-3",
+        "038-chapter-3",
+        "EVT-28 (private Night Book admitted; tampering in ruling 5)"
+      ],
+      "caseFileId": null,
+      "incidentId": null,
+      "sources": [
+        "redesign/reference-inputs/2026-12-05/personnel-v7/roster.json DDB-CHR-CORE-025 biography.campaignArc",
+        "redesign/reference-inputs/2026-12-05/personnel-v7/roster.json DDB-CHR-CORE-021 biography.campaignArc",
+        "new (as one deliberate cover-up)"
+      ]
+    },
+    {
+      "id": "EVT-22",
+      "name": "The Auction of Unclaimed Rank",
+      "era": "Era 6 - The Duplicate Ledger",
+      "status": "verified",
+      "when": "Act IV",
+      "where": "Lost-property cabinet and catalogue",
+      "summary": "Revoked ranks became catalogue lots; the Collector, Panda, Kixalot, Pollo, the Nerfhammer, Ronin and Steve dispute it.",
+      "truth": "Rulings: owner before finder; only the ordinary approval process may alter a record. The mustard-stained belt in the Collector's armor is Gramma's. Round 7: 'owner before finder' is recorded when the Belt Collector returns the belts, the Recruit's among them (034-chapter-3); Kixalot (side) swears it into his oath; the approval rule is the Nerfhammer's side testimony, in the annex to Interim Ruling 4.",
+      "why": "Revoked ranks sold as lots prove the ledger can take what people earned; the rulings 'owner before finder' and 'only the ordinary approval process may alter a record' come from it.",
+      "participants": [
+        "DDB-CHR-CORE-034",
+        "DDB-CHR-CORE-015",
+        "DDB-CHR-CORE-032",
+        "DDB-CHR-CORE-011",
+        "DDB-CHR-CORE-035",
+        "DDB-CHR-CORE-029",
+        "DDB-CHR-CORE-033"
+      ],
+      "consequences": [
+        "Two finale rulings."
+      ],
+      "knownBy": [
+        "Act IV cast"
+      ],
+      "setUpIn": [
+        "015-chapter-2"
+      ],
+      "paidOffIn": [
+        "035-chapter-3 (side)",
+        "034-chapter-3"
+      ],
+      "caseFileId": "case-belt-auction",
+      "incidentId": "incident-belt-auction",
+      "sources": [
+        "redesign/reference-inputs/2026-12-05/personnel-v7/roster.json world.incidents incident-belt-auction",
+        "redesign/reference-inputs/2026-12-05/personnel-v7/roster.json authoredConversations rel-014-034-banter-01 (mustard belt)"
+      ]
+    },
+    {
+      "id": "EVT-23",
+      "name": "The File That Would Not Stay Filed",
+      "era": "Era 6 - The Duplicate Ledger",
+      "status": "verified",
+      "when": "Act V",
+      "where": "The archive",
+      "summary": "Originals against copies: Lin, Boo-Fu, the Monk, Ink Fist, Crane, Doodle, Margo and Clip.",
+      "truth": "Originals against copies: Lin, Boo-Fu, the Blurred Monk, Ink Fist, Crane, Doodle, Margo, Clip. Rulings: originals outrank copies; one name, one person; a signature proves presence, not consent; a document may change shape and stay valid (Crane, side; annex). Concrete finds: the lobby's Grand Reopening photograph (18:41: at the frame's edge, the adjuster's sleeve, half-filled clipboard, shadow and FRM badge; never his face); the impression of a service form on the back of Ducktape's counterpart; the scorched original front page of the Rider. How Doodle reaches the scorched page (round 7, CR-08): never through Room 6. When Room 6 was the Dojo's copy room, the copier delivered copies down a chute through the floor to a tray behind the front desk; the chute's bottom has been taped shut since the Administrator moved in (the tape held on the Incident night: the paper came down the stairs, not the chute), and its top opens into the copier's feed path. Doodle slips past the tape and climbs the chute into the jammed feed path. He sees no room, desk or slip, so nothing in Room 6 is found before Joe opens it.",
+      "why": "Every Act V ruling that wins the finale (originals outrank copies, one name one person, presence is not consent, a record may change shape) is won here, and the scorched Rider page is found.",
+      "participants": [
+        "DDB-CHR-CORE-021",
+        "DDB-CHR-CORE-004",
+        "DDB-CHR-CORE-003",
+        "DDB-CHR-CORE-016",
+        "DDB-CHR-CORE-027",
+        "DDB-CHR-CORE-010",
+        "DDB-CHR-CORE-022",
+        "DDB-CHR-CORE-026"
+      ],
+      "consequences": [
+        "The tools that clear Ducktape's slip."
+      ],
+      "knownBy": [
+        "Act V cast"
+      ],
+      "setUpIn": [
+        "003-chapter-2",
+        "003-chapter-3",
+        "010-chapter-3",
+        "016-chapter-3"
+      ],
+      "paidOffIn": [
+        "016-chapter-3",
+        "030-chapter-1",
+        "EVT-28"
+      ],
+      "caseFileId": "case-unattached-original",
+      "incidentId": "incident-unattached-original",
+      "sources": [
+        "redesign/reference-inputs/2026-12-05/personnel-v7/roster.json world.incidents incident-unattached-original"
+      ],
+      "presentation": "010-chapter-3 shows Doodle at the taped chute behind the front desk, then in the dark feed path; the room itself is never shown until 017-chapter-3."
+    },
+    {
+      "id": "EVT-24",
+      "name": "The Fourth Count That Wasn't",
+      "era": "Era 6 - The Duplicate Ledger",
+      "status": "verified; proposed resolution",
+      "when": "Acts II and V",
+      "where": "Squirrels' membership record",
+      "summary": "A smudged fourth count on the squirrels' record.",
+      "truth": "The copier counted the gi itself as a member: the old Dojo charged membership by uniform, so on paper the uniform was the member. No fourth squirrel exists or ever did.",
+      "why": "A gentle proof that the ledger counts paper, not people: the gi was the member, and nobody is missing.",
+      "participants": [
+        "DDB-CHR-CORE-037",
+        "DDB-CHR-CORE-031",
+        "DDB-CHR-CORE-038",
+        "DDB-CHR-CORE-039",
+        "DDB-CHR-CORE-022",
+        "DDB-CHR-CORE-005",
+        "DDB-CHR-CORE-015"
+      ],
+      "consequences": [
+        "Comic closure; 'one person, one record' precedent."
+      ],
+      "knownBy": [
+        "Act II/V cast"
+      ],
+      "setUpIn": [
+        "031-chapter-1 (side)",
+        "037-chapter-2 (side)"
+      ],
+      "paidOffIn": [
+        "037-chapter-3 (side)",
+        "038-chapter-3"
+      ],
+      "caseFileId": "case-membership-miscalc",
+      "incidentId": "incident-membership-miscalc",
+      "sources": [
+        "redesign/reference-inputs/2026-12-05/personnel-v7/roster.json world.incidents incident-membership-miscalc",
+        "redesign/reference-inputs/2026-12-05/personnel-v7/roster.json DDB-CHR-CORE-037 biography.origin and ending",
+        "new (resolution)"
+      ]
+    },
+    {
+      "id": "EVT-25",
+      "name": "The Shift That Never Ended",
+      "era": "Era 6 - The Duplicate Ledger",
+      "status": "verified",
+      "when": "Acts III and VI",
+      "where": "The building after hours",
+      "summary": "One cause: the duplicated Premises Closing Notice ('Premises to be attended at all hours') gives Joe a shift with no end. One release: Lee delivers the original Notice to the bell, and because originals now outrank copies its closing hour governs, so the building lawfully closes, which makes Val's booking and the closure order valid.",
+      "truth": "New connective lore (canon-log O-42): every Department license is issued with a Premises Closing Notice. The Dojo's original hangs framed beside the license certificate in the lobby; it states the closing hour (10:30 p.m.), names the Dojo bell as the premises' registered timekeeper (which is why the Exhibition's event permit listed the bell, EVT-08) and expires with the license at the renewal. A Department license runs five years: the Dojo's was first issued for the Grand Reopening (about Y-10) and renewed once, about Y-5, when the framed Notice was issued, four years before the Incident; Y-0 is the next renewal. Department procedure (backstage canon, never stated on screen): a Premises Closing Notice takes effect on presentation to the registered timekeeper; it governs from the moment it is presented and must be presented again after any superseding paper. A file copy sat in Room 6's premises file with the Rider's maintenance schedule clipped behind it. Cause (017-chapter-1): on the Incident night the copier ran that file copy and the schedule as one page; the duplicated notice reads 'Premises to be attended at all hours' and was copied onto Joe's registration, so his shift has no end (Lee's roster arc: 'the copier duplicates a closing notice'). It was also copied onto the booking slips, so every copied booking names the bell as timekeeper. Copied bookings pile turnaround on top. Copied inspection slips call up phantom messes for Kwon; Chief Inspector Buffer patrols them. The bell's rule (backstage canon; on screen only Lee's sentence in 020-chapter-1, 'The bell rings for whatever is written down'): paper that summons through the bell (a booking slip, copy or original, or any written time naming it, such as Lee's log) rings it by itself wherever it lies, which is why copied bookings ring it. A booking slip also summons its signer, because signing a booking is agreeing to attend it: that is why a timestamp called the Department's recording secretary into and out of the extra Tuesday (EVT-16 subEntries), and on screen Val says it in plain words (039-chapter-1); the rule is never named. A Closing Notice does not summon; it governs, and only from presentation. While a Notice governs, the timekeeper's ring at its hour closes the building; otherwise a ring is noise. Before the Incident the framed Notice, presented at the about-Y-5 renewal, governed, and Lee's 10:30 ring closed the building. On the Incident night the duplicate rode out on the copied booking slips, and the first to ring the bell presented it. Under the ordinary filing rule the later-dated paper governs, and the duplicate carries the Incident night's run date, so it superseded the original, which stood unpresented in its frame from then on. For a year Lee rang closing at 10:30 and nothing closed: the governing paper said 'at all hours', so there was no closing hour to ring. On the Monday of his campaign (020-chapter-1) two of Val's slips with one written time ring together, the second time he has seen that (the first was 039-chapter-1), and he sees the pattern: the bell rings for written times. He writes 10:30 in his own bell log; it rings, and still nothing closes, because his log is not a premises paper. Boo-Fu's precedent (Act V: an original outranks its copy) reverses the order, but a superseded Notice must be presented again before it governs. That original is the 'real closing notice' Lee wants to deliver before it expires. Reveal order: Act III shows symptoms only (039-chapter-1: a timestamp calls the recording secretary out of the extra Tuesday and the bell rings with no hand on it; 039-chapter-2: Joe has a schedule nobody wrote). Act VI, in play order: 020-chapter-1 ('The bell rings for whatever is written down'); 020-chapter-2 ('The copy says all hours. The one in the frame says ten-thirty. And the original wins now.'); 017-chapter-1 (the cause); 017-chapter-2 (the release). Release: on the night of 'The Last Bus' (017-chapter-2, Thursday; Lee worked it out on Wednesday in 020-chapter-2) Lee takes the original Notice out of its frame and holds it up to the bell, the presentation the procedure requires; it rings 10:30 off the original, true closing for the first time in a year. The building is lawfully closed, Val's booking for nobody holds and the Board's closure order follows (017-chapter-3). Play order (round 7, CR-11): Lee's campaign (#38) comes first and is chronological: ch1 Monday, ch2 Wednesday (he and Joe miss Wednesday's last bus; he works out the original-notice idea), ch3 Thursday afternoon (the 19:52 hypothesis); it ends at 10:25 that night with the frame in his hands. Joe's campaign (#39) follows: ch2 is Thursday's last bus, when the bell rings closing off the original. No bout is replayed.",
+      "why": "It is the one place the story explains how paper acts on the world (the bell's rule), and Lee's original Notice is what closes the building, frees Joe and opens Room 6.",
+      "participants": [
+        "DDB-CHR-CORE-008",
+        "DDB-CHR-CORE-017",
+        "DDB-CHR-CORE-020",
+        "DDB-CHR-CORE-039",
+        "DDB-CHR-CORE-015",
+        "DDB-CHR-CORE-037",
+        "DDB-BPR-CORE-004"
+      ],
+      "consequences": [
+        "The building can finally close (EVT-26)."
+      ],
+      "knownBy": [
+        "Act VI cast",
+        "Lee: that the bell rings for written times (from 020-chapter-1, recognizing what he saw in 039-chapter-1); why only the original works, in one line (020-chapter-2); the presentation procedure stays backstage"
+      ],
+      "setUpIn": [
+        "039-chapter-1",
+        "039-chapter-2",
+        "008-chapter-1 (side)",
+        "004-chapter-3 (Boo-Fu's precedent, Act V: an original outranks its copy)",
+        "039-chapter-1 (first time two slips with one time ring the bell; recalled in 020-chapter-1)"
+      ],
+      "paidOffIn": [
+        "017-chapter-1 (cause)",
+        "017-chapter-2 (Lee delivers the original Notice; the building closes)",
+        "020-chapter-1 (Lee notices written times ring the bell)",
+        "020-chapter-2 (the original-notice idea, in one line; why a timestamp called the recording secretary, from Lee's side)",
+        "017-chapter-3 (closure order; Joe clocks out)"
+      ],
+      "caseFileId": "case-night-shift",
+      "incidentId": "incident-night-shift",
+      "sources": [
+        "redesign/reference-inputs/2026-12-05/personnel-v7/roster.json world.incidents incident-night-shift",
+        "new (schedule source)",
+        "redesign/reference-inputs/2026-12-05/personnel-v7/roster.json DDB-CHR-CORE-020 biography.campaignArc ('the copier duplicates a closing notice'; 'deliver the original before it expires')",
+        "new (Premises Closing Notice; later-dated rule)",
+        "new (presentation procedure; five-year license term), round 5, R4-02"
+      ],
+      "presentation": "Three short lines carry it on screen (CR-02): Lee ch1, 'The bell rings for whatever is written down.'; Lee ch2, 'The copy upstairs says all hours. The one in the frame says ten-thirty. And since the ghost's hearing, the original wins.'; Joe ch2, the bell rings closing off the original. Presentation, the later-dated rule and the signature-summoning rule stay in the bible."
+    },
+    {
+      "id": "EVT-26",
+      "name": "The Opening of Room 6",
+      "era": "Era 6 - The Duplicate Ledger",
+      "status": "proposed",
+      "when": "Act VI (017-chapter-3)",
+      "where": "Room 6",
+      "summary": "Under a Board closure order, Joe uses his own Room 6 key; inside are the Foldwell desk, the taped copier, five years of deferrals, the Warranty Void and the slip with a ghost signature.",
+      "truth": "After Lee's true closing bell (EVT-25), Val's booking for nobody holds and the building is lawfully closed. The Board issues a closure order covering every space, leased space included; the Night Receptionist minutes it and hands it to Joe as permission. Joe uses the key he has carried for six years. Inside: the Foldwell desk, the copier with tape over its warning light, five years of deferral forms, the events desk's unpaid cleanup invoices for the three Last Dance shows, with the sponsors' cleanup charges marked 'retained', and its deposit ledger for the same shows, every booker's deposit marked 'withheld', the maintenance slip with an offset signature on 'Service deferral authorized by', and the Warranty Void, the service contractor's never-finished 'assembly required' robot, arriving for its first visit and fighting not to be scrapped with the copier for a defect it did not choose. The 'plumbing issue' was EVT-12. Round 7: the Recruit lifts the slip out of the in-tray (CR-05); as the door opens the narrator's Night Book entry for the Incident night is shown (CR-07). Nobody from the Dojo, and not Doodle, has been inside before (EVT-23).",
+      "why": "Room 6 holds the physical evidence of five years of deferrals, the slip with Ducktape's carbon, and the events desk's own records of withheld deposits and retained wages.",
+      "participants": [
+        "DDB-CHR-CORE-017",
+        "DDB-CHR-CORE-008",
+        "DDB-CHR-CORE-039",
+        "NPC-NIGHT-RECEPTIONIST",
+        "DDB-BPR-CORE-010",
+        "PLAYER-RECRUIT"
+      ],
+      "consequences": [
+        "Ducktape's campaign; the finale evidence.",
+        "The front office confiscates the official Night Book the next morning (EVT-21)."
+      ],
+      "knownBy": [
+        "Act VI cast"
+      ],
+      "setUpIn": [
+        "017 dialogue 'Room 6 has a key I refuse to use'",
+        "039-chapter-2",
+        "013-chapter-2 (side; the cleanup invoice's Room 6 address)",
+        "017-chapter-2"
+      ],
+      "paidOffIn": [
+        "030-chapter-1",
+        "030-chapter-2"
+      ],
+      "caseFileId": null,
+      "incidentId": null,
+      "sources": [
+        "redesign/reference-inputs/2026-12-05/personnel-v7/roster.json DDB-CHR-CORE-017 biography.origin (Room 6 plumbing issue) and dialogue[78]",
+        "redesign/reference-inputs/2026-12-05/personnel-v7/roster.json DDB-CHR-CORE-017 personalProfile classified (keys on the hook)",
+        "docs/universe/expansion.json existingBosses DDB-BPR-CORE-010 (identity, motivation)",
+        "new"
+      ],
+      "presentation": "The door opens; 'Entry. My fourth night.' plays; the room is shown; the Recruit picks up the slip with the ghost signature; the Warranty Void arrives (Act VI elite)."
+    },
+    {
+      "id": "EVT-27",
+      "name": "The Mustard Testimony",
+      "era": "Era 6 - The Duplicate Ledger",
+      "status": "proposed",
+      "when": "Act VI (Gramma's campaign)",
+      "where": "The Open Hearing, at Doodle's exhibit",
+      "summary": "Gramma tells the whole night; the insurer's original WX-19 proves the report pre-filled before the fight and ticked after it; her ten years of guilt were misplaced.",
+      "truth": "In ch1 Gramma confesses why (so Parry would win) and that she has believed for ten years her teaspoon caused the denial. In ch3, under Board order, Fairly Reasonable Mutual produces the original WX-19: RECEIVED 18:40 and incident time 19:52 written before anything happened; the exclusions a printed menu of about twenty, four ticked afterwards in a heavier hand; the cover sheet's 18:40 evidence line calling the food table an outside vendor. Bob's certificate (7:55), Kwon's 18:40 tag (side, corroborating), the Monk's 18:41 photograph and Lee's bell line up; Carl's receipt shows one guest's purchase, not an outside food vendor; the belt's 20:00 tag shows she continued. Sections 2, 4 and 7 are false. The claim would have been denied whatever was in the salad: her guilt was misplaced; the predatory insurer is the cause. Parry forgives her, not immediately and not quietly.",
+      "why": "It ends ten years of misplaced guilt and proves WX-19 was written before the fight, which is what sends the bill back to the insurer.",
+      "participants": [
+        "DDB-CHR-CORE-014",
+        "DDB-CHR-CORE-001",
+        "DDB-CHR-CORE-020",
+        "DDB-CHR-CORE-006",
+        "DDB-CHR-CORE-034",
+        "DDB-CHR-CORE-008",
+        "DDB-CHR-CORE-003",
+        "training-bob",
+        "DDB-CHR-CORE-018",
+        "DDB-CHR-CORE-010"
+      ],
+      "consequences": [
+        "Finale ruling 2.",
+        "The Board refers WX-19 to the Department as a bad-faith report; decided at the finale (EVT-28 ruling 6)."
+      ],
+      "knownBy": [
+        "The Board and public from here"
+      ],
+      "setUpIn": [
+        "014-chapter-1",
+        "020-chapter-3",
+        "Act VI special event: Bob's Certificate"
+      ],
+      "paidOffIn": [
+        "014-chapter-3",
+        "EVT-28 ruling 2",
+        "EVT-28 ruling 6"
+      ],
+      "caseFileId": null,
+      "incidentId": null,
+      "sources": [
+        "new"
+      ]
+    },
+    {
+      "id": "EVT-28",
+      "name": "The Renewal Hearing",
+      "era": "Era 7 - The Renewal",
+      "status": "proposed (Story Mode finale)",
+      "when": "Y-0, the Licensing Tournament",
+      "where": "The Department's public mat",
+      "summary": "Five exhibits, six rulings, one bout against Director Clipwell, a name signed in full with a borrowed pen, and a bill sent back to the insurer.",
+      "truth": "Entered: (1) the insurer's original WX-19; (2) what survives of the Roof Rider (scorched front page, Ducktape's counterpart signature page, Schedule A, Plan 2 with the carbon of Clause 12, Clip's copies of Clause 9); (3) the maintenance slip, entered with the other papers found in Room 6 (EVT-26), among them the events desk's file of unpaid cleanup invoices with the retained cleanup charges, and its deposit ledger of withheld deposits, for the three Last Dance shows; (4) the Night Book: the narrator's private book; (5) the Rebooter's transaction log, in the Board's custody since Act IV. Exhibit 4's admission: the front office produces the confiscated official book and objects that the diary is 'agency property' and that the private book is, in the witness's own words, 'a second copy', outranked by the original. Lin answers: a witness's own re-writing of her own diary is a fresh first-hand record, not a mechanical copy, and the memos inside it are the physical originals she moved there the night she started it. The private book is her own notebook, written in her own time, so the property objection fails; where Crane's side testimony is on the record, its Act V ruling (a record may change shape and stay valid) supports Lin. With the official book produced, both are before the Board and agree except where the official one lacks the memos. The Department's recording secretary (freed in 039-chapter-1) receives exhibit 4 and certifies its chain of custody: 'Received from the witness's own hand.' Rulings: (1) the carbon on the slip is presence, not consent; (2) Clause 9 skips the ordinary approval process and rests on a bad-faith recital; (3) originals outrank copies and one name is one person, so copied claims, duplicate registrations and claims bought from them are void; (4) gifts and voluntary service are not costs; (5) the front office knowingly sold copied claims (the Night Book proves knowledge, the log proves the sales), and on the Room 6 events-desk papers (exhibit 3) the Administrator is ordered to pay the cleanup charges it retained, collected for cleanup, to the three Last Dance shows' cleanup crews as back wages, making up any shortfall itself, and to refund the deposits it withheld to the bookers who paid them, since ruling 3 voids the triple-sold bookings (nobody wronged is paid with another wronged person's money); (6) WX-19 is struck and referred to the Department as a bad-faith report: as a Department-approved event insurer, Fairly Reasonable Mutual must reopen and pay the roof and wrist claims with ten years' interest or lose its approval; the roof money goes straight to the roofer; policies priced on bought hazard ratings (Wynn, Davey, the Baron) are void and premiums refunded; the Administrator refunds its share of ten years of service charge. Clipwell invokes the Demonstration Clause and is beaten by the Recruit and a chosen corner. The ledger closes, Clauses 9 and 12 are struck, the license is renewed, Interim Rulings 1-5 become permanent, the copier's retirement (030-chapter-3) is confirmed. Karen returns the narrator's second-best pen; Ida Holloway signs the Minutes with it, and the recording secretary signs beneath her as witness. Coda: the roof is repaired; Ducktape folds the tarp and keeps the tape on his gi; the insurer's cheque arrives signed with the adjuster's initials; Gramma spends her wrist claim on yarn; the three Last Dance shows' cleanup crews are paid their back wages under ruling 5, from the retained cleanup charges with the Administrator making up the rest, delivered by Kwon; the bookers' deposits come back the same week, and the Baron spends his 'royal dividend' settling Dan's outstanding drink tickets, in lemonade (Glitterpunch already paid her own new show's crew, in gold foil, in 013-chapter-3 (side); no second credit roll); Leasehold refuses to refund his fifteen per cent ('The lease is still mine').",
+      "why": "Bureaucracy is beaten by bureaucracy used honestly: every ruling is built from a campaign, every wronged party is repaid from the money taken from them, and the narrator signs her own name.",
+      "participants": [
+        "DDB-BPR-CORE-005",
+        "DDB-CHR-CORE-030",
+        "DDB-CHR-CORE-014",
+        "DDB-CHR-CORE-001",
+        "NPC-NIGHT-RECEPTIONIST",
+        "PLAYER-RECRUIT",
+        "all 41 fighters"
+      ],
+      "consequences": [
+        "EVT-29, EVT-30, sequel hooks EVT-31 to EVT-35.",
+        "WX-19 referred as a bad-faith report; Fairly Reasonable Mutual reopens and pays the Dojo's roof claim and Gramma's wrist claim, or loses its Department approval.",
+        "The roof is repaired for real (the first domino undone); the tarp comes down.",
+        "Hazard-rating policies bought from the catalogue (Wynn, Davey, the Baron) are void; premiums refunded.",
+        "The Administrator refunds its share of ten years of 'premises service charge'; Leasehold's fifteen per cent stays unpaid (Corporate Takeover hook, EVT-31).",
+        "Interim Rulings 1-5 become permanent precedent.",
+        "The three Last Dance shows' cleanup crews are paid their back wages under ruling 5 (the Room 6 events-desk file, exhibit 3)."
+      ],
+      "knownBy": [
+        "public"
+      ],
+      "setUpIn": [
+        "every campaign",
+        "036-chapter-3 (log)",
+        "029-chapter-3 (side; Night Book as evidence)",
+        "005-chapter-3 (Night Book enters the record; the pen)",
+        "014-chapter-3 (WX-19 referred)",
+        "Act VI special event: Agency Property (private Night Book)",
+        "039-chapter-1 (the recording secretary freed; finale cameo)",
+        "017-chapter-3 / EVT-26 (the events desk's file of retained cleanup charges, found in Room 6)"
+      ],
+      "paidOffIn": [
+        "Story Mode coda"
+      ],
+      "caseFileId": null,
+      "incidentId": null,
+      "sources": [
+        "new"
+      ],
+      "presentation": "Played, not read (round 7, CR-10). Clipwell makes five claims; the player presents an exhibit from the Corkboard for each (slip; Rider remains; transaction log; private Night Book, with Lin's 'A copier copies. A witness remembers.'; original WX-19); each right answer gets one sentence of ruling on screen. Then Clipwell contests the Recruit's own record ('Registered party, assignable under cl. 12') and the player fights for it. The six findings, with the money (back wages, refunds, interest, void policies, service-charge refund), are the Board's full ruling, an unlockable document. The coda on screen is four images (roofers; the tarp folded; Ida in the empty chair; mustard on the side); everything else is in the Night Book and post-credits."
+    },
+    {
+      "id": "EVT-29",
+      "name": "The Provisional Model Dojo",
+      "era": "Era 8 - Aftermath",
+      "status": "proposed",
+      "when": "Same Licensing Tournament",
+      "where": "Department mat",
+      "summary": "The Board names the Dojo Provisional Model Dojo; word gets around; the Legends start visiting.",
+      "truth": "At the same Licensing Tournament the Board names the Dojo Provisional Model Dojo: a school that certified a ghost, a paperclip, three squirrels and a kid in a dinosaur costume, and proved every one of them. This is why the Legends come (world-08). Approved world-08 text says 'a man in a dinosaur suit', which conflicts with roster canon that Karatesaurus is a child; Story Mode uses 'a kid in a dinosaur costume' and the change to world-08 is proposed as owner decision D-08 (approved text unchanged until then).",
+      "why": "It is why the Legends start visiting: a school that proved a ghost, a paperclip, three squirrels and a kid in a dinosaur costume is worth seeing.",
+      "participants": [
+        "DDB-CHR-CORE-030"
+      ],
+      "consequences": [
+        "Legends Invitational."
+      ],
+      "knownBy": [
+        "public"
+      ],
+      "setUpIn": [
+        "001-chapter-3 (renewal clock)"
+      ],
+      "paidOffIn": [
+        "Legends Invitational framing"
+      ],
+      "caseFileId": null,
+      "incidentId": null,
+      "sources": [
+        "content/world-story.json world-08",
+        "docs/universe/canon.json C-01 (Provisional Model Dojo)"
+      ]
+    },
+    {
+      "id": "EVT-30",
+      "name": "The Old Copier's Last Hum",
+      "era": "Era 8 - Aftermath",
+      "status": "proposed",
+      "when": "Post-credits",
+      "where": "The Scrap Pile",
+      "summary": "The retired Duplicator hums and prints one blank registration.",
+      "truth": "Hook for The Great Paper Collapse; meaning deliberately unresolved.",
+      "why": "A hook kept quiet on purpose: the copier's power did not end with its retirement.",
+      "participants": [],
+      "consequences": [
+        "EVT-35."
+      ],
+      "knownBy": [
+        "player only"
+      ],
+      "setUpIn": [
+        "030-chapter-3"
+      ],
+      "paidOffIn": [
+        "EVT-35 (future)"
+      ],
+      "caseFileId": null,
+      "incidentId": null,
+      "sources": [
+        "new"
+      ]
+    },
+    {
+      "id": "EVT-31",
+      "name": "The Corporate Takeover",
+      "era": "Future - major campaign",
+      "status": "approved direction (C-04); placement proposed",
+      "when": "",
+      "where": "",
+      "summary": "With Clauses 9 and 12 struck, Foldwell tries the straight route: buy the freehold from Leasehold and sell the Dojo back to its students as a subscription.",
+      "truth": "Story Mode deliberately leaves the Corporate Takeover its own premise (subscription martial arts), its acquisition letter and its closing vote. Antagonists: Clipwell (returning as acquisitions director), Leasehold, Misdemeanor, Chairman Foldwell. Hook: Chairman Foldwell reads the Minutes; Leasehold names a dragon's price, keeps his fifteen per cent of ten years of service charge, and says 'The lease is still mine.' The overlap with Story Mode (Clipwell, Leasehold as root landlord, Misdemeanor in Act IV) needs an owner decision (canon-log D-03).",
+      "why": "The sequel's straight-route threat: with the clauses struck, Foldwell tries to buy what it could not bill, using Leasehold's unrefunded fifteen per cent as its door.",
+      "participants": [
+        "DDB-BPR-CORE-005",
+        "DDB-BPR-CORE-006",
+        "DDB-BPR-CORE-007",
+        "DDB-BPR-CORE-003"
+      ],
+      "consequences": [],
+      "knownBy": [],
+      "setUpIn": [
+        "finale post-credits",
+        "038-chapter-3"
+      ],
+      "paidOffIn": [
+        "The Corporate Takeover campaign"
+      ],
+      "caseFileId": null,
+      "incidentId": null,
+      "sources": [
+        "docs/universe/source-briefing.txt section 11",
+        "docs/universe/expansion.json majorCampaigns corporate-takeover"
+      ]
+    },
+    {
+      "id": "EVT-32",
+      "name": "Some Assembly Required",
+      "era": "Future - major campaign",
+      "status": "approved direction; placement proposed",
+      "when": "",
+      "where": "",
+      "summary": "A manufacturer's recall for 'all registered equipment', built on the ruling that they are persons.",
+      "truth": "Snack-Fu 5000 and the Warranty Void; Bobby, C-07, Davey, Rebooter, Clip.",
+      "why": "The ruling that equipment-witnesses are persons invites a new kind of claim against them; a sequel hook.",
+      "participants": [
+        "DDB-BPR-CORE-009",
+        "DDB-BPR-CORE-010"
+      ],
+      "consequences": [],
+      "knownBy": [],
+      "setUpIn": [
+        "finale post-credits",
+        "031-chapter-3 (side)"
+      ],
+      "paidOffIn": [
+        "Some Assembly Required campaign"
+      ],
+      "caseFileId": null,
+      "incidentId": null,
+      "sources": [
+        "docs/universe/source-briefing.txt section 13"
+      ]
+    },
+    {
+      "id": "EVT-33",
+      "name": "The Tournament of Questionable Legitimacy",
+      "era": "Future - major campaign",
+      "status": "approved direction; placement proposed",
+      "when": "",
+      "where": "",
+      "summary": "The independent league and credential mills draw a rigged tournament's attention.",
+      "truth": "Set up by Pollo and Kixalot's league oath and the Collector's knowledge of closed academies.",
+      "why": "Credential mills and a rigged tournament test the Department's licensing after the Renewal; a sequel hook.",
+      "participants": [
+        "DDB-CHR-CORE-011",
+        "DDB-CHR-CORE-032",
+        "DDB-CHR-CORE-034"
+      ],
+      "consequences": [],
+      "knownBy": [],
+      "setUpIn": [
+        "011-chapter-3 (side)",
+        "032-chapter-3 (side)"
+      ],
+      "paidOffIn": [
+        "Tournament campaign"
+      ],
+      "caseFileId": null,
+      "incidentId": null,
+      "sources": [
+        "docs/universe/source-briefing.txt section 14"
+      ]
+    },
+    {
+      "id": "EVT-34",
+      "name": "The Forbidden Curriculum",
+      "era": "Future - major campaign",
+      "status": "approved direction; placement proposed",
+      "when": "",
+      "where": "",
+      "summary": "One manual is missing from Lin's restricted cabinet after the Act V re-cataloguing.",
+      "truth": "Sister Cinder and the monasteries; Broski; Lin; Ink Fist.",
+      "why": "Something left the restricted cabinet during the re-cataloguing; a sequel hook kept open.",
+      "participants": [
+        "DDB-CHR-CORE-021",
+        "DDB-CHR-CORE-012",
+        "DDB-BPR-CORE-008"
+      ],
+      "consequences": [],
+      "knownBy": [],
+      "setUpIn": [
+        "021-chapter-3"
+      ],
+      "paidOffIn": [
+        "Forbidden Curriculum campaign"
+      ],
+      "caseFileId": null,
+      "incidentId": null,
+      "sources": [
+        "docs/universe/source-briefing.txt section 12"
+      ]
+    },
+    {
+      "id": "EVT-35",
+      "name": "The Great Paper Collapse",
+      "era": "Future - major campaign",
+      "status": "approved direction; placement proposed",
+      "when": "",
+      "where": "",
+      "summary": "The Duplicator's last page, the Archive's memory and every preserved original.",
+      "truth": "A consequence of, not a replacement for, the Carbon Copy Incident.",
+      "why": "The largest future threat: the Duplicator's last page, the Archive's memory and every preserved original at once; a sequel hook.",
+      "participants": [
+        "DDB-BPR-CORE-001"
+      ],
+      "consequences": [],
+      "knownBy": [],
+      "setUpIn": [
+        "EVT-30"
+      ],
+      "paidOffIn": [
+        "Great Paper Collapse campaign"
+      ],
+      "caseFileId": null,
+      "incidentId": null,
+      "sources": [
+        "docs/universe/source-briefing.txt section 15"
+      ]
+    },
+    {
+      "id": "EVT-36",
+      "name": "The Card Crew",
+      "era": "Unplaced",
+      "status": "pending verification (C-14)",
+      "when": "",
+      "where": "",
+      "summary": "Existing campaign whose source has not been recovered.",
+      "truth": "Not invented, not placed, not retconned. Slot it into the timeline when the source is recovered.",
+      "why": "An existing campaign whose source has not been recovered (canon unresolved); listed so no story contradicts it.",
+      "participants": [],
+      "consequences": [],
+      "knownBy": [],
+      "setUpIn": [],
+      "paidOffIn": [],
+      "caseFileId": null,
+      "incidentId": null,
+      "sources": [
+        "docs/universe/canon.json C-14",
+        "docs/universe/expansion.json majorCampaigns card-crew"
+      ]
+    },
+    {
+      "id": "EVT-37",
+      "name": "Ducktape's Statement",
+      "era": "Era 6 - The Duplicate Ledger",
+      "status": "proposed (new in round 2)",
+      "when": "End of Act II (Clip ch3)",
+      "where": "The Open Hearing, Dojo hall",
+      "summary": "When the front office says the Rider's original is 'not in our possession', Ducktape stands up, confesses he signed a roof agreement unread, and hands the Board what his toolbox holds.",
+      "truth": "Denial, not ignorance. His papers carry no report number, clause number or company name, so 'WX-19 section 4' reads as the insurer's old business and the FOLDWELL logo as a stranger's name. One word matches: six years ago a Leasehold letter said 'per your Agreement, the Administrator will take up the leased space (Room 6)', and the Act I invoices recover costs 'in any amount the Administrator deems instructional'. At 001-chapter-2 (round 7; the same filing as 023-chapter-1, a side testimony), when the fee line is read at the front desk, he puts his mug down too carefully and tells Bento every office has an administrator; the narrator notes the mug and nothing else. At 005-chapter-2 every fee cites 'the Agreement, cl. 9', the letter's word; he goes quiet, asks the narrator what it is, and hopes it is a different agreement. At 007-chapter-2 the Administrator's stamp on a salvage order matches the stamp on his page, the only time he has seen it in ten years, and the denial ends. He spends five campaigns with his toolbox on his knees, ashamed, and aware that a signature page with no terms proves nothing alone. When the front office stamps 'The original is not in our possession' (believed true: it logged the original as burned; one scorched page is still wedged in the locked feed path), he understands his page is the only paper tying the Dojo to the Agreement, and says: 'I signed a roof agreement. Ten years ago. I didn't read it.' He gives the Board his counterpart signature page, Schedule A and the denial letter. The narrator reads Schedule A's grounds aloud (section 2 'store-bought goods', section 4, section 7). Gramma leaves early and forgets her knitting. The Board finds the Dojo signed something with the Administrator, but the terms are not established until the original front pages are found. From Act III Ducktape reads every invoice himself, then his own rent statements.",
+      "why": "He built a refuge for rejected fighters; once he knew, silence would have been complicity.",
+      "participants": [
+        "DDB-CHR-CORE-030",
+        "DDB-CHR-CORE-026",
+        "DDB-CHR-CORE-027",
+        "DDB-CHR-CORE-014",
+        "DDB-CHR-CORE-001",
+        "NPC-FRONT-OFFICE",
+        "NPC-NIGHT-RECEPTIONIST"
+      ],
+      "consequences": [
+        "'Who let them in?' is answered in Act II; the story's second half asks what he signed, who profits and how his name reached the slip.",
+        "Parry hears 'store-bought goods' and connects it to the jar.",
+        "The counterpart becomes a Board exhibit (Ink Fist ch3, Ducktape ch2, finale exhibit 2)."
+      ],
+      "knownBy": [
+        "From Act II: the Board and the whole Dojo"
+      ],
+      "setUpIn": [
+        "007-chapter-2",
+        "Bridges after campaigns 9 to 13",
+        "005-chapter-2 (he goes quiet at 'the Agreement')",
+        "Bridge after campaign 5",
+        "001-chapter-2 (the mug at 'the Administrator')",
+        "036-chapter-1 (the service log names the slip)"
+      ],
+      "paidOffIn": [
+        "016-chapter-3",
+        "010-chapter-3",
+        "030-chapter-2",
+        "EVT-28 ruling 1"
+      ],
+      "caseFileId": "case-carbon-copy",
+      "incidentId": "incident-carbon-copy",
+      "sources": [
+        "redesign/reference-inputs/2026-12-05/personnel-v7/roster.json DDB-CHR-CORE-030 personalProfile classified (contract in a toolbox)",
+        "redesign/reference-inputs/2026-12-05/personnel-v7/roster.json DDB-CHR-CORE-030 biography (refuge for rejected fighters)",
+        "new"
+      ],
+      "presentation": "Ends on the second question (CR-09), the narrator's bridge: 'Sensei signed it. He said so, standing, in front of everyone. He signed one thing. So whose signature is on the slip upstairs?' The player knows from 036-chapter-1 that a slip in Room 6 authorizes the deferrals 'per signature on file'."
+    }
+  ]
+}

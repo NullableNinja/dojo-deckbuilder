@@ -1,0 +1,366 @@
+[
+  {
+    "id": "act-v-inc-original-in-the-bin",
+    "title": "The Original in the Bin",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "act",
+      "invoices"
+    ],
+    "canonEvent": "EVT-21",
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "In the burn bin, under the destruction order: an original attendance slip. Its copy sits safe on the open shelf."
+      },
+      {
+        "delivery": "night_book",
+        "text": "The original outranks the copy. Somebody upstairs would rather it didn't."
+      }
+    ],
+    "options": [
+      {
+        "label": "Carry it to Librarian Lin",
+        "effects": [
+          {
+            "kind": "maxHp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Leave it to the bin",
+        "effects": []
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "requires": {
+      "chapterWon": "ch-021-1"
+    }
+  },
+  {
+    "id": "act-v-inc-two-fees-one-student",
+    "title": "Two Fees, One Student",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "act",
+      "invoices"
+    ],
+    "canonEvent": "EVT-23",
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "A class register lists one student twice, Form A and Form B, and bills both. The student is standing in front of you, once."
+      },
+      {
+        "delivery": "night_book",
+        "text": "One name, one person. The register has not caught up."
+      }
+    ],
+    "options": [
+      {
+        "label": "Strike the duplicate",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Pay both fees for now",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": -3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "requires": {
+      "chapterWon": "ch-003-2"
+    }
+  },
+  {
+    "id": "act-v-inc-sign-here",
+    "title": "Sign Here",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "act",
+      "invoices"
+    ],
+    "canonEvent": "EVT-23",
+    "delivery": "minutes",
+    "text": [
+      {
+        "delivery": "minutes",
+        "text": "A sign-in sheet on the reading room door: 'Sign to confirm attendance.' Under the line, the small print runs on to a second page."
+      },
+      {
+        "delivery": "night_book",
+        "text": "Ink Fist says a signature proves you were there. It does not prove what you agreed to. I would read the second page."
+      }
+    ],
+    "options": [
+      {
+        "label": "Read both pages first",
+        "effects": [
+          {
+            "kind": "maxHp",
+            "amount": 2
+          },
+          {
+            "kind": "move",
+            "steps": -1
+          }
+        ]
+      },
+      {
+        "label": "Sign it unread",
+        "effects": []
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "requires": {
+      "chapterWon": "ch-016-3"
+    }
+  },
+  {
+    "id": "act-v-enc-destruction-order",
+    "title": "Destruction Order",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "act",
+      "invoices"
+    ],
+    "canonEvent": "EVT-21",
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "Rescue a card from the burn bin."
+      }
+    ],
+    "options": [
+      {
+        "label": "Take a card",
+        "effects": [
+          {
+            "kind": "card.add",
+            "pool": "market",
+            "offer": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "act-v-enc-carbon-offset",
+    "title": "Carbon Offset",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "act",
+      "invoices"
+    ],
+    "canonEvent": "EVT-23",
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "Ink Fist's lesson: tell the copy from the original."
+      }
+    ],
+    "options": [
+      {
+        "label": "The one with the pressed stroke",
+        "effects": []
+      },
+      {
+        "label": "The one with the even line",
+        "effects": []
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "requires": {
+      "chapterWon": "ch-021-3"
+    }
+  },
+  {
+    "id": "act-v-enc-duplicate-you",
+    "title": "Duplicate You",
+    "rarity": "common",
+    "kind": "bout",
+    "tags": [
+      "act",
+      "invoices"
+    ],
+    "canonEvent": "EVT-23",
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "A Carbon of your own fighter claims to be the original."
+      },
+      {
+        "delivery": "receipt",
+        "text": "One name, one person."
+      }
+    ],
+    "options": [
+      {
+        "label": "Contest the invoice",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "act-v-enc-reading-room",
+    "title": "Reading Room",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "act",
+      "invoices"
+    ],
+    "canonEvent": "EVT-23",
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "Lin lends a technique for this page."
+      }
+    ],
+    "options": [
+      {
+        "label": "Take a card",
+        "effects": [
+          {
+            "kind": "card.add",
+            "pool": "market",
+            "offer": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "act-v-enc-toll-booth",
+    "title": "Toll Booth",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "act",
+      "invoices"
+    ],
+    "canonEvent": "EVT-13",
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "The side door charges."
+      }
+    ],
+    "options": [
+      {
+        "label": "Take Tia's third gate",
+        "effects": [
+          {
+            "kind": "move",
+            "steps": -1
+          }
+        ]
+      },
+      {
+        "label": "Pay",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": -3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "act-v-enc-margin-doodle",
+    "title": "Margin Doodle",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "act",
+      "invoices"
+    ],
+    "canonEvent": "EVT-12",
+    "delivery": "overheard",
+    "text": [
+      {
+        "delivery": "overheard",
+        "text": "A crayon doodle in the Night Book's margin waves at you."
+      },
+      {
+        "delivery": "night_book",
+        "text": "I don't know how that got there."
+      }
+    ],
+    "options": [
+      {
+        "label": "Take a note",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 2
+          },
+          {
+            "kind": "board.reveal",
+            "ahead": 6
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  }
+]

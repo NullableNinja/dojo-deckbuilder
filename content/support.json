@@ -1,0 +1,4 @@
+{
+  "$comment": "Where players can support the game (app/platform/support.ts). Only a https://buymeacoffee.com/<handle> (or www.) page is used; while this is empty or anything else, every support link stays hidden. Plain links only: no widget, script or tracking.",
+  "buyMeACoffeeUrl": "https://buymeacoffee.com/nullableninja"
+}

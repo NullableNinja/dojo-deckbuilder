@@ -1,0 +1,123 @@
+[
+ {
+  "catalogId": "DDB-CHR-CORE-002",
+  "name": "Baron von Backflip",
+  "stats": {
+   "ATK": 2,
+   "DEF": 3,
+   "Speed": 4
+  },
+  "n": 56,
+  "winRate": 0.23214285714285715
+ },
+ {
+  "catalogId": "DDB-CHR-CORE-006",
+  "name": "Coupon Carl, Black Belt in Fine Print",
+  "stats": {
+   "ATK": "2",
+   "DEF": "3",
+   "Speed": "4"
+  },
+  "n": 56,
+  "winRate": 0.375
+ },
+ {
+  "catalogId": "DDB-CHR-CORE-009",
+  "name": "Disco Dojo Dan",
+  "stats": {
+   "ATK": 3,
+   "DEF": 2,
+   "Speed": 4
+  },
+  "n": 56,
+  "winRate": 0.25
+ },
+ {
+  "catalogId": "DDB-CHR-CORE-011",
+  "name": "El Pollo Rojo",
+  "stats": {
+   "ATK": "2",
+   "DEF": "3",
+   "Speed": "4"
+  },
+  "n": 56,
+  "winRate": 0.23214285714285715
+ },
+ {
+  "catalogId": "DDB-CHR-CORE-013",
+  "name": "Glitterpunch",
+  "stats": {
+   "ATK": 3,
+   "DEF": 2,
+   "Speed": 4
+  },
+  "n": 56,
+  "winRate": 0.35714285714285715
+ },
+ {
+  "catalogId": "DDB-CHR-CORE-023",
+  "name": "Master Bento Blitz",
+  "stats": {
+   "ATK": "3",
+   "DEF": "2",
+   "Speed": "4"
+  },
+  "n": 56,
+  "winRate": 0.2857142857142857
+ },
+ {
+  "catalogId": "DDB-CHR-CORE-027",
+  "name": "Paper Crane",
+  "stats": {
+   "ATK": 2,
+   "DEF": 3,
+   "Speed": 4
+  },
+  "n": 56,
+  "winRate": 0.21428571428571427
+ },
+ {
+  "catalogId": "DDB-CHR-CORE-032",
+  "name": "Sir Kixalot",
+  "stats": {
+   "ATK": "3",
+   "DEF": "2",
+   "Speed": "4"
+  },
+  "n": 56,
+  "winRate": 0.23214285714285715
+ },
+ {
+  "catalogId": "DDB-CHR-CORE-037",
+  "name": "Three Squirrels in One Gi",
+  "stats": {
+   "ATK": "3",
+   "DEF": "2",
+   "Speed": "4"
+  },
+  "n": 56,
+  "winRate": 0.26785714285714285
+ },
+ {
+  "catalogId": "DDB-CHR-CORE-038",
+  "name": "Tia Three Gates",
+  "stats": {
+   "ATK": "2",
+   "DEF": "3",
+   "Speed": "4"
+  },
+  "n": 56,
+  "winRate": 0.30357142857142855
+ },
+ {
+  "catalogId": "DDB-CHR-CORE-041",
+  "name": "Whirlwind Wynn",
+  "stats": {
+   "ATK": "3",
+   "DEF": "2",
+   "Speed": "4"
+  },
+  "n": 56,
+  "winRate": 0.30357142857142855
+ }
+]

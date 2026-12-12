@@ -1,0 +1,127 @@
+{
+ "printing": "first",
+ "seeds": 400,
+ "opponentSpeed": 3,
+ "out": {
+  "on-1": {
+   "tempo": true,
+   "speed": 1,
+   "n": 400,
+   "winRate": 0.1725,
+   "se": 0.018890721929031722,
+   "rounds": 6.6875,
+   "tempoSpendsSeat": 0.1475,
+   "tempoSpendsOpp": 6.1375
+  },
+  "on-2": {
+   "tempo": true,
+   "speed": 2,
+   "n": 400,
+   "winRate": 0.225,
+   "se": 0.02087911636061258,
+   "rounds": 6.7875,
+   "tempoSpendsSeat": 1.115,
+   "tempoSpendsOpp": 5.845
+  },
+  "on-3": {
+   "tempo": true,
+   "speed": 3,
+   "n": 400,
+   "winRate": 0.5475,
+   "se": 0.02488693181169587,
+   "rounds": 6.7025,
+   "tempoSpendsSeat": 2.56,
+   "tempoSpendsOpp": 2.3325
+  },
+  "on-4": {
+   "tempo": true,
+   "speed": 4,
+   "n": 400,
+   "winRate": 0.7625,
+   "se": 0.021277555663186502,
+   "rounds": 6.54,
+   "tempoSpendsSeat": 5.5175,
+   "tempoSpendsOpp": 1.0775
+  },
+  "on-5": {
+   "tempo": true,
+   "speed": 5,
+   "n": 400,
+   "winRate": 0.8475,
+   "se": 0.01797524339195439,
+   "rounds": 6.79,
+   "tempoSpendsSeat": 6.195,
+   "tempoSpendsOpp": 0.1975
+  },
+  "on-6": {
+   "tempo": true,
+   "speed": 6,
+   "n": 400,
+   "winRate": 0.86,
+   "se": 0.01734935157289747,
+   "rounds": 6.77,
+   "tempoSpendsSeat": 6.3525,
+   "tempoSpendsOpp": 0.04
+  },
+  "off-1": {
+   "tempo": false,
+   "speed": 1,
+   "n": 400,
+   "winRate": 0.305,
+   "se": 0.023020371413163602,
+   "rounds": 7.3075,
+   "tempoSpendsSeat": 0,
+   "tempoSpendsOpp": 0
+  },
+  "off-2": {
+   "tempo": false,
+   "speed": 2,
+   "n": 399,
+   "winRate": 0.2982456140350877,
+   "se": 0.022903041121023236,
+   "rounds": 7.4110275689223055,
+   "tempoSpendsSeat": 0,
+   "tempoSpendsOpp": 0
+  },
+  "off-3": {
+   "tempo": false,
+   "speed": 3,
+   "n": 400,
+   "winRate": 0.545,
+   "se": 0.024898544134145675,
+   "rounds": 7.0925,
+   "tempoSpendsSeat": 0,
+   "tempoSpendsOpp": 0
+  },
+  "off-4": {
+   "tempo": false,
+   "speed": 4,
+   "n": 400,
+   "winRate": 0.67,
+   "se": 0.023510635891017494,
+   "rounds": 7.3225,
+   "tempoSpendsSeat": 0,
+   "tempoSpendsOpp": 0
+  },
+  "off-5": {
+   "tempo": false,
+   "speed": 5,
+   "n": 400,
+   "winRate": 0.7175,
+   "se": 0.02251076131542423,
+   "rounds": 7.355,
+   "tempoSpendsSeat": 0,
+   "tempoSpendsOpp": 0
+  },
+  "off-6": {
+   "tempo": false,
+   "speed": 6,
+   "n": 400,
+   "winRate": 0.7225,
+   "se": 0.02238826422481207,
+   "rounds": 7.3975,
+   "tempoSpendsSeat": 0,
+   "tempoSpendsOpp": 0
+  }
+ }
+}

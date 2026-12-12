@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "fighterId": "DDB-CHR-CORE-032",
+  "opening": [
+    { "kind": "narration", "delivery": "night_book", "text": "Entry. Thursday. An invoice came for Sir Kixalot, addressed to a kingdom that does not exist: 'Chivalry License, annual. Fee per person defended.' He read it twice and put his helmet on. Noted." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-032", "sourceDialogueId": "DDB-CHR-CORE-032-v3-090", "text": "The crown has been invoiced. I hereby challenge the office to a duel of questionable jurisdiction." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-032", "text": "A fee for each person defended! Last month I defended a cat from a sprinkler. Do I owe for the cat? Do I owe for the sprinkler?" },
+    { "kind": "action", "text": "He takes a certificate of knighthood from his helmet and holds it up to the light, as evidence." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-032", "text": "A knight earns his honor by deeds, not by paper. It says so right here, on this paper. A man knighted me with a bread knife and I had it laminated." }
+  ],
+  "chapters": {
+    "032-chapter-1": {
+      "scene": "El Pollo Rojo's old employer claims his mask. Sir Kixalot offers to witness Pollo's own claim with full ceremony: a cushion, a proclamation and a fanfare he hums himself. Which of the two of them is actually keeping a vow?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Eleven a.m. The practice hall. Sir Kixalot places a red cushion in the centre of the mat, then a proclamation, then a second, larger cushion." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-011", "text": "My mask is not a corporate lease! Bawk. That was a declaration, not an endorsement." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-032", "sourceDialogueId": "DDB-CHR-CORE-032-v3-091", "text": "Then fight beneath thy chosen crest in a ceremonial bout. I shall witness the warrior, not the employer's logo." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-011", "text": "Gladly, knight. Skip the second cushion. If the company asks for my face back, tell it I am out of stock." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-032", "sourceDialogueId": "DDB-CHR-CORE-032-v3-094", "text": "Let the mask stand as proof of thy own promise." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-011", "text": "Nobody licensed it, amigo. I put it on and I keep my word inside it. That is the whole ceremony." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-032", "text": "No cushion? No fanfare? By the boot. I have been polishing the cushion and forgetting the man sitting on it." },
+        { "kind": "narration", "delivery": "minutes", "text": "Sir Kixalot's chivalry invoice is examined: a fee for each person defended. Its letterhead, Sunnyfold Rights & Licensing, goes on the Corkboard beside the others." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-032", "text": "A fee to defend someone turns kindness into a purchase. I shall not pay it. Nor shall I charge it. That second part is new." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-032", "sourceDialogueId": "DDB-CHR-CORE-032-v3-097", "text": "Thou hast bested me. I still swear to uphold thy right." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-011", "text": "I keep my mask, you keep your helmet. We fight again with dignity." }
+      ]
+    },
+    "032-chapter-2": {
+      "scene": "Honorable Trash Panda brings named belts and a cracked mug to the loading dock, then points at Kixalot's breastplate: a purple belt with someone else's name sewn underneath. A ceremonial challenge will settle the knights' salvage code. What does a knight owe a belt that is not his?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Nine a.m. The loading dock. Honorable Trash Panda lays three named belts and a cracked mug before Sir Kixalot like relics. Then it points at his breastplate. A small purple belt is tucked behind it." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-015", "text": "That purple belt has a name sewn underneath, my liege. It is not thy name. What would thy code say of such treasure?" },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-032", "text": "I took it into royal protection when the register tagged it! It was alone on a peg. It looked cold." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-015", "text": "I know that feeling, sire. It is not a feeling to be trusted." },
+        { "kind": "action", "text": "Kixalot looks at the belt, then at the mug, then at the ceiling, which offers no guidance." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-032", "sourceDialogueId": "DDB-CHR-CORE-032-v3-092", "text": "The owner has a claim greater than the finder. Come, a ceremonial challenge to establish our salvage code." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-015", "text": "An honorable trial. The treasures remain safe with their names attached, whichever of us prevails." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-032", "sourceDialogueId": "DDB-CHR-CORE-032-v3-095", "text": "Honor upheld. No taking the innocent's things." },
+        { "kind": "narration", "delivery": "minutes", "text": "The Board recorded the rule at the Belt Collector's hearing: owner before finder. Sir Kixalot asks for a copy and writes it into his own code, in ink, under the crown." },
+        { "kind": "action", "text": "He takes the purple belt out of his armor and carries it to the name sewn inside: a junior student in the changing room. He bows. The student does not know why. He bows anyway." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-032", "text": "Once I took a medal back from a child who had only picked it up. I have looked for that child for years. Today I begin doing it the other way round." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-015", "text": "You have judged fairly, armored friend. Let us return the named treasures." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-032", "text": "I accept the little paws' judgment. Return the belt." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-015", "text": "The question remains honorable. We may settle it without raiding each other's pockets." }
+      ]
+    },
+    "032-chapter-3": {
+      "scene": "Kixalot has torn up the chivalry license and written a two-line oath instead: to defend whoever needs it, for nothing, with no renewal clause. He asks El Pollo Rojo to witness it the only way that counts at the Dojo, in a bout. Where do you file an oath like that?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Four p.m. The Open Hearing. Sir Kixalot reads an oath into the record. It is two lines long. He has removed eleven lines of proclamation, under protest." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-032", "text": "I swear to defend whoever needs defending, for no fee, for as long as I am able. There is no renewal clause. I checked twice." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-011", "text": "A short oath! From you! Amigo, are you feeling well?" },
+        { "kind": "action", "text": "Kixalot removes the second cushion from the mat himself." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-032", "text": "Witness it in a joust, Sir Rojo. No crown shall own the victor, and no fee shall follow the oath. Only my boot, at speed." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-011", "text": "Deal. The winner picks the entrance music, but nobody is licensing my cluck." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-032", "sourceDialogueId": "DDB-CHR-CORE-032-v3-096", "text": "Arise, independent champion. The crown shall charge thee nothing." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-011", "text": "Witnessed! A promise, given free. Bawk. That is the sound of a fee with nowhere to go." },
+        { "kind": "narration", "delivery": "minutes", "text": "The invoice charges a cost for each person defended. The oath is service given freely. Voluntary service is not a cost." },
+        { "kind": "narration", "delivery": "minutes", "text": "The Board cannot find a heading for the oath. The acting recording secretary files it in the annex to the Board's ruling, under 'voluntary service is not a cost'." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-032", "text": "I would appoint thee Royal Minister of Poultry, but the title implies an ownership interest. Let us simply be friends." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-032", "sourceDialogueId": "DDB-CHR-CORE-032-v3-099", "text": "Thou hast the final bow. The oath is ours regardless." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-011", "text": "The oath stands, amigo, win or lose. Another bout, just for fun." }
+      ]
+    }
+  },
+  "ending": [
+    { "kind": "action", "text": "Kixalot puts the grease-stained paper crown into a keepsake box. He still salutes it before practice." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-032", "text": "The crown came with fries. The oath came with nothing. I prefer the oath. Do not tell the crown." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-032", "sourceDialogueId": "DDB-CHR-CORE-032-v3-100", "text": "The oath stands without a license. The paper crown remains gloriously greasy." },
+    { "kind": "narration", "delivery": "night_book", "text": "Entry. This evening Sir Kixalot defended a trolley of returned belts from a light drizzle, for no fee. Quiet night." }
+  ],
+  "postCredits": [
+    { "kind": "narration", "delivery": "narrator_caption", "text": "The Order receives an invitation to a banquet. It is a parking validation stub. He declares the realm fed." }
+  ],
+  "storyMode": {
+    "tease": "A knight has been invoiced for kindness.",
+    "bridge": "Sir Kixalot swore an oath with no renewal clause. The Board did not know where to file it, so I did."
+  }
+}

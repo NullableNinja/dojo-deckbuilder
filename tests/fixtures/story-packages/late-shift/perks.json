@@ -1,0 +1,68 @@
+[
+  {
+    "id": "ns-grit",
+    "name": "Grit",
+    "text": "+2 max HP.",
+    "rarity": "common",
+    "effects": [
+      {
+        "kind": "maxHp",
+        "amount": 2
+      }
+    ]
+  },
+  {
+    "id": "ns-focus",
+    "name": "Night Eyes",
+    "text": "+1 Focus in every bout.",
+    "rarity": "common",
+    "effects": [
+      {
+        "kind": "modifier",
+        "stat": "boutFocus",
+        "amount": 1
+      }
+    ]
+  },
+  {
+    "id": "ns-trim",
+    "name": "Travel Light",
+    "text": "Remove a card.",
+    "rarity": "common",
+    "effects": [
+      {
+        "kind": "card.remove"
+      }
+    ]
+  },
+  {
+    "id": "ns-nudge",
+    "name": "Sure Feet",
+    "text": "A nudge token.",
+    "rarity": "uncommon",
+    "board": true,
+    "effects": [
+      {
+        "kind": "token.add",
+        "token": "nudge"
+      }
+    ]
+  },
+  {
+    "id": "ns-grit-2",
+    "name": "Grit II",
+    "text": "Upgrade: +3 more max HP.",
+    "rarity": "uncommon",
+    "unlock": {
+      "perks": [
+        "ns-grit"
+      ]
+    },
+    "effects": [
+      {
+        "kind": "maxHp",
+        "amount": 3
+      }
+    ]
+  }
+]

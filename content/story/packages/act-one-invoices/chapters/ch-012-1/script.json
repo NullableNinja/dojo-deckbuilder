@@ -1,0 +1,270 @@
+{
+  "scenes": {
+    "ch-012-1.open": {
+      "backdrop": "bamboo-partition-design-studio",
+      "legacyIds": [
+        "012-chapter-1:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-012",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-007",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entry. Monday. Eight a. m. Another letter from Mr. Broski's sponsor, on fireproof paper. This one has an offer in it.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "He held it very carefully, which is how I knew it mattered to him.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b3",
+          "kind": "action",
+          "text": "The letter: 'HEADLINER WANTED. The 20th Annual Family Wellness Retreat seeks a monk who is actually on fire. Bonus for maximum heat.'"
+        },
+        {
+          "id": "b4",
+          "kind": "action",
+          "text": "Enclosed: a fire permit for Broski, copied, granting unlimited combustion. He did not apply for one."
+        },
+        {
+          "id": "b5",
+          "kind": "line",
+          "text": "Bro. Somebody wants the fire. Not 'despite'. Not 'please stand by the extinguisher'. For. They want me for the fire.",
+          "speaker": "DDB-CHR-CORE-012"
+        },
+        {
+          "id": "b6",
+          "kind": "line",
+          "text": "Bro, I got a sponsorship! Wait. The contract says 'disposable participants.' That's messed up.",
+          "speaker": "DDB-CHR-CORE-012"
+        },
+        {
+          "id": "b7",
+          "kind": "line",
+          "text": "Okay, but maybe that's just their word for volunteers? Big energy, big show, bigger fire. That's, like, the whole point of me. Right?",
+          "speaker": "DDB-CHR-CORE-012"
+        },
+        {
+          "id": "b8",
+          "kind": "caption",
+          "text": "He read page two again. He did not put the letter down. Noted.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b9",
+          "kind": "caption",
+          "text": "Eleven a. m. The sponsor's schedule calls for a heat trial on C-07: maximum flame, live audience.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b10",
+          "kind": "caption",
+          "text": "C-07 places a stop card in full view of the sponsor's empty chair.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b11",
+          "kind": "line",
+          "text": "I have a visible stop card and a sponsor who wants maximum heat. That combination worries me.",
+          "speaker": "DDB-CHR-CORE-007"
+        }
+      ]
+    },
+    "ch-012-1.mid": {
+      "backdrop": "bamboo-partition-design-studio",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-012",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-007",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Bro, they want the big flame. The crowd wants the big flame. I want... okay. I want the big flame. But I said I'd ask you first. So. Asking.",
+          "speaker": "DDB-CHR-CORE-012"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "You set me on fire once for a sponsor. The data were spectacular. I was not consulted.",
+          "speaker": "DDB-CHR-CORE-007"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "You still carry a corner of my decal, slightly toasted.",
+          "speaker": "DDB-CHR-CORE-007"
+        }
+      ]
+    },
+    "ch-012-1.pre-boss": {
+      "backdrop": "bamboo-partition-design-studio",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-012",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-007",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "action",
+          "text": "Broski takes the singed corner of C-07's old target decal out of his pocket and looks at it for a long moment."
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "His hair burns a little lower."
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "So I am asking first, too. A normal spar. No accelerants, no surprise combustion. If I give the stop signal, the experiment ends.",
+          "speaker": "DDB-CHR-CORE-007"
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "Normal spar, buddy. You set the heat limit. If you call stop, we stop.",
+          "speaker": "DDB-CHR-CORE-012"
+        }
+      ]
+    },
+    "ch-012-1.vs": {
+      "backdrop": "bamboo-partition-design-studio",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-012",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-007",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Acceptable. I would like the warranty to remain a document. Entering the heat limit now: warm, not interesting.",
+          "speaker": "DDB-CHR-CORE-007"
+        }
+      ]
+    },
+    "ch-012-1.won": {
+      "backdrop": "bamboo-partition-design-studio",
+      "legacyIds": [
+        "012-chapter-1:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-012",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-007",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Your joints, your rules. I can learn that.",
+          "speaker": "DDB-CHR-CORE-012"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "Custodian Kwon checks the Retreat's license for his fire-safety notebook.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b3",
+          "kind": "caption",
+          "text": "The Department's register lists the Family Wellness Exhibition nineteen times, and no twentieth. The Retreat holds no license.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "The nineteenth was the last. Because of what happened that night. Mustard on my floor. Unlicensed. Logged in red.",
+          "speaker": "DDB-CHR-CORE-008"
+        },
+        {
+          "id": "b5",
+          "kind": "caption",
+          "text": "Objection, filed by Sister Cinder, counsel to the Flaming Monks: 'Monastic fire is being sold in this Retreat's brochure.",
+          "delivery": "narrator_caption"
+        },
+        {
+          "id": "b6",
+          "kind": "caption",
+          "text": "The monks were not asked.' She asks to be heard in person.",
+          "delivery": "narrator_caption"
+        },
+        {
+          "id": "b7",
+          "kind": "line",
+          "text": "Wait. The monks didn't sign off on my fire? Bro. I didn't sign off on my fire.",
+          "speaker": "DDB-CHR-CORE-012"
+        }
+      ]
+    },
+    "ch-012-1.lost": {
+      "backdrop": "bamboo-partition-design-studio",
+      "legacyIds": [
+        "012-chapter-1:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-012",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-007",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Test terminated. My ego will be okay, bro.",
+          "speaker": "DDB-CHR-CORE-012"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Terminate trial. We can begin again when the temperature is reasonable.",
+          "speaker": "DDB-CHR-CORE-007"
+        }
+      ]
+    }
+  }
+}

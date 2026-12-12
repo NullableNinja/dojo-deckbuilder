@@ -1,0 +1,142 @@
+{
+  "scenes": {
+    "ch-008-4.open": {
+      "backdrop": "pneumatic-records-transfer-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-008",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-014",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Kwon posts the new rubric by the door. Under EVIDENCE OF LIFE, one entry: stain, hall, grandfathered.",
+          "delivery": "narrator_caption"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "Then he cites a chair being used as a footrest.",
+          "delivery": "narrator_caption"
+        }
+      ]
+    },
+    "ch-008-4.mid": {
+      "backdrop": "pneumatic-records-transfer-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-008",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-014",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "The stain is grandfathered in. Your feet are not.",
+          "speaker": "DDB-CHR-CORE-008"
+        }
+      ]
+    },
+    "ch-008-4.pre-boss": {
+      "backdrop": "pneumatic-records-transfer-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-008",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-014",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "The floor is clean enough. That sentence hurt more than the fight.",
+          "speaker": "DDB-CHR-CORE-008"
+        }
+      ]
+    },
+    "ch-008-4.vs": {
+      "backdrop": "pneumatic-records-transfer-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-008",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-014",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entry. Late. The grey rings still come. Mr. Kwon cites them. The real ones he leaves until people have finished their coffee. Quiet night.",
+          "delivery": "night_book"
+        }
+      ]
+    },
+    "ch-008-4.won": {
+      "backdrop": "pneumatic-records-transfer-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-008",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-014",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "A learner spills water, wipes it up, and asks if it passed. Kwon ticks the box that says LEARNED SOMETHING.",
+          "delivery": "narrator_caption"
+        }
+      ]
+    },
+    "ch-008-4.lost": {
+      "backdrop": "pneumatic-records-transfer-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-008",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-014",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Draft: Entry. Not tonight. The file stays open on the desk.",
+          "delivery": "night_book"
+        }
+      ]
+    }
+  }
+}

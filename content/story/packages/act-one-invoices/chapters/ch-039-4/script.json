@@ -1,0 +1,153 @@
+{
+  "scenes": {
+    "ch-039-4.open": {
+      "backdrop": "equipment-locker-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-039",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-041",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entry. Friday. Ms. Val refunded all three exclusive fees and invited all three parties to one function instead.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "The roof, she says, can wait for honest money.",
+          "delivery": "night_book"
+        }
+      ]
+    },
+    "ch-039-4.mid": {
+      "backdrop": "equipment-locker-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-039",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-041",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "House rules for tonight: nobody is sold twice, the exits stay open, and the refreshments are free.",
+          "speaker": "DDB-CHR-CORE-039"
+        }
+      ]
+    },
+    "ch-039-4.pre-boss": {
+      "backdrop": "equipment-locker-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-039",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-041",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "action",
+          "text": "Val arrives with a clipboard. Janitor Joe takes it off her, sits her down at the refreshment table and hands her a cookie."
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "The room is open. For once, I'm not working the door.",
+          "speaker": "DDB-CHR-CORE-039"
+        }
+      ]
+    },
+    "ch-039-4.vs": {
+      "backdrop": "equipment-locker-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-039",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-041",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "She sat on her own hands most of the evening. Twice she got up to clear plates. Twice Mr. Joe sat her back down. Pen courtesy of Ms. Val.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "It is tied to her clipboard. Quiet night.",
+          "delivery": "night_book"
+        }
+      ]
+    },
+    "ch-039-4.won": {
+      "backdrop": "equipment-locker-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-039",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-041",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "A reservation comes in for zero attendees. She declines the upsell and puts the kettle on.",
+          "delivery": "narrator_caption"
+        }
+      ]
+    },
+    "ch-039-4.lost": {
+      "backdrop": "equipment-locker-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-039",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-041",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Draft: Entry. Not tonight. The file stays open on the desk.",
+          "delivery": "night_book"
+        }
+      ]
+    }
+  }
+}

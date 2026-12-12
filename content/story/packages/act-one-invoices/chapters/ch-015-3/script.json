@@ -1,0 +1,194 @@
+{
+  "scenes": {
+    "ch-015-3.open": {
+      "backdrop": "break-room-sink",
+      "legacyIds": [
+        "015-chapter-3:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-015",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-032",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Six p. m. The loading dock. The cracked mug's salvage tag read: 'Recovery cost charged to holder.'",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "On Tuesday Panda carried the mug, tag and all, to the family of the student who fed it one winter.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-015-3.mid": {
+      "backdrop": "break-room-sink",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-015",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-032",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "I could not keep it under a tag that says abandoned. She never abandoned me. Not once, all winter.",
+          "speaker": "DDB-CHR-CORE-015"
+        }
+      ]
+    },
+    "ch-015-3.pre-boss": {
+      "backdrop": "break-room-sink",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-015",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-032",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "action",
+          "text": "Sir Kixalot crosses the dock with the mug on a cushion and a folded note beside it."
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "The family hath returned the mug as a gift. I bring it with their written permission, and a biscuit of uncertain lineage.",
+          "speaker": "DDB-CHR-CORE-032"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "Then I challenge thee to a ceremonial bout of gratitude! I shall accept the cup after our duel, not as the prize of conquest.",
+          "speaker": "DDB-CHR-CORE-015"
+        }
+      ]
+    },
+    "ch-015-3.vs": {
+      "backdrop": "break-room-sink",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-015",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-032",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "A fine distinction, brave raccoon. The cup is thine regardless of the score. Prepare thy tiny paws!",
+          "speaker": "DDB-CHR-CORE-032"
+        }
+      ]
+    },
+    "ch-015-3.won": {
+      "backdrop": "break-room-sink",
+      "legacyIds": [
+        "015-chapter-3:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-015",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-032",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "The duel is done! And the mug is mine because it was freely given. I have discovered an alarming new way to acquire treasure.",
+          "speaker": "DDB-CHR-CORE-015"
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "Kixalot unfolds the note: 'For the raccoon who waited at the door all winter. Given freely. Keep it.'"
+        },
+        {
+          "id": "b3",
+          "kind": "caption",
+          "text": "The register calls the mug a cost to its holder. The family says it was given.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b4",
+          "kind": "caption",
+          "text": "A thing freely given is not a cost, and Clause 9 recovers only costs. Noted for the Board.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b5",
+          "kind": "line",
+          "text": "Then the register hath met a door it cannot open. A gift fairly given, Sir Raccoon. Guard it well.",
+          "speaker": "DDB-CHR-CORE-032"
+        },
+        {
+          "id": "b6",
+          "kind": "line",
+          "text": "Then I accept. Your kingdom may visit my bin, but please knock.",
+          "speaker": "DDB-CHR-CORE-015"
+        }
+      ]
+    },
+    "ch-015-3.lost": {
+      "backdrop": "break-room-sink",
+      "legacyIds": [
+        "015-chapter-3:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-015",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-032",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "I lost the duel, but I did the right thing. Is this knighthood?",
+          "speaker": "DDB-CHR-CORE-015"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Thy honor is not dependent on the score. Come, another ceremonial pass.",
+          "speaker": "DDB-CHR-CORE-032"
+        }
+      ]
+    }
+  }
+}

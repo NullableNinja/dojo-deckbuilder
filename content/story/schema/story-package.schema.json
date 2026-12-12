@@ -1,0 +1,1533 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dojo-deckbuilder.local/schema/story-package.schema.json",
+  "title": "Story Package files (Story Mode v2)",
+  "description": "One schema for every file in content/story/packages/<id>/. Pick the file's shape with its $defs entry: package, arc, chapter, script, board, events, perks, deskItems, dice. npm run story:check checks everything here and more (references, graphs, fairness).",
+  "$defs": {
+    "condition": {
+      "type": "object",
+      "propertyNames": {
+        "enum": [
+          "flag",
+          "notFlag",
+          "allOf",
+          "anyOf",
+          "not",
+          "arcComplete",
+          "chapterWon",
+          "lapsDone",
+          "lap",
+          "storyStopsSeen",
+          "level",
+          "hpAtMost",
+          "receiptsAtLeast",
+          "protagonistTag",
+          "worldFlag",
+          "objectiveDone"
+        ]
+      }
+    },
+    "effect": {
+      "type": "object",
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "xp",
+            "receipts",
+            "hp",
+            "maxHp",
+            "focus",
+            "card.add",
+            "card.remove",
+            "card.copy",
+            "card.fromDeck",
+            "deskItem.add",
+            "token.add",
+            "dice.add",
+            "modifier",
+            "move",
+            "board.plant",
+            "board.swap",
+            "board.door",
+            "board.state",
+            "board.reveal",
+            "board.transform",
+            "board.restock",
+            "bout.next",
+            "bout.now",
+            "iou",
+            "flag.set",
+            "flag.clear",
+            "event.next",
+            "event.draw",
+            "curse.add",
+            "curse.clear",
+            "objective.progress"
+          ]
+        },
+        "amount": {
+          "oneOf": [
+            {
+              "type": "number"
+            },
+            {
+              "const": "full"
+            }
+          ]
+        },
+        "cardId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "pool": {
+          "type": "string",
+          "minLength": 1
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "offer": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "to": {
+          "oneOf": [
+            {
+              "enum": [
+                "deck",
+                "hand",
+                "deckTop",
+                "equipment"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "nearest": {
+                  "enum": [
+                    "start",
+                    "bout",
+                    "elite",
+                    "boss-gate",
+                    "event",
+                    "shop",
+                    "rest",
+                    "training",
+                    "story",
+                    "treasure",
+                    "hazard",
+                    "crossroads",
+                    "shortcut",
+                    "witness",
+                    "door",
+                    "key",
+                    "carbon"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "token": {
+          "enum": [
+            "nudge",
+            "reroll",
+            "pocket",
+            "spareUniform",
+            "offerRerolls"
+          ]
+        },
+        "stat": {
+          "enum": [
+            "xpBonus",
+            "receiptBonus",
+            "healOnWin",
+            "shopDiscount",
+            "nextMovePips",
+            "lapBonus",
+            "boutFocus",
+            "opponentHp"
+          ]
+        },
+        "die": {
+          "type": "string",
+          "minLength": 1
+        },
+        "steps": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "range": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "tileKind": {
+          "enum": [
+            "start",
+            "bout",
+            "elite",
+            "boss-gate",
+            "event",
+            "shop",
+            "rest",
+            "training",
+            "story",
+            "treasure",
+            "hazard",
+            "crossroads",
+            "shortcut",
+            "witness",
+            "door",
+            "key",
+            "carbon"
+          ]
+        },
+        "from": {
+          "enum": [
+            "start",
+            "bout",
+            "elite",
+            "boss-gate",
+            "event",
+            "shop",
+            "rest",
+            "training",
+            "story",
+            "treasure",
+            "hazard",
+            "crossroads",
+            "shortcut",
+            "witness",
+            "door",
+            "key",
+            "carbon"
+          ]
+        },
+        "where": {
+          "enum": [
+            "any",
+            "visited",
+            "won"
+          ]
+        },
+        "ahead": {},
+        "within": {
+          "type": "integer"
+        },
+        "state": {
+          "type": "string"
+        },
+        "nearest": {
+          "enum": [
+            "start",
+            "bout",
+            "elite",
+            "boss-gate",
+            "event",
+            "shop",
+            "rest",
+            "training",
+            "story",
+            "treasure",
+            "hazard",
+            "crossroads",
+            "shortcut",
+            "witness",
+            "door",
+            "key",
+            "carbon"
+          ]
+        },
+        "all": {
+          "type": "boolean"
+        },
+        "seat": {
+          "enum": [
+            "you",
+            "opponent"
+          ]
+        },
+        "hp": {
+          "type": "number"
+        },
+        "focus": {
+          "type": "number"
+        },
+        "bout": {
+          "enum": [
+            "fight",
+            "elite",
+            "boss",
+            "carbon"
+          ]
+        },
+        "opponentId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "label": {
+          "type": "string"
+        },
+        "dueAt": {
+          "enum": [
+            "nextBout",
+            "lapStart",
+            "bossGate",
+            "chapterEnd"
+          ]
+        },
+        "effects": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/effect"
+          }
+        },
+        "flag": {
+          "type": "string",
+          "pattern": "^(run|arc|world)\\."
+        },
+        "event": {
+          "type": "string",
+          "minLength": 1
+        },
+        "delay": {
+          "type": "object"
+        },
+        "curse": {
+          "type": "string",
+          "minLength": 1
+        },
+        "if": {
+          "$ref": "#/$defs/condition"
+        },
+        "liability": {
+          "type": "boolean"
+        },
+        "tag": {
+          "type": "string"
+        }
+      }
+    },
+    "reward": {
+      "type": "object",
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "forgeMaterial",
+            "booster-ticket",
+            "unlock-character",
+            "unlock-boss",
+            "unlock-edition"
+          ]
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "amount": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "for": {
+          "type": "string"
+        }
+      }
+    },
+    "option": {
+      "type": "object",
+      "required": [
+        "label"
+      ],
+      "properties": {
+        "label": {
+          "type": "string"
+        },
+        "requires": {
+          "$ref": "#/$defs/condition"
+        },
+        "effects": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/effect"
+          }
+        },
+        "walkAway": {
+          "type": "boolean"
+        },
+        "gamble": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "weight"
+            ],
+            "properties": {
+              "weight": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "label": {
+                "type": "string"
+              },
+              "effects": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/effect"
+                }
+              }
+            }
+          }
+        },
+        "then": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string"
+            },
+            "text": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/textBox"
+              }
+            },
+            "options": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/option"
+              }
+            }
+          }
+        }
+      }
+    },
+    "textBox": {
+      "type": "object",
+      "required": [
+        "text"
+      ],
+      "properties": {
+        "delivery": {
+          "enum": [
+            "night_book",
+            "memo",
+            "sticky_note",
+            "overheard",
+            "cast",
+            "minutes",
+            "bulletin",
+            "narrator_caption",
+            "receipt"
+          ]
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 140
+        }
+      }
+    },
+    "event": {
+      "type": "object",
+      "required": [
+        "id",
+        "title",
+        "delivery",
+        "text",
+        "options"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "title": {
+          "type": "string"
+        },
+        "rarity": {
+          "enum": [
+            "common",
+            "uncommon",
+            "rare",
+            "legendary"
+          ]
+        },
+        "kind": {
+          "enum": [
+            "choice",
+            "gamble",
+            "trade",
+            "rest",
+            "shop",
+            "cameo",
+            "challenge",
+            "curse",
+            "cleanse",
+            "board",
+            "bout",
+            "multi"
+          ]
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "art": {
+          "type": "string"
+        },
+        "delivery": {
+          "enum": [
+            "night_book",
+            "memo",
+            "sticky_note",
+            "overheard",
+            "cast",
+            "minutes",
+            "bulletin",
+            "narrator_caption",
+            "receipt"
+          ]
+        },
+        "text": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/textBox"
+          }
+        },
+        "requires": {
+          "$ref": "#/$defs/condition"
+        },
+        "replayOnly": {
+          "type": "boolean"
+        },
+        "chainOnly": {
+          "type": "boolean"
+        },
+        "canonEvent": {
+          "type": "string"
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/option"
+          }
+        },
+        "next": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "event"
+            ],
+            "properties": {
+              "event": {
+                "type": "string",
+                "minLength": 1
+              },
+              "delay": {
+                "type": "object"
+              },
+              "if": {
+                "$ref": "#/$defs/condition"
+              }
+            }
+          }
+        },
+        "cue": {
+          "type": "object",
+          "properties": {
+            "music": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "sting": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "sfx": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/event"
+      }
+    },
+    "beat": {
+      "type": "object",
+      "required": [
+        "id",
+        "kind"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": [
+            "caption",
+            "line",
+            "action",
+            "choice",
+            "cut",
+            "illustration"
+          ]
+        },
+        "delivery": {
+          "type": "string"
+        },
+        "speaker": {
+          "type": "string",
+          "minLength": 1
+        },
+        "pose": {
+          "type": "string"
+        },
+        "expression": {
+          "type": "string"
+        },
+        "side": {
+          "enum": [
+            "left",
+            "right"
+          ]
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "prompt": {
+          "type": "string"
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "label"
+            ],
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "effects": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/effect"
+                }
+              },
+              "goto": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "when": {
+          "$ref": "#/$defs/condition"
+        },
+        "reveals": {
+          "type": "string"
+        },
+        "account": {
+          "type": "string"
+        },
+        "cue": {
+          "type": "object",
+          "properties": {
+            "music": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "sting": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "sfx": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    "script": {
+      "type": "object",
+      "required": [
+        "scenes"
+      ],
+      "properties": {
+        "scenes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "backdrop": {
+                "type": "string"
+              },
+              "legacyIds": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "cue": {
+                "type": "object",
+                "properties": {
+                  "music": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "sting": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "sfx": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "additionalProperties": false
+              },
+              "cast": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "side": {
+                      "enum": [
+                        "left",
+                        "right"
+                      ]
+                    }
+                  }
+                }
+              },
+              "beats": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/beat"
+                }
+              },
+              "variants": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "scene"
+                  ],
+                  "properties": {
+                    "when": {
+                      "$ref": "#/$defs/condition"
+                    },
+                    "scene": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "tile": {
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "x",
+        "y"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": [
+            "start",
+            "bout",
+            "elite",
+            "boss-gate",
+            "event",
+            "shop",
+            "rest",
+            "training",
+            "story",
+            "treasure",
+            "hazard",
+            "crossroads",
+            "shortcut",
+            "witness",
+            "door",
+            "key",
+            "carbon"
+          ]
+        },
+        "x": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "y": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "wing": {
+          "type": "string"
+        },
+        "scene": {
+          "type": "string",
+          "minLength": 1
+        },
+        "objective": {
+          "type": "boolean"
+        },
+        "sets": {
+          "type": "string"
+        },
+        "opensWhen": {
+          "$ref": "#/$defs/condition"
+        },
+        "exit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "cost": {
+          "type": "integer"
+        },
+        "label": {
+          "type": "string"
+        },
+        "hazard": {
+          "type": "object"
+        },
+        "bout": {
+          "type": "object"
+        },
+        "effects": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/effect"
+          }
+        },
+        "passing": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/effect"
+          }
+        },
+        "exact": {
+          "type": "object",
+          "properties": {
+            "label": {
+              "type": "string"
+            },
+            "effects": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/effect"
+              }
+            }
+          }
+        }
+      }
+    },
+    "board": {
+      "type": "object",
+      "required": [
+        "start",
+        "bossGate",
+        "tiles",
+        "edges"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "topology": {
+          "enum": [
+            "hand",
+            "figure-8",
+            "hub-spokes",
+            "twin-loops",
+            "switchbacks"
+          ]
+        },
+        "art": {
+          "type": "string"
+        },
+        "start": {
+          "type": "string",
+          "minLength": 1
+        },
+        "bossGate": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tiles": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/tile"
+          },
+          "minItems": 24,
+          "maxItems": 40
+        },
+        "wings": {
+          "type": "object"
+        },
+        "edges": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 2,
+            "maxItems": 2
+          }
+        }
+      }
+    },
+    "bout": {
+      "type": "object",
+      "properties": {
+        "opponentId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "opponents": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "count": {
+          "type": "integer"
+        },
+        "difficulty": {
+          "type": "string"
+        },
+        "difficultySteps": {
+          "type": "integer"
+        },
+        "opponentHp": {
+          "type": "integer"
+        },
+        "scene": {
+          "type": "string",
+          "minLength": 1
+        },
+        "onWin": {
+          "type": "string",
+          "minLength": 1
+        },
+        "onLoss": {
+          "type": "string",
+          "minLength": 1
+        },
+        "barks": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "chapter": {
+      "type": "object",
+      "required": [
+        "id",
+        "title"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "title": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "planned"
+          ]
+        },
+        "tease": {
+          "type": "string"
+        },
+        "livingDojoNode": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "canonId": {
+          "type": "string"
+        },
+        "location": {
+          "type": "string"
+        },
+        "titleCard": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "board": {
+          "type": "object"
+        },
+        "objective": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string"
+            },
+            "count": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "label": {
+              "type": "string"
+            },
+            "reward": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/effect"
+              }
+            }
+          }
+        },
+        "laps": {
+          "type": "object",
+          "properties": {
+            "max": {
+              "type": "integer"
+            },
+            "gateOpens": {
+              "$ref": "#/$defs/condition"
+            },
+            "defaultMutations": {
+              "type": "boolean"
+            },
+            "mutations": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "onLap": {
+                    "type": "integer"
+                  },
+                  "label": {
+                    "type": "string"
+                  },
+                  "effects": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/effect"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "storyStops": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "scene"
+            ],
+            "properties": {
+              "scene": {
+                "type": "string",
+                "minLength": 1
+              },
+              "opensOnLap": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          }
+        },
+        "bouts": {
+          "type": "object",
+          "properties": {
+            "fights": {
+              "$ref": "#/$defs/bout"
+            },
+            "elite": {
+              "$ref": "#/$defs/bout"
+            },
+            "boss": {
+              "$ref": "#/$defs/bout"
+            },
+            "carbons": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "events": {
+          "type": "object"
+        },
+        "rewards": {
+          "type": "object",
+          "properties": {
+            "firstClear": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/reward"
+              }
+            }
+          }
+        },
+        "consolation": {
+          "type": "object",
+          "properties": {
+            "tornPage": {
+              "type": "object",
+              "required": [
+                "id",
+                "text"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "title": {
+                  "type": "string"
+                },
+                "text": {
+                  "type": "string",
+                  "maxLength": 140
+                }
+              }
+            }
+          }
+        },
+        "worldChanges": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "retells": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "arc": {
+      "type": "object",
+      "required": [
+        "id",
+        "title",
+        "protagonistId",
+        "chapters"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "title": {
+          "type": "string"
+        },
+        "protagonistId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "protagonistTags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "act": {
+          "type": "string"
+        },
+        "cover": {
+          "type": "string"
+        },
+        "tease": {
+          "type": "string"
+        },
+        "opensAfter": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/condition"
+            }
+          ]
+        },
+        "introducedIn": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "chapters": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 4,
+          "maxItems": 6
+        },
+        "next": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "arcId"
+            ],
+            "properties": {
+              "arcId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "when": {
+                "$ref": "#/$defs/condition"
+              },
+              "tease": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "keepsake": {
+          "type": "object"
+        },
+        "rewards": {
+          "type": "object",
+          "properties": {
+            "onComplete": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/reward"
+              }
+            }
+          }
+        }
+      }
+    },
+    "package": {
+      "type": "object",
+      "required": [
+        "id",
+        "title",
+        "version",
+        "schemaVersion"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "title": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "schemaVersion": {
+          "const": 1
+        },
+        "saga": {
+          "type": "object"
+        },
+        "credits": {
+          "type": "string"
+        },
+        "aliases": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "renamed": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "curses": {
+          "type": "object"
+        },
+        "cardPools": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "rules": {
+          "type": "object",
+          "properties": {
+            "eventLandings": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "storySeen",
+                  "storyLocked",
+                  "gateClosed",
+                  "witness",
+                  "door"
+                ]
+              }
+            },
+            "consolation": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "perks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "effects"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "rarity": {
+            "enum": [
+              "common",
+              "uncommon",
+              "rare"
+            ]
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "board": {
+            "type": "boolean"
+          },
+          "unlock": {
+            "type": "object",
+            "description": "A stronger version: { perks: [id] } upgrades a perk, { perks: [a, b] } is a synergy, { tag, picks } a Mastery.",
+            "properties": {
+              "perks": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "tag": {
+                "type": "string"
+              },
+              "picks": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "additionalProperties": false
+          },
+          "effects": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/effect"
+            }
+          }
+        }
+      }
+    },
+    "deskItems": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "effects"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string"
+          },
+          "flavor": {
+            "type": "string"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "liability": {
+            "type": "boolean"
+          },
+          "effects": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/effect"
+            }
+          }
+        }
+      }
+    },
+    "dice": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "die",
+              "wheel"
+            ]
+          },
+          "faces": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "companion": {
+            "type": "boolean"
+          },
+          "noPocket": {
+            "type": "boolean"
+          },
+          "choose": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "becomes": {
+            "type": "string",
+            "minLength": 1
+          },
+          "segments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "label",
+                "move"
+              ],
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "weight": {
+                  "type": "number"
+                },
+                "move": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

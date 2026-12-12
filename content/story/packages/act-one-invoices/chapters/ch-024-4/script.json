@@ -1,0 +1,141 @@
+{
+  "scenes": {
+    "ch-024-4.open": {
+      "backdrop": "projection-training-suite",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-024",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-041",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entry. Late. Master Mimen asked a room for something tonight. I have known him a year and never seen him ask for anything. Not even a pen.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "He mimes his own.",
+          "delivery": "night_book"
+        }
+      ]
+    },
+    "ch-024-4.mid": {
+      "backdrop": "projection-training-suite",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-024",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-041",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "action",
+          "text": "After the hearing he mimes dropping a microphone into the shredder. Then he bows, deeply, to the people who waited."
+        }
+      ]
+    },
+    "ch-024-4.pre-boss": {
+      "backdrop": "projection-training-suite",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-024",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-041",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "(holds a sign reading YOU HEARD ME, gives a deep silent bow)",
+          "speaker": "DDB-CHR-CORE-024"
+        }
+      ]
+    },
+    "ch-024-4.vs": {
+      "backdrop": "projection-training-suite",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-024",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-041",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Pen courtesy of Master Mimen. It was imaginary. I wrote this entry in pencil, borrowed from Mr. Kwon. Quiet night.",
+          "delivery": "night_book"
+        }
+      ]
+    },
+    "ch-024-4.won": {
+      "backdrop": "projection-training-suite",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-024",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-041",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "(mimes picking up a microphone, pauses, then uses it as a tiny imaginary flowerpot)",
+          "speaker": "DDB-CHR-CORE-024"
+        }
+      ]
+    },
+    "ch-024-4.lost": {
+      "backdrop": "projection-training-suite",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-024",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-041",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Draft: Entry. Not tonight. The file stays open on the desk.",
+          "delivery": "night_book"
+        }
+      ]
+    }
+  }
+}

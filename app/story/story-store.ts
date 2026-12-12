@@ -1,0 +1,284 @@
+// The Saga save in the browser (framework §8.3): one record, through the storage adapter, holding the Saga (engine/story/saga.mjs) and the
+// chapter run in progress as seed + action log, with the carry it started from and a small snapshot for the Continue
+// line. Every write is based on the stored revision and bumps it, so a stale tab cannot overwrite a newer save. A bout
+// sent to the mat is remembered by its key until its result is filed, so a reload mid-bout loses nothing.
+// Framework-free (Storage is passed in), so Node tests run it. No rules here: replay, results and grants are the engine's.
+import {
+  ARCHIVE_KEY, SAGA_KEY, V1_BACKUP_KEY, V1_KEY, applyRenames, carryChapterWins, carryFor, chooseKeepsake, emptyArchive, emptySaga, mergeArchive, migrateV1, parseSaga, pendingHandoff,
+  reassignRun, recordChapterResult, takeHandoff,
+} from "../../engine/story/saga.mjs";
+import { createChapterRun, replay, runReceipt } from "../../engine/story/chapter-run.mjs";
+import type { RunAction, RunEnv, RunState } from "./story-view.ts";
+import { saveStorage } from "../platform/save-store.ts";
+import { activeEventSets } from "../../engine/story/event-sets.mjs";
+import { fileNight, nightShiftFor } from "../../engine/story/night-shift.mjs";
+import { softFailure } from "../platform/soft-failure.ts";
+
+import { saveKey } from "../platform/save-manifest.ts";
+/** A local date as "YYYY-MM-DD". */
+const localDay = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+
+/* eslint-disable @typescript-eslint/no-explicit-any */
+type BoutHow = "hand" | "watched";
+/** A bout handed to the mat: its key (the run's identity and the action it waits on) and how it is being played. */
+type BoutOut = { key: string; how: BoutHow };
+/** What the Continue line shows without replaying the run. */
+/** What Home shows of a run without replaying it (app/story/story-status.ts); `fighterId` is absent in saves before the v1 boards retired. */
+type RunSnapshot = { lap: number; hp: number; maxHp: number; level: number; peg: string; fighterId?: string };
+export type SagaRun = {
+  arcId: string; chapterId: string; seed: number; actions: RunAction[];
+  /** What the Saga carried in when the run began (createChapterRun `carry`), so a replay deals the same chapter. */
+  carry: Record<string, unknown>;
+  snapshot: RunSnapshot | null;
+  bout: BoutOut | null;
+  /** A Night Shift run: its day. It files into the Night Shift archive, never into the arcs (no stars, no World Changes). */
+  night?: string;
+};
+export type Saga = ReturnType<typeof emptySaga> & { run: SagaRun | null; parkedRun: SagaRun | null };
+type Grant = { key: string; rewards: { kind: string; id?: string; amount?: number; for?: string }[] };
+
+/** The calls the Saga save needs: the storage adapter (app/platform/save-store.ts) in the browser, a test hands in its own. */
+type SagaStore = Pick<Storage, "getItem" | "setItem">;
+
+const isRun = (run: any): run is SagaRun => Boolean(run) && typeof run.arcId === "string" && typeof run.chapterId === "string"
+  && Number.isInteger(run.seed) && Array.isArray(run.actions);
+
+/** The stored Saga (an empty one when there is none or it cannot be read); a run that cannot be read is dropped. */
+export function readSaga(store: SagaStore | null = saveStorage): Saga {
+  let raw: string | null = null;
+  try { raw = store?.getItem(SAGA_KEY) ?? null; } catch { /* storage blocked: a fresh Saga */ }
+  const saga = parseSaga(raw) as Saga;
+  const run = saga.run as any;
+  saga.run = isRun(run) ? { ...run, carry: run.carry ?? {}, snapshot: run.snapshot ?? null, bout: run.bout ?? null } : null;
+  const parked = saga.parkedRun as any;
+  saga.parkedRun = isRun(parked) ? { ...parked, carry: parked.carry ?? {}, snapshot: parked.snapshot ?? null, bout: null } : null;
+  return saga;
+}
+
+/**
+ * Applies `change` to the newest stored Saga and writes it with the next revision. Returns the Saga now stored, or null
+ * when storage refused the write (the screen keeps playing; the next write tries again).
+ */
+export function commitSaga(change: (saga: Saga) => Saga, store: SagaStore | null = saveStorage): Saga | null {
+  const stored = readSaga(store);
+  const next = { ...change(stored), revision: stored.revision + 1 };
+  try { store?.setItem(SAGA_KEY, JSON.stringify(next)); return next; } catch { return null; }
+}
+
+const snapshotOf = (state: RunState): RunSnapshot => ({ lap: state.lapsDone + 1, hp: state.hp, maxHp: state.maxHp, level: state.level, peg: state.peg, fighterId: state.protagonistId });
+
+/**
+ * Starts a chapter run: a fresh seed, the carry the Saga gives this chapter, no actions yet. `introScene` is the
+ * perspective switch a hand-off opens the chapter with (it plays before the first roll).
+ */
+export function startRun(env: RunEnv, saga: Saga, arcId: string, chapterId: string, seed: number, introScene: string | null = null, now: Date = new Date()): Saga {
+  const parked = arcRunParked(saga);
+  // A night in play is parked, never dropped: working that night again carries on where it stood.
+  const night = saga.run?.night ? saga.run : nightParked(saga);
+  // The arc run parked behind a Night Shift is this chapter's: it comes back as it was.
+  if (parked?.arcId === arcId && parked.chapterId === chapterId && !introScene) return { ...saga, run: parked, parkedRun: night };
+  // The event sets on today (a season's window, or switched on in the package), fixed for the run so a replay matches.
+  const carry = { ...carryFor(env.pkg, saga, arcId, undefined, chapterId), ...(introScene ? { introScene } : {}), eventSets: activeEventSets(env.pkg, { date: localDay(now) }) };
+  const state = createChapterRun(env, { arcId, chapterId, seed, carry });
+  return { ...saga, run: { arcId, chapterId, seed, actions: [], carry, snapshot: snapshotOf(state), bout: null }, parkedRun: night };
+}
+
+/** The run set aside beside the one in play (one arc run and one night at most): the arc run's, or the night's. */
+const arcRunParked = (saga: Saga) => (saga.parkedRun && !saga.parkedRun.night ? saga.parkedRun : null);
+const nightParked = (saga: Saga) => (saga.parkedRun?.night ? saga.parkedRun : null);
+
+/**
+ * Starts a Night Shift (SM2-157, SM2-201): the day's chapter and seed, the same for everyone, carrying nothing from this
+ * save (only the event sets on that day). The arc run in progress is parked beside it, never overwritten; a night
+ * already under way for the same day is kept, or brought back if it was parked while the arc run was played.
+ */
+export function startNight(env: RunEnv, saga: Saga, day: string): Saga {
+  if (saga.run?.night === day) return saga;
+  const parked = saga.run && !saga.run.night ? saga.run : arcRunParked(saga);
+  // The night set aside for the arc run comes back as it stood.
+  if (saga.parkedRun?.night === day) return { ...saga, run: saga.parkedRun, parkedRun: parked };
+  const night = nightShiftFor(env.pkg, day);
+  if (!night) return saga;
+  const carry = { eventSets: activeEventSets(env.pkg, { date: day }) };
+  const state = createChapterRun(env, { arcId: night.arcId, chapterId: night.chapterId, seed: night.seed, carry });
+  return { ...saga, parkedRun: parked, run: { arcId: night.arcId, chapterId: night.chapterId, seed: night.seed, actions: [], carry, snapshot: snapshotOf(state), bout: null, night: day } };
+}
+
+/** The run's state now, replayed from its seed and actions (null when the package no longer fits the log). */
+export function runState(env: RunEnv, run: SagaRun): RunState | null {
+  try {
+    return replay(env, createChapterRun(env, { arcId: run.arcId, chapterId: run.chapterId, seed: run.seed, carry: run.carry }), run.actions);
+  } catch (error) { softFailure("saga-run-replay", error);
+    return null;
+  }
+}
+
+/**
+ * Whether `actions` continue the stored run's log: the stored log is a prefix of them. A tab whose log is behind or has
+ * gone another way (another tab moved the run on) does not.
+ */
+const continuesLog = (run: SagaRun, actions: RunAction[]) => actions.length >= run.actions.length
+  && run.actions.every((action, index) => JSON.stringify(action) === JSON.stringify(actions[index]));
+
+/** Whether `state` is a state of the stored run (the same chapter dealt from the same seed), not another tab's chapter. */
+const isRunOf = (run: SagaRun, state: RunState) => run.chapterId === state.chapterId && (run.seed >>> 0 || 1) === state.seed;
+
+/**
+ * Records the action log after a step; the bout that was out is filed by it, so it is cleared. A log that does not
+ * continue the stored run (a stale tab, or one still playing a chapter another tab replaced: SM2-254) is refused, and
+ * the Saga comes back unchanged.
+ */
+export const withActions = (saga: Saga, actions: RunAction[], state: RunState): Saga =>
+  saga.run && isRunOf(saga.run, state) && continuesLog(saga.run, actions)
+    ? { ...saga, run: { ...saga.run, actions: [...actions], snapshot: snapshotOf(state), bout: null } } : saga;
+
+/** Whether the stored Saga holds exactly this log for its run (a write went through). */
+export const holdsLog = (saga: Saga | null, actions: RunAction[]) => Boolean(saga?.run) && saga!.run!.actions.length === actions.length && continuesLog(saga!.run!, actions);
+
+/** A bout's key: the run (chapter and seed) and the action it waits on, so a result is filed into exactly one bout. */
+export const boutKey = (run: Pick<SagaRun, "chapterId" | "seed" | "actions">) => `${run.chapterId}:${run.seed}:${run.actions.length}`;
+
+/** Remembers the bout handed to the mat. */
+export const withBoutOut = (saga: Saga, how: BoutHow): Saga =>
+  saga.run ? { ...saga, run: { ...saga.run, bout: { key: boutKey(saga.run), how } } } : saga;
+
+/** The action that files a bout's result into the run (engine `boutResult`). */
+const boutResultAction = (result: { won: boolean; hpAfter: number; opponentHpAfter?: number }, how: BoutHow): RunAction =>
+  ({ type: "boutResult", won: result.won, hpAfter: result.hpAfter, how, ...wholeOpponentHp(result.opponentHpAfter) });
+
+/** The opponent's HP at the end as the engine files it (a whole number, 0 or more), or nothing when it is not known. */
+export const wholeOpponentHp = (hp: number | undefined): { opponentHpAfter?: number } =>
+  typeof hp === "number" && Number.isFinite(hp) ? { opponentHpAfter: Math.max(0, Math.round(hp)) } : {};
+
+/**
+ * Files the bout that was out when its result is known (`finished` looks it up by key): the result joins the action
+ * log, once. Returns the Saga unchanged when nothing is out, the result is not in yet, or the run moved on.
+ */
+export function fileBoutResult(
+  env: RunEnv, saga: Saga, finished: (key: string) => { won: boolean; hpAfter: number; opponentHpAfter?: number } | null,
+): Saga {
+  const run = saga.run;
+  if (!run?.bout || run.bout.key !== boutKey(run)) return saga;
+  const result = finished(run.bout.key);
+  if (!result) return saga;
+  const before = runState(env, run);
+  const maxHp = before?.maxHp ?? result.hpAfter;
+  const actions = [...run.actions, boutResultAction({ won: result.won, hpAfter: Math.max(0, Math.min(maxHp, Math.round(result.hpAfter))), opponentHpAfter: result.opponentHpAfter }, run.bout.how)];
+  const after = runState(env, { ...run, actions });
+  return after ? withActions(saga, actions, after) : saga;
+}
+
+/**
+ * Closes a finished run into the Saga: the chapter's result, its receipt, what it offers to carry into the arc's next
+ * chapter, and the grants it pays (each key once, ever). `arcCompleted` is true when this result completed the arc.
+ */
+export type WorldBulletin = { id: string; chapterId: string; headline: string; body: string; effects: { kind: string; [key: string]: unknown }[] };
+export function finishRun(env: RunEnv, saga: Saga, state: RunState): { saga: Saga; grants: Grant[]; arcCompleted: boolean; worldChanges: WorldBulletin[] } {
+  if (!saga.run || state.status === "active") return { saga, grants: [], arcCompleted: false, worldChanges: [] };
+  // A night files into the Night Shift archive only; the parked arc run comes back.
+  if (saga.run.night) {
+    const filed = fileNight(saga, { day: saga.run.night, chapterId: saga.run.chapterId, won: state.status === "won", rolls: state.rolls, level: state.level }) as Saga;
+    return { saga: { ...filed, run: arcRunParked(saga), parkedRun: null, revision: saga.revision + 1 }, grants: [], arcCompleted: false, worldChanges: [] };
+  }
+  const { arcId, chapterId } = saga.run;
+  const receipt = runReceipt(env, state);
+  const carry = { flags: state.flags, eventsDrawn: state.eventsSeen, arcDrawn: state.arcDrawn, deskItems: state.deskItems, cardsAdded: state.deck.added, scenes: state.seenScenes };
+  const result = recordChapterResult(env.pkg, saga, { arcId, chapterId, won: state.status === "won", receipt, carry });
+  const arcCompleted = Boolean((result.saga as Saga).arcs[arcId]?.complete) && !saga.arcs[arcId]?.complete;
+  return { saga: { ...(result.saga as Saga), run: null }, grants: result.grants as Grant[], arcCompleted, worldChanges: (result.worldChanges ?? []) as WorldBulletin[] };
+}
+
+/**
+ * Starts the hand-off a complete arc offers (S14): the next lead's chapter, opened with the perspective switch, and the
+ * hand-off's stamp filed on the Saga. The Saga unchanged when the arc hands off to nothing yet.
+ */
+export function startHandoff(env: RunEnv, saga: Saga, arcId: string, seed: number): Saga {
+  const taken = takeHandoff(env.pkg, saga, arcId);
+  if (!taken) return saga;
+  return startRun(env, taken.saga as Saga, taken.handoff.arcId, taken.handoff.chapterId, seed, taken.introScene);
+}
+
+/**
+ * Starts a chapter from the Saga spine: through the hand-off when a complete arc's hand-off leads here and has not been
+ * taken (the arc complete screen was left or reloaded), so the perspective switch and its stamp are never skipped.
+ */
+export function startChapter(env: RunEnv, saga: Saga, arcId: string, chapterId: string, seed: number): Saga {
+  const from = pendingHandoff(env.pkg, saga, arcId, chapterId);
+  return from ? startHandoff(env, saga, from, seed) : startRun(env, saga, arcId, chapterId, seed);
+}
+
+/**
+ * The picker's Play / Continue: the arc run already in play carries on as it is; anything else starts the chapter (which
+ * brings back an arc run parked behind a Night Shift, and parks the night in its place).
+ */
+export function playChapter(env: RunEnv, saga: Saga, arcId: string, chapterId: string, seed: number): Saga {
+  return chapterInPlay(saga, arcId, chapterId) ? saga : startChapter(env, saga, arcId, chapterId, seed);
+}
+
+/** Whether the run in play is this chapter's arc run (a night on the same chapter is not). */
+export const chapterInPlay = (saga: Saga, arcId: string, chapterId: string) =>
+  Boolean(saga.run && !saga.run.night && saga.run.arcId === arcId && saga.run.chapterId === chapterId);
+
+/** The Keepsake and card picked on a won chapter's receipt, saved for the arc's next chapter. */
+export const pickKeepsake = (saga: Saga, arcId: string, pick: { keepsake: string | null; card: string | null }): Saga => chooseKeepsake(saga, arcId, pick) as Saga;
+
+/**
+ * Brings a stored Saga in line with the package it is played with (SM2-244, SM2-252): renamed chapters move to their
+ * new ids, and a run the package no longer replays closes with a "Case reassigned" receipt (grants already made stay).
+ */
+export function reconcileSaga(env: RunEnv, saga: Saga): Saga {
+  const renamed = applyRenames(env.pkg, saga) as Saga;
+  if (!renamed.run || runState(env, renamed.run)) return renamed;
+  return reassignRun(renamed) as Saga;
+}
+
+const LIVING_DOJO_KEY = saveKey("paper-fu-living-dojo-v1");
+
+function readJson(store: SagaStore | null, key: string): any {
+  try { const raw = store?.getItem(key); return raw ? JSON.parse(raw) : null; } catch { return null; }
+}
+
+/**
+ * The retired Classic boards' (v1) save, carried in (SM2-197, SM2-249), on every load and idempotently: every chapter
+ * won in the Living Dojo (the Classic boards' and the Campaigns' wins) is won here too; v1's permanent finds are
+ * union-merged into the story archive (the Arc Ledger's Classic shelf); and the first time, a Saga that has never been
+ * written takes v1's read scenes and a closed run's Desk Items. The v1 save itself is never changed or removed.
+ */
+export function absorbV1(env: RunEnv, saga: Saga, store: SagaStore | null = saveStorage): Saga {
+  const v1 = readJson(store, V1_KEY);
+  const living = readJson(store, LIVING_DOJO_KEY);
+  const wonNodes = Object.values((living?.campaigns ?? {}) as Record<string, { nodes?: string[] }>).flatMap((campaign) => campaign.nodes ?? []);
+  if (!v1) return carryChapterWins(env.pkg, saga, wonNodes) as Saga;
+  // The first time, the v1 record is copied aside untouched before anything reads it into the Saga.
+  try { if (!store?.getItem(V1_BACKUP_KEY)) store?.setItem(V1_BACKUP_KEY, store?.getItem(V1_KEY) ?? ""); } catch { /* storage blocked: copied next load */ }
+  const archive = mergeArchive(readJson(store, ARCHIVE_KEY) ?? emptyArchive(), v1);
+  try { store?.setItem(ARCHIVE_KEY, JSON.stringify(archive)); } catch { /* storage blocked: merged again next load */ }
+  if (saga.migratedFromV1 || saga.revision > 0) return carryChapterWins(env.pkg, saga, wonNodes) as Saga;
+  const { saga: migrated } = migrateV1(env.pkg, v1, { wonNodes });
+  return { ...(migrated as Saga), run: null };
+}
+
+/** What the picker shows: the chapters won (any arc) and the chapter of the run in progress. */
+export function sagaProgress(saga: Saga): { won: string[]; current: string | null } {
+  const won = Object.values(saga.arcs as Record<string, { chapters: Record<string, { won: boolean }> }>)
+    .flatMap((arc) => Object.entries(arc.chapters).filter(([, chapter]) => chapter.won).map(([id]) => id));
+  const arcRun = saga.run?.night ? arcRunParked(saga) : saga.run;
+  return { won, current: arcRun?.chapterId ?? null };
+}
+
+/** The Forge material a set of grants pays, summed (the receipt's "+ N Gold Stars"). */
+export const forgeMaterialIn = (grants: Grant[]) =>
+  grants.flatMap((grant) => grant.rewards).filter((reward) => reward.kind === "forgeMaterial").reduce((sum, reward) => sum + (reward.amount ?? 0), 0);
+
+/**
+ * Files a won chapter in the Living Dojo (SM2-146), however the boss was beaten (by hand, watched or quick-filed): the
+ * arc's chapters with a Living Dojo node, in order, each needing the one before. `fileWin` is the campaign filing
+ * (app/career/campaign-rewards.ts in the browser), which pays the first-completion foil; returns the fighter a foil went to.
+ */
+export function fileChapterWin(env: RunEnv, run: Pick<SagaRun, "arcId" | "chapterId">, fileWin: (fighterId: string, nodeId: string, chapters: { id: string; requiresNode: string | null }[]) => { foil: boolean }): string | null {
+  const arc = env.pkg.arcs.get(run.arcId);
+  const node = env.pkg.chapters.get(run.chapterId)?.livingDojoNode;
+  if (!arc || !node) return null;
+  const nodes: string[] = arc.chapters.map((id: string) => env.pkg.chapters.get(id)?.livingDojoNode).filter(Boolean);
+  return fileWin(arc.protagonistId, node, nodes.map((id, index) => ({ id, requiresNode: index ? nodes[index - 1] : null }))).foil ? arc.protagonistId : null;
+}

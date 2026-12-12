@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "fighterId": "DDB-CHR-CORE-029",
+  "opening": [
+    { "kind": "narration", "delivery": "night_book", "text": "Entry. Sunday. Mr. Ronin has carried a folded contract for weeks. Tonight he unfolded it at my desk and asked for a pen. I explained that I also borrow pens. He signed with his own. Noted." },
+    { "kind": "action", "text": "INFINITE REROLLS, it says. 'Any result may be rejected and rolled again, free to the holder. Issued by: the house.'" },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-029", "sourceDialogueId": "DDB-CHR-CORE-029-v3-090", "text": "An infinite reroll? Finally! Wait. Who pays for the outcomes I throw away?" },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-029", "text": "Probably nobody. Probably it is a very generous house. I have rolled against worse odds than 'probably'." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-029", "text": "Besides, there is one roll I would take back. Just one. You would too, if you carried my die." }
+  ],
+  "chapters": {
+    "029-chapter-1": {
+      "scene": "Steve rolls a two to decide who starts, and refuses to roll again. Ronin, who has rerolled his lunch four times today under his new contract, cannot stand it, and they fight on the two. What exactly did Ronin sign?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Ten a.m. Mr. Steve rolls once to decide who starts. It shows a two. He pushes the die away and asks whether he needs a better number to start this fight. Ronin looks as if he has witnessed a religious schism." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-029", "text": "Roll again, Steve. I have a contract now. I rerolled my lunch four times today. It is still soup, but it is better soup." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-033", "text": "When all this started, you told me to keep my two. I'd also worry about where the other soups went." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-029", "text": "When all this started, I hadn't signed anything." },
+        { "kind": "action", "text": "Ronin hears himself say it. He opens his mouth to argue, and finds he has no argument." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-029", "sourceDialogueId": "DDB-CHR-CORE-029-v3-091", "text": "No, Steve. We'll take one roll as our starting result and fight without changing it." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-033", "text": "Okay. If I lose, that's the result. I'm not going back to the dice shop with a complaint." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-029", "sourceDialogueId": "DDB-CHR-CORE-029-v3-094", "text": "You accepted the roll. I think I can do that too." },
+        { "kind": "action", "text": "Steve reads the contract slowly, moving a finger along each line, which is how he reads everything." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-033", "text": "It says the rejected rolls go to 'any registered party, at random'. That's the same words as my invoices. I know them because I've been reading them a lot." },
+        { "kind": "narration", "delivery": "minutes", "text": "The contract cites 'the Agreement, cl. 9', the clause that recovers a cost from any registered party. It treats every bad roll as a cost, and passes it on to someone else." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-029", "text": "So every time I roll again, somebody here gets my two. You read the small print, Steve. You absolute menace to the gambling industry." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-029", "sourceDialogueId": "DDB-CHR-CORE-029-v3-097", "text": "You beat me on an honest roll, Steve. I can't argue with that, which is deeply inconvenient." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-033", "text": "We can practice again. But we don't erase this result, right?" }
+      ]
+    },
+    "029-chapter-2": {
+      "scene": "The Nerfhammer has found a list stapled to the back of Ronin's contract: 'Rejected outcomes, reassigned.' Every name on it is a registered party, and none of them ever rolled. They agree to one bout with the contract switched off. Where did Ronin's bad luck go?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Two p.m. The Nerfhammer unrolls a list stapled to the back of Ronin's contract: 'Rejected outcomes, reassigned.' Every name on it is a registered party. None of them rolled." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-035", "text": "Your contract transfers bad outcomes to people who did not agree to play. I need to observe a match without that feature." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-029", "sourceDialogueId": "DDB-CHR-CORE-029-v3-092", "text": "One bout with the contract disabled. No shifting the outcome, no rerolling another person's miserable day." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-035", "text": "Accepted. We will compare the actual result against the rejected-outcome ledger. One honest data point." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-029", "sourceDialogueId": "DDB-CHR-CORE-029-v3-095", "text": "There. Chance survives. The contract doesn't." },
+        { "kind": "narration", "delivery": "minutes", "text": "The list is read against the invoices at the front desk. Mr. Joe: invoiced for rain inside a hat. Mrs. Parry: one bad lunch. Mr. Steve: a two he never rolled. Every rejected roll has landed as an invoice." },
+        { "kind": "action", "text": "At the foot of the contract, under 'the house': 'Remit to account -0606.' The account is the front office's. The house is the front office." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-035", "text": "One result, no forced transfer. Patch the contract, not the gambler." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-029", "text": "Fair enough. Chance is a game, not a dumpster for the lives I don't want to live." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-029", "sourceDialogueId": "DDB-CHR-CORE-029-v3-098", "text": "You're right about the cost. Don't get used to that sentence." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-035", "text": "The sample is still useful. We can collect another without deleting this one." }
+      ]
+    },
+    "029-chapter-3": {
+      "scene": "Steve brings one die. Ronin moves the spare dice out of reach and puts the contract under the one that is left. One roll, one bout, and whatever happens, the contract goes in the stove. Can Ronin live with the number?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Six p.m. Mr. Bento's kitchen. Mr. Steve places one die on the table. Ronin has already moved the spare dice out of reach, and slid the contract under the one that is left." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-033", "text": "I brought one die. After the bout can we get lunch even if it comes up bad?" },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-029", "sourceDialogueId": "DDB-CHR-CORE-029-v3-093", "text": "One roll, one match, no replacement outcome. I want to prove I can live with the result." },
+        { "kind": "action", "text": "Ronin glances at the stove, then back at the die." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-029", "text": "And win or lose, the contract goes in there. I am not waiting to see if I like the number first." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-033", "text": "Works for me. And if lunch is terrible, we can order something else tomorrow without rewriting today." }
+      ],
+      "victory": [
+        { "kind": "action", "text": "He lifts the cup. The die shows a one. He looks at it for a long time. Then he feeds the contract to the stove without rolling again." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-029", "sourceDialogueId": "DDB-CHR-CORE-029-v3-096", "text": "I won the bout and I didn't need to change the roll. The house is going to hate the new me." },
+        { "kind": "narration", "delivery": "minutes", "text": "Seven ten p.m. The reroll contract is voided and burned. The roll stands: one. The rejected outcomes are withdrawn from the invoices they landed on." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-033", "text": "Nice! You actually left the result where it landed." },
+        { "kind": "narration", "delivery": "night_book", "text": "One roll. He let it land." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-029", "text": "One roll. Bad or good, mine. Now let's go buy a lunch that doesn't require a probability table." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-029", "sourceDialogueId": "DDB-CHR-CORE-029-v3-099", "text": "I lost. Put the dice away. Let's get lunch." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-033", "text": "That's the result. We can play again without pretending it never happened." }
+      ]
+    }
+  },
+  "ending": [
+    { "kind": "action", "text": "Ronin rolls for the last dumpling, loses, and hands it over. He looks as if he has survived an exorcism." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-029", "text": "There is a die in my hat I have never rolled. It was for the one result I would take back. It stays in the hat. Some results you carry." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-029", "sourceDialogueId": "DDB-CHR-CORE-029-v3-100", "text": "One roll. One result. My choice. The house can rot." },
+    { "kind": "narration", "delivery": "night_book", "text": "Entry. Late. The front office wants a word with me tomorrow, about my contract. I have decided nothing yet. Pen courtesy of Mr. Ronin. He did not roll for which one to lend me." }
+  ],
+  "postCredits": [
+    { "kind": "narration", "delivery": "narrator_caption", "text": "Steve flips a coin to pick lunch. Ronin accepts the result before the coin lands, then discovers both sides say SOUP." }
+  ],
+  "storyMode": {
+    "tease": "Mr. Ronin has been offered infinite rerolls, paid for by somebody else.",
+    "bridge": "One roll. He let it land."
+  }
+}

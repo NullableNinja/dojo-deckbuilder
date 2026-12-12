@@ -1,0 +1,297 @@
+/* Standard Issue card face: the shape language (app/cards/card-face-standard.tsx, docs/card-faces-plan.md section 2).
+   The type reads from the top-left corner and the left edge, the only part a right-over-left fan leaves visible:
+   badge silhouette, card silhouette, spine pattern, spine word, then colour. Three versions chosen by the face's own
+   width (container queries): pip < 140 px, shelf 140-209 px, read 210 px and up (300 px adds flavor and IDs).
+   Text never goes below 10 px. Type colours are the --pf-type-* tokens (app/ui/globals.css), never the accent. State
+   (a card you can't play) never touches the type colour or the art: the fan lowers the card and a why-chip says why. */
+
+.pf-face[data-face="standard"] {
+  --fill: var(--pf-type-item); --on: var(--pf-type-item-on);
+  container: pf-face / inline-size;
+  font-family: var(--pf-sans);
+  text-align: left;
+}
+.pf-face[data-colour="attack"] { --fill: var(--pf-type-attack); --on: var(--pf-type-attack-on); }
+.pf-face[data-colour="defense"] { --fill: var(--pf-type-defense); --on: var(--pf-type-defense-on); }
+.pf-face[data-colour="kata"] { --fill: var(--pf-type-kata); --on: var(--pf-type-kata-on); }
+.pf-face[data-colour="combo"] { --fill: var(--pf-type-combo); --on: var(--pf-type-combo-on); }
+.pf-face[data-colour="plain"] { --fill: var(--pf-type-plain); --on: var(--pf-type-plain-on); }
+
+/* ---------- Size versions. Geometry is in px with floors; nothing is one layout shrunk to fit. ---------- */
+.sf-card {
+  /* pip: the phone hand and the phone Market */
+  --bw: 44px; --bh: 48px; --spine: 14px; --pad: 4px; --edge-w: 1.5px; --gap: 3px;
+  --num: 20px; --label: 10px; --name: 11.5px; --word: 10px; --notch: 8px; --chamfer: 17px;
+  position: absolute;
+  inset: 0;
+  color: var(--pf-ink);
+  filter: drop-shadow(2px 3px 0 var(--pf-shadow-ink-color));
+}
+/* Dense pip: an 8-card hand at 360 px leaves about 36 px of each card; the badge and spine narrow instead of hiding. */
+@container pf-face (width < 96px) {
+  .sf-card { --bw: 40px; --bh: 44px; --spine: 12px; --num: 18px; --chamfer: 15px; }
+}
+@container pf-face (width >= 140px) {
+  .sf-card { --bw: 48px; --bh: 52px; --spine: 16px; --pad: 5px; --num: 22px; --name: 13.5px; --word: 11px; --notch: 10px; --chamfer: 21px; }
+}
+@container pf-face (width >= 210px) {
+  .sf-card { --bw: 56px; --bh: 61px; --spine: 16px; --pad: 7px; --gap: 5px; --num: 24px; --label: 11px; --name: max(15px, 6.4cqw); --word: 11px; --notch: 12px; --chamfer: max(24px, 13cqw); }
+}
+@container pf-face (width >= 330px) {
+  .sf-card { --bw: 60px; --bh: 65px; --spine: 18px; --pad: 10px; --num: 26px; --word: 12px; }
+}
+
+/* ---------- Silhouette: an edge layer and a paper layer cut to the family's shape ---------- */
+.sf-edge, .sf-paper { position: absolute; }
+.sf-edge { inset: 0; background: var(--pf-type-edge); }
+.sf-paper {
+  inset: var(--edge-w);
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  padding: var(--pad) var(--pad) var(--pad) calc(var(--spine) + var(--pad));
+  overflow: hidden;
+  background: color-mix(in srgb, var(--fill) var(--pf-type-wash), var(--pf-surface-raised));
+  border-radius: 2px;
+}
+/* Attack: a clipped point (big chamfer top-left, small one bottom-right). */
+.pf-face[data-silhouette="clipped"] .sf-edge { clip-path: polygon(var(--chamfer) 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%, 0 var(--chamfer)); }
+.pf-face[data-silhouette="clipped"] .sf-paper { clip-path: polygon(calc(var(--chamfer) - .9px) 0, 100% 0, 100% calc(100% - 8.4px), calc(100% - 8.4px) 100%, 0 100%, 0 calc(var(--chamfer) - .9px)); border-radius: 0; }
+/* Defense: a shield head, the top an arch. */
+.pf-face[data-silhouette="arched"] :is(.sf-edge, .sf-paper) { border-radius: 30% 30% 3px 3px / 13% 13% 3px 3px; }
+/* Kata: a scroll, rolled rods past both sides at top and bottom. */
+.sf-rod { position: absolute; left: -3px; right: -3px; height: max(8px, 5.5cqw); border: var(--edge-w) solid var(--pf-type-edge); border-radius: 99px; background: linear-gradient(180deg, color-mix(in srgb, var(--fill) 55%, var(--pf-surface-raised)) 0 35%, var(--fill) 35%); }
+.sf-rod.is-top { top: -3px; }
+.sf-rod.is-bottom { bottom: -3px; }
+.pf-face[data-silhouette="scroll"] .sf-paper { padding-top: calc(var(--pad) + 3px); padding-bottom: calc(var(--pad) + max(5px, 4cqw)); }
+/* Items: tickets, concave notches on all four corners; Consumable-style stubs add a tear line across the foot. */
+.pf-face:is([data-silhouette="ticket"], [data-silhouette="torn-ticket"]) .sf-edge {
+  mask: radial-gradient(circle at 0 0, #0000 var(--notch), #000 calc(var(--notch) + .5px)), radial-gradient(circle at 100% 0, #0000 var(--notch), #000 calc(var(--notch) + .5px)),
+        radial-gradient(circle at 0 100%, #0000 var(--notch), #000 calc(var(--notch) + .5px)), radial-gradient(circle at 100% 100%, #0000 var(--notch), #000 calc(var(--notch) + .5px));
+  mask-composite: intersect;
+}
+.pf-face:is([data-silhouette="ticket"], [data-silhouette="torn-ticket"]) .sf-paper {
+  --m: calc(var(--notch) + var(--edge-w));
+  border-radius: 0;
+  mask: radial-gradient(circle at calc(-1 * var(--edge-w)) calc(-1 * var(--edge-w)), #0000 var(--m), #000 calc(var(--m) + .5px)), radial-gradient(circle at calc(100% + var(--edge-w)) calc(-1 * var(--edge-w)), #0000 var(--m), #000 calc(var(--m) + .5px)),
+        radial-gradient(circle at calc(-1 * var(--edge-w)) calc(100% + var(--edge-w)), #0000 var(--m), #000 calc(var(--m) + .5px)), radial-gradient(circle at calc(100% + var(--edge-w)) calc(100% + var(--edge-w)), #0000 var(--m), #000 calc(var(--m) + .5px));
+  mask-composite: intersect;
+}
+.pf-face[data-silhouette="torn-ticket"] .sf-paper::after { content: ""; position: absolute; left: 0; right: 0; bottom: max(24px, 13cqw); border-top: 2px dashed color-mix(in srgb, var(--pf-type-edge) 55%, transparent); pointer-events: none; }
+/* Learned Combo: a black belt across the top, its knot tails hanging off the left edge. */
+.sf-belt { position: absolute; left: -4px; right: 0; top: 0; height: max(10px, 7cqw); background: var(--pf-type-belt); border: var(--edge-w) solid var(--pf-type-edge); border-right: 0; }
+.sf-belt::before, .sf-belt::after { content: ""; position: absolute; left: 1px; top: 70%; width: max(6px, 4cqw); height: max(14px, 10cqw); background: var(--pf-type-belt); border: var(--edge-w) solid var(--pf-type-edge); transform-origin: top center; transform: rotate(14deg); }
+.sf-belt::after { left: 7px; height: max(11px, 8cqw); transform: rotate(-10deg); }
+.pf-face[data-silhouette="belt"] .sf-head { padding-top: max(8px, 6cqw); }
+
+/* ---------- Badge: the family's silhouette holding the one number that matters (or its icon) ---------- */
+.sf-badge { position: absolute; top: 2px; left: 2px; z-index: 3; display: grid; place-items: center; width: var(--bw); height: var(--bh); color: var(--on); line-height: 1; }
+.sf-badge-shape, .sf-badge-shape::after { position: absolute; mask: var(--sf-badge) center / 100% 100% no-repeat; }
+.sf-badge-shape { inset: 0; background: var(--pf-type-edge); }
+.sf-badge-shape::after { content: ""; inset: 1.6px; background: var(--fill); }
+.sf-num { position: relative; font-family: var(--pf-display); font-size: var(--num); font-weight: 400; letter-spacing: -.01em; }
+.sf-icon { position: relative; width: 48%; aspect-ratio: 1; background: var(--on); mask: var(--sf-icon) center / contain no-repeat; }
+.pf-face[data-badge="shield"] :is(.sf-num, .sf-icon) { margin-top: -14%; }
+.pf-face[data-badge="ribbon"] :is(.sf-num, .sf-icon) { margin-top: -16%; }
+.pf-face[data-badge="tag"] :is(.sf-num, .sf-icon) { margin-top: 20%; }
+.pf-face[data-badge="pin"] :is(.sf-num, .sf-icon) { margin-top: -12%; }
+.pf-face[data-badge="tag"] .sf-badge { transform: rotate(-6deg); transform-origin: 50% 10%; }
+.pf-face[data-badge="seal"] .sf-badge { transform: rotate(-9deg); }
+.pf-face[data-silhouette="scroll"] .sf-badge { top: 4px; }
+
+/* The word under the badge says what the number is, and the zone: "2 / GUARD / HIGH". A paper tab owned by the badge. */
+.sf-word {
+  position: absolute; z-index: 3; top: calc(var(--bh) + 3px); left: calc(var(--spine) + 2px);
+  display: grid; gap: 1px; width: min-content; max-width: calc(var(--bw) - var(--spine) + 6px); padding: 2px 3px;
+  color: var(--pf-ink); background: var(--pf-surface-raised); border: 1px solid var(--pf-type-edge); border-radius: 2px;
+  font-family: var(--pf-label); font-size: var(--label); font-weight: 700; letter-spacing: .04em; line-height: 1.05; text-transform: uppercase;
+}
+.sf-word-zone { color: var(--pf-ink-soft); }
+.sf-word-key + .sf-word-zone { padding-top: 1px; border-top: 1px solid var(--pf-line); }
+
+/* ---------- Spine: the left edge, the family's pattern and the type word ---------- */
+.sf-spine {
+  position: absolute; left: 0; top: calc(var(--bh) - 4px); bottom: 0; width: var(--spine);
+  display: grid; place-items: center;
+  background-color: var(--fill);
+  box-shadow: inset -1px 0 0 color-mix(in srgb, var(--pf-type-edge) 70%, transparent);
+}
+.pf-face[data-spine="slashes"] .sf-spine { background-image: repeating-linear-gradient(135deg, transparent 0 5px, color-mix(in srgb, var(--on) 28%, transparent) 5px 7px); }
+.pf-face[data-spine="double-rule"] .sf-spine { background-image: linear-gradient(90deg, transparent 2px, color-mix(in srgb, var(--on) 40%, transparent) 2px 3.5px, transparent 3.5px calc(100% - 3.5px), color-mix(in srgb, var(--on) 40%, transparent) calc(100% - 3.5px) calc(100% - 2px), transparent calc(100% - 2px)); }
+.pf-face[data-spine="dots"] .sf-spine { background-image: radial-gradient(circle, color-mix(in srgb, var(--on) 40%, transparent) 1.3px, transparent 1.8px); background-size: 100% 7px; }
+.pf-face[data-spine="stitches"] .sf-spine { background-image: repeating-linear-gradient(180deg, color-mix(in srgb, var(--on) 45%, transparent) 0 4px, transparent 4px 7px); background-size: 2px 100%; background-repeat: no-repeat; background-position: center; }
+.pf-face[data-spine="belt-stripes"] .sf-spine { background-color: var(--pf-type-belt); background-image: repeating-linear-gradient(180deg, transparent 0 6px, color-mix(in srgb, var(--fill) 70%, transparent) 6px 8px); }
+.sf-spine > span {
+  padding: 4px 0; color: var(--on); background: var(--fill);
+  font-family: var(--pf-label); font-size: var(--word); font-weight: 700; letter-spacing: .08em; line-height: 1; text-transform: uppercase; white-space: nowrap;
+  writing-mode: vertical-rl; transform: rotate(180deg);
+}
+.pf-face[data-spine="belt-stripes"] .sf-spine > span { color: var(--fill); background: var(--pf-type-belt); }
+.pf-face:is([data-silhouette="ticket"], [data-silhouette="torn-ticket"]) .sf-spine { bottom: var(--notch); }
+.pf-face[data-silhouette="scroll"] .sf-spine { bottom: max(6px, 4cqw); }
+
+/* ---------- Head, art, rail, summary, rules, foot ---------- */
+.sf-head { display: flex; flex-direction: column; justify-content: center; min-height: calc(var(--bh) - var(--pad) - 2px); padding-left: calc(var(--bw) - var(--spine) - var(--pad) + 2px); }
+.sf-series { display: none; margin-bottom: 2px; color: var(--pf-ink-soft); font-family: var(--pf-label); font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.sf-name {
+  margin: 0; color: var(--pf-ink); font-family: var(--pf-label); font-size: var(--name); font-weight: 700; line-height: 1.04; letter-spacing: .005em;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; overflow-wrap: break-word; hyphens: manual;
+}
+.sf-name[data-long] { font-size: max(10.5px, calc(var(--name) - 1px)); }
+.sf-art { position: relative; flex: 1 1 0; min-height: 24px; overflow: hidden; background: color-mix(in srgb, var(--pf-surface) 70%, transparent); border: 1px solid color-mix(in srgb, var(--pf-type-edge) 45%, transparent); border-radius: 2px; }
+.sf-art > img, .sf-art .pf-face-cast > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.sf-art .pf-face-cast > img { opacity: .58; filter: grayscale(.4); }
+.sf-art .pf-face-cast[data-chosen] > img { opacity: 1; filter: none; }
+.sf-art .pf-face-wip { right: 3px; bottom: 3px; padding: 1px 4px; font-size: 10px; border-width: 1.5px; }
+.sf-art .pf-face-stamp { left: auto; right: 4px; bottom: 4px; padding: 1px 5px; font-size: 10px; border-width: 2px; }
+/* The Forge's "unofficial" mark sits at the art's foot: the top-left corner holds the badge word ("POWER / HIGH"),
+   which a wrapped mark covered on a shelf-size face. Scoped to the face so a small face never drops it under 10 px. */
+.pf-face[data-face="standard"] .sf-art .pf-face-forged { left: 4px; right: auto; top: auto; bottom: 4px; max-width: calc(100% - 8px); padding: 1px 5px; font-size: 10px; }
+
+.sf-rail { display: none; flex-wrap: wrap; gap: 3px; margin: 0; }
+.sf-rail > div { display: flex; flex: 1 1 auto; align-items: baseline; gap: 4px; min-width: 0; padding: 3px 5px 2px; background: var(--pf-surface-raised); border: 1px solid color-mix(in srgb, var(--pf-type-edge) 35%, transparent); border-radius: 2px; }
+.sf-rail > div[data-role="power"] { color: var(--on); background: var(--fill); border-color: var(--pf-type-edge); }
+.sf-rail > div[data-muted] { color: var(--pf-muted); background: var(--pf-surface-dim); }
+.sf-rail dd { margin: 0; font-family: var(--pf-display); font-size: max(13px, 4.4cqw); line-height: 1; white-space: nowrap; }
+.sf-rail > div:not([data-role="power"]) dd { font-size: max(12px, 3.6cqw); }
+.sf-rail dt { min-width: 0; overflow: hidden; font-family: var(--pf-label); font-size: var(--label); font-weight: 700; letter-spacing: .05em; line-height: 1.05; text-overflow: ellipsis; text-transform: uppercase; }
+
+.sf-summary { display: none; margin: 0; color: var(--pf-ink); font-size: 11px; font-weight: 600; line-height: 1.2; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.sf-summary b { font-family: var(--pf-label); font-size: 10px; letter-spacing: .06em; }
+.sf-rules { display: none; flex: 0 1 auto; min-height: 0; overflow: hidden; padding: 4px 6px 5px; background: var(--pf-surface-raised); border: 1px solid color-mix(in srgb, var(--pf-type-edge) 30%, transparent); border-left: 3px solid var(--fill); border-radius: 2px; }
+.sf-rules h4 { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1px 6px; margin: 0 0 2px; color: var(--pf-ink-soft); font-family: var(--pf-label); font-size: 10px; font-weight: 700; letter-spacing: .06em; line-height: 1.1; }
+.sf-rules h4 span { color: var(--pf-ink); }
+.sf-rules h4 small { color: var(--pf-muted); font-size: inherit; }
+.sf-rules p { margin: 0; font-size: clamp(11.5px, 4.15cqw, 14.5px); line-height: 1.3; }
+.sf-flavor { display: none; margin: 0; color: var(--pf-ink-soft); font: italic max(11px, 3.4cqw)/1.3 Georgia, serif; }
+.sf-foot { display: flex; align-items: center; justify-content: space-between; gap: 4px; margin-left: calc(-1 * var(--spine) - 2px); position: relative; z-index: 2; }
+.sf-foot:not(:has(.sf-focus)) { display: none; }
+.sf-id { display: none; color: var(--pf-muted); font-family: var(--pf-mono); font-size: 10px; }
+
+/* Focus: a labelled brass pill, never a bare number. Stacked at pip so it fits the strip the fan leaves. */
+.sf-focus {
+  display: inline-grid; justify-items: center; min-width: 30px; padding: 1px 3px 2px;
+  color: var(--pf-type-combo-on); background: var(--pf-brass); border: 1.5px solid var(--pf-type-edge); border-radius: 3px;
+  font-family: var(--pf-label); font-weight: 700; line-height: 1; text-transform: uppercase;
+}
+.sf-focus b { font-family: var(--pf-display); font-size: 12px; font-weight: 400; }
+.sf-focus small { font-size: 10px; letter-spacing: .04em; }
+:root[data-theme="dark"] .sf-focus { color: var(--pf-ink); background: var(--pf-brass-soft); border-color: var(--pf-brass); }
+
+/* Price: a brass price tag top right, only where buying is the question (Market, Library, inspector). */
+.sf-price {
+  position: absolute; top: 3px; right: 3px; z-index: 3; display: grid; justify-items: center; min-width: 28px; padding: 2px 4px 3px;
+  color: var(--pf-type-combo-on); background: var(--pf-brass); border: 1.5px solid var(--pf-type-edge); border-radius: 3px 3px 3px 10px; line-height: 1;
+}
+:root[data-theme="dark"] .sf-price { color: var(--pf-ink); background: var(--pf-brass-soft); border-color: var(--pf-brass); }
+.sf-price b { font: 400 15px/1 var(--pf-display); }
+.sf-price small { font-family: var(--pf-label); font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.sf-price[data-worn] { box-shadow: 0 0 0 2px var(--pf-surface), 0 0 0 3px var(--pf-line-strong); }
+.sf-crack { position: absolute; top: -3px; right: 4px; width: 10px; height: 10px; fill: none; stroke: var(--pf-surface); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.sf-price-other { position: absolute; top: 42px; right: 2px; z-index: 3; display: inline-flex; align-items: baseline; gap: .35em; padding: 2px 4px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong); border-radius: 2px 2px 6px 2px; font: 400 12px/1 var(--pf-display); white-space: nowrap; }
+.sf-price-other i { color: var(--pf-muted); font: 700 10px/1 var(--pf-label); font-style: normal; letter-spacing: .06em; text-transform: uppercase; }
+.pf-face[data-price] .sf-head { padding-right: 30px; }
+
+/* Why a card can't be played: an ink tab hanging from the top-left edge, above the badge, never animated. */
+.sf-why {
+  position: absolute; bottom: calc(100% - 1px); left: 2px; z-index: 4; width: min-content; padding: 2px 4px 1px;
+  color: var(--pf-surface-raised); background: var(--pf-ink); border-radius: 3px 3px 0 0;
+  font-family: var(--pf-label); font-size: 10px; font-weight: 700; letter-spacing: .05em; line-height: 1.05; text-transform: uppercase;
+}
+
+/* ---------- shelf: adds the one-line effect, the labelled Focus pill on one line and the stamp marks ---------- */
+@container pf-face (width >= 140px) {
+  .sf-summary { display: -webkit-box; }
+  .sf-focus { display: inline-flex; align-items: baseline; gap: 3px; padding: 2px 5px; }
+  .sf-name { -webkit-line-clamp: 2; }
+  .sf-art { min-height: 30%; }
+}
+
+/* ---------- pip: the strip a fan leaves visible, the spine word clear of the Focus pill, the Market's price tag ---------- */
+@container pf-face (width < 140px) {
+  .sf-art :is(.pf-face-stamp, .pf-face-forged, .pf-face-wip) { display: none; }
+  /* In a fan (.pf-fan: faces overlapping right over left) the word sits flush under the badge, so "POWER" or "GUARD"
+     is never cut by the next card. It names the type as well, so on a numbered card the spine word gives way to it
+     and the spine keeps its pattern. */
+  .pf-fan .sf-word { left: 2px; top: calc(var(--bh) + 2px); max-width: var(--bw); padding: 1px 2px; letter-spacing: .02em; }
+  .pf-fan .pf-face:has(.sf-word) .sf-spine > span { display: none; }
+  /* A card with no number (Kata, Consumable, Reaction) reads its spine word from just under the badge, clear of the
+     Focus pill at the foot. */
+  .sf-spine { place-items: start center; }
+  .sf-spine > span { padding: 3px 0; letter-spacing: .03em; }
+  /* In a Market the price tag sits at the foot across from the Focus pill, so the name keeps the whole head. */
+  .sf-price { top: auto; bottom: 3px; }
+  .sf-price-other { top: auto; bottom: 38px; }
+  .pf-face[data-price] .sf-head { padding-right: 0; }
+}
+
+/* ---------- read: the whole card. Series line, labelled rail, trigger and limit, full rules ---------- */
+@container pf-face (width >= 210px) {
+  .sf-series { display: block; font-size: max(10px, 3cqw); }
+  .sf-name { font-family: var(--pf-display); font-weight: 400; line-height: 1.04; -webkit-line-clamp: 3; }
+  .sf-word { left: calc(var(--spine) + 3px); }
+  .sf-summary { display: none; }
+  .sf-rail { display: flex; }
+  .sf-rules { display: block; }
+  .sf-art { min-height: 22%; }
+  .sf-focus b { font-size: 14px; }
+  .sf-price { top: 6px; right: 6px; padding: 3px 6px 4px; }
+  .sf-price b { font-size: max(17px, 5.4cqw); }
+  .sf-price-other { top: 50px; right: 4px; }
+  .pf-face[data-price] .sf-head { padding-right: 44px; }
+  .sf-foot { margin-left: 0; }
+  .sf-foot:not(:has(.sf-focus)) { display: flex; }
+  /* Rules never shrink; a lifted card's rules longer than the card fade out at its foot, and Read opens them. */
+  .sf-rules { -webkit-mask-image: linear-gradient(#000 calc(100% - 10px), transparent); mask-image: linear-gradient(#000 calc(100% - 10px), transparent); }
+}
+@container pf-face (width >= 300px) {
+  .sf-flavor { display: block; }
+  .sf-id { display: inline; }
+  .sf-rules { -webkit-mask-image: none; mask-image: none; }
+}
+
+/* ---------- Prints (content/card-stamps.json) change only the read version's paper. The badge, spine and silhouette
+   are common to every print, so a type reads the same whatever the player picked. ---------- */
+@container pf-face (width >= 210px) {
+  /* Index Card: ruled lines and a red margin, typed rules, a taped art window, a rubber-stamp price. */
+  .pf-face[data-print="index"] .sf-paper {
+    background:
+      linear-gradient(90deg, transparent calc(var(--spine) + 4px), color-mix(in srgb, var(--pf-danger) 50%, transparent) calc(var(--spine) + 4px) calc(var(--spine) + 5.5px), transparent calc(var(--spine) + 5.5px)),
+      repeating-linear-gradient(180deg, transparent 0 calc(6cqw - 1px), color-mix(in srgb, var(--pf-type-defense) 24%, transparent) calc(6cqw - 1px) 6cqw),
+      var(--pf-surface-raised);
+  }
+  .pf-face[data-print="index"] :is(.sf-rules, .sf-rail > div) { background: none; border-color: transparent; border-bottom: 1px dashed var(--pf-line-strong); }
+  .pf-face[data-print="index"] .sf-rules p { font-family: var(--pf-mono); font-size: clamp(11px, 3.6cqw, 13px); }
+  .pf-face[data-print="index"] .sf-art { overflow: visible; margin: 4px 6% 2px; background: var(--pf-surface); border: 0; box-shadow: 2px 3px 0 var(--pf-shadow-ink-color); transform: rotate(1.2deg); }
+  .pf-face[data-print="index"] .sf-art::before { content: ""; position: absolute; top: -7px; left: 50%; z-index: 2; width: 34%; height: 13px; background: color-mix(in srgb, var(--pf-brass) 45%, transparent); transform: translateX(-50%) rotate(-3deg); }
+  .pf-face[data-print="index"] .sf-price { color: var(--pf-ink); background: transparent; border: 3px double var(--pf-ink); transform: rotate(-10deg); }
+  /* Comic Panel: an ink border, a halftone wash, a caption-box name, the rules in a speech bubble, a starburst price. */
+  .pf-face[data-print="comic"] .sf-card { --edge-w: 2.5px; }
+  .pf-face[data-print="comic"] .sf-paper { background: radial-gradient(color-mix(in srgb, var(--fill) 26%, transparent) 22%, transparent 25%) 0 0 / 2.6cqw 2.6cqw, color-mix(in srgb, var(--fill) var(--pf-type-wash), var(--pf-surface-raised)); }
+  .pf-face[data-print="comic"] .sf-name { padding: 2px 5px; color: var(--pf-type-combo-on); background: var(--pf-brass); border: 2px solid var(--pf-type-edge); box-shadow: 2px 2px 0 var(--pf-type-edge); font-family: var(--pf-impact); }
+  .pf-face[data-print="comic"] .sf-rules { position: relative; overflow: visible; border: 2px solid var(--pf-type-edge); border-radius: 14px; }
+  .pf-face[data-print="comic"] .sf-rules::before { content: ""; position: absolute; top: -9px; left: 18%; width: 12px; height: 9px; background: var(--pf-type-edge); clip-path: polygon(0 100%, 30% 0, 100% 100%); }
+  .pf-face[data-print="comic"] .sf-price { color: var(--pf-on-blue); background: var(--pf-danger); border: 0; border-radius: 0; padding: 12px 10px; clip-path: polygon(50% 0, 61% 30%, 95% 20%, 72% 47%, 100% 70%, 64% 70%, 58% 100%, 44% 74%, 10% 88%, 30% 58%, 0 36%, 35% 33%); }
+  .pf-face[data-print="comic"] .sf-price small { display: none; }
+  /* Fight Poster: the art full-bleed behind the name (on stage ink in both themes), the rules on a paper slip. */
+  .pf-face[data-print="poster"] .sf-paper { background: var(--pf-stage); }
+  .pf-face[data-print="poster"] .sf-art { position: absolute; inset: 0 0 38% 0; border: 0; border-radius: 0; background: none; }
+  .pf-face[data-print="poster"] .sf-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, color-mix(in srgb, var(--pf-stage) 90%, transparent), transparent 34%, transparent 62%, var(--pf-stage)); }
+  .pf-face[data-print="poster"] .sf-art > img { object-fit: cover; }
+  .pf-face[data-print="poster"] .sf-head { position: relative; z-index: 1; }
+  .pf-face[data-print="poster"] :is(.sf-name, .sf-series) { color: var(--pf-brass-on-ink); }
+  .pf-face[data-print="poster"] .sf-name { text-shadow: 2px 2px 0 var(--pf-stage-edge); }
+  .pf-face[data-print="poster"] .sf-rail { position: relative; margin-top: auto; }
+  .pf-face[data-print="poster"] .sf-rules { position: relative; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%); }
+  .pf-face[data-print="poster"] :is(.sf-flavor, .sf-id) { position: relative; color: var(--pf-brass-on-ink); }
+}
+
+/* ---------- Foil: the silhouette's own edge turns prismatic; text panels stay solid. Still under reduced motion. ---------- */
+.pf-face[data-face="standard"][data-finish="foil"] .sf-card { --edge-w: 2.5px; }
+.pf-face[data-face="standard"][data-finish="foil"] .sf-edge {
+  background: conic-gradient(from var(--foil-turn), var(--pf-brass), var(--pf-violet), var(--pf-blue), var(--pf-brass-soft), var(--pf-action), var(--pf-brass));
+  animation: pf-face-foil-turn 9s linear infinite;
+}
+.pf-face[data-face="standard"][data-finish="foil"] .sf-series::after { color: var(--pf-brass-text); }
+@media (prefers-reduced-motion: reduce) { .pf-face[data-face="standard"][data-finish="foil"] .sf-edge { animation: none; --foil-turn: 40deg; } }
+:root[data-motion="reduced"] .pf-face[data-face="standard"][data-finish="foil"] .sf-edge { animation: none; --foil-turn: 40deg; }

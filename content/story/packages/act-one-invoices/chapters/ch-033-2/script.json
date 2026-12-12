@@ -1,0 +1,198 @@
+{
+  "scenes": {
+    "ch-033-2.open": {
+      "backdrop": "compliance-recording-studio",
+      "legacyIds": [
+        "033-chapter-2:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-033",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-006",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "action",
+          "text": "Carl unrolls a voucher long enough to go round Steve twice."
+        }
+      ]
+    },
+    "ch-033-2.mid": {
+      "backdrop": "compliance-recording-studio",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-033",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-006",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "This voucher is wearing my terms, not my coupon. It enrolled you in a premium black-belt package.",
+          "speaker": "DDB-CHR-CORE-006"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "You've been billed for a qualification you don't have.",
+          "speaker": "DDB-CHR-CORE-006"
+        }
+      ]
+    },
+    "ch-033-2.pre-boss": {
+      "backdrop": "compliance-recording-studio",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-033",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-006",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Can you show me what an honest beginner's match is supposed to look like? Then let's get my real rank back.",
+          "speaker": "DDB-CHR-CORE-033"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Spar me for it, then we cancel. Keep the coffee. Stop being a recurring charge.",
+          "speaker": "DDB-CHR-CORE-006"
+        }
+      ]
+    },
+    "ch-033-2.vs": {
+      "backdrop": "compliance-recording-studio",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-033",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-006",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "A refund demonstration, filed at my desk. Two witnesses, one coffee. The Department will decide by post.",
+          "delivery": "night_book"
+        }
+      ]
+    },
+    "ch-033-2.won": {
+      "backdrop": "compliance-recording-studio",
+      "legacyIds": [
+        "033-chapter-2:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-033",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-006",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "If the Department agrees, I'm a beginner again. Being an executive black belt was exhausting and I hadn't even started.",
+          "speaker": "DDB-CHR-CORE-033"
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "The voucher's last page: 'Placed: Executive Development Program, Foldwell headquarters tower.'"
+        },
+        {
+          "id": "b3",
+          "kind": "action",
+          "text": "The tower everyone calls the Corporate Ladder."
+        },
+        {
+          "id": "b4",
+          "kind": "caption",
+          "text": "Foldwell again. The name on my pay slip. Noted.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b5",
+          "kind": "action",
+          "text": "In the corner, a referral stamp: PLACEMENT DESK NINE. No address. No telephone number."
+        },
+        {
+          "id": "b6",
+          "kind": "line",
+          "text": "I've traced vouchers through four bankruptcies and a merger. I can't trace this one.",
+          "speaker": "DDB-CHR-CORE-006"
+        },
+        {
+          "id": "b7",
+          "kind": "caption",
+          "text": "Mr. Carl tore off the stamped corner and gave it to me. No charge. I have pinned it to the corkboard behind my desk.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b8",
+          "kind": "caption",
+          "text": "There is no Desk Nine here. There is one desk. It is mine.",
+          "delivery": "night_book"
+        }
+      ]
+    },
+    "ch-033-2.lost": {
+      "backdrop": "compliance-recording-studio",
+      "legacyIds": [
+        "033-chapter-2:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-033",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-006",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Keep the change. I need the mistake corrected.",
+          "speaker": "DDB-CHR-CORE-033"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "The voucher is still wrong. Another round won't increase its validity.",
+          "speaker": "DDB-CHR-CORE-006"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,23 @@
+/* The Clearance Level meter with quarter milestones (app/career/level-meter.tsx). Tokens only: light and dark both. */
+@layer components {
+  .level-meter { display: grid; gap: 6px; min-width: 0; }
+  .level-meter-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; }
+  .level-meter-head b { font: 800 14px/1.2 var(--pf-label); letter-spacing: .05em; text-transform: uppercase; }
+  .level-meter-head span { color: var(--pf-ink-soft); font: 700 13px/1.2 var(--pf-mono); }
+  .level-meter-bar { position: relative; height: 14px; border: 1px solid var(--pf-line-strong); border-radius: 3px; background: var(--pf-surface-dim); }
+  .level-meter-fill { position: absolute; inset: 0 auto 0 0; border-radius: 2px; background: linear-gradient(90deg, var(--pf-brass), var(--pf-brass-soft)); transition: width .6s cubic-bezier(.2, .8, .2, 1); }
+  /* A quarter marker: a tick through the bar with a small diamond tab above it, brass once that milestone has paid.
+     Thin, so it reads as a milestone, not as a slider handle. */
+  .level-meter-bar { margin-top: 8px; }
+  .level-meter-mark { position: absolute; top: -3px; bottom: -3px; width: 2px; translate: -50% 0; background: var(--pf-ink-soft); }
+  .level-meter-mark::before { content: ""; position: absolute; top: -8px; left: 50%; width: 8px; height: 8px; translate: -50% 0; rotate: 45deg; border: 1.5px solid var(--pf-ink-soft); background: var(--pf-surface-raised); }
+  .level-meter-mark.is-paid { background: var(--pf-brass-text); }
+  .level-meter-mark.is-paid::before { border-color: var(--pf-brass-text); background: var(--pf-brass); }
+  .level-meter-only { margin: 0; color: var(--pf-ink-soft); font: 700 12px/1.35 var(--pf-mono); }
+  .level-meter-next { margin: 0; color: var(--pf-ink); font-size: 14px; line-height: 1.4; }
+  .level-meter-next .eyebrow { display: block; color: var(--pf-brass-text); }
+  .level-meter.is-compact .level-meter-bar { height: 10px; }
+  .level-meter.is-compact .level-meter-mark::before { top: -7px; width: 6px; height: 6px; }
+  @media (prefers-reduced-motion: reduce) { .level-meter-fill { transition: none; } }
+  :root[data-motion="reduced"] .level-meter-fill { transition: none; }
+}

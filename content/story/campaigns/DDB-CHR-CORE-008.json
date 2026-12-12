@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "fighterId": "DDB-CHR-CORE-008",
+  "opening": [
+    { "kind": "narration", "delivery": "night_book", "text": "Entry. Nine days to the Renewal. Eleven p.m. Mr. Kwon cleaned a coffee ring off the front desk. A copied inspection slip came down the stairs, and two more rings arrived. Neither had a cup. Noted." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-008", "text": "Every citation has spawned another mess. I am going to have words with the copier. Several. In writing." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-008", "text": "An empty building would pass inspection. No feet, no cups, no Joe. I have thought about it more often than is healthy." },
+    { "kind": "narration", "delivery": "night_book", "text": "Then he swept the lobby anyway, around Mr. Joe, asleep upright on Dolores, and did not cite either of them. The grey rings were back by midnight. Quiet night." }
+  ],
+  "chapters": {
+    "008-chapter-1": {
+      "scene": "The phantom messes are multiplying. Joe has cleaned the same grey spill twice, and when Kwon reads a slip aloud, a coffee ring appears on the front desk. Kwon wants the original checklist; Joe wants no more unpaid work. They spar over method, as they always do. Where are the slips coming from?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Ten p.m. The main corridor. Mr. Joe rolls in his mop bucket and counts the stains. Eleven. Yesterday there were six." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-017", "text": "I cleaned the same spill twice and it came back. It's reproducing. I'm not paid to be a father." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-008", "text": "They are grey, Joe. No smell. No footprints. Nobody made them. That is not dirt. That is paperwork, on the floor." },
+        { "kind": "action", "text": "Kwon reads a slip aloud: 'Finding: coffee ring, front desk.' Behind him, on the front desk, a grey coffee ring appears." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-008", "sourceDialogueId": "DDB-CHR-CORE-008-v3-091", "text": "The copied checklist is creating the mess, Joe. Let's settle our cleaning methods on the mat, then retrieve the original." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-017", "text": "Fine. Winner gets the proper checklist. Loser does not get any extra unpaid work. We're both too old for this." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-008", "sourceDialogueId": "DDB-CHR-CORE-008-v3-094", "text": "We use the original checklist. One spill, one cleanup, and one signature. No more magical photocopies." },
+        { "kind": "action", "text": "They lay the copied slips out on the mat in rows. Every one carries the same file mark: 'Issued: premises file, Room 6.'" },
+        { "kind": "narration", "delivery": "minutes", "text": "Also noted: Chief Inspector Buffer, Keeper of the Wet Floor, has been patrolling the phantom messes after hours, citing each one the slips call up. Nobody sent for him." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-008", "text": "I asked in writing to inspect Room 6. It came back stamped 'leased space'. I have not set foot in it since they took it. Six years." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-017", "text": "Me neither. Not since they took it. Don't ask about the key." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-008", "text": "We will present a unified front. We will not share a mop head." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-008", "sourceDialogueId": "DDB-CHR-CORE-008-v3-097", "text": "I concede the method, not the quality of your bucket." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-017", "text": "You can win the next round. The stain will still be here. It's apparently management." }
+      ]
+    },
+    "008-chapter-2": {
+      "scene": "To starve the slips, Kwon has condemned a second crate stencilled EXHIBITION, filed as lost property and unopened for ten years. Honorable Trash Panda objects, with the original citation rescued from the bin. A short bout settles who supervises the sorting: hazards out, treasures kept. What has the crate been keeping?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Four p.m. The hall cupboard under the old serving table. A second crate, stencilled EXHIBITION, unopened in ten years. Mr. Kwon has chalked a cross on it. The Honorable Trash Panda is sitting on it." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-015", "text": "Again, custodian? Last time thou didst condemn a whole crate, and it held a lid still waiting for its dish." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-008", "text": "The loading-dock crate was lost property. This one was only filed as lost property. Somebody packed up the Exhibition tables and never came back for it. Every object in it gives the slips something to cite." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-015", "text": "Then thou wouldst empty the castle to sweep the hall. Behold: the original citation, rescued from the bin by mine own paws. The copies answer to this, not to the crate." },
+        { "kind": "action", "text": "Kwon looks at the crate. Then, briefly, at his own locker, where a small dirty toy truck has waited years for its owner." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-008", "sourceDialogueId": "DDB-CHR-CORE-008-v3-092", "text": "We'll inspect it together. A short bout settles who supervises the salvage. The mold goes regardless." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-015", "text": "An honorable contest! The named mug shall be spared. The mold may appeal to its own government." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-008", "text": "Hazards out. Treasures stay. Sorted by hand, one at a time, the way it should have been." },
+        { "kind": "action", "text": "Under a folded tablecloth at the bottom of the crate: a gravy boat, without a chip. An insurance adjuster's evidence tag is still tied to its handle." },
+        { "kind": "narration", "delivery": "minutes", "text": "The tag reads: 'Exhibit 3: outside vendor goods, 18:40.' At the Exhibition the food was not judged until seven forty-five p.m." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-008", "text": "That is the boat Parry caught. Not a drop spilled. I was holding the mop. The adjuster labelled it an hour before anyone tasted anything." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-015", "text": "Then it is a relic, and I shall not eat from it. Not even a little. Not even the bit on the rim." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-008", "text": "The lid had no dish. This boat has a tag. Keep the tag on it, and file the original citation. The copies can cite the bins." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-008", "sourceDialogueId": "DDB-CHR-CORE-008-v3-098", "text": "You have the worse standards and the better judgment. Annoying." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-015", "text": "I yield the hazardous crate. The mug has requested an appeal." }
+      ]
+    },
+    "008-chapter-3": {
+      "scene": "At the Open Hearing Kwon files a new inspection rubric with two columns, DANGER and EVIDENCE OF LIFE, and Glitterpunch volunteers to test it with sparkle in one taped square. Joe watches from the doorway, leaning on Dolores. Can a custodian's rubric tell a mess from a life?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Seven p.m. The Open Hearing. Mr. Kwon files a new inspection rubric with two columns: DANGER, and EVIDENCE OF LIFE. Glitterpunch volunteers to test it." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-013", "text": "Same tray, darling. Last time was my rules. Tonight we test yours. A sparkle demonstration, not a second glitter apocalypse." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-008", "sourceDialogueId": "DDB-CHR-CORE-008-v3-093", "text": "One marked square, one spar. If a single star gets into the ventilation system, we're stopping immediately." },
+        { "kind": "action", "text": "Kwon tapes the square's edges. Three times, this time. Mr. Joe watches from the doorway, leaning on Dolores." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-013", "text": "Deal! I'll dazzle you without giving your grandchildren a cleanup assignment." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-008", "sourceDialogueId": "DDB-CHR-CORE-008-v3-096", "text": "Safe, occupied, imperfect. Approved. Do not tell Joe I said that." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-013", "text": "See? I can sparkle without becoming a geological layer." },
+        { "kind": "action", "text": "Kwon leads the night desk across the hall to the spot by the old serving table, and points at the floor: a faded stain, yellow at one edge." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-008", "text": "Potato salad, mustard and all. The Exhibition. Parry saved the gravy and the desserts without spilling a drop. The salad went over. It landed here." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-008", "text": "Then nobody left. Everyone stayed to clean, and Parry fed them. I did not scrub it. It is not dirt. It is evidence of life." },
+        { "kind": "narration", "delivery": "minutes", "text": "Mr. Joe, from the door: if the Board ever closes this building, he will not go up to Room 6 alone. Mr. Kwon: 'You will not be.' Minuted as an agreement. Gladly." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-008", "sourceDialogueId": "DDB-CHR-CORE-008-v3-099", "text": "I can live with the stars. You are vacuuming them up with me." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-013", "text": "Ooh, okay. I'll clean the test square and we can try again." }
+      ]
+    }
+  },
+  "ending": [
+    { "kind": "narration", "delivery": "narrator_caption", "text": "Kwon posts the new rubric by the door. Under EVIDENCE OF LIFE, one entry: stain, hall, grandfathered. Then he cites a chair being used as a footrest." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-008", "text": "The stain is grandfathered in. Your feet are not." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-008", "sourceDialogueId": "DDB-CHR-CORE-008-v3-100", "text": "The floor is clean enough. That sentence hurt more than the fight." },
+    { "kind": "narration", "delivery": "night_book", "text": "Entry. Late. The grey rings still come. Mr. Kwon cites them. The real ones he leaves until people have finished their coffee. Quiet night." }
+  ],
+  "postCredits": [
+    { "kind": "narration", "delivery": "narrator_caption", "text": "A learner spills water, wipes it up, and asks if it passed. Kwon ticks the box that says LEARNED SOMETHING." }
+  ],
+  "storyMode": {
+    "tease": "Mr. Kwon has asked to show me a stain.",
+    "bridge": "Kwon showed me the stain and said, 'Evidence of life.' The tag on the gravy boat says eighteen forty. The food was judged at seven forty-five."
+  }
+}

@@ -1,0 +1,94 @@
+/* The Forge's Gold Star screens (#forge/improve, #forge/fighter) and the Fighter Upgrades screen (also in the Personnel File). Paper surfaces,
+   ink structure, brass certification for Gold Stars and commendations; never green. Tokens only, so light and dark are
+   designed together: brass on paper in light mode, brass on ink in dark mode. */
+.workshop { display: grid; gap: 18px; min-width: 0; }
+.workshop :is(h2, h3) { margin: 0; font-family: var(--pf-display); }
+.workshop h2 { font-size: 20px; }
+.workshop-eyebrow { margin: 0; font-family: var(--pf-mono); font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--pf-brass-text); }
+.workshop-line { margin: 0; color: var(--pf-ink-soft); font-size: 14px; line-height: 1.45; }
+.workshop-note { margin: 0; color: var(--pf-muted); font-size: 13px; line-height: 1.4; }
+.workshop-section, .workshop-counter, .workshop-fighter {
+  display: grid; gap: 12px; min-width: 0; padding: 16px; color: var(--pf-ink); background: var(--pf-surface);
+  border: 1px solid var(--pf-line); border-radius: var(--pf-radius-small); box-shadow: var(--pf-shadow-paper);
+}
+.workshop-section .workshop-fighter { box-shadow: none; background: var(--pf-surface-raised); }
+
+/* The brass stamp: a clipped-corner certification mark that moves with its component. */
+.workshop-stamp {
+  display: inline-grid; place-items: center; min-width: 44px; min-height: 28px; padding: 2px 9px; color: var(--pf-brass-text);
+  background: color-mix(in srgb, var(--pf-brass-soft) 55%, var(--pf-surface)); border: 2px solid var(--pf-brass);
+  clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+  font-family: var(--pf-mono); font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; transform: rotate(-2deg);
+}
+.workshop-counter { grid-template-columns: auto minmax(0, 1fr); align-items: start; border-color: var(--pf-brass); }
+.workshop-counter > .workshop-stamp { min-width: 64px; min-height: 64px; font-size: 30px; transform: rotate(-4deg); }
+.workshop-receipts summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 700; color: var(--pf-ink-soft); }
+.workshop-receipts ul { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; font-size: 13px; }
+.workshop-receipts li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px dashed var(--pf-line); }
+.workshop-receipts b { font-family: var(--pf-mono); color: var(--pf-brass-text); }
+
+.workshop-field { display: grid; gap: 5px; min-width: 0; font-size: 12px; font-weight: 800; letter-spacing: .04em; color: var(--pf-ink-soft); }
+.workshop-field :is(select, input) {
+  min-height: 44px; padding: 8px 10px; color: var(--pf-ink); background: var(--pf-surface); border: 1px solid var(--pf-line-strong);
+  border-radius: var(--pf-radius-small); font: inherit; font-size: 15px; font-weight: 400; letter-spacing: 0;
+}
+.workshop-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.workshop-chips button {
+  min-height: 44px; padding: 0 12px; color: var(--pf-ink); background: var(--pf-surface); border: 1px solid var(--pf-line-strong);
+  border-radius: 999px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
+}
+.workshop-chips button small { color: var(--pf-brass-text); font-weight: 700; }
+.workshop-chips button[aria-pressed="true"] { border-color: var(--pf-brass); box-shadow: inset 0 0 0 1px var(--pf-brass); }
+
+.workshop-fighter__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.workshop-fighter[data-open] { border-color: var(--pf-brass); }
+/* Scoped twice so the Forge page's own fieldset, legend and input rules (app/forge/card-forge.css) never reach these screens. */
+.workshop-fighter .workshop-options { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.workshop-fighter .workshop-legend { padding: 0; margin-bottom: 4px; font-size: 12px; font-weight: 800; letter-spacing: .04em; color: var(--pf-ink-soft); }
+.workshop-fighter .workshop-option {
+  display: grid; font-size: 15px; font-weight: 400; letter-spacing: 0; grid-template-columns: 24px minmax(0, 1fr); gap: 10px; align-items: start; min-height: 44px; padding: 10px 12px;
+  color: var(--pf-ink); background: var(--pf-surface); border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); cursor: pointer;
+}
+.workshop-fighter .workshop-options .workshop-option input[type="radio"] { width: 22px; height: 22px; min-height: 0; margin: 1px 0 0; padding: 0; accent-color: var(--pf-ink); }
+.workshop-option:has(input:checked) { border-color: var(--pf-ink); box-shadow: 3px 3px 0 var(--pf-shadow-ink-color, var(--pf-line-strong)); }
+.workshop-option[data-current] { border-color: var(--pf-brass); }
+.workshop-option small { color: var(--pf-brass-text); font-weight: 700; }
+.workshop-option__line { color: var(--pf-ink-soft); font-size: 13px; }
+.workshop-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.workshop :is(.button, button) { min-height: 44px; }
+.workshop .button[aria-disabled="true"] { opacity: .55; cursor: not-allowed; }
+.workshop :is(button, input, select, summary, a):focus-visible, .workshop-option:has(input:focus-visible) { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+
+.workshop-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.workshop-card { display: grid; gap: 8px; align-content: start; padding: 12px; background: var(--pf-surface-raised); border: 1px solid var(--pf-line); border-radius: var(--pf-radius-small); }
+.workshop-card[data-refined] { border-color: var(--pf-brass); }
+.workshop-card__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.workshop-card__head small { color: var(--pf-muted); font-size: 12px; }
+.workshop-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.workshop-tile { display: grid; gap: 2px; padding: 6px 8px; background: var(--pf-surface); border: 1px dashed var(--pf-line-strong); border-radius: var(--pf-radius-small); }
+.workshop-tile small { color: var(--pf-muted); font-size: 11px; }
+.workshop-tile b { font-family: var(--pf-mono); font-size: 16px; }
+.workshop-more { justify-self: start; }
+
+/* Upgrade a fighter: the fighter's character card (app/cards/character-card.tsx) beside the choice. */
+.forge-fighter-pair { display: grid; grid-template-columns: minmax(150px, 240px) minmax(0, 1fr); gap: 18px; align-items: start; }
+@media (max-width: 520px) {
+  .forge-fighter-pair { grid-template-columns: 1fr; }
+  .forge-fighter-card { justify-self: center; width: min(100%, 240px); }
+}
+@media (max-width: 520px) {
+  .workshop-section, .workshop-counter, .workshop-fighter { padding: 12px; }
+  .workshop-counter > .workshop-stamp { min-width: 52px; min-height: 52px; font-size: 24px; }
+  .workshop-cards { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .workshop-stamp, .workshop-counter > .workshop-stamp { transform: none; }
+}
+
+/* The Personnel File's Field Commendation line: a full-width row, 44 px or taller, brass once filed. */
+.workshop-commendation-line { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; margin-top: 12px; padding: 10px 12px; border: 1px dashed var(--pf-line-strong); border-radius: var(--pf-radius-small); }
+.workshop-commendation-line[data-filed] { border-style: solid; border-color: var(--pf-brass); }
+.workshop-commendation-line p { flex: 1 1 200px; margin: 0; font-size: 14px; }
+.workshop-commendation-line p span { color: var(--pf-muted); font-size: 13px; }
+.workshop-commendation-line .button { min-height: 44px; }
+.workshop-commendation-line :is(button):focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }

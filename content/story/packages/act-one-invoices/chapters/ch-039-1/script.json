@@ -1,0 +1,266 @@
+{
+  "scenes": {
+    "ch-039-1.open": {
+      "backdrop": "equipment-locker-room",
+      "legacyIds": [
+        "039-chapter-1:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-039",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-020",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entry. Ms. Val brought her ledger to my desk at closing. Three parties have paid for the small hall on Friday, each exclusively.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "There is also a Tuesday in it with no date. It has been there a year. She cannot cancel it.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "Three parties have paid for a room that physically holds one.",
+          "speaker": "DDB-CHR-CORE-039"
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "On Saturday I kept the exits open for three shows sold into one hall. I thought it was the worst night of my career.",
+          "speaker": "DDB-CHR-CORE-039"
+        },
+        {
+          "id": "b5",
+          "kind": "line",
+          "text": "The ledger appears to think it was a business model.",
+          "speaker": "DDB-CHR-CORE-039"
+        },
+        {
+          "id": "b6",
+          "kind": "line",
+          "text": "And yet. Three exclusive fees would pay for a roofer. A real one. The bucket in the hall could finally retire.",
+          "speaker": "DDB-CHR-CORE-039"
+        },
+        {
+          "id": "b7",
+          "kind": "line",
+          "text": "Ladies and gentlemen, please do not look at me while I think about it.",
+          "speaker": "DDB-CHR-CORE-039"
+        },
+        {
+          "id": "b8",
+          "kind": "caption",
+          "text": "Under the triple booking, the ledger prints one helpful line: 'Conflict detected. Resolve automatically?' Val does not press anything. Yet.",
+          "delivery": "narrator_caption"
+        },
+        {
+          "id": "b9",
+          "kind": "caption",
+          "text": "Tuesday. Six fifteen p.m. Mr. Lee arrives at a run with two papers. His bell rings once, out of nerves.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b10",
+          "kind": "line",
+          "text": "Two papers, one written time: 'Tuesday, 7:00 p. m.' Both ring my bell every Tuesday at seven. One says I'm late, the other says I'm early.",
+          "speaker": "DDB-CHR-CORE-020"
+        },
+        {
+          "id": "b11",
+          "kind": "line",
+          "text": "I am, somehow, both.",
+          "speaker": "DDB-CHR-CORE-020"
+        }
+      ]
+    },
+    "ch-039-1.mid": {
+      "backdrop": "equipment-locker-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-039",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-020",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "One is the recording secretary's hall booking, filed in Ms. Val's ledger on the Tuesday with no date.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "The other is the Board's counterfoil of the same form. She signed it before the hearing began. The Board sat without her.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "Lee, I am begging you to use the calendar with today's date.",
+          "speaker": "DDB-CHR-CORE-039"
+        }
+      ]
+    },
+    "ch-039-1.pre-boss": {
+      "backdrop": "equipment-locker-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-039",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-020",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "I would love to. Which today? I have three of your schedules. I have missed all three.",
+          "speaker": "DDB-CHR-CORE-020"
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "Val sets her stopwatch beside the hall clock and checks them against each other twice."
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "We'll time one match on the working clock and cancel the copied booking afterward.",
+          "speaker": "DDB-CHR-CORE-039"
+        }
+      ]
+    },
+    "ch-039-1.vs": {
+      "backdrop": "equipment-locker-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-039",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-020",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Deal. If the Tuesday with no date tries to sneak into the schedule, I'm giving you the bell and running.",
+          "speaker": "DDB-CHR-CORE-020"
+        }
+      ]
+    },
+    "ch-039-1.won": {
+      "backdrop": "equipment-locker-room",
+      "legacyIds": [
+        "039-chapter-1:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-039",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-020",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Her slip says Tuesday, seven. No date. The only Tuesday in this ledger with no date is the one the copier made. So I'm giving her one.",
+          "speaker": "DDB-CHR-CORE-039"
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "Val writes today's date on the Board's counterfoil, and cancels the Tuesday with no date."
+        },
+        {
+          "id": "b3",
+          "kind": "caption",
+          "text": "Seven p.m. The bell rings by itself. A woman walks out of the hall. Her notebook says 'Seven p.m. Hall empty.' on every page.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "And you are?",
+          "speaker": "STORY-RECORDING-SECRETARY"
+        },
+        {
+          "id": "b5",
+          "kind": "line",
+          "text": "Night desk.",
+          "speaker": "NPC-NIGHT-RECEPTIONIST"
+        },
+        {
+          "id": "b6",
+          "kind": "caption",
+          "text": "The Department's recording secretary reads the Minutes, every page since the first sitting, and declines to take the job back: 'You've been",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b7",
+          "kind": "caption",
+          "text": "awake for all of it.'",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-039-1.lost": {
+      "backdrop": "equipment-locker-room",
+      "legacyIds": [
+        "039-chapter-1:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-039",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-020",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Keep the bell. We will check the original ledger together.",
+          "speaker": "DDB-CHR-CORE-039"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "I'll bring both papers again. Please don't book the next round yesterday.",
+          "speaker": "DDB-CHR-CORE-020"
+        }
+      ]
+    }
+  }
+}

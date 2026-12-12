@@ -1,0 +1,180 @@
+/* Character (fighter) card face (app/cards/character-card.tsx): the shape language for fighters. The crest badge holds the
+   first stat (HP) with its word under it; the ID-card silhouette carries a lanyard slot; the tatami spine prints
+   FIGHTER. Three versions by the face's own width (container queries, .pf-face is an inline-size container):
+   pip < 140 px, shelf 140-209 px, read 210 px and up (300 px adds the catalog ID). No text under 10 px. Colours are
+   --pf-type-character and the paper tokens, defined in both themes in app/ui/globals.css. */
+
+.pf-face[data-face="character"] {
+  --fill: var(--pf-type-character); --on: var(--pf-type-character-on);
+  font-family: var(--pf-sans);
+  text-align: left;
+}
+
+.cf-card {
+  /* pip */
+  --bw: 40px; --bh: 40px; --spine: 13px; --pad: 4px; --edge-w: 1.5px; --gap: 3px; --radius: 9px;
+  --num: 17px; --name: 11.5px; --word: 10px;
+  position: absolute; inset: 0;
+  color: var(--pf-ink);
+  filter: drop-shadow(2px 3px 0 var(--pf-shadow-ink-color));
+}
+/* Dense pip (a crowded row at 360 px): a smaller crest, and the portrait gives way before any stat does. */
+@container (width < 100px) {
+  .cf-card { --bw: 34px; --bh: 34px; --spine: 12px; --pad: 3px; --gap: 2px; --num: 15px; }
+}
+@container (width >= 140px) {
+  .cf-card { --bw: 46px; --bh: 46px; --spine: 15px; --pad: 5px; --num: 20px; --name: 13.5px; --word: 11px; --radius: 11px; }
+}
+@container (width >= 210px) {
+  .cf-card { --bw: 54px; --bh: 54px; --spine: 16px; --pad: 7px; --gap: 5px; --num: 23px; --name: max(15px, 6.4cqw); --word: 11px; --radius: 13px; }
+}
+@container (width >= 330px) {
+  .cf-card { --bw: 60px; --bh: 60px; --spine: 18px; --pad: 10px; --num: 26px; --word: 12px; --radius: 15px; }
+}
+
+/* ---------- ID-card silhouette: rounded corners and a lanyard slot punched at the top ---------- */
+.cf-edge, .cf-paper { position: absolute; border-radius: var(--radius); }
+.cf-edge { inset: 0; background: var(--pf-type-edge); }
+.cf-paper {
+  inset: var(--edge-w);
+  display: flex; flex-direction: column; gap: var(--gap);
+  --slot-top: max(4px, 2.4cqw); --slot-h: max(5px, 2.6cqw);
+  padding: calc(var(--slot-top) + var(--slot-h) + 1px) var(--pad) var(--pad) calc(var(--spine) + var(--pad));
+  overflow: hidden;
+  border-radius: calc(var(--radius) - 1px);
+  background: color-mix(in srgb, var(--fill) var(--pf-type-wash), var(--pf-surface-raised));
+}
+.cf-slot {
+  position: absolute; top: max(4px, 2.4cqw); left: 50%; z-index: 2; width: 22%; height: max(5px, 2.6cqw); box-sizing: border-box;
+  background: var(--pf-canvas); border: var(--edge-w) solid var(--pf-type-edge); border-radius: 99px; transform: translateX(-50%);
+}
+
+/* ---------- Crest badge: an octagon holding the first stat, its word on a tab under it ---------- */
+.cf-badge { position: absolute; top: 2px; left: 2px; z-index: 3; display: grid; place-items: center; width: var(--bw); height: var(--bh); color: var(--on); line-height: 1; }
+.cf-badge-shape, .cf-badge-shape::after { position: absolute; mask: var(--cf-badge) center / 100% 100% no-repeat; }
+.cf-badge-shape { inset: 0; background: var(--pf-type-edge); }
+.cf-badge-shape::after { content: ""; inset: 1.6px; background: var(--fill); }
+.cf-num { position: relative; font-family: var(--pf-display); font-size: var(--num); font-weight: 400; letter-spacing: -.01em; }
+.cf-word {
+  position: absolute; z-index: 3; top: calc(var(--bh) + 1px); left: 2px; width: var(--bw); box-sizing: border-box;
+  padding: 1px 2px; text-align: center;
+  color: var(--pf-ink); background: var(--pf-surface-raised); border: 1px solid var(--pf-type-edge); border-radius: 2px;
+  font-family: var(--pf-label); font-size: 10px; font-weight: 700; letter-spacing: .04em; line-height: 1.05; text-transform: uppercase;
+}
+
+/* ---------- Spine: tatami weave and the word FIGHTER ---------- */
+.cf-spine {
+  position: absolute; left: 0; top: calc(var(--bh) + 16px); bottom: 0; width: var(--spine);
+  display: grid; place-items: start center;
+  background-color: var(--fill);
+  background-image: repeating-linear-gradient(180deg, transparent 0 6px, color-mix(in srgb, var(--on) 32%, transparent) 6px 7px),
+    linear-gradient(90deg, transparent calc(50% - .5px), color-mix(in srgb, var(--on) 22%, transparent) calc(50% - .5px) calc(50% + .5px), transparent calc(50% + .5px));
+  box-shadow: inset -1px 0 0 color-mix(in srgb, var(--pf-type-edge) 70%, transparent);
+}
+.cf-spine > span {
+  padding: 4px 0; color: var(--on); background: var(--fill);
+  font-family: var(--pf-label); font-size: var(--word); font-weight: 700; letter-spacing: .08em; line-height: 1; text-transform: uppercase; white-space: nowrap;
+  writing-mode: vertical-rl; transform: rotate(180deg);
+}
+
+/* ---------- Head, tagline, portrait, stats, ability ---------- */
+/* The head clears the badge and its word tab, so the portrait and the stats never run under them. */
+.cf-head { display: flex; flex-direction: column; justify-content: center; gap: 2px; min-height: calc(var(--bh) + 13px - var(--pad)); padding-left: calc(var(--bw) - var(--spine) - var(--pad) + 3px); }
+.cf-series { display: none; margin-bottom: 2px; color: var(--pf-ink-soft); font-family: var(--pf-label); font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.cf-name {
+  margin: 0; color: var(--pf-ink); font-family: var(--pf-label); font-size: var(--name); font-weight: 700; line-height: 1.04;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; overflow-wrap: break-word; hyphens: manual;
+}
+.cf-name[data-long] { font-size: max(10.5px, calc(var(--name) - 1px)); }
+.cf-tagline { display: none; margin: 0; color: var(--pf-ink-soft); font: italic 11px/1.25 Georgia, serif; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.cf-art {
+  position: relative; flex: 1 1 0; min-height: 30px; overflow: hidden;
+  background: radial-gradient(circle at 50% 58%, color-mix(in srgb, var(--pf-surface-raised) 85%, transparent) 0 38%, transparent 39%), color-mix(in srgb, var(--fill) 16%, var(--pf-surface));
+  border: 1px solid color-mix(in srgb, var(--pf-type-edge) 45%, transparent); border-radius: 3px;
+}
+.cf-art > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: center bottom; }
+.cf-art-none { position: absolute; inset: 18%; background: color-mix(in srgb, var(--fill) 40%, transparent); mask: var(--cf-icon) center / contain no-repeat; }
+
+/* Stamps: a rank, a grade, "STORY LOAN". Ink caps on paper, owned by the art window, never under 10 px. */
+.cf-stamps { position: absolute; right: 3px; top: 3px; z-index: 1; display: grid; justify-items: end; gap: 2px; max-width: calc(100% - 6px); }
+.cf-stamps b {
+  padding: 1px 4px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 1.5px solid var(--pf-ink); border-radius: 2px;
+  font-family: var(--pf-label); font-size: 10px; font-weight: 700; letter-spacing: .06em; line-height: 1.1; text-transform: uppercase; white-space: nowrap;
+  transform: rotate(-4deg);
+}
+
+/* pip: each stat is "2 ATK" on one line and they wrap, so a long word (SPEED) is never cut by a third-width cell. */
+.cf-stats { display: flex; flex-wrap: wrap; gap: 2px; margin: 0; }
+.cf-stats > div { flex: 1 0 auto; }
+.cf-stats dt { margin-left: 3px; }
+.cf-stats[data-count="1"] { --count: 1; } .cf-stats[data-count="2"] { --count: 2; } .cf-stats[data-count="4"] { --count: 4; } .cf-stats[data-count="5"] { --count: 5; }
+.cf-stats > div { display: flex; align-items: baseline; justify-content: center; min-width: 0; padding: 2px 1px 1px; background: var(--pf-surface-raised); border: 1px solid color-mix(in srgb, var(--pf-type-edge) 40%, transparent); border-radius: 2px; }
+.cf-stats dd { margin: 0; font-family: var(--pf-display); font-size: 13px; line-height: 1; }
+.cf-stats dt { max-width: 100%; overflow: hidden; font-family: var(--pf-label); font-size: 10px; font-weight: 700; letter-spacing: .02em; line-height: 1.1; text-overflow: clip; text-transform: uppercase; }
+
+.cf-summary { display: none; margin: 0; color: var(--pf-ink); font-size: 11px; font-weight: 600; line-height: 1.2; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.cf-ability {
+  display: none; flex: 0 1 auto; min-height: 0; overflow: hidden; padding: 4px 6px 5px;
+  background: var(--pf-surface-raised); border: 1px solid color-mix(in srgb, var(--pf-type-edge) 30%, transparent); border-left: 3px solid var(--fill); border-radius: 2px;
+}
+.cf-ability p { margin: 0; font-size: clamp(11.5px, 4cqw, 14px); line-height: 1.3; }
+.cf-ability p + p { margin-top: 3px; }
+.cf-ability b { display: block; color: var(--pf-ink-soft); font-family: var(--pf-label); font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.cf-foot { display: none; }
+.cf-id { color: var(--pf-muted); font-family: var(--pf-mono); font-size: 10px; }
+
+@container (width < 100px) {
+  .cf-art { min-height: 12px; }
+}
+
+/* ---------- shelf: tagline and the ability in one line ---------- */
+@container (width >= 140px) {
+  .cf-stats { display: grid; grid-template-columns: repeat(var(--count, 3), minmax(0, 1fr)); }
+  .cf-stats > div { display: grid; justify-items: center; }
+  .cf-stats dt { margin-left: 0; }
+  .cf-name { -webkit-line-clamp: 2; }
+  .cf-summary { display: -webkit-box; }
+  .cf-stats dd { font-size: 15px; }
+  .cf-stats dt { letter-spacing: .05em; }
+}
+@container (width >= 170px) {
+  .cf-tagline { display: -webkit-box; -webkit-line-clamp: 1; }
+}
+
+/* ---------- read: series line, tagline, stats, the ability in full ---------- */
+@container (width >= 210px) {
+  .cf-series { display: block; }
+  .cf-name { font-family: var(--pf-display); font-weight: 400; -webkit-line-clamp: 2; }
+  .cf-tagline { -webkit-line-clamp: 2; font-size: max(11px, 3.6cqw); }
+  .cf-summary { display: none; }
+  .cf-ability { display: block; flex-shrink: 0; }
+  .cf-art { min-height: 21%; }
+  .cf-stats { gap: 4px; }
+  .cf-stats > div { padding: 3px 2px 2px; }
+  .cf-stats dd { font-size: max(16px, 5.6cqw); }
+  .cf-stats dt { font-size: max(10px, 3.4cqw); }
+  .cf-stamps b { font-size: max(10px, 3.4cqw); padding: 2px 6px; border-width: 2px; }
+}
+/* A read card under 300 px (the lifted card, a result certificate on a phone): the belt label runs into its power
+   and the tagline keeps one line, so the whole ability fits and the portrait keeps its room. */
+@container (210px <= width < 300px) {
+  .cf-series { display: none; }
+  .cf-tagline { -webkit-line-clamp: 1; }
+  .cf-ability b { display: inline; margin-right: 4px; }
+  .cf-ability p { line-height: 1.25; }
+  .cf-art { min-height: 15%; }
+  /* The stats on one line, each number with its word beside it: "2 ATK  4 DEF  3 SPEED". */
+  .cf-stats { display: flex; gap: 3px; }
+  .cf-stats > div { display: flex; align-items: baseline; justify-content: center; gap: 4px; padding: 2px 3px 1px; }
+  .cf-stats dd { font-size: 16px; }
+  .cf-stats dt { font-size: 10px; }
+  /* Two belt powers need the room: the tagline yields here (it shows on the shelf and from 300 px). */
+  .pf-face[data-powers="2"] .cf-tagline, .pf-face[data-powers="3"] .cf-tagline { display: none; }
+}
+@container (width >= 300px) {
+  .cf-foot { display: flex; justify-content: flex-end; }
+}
+
+/* ---------- The Case File face keeps a First Printing fighter's printed card ---------- */
+.pf-face.cf-printed > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.pf-face.cf-printed .cf-stamps { top: 18%; right: 6%; }

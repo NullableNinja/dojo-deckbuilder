@@ -1,0 +1,212 @@
+{
+  "scenes": {
+    "ch-034-2.open": {
+      "backdrop": "concrete-stairwell-between-departments",
+      "legacyIds": [
+        "034-chapter-2:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-034",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-035",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Two p. m.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "The Nerfhammer, the rules office's permanent balance official (no job description), opens his rank-revocation file at the Collector's feet.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b3",
+          "kind": "caption",
+          "text": "One column is headed 'profitable failures'.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-034-2.mid": {
+      "backdrop": "concrete-stairwell-between-departments",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-034",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-035",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "These revoked ranks were sold to collectors the same day. You're wearing evidence of a patch that became a business model.",
+          "speaker": "DDB-CHR-CORE-035"
+        }
+      ]
+    },
+    "ch-034-2.pre-boss": {
+      "backdrop": "concrete-stairwell-between-departments",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-034",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-035",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "I bought them from a respectable division with a lovely letterhead.",
+          "speaker": "DDB-CHR-CORE-034"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "After my first order they sent their whole register, so I could see what else I might enjoy.",
+          "speaker": "DDB-CHR-CORE-034"
+        },
+        {
+          "id": "b3",
+          "kind": "action",
+          "text": "The Collector pats a folder tucked under his third layer of belts. He does not open it yet."
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "Test your hammer against me, not the belts. Afterward I'll show you the ledger that proves which ranks were stolen.",
+          "speaker": "DDB-CHR-CORE-034"
+        }
+      ]
+    },
+    "ch-034-2.vs": {
+      "backdrop": "concrete-stairwell-between-departments",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-034",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-035",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Accepted. The sale stays suspended. If the policy is the exploit, I will patch the policy rather than your trousers.",
+          "speaker": "DDB-CHR-CORE-035"
+        }
+      ]
+    },
+    "ch-034-2.won": {
+      "backdrop": "concrete-stairwell-between-departments",
+      "legacyIds": [
+        "034-chapter-2:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-034",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-035",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "The full sale register: Steve's referral, C-07's salvage, the performers' hazard ratings, and others: a fighter's mask, a brawler's",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "contract.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b3",
+          "kind": "action",
+          "text": "On the Corkboard, four letterheads slide together and stop on one account number: -0606, registered at Room 6."
+        },
+        {
+          "id": "b4",
+          "kind": "caption",
+          "text": "Read line by line against the Rebooter's log, every sale matches. Seller of record: Foldwell Shared Services. Administrator: D. Clipwell.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b5",
+          "kind": "caption",
+          "text": "D. Clipwell. D.C. Not a department code.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b6",
+          "kind": "caption",
+          "text": "Item forty, a chicken mask. Item forty-one, a man's ability to say no. I work for these people.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b7",
+          "kind": "line",
+          "text": "I collect proof of what people sold me. It seems I've been holding the receipt for the whole building.",
+          "speaker": "DDB-CHR-CORE-034"
+        }
+      ]
+    },
+    "ch-034-2.lost": {
+      "backdrop": "concrete-stairwell-between-departments",
+      "legacyIds": [
+        "034-chapter-2:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-034",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-035",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Okay. The rule is rotten, not the people wearing belts.",
+          "speaker": "DDB-CHR-CORE-034"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "The sale stays frozen. Try the challenge again, minus the auctioneer.",
+          "speaker": "DDB-CHR-CORE-035"
+        }
+      ]
+    }
+  }
+}

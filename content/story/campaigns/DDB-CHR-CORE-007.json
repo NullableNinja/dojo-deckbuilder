@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "fighterId": "DDB-CHR-CORE-007",
+  "opening": [
+    { "kind": "narration", "delivery": "night_book", "text": "Entry. Wednesday. On Monday I declined to sign as witness to a salvage order, and my pens were taken as Foldwell property. Pen courtesy of Mrs. Parry. It smells faintly of gravy." },
+    { "kind": "narration", "delivery": "narrator_caption", "text": "Letter for 'Unit C-07', care of the front desk. Transcript: 'Recall notice. Unit to be returned for an experimental rig. Your voluntary participation was not included in our definition of voluntary.'" },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-007", "sourceDialogueId": "DDB-CHR-CORE-007-v3-090", "text": "The lab wants its unit back. I want a say in what the unit is for." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-007", "text": "I was built to be broken. Seven thousand impacts, two compliments, one of them about the wall. Just once, I would like to design the experiment." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-007", "text": "Hypothesis: a test subject can choose not to finish the test. Equipment needed: one notebook, one control group, and ideally nobody setting me on fire." }
+  ],
+  "chapters": {
+    "007-chapter-1": {
+      "scene": "Broski's new sponsor, staging a Wellness Retreat, has scheduled a heat trial on C-07 and bought a salvage claim that lists C-07's dents as parts. C-07 has asked to hit things before. It has never asked not to be hit. Will anyone listen if it asks now?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Eleven a.m. Mr. Broski presents a sponsor's envelope. Contents: a heat-trial schedule for the Wellness Retreat, and a salvage claim on C-07." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-012", "text": "Bro, the sponsor wants me to set you on fire. For wellness. I said I'd ask you first. That's growth, right?" },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-007", "text": "The lab wants me back, and now the sponsor's bought a piece of me too. The claim calls my dents 'parts'. Left knee: part. Chest: part. Every dent I have was somebody else's result." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-007", "text": "The heat data would be spectacular. I'd get a graph. I'd have to be the graph." },
+        { "kind": "action", "text": "C-07's pen hovers over the box on the schedule marked SUBJECT. Then it puts the pen down." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-007", "text": "I've asked to hit things. I have never once asked not to be hit. I'm asking now. A normal spar. No accelerants, no surprise combustion. If I give the stop signal, the experiment ends." },
+        { "kind": "narration", "delivery": "minutes", "text": "Entered: C-07's request for a normal spar with a stop signal. The first request on its file." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-012", "text": "Deal, dude. Two consenting fighters look better than one melted crash-test dummy. That's, like, ancient wisdom." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-007", "sourceDialogueId": "DDB-CHR-CORE-007-v3-094", "text": "We can be friends without discovering my melting point." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-012", "text": "Stop signal worked first time, bro. The sponsor's gonna hate our restraint." },
+        { "kind": "narration", "delivery": "minutes", "text": "The claim's letterhead is examined. The sponsor bought it from a 'Salvage Opportunities Bureau'. No street address. The letterhead is pinned to the Corkboard." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-007", "text": "Conclusion: the independent variable has learned the word no. Second conclusion: somebody sold me. I'm putting both in the abstract." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-007", "sourceDialogueId": "DDB-CHR-CORE-007-v3-097", "text": "Trial stopped. That's a complete result, bro." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-012", "text": "Good data, dude. Reset the trial, not your feelings." }
+      ]
+    },
+    "007-chapter-2": {
+      "scene": "C-07's knee is cracked. Sensei offers to repair it, but only with C-07's permission, and they spar lightly to test the joint. The Recruit steadies C-07 for the inspection. Can Sensei fix only what he is asked to fix?",
+      "preMatch": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-030", "text": "Your knee joint's cracked. The one with the logo melted in it. I can fix it, but I won't touch it until you say yes." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-007", "sourceDialogueId": "DDB-CHR-CORE-007-v3-092", "text": "I need to see how it behaves under a light spar first. Inspect the joint, not the rest of me." },
+        { "kind": "action", "text": "Steadying C-07 for the inspection, the Recruit notices a lifting corner of the chest decal and points to it." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-007", "text": "Permission granted. Peel it. I've wondered what's under there since the factory." },
+        { "kind": "narration", "delivery": "minutes", "text": "The decal is peeled back. Under it: a folded salvage order from an outside buyer, endorsed by the Administrator for collection on the premises." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-007", "text": "Affixed to the goods, as the regulations require. Under the decal, where the goods couldn't read it. Elegant. Horrible. Mostly horrible." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-030", "text": "Then we fix what you ask me to fix, and nobody collects anything today. Light spar. We stop when you say." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-007", "sourceDialogueId": "DDB-CHR-CORE-007-v3-035", "text": "Sensei, tape is not a consent form." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-007", "sourceDialogueId": "DDB-CHR-CORE-007-v3-095", "text": "Repair the knee. Leave the dents. Those are mine." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-030", "text": "All right. We fix the joint, not the person attached to it." },
+        { "kind": "narration", "delivery": "minutes", "text": "The salvage order is laid face up on the workbench. The Administrator's endorsement is a stamp: three staple holes, no name." },
+        { "kind": "narration", "delivery": "narrator_caption", "text": "Sensei looks at the stamp a beat too long. He has seen it once before, on a page he keeps in his toolbox." },
+        { "kind": "narration", "delivery": "narrator_caption", "text": "He says nothing. He takes the toolbox home that night." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-007", "sourceDialogueId": "DDB-CHR-CORE-007-v3-098", "text": "I am requesting a break, Sensei. Write that in the report." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-030", "sourceDialogueId": "DDB-CHR-CORE-030-v3-098", "text": "Fine. You said stop. We stop." }
+      ]
+    },
+    "007-chapter-3": {
+      "scene": "The Rebooter finds the lab's renewal program running in C-07's old diagnostics: it starts tests by itself and has no way to cancel them. He adds a small stop button, and C-07 tests it in a bout it means to end on its own terms. Will the program obey a stop it did not schedule?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Three p.m. The Rebooter opens C-07's old diagnostics. A lab renewal program is running. The accept button is enormous. The decline button is hidden under a cartoon frown." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-036", "text": "The lab's software starts a test automatically and won't let the subject cancel it. I've added a stop button. It is small. I am working on its confidence." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-007", "sourceDialogueId": "DDB-CHR-CORE-007-v3-093", "text": "Let's test it with a voluntary bout. I'll tell you when to end the test; it must obey even if the score is unfinished." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-036", "text": "Confirmed. The button ends the experiment, not you. I cannot believe that required clarification." },
+        { "kind": "narration", "delivery": "minutes", "text": "Entered: a demonstration in which the subject ends the test. The score is to be recorded as it stands when the subject says stop." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-007", "sourceDialogueId": "DDB-CHR-CORE-007-v3-096", "text": "Termination successful. Nobody gets to buckle me in again." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-036", "text": "Test ended by subject. Data gap retained. Beautifully incomplete." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-036", "text": "One more thing. The lab's program isn't running inside you. It's running on the Dojo's registration terminal. My terminal. The one the ledger lives on." },
+        { "kind": "narration", "delivery": "minutes", "text": "Noted: the lab's software and the ledger that issues the Dojo's invoices run on one machine, the registration terminal at the front desk." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-007", "text": "So the experiment and the bill come out of the same box. Fascinating. I hate that word. It's still the right one." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-007", "sourceDialogueId": "DDB-CHR-CORE-007-v3-099", "text": "Stop. That's my decision, not a malfunction." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-036", "text": "Trial halted. Subject remains authorized to refuse the next one." }
+      ]
+    }
+  },
+  "ending": [
+    { "kind": "narration", "delivery": "night_book", "text": "Entry. C-07 has sent the lab a reply to its recall notice. One line: 'Subject withdrawn.' The salvage order is still on file with the Board. C-07 is still here, with its own dents." },
+    { "kind": "narration", "delivery": "narrator_caption", "text": "C-07 places a miniature seat belt on its bedside table. This time it is not attached to anything." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-007", "sourceDialogueId": "DDB-CHR-CORE-007-v3-100", "text": "Test terminated by the subject. Results inconclusive. Life continues. Outstanding." },
+    { "kind": "narration", "delivery": "night_book", "text": "Pen courtesy of Mr. Broski. It is warm, and I have decided not to ask why. Quiet night." }
+  ],
+  "postCredits": [
+    { "kind": "narration", "delivery": "narrator_caption", "text": "C-07 schedules an experiment called DO NOTHING. The result is twelve minutes of sitting pleasantly. The lab is not invited." }
+  ],
+  "storyMode": {
+    "tease": "A salvage trolley was seen in the car park.",
+    "bridge": "Pen courtesy of Mr. Kwon. The stamp has three staple holes and no name, and Sensei looked at it the way you look at a phone number you used to know."
+  }
+}

@@ -1,0 +1,219 @@
+{
+  "scenes": {
+    "ch-003-1.open": {
+      "backdrop": "municipal-budget-hearing-mat",
+      "legacyIds": [
+        "003-chapter-1:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-003",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-025",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entry. Three attendance cards arrived for the Blurred Monk, each with his face at a slightly different offset.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "One has a sympathy card attached. Noted.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "The ledger says I attended three funerals. I was late to none of them.",
+          "speaker": "DDB-CHR-CORE-003"
+        },
+        {
+          "id": "b4",
+          "kind": "caption",
+          "text": "Also enclosed: invitations to three meetings at the same hour, two outstanding library fines, and an Employee of the Month certificate made",
+          "delivery": "narrator_caption"
+        },
+        {
+          "id": "b5",
+          "kind": "caption",
+          "text": "out to an afterimage.",
+          "delivery": "narrator_caption"
+        },
+        {
+          "id": "b6",
+          "kind": "line",
+          "text": "I would like my name back. And my afternoons. One of each.",
+          "speaker": "DDB-CHR-CORE-003"
+        },
+        {
+          "id": "b7",
+          "kind": "caption",
+          "text": "I asked which meeting he would attend. When I looked up he had already gone. A note on my desk said: 'None.' The ink was still wet. Noted.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b8",
+          "kind": "caption",
+          "text": "Ten a.m. The stage. Miss Direction chalks one mark for one entrance. Three Blurred Monks are standing on it. One of them is the Monk.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-003-1.mid": {
+      "backdrop": "municipal-budget-hearing-mat",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-003",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-025",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "I marked one spot for your entrance. There are three of you standing on it. Which one am I supposed to fight?",
+          "speaker": "DDB-CHR-CORE-025"
+        }
+      ]
+    },
+    "ch-003-1.pre-boss": {
+      "backdrop": "municipal-budget-hearing-mat",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-003",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-025",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "The one who answers. Let's see whether I can stay inside your marked space until the bell.",
+          "speaker": "DDB-CHR-CORE-003"
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "An afterimage raises a polite hand in apology. It is wearing a lanyard. It was not wearing a lanyard yesterday."
+        }
+      ]
+    },
+    "ch-003-1.vs": {
+      "backdrop": "municipal-budget-hearing-mat",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-003",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-025",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Excellent. If your spare selves take a bow, I'll be charging them separately.",
+          "speaker": "DDB-CHR-CORE-025"
+        }
+      ]
+    },
+    "ch-003-1.won": {
+      "backdrop": "municipal-budget-hearing-mat",
+      "legacyIds": [
+        "003-chapter-1:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-003",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-025",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Your trick works when I choose to stay. Interesting.",
+          "speaker": "DDB-CHR-CORE-003"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Darling, your echo has a badge. 'Attendee, registered.' So does the one by the curtain. They have better paperwork than I do.",
+          "speaker": "DDB-CHR-CORE-025"
+        },
+        {
+          "id": "b3",
+          "kind": "caption",
+          "text": "The badges are read into the Minutes. Each afterimage is registered as a separate attendee, in the ledger's own type.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b4",
+          "kind": "caption",
+          "text": "Source: a copied attendance register.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b5",
+          "kind": "line",
+          "text": "I have been upstaged by myself. Again. This time with paperwork.",
+          "speaker": "DDB-CHR-CORE-003"
+        }
+      ]
+    },
+    "ch-003-1.lost": {
+      "backdrop": "municipal-budget-hearing-mat",
+      "legacyIds": [
+        "003-chapter-1:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-003",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-025",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "I have been successfully misdirected into the present.",
+          "speaker": "DDB-CHR-CORE-003"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "A disappearance is only clever if somebody knows where to look for you.",
+          "speaker": "DDB-CHR-CORE-025"
+        }
+      ]
+    }
+  }
+}

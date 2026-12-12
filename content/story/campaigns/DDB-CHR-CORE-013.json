@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 1,
+  "fighterId": "DDB-CHR-CORE-013",
+  "opening": [
+    { "kind": "narration", "delivery": "night_book", "text": "Entry. Wednesday. A sponsor's sample case was delivered for Glitterpunch. I signed for it. By the time she arrived the lid was open, and so was everything else." },
+    { "kind": "narration", "delivery": "narrator_caption", "text": "Each sample jar refills itself whenever the lid opens. Label: SPARKLE. Single use. Licensed. The sparkle is no longer a product. It is a species." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-013", "sourceDialogueId": "DDB-CHR-CORE-013-v3-090", "text": "They want to sell my sparkle in single-use packets. Let's make the boardroom uninhabitable." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-013", "text": "Spectacle belongs to the people who make it and the people who sweep it up. And the crew who swept up after a show that never happened? Still unpaid. I asked nicely. Then less nicely." },
+    { "kind": "narration", "delivery": "night_book", "text": "There is glitter in the front desk drawer now. And on my stamp. Noted." }
+  ],
+  "chapters": {
+    "013-chapter-1": {
+      "scene": "Doodle Bopper finds the sponsor's rejected sketches of Glitterpunch, drawn as a sachet, and a sample jar that keeps refilling itself. They hold a friendly art bout to make pieces worth selling, for an independent show with no sponsor. Who sold Glitterpunch's sparkle in the first place?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Ten a.m. The craft closet. Doodle Bopper finds the sponsor's rejected sketches, and a sample jar that has refilled itself four times since breakfast." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-010", "text": "Look! They drew you as a SACHET. Little tear-here line right across your forehead. Zzzip! Rude, but very clean linework." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-013", "text": "They want my sparkle without the person it comes with. Fine. We make our own show. No sponsor, no packets, no logo on my face." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-010", "text": "Shows cost money! I have three crayons and an extremely good attitude." },
+        { "kind": "action", "text": "Glitterpunch clears the craft table with one sweep of a star glove. Kwon will find some of it in March." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-013", "sourceDialogueId": "DDB-CHR-CORE-013-v3-091", "text": "Friendly art bout first. Winner picks the centerpiece; we BOTH get credit and nobody sells their own face." },
+        { "kind": "narration", "delivery": "minutes", "text": "Entered as an art bout. The finished pieces are to be sold to fund an independent show." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-013", "sourceDialogueId": "DDB-CHR-CORE-013-v3-094", "text": "Our art, our rules, our extremely unfortunate floor." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-010", "text": "Zzzing! The exhibition fund is officially a very ugly masterpiece. Ka-ching! In crayon." },
+        { "kind": "action", "text": "Under the sketches is the sponsor's rights certificate: sparkle rights, purchased from 'Sunnyfold Rights & Licensing'. It goes on the Corkboard." },
+        { "kind": "narration", "delivery": "minutes", "text": "Recorder's note. The letterhead's typeface matches the Salvage Opportunities Bureau's, on C-07's salvage order. The name is different. Noted." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-013", "text": "Somebody sold my sparkle without asking me. I'd love to meet them. I'll bring a gift. It won't come off." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-013", "sourceDialogueId": "DDB-CHR-CORE-013-v3-097", "text": "Okay, yours was hilarious. We're still not selling the rights." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-010", "text": "We'll make another poster. Nobody has to sell their face for paint money." }
+      ]
+    },
+    "013-chapter-2": {
+      "scene": "Custodian Kwon confiscates a sample jar, which becomes two jars, and finds glitter inside a sealed light switch. Glitterpunch proposes a contained showcase in a marked tray, with cleanup on paid time, and they test its edges in a spar. Can sparkle stay where it is put?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Three p.m. Custodian Kwon confiscates one sample jar. It is now two sample jars. He seals both." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-008", "text": "I found glitter in a sealed light switch. You have two minutes to prove that new tray contains the stuff." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-013", "text": "I know. My sparkle goes places it wasn't invited. And somebody always has to get it out again, and that somebody is never me." },
+        { "kind": "action", "text": "Kwon unrolls a containment mat and tapes its edges. Twice." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-013", "sourceDialogueId": "DDB-CHR-CORE-013-v3-092", "text": "Let's spar inside the marked area. If sparkle gets out, I help you clean it up on paid time." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-008", "text": "Paid time. Acceptable. Vacuum on standby." },
+        { "kind": "narration", "delivery": "minutes", "text": "Entered as a containment test: one bout inside a marked tray, sparkle included." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-013", "sourceDialogueId": "DDB-CHR-CORE-013-v3-095", "text": "Safe AND fabulous. Put THAT on the incident report." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-008", "text": "Containment acceptable. The rest of you is still a public hazard." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-013", "text": "Since we're filing things. My show was one of Saturday's three. It was going to be my brightest yet. It never went on. My crew still swept until two in the morning, and nobody has paid them." },
+        { "kind": "action", "text": "She takes an invoice out of her glove and lays it flat. It has been folded very small." },
+        { "kind": "narration", "delivery": "minutes", "text": "Read into the Minutes: the events desk took a cleanup charge with every booking. Wages paid to the crew: none. Issued from: Events Desk, Room 6." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-008", "text": "They charged for the cleaning and kept the money. Unacceptable." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-013", "sourceDialogueId": "DDB-CHR-CORE-013-v3-098", "text": "You're right, Kwon. I don't get to make my mess your entire life." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-008", "text": "Sweep the square. We repeat the test after I locate a second vacuum." }
+      ]
+    },
+    "013-chapter-3": {
+      "scene": "The art sale pays for an independent show, and Dan hosts it in the hall under a sealed mirror ball, crew paid up front. A timed dance-fight has to prove the spectacle can be contained. Can Glitterpunch put on a show with nobody's name on it but her own?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Eight p.m. The hall. Mr. Dan lowers the old mirror ball into a sealed sparkle enclosure. The show is paid for by the art sale. No sponsor's name appears anywhere." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-009", "text": "Baby, the stage is ready and the crew's paid. Can your new light show survive an actual dance-fight?" },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-013", "text": "Paid up front. Out of the show's own takings, before I bought a single sequin. I counted the envelopes twice." },
+        { "kind": "action", "text": "Custodian Kwon stands in the wings beside a vacuum labelled HER." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-013", "sourceDialogueId": "DDB-CHR-CORE-013-v3-093", "text": "Hit the lights! Let's christen the floor with a bout that makes the old sponsor's demo look like a funeral." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-009", "text": "One condition, darling. The audience gets a show, and Kwon does not get another geological deposit." },
+        { "kind": "narration", "delivery": "minutes", "text": "Entered as a demonstration under the new terms: a timed bout, sparkle contained, crew paid." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-013", "sourceDialogueId": "DDB-CHR-CORE-013-v3-096", "text": "No corporate logo, all sparkle. Pay the cleaners first." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-009", "text": "That's a light show. Not an environmental disaster. Beautiful." },
+        { "kind": "action", "text": "The credits roll on a bedsheet. The crew come first, as featured contributors, in gold foil. The vacuum gets a little star next to its name." },
+        { "kind": "narration", "delivery": "minutes", "text": "The floor reopens on Dojo terms. This show's crew was paid in advance. The back wages for Saturday's three shows are still owed." },
+        { "kind": "action", "text": "Glitterpunch folds the old invoice small again and puts it back in her glove." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-013", "text": "This crew's paid. Saturday's crew isn't. I'm keeping this until somebody pays it, and I am very patient, in a sparkly way." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-013", "sourceDialogueId": "DDB-CHR-CORE-013-v3-099", "text": "You got the crowd. I got the vacuum. Fair trade, darling." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-009", "text": "We still have a dance floor. Get up, sparkle queen." }
+      ]
+    }
+  },
+  "ending": [
+    { "kind": "narration", "delivery": "night_book", "text": "Entry. Sunday, late. A show went on in the hall, and its crew went home on time, paid. I have never written that sentence before. I wrote it twice to be sure." },
+    { "kind": "action", "text": "Glitterpunch presents Kwon with the credits in gold foil. He holds the paper at arm's length." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-013", "sourceDialogueId": "DDB-CHR-CORE-013-v3-100", "text": "Look at the credits! Kwon gets top billing and the building gets to breathe." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-008", "text": "The foil is contained. Acceptable." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-013", "text": "Sparkle in a tray. Who knew. I'm still terrifying, darling. I'm just terrifying on paid time now." },
+    { "kind": "narration", "delivery": "night_book", "text": "Entry. Late. The hall is swept. Mr. Kwon says some of it will turn up in March. Quiet night." }
+  ],
+  "postCredits": [
+    { "kind": "narration", "delivery": "narrator_caption", "text": "Kwon receives a thank-you card in a sealed envelope. There is one star inside, drawn in ordinary pencil. He files it under IMPROVEMENTS." }
+  ],
+  "storyMode": {
+    "tease": "Glitterpunch says the cleaners were never paid. I checked. They weren't.",
+    "bridge": "Glitter found in the front desk drawer. Same typeface on two letterheads. Probably nothing."
+  }
+}

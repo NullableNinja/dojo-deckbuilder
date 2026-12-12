@@ -1,0 +1,93 @@
+// The one place list (app/shell/site-navigation.ts, docs/design/nav-shell/plan.md M2): every destination once, one name
+// each, exactly one owner tab per page, one Desk drawer per Desk place, and lock data read from the mode table.
+import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
+import test from "node:test";
+import { DESK_DRAWERS, PLACES, SHELL_TABS, drawerPlaces, ownerOfPage, pageLabel, placeOfPage, tabCurrent } from "../../app/shell/site-navigation.ts";
+
+const routingSource = readFileSync(new URL("../../app/shell/routing.ts", import.meta.url), "utf8");
+const SITE_PAGES = [...routingSource.match(/export type SitePage =([\s\S]*?);/)[1].matchAll(/"(\w+)"/g)].map((match) => match[1]);
+const TABS = new Set(SHELL_TABS.map((tab) => tab.id));
+
+test("every route has exactly one owner: a bar tab or the ID card (the internal Design Lab is not listed)", () => {
+  assert.ok(SITE_PAGES.length > 20);
+  for (const page of SITE_PAGES) {
+    if (page === "lab") { assert.equal(placeOfPage(page), null, "the Design Lab stays out of player-facing navigation"); continue; }
+    const place = placeOfPage(page);
+    assert.ok(place, `${page} has a place`);
+    assert.ok(TABS.has(place.owner) || place.owner === "agent", `${page}: ${place.owner}`);
+  }
+});
+
+test("no place is listed twice, and no two places share a name", () => {
+  const ids = PLACES.map((place) => place.id);
+  assert.equal(new Set(ids).size, ids.length);
+  const labels = PLACES.map((place) => place.label.toLowerCase());
+  assert.equal(new Set(labels).size, labels.length, "one name per place");
+});
+
+test("one name each: the names the audit found doubled are settled", () => {
+  assert.equal(pageLabel("home"), "Home");
+  assert.equal(pageLabel("playtest"), "Quick Duel");
+  assert.equal(pageLabel("fieldtest"), "Corporate Ladder");
+  assert.equal(pageLabel("cards"), "Card Library");
+  assert.equal(pageLabel("duel"), "Fight a Friend");
+  assert.equal(pageLabel("replay"), "Instant Replay");
+  assert.equal(pageLabel("settings"), "Settings");
+  assert.ok(PLACES.some((place) => place.label === "Boss Blitz" && place.page === "playtest"));
+  for (const place of PLACES) assert.doesNotMatch(`${place.label} ${place.note}`, /campaigns/i, place.id);
+});
+
+test("every Desk place has one drawer; Home, Settings and saves are not in the Desk", () => {
+  const drawers = new Set(DESK_DRAWERS.map((drawer) => drawer.id));
+  assert.deepEqual([...drawers], ["play", "today", "collect", "learn"]);
+  for (const place of PLACES) if (place.drawer) assert.ok(drawers.has(place.drawer), place.id);
+  const inDesk = DESK_DRAWERS.flatMap((drawer) => drawerPlaces(drawer.id).map((place) => place.page));
+  for (const page of ["home", "settings", "save", "search"]) assert.ok(!inDesk.includes(page), page);
+  for (const drawer of DESK_DRAWERS) assert.ok(drawerPlaces(drawer.id).length >= 3, drawer.id);
+});
+
+test("Instant Replay is in the Desk, and Story Mode follows Quick Duel in the Play drawer", () => {
+  assert.equal(placeOfPage("replay").drawer, "collect");
+  assert.deepEqual(drawerPlaces("play").slice(0, 2).map((place) => place.id), ["playtest", "campaigns"]);
+});
+
+test("the bar: Home · Story · PLAY · Cards · Desk, each tab with its own page except the Desk", () => {
+  assert.deepEqual(SHELL_TABS.map((tab) => tab.label), ["Home", "Story", "Play", "Cards", "Desk"]);
+  assert.equal(SHELL_TABS.at(-1).page, undefined);
+  for (const tab of SHELL_TABS) if (tab.page) assert.equal(ownerOfPage(tab.page), tab.id, `${tab.id} owns its own page`);
+});
+
+test("aria-current: 'page' on the tab's own page, 'true' on a deeper page it owns, never two tabs at once", () => {
+  const currents = (route) => SHELL_TABS.map((tab) => [tab.id, tabCurrent(tab.id, route)]).filter(([, value]) => value);
+  assert.deepEqual(currents({ page: "playtest" }), [["play", "page"]], "Play lights Play, not the Ladder");
+  assert.deepEqual(currents({ page: "fieldtest" }), [["play", "true"]]);
+  assert.deepEqual(currents({ page: "collection" }), [["cards", "true"]]);
+  assert.deepEqual(currents({ page: "rules" }), [["desk", "true"]]);
+  assert.deepEqual(currents({ page: "settings" }), [], "Settings belongs to the ID card");
+  for (const page of SITE_PAGES) assert.ok(currents({ page }).length <= 1, page);
+});
+
+test("Settings stays behind the Field Agent ID card: no tab or drawer reaches it", () => {
+  assert.equal(ownerOfPage("settings"), "agent");
+  assert.equal(placeOfPage("settings").drawer, undefined);
+});
+
+// The level that opens each mode lives on the level track; the list only names the mode (content/modes.json, which
+// arrives with the platform branch). Until then this checks the names against the platform table's ids.
+const PLATFORM_MODE_IDS = ["quick-duel", "story-mode", "corporate-ladder", "fundamentals", "card-library", "collection", "personnel", "daily-bout", "replays", "kata", "forge", "job-board", "case-files", "boss-blitz", "friend-duels", "quarterly-review"];
+test("every sealable place names a real mode, and reference never seals", () => {
+  const modesFile = new URL("../../content/modes.json", import.meta.url);
+  const ids = existsSync(modesFile) ? JSON.parse(readFileSync(modesFile, "utf8")).modes.map((mode) => mode.id) : PLATFORM_MODE_IDS;
+  for (const place of PLACES) {
+    if (place.reference) assert.equal(place.mode, undefined, place.id);
+    if (place.mode) assert.ok(ids.includes(place.mode), `${place.id}: ${place.mode}`);
+  }
+  // One place per mode, besides a page's folder tab that is a place of its own (the Wardrobe, #collection/wardrobe):
+  // it opens with its page's mode, so it shares it.
+  const tabs = PLACES.filter((place) => place.mode && place.route && "tab" in place.route);
+  for (const tab of tabs) assert.ok(PLACES.some((place) => place !== tab && place.page === tab.page && place.mode === tab.mode && !place.route), `${tab.id} shares its page's mode`);
+  const named = PLACES.filter((place) => place.mode && !tabs.includes(place)).map((place) => place.mode);
+  assert.equal(new Set(named).size, named.length, "one place per mode");
+  for (const id of ids) assert.ok(named.includes(id), `mode ${id} has a place`);
+});

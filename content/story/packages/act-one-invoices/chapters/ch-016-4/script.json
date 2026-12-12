@@ -1,0 +1,154 @@
+{
+  "scenes": {
+    "ch-016-4.open": {
+      "backdrop": "bulk-records-pallet-bay",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-016",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-027",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entry. Late. Ink Fist signed one statement tonight, in permanent ink, before the Board. It lists forty false verdicts.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "It also lists the years before he refused, when he signed whatever he was handed.",
+          "delivery": "night_book"
+        }
+      ]
+    },
+    "ch-016-4.mid": {
+      "backdrop": "bulk-records-pallet-bay",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-016",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-027",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Before I refused, I signed what I was given and did not ask. Some of it was wrong. That goes in the record too. Next to theirs.",
+          "speaker": "DDB-CHR-CORE-016"
+        }
+      ]
+    },
+    "ch-016-4.pre-boss": {
+      "backdrop": "bulk-records-pallet-bay",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-016",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-027",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Ink Fist puts a new stamp in the rack. For the first time it has a deliberate blank in the middle: a space for an appeal.",
+          "delivery": "narrator_caption"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Verdict amended. My name is mine again. Leave a blank for the next appeal.",
+          "speaker": "DDB-CHR-CORE-016"
+        }
+      ]
+    },
+    "ch-016-4.vs": {
+      "backdrop": "bulk-records-pallet-bay",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-016",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-027",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Sensei stayed after everyone left, turning his page over and back. Pen courtesy of Ink Fist, from his collection of novelty pens.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "It is shaped like a gavel. Quiet night.",
+          "delivery": "night_book"
+        }
+      ]
+    },
+    "ch-016-4.won": {
+      "backdrop": "bulk-records-pallet-bay",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-016",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-027",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "He writes CORRECTION beside an old signature. The paper absorbs the new ink without hiding the original.",
+          "delivery": "narrator_caption"
+        }
+      ]
+    },
+    "ch-016-4.lost": {
+      "backdrop": "bulk-records-pallet-bay",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-016",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-027",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Draft: Entry. Not tonight. The file stays open on the desk.",
+          "delivery": "night_book"
+        }
+      ]
+    }
+  }
+}

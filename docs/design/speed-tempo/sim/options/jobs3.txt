@@ -1,0 +1,18 @@
+first baseline 0
+second baseline 0
+first A-lead 200
+first A-focus 200
+first A-evade 200
+first A-lead+evade 200
+first A-focus+evade 200
+first C-init 200
+first C-init+lead 200
+first B-nospeed 0 1
+second A-lead 200
+second A-focus 200
+second A-evade 200
+second A-lead+evade 200
+second A-focus+evade 200
+second C-init 200
+second C-init+lead 200
+second B-nospeed 0 1

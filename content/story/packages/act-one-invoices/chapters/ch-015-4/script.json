@@ -1,0 +1,152 @@
+{
+  "scenes": {
+    "ch-015-4.open": {
+      "backdrop": "break-room-sink",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-015",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-035",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "action",
+          "text": "Panda polishes the mug until it shines and gives it its own dignified place on the labelled shelves."
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "Then it inspects the bin for a suitable second breakfast."
+        }
+      ]
+    },
+    "ch-015-4.mid": {
+      "backdrop": "break-room-sink",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-015",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-035",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entry. Also credited to Honorable Trash Panda this week: one old membership notice from the recycling cage, for three members who share one",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "uniform. Now in evidence. Fee paid in acorns. The Board did not ask about the acorns.",
+          "delivery": "night_book"
+        }
+      ]
+    },
+    "ch-015-4.pre-boss": {
+      "backdrop": "break-room-sink",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-015",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-035",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "The mug is mine because somebody gave it to me. Now, back to the bin!",
+          "speaker": "DDB-CHR-CORE-015"
+        }
+      ]
+    },
+    "ch-015-4.vs": {
+      "backdrop": "break-room-sink",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-015",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-035",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Lost property still holds one orange lid, logged, unclaimed. Pen courtesy of Honorable Trash Panda.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "It came out of a bin and has been washed, in a puddle. Quiet night.",
+          "delivery": "night_book"
+        }
+      ]
+    },
+    "ch-015-4.won": {
+      "backdrop": "break-room-sink",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-015",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-035",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "A bin's lost-property notice reads FREE. Panda checks it twice, bows to it and takes one spoon.",
+          "delivery": "narrator_caption"
+        }
+      ]
+    },
+    "ch-015-4.lost": {
+      "backdrop": "break-room-sink",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-015",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-035",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Draft: Entry. Not tonight. The file stays open on the desk.",
+          "delivery": "night_book"
+        }
+      ]
+    }
+  }
+}

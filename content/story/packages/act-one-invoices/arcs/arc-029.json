@@ -1,0 +1,49 @@
+{
+  "id": "arc-029",
+  "title": "Snake Eyes for the House",
+  "protagonistId": "DDB-CHR-CORE-029",
+  "protagonistTags": [
+    "receipt"
+  ],
+  "act": "IV",
+  "cover": "covers/arc-029",
+  "tease": "Mr. Ronin has been offered infinite rerolls, paid for by somebody else.",
+  "opensAfter": {
+    "allOf": [
+      {
+        "arcComplete": "arc-002"
+      },
+      {
+        "arcComplete": "arc-028"
+      },
+      {
+        "arcComplete": "arc-039"
+      },
+      {
+        "arcComplete": "arc-025"
+      }
+    ]
+  },
+  "introducedIn": null,
+  "chapters": [
+    "ch-029-1",
+    "ch-029-2",
+    "ch-029-3",
+    "ch-029-4"
+  ],
+  "next": [],
+  "keepsake": {
+    "offer": 3
+  },
+  "rewards": {
+    "onComplete": [
+      {
+        "kind": "forgeMaterial",
+        "id": "gold-star",
+        "amount": 4,
+        "for": "protagonist"
+      }
+    ]
+  },
+  "path": "side"
+}

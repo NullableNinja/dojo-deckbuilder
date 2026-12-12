@@ -1,0 +1,182 @@
+{
+  "scenes": {
+    "ch-010-2.open": {
+      "backdrop": "armor-inspection-turntable",
+      "legacyIds": [
+        "010-chapter-2:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-010",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-016",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Two p. m. The reading desk. Ink Fist has been sent the approved proof of Doodle Bopper, with an order to sign it final.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "The original pencil sheet lies beside it.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-010-2.mid": {
+      "backdrop": "armor-inspection-turntable",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-010",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-016",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "The replacement proof is on the desk. I won't approve it without seeing what the original can do.",
+          "speaker": "DDB-CHR-CORE-016"
+        }
+      ]
+    },
+    "ch-010-2.pre-boss": {
+      "backdrop": "armor-inspection-turntable",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-010",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-016",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "If you sign that, does the real me get rubbed out? Ha ha. That's a joke. Is it a joke?",
+          "speaker": "DDB-CHR-CORE-010"
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "Ink Fist sets the stamp down, well out of reach of his own knuckles."
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "Watch me fight before you stamp anything, Ink. I can fix a drawing without getting rid of the person in it.",
+          "speaker": "DDB-CHR-CORE-010"
+        }
+      ]
+    },
+    "ch-010-2.vs": {
+      "backdrop": "armor-inspection-turntable",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-010",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-016",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Very well. Your pencil remains yours. The stamp stays on this desk until the test is over.",
+          "speaker": "DDB-CHR-CORE-016"
+        }
+      ]
+    },
+    "ch-010-2.won": {
+      "backdrop": "armor-inspection-turntable",
+      "legacyIds": [
+        "010-chapter-2:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-010",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-016",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Stamp the rejection, not my forehead. We've got work to do.",
+          "speaker": "DDB-CHR-CORE-010"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "A correction is written beside the original. It does not replace it. Correction is not erasure. Your pencil stays.",
+          "speaker": "DDB-CHR-CORE-016"
+        },
+        {
+          "id": "b3",
+          "kind": "action",
+          "text": "Ink Fist writes in the order's margin, in red: CORRECTION, NOT ERASURE. ORIGINAL PENCIL TO REMAIN. The proof goes back upstairs unsigned."
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "Look! I changed the line and nobody's face got erased. That's called an editing tool, not a judicial system.",
+          "speaker": "DDB-CHR-CORE-010"
+        }
+      ]
+    },
+    "ch-010-2.lost": {
+      "backdrop": "armor-inspection-turntable",
+      "legacyIds": [
+        "010-chapter-2:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-010",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-016",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Ouch. That was a permanent lesson. Please don't erase the draft.",
+          "speaker": "DDB-CHR-CORE-010"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "A bad draft is still a draft. Make another one.",
+          "speaker": "DDB-CHR-CORE-016"
+        }
+      ]
+    }
+  }
+}

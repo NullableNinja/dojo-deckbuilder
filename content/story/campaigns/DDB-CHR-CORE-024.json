@@ -1,0 +1,298 @@
+{
+  "schemaVersion": 1,
+  "fighterId": "DDB-CHR-CORE-024",
+  "opening": [
+    {
+      "kind": "narration",
+      "delivery": "night_book",
+      "text": "Entry. Monday. The Board has ruled that nobody can be made to testify. This morning a copy of Master Mimen's old performance contract arrived at my desk anyway. It says he agreed. It has a new clause."
+    },
+    {
+      "kind": "narration",
+      "delivery": "narrator_caption",
+      "text": "Clause 4(b): 'The performer agrees to give one spoken interview to the hearing's contracted host. Should he decline, he agrees that the host may answer on his behalf. Billable.'"
+    },
+    {
+      "kind": "dialogue",
+      "speakerId": "DDB-CHR-CORE-024",
+      "text": "(reads the interview clause, mimes throwing a microphone into a volcano)"
+    },
+    {
+      "kind": "action",
+      "text": "Then he unfolds an imaginary newspaper, reads the headline, and slowly, carefully, cancels his subscription."
+    },
+    {
+      "kind": "dialogue",
+      "speakerId": "DDB-CHR-CORE-024",
+      "text": "(holds up a card: I ANSWER FOR MYSELF. I ALWAYS HAVE.)"
+    }
+  ],
+  "chapters": {
+    "024-chapter-1": {
+      "scene": "Punchline Pete is the contracted host for Clause 4(b), under which Mimen apparently agreed to be spoken for. Mimen puts the microphone in an invisible box and takes the clause to the mat. Did Mimen ever agree?",
+      "preMatch": [
+        {
+          "kind": "narration",
+          "delivery": "minutes",
+          "text": "Two p.m. The interview stage, again. Mr. Pete is booked to conduct Clause 4(b). Two stools, one microphone. Master Mimen places the microphone in an invisible box."
+        },
+        {
+          "kind": "dialogue",
+          "speakerId": "NPC-TEMP-AUDITOR",
+          "text": "It isn't compelled, it's contracted! He agreed to it, see? Clause 4(b), page four. The press would love a quote. If he'd rather not, Mr. Pete reads it for him. Same fee. Just reconciling!"
+        },
+        {
+          "kind": "action",
+          "text": "The auditor holds his payment terminal out toward Mimen, then, hopefully, toward Pete."
+        },
+        {
+          "kind": "dialogue",
+          "speakerId": "DDB-CHR-CORE-028",
+          "text": "The Board says nobody speaks for anybody. This paper says you signed up to be spoken for. I'm a lot of things, partner. A ventriloquist isn't one of them."
+        },
+        {
+          "kind": "dialogue",
+          "speakerId": "DDB-CHR-CORE-024",
+          "sourceDialogueId": "DDB-CHR-CORE-024-v3-091",
+          "text": "(holds a card reading I WILL ANSWER FOR MYSELF, then points to the mat and offers a bow)"
+        },
+        {
+          "kind": "dialogue",
+          "speakerId": "DDB-CHR-CORE-028",
+          "text": "Deal. First the bout, then your answer. I'll keep the microphone on its stand, where it can't hurt anybody."
+        },
+        {
+          "kind": "narration",
+          "delivery": "minutes",
+          "text": "Entered as a demonstration: whether Master Mimen ever agreed to be spoken for."
+        }
+      ],
+      "victory": [
+        {
+          "kind": "dialogue",
+          "speakerId": "DDB-CHR-CORE-024",
+          "sourceDialogueId": "DDB-CHR-CORE-024-v3-094",
+          "text": "(hands Pete a card reading THANK YOU FOR THE QUIET)"
+        },
+        {
+          "kind": "dialogue",
+          "speakerId": "DDB-CHR-CORE-028",
+          "text": "Okay. I heard you. Without making you sound like me."
+        },
+        {
+          "kind": "action",
+          "text": "Mimen lays the copy on the guest stool and taps Clause 4(b). Then he taps the corner where the page number should be. There isn't one."
+        },
+        {
+          "kind": "dialogue",
+          "speakerId": "DDB-CHR-CORE-028",
+          "text": "No page number, a carbon smudge, and it's typed in the ledger's typeface. Your signature's on page one. The clause is on a page nobody numbered. Partner, that's not a contract, that's a sandwich with a stranger in it."
+        },
+        {
+          "kind": "dialogue",
+          "speakerId": "DDB-CHR-CORE-024",
+          "text": "(holds up a card: I NEVER AGREED TO TALK. I WOULD REMEMBER. IT WOULD HAVE BEEN HILARIOUS.)"
+        },
+        {
+          "kind": "narration",
+          "delivery": "minutes",
+          "text": "Entered, on Master Mimen's card: the interview clause was never in his original contract. It appears only on the copy, on a page the copy added."
+        }
+      ],
+      "defeat": [
+        {
+          "kind": "dialogue",
+          "speakerId": "DDB-CHR-CORE-024",
+          "sourceDialogueId": "DDB-CHR-CORE-024-v3-097",
+          "text": "(offers Pete an invisible applause sign, points to the consent form)"
+        },
+        {
+          "kind": "dialogue",
+          "speakerId": "DDB-CHR-CORE-028",
+          "text": "Another take. This time I will shut my spectacularly heroic mouth."
+        }
+      ]
+    },
+    "024-chapter-2": {
+      "scene": "Miss Direction, Mimen's old stage partner, opens the prop trunk from their double act and finds their original contract. They rehearse the act under its original terms. Can the old act still run without anyone speaking for anyone?",
+      "preMatch": [
+        {
+          "kind": "narration",
+          "delivery": "minutes",
+          "text": "Five p.m. Backstage. Miss Direction opens the prop trunk from their old double act. She says she is looking for a rabbit. She is looking for a contract."
+        },
+        {
+          "kind": "dialogue",
+          "speakerId": "DDB-CHR-CORE-025",
+          "text": "Found it. Our original contract, under the trick handcuffs. Want to rehearse the act exactly as written? No interview clause. I checked twice, which for me is practically a confession."
+        },
+        {
+          "kind": "action",
+          "text": "Among the props is a large payment envelope, sealed. Miss Direction moves it to the bottom of the trunk without opening it, and drapes a scarf over it."
+        },
+        {
+          "kind": "dialogue",
+          "speakerId": "DDB-CHR-CORE-024",
+          "text": "(mimes lifting a curtain, offers a bow and gestures toward the practice mat)"
+        },
+        {
+          "kind": "dialogue",
+          "speakerId": "DDB-CHR-CORE-025",
+          "text": "Perfect. The rehearsal will show we can perform without surrendering our own voices. I'll wait for your cue."
+        },
+        {
+          "kind": "narration",
+          "delivery": "minutes",
+          "text": "Entered as a demonstration rehearsal: the act, performed under its original terms."
+        }
+      ],
+      "victory": [
+        {
+          "kind": "dialogue",
+          "speakerId": "DDB-CHR-CORE-024",
+          "sourceDialogueId": "DDB-CHR-CORE-024-v3-095",
+          "text": "(holds up the original contract, taps the signature)"
+        },
+        {
+          "kind": "narration",
+          "delivery": "minutes",
+          "text": "The original is read into the Minutes: 'The performer appears voluntarily, in his own manner. No speech required. None requested.' There is no Clause 4(b)."
+        },
+        {
+          "kind": "dialogue",
+          "speakerId": "DDB-CHR-CORE-025",
+          "text": "So. Are you all right? Not the bit. The answer."
+        },
+        {
+          "kind": "dialogue",
+          "speakerId": "DDB-CHR-CORE-024",
+          "text": "(starts building a small invisible wall between them, stops halfway, takes it down one brick at a time, then points at the scarf in the trunk)"
+        },
+        {
+          "kind": "dialogue",
+          "speakerId": "DDB-CHR-CORE-025",
+          "text": "That's for a different trick, darling. Unopened, and staying that way. Eyes on the contract."
+        },
+        {
+          "kind": "action",
+          "text": "When the rehearsal ends, Miss Direction lifts the scarf, envelope and all, and takes it with her."
+        }
+      ],
+      "defeat": [
+        {
+          "kind": "dialogue",
+          "speakerId": "DDB-CHR-CORE-024",
+          "sourceDialogueId": "DDB-CHR-CORE-024-v3-098",
+          "text": "(pantomimes agreeing to another rehearsal, then shakes her hand)"
+        },
+        {
+          "kind": "dialogue",
+          "speakerId": "DDB-CHR-CORE-025",
+          "text": "Reset the cue. I'll wait until you signal."
+        }
+      ]
+    },
+    "024-chapter-3": {
+      "scene": "A week after the Board's ruling, Mimen asks for a second silent showcase, hosted by Pete. Mimen owes nobody a word, and Pete tells him so. He has a written statement ready, and a sign: PLEASE WAIT FOR MY SIGNAL. What does a silent witness choose to say?",
+      "preMatch": [
+        {
+          "kind": "narration",
+          "delivery": "minutes",
+          "text": "Seven p.m. The Open Hearing, a week after its ruling. A second silent showcase, requested by Master Mimen himself. Hosted by Mr. Pete. Master Mimen owes nobody a word."
+        },
+        {
+          "kind": "dialogue",
+          "speakerId": "DDB-CHR-CORE-028",
+          "text": "Here's the thing, partner. You're free. You don't have to give them anything. Do the volcano bit and go home. I'd laugh. Quietly."
+        },
+        {
+          "kind": "dialogue",
+          "speakerId": "DDB-CHR-CORE-024",
+          "sourceDialogueId": "DDB-CHR-CORE-024-v3-093",
+          "text": "(holds up a written statement, then a sign reading PLEASE WAIT FOR MY SIGNAL)"
+        },
+        {
+          "kind": "dialogue",
+          "speakerId": "DDB-CHR-CORE-028",
+          "text": "Understood. I can provide the introduction, but the testimony is yours. My mouth is going on a very overdue break."
+        },
+        {
+          "kind": "narration",
+          "delivery": "minutes",
+          "text": "Entered as an exhibition bout, to be followed by a statement, if the witness chooses to give one."
+        }
+      ],
+      "victory": [
+        {
+          "kind": "dialogue",
+          "speakerId": "DDB-CHR-CORE-028",
+          "text": "That was the first standing ovation I didn't talk over."
+        },
+        {
+          "kind": "action",
+          "text": "Mimen does not do the volcano bit. He sweeps. An invisible broom, a floor ankle-deep in Saturday, two in the morning. He sweeps until the room can see the dust."
+        },
+        {
+          "kind": "action",
+          "text": "Then he holds out one empty hand, palm up, the way the crew held theirs out at the end of the night. Nothing lands in it."
+        },
+        {
+          "kind": "dialogue",
+          "speakerId": "DDB-CHR-CORE-024",
+          "text": "(holds up a card: PAY THEM)"
+        },
+        {
+          "kind": "narration",
+          "delivery": "minutes",
+          "text": "It is the first thing he has ever asked an audience for. The Board enters it as voluntary testimony, given by gesture."
+        }
+      ],
+      "defeat": [
+        {
+          "kind": "dialogue",
+          "speakerId": "DDB-CHR-CORE-024",
+          "sourceDialogueId": "DDB-CHR-CORE-024-v3-099",
+          "text": "(hands Pete a sign reading I CHOOSE SILENCE)"
+        },
+        {
+          "kind": "dialogue",
+          "speakerId": "DDB-CHR-CORE-028",
+          "text": "I'll give you the stage again. No commentary, no translation."
+        }
+      ]
+    }
+  },
+  "ending": [
+    {
+      "kind": "narration",
+      "delivery": "night_book",
+      "text": "Entry. Late. Master Mimen asked a room for something tonight. I have known him a year and never seen him ask for anything. Not even a pen. He mimes his own."
+    },
+    {
+      "kind": "action",
+      "text": "After the hearing he mimes dropping a microphone into the shredder. Then he bows, deeply, to the people who waited."
+    },
+    {
+      "kind": "dialogue",
+      "speakerId": "DDB-CHR-CORE-024",
+      "sourceDialogueId": "DDB-CHR-CORE-024-v3-100",
+      "text": "(holds a sign reading YOU HEARD ME, gives a deep silent bow)"
+    },
+    {
+      "kind": "narration",
+      "delivery": "night_book",
+      "text": "Pen courtesy of Master Mimen. It was imaginary. I wrote this entry in pencil, borrowed from Mr. Kwon. Quiet night."
+    }
+  ],
+  "postCredits": [
+    {
+      "kind": "dialogue",
+      "speakerId": "DDB-CHR-CORE-024",
+      "text": "(mimes picking up a microphone, pauses, then uses it as a tiny imaginary flowerpot)"
+    }
+  ],
+  "storyMode": {
+    "tease": "Master Mimen has been told he must speak. He has declined, at length.",
+    "bridge": "(Master Mimen held up a card: PAY THEM.) It is the first thing he has ever asked an audience for."
+  }
+}

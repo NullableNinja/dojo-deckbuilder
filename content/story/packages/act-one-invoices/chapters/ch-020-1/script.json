@@ -1,0 +1,251 @@
+{
+  "scenes": {
+    "ch-020-1.open": {
+      "backdrop": "office-cubicle-maze",
+      "legacyIds": [
+        "020-chapter-1:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-020",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-039",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entry. Monday. Mr. Lee rang closing at ten-thirty last night, as he has every night for a year. Nothing closed.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "He apologized to the bell, then to me, then to the door.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "One job. Ring the bell, the building closes, everybody goes home.",
+          "speaker": "DDB-CHR-CORE-020"
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "For a year I ring it and the building just stands there, like it didn't hear me. Which it did. I was very loud.",
+          "speaker": "DDB-CHR-CORE-020"
+        },
+        {
+          "id": "b5",
+          "kind": "line",
+          "text": "I'd like one real closing. Joe on his bus. Everyone home. That's the whole list. It's a short list. I keep being late for it.",
+          "speaker": "DDB-CHR-CORE-020"
+        },
+        {
+          "id": "b6",
+          "kind": "action",
+          "text": "He nods at the frame by the lobby door, beside the license certificate. PREMISES CLOSING NOTICE. Closing: 10:30 p. m."
+        },
+        {
+          "id": "b7",
+          "kind": "action",
+          "text": "Timekeeper: the Dojo bell. It is in writing. It has not worked once all year."
+        },
+        {
+          "id": "b8",
+          "kind": "action",
+          "text": "At six p.m. the bell on his belt rings by itself. Nobody has booked six p.m. Lee apologizes to it anyway."
+        },
+        {
+          "id": "b9",
+          "kind": "caption",
+          "text": "Pen courtesy of Mr. Lee. It has a tiny clock in the cap.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b10",
+          "kind": "caption",
+          "text": "The clock is wrong, but it is wrong consistently, which he says makes it the most reliable thing he owns.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b11",
+          "kind": "caption",
+          "text": "Monday. Six fifty p. m. Ms. Val brings two booking slips for the small hall. Both read 'Monday, seven p. m.' Mr.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b12",
+          "kind": "caption",
+          "text": "Lee is carrying a chair for Ms. Val and a bucket for Mr. Joe.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-020-1.mid": {
+      "backdrop": "office-cubicle-maze",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-020",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-039",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Two slips, one room, one seven o'clock. I need to know which one is real before somebody books the air.",
+          "speaker": "DDB-CHR-CORE-039"
+        }
+      ]
+    },
+    "ch-020-1.pre-boss": {
+      "backdrop": "office-cubicle-maze",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-020",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-039",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "action",
+          "text": "Seven p.m. Both slips ring the bell. Lee sets the chair down in one doorway and the bucket in the other, and stands between them."
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Two slips, one written time, both ringing. Last time two slips rang like this, a woman walked out of a Tuesday with no date.",
+          "speaker": "DDB-CHR-CORE-020"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "Let's do a timed bout against the working clock. We can use the bell to establish which appointment is actually now.",
+          "speaker": "DDB-CHR-CORE-020"
+        }
+      ]
+    },
+    "ch-020-1.vs": {
+      "backdrop": "office-cubicle-maze",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-020",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-039",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Fine. And no ringing yesterday's bell; I refuse to pay rent for a second Tuesday.",
+          "speaker": "DDB-CHR-CORE-039"
+        }
+      ]
+    },
+    "ch-020-1.won": {
+      "backdrop": "office-cubicle-maze",
+      "legacyIds": [
+        "020-chapter-1:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-020",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-039",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "One route, one deadline. No more imaginary errands.",
+          "speaker": "DDB-CHR-CORE-020"
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "Val turns both slips over. Same handwriting. Same time. Neither is the clock's. Lee stares at them for a long moment, then at his bell."
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "It isn't late. It's never been late. The bell rings for whatever is written down.",
+          "speaker": "DDB-CHR-CORE-020"
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "So it's not unreliable, Lee. It's obedient. To anyone with a pen. Please do not tell the clients.",
+          "speaker": "DDB-CHR-CORE-039"
+        },
+        {
+          "id": "b5",
+          "kind": "caption",
+          "text": "That night Mr. Lee writes 'ten-thirty' in his own bell log. At ten-thirty the bell rings it, with no hand on it. The building stays open.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b6",
+          "kind": "line",
+          "text": "So it'll ring for my handwriting. It just won't close anything for it. That's my whole career in one sentence.",
+          "speaker": "DDB-CHR-CORE-020"
+        }
+      ]
+    },
+    "ch-020-1.lost": {
+      "backdrop": "office-cubicle-maze",
+      "legacyIds": [
+        "020-chapter-1:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-020",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-039",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "I'll take the later slot. I'm done apologizing for physics.",
+          "speaker": "DDB-CHR-CORE-020"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Come back to the clock. The schedule can wait for you for once.",
+          "speaker": "DDB-CHR-CORE-039"
+        }
+      ]
+    }
+  }
+}

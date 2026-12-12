@@ -1,0 +1,123 @@
+{
+  "id": "ch-003-3",
+  "title": "A Voluntary Appearance",
+  "source": "classic",
+  "livingDojoNode": "003-chapter-3",
+  "canonId": "ch-003-3",
+  "location": "municipal-budget-hearing-mat",
+  "titleCard": "campaigns/003/003-chapter-3",
+  "board": {
+    "topology": "two-loops",
+    "file": "board.json"
+  },
+  "objective": {
+    "kind": "collect",
+    "count": 3,
+    "label": "Draft: file three statements before closing",
+    "reward": [
+      {
+        "kind": "hp",
+        "amount": "full"
+      },
+      {
+        "kind": "deskItem.add",
+        "offer": 2
+      }
+    ]
+  },
+  "laps": {
+    "max": 3,
+    "gateOpens": {
+      "allOf": [
+        {
+          "storyStopsSeen": "all"
+        },
+        {
+          "lapsDone": 2
+        }
+      ]
+    },
+    "mutations": [
+      {
+        "onLap": 2,
+        "label": "Draft: closing time is called",
+        "effects": [
+          {
+            "kind": "board.plant",
+            "tileKind": "rest",
+            "ahead": [
+              2,
+              8
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "storyStops": [
+    {
+      "scene": "ch-003-3.open",
+      "opensOnLap": 1
+    },
+    {
+      "scene": "ch-003-3.mid",
+      "opensOnLap": 1
+    },
+    {
+      "scene": "ch-003-3.pre-boss",
+      "opensOnLap": 2
+    }
+  ],
+  "bouts": {
+    "fights": {
+      "count": 2,
+      "opponents": [
+        "DDB-CHR-CORE-038",
+        "DDB-CHR-CORE-021"
+      ],
+      "difficulty": "master"
+    },
+    "elite": {
+      "opponentId": "DDB-CHR-CORE-004",
+      "difficultySteps": 1
+    },
+    "boss": {
+      "opponentId": "DDB-CHR-CORE-025",
+      "difficulty": "certified",
+      "scene": "ch-003-3.vs",
+      "onWin": "ch-003-3.won",
+      "onLoss": "ch-003-3.lost"
+    },
+    "carbons": [
+      "DDB-CHR-CORE-038",
+      "DDB-CHR-CORE-021"
+    ]
+  },
+  "events": {
+    "act": "V",
+    "mix": {
+      "chapter": 0,
+      "act": 0.5,
+      "global": 0.5
+    }
+  },
+  "rewards": {
+    "firstClear": [
+      {
+        "kind": "forgeMaterial",
+        "id": "gold-star",
+        "amount": 2,
+        "for": "protagonist"
+      }
+    ]
+  },
+  "consolation": {
+    "tornPage": {
+      "id": "torn-ch-003-3",
+      "title": "Draft: The Man Who Missed His Own Hearing, page 3",
+      "text": "Draft: a page torn from The Man Who Missed His Own Hearing. The rest of it is still on file."
+    }
+  },
+  "worldChanges": [],
+  "retells": []
+}

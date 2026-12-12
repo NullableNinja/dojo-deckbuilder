@@ -1,0 +1,52 @@
+// The bout reel's stage, shared by the modal reel (app/mat/bout-reel-dialog.tsx: the Corporate Ladder, Instant Replay, the
+// Quarterly Review) and the live pop-up that plays a bout handed to Auto (app/mat/live-bout-dock.tsx): each fighter's pose
+// for a beat, the caption that tells it, and one side of the stage (HP bar, paper standee, damage pop, speech balloon).
+// Presentation only: a beat says what happened, this draws it.
+import type { CSSProperties } from "react";
+import { resolveSprite, type PoseId } from "./fighter-sprites";
+import { facingProps, type ArtCard } from "../cards/card-art";
+import type { ReelBeat, ReelSideIndex } from "./bout-reel";
+
+export { captionFor, posesFor, type ReelSideIndex } from "./bout-reel";
+
+/** A fighter on the stage: the card that draws them, the name the caption uses and their full HP. */
+export type ReelFighter = { card: ArtCard; name: string; maxHp: number };
+
+/** The HP bar's band: low at a quarter, mid at a half. */
+const hpShareClass = (share: number) => share <= 0.25 ? "is-low" : share <= 0.5 ? "is-mid" : "";
+
+/**
+ * One side of the stage: the fighter's HP bar, their standee in the beat's pose, the damage or Belt pop when the beat
+ * lands on them, and what they say. `beatKey` restarts the pops' animation for each new beat.
+ */
+export function ReelSide({ which, fighter, pose, beat, impact, hp, beatKey, line, hpWord }: {
+  which: ReelSideIndex; fighter: ReelFighter; pose: PoseId; beat: ReelBeat | null; impact: boolean; hp: number; beatKey: number | string;
+  /** What this fighter says on this beat (a speech balloon), if anything. */
+  line?: string | null;
+  /** A word for the HP bar's band (Steady, Hurt, Critical) for screen readers. */
+  hpWord?: string;
+}) {
+  const sprite = resolveSprite(fighter.card, pose);
+  const strike = beat?.kind === "attack" ? beat : null;
+  const attacking = strike?.attacker === which;
+  const struck = strike !== null && strike.attacker !== which && impact ? strike : null;
+  const share = Math.max(0, Math.min(1, hp / Math.max(1, fighter.maxHp)));
+  // Knocked out without a drawn K.O. pose: the paper standee tips over instead.
+  const fallen = pose === "ko-flat" && sprite.pose !== "ko-flat";
+  const classes = [
+    "reel-fighter", `reel-fighter--${which === 0 ? "left" : "right"}`, attacking ? "is-attacking" : "", attacking && impact ? "is-landing" : "",
+    struck && !struck.blocked && struck.damage > 0 ? "is-struck" : "", struck?.blocked ? "is-guarding" : "", fallen ? "is-fallen" : "",
+  ].filter(Boolean).join(" ");
+  return <div className={classes}>
+    <div className="reel-hp" role="img" aria-label={`${fighter.name}: ${hp} of ${fighter.maxHp} HP${hpWord ? `, ${hpWord}` : ""}`}>
+      <b>{fighter.name}</b><span>{hp}/{fighter.maxHp}</span>
+      <i style={{ "--hp": share } as CSSProperties} className={hpShareClass(share)} />
+    </div>
+    <div className="reel-standee">
+      <img src={sprite.url} alt="" draggable={false} {...facingProps(sprite.url)} className={sprite.source === "portrait" ? "is-portrait" : ""} />
+      {struck && <span key={beatKey} className={`reel-pop${struck.blocked ? " is-block" : struck.damage >= 7 ? " is-heavy" : ""}`} aria-hidden="true">{struck.blocked ? "Blocked" : struck.damage > 0 ? `−${struck.damage}` : "Miss"}</span>}
+      {beat?.kind === "promotion" && beat.player === which && <span key={beatKey} className="reel-pop is-belt" aria-hidden="true">{beat.belt} Belt</span>}
+    </div>
+    {line && <span key={`say-${beatKey}`} className={`reel-say reel-say--${which === 0 ? "left" : "right"}`}>{line}</span>}
+  </div>;
+}

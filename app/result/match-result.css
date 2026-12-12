@@ -1,0 +1,231 @@
+/* The match result (app/result/match-result.tsx; docs/design/result-page/recommended). One paper sheet that fits a phone
+   screen, with one ember primary pinned under the thumb; on a wide screen a clipped-corner sheet over the dimmed board.
+   Every colour is a --pf token, so light and dark are the same rules on different token values. Green is not used:
+   brass is certification, ember is the one action, ink-blue is structure. Decorative layers (ledger rules, the folded
+   corner, the receipt's torn foot, the stamp, the Auto tape) are owned by the element they decorate. */
+@layer components {
+  .mr { position: fixed; inset: 0; overflow: auto; overscroll-behavior: contain; color: var(--pf-ink); font-family: var(--pf-sans); }
+  /* The live board behind, dimmed with the canvas: never a dark scrim in light mode. */
+  .mr-mat { position: fixed; inset: 0; background: color-mix(in srgb, var(--pf-canvas) 62%, transparent); backdrop-filter: blur(6px); }
+
+  .mr-paper { position: relative; min-height: 100%; display: flex; flex-direction: column; background: var(--pf-surface); }
+  .mr-paper::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .5;
+    background: repeating-linear-gradient(transparent 0 27px, color-mix(in srgb, var(--pf-line) 55%, transparent) 27px 28px); }
+  .mr-paper > * { position: relative; }
+  .mr-paper :focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 3px; }
+  .mr-paper h1:focus, .mr-paper h1:focus-visible { outline: none; }
+
+  .mr-top { display: flex; align-items: center; gap: 10px; min-height: 44px; margin: 0; padding: max(10px, env(safe-area-inset-top)) 16px 0; }
+  .mr-mode, .mr-case { margin: 0; font: 700 14px/1.15 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; }
+  .mr-mode { flex: 1; min-width: 0; color: var(--pf-ink-soft); }
+  .mr-mode b { color: var(--pf-ink); }
+  .mr-case { flex: none; font-size: 13px; color: var(--pf-brass-text); }
+
+  .mr-grid { flex: 1; display: grid; gap: 10px; align-content: start; padding: 4px 16px 12px; }
+  .mr-headline h1 { margin: 0; font: 400 40px/1 var(--pf-display); letter-spacing: -.005em; color: var(--pf-ink); }
+  .mr-sentence { margin: 6px 0 0; max-width: 46ch; font-size: 15px; line-height: 1.35; color: var(--pf-ink-soft); }
+
+  /* The player's own fighter on the Character card; it picks its own size from its width (decision 283). */
+  .mr-hero { --cw: 150px; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: start; }
+  .mr-card { position: relative; width: var(--cw); flex: none; }
+  .mr-card > .pf-face { width: 100%; }
+  .mr-facts { display: grid; grid-template-rows: auto 1fr auto; min-width: 0; height: calc(var(--cw) * 1.4); }
+  .mr-hp { display: grid; gap: 4px; margin: 0; }
+  .mr-hp dt { font: 700 13px/1 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; color: var(--pf-ink-soft); }
+  .mr-hp dd { margin: 0; font: 400 34px/1 var(--pf-display); font-variant-numeric: tabular-nums; color: var(--pf-ink); }
+  .mr-hp dd small { font-size: 18px; color: var(--pf-ink-soft); }
+  .mr-hp-bar { position: relative; height: 8px; overflow: hidden; border: 1.5px solid var(--pf-line-strong); background: var(--pf-surface-dim); }
+  .mr-hp .mr-hp-bar i { position: absolute; inset: 0 auto 0 0; background: var(--pf-chart-you); }
+  .mr-vs { grid-row: 3; display: flex; align-items: center; gap: 8px; margin: 0; font-size: 14px; line-height: 1.2; color: var(--pf-ink-soft); }
+  .mr-vs img, .mr-vs-blank { flex: none; width: 34px; height: 34px; object-fit: cover; object-position: top; border: 1.5px solid var(--pf-line-strong); background: var(--pf-surface-dim); }
+  .mr-vs b { display: block; font-weight: 700; color: var(--pf-ink); overflow-wrap: anywhere; }
+
+  /* Auto's tape, owned by the card host: the existing Auto tape tokens (ink-blue, never green). */
+  .mr-tape-clip { position: absolute; inset: 0; z-index: 2; overflow: hidden; pointer-events: none; }
+  /* Across the portrait, clear of the name, the crest and every number. */
+  .mr-auto-tape { position: absolute; top: 46%; left: -10px; rotate: -6deg; padding: 4px 14px 4px 22px; background: var(--pf-auto-tape); color: var(--pf-auto-tape-ink);
+    border-block: 1.5px solid var(--pf-auto-tape-edge); font: 700 12px/1.1 var(--pf-label); letter-spacing: .12em; text-transform: uppercase; }
+
+  /* The outcome stamp: a child of the card host, beside the card, biting only its corner, so it never covers the art,
+     the badge, the name or a number. */
+  .mr-stamp { position: absolute; z-index: 3; left: calc(100% - 30px); top: 32%; width: 84px; height: 84px; display: grid; place-content: center; gap: 1px; text-align: center;
+    border: 3px solid currentColor; border-radius: 50%; rotate: -12deg; background: color-mix(in srgb, var(--pf-surface) 82%, transparent);
+    box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--pf-surface) 82%, transparent), inset 0 0 0 4.5px currentColor; }
+  .mr-stamp span { font: 700 12px/1 var(--pf-label); letter-spacing: .06em; text-transform: uppercase; }
+  .mr-stamp b { font: 400 22px/1 var(--pf-impact); letter-spacing: .02em; text-transform: uppercase; }
+  .mr-stamp[data-tone="ember"] { color: var(--pf-action-text); }
+  .mr-stamp[data-tone="ink"] { color: var(--pf-ink); }
+  .mr-stamp[data-tone="brass"] { color: var(--pf-brass-text); }
+  .mr-stamp[data-shape="rect"] { width: auto; height: auto; padding: 6px 8px 5px; border-radius: 3px; rotate: -8deg; top: 36%; }
+  .mr-stamp[data-shape="rect"] b { font-size: 17px; }
+  .mr-stamp[data-long] b { font-size: 16px; }
+
+  /* The winner's line (a taped slip) or, on a loss, Sensei's tip with his portrait. */
+  .mr-quote { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: center; margin: 0; padding: 8px 12px; border-left: 3px solid var(--pf-brass); }
+  .mr-quote:not(.is-tip) { grid-template-columns: 1fr; }
+  .mr-quote blockquote { margin: 0; font-size: 15px; line-height: 1.3; font-style: italic; color: var(--pf-ink); }
+  .mr-quote figcaption { margin-top: 3px; font: 700 12px/1 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; color: var(--pf-ink-soft); }
+  .mr-quote img { width: 44px; height: 44px; object-fit: cover; object-position: top; border: 1.5px solid var(--pf-line-strong); background: var(--pf-surface-dim); }
+  .mr-quote.is-tip { border-left-color: var(--pf-blue); background: var(--pf-surface-raised); box-shadow: 3px 3px 0 var(--pf-line); }
+  .mr-quote.is-tip blockquote { font-style: normal; font-weight: 600; }
+
+  /* The Incident Report folder: the one-line answer is the hook. */
+  .mr-folder { position: relative; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 10px; width: 100%; min-height: 64px; margin-top: 26px; padding: 10px 12px 10px 14px;
+    text-align: left; cursor: pointer; font: inherit; background: var(--pf-manila); color: var(--pf-manila-ink); border: 1.5px solid var(--pf-manila-deep); }
+  .mr-folder-tab { position: absolute; left: -1.5px; top: -24px; height: 24px; padding: 5px 12px 0; background: var(--pf-manila); border: 1.5px solid var(--pf-manila-deep); border-bottom: 0;
+    clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 100%, 0 100%); font: 700 12px/1 var(--pf-label); letter-spacing: .1em; text-transform: uppercase; }
+  .mr-folder-body { display: grid; gap: 2px; min-width: 0; }
+  .mr-folder-label { font: 700 12px/1 var(--pf-label); letter-spacing: .1em; text-transform: uppercase; }
+  .mr-folder-text { font-size: 15px; line-height: 1.3; }
+  .mr-folder-open { font: 700 14px/1 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
+
+  /* The payroll receipt: stapled, torn foot, PAID stamp. Merit appears once on the page; explanations live behind the
+     Field Manual's term slips. */
+  .mr-receipt { position: relative; display: grid; gap: 7px; padding: 12px 14px 18px; background: var(--pf-surface-raised); color: var(--pf-ink);
+    box-shadow: 3px 4px 0 var(--pf-line-strong);
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 6px), 96% 100%, 92% calc(100% - 6px), 88% 100%, 84% calc(100% - 6px), 80% 100%, 76% calc(100% - 6px), 72% 100%, 68% calc(100% - 6px), 64% 100%, 60% calc(100% - 6px), 56% 100%, 52% calc(100% - 6px), 48% 100%, 44% calc(100% - 6px), 40% 100%, 36% calc(100% - 6px), 32% 100%, 28% calc(100% - 6px), 24% 100%, 20% calc(100% - 6px), 16% 100%, 12% calc(100% - 6px), 8% 100%, 4% calc(100% - 6px), 0 100%); }
+  .mr-receipt::before { content: ""; position: absolute; top: 6px; left: 22px; width: 34px; height: 5px; border: 1.5px solid var(--pf-faint); border-radius: 1px; }
+  .mr-receipt p { margin: 0; }
+  .mr-receipt-row { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; padding-right: 64px; }
+  .mr-receipt-label { font: 700 12px/1 var(--pf-label); letter-spacing: .1em; text-transform: uppercase; color: var(--pf-ink-soft); }
+  .mr-receipt-merit { font: 400 28px/1 var(--pf-display); font-variant-numeric: tabular-nums; color: var(--pf-ink); }
+  .mr-receipt-merit small { margin-left: 3px; font-size: 16px; color: var(--pf-brass-text); }
+  .mr-receipt-title { font: 400 22px/1.05 var(--pf-display); }
+  .mr-receipt-paid { position: absolute; right: 12px; top: 10px; padding: 3px 6px 2px; border: 2px solid var(--pf-action-text); color: var(--pf-action-text); rotate: -6deg; font: 400 13px/1 var(--pf-impact); letter-spacing: .06em; text-transform: uppercase; }
+  .mr-receipt-paid.is-ink { border-color: var(--pf-ink-soft); color: var(--pf-ink-soft); }
+  .mr-receipt-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .mr-receipt-chips span { padding: 3px 7px; border: 1.5px solid var(--pf-line-strong); font: 700 12px/1.1 var(--pf-label); letter-spacing: .04em; text-transform: uppercase; color: var(--pf-ink); }
+  .mr-receipt-note { font-size: 14px; line-height: 1.3; color: var(--pf-ink-soft); }
+  .mr-receipt-more { justify-self: end; min-height: 44px; margin: -6px -8px -10px 0; padding: 0 8px; cursor: pointer; background: none; border: 0;
+    font: 700 13px/1 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; color: var(--pf-action-text); }
+  .mr-promoted { display: flex; align-items: center; gap: 8px; padding: 6px 8px; background: var(--pf-brass-soft); color: var(--pf-ink); border-left: 4px solid var(--pf-brass);
+    font: 700 13px/1.15 var(--pf-label); letter-spacing: .05em; text-transform: uppercase; }
+  .mr-promoted svg { flex: none; width: 16px; height: 16px; fill: var(--pf-brass-text); }
+  /* The level meter: brass is certification; this match's gain is hatched; quarter ticks. */
+  .mr-meter { display: grid; gap: 4px; }
+  .mr-meter-label { display: flex; justify-content: space-between; gap: 8px; font: 700 12px/1.1 var(--pf-label); letter-spacing: .06em; text-transform: uppercase; color: var(--pf-ink-soft); }
+  .mr-meter-label b { color: var(--pf-ink); }
+  .mr-meter-bar { position: relative; display: block; height: 10px; overflow: hidden; border: 1.5px solid var(--pf-line-strong); background: var(--pf-surface-dim); }
+  .mr-meter-bar .was { position: absolute; inset: 0 auto 0 0; background: var(--pf-brass); }
+  .mr-meter-bar .gain { position: absolute; top: 0; bottom: 0; background: repeating-linear-gradient(45deg, var(--pf-brass) 0 3px, transparent 3px 6px); }
+  .mr-meter-bar .tick { position: absolute; top: 0; bottom: 0; width: 1.5px; background: var(--pf-surface); }
+
+  /* A special match's verdict and house-rule notes, as quiet lines on the sheet. */
+  .mr-verdict { display: grid; gap: 8px; font-size: 14px; line-height: 1.35; color: var(--pf-ink-soft); }
+  .mr-verdict:empty { display: none; }
+  .mr-verdict > section { margin: 0; padding: 8px 12px; border-left: 3px solid var(--pf-brass); background: none; box-shadow: none; }
+  .mr-verdict p { margin: 0; }
+  .mr-verdict .eyebrow { display: block; margin-bottom: 2px; font: 700 12px/1 var(--pf-label); letter-spacing: .1em; text-transform: uppercase; color: var(--pf-brass-text); }
+  .mr-verdict .result-house-rule { display: flex; align-items: center; gap: 8px; margin: 0; }
+
+  /* Two quiet tiles. */
+  .mr-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .mr-tile { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 6px 10px; cursor: pointer; text-align: left;
+    border: 1.5px solid var(--pf-line-strong); background: var(--pf-surface-raised); color: var(--pf-ink);
+    clip-path: polygon(8px 0, 100% 0, 100% 100%, 0 100%, 0 8px); font: 700 14px/1.1 var(--pf-label); letter-spacing: .06em; text-transform: uppercase; }
+  .mr-tile svg { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+  .mr-tile small { display: block; font: 500 12px/1.2 var(--pf-sans); letter-spacing: 0; text-transform: none; color: var(--pf-ink-soft); }
+
+  /* The dock: ONE primary (ember, the only ember button on the page) and at most one quiet secondary. */
+  .mr-dock { position: sticky; bottom: 0; z-index: 5; display: flex; gap: 10px; padding: 10px 16px max(12px, env(safe-area-inset-bottom)); background: var(--pf-surface); border-top: 1.5px solid var(--pf-line-strong); }
+  .mr-btn { min-height: 56px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 16px; cursor: pointer; border: 0; }
+  .mr-btn-primary { flex: 1.6; padding: 0 12px; background: var(--pf-action); color: var(--pf-on-action); font: 400 21px/1 var(--pf-display); white-space: nowrap;
+    clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); box-shadow: inset 0 -4px 0 var(--pf-action-deep); }
+  .mr-paper .mr-btn-primary:focus-visible { outline: none; box-shadow: inset 0 0 0 3px var(--pf-on-action), inset 0 0 0 6px var(--pf-focus); }
+  .mr-btn-secondary { flex: 1; background: transparent; color: var(--pf-ink); border: 1.5px solid var(--pf-line-strong); font: 700 15px/1.1 var(--pf-label); letter-spacing: .07em; text-transform: uppercase; }
+
+  /* Sheets: a bottom sheet on a phone, a right-hand drawer on a wide screen. */
+  .mr-sheet-scrim { position: fixed; inset: 0; background: var(--pf-scrim); }
+  .mr-sheet { position: fixed; inset: 12px 0 0; display: flex; flex-direction: column; color: var(--pf-ink); background: var(--pf-surface); border-top: 3px solid var(--pf-brass); box-shadow: var(--pf-shadow-lifted); }
+  .mr-sheet :focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 3px; }
+  .mr-sheet-head { display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: var(--pf-surface-raised); border-bottom: 1.5px solid var(--pf-line-strong); }
+  .mr-sheet[data-kind="ir"] .mr-sheet-head { background: var(--pf-manila); color: var(--pf-manila-ink); border-bottom-color: var(--pf-manila-deep); }
+  .mr-sheet-back { flex: none; min-height: 44px; min-width: 44px; padding: 0 12px; cursor: pointer; color: inherit; background: transparent; border: 1.5px solid currentColor; font: 700 15px/1 var(--pf-label); letter-spacing: .06em; text-transform: uppercase; }
+  .mr-sheet-head p, .mr-sheet-head h2 { margin: 0; }
+  .mr-sheet-eyebrow { font: 700 12px/1 var(--pf-label); letter-spacing: .1em; text-transform: uppercase; }
+  .mr-sheet-head h2 { font: 400 22px/1.05 var(--pf-display); }
+  .mr-sheet-body { flex: 1; display: grid; gap: 16px; align-content: start; overflow: auto; overscroll-behavior: contain; padding: 14px 16px max(24px, env(safe-area-inset-bottom)); }
+  .mr-sheet-lede { margin: 0; padding: 12px 14px; background: var(--pf-surface-raised); border-left: 4px solid var(--pf-brass); box-shadow: 3px 3px 0 var(--pf-line); font-size: 16px; line-height: 1.4; }
+  /* The full slip, the report and the review keep their own look inside the sheet, without a second card frame. */
+  .mr-sheet-body > .payroll-slip, .mr-sheet-body > .incident-report, .mr-sheet-body > .sensei-review { margin: 0; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-motion="reduced"]) .mr:not(.is-still) .mr-stamp { animation: mr-thunk .34s .12s cubic-bezier(.2, 1.6, .4, 1) both; }
+    :root:not([data-motion="reduced"]) .mr:not(.is-still) .mr-meter-bar .gain { animation: mr-grow .7s .35s ease-out both; }
+    :root:not([data-motion="reduced"]) .mr-sheet { animation: mr-rise .26s ease-out both; }
+  }
+  @keyframes mr-thunk { from { scale: 1.9; opacity: 0; } to { scale: 1; opacity: 1; } }
+  @keyframes mr-grow { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+  @keyframes mr-rise { from { translate: 0 40px; opacity: 0; } to { translate: 0 0; opacity: 1; } }
+}
+
+@layer responsive {
+  /* Narrow phones (360 and under): the card a little smaller. */
+  @media (max-width: 370px) {
+    .mr-hero { --cw: 136px; }
+    .mr-headline h1 { font-size: 36px; }
+    .mr-hp dd { font-size: 30px; }
+    /* A smaller stamp, between the HP line and the opponent, so it covers neither. */
+    .mr-stamp { top: 34%; }
+    .mr-stamp[data-shape="round"] { width: 72px; height: 72px; }
+    .mr-stamp[data-shape="round"] b { font-size: 19px; }
+  }
+  /* Short phones: the winner's line moves into the Incident Report; Sensei's tip stays. */
+  @media (max-height: 800px) and (max-width: 899px) {
+    .mr-quote:not(.is-tip) { display: none; }
+    .mr-grid { gap: 8px; }
+    .mr-sentence { margin-top: 4px; font-size: 14px; }
+    .mr-quote.is-tip { padding: 6px 10px; }
+    .mr-quote.is-tip blockquote { font-size: 14px; }
+    .mr-quote img { width: 36px; height: 36px; }
+    .mr-folder { min-height: 56px; padding: 8px 10px 8px 12px; }
+    .mr-folder-text { font-size: 14px; }
+    .mr-receipt { gap: 5px; padding: 10px 12px 16px; }
+    .mr-receipt-merit { font-size: 24px; }
+    .mr-tile { min-height: 44px; }
+    .mr-tile small { display: none; }
+  }
+  /* Tablet and desktop: one clipped-corner paper sheet over the dimmed board; sheets open as a right-hand drawer. */
+  @media (min-width: 900px) {
+    .mr { display: grid; place-items: center; padding: 28px 24px 32px; }
+    .mr-paper { min-height: 0; width: min(1080px, 100%); border-top: 6px solid var(--pf-brass); box-shadow: var(--pf-shadow-lifted);
+      clip-path: polygon(0 0, calc(100% - 28px) 0, 100% 28px, 100% 100%, 0 100%); }
+    .mr-paper::after { content: ""; position: absolute; top: 0; right: 0; width: 28px; height: 28px; background: linear-gradient(225deg, var(--pf-canvas-deep) 50%, var(--pf-surface-dim) 50%); }
+    .mr-top { padding: 22px 48px 0 36px; }
+    .mr-mode { font-size: 15px; }
+    .mr-grid { grid-template-columns: 300px minmax(0, 1fr); grid-template-areas: "hero head" "hero side"; column-gap: 44px; row-gap: 14px; padding: 8px 36px 0; }
+    .mr-headline { grid-area: head; }
+    .mr-hero { --cw: 260px; grid-area: hero; grid-template-columns: 1fr; gap: 18px; }
+    .mr-side { grid-area: side; display: grid; gap: 12px; align-content: start; }
+    .mr-facts { height: auto; grid-template-rows: none; gap: 14px; }
+    .mr-stamp { left: auto; right: -30px; top: 40%; }
+    .mr-stamp[data-shape="round"] { width: 104px; height: 104px; }
+    .mr-stamp[data-shape="round"] b { font-size: 25px; }
+    .mr-stamp[data-shape="rect"] { right: -44px; top: 46%; }
+    .mr-stamp[data-shape="rect"] b { font-size: 21px; }
+    .mr-headline h1 { font-size: 64px; }
+    .mr-sentence { font-size: 17px; }
+    .mr-dock { position: static; margin: 18px 36px 28px calc(36px + 300px + 44px); padding: 16px 0 0; background: transparent; border-top: 0; }
+    .mr-btn-primary { flex: 0 1 300px; }
+    .mr-btn-secondary { flex: 0 1 200px; }
+    .mr-sheet { inset: 0 0 0 auto; width: 540px; border-top: 0; border-left: 3px solid var(--pf-brass); }
+  }
+  @media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
+    :root:not([data-motion="reduced"]) .mr-sheet { animation-name: mr-slide; }
+  }
+  @keyframes mr-slide { from { translate: 40px 0; opacity: 0; } to { translate: 0 0; opacity: 1; } }
+}
+
+@layer components {
+  /* A sheet's pinned foot (the Incident Report: Watch the replay, Copy link). */
+  .mr-sheet-foot { display: flex; gap: 10px; padding: 10px 16px max(12px, env(safe-area-inset-bottom)); background: var(--pf-surface); border-top: 1.5px solid var(--pf-line-strong); }
+  .mr-sheet-foot .mr-btn-primary:focus-visible { outline: none; box-shadow: inset 0 0 0 3px var(--pf-on-action), inset 0 0 0 6px var(--pf-focus); }
+  .mr-sheet-note { margin: 0; color: var(--pf-ink-soft); font-size: 14px; line-height: 1.35; }
+  .mr-sheet-body > .incident-case .sensei-review, .mr-sheet-body > .incident-case .incident-chart { margin: 0; }
+}
+
+@layer components {
+  /* A verdict's own pay (a Job Board fee, a Quarterly Review milestone), listed under the match's slip. */
+  .mr-sheet-extra { display: grid; gap: 8px; }
+  .mr-sheet-extra h3 { margin: 0; font: 700 13px/1 var(--pf-label); letter-spacing: .1em; text-transform: uppercase; color: var(--pf-ink); }
+}

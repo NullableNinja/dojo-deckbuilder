@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "fighterId": "DDB-CHR-CORE-002",
+  "opening": [
+    { "kind": "narration", "delivery": "night_book", "text": "Entry. Monday. The hall has been booked for Saturday three times. Each booking says EXCLUSIVE. Each is sold under the name The Last Dance. The Baron headlines all three. Noted." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-002", "sourceDialogueId": "DDB-CHR-CORE-002-v3-090", "text": "Three reservations, one stage, no ceiling bond. Clearly a problem for a nobleman." },
+    { "kind": "narration", "delivery": "narrator_caption", "text": "Notice from the events desk: 'Any act that leaves the floor must post a ceiling bond before performing.' The bond quoted for the Baron is larger than his estate, which is a locker." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-002", "sourceDialogueId": "DDB-CHR-CORE-002-v3-010", "text": "I have been banned from finer ceilings than this." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-002", "text": "But never priced out of one. Three audiences have been promised three finales, and on Saturday they shall see that I am more than one famous fall. Nobody touch the cape." }
+  ],
+  "chapters": {
+    "002-chapter-1": {
+      "scene": "Opening slot settled, Dan lays out the three posters that sell one Saturday in the hall as an exclusive Last Dance night. The Baron promised all three audiences a finale, and a dance-fight will decide who closes the show. Who closes, and who sold the night three times?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Five p.m. Rehearsal. Mr. Dan lays the three posters across the stage. Same hall, same Saturday, same name: The Last Dance. Each one says EXCLUSIVE." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-009", "text": "Baby, you sold the same finale to three audiences. The opener's settled. Now we need a closing number before we need a new chandelier." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-002", "text": "I sold nothing. The events desk sold the hall. I merely promised each audience the finest finale of its life. Three times. With variations." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-009", "text": "Val says the copier did it, the night it went strange. One Saturday booking in her ledger came out as three, and the events desk sold every copy as exclusive." },
+        { "kind": "action", "text": "The Baron tries to stand on all three posters at once. He nearly manages it." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-002", "sourceDialogueId": "DDB-CHR-CORE-002-v3-091", "text": "Very well, a dance-fight to settle the closing number. The victor closes the show; the other gets a perfectly respectable spotlight." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-009", "text": "Deal. And a collision with the drum kit counts as a percussion solo, not a victory." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-002", "sourceDialogueId": "DDB-CHR-CORE-002-v3-094", "text": "I won the closing number, my dear. You may have the opening, the middle, and the entire insurance deductible." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-009", "text": "They're selling our club's name, and the club's been gone nine years. The back of that poster says Leasehold, baby. Same landlord who flattened the Last Dance owns this strip mall." },
+        { "kind": "action", "text": "The Baron unfolds his ceiling bond at last. It is issued by Fairly Reasonable Mutual." },
+        { "kind": "narration", "delivery": "minutes", "text": "The bond's schedule lists the hall ceiling: 'Previously damaged; excluded (Wellness Exhibition, chair).' The entry is ten years old. The roof has been broken for ten years, and the insurer has it in writing." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-002", "text": "Previously damaged? By whom? I have not even arrived yet." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-002", "sourceDialogueId": "DDB-CHR-CORE-002-v3-097", "text": "You beat me on the beat. That's an intolerable pun." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-009", "text": "You can have another number. Nobody gets another chandelier." }
+      ]
+    },
+    "002-chapter-2": {
+      "scene": "Wynn tapes a one-metre square on the stage. The Baron's bond has one discount, for landings inside a marked square, and his last landing was in the refreshments. She challenges him to finish every move inside the tape. Can the Baron survive his own finale?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Eleven a.m. Ms. Wynn tapes a square on the stage, one metre a side. The Baron attempts to negotiate its borders." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-041", "text": "Your bond has one discount: landings inside a marked square. Your last landing was in the refreshments. Spar with me and finish every move inside the tape." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-002", "sourceDialogueId": "DDB-CHR-CORE-002-v3-092", "text": "One square? My dear, you have reduced my kingdom to a bathmat." },
+        { "kind": "action", "text": "Wynn steps into the square, spins twice, and stops exactly where she started. The Baron looks personally offended." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-002", "sourceDialogueId": "DDB-CHR-CORE-002-v3-037", "text": "Wynn, where is the drama in surviving every landing?" },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-041", "text": "In the part where you get to do it again tomorrow. Defend your bathmat, Your Majesty. I want to see you finish on your feet." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-002", "sourceDialogueId": "DDB-CHR-CORE-002-v3-095", "text": "I landed! Nobody clap until the adjuster signs." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-041", "text": "Congratulations. You've discovered the bottom half of a backflip. Now read page two." },
+        { "kind": "action", "text": "Wynn turns the bond to its price schedule. Every line is weighted by one reference: 'Prior damage to premises, per adjuster's file, Wellness Exhibition.'" },
+        { "kind": "narration", "delivery": "minutes", "text": "Airborne acts: twelve times the standard rate. Spinners, dancers and springs: hazard. The adjuster's ten-year-old file is being used to price performers out of the building." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-041", "text": "They're not insuring the ceiling, Baron. They're renting out the hole in it." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-002", "text": "My dear, I have finally discovered restraint. It looks sensational in red." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-002", "sourceDialogueId": "DDB-CHR-CORE-002-v3-098", "text": "Oh. The square was not where I decided to put it." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-041", "text": "It's not a failed landing if you admit where you landed. Try again." }
+      ]
+    },
+    "002-chapter-3": {
+      "scene": "Saturday. Three audiences arrive for one hall, and the car park jams solid. Only one show can go on. The Baron and Dan turn their finale into a duet while Coupon Carl sets up at the side of the stage with the refund ledger. Can two audiences go home with their money?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Saturday. Eight p.m. Three audiences, one hall. The car park is jammed solid. Two of the shows cannot go on. One can." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-009", "text": "We practiced the cues. Now let's do the finale as a proper duet, fight and all. No stealing my solo." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-002", "sourceDialogueId": "DDB-CHR-CORE-002-v3-093", "text": "One entrance, one bow apiece. If I miss my cue, you have permission to play something humiliating." },
+        { "kind": "action", "text": "Coupon Carl sets up at the side of the stage with the refund ledger and three stacks of refund forms, one per audience." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-006", "text": "Two audiences go home with their money tonight, or I start charging the stage for my time. Dance. I'll count." },
+        { "kind": "action", "text": "Wynn's square of tape is still on the stage. The Baron notices it. He says nothing." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-009", "text": "Baby, I already have the toilet-flush record cued. Don't make me use it." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-002", "sourceDialogueId": "DDB-CHR-CORE-002-v3-096", "text": "A duet! The people adore us. The ceiling merely tolerates us." },
+        { "kind": "action", "text": "The last move lands inside Wynn's square. The Baron stays there and lets Dan take the final eight bars alone." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-002", "text": "A standing ovation! How refreshing to receive one while standing." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-006", "text": "Bad news in small print. Every refund request on this ledger routes to Room 6. Upstairs. Status: pending. Forever, by the look of it." },
+        { "kind": "narration", "delivery": "minutes", "text": "The deposits for all three Saturday bookings were paid to the front office. None has been refunded. The front office keeps the deposits." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-009", "text": "Sold the room three times and kept the money three times. Baby, that's not a booking. That's a cover charge on the whole building." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-002", "sourceDialogueId": "DDB-CHR-CORE-002-v3-099", "text": "Take the bow, Dan. I'll bill the floor for artistic obstruction." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-009", "text": "Get up, darling. There's still room for you in the second number." }
+      ]
+    }
+  },
+  "ending": [
+    { "kind": "narration", "delivery": "night_book", "text": "Entry. Saturday, late. One show out of three went on. Two audiences went home with forms instead of refunds. The Baron landed every move inside a square of tape. Noted." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-002", "text": "Let the Minutes record a gracious royal abdication. Of the solo spotlight only. The mustache remains sovereign." },
+    { "kind": "action", "text": "He climbs to the lighting booth and lights Dan's last number himself. Dan looks magnificent. The Baron does not leave the floor once." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-002", "text": "Daniel. I have always been afraid of being applauded for nothing. Tonight they applauded a landing. Do not tell anyone I said so." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-002", "sourceDialogueId": "DDB-CHR-CORE-002-v3-100", "text": "The last bow belongs to both of us. I shall take the second-to-last, third-to-last and fourth-to-last." },
+    { "kind": "narration", "delivery": "night_book", "text": "His lighting credit reads: His Airborne Excellency, temporarily operating below altitude. Pen courtesy of the Baron. It has a plume, and he wants it back. Quiet night." }
+  ],
+  "postCredits": [
+    { "kind": "narration", "delivery": "narrator_caption", "text": "A ceiling repair estimate arrives addressed to His Airborne Excellency. He hands it to his lawyer's empty chair and takes a very low bow." }
+  ],
+  "storyMode": {
+    "tease": "Three shows booked for Saturday. One ceiling. The Baron has bought a larger cape.",
+    "bridge": "The ceiling has been 'previously damaged' for ten years. Saturday is over. The cleaners swept until two, and nobody paid them."
+  }
+}

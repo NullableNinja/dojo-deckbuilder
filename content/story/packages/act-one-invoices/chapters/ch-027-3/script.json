@@ -1,0 +1,207 @@
+{
+  "scenes": {
+    "ch-027-3.open": {
+      "backdrop": "renovation-procurement-bay",
+      "legacyIds": [
+        "027-chapter-3:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-027",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-022",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Seven p. m. The Open Hearing.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "Paper Crane asks the Board to accept its own application, the sheet it was folded from, as filed: creased and standing on its own.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-027-3.mid": {
+      "backdrop": "renovation-procurement-bay",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-027",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-022",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "The records order before us says a creased record is no record. Demonstrate otherwise.",
+          "speaker": "STORY-BOARD"
+        }
+      ]
+    },
+    "ch-027-3.pre-boss": {
+      "backdrop": "renovation-procurement-bay",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-027",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-022",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Allow me. One sheet, two forms: an application and a crane. I've worn two traditions in one gi for years.",
+          "speaker": "DDB-CHR-CORE-022"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Nobody gets to cut either of us down the middle.",
+          "speaker": "DDB-CHR-CORE-022"
+        },
+        {
+          "id": "b3",
+          "kind": "action",
+          "text": "Margo lays her stitched belt on the table beside Crane's application number, knot uppermost, red half and blue half."
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "Then demonstrate your two forms against my folds. One opponent each, one record each.",
+          "speaker": "DDB-CHR-CORE-027"
+        }
+      ]
+    },
+    "ch-027-3.vs": {
+      "backdrop": "renovation-procurement-bay",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-027",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-022",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Excellent. Both forms remain visible. Neither of us is going into the office laminator.",
+          "speaker": "DDB-CHR-CORE-022"
+        }
+      ]
+    },
+    "ch-027-3.won": {
+      "backdrop": "renovation-procurement-bay",
+      "legacyIds": [
+        "027-chapter-3:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-027",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-022",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "My application became a life. No clerk gets to undo it.",
+          "speaker": "DDB-CHR-CORE-027"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Finding, for the annex: a document may change shape without becoming invalid. Paper Crane's application is accepted as filed. Creased.",
+          "speaker": "STORY-BOARD"
+        },
+        {
+          "id": "b3",
+          "kind": "caption",
+          "text": "No flattening is ordered. The records order from upstairs is set aside.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "Both versions remain. Neither of us has to become a blank piece of paper.",
+          "speaker": "DDB-CHR-CORE-022"
+        },
+        {
+          "id": "b5",
+          "kind": "line",
+          "text": "A new fold, not a new owner. Now may I go somewhere without a laminator?",
+          "speaker": "DDB-CHR-CORE-027"
+        },
+        {
+          "id": "b6",
+          "kind": "caption",
+          "text": "The acting recording secretary writes the finding down twice: once here, once in her own book.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b7",
+          "kind": "caption",
+          "text": "A creased application is still an application.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-027-3.lost": {
+      "backdrop": "renovation-procurement-bay",
+      "legacyIds": [
+        "027-chapter-3:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-027",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-022",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "My shape is changing. That is not a surrender.",
+          "speaker": "DDB-CHR-CORE-027"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "The crease isn't a failure. Let's try another presentation.",
+          "speaker": "DDB-CHR-CORE-022"
+        }
+      ]
+    }
+  }
+}

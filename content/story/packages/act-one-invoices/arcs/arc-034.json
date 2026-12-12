@@ -1,0 +1,49 @@
+{
+  "id": "arc-034",
+  "title": "Mint Condition, Morally Damaged",
+  "protagonistId": "DDB-CHR-CORE-034",
+  "protagonistTags": [
+    "receipt"
+  ],
+  "act": "IV",
+  "cover": "covers/arc-034",
+  "tease": "The Collector has been offered every revoked belt in the city. One of them is ours.",
+  "opensAfter": {
+    "allOf": [
+      {
+        "arcComplete": "arc-002"
+      },
+      {
+        "arcComplete": "arc-028"
+      },
+      {
+        "arcComplete": "arc-039"
+      },
+      {
+        "arcComplete": "arc-025"
+      }
+    ]
+  },
+  "introducedIn": null,
+  "chapters": [
+    "ch-034-1",
+    "ch-034-2",
+    "ch-034-3",
+    "ch-034-4"
+  ],
+  "next": [],
+  "keepsake": {
+    "offer": 3
+  },
+  "rewards": {
+    "onComplete": [
+      {
+        "kind": "forgeMaterial",
+        "id": "gold-star",
+        "amount": 6,
+        "for": "protagonist"
+      }
+    ]
+  },
+  "path": "key"
+}

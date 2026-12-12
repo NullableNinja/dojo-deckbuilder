@@ -1,0 +1,8 @@
+{
+  "$comment": "The Supply Cabinet (docs/collection-packs-plan.md, section 6). Fixed prices for every player, no timers, rotations, discounts, bundles or streaks; engine/economy/shop.mjs refuses a file that adds one. Petty Cash is derived from lifetime Merit (never spent, never lowered), so buying never touches a Clearance Level. Only collection items are sold.",
+  "currency": { "id": "petty-cash", "name": "Petty Cash", "perMerit": 1 },
+  "items": [
+    { "id": "booster-pack", "kind": "booster-ticket", "count": 1, "price": 300, "label": "Booster pack", "summary": "One pack from a series you have open, opened at the Pack Counter." },
+    { "id": "foil-sheet", "kind": "foil-sheet", "count": 1, "price": 500, "label": "Foil Sheet", "summary": "Draws one foil you do not hold yet, at the foil desk below. Cards you own or have played come up more often." }
+  ]
+}

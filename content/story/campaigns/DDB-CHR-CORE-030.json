@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "fighterId": "DDB-CHR-CORE-030",
+  "intertitles": {
+    "nodes": {
+      "030-chapter-1": "Finding 1 · Tech Support: The Real Fault",
+      "030-chapter-2": "Finding 2 · The Consent Checklist",
+      "030-chapter-3": "Finding 3 · Replace the Whole Thing"
+    }
+  },
+  "opening": [
+    { "kind": "narration", "delivery": "night_book", "text": "Entry. Room 6 is open. Sensei stood in its doorway this morning for a long time, looking at the copier. Then he peeled the tape off its warning light. The light is still on." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-030", "sourceDialogueId": "DDB-CHR-CORE-030-v3-090", "text": "I fixed the symptoms for years. Turns out the disease had a desk upstairs." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-030", "text": "The Renewal's tomorrow. I want this building standing and these people in it. That means fixing what's actually broken. No tape. For once." },
+    { "kind": "action", "text": "On the evidence table, the slip the Recruit lifted out of Room 6's in-tray. A signature on the deferral line that nobody can account for. Sensei asks to see it." },
+    { "kind": "narration", "delivery": "night_book", "text": "He asked me to sit with him while he looks. Pen courtesy of Sensei: a ballpoint with tape round the middle. He says the tape is structural." }
+  ],
+  "chapters": {
+    "030-chapter-1": {
+      "scene": "The Rebooter projects the copier's repair log on the hall wall, and its oldest open ticket has Sensei's name on it: a warning light, taped over six years ago. They settle the fault on the mat. Next in the Rebooter's queue: the signature on the Room 6 slip, tested by Ink Fist's method. Whose hand made it?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Nine a.m. The Rebooter projects the copier's repair log on the hall wall. The oldest open ticket: 'Temporary fix: warning light taped.' Opened six years ago." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-036", "text": "The service log says you taped the machine's warning light shut six years ago. It is still warning you." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-036", "text": "Also queued: the signature on the Room 6 slip, by Ink Fist's method. A stroke presses down. A carbon presses through. Estimated time to discomfort: one bout." },
+        { "kind": "action", "text": "Sensei sets his toolbox on the bench and does not open it." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-030", "sourceDialogueId": "DDB-CHR-CORE-030-v3-091", "text": "Right. A controlled test on the mat, then we inspect the machine instead of pretending the tape fixed the fault." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-036", "text": "Agreed. If I demonstrate a failure, you will record it. Do not put adhesive over the error report." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-030", "text": "I taped it. Six years ago. The light came on, servicing was 'the Administrator's side', and I had tape. I remember the day it started smelling wrong." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-030", "text": "It came with the lease, as is. The Department's old Duplicator. It printed their first starter decks. I kept meaning to have it serviced." },
+        { "kind": "narration", "delivery": "minutes", "text": "The slip, under the Rebooter's lamp. The signature on 'Service deferral authorized by' is not a stroke. It is a pressed-through carbon, offset, reversed in pressure: copied from another document." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-036", "text": "Diagnosis: nobody signed this slip. Somebody signed something on top of it. Shall I open a ticket?" },
+        { "kind": "action", "text": "Sensei Ducktape goes pale. He sits down on a bench he once taped, and does not get up." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-030", "text": "Leave it on the table. Ask the Board for my signature page. I need to see the back of it." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-030", "text": "Fine. Put my name on the incident report." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-036", "text": "The log remains unchanged. Try again without concealing the fault." }
+      ]
+    },
+    "030-chapter-2": {
+      "scene": "C-07 asks for one repair, its hip hinge and only the hinge, done its way. Sensei has read every invoice the ledger printed, all two thousand, and tells the hall that after this bout he has more to confess, if they will have it. Will they?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Noon. C-07 presents a repair checklist with a clearly marked refusal box. Sensei Ducktape arrives with his toolbox and a stack of invoices, all read." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-030", "text": "Every invoice that ledger printed. I've read them since I stood up. All two thousand. I owe them that." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-007", "text": "Request: my hip hinge squeaks. Repair the hinge, only the hinge. Observation: you look terrible. Do you need a checklist too?" },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-030", "sourceDialogueId": "DDB-CHR-CORE-030-v3-092", "text": "Let's test the movement in a light practice round. You tell me when it hurts, and I'll only fix what you ask me to." },
+        { "kind": "action", "text": "Sensei turns to the hall. 'After this, I've got more to tell you. If you'll have it.' Nobody leaves. Kwon sits down in the front row." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-007", "text": "Confirmed. I retain my original terrible opinions. You may service the hinge if I approve the repair." }
+      ],
+      "victory": [
+        { "kind": "action", "text": "His signature page, the Board's exhibit since his statement, is laid over the slip from Room 6. The ghost lines up exactly. The grid on the back of his page is the slip's." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-030", "text": "I signed the Agreement on top of the copier's slip. At the front desk, after the roof, after the mustard. One unread signature let them in, and put off the copier's service until it broke." },
+        { "kind": "narration", "delivery": "minutes", "text": "Entered: the 'premises service charge' on the Dojo's rent, paid every month for ten years, was Clause 9. He was paying for the leak. He reads Clause 9 aloud, all of it, for the first time." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-030", "text": "'The Administrator may recover any cost arising from the premises from any registered party, in any amount the Administrator deems instructional.' Ten years. I never read a word of it." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-008", "text": "Overdue, Sensei. Not condemned." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-007", "text": "Hinge repaired. Sensei, would you like a stop signal? They're free now. I checked." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-030", "sourceDialogueId": "DDB-CHR-CORE-030-v3-098", "text": "Fine. You said stop. We stop." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-007", "text": "Stop request received. Please try again after reading the actual checklist." }
+      ]
+    },
+    "030-chapter-3": {
+      "scene": "The Rebooter disconnects the registration terminal from the ledger, and the old Duplicator is to be retired, not patched. One last systems check on the mat must prove the replacement can run without erasing anyone. Can Sensei let the copier go without reaching for the tape?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Four p.m. The Rebooter disconnects the registration terminal from the ledger. The screen asks, 'Connection lost. Retry?' He does not." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-036", "text": "The terminal is disconnected from the ledger. A full replacement can now be tested without erasing people." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-030", "text": "One final systems check on the mat. Then the copier goes. Not patched. Not 'temporary'. Gone." },
+        { "kind": "action", "text": "Out of habit his hand finds the tape roll on his belt. He looks at it, and puts it back." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-036", "text": "Understood. No involuntary resets. No new duct tape on the power switch. I have made that the first acceptance criterion." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-030", "text": "The test worked. Now we can replace the machine without replacing anybody using it." },
+        { "kind": "action", "text": "The old Duplicator goes down the stairs on a trolley, out of the side door and onto the Scrap Pile. Its warning light is still on. Nobody tapes it." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-036", "text": "Replacement approved. Existing students retained. No souls listed under consumables." },
+        { "kind": "narration", "delivery": "minutes", "text": "On the Corkboard, five exhibits are pinned in a row for the Renewal: the insurer's original WX-19; what survives of the Roof Rider; the slip; the private Night Book; the Rebooter's transaction log." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-030", "text": "Good. Somebody take a picture before I ruin it with nostalgia." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-030", "text": "You win. I'm still signing the replacement order. After I read it." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-036", "text": "The terminal is still disconnected. We can repeat the safe test." }
+      ]
+    }
+  },
+  "ending": [
+    { "kind": "narration", "delivery": "night_book", "text": "Entry. The copier is gone. The room upstairs is very quiet. Sensei sat at my desk for an hour with his toolbox open, and nothing in it needed fixing." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-030", "text": "I fixed the symptoms for years. The disease had a desk upstairs, and my one signature let it in twice." },
+    { "kind": "action", "text": "He drops the strip of tape from the copier's warning light into the tin of things he never managed to repair, beside the old copier part, and closes the lid. The patches on his gi stay." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-030", "sourceDialogueId": "DDB-CHR-CORE-030-v3-078", "text": "Knowing when to replace a thing is part of knowing how to repair it." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-030", "text": "Whatever the Board says, somebody buy a proper copier." },
+    { "kind": "narration", "delivery": "night_book", "text": "At dinner Mrs. Parry and Gramma sat side by side. Nobody mentioned the mustard. Noted. The roof dripped into the bucket all evening. For once he did not reach for the tape. Quiet night." }
+  ],
+  "postCredits": [
+    { "kind": "narration", "delivery": "narrator_caption", "text": "The replacement copier arrives. Ducktape puts the unopened tape roll away, reads the manual, all of it, and mutters that the manual is far too long." }
+  ],
+  "storyMode": {
+    "tease": "The signature on the slip is still unexplained. Sensei has asked to see it.",
+    "bridge": "He signed it at my desk ten years ago, on top of the slip, after the roof, after the mustard. Tomorrow is the Renewal."
+  }
+}

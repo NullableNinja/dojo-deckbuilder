@@ -1,0 +1,11 @@
+/* The Timesheet's brass meter. Paper-Fu tokens only: brass certification on paper, the same in light and dark (the
+   tokens are redefined for dark in globals.css). Never green. */
+.timesheet-meter { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 8px 12px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong); border-left: 4px solid var(--pf-brass); border-radius: var(--pf-radius-small); box-shadow: var(--pf-shadow-paper); font-size: 13px; }
+.timesheet-meter__label { color: var(--pf-brass-text); font-family: var(--pf-display); font-size: 14px; letter-spacing: .08em; text-transform: uppercase; }
+.timesheet-meter__track { position: relative; flex: 1 1 120px; min-inline-size: 96px; block-size: 10px; overflow: hidden; background: var(--pf-brass-soft); border: 1px solid var(--pf-line-strong); border-radius: 2px; }
+.timesheet-meter__fill { position: absolute; inset-block: 0; inset-inline-start: 0; background: var(--pf-brass); transition: inline-size .4s ease; }
+.timesheet-meter__figures { font-variant-numeric: tabular-nums; font-weight: 700; }
+.timesheet-meter__figures small { color: var(--pf-muted); font-weight: 400; }
+.timesheet-meter.is-full .timesheet-meter__full { color: var(--pf-brass-text); font-weight: 700; }
+@media (prefers-reduced-motion: reduce) { .timesheet-meter__fill { transition: none; } }
+:root[data-motion="reduced"] .timesheet-meter__fill { transition: none; }

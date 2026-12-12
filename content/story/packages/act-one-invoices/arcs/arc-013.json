@@ -1,0 +1,49 @@
+{
+  "id": "arc-013",
+  "title": "Sparkle Is a Hazard Classification",
+  "protagonistId": "DDB-CHR-CORE-013",
+  "protagonistTags": [
+    "playbill"
+  ],
+  "act": "III",
+  "cover": "covers/arc-013",
+  "tease": "Glitterpunch says the cleaners were never paid. I checked. They weren't.",
+  "opensAfter": {
+    "allOf": [
+      {
+        "arcComplete": "arc-040"
+      },
+      {
+        "arcComplete": "arc-007"
+      },
+      {
+        "arcComplete": "arc-036"
+      },
+      {
+        "arcComplete": "arc-026"
+      }
+    ]
+  },
+  "introducedIn": null,
+  "chapters": [
+    "ch-013-1",
+    "ch-013-2",
+    "ch-013-3",
+    "ch-013-4"
+  ],
+  "next": [],
+  "keepsake": {
+    "offer": 3
+  },
+  "rewards": {
+    "onComplete": [
+      {
+        "kind": "forgeMaterial",
+        "id": "gold-star",
+        "amount": 4,
+        "for": "protagonist"
+      }
+    ]
+  },
+  "path": "side"
+}

@@ -1,0 +1,19 @@
+{
+ "printing": "first",
+ "rule": "B-nospeed",
+ "label": "No Speed: referee order, no Tempo",
+ "reprice": true,
+ "tiers": {
+  "SPD4vs3": {
+   "n": 308,
+   "winRate": 0.474025974025974,
+   "se": 0.028451676392231246
+  },
+  "SPD2vs3": {
+   "n": 112,
+   "winRate": 0.5803571428571429,
+   "se": 0.04663141277154244
+  }
+ },
+ "paired": {}
+}

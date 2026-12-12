@@ -1,0 +1,200 @@
+{
+  "scenes": {
+    "ch-029-3.open": {
+      "backdrop": "service-alley-behind-payroll",
+      "legacyIds": [
+        "029-chapter-3:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-029",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-033",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Six p. m. Mr. Bento's kitchen. Mr. Steve places one die on the table.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "Ronin has already moved the spare dice out of reach, and slid the contract under the one that is left.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-029-3.mid": {
+      "backdrop": "service-alley-behind-payroll",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-029",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-033",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "I brought one die. After the bout can we get lunch even if it comes up bad?",
+          "speaker": "DDB-CHR-CORE-033"
+        }
+      ]
+    },
+    "ch-029-3.pre-boss": {
+      "backdrop": "service-alley-behind-payroll",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-029",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-033",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "One roll, one match, no replacement outcome. I want to prove I can live with the result.",
+          "speaker": "DDB-CHR-CORE-029"
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "Ronin glances at the stove, then back at the die."
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "And win or lose, the contract goes in there. I am not waiting to see if I like the number first.",
+          "speaker": "DDB-CHR-CORE-029"
+        }
+      ]
+    },
+    "ch-029-3.vs": {
+      "backdrop": "service-alley-behind-payroll",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-029",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-033",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Works for me. And if lunch is terrible, we can order something else tomorrow without rewriting today.",
+          "speaker": "DDB-CHR-CORE-033"
+        }
+      ]
+    },
+    "ch-029-3.won": {
+      "backdrop": "service-alley-behind-payroll",
+      "legacyIds": [
+        "029-chapter-3:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-029",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-033",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "action",
+          "text": "He lifts the cup. The die shows a one. He looks at it for a long time. Then he feeds the contract to the stove without rolling again."
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "I won the bout and I didn't need to change the roll. The house is going to hate the new me.",
+          "speaker": "DDB-CHR-CORE-029"
+        },
+        {
+          "id": "b3",
+          "kind": "caption",
+          "text": "Seven ten p. m. The reroll contract is voided and burned. The roll stands: one.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b4",
+          "kind": "caption",
+          "text": "The rejected outcomes are withdrawn from the invoices they landed on.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b5",
+          "kind": "line",
+          "text": "Nice! You actually left the result where it landed.",
+          "speaker": "DDB-CHR-CORE-033"
+        },
+        {
+          "id": "b6",
+          "kind": "caption",
+          "text": "One roll. He let it land.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b7",
+          "kind": "line",
+          "text": "One roll. Bad or good, mine. Now let's go buy a lunch that doesn't require a probability table.",
+          "speaker": "DDB-CHR-CORE-029"
+        }
+      ]
+    },
+    "ch-029-3.lost": {
+      "backdrop": "service-alley-behind-payroll",
+      "legacyIds": [
+        "029-chapter-3:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-029",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-033",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "I lost. Put the dice away. Let's get lunch.",
+          "speaker": "DDB-CHR-CORE-029"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "That's the result. We can play again without pretending it never happened.",
+          "speaker": "DDB-CHR-CORE-033"
+        }
+      ]
+    }
+  }
+}

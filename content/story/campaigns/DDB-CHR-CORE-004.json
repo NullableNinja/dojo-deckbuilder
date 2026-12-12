@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "fighterId": "DDB-CHR-CORE-004",
+  "opening": [
+    { "kind": "narration", "delivery": "night_book", "text": "Entry. Eleven ten p.m. A final notice was delivered to Mr. Boo-Fu. It went straight through him and landed on my desk. I signed for it. He did not ask me to." },
+    { "kind": "narration", "delivery": "narrator_caption", "text": "Final notice: 'Re: Boo-Fu (late). Original waiver to be withdrawn and shredded. The copy on file will serve. Inactive accounts are closed without further notice.'" },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-004", "sourceDialogueId": "DDB-CHR-CORE-004-v3-090", "text": "They marked my waiver FINAL NOTICE. I don't fancy finding out what comes after final." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-004", "text": "All I want is my name on something, permanently, without 'late' in front of it. And somewhere safe for the files nobody else wants. Is that so much to ask? I wouldn't know. I've never asked." },
+    { "kind": "narration", "delivery": "night_book", "text": "He spent the night haunting the shredder. It is now very frightened and works perfectly. Nobody has asked him to stop. Nobody has asked him what is wrong, either. Noted." }
+  ],
+  "chapters": {
+    "004-chapter-1": {
+      "scene": "Boo-Fu wants his original waiver out of the Archive so he can guard it himself. Lin will release it only once he understands what he would be risking in a building that has started destroying loose papers. They spar it out as a chain-of-custody test. Who wants the waiver gone?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Eleven fifty p.m. The closed stacks. Librarian Lin lays Boo-Fu's sealed original waiver under a glass weight. Boo-Fu floats over it, anxiously." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-021", "text": "Your original waiver is intact. This is the second paper this week that wants it gone. This one says you've expired again, which seems redundant." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-004", "text": "Give it to me. I'll keep it in my drawer. Nobody shreds a drawer that screams." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-021", "text": "Outside the Archive it is a loose paper, in a building that has started destroying loose papers. Do you understand what you would be risking?" },
+        { "kind": "action", "text": "Boo-Fu looks at the glass weight for a long time. Ghosts cannot sigh. He manages something close." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-004", "sourceDialogueId": "DDB-CHR-CORE-004-v3-091", "text": "Let me demonstrate that I'm the same ghost named on the original. If I can finish a bout, surely I qualify as an active borrower." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-021", "text": "A supervised test, then. You may haunt me during the bout, but the original document stays under glass." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-004", "sourceDialogueId": "DDB-CHR-CORE-004-v3-094", "text": "You kept the original. I'm not going anywhere without my name." },
+        { "kind": "action", "text": "Lin holds the final notice under the lamp. The ink lies flat. No pressure, no dent. It was run off something else." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-021", "text": "This notice is a copy. And it is aimed at your waiver, which is the oldest original in the building. Older than the license. Older than the carpet." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-004", "text": "Of course they started with me. I'm the one nobody would miss. Technically, I'm already missing." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-021", "text": "I would miss you. You may borrow the truth. Please return the actual paper." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-004", "sourceDialogueId": "DDB-CHR-CORE-004-v3-097", "text": "Even dead borrowers have to follow your rules, apparently." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-021", "text": "You have waited this long. One more minute under glass will not hurt either of you." }
+      ]
+    },
+    "004-chapter-2": {
+      "scene": "The front office has Boo-Fu on file as Miss Direction's hired stage effect: 'one ghost, hired, returnable.' She brings a sheet on a coat stand so the witnesses can see the difference, and Boo insists on fighting under his own name. Can a witness tell a ghost from a laundry accessory?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Four p.m. The stage. Miss Direction rolls in a séance table, a small bell and a sheet on a coat stand." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-025", "text": "Darling, the office has you on file as my special effect. 'One ghost, hired, returnable.' I've brought a fake one so the witnesses can see the difference." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-004", "sourceDialogueId": "DDB-CHR-CORE-004-v3-092", "text": "I'll fight in person. The sheet on the coat stand can handle the interview afterward." },
+        { "kind": "action", "text": "The sheet on the coat stand sways in a draught. Boo-Fu glares at it." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-025", "text": "Perfect. If the witnesses can't tell you from a laundry accessory after that, we're charging them for a second show." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-004", "text": "No smoke, no wires, no rented moaning. If I'm haunting anyone tonight, I'm doing it under my own name." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-004", "sourceDialogueId": "DDB-CHR-CORE-004-v3-095", "text": "Ta-da. A real ghost who wants an actual lease." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-025", "text": "The audience is terrified of your lease, not my smoke machine. Hover a moment, darling. I owe you something, and it isn't a bow." },
+        { "kind": "narration", "delivery": "minutes", "text": "For the residents' file, Miss Direction states it in one line: the waiver she was paid from upstairs to vanish was a prop. The original never left the room." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-025", "text": "I took their money for your name, darling. I'm sorry I needed it to be a trick." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-004", "text": "You saved my name and you're saying sorry? Nobody has ever said sorry to me. I'm going to have to lie down. Through the floor, probably." },
+        { "kind": "action", "text": "Boo-Fu bows to the sheet on the coat stand. It does not bow back. It has less job security than he does." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-004", "sourceDialogueId": "DDB-CHR-CORE-004-v3-098", "text": "Your fake ghost was much less needy. I understand the appeal." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-025", "text": "The fake ghost doesn't need a contract. You do. Let's get you another take." }
+      ]
+    },
+    "004-chapter-3": {
+      "scene": "At the Open Hearing Coach Karen chairs the residents' panel that must say whether Boo-Fu lives here. Before her lie his original waiver and the copied final notice. For once Boo does not haunt anyone: he asks, and invokes the Demonstration Clause himself. Which paper wins?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Seven p.m. The Open Hearing. Coach Karen chairs the residents' panel. Before her: Boo-Fu's original waiver, and the copied final notice." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-005", "text": "The form asks whether you're breathing. Crossed out. It wants proof of occupancy from someone who can't sit in a chair. Crossed out. Whoever wrote this form, I want their manager." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-004", "text": "For the record, I'm asking. Not haunting. Asking. I invoke the Demonstration Clause: a witnessed bout, under my own name." },
+        { "kind": "action", "text": "The hall goes quiet. Nobody has ever heard Boo-Fu ask for anything. In the corner, the shredder is silent too." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-004", "sourceDialogueId": "DDB-CHR-CORE-004-v3-093", "text": "I've got a voice, a name and a very cold bathroom. Let me demonstrate the first two in the ring." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-005", "text": "Fine. The bout is evidence, not an eviction notice. And if anybody asks you to breathe into a tube, send them to me." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-004", "sourceDialogueId": "DDB-CHR-CORE-004-v3-096", "text": "Resident approved. I am going to cry through the floor." },
+        { "kind": "dialogue", "speakerId": "STORY-BOARD", "text": "Finding. Where an original and its copy disagree, the original governs. The waiver stands; the final notice is set aside. This holds for every original before this Board." },
+        { "kind": "narration", "delivery": "minutes", "text": "The Board accepts a ghost's original over its copy. From tonight, every original in the building outranks its copy. The front office has asked for a copy of the finding. It has been supplied." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-005", "text": "Approved. And I will personally complain if anyone tries to charge you for breathing." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-004", "text": "Well, that's a first. Somebody has put my name on a document without the word 'late' in front of it." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-004", "sourceDialogueId": "DDB-CHR-CORE-004-v3-099", "text": "Fine. But I am coming back with witnesses and a very cold bathroom." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-005", "text": "I am not voting you out of existence. I'm asking you to appeal again." }
+      ]
+    }
+  },
+  "ending": [
+    { "kind": "narration", "delivery": "night_book", "text": "Entry. Late. Mr. Boo-Fu's name went into the residents' list in ink. He asked me to read it back to him three times. I did, three times. Noted." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-004", "text": "The Board asked what I was before. I said: resident. They wrote it down. First answer I've ever given that nobody crossed out." },
+    { "kind": "narration", "delivery": "narrator_caption", "text": "Boo hangs his lease in the archive beside the memorial, where the flowers never seem to wilt. He changes them anyway." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-004", "sourceDialogueId": "DDB-CHR-CORE-004-v3-100", "text": "I'm officially a resident. Now if anyone needs me, I'll be haunting the lease." },
+    { "kind": "narration", "delivery": "night_book", "text": "He asked for help today, out loud, in front of everyone. The shredder has returned to ordinary duties. Pen courtesy of Mr. Boo-Fu. It is very cold, and it writes slightly to the left. Quiet night." }
+  ],
+  "postCredits": [
+    { "kind": "narration", "delivery": "narrator_caption", "text": "A census form asks for household members. Boo checks OTHER, then watches the form develop a tiny ghost of its own." }
+  ],
+  "storyMode": {
+    "tease": "Boo-Fu has received a final notice and is taking it through the ceiling.",
+    "bridge": "The Board accepted a ghost's original over its copy. Upstairs, somebody dropped a stapler."
+  }
+}

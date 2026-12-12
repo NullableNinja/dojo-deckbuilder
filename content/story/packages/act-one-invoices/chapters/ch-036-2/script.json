@@ -1,0 +1,193 @@
+{
+  "scenes": {
+    "ch-036-2.open": {
+      "backdrop": "department-lobby-during-a-fire-drill",
+      "legacyIds": [
+        "036-chapter-2:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-036",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-030",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Eleven a. m. Sensei Ducktape and the Rebooter disagree about the terminal, at length. Sensei has brought his toolbox to the mat.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "He does not open it.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-036-2.mid": {
+      "backdrop": "department-lobby-during-a-fire-drill",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-036",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-030",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "We isolate the terminal, not every person it's annoyed. I've marked the safe boundary.",
+          "speaker": "DDB-CHR-CORE-030"
+        }
+      ]
+    },
+    "ch-036-2.pre-boss": {
+      "backdrop": "department-lobby-during-a-fire-drill",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-036",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-030",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Counter-proposal: a clean restart. It fixes everything. It is my entire job description. Have you tried turning your sensei off and on?",
+          "speaker": "DDB-CHR-CORE-036"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "A restart is a patch with better manners. Fine. We settle it on the mat. Loser carries the ladder.",
+          "speaker": "DDB-CHR-CORE-030"
+        },
+        {
+          "id": "b3",
+          "kind": "action",
+          "text": "Sensei tapes a line on the floor around the terminal. The Rebooter asks him, politely, not to tape the power button."
+        }
+      ]
+    },
+    "ch-036-2.vs": {
+      "backdrop": "department-lobby-during-a-fire-drill",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-036",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-030",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "A test bout outside that boundary will verify that our registrations still work. Do not tape the power switch.",
+          "speaker": "DDB-CHR-CORE-036"
+        }
+      ]
+    },
+    "ch-036-2.won": {
+      "backdrop": "department-lobby-during-a-fire-drill",
+      "legacyIds": [
+        "036-chapter-2:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-036",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-030",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Terminal isolated. Sensei still operational, regrettably.",
+          "speaker": "DDB-CHR-CORE-036"
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "They follow the terminal's cable behind the front desk, along the skirting board and up the stairs."
+        },
+        {
+          "id": "b3",
+          "kind": "action",
+          "text": "It goes under the door marked ADMINISTRATOR. Nobody opens the door."
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "That's the copier. Room 6. Nobody runs a cable that long by accident.",
+          "speaker": "DDB-CHR-CORE-030"
+        },
+        {
+          "id": "b5",
+          "kind": "caption",
+          "text": "Noted: the registration terminal is wired straight to the copier in Room 6. The ledger and the copier are one system.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b6",
+          "kind": "line",
+          "text": "So a restart down here changes nothing up there. I hate it when tape is right.",
+          "speaker": "DDB-CHR-CORE-036"
+        }
+      ]
+    },
+    "ch-036-2.lost": {
+      "backdrop": "department-lobby-during-a-fire-drill",
+      "legacyIds": [
+        "036-chapter-2:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-036",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-030",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Fine. The tape was useful. Never repeat that.",
+          "speaker": "DDB-CHR-CORE-036"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "The terminal's still safe. Another test before you restart anything.",
+          "speaker": "DDB-CHR-CORE-030"
+        }
+      ]
+    }
+  }
+}

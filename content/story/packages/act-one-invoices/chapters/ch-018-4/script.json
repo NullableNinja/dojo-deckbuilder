@@ -1,0 +1,148 @@
+{
+  "scenes": {
+    "ch-018-4.open": {
+      "backdrop": "certification-franchise-office",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-018",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-040",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entry. Six p. m. Twelve chalk footprints on the parking lot, where the Retreat was meant to be. Pen courtesy of Mr. Steve.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "It says WORLD'S OKAYEST on the side.",
+          "delivery": "night_book"
+        }
+      ]
+    },
+    "ch-018-4.mid": {
+      "backdrop": "certification-franchise-office",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-018",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-040",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Custodian Kwon inspects the footprints. Karatesaurus insists they are authentic evidence of a very recent Jurassic period.",
+          "delivery": "narrator_caption"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "Kwon puts his mop away.",
+          "delivery": "narrator_caption"
+        }
+      ]
+    },
+    "ch-018-4.pre-boss": {
+      "backdrop": "certification-franchise-office",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-018",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-040",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "All the kids can wear cool uniforms now. Even a fish! Fish karate!",
+          "speaker": "DDB-CHR-CORE-018"
+        }
+      ]
+    },
+    "ch-018-4.vs": {
+      "backdrop": "certification-franchise-office",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-018",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-040",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Pretending is not cheating. Everybody gets a costume day. I have struck 'extra dinosaur' off my form. It turned out everybody qualified.",
+          "delivery": "night_book"
+        }
+      ]
+    },
+    "ch-018-4.won": {
+      "backdrop": "certification-franchise-office",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-018",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-040",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "A second, even smaller fish joins the class. Karatesaurus draws a map to the underwater dojo and asks Steve how to spell underwater.",
+          "delivery": "narrator_caption"
+        }
+      ]
+    },
+    "ch-018-4.lost": {
+      "backdrop": "certification-franchise-office",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-018",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-040",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Draft: Entry. Not tonight. The file stays open on the desk.",
+          "delivery": "night_book"
+        }
+      ]
+    }
+  }
+}

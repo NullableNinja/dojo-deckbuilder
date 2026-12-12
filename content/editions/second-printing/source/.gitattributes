@@ -1,0 +1,2 @@
+# The edition manifest (manifest.json sha256) hashes this exact source text, so keep LF line endings on every OS.
+published-models.json text eol=lf

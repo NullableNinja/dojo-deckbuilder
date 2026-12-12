@@ -1,0 +1,232 @@
+{
+  "scenes": {
+    "ch-017-3.open": {
+      "backdrop": "canteen-tray-return-conveyor",
+      "legacyIds": [
+        "017-chapter-3:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-017",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-039",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Ten forty-five p.m. Ms. Val books the hall for nobody, from closing until morning. The building is closed, so the booking holds.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "Eleven p. m. The Board's closure order covers every space, leased space included.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b3",
+          "kind": "caption",
+          "text": "The acting recording secretary minutes it and hands it to Mr. Joe. Not a key. Permission.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-017-3.mid": {
+      "backdrop": "canteen-tray-return-conveyor",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-017",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-039",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Leased space included. Every room. Even that one.",
+          "speaker": "DDB-CHR-CORE-017"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "One last demonstration of the closing procedure. We fight, the bout ends on time, and then you lock every door in this building.",
+          "speaker": "DDB-CHR-CORE-039"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "Every door, Joe.",
+          "speaker": "DDB-CHR-CORE-039"
+        }
+      ]
+    },
+    "ch-017-3.pre-boss": {
+      "backdrop": "canteen-tray-return-conveyor",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-017",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-039",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "action",
+          "text": "Val writes 'Attendees: none' on the booking and underlines it twice. Joe folds the closure order into his top pocket, next to the pencil."
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "Kwon waits by the stairs with his clipboard, to witness the lock-up."
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "Good. One final bout to prove the closing procedure works. Then you leave and I lock up.",
+          "speaker": "DDB-CHR-CORE-017"
+        }
+      ]
+    },
+    "ch-017-3.vs": {
+      "backdrop": "canteen-tray-return-conveyor",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-017",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-039",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Agreed. I have finally found a client who won't request an extension: absolutely nobody.",
+          "speaker": "DDB-CHR-CORE-039"
+        }
+      ]
+    },
+    "ch-017-3.won": {
+      "backdrop": "canteen-tray-return-conveyor",
+      "legacyIds": [
+        "017-chapter-3:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-017",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-039",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Kwon. Val. Six years I've carried the Room 6 key and never used it. I'm not going up there alone. I'm asking.",
+          "speaker": "DDB-CHR-CORE-017"
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "Kwon and Val climb the stairs beside him. Joe takes the key off his ring. The door opens."
+        },
+        {
+          "id": "b3",
+          "kind": "action",
+          "text": "The acting recording secretary opens the Night Book at its first week, a year ago."
+        },
+        {
+          "id": "b4",
+          "kind": "caption",
+          "text": "Entry. My fourth night. Eleven forty p. m. Paper came down the stairs, more than there was upstairs. Toner through the ceiling. Mr.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b5",
+          "kind": "caption",
+          "text": "Joe stood below and did not go up. Upstairs said: plumbing. Quiet night.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b6",
+          "kind": "caption",
+          "text": "Tonight Mr. Joe goes up. Room 6.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b7",
+          "kind": "caption",
+          "text": "Inside: the Foldwell desk; the copier, its warning light taped; five years of deferral forms; the events desk's unpaid cleanup file and",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b8",
+          "kind": "caption",
+          "text": "withheld deposits.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b9",
+          "kind": "action",
+          "text": "In the in-tray, the Recruit finds a maintenance slip. On 'Service deferral authorized by': a signature nobody remembers."
+        },
+        {
+          "id": "b10",
+          "kind": "action",
+          "text": "In the corner the copier's service robot whirs awake: the Warranty Void, arriving at last for its first visit."
+        }
+      ]
+    },
+    "ch-017-3.lost": {
+      "backdrop": "canteen-tray-return-conveyor",
+      "legacyIds": [
+        "017-chapter-3:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-017",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-039",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Okay, your schedule works. My shift is still over.",
+          "speaker": "DDB-CHR-CORE-017"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "The booking is still valid. Let's demonstrate the closing procedure again.",
+          "speaker": "DDB-CHR-CORE-039"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,124 @@
+.sp-page { max-width: 1180px; margin: 0 auto; padding: 32px 24px 72px; }
+.sp-head { max-width: 760px; margin-bottom: 22px; }
+.sp-head :is(h1, h2) { margin: 6px 0 10px; font-family: var(--pf-display); font-size: clamp(28px, 4vw, 40px); line-height: 1.05; }
+.sp-head p { margin: 0 0 10px; color: var(--pf-muted); line-height: 1.55; }
+.sp-two-prices { margin-top: 6px; color: var(--pf-ink-soft); }
+.sp-two-prices summary { min-height: 44px; padding-block: 12px; box-sizing: border-box; color: var(--pf-ink); font: 700 14px/1.3 var(--pf-sans); cursor: pointer; }
+.sp-two-prices summary:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+.sp-two-prices > p { margin: 4px 0 0; }
+.sp-two-prices .wear-glyph { color: var(--pf-action-text); }
+.sp-head-links { margin-top: 14px; }
+.sp-filters { display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: end; margin-bottom: 10px; }
+.sp-search { display: grid; gap: 6px; min-width: min(320px, 100%); flex: 1 1 260px; font-size: 13px; font-weight: 700; }
+.sp-search input { min-height: 44px; padding: 0 12px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); font: inherit; font-weight: 400; }
+.sp-families { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 1 480px; }
+.sp-families button { min-height: 44px; padding: 0 14px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 1px solid var(--pf-line); border-radius: 999px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.sp-families button.is-active { color: var(--pf-on-blue); background: var(--pf-blue); border-color: var(--pf-blue); }
+/* "Playable in matches": a toggle beside the families, ticked when on. */
+.sp-playable { min-height: 44px; padding: 0 14px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 1.5px dashed var(--pf-line-strong); border-radius: 999px; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
+.sp-playable.is-active { border-style: solid; border-color: var(--pf-blue); color: var(--pf-on-blue); background: var(--pf-blue); }
+.sp-playable.is-active::before { content: "✓ "; }
+.sp-playable:disabled { cursor: progress; opacity: .6; }
+.sp-families button:focus-visible, .sp-playable:focus-visible, .sp-tile:focus-visible, .sp-search input:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 3px; }
+.sp-count { margin: 8px 0 16px; color: var(--pf-muted); font-size: 13px; }
+.sp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 28px 24px; margin: 0; padding: 16px 0 0; list-style: none; }
+.sp-tile { display: block; width: 100%; padding: 0; color: inherit; background: none; border: 0; border-radius: 12px; cursor: pointer; text-align: left; transition: transform .18s ease; }
+/* The lift is for a pointer that hovers: on a touch screen it stuck after a tap (mobile audit collection-14). */
+@media (hover: hover) { .sp-tile:hover { transform: translateY(-4px) rotate(-.4deg); } }
+.sp-more { display: flex; justify-content: center; margin-top: 28px; }
+
+.sp-detail-note { color: var(--pf-muted); font-size: 13px; }
+
+@media (max-width: 720px) {
+  .sp-page { padding: 22px 16px 88px; }
+  .sp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px 12px; }
+  .sp-detail-face { max-width: 320px; margin: 0 auto; }
+  .sp-families { flex: none; min-width: 0; max-width: 100%; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; }
+  .sp-families button { flex: 0 0 auto; }
+}
+@media (prefers-reduced-motion: reduce) { .sp-tile { transition: none; } .sp-tile:hover { transform: none; } }
+.sp-style-pick { margin: 0 0 18px; padding: 12px 14px; background: var(--pf-surface-raised); border: 1px solid var(--pf-line); border-radius: var(--pf-radius-small); }
+.sp-style-pick-title { display: block; margin-bottom: 8px; color: var(--pf-muted); font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.sp-style-pick [role="radiogroup"] { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 6px; }
+.sp-style-pick button { display: grid; gap: 2px; min-height: 44px; padding: 6px 10px; color: var(--pf-ink); background: var(--pf-surface); border: 2px solid var(--pf-line); border-radius: var(--pf-radius-small); font: inherit; text-align: left; cursor: pointer; }
+.sp-style-pick button[aria-checked="true"] { border-color: var(--pf-action); }
+.sp-style-pick button:disabled { cursor: not-allowed; opacity: .62; }
+.sp-style-pick button small { color: var(--pf-muted); font-size: 11px; }
+.sp-style-pick button:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+.sp-style-progress { margin: 10px 0 0; font-size: 13px; line-height: 1.45; color: var(--pf-ink-soft); }
+
+/* Collecting the Second Printing (in the Card Library): the pack shelf and what you have not collected yet. Tokens
+   only, both themes. */
+.sp-page.is-embedded { width: 100%; max-width: none; min-width: 0; margin: 0; padding-top: 0; padding-inline: 0; }
+.sp-packs { margin: 0 0 22px; padding: 16px; background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius); box-shadow: var(--pf-stack-sheets); }
+.sp-packs > header { display: flex; align-items: end; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.sp-packs h2 { margin: 2px 0 0; font: 400 22px/1.1 var(--pf-display); }
+.sp-packs-tickets { padding: 6px 12px; color: var(--pf-ink-panel); background: var(--pf-brass-on-ink); border: 2px solid var(--pf-brass); border-radius: 999px; font: 400 20px/1 var(--pf-display); white-space: nowrap; }
+.sp-packs-tickets small { font: 800 10px/1 var(--pf-mono); letter-spacing: .08em; text-transform: uppercase; }
+.sp-packs ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.sp-packs li { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; align-items: center; gap: 6px 10px; padding: 10px 12px; background: var(--pf-surface); border: 1px solid var(--pf-line); border-left: 4px solid var(--pf-action); border-radius: var(--pf-radius-small); }
+.sp-packs li.is-locked { border-left-color: var(--pf-line-strong); }
+.sp-packs li.is-complete { border-left-color: var(--pf-brass); }
+.sp-pack-name { display: grid; min-width: 0; }
+.sp-pack-name b { overflow: hidden; font: 400 16px/1.15 var(--pf-display); text-overflow: ellipsis; white-space: nowrap; }
+.sp-pack-name small { color: var(--pf-muted); font-size: 12px; font-weight: 700; }
+.sp-packs li .button { grid-row: 1 / 3; grid-column: 2; min-height: 44px; }
+.sp-pack-meter { position: relative; height: 6px; overflow: hidden; background: var(--pf-surface-dim); border-radius: 3px; }
+.sp-pack-meter em { position: absolute; inset: 0 auto 0 0; background: var(--pf-brass); }
+.sp-tile { position: relative; }
+/* Notes about a tile sit under its card, never on it: a card face carries its badge, price tag and one-line effect
+   at every corner and edge. The old "In … packs" note is now the Unfiled folder tab standing above the card
+   (app/collection/ownership-look.css, docs/collection-packs-plan.md section 4). */
+/* A card the engine does not run yet: a rubber "pending" stamp under the card (tokens carry both themes). */
+.sp-tile-pending { display: block; width: fit-content; margin: 8px auto 0; padding: 2px 7px; color: var(--pf-brass-text); background: var(--pf-surface); border: 1.5px dashed var(--pf-brass); border-radius: var(--pf-radius-small); font: 800 10px/1.3 var(--pf-label); letter-spacing: .06em; text-transform: uppercase; rotate: -2deg; pointer-events: none; }
+.sp-packs li .sp-pack-state { grid-row: 1 / 3; grid-column: 2; padding: 6px 10px; color: var(--pf-muted); border: 1.5px dashed var(--pf-line-strong); border-radius: var(--pf-radius-small); font: 800 12px/1 var(--pf-label); letter-spacing: .06em; text-transform: uppercase; }
+.sp-packs li .sp-pack-state.is-complete { color: var(--pf-brass-text); border-style: solid; border-color: var(--pf-brass); }
+
+/* Phones: two compact pack cards per row, so the shelf costs one screen, not three. */
+@media (max-width: 560px) {
+  .sp-packs { padding: 12px; }
+  .sp-packs ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .sp-packs li { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; padding: 8px 10px; }
+  .sp-packs li .button, .sp-packs li .sp-pack-state { grid-row: auto; grid-column: 1; justify-self: stretch; text-align: center; }
+  .sp-pack-name b { white-space: normal; font-size: 15px; }
+}
+
+/* Phones (the Card Library's Browse tab): a short heading, the search and family chips stay under the site header
+   while the cards scroll, and the family chips scroll sideways in one row. */
+@media (max-width: 760px) {
+  .sp-page.is-embedded .sp-head { margin-bottom: 10px; }
+  .sp-page.is-embedded .sp-head .eyebrow, .sp-page.is-embedded .sp-head h2 { display: none; }
+  .sp-page.is-embedded .sp-head p { margin: 0; font-size: 13.5px; line-height: 1.45; }
+  .sp-filters { position: sticky; top: var(--library-sticky-top, 70px); z-index: 20; flex-wrap: nowrap; flex-direction: column; align-items: stretch; gap: 8px; margin-inline: -4px; padding: 8px 4px; background: var(--pf-canvas); box-shadow: 0 6px 10px -8px rgba(0, 0, 0, .35); }
+  .sp-search { min-width: 0; flex: none; }
+  /* The family, playable and ownership chips share one sideways row, so the sticky block is the search plus one row
+     (232px -> about 110px at 390; mobile audit collection-4). */
+  .sp-filter-row { display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; min-width: 0; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .sp-filter-row::-webkit-scrollbar { display: none; }
+  .sp-filter-row > * { flex: 0 0 auto; }
+  .sp-filter-row > div { flex-wrap: nowrap; }
+  .sp-search > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .sp-families { flex: none; min-width: 0; flex-wrap: nowrap; }
+  .sp-families::-webkit-scrollbar { display: none; }
+  .sp-families button { flex: 0 0 auto; }
+}
+
+/* Wider than a phone the row is no box of its own: its chips sit in the filters' wrapping flex row as before. */
+@media (min-width: 761px) { .sp-filter-row { display: contents; } }
+
+/* The Second Printing's notes inside the shared card dossier (app/cards/card-inspector.tsx). */
+.sp-dossier-notes { display: grid; gap: 10px; padding: 14px 16px; border: 1px solid var(--pf-line-strong); border-left: 4px solid var(--pf-brass); border-radius: 4px; background: var(--pf-surface); }
+.sp-dossier-notes dl { display: grid; gap: 10px; margin: 0; }
+.sp-dossier-notes dt { color: var(--pf-ink-soft); font: 700 11px/1.2 var(--pf-mono); letter-spacing: .08em; text-transform: uppercase; }
+.sp-dossier-notes dd { margin: 3px 0 0; color: var(--pf-ink); line-height: 1.5; }
+.universal-card-inspector .sp-detail-face { width: 100%; max-width: 360px; margin: 0 auto; }
+.sp-pack-meter.is-foil em { background: linear-gradient(90deg, var(--pf-brass), var(--pf-brass-soft) 50%, var(--pf-brass)); }
+.sp-packs li .sp-pack-state.is-gilded { color: var(--pf-brass-text); border-style: double; border-width: 3px; border-color: var(--pf-brass); }
+
+/* Narrow phones: three compact tiles per row (owner call LP-2, mobile audit collection-10). Each face picks its
+   small "pip" version from its own width (app/cards/card-face-standard.css), and a tap still opens the card inspector. */
+@media (max-width: 430px) {
+  .sp-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px 8px; padding-top: 12px; }
+  .sp-tile { border-radius: 8px; }
+  .sp-tile-pending { max-width: 100%; margin-top: 6px; padding: 2px 5px; font-size: 12px; letter-spacing: .02em; text-align: center; white-space: normal; }
+}

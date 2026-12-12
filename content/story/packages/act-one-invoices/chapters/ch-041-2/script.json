@@ -1,0 +1,201 @@
+{
+  "scenes": {
+    "ch-041-2.open": {
+      "backdrop": "renovation-procurement-bay",
+      "legacyIds": [
+        "041-chapter-2:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-041",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-009",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Four p.m. Mr. Dan sets a slow record on the turntable. Ms. Wynn starts counting rotations, and deliberately stops.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-041-2.mid": {
+      "backdrop": "renovation-procurement-bay",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-041",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-009",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Eight counts, baby. Room in the groove for a spin, a spring and a nobleman falling off something. Let's see if your policy can dance to it.",
+          "speaker": "DDB-CHR-CORE-009"
+        }
+      ]
+    },
+    "ch-041-2.pre-boss": {
+      "backdrop": "renovation-procurement-bay",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-041",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-009",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Let's do the slower rhythm bout, Dan. One spin per count, enough room for everybody else.",
+          "speaker": "DDB-CHR-CORE-041"
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "Wynn checks the floor for lamps. There is one. She moves it. It looks relieved."
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "Beautiful. The bass line finally gets some air, and the floor isn't an audition for a ceiling fan.",
+          "speaker": "DDB-CHR-CORE-009"
+        }
+      ]
+    },
+    "ch-041-2.vs": {
+      "backdrop": "renovation-procurement-bay",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-041",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-009",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entered as a rhythm bout: whether one beat can hold different rotations at once.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-041-2.won": {
+      "backdrop": "renovation-procurement-bay",
+      "legacyIds": [
+        "041-chapter-2:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-041",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-009",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "That rhythm belongs to everybody on the floor.",
+          "speaker": "DDB-CHR-CORE-041"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Then why does your policy say it belongs to you, darling? Read me the conditions. Slowly. I'll count.",
+          "speaker": "DDB-CHR-CORE-009"
+        },
+        {
+          "id": "b3",
+          "kind": "caption",
+          "text": "Condition four: no springs, stunts or rebounds on the premises during an insured performance.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b4",
+          "kind": "caption",
+          "text": "It names Wavey Davey's spring and the Baron's stunts.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b5",
+          "kind": "caption",
+          "text": "An endorsement from the front office's events desk is stapled behind it: hall slots with the insured performer to be sold as 'exclusive', at",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b6",
+          "kind": "caption",
+          "text": "a premium.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b7",
+          "kind": "line",
+          "text": "They're not keeping me safe. They're clearing the stage so they can sell it.",
+          "speaker": "DDB-CHR-CORE-041"
+        },
+        {
+          "id": "b8",
+          "kind": "line",
+          "text": "Exclusive. I've heard that word before, baby. It's what they write on the door the week before they lock it.",
+          "speaker": "DDB-CHR-CORE-009"
+        }
+      ]
+    },
+    "ch-041-2.lost": {
+      "backdrop": "renovation-procurement-bay",
+      "legacyIds": [
+        "041-chapter-2:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-041",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-009",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "I missed the beat. Let's give the others room to try.",
+          "speaker": "DDB-CHR-CORE-041"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "No rush. The next beat is still coming.",
+          "speaker": "DDB-CHR-CORE-009"
+        }
+      ]
+    }
+  }
+}

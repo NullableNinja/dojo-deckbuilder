@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "fighterId": "DDB-CHR-CORE-012",
+  "opening": [
+    { "kind": "narration", "delivery": "night_book", "text": "Entry. Monday. Eight a.m. Another letter from Mr. Broski's sponsor, on fireproof paper. This one has an offer in it. He held it very carefully, which is how I knew it mattered to him." },
+    { "kind": "action", "text": "The letter: 'HEADLINER WANTED. The 20th Annual Family Wellness Retreat seeks a monk who is actually on fire. Bonus for maximum heat.' Enclosed: a fire permit for Broski, copied, granting unlimited combustion. He did not apply for one." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-012", "text": "Bro. Somebody wants the fire. Not 'despite'. Not 'please stand by the extinguisher'. For. They want me for the fire." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-012", "sourceDialogueId": "DDB-CHR-CORE-012-v3-090", "text": "Bro, I got a sponsorship! Wait. The contract says 'disposable participants.' That's messed up." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-012", "text": "Okay, but maybe that's just their word for volunteers? Big energy, big show, bigger fire. That's, like, the whole point of me. Right?" },
+    { "kind": "narration", "delivery": "night_book", "text": "He read page two again. He did not put the letter down. Noted." }
+  ],
+  "chapters": {
+    "012-chapter-1": {
+      "scene": "The sponsor's schedule calls for a maximum-heat trial on C-07, who was Broski's test subject once before and was not asked. This time Broski asks first, and C-07 asks for a normal spar with a heat limit of its own choosing. Can Broski keep his flame where C-07 sets it?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Eleven a.m. The sponsor's schedule calls for a heat trial on C-07: maximum flame, live audience. C-07 places a stop card in full view of the sponsor's empty chair." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-007", "text": "I have a visible stop card and a sponsor who wants maximum heat. That combination worries me." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-012", "text": "Bro, they want the big flame. The crowd wants the big flame. I want... okay. I want the big flame. But I said I'd ask you first. So. Asking." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-007", "text": "You set me on fire once for a sponsor. The data were spectacular. I was not consulted. You still carry a corner of my decal, slightly toasted." },
+        { "kind": "action", "text": "Broski takes the singed corner of C-07's old target decal out of his pocket and looks at it for a long moment. His hair burns a little lower." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-007", "text": "So I am asking first, too. A normal spar. No accelerants, no surprise combustion. If I give the stop signal, the experiment ends." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-012", "sourceDialogueId": "DDB-CHR-CORE-012-v3-091", "text": "Normal spar, buddy. You set the heat limit. If you call stop, we stop." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-007", "text": "Acceptable. I would like the warranty to remain a document. Entering the heat limit now: warm, not interesting." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-012", "sourceDialogueId": "DDB-CHR-CORE-012-v3-094", "text": "Your joints, your rules. I can learn that." },
+        { "kind": "narration", "delivery": "minutes", "text": "Custodian Kwon checks the Retreat's license for his fire-safety notebook. The Department's register lists the Family Wellness Exhibition nineteen times, and no twentieth. The Retreat holds no license." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-008", "text": "The nineteenth was the last. Because of what happened that night. Mustard on my floor. Unlicensed. Logged in red." },
+        { "kind": "narration", "delivery": "narrator_caption", "text": "Objection, filed by Sister Cinder, counsel to the Flaming Monks: 'Monastic fire is being sold in this Retreat's brochure. The monks were not asked.' She asks to be heard in person." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-012", "text": "Wait. The monks didn't sign off on my fire? Bro. I didn't sign off on my fire." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-012", "sourceDialogueId": "DDB-CHR-CORE-012-v3-097", "text": "Test terminated. My ego will be okay, bro." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-007", "text": "Terminate trial. We can begin again when the temperature is reasonable." }
+      ]
+    },
+    "012-chapter-2": {
+      "scene": "The sponsor wants a 'fire chef finale'. Master Bento Blitz wants one dumpling, steamed, intact at the final bell. A timed kitchen bout tests how little heat Broski actually needs. Can the dumpling survive?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "One p.m. The kitchen. Master Bento Blitz sets a timer for one dumpling, to be steamed during a bout and served intact at the bell." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-023", "text": "The sponsor has asked for a 'fire chef finale'. I have asked for a dumpling. One. Steamed. It must survive the bout." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-012", "text": "What if the finale was, like, a bigger dumpling? On fire? For the crowd?" },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-023", "text": "No." },
+        { "kind": "action", "text": "Bento sets the dumpling in its basket, well back from the mat, and starts the timer." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-012", "sourceDialogueId": "DDB-CHR-CORE-012-v3-092", "text": "Bro, watch this. Small flame. Tiny. Basically a candle with ambition." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-023", "text": "Fine. Keep your heat away from the food during the bout. The dumpling will not be providing consent forms." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-012", "sourceDialogueId": "DDB-CHR-CORE-012-v3-095", "text": "Perfect temperature! Nothing called the fire department!" },
+        { "kind": "action", "text": "While the dumpling cools, Bento reads the sponsor's participant list. He stops on page two." },
+        { "kind": "narration", "delivery": "minutes", "text": "Page two: 'Disposable participants: the junior class.' Twelve names follow. They are the children who eat at Mr. Bento's hatch." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-023", "text": "I know every one of these names. They eat here. They are not participants. They are customers who don't pay, on purpose." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-012", "text": "Kids? Bro. I thought 'disposable' was, like, a vibe. It's a list. This isn't about how big the flame is anymore. Nobody asked them." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-012", "sourceDialogueId": "DDB-CHR-CORE-012-v3-098", "text": "Okay, dude. I lost the practice round. I'll turn down the heat before I go anywhere near the dumpling." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-023", "text": "Take a breath. The rice has already suffered enough." }
+      ]
+    },
+    "012-chapter-3": {
+      "scene": "The sponsor's new contract arrives at the Open Hearing with a bigger bonus and a safety section three sentences long. Broski and C-07 answer with a public rematch that either of them can stop. Will Broski's flame answer to C-07's stop signal in front of everyone?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Six p.m. The Open Hearing. The sponsor's new contract arrives with a bigger bonus and a smaller safety section." },
+        { "kind": "narration", "delivery": "narrator_caption", "text": "Safety section, in full: 'Participants are disposable. Heat is unlimited. No refunds.'" },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-007", "text": "The new offer still calls me a consumable. I'd prefer one more test of the safe setting. In public, this time." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-012", "sourceDialogueId": "DDB-CHR-CORE-012-v3-093", "text": "One final bout, dude. Your stop signal outranks the sponsor, the score and any absolutely sick bonus." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-007", "text": "Confirmed. Mutual stop signal. Either of us ends it, and the result stands as it is." },
+        { "kind": "narration", "delivery": "minutes", "text": "The Board's stop-signal standard applies. The Retreat is to be inspected against it tonight." }
+      ],
+      "victory": [
+        { "kind": "action", "text": "Broski opens one hand. One small flame. C-07 says stop. The flame goes out." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-012", "text": "C-07. Before the score. I set you on fire once, for a sponsor, and I called it a breakthrough. I'm sorry. No 'but'. Just sorry." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-007", "text": "Apology received. Peer-reviewed. Accepted. Keep the corner. It is now a citation." },
+        { "kind": "narration", "delivery": "minutes", "text": "Inspection of the Wellness Retreat: no stop signal offered. Failed. Booking cancelled. The sponsor's name is not entered; the sponsor did not give one." },
+        { "kind": "narration", "delivery": "minutes", "text": "The booking's address forwards to Room 6, upstairs. The front office's events desk rented the sponsor the Dojo's own hall and parking lot." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-012", "sourceDialogueId": "DDB-CHR-CORE-012-v3-096", "text": "No disposable dudes. No surprise heat. Let's eat." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-012", "sourceDialogueId": "DDB-CHR-CORE-012-v3-099", "text": "I quit the sponsorship, bro. You're worth more than it." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-007", "text": "We stopped on time. That's successful safety data, whatever the score says." }
+      ]
+    }
+  },
+  "ending": [
+    { "kind": "narration", "delivery": "night_book", "text": "Entry. Late. At eight the hall the Retreat had booked was empty. Mr. Bento's hatch was not. Mr. Broski warmed twelve lunches and burned none of them. Pen courtesy of Mr. Bento. It has rice on it." },
+    { "kind": "narration", "delivery": "narrator_caption", "text": "Broski lights one candle in his palm without scorching the wick, and takes a deeply unhumble photograph of it. Caption: HUMBLE." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-012", "text": "One candle. No casualty reports. Humble, dude. Extremely, aggressively humble." },
+    { "kind": "narration", "delivery": "night_book", "text": "Nobody applauded. He said that was the best part. Quiet night." }
+  ],
+  "postCredits": [
+    { "kind": "narration", "delivery": "narrator_caption", "text": "A birthday candle refuses to light. Broski calls that advanced discipline, then asks whether the guest would like help." }
+  ],
+  "storyMode": {
+    "tease": "Broski has a sponsor. Broski is very excited. I am not.",
+    "bridge": "The sponsor's booking forwards to Room 6. Room 6 is upstairs. I have never been upstairs."
+  }
+}

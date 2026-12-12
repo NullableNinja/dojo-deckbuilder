@@ -1,0 +1,212 @@
+{
+  "scenes": {
+    "parry-3.open": {
+      "backdrop": "first-aid-certification-classroom",
+      "legacyIds": [
+        "001-chapter-3:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-001",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-033",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entry. Seven p. m. A letter from the Department.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "Renewal year: every instructor on the Dojo's books files one honest, unassisted demonstration of technique.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b3",
+          "kind": "caption",
+          "text": "The ledger is the billing book on the registration terminal. This week it started printing invoices nobody wrote. It has put Mr.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b4",
+          "kind": "caption",
+          "text": "Steve on the books as an instructor.",
+          "delivery": "night_book"
+        }
+      ]
+    },
+    "parry-3.mid": {
+      "backdrop": "first-aid-certification-classroom",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-001",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-033",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "If anyone helps Mr. Steve, the ledger bills him for the help and the demonstration is void as assisted.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "So if I get it wrong, I fail. And if Parry helps, I get an invoice and also fail. I'd like to hear about the other options.",
+          "speaker": "DDB-CHR-CORE-033"
+        }
+      ]
+    },
+    "parry-3.pre-boss": {
+      "backdrop": "first-aid-certification-classroom",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-001",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-033",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Show me what you've learned in a practice bout, sweetheart. I'll attack; you make your own decisions. Then you show our visitor the guard.",
+          "speaker": "DDB-CHR-CORE-001"
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "The visitor is the Recruit: newly certified, white belt, sitting very straight at the edge of the mat."
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "Hi. I'm Steve. I'm not the teacher. Well. Apparently I am. Please don't copy anything I do with the granola bar.",
+          "speaker": "DDB-CHR-CORE-033"
+        }
+      ]
+    },
+    "parry-3.vs": {
+      "backdrop": "first-aid-certification-classroom",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-001",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-033",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "And I won't lift a finger. Not one. Somebody hold my handbag so I can't.",
+          "speaker": "DDB-CHR-CORE-001"
+        }
+      ]
+    },
+    "parry-3.won": {
+      "backdrop": "first-aid-certification-classroom",
+      "legacyIds": [
+        "001-chapter-3:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-001",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-033",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "You kept your guard without my help. Now show that beginner what you did. I'll stay here.",
+          "speaker": "DDB-CHR-CORE-001"
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "Steve shows the Recruit one guard, slowly, twice. Parry keeps both hands behind her back the entire time."
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "The ledger keeps rewriting who people are. Enough bad records and the license lapses.",
+          "speaker": "DDB-CHR-CORE-030"
+        },
+        {
+          "id": "b4",
+          "kind": "caption",
+          "text": "Demonstration filed: unassisted. The Licensing Tournament renews the licenses that fall due. Ours falls due at this one.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b5",
+          "kind": "caption",
+          "text": "I have started counting the days. Noted.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b6",
+          "kind": "line",
+          "text": "He did it. Somebody distract me before I congratulate him with a casserole.",
+          "speaker": "DDB-CHR-CORE-001"
+        }
+      ]
+    },
+    "parry-3.lost": {
+      "backdrop": "first-aid-certification-classroom",
+      "legacyIds": [
+        "001-chapter-3:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-001",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-033",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Well, I suppose I have to stop calling you helpless. I need a new hobby.",
+          "speaker": "DDB-CHR-CORE-001"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "I think that was the first thing I've ever done without supervision. That's unsettling. Can we go again so I can be sure?",
+          "speaker": "DDB-CHR-CORE-033"
+        }
+      ]
+    }
+  }
+}

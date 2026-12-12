@@ -1,0 +1,193 @@
+{
+  "scenes": {
+    "ch-017-2.open": {
+      "backdrop": "canteen-tray-return-conveyor",
+      "legacyIds": [
+        "017-chapter-2:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-017",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-020",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Ten twenty-eight p.m. Mr. Joe punches the time clock to test it. It prints infinity. The last bus is at ten-forty.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-017-2.mid": {
+      "backdrop": "canteen-tray-return-conveyor",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-017",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-020",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "action",
+          "text": "Lee arrives at a run with a picture frame in both hands: the closing notice from the lobby wall."
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "He is breathing like a man who has been early for something."
+        }
+      ]
+    },
+    "ch-017-2.pre-boss": {
+      "backdrop": "canteen-tray-return-conveyor",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-017",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-020",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Joe. I have the real one. Two-minute round. When it ends it's ten-thirty, I'm at the bell, and you're at the door with your coat on.",
+          "speaker": "DDB-CHR-CORE-020"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Let's time a quick bout as a test. At the bell we both leave; no one goes back for another form.",
+          "speaker": "DDB-CHR-CORE-017"
+        }
+      ]
+    },
+    "ch-017-2.vs": {
+      "backdrop": "canteen-tray-return-conveyor",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-017",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-020",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Deal. The bell's on its hook by the door. If the clock wants a rematch it can catch the next bus.",
+          "speaker": "DDB-CHR-CORE-020"
+        }
+      ]
+    },
+    "ch-017-2.won": {
+      "backdrop": "canteen-tray-return-conveyor",
+      "legacyIds": [
+        "017-chapter-2:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-017",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-020",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "action",
+          "text": "Lee takes the original Premises Closing Notice out of its frame, carries it to the bell and holds it up."
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "Ten thirty p. m. The bell rings closing off the original. True closing time, for the first time in a year.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b3",
+          "kind": "caption",
+          "text": "The acting recording secretary has stopped writing. Resumed. The building is lawfully closed.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "Door's open. Get yourself home.",
+          "speaker": "DDB-CHR-CORE-017"
+        },
+        {
+          "id": "b5",
+          "kind": "line",
+          "text": "Come with me. The bus is right there.",
+          "speaker": "DDB-CHR-CORE-020"
+        },
+        {
+          "id": "b6",
+          "kind": "line",
+          "text": "Building's closed. Somebody's got to lock it. First time in a year that means something. Go.",
+          "speaker": "DDB-CHR-CORE-017"
+        },
+        {
+          "id": "b7",
+          "kind": "caption",
+          "text": "Ten thirty-eight p.m. Mr. Lee makes the ten-forty bus. Two minutes early. Mr. Joe stays to lock up.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-017-2.lost": {
+      "backdrop": "canteen-tray-return-conveyor",
+      "legacyIds": [
+        "017-chapter-2:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-017",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-020",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Go without me, Lee. I'll catch the next one after the appeal.",
+          "speaker": "DDB-CHR-CORE-017"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Okay, another run. But if the clock says infinity again, I'm eating the clock.",
+          "speaker": "DDB-CHR-CORE-020"
+        }
+      ]
+    }
+  }
+}

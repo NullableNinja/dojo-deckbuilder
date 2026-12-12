@@ -1,0 +1,85 @@
+/* Settings personal record: what this device has filed across the website. */
+
+@layer components {
+  .settings-profile:has(.settings-record) { grid-template-columns: minmax(0, 1fr); }
+  .settings-record { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .settings-record > button, .settings-record > div { position: relative; min-width: 0; min-height: 96px; display: grid; align-content: start; gap: 8px; border: 1px solid var(--pf-line); border-left: 4px solid var(--pf-brass); border-radius: 2px 6px 6px 2px; padding: 14px 16px; color: var(--pf-ink); background: var(--pf-surface); text-align: left; }
+  .settings-record > button { cursor: pointer; transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease; }
+  .settings-record > button:hover { border-color: var(--pf-blue); transform: translate(-2px, -3px); box-shadow: 4px 5px 0 var(--pf-line-strong); }
+  .settings-profile-stats.settings-record strong { color: var(--pf-ink); font: 400 34px/1 var(--pf-display); }
+  .settings-record strong small { color: var(--pf-muted); font: 600 13px/1 var(--pf-sans); }
+  .settings-profile-stats.settings-record span { color: var(--pf-ink-soft); font: 700 13px/1.25 var(--pf-label); letter-spacing: .05em; text-transform: uppercase; }
+  .settings-record i { position: absolute; top: 14px; right: 14px; color: var(--pf-action); font-style: normal; }
+
+  /* Dojo Record: Clearance Level, Merit meter, wallet and the export/import code. */
+  .career-record { display: grid; gap: 18px; }
+  .career-record-diploma { flex: 0 0 auto; display: grid; justify-items: center; min-width: 116px; border: 3px double var(--pf-brass); padding: 10px 14px; color: var(--pf-brass-text); background: color-mix(in srgb, var(--pf-brass) 10%, var(--pf-surface-raised)); text-align: center; }
+  .career-record-diploma span, .career-record-diploma small { font: 700 11px/1.2 var(--pf-label); letter-spacing: .1em; text-transform: uppercase; }
+  .career-record-diploma b { color: var(--pf-ink); font: 400 44px/1 var(--pf-display); }
+  .career-record-note { margin: 0; border-left: 4px solid var(--pf-brass); padding: 8px 12px; color: var(--pf-ink); background: var(--pf-surface); font-size: 14px; }
+  .career-record-level { display: grid; gap: 8px; }
+  .career-record-level > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; }
+  .career-record-level strong { color: var(--pf-ink); font: 400 24px/1 var(--pf-display); text-transform: uppercase; }
+  .career-record-level span { color: var(--pf-ink-soft); font: 700 13px/1.2 var(--pf-mono); }
+  .career-record-meter { position: relative; display: block; height: 14px; overflow: hidden; border: 1px solid var(--pf-line-strong); border-radius: 2px; background: var(--pf-surface-dim); }
+  .career-record-meter i { position: absolute; inset: 0 auto 0 0; background: repeating-linear-gradient(135deg, var(--pf-brass) 0 7px, color-mix(in srgb, var(--pf-brass) 78%, var(--pf-surface-raised)) 7px 14px); }
+  .career-record-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 0; }
+  .career-record-facts > div { display: grid; gap: 4px; border-top: 4px solid var(--pf-brass); border-bottom: 1px solid var(--pf-line); padding: 10px 12px; background: var(--pf-surface); }
+  .career-record-facts dt { color: var(--pf-ink); font: 400 28px/1 var(--pf-display); }
+  .career-record-facts dd { margin: 0; color: var(--pf-ink-soft); font: 700 12px/1.2 var(--pf-label); letter-spacing: .06em; text-transform: uppercase; }
+  .career-record-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; color: var(--pf-ink-soft); font-size: 14px; }
+  .career-record-actions .button { min-height: 44px; }
+  .career-record-codes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  .career-record-code { display: grid; align-content: start; gap: 8px; }
+  .career-record-code label { color: var(--pf-ink); font: 700 14px/1.2 var(--pf-label); letter-spacing: .06em; text-transform: uppercase; }
+  .career-record-code textarea { min-height: 88px; resize: vertical; border: 1px solid var(--pf-line-strong); border-radius: 3px; padding: 10px 12px; color: var(--pf-ink); background: var(--pf-surface); font: 13px/1.4 var(--pf-mono); word-break: break-all; }
+  .career-record-code textarea:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+  .career-record-code .button { justify-self: start; min-height: 44px; }
+  .career-record-code .button:disabled { cursor: default; opacity: .55; transform: none; box-shadow: none; }
+  .career-record-code small { color: var(--pf-muted); font-size: 12px; line-height: 1.45; }
+}
+
+@layer responsive {
+  @media (max-width: 860px) {
+    .settings-profile-stats.settings-record { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .career-record-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .career-record-codes { grid-template-columns: 1fr; }
+    .career-record-diploma { justify-self: start; }
+    .career-record-code .button { justify-self: stretch; }
+  }
+
+  /* Paper Foley settings: a range slider in paper colours and a row of test-sound buttons. */
+  .settings-section[aria-labelledby="sound-title"] { margin-top: 22px; }
+  .settings-sound-controls { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+  .settings-sound-controls .settings-commentary { grid-column: 1 / -1; }
+  .settings-commentary .settings-choice-grid { margin-top: 0; }
+  .settings-sound-controls input[type="range"] { width: 100%; min-height: 44px; accent-color: var(--pf-action); }
+  .settings-sound-tests { display: flex; flex-wrap: wrap; gap: 8px; }
+  .settings-sound-tests .button { min-height: 44px; padding-inline: 14px; }
+  @media (max-width: 760px) { .settings-sound-controls { grid-template-columns: 1fr; } }
+}
+
+/* Settings rows (docs/design/pages/pages-plan.md, M2): each section is one ruled line on a paper sheet, its name on
+   the left and where it stands on the right; the controls open in a file sheet (app/ui/file-sheet.tsx). */
+@layer components {
+  .settings-rows { display: grid; margin-top: 16px; padding: 4px 0; }
+  .settings-rows > .career-stamp { width: auto; margin: 10px 12px; }
+  .settings-row { min-height: 56px; display: grid; grid-template-columns: minmax(0, 1fr) 20px; align-items: center; column-gap: 12px; row-gap: 2px; padding: 8px 16px; color: var(--pf-ink); background: none; border: 0; border-bottom: 1px solid var(--pf-line); text-align: left; cursor: pointer; }
+  .settings-rows > .settings-row:last-of-type { border-bottom: 0; }
+  .settings-row b { font: 700 15px/1.15 var(--pf-label); letter-spacing: .05em; text-transform: uppercase; }
+  /* The row's second line wraps to two lines instead of being cut with "…" (mobile audit shell-8). */
+  .settings-row span { grid-column: 1; overflow: hidden; color: var(--pf-ink-soft); font-size: 14px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .settings-row i { grid-column: 2; grid-row: 1 / span 2; color: var(--pf-action-text); font: 400 24px/1 var(--pf-display); font-style: normal; }
+  .settings-row:hover b { color: var(--pf-action-text); }
+  .settings-row:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: -3px; }
+  @media (max-width: 860px) { .settings-hero-copy > p { display: none; } }
+  .settings-rows + .settings-profile-actions { margin-top: 12px; }
+  .settings-rows > .settings-profile-actions { padding: 10px 16px 6px; }
+  /* Inside a sheet the sheet's title names the section: the section's own sheet of paper and title step aside. */
+  .settings-sheet .settings-section, .settings-sheet .settings-profile { margin: 0; padding: 0; background: none; border: 0; box-shadow: none; }
+  .settings-sheet .settings-section::before, .settings-sheet .settings-section::after { display: none; }
+  .settings-sheet .settings-section-heading :is(.eyebrow, h2) { display: none; }
+  .settings-sheet .settings-section-heading p { margin-top: 0; }
+  .settings-sheet .settings-choice-grid { margin-top: 12px; }
+  @media (max-width: 860px) { .settings-sheet .settings-record { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+}

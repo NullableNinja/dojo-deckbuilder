@@ -1,0 +1,2379 @@
+{
+  "$schema": "./packs.schema.json",
+  "schemaVersion": 2,
+  "status": "approved",
+  "rulesVersion": "v2.3",
+  "packsRevision": "packs-2026-11-27",
+  "description": "Collections, starter and booster packs, unlockable Characters and Bosses, earn rules and the Clearance Level track. Everything is earned by playing; nothing costs money. The every-profile pack lives here and the booster series in content/editions/second-printing/series.json, both by collection key, so either can be rebalanced by moving a line; no card file is edited. Set unlockEverything to true to make every card, Character and Boss available with no packs. See docs/packs-and-progression-plan.md.",
+  "unlockEverything": false,
+  "collection": {
+    "ownership": "binary",
+    "collectibleDecks": [
+      "Technique Deck",
+      "Item Deck",
+      "Combo Deck",
+      "Location Deck"
+    ],
+    "alwaysAvailableDecks": [
+      "Starter Deck",
+      "Boss Arsenal Deck",
+      "Boss Materials"
+    ],
+    "unlockableDecks": [
+      "Character Deck",
+      "Boss Profile Deck"
+    ],
+    "matchPools": [
+      {
+        "id": "market",
+        "decks": [
+          "Technique Deck",
+          "Item Deck"
+        ]
+      },
+      {
+        "id": "combo",
+        "decks": [
+          "Combo Deck"
+        ]
+      },
+      {
+        "id": "location",
+        "decks": [
+          "Location Deck"
+        ]
+      }
+    ],
+    "poolModel": "union-of-seated-collections",
+    "openDojo": {
+      "available": true,
+      "rewards": "none",
+      "summary": "Any table may switch to the full catalog. Open Dojo matches earn nothing."
+    },
+    "minimumStarterPool": {
+      "subtypes": {
+        "Attack": 12,
+        "Defense": 8,
+        "Kata": 8,
+        "Consumable": 8,
+        "Weapon": 8,
+        "Gear": 3,
+        "Armor": 6,
+        "Reaction Item": 1,
+        "Learned Combo": 6,
+        "Location": 6
+      },
+      "attackZones": [
+        "High",
+        "Mid",
+        "Low"
+      ],
+      "defenseZones": [
+        "High",
+        "Mid",
+        "Low"
+      ]
+    }
+  },
+  "unlockables": {
+    "characters": {
+      "deck": "Character Deck",
+      "computerOpponents": "any",
+      "starting": [
+        {
+          "catalogId": "DDB-CHR-CORE-018",
+          "name": "Karatesaurus"
+        },
+        {
+          "catalogId": "DDB-CHR-CORE-014",
+          "name": "Gramma Uppercut"
+        },
+        {
+          "catalogId": "DDB-CHR-CORE-028",
+          "name": "Punchline Pete"
+        },
+        {
+          "catalogId": "DDB-CHR-CORE-001",
+          "name": "Auntie Parry"
+        },
+        {
+          "catalogId": "DDB-CHR-CORE-031",
+          "name": "Sentry Bobby"
+        },
+        {
+          "catalogId": "DDB-CHR-CORE-007",
+          "name": "Crash Test Dummy"
+        },
+        {
+          "catalogId": "DDB-CHR-CORE-027",
+          "name": "Paper Crane"
+        },
+        {
+          "catalogId": "DDB-CHR-CORE-006",
+          "name": "Coupon Carl, Black Belt in Fine Print"
+        }
+      ]
+    },
+    "bosses": {
+      "deck": "Boss Profile Deck",
+      "starting": [
+        {
+          "catalogId": "DDB-BPR-CORE-002",
+          "name": "Captain Cone, Prophet of the Double-Parked Path"
+        },
+        {
+          "catalogId": "DDB-BPR-CORE-009",
+          "name": "Snack-Fu 5000: Vending Machine of Refund Denial"
+        },
+        {
+          "catalogId": "DDB-BPR-CORE-008",
+          "name": "Sister Cinder, Court-Appointed Counsel for the Flaming Monks"
+        },
+        {
+          "catalogId": "DDB-BPR-CORE-006",
+          "name": "Lord Leasehold, Parking-Lot Dragon and Commercial Landlord"
+        },
+        {
+          "catalogId": "DDB-BPR-CORE-010",
+          "name": "The Warranty Void: Combat Robot Sold Some Assembly Required"
+        }
+      ]
+    }
+  },
+  "boosterRules": {
+    "cardsPerPack": 5,
+    "contents": "new-cards-only",
+    "lastPack": "remaining-cards",
+    "completedBooster": "cannot-be-chosen",
+    "completedCollection": {
+      "ticketConvertsToMerit": 50
+    },
+    "randomness": "seeded-per-profile",
+    "foil": {
+      "chance": 0.02,
+      "draw": {
+        "currency": "foil-sheet",
+        "cost": 1,
+        "weights": {
+          "base": 1,
+          "owned": 3,
+          "played": 2
+        }
+      }
+    },
+    "reveal": {
+      "teasers": [
+        { "when": "foil", "glow": "prismatic", "stamp": "Foil pull!" },
+        { "when": "completes-series", "glow": "brass", "stamp": "Last one!" },
+        { "when": "first-of-subtype-in-collection", "glow": "brass", "stamp": "New kind of card" }
+      ],
+      "maxTeased": 2,
+      "flipMs": { "plain": 450, "teased": 700, "hold": 250, "shimmer": 900 }
+    }
+  },
+  "collectionScore": { "card": 1, "foil": 3, "seriesComplete": 25, "seriesGilded": 50, "fighter": 5 },
+  "secondPrinting": {
+    "summary": "Every collectible card is collected under its Second Printing key (\"SP:\" + catalog ID). The booster series are content/editions/second-printing/series.json; each names its own Clearance Level. nameSuffix is what older series names carried (never shown); mirrorCompletionRewards is what a series that names no completionRewards pays. Collecting, not gating: every card is playable.",
+    "keyPrefix": "SP:",
+    "nameSuffix": " · Second Printing",
+    "mirrorCompletionRewards": [
+      { "kind": "gold-star", "count": 1 },
+      { "kind": "foil-sheet", "count": 2 }
+    ]
+  },
+  "earnRules": {
+    "currencies": [
+      {
+        "id": "booster-ticket",
+        "name": "Booster Ticket",
+        "summary": "Opens one booster of your choice from the series you have unlocked."
+      },
+      {
+        "id": "ticket-stub",
+        "name": "Ticket Stub",
+        "summary": "Partial credit. Three stubs become one Booster Ticket.",
+        "exchangeRate": 3,
+        "exchangesFor": "booster-ticket"
+      },
+      {
+        "id": "foil-sheet",
+        "name": "Foil Sheet",
+        "plural": "Foil Sheets",
+        "summary": "Draws one foil: one card you do not hold in foil yet, from every card, never a repeat, more likely a card you own or have played. Earned at Clearance Level milestones, level-ups and events."
+      },
+      {
+        "id": "merit",
+        "name": "Merit",
+        "summary": "Career experience toward Clearance Levels. Never confused with in-match XP."
+      }
+    ],
+    "matchResults": {
+      "win": {
+        "booster-ticket": 1,
+        "merit": 100
+      },
+      "loss": {
+        "ticket-stub": 1,
+        "merit": 40
+      }
+    },
+    "bonuses": [
+      {
+        "id": "first-win-of-day",
+        "when": "first-win-local-day",
+        "grants": {
+          "ticket-stub": 1,
+          "merit": 50
+        }
+      },
+      {
+        "id": "win-streak",
+        "when": "every-third-consecutive-win",
+        "grants": {
+          "ticket-stub": 2
+        }
+      },
+      {
+        "id": "belt-promotion",
+        "when": "each-in-match-belt-promotion",
+        "grants": {
+          "merit": 5
+        }
+      },
+      {
+        "id": "master-win",
+        "when": "win-against-master-difficulty",
+        "grants": {
+          "ticket-stub": 1
+        }
+      }
+    ],
+    "difficultyMeritMultipliers": {
+      "student": 0.75,
+      "certified": 1,
+      "master": 1.25
+    },
+    "modes": [
+      {
+        "mode": "quick-duel",
+        "summary": "Standard rewards."
+      },
+      {
+        "mode": "standard-clash",
+        "summary": "Only the winner takes the win reward; everyone else takes the loss reward. Effort bonus ×1.25, and 15 Merit per opponent beyond the first, win or lose.",
+        "extraMeritPerOpponent": 15,
+        "extraMeritOnWin": true,
+        "effortMeritMultiplier": 1.25
+      },
+      {
+        "mode": "tag-team",
+        "summary": "Standard rewards with an effort bonus of ×2 (a Tag Team match runs about three Quick Duels long); in 2v2 both members of the winning team earn the win.",
+        "effortMeritMultiplier": 2
+      },
+      {
+        "mode": "dojo-drama",
+        "summary": "Beating the Boss is a win; Merit scales with the stage reached, and the effort bonus doubles it (a full ladder runs about three Quick Duels long). Co-op partners earn together.",
+        "stageMeritMultipliers": {
+          "rival": 1,
+          "mini-boss": 1.25,
+          "final-boss": 1.5
+        },
+        "effortMeritMultiplier": 2
+      }
+    ],
+    "tables": [
+      {
+        "id": "vs-bots",
+        "rewards": "full"
+      },
+      {
+        "id": "online-lockstep",
+        "rewards": "full"
+      },
+      {
+        "id": "local-hot-seat",
+        "rewards": "merit-only"
+      },
+      {
+        "id": "auto-battle",
+        "rewards": "merit-only",
+        "meritShare": 0.6,
+        "bonuses": false,
+        "timesheet": "ladder-auto"
+      },
+      {
+        "id": "open-dojo",
+        "rewards": "none"
+      }
+    ],
+    "eligibility": {
+      "minimumCompletedRounds": 3,
+      "concessionBeforeMinimum": "no-reward",
+      "oneRewardPerMatchId": true
+    },
+    "eventMeritMultipliers": {
+      "field-test": 1.5
+    },
+    "storyReplay": {
+      "summary": "Replaying a story chapter you have already finished (owner, Dec 12: \"maybe 1 replay for 50% and then subsequent replays gain no merit\"). The career counts each chapter's finishes (a won chapter bout in the Classic boards, a won boss in Story Mode v2); a bout's Merit is paid at meritShares[finishes so far], the last share for every finish beyond: the first finish in full, the first replay at half, every later replay at nothing. The chapter stays playable. Only Merit changes. events: the story chapters' event kinds.",
+      "events": ["story", "saga"],
+      "meritShares": [1, 0.5, 0]
+    },
+    "fieldTestRun": {
+      "summary": "A Field Test run that ends (passed or not) files one commendation: Merit for each floor cleared, a bonus for passing, and a bonus the first time each fighter passes. It scales with the bouts you fought yourself (an auto-battled bout counts at the auto-battle table's share), and its Booster Tickets need at least ticketsNeedFoughtShare of the bouts fought yourself. Bouts are paid as matches on top.",
+      "meritPerFloorCleared": 50,
+      "pass": {
+        "merit": 200,
+        "booster-ticket": 1
+      },
+      "firstPassWithFighter": {
+        "merit": 100,
+        "booster-ticket": 1
+      },
+      "ticketsNeedFoughtShare": 0.5
+    },
+    "autoPlay": {
+      "summary": "A match whose player handed their seat to Auto for some turns (docs/auto-battle-plan.md §3.8). Every Merit line, bonuses included, is paid at allAutoMeritShare + (1 - allAutoMeritShare) x the share of turns played yourself: 100% for none on Auto, allAutoMeritShare for all of them, in a straight line between. Booster Tickets and Stubs need at least ticketsNeedSelfShare of the turns played yourself; below that the match pays Merit only. Turns Auto played while you watched are never capped; Auto turns finished unwatched (Skip to result, a hidden tab, a relaunch) are charged to the Timesheet. The Corporate Ladder's one-tap auto-battle keeps its own auto-battle table.",
+      "allAutoMeritShare": 0.75,
+      "ticketsNeedSelfShare": 0.5
+    },
+    "timesheet": {
+      "summary": "The Timesheet (docs/proposals/progression-plan.md section 3.4, engine/economy/timesheet.mjs): one daily Merit allowance for everything that plays without the player making the decisions. Today's allowance is spent first, then the bank; unused allowance banks for up to carryDays days. A source with dayShare may charge at most that share of one day's allowance per day. Hand play is never charged. Decision 209's 750 a day, now shared by every source.",
+      "dailyMerit": 750,
+      "carryDays": 3,
+      "sources": {
+        "ladder-auto": { "label": "Ladder auto-battle" },
+        "auto-continue": { "label": "Auto-continue" },
+        "offline": { "label": "Sparring reports", "dayShare": 0.334 },
+        "unwatched": { "label": "Auto turns you skipped" }
+      },
+      "exempt": {
+        "summary": "Owner (Dec 12): Story Mode is finite chapter content, not farmable, so its bouts always pay their Merit however they were played (by hand, handed to Auto on the mat or in the pop-up, watched, quick-filed) and are never charged to or capped by the Timesheet. Listed by match event kind (app/result/match-events.ts). Clearance still weighs them by how they were played (earnRules.clearance).",
+        "label": "Story Mode: not counted against your daily Timesheet",
+        "events": ["story", "story-mode", "saga"]
+      }
+    },
+    "clearance": {
+      "summary": "What counts toward the Clearance Level (owner, Dec 12: \"Stretch the curve we want online playing to be prioritized for level increases\"; docs/progression.md, \"What counts toward your level\"). Every Merit paid is the player's to keep (lifetime Merit fills Petty Cash), but only `weights[source]` of it counts toward the level: hand-played turns in full, Auto turns you watched at `watchedBySpeed` by the speed you watched them at (1x is `watched`; faster counts less, so watching never out-levels playing per minute), and each way to earn without the player (the Timesheet's sources) and the Paid Time Off bonus at their own weight. The rest is filed as Merit only. A bout finished unwatched after fewer than handOffFullCreditShare of its turns were played by hand counts and charges those hand turns as unwatched.",
+      "weights": {
+        "hand": 1,
+        "watched": 0.6,
+        "unwatched": 0.1,
+        "ladder-auto": 0.1,
+        "auto-continue": 0.1,
+        "offline": 0.1,
+        "paid-time-off": 0.1
+      },
+      "watchedBySpeed": {
+        "1": 0.6,
+        "2": 0.3,
+        "4": 0.15
+      },
+      "handOffFullCreditShare": 0.5
+    },
+    "paidTimeOff": {
+      "summary": "Paid Time Off (docs/proposals/progression-plan.md section 3.2, engine/economy/paid-time-off.mjs): each whole hour away (the app closed or hidden) banks perHour Merit, up to bank (three days). A hand-played match draws bonus x its Merit x the share of turns played by hand from the bank until it is spent. Not on the Timesheet: only hand play spends it, and it never decays.",
+      "perHour": 10,
+      "bank": 720,
+      "bonus": 0.5
+    },
+    "jobBoard": {
+      "summary": "The Job Board: a contract you win pays its tier's fee once per contract per day; a dispatched contract pays dispatchShare of the Merit and Stubs and no tickets. Every ten contracts fill a punch card, which pays punchCard once. The bout itself is paid as a match on top.",
+      "fees": {
+        "routine": {
+          "merit": 40
+        },
+        "standard": {
+          "merit": 70
+        },
+        "hazardous": {
+          "merit": 110,
+          "ticket-stub": 1
+        }
+      },
+      "dispatchShare": 0.5,
+      "punchCard": {
+        "booster-ticket": 5,
+        "label": "A crate of five booster packs (placeholder prize, owner decision 162)"
+      }
+    },
+    "orientation": {
+      "summary": "Orientation Day pays a one-time welcome bonus when it is finished, won or lost, once per career, filed as the Certificate of Orientation. The guided match itself is too short for a payroll.",
+      "receiptId": "orientation-welcome",
+      "welcomeMerit": 100
+    },
+    "weeklyBoss": {
+      "summary": "The Quarterly Review: each week's damage milestones pay once, the first time your damage that week reaches them. The bout itself is paid as a match on top.",
+      "milestones": [
+        {
+          "damage": 20,
+          "merit": 40
+        },
+        {
+          "damage": 40,
+          "merit": 60,
+          "ticket-stub": 1
+        },
+        {
+          "damage": 60,
+          "merit": 80,
+          "ticket-stub": 1
+        },
+        {
+          "damage": 90,
+          "merit": 100,
+          "booster-ticket": 1
+        },
+        {
+          "damage": 120,
+          "merit": 150,
+          "booster-ticket": 1
+        }
+      ]
+    }
+  },
+  "levelTrack": {
+    "name": "Clearance Level",
+    "currency": "merit",
+    "curveRevision": 3,
+    "summary": "Career progression across matches. Each level pays at 25%, 50% and 75% of the way to the next (a Foil Sheet, something decent, a collectible) and then the level-up itself: modes, fighters, Forge slots and Gold Stars. Diplomas borrow the Belt colors, but Belts stay an in-match rank. Plain-English table and measurements: docs/progression.md.",
+    "diplomas": [
+      {
+        "id": "white-diploma",
+        "name": "White Diploma",
+        "belt": "white",
+        "fromLevel": 1
+      },
+      {
+        "id": "gold-diploma",
+        "name": "Gold Diploma",
+        "belt": "gold",
+        "fromLevel": 3
+      },
+      {
+        "id": "orange-diploma",
+        "name": "Orange Diploma",
+        "belt": "orange",
+        "fromLevel": 6
+      },
+      {
+        "id": "green-diploma",
+        "name": "Green Diploma",
+        "belt": "green",
+        "fromLevel": 9
+      },
+      {
+        "id": "purple-diploma",
+        "name": "Purple Diploma",
+        "belt": "purple",
+        "fromLevel": 12
+      },
+      {
+        "id": "blue-diploma",
+        "name": "Blue Diploma",
+        "belt": "blue",
+        "fromLevel": 15
+      },
+      {
+        "id": "red-diploma",
+        "name": "Red Diploma",
+        "belt": "red",
+        "fromLevel": 19
+      },
+      {
+        "id": "brown-diploma",
+        "name": "Brown Diploma",
+        "belt": "brown",
+        "fromLevel": 23
+      },
+      {
+        "id": "black-diploma",
+        "name": "Black Diploma",
+        "belt": "black",
+        "fromLevel": 27
+      }
+    ],
+    "levels": [
+      {
+        "level": 1,
+        "meritTotal": 0,
+        "rewards": [
+          {
+            "kind": "unlock-mode",
+            "mode": "quick-duel"
+          },
+          {
+            "kind": "unlock-mode",
+            "mode": "story-mode"
+          },
+          {
+            "kind": "unlock-mode",
+            "mode": "corporate-ladder"
+          },
+          {
+            "kind": "unlock-mode",
+            "mode": "fundamentals"
+          },
+          {
+            "kind": "unlock-booster",
+            "pack": "iron-wall-second-printing"
+          },
+          {
+            "kind": "unlock-booster",
+            "pack": "pressure-point-second-printing"
+          },
+          {
+            "kind": "unlock-booster",
+            "pack": "flow-state-second-printing"
+          },
+          {
+            "kind": "unlock-booster",
+            "pack": "back-room-armory-second-printing"
+          },
+          {
+            "kind": "booster-ticket",
+            "count": 1
+          }
+        ],
+        "quarters": {
+          "25": [
+            {
+              "kind": "foil-sheet",
+              "count": 1
+            }
+          ],
+          "50": [
+            {
+              "kind": "booster-ticket",
+              "count": 1
+            }
+          ],
+          "75": [
+            {
+              "kind": "title",
+              "id": "title:new-hire"
+            }
+          ]
+        }
+      },
+      {
+        "level": 2,
+        "meritTotal": 150,
+        "rewards": [
+          {
+            "kind": "unlock-mode",
+            "mode": "card-library"
+          },
+          {
+            "kind": "unlock-mode",
+            "mode": "collection"
+          },
+          {
+            "kind": "booster-ticket",
+            "count": 1
+          },
+          {
+            "kind": "unlock-character",
+            "catalogId": "DDB-CHR-CORE-033",
+            "name": "Some guy named Steve"
+          },
+          {
+            "kind": "foil-sheet",
+            "count": 1
+          }
+        ],
+        "quarters": {
+          "25": [
+            {
+              "kind": "foil-sheet",
+              "count": 1
+            }
+          ],
+          "50": [
+            {
+              "kind": "booster-ticket",
+              "count": 1
+            }
+          ],
+          "75": [
+            {
+              "kind": "title",
+              "id": "title:filed-in-triplicate"
+            }
+          ]
+        }
+      },
+      {
+        "level": 3,
+        "meritTotal": 450,
+        "rewards": [
+          {
+            "kind": "unlock-mode",
+            "mode": "personnel"
+          },
+          {
+            "kind": "booster-ticket",
+            "count": 1
+          },
+          {
+            "kind": "unlock-character",
+            "catalogId": "DDB-CHR-CORE-005",
+            "name": "Coach Karen"
+          },
+          {
+            "kind": "foil-sheet",
+            "count": 1
+          },
+          {
+            "kind": "cosmetic",
+            "id": "card-back:carbon-copy"
+          }
+        ],
+        "quarters": {
+          "25": [
+            {
+              "kind": "foil-sheet",
+              "count": 1
+            }
+          ],
+          "50": [
+            {
+              "kind": "booster-ticket",
+              "count": 1
+            }
+          ],
+          "75": [
+            {
+              "kind": "cosmetic",
+              "id": "mat-frame:gold-diploma"
+            }
+          ]
+        }
+      },
+      {
+        "level": 4,
+        "meritTotal": 900,
+        "rewards": [
+          {
+            "kind": "unlock-mode",
+            "mode": "daily-bout"
+          },
+          {
+            "kind": "unlock-booster",
+            "pack": "counter-culture-second-printing"
+          },
+          {
+            "kind": "booster-ticket",
+            "count": 1
+          },
+          {
+            "kind": "unlock-character",
+            "catalogId": "DDB-CHR-CORE-037",
+            "name": "Three Squirrels in One Gi"
+          },
+          {
+            "kind": "foil-sheet",
+            "count": 1
+          }
+        ],
+        "quarters": {
+          "25": [
+            {
+              "kind": "foil-sheet",
+              "count": 1
+            }
+          ],
+          "50": [
+            {
+              "kind": "booster-ticket",
+              "count": 2
+            }
+          ],
+          "75": [
+            {
+              "kind": "title",
+              "id": "title:mailroom-regular"
+            }
+          ]
+        }
+      },
+      {
+        "level": 5,
+        "meritTotal": 1400,
+        "rewards": [
+          {
+            "kind": "unlock-mode",
+            "mode": "replays"
+          },
+          {
+            "kind": "booster-ticket",
+            "count": 1
+          },
+          {
+            "kind": "unlock-character",
+            "catalogId": "DDB-CHR-CORE-012",
+            "name": "Flaming Monk Dude Broski"
+          },
+          {
+            "kind": "foil-sheet",
+            "count": 2
+          },
+          {
+            "kind": "cosmetic",
+            "id": "board-token:push-pin"
+          }
+        ],
+        "quarters": {
+          "25": [
+            {
+              "kind": "foil-sheet",
+              "count": 1
+            }
+          ],
+          "50": [
+            {
+              "kind": "booster-ticket",
+              "count": 1
+            }
+          ],
+          "75": [
+            {
+              "kind": "cosmetic",
+              "id": "card-back:interoffice"
+            }
+          ]
+        }
+      },
+      {
+        "level": 6,
+        "meritTotal": 2150,
+        "rewards": [
+          {
+            "kind": "unlock-mode",
+            "mode": "kata"
+          },
+          {
+            "kind": "unlock-booster",
+            "pack": "stockroom-hustle-second-printing"
+          },
+          {
+            "kind": "booster-ticket",
+            "count": 1
+          },
+          {
+            "kind": "unlock-character",
+            "catalogId": "DDB-CHR-CORE-019",
+            "name": "Knuckleton the Brawler"
+          },
+          {
+            "kind": "foil-sheet",
+            "count": 1
+          }
+        ],
+        "quarters": {
+          "25": [
+            {
+              "kind": "foil-sheet",
+              "count": 1
+            }
+          ],
+          "50": [
+            {
+              "kind": "booster-ticket",
+              "count": 1
+            }
+          ],
+          "75": [
+            {
+              "kind": "title",
+              "id": "title:desk-warrior"
+            }
+          ]
+        }
+      },
+      {
+        "level": 7,
+        "meritTotal": 2900,
+        "rewards": [
+          {
+            "kind": "unlock-mode",
+            "mode": "forge"
+          },
+          {
+            "kind": "booster-ticket",
+            "count": 1
+          },
+          {
+            "kind": "forge-slot",
+            "slot": 1
+          },
+          {
+            "kind": "gold-star",
+            "count": 1
+          },
+          {
+            "kind": "foil-sheet",
+            "count": 1
+          },
+          {
+            "kind": "cosmetic",
+            "id": "mat-frame:orange-diploma"
+          }
+        ],
+        "quarters": {
+          "25": [
+            {
+              "kind": "foil-sheet",
+              "count": 1
+            }
+          ],
+          "50": [
+            {
+              "kind": "booster-ticket",
+              "count": 1
+            }
+          ],
+          "75": [
+            {
+              "kind": "title",
+              "id": "title:break-room-legend"
+            }
+          ]
+        }
+      },
+      {
+        "level": 8,
+        "meritTotal": 3700,
+        "rewards": [
+          {
+            "kind": "unlock-mode",
+            "mode": "job-board"
+          },
+          {
+            "kind": "unlock-booster",
+            "pack": "combo-theory-second-printing"
+          },
+          {
+            "kind": "booster-ticket",
+            "count": 1
+          },
+          {
+            "kind": "unlock-character",
+            "catalogId": "DDB-CHR-CORE-009",
+            "name": "Disco Dojo Dan"
+          },
+          {
+            "kind": "foil-sheet",
+            "count": 1
+          }
+        ],
+        "quarters": {
+          "25": [
+            {
+              "kind": "foil-sheet",
+              "count": 1
+            }
+          ],
+          "50": [
+            {
+              "kind": "booster-ticket",
+              "count": 1
+            }
+          ],
+          "75": [
+            {
+              "kind": "title",
+              "id": "title:copy-room-contender"
+            }
+          ]
+        }
+      },
+      {
+        "level": 9,
+        "meritTotal": 4850,
+        "rewards": [
+          {
+            "kind": "booster-ticket",
+            "count": 1
+          },
+          {
+            "kind": "unlock-character",
+            "catalogId": "DDB-CHR-CORE-002",
+            "name": "Baron von Backflip"
+          },
+          {
+            "kind": "foil-sheet",
+            "count": 1
+          }
+        ],
+        "quarters": {
+          "25": [
+            {
+              "kind": "foil-sheet",
+              "count": 1
+            }
+          ],
+          "50": [
+            {
+              "kind": "gold-star",
+              "count": 1
+            }
+          ],
+          "75": [
+            {
+              "kind": "cosmetic",
+              "id": "mat-frame:green-diploma"
+            }
+          ]
+        }
+      },
+      {
+        "level": 10,
+        "meritTotal": 6000,
+        "rewards": [
+          {
+            "kind": "unlock-mode",
+            "mode": "case-files"
+          },
+          {
+            "kind": "unlock-mode",
+            "mode": "boss-blitz"
+          },
+          {
+            "kind": "unlock-mode",
+            "mode": "friend-duels"
+          },
+          {
+            "kind": "unlock-booster",
+            "pack": "red-tape-riot-second-printing"
+          },
+          {
+            "kind": "booster-ticket",
+            "count": 2
+          },
+          {
+            "kind": "unlock-character",
+            "catalogId": "DDB-CHR-CORE-013",
+            "name": "Glitterpunch"
+          },
+          {
+            "kind": "unlock-boss",
+            "catalogId": "DDB-BPR-CORE-005",
+            "name": "Director Clipwell and the Three Staplers of Doom"
+          },
+          {
+            "kind": "foil-sheet",
+            "count": 2
+          },
+          {
+            "kind": "title",
+            "id": "title:certified-field-agent"
+          }
+        ],
+        "quarters": {
+          "25": [
+            {
+              "kind": "foil-sheet",
+              "count": 1
+            }
+          ],
+          "50": [
+            {
+              "kind": "booster-ticket",
+              "count": 1
+            }
+          ],
+          "75": [
+            {
+              "kind": "title",
+              "id": "title:expense-report-survivor"
+            }
+          ]
+        }
+      },
+      {
+        "level": 11,
+        "meritTotal": 7550,
+        "rewards": [
+          {
+            "kind": "booster-ticket",
+            "count": 1
+          },
+          {
+            "kind": "unlock-character",
+            "catalogId": "DDB-CHR-CORE-039",
+            "name": "Venue Val"
+          },
+          {
+            "kind": "foil-sheet",
+            "count": 1
+          },
+          {
+            "kind": "cosmetic",
+            "id": "board-token:fountain-pen"
+          }
+        ],
+        "quarters": {
+          "25": [
+            {
+              "kind": "foil-sheet",
+              "count": 1
+            }
+          ],
+          "50": [
+            {
+              "kind": "booster-ticket",
+              "count": 1
+            }
+          ],
+          "75": [
+            {
+              "kind": "cosmetic",
+              "id": "card-back:graph-paper"
+            }
+          ]
+        }
+      },
+      {
+        "level": 12,
+        "meritTotal": 9400,
+        "rewards": [
+          {
+            "kind": "booster-ticket",
+            "count": 1
+          },
+          {
+            "kind": "unlock-character",
+            "catalogId": "DDB-CHR-CORE-024",
+            "name": "Master Mimen"
+          },
+          {
+            "kind": "forge-slot",
+            "slot": 2
+          },
+          {
+            "kind": "gold-star",
+            "count": 1
+          },
+          {
+            "kind": "foil-sheet",
+            "count": 1
+          }
+        ],
+        "quarters": {
+          "25": [
+            {
+              "kind": "foil-sheet",
+              "count": 1
+            }
+          ],
+          "50": [
+            {
+              "kind": "booster-ticket",
+              "count": 1
+            }
+          ],
+          "75": [
+            {
+              "kind": "cosmetic",
+              "id": "mat-frame:purple-diploma"
+            }
+          ]
+        }
+      },
+      {
+        "level": 13,
+        "meritTotal": 11300,
+        "rewards": [
+          {
+            "kind": "booster-ticket",
+            "count": 1
+          },
+          {
+            "kind": "unlock-character",
+            "catalogId": "DDB-CHR-CORE-025",
+            "name": "Miss Direction"
+          },
+          {
+            "kind": "unlock-boss",
+            "catalogId": "DDB-BPR-CORE-004",
+            "name": "Chief Inspector Buffer, Keeper of the Wet Floor"
+          },
+          {
+            "kind": "foil-sheet",
+            "count": 1
+          }
+        ],
+        "quarters": {
+          "25": [
+            {
+              "kind": "foil-sheet",
+              "count": 1
+            }
+          ],
+          "50": [
+            {
+              "kind": "booster-ticket",
+              "count": 1
+            }
+          ],
+          "75": [
+            {
+              "kind": "title",
+              "id": "title:middle-management-material"
+            }
+          ]
+        }
+      },
+      {
+        "level": 14,
+        "meritTotal": 13300,
+        "rewards": [
+          {
+            "kind": "booster-ticket",
+            "count": 1
+          },
+          {
+            "kind": "unlock-character",
+            "catalogId": "DDB-CHR-CORE-015",
+            "name": "Honorable Trash Panda"
+          },
+          {
+            "kind": "foil-sheet",
+            "count": 1
+          }
+        ],
+        "quarters": {
+          "25": [
+            {
+              "kind": "foil-sheet",
+              "count": 1
+            }
+          ],
+          "50": [
+            {
+              "kind": "gold-star",
+              "count": 1
+            }
+          ],
+          "75": [
+            {
+              "kind": "title",
+              "id": "title:stapler-sensei"
+            }
+          ]
+        }
+      },
+      {
+        "level": 15,
+        "meritTotal": 15600,
+        "rewards": [
+          {
+            "kind": "unlock-mode",
+            "mode": "quarterly-review"
+          },
+          {
+            "kind": "booster-ticket",
+            "count": 2
+          },
+          {
+            "kind": "foil-sheet",
+            "count": 2
+          },
+          {
+            "kind": "cosmetic",
+            "id": "card-back:level-15"
+          }
+        ],
+        "quarters": {
+          "25": [
+            {
+              "kind": "foil-sheet",
+              "count": 1
+            }
+          ],
+          "50": [
+            {
+              "kind": "booster-ticket",
+              "count": 1
+            }
+          ],
+          "75": [
+            {
+              "kind": "cosmetic",
+              "id": "mat-frame:blue-diploma"
+            }
+          ]
+        }
+      },
+      {
+        "level": 16,
+        "meritTotal": 18400,
+        "rewards": [
+          {
+            "kind": "booster-ticket",
+            "count": 1
+          },
+          {
+            "kind": "unlock-character",
+            "catalogId": "DDB-CHR-CORE-032",
+            "name": "Sir Kixalot"
+          },
+          {
+            "kind": "unlock-boss",
+            "catalogId": "DDB-BPR-CORE-003",
+            "name": "Chairman Foldwell, Supreme Director of Seating"
+          },
+          {
+            "kind": "foil-sheet",
+            "count": 1
+          }
+        ],
+        "quarters": {
+          "25": [
+            {
+              "kind": "foil-sheet",
+              "count": 1
+            }
+          ],
+          "50": [
+            {
+              "kind": "booster-ticket",
+              "count": 1
+            }
+          ],
+          "75": [
+            {
+              "kind": "title",
+              "id": "title:red-pen-ronin"
+            }
+          ]
+        }
+      },
+      {
+        "level": 17,
+        "meritTotal": 21200,
+        "rewards": [
+          {
+            "kind": "booster-ticket",
+            "count": 1
+          },
+          {
+            "kind": "unlock-character",
+            "catalogId": "DDB-CHR-CORE-011",
+            "name": "El Pollo Rojo"
+          },
+          {
+            "kind": "forge-slot",
+            "slot": 3
+          },
+          {
+            "kind": "gold-star",
+            "count": 1
+          },
+          {
+            "kind": "foil-sheet",
+            "count": 1
+          },
+          {
+            "kind": "cosmetic",
+            "id": "board-token:hole-punch"
+          }
+        ],
+        "quarters": {
+          "25": [
+            {
+              "kind": "foil-sheet",
+              "count": 1
+            }
+          ],
+          "50": [
+            {
+              "kind": "booster-ticket",
+              "count": 1
+            }
+          ],
+          "75": [
+            {
+              "kind": "cosmetic",
+              "id": "card-back:legal-pad"
+            }
+          ]
+        }
+      },
+      {
+        "level": 18,
+        "meritTotal": 24200,
+        "rewards": [
+          {
+            "kind": "booster-ticket",
+            "count": 1
+          },
+          {
+            "kind": "unlock-character",
+            "catalogId": "DDB-CHR-CORE-029",
+            "name": "Ronin Reroll"
+          },
+          {
+            "kind": "foil-sheet",
+            "count": 1
+          }
+        ],
+        "quarters": {
+          "25": [
+            {
+              "kind": "foil-sheet",
+              "count": 1
+            }
+          ],
+          "50": [
+            {
+              "kind": "booster-ticket",
+              "count": 1
+            }
+          ],
+          "75": [
+            {
+              "kind": "title",
+              "id": "title:water-cooler-champion"
+            }
+          ]
+        }
+      },
+      {
+        "level": 19,
+        "meritTotal": 27400,
+        "rewards": [
+          {
+            "kind": "booster-ticket",
+            "count": 1
+          },
+          {
+            "kind": "unlock-character",
+            "catalogId": "DDB-CHR-CORE-021",
+            "name": "Librarian Lin"
+          },
+          {
+            "kind": "unlock-boss",
+            "catalogId": "DDB-BPR-CORE-007",
+            "name": "Madam Misdemeanor, Leaseholder of the Unlicensed Trolley"
+          },
+          {
+            "kind": "foil-sheet",
+            "count": 1
+          }
+        ],
+        "quarters": {
+          "25": [
+            {
+              "kind": "foil-sheet",
+              "count": 1
+            }
+          ],
+          "50": [
+            {
+              "kind": "gold-star",
+              "count": 1
+            }
+          ],
+          "75": [
+            {
+              "kind": "cosmetic",
+              "id": "mat-frame:red-diploma"
+            }
+          ]
+        }
+      },
+      {
+        "level": 20,
+        "meritTotal": 30600,
+        "rewards": [
+          {
+            "kind": "booster-ticket",
+            "count": 2
+          },
+          {
+            "kind": "unlock-character",
+            "catalogId": "DDB-CHR-CORE-004",
+            "name": "Boo-Fu"
+          },
+          {
+            "kind": "foil-sheet",
+            "count": 2
+          },
+          {
+            "kind": "cosmetic",
+            "id": "card-back:level-20"
+          }
+        ],
+        "quarters": {
+          "25": [
+            {
+              "kind": "foil-sheet",
+              "count": 1
+            }
+          ],
+          "50": [
+            {
+              "kind": "booster-ticket",
+              "count": 1
+            }
+          ],
+          "75": [
+            {
+              "kind": "title",
+              "id": "title:quarterly-overachiever"
+            }
+          ]
+        }
+      },
+      {
+        "level": 21,
+        "meritTotal": 34700,
+        "rewards": [
+          {
+            "kind": "booster-ticket",
+            "count": 1
+          },
+          {
+            "kind": "unlock-character",
+            "catalogId": "DDB-CHR-CORE-003",
+            "name": "Blurred Monk"
+          },
+          {
+            "kind": "foil-sheet",
+            "count": 1
+          }
+        ],
+        "quarters": {
+          "25": [
+            {
+              "kind": "foil-sheet",
+              "count": 1
+            }
+          ],
+          "50": [
+            {
+              "kind": "booster-ticket",
+              "count": 1
+            }
+          ],
+          "75": [
+            {
+              "kind": "title",
+              "id": "title:senior-associate-of-pain"
+            }
+          ]
+        }
+      },
+      {
+        "level": 22,
+        "meritTotal": 38900,
+        "rewards": [
+          {
+            "kind": "booster-ticket",
+            "count": 1
+          },
+          {
+            "kind": "unlock-character",
+            "catalogId": "DDB-CHR-CORE-016",
+            "name": "Ink Fist"
+          },
+          {
+            "kind": "forge-slot",
+            "slot": 4
+          },
+          {
+            "kind": "gold-star",
+            "count": 1
+          },
+          {
+            "kind": "foil-sheet",
+            "count": 1
+          }
+        ],
+        "quarters": {
+          "25": [
+            {
+              "kind": "foil-sheet",
+              "count": 1
+            }
+          ],
+          "50": [
+            {
+              "kind": "booster-ticket",
+              "count": 1
+            }
+          ],
+          "75": [
+            {
+              "kind": "title",
+              "id": "title:notarised-menace"
+            }
+          ]
+        }
+      },
+      {
+        "level": 23,
+        "meritTotal": 43200,
+        "rewards": [
+          {
+            "kind": "booster-ticket",
+            "count": 1
+          },
+          {
+            "kind": "unlock-character",
+            "catalogId": "DDB-CHR-CORE-022",
+            "name": "Margo Two-Forms"
+          },
+          {
+            "kind": "foil-sheet",
+            "count": 1
+          }
+        ],
+        "quarters": {
+          "25": [
+            {
+              "kind": "foil-sheet",
+              "count": 1
+            }
+          ],
+          "50": [
+            {
+              "kind": "booster-ticket",
+              "count": 1
+            }
+          ],
+          "75": [
+            {
+              "kind": "cosmetic",
+              "id": "mat-frame:brown-diploma"
+            }
+          ]
+        }
+      },
+      {
+        "level": 24,
+        "meritTotal": 47900,
+        "rewards": [
+          {
+            "kind": "booster-ticket",
+            "count": 1
+          },
+          {
+            "kind": "unlock-character",
+            "catalogId": "DDB-CHR-CORE-010",
+            "name": "Doodle Bopper"
+          },
+          {
+            "kind": "unlock-boss",
+            "catalogId": "DDB-BPR-CORE-001",
+            "name": "Archive of Practical Fighting Wisdom, Now Upright"
+          },
+          {
+            "kind": "foil-sheet",
+            "count": 1
+          },
+          {
+            "kind": "cosmetic",
+            "id": "board-token:gilt-crane"
+          }
+        ],
+        "quarters": {
+          "25": [
+            {
+              "kind": "foil-sheet",
+              "count": 1
+            }
+          ],
+          "50": [
+            {
+              "kind": "gold-star",
+              "count": 1
+            }
+          ],
+          "75": [
+            {
+              "kind": "title",
+              "id": "title:keeper-of-the-good-stapler"
+            }
+          ]
+        }
+      },
+      {
+        "level": 25,
+        "meritTotal": 52800,
+        "rewards": [
+          {
+            "kind": "booster-ticket",
+            "count": 2
+          },
+          {
+            "kind": "foil-sheet",
+            "count": 2
+          },
+          {
+            "kind": "cosmetic",
+            "id": "card-back:level-25"
+          }
+        ],
+        "quarters": {
+          "25": [
+            {
+              "kind": "foil-sheet",
+              "count": 1
+            }
+          ],
+          "50": [
+            {
+              "kind": "booster-ticket",
+              "count": 1
+            }
+          ],
+          "75": [
+            {
+              "kind": "title",
+              "id": "title:regional-hero"
+            }
+          ]
+        }
+      },
+      {
+        "level": 26,
+        "meritTotal": 57700,
+        "rewards": [
+          {
+            "kind": "booster-ticket",
+            "count": 1
+          },
+          {
+            "kind": "unlock-character",
+            "catalogId": "DDB-CHR-CORE-008",
+            "name": "Custodian Kwon"
+          },
+          {
+            "kind": "foil-sheet",
+            "count": 1
+          }
+        ],
+        "quarters": {
+          "25": [
+            {
+              "kind": "foil-sheet",
+              "count": 1
+            }
+          ],
+          "50": [
+            {
+              "kind": "booster-ticket",
+              "count": 1
+            }
+          ],
+          "75": [
+            {
+              "kind": "title",
+              "id": "title:department-legend"
+            }
+          ]
+        }
+      },
+      {
+        "level": 27,
+        "meritTotal": 63000,
+        "rewards": [
+          {
+            "kind": "booster-ticket",
+            "count": 1
+          },
+          {
+            "kind": "unlock-character",
+            "catalogId": "DDB-CHR-CORE-020",
+            "name": "Late Bell Lee"
+          },
+          {
+            "kind": "forge-slot",
+            "slot": 5
+          },
+          {
+            "kind": "gold-star",
+            "count": 1
+          },
+          {
+            "kind": "foil-sheet",
+            "count": 1
+          }
+        ],
+        "quarters": {
+          "25": [
+            {
+              "kind": "foil-sheet",
+              "count": 1
+            }
+          ],
+          "50": [
+            {
+              "kind": "booster-ticket",
+              "count": 1
+            }
+          ],
+          "75": [
+            {
+              "kind": "cosmetic",
+              "id": "card-back:gilt-ledger"
+            }
+          ]
+        }
+      },
+      {
+        "level": 28,
+        "meritTotal": 68400,
+        "rewards": [
+          {
+            "kind": "booster-ticket",
+            "count": 1
+          },
+          {
+            "kind": "unlock-character",
+            "catalogId": "DDB-CHR-CORE-017",
+            "name": "Janitor Joe"
+          },
+          {
+            "kind": "foil-sheet",
+            "count": 1
+          }
+        ],
+        "quarters": {
+          "25": [
+            {
+              "kind": "foil-sheet",
+              "count": 1
+            }
+          ],
+          "50": [
+            {
+              "kind": "booster-ticket",
+              "count": 1
+            }
+          ],
+          "75": [
+            {
+              "kind": "title",
+              "id": "title:chairman-of-the-bored"
+            }
+          ]
+        }
+      },
+      {
+        "level": 29,
+        "meritTotal": 74300,
+        "rewards": [
+          {
+            "kind": "booster-ticket",
+            "count": 1
+          },
+          {
+            "kind": "unlock-character",
+            "catalogId": "DDB-CHR-CORE-030",
+            "name": "Sensei Ducktape"
+          },
+          {
+            "kind": "foil-sheet",
+            "count": 1
+          }
+        ],
+        "quarters": {
+          "25": [
+            {
+              "kind": "foil-sheet",
+              "count": 1
+            }
+          ],
+          "50": [
+            {
+              "kind": "booster-ticket",
+              "count": 2
+            }
+          ],
+          "75": [
+            {
+              "kind": "title",
+              "id": "title:one-signature-from-black"
+            }
+          ]
+        }
+      },
+      {
+        "level": 30,
+        "meritTotal": 80400,
+        "rewards": [
+          {
+            "kind": "booster-ticket",
+            "count": 3
+          },
+          {
+            "kind": "unlock-character",
+            "catalogId": "DDB-CHR-CORE-042",
+            "name": "The Crash Test Dummy, Examiner",
+            "comingSoon": true
+          },
+          {
+            "kind": "unlock-character",
+            "catalogId": "DDB-CHR-CORE-043",
+            "name": "Alice, Examiner",
+            "comingSoon": true
+          },
+          {
+            "kind": "unlock-character",
+            "catalogId": "DDB-CHR-CORE-044",
+            "name": "Bob, Examiner",
+            "comingSoon": true
+          },
+          {
+            "kind": "unlock-character",
+            "catalogId": "DDB-CHR-CORE-045",
+            "name": "Formless, Examiner",
+            "comingSoon": true
+          },
+          {
+            "kind": "gold-star",
+            "count": 2
+          },
+          {
+            "kind": "foil-sheet",
+            "count": 3
+          },
+          {
+            "kind": "cosmetic",
+            "id": "mat-frame:black-diploma"
+          },
+          {
+            "kind": "title",
+            "id": "title:licensed-black-diploma"
+          }
+        ]
+      }
+    ],
+    "afterFinalLevel": {
+      "meritPerReward": 6500,
+      "rewards": [
+        {
+          "kind": "booster-ticket",
+          "count": 1
+        },
+        {
+          "kind": "foil-sheet",
+          "count": 1
+        }
+      ]
+    },
+    "previousRevisions": [
+      {
+        "revision": 2,
+        "note": "Dec 11 track (decision 257), fitted without time away. Revision 3 (Dec 12, decision 268) is fitted with time away on and with watched Auto counting less toward the level by speed; the same rewards at every level, so a career moves at the same level and share of the way to the next, and Merit the new totals do not need is kept as Merit only.",
+        "meritTotals": [0, 175, 525, 1000, 1550, 2300, 3050, 3950, 5200, 6450, 8050, 10000, 12000, 14100, 16400, 19300, 22200, 25300, 28700, 32100, 36500, 40900, 45400, 50300, 55500, 60700, 66200, 71800, 77700, 84000],
+        "afterFinalMeritPerReward": 6500
+      },
+      {
+        "revision": 1,
+        "note": "The Clearance Level track before Dec 11, 2026: kept so a career saved under it moves to the new curve at the same level and the same share of the way to the next, and keeps every fighter and Boss it had unlocked.",
+        "meritTotals": [
+          0,
+          150,
+          325,
+          525,
+          750,
+          1000,
+          1275,
+          1575,
+          1900,
+          2250,
+          2625,
+          3025,
+          3450,
+          3900,
+          4375,
+          4875,
+          5400,
+          5950,
+          6525,
+          7125,
+          7750,
+          8400,
+          9075,
+          9775,
+          10500,
+          11250,
+          12025,
+          12825,
+          13650,
+          14500
+        ],
+        "afterFinalMeritPerReward": 2000,
+        "startingCharacters": [
+          "DDB-CHR-CORE-018",
+          "DDB-CHR-CORE-019",
+          "DDB-CHR-CORE-014",
+          "DDB-CHR-CORE-028",
+          "DDB-CHR-CORE-001",
+          "DDB-CHR-CORE-031",
+          "DDB-CHR-CORE-007",
+          "DDB-CHR-CORE-015",
+          "DDB-CHR-CORE-027",
+          "DDB-CHR-CORE-009",
+          "DDB-CHR-CORE-006",
+          "DDB-CHR-CORE-032"
+        ],
+        "characterLevels": {
+          "DDB-CHR-CORE-011": 2,
+          "DDB-CHR-CORE-013": 3,
+          "DDB-CHR-CORE-022": 4,
+          "DDB-CHR-CORE-012": 5,
+          "DDB-CHR-CORE-020": 6,
+          "DDB-CHR-CORE-029": 7,
+          "DDB-CHR-CORE-002": 8,
+          "DDB-CHR-CORE-008": 9,
+          "DDB-CHR-CORE-016": 10,
+          "DDB-CHR-CORE-010": 11,
+          "DDB-CHR-CORE-030": 12,
+          "DDB-CHR-CORE-004": 13,
+          "DDB-CHR-CORE-033": 14,
+          "DDB-CHR-CORE-025": 15,
+          "DDB-CHR-CORE-021": 16,
+          "DDB-CHR-CORE-003": 17,
+          "DDB-CHR-CORE-039": 18,
+          "DDB-CHR-CORE-017": 19,
+          "DDB-CHR-CORE-037": 20,
+          "DDB-CHR-CORE-005": 21,
+          "DDB-CHR-CORE-024": 22
+        },
+        "bossLevels": {
+          "DDB-BPR-CORE-005": 3,
+          "DDB-BPR-CORE-004": 6,
+          "DDB-BPR-CORE-003": 9,
+          "DDB-BPR-CORE-007": 13,
+          "DDB-BPR-CORE-001": 17
+        },
+        "backPay": [
+          "foil-sheet"
+        ],
+        "foilOrderConversion": {
+          "stampedFrom": "filed",
+          "cardsPerSheet": 3
+        }
+      }
+    ]
+  },
+  "packs": [
+    {
+      "id": "orientation",
+      "kind": "starter",
+      "grant": "every-profile",
+      "name": "Orientation Kit",
+      "tagline": "Issued on day one. Signed in triplicate.",
+      "description": "The readable core of every family: plain Attacks in all three zones, honest Defenses, starter Katas, Consumables, Weapons, Armor, Combos that work with these cards alone, and ten Locations.",
+      "themeBuildPaths": [],
+      "cards": [
+        {
+          "catalogId": "SP:DDB-ATK-CORE-008",
+          "name": "Budget-Cut Backfist"
+        },
+        {
+          "catalogId": "SP:DDB-ATK-CORE-017",
+          "name": "Cable-Management Sweep"
+        },
+        {
+          "catalogId": "SP:DDB-ATK-CORE-019",
+          "name": "Upward Mobility Dropkick"
+        },
+        {
+          "catalogId": "SP:DDB-ATK-CORE-023",
+          "name": "Ceiling-Tile Knee"
+        },
+        {
+          "catalogId": "SP:DDB-ATK-CORE-025",
+          "name": "First Draft Jab"
+        },
+        {
+          "catalogId": "SP:DDB-ATK-CORE-032",
+          "name": "In-Tray Crescent"
+        },
+        {
+          "catalogId": "SP:DDB-ATK-CORE-036",
+          "name": "Loading-Dock Lunge"
+        },
+        {
+          "catalogId": "SP:DDB-ATK-CORE-038",
+          "name": "Out-Tray Crescent"
+        },
+        {
+          "catalogId": "SP:DDB-ATK-CORE-041",
+          "name": "Severance Palm"
+        },
+        {
+          "catalogId": "SP:DDB-ATK-CORE-042",
+          "name": "Pop-Up Roundhouse"
+        },
+        {
+          "catalogId": "SP:DDB-ATK-CORE-047",
+          "name": "Receipt-Roll Jab"
+        },
+        {
+          "catalogId": "SP:DDB-ATK-CORE-050",
+          "name": "Circular Memo Kick"
+        },
+        {
+          "catalogId": "SP:DDB-ATK-CORE-053",
+          "name": "Rubber-Band Snap Kick"
+        },
+        {
+          "catalogId": "SP:DDB-ATK-CORE-060",
+          "name": "Do-Not-Disturb Teep"
+        },
+        {
+          "catalogId": "SP:DDB-ATK-CORE-066",
+          "name": "Three-Copy Round Kick"
+        },
+        {
+          "catalogId": "SP:DDB-ATK-CORE-068",
+          "name": "Turnstile Side Kick"
+        },
+        {
+          "catalogId": "SP:DDB-CMB-CORE-010",
+          "name": "Catch and Release Program"
+        },
+        {
+          "catalogId": "SP:DDB-CMB-CORE-011",
+          "name": "Catch These Hands"
+        },
+        {
+          "catalogId": "SP:DDB-CMB-CORE-015",
+          "name": "Empty Hands, Full Problems"
+        },
+        {
+          "catalogId": "SP:DDB-CMB-CORE-017",
+          "name": "Guarded Optimism"
+        },
+        {
+          "catalogId": "SP:DDB-CMB-CORE-021",
+          "name": "I Meant To Do That"
+        },
+        {
+          "catalogId": "SP:DDB-CMB-CORE-023",
+          "name": "Inner Peace Was a Mistake"
+        },
+        {
+          "catalogId": "SP:DDB-CMB-CORE-031",
+          "name": "Panic Into Purpose"
+        },
+        {
+          "catalogId": "SP:DDB-CMB-CORE-032",
+          "name": "Paperwork and Pain"
+        },
+        {
+          "catalogId": "SP:DDB-CMB-CORE-039",
+          "name": "Return Receipt"
+        },
+        {
+          "catalogId": "SP:DDB-CMB-CORE-040",
+          "name": "Rope-a-Dope-a-Dojo"
+        },
+        {
+          "catalogId": "SP:DDB-CON-CORE-003",
+          "name": "Bandages"
+        },
+        {
+          "catalogId": "SP:DDB-CON-CORE-005",
+          "name": "Bubble Wrap"
+        },
+        {
+          "catalogId": "SP:DDB-CON-CORE-013",
+          "name": "Electrolyte Popsicle"
+        },
+        {
+          "catalogId": "SP:DDB-CON-CORE-018",
+          "name": "Leaking Energy Gel"
+        },
+        {
+          "catalogId": "SP:DDB-CON-CORE-023",
+          "name": "Fresh Fruit"
+        },
+        {
+          "catalogId": "SP:DDB-CON-CORE-025",
+          "name": "Green Tea"
+        },
+        {
+          "catalogId": "SP:DDB-CON-CORE-026",
+          "name": "Herbal Carbon Tea"
+        },
+        {
+          "catalogId": "SP:DDB-CON-CORE-044",
+          "name": "Pocket Thermos of Resolve"
+        },
+        {
+          "catalogId": "SP:DDB-CON-CORE-052",
+          "name": "Sizzling Spinach"
+        },
+        {
+          "catalogId": "SP:DDB-CON-CORE-055",
+          "name": "Paper-Seam Sweatband"
+        },
+        {
+          "catalogId": "SP:DDB-CON-CORE-057",
+          "name": "Vitamins"
+        },
+        {
+          "catalogId": "SP:DDB-CON-CORE-060",
+          "name": "Water Bottle"
+        },
+        {
+          "catalogId": "SP:DDB-DEF-CORE-001",
+          "name": "Triplicate Parry"
+        },
+        {
+          "catalogId": "SP:DDB-DEF-CORE-005",
+          "name": "Carbon-Wing Bong Sao"
+        },
+        {
+          "catalogId": "SP:DDB-DEF-CORE-006",
+          "name": "Last-Bus Sidestep"
+        },
+        {
+          "catalogId": "SP:DDB-DEF-CORE-015",
+          "name": "Pivot-Table Evade"
+        },
+        {
+          "catalogId": "SP:DDB-DEF-CORE-020",
+          "name": "Shrimp Under the Desk"
+        },
+        {
+          "catalogId": "SP:DDB-DEF-CORE-024",
+          "name": "Knee-High Privacy Screen"
+        },
+        {
+          "catalogId": "SP:DDB-DEF-CORE-026",
+          "name": "Long-Reach Desk Guard"
+        },
+        {
+          "catalogId": "SP:DDB-DEF-CORE-032",
+          "name": "Rubber-Stamp Parry"
+        },
+        {
+          "catalogId": "SP:DDB-DEF-CORE-039",
+          "name": "In-Tray Shell Guard"
+        },
+        {
+          "catalogId": "SP:DDB-DEF-CORE-041",
+          "name": "Liability Shoulder Roll"
+        },
+        {
+          "catalogId": "SP:DDB-DEF-CORE-042",
+          "name": "Out-of-Office Slip"
+        },
+        {
+          "catalogId": "SP:DDB-DEQ-CORE-008",
+          "name": "Chest Protector"
+        },
+        {
+          "catalogId": "SP:DDB-DEQ-CORE-016",
+          "name": "Forearm Guards"
+        },
+        {
+          "catalogId": "SP:DDB-DEQ-CORE-017",
+          "name": "Groin Guard"
+        },
+        {
+          "catalogId": "SP:DDB-DEQ-CORE-023",
+          "name": "Knee Pads"
+        },
+        {
+          "catalogId": "SP:DDB-DEQ-CORE-031",
+          "name": "Padded Gi"
+        },
+        {
+          "catalogId": "SP:DDB-DEQ-CORE-033",
+          "name": "Phone Book Chest Guard"
+        },
+        {
+          "catalogId": "SP:DDB-DEQ-CORE-036",
+          "name": "Rush-Hour Shin Guards"
+        },
+        {
+          "catalogId": "SP:DDB-DEQ-CORE-038",
+          "name": "Shin Guards"
+        },
+        {
+          "catalogId": "SP:DDB-DEQ-CORE-039",
+          "name": "Sparring Headgear"
+        },
+        {
+          "catalogId": "SP:DDB-GEA-CORE-001",
+          "name": "Carbon Copy Clip"
+        },
+        {
+          "catalogId": "SP:DDB-GEA-CORE-005",
+          "name": "Clip-On Tempo Meter"
+        },
+        {
+          "catalogId": "SP:DDB-GEA-CORE-016",
+          "name": "Pocket Abacus of Pain"
+        },
+        {
+          "catalogId": "SP:DDB-GEA-CORE-021",
+          "name": "Scene-Change Clapperboard"
+        },
+        {
+          "catalogId": "SP:DDB-GEA-CORE-023",
+          "name": "Tiny Lockbox of Momentum"
+        },
+        {
+          "catalogId": "SP:DDB-KAT-CORE-007",
+          "name": "Bellows in the Breakroom"
+        },
+        {
+          "catalogId": "SP:DDB-KAT-CORE-009",
+          "name": "Night-Shift Listening Form"
+        },
+        {
+          "catalogId": "SP:DDB-KAT-CORE-015",
+          "name": "Upwardly Mobile Swallow"
+        },
+        {
+          "catalogId": "SP:DDB-KAT-CORE-019",
+          "name": "Mandatory Training Video"
+        },
+        {
+          "catalogId": "SP:DDB-KAT-CORE-040",
+          "name": "Persistent Knocking Stance"
+        },
+        {
+          "catalogId": "SP:DDB-KAT-CORE-044",
+          "name": "Pinan: Advance Deposit"
+        },
+        {
+          "catalogId": "SP:DDB-KAT-CORE-045",
+          "name": "Pocket-Change Breathing"
+        },
+        {
+          "catalogId": "SP:DDB-KAT-CORE-050",
+          "name": "Sanchin: Lock the Desk"
+        },
+        {
+          "catalogId": "SP:DDB-KAT-CORE-052",
+          "name": "Second-Cup Centering"
+        },
+        {
+          "catalogId": "SP:DDB-KAT-CORE-053",
+          "name": "Seipai: Browse the Syllabus"
+        },
+        {
+          "catalogId": "SP:DDB-KAT-CORE-055",
+          "name": "Shadowboxing the Backlog"
+        },
+        {
+          "catalogId": "SP:DDB-KAT-CORE-057",
+          "name": "Tekki: Low Drawer Rhythm"
+        },
+        {
+          "catalogId": "SP:DDB-LOC-CORE-007",
+          "name": "Pneumatic Records Transfer Room"
+        },
+        {
+          "catalogId": "SP:DDB-LOC-CORE-009",
+          "name": "Concrete Stairwell Between Departments"
+        },
+        {
+          "catalogId": "SP:DDB-LOC-CORE-015",
+          "name": "Elevator of Poor Decisions"
+        },
+        {
+          "catalogId": "SP:DDB-LOC-CORE-027",
+          "name": "Canteen Tray-Return Conveyor"
+        },
+        {
+          "catalogId": "SP:DDB-LOC-CORE-029",
+          "name": "Bamboo-Partition Design Studio"
+        },
+        {
+          "catalogId": "SP:DDB-LOC-CORE-037",
+          "name": "Visitor Parking Validation Booth"
+        },
+        {
+          "catalogId": "SP:DDB-LOC-CORE-040",
+          "name": "Rain-Slick Service Corridor"
+        },
+        {
+          "catalogId": "SP:DDB-LOC-CORE-041",
+          "name": "Mail-Canal Sorting Dock"
+        },
+        {
+          "catalogId": "SP:DDB-LOC-CORE-051",
+          "name": "Vending-Machine Meditation Nook"
+        },
+        {
+          "catalogId": "SP:DDB-LOC-CORE-052",
+          "name": "Bulk Records Pallet Bay"
+        },
+        {
+          "catalogId": "SP:DDB-RIT-CORE-001",
+          "name": "Caution: Wet Floor"
+        },
+        {
+          "catalogId": "SP:DDB-RIT-CORE-002",
+          "name": "Disposable Elbow Pad"
+        },
+        {
+          "catalogId": "SP:DDB-RIT-CORE-003",
+          "name": "Dojo Folding Mat"
+        },
+        {
+          "catalogId": "SP:DDB-WPN-CORE-001",
+          "name": "Desktop Guillotine"
+        },
+        {
+          "catalogId": "SP:DDB-WPN-CORE-004",
+          "name": "Proofreader's Ruler"
+        },
+        {
+          "catalogId": "SP:DDB-WPN-CORE-009",
+          "name": "Queue-Belt Chain"
+        },
+        {
+          "catalogId": "SP:DDB-WPN-CORE-010",
+          "name": "Rubber Mallet of Calibration"
+        },
+        {
+          "catalogId": "SP:DDB-WPN-CORE-011",
+          "name": "Collapsible Queue Pole"
+        },
+        {
+          "catalogId": "SP:DDB-WPN-CORE-014",
+          "name": "Dojo Mop"
+        },
+        {
+          "catalogId": "SP:DDB-WPN-CORE-025",
+          "name": "Frozen Burrito"
+        },
+        {
+          "catalogId": "SP:DDB-WPN-CORE-034",
+          "name": "Staple-Lifter Sickle"
+        },
+        {
+          "catalogId": "SP:DDB-WPN-CORE-047",
+          "name": "Pocket Mechanical Pencil"
+        },
+        {
+          "catalogId": "SP:DDB-WPN-CORE-052",
+          "name": "Charging-Cable Rope Dart"
+        },
+        {
+          "catalogId": "SP:DDB-WPN-CORE-063",
+          "name": "Traffic Cone"
+        },
+        {
+          "catalogId": "SP:DDB-WPN-CORE-064",
+          "name": "Retractable Lanyard Whip"
+        }
+      ]
+    }
+  ]
+}

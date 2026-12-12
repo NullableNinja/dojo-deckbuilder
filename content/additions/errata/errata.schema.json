@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Card errata (content/additions/errata/<catalog-id-lowercase>.json)",
+  "type": "object",
+  "required": ["catalogId", "reason", "set"],
+  "additionalProperties": false,
+  "properties": {
+    "$comment": { "type": "string" },
+    "catalogId": { "type": "string", "pattern": "^DDB-[A-Z]{3}-[A-Z]{3,4}-[0-9]{3}$", "description": "the existing card's catalog ID, exactly" },
+    "reason": { "type": "string", "minLength": 1, "description": "why the card changes, one or two sentences (the request and decision it answers)" },
+    "set": {
+      "type": "object", "minProperties": 1, "additionalProperties": false,
+      "description": "only the fields that change, with their new values; every other field stays as printed",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 48 },
+        "cost": { "type": "integer", "minimum": 0, "maximum": 12 }, "focus": { "type": "integer", "minimum": 0, "maximum": 5 },
+        "power": { "type": "integer", "minimum": 0, "maximum": 9 }, "guard": { "type": "integer", "minimum": 0, "maximum": 9 },
+        "zone": { "type": ["string", "null"] }, "timing": { "type": "string" }, "tags": { "type": "array", "items": { "type": "string" } },
+        "triggerLabel": { "type": "string" }, "limitLabel": { "type": "string" },
+        "rules": { "type": "string", "minLength": 1, "maxLength": 400 }, "flavor": { "type": "string", "maxLength": 200 },
+        "reminder": { "type": ["string", "null"] }, "decision": { "type": "string" }, "weakness": { "type": "string" }, "ruling": { "type": "string" }, "example": { "type": "string" },
+        "rail": { "type": "array" },
+        "effectProgram": { "type": "array", "minItems": 1, "items": { "type": "object", "required": ["trigger", "action"] } },
+        "stats": { "type": "object", "additionalProperties": false, "description": "fighters only", "properties": { "HP": { "type": "integer", "minimum": 15, "maximum": 35 }, "ATK": { "type": "integer", "minimum": 1, "maximum": 5 }, "DEF": { "type": "integer", "minimum": 1, "maximum": 5 }, "Speed": { "type": "integer", "minimum": 1, "maximum": 5 } } },
+        "rulesText": { "type": "string", "minLength": 1, "maxLength": 400, "description": "fighters only" },
+        "flavorText": { "type": "string", "maxLength": 200, "description": "fighters only" }
+      }
+    }
+  }
+}

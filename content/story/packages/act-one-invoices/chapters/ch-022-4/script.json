@@ -1,0 +1,148 @@
+{
+  "scenes": {
+    "ch-022-4.open": {
+      "backdrop": "pneumatic-records-transfer-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-022",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-027",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Margo walks out wearing both mismatched shoes. The clerk asks which one is official. Margo keeps walking.",
+          "delivery": "narrator_caption"
+        }
+      ]
+    },
+    "ch-022-4.mid": {
+      "backdrop": "pneumatic-records-transfer-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-022",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-027",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Unified application approved. The uniform stays exactly like this.",
+          "speaker": "DDB-CHR-CORE-022"
+        }
+      ]
+    },
+    "ch-022-4.pre-boss": {
+      "backdrop": "pneumatic-records-transfer-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-022",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-027",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entry. Late. One sheet, two seals. I have drawn Ms. Margo's fold in the back of my own book, step by step, in case anyone ever needs it.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "Noted.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "One sheet, two seals. It would make a very good renewal application, you know. If anyone filed one.",
+          "speaker": "DDB-CHR-CORE-022"
+        }
+      ]
+    },
+    "ch-022-4.vs": {
+      "backdrop": "pneumatic-records-transfer-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-022",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-027",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Pens courtesy of Ms. Margo: two identical pens, in case one form felt left out. I used both. Same handwriting. Quiet night.",
+          "delivery": "night_book"
+        }
+      ]
+    },
+    "ch-022-4.won": {
+      "backdrop": "pneumatic-records-transfer-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-022",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-027",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "An official offers a third form for the unified application. Margo turns it over and uses the blank side as a grocery list.",
+          "delivery": "narrator_caption"
+        }
+      ]
+    },
+    "ch-022-4.lost": {
+      "backdrop": "pneumatic-records-transfer-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-022",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-027",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Draft: Entry. Not tonight. The file stays open on the desk.",
+          "delivery": "night_book"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,265 @@
+{
+  "scenes": {
+    "ch-024-1.open": {
+      "backdrop": "projection-training-suite",
+      "legacyIds": [
+        "024-chapter-1:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-024",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-028",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entry. Monday. The Board has ruled that nobody can be made to testify.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "This morning a copy of Master Mimen's old performance contract arrived at my desk anyway. It says he agreed. It has a new clause.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b3",
+          "kind": "caption",
+          "text": "Clause 4(b): 'The performer agrees to give one spoken interview to the hearing's contracted host.",
+          "delivery": "narrator_caption"
+        },
+        {
+          "id": "b4",
+          "kind": "caption",
+          "text": "Should he decline, he agrees that the host may answer on his behalf. Billable.'",
+          "delivery": "narrator_caption"
+        },
+        {
+          "id": "b5",
+          "kind": "line",
+          "text": "(reads the interview clause, mimes throwing a microphone into a volcano)",
+          "speaker": "DDB-CHR-CORE-024"
+        },
+        {
+          "id": "b6",
+          "kind": "action",
+          "text": "Then he unfolds an imaginary newspaper, reads the headline, and slowly, carefully, cancels his subscription."
+        },
+        {
+          "id": "b7",
+          "kind": "line",
+          "text": "(holds up a card: I ANSWER FOR MYSELF. I ALWAYS HAVE.)",
+          "speaker": "DDB-CHR-CORE-024"
+        },
+        {
+          "id": "b8",
+          "kind": "caption",
+          "text": "Two p. m. The interview stage, again. Mr. Pete is booked to conduct Clause 4(b). Two stools, one microphone.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b9",
+          "kind": "caption",
+          "text": "Master Mimen places the microphone in an invisible box.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b10",
+          "kind": "line",
+          "text": "It isn't compelled, it's contracted! He agreed to it, see? Clause 4(b), page four. The press would love a quote. If he'd rather not, Mr.",
+          "speaker": "NPC-TEMP-AUDITOR"
+        },
+        {
+          "id": "b11",
+          "kind": "line",
+          "text": "Pete reads it for him. Same fee. Just reconciling!",
+          "speaker": "NPC-TEMP-AUDITOR"
+        }
+      ]
+    },
+    "ch-024-1.mid": {
+      "backdrop": "projection-training-suite",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-024",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-028",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "action",
+          "text": "The auditor holds his payment terminal out toward Mimen, then, hopefully, toward Pete."
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "The Board says nobody speaks for anybody. This paper says you signed up to be spoken for. I'm a lot of things, partner.",
+          "speaker": "DDB-CHR-CORE-028"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "A ventriloquist isn't one of them.",
+          "speaker": "DDB-CHR-CORE-028"
+        }
+      ]
+    },
+    "ch-024-1.pre-boss": {
+      "backdrop": "projection-training-suite",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-024",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-028",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "(holds a card reading I WILL ANSWER FOR MYSELF, then points to the mat and offers a bow)",
+          "speaker": "DDB-CHR-CORE-024"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Deal. First the bout, then your answer. I'll keep the microphone on its stand, where it can't hurt anybody.",
+          "speaker": "DDB-CHR-CORE-028"
+        }
+      ]
+    },
+    "ch-024-1.vs": {
+      "backdrop": "projection-training-suite",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-024",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-028",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entered as a demonstration: whether Master Mimen ever agreed to be spoken for.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-024-1.won": {
+      "backdrop": "projection-training-suite",
+      "legacyIds": [
+        "024-chapter-1:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-024",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-028",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "(hands Pete a card reading THANK YOU FOR THE QUIET)",
+          "speaker": "DDB-CHR-CORE-024"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Okay. I heard you. Without making you sound like me.",
+          "speaker": "DDB-CHR-CORE-028"
+        },
+        {
+          "id": "b3",
+          "kind": "action",
+          "text": "Mimen lays the copy on the guest stool and taps Clause 4(b). Then he taps the corner where the page number should be. There isn't one."
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "No page number, a carbon smudge, and it's typed in the ledger's typeface. Your signature's on page one.",
+          "speaker": "DDB-CHR-CORE-028"
+        },
+        {
+          "id": "b5",
+          "kind": "line",
+          "text": "The clause is on a page nobody numbered. Partner, that's not a contract, that's a sandwich with a stranger in it.",
+          "speaker": "DDB-CHR-CORE-028"
+        },
+        {
+          "id": "b6",
+          "kind": "line",
+          "text": "(holds up a card: I NEVER AGREED TO TALK. I WOULD REMEMBER. IT WOULD HAVE BEEN HILARIOUS.)",
+          "speaker": "DDB-CHR-CORE-024"
+        },
+        {
+          "id": "b7",
+          "kind": "caption",
+          "text": "Entered, on Master Mimen's card: the interview clause was never in his original contract.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b8",
+          "kind": "caption",
+          "text": "It appears only on the copy, on a page the copy added.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-024-1.lost": {
+      "backdrop": "projection-training-suite",
+      "legacyIds": [
+        "024-chapter-1:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-024",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-028",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "(offers Pete an invisible applause sign, points to the consent form)",
+          "speaker": "DDB-CHR-CORE-024"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Another take. This time I will shut my spectacularly heroic mouth.",
+          "speaker": "DDB-CHR-CORE-028"
+        }
+      ]
+    }
+  }
+}

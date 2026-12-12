@@ -1,0 +1,123 @@
+{
+  "id": "ch-029-1",
+  "title": "Beginner's Luck",
+  "source": "classic",
+  "livingDojoNode": "029-chapter-1",
+  "canonId": "ch-029-1",
+  "location": "service-alley-behind-payroll",
+  "titleCard": "campaigns/029/029-chapter-1",
+  "board": {
+    "topology": "ring-wings",
+    "file": "board.json"
+  },
+  "objective": {
+    "kind": "collect",
+    "count": 3,
+    "label": "Draft: take three witness statements",
+    "reward": [
+      {
+        "kind": "maxHp",
+        "amount": 3
+      },
+      {
+        "kind": "token.add",
+        "token": "reroll"
+      }
+    ]
+  },
+  "laps": {
+    "max": 3,
+    "gateOpens": {
+      "allOf": [
+        {
+          "storyStopsSeen": "all"
+        },
+        {
+          "lapsDone": 2
+        }
+      ]
+    },
+    "mutations": [
+      {
+        "onLap": 2,
+        "label": "Draft: the office fills up",
+        "effects": [
+          {
+            "kind": "board.plant",
+            "tileKind": "hazard",
+            "ahead": [
+              2,
+              7
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "storyStops": [
+    {
+      "scene": "ch-029-1.open",
+      "opensOnLap": 1
+    },
+    {
+      "scene": "ch-029-1.mid",
+      "opensOnLap": 1
+    },
+    {
+      "scene": "ch-029-1.pre-boss",
+      "opensOnLap": 2
+    }
+  ],
+  "bouts": {
+    "fights": {
+      "count": 2,
+      "opponents": [
+        "DDB-CHR-CORE-015",
+        "DDB-CHR-CORE-034"
+      ],
+      "difficulty": "certified"
+    },
+    "elite": {
+      "opponentId": "DDB-CHR-CORE-032",
+      "difficultySteps": 1
+    },
+    "boss": {
+      "opponentId": "DDB-CHR-CORE-033",
+      "difficulty": "certified",
+      "scene": "ch-029-1.vs",
+      "onWin": "ch-029-1.won",
+      "onLoss": "ch-029-1.lost"
+    },
+    "carbons": [
+      "DDB-CHR-CORE-015",
+      "DDB-CHR-CORE-034"
+    ]
+  },
+  "events": {
+    "act": "IV",
+    "mix": {
+      "chapter": 0,
+      "act": 0.5,
+      "global": 0.5
+    }
+  },
+  "rewards": {
+    "firstClear": [
+      {
+        "kind": "forgeMaterial",
+        "id": "gold-star",
+        "amount": 2,
+        "for": "protagonist"
+      }
+    ]
+  },
+  "consolation": {
+    "tornPage": {
+      "id": "torn-ch-029-1",
+      "title": "Draft: Snake Eyes for the House, page 1",
+      "text": "Draft: a page torn from Snake Eyes for the House. The rest of it is still on file."
+    }
+  },
+  "worldChanges": [],
+  "retells": []
+}

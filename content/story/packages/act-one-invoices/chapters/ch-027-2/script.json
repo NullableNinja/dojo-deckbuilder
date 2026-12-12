@@ -1,0 +1,235 @@
+{
+  "scenes": {
+    "ch-027-2.open": {
+      "backdrop": "renovation-procurement-bay",
+      "legacyIds": [
+        "027-chapter-2:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-027",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-016",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Two p. m. The reading desk. Paper Crane presents its left wing, creased in this morning's bout.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "Crane has asked three people whether it shows. It does not show.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "My wing has an unauthorized crease.",
+          "speaker": "DDB-CHR-CORE-027"
+        }
+      ]
+    },
+    "ch-027-2.mid": {
+      "backdrop": "renovation-procurement-bay",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-027",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-016",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "There is a line of appeal folded into that wing. I can read it without flattening you.",
+          "speaker": "DDB-CHR-CORE-016"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Read that line. The older crease further in stays closed. And cork the ink. I have seen what one drop does to a wing. It is not a stain.",
+          "speaker": "DDB-CHR-CORE-027"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "It is a biography.",
+          "speaker": "DDB-CHR-CORE-027"
+        }
+      ]
+    },
+    "ch-027-2.pre-boss": {
+      "backdrop": "renovation-procurement-bay",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-027",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-016",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "action",
+          "text": "Ink Fist corks the bottle, carries it to the far side of the room, and rests his inky hand on a blotter, well away from the paper."
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Then it stays closed. One line, read in place. Nothing unfolded that you have not chosen.",
+          "speaker": "DDB-CHR-CORE-016"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "Let's demonstrate that the fold is part of my guard. After the bout, sign beside my appeal, not over it.",
+          "speaker": "DDB-CHR-CORE-027"
+        }
+      ]
+    },
+    "ch-027-2.vs": {
+      "backdrop": "renovation-procurement-bay",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-027",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-016",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Beside, never over. A mark written over another hand is how a record starts to lie.",
+          "speaker": "DDB-CHR-CORE-016"
+        }
+      ]
+    },
+    "ch-027-2.won": {
+      "backdrop": "renovation-procurement-bay",
+      "legacyIds": [
+        "027-chapter-2:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-027",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-016",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "action",
+          "text": "Crane opens the wing exactly one fold. Inside, in an old hand: 'Appeal. Let the next one be judged on skill, not paperwork.'"
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "Ink Fist initials the margin beside it."
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "The appeal is original. Every fold since has kept it. A changed shape did not cancel it.",
+          "speaker": "DDB-CHR-CORE-016"
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "Mr. Clip carries a slip that calls 'creased' a reason. How many times has that reason been used?",
+          "speaker": "DDB-CHR-CORE-027"
+        },
+        {
+          "id": "b5",
+          "kind": "caption",
+          "text": "Ink Fist asks for the front desk's delivery log. The acting recording secretary reads from it: 'Renewal application, returned from upstairs.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b6",
+          "kind": "caption",
+          "text": "Rejected: creased.' Nine hundred and ninety-eight entries.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b7",
+          "kind": "line",
+          "text": "The Administrator files the Dojo's renewal and rejects it. Same mark, same reason, nine hundred and ninety-eight times.",
+          "speaker": "DDB-CHR-CORE-016"
+        },
+        {
+          "id": "b8",
+          "kind": "line",
+          "text": "It has never left the building. That is not a review. It is a clock, waiting for the license to lapse.",
+          "speaker": "DDB-CHR-CORE-016"
+        },
+        {
+          "id": "b9",
+          "kind": "caption",
+          "text": "The acting recording secretary notes that she signed for every one of them.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b10",
+          "kind": "caption",
+          "text": "She had believed upstairs was forwarding the Department's answers. The Department has never seen the application.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-027-2.lost": {
+      "backdrop": "renovation-procurement-bay",
+      "legacyIds": [
+        "027-chapter-2:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-027",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-016",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "A difficult crease. Help me preserve it, please.",
+          "speaker": "DDB-CHR-CORE-027"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "The ink is dry. Nothing has been lost. Try the fold again.",
+          "speaker": "DDB-CHR-CORE-016"
+        }
+      ]
+    }
+  }
+}

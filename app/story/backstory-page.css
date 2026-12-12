@@ -1,0 +1,42 @@
+/* The Story page (app/story/backstory-page.tsx): a contents card that is also the chapter tabs, then one numbered chapter per
+   page (the shared pager, app/ui/page-tabs.tsx). Tokens only, both themes. */
+
+@layer components {
+  .story-contents { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 24px 32px; align-items: start; margin-bottom: 28px; padding: 28px; }
+  .story-contents-head h2 { margin: 8px 0 0; color: var(--pf-ink); font: 700 clamp(25px, 3vw, 36px)/1.15 var(--pf-display); }
+  .story-contents-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .story-contents button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; border: 1px solid var(--pf-line); border-radius: var(--pf-radius-small); padding: 8px 12px; color: var(--pf-ink); background: var(--pf-surface-raised); font: 600 14px/1.25 var(--pf-sans); text-align: left; cursor: pointer; }
+  .story-contents button:hover { border-color: var(--pf-line-strong); box-shadow: 3px 3px 0 var(--pf-line-strong); }
+  .story-contents button span { flex: none; color: var(--pf-action-text); font: 700 13px/1 var(--pf-mono); }
+  .story-contents button.is-on { border-color: var(--pf-line-strong); border-left: 5px solid var(--pf-action); box-shadow: 3px 3px 0 var(--pf-line-strong); font-weight: 800; }
+  .story-contents button:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+
+  .story-pager { display: grid; gap: 10px; margin-bottom: 28px; }
+  .story-chapter-page { display: grid; gap: 16px; min-width: 0; touch-action: pan-y; scroll-margin-top: 90px; }
+  .story-chapter-page:focus { outline: none; }
+  .story-chapter-page:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 4px; }
+  .story-next { justify-self: end; min-height: 44px; }
+
+  .story-chapter { display: grid; grid-template-columns: minmax(180px, 0.8fr) minmax(0, 2fr); gap: 12px 32px; padding: 28px; }
+  .story-chapter header { position: relative; align-self: start; }
+  .story-chapter-number { display: block; margin-bottom: 6px; color: var(--pf-action); font: 400 52px/1 var(--pf-impact); }
+  .story-chapter h2 { margin: 6px 0 0; color: var(--pf-ink); font: 700 clamp(24px, 2.4vw, 30px)/1.15 var(--pf-display); }
+  .story-chapter-text p { max-width: 68ch; margin: 0 0 14px; color: var(--pf-ink-soft); font-size: 16px; line-height: 1.7; }
+  .story-chapter-text p:last-child { margin-bottom: 0; }
+  .story-chapter.is-opening .story-chapter-text p:first-child::first-letter { float: left; margin: 4px 10px 0 0; padding: 6px 10px; color: var(--pf-on-action); background: var(--pf-action-deep); font: 700 40px/1 var(--pf-display); }
+  .story-chapter.is-tilted { transform: rotate(-0.25deg); }
+}
+
+@layer responsive {
+  @media (max-width: 860px) {
+    .story-contents { grid-template-columns: 1fr; }
+    .story-chapter { grid-template-columns: 1fr; }
+    .story-chapter-number { font-size: 40px; }
+  }
+  @media (max-width: 600px) {
+    .story-contents, .story-chapter { padding: 20px 16px; }
+    .story-contents-tabs { grid-template-columns: 1fr; }
+    .story-chapter.is-tilted { transform: none; }
+    .story-next { justify-self: stretch; }
+  }
+}

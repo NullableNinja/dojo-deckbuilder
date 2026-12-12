@@ -1,0 +1,25 @@
+{
+  "$comment": "Which printing new matches deal (app/play/edition-policy.ts reads this). One printing (cut-over M12): the switch secondPrintingPlayable is on and every activity deals mainEdition; there is no printing pick and no Clearance Level unlock, and the Card Library has one set of cards. Rules: \"player\" and \"main\" both deal the main printing (\"player\" once meant the player's pick). secondPrintingModes lists the session modes new matches may deal; a listed mode also needs its engine (engine/table-modes.mjs) and nothing still waiting (content/editions/second-printing/modes.json, generated). Saves, replays and postcards never read this: a session replays in the printing stamped on its setup.",
+  "secondPrintingPlayable": true,
+  "mainEdition": "second-printing",
+  "secondPrintingModes": ["quick-duel", "dojo-drama", "tag-team", "standard-clash"],
+  "activities": {
+    "play": { "label": "Quick Duel and the other Play formats", "rule": "player" },
+    "friend": { "label": "Fight a Friend", "rule": "player", "note": "The host's printing travels with the invite; the guest plays the invite's printing." },
+    "personnel": { "label": "Personnel Files sparring", "rule": "player" },
+    "story": { "label": "Story Mode chapters", "rule": "player" },
+    "saga": { "label": "Story Mode chapters (the Saga)", "rule": "main", "note": "A chapter run deals its starting deck, finds and Equipment from the Second Printing game data by data rule (engine/story/catalog.mjs storyCatalog, through app/story/story-package.ts sagaCatalog), and its bouts, Watch, Quick-file and odds are played in the Second Printing. A run saved before the move replays from its seed on the Second Printing catalog (a kept card the catalog no longer deals is dropped); one that no longer replays closes as Case reassigned." },
+    "story-mode": { "label": "Story Mode", "rule": "player", "note": "One printing per run, the lowest the run's modes all deal: its act elites are Boss Blitz bouts, so a run asks for the printing in the dojo-drama mode (docs/story-mode-build-plan.md P-4). Chapters still follow \"story\"." },
+    "case": { "label": "Case Files", "rule": "player" },
+    "daily": { "label": "Daily Bout", "rule": "main", "note": "One table for everyone, whatever printing they chose." },
+    "incident": { "label": "Weekly Incident", "rule": "main" },
+    "orientation": { "label": "Orientation Day", "rule": "main" },
+    "exam": { "label": "The Fundamentals", "rule": "main" },
+    "kata": { "label": "Kata Problems", "rule": "main", "note": "One set, built from Second Printing cards (content/kata-problems-second-printing.json names its printing). The First Printing set is retired with its printing (cut-over M11); its solves still count on the reward ladder." },
+    "field-test": { "label": "Corporate Ladder", "rule": "player", "note": "Cut-over M12: every run deals the Second Printing. Its finds, Locker Keys, elite rewards, shredder and incidents draw from the Second Printing by data rule (app/ladder/run-kit.ts), its bouts are played in it, and its stories and reels name its cards. A run started on the First Printing continues on the Second: its recorded printing is ignored, a kept card is the Second Printing card of that catalog ID, and an ID the Second Printing does not deal there is dropped." },
+    "weekly": { "label": "Quarterly Review", "rule": "main", "note": "One table for everyone. The Regional Manager's Equipment is drawn from the printing dealt (content/quarterly-review.json bossEquipment), so the same week can carry a different card in each printing." },
+    "contract": { "label": "Job Board (fought)", "rule": "main", "note": "Cut-over M12: contracts deal the Second Printing; a twist's Equipment is the Second Printing card of that catalog ID (all eleven keep their names), and the contract card names it from the Second Printing (app/today/job-cards.ts)." },
+    "dispatch": { "label": "Job Board (dispatched)", "rule": "main", "note": "Cut-over M12: field kits are torn from the Second Printing series (app/today/job-cards.ts KIT_SERIES)." },
+    "forge": { "label": "Card Forge test bench", "rule": "player", "note": "Cut-over M7: a forged card plays in either printing, as effect records in the First Printing and as an effect program in the Second Printing (engine/custom-cards.mjs), so the test bench and sparring deal the player's own printing, the same one their Forge Five play in. Once the switch is on that is the main printing for everyone." }
+  }
+}

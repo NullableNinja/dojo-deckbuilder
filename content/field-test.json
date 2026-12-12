@@ -1,0 +1,2153 @@
+{
+  "schemaVersion": 1,
+  "description": "The Corporate Ladder (code name: field test): a roguelite run on the real engine. Seven floors of stops, one bout or choice at a time; your deck, HP and perks carry between bouts. Stops: bouts, elite bouts (tougher, drop a Locker item), floor bosses, lucky finds, the Supply Closet, vending machines (cards that cost HP), Office Incidents (a story with choices) and the Infirmary. One Spare Uniform per run: the first knockout sends you back into that bout at half HP; the next one ends the run. Presentation and run bookkeeping only: every bout is a normal Quick Duel set up with an engine position.",
+  "floors": [
+    {
+      "id": "mailroom",
+      "name": "The Mailroom",
+      "intro": "Welcome to orientation. Your badge is temporary, your paperwork is permanent, and the mailroom would like to discuss your right to exist.",
+      "stops": [
+        "bout",
+        "event",
+        "boon",
+        "bout",
+        "supply",
+        "infirmary",
+        "boss"
+      ],
+      "difficulty": "student",
+      "opponentHp": 9,
+      "bossHpBonus": 3,
+      "band": "early",
+      "eliteTwists": "early",
+      "boss": {
+        "title": "Head of Sorting"
+      }
+    },
+    {
+      "id": "copy-room",
+      "name": "The Copy Room",
+      "intro": "The copier has jammed at page 47. Nobody remembers who sent the job. Everybody has chosen violence.",
+      "stops": [
+        "event",
+        "bout",
+        "boon",
+        "elite",
+        "vending",
+        "bout",
+        "infirmary",
+        "boss"
+      ],
+      "difficulty": "student",
+      "opponentHp": 11,
+      "bossHpBonus": 4,
+      "band": "early",
+      "eliteTwists": "early",
+      "boss": {
+        "title": "The Key Operator"
+      }
+    },
+    {
+      "id": "open-plan",
+      "name": "The Open-Plan Office",
+      "intro": "Welcome to collaborative working. There are no walls, no secrets, and apparently no rules about uppercuts in a shared workspace.",
+      "stops": [
+        "bout",
+        "event",
+        "supply",
+        "bout",
+        "elite",
+        "boon",
+        "infirmary",
+        "boss"
+      ],
+      "difficulty": "certified",
+      "opponentHp": 16,
+      "bossHpBonus": 9,
+      "band": "mid",
+      "eliteTwists": "early",
+      "boss": {
+        "title": "The Seating-Chart Czar"
+      }
+    },
+    {
+      "id": "break-room",
+      "name": "The Break Room",
+      "intro": "Someone labelled the yogurt. Someone else ate it anyway. The investigation has turned physical, and the microwave is a witness.",
+      "stops": [
+        "vending",
+        "bout",
+        "event",
+        "bout",
+        "boon",
+        "elite",
+        "infirmary",
+        "boss"
+      ],
+      "difficulty": "certified",
+      "opponentHp": 22,
+      "bossHpBonus": 6,
+      "band": "mid",
+      "eliteTwists": "mid",
+      "boss": {
+        "title": "The Fridge Monitor"
+      }
+    },
+    {
+      "id": "human-resources",
+      "name": "Human Resources",
+      "intro": "Human Resources has reviewed your complaint and determined that you are the complaint. Please proceed to the designated resolution area.",
+      "stops": [
+        "event",
+        "bout",
+        "boon",
+        "elite",
+        "supply",
+        "bout",
+        "event",
+        "infirmary",
+        "boss"
+      ],
+      "difficulty": "master",
+      "opponentHp": 27,
+      "bossHpBonus": 9,
+      "band": "mid",
+      "eliteTwists": "upper",
+      "boss": {
+        "title": "The Grievance Officer"
+      }
+    },
+    {
+      "id": "server-room",
+      "name": "The Server Room",
+      "intro": "The temperature is set to preserve the servers, not the employees. Your access badge has been approved for exactly one terrible decision.",
+      "stops": [
+        "bout",
+        "vending",
+        "event",
+        "elite",
+        "boon",
+        "bout",
+        "infirmary",
+        "boss"
+      ],
+      "difficulty": "master",
+      "opponentHp": 36,
+      "bossHpBonus": 14,
+      "band": "late",
+      "eliteTwists": "late",
+      "boss": {
+        "title": "The Sysadmin on Call"
+      }
+    },
+    {
+      "id": "executive",
+      "name": "The Executive Floor",
+      "intro": "The elevator opens onto carpet, silence and an expense report larger than your annual salary. Your final review is already in progress.",
+      "stops": [
+        "event",
+        "boon",
+        "bout",
+        "elite",
+        "supply",
+        "bout",
+        "event",
+        "infirmary",
+        "boss"
+      ],
+      "difficulty": "master",
+      "opponentHp": 40,
+      "bossHpBonus": 20,
+      "band": "late",
+      "eliteTwists": "late",
+      "boss": {
+        "title": "The Chair of the Board"
+      }
+    }
+  ],
+  "startingHp": 28,
+  "infirmaryHeal": 12,
+  "offers": 3,
+  "boons": [
+    {
+      "id": "requisition",
+      "name": "Requisition",
+      "text": "Add a card to your deck.",
+      "weight": 4
+    },
+    {
+      "id": "shred",
+      "name": "Shredder",
+      "text": "Remove a starter card from your deck for good.",
+      "weight": 2
+    },
+    {
+      "id": "vitamins",
+      "name": "Vitamins",
+      "text": "+3 Max HP, and heal 3.",
+      "weight": 2
+    },
+    {
+      "id": "nap",
+      "name": "Power Nap",
+      "text": "Heal 8 HP.",
+      "weight": 2
+    },
+    {
+      "id": "pep-talk",
+      "name": "Pep Talk",
+      "text": "Start every bout with +1 Focus.",
+      "weight": 1,
+      "max": 4
+    },
+    {
+      "id": "gear-up",
+      "name": "Locker Key",
+      "text": "Start every bout with this Equipment already equipped.",
+      "weight": 1,
+      "max": 3
+    }
+  ],
+  "flavor": {
+    "bout": [
+      "A colleague has booked this corridor for a one-on-one. They neglected to mention the punches.",
+      "Your next opponent has declined the calendar invite and accepted the physical confrontation.",
+      "Someone has placed a cone in the hallway. You suspect the cone is not the real obstacle.",
+      "The employee handbook recommends de-escalation. Your opponent has skipped that chapter.",
+      "A departmental champion steps forward. Apparently the department has a champion.",
+      "Your badge scanner flashes green. Your opponent flashes considerably less green.",
+      "The complaint was forwarded to you with the subject line: URGENT, FIGHT ME.",
+      "A workstation has been cleared for a performance demonstration. You are the performance.",
+      "Two minutes of silence for the meeting that could have been an email. Now, a fight.",
+      "The person guarding the next door has confused access control with martial arts.",
+      "You have been selected for an unannounced practical assessment.",
+      "An opponent approaches with the confidence of someone who has never read the liability waiver."
+    ],
+    "boon": [
+      "The suggestion box is open. For once, something useful fell out.",
+      "An unattended requisition form has three approved options and no signature line.",
+      "The break room is offering a rare benefit: a choice.",
+      "A vending machine displays three items that definitely were not there yesterday.",
+      "Someone left a training budget unattended. Spend it responsibly. Or interestingly.",
+      "The internal newsletter promises exciting opportunities. These ones might actually help.",
+      "You find three envelopes marked CONFIDENTIAL. The confidentiality appears to be optional.",
+      "A motivational poster has peeled away from the wall, revealing a surprisingly useful stash.",
+      "The committee has narrowed its recommendations to three. A historic achievement.",
+      "A helpful anonymous employee has left provisions. Their expense report is immaculate.",
+      "The lost-and-found has stopped asking questions. So should you.",
+      "Three resources are available. The fourth was denied for budgetary reasons."
+    ],
+    "supply": [
+      "Facilities has left its cart unattended. This is what happens when access policies are merely suggestions.",
+      "The supply closet smells of cardboard and opportunity.",
+      "A requisition terminal offers three approved items. The approval chain appears to be unconscious.",
+      "You find a cabinet labeled DO NOT OPEN. There is no policy against reading the label.",
+      "Inventory day has arrived early. Consider this a practical audit.",
+      "The office has a surplus of equipment and a shortage of supervision.",
+      "The stationery budget has been spent in deeply questionable ways. Select something useful.",
+      "The shelf marked EMERGENCY ONLY seems to have a very flexible definition of emergency.",
+      "A trolley blocks the exit. Its contents are more helpful than the trolley.",
+      "The supply manager is at lunch. The supplies are not.",
+      "Three items remain in the returns bin. Each has an alarming amount of potential.",
+      "A drawer opens smoothly for the first time in recorded departmental history."
+    ],
+    "infirmary": [
+      "The first-aid station has a working kettle and a strict no-fighting policy. Finally, civilization.",
+      "The nurse looks at your paperwork, then at your bruises. The paperwork is apparently worse.",
+      "A cot has been cleared of spare toner cartridges. Rest while it lasts.",
+      "You have been approved for a medically necessary interruption of productivity.",
+      "The ice pack is reusable. Your dignity may take longer.",
+      "The wellness committee has authorized one actual wellness activity.",
+      "A sign says REST IS PRODUCTIVE. Somebody has underlined it three times.",
+      "Your condition has been assessed as too inconvenient for another incident report.",
+      "The infirmary has bandages, tea and absolutely no interest in your quarterly targets.",
+      "An employee assistance brochure provides instructions for sitting down. You follow them.",
+      "The waiting room is empty. The universe briefly acknowledges your good fortune.",
+      "Please remain seated until the room stops performing a performance review of your balance."
+    ],
+    "boss": [
+      "The floor supervisor has requested a demonstration of your core competencies. The demonstration is not optional.",
+      "The office door closes behind you. This meeting is about to become a permanent part of your personnel file.",
+      "The department champion has reviewed your progress and decided to conduct a very hands-on audit.",
+      "The supervisor has a final objection to your promotion. It appears to have fists.",
+      "A notice on the door reads FINAL APPROVAL REQUIRED. Someone inside is cracking their knuckles.",
+      "The floor champion has waived the usual interview process in favor of a practical assessment.",
+      "The last obstacle on this floor has authority, confidence and a suspiciously high tolerance for paperwork.",
+      "The meeting room has been booked until somebody wins.",
+      "A departmental representative has escalated your case to physical resolution.",
+      "Your supervisor has prepared feedback. It is not constructive.",
+      "Your clearance request is pending one final demonstration of initiative.",
+      "The next elevator requires a signature. The person holding the pen would like you to earn it."
+    ],
+    "elite": [
+      "A senior associate blocks the corridor. They have a lanyard full of keys and no interest in your timeline.",
+      "This one has a corner office and a black belt in passive aggression. Something shiny hangs from their belt.",
+      "An elite member of the Department steps out of a stairwell. Their performance review was a formality.",
+      "The person ahead has been Employee of the Month for eleven months running. The twelfth is personal.",
+      "A regional manager is visiting. They brought gloves, a clipboard and the key to a locker you want."
+    ],
+    "vending": [
+      "A vending machine hums in the corner. It does not take coins. It takes a little of your will to live.",
+      "The machine's sign reads EXACT CHANGE ONLY. The change it wants is measured in bruises.",
+      "Three items glow behind the glass. The coin slot has been replaced with a slot shaped like a fist.",
+      "A snack machine with a combat licence. Pay in HP; receive a card; do not ask about the B4 row."
+    ],
+    "event": [
+      "Something is happening in the corridor. It is probably your problem now."
+    ]
+  },
+  "floorFlavor": {
+    "summary": "Bout flavor per floor (app/ladder/ladder-run.ts flavorFor): a floor's own lines for a stop kind replace the shared flavor list; anything not listed here falls back to flavor.",
+    "floors": {
+      "mailroom": {
+        "bout": [
+          "A sorter in fingerless gloves has stamped your forehead RETURN TO SENDER.",
+          "Someone is guarding the franking machine. The franking machine did not ask for this.",
+          "A parcel cart blocks the aisle. Behind it, a colleague is cracking their knuckles.",
+          "Your opponent has worked here eleven years. They have sorted harder things than you.",
+          "The internal post is late again. Somebody has decided this is your fault.",
+          "A clerk weighs you on the parcel scale and finds you insufficiently stamped."
+        ]
+      },
+      "copy-room": {
+        "bout": [
+          "The copier is warming up. So is the person standing in front of it.",
+          "Someone has reserved the copier with a sticky note and a raised fist.",
+          "Your opponent smells of toner and has nothing left to lose but page 48.",
+          "A colleague says you skipped the queue. The queue was one person. It was them.",
+          "The paper tray is empty. Your opponent holds the last ream like a shield.",
+          "A double-sided disagreement has broken out by the collator."
+        ]
+      },
+      "open-plan": {
+        "bout": [
+          "A colleague rolls over on a desk chair and proposes a quick sync. With fists.",
+          "There are no walls to back into. Your opponent has noticed this too.",
+          "Someone in noise-cancelling headphones has cancelled the noise, and the peace.",
+          "The hot desk you wanted is taken. Its occupant would like to discuss it physically.",
+          "Forty people pretend not to watch. Thirty-nine of them are lying.",
+          "A team lead gets up from a beanbag. This takes a while. Then it is a fight."
+        ]
+      },
+      "break-room": {
+        "bout": [
+          "Your opponent's mug says WORLD'S BEST COLLEAGUE. The evidence disagrees.",
+          "The microwave counts down from ninety. So, apparently, does your opponent.",
+          "Someone used the last of the milk. Accusations are being made with elbows.",
+          "A colleague guards the biscuit tin as if it were the company pension.",
+          "The kettle clicks off. That was the bell.",
+          "A sign says CLEAN UP AFTER YOURSELF. Your opponent plans to clean up after you."
+        ]
+      },
+      "human-resources": {
+        "bout": [
+          "Your opponent has a lanyard, a clipboard and a policy that covers exactly this.",
+          "A case worker would like to walk you through the dispute process. Briskly.",
+          "Someone has filed a formal complaint about your face. They are here to follow it up.",
+          "The meeting room has a box of tissues and a box of something else. You do not ask.",
+          "A benefits adviser steps out. The benefit, today, is theirs.",
+          "Your file has been flagged for review. The reviewer has rolled up their sleeves."
+        ]
+      },
+      "server-room": {
+        "bout": [
+          "The fans roar. Your opponent mistakes the noise for applause.",
+          "A technician in a fleece steps out from behind rack nine. They have been waiting.",
+          "Your opponent has root access and has decided you are a process to be killed.",
+          "Somebody tripped over a cable. Production is down. Blame is up, and pointed at you.",
+          "The room is kept at 14 degrees for the servers. The tempers run somewhat warmer.",
+          "A colleague is rebooting something. It may be you."
+        ]
+      },
+      "executive": {
+        "bout": [
+          "An assistant opens a door you did not knock on. Someone senior is stretching.",
+          "Your opponent's watch costs more than your floor. They would like you to see it up close.",
+          "A vice-president steps away from a call. The call can wait. You cannot.",
+          "The carpet is thick enough to lose a shoe in. Your opponent has removed theirs.",
+          "A board member has heard about you. They have come to hear it in person.",
+          "The minutes will record that a disagreement took place. They will not record who won."
+        ]
+      }
+    }
+  },
+  "winHealShareOfLost": 0.5,
+  "newFloorFullHeal": true,
+  "spareUniforms": 1,
+  "references": {
+    "summary": "Department references: every different fighter who has reached this floor in a run vouches for the next agent. Each one adds Max HP to every new run, up to the cap.",
+    "floor": 3,
+    "maxHpEach": 1,
+    "cap": 5
+  },
+  "endings": {
+    "won": [
+      "The elevator doors open on the lobby. Somebody has already framed your badge. It is still marked TEMPORARY.",
+      "The Executive Floor signs off on your probation in triplicate. One copy is for you. Two are for the people you knocked over.",
+      "Your final review comes back: Exceeds Expectations, Violates Several Policies. The Department considers this a pass."
+    ],
+    "lost": [
+      "You wake up in the Infirmary with a clipboard on your chest. It says: Please reapply.",
+      "Your probation has been extended indefinitely. The paperwork has been extended even further.",
+      "The incident report lists you as the incident. Human Resources would like you to try again tomorrow."
+    ]
+  },
+  "rerollsPerRun": 1,
+  "rerollSummary": "At a lucky find or the Supply Closet, a reroll swaps all three offers for three new ones. Each run starts with rerollsPerRun free rerolls and can never hold or spend more than maxRerollsPerRun in total. To fund the reroll with a rewarded ad later, set rerollsPerRun to 0 and call grantReroll (app/ladder/ladder-run.ts) once the ad has played.",
+  "maxRerollsPerRun": 1,
+  "plan": 3,
+  "eliteHpBonus": 4,
+  "vendingHpCost": 4,
+  "events": [
+    {
+      "id": "vending-jam",
+      "title": "The Machine Ate Your Dollar",
+      "text": "The snack machine has your dollar, your snack and your respect. A sign says DO NOT ROCK.",
+      "choices": [
+        {
+          "label": "Rock it anyway",
+          "effects": {
+            "hp": -3,
+            "card": "market"
+          }
+        },
+        {
+          "label": "Walk away",
+          "effects": {}
+        }
+      ]
+    },
+    {
+      "id": "team-building",
+      "title": "Mandatory Team-Building",
+      "text": "Facilities has organised a trust fall. Your colleagues are standing unusually far apart.",
+      "choices": [
+        {
+          "label": "Fall anyway",
+          "effects": {
+            "gamble": {
+              "chance": 0.5,
+              "win": {
+                "hp": 8
+              },
+              "lose": {
+                "hp": -4
+              }
+            }
+          }
+        },
+        {
+          "label": "Skip it and stretch instead",
+          "effects": {
+            "hp": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "lost-badge",
+      "title": "A Lost Access Badge",
+      "text": "An executive's badge lies on the carpet. It opens the Locker room, and possibly a disciplinary hearing.",
+      "choices": [
+        {
+          "label": "Use it on the Locker room",
+          "effects": {
+            "equipment": "random",
+            "maxHp": -2
+          }
+        },
+        {
+          "label": "Hand it in",
+          "effects": {
+            "maxHp": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "copier",
+      "title": "The Copier Offers a Deal",
+      "text": "The copier blinks. It can duplicate one of your cards. It is also on fire, a little.",
+      "choices": [
+        {
+          "label": "Make a copy",
+          "effects": {
+            "copy": "added",
+            "hp": -2
+          }
+        },
+        {
+          "label": "Back away slowly",
+          "effects": {}
+        }
+      ]
+    },
+    {
+      "id": "coffee",
+      "title": "The Good Coffee",
+      "text": "Someone brewed the good coffee and left. No one is watching the pot.",
+      "choices": [
+        {
+          "label": "Drink the whole pot",
+          "effects": {
+            "focus": 1,
+            "hp": -3
+          }
+        },
+        {
+          "label": "One polite cup",
+          "effects": {
+            "hp": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": "shredding-day",
+      "title": "Shredding Day",
+      "text": "The shredding truck is parked outside with its engine running. It will take anything.",
+      "choices": [
+        {
+          "label": "Feed it a starter card",
+          "effects": {
+            "shred": "starter"
+          }
+        },
+        {
+          "label": "Feed it your timesheet",
+          "effects": {
+            "hp": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "fire-drill",
+      "title": "Fire Drill",
+      "text": "The alarm sounds. Everyone files out slowly, except the person who left their Spare Uniform behind.",
+      "choices": [
+        {
+          "label": "Grab their Spare Uniform",
+          "effects": {
+            "spare": 1,
+            "hp": -5
+          }
+        },
+        {
+          "label": "Evacuate properly",
+          "effects": {
+            "hp": 5
+          }
+        }
+      ]
+    },
+    {
+      "id": "performance-review",
+      "title": "Surprise Performance Review",
+      "text": "A manager has questions about your recent conduct. Specifically, the punching.",
+      "choices": [
+        {
+          "label": "Argue your case",
+          "effects": {
+            "gamble": {
+              "chance": 0.5,
+              "win": {
+                "maxHp": 4,
+                "hp": 4
+              },
+              "lose": {
+                "hp": -5
+              }
+            }
+          }
+        },
+        {
+          "label": "Agree with everything",
+          "effects": {
+            "hp": -1,
+            "focus": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "potluck",
+      "title": "The Potluck",
+      "text": "Twelve dishes, no labels, one suspicious casserole. The table smells like victory and mild danger.",
+      "choices": [
+        {
+          "label": "Try the casserole",
+          "effects": {
+            "gamble": {
+              "chance": 0.6,
+              "win": {
+                "maxHp": 3,
+                "hp": 6
+              },
+              "lose": {
+                "hp": -4
+              }
+            }
+          }
+        },
+        {
+          "label": "Stick to the bread",
+          "effects": {
+            "hp": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "supply-audit",
+      "title": "The Supply Audit",
+      "text": "An auditor is counting staplers. You have a requisition form that is almost certainly not yours.",
+      "choices": [
+        {
+          "label": "File the form",
+          "effects": {
+            "card": "market",
+            "maxHp": -1
+          }
+        },
+        {
+          "label": "Shred the evidence",
+          "effects": {
+            "shred": "starter",
+            "hp": -2
+          }
+        }
+      ]
+    },
+    {
+      "id": "elevator",
+      "title": "The Elevator Is Out",
+      "text": "Seventeen flights of stairs, or the service lift that groans like a Boss Profile.",
+      "choices": [
+        {
+          "label": "Take the stairs",
+          "effects": {
+            "hp": -3,
+            "maxHp": 2
+          }
+        },
+        {
+          "label": "Risk the service lift",
+          "effects": {
+            "gamble": {
+              "chance": 0.5,
+              "win": {
+                "hp": 6
+              },
+              "lose": {
+                "hp": -3
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "motivational-speaker",
+      "title": "A Motivational Speaker",
+      "text": "A man in a headset is shouting about synergy. Some of it is accidentally good advice.",
+      "choices": [
+        {
+          "label": "Take notes",
+          "effects": {
+            "focus": 1,
+            "hp": -2
+          }
+        },
+        {
+          "label": "Nap in the back row",
+          "effects": {
+            "hp": 6
+          }
+        }
+      ]
+    },
+    {
+      "id": "world-falling-class-audit",
+      "title": "The Register Audit",
+      "text": "Draft: an auditor wants to know who signed the Falling Class register. She has a clipboard and time.",
+      "choices": [
+        {
+          "label": "Sign it again",
+          "effects": {
+            "hp": -2,
+            "focus": 1
+          }
+        },
+        {
+          "label": "Walk away",
+          "effects": {}
+        }
+      ],
+      "requires": {
+        "worldFlag": "world.falling-class-audit"
+      }
+    }
+  ],
+  "autoContinue": {
+    "summary": "Auto-continue on Standing Orders (docs/proposals/progression-plan.md section 3.3; app/ladder/ladder-orders.ts). Every automatic choice is a pure function of the run and its orders, read from this data: never a card or fighter ID. A fighter auto-continues only through floors they have reached in a run they fought at least handShare of by hand (handFloor; records from before auto-continue are grandfathered at their best floor). Bouts pay at the auto-battle table's rate and are charged to the Timesheet's auto-continue source.",
+    "handShare": 0.5,
+    "hpLine": 0.4,
+    "vendingAbove": 0.6,
+    "rareWeight": 1,
+    "findValue": {
+      "heal": 1,
+      "maxHp": 3,
+      "focus": 6,
+      "shred": 6,
+      "card": 1,
+      "equipment": 1.5,
+      "cash": 2,
+      "flag": 4,
+      "edgeFocus": 4,
+      "edgeOpponentHp": 1.5
+    },
+    "orders": [
+      {
+        "id": "find",
+        "label": "Lucky find",
+        "default": "heal-below-line",
+        "options": [
+          {
+            "id": "heal-below-line",
+            "label": "Heal first below my line, else what my style likes"
+          },
+          {
+            "id": "max-hp",
+            "label": "Max HP first"
+          },
+          {
+            "id": "cards",
+            "label": "Cards first"
+          }
+        ]
+      },
+      {
+        "id": "supply",
+        "label": "Supply Closet",
+        "default": "style",
+        "options": [
+          {
+            "id": "style",
+            "label": "Buy what my style would buy"
+          },
+          {
+            "id": "skip",
+            "label": "Skip"
+          }
+        ]
+      },
+      {
+        "id": "vending",
+        "label": "Vending (costs HP)",
+        "default": "above",
+        "options": [
+          {
+            "id": "above",
+            "label": "Only while I stay above 60% HP"
+          },
+          {
+            "id": "never",
+            "label": "Never"
+          }
+        ]
+      },
+      {
+        "id": "incident",
+        "label": "Office Incident",
+        "default": "safe",
+        "options": [
+          {
+            "id": "safe",
+            "label": "Play it safe (best worst-case HP)"
+          },
+          {
+            "id": "gamble",
+            "label": "Gamble above my line"
+          },
+          {
+            "id": "ask",
+            "label": "Stop and ask me"
+          }
+        ]
+      },
+      {
+        "id": "reroll",
+        "label": "Reroll",
+        "default": "keep",
+        "options": [
+          {
+            "id": "keep",
+            "label": "Keep it for me"
+          },
+          {
+            "id": "nothing-scores",
+            "label": "Use it when nothing scores above 0"
+          }
+        ]
+      },
+      {
+        "id": "fork",
+        "label": "At a fork",
+        "default": "fight-above-line",
+        "options": [
+          {
+            "id": "fight-above-line",
+            "label": "The route with the grudge match while I am above my line, else the quiet one"
+          },
+          {
+            "id": "quiet",
+            "label": "Always the quiet route"
+          },
+          {
+            "id": "ask",
+            "label": "Stop and ask me"
+          }
+        ]
+      },
+      {
+        "id": "shop",
+        "label": "Merchant",
+        "default": "style",
+        "options": [
+          {
+            "id": "style",
+            "label": "Buy what my style would buy, best value per Petty Cash first"
+          },
+          {
+            "id": "save",
+            "label": "Save my Petty Cash"
+          }
+        ]
+      },
+      {
+        "id": "infirmary",
+        "label": "Infirmary",
+        "default": "rest-below-70",
+        "options": [
+          {
+            "id": "rest-below-70",
+            "label": "Rest below 70% HP, else the best value"
+          },
+          {
+            "id": "rest",
+            "label": "Always rest"
+          }
+        ]
+      }
+    ],
+    "stops": [
+      {
+        "id": "hp-line",
+        "label": "HP below my line, before a bout",
+        "default": true
+      },
+      {
+        "id": "spare-used",
+        "label": "A Spare Uniform is used",
+        "default": true
+      },
+      {
+        "id": "before-boss",
+        "label": "Before a floor boss",
+        "default": false
+      },
+      {
+        "id": "before-elite",
+        "label": "Before an elite",
+        "default": false
+      },
+      {
+        "id": "rare-find",
+        "label": "A rare find is on offer",
+        "default": false
+      },
+      {
+        "id": "before-rival",
+        "label": "Before a grudge match",
+        "default": false
+      },
+      {
+        "id": "fork",
+        "label": "A fork",
+        "default": false
+      }
+    ],
+    "fixedStops": [
+      "The run is over",
+      "New ground: a floor this fighter has not reached in a run fought mostly by hand",
+      "The Timesheet is full (keep going unpaid, or keep it for later)",
+      "A choice the orders cannot answer"
+    ],
+    "infirmary": "Always rest",
+    "incidentRule": "safe-above-line",
+    "infirmaryRestBelow": 0.7
+  },
+  "halfFloors": [
+    {
+      "id": "loading-dock",
+      "name": "The Loading Dock Stairwell",
+      "number": "1½",
+      "after": 0,
+      "intro": "Past the Mailroom's last sorting frame, a fire door opens on a concrete stairwell that smells of cardboard and ambition."
+    },
+    {
+      "id": "toner-annex",
+      "name": "The Toner Annex",
+      "number": "2½",
+      "after": 1,
+      "intro": "Between the Copy Room and the open plan is a half floor nobody admits exists. It is where cartridges go to die."
+    },
+    {
+      "id": "water-cooler",
+      "name": "The Water Cooler Landing",
+      "number": "3½",
+      "after": 2,
+      "intro": "The stairs level out at a water cooler, two chairs and every rumour in the building."
+    },
+    {
+      "id": "facilities",
+      "name": "The Facilities Corridor",
+      "number": "4½",
+      "after": 3,
+      "intro": "Behind a door marked STAFF ONLY: mops, ladders, a thermostat under a padlock, and a sign-in sheet you have not signed."
+    },
+    {
+      "id": "records",
+      "name": "The Records Archive",
+      "number": "5½",
+      "after": 4,
+      "intro": "Every file HR ever lost is down here, alphabetised by someone who disliked the alphabet."
+    },
+    {
+      "id": "exec-lobby",
+      "name": "The Executive Elevator Lobby",
+      "number": "6½",
+      "after": 5,
+      "intro": "Carpet that swallows footsteps, a fish tank that judges them, and an elevator that goes up only if it likes you."
+    }
+  ],
+  "halfFloorShape": {
+    "summary": "Every half floor: a landing, a fork into two routes of exactly two stops (one layout dealt per half floor per run, engine/run/ladder-path.mjs dealLayouts), then the merchant, a Coffee Break and the door. A stop with `payoffs` deals a due errand payoff (engine/run/events.mjs duePayoff) before its own deck. Each layout carries a trade id; a run never deals the same trade on two half floors in a row, nor one trade more than twice. Routes are read by their tags (fight, quiet, risk, ...), never by id. Both routes are always two stops: length never signals risk.",
+    "head": [
+      {
+        "kind": "event",
+        "deck": "landing",
+        "payoffs": "next-landing"
+      }
+    ],
+    "tail": [
+      {
+        "kind": "shop"
+      },
+      {
+        "kind": "event",
+        "deck": "coffee-break"
+      },
+      {
+        "kind": "event",
+        "deck": "door",
+        "payoffs": "door"
+      }
+    ],
+    "layouts": [
+      {
+        "id": "back-stairs",
+        "trade": "grudge-vs-errand",
+        "lanes": [
+          {
+            "id": "a",
+            "name": "The Back Stairs",
+            "stamp": "fight",
+            "tags": [
+              "fight",
+              "risk"
+            ],
+            "stops": [
+              {
+                "kind": "rival"
+              },
+              {
+                "kind": "boon"
+              }
+            ],
+            "prize": "A grudge match for Petty Cash and a prize, then a lucky find"
+          },
+          {
+            "id": "b",
+            "name": "The Long Corridor",
+            "stamp": "quiet",
+            "tags": [
+              "quiet",
+              "errand"
+            ],
+            "stops": [
+              {
+                "kind": "event",
+                "deck": "errand"
+              },
+              {
+                "kind": "event",
+                "deck": "office"
+              }
+            ],
+            "prize": "An errand that pays off later, then an incident"
+          }
+        ]
+      },
+      {
+        "id": "service-lift",
+        "trade": "grudge-vs-errand",
+        "lanes": [
+          {
+            "id": "a",
+            "name": "The Service Lift",
+            "stamp": "fight",
+            "tags": [
+              "fight",
+              "risk"
+            ],
+            "stops": [
+              {
+                "kind": "event",
+                "deck": "office"
+              },
+              {
+                "kind": "rival"
+              }
+            ],
+            "prize": "An incident, then a grudge match for Petty Cash and a prize"
+          },
+          {
+            "id": "b",
+            "name": "The Mail Chute Ladder",
+            "stamp": "quiet",
+            "tags": [
+              "quiet",
+              "errand"
+            ],
+            "stops": [
+              {
+                "kind": "boon"
+              },
+              {
+                "kind": "event",
+                "deck": "errand"
+              }
+            ],
+            "prize": "A lucky find, then an errand that pays off later"
+          }
+        ]
+      },
+      {
+        "id": "office-pool",
+        "trade": "wager-vs-find",
+        "lanes": [
+          {
+            "id": "a",
+            "name": "The Office Pool",
+            "stamp": "risk",
+            "tags": [
+              "risk",
+              "wager"
+            ],
+            "stops": [
+              {
+                "kind": "event",
+                "deck": "wager"
+              },
+              {
+                "kind": "event",
+                "deck": "office"
+              }
+            ],
+            "prize": "A bet of Petty Cash or HP, then an incident"
+          },
+          {
+            "id": "b",
+            "name": "The Lost Property Shelf",
+            "stamp": "quiet",
+            "tags": [
+              "quiet",
+              "find"
+            ],
+            "stops": [
+              {
+                "kind": "event",
+                "deck": "landing"
+              },
+              {
+                "kind": "boon"
+              }
+            ],
+            "prize": "A story from the stairs, then a lucky find"
+          }
+        ]
+      },
+      {
+        "id": "card-table",
+        "trade": "wager-vs-find",
+        "lanes": [
+          {
+            "id": "a",
+            "name": "The Card Table",
+            "stamp": "risk",
+            "tags": [
+              "risk",
+              "wager"
+            ],
+            "stops": [
+              {
+                "kind": "event",
+                "deck": "office"
+              },
+              {
+                "kind": "event",
+                "deck": "wager"
+              }
+            ],
+            "prize": "An incident, then a bet of Petty Cash or HP"
+          },
+          {
+            "id": "b",
+            "name": "The Supply Cupboard",
+            "stamp": "quiet",
+            "tags": [
+              "quiet",
+              "find"
+            ],
+            "stops": [
+              {
+                "kind": "boon"
+              },
+              {
+                "kind": "boon"
+              }
+            ],
+            "prize": "Two lucky finds, one after the other"
+          }
+        ]
+      },
+      {
+        "id": "night-cart",
+        "trade": "merchant-vs-rest",
+        "lanes": [
+          {
+            "id": "a",
+            "name": "The Night Janitor's Route",
+            "stamp": "quiet",
+            "tags": [
+              "quiet",
+              "shop"
+            ],
+            "stops": [
+              {
+                "kind": "shop"
+              },
+              {
+                "kind": "event",
+                "deck": "office"
+              }
+            ],
+            "prize": "An extra merchant, then an incident"
+          },
+          {
+            "id": "b",
+            "name": "The Sick Bay",
+            "stamp": "quiet",
+            "tags": [
+              "quiet",
+              "rest"
+            ],
+            "stops": [
+              {
+                "kind": "infirmary"
+              },
+              {
+                "kind": "boon"
+              }
+            ],
+            "prize": "A nurse's choice (heal, Max HP or shred), then a lucky find"
+          }
+        ]
+      },
+      {
+        "id": "rumour-mill",
+        "trade": "story-vs-coin",
+        "lanes": [
+          {
+            "id": "a",
+            "name": "The Rumour Mill",
+            "stamp": "quiet",
+            "tags": [
+              "quiet",
+              "story"
+            ],
+            "stops": [
+              {
+                "kind": "event",
+                "deck": "landing"
+              },
+              {
+                "kind": "event",
+                "deck": "office"
+              }
+            ],
+            "prize": "A story from the stairs, then an incident"
+          },
+          {
+            "id": "b",
+            "name": "The Petty Cash Run",
+            "stamp": "risk",
+            "tags": [
+              "risk",
+              "cash"
+            ],
+            "stops": [
+              {
+                "kind": "event",
+                "deck": "wager"
+              },
+              {
+                "kind": "shop"
+              }
+            ],
+            "prize": "A bet, then an extra merchant to spend your Petty Cash"
+          }
+        ]
+      },
+      {
+        "id": "executive-stairwell",
+        "trade": "twist-vs-chain",
+        "lanes": [
+          {
+            "id": "a",
+            "name": "The Executive Stairwell",
+            "stamp": "fight",
+            "tags": [
+              "fight",
+              "risk",
+              "twist"
+            ],
+            "stops": [
+              {
+                "kind": "rival",
+                "twist": "elite"
+              },
+              {
+                "kind": "boon"
+              }
+            ],
+            "prize": "A grudge match with an elite twist, then a lucky find"
+          },
+          {
+            "id": "b",
+            "name": "The Bookie's Errand",
+            "stamp": "risk",
+            "tags": [
+              "risk",
+              "chain"
+            ],
+            "stops": [
+              {
+                "kind": "event",
+                "deck": "wager"
+              },
+              {
+                "kind": "event",
+                "deck": "errand"
+              }
+            ],
+            "prize": "A bet, then an errand that pays off later"
+          }
+        ]
+      },
+      {
+        "id": "quiet-wing",
+        "trade": "errand-vs-rest",
+        "lanes": [
+          {
+            "id": "a",
+            "name": "The Filing Wing",
+            "stamp": "quiet",
+            "tags": [
+              "quiet",
+              "errand"
+            ],
+            "stops": [
+              {
+                "kind": "event",
+                "deck": "errand"
+              },
+              {
+                "kind": "event",
+                "deck": "office"
+              }
+            ],
+            "prize": "An errand that pays off later, then an incident"
+          },
+          {
+            "id": "b",
+            "name": "The Wellness Room",
+            "stamp": "quiet",
+            "tags": [
+              "quiet",
+              "rest"
+            ],
+            "stops": [
+              {
+                "kind": "infirmary"
+              },
+              {
+                "kind": "event",
+                "deck": "landing"
+              }
+            ],
+            "prize": "A nurse's choice (heal, Max HP or shred), then a story"
+          }
+        ]
+      },
+      {
+        "id": "fire-escape",
+        "trade": "grudge-vs-wager",
+        "lanes": [
+          {
+            "id": "a",
+            "name": "The Fire Escape",
+            "stamp": "fight",
+            "tags": [
+              "fight",
+              "risk"
+            ],
+            "stops": [
+              {
+                "kind": "event",
+                "deck": "wager"
+              },
+              {
+                "kind": "rival"
+              }
+            ],
+            "prize": "A bet, then a grudge match for Petty Cash and a prize"
+          },
+          {
+            "id": "b",
+            "name": "The Roof Access",
+            "stamp": "risk",
+            "tags": [
+              "risk",
+              "wager"
+            ],
+            "stops": [
+              {
+                "kind": "event",
+                "deck": "office"
+              },
+              {
+                "kind": "event",
+                "deck": "wager"
+              }
+            ],
+            "prize": "An incident, then a bet of Petty Cash or HP"
+          }
+        ]
+      },
+      {
+        "id": "loading-bay",
+        "trade": "merchant-vs-grudge",
+        "lanes": [
+          {
+            "id": "a",
+            "name": "The Loading Bay",
+            "stamp": "fight",
+            "tags": [
+              "fight",
+              "risk"
+            ],
+            "stops": [
+              {
+                "kind": "rival"
+              },
+              {
+                "kind": "event",
+                "deck": "office"
+              }
+            ],
+            "prize": "A grudge match for Petty Cash and a prize, then an incident"
+          },
+          {
+            "id": "b",
+            "name": "The Mop Cupboard Shortcut",
+            "stamp": "quiet",
+            "tags": [
+              "quiet",
+              "shop"
+            ],
+            "stops": [
+              {
+                "kind": "shop"
+              },
+              {
+                "kind": "event",
+                "deck": "coffee-break"
+              }
+            ],
+            "prize": "An extra merchant, then an extra Coffee Break"
+          }
+        ]
+      }
+    ]
+  },
+  "stopKinds": {
+    "summary": "A closed set of resolvers for an open set of stop kinds: Standing Orders and the walk switch on the resolver, never on a stop's name.",
+    "fork": {
+      "resolver": "route",
+      "label": "Fork"
+    },
+    "rival": {
+      "resolver": "fight",
+      "label": "Grudge match",
+      "merit": 0,
+      "timesheet": false,
+      "lossHpShare": 0.25,
+      "defaultView": "reel"
+    },
+    "shop": {
+      "resolver": "offers",
+      "label": "Merchant",
+      "currency": "cash"
+    },
+    "infirmary": {
+      "resolver": "choice",
+      "label": "Infirmary",
+      "from": "infirmary"
+    },
+    "event": {
+      "resolver": "incident",
+      "label": "Incident"
+    }
+  },
+  "pettyCash": {
+    "summary": "Petty Cash: an in-run currency. Won fights pay it, a few incidents pay or charge it, and the mezzanine's merchant spends it. It never leaves the run and is never Merit.",
+    "perWin": {
+      "bout": 1,
+      "elite": 1,
+      "boss": 2,
+      "rival": 2
+    },
+    "start": 0
+  },
+  "shops": [
+    {
+      "id": "petty-cash",
+      "name": "The Petty Cash Window",
+      "keeper": "Accounts Payable",
+      "text": "A bell, a grille, and a clerk who has never once smiled at a receipt.",
+      "offers": 4,
+      "stock": [
+        {
+          "label": "A requisition form",
+          "effects": [
+            {
+              "kind": "card",
+              "from": "market"
+            }
+          ],
+          "price": 5,
+          "weight": 4
+        },
+        {
+          "label": "Locker Key",
+          "effects": [
+            {
+              "kind": "equipment",
+              "from": "random"
+            }
+          ],
+          "price": 8,
+          "weight": 2
+        },
+        {
+          "label": "Shredder time",
+          "effects": [
+            {
+              "kind": "shred",
+              "from": "starter"
+            }
+          ],
+          "price": 5,
+          "weight": 2
+        },
+        {
+          "label": "First-aid kit",
+          "effects": [
+            {
+              "kind": "hp",
+              "amount": 8
+            }
+          ],
+          "price": 3,
+          "weight": 3
+        },
+        {
+          "label": "Vitamins (bulk)",
+          "effects": [
+            {
+              "kind": "maxHp",
+              "amount": 3
+            },
+            {
+              "kind": "hp",
+              "amount": 3
+            }
+          ],
+          "price": 6,
+          "weight": 2
+        },
+        {
+          "label": "A second opinion",
+          "effects": [
+            {
+              "kind": "rerolls",
+              "amount": 1
+            }
+          ],
+          "price": 4,
+          "weight": 1
+        },
+        {
+          "label": "Spare Uniform, dry-cleaned",
+          "effects": [
+            {
+              "kind": "spare",
+              "amount": 1
+            }
+          ],
+          "price": 12,
+          "weight": 1
+        },
+        {
+          "label": "Motivational poster",
+          "effects": [
+            {
+              "kind": "focus",
+              "amount": 1
+            }
+          ],
+          "price": 10,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "janitor-cart",
+      "name": "The Night Janitor's Cart",
+      "keeper": "the Night Janitor",
+      "text": "Everything on it fell behind a radiator at some point. Prices are negotiable, and then not.",
+      "offers": 4,
+      "stock": [
+        {
+          "label": "A photocopy of a card you took",
+          "effects": [
+            {
+              "kind": "copy",
+              "from": "added"
+            }
+          ],
+          "price": 5,
+          "weight": 3
+        },
+        {
+          "label": "Slightly bent Locker Key",
+          "effects": [
+            {
+              "kind": "equipment",
+              "from": "random"
+            },
+            {
+              "kind": "maxHp",
+              "amount": -1
+            }
+          ],
+          "price": 6,
+          "weight": 2
+        },
+        {
+          "label": "Half a sandwich (sealed)",
+          "effects": [
+            {
+              "kind": "hp",
+              "amount": 12
+            }
+          ],
+          "price": 4,
+          "weight": 3
+        },
+        {
+          "label": "Industrial shredder, borrowed",
+          "effects": [
+            {
+              "kind": "shred",
+              "from": "starter"
+            }
+          ],
+          "price": 4,
+          "weight": 2
+        },
+        {
+          "label": "A requisition with no name on it",
+          "effects": [
+            {
+              "kind": "card",
+              "from": "market"
+            }
+          ],
+          "price": 4,
+          "weight": 2
+        }
+      ]
+    }
+  ],
+  "rival": {
+    "summary": "A grudge match on the stairs: optional (it sits on one lane of the fork). Off the clock: it pays Petty Cash and a reward, never Merit, and is never charged to the Timesheet. Losing it does not spend a Spare Uniform or end the run: you limp on at lossHpShare of Max HP. A grudge match plays one difficulty above its floor (like an elite), so it is a real risk on a full tank.",
+    "lossHpShare": 0.25,
+    "merit": 0,
+    "timesheet": false,
+    "variants": [
+      {
+        "id": "grudge",
+        "title": "Grudge Match",
+        "text": "Someone you knocked down earlier this run is waiting on the landing. They have been practising.",
+        "opponent": "beaten-this-run",
+        "them": {
+          "hp": 3,
+          "focus": 1
+        },
+        "difficultyStep": 1,
+        "win": [
+          {
+            "kind": "equipment",
+            "from": "random"
+          }
+        ]
+      },
+      {
+        "id": "scouting",
+        "title": "Scouting Report",
+        "text": "The next floor boss's understudy wants a word. Beat them and the boss starts upstairs already winded.",
+        "opponent": "next-boss",
+        "difficultyStep": 0,
+        "bossHp": true,
+        "win": [
+          {
+            "kind": "bout.boss",
+            "them": {
+              "hp": -4
+            }
+          }
+        ]
+      },
+      {
+        "id": "pip",
+        "title": "Performance Improvement Plan",
+        "text": "A colleague on a PIP needs one win this quarter. They brought a weapon from the Locker.",
+        "opponent": "random",
+        "them": {
+          "hp": 2,
+          "equipment": 1
+        },
+        "difficultyStep": 1,
+        "win": [
+          {
+            "kind": "shred",
+            "from": "starter"
+          },
+          {
+            "kind": "cash",
+            "amount": 1
+          }
+        ]
+      }
+    ]
+  },
+  "eliteTwists": {
+    "summary": "Every elite carries one named twist, dealt from its floor's band (floors[].eliteTwists). Early twists are the fair ones (Floors 1-3), so the early walls get no taller; mid twists add a piece of Equipment (Floor 4), upper two (Floor 5) and late three (Floors 6-7), because Equipment is the pressure that still reaches a snowballed run (docs/ladder-balance.md). Seat fields only (you / them: hp, focus, equipment); prize effects on a win; rewardOffers adds Trophy Case offers; noReward drops the Locker Key; difficultyStep overrides the elite's step up.",
+    "early": [
+      {
+        "id": "off-the-clock",
+        "name": "Off the Clock",
+        "text": "−3 HP, but no Locker Key: they left it at home.",
+        "them": {
+          "hp": -3
+        },
+        "noReward": true
+      },
+      {
+        "id": "overtime",
+        "name": "Overtime",
+        "text": "You start 3 HP down. Win and gain +3 Max HP.",
+        "you": {
+          "hp": -3
+        },
+        "prize": [
+          {
+            "kind": "maxHp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "id": "union-rep",
+        "name": "The Union Rep",
+        "text": "Plays one step below the elite's difficulty, but +4 HP.",
+        "them": {
+          "hp": 4
+        },
+        "difficultyStep": 0
+      },
+      {
+        "id": "quota-crusher",
+        "name": "Quota Crusher",
+        "text": "+2 Focus. Winning also heals 4.",
+        "them": {
+          "focus": 2
+        },
+        "prize": [
+          {
+            "kind": "hp",
+            "amount": 4
+          }
+        ]
+      }
+    ],
+    "mid": [
+      {
+        "id": "forklift-certified",
+        "name": "Forklift Certified",
+        "text": "+1 Focus and a piece of Equipment.",
+        "them": {
+          "focus": 1,
+          "equipment": 1
+        }
+      },
+      {
+        "id": "employee-of-the-month",
+        "name": "Employee of the Month",
+        "text": "+4 HP and a piece of Equipment. Beat them and the Trophy Case deals one more Equipment.",
+        "them": {
+          "hp": 4,
+          "equipment": 1
+        },
+        "rewardOffers": 1
+      },
+      {
+        "id": "duplex",
+        "name": "Printed Twice",
+        "text": "+3 HP, +1 Focus and a piece of Equipment. A copy of their best card joins your deck if you win.",
+        "them": {
+          "hp": 3,
+          "focus": 1,
+          "equipment": 1
+        },
+        "prize": [
+          {
+            "kind": "card",
+            "from": "market"
+          }
+        ]
+      },
+      {
+        "id": "reply-all",
+        "name": "Reply-All",
+        "text": "They start with two pieces of Equipment dealt from the run's printing.",
+        "them": {
+          "equipment": 2
+        }
+      },
+      {
+        "id": "quota-crusher",
+        "name": "Quota Crusher",
+        "text": "+2 Focus and a piece of Equipment. Winning also heals 4.",
+        "them": {
+          "focus": 2,
+          "equipment": 1
+        },
+        "prize": [
+          {
+            "kind": "hp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "id": "shift-supervisor",
+        "name": "Shift Supervisor",
+        "text": "+5 HP and a piece of Equipment. Win for a Spare Uniform.",
+        "them": {
+          "hp": 5,
+          "equipment": 1
+        },
+        "prize": [
+          {
+            "kind": "spare",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "id": "corner-office",
+        "name": "Corner Office",
+        "text": "+2 Focus, +2 HP and a piece of Equipment. Win for a free reroll.",
+        "them": {
+          "focus": 2,
+          "hp": 2,
+          "equipment": 1
+        },
+        "prize": [
+          {
+            "kind": "rerolls",
+            "amount": 1
+          }
+        ]
+      }
+    ],
+    "upper": [
+      {
+        "id": "employee-of-the-month",
+        "name": "Employee of the Month",
+        "text": "+4 HP and two pieces of Equipment. Beat them and the Trophy Case deals one more Equipment.",
+        "them": {
+          "hp": 4,
+          "equipment": 2
+        },
+        "rewardOffers": 1
+      },
+      {
+        "id": "duplex",
+        "name": "Printed Twice",
+        "text": "+3 HP, +1 Focus and two pieces of Equipment. A copy of their best card joins your deck if you win.",
+        "them": {
+          "hp": 3,
+          "focus": 1,
+          "equipment": 2
+        },
+        "prize": [
+          {
+            "kind": "card",
+            "from": "market"
+          }
+        ]
+      },
+      {
+        "id": "reply-all",
+        "name": "Reply-All",
+        "text": "They start with three pieces of Equipment dealt from the run's printing.",
+        "them": {
+          "equipment": 3
+        }
+      },
+      {
+        "id": "corner-office",
+        "name": "Corner Office",
+        "text": "+2 Focus, +2 HP and two pieces of Equipment. Win for a free reroll.",
+        "them": {
+          "focus": 2,
+          "hp": 2,
+          "equipment": 2
+        },
+        "prize": [
+          {
+            "kind": "rerolls",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "id": "shift-supervisor",
+        "name": "Shift Supervisor",
+        "text": "+5 HP and two pieces of Equipment. Win for a Spare Uniform.",
+        "them": {
+          "hp": 5,
+          "equipment": 2
+        },
+        "prize": [
+          {
+            "kind": "spare",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "id": "forklift-certified",
+        "name": "Forklift Certified",
+        "text": "+1 Focus and two pieces of Equipment.",
+        "them": {
+          "focus": 1,
+          "equipment": 2
+        }
+      }
+    ],
+    "late": [
+      {
+        "id": "employee-of-the-month",
+        "name": "Employee of the Month",
+        "text": "+4 HP and three pieces of Equipment. Beat them and the Trophy Case deals one more Equipment.",
+        "them": {
+          "hp": 4,
+          "equipment": 3
+        },
+        "rewardOffers": 1
+      },
+      {
+        "id": "duplex",
+        "name": "Printed Twice",
+        "text": "+3 HP, +1 Focus and three pieces of Equipment. A copy of their best card joins your deck if you win.",
+        "them": {
+          "hp": 3,
+          "focus": 1,
+          "equipment": 3
+        },
+        "prize": [
+          {
+            "kind": "card",
+            "from": "market"
+          }
+        ]
+      },
+      {
+        "id": "reply-all",
+        "name": "Reply-All",
+        "text": "They start with four pieces of Equipment dealt from the run's printing.",
+        "them": {
+          "equipment": 4
+        }
+      },
+      {
+        "id": "corner-office",
+        "name": "Corner Office",
+        "text": "+2 Focus, +2 HP and three pieces of Equipment. Win for a free reroll.",
+        "them": {
+          "focus": 2,
+          "hp": 2,
+          "equipment": 3
+        },
+        "prize": [
+          {
+            "kind": "rerolls",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "id": "shift-supervisor",
+        "name": "Shift Supervisor",
+        "text": "+5 HP and three pieces of Equipment. Win for a Spare Uniform.",
+        "them": {
+          "hp": 5,
+          "equipment": 3
+        },
+        "prize": [
+          {
+            "kind": "spare",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "id": "forklift-certified",
+        "name": "Forklift Certified",
+        "text": "+1 Focus and three pieces of Equipment.",
+        "them": {
+          "focus": 1,
+          "equipment": 3
+        }
+      }
+    ]
+  },
+  "bossCases": [
+    {
+      "id": "middle-manager",
+      "name": "Middle Manager",
+      "text": "Delegates everything except violence. Starts with +1 Focus and four random pieces of Equipment.",
+      "them": {
+        "focus": 1,
+        "equipment": 4
+      },
+      "bands": [
+        "late"
+      ],
+      "prize": [
+        {
+          "kind": "hp",
+          "amount": 4
+        }
+      ]
+    },
+    {
+      "id": "the-auditor",
+      "name": "The Auditor",
+      "text": "Finds the discrepancy, which is you. You start 3 HP down and they carry two pieces of Equipment; win for +2 Max HP.",
+      "bands": [
+        "mid"
+      ],
+      "you": {
+        "hp": -3
+      },
+      "them": {
+        "equipment": 2
+      },
+      "prize": [
+        {
+          "kind": "maxHp",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "id": "regional-rep",
+      "name": "The Regional Rep",
+      "text": "Flew in for this. Has 5 more HP, a lanyard and two pieces of Equipment. You start with +1 Focus.",
+      "bands": [
+        "mid"
+      ],
+      "you": {
+        "focus": 1
+      },
+      "them": {
+        "hp": 5,
+        "equipment": 2
+      },
+      "prize": [
+        {
+          "kind": "card",
+          "from": "market"
+        }
+      ]
+    },
+    {
+      "id": "founders-portrait",
+      "name": "The Founder's Portrait",
+      "text": "The eyes follow you. So does the opponent, who starts with +1 Focus and four pieces of Equipment.",
+      "them": {
+        "focus": 1,
+        "equipment": 4
+      },
+      "prize": [
+        {
+          "kind": "maxHp",
+          "amount": 2
+        }
+      ],
+      "bands": [
+        "late"
+      ]
+    },
+    {
+      "id": "performance-bonus",
+      "name": "Performance Bonus",
+      "text": "Ten minutes of overtime pay on the line. Opponent +3 HP and two pieces of Equipment; win for a Desk Item.",
+      "them": {
+        "hp": 3,
+        "equipment": 2
+      },
+      "bands": [
+        "mid"
+      ],
+      "prize": [
+        {
+          "kind": "maxHp",
+          "amount": 1
+        }
+      ]
+    }
+  ],
+  "bossCasesFrom": 3,
+  "reputation": {
+    "summary": "From fromFloor (index), an opponent's HP rises by this share of the Max HP gained this run. Off by default (owner decision: the easier band); the knob stays in data.",
+    "fromFloor": 3,
+    "opponentHpPerMaxHpGained": 0
+  },
+  "buildingNotice": {
+    "summary": "One seat-only Notice a day, the same for everyone on a local date (engine/run/twists.mjs noticeFor), copied onto the run at start and shown as a taped slip.",
+    "deck": "notice",
+    "seed": "localDate"
+  },
+  "incidentDeck": {
+    "summary": "How event stops deal (engine/run/events.mjs dealEvent): rarity weights, a weight for events this player has never met, and held-back tiers ([share, finished runs]) picked by a stable hash for the decks listed in pacedDecks.",
+    "rarityWeights": {
+      "C": 3,
+      "U": 2,
+      "R": 1
+    },
+    "unseenWeight": 4,
+    "pacing": [
+      [
+        0.55,
+        0
+      ],
+      [
+        0.15,
+        3
+      ],
+      [
+        0.15,
+        6
+      ],
+      [
+        0.15,
+        10
+      ]
+    ],
+    "pacedDecks": [
+      "office"
+    ]
+  },
+  "infirmary": {
+    "summary": "The floor Infirmary is a choice (plan 3).",
+    "choices": [
+      {
+        "id": "rest",
+        "label": "Lie down on the first-aid cot",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "id": "stretch",
+        "label": "Do the stretching poster",
+        "effects": [
+          {
+            "kind": "maxHp",
+            "amount": 1
+          },
+          {
+            "kind": "hp",
+            "amount": 6
+          }
+        ]
+      },
+      {
+        "id": "tidy",
+        "label": "Clear out your desk drawer",
+        "effects": [
+          {
+            "kind": "shred",
+            "from": "starter"
+          },
+          {
+            "kind": "hp",
+            "amount": 4
+          }
+        ]
+      }
+    ]
+  }
+}

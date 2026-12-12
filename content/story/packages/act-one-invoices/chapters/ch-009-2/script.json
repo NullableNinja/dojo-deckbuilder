@@ -1,0 +1,207 @@
+{
+  "scenes": {
+    "ch-009-2.open": {
+      "backdrop": "policy-reference-library",
+      "legacyIds": [
+        "009-chapter-2:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-009",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-041",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Two p. m. Rehearsal for Saturday. Ms. Wynn fits six rotations into eight counts.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "The beginner marked out behind her in tape is still on count three.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "Three shows of acts, one evening. If everyone moves at my speed, we finish by ten.",
+          "speaker": "DDB-CHR-CORE-041"
+        }
+      ]
+    },
+    "ch-009-2.mid": {
+      "backdrop": "policy-reference-library",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-009",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-041",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "At your speed the beginners finish by Tuesday, kid. The tempo suits the weakest dancer on the floor, not the strongest.",
+          "speaker": "DDB-CHR-CORE-009"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "That's the whole job.",
+          "speaker": "DDB-CHR-CORE-009"
+        },
+        {
+          "id": "b3",
+          "kind": "action",
+          "text": "Wynn half takes a folded document out of her jacket, then puts it back as if that had not happened."
+        }
+      ]
+    },
+    "ch-009-2.pre-boss": {
+      "backdrop": "policy-reference-library",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-009",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-041",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Dance-fight with me at a pace a beginner can follow. No solo speed runs, no airborne audience members.",
+          "speaker": "DDB-CHR-CORE-009"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Fine. I'll demonstrate that a turn can still look good without creating a local weather emergency.",
+          "speaker": "DDB-CHR-CORE-041"
+        }
+      ]
+    },
+    "ch-009-2.vs": {
+      "backdrop": "policy-reference-library",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-009",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-041",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entered as a rhythm bout: whether Saturday's tempo is set for the strongest dancer or the weakest.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-009-2.won": {
+      "backdrop": "policy-reference-library",
+      "legacyIds": [
+        "009-chapter-2:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-009",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-041",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "There. That's the speed where the rest of us can dance.",
+          "speaker": "DDB-CHR-CORE-009"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "My insurer won't like it. The policy I told the Board about pays out only if I'm the only one spinning.",
+          "speaker": "DDB-CHR-CORE-041"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "Everybody else slow and in the back is the next best thing. I still haven't signed it.",
+          "speaker": "DDB-CHR-CORE-041"
+        },
+        {
+          "id": "b4",
+          "kind": "caption",
+          "text": "Ms. Wynn shows the policy. Fairly Reasonable Mutual. Title: Exclusive Performer Policy. Signature line: blank.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b5",
+          "kind": "line",
+          "text": "Exclusive. Baby, that's the word on three posters for my dead club. Exclusive means somebody else stays home.",
+          "speaker": "DDB-CHR-CORE-009"
+        },
+        {
+          "id": "b6",
+          "kind": "line",
+          "text": "You learned to spin on my floor, kid. Nobody on it was insured. Half the fire exits weren't either. Everybody danced anyway.",
+          "speaker": "DDB-CHR-CORE-009"
+        }
+      ]
+    },
+    "ch-009-2.lost": {
+      "backdrop": "policy-reference-library",
+      "legacyIds": [
+        "009-chapter-2:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-009",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-041",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "You can outrun the record. Doesn't mean you should.",
+          "speaker": "DDB-CHR-CORE-009"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Nice try, Dan. The beat didn't abandon you. You rushed it. Nobody's leaving. Breathe.",
+          "speaker": "DDB-CHR-CORE-041"
+        }
+      ]
+    }
+  }
+}

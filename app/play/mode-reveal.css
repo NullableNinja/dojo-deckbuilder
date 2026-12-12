@@ -1,0 +1,76 @@
+/* The unlock reveal (app/play/mode-reveal-stage.tsx): a mode's tile drops in taped shut, shakes, the tape tears under a
+   brass CLEARED stamp, and the tile flies to its tab. Paper, ink and brass tokens only, so light and dark both hold;
+   the decorative layers (tape, stamp, wrap) belong to the tile and move with it. Reduced motion: none of it runs
+   (.is-still draws the calm card, and the media query below stops any animation that slips through). */
+@layer components {
+  .mode-reveal { position: fixed; inset: 0; z-index: 2147483645; display: grid; place-items: safe center; padding: 16px; overflow: auto; }
+  /* The stage light: its own layer, so it can fade while the tile flies to the bar. */
+  .mode-reveal::before { content: ""; position: fixed; inset: 0; background: radial-gradient(circle at 50% 38%, var(--pf-stage-glow), var(--pf-stage-deep) 72%); transition: opacity .45s ease; }
+  .mode-reveal.is-fly::before { opacity: 0; }
+  .mode-reveal-paper { position: relative; display: grid; justify-items: center; gap: 12px; width: min(420px, 100%); padding: 22px 18px 18px; border: 1px solid var(--pf-line-strong); border-top: 5px solid var(--pf-brass); border-radius: 8px; color: var(--pf-ink); background: var(--pf-surface-raised); box-shadow: var(--pf-shadow-lifted); text-align: center; }
+  /* The card only holds focus while the show plays; Go takes it (with its own focus ring) when it is ready. */
+  .mode-reveal-paper:focus { outline: none; }
+  .mode-reveal.is-fly .mode-reveal-paper { background: transparent; border-color: transparent; box-shadow: none; transition: background .3s, border-color .3s, box-shadow .3s; }
+  .mode-reveal.is-fly .mode-reveal-paper > :not(.mode-reveal-tile) { opacity: 0; transition: opacity .2s; }
+  .mode-reveal-eyebrow { color: var(--pf-brass-text); }
+  .mode-reveal-paper h2 { margin: 0; font: 400 clamp(30px, 8vw, 40px)/1 var(--pf-display); text-transform: uppercase; overflow-wrap: anywhere; }
+  .mode-reveal-pitch { margin: 0; color: var(--pf-ink-soft); line-height: 1.45; }
+  /* The name and pitch wait under the tape: the surprise is the tear. Screen readers hear the announcement at once. */
+  .mode-reveal:is(.is-drop, .is-shake) .mode-reveal-paper > :is(h2, .mode-reveal-pitch) { opacity: 0; }
+  .mode-reveal.is-tear .mode-reveal-paper > :is(h2, .mode-reveal-pitch) { animation: mode-reveal-fade .4s .2s both; }
+  .mode-reveal-actions { display: grid; grid-template-columns: repeat(2, auto); justify-content: center; gap: 8px; }
+  .mode-reveal-actions .button { min-height: 44px; }
+  .mode-reveal-skip { grid-column: 1 / -1; justify-self: center; min-height: 44px; min-width: 44px; }
+  /* Phone landscape (mobile audit shell-7): the tile beside its name, pitch and buttons, so Go, Later and Skip are on
+     the first screen of a 390px-tall phone instead of 100px below it. */
+  @media (max-height: 500px) and (orientation: landscape) {
+    .mode-reveal { padding: 8px max(16px, env(safe-area-inset-right)) 8px max(16px, env(safe-area-inset-left)); }
+    .mode-reveal-paper { width: min(640px, 100%); grid-template-columns: auto minmax(0, 1fr); column-gap: 18px; row-gap: 8px; align-content: center; padding: 14px 16px; text-align: left; justify-items: start; }
+    .mode-reveal-paper > * { grid-column: 2; }
+    .mode-reveal-paper > .mode-reveal-tile { grid-column: 1; grid-row: 1 / span 4; align-self: center; width: auto; height: min(240px, calc(100dvh - 60px)); }
+    .mode-reveal-paper h2 { font-size: 30px; }
+    .mode-reveal-actions { justify-content: start; }
+  }
+
+  /* The tile: the same paper as a Desk tile, its fighter in the window, the mode's name on the label. */
+  .mode-reveal-tile { position: relative; width: min(220px, 62vw); aspect-ratio: 4 / 5; display: grid; grid-template-rows: 1fr auto; border: 1.5px solid var(--pf-ink); border-radius: 6px; overflow: hidden; background: var(--pf-surface); box-shadow: 5px 5px 0 var(--pf-line-strong); transform-origin: 50% 60%; }
+  .mode-reveal-tile-art { position: relative; overflow: hidden; background: var(--pf-manila); }
+  .mode-reveal-tile-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%; }
+  .mode-reveal-tile-name { padding: 8px 10px; border-top: 1.5px solid var(--pf-ink); font: 400 20px/1 var(--pf-display); text-transform: uppercase; }
+  /* The wrap: manila paper over the tile until the tape tears. */
+  .mode-reveal-tile::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(135deg, transparent 0 14px, color-mix(in srgb, var(--pf-manila-deep) 35%, transparent) 14px 16px), var(--pf-manila); transition: opacity .35s ease .15s; }
+  .mode-reveal-tile.is-torn::after { opacity: 0; }
+  /* Two strips of tape cross the wrap; each tears into two halves that fall away. */
+  .mode-reveal-tape { position: absolute; z-index: 2; left: -12%; width: 124%; height: 34px; display: flex; pointer-events: none; }
+  .mode-reveal-tape--a { top: 34%; transform: rotate(-24deg); }
+  .mode-reveal-tape--b { top: 48%; transform: rotate(20deg); }
+  .mode-reveal-tape i { flex: 1; background: var(--pf-auto-tape); border-block: 2px dashed var(--pf-auto-tape-edge); }
+  .mode-reveal-tape i:first-child { clip-path: polygon(0 0, 100% 0, 94% 22%, 100% 44%, 92% 66%, 100% 100%, 0 100%); }
+  .mode-reveal-tape i:last-child { clip-path: polygon(6% 0, 100% 0, 100% 100%, 0 100%, 8% 78%, 0 56%, 6% 34%); margin-left: -2px; }
+  .mode-reveal-tile.is-torn .mode-reveal-tape i:first-child { animation: mode-reveal-tear-left .55s cubic-bezier(.3, .6, .4, 1) forwards; }
+  .mode-reveal-tile.is-torn .mode-reveal-tape i:last-child { animation: mode-reveal-tear-right .55s cubic-bezier(.3, .6, .4, 1) forwards; }
+  .mode-reveal-tile.is-torn .mode-reveal-tape--b i { animation-delay: .06s; }
+  /* The stamp: brass certification, slammed on as the tape goes. */
+  .mode-reveal-stamp { position: absolute; z-index: 3; top: 38%; left: 50%; padding: 4px 12px; border: 4px double var(--pf-brass-text); border-radius: 4px; color: var(--pf-brass-text); background: color-mix(in srgb, var(--pf-surface-raised) 82%, transparent); font: 400 30px/1 var(--pf-display); letter-spacing: .1em; text-transform: uppercase; opacity: 0; transform: translate(-50%, -50%) rotate(-12deg); }
+  .mode-reveal-tile.is-torn .mode-reveal-stamp { animation: mode-reveal-stamp .32s .14s cubic-bezier(.2, .9, .3, 1.3) both; }
+
+  .mode-reveal.is-drop .mode-reveal-tile { animation: mode-reveal-drop .45s cubic-bezier(.2, .9, .3, 1.15) both; }
+  .mode-reveal.is-shake .mode-reveal-tile { animation: mode-reveal-shake .75s ease-in-out both; }
+
+  @keyframes mode-reveal-drop { from { transform: translateY(-46vh) rotate(-9deg); } to { transform: none; } }
+  @keyframes mode-reveal-shake {
+    0%, 100% { transform: none; }
+    12% { transform: translateX(-3px) rotate(-1.5deg); } 24% { transform: translateX(3px) rotate(1.5deg); }
+    38% { transform: translateX(-5px) rotate(-2.5deg); } 52% { transform: translateX(5px) rotate(2.5deg); }
+    66% { transform: translateX(-7px) rotate(-3.5deg) scale(1.02); } 80% { transform: translateX(7px) rotate(3.5deg) scale(1.03); }
+    92% { transform: translateY(-4px) scale(1.04); }
+  }
+  @keyframes mode-reveal-tear-left { to { transform: translate(-70px, 60px) rotate(-38deg); opacity: 0; } }
+  @keyframes mode-reveal-tear-right { to { transform: translate(70px, 70px) rotate(34deg); opacity: 0; } }
+  @keyframes mode-reveal-stamp { from { opacity: 0; transform: translate(-50%, -50%) rotate(-12deg) scale(2.4); } to { opacity: 1; transform: translate(-50%, -50%) rotate(-12deg) scale(1); } }
+  @keyframes mode-reveal-fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mode-reveal *, .mode-reveal::before { animation: none !important; transition: none !important; }
+  }
+}

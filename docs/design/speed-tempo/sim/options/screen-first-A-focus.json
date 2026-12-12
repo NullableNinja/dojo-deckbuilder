@@ -1,0 +1,29 @@
+{
+ "printing": "first",
+ "rule": "A-focus",
+ "label": "Faster fighter +1 Focus each turn",
+ "reprice": false,
+ "tiers": {
+  "SPD4vs3": {
+   "n": 308,
+   "winRate": 0.5162337662337663,
+   "se": 0.028475123845771718
+  },
+  "SPD2vs3": {
+   "n": 112,
+   "winRate": 0.5357142857142857,
+   "se": 0.04712488061712032
+  }
+ },
+ "paired": {
+  "spd": {
+   "n": 200,
+   "base": 0.5,
+   "variant": 0.75,
+   "change": 0.25,
+   "margin95": 0.077046354251954,
+   "flippedToWin": 62,
+   "flippedToLoss": 12
+  }
+ }
+}

@@ -1,0 +1,123 @@
+{
+  "id": "ch-005-3",
+  "title": "One Complaint, Two Copies",
+  "source": "classic",
+  "livingDojoNode": "005-chapter-3",
+  "canonId": "ch-005-3",
+  "location": "no-parking-loading-dock",
+  "titleCard": "campaigns/005/005-chapter-3",
+  "board": {
+    "topology": "two-loops",
+    "file": "board.json"
+  },
+  "objective": {
+    "kind": "collect",
+    "count": 3,
+    "label": "Draft: file three statements before closing",
+    "reward": [
+      {
+        "kind": "hp",
+        "amount": "full"
+      },
+      {
+        "kind": "deskItem.add",
+        "offer": 2
+      }
+    ]
+  },
+  "laps": {
+    "max": 3,
+    "gateOpens": {
+      "allOf": [
+        {
+          "storyStopsSeen": "all"
+        },
+        {
+          "lapsDone": 2
+        }
+      ]
+    },
+    "mutations": [
+      {
+        "onLap": 2,
+        "label": "Draft: closing time is called",
+        "effects": [
+          {
+            "kind": "board.plant",
+            "tileKind": "rest",
+            "ahead": [
+              2,
+              8
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "storyStops": [
+    {
+      "scene": "ch-005-3.open",
+      "opensOnLap": 1
+    },
+    {
+      "scene": "ch-005-3.mid",
+      "opensOnLap": 1
+    },
+    {
+      "scene": "ch-005-3.pre-boss",
+      "opensOnLap": 2
+    }
+  ],
+  "bouts": {
+    "fights": {
+      "count": 2,
+      "opponents": [
+        "DDB-CHR-CORE-006",
+        "DDB-CHR-CORE-033"
+      ],
+      "difficulty": "student"
+    },
+    "elite": {
+      "opponentId": "DDB-CHR-CORE-001",
+      "difficultySteps": 1
+    },
+    "boss": {
+      "opponentId": "DDB-CHR-CORE-022",
+      "difficulty": "student",
+      "scene": "ch-005-3.vs",
+      "onWin": "ch-005-3.won",
+      "onLoss": "ch-005-3.lost"
+    },
+    "carbons": [
+      "DDB-CHR-CORE-006",
+      "DDB-CHR-CORE-033"
+    ]
+  },
+  "events": {
+    "act": "I",
+    "mix": {
+      "chapter": 0,
+      "act": 0.5,
+      "global": 0.5
+    }
+  },
+  "rewards": {
+    "firstClear": [
+      {
+        "kind": "forgeMaterial",
+        "id": "gold-star",
+        "amount": 2,
+        "for": "protagonist"
+      }
+    ]
+  },
+  "consolation": {
+    "tornPage": {
+      "id": "torn-ch-005-3",
+      "title": "Draft: I Am the Manager Now, page 3",
+      "text": "Draft: a page torn from I Am the Manager Now. The rest of it is still on file."
+    }
+  },
+  "worldChanges": [],
+  "retells": []
+}

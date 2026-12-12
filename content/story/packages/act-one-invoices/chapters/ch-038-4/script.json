@@ -1,0 +1,160 @@
+{
+  "scenes": {
+    "ch-038-4.open": {
+      "backdrop": "employee-recreation-cabinet-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-038",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-027",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entry. Late. The Board read Clause 12 into the Minutes twice, the second time slowly. Nobody in the hall said anything for a full minute.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "I counted.",
+          "delivery": "night_book"
+        }
+      ]
+    },
+    "ch-038-4.mid": {
+      "backdrop": "employee-recreation-cabinet-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-038",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-027",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "'Plans to follow by post,' the courier said. Ten years. Here's the post.",
+          "speaker": "DDB-CHR-CORE-030"
+        }
+      ]
+    },
+    "ch-038-4.pre-boss": {
+      "backdrop": "employee-recreation-cabinet-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-038",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-027",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Tia's three tags still swing at her belt. The spare key hangs on the hook, low, where a beginner can reach it.",
+          "delivery": "narrator_caption"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "The exclusive key goes in the lost property box, next to an orange lid nobody has claimed in ten years.",
+          "delivery": "narrator_caption"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "The side door is open. No secret handshake, no premium fee.",
+          "speaker": "DDB-CHR-CORE-038"
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "I love a secret route. I do. But a route is only useful if someone else can take it too.",
+          "speaker": "DDB-CHR-CORE-038"
+        }
+      ]
+    },
+    "ch-038-4.vs": {
+      "backdrop": "employee-recreation-cabinet-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-038",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-027",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "One more key on the hook. Pen courtesy of Tia Three Gates. She offered me three and let me choose. Quiet night.",
+          "delivery": "night_book"
+        }
+      ]
+    },
+    "ch-038-4.won": {
+      "backdrop": "employee-recreation-cabinet-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-038",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-027",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "A premium route sign appears. Tia turns it into an arrow pointing to the ordinary entrance.",
+          "delivery": "narrator_caption"
+        }
+      ]
+    },
+    "ch-038-4.lost": {
+      "backdrop": "employee-recreation-cabinet-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-038",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-027",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Draft: Entry. Not tonight. The file stays open on the desk.",
+          "delivery": "night_book"
+        }
+      ]
+    }
+  }
+}

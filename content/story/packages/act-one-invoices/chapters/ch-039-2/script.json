@@ -1,0 +1,187 @@
+{
+  "scenes": {
+    "ch-039-2.open": {
+      "backdrop": "equipment-locker-room",
+      "legacyIds": [
+        "039-chapter-2:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-039",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-017",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Wednesday. Ten p.m. Mr. Joe parks his mop bucket across the hall door. Three rooms are booked for turnaround by eleven.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-039-2.mid": {
+      "backdrop": "equipment-locker-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-039",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-017",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "I can't mop a room while three different parties are trying to use it. I need an actual closing period.",
+          "speaker": "DDB-CHR-CORE-017"
+        }
+      ]
+    },
+    "ch-039-2.pre-boss": {
+      "backdrop": "equipment-locker-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-039",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-017",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "One demonstration bout to establish the turnaround time. After the bell, the room closes and you get paid for every minute.",
+          "speaker": "DDB-CHR-CORE-039"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Fine. I have one mop and two knees. Neither is capable of being in three parties simultaneously.",
+          "speaker": "DDB-CHR-CORE-017"
+        }
+      ]
+    },
+    "ch-039-2.vs": {
+      "backdrop": "equipment-locker-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-039",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-017",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "action",
+          "text": "Val writes 'TURNAROUND: REAL' on her clipboard and underlines it twice."
+        }
+      ]
+    },
+    "ch-039-2.won": {
+      "backdrop": "equipment-locker-room",
+      "legacyIds": [
+        "039-chapter-2:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-039",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-017",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "We are closing this room for maintenance. No exceptions.",
+          "speaker": "DDB-CHR-CORE-039"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Actual labor, actual pay. Somebody write down this historic discovery.",
+          "speaker": "DDB-CHR-CORE-017"
+        },
+        {
+          "id": "b3",
+          "kind": "action",
+          "text": "Val pulls his time sheet to pay him. It prints a start time. Where the end should be, there is nothing."
+        },
+        {
+          "id": "b4",
+          "kind": "action",
+          "text": "Under it, every copied booking has added its own turnaround."
+        },
+        {
+          "id": "b5",
+          "kind": "caption",
+          "text": "Nobody at the Dojo wrote Mr. Joe's schedule. Mr. Joe did not write it either. Where it came from is not known. It is entered as found.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b6",
+          "kind": "line",
+          "text": "Every key on this ring, I use. Except one. Room 6. Leased space, not my floor. Don't ask me twice.",
+          "speaker": "DDB-CHR-CORE-017"
+        },
+        {
+          "id": "b7",
+          "kind": "line",
+          "text": "Then I pay you for this floor. Every minute, starting with the ones nobody wrote down.",
+          "speaker": "DDB-CHR-CORE-039"
+        }
+      ]
+    },
+    "ch-039-2.lost": {
+      "backdrop": "equipment-locker-room",
+      "legacyIds": [
+        "039-chapter-2:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-039",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-017",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Fine, you win. Put the actual labor on my invoice.",
+          "speaker": "DDB-CHR-CORE-039"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "The room still needs maintenance. We'll try again after it's safe.",
+          "speaker": "DDB-CHR-CORE-017"
+        }
+      ]
+    }
+  }
+}

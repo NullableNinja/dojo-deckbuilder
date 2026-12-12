@@ -1,0 +1,196 @@
+/* Collection shelf, recently filed cards, and Clearance Level details. */
+@layer components {
+  .collection-page { display: grid; gap: clamp(16px, 3vw, 28px); padding-block: clamp(16px, 3vw, 28px) 56px; color: var(--pf-ink); }
+  .collection-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; }
+  .collection-heading h1 { margin: 0; font: 400 clamp(30px, 6vw, 54px)/1 var(--pf-display); text-transform: uppercase; }
+  .collection-heading > span { color: var(--pf-brass-text); font: 800 13px/1.3 var(--pf-label); letter-spacing: .07em; text-transform: uppercase; }
+  .collection-recent { display: grid; gap: 12px; padding: clamp(12px, 3vw, 22px); border: 1px solid var(--pf-line-strong); border-radius: 6px; background: var(--pf-surface-raised); }
+  .collection-recent h2 { margin: 0; color: var(--pf-action-text); font: 400 clamp(20px, 4vw, 28px)/1.1 var(--pf-display); text-transform: uppercase; }
+  .collection-recent p { margin: 0; color: var(--pf-ink-soft); }
+  .collection-recent ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(7px, 2vw, 18px); max-width: 620px; margin: 0; padding: 0; list-style: none; }
+  .collection-recent li { min-width: 0; }
+  .collection-recent a { display: grid; align-content: start; gap: 6px; min-height: 44px; padding: 3px; border-radius: 4px; color: var(--pf-ink); text-decoration: none; }
+  .collection-recent a:hover { background: var(--pf-surface); }
+  .collection-recent a b { font-size: clamp(12px, 2.3vw, 16px); line-height: 1.2; overflow-wrap: anywhere; }
+  .collection-recent-card { aspect-ratio: 5 / 7; overflow: hidden; border: 1px solid var(--pf-line-strong); border-radius: 4px; background: var(--pf-surface-dim); }
+  .collection-recent-card > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .collection-browse { width: 100%; min-height: 48px; }
+  .collection-hero { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 22px 28px; padding: 24px 28px; border: 2px solid var(--pf-stage-edge, var(--pf-ink)); border-radius: 4px; background: var(--pf-surface-raised); box-shadow: 6px 7px 0 var(--pf-brass); }
+  .collection-hero h2 { margin: 2px 0 10px; font: 400 clamp(23px, 4vw, 40px)/1 var(--pf-display); text-transform: uppercase; }
+  .collection-hero p { margin: 0; color: var(--pf-ink-soft); }
+  .collection-hero .eyebrow, .collection-block .eyebrow { color: var(--pf-brass-text); }
+  .collection-ring b { font: 400 44px/1 var(--pf-display); }
+  .collection-ring small { display: block; margin-top: 2px; font: 700 12px/1 var(--pf-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--pf-ink-soft); }
+  .collection-meter { height: 14px; overflow: hidden; border: 1.5px solid var(--pf-line-strong); border-radius: 2px; background: var(--pf-surface-dim); }
+  .collection-meter i, .series-bar i { display: block; height: 100%; background: repeating-linear-gradient(135deg, var(--pf-brass) 0 6px, color-mix(in srgb, var(--pf-brass) 78%, var(--pf-surface-raised)) 6px 12px); transition: width .9s cubic-bezier(.22, .8, .25, 1); }
+  .collection-merit { margin-top: 10px !important; font-size: 15px; line-height: 1.45; }
+  .collection-merit b { color: var(--pf-ink); }
+  .collection-wallet { display: grid; justify-items: center; gap: 10px; min-width: 190px; padding: 14px 18px; border: 1.5px dashed var(--pf-line-strong); border-radius: 4px; text-align: center; }
+  .collection-ticket { position: relative; display: grid; place-items: center; min-width: 140px; padding: 8px 18px 6px; border: 2px solid var(--pf-brass); border-radius: 4px; background: color-mix(in srgb, var(--pf-brass) 22%, var(--pf-surface-raised)); }
+  .collection-ticket::before, .collection-ticket::after { content: ""; position: absolute; top: 50%; width: 12px; height: 12px; margin-top: -6px; border-radius: 50%; background: var(--pf-surface-raised); border: 2px solid var(--pf-brass); }
+  .collection-ticket::before { left: -8px; }
+  .collection-ticket::after { right: -8px; }
+  .collection-ticket b { font: 400 38px/1 var(--pf-display); }
+  .collection-ticket span { font: 700 12px/1.2 var(--pf-mono); letter-spacing: .08em; text-transform: uppercase; }
+  .collection-stubs { display: inline-flex; align-items: center; gap: 5px; }
+  .collection-stubs i { width: 24px; height: 14px; border: 1.5px dashed var(--pf-line-strong); border-radius: 2px; }
+  .collection-stubs i.is-held { border: 1.5px solid var(--pf-brass); background: color-mix(in srgb, var(--pf-brass) 55%, var(--pf-surface-raised)); }
+  .collection-stubs small { margin-left: 6px; font: 700 12px/1 var(--pf-mono); color: var(--pf-ink-soft); }
+  .collection-wallet .button { min-height: 44px; }
+  .collection-note { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; padding: 12px 16px; border-left: 5px solid var(--pf-brass); background: var(--pf-surface-raised); }
+  .collection-note p { margin: 0; }
+
+  .collection-block { display: grid; gap: 16px; }
+  .collection-block > header h2 { margin: 2px 0 6px; font: 400 clamp(22px, 2.6vw, 30px)/1.05 var(--pf-display); text-transform: uppercase; }
+  .collection-block > header p { margin: 0; max-width: 64ch; color: var(--pf-ink-soft); }
+
+  /* Level track: a horizontally scrolling ribbon of level cards. */
+  .level-track { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(190px, 220px); gap: 12px; margin: 0; padding: 6px 4px 14px; list-style: none; overflow-x: auto; scroll-snap-type: x proximity; }
+  .level-node { position: relative; display: grid; align-content: start; gap: 8px; padding: 14px 14px 12px; scroll-snap-align: center; border: 1.5px solid var(--pf-line-strong); border-radius: 4px; background: var(--pf-surface-raised); }
+  .level-node.is-cleared { opacity: .78; border-style: solid; }
+  .level-node.is-locked { border-style: dashed; }
+  .level-node.is-current { border: 2px solid var(--pf-action); box-shadow: 5px 6px 0 var(--pf-action); }
+  .level-node.is-next { border-color: var(--pf-brass); box-shadow: 4px 5px 0 var(--pf-brass); }
+  .level-node-badge { position: relative; display: inline-grid; grid-auto-flow: column; align-items: baseline; justify-content: start; gap: 4px; }
+  .level-node-badge small { font: 700 12px/1 var(--pf-mono); text-transform: uppercase; color: var(--pf-ink-soft); }
+  .level-node-badge b { font: 400 34px/1 var(--pf-display); }
+  .level-node-badge i { position: absolute; right: -2px; top: 2px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; color: var(--qd-on-action, #fffaf0); background: var(--pf-action); font-style: normal; font-size: 13px; }
+  .level-node-merit { font: 700 12px/1 var(--pf-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--pf-ink-soft); }
+  .level-node ul { display: grid; gap: 5px; margin: 0; padding: 0; list-style: none; }
+  .reward-chip { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 6px; align-items: start; font-size: 13px; line-height: 1.3; }
+  .reward-chip i { font-style: normal; color: var(--pf-brass-text); }
+  .reward-chip--booster-ticket { font-weight: 800; }
+  .reward-chip--unlock-character, .reward-chip--unlock-boss { font-weight: 700; }
+  .level-track-end { margin: 0; color: var(--pf-ink-soft); }
+  /* Collapsed: three levels side by side, no sideways scrolling; stacked on phones (see the media rule below). */
+  .level-track.is-preview { grid-auto-columns: minmax(0, 1fr); overflow-x: visible; }
+
+  .series-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+  .series-card { display: grid; gap: 8px; padding: 14px; border: 1.5px solid var(--pf-line-strong); border-radius: 4px; background: var(--pf-surface-raised); }
+  .series-card.is-locked { border-style: dashed; opacity: .8; }
+  /* A series' own tape colour (series.json look): a strip of its bag's tape along the card's top edge. Printed, so the
+     same in both themes; it is decoration only, the name and count carry the meaning. */
+  .series-card.has-look { position: relative; padding-top: 20px; }
+  .series-card.has-look::before { content: ""; position: absolute; top: -1px; left: 14px; width: 56px; height: 10px; background: var(--series-tape); transform: rotate(-2deg); box-shadow: 0 1px 0 rgba(0, 0, 0, .25); }
+  .series-card.is-complete { border-color: var(--pf-brass); box-shadow: 4px 5px 0 var(--pf-brass); }
+  .series-card h3 { margin: 0; font: 400 18px/1.1 var(--pf-display); }
+  .series-card p { margin: 0; font-size: 13px; color: var(--pf-ink-soft); }
+  .series-card small { font-size: 12px; color: var(--pf-ink-soft); }
+  .series-bar { height: 10px; overflow: hidden; border: 1.5px solid var(--pf-line-strong); border-radius: 2px; background: var(--pf-surface-dim); }
+
+  .unlock-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+  .unlock-tile { display: grid; gap: 6px; padding: 10px; border: 1.5px dashed var(--pf-line-strong); border-radius: 4px; background: var(--pf-surface-raised); }
+  .unlock-tile.is-owned { border-style: solid; }
+  .collection-more { justify-self: start; min-height: 44px; margin-top: 10px; }
+  .unlock-art { position: relative; display: grid; place-items: center; aspect-ratio: 4 / 5; overflow: hidden; border-radius: 3px; background: var(--pf-surface-dim); }
+  .unlock-art img { width: 100%; height: 100%; object-fit: contain; object-position: center bottom; }
+  .unlock-tile:not(.is-owned) .unlock-art img { filter: grayscale(1) brightness(.55) contrast(.9); }
+  .unlock-art em { font: 400 56px/1 var(--pf-display); font-style: normal; color: var(--pf-ink-soft); }
+  .unlock-art i { position: absolute; inset: auto 8px 8px; padding: 4px 6px; border: 2px solid var(--pf-ink); border-radius: 2px; color: var(--pf-ink); background: var(--pf-surface-raised); font: 400 12px/1 var(--pf-impact); letter-spacing: .1em; text-align: center; text-transform: uppercase; transform: rotate(-3deg); }
+  .unlock-tile b { font-size: 14px; line-height: 1.2; overflow-wrap: anywhere; }
+  .unlock-tile small { font: 700 12px/1.2 var(--pf-mono); text-transform: uppercase; color: var(--pf-ink-soft); }
+
+  .collection-earn dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0 28px; margin: 0; }
+  .collection-earn dl > div { display: grid; gap: 2px; padding: 9px 0; border-bottom: 1px dashed var(--pf-line); }
+  .collection-earn dt { color: var(--pf-ink-soft); }
+  .collection-earn dd { margin: 0; font: 700 13px/1.3 var(--pf-mono); }
+  .collection-fineprint { margin: 0; font-size: 13px; color: var(--pf-ink-soft); }
+
+  /* The ring is shared by the header, the Field Agent panel, Home and this page. */
+  .career-ring { position: relative; display: inline-grid; place-items: center; flex: 0 0 auto; }
+  .career-ring > svg { position: absolute; inset: 0; }
+  .career-ring-track { stroke: var(--pf-line-strong); opacity: .5; }
+  .career-ring-fill { stroke: var(--pf-brass); transition: stroke-dashoffset .9s cubic-bezier(.22, .8, .25, 1); }
+  .career-ring-inner { position: relative; display: grid; place-items: center; text-align: center; }
+  @media (prefers-reduced-motion: reduce) { .career-ring-fill, .collection-meter i, .series-bar i { transition: none; } }
+}
+
+@layer responsive {
+  @media (max-width: 820px) {
+    .collection-hero { grid-template-columns: auto minmax(0, 1fr); padding: 18px 16px; }
+    .collection-wallet { grid-column: 1 / -1; grid-auto-flow: column; justify-content: space-between; min-width: 0; }
+    .collection-ring { transform: scale(.82); transform-origin: left center; margin-right: -22px; }
+  }
+  @media (max-width: 520px) {
+    .collection-wallet { grid-auto-flow: row; justify-items: stretch; }
+    .collection-ticket { justify-self: center; }
+    .level-track { grid-auto-columns: minmax(170px, 78vw); }
+    .level-track.is-preview { grid-auto-flow: row; grid-auto-columns: auto; }
+    .unlock-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .series-grid, .collection-earn dl { grid-template-columns: minmax(0, 1fr); }
+  }
+}
+
+/* Quarter milestones under each level on the track (docs/progression.md), and a fighter still being written. */
+@layer components {
+  .level-node-quarters { display: grid; gap: 3px; margin: 6px 0 0; padding: 6px 0 0; border-top: 1px dashed var(--pf-line-strong); list-style: none; color: var(--pf-ink-soft); font-size: 12px; line-height: 1.35; }
+  .level-node-quarters li { display: flex; gap: 6px; align-items: baseline; }
+  .level-node-quarters b { flex: 0 0 auto; min-width: 34px; color: var(--pf-brass-text); font: 800 12px/1.3 var(--pf-mono); }
+  .level-node-quarters li.is-paid { color: var(--pf-ink); }
+  .level-node-quarters li.is-paid b::after { content: " ✓"; }
+  .unlock-art.is-silhouette em { color: var(--pf-ink-soft); font-size: 34px; }
+  .unlock-art.is-silhouette { filter: grayscale(1); }
+}
+
+/* The Collection as one folder (docs/design/pages/pages-plan.md, M10): the Pack Counter's tab first, and how Merit is
+   earned one tap from the page head (it turns to the Dojo Record and unfolds there). */
+@layer components {
+  .collection-earn-link { justify-self: start; min-height: 44px; padding: 0; font: 700 14px/1.2 var(--pf-sans); }
+  .collection-earn-link:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+  /* The page head's links: how Merit is earned, and (for a player whose cards were renamed) the quiet way back to the list. */
+  .collection-head-links { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 20px; }
+  details.collection-earn { scroll-margin-top: 96px; }
+  details.collection-earn > summary { display: grid; gap: 2px; min-height: 44px; cursor: pointer; list-style: none; }
+  details.collection-earn > summary::-webkit-details-marker { display: none; }
+  details.collection-earn > summary:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+  details.collection-earn > summary b { font: 400 clamp(20px, 3vw, 26px)/1.05 var(--pf-display); text-transform: uppercase; }
+  details.collection-earn > summary b::after { content: " ›"; color: var(--pf-action-text); }
+  details.collection-earn[open] > summary b::after { content: " ⌄"; }
+  details.collection-earn[open] > summary { margin-bottom: 10px; }
+}
+
+/* Phones: lists that would stack (the level track, the unlocks, the starter kits) are sideways strips that scroll on
+   their own (data-pager-ignore), so each tab stays short; the Dojo Record's ring and wallet sit compactly. */
+@layer responsive {
+  @media (max-width: 520px) {
+    .collection-heading .collection-head-links { flex-basis: 100%; }
+    /* The two links share one row down to 360px (they did while production ranked base above components). */
+    .collection-heading .collection-head-links { gap: 0 14px; }
+    .collection-heading .collection-earn-link { font-size: 13px; }
+    .collection-hero { gap: 10px 12px; padding: 14px 12px; box-shadow: 4px 5px 0 var(--pf-brass); }
+    .collection-ring { transform: scale(.6); margin: -26px -52px -26px -26px; }
+    .collection-wallet { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding: 10px 12px; }
+    .collection-wallet .button { flex: 1 1 100%; }
+    .level-track.is-preview { grid-auto-flow: column; grid-auto-columns: minmax(230px, 80vw); overflow-x: auto; }
+    .collection-block > header p { font-size: 14px; line-height: 1.45; }
+    .unlock-grid { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 132px; overflow-x: auto; overscroll-behavior-x: contain; padding-bottom: 8px; }
+    /* The series picker and the binder page's first eight cards are sideways strips; the whole page opens in a sheet. */
+    .series-grid { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(200px, 66vw); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; padding-bottom: 6px; }
+    .series-grid > * { scroll-snap-align: start; }
+    .series-binder-grid.is-preview { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 128px; overflow-x: auto; overscroll-behavior-x: contain; padding-bottom: 6px; }
+  }
+}
+
+/* Phones: each Wardrobe slot is one sideways row of items (a radio group that scrolls on its own, data-pager-ignore),
+   so the tab never grows with what you earn. Outside the layers, like app/collection/cosmetics.css and app/story/board-token.css. */
+@media (max-width: 520px) {
+  .collection-folder .wardrobe-row ul,
+  .collection-folder .wardrobe-row[data-slot] ul { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 128px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; padding-bottom: 6px; }
+  .collection-folder .wardrobe-row li { scroll-snap-align: start; }
+  .collection-folder .wardrobe > header p { font-size: 14px; line-height: 1.45; }
+}
+
+/* Phones: the recent cards fold behind one More row under the Pack Counter (owner call LP-3, mobile audit
+   collection-10). The row is a 48px paper tab; open, the shelf sits inside it without its own frame. */
+@layer components {
+  .collection-more { width: 100%; box-sizing: border-box; border: 1px solid var(--pf-line-strong); border-radius: 6px; background: var(--pf-surface-raised); }
+  .collection-more > summary { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 14px; color: var(--pf-ink); font: 400 20px/1 var(--pf-display); text-transform: uppercase; cursor: pointer; list-style: none; }
+  .collection-more > summary::-webkit-details-marker { display: none; }
+  .collection-more > summary small { color: var(--pf-ink-soft); font: 800 12px/1.2 var(--pf-label); letter-spacing: .06em; }
+  .collection-more > summary::after { content: "›"; margin-left: auto; font-size: 26px; transition: rotate .18s ease; }
+  .collection-more[open] > summary::after { rotate: 90deg; }
+  .collection-more > summary:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+  .collection-more .collection-recent { padding-top: 0; border: 0; background: none; }
+  .collection-more .collection-recent h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  @media (prefers-reduced-motion: reduce) { .collection-more > summary::after { transition: none; } }
+}

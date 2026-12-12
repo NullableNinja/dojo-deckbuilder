@@ -1,0 +1,224 @@
+{
+  "scenes": {
+    "ch-006-1.open": {
+      "backdrop": "office-cubicle-maze",
+      "legacyIds": [
+        "006-chapter-1:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-006",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-005",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entry. Mr. Carl showed me a coupon: one lifetime of karate, four cents. On the back, the lifetime renews every twelve minutes.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "It has renewed once since I started this entry.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "Someone stole my terms and monetized the beginner class. That's MY loophole.",
+          "speaker": "DDB-CHR-CORE-006"
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "I made this dojo affordable with one receipt and a great deal of patience.",
+          "speaker": "DDB-CHR-CORE-006"
+        },
+        {
+          "id": "b5",
+          "kind": "line",
+          "text": "Whoever's copying it is charging students rent on their own lessons.",
+          "speaker": "DDB-CHR-CORE-006"
+        },
+        {
+          "id": "b6",
+          "kind": "action",
+          "text": "On his belt, a plastic sleeve marked PRICELESS in pencil. Inside: one very long receipt, four cents in his favor."
+        },
+        {
+          "id": "b7",
+          "kind": "line",
+          "text": "An original voids its copies. Everybody knows that. I am not giving up the original. Everybody knows that too.",
+          "speaker": "DDB-CHR-CORE-006"
+        },
+        {
+          "id": "b8",
+          "kind": "caption",
+          "text": "Entry. Coach Karen has impounded a coupon book in a binder labelled only with an angry red mark.",
+          "delivery": "night_book"
+        }
+      ]
+    },
+    "ch-006-1.mid": {
+      "backdrop": "office-cubicle-maze",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-006",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-005",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Your coupon has renewed thirty-eight memberships since breakfast. Every copy renews every twelve minutes. I'm impounding it.",
+          "speaker": "DDB-CHR-CORE-005"
+        }
+      ]
+    },
+    "ch-006-1.pre-boss": {
+      "backdrop": "office-cubicle-maze",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-006",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-005",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Let me fight for the original. The actual terms cancel the copied fees; I'll show you the clause as soon as we're done.",
+          "speaker": "DDB-CHR-CORE-006"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Fine. Winner examines the book first. If you're hiding another surcharge in it, the book is going where books fear to go.",
+          "speaker": "DDB-CHR-CORE-005"
+        }
+      ]
+    },
+    "ch-006-1.vs": {
+      "backdrop": "office-cubicle-maze",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-006",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-005",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "A demonstration bout, filed at my desk. Two witnesses. The Department will decide by post.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "Coach Karen asked me to note that she is not happy about it. Noted.",
+          "delivery": "night_book"
+        }
+      ]
+    },
+    "ch-006-1.won": {
+      "backdrop": "office-cubicle-maze",
+      "legacyIds": [
+        "006-chapter-1:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-006",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-005",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "There's your refund. Don't enjoy agreeing with me too much.",
+          "speaker": "DDB-CHR-CORE-006"
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "Carl lays the copies side by side on the mat. Each one carries a renewal clause the one before it did not."
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "It isn't copying my coupon. It's copying my promises.",
+          "speaker": "DDB-CHR-CORE-006"
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "Then the copier is writing contracts. Show me the original, not a photocopy of your excuse.",
+          "speaker": "DDB-CHR-CORE-005"
+        },
+        {
+          "id": "b5",
+          "kind": "line",
+          "text": "The original stays in the sleeve. For now. I have a feeling about the sleeve.",
+          "speaker": "DDB-CHR-CORE-006"
+        }
+      ]
+    },
+    "ch-006-1.lost": {
+      "backdrop": "office-cubicle-maze",
+      "legacyIds": [
+        "006-chapter-1:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-006",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-005",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Read the bottom line, Karen. I promise it's not another promotion.",
+          "speaker": "DDB-CHR-CORE-006"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "You lose the bout, not your right to contest the fee. Try it again.",
+          "speaker": "DDB-CHR-CORE-005"
+        }
+      ]
+    }
+  }
+}

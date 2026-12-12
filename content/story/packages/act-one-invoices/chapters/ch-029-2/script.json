@@ -1,0 +1,183 @@
+{
+  "scenes": {
+    "ch-029-2.open": {
+      "backdrop": "service-alley-behind-payroll",
+      "legacyIds": [
+        "029-chapter-2:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-029",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-035",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Two p. m. The Nerfhammer unrolls a list stapled to the back of Ronin's contract: 'Rejected outcomes, reassigned.'",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "Every name on it is a registered party. None of them rolled.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-029-2.mid": {
+      "backdrop": "service-alley-behind-payroll",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-029",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-035",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Your contract transfers bad outcomes to people who did not agree to play. I need to observe a match without that feature.",
+          "speaker": "DDB-CHR-CORE-035"
+        }
+      ]
+    },
+    "ch-029-2.pre-boss": {
+      "backdrop": "service-alley-behind-payroll",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-029",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-035",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "One bout with the contract disabled. No shifting the outcome, no rerolling another person's miserable day.",
+          "speaker": "DDB-CHR-CORE-029"
+        }
+      ]
+    },
+    "ch-029-2.vs": {
+      "backdrop": "service-alley-behind-payroll",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-029",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-035",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Accepted. We will compare the actual result against the rejected-outcome ledger. One honest data point.",
+          "speaker": "DDB-CHR-CORE-035"
+        }
+      ]
+    },
+    "ch-029-2.won": {
+      "backdrop": "service-alley-behind-payroll",
+      "legacyIds": [
+        "029-chapter-2:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-029",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-035",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "There. Chance survives. The contract doesn't.",
+          "speaker": "DDB-CHR-CORE-029"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "The list is read against the invoices at the front desk. Mr. Joe: invoiced for rain inside a hat. Mrs. Parry: one bad lunch. Mr.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b3",
+          "kind": "caption",
+          "text": "Steve: a two he never rolled. Every rejected roll has landed as an invoice.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b4",
+          "kind": "action",
+          "text": "At the foot of the contract, under 'the house': 'Remit to account -0606.' The account is the front office's. The house is the front office."
+        },
+        {
+          "id": "b5",
+          "kind": "line",
+          "text": "One result, no forced transfer. Patch the contract, not the gambler.",
+          "speaker": "DDB-CHR-CORE-035"
+        },
+        {
+          "id": "b6",
+          "kind": "line",
+          "text": "Fair enough. Chance is a game, not a dumpster for the lives I don't want to live.",
+          "speaker": "DDB-CHR-CORE-029"
+        }
+      ]
+    },
+    "ch-029-2.lost": {
+      "backdrop": "service-alley-behind-payroll",
+      "legacyIds": [
+        "029-chapter-2:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-029",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-035",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "You're right about the cost. Don't get used to that sentence.",
+          "speaker": "DDB-CHR-CORE-029"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "The sample is still useful. We can collect another without deleting this one.",
+          "speaker": "DDB-CHR-CORE-035"
+        }
+      ]
+    }
+  }
+}

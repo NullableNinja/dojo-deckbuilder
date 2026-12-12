@@ -1,0 +1,49 @@
+{
+  "id": "arc-011",
+  "title": "The Chicken Is Not Company Property",
+  "protagonistId": "DDB-CHR-CORE-011",
+  "protagonistTags": [
+    "playbill"
+  ],
+  "act": "IV",
+  "cover": "covers/arc-011",
+  "tease": "El Pollo Rojo asks whether eggs count as company property. I checked. They do not.",
+  "opensAfter": {
+    "allOf": [
+      {
+        "arcComplete": "arc-002"
+      },
+      {
+        "arcComplete": "arc-028"
+      },
+      {
+        "arcComplete": "arc-039"
+      },
+      {
+        "arcComplete": "arc-025"
+      }
+    ]
+  },
+  "introducedIn": null,
+  "chapters": [
+    "ch-011-1",
+    "ch-011-2",
+    "ch-011-3",
+    "ch-011-4"
+  ],
+  "next": [],
+  "keepsake": {
+    "offer": 3
+  },
+  "rewards": {
+    "onComplete": [
+      {
+        "kind": "forgeMaterial",
+        "id": "gold-star",
+        "amount": 4,
+        "for": "protagonist"
+      }
+    ]
+  },
+  "path": "side"
+}

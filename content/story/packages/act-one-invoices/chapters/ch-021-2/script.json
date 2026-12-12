@@ -1,0 +1,193 @@
+{
+  "scenes": {
+    "ch-021-2.open": {
+      "backdrop": "permit-office-rooftop-garden",
+      "legacyIds": [
+        "021-chapter-2:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-021",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-016",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Two p.m. The reading desk. Ink Fist sets down forty verdicts bearing his signature. Librarian Lin opens the original register.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-021-2.mid": {
+      "backdrop": "permit-office-rooftop-garden",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-021",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-016",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Someone copied my signature onto a verdict. Forty times. The mark is mine. The decisions are not.",
+          "speaker": "DDB-CHR-CORE-016"
+        }
+      ]
+    },
+    "ch-021-2.pre-boss": {
+      "backdrop": "permit-office-rooftop-garden",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-021",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-016",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Then we need your real mark, made today, under observation. A copy cannot spar.",
+          "speaker": "DDB-CHR-CORE-021"
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "Lin lays a sheet of carbon paper on the desk with a clean page beneath it, and a lamp beside both. She does not explain yet."
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "Demonstrate your original mark while we spar. I'll keep the documents safe until we can compare the live result.",
+          "speaker": "DDB-CHR-CORE-021"
+        }
+      ]
+    },
+    "ch-021-2.vs": {
+      "backdrop": "permit-office-rooftop-garden",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-021",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-016",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Agreed. I will sign a correction afterward, not the forged verdict.",
+          "speaker": "DDB-CHR-CORE-016"
+        }
+      ]
+    },
+    "ch-021-2.won": {
+      "backdrop": "permit-office-rooftop-garden",
+      "legacyIds": [
+        "021-chapter-2:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-021",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-016",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Evidence verified. I will put the false copies beside the original.",
+          "speaker": "DDB-CHR-CORE-021"
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "She holds a copied verdict and Ink's fresh stroke under the lamp. The fresh stroke presses into the page from the front."
+        },
+        {
+          "id": "b3",
+          "kind": "action",
+          "text": "On the copy, the mark sits a hair to one side, and its dent rises from behind."
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "A copy can reproduce a signature. It cannot reproduce the date, or the pressure.",
+          "speaker": "DDB-CHR-CORE-021"
+        },
+        {
+          "id": "b5",
+          "kind": "line",
+          "text": "A carbon image sits slightly offset, with the pressure on the wrong side.",
+          "speaker": "DDB-CHR-CORE-021"
+        },
+        {
+          "id": "b6",
+          "kind": "caption",
+          "text": "The method is entered in full: date, pressure, offset. The Archive files it under T, for tools, and under C, for carbon, in case.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b7",
+          "kind": "line",
+          "text": "I will sign the correction and leave the false mark visible.",
+          "speaker": "DDB-CHR-CORE-016"
+        }
+      ]
+    },
+    "ch-021-2.lost": {
+      "backdrop": "permit-office-rooftop-garden",
+      "legacyIds": [
+        "021-chapter-2:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-021",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-016",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Your mark is strong. Our evidence will be stronger.",
+          "speaker": "DDB-CHR-CORE-021"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "A wrong verdict deserves a second reading. Not a new victim.",
+          "speaker": "DDB-CHR-CORE-016"
+        }
+      ]
+    }
+  }
+}

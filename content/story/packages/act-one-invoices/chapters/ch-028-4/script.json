@@ -1,0 +1,147 @@
+{
+  "scenes": {
+    "ch-028-4.open": {
+      "backdrop": "server-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-028",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-041",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entry. Mr. Pete hosted an hour and spoke for nobody. The sponsor's script went back upstairs unread, minus its last page.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "The Recruit has that.",
+          "delivery": "night_book"
+        }
+      ]
+    },
+    "ch-028-4.mid": {
+      "backdrop": "server-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-028",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-041",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "action",
+          "text": "At the end of the show Pete stands at the microphone and lets one deliberate pause go by, with no punchline. The room applauds anyway."
+        }
+      ]
+    },
+    "ch-028-4.pre-boss": {
+      "backdrop": "server-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-028",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-041",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Thank you for listening. No punchline. Okay, one: cape and able. I'll go.",
+          "speaker": "DDB-CHR-CORE-028"
+        }
+      ]
+    },
+    "ch-028-4.vs": {
+      "backdrop": "server-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-028",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-041",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "I think he ruined it on purpose, so nobody would see what the pause cost him. Pen courtesy of Mr. Pete. It squirts water.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "I have found that out. Quiet night.",
+          "delivery": "night_book"
+        }
+      ]
+    },
+    "ch-028-4.won": {
+      "backdrop": "server-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-028",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-041",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "He attempts a post-credits joke. The imaginary applause sign turns itself off. Pete bows anyway.",
+          "delivery": "narrator_caption"
+        }
+      ]
+    },
+    "ch-028-4.lost": {
+      "backdrop": "server-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-028",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-041",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Draft: Entry. Not tonight. The file stays open on the desk.",
+          "delivery": "night_book"
+        }
+      ]
+    }
+  }
+}

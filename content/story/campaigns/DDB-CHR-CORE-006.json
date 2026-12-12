@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "fighterId": "DDB-CHR-CORE-006",
+  "opening": [
+    { "kind": "narration", "delivery": "night_book", "text": "Entry. Mr. Carl showed me a coupon: one lifetime of karate, four cents. On the back, the lifetime renews every twelve minutes. It has renewed once since I started this entry." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-006", "text": "Someone stole my terms and monetized the beginner class. That's MY loophole." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-006", "text": "I made this dojo affordable with one receipt and a great deal of patience. Whoever's copying it is charging students rent on their own lessons." },
+    { "kind": "action", "text": "On his belt, a plastic sleeve marked PRICELESS in pencil. Inside: one very long receipt, four cents in his favor." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-006", "text": "An original voids its copies. Everybody knows that. I am not giving up the original. Everybody knows that too." }
+  ],
+  "chapters": {
+    "006-chapter-1": {
+      "scene": "Coach Karen has impounded Carl's coupon book: every copy renews every twelve minutes, and students are signing up for lifetime memberships over lunch. Carl says the original terms cancel the copies, and he has to win the book back to show it. Does the original still say what he thinks it says?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "night_book", "text": "Entry. Coach Karen has impounded a coupon book in a binder labelled only with an angry red mark." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-005", "text": "Your coupon has renewed thirty-eight memberships since breakfast. Every copy renews every twelve minutes. I'm impounding it." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-006", "sourceDialogueId": "DDB-CHR-CORE-006-v3-091", "text": "Let me fight for the original. The actual terms cancel the copied fees; I'll show you the clause as soon as we're done." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-005", "text": "Fine. Winner examines the book first. If you're hiding another surcharge in it, the book is going where books fear to go." },
+        { "kind": "narration", "delivery": "night_book", "text": "A demonstration bout, filed at my desk. Two witnesses. The Department will decide by post. Coach Karen asked me to note that she is not happy about it. Noted." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-006", "sourceDialogueId": "DDB-CHR-CORE-006-v3-094", "text": "There's your refund. Don't enjoy agreeing with me too much." },
+        { "kind": "action", "text": "Carl lays the copies side by side on the mat. Each one carries a renewal clause the one before it did not." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-006", "text": "It isn't copying my coupon. It's copying my promises." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-005", "text": "Then the copier is writing contracts. Show me the original, not a photocopy of your excuse." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-006", "text": "The original stays in the sleeve. For now. I have a feeling about the sleeve." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-006", "sourceDialogueId": "DDB-CHR-CORE-006-v3-097", "text": "Read the bottom line, Karen. I promise it's not another promotion." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-005", "text": "You lose the bout, not your right to contest the fee. Try it again." }
+      ]
+    },
+    "006-chapter-2": {
+      "scene": "Steve offers Carl a granola bar for nothing. Carl cannot accept anything without a receipt, so he insists on a spar to make it a fair trade. Then Steve mentions that his coffee order now comes with a black belt attached. How did Carl's terms end up on Steve's coffee?",
+      "preMatch": [
+        { "kind": "action", "text": "Steve takes a spare granola bar out of his belt pouch and holds it out. He does not scan it." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-033", "text": "Here's a granola bar. I got two. You don't owe me anything." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-006", "sourceDialogueId": "DDB-CHR-CORE-006-v3-092", "text": "That can't be the entire transaction. I'll trade you a friendly spar for it, at least." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-033", "text": "We can spar if you want, but the bar's free regardless. Also, unrelated, my coffee order has a black belt attached to it now. Is that you?" },
+        { "kind": "action", "text": "Carl reads Steve's coffee receipt. His pencil stops moving." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-006", "text": "Those are my terms on somebody else's voucher. Not me. Spar first. I think better when I'm being hit." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-006", "text": "You were serious. A gift. Goodness. Let me buy you dinner. No, wait." },
+        { "kind": "action", "text": "The coffee receipt, under the coffee: 'Rank: black belt (instructor). Renews.'" },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-006", "text": "The copy didn't stay on the paper, Steve. It attached itself to you. Copies attach to people now." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-033", "text": "I'd like to be detached, please. Gently. I'm holding a coffee." },
+        { "kind": "action", "text": "Carl eats the granola bar. He does not produce a receipt. He looks, briefly, like a man who has seen the ocean." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-006", "sourceDialogueId": "DDB-CHR-CORE-006-v3-098", "text": "Okay, I owe you nothing. That's a deeply unsettling number." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-033", "text": "You can still have it. That's what free means, I think." }
+      ]
+    },
+    "006-chapter-3": {
+      "scene": "The Department's reviewer will accept only one thing as proof against the copies: Carl's original four-cent receipt. Carl wants a bout with Parry before he can let it go, and hands the Recruit his PRICELESS sleeve to hold while he counts the copies one last time. Can Carl part with the last original?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "night_book", "text": "Entry. Mrs. Parry brought Mr. Carl to my desk. The Department's reviewer will accept one thing as proof against the copies: his original receipt." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-001", "text": "That receipt is worth four cents and you're clutching it like a dying relative. Send it in and let it go." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-006", "sourceDialogueId": "DDB-CHR-CORE-006-v3-093", "text": "It's the last original! How about a bout, Auntie? If I win, I'll have the courage to hand it over myself." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-001", "text": "Fine, sweetheart. And if I win, I won't take it. This isn't a lesson about stealing receipts." },
+        { "kind": "action", "text": "Carl hands the Recruit the PRICELESS sleeve to hold while he counts the copies one last time." }
+      ],
+      "victory": [
+        { "kind": "action", "text": "Carl takes out the four-cent receipt and puts it with the notice. In the sleeve, behind where it was, the Recruit finds another receipt, folded very small." },
+        { "kind": "narration", "delivery": "night_book", "text": "Entry. In Mr. Carl's sleeve, behind his own receipt: one jar of mustard, terrifying discount, the morning of the Wellness Exhibition. A strand of navy yarn is stuck to it." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-006", "text": "Clearance counter, ten years ago. I was the clerk who sold it. Best markdown I ever rang up. I decline to identify the purchaser." },
+        { "kind": "action", "text": "Parry looks at the yarn for a long time." },
+        { "kind": "narration", "delivery": "night_book", "text": "Mrs. Parry has asked me not to write down what she said next. I have written down that she said it." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-006", "sourceDialogueId": "DDB-CHR-CORE-006-v3-099", "text": "I lost. I thought I'd be ready to let it go by now. Give me a minute, Auntie." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-001", "text": "Nobody's taking it by force. Come back when you're ready to let it go." }
+      ]
+    }
+  },
+  "ending": [
+    { "kind": "narration", "delivery": "night_book", "text": "Entry. The Department's reply came by post: copies void, original torn in half and returned. The copied memberships have stopped renewing. I timed it. Twelve minutes. Nothing." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-006", "sourceDialogueId": "DDB-CHR-CORE-006-v3-100", "text": "No lifetime debt. No cancellation charge. The receipt is gone. The pickles remain legendary." },
+    { "kind": "action", "text": "Carl puts the two halves of the four-cent receipt back in the sleeve marked PRICELESS. He leaves the mustard receipt at the front desk for safekeeping, in an envelope he has also marked PRICELESS." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-001", "text": "Good. Leave that one with the desk, Carl. What I have to say about it, I'm saving." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-006", "text": "An original voids its copies. I gave up the best deal I ever got. Turns out that was the best deal in the room. Don't tell anyone. It'll ruin the market." },
+    { "kind": "narration", "delivery": "night_book", "text": "Received for safekeeping: one envelope marked PRICELESS. It is in my drawer, under the spare stapler. I have not opened it. Quiet night." }
+  ],
+  "postCredits": [
+    { "kind": "narration", "delivery": "night_book", "text": "Mrs. Parry offered Mr. Carl a free biscuit. He accepted it without asking the tax rate. Noted." }
+  ],
+  "storyMode": {
+    "tease": "A coupon renewed itself twice while I was writing this sentence.",
+    "bridge": "Mr. Carl has left one receipt for safekeeping. It has yarn on it. Mrs. Parry looked at the yarn for a long time and said she was 'saving it'."
+  }
+}

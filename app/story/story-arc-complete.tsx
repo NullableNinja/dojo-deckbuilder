@@ -1,0 +1,52 @@
+// Arc complete (framework S14, SM2-097, SM2-150, SM2-218): the lead's whole arc is won. The Gold Stars the arc pays (the
+// first time), the Keepsake retired with the arc, and the hand-off: the next lead, their tease, and the button that
+// opens their chapter with the perspective switch ("Crossed Paths"). What is granted and what is next are the engine's
+// (recordChapterResult's grants, saga.mjs arcHandoff); this screen only shows them.
+import { useEffect, useRef } from "react";
+import { sagaNames, sagaSprite } from "./story-assets";
+
+export type ArcCompleteView = {
+  arcId: string; title: string; protagonistId: string;
+  /** The Gold Stars the arc's completion paid now (0 when it was paid before). */
+  stars: number;
+  /** The Keepsake Desk Item retired with the arc (kept on the arc's record; it starts no later chapter), by name. */
+  retired: string | null;
+  handoff: { protagonistId: string; title: string; tease: string | null; stamp: string | null } | null;
+};
+
+export function SagaArcComplete({ view, onMeet, onForge, onChapters }: { view: ArcCompleteView; onMeet: () => void; onForge: () => void; onChapters: () => void }) {
+  const hero = sagaSprite(view.protagonistId, "victory");
+  const next = view.handoff ? sagaSprite(view.handoff.protagonistId, "ready-stance") : null;
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  // The paper reads from its top: the page scrolls there and focus moves to the heading.
+  useEffect(() => { window.scrollTo(0, 0); headingRef.current?.focus({ preventScroll: true }); }, []);
+  return <section className="saga-arc-complete" aria-labelledby="saga-arc-complete-title">
+    <div className="saga-arc-complete-paper">
+      <span className="saga-eyebrow">{sagaNames.fighter(view.protagonistId)} · arc complete</span>
+      <h1 id="saga-arc-complete-title" ref={headingRef} tabIndex={-1}>{view.title}</h1>
+      <figure className="saga-arc-hero">
+        {hero.url ? <img src={hero.url} alt="" decoding="async" /> : <span className="saga-silhouette" aria-hidden="true" />}
+        <b className="saga-receipt-stamp is-won" aria-hidden="true">Complete</b>
+      </figure>
+      {view.stars > 0 ? <p className="saga-receipt-stars"><b>+ {view.stars} Gold Stars</b> for {sagaNames.fighter(view.protagonistId)}, for the Forge (first time)</p>
+        : <p className="saga-receipt-stars is-none">This arc's Gold Stars were paid when it was first completed.</p>}
+      {view.retired && <p className="saga-note">Keepsake retired with the arc: {view.retired}</p>}
+      {view.handoff && next && <div className="saga-handoff">
+        {next.url ? <img src={next.url} alt="" decoding="async" /> : <span className="saga-silhouette" aria-hidden="true" />}
+        <div>
+          <span className="saga-eyebrow">Next lead</span>
+          <b>{next.name}</b>
+          <span>{view.handoff.title}</span>
+          {view.handoff.tease && <q>{view.handoff.tease}</q>}
+          {view.handoff.stamp && <em className="saga-stamp-word">{view.handoff.stamp}</em>}
+        </div>
+      </div>}
+    </div>
+    <div className="saga-sheet-actions">
+      {view.handoff && next ? <button type="button" className="saga-primary" onClick={onMeet}>Meet {next.name}</button>
+        : <button type="button" className="saga-primary" onClick={onChapters}>Back to the Saga</button>}
+      <button type="button" className="saga-ghost" onClick={onForge}>Forge</button>
+      {view.handoff && <button type="button" className="saga-ghost" onClick={onChapters}>Back to the Saga</button>}
+    </div>
+  </section>;
+}

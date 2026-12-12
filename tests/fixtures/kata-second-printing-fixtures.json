@@ -1,0 +1,52 @@
+{
+  "$comment": "Two First Printing Kata Problem shapes ported to Second Printing cards, as fixtures for tests/learn/kata-problems.test.mjs: they prove the solver walks Second Printing positions, finds the intended line and rejects the near-misses. Test data only, not player content: the Second Printing set lives in content/kata-problems-second-printing.json. Each target HP is the most damage the position can deal.",
+  "problems": [
+    {
+      "id": "sp-fixture-order-of-operations",
+      "portedFrom": "order-of-operations",
+      "number": 1,
+      "title": "Order of Operations (Second Printing fixture)",
+      "difficulty": 1,
+      "brief": "Two kicks, one dummy. Steve is on 8 HP and holding nothing that blocks. Knock him out this Yell.",
+      "hint": "Revolving-Door Crescent sets up the next Attack. Upward Mobility Dropkick wants to be the second Attack.",
+      "lesson": "One card pays forward, the other pays for coming second: the order is the whole puzzle.",
+      "fighters": ["DDB-CHR-CORE-030", "DDB-CHR-CORE-033"],
+      "seed": 11,
+      "position": {
+        "seats": [
+          { "hand": ["DDB-ATK-CORE-024", "DDB-ATK-CORE-019"], "deckTop": ["DDB-STA-CORE-001"] },
+          { "hp": 8, "hand": ["DDB-STA-CORE-001", "DDB-STA-CORE-001"] }
+        ]
+      },
+      "solution": ["Attack Revolving-Door Crescent", "choose High", "Attack Upward Mobility Dropkick"],
+      "nearMisses": [
+        ["Attack Upward Mobility Dropkick", "Attack Revolving-Door Crescent", "choose High"],
+        ["Attack Revolving-Door Crescent", "choose Mid"]
+      ]
+    },
+    {
+      "id": "sp-fixture-second-wind",
+      "portedFrom": "second-wind",
+      "number": 2,
+      "title": "Second Wind (Second Printing fixture)",
+      "difficulty": 1,
+      "brief": "A Jab, a fly-in and a breath. Steve is on 8 HP with nothing to block with.",
+      "hint": "Executive Fly-In wants to be the second Attack. Breathing Drill boosts whatever comes next.",
+      "lesson": "A boost such as Breathing Drill is worth the same on any Attack, so spend your planning on the cards whose bonus depends on position.",
+      "fighters": ["DDB-CHR-CORE-030", "DDB-CHR-CORE-033"],
+      "seed": 12,
+      "position": {
+        "seats": [
+          { "hand": ["DDB-STA-CORE-003", "DDB-STA-CORE-005", "DDB-ATK-CORE-057"], "deckTop": ["DDB-STA-CORE-001"] },
+          { "hp": 8, "hand": ["DDB-STA-CORE-001", "DDB-STA-CORE-001"] }
+        ]
+      },
+      "solution": ["Attack Basic Jab", "Play Breathing Drill", "Attack Executive Fly-In"],
+      "nearMisses": [
+        ["Play Breathing Drill", "Attack Executive Fly-In", "Attack Basic Jab"],
+        ["Attack Executive Fly-In", "Attack Basic Jab", "Play Breathing Drill"],
+        ["Attack Basic Jab", "Attack Executive Fly-In", "Play Breathing Drill"]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,176 @@
+/* The K.O. poster sheet (app/replay/ko-comic.tsx, app/replay/ko-poster.tsx; decision 305). A sheet over the result with the poster,
+   its actions, "How it happened" and the box score. The poster is paper on paper by day and a night print (graphite
+   paper, cream type, the same ember and brass) by night: every colour is a token, each theme designed. Ink lines,
+   clipped corners, tape, stamps and an offset shadow. No green: HP is ember for the left seat and blue for the right. */
+/* A modal <dialog> (the browser's top layer): it fills the viewport and scrolls; the page shows dimmed beneath. */
+.ko-sheet-scrim { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; border: 0; display: grid; place-items: start center; overflow: auto; padding: 16px 16px calc(24px + env(safe-area-inset-bottom, 0px)); background: transparent; color: inherit; overscroll-behavior: contain; }
+.ko-sheet-scrim:not([open]) { display: none; }
+.ko-sheet-scrim::backdrop { background: var(--pf-scrim); }
+.ko-sheet { width: min(1120px, 100%); padding: 16px 18px 20px; background: var(--pf-surface); color: var(--pf-ink); border: 2px solid var(--pf-ink); box-shadow: var(--pf-shadow-ink); }
+:root[data-theme="dark"] .ko-sheet { border-color: var(--pf-line-strong); }
+.ko-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.ko-sheet-head h1 { margin: 0; font: 400 clamp(22px, 3vw, 28px)/1.05 var(--pf-display); }
+.ko-sheet-head h1:focus { outline: none; }
+.ko-sheet-head h1:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 4px; }
+.ko-close { min-width: 48px; min-height: 48px; border: 2px solid var(--pf-ink); border-radius: 2px; background: var(--pf-surface-raised); color: var(--pf-ink); font: 700 22px/1 var(--pf-sans); cursor: pointer; }
+.ko-sheet-body { display: grid; grid-template-columns: minmax(0, 580px) minmax(0, 1fr); gap: 22px 28px; align-items: start; }
+@media (max-width: 900px) { .ko-sheet-body { grid-template-columns: minmax(0, 1fr); justify-items: center; } .ko-side { width: min(100%, 580px); } }
+@media (max-width: 520px) { .ko-sheet-scrim { padding: 0; } .ko-sheet { min-height: 100%; padding: 12px; border: 0; box-shadow: none; } }
+
+/* ---------- The poster ---------- */
+.ko-poster {
+  position: relative; width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "band band" "stage stage" "hp hp" "copy card" "stats stats" "foot foot";
+  background: var(--pf-surface-raised); color: var(--pf-ink); border: 3px solid var(--pf-ink); box-shadow: 9px 9px 0 var(--pf-action-deep);
+  clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 22px 100%, 0 calc(100% - 22px));
+}
+:root[data-theme="dark"] .ko-poster { border-color: var(--pf-line-strong); }
+.ko-band { grid-area: band; display: flex; gap: 6px 12px; align-items: center; justify-content: space-between; padding: 9px 30px 9px 14px; background: var(--pf-ink-panel); color: var(--pf-brass-on-ink); font: 700 13px/1.15 var(--pf-label); letter-spacing: .1em; text-transform: uppercase; }
+:root[data-theme="dark"] .ko-band { background: var(--pf-stage-deep); }
+.ko-band > span { flex: none; }
+.ko-band .ko-band-place { flex: 1 1 auto; min-width: 0; text-align: center; overflow-wrap: anywhere; }
+
+.ko-stage { grid-area: stage; position: relative; aspect-ratio: 5 / 4; overflow: hidden; border-block: 3px solid var(--pf-ink);
+  background: linear-gradient(transparent 64%, var(--pf-floor-seam) 64% calc(64% + 2px), transparent 0), linear-gradient(var(--pf-surface-dim) 0 64%, var(--pf-floor-top) 64%, var(--pf-floor-bottom)); }
+.ko-stage.has-backdrop { background:
+  radial-gradient(circle, color-mix(in srgb, var(--pf-ink) 26%, transparent) 1px, transparent 1.3px) 0 0 / 6px 6px,
+  linear-gradient(color-mix(in srgb, var(--pf-surface-raised) 22%, transparent), color-mix(in srgb, var(--pf-surface-raised) 6%, transparent)),
+  var(--ko-backdrop) center / cover no-repeat; }
+:root[data-theme="dark"] .ko-stage { border-color: var(--pf-line-strong); }
+:root[data-theme="dark"] .ko-stage.has-backdrop { background:
+  radial-gradient(circle, color-mix(in srgb, var(--pf-stage-edge) 40%, transparent) 1px, transparent 1.3px) 0 0 / 6px 6px,
+  linear-gradient(color-mix(in srgb, var(--pf-stage-deep) 40%, transparent), color-mix(in srgb, var(--pf-stage-deep) 20%, transparent)), var(--ko-backdrop) center / cover no-repeat; }
+.ko-burst { position: absolute; left: var(--ko-hero-x, 32%); top: 46%; width: 125%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; opacity: .62;
+  background: repeating-conic-gradient(from 4deg, var(--pf-action) 0 5deg, transparent 5deg 15deg); mask: radial-gradient(circle, transparent 15%, #000 16%, #000 44%, transparent 66%); }
+:root[data-theme="dark"] .ko-burst { opacity: .5; }
+.ko-poster--right .ko-burst { --ko-hero-x: 68%; }
+
+/* Standees: the fighter's own cut-out, mirrored when it faces left. */
+.ko-standee { position: absolute; display: block; pointer-events: none; }
+.ko-standee img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: center bottom; filter: var(--pf-cutout) drop-shadow(4px 5px 0 var(--pf-shadow-ink-color)); }
+.ko-standee--left img { transform: scaleX(-1); }
+/* No drawn fall: the standee folds flat on the floor, with a DOWN stamp. */
+.ko-standee.is-folded img { transform: perspective(500px) rotateX(64deg) scaleY(.9); transform-origin: 50% 100%; filter: grayscale(.5) var(--pf-cutout) drop-shadow(3px 3px 0 var(--pf-shadow-ink-color)); }
+.ko-standee--left.is-folded img { transform: scaleX(-1) perspective(500px) rotateX(64deg) scaleY(.9); }
+.ko-down { position: absolute; left: 50%; bottom: 30%; translate: -50% 0; rotate: -8deg; padding: 2px 10px 4px; border: 3px solid var(--pf-action); color: var(--pf-action-text); background: color-mix(in srgb, var(--pf-surface-raised) 85%, transparent); font: 400 clamp(16px, 3vw, 22px)/1 var(--pf-impact); text-transform: uppercase; }
+.ko-winner { bottom: 0; height: 94%; width: 56%; left: 4%; z-index: 2; }
+.ko-poster--right .ko-winner { left: auto; right: 4%; }
+.ko-loser { bottom: 1%; height: 50%; width: 40%; right: 3%; z-index: 1; }
+.ko-poster--right .ko-loser { right: auto; left: 3%; }
+.ko-loser img { filter: grayscale(.3) var(--pf-cutout) drop-shadow(3px 4px 0 var(--pf-shadow-ink-color)); }
+
+/* The finishing move: paper tape with the card's name and its damage, on the loser's side, top. */
+.ko-move { position: absolute; z-index: 3; top: 6%; right: 4%; max-width: 50%; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; align-items: center; padding: 8px 12px 9px;
+  background: var(--pf-surface-raised); color: var(--pf-ink); border: 2px solid var(--pf-ink); box-shadow: 4px 4px 0 var(--pf-ink); rotate: 2deg; }
+.ko-poster--right .ko-move { right: auto; left: 4%; rotate: -2deg; }
+:root[data-theme="dark"] .ko-move { box-shadow: 4px 4px 0 var(--pf-stage-edge); }
+.ko-move small { grid-column: 1 / -1; font: 700 12px/1.2 var(--pf-label); letter-spacing: .12em; text-transform: uppercase; color: var(--pf-muted); }
+.ko-move b { font: 400 clamp(17px, 3.6vw, 24px)/1.02 var(--pf-display); overflow-wrap: anywhere; }
+.ko-move i { font: 400 clamp(24px, 5vw, 34px)/1 var(--pf-impact); font-style: normal; color: var(--pf-action-text); }
+
+/* "You": an ink stamp at the foot of whichever fighter is the player, clear of the move plate. */
+.ko-you { position: absolute; z-index: 4; bottom: 4%; padding: 3px 10px; border: 2px solid var(--pf-ink); color: var(--pf-ink); background: var(--pf-surface-raised); font: 700 14px/1.2 var(--pf-label); letter-spacing: .14em; text-transform: uppercase; rotate: -6deg; }
+.ko-poster--left .ko-you--winner, .ko-poster--right .ko-you--loser { left: 3%; }
+.ko-poster--left .ko-you--loser, .ko-poster--right .ko-you--winner { right: 3%; }
+
+/* Final HP: names and numbers printed; the bar only pictures them. */
+.ko-hp { grid-area: hp; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding: 9px 14px 11px; background: var(--pf-surface); border-bottom: 3px solid var(--pf-ink); }
+:root[data-theme="dark"] .ko-hp { border-color: var(--pf-line-strong); }
+.ko-hp-side { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 8px; align-items: baseline; }
+.ko-hp-name { font: 700 14px/1.15 var(--pf-label); letter-spacing: .05em; text-transform: uppercase; overflow-wrap: anywhere; }
+.ko-hp-name small { font-size: 14px; color: var(--pf-action-text); }
+.ko-hp-num { font: 600 12px/1 var(--pf-sans); color: var(--pf-muted); white-space: nowrap; }
+.ko-hp-num b { font: 400 20px/1 var(--pf-display); color: var(--pf-ink); }
+.ko-hp-track { grid-column: 1 / -1; position: relative; height: 9px; background: var(--pf-surface-dim); border: 1.5px solid var(--pf-ink); }
+.ko-hp-track i { position: absolute; inset: 0 auto 0 0; width: calc(var(--hp) * 100%); background: var(--pf-chart-you); }
+.ko-hp-side--right .ko-hp-track i { background: var(--pf-chart-them); }
+
+.ko-copy { grid-area: copy; min-width: 0; padding: 14px 6px 12px 16px; }
+.ko-verdict { display: inline-block; margin: 0 0 6px; padding: 3px 9px; border: 2px solid var(--pf-ink); font: 700 13px/1.15 var(--pf-label); letter-spacing: .12em; text-transform: uppercase; }
+.ko-verdict.is-win { background: var(--pf-brass-soft); color: var(--pf-manila-ink); border-color: var(--pf-brass-text); }
+:root[data-theme="dark"] .ko-verdict.is-win { color: var(--pf-brass-on-ink); background: transparent; }
+.ko-headline { margin: 0; font: 400 clamp(26px, 6vw, 40px)/.98 var(--pf-display); text-wrap: balance; overflow-wrap: anywhere; }
+.ko-deck { margin: 8px 0 10px; font: 500 15px/1.4 var(--pf-sans); color: var(--pf-ink-soft); }
+.ko-quote { margin: 0; padding: 2px 0 2px 12px; border-left: 5px solid var(--pf-action); }
+.ko-quote p { margin: 0; font: 400 18px/1.2 var(--pf-display); }
+.ko-quote p::before { content: "“"; }
+.ko-quote p::after { content: "”"; }
+.ko-quote footer { margin-top: 3px; font: 700 12px/1.2 var(--pf-label); letter-spacing: .1em; text-transform: uppercase; color: var(--pf-muted); }
+
+/* The winner's Character card (decision 283), taped in the corner at its pip size. */
+.ko-card { grid-area: card; position: relative; width: 118px; margin: 16px 16px 0 4px; align-self: start; rotate: 3deg; }
+.ko-tape { position: absolute; z-index: 2; top: -9px; left: 50%; width: 58px; height: 18px; translate: -50% 0; rotate: -4deg; background: color-mix(in srgb, var(--pf-brass-soft) 78%, transparent); border: 1px solid color-mix(in srgb, var(--pf-brass) 45%, transparent); }
+
+.ko-stats { grid-area: stats; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0 16px 16px; }
+.ko-stats > div { min-width: 0; padding: 7px 8px 8px; border: 2px solid var(--pf-ink); border-top: 5px solid var(--pf-brass); background: var(--pf-surface); }
+:root[data-theme="dark"] .ko-stats > div { border-color: var(--pf-line-strong); border-top-color: var(--pf-brass); }
+.ko-stats dt { font: 700 12px/1.15 var(--pf-label); letter-spacing: .1em; text-transform: uppercase; color: var(--pf-muted); }
+.ko-stats dd { margin: 2px 0 0; }
+.ko-stats dd b { display: block; font: 400 clamp(21px, 4.6vw, 28px)/1 var(--pf-display); }
+.ko-stats dd span { display: block; margin-top: 3px; font: 600 12px/1.25 var(--pf-sans); color: var(--pf-ink-soft); overflow-wrap: anywhere; }
+.ko-foot { grid-area: foot; display: flex; justify-content: space-between; gap: 10px; padding: 7px 26px 8px 14px; border-top: 2px dashed var(--pf-line-strong); font: 700 12px/1.2 var(--pf-label); letter-spacing: .14em; text-transform: uppercase; color: var(--pf-muted); }
+
+@media (max-width: 460px) {
+  .ko-band { font-size: 12px; gap: 4px 8px; padding-right: 24px; }
+  .ko-copy { padding: 12px 4px 10px 12px; }
+  .ko-card { margin: 16px 10px 0 2px; width: 86px; }
+  .ko-stats { padding: 0 10px 12px; gap: 6px; }
+  .ko-hp { gap: 10px; padding: 8px 10px 10px; }
+  .ko-hp-side { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ---------- Beside the poster: actions, How it happened, the box score ---------- */
+.ko-side { display: grid; gap: 22px; min-width: 0; }
+.ko-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.ko-action { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 18px; border: 2px solid var(--pf-ink); border-radius: 2px; background: var(--pf-surface-raised); color: var(--pf-ink); font: 700 15px/1 var(--pf-label); letter-spacing: .06em; text-transform: uppercase; cursor: pointer; box-shadow: 3px 3px 0 var(--pf-ink); }
+.ko-action--primary { background: var(--pf-action); color: var(--pf-on-action); border-color: var(--pf-action-deep); box-shadow: 3px 3px 0 var(--pf-action-deep); }
+.ko-action:disabled { opacity: .6; cursor: progress; }
+.ko-close:focus-visible, .ko-action:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 3px; }
+.ko-share-note { flex-basis: 100%; margin: 0; min-height: 1.3em; font: 600 14px/1.3 var(--pf-sans); color: var(--pf-muted); }
+@media (max-width: 520px) { .ko-action { flex: 1 1 auto; } }
+
+.ko-how h2 { margin: 0 0 10px; font: 400 22px/1.1 var(--pf-display); }
+.ko-moments { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.ko-moment { border: 2px solid var(--pf-ink); background: var(--pf-surface-raised); box-shadow: 3px 3px 0 var(--pf-shadow-ink-color); }
+:root[data-theme="dark"] .ko-moment { border-color: var(--pf-line-strong); }
+.ko-moment-stage { position: relative; aspect-ratio: 4 / 3; overflow: hidden; border-bottom: 2px solid var(--pf-ink);
+  background: linear-gradient(transparent 68%, var(--pf-floor-seam) 68% calc(68% + 2px), transparent 0), linear-gradient(var(--pf-surface-dim) 0 68%, var(--pf-floor-top) 68%, var(--pf-floor-bottom)); }
+.ko-moment-stage.has-backdrop { background: var(--ko-backdrop) center / cover no-repeat; }
+:root[data-theme="dark"] .ko-moment-stage { border-color: var(--pf-line-strong); }
+:root[data-theme="dark"] .ko-moment-stage.has-backdrop { background: linear-gradient(color-mix(in srgb, var(--pf-stage-deep) 35%, transparent), color-mix(in srgb, var(--pf-stage-deep) 35%, transparent)), var(--ko-backdrop) center / cover no-repeat; }
+.ko-moment-fighter { bottom: 2%; height: 80%; width: 48%; }
+.ko-moment-fighter--left { left: 2%; }
+.ko-moment-fighter--right { right: 2%; }
+.ko-moment-fighter img { filter: var(--pf-cutout); }
+.ko-moment-pop { position: absolute; z-index: 2; top: 10%; padding: 1px 7px 3px; background: var(--pf-action); color: var(--pf-on-action); border: 2px solid var(--pf-ink); font: 400 20px/1 var(--pf-impact); rotate: -4deg; }
+.ko-moment-pop--right { right: 6%; }
+.ko-moment-pop--left { left: 6%; rotate: 4deg; }
+.ko-moment-label { display: flex; justify-content: space-between; gap: 6px; margin: 8px 10px 2px; font: 700 13px/1.2 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; }
+.ko-moment-label b { color: var(--pf-action-text); }
+.ko-moment-label span { color: var(--pf-muted); }
+.ko-moment-text { margin: 0 10px 4px; font: 500 14px/1.35 var(--pf-sans); }
+.ko-moment-hp { margin: 0 10px 9px; font: 600 12px/1.3 var(--pf-sans); color: var(--pf-muted); }
+
+.ko-box { width: 100%; border-collapse: collapse; font: 600 14px/1.3 var(--pf-sans); }
+.ko-box caption { text-align: left; padding: 0 0 6px; border-bottom: 3px solid var(--pf-ink); font: 400 22px/1.1 var(--pf-display); }
+.ko-box th, .ko-box td { padding: 8px 6px; border-bottom: 1px solid var(--pf-line); text-align: right; }
+.ko-box thead th { font: 700 12px/1.2 var(--pf-label); letter-spacing: .06em; text-transform: uppercase; color: var(--pf-muted); }
+.ko-box tbody th { text-align: left; font-weight: 600; color: var(--pf-ink-soft); }
+.ko-box td { font: 400 18px/1 var(--pf-display); }
+.ko-box td.is-more { color: var(--pf-action-text); }
+.ko-box td.is-more::before { content: "▸ "; font-size: 12px; vertical-align: 2px; }
+
+/* Printing, with motion: stage, figures, then ink, in under a second. Reduced motion (or .is-still) shows it whole. */
+@media (prefers-reduced-motion: no-preference) {
+  .ko-poster:not(.is-still) .ko-burst { animation: ko-burst .7s cubic-bezier(.2, .9, .3, 1) both; }
+  .ko-poster:not(.is-still) .ko-winner { animation: ko-drop .5s .12s cubic-bezier(.2, 1.3, .4, 1) both; }
+  .ko-poster:not(.is-still) .ko-loser { animation: ko-fall .45s .25s ease-out both; }
+  .ko-poster:not(.is-still) .ko-move { animation: ko-stamp .32s .55s cubic-bezier(.2, 1.4, .4, 1) both; }
+  .ko-poster:not(.is-still) .ko-stats > div { animation: ko-up .3s calc(.7s + var(--i, 0) * 80ms) ease-out both; }
+  .ko-poster:not(.is-still) .ko-stats > div:nth-child(2) { --i: 1; }
+  .ko-poster:not(.is-still) .ko-stats > div:nth-child(3) { --i: 2; }
+}
+@keyframes ko-burst { from { opacity: 0; scale: .4; rotate: -30deg; } }
+@keyframes ko-drop { from { opacity: 0; translate: 0 -14%; scale: 1.08; } }
+@keyframes ko-fall { from { opacity: 0; translate: 0 -30%; } }
+@keyframes ko-stamp { from { opacity: 0; scale: 1.6; } }
+@keyframes ko-up { from { opacity: 0; translate: 0 8px; } }

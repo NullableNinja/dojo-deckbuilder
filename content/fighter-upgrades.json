@@ -1,0 +1,77 @@
+{
+  "description": "What Gold Stars buy (docs/card-forge-v5-plan.md part B, docs/field-commendations-proposal.md Shape 1). A Stamp is a rare career material: Clearance Levels grant some (content/packs.json `gold-star` rewards) and Story Mode v2 grants more through its own data. It buys a Field Commendation for one fighter (one option, changeable between matches, never stacked) or a refinement of one Market card the player owns. The engine reads `fighterCommendation.options[].effect` and `cardRefinement` to check a table's `seatUpgrades` option (engine/seat-upgrades.mjs, passed in as data.upgrades); everything else is read by the app. `measured` is the seeded probe's result for each shipped option (scripts/probes/forge-upgrade-probe.mjs, the change in win-rate points and its 95% margin): every option must stay at or under `sizeLimit.winRatePoints` on both printings, and tests/career/fighter-upgrades.test.mjs fails if one does not. Upgrades count only in the player's own matches against the computer (the Forge Five's activity list in content/card-forge.json `forgeFive`), never for the computer's seat.",
+  "material": {
+    "id": "gold-star",
+    "name": "Gold Star",
+    "plural": "Gold Stars",
+    "summary": "A rare Department stamp. Spend one to file a Field Commendation for a fighter or to refine a Market card you own, for good."
+  },
+  "sizeLimit": {
+    "winRatePoints": 3.5,
+    "probe": "scripts/probes/forge-upgrade-probe.mjs"
+  },
+  "fighterCommendation": {
+    "name": "Field Commendation",
+    "price": 1,
+    "options": [
+      {
+        "id": "conditioning",
+        "label": "Conditioning",
+        "line": "+1 max HP: starts every match one HP stronger.",
+        "effect": { "kind": "maxHp", "amount": 1 }
+      },
+      {
+        "id": "fast-tracked",
+        "label": "Fast-tracked",
+        "line": "Their Green Belt ability works from the first turn.",
+        "requires": "beltAbility",
+        "effect": { "kind": "beltAbilityFromStart" }
+      },
+      {
+        "id": "second-wind",
+        "label": "Second Wind",
+        "line": "Once per match, at the start of your turn with half HP or less, heal 1.",
+        "requires": "noBeltAbility",
+        "effect": { "kind": "ability", "trigger": "startOfTurn", "condition": "hpAtOrBelowHalfMax", "action": "heal", "amount": 1, "limit": { "per": "game", "count": 1 } }
+      }
+    ]
+  },
+  "cardRefinement": {
+    "name": "Refinement",
+    "price": 1,
+    "perCard": 1,
+    "maxPerMatch": 1,
+    "printing": "second-printing",
+    "eligible": { "decks": "market", "subtypes": ["Attack", "Defense"], "dealt": "the card's whole program runs on the printing's engine (content/editions/second-printing/runtime.json)" },
+    "face": { "raises": "the card face's key number (its rail cell with role 'power'), which prints the option's stat", "mark": "Gold Star" },
+    "reprint": {
+      "from": "first-printing",
+      "rule": "A refinement filed on a First Printing card is checked once against the Second Printing card with the same catalog ID: kept when that card is a dealt Market card of the same subtype printing the same stat, otherwise its Gold Star is returned and the refinement dropped. Gold Stars earned are never lost (app/forge/workshop.ts reprintRefinements)."
+    },
+    "options": [
+      { "id": "power", "subtype": "Attack", "stat": "Attack Power", "amount": 1, "line": "+1 Attack Power on your copies. The Focus cost stays: the Stamp pays." },
+      { "id": "guard", "subtype": "Defense", "stat": "Guard", "amount": 1, "line": "+1 Guard on your copies. The Focus cost stays: the Stamp pays." }
+    ],
+    "openingRow": true
+  },
+  "sources": [
+    { "kind": "clearance-level", "note": "content/packs.json levelTrack: a gold-star reward at Levels 8, 12, 16, 22, 26 and 30" },
+    { "kind": "story-mode", "note": "granted by Story Mode v2 data when a chapter or an arc is completed (app/forge/workshop-store.ts grantGoldStars)" }
+  ],
+  "measured": {
+    "method": "Certified bot in both seats, the upgraded seat alternating by seed, paired against the same seeds without the upgrade (scripts/probes/forge-upgrade-probe.mjs); change and 95% margin in win-rate points. Refinements are placed once in the opening Market row, as the game deals them. Fast-tracked counts only seeds whose fighter has a Belt-gated ability.",
+    "options": {
+      "conditioning": { "first": { "seeds": 2000, "change": 2.6, "margin": 0.7 }, "second": { "seeds": 2000, "change": 2.7, "margin": 0.7 } },
+      "fast-tracked": { "first": { "seeds": 2000, "change": 2.0, "margin": 1.6 }, "second": { "seeds": 2000, "change": 0.8, "margin": 1.7 } },
+      "second-wind": { "first": { "seeds": 2000, "change": 2.2, "margin": 0.6 }, "second": { "seeds": 2000, "change": 2.4, "margin": 0.7 } },
+      "power": { "first": { "seeds": 6000, "change": 2.1, "margin": 1.3 }, "second": { "seeds": 6000, "change": 2.0, "margin": 1.3 } },
+      "guard": { "first": { "seeds": 6000, "change": 1.8, "margin": 1.4 }, "second": { "seeds": 6000, "change": 1.0, "margin": 1.3 } }
+    },
+    "stack": {
+      "note": "The most one match carries: Conditioning (the largest commendation) and cardRefinement.maxPerMatch refined Attacks, placed. With two refined cards it measured +6.5 on both printings (6,000 seeds), +3.9 over Conditioning alone, so the cap is one. With one it measured +3.4 (First) and +2.8 (Second) over Conditioning alone on the same 4,000 seeds.",
+      "refinements": 1,
+      "first": { "seeds": 4000, "change": 5.9, "margin": 1.6, "commendation": 2.5 },
+      "second": { "seeds": 4000, "change": 5.5, "margin": 1.6, "commendation": 2.7 }
+    }
+  }
+}

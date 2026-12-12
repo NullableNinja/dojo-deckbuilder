@@ -1,0 +1,411 @@
+/* The app shell (docs/design/nav-shell/plan.md, M3): the top bar, the Thumb Tabs bar (phones and tablets) or the
+   left rail (1100px and up), the Field Agent badge, and the in-match pull tab. Tokens only, one layer, one z-index
+   scale, light and dark designed together. Pages size themselves from the --pf-* space variables set here.
+
+   z-index: page 0 < top bar 50 (56 while its ID card is open, over the auto-battle pop-up) < bar / rail 60
+   < toasts 62 < reminder 64 < Desk 90 (the bar 91 while the Desk is open, for raised PLAY) < modals (top layer). */
+@layer shell {
+  :root {
+    --pf-shell-top: 56px;
+    --pf-shell-bar: 64px;
+    --pf-shell-rail: 0px;
+    --pf-shell-gutter: 16px;
+    --pf-z-top: 50;
+    --pf-z-top-open: 56;
+    --pf-z-bar: 60;
+    --pf-z-toasts: 62;
+    --pf-z-reminder: 64;
+    --pf-z-desk: 90;
+    /* Paper-white lettering on the stage (ink in both themes), as the mat's own labels use. */
+    --pf-shell-on-stage: #fffaf0;
+    --pf-shell-clip: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%);
+    /* The names older page styles read (sticky tabs, pinned buttons, the Forge dock). */
+    --pf-thumb-bar-height: var(--pf-shell-bar);
+    --pf-thumb-bar-space: calc(var(--pf-shell-bar) + env(safe-area-inset-bottom, 0px));
+    --pf-mobile-header-space: calc(var(--pf-shell-top) + env(safe-area-inset-top, 0px));
+    scroll-padding-top: calc(var(--pf-mobile-header-space) + 8px);
+    scroll-padding-bottom: calc(var(--pf-thumb-bar-space) + 8px);
+  }
+  /* A live match owns the whole screen: no bar, no rail, and the top bar folds to its pull tab. */
+  :root:has(.site-frame--match) { --pf-shell-bar: 0px; --pf-shell-rail: 0px; --pf-mobile-header-space: 0px; }
+  /* A sticky folder strip (PageTabs `sticky`, app/ui/globals.css) sits under the top bar on phones: focus clears it too. */
+  @media (max-width: 860px) { :root:has(.page-tabs-shell.is-sticky) { scroll-padding-top: calc(var(--pf-mobile-header-space) + 52px + 8px); } }
+
+  /* The page's foot clears the bar and the auto-battle pop-up (--pf-dock-space, set by app/mat/live-bout-dock.tsx). */
+  .site-frame { padding-bottom: calc(var(--pf-thumb-bar-space) + var(--pf-dock-space, 0px)); }
+  @media (max-width: 1099px) {
+    .back-to-top { bottom: calc(var(--pf-thumb-bar-space) + 16px + var(--pf-dock-space, 0px)); }
+    .pf-pinned-cta, .play-ready { bottom: calc(var(--pf-thumb-bar-space) + 12px + var(--pf-dock-space, 0px)); }
+  }
+
+  /* ---------- Top bar: brand or back · title · search · badge ---------- */
+  .shell-top {
+    position: sticky; top: 0; z-index: var(--pf-z-top);
+    min-height: var(--pf-mobile-header-space);
+    display: flex; align-items: center; gap: 6px;
+    padding: env(safe-area-inset-top, 0px) max(8px, env(safe-area-inset-right, 0px)) 0 max(6px, env(safe-area-inset-left, 0px));
+    color: var(--pf-ink); background: var(--pf-surface-raised);
+    border-bottom: 2px solid var(--pf-blue);
+  }
+  :root[data-theme="dark"] .shell-top { background: var(--pf-surface); border-bottom-color: var(--pf-line-strong); }
+  /* The ID card is a modal dialog in the top layer; where a browser lacks showModal it opens in the page, inside the top
+     bar, so the bar rises while it is open: the auto-battle pop-up (z 50, later in the page) would otherwise cover it. */
+  .shell-top:has(.agent-card[open]) { z-index: var(--pf-z-top-open); }
+  .shell-brand, .shell-back, .shell-search {
+    flex: none; min-width: 44px; min-height: 44px; display: grid; place-items: center;
+    border: 0; border-radius: 50%; color: var(--pf-ink); background: transparent; text-decoration: none; cursor: pointer;
+  }
+  .shell-brand { border-radius: var(--pf-radius-small); }
+  .shell-brand .brand-mark { width: 36px; height: 36px; }
+  .shell-brand .brand-mark svg { width: 100%; height: 100%; filter: none; }
+  .shell-back:hover, .shell-search:hover { background: var(--pf-surface); }
+  :root[data-theme="dark"] :is(.shell-back, .shell-search):hover { background: var(--pf-surface-raised); }
+  .shell-title { min-width: 0; flex: 1; display: grid; line-height: 1.05; }
+  .shell-title small { overflow: hidden; color: var(--pf-muted); font: 700 12px/1.2 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; text-overflow: ellipsis; }
+  .shell-title b { overflow: hidden; font: 400 21px/1.05 var(--pf-display); text-transform: uppercase; white-space: nowrap; text-overflow: ellipsis; }
+
+  /* The Field Agent badge: a clipped mini ID that says where the file lives, in words. */
+  .agent-badge-wrap { position: relative; flex: none; }
+  .agent-badge {
+    position: relative; min-height: 46px; display: flex; align-items: center; gap: 8px; padding: 3px 12px 3px 4px;
+    border: 1.5px solid var(--pf-line-strong); border-radius: 4px; color: var(--pf-ink); background: var(--pf-surface);
+    clip-path: var(--pf-shell-clip); text-align: left; cursor: pointer;
+  }
+  :root[data-theme="dark"] .agent-badge { background: var(--pf-surface-raised); }
+  .agent-badge[aria-expanded="true"] { border-color: var(--pf-blue); box-shadow: inset 0 0 0 1.5px var(--pf-blue); }
+  .agent-badge:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: -3px; }
+  .agent-badge-photo { position: relative; flex: none; width: 38px; height: 38px; }
+  .agent-badge-photo img { width: 38px; height: 38px; border-radius: 3px; object-fit: cover; object-position: top; background: var(--pf-manila); }
+  .agent-badge-photo::after { content: ""; position: absolute; inset: -3px; border: 2px solid var(--pf-brass); border-radius: 5px; }
+  .agent-badge[data-account="out"] .agent-badge-photo::after { border-style: dashed; }
+  .agent-badge[data-account="attention"] .agent-badge-photo::after { border-color: var(--pf-action); }
+  /* Booster Tickets waiting: an ember dot on the photo's corner, ringed in the bar's paper so it reads on any avatar. */
+  .agent-badge-dot { position: absolute; top: -6px; right: -6px; z-index: 1; width: 13px; height: 13px; background: var(--pf-action); border: 2px solid var(--pf-surface); border-radius: 50%; }
+  .agent-badge-text { display: grid; gap: 1px; line-height: 1; }
+  .agent-badge-text b { font: 400 17px/1 var(--pf-display); }
+  .agent-badge-text small { color: var(--pf-brass-text); font: 700 12px/1 var(--pf-label); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+  .agent-badge:is([data-account="in"], [data-account="local"]) .agent-badge-text small { color: var(--pf-ink-soft); }
+  .agent-badge[data-account="attention"] .agent-badge-text small { color: var(--pf-action-text); }
+  .agent-badge-name { display: none; }
+
+
+  /* ---------- Thumb Tabs bar: Home · Story · PLAY · Cards · Desk ---------- */
+  .shell-bar {
+    position: fixed; inset: auto 0 0; z-index: var(--pf-z-bar);
+    height: var(--pf-thumb-bar-space);
+    padding: 0 max(4px, env(safe-area-inset-right, 0px)) env(safe-area-inset-bottom, 0px) max(4px, env(safe-area-inset-left, 0px));
+    color: var(--pf-ink); background: var(--pf-surface-raised); border-top: 2px solid var(--pf-blue);
+  }
+  :root[data-theme="dark"] .shell-bar { background: var(--pf-surface); border-top-color: var(--pf-line-strong); }
+  /* The Desk sheet ends at the bar's top edge, but PLAY is raised 12px above it: while the Desk is open the bar
+     stacks over the sheet, so PLAY is never clipped or covered by the sheet's edge. */
+  :root:has(.desk) .shell-bar { z-index: calc(var(--pf-z-desk) + 1); }
+  .shell-rail-brand, .shell-rail-search, .shell-rail-foot { display: none; }
+  .shell-tabs { height: 100%; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: end; }
+  .shell-tab {
+    position: relative; min-width: 44px; height: calc(var(--pf-shell-bar) - 6px); margin: 0 2px 4px;
+    display: grid; place-items: center; align-content: center; gap: 3px;
+    border: 1.5px solid transparent; border-radius: 4px; color: var(--pf-ink-soft); background: transparent;
+    clip-path: var(--pf-shell-clip); font: inherit; text-decoration: none; cursor: pointer;
+  }
+  .shell-tab b { font: 700 13px/1 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; }
+  .shell-tab:hover { color: var(--pf-ink); }
+  .shell-tab:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: -3px; }
+  /* Its own page: filled ink-blue with a brass tick. A deeper page it owns: outlined. */
+  .shell-tab[aria-current="page"] { color: var(--pf-on-blue); background: var(--pf-blue); }
+  .shell-tab[aria-current="page"]::before { content: ""; position: absolute; top: 0; left: 50%; width: 18px; height: 4px; background: var(--pf-brass); transform: translateX(-50%); }
+  .shell-tab[aria-current="true"] { color: var(--pf-ink); border-color: var(--pf-blue); }
+  :root[data-theme="dark"] .shell-tab[aria-current="true"] { border-color: var(--pf-line-strong); }
+  .shell-tab[aria-expanded="true"] { color: var(--pf-on-blue); background: var(--pf-ink-panel); border-color: var(--pf-ink-panel); }
+  .shell-tab[aria-current="page"]:focus-visible, .shell-tab[aria-expanded="true"]:focus-visible { outline-color: var(--pf-focus-on-stage); }
+  /* PLAY: the only ember control in the chrome, a stamped tab raised above the bar. */
+  .shell-tab--play {
+    height: calc(var(--pf-shell-bar) - 4px); transform: translateY(-12px);
+    color: var(--pf-on-action); background: var(--pf-action); border-color: var(--pf-action-deep);
+    clip-path: none; border-radius: 3px 14px 3px 3px; box-shadow: 3px 4px 0 var(--pf-action-deep);
+  }
+  .shell-tab--play b { font: 400 17px/1 var(--pf-display); letter-spacing: .06em; }
+  .shell-tab--play:hover { color: var(--pf-on-action); }
+  .shell-tab--play:is([aria-current="page"], [aria-current="true"]) { color: var(--pf-on-action); background: var(--pf-action); border-color: var(--pf-ink); box-shadow: 3px 4px 0 var(--pf-action-deep), inset 0 0 0 2px var(--pf-on-action); }
+  .shell-tab--play[aria-current="page"]::before { top: -8px; }
+  .shell-tab--play:active { transform: translateY(-10px); box-shadow: 1px 2px 0 var(--pf-action-deep); }
+
+  /* ---------- The Desk: the one menu, on ledger-grid paper ---------- */
+  .desk {
+    position: fixed; z-index: var(--pf-z-desk);
+    inset: var(--pf-mobile-header-space) 0 var(--pf-thumb-bar-space) var(--pf-shell-rail);
+    overflow-y: auto; overscroll-behavior: contain; color: var(--pf-ink);
+    background-color: var(--pf-canvas);
+    background-image: linear-gradient(var(--pf-line) 1px, transparent 1px), linear-gradient(90deg, var(--pf-line) 1px, transparent 1px);
+    background-size: 100% 32px, 32px 100%; background-position: 0 -1px, -1px 0;
+    --pf-desk-offset: color-mix(in srgb, var(--pf-ink) 30%, transparent);
+  }
+  :root[data-theme="dark"] .desk { --pf-desk-offset: rgba(0, 0, 0, .55); }
+  .site-frame--match .desk { top: 48px; }
+  @media (prefers-reduced-motion: no-preference) { :root:not([data-motion="reduced"]) .desk { animation: pf-desk-in .2s ease-out both; } }
+  @keyframes pf-desk-in { from { opacity: 0; transform: translateY(8px); } }
+  /* Sideways on a notched phone the Desk's edges clear the notch (mobile audit shell-12). */
+  .desk-in { max-width: 1440px; margin: 0 auto; padding: 12px max(var(--pf-shell-gutter), env(safe-area-inset-right, 0px)) 24px max(var(--pf-shell-gutter), env(safe-area-inset-left, 0px)); display: grid; gap: 12px; }
+  /* The heading names the dialog everywhere; it shows on desktop, where the Desk opens beside the rail. */
+  .desk-head { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .desk-head h2 { margin: 0; font: 400 30px/1 var(--pf-display); text-transform: uppercase; }
+  .desk-head h2:focus { outline: none; }
+  .desk-head h2:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 4px; }
+  .desk-close { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border: 1.5px solid var(--pf-line-strong); border-radius: 50%; color: var(--pf-ink); background: var(--pf-surface-raised); cursor: pointer; }
+  .desk-close:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+  .desk-top { display: grid; gap: 12px; }
+  .desk-search { position: relative; display: flex; align-items: center; min-height: 50px; border: 1.5px solid var(--pf-ink); background: var(--pf-surface-raised); box-shadow: 3px 4px 0 var(--pf-desk-offset); }
+  .desk-search .shell-icon { margin: 0 4px 0 14px; color: var(--pf-muted); }
+  .desk-search input { flex: 1; min-width: 0; height: 48px; border: 0; padding: 0 12px 0 8px; color: var(--pf-ink); background: transparent; font: 500 17px/1 var(--pf-sans); }
+  .desk-search input::placeholder { color: var(--pf-muted); }
+  .desk-search input:focus-visible { outline: none; }
+  .desk-search:focus-within { outline: 3px solid var(--pf-focus); outline-offset: 3px; }
+  .desk-search kbd { display: none; margin-right: 12px; padding: 5px 7px; border: 1px solid var(--pf-line-strong); border-bottom-width: 3px; border-radius: 3px; color: var(--pf-muted); font: 700 12px/1 var(--pf-mono); }
+  .desk-live { position: relative; display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 6px 10px 6px 6px; border: 1.5px solid var(--pf-ink); color: var(--pf-ink); background: var(--pf-surface-raised); box-shadow: 3px 4px 0 var(--pf-desk-offset); text-decoration: none; }
+  .desk-live::before { content: ""; position: absolute; left: 40%; top: -9px; width: 74px; height: 18px; background: color-mix(in srgb, var(--pf-manila) 78%, transparent); transform: rotate(-3deg); }
+  .desk-live:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 3px; }
+  .desk-live-art { flex: none; width: 50px; height: 50px; overflow: hidden; border: 1px solid var(--pf-line-strong); background: var(--pf-brass-soft); }
+  .desk-live-art img { width: 100%; height: 130%; object-fit: cover; object-position: top; }
+  .desk-live-copy { flex: 1; min-width: 0; display: grid; gap: 2px; }
+  .desk-live-copy small { color: var(--pf-muted); font: 700 12px/1.2 var(--pf-label); letter-spacing: .1em; text-transform: uppercase; }
+  .desk-live-copy b { font: 400 18px/1.05 var(--pf-display); text-transform: uppercase; }
+  .desk-chev { flex: none; color: var(--pf-muted); font: 400 22px/1 var(--pf-display); }
+
+  /* Drawer tabs: the Command Desk's paper index tabs (the one place the paper-tab look stays). */
+  .page-tabs--desk .page-tabs-bar { position: static; margin: 0; padding: 0; background: none; border: 0; }
+  .page-tabs--desk .page-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; overflow: visible; padding: 0; border: 0; border-bottom: 2px solid var(--pf-ink); }
+  .page-tabs--desk .page-tabs [role="tab"] {
+    position: relative; min-width: 0; min-height: 52px; margin: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    padding: 4px 2px; border: 1.5px solid var(--pf-line-strong); border-bottom: 0; border-radius: 0; color: var(--pf-ink-soft); background: var(--pf-surface);
+    clip-path: var(--pf-shell-clip); box-shadow: none; transform: none; cursor: pointer;
+  }
+  .page-tabs--desk .page-tabs [role="tab"] b { font: 400 17px/1 var(--pf-display); letter-spacing: 0; text-transform: none; }
+  .page-tabs--desk .page-tabs [role="tab"] small { overflow: hidden; max-width: 100%; color: var(--pf-muted); font: 700 10px/1 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; text-overflow: ellipsis; }
+  .page-tabs--desk .page-tabs [role="tab"][aria-selected="true"] { margin-bottom: -2px; border-color: var(--pf-ink); border-bottom: 2px solid var(--pf-canvas); color: var(--pf-ink); background: var(--pf-canvas); }
+  .page-tabs--desk .page-tabs [role="tab"][aria-selected="true"]::before { content: ""; position: absolute; inset: 0 0 auto; height: 4px; background: var(--pf-blue); }
+  .page-tabs--desk .page-tabs [role="tab"]:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: -4px; }
+  .page-tabs--desk .page-tabpanel { display: grid; align-content: start; gap: 12px; padding: 14px 0 4px; touch-action: pan-y; border: 0; background: none; box-shadow: none; }
+  .page-tabs--desk .page-tabpanel:focus { outline: none; }
+  .page-tabs--desk .page-tabpanel:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+
+  /* Tiles: art on manila, a clipped paper card with an offset shadow. */
+  .desk-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 12px; }
+  .desk-tile { position: relative; display: block; min-height: 124px; padding: 0; border: 0; color: var(--pf-ink); background: none; text-align: left; text-decoration: none; font: inherit; cursor: pointer; filter: drop-shadow(3px 4px 0 var(--pf-desk-offset)); }
+  .desk-tile:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 3px; }
+  .desk-tile-paper { position: absolute; inset: 0; border: 1.5px solid var(--pf-ink); background: var(--pf-surface-raised); clip-path: var(--pf-shell-clip); }
+  .desk-tile-art { position: absolute; inset: 0 0 auto; height: 64px; overflow: hidden; border: 1.5px solid var(--pf-ink); background: var(--pf-manila) radial-gradient(circle, color-mix(in srgb, var(--pf-manila-ink) 16%, transparent) 1px, transparent 1.5px) 0 0 / 8px 8px; clip-path: var(--pf-shell-clip); }
+  .desk-tile-art img { position: absolute; right: 6px; top: 4px; width: auto; height: 260%; max-width: none; }
+  .desk-tile-copy { position: relative; display: grid; align-content: start; gap: 4px; padding: 72px 12px 12px; }
+  .desk-tile-copy b { font: 400 18px/.98 var(--pf-display); text-transform: uppercase; hyphens: auto; overflow-wrap: break-word; }
+  .desk-tile-copy small { display: -webkit-box; overflow: hidden; color: var(--pf-ink-soft); font: 700 13px/1.15 var(--pf-label); letter-spacing: .03em; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .desk-tile-tag { position: absolute; top: 8px; left: 8px; z-index: 2; padding: 2px 7px; color: var(--pf-on-blue); background: var(--pf-blue); font: 400 12px/1.3 var(--pf-impact); letter-spacing: .12em; text-transform: uppercase; transform: rotate(-4deg); }
+  .desk-tile[aria-current="page"] .desk-tile-paper { border-width: 3px; border-color: var(--pf-blue); }
+  /* Quick Duel leads the Play drawer: the Desk's one ember tile. */
+  .desk-tile--lead { grid-column: 1 / -1; min-height: 96px; color: var(--pf-on-action); }
+  .desk-tile--lead .desk-tile-paper { border-color: var(--pf-action-deep); background: var(--pf-action); }
+  .desk-tile--lead .desk-tile-art { inset: auto -6px -2px auto; width: 40%; height: 128%; overflow: visible; border: 0; background: none; clip-path: none; }
+  .desk-tile--lead .desk-tile-art img { top: auto; right: 0; bottom: 0; height: 100%; }
+  .desk-tile--lead .desk-tile-copy { max-width: 64%; min-height: 96px; align-content: end; padding: 14px; }
+  .desk-tile--lead .desk-tile-copy b { font-size: 26px; }
+  .desk-tile--lead .desk-tile-copy small { color: var(--pf-on-action); }
+  .desk-tile--lead .desk-tile-tag { top: -10px; left: 12px; }
+  .desk-tile-go { display: inline-flex; align-items: center; gap: 6px; font: 700 13px/1 var(--pf-label); letter-spacing: .14em; text-transform: uppercase; }
+  .desk-refs { display: grid; border-top: 1.5px solid var(--pf-ink); }
+  .desk-ref { min-height: 52px; display: flex; align-items: center; gap: 10px; padding: 4px 6px; border-bottom: 1px solid var(--pf-line-strong); color: var(--pf-ink); text-decoration: none; }
+  .desk-ref > span:first-child { flex: 1; display: grid; gap: 2px; }
+  .desk-ref b { font: 400 17px/1 var(--pf-display); text-transform: uppercase; }
+  .desk-ref small { color: var(--pf-muted); font: 600 13px/1.2 var(--pf-sans); }
+  .desk-ref[aria-current="page"] b { text-decoration: underline 3px var(--pf-blue); text-underline-offset: 4px; }
+  .desk-ref:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: -2px; }
+  .desk-empty { margin: 0; padding: 12px; border: 1.5px dashed var(--pf-line-strong); color: var(--pf-ink-soft); background: var(--pf-surface); font: 600 14px/1.35 var(--pf-sans); }
+  .desk-clearance { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1.5px solid var(--pf-ink); color: var(--pf-ink); background: var(--pf-surface-raised); }
+  .desk-clearance-copy { flex: 1; display: grid; gap: 5px; font-size: 13px; }
+  .desk-clearance-copy b { font: 700 13px/1.2 var(--pf-label); letter-spacing: .06em; text-transform: uppercase; }
+  .desk-clearance-copy small { color: var(--pf-muted); }
+  .shell-level-seal { flex: none; display: inline-grid; place-items: center; width: 40px; height: 40px; border: 2px solid var(--pf-brass-text); border-radius: 50%; color: var(--pf-brass-text); font: 400 15px/1 var(--pf-display); }
+  /* The site footer's lines, where there is no footer (below the rail): a filing slip, not a button. */
+  .desk-colophon { margin: 0; display: grid; gap: 4px; padding: 12px 14px 4px; border-top: 1.5px dashed var(--pf-line-strong); color: var(--pf-ink-soft); text-align: center; }
+  .desk-colophon b { font: 700 11px/1.2 var(--pf-label); letter-spacing: .14em; text-transform: uppercase; color: var(--pf-ink); }
+  .desk-colophon span { font: 400 16px/1.25 var(--pf-display); }
+  .desk-colophon small { color: var(--pf-brass-text); font: 700 11px/1.3 var(--pf-mono); letter-spacing: .06em; text-transform: uppercase; }
+  .shell-meter { display: block; height: 8px; border: 1px solid var(--pf-ink); background: var(--pf-surface); }
+  .shell-meter i { display: block; height: 100%; background: var(--pf-brass); }
+
+  /* Search results replace the drawers while you type. */
+  .desk-results { display: grid; gap: 10px; }
+  .desk-results[hidden] { display: none; }
+  .desk-result-group { display: grid; border: 1px solid var(--pf-line-strong); background: var(--pf-surface-raised); }
+  .desk-result-group h3 { margin: 0; padding: 10px 12px 6px; color: var(--pf-muted); font: 700 12px/1 var(--pf-label); letter-spacing: .14em; text-transform: uppercase; }
+  .desk-result-group [role="option"] { min-height: 52px; display: flex; align-items: center; gap: 12px; padding: 8px 12px; border: 0; border-top: 1px solid var(--pf-line); color: var(--pf-ink); background: transparent; font: inherit; text-align: left; cursor: pointer; }
+  .desk-result-group [role="option"] > span:first-child { flex: 1; min-width: 0; display: grid; gap: 2px; }
+  .desk-result-group [role="option"] b { font: 700 16px/1.1 var(--pf-label); letter-spacing: .03em; text-transform: uppercase; }
+  .desk-result-group [role="option"] small { color: var(--pf-muted); font-size: 13px; }
+  .desk-result-group [role="option"]:is(:hover, .is-selected) { background: var(--pf-surface); box-shadow: inset 4px 0 0 var(--pf-blue); }
+  .desk-all-results { min-height: 48px; justify-self: start; padding: 0 14px; border: 1.5px solid var(--pf-ink); color: var(--pf-ink); background: var(--pf-surface-raised); font: 700 14px/1 var(--pf-label); letter-spacing: .06em; text-transform: uppercase; cursor: pointer; }
+  .desk-all-results:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+
+
+  /* A mode's reveal has just landed on this tab (app/play/mode-reveal-stage.tsx): a brass ring pulses out once. */
+  .shell-tab.is-revealed { animation: shell-tab-revealed 1.6s ease-out; }
+  .shell-tab.is-revealed-still { outline: 3px solid var(--pf-brass); outline-offset: 2px; }
+  @keyframes shell-tab-revealed {
+    0% { transform: scale(1.14); box-shadow: 0 0 0 0 var(--pf-brass); }
+    35% { transform: scale(1); }
+    100% { box-shadow: 0 0 0 14px transparent; }
+  }
+  @media (prefers-reduced-motion: reduce) { .shell-tab.is-revealed { animation: none; outline: 3px solid var(--pf-brass); outline-offset: 2px; } }
+
+  /* While the Desk is open it is "where you are": the Desk tab fills and the page's own tab steps back to an outline. */
+  :root:has(.desk) .shell-tab[aria-current="page"]:not(.shell-tab--play) { color: var(--pf-ink); background: transparent; border-color: var(--pf-blue); }
+  :root:has(.desk) .shell-tab[aria-current="page"]::before { display: none; }
+  .shell-tab--desk[aria-expanded="true"] { color: var(--pf-on-blue); background: var(--pf-blue); border-color: var(--pf-blue); }
+
+  /* ---------- The toast lane: under the top bar, at every width ----------
+     The bottom lane belongs to the bar and the auto-battle pop-up, so notes drop in at the top, centred over the page
+     (beside the rail on desktop). While an overlay is open they wait (app/shell/companion-app.tsx). In a live match the top
+     is the HUD's, so notes keep to the bottom there, where each mat places them. */
+  .paper-toast-stack {
+    z-index: var(--pf-z-toasts); top: calc(var(--pf-mobile-header-space) + 8px); right: max(8px, env(safe-area-inset-right, 0px)); bottom: auto; left: calc(var(--pf-shell-rail) + max(8px, env(safe-area-inset-left, 0px)));
+    width: auto; justify-items: center;
+  }
+  .paper-toast-stack > .paper-toast { width: min(420px, 100%); }
+  .site-frame--match .paper-toast-stack { top: auto; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); }
+  /* Phones: a note is one compact slip (title, line and button side by side; no kicker, mark or tape), and only the
+     newest two show, so a note covers a strip of the page head, not its first screen (mobile audit; Ladder team). Phones
+     held sideways too: there the screen is only ~390px tall. */
+  @media (max-width: 600px), (max-height: 500px) and (orientation: landscape) {
+    .paper-toast-stack { gap: 6px; }
+    .paper-toast-stack > .paper-toast:nth-last-child(n + 3) { display: none; }
+    .paper-toast { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 4px; padding: 8px 8px 10px 12px; }
+    .paper-toast :is(.paper-toast-mark, .paper-toast-tape), .paper-toast-copy > span { display: none; }
+    .paper-toast-copy { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 10px; }
+    .paper-toast-copy > :is(strong, p) { grid-column: 1; }
+    .paper-toast-copy strong { font-size: 15px; line-height: 1.1; }
+    .paper-toast-copy p { font-size: 13px; line-height: 1.3; }
+    .paper-toast-action { grid-column: 2; grid-row: 1 / span 2; margin: 0; padding: 0 12px; }
+    .paper-toast-close { margin: -8px -4px -8px 0; }
+  }
+
+  /* ---------- The sign-in memo: from the Badge Office, under the badge, at the top ---------- */
+  .signin-memo {
+    position: fixed; z-index: var(--pf-z-reminder);
+    top: calc(var(--pf-mobile-header-space) + 8px); right: 8px; left: 8px;
+    display: grid; grid-template-columns: minmax(0, 1fr) 44px; gap: 8px 6px; align-items: start;
+    padding: 16px 8px 14px 16px; color: var(--pf-ink); background: var(--pf-surface-raised);
+    border: 1.5px solid var(--pf-ink); border-left: 6px solid var(--pf-brass); clip-path: var(--pf-shell-clip);
+    box-shadow: 4px 5px 0 var(--pf-shadow-ink-color);
+  }
+  .signin-memo[hidden] { display: none; }
+  .signin-memo-tape { position: absolute; top: -8px; left: 38%; width: 72px; height: 18px; background: color-mix(in srgb, var(--pf-manila) 78%, transparent); transform: rotate(-3deg); pointer-events: none; }
+  .signin-memo-copy { display: grid; gap: 4px; min-width: 0; }
+  .signin-memo-copy h2 { margin: 0; font: 400 22px/1 var(--pf-display); text-transform: uppercase; }
+  .signin-memo-copy p { margin: 0; color: var(--pf-ink-soft); font-size: 15px; line-height: 1.4; }
+  .signin-memo-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .signin-memo-actions .button { min-height: 44px; }
+  .signin-memo-never { min-height: 44px; padding: 0 6px; border: 0; color: var(--pf-ink-soft); background: transparent; font: 600 14px/1 var(--pf-sans); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .signin-memo-close { grid-column: 2; grid-row: 1; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 50%; color: var(--pf-ink); background: transparent; cursor: pointer; }
+  .signin-memo :focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+  @media (prefers-reduced-motion: no-preference) { :root:not([data-motion="reduced"]) .signin-memo { animation: pf-memo-in .22s ease-out both; } }
+  @keyframes pf-memo-in { from { opacity: 0; transform: translateY(-8px); } }
+  /* After "Not now" the badge pulses once (skipped under reduced motion: app/platform/signin-reminder.tsx never adds the class). */
+  @media (prefers-reduced-motion: no-preference) { :root:not([data-motion="reduced"]) .agent-badge.is-pulse .agent-badge-photo::after { animation: pf-badge-pulse .5s ease-out 2; } }
+  @keyframes pf-badge-pulse { 50% { transform: scale(1.18); border-color: var(--pf-action); } }
+
+  /* ---------- In a live match: one pull tab hanging from the top edge ---------- */
+  .shell-top--match { min-height: 0; height: 10px; padding: 0; justify-content: center; background: var(--pf-stage); border-bottom: 0; }
+  :root[data-theme="dark"] .shell-top--match { background: var(--pf-stage); }
+  .shell-match-tab {
+    position: absolute; top: 0; left: 50%; translate: -50% 0; min-width: 96px; min-height: 44px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 18px;
+    border: 2px solid var(--pf-stage-edge); border-top: 0; border-radius: 0 0 12px 12px;
+    color: var(--pf-shell-on-stage); background: var(--pf-stage); box-shadow: 0 4px 0 var(--pf-stage-edge);
+    font: 400 15px/1 var(--pf-display); letter-spacing: .06em; text-transform: uppercase; cursor: pointer;
+  }
+  .shell-match-tab:hover, .shell-match-tab[aria-expanded="true"] { background: var(--pf-action); color: var(--pf-on-action); }
+  .shell-match-tab:focus-visible { outline: 3px solid var(--pf-focus-on-stage); outline-offset: 2px; }
+
+  /* ---------- Tablet (700–1099): more room; the badge says the agent's name ---------- */
+  @media (min-width: 700px) {
+    :root { --pf-shell-top: 64px; --pf-shell-bar: 70px; --pf-shell-gutter: 28px; }
+    .shell-top { padding-inline: 16px; gap: 10px; }
+    .agent-badge-name { display: block; max-width: 170px; overflow: hidden; color: var(--pf-ink); font: 700 14px/1 var(--pf-label); letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; text-overflow: ellipsis; }
+    .agent-badge-text { gap: 3px; }
+    .signin-memo { left: auto; right: 16px; width: 400px; }
+    .shell-bar { padding-inline: max(8px, calc(50vw - 360px)); }
+    .shell-tab b { font-size: 14px; }
+    .shell-title b { font-size: 24px; }
+    .desk-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .desk-tile { min-height: 148px; }
+    .desk-tile-art { height: 82px; }
+    .desk-tile-copy { padding-top: 92px; }
+    .desk-tile-copy b { font-size: 21px; }
+    .desk-tile--lead { min-height: 112px; }
+    .desk-tile--lead .desk-tile-copy { min-height: 112px; padding-top: 14px; }
+    .desk-top { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; }
+  }
+
+  /* ---------- Short landscape phones: a slimmer bar and top ---------- */
+  @media (max-width: 1099px) and (max-height: 500px) and (orientation: landscape) {
+    :root { --pf-shell-top: 48px; --pf-shell-bar: 52px; }
+    .shell-tab { display: flex; gap: 8px; }
+    .shell-tab--play { transform: translateY(-4px); }
+    /* The phone badge, not the tablet one: its name line made the slim top bar 59px (mobile audit shell-6). */
+    .agent-badge-name { display: none; }
+  }
+
+  /* ---------- Desktop (1100+): the same five tabs become a left rail ---------- */
+  @media (min-width: 1100px) {
+    :root { --pf-shell-top: 68px; --pf-shell-bar: 0px; --pf-shell-rail: 236px; }
+    :root:has(.site-frame--match) { --pf-shell-rail: 0px; }
+    .site-frame { padding-left: var(--pf-shell-rail); }
+    .shell-bar {
+      inset: 0 auto 0 0; width: var(--pf-shell-rail); height: auto; overflow-y: auto;
+      display: flex; flex-direction: column; gap: 12px; padding: 14px 12px 16px;
+      border-top: 0; border-right: 2px solid var(--pf-blue);
+    }
+    :root[data-theme="dark"] .shell-bar { border-right-color: var(--pf-line-strong); }
+    .shell-rail-brand { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 4px; color: var(--pf-ink); text-decoration: none; border-radius: var(--pf-radius-small); }
+    .shell-rail-brand .brand-mark { width: 40px; height: 40px; }
+    .shell-rail-brand .brand-mark svg { width: 100%; height: 100%; filter: none; }
+    .shell-rail-brand > span:last-child { display: grid; gap: 2px; line-height: 1; }
+    .shell-rail-brand b { font: 400 20px/1 var(--pf-display); letter-spacing: .04em; }
+    .shell-rail-brand em { color: var(--pf-action-text); font: 900 10px/1.3 var(--pf-sans); font-style: normal; letter-spacing: .16em; }
+    .shell-rail-search {
+      display: flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 10px;
+      border: 1.5px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); color: var(--pf-muted); background: var(--pf-surface);
+      font: 14px/1.2 var(--pf-sans); text-align: left; cursor: text;
+    }
+    :root[data-theme="dark"] .shell-rail-search { background: var(--pf-surface-raised); }
+    .shell-rail-search span { flex: 1; }
+    .shell-rail-search kbd { padding: 2px 6px; border: 1px solid var(--pf-line-strong); border-bottom-width: 3px; border-radius: 3px; font: 700 12px/1 var(--pf-mono); }
+    .shell-rail-search:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+    .shell-tabs { height: auto; display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
+    .shell-tab { height: 48px; margin: 0; display: flex; align-items: center; justify-content: flex-start; gap: 12px; padding: 0 12px; }
+    .shell-tab b { font-size: 16px; }
+    .shell-tab[aria-current="page"]::before { top: 50%; left: 0; width: 4px; height: 20px; transform: translateY(-50%); }
+    .shell-tab--play { order: -1; height: 52px; margin-bottom: 4px; transform: none; }
+    .shell-tab--play b { font-size: 19px; }
+    .shell-tab--play:active { transform: translate(2px, 2px); }
+    .shell-tab--play[aria-current="page"]::before { top: 50%; }
+    .shell-tab--desk { border-color: var(--pf-line-strong); border-style: dashed; }
+    .shell-rail-foot { display: flex; gap: 10px; align-items: center; margin-top: auto; padding: 12px 10px; border: 1.5px solid var(--pf-line-strong); background: var(--pf-surface); }
+    :root[data-theme="dark"] .shell-rail-foot { background: var(--pf-surface-raised); }
+    .shell-rail-foot > span:last-child { display: grid; gap: 4px; min-width: 0; }
+    .shell-rail-foot b { font: 700 13px/1.1 var(--pf-label); letter-spacing: .06em; text-transform: uppercase; }
+    .shell-rail-foot small { color: var(--pf-muted); font-size: 12px; line-height: 1.2; }
+    .shell-top { padding: 0 20px 0 28px; gap: 12px; }
+    .shell-top:not(.shell-top--match) :is(.shell-brand, .shell-back, .shell-search) { display: none; }
+    .shell-title b { font-size: 26px; }
+    .desk-in { padding: 18px 28px 28px; gap: 16px; }
+    .desk-head { position: static; width: auto; height: auto; overflow: visible; clip-path: none; white-space: normal; display: flex; justify-content: space-between; align-items: end; }
+    .desk-search { min-height: 60px; }
+    .desk-search kbd { display: inline-block; }
+    .desk-cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; align-items: start; }
+    .desk-col { display: grid; align-content: start; gap: 12px; }
+    .desk-col-title { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 0; padding-bottom: 6px; border-bottom: 2px solid var(--pf-ink); font: 400 24px/1 var(--pf-display); text-transform: uppercase; }
+    .desk-col-title small { color: var(--pf-muted); font: 700 11px/1 var(--pf-label); letter-spacing: .1em; text-transform: uppercase; }
+    .desk-col .desk-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .desk-col .desk-tile-copy b { font-size: 15px; letter-spacing: -.01em; }
+    .site-frame--match .desk { top: 48px; }
+  }
+}

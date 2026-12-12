@@ -1,0 +1,210 @@
+{
+  "$comment": "The Card Forge's how-to (the forge-tour.md study, as built in docs/card-forge-v6-plan.md): ten short steps from the Forge's home to a saved card in the player's Market. Facts come from app/learn/tour/forge-tour-facts.ts; hooks are the Forge's data-tour attributes. The guides take turns, one per run, in this order (owner answer 4, Dec 11): Alice, Bob, the Dummy, Formless. tests/forge/forge-tour.test.mjs walks the intended line and off-script lines.",
+  "id": "forge-first-card",
+  "version": 1,
+  "surface": "forge",
+  "title": "How to build a card",
+  "summary": "Make your first card and put it in your Market, one step at a time. Alice, Bob, the Dummy or Formless shows you how.",
+  "guide": [
+    {
+      "name": "Alice",
+      "say": {
+        "start": "I make cards the way I fight: one clean decision at a time. Five steps. Tap {startLabel}.",
+        "done": "Better. {name} is in the Market of your next Quick Duel. The computer can buy it too, so take it first.",
+        "done-cards": "{name} is saved in My cards. A card in a drawer wins nothing: once it can join your Market, add it there."
+      },
+      "outro": "You made the opening yourself. Show me how on the Forge's home runs this again any time."
+    },
+    {
+      "name": "Bob",
+      "say": {
+        "start": "I have nowhere else to be until Thursday, so let's make you a card. Five steps. Tap {startLabel}.",
+        "done": "There it is. {name} is in the Market of your next Quick Duel. The computer can buy it too. I would.",
+        "done-cards": "{name} is saved in My cards, like armor in a cupboard. Once it is in your Market, you will see it fight."
+      },
+      "outro": "You've got it from here. Show me how on the Forge's home runs this again any time."
+    },
+    {
+      "name": "The Dummy",
+      "say": {
+        "start": "(The clipboard on the Dummy reads: \"Card making. Five steps. Tap {startLabel}.\") Squeak.",
+        "done": "(Squeak of approval.) {name} is in the Market of your next Quick Duel. The computer can buy it too, so buy it first.",
+        "done-cards": "(Squeak.) {name} is saved in My cards. Once it is in your Market, it plays in your matches."
+      },
+      "outro": "(The clipboard reads: \"You've got it from here.\") Show me how on the Forge's home runs this again."
+    },
+    {
+      "name": "Formless",
+      "say": {
+        "start": "A card is a question you bring to a match. Let's write yours: five steps. Tap {startLabel}.",
+        "done": "The question is asked. {name} waits in the Market of your next Quick Duel. The computer may answer it first.",
+        "done-cards": "{name} is saved in My cards. A question nobody hears is not yet a question: in your Market, it is heard."
+      },
+      "outro": "You have the shape of it now. Show me how on the Forge's home runs this again any time."
+    }
+  ],
+  "offer": {
+    "eyebrow": "First time in the Forge?",
+    "title": "Take the 2-minute how-to",
+    "text": "A trainer from The Fundamentals lights up what to press, one step at a time. You finish with your own card in your Market.",
+    "accept": "Show me how",
+    "decline": "I'll look around"
+  },
+  "outro": "You've got it from here. Show me how on the Forge's home runs this again any time.",
+  "steps": [
+    {
+      "id": "start",
+      "title": "Your first card",
+      "text": "Let's make a card that plays in your matches. Five short steps. Tap {startLabel}.",
+      "target": { "tour": "forge-start" },
+      "waitFor": { "fact": "screen", "is": "home" },
+      "waitText": "Open the Forge's home to carry on",
+      "advance": { "when": { "fact": "screen", "is": "build" } }
+    },
+    {
+      "id": "type",
+      "title": "What kind of card",
+      "text": "Attack, Defense or Kata decides what your card does. An Attack hits the other fighter: keep Attack for this one.",
+      "showIf": { "fact": "stepNumber", "atMost": 1 },
+      "target": { "tour": "forge-type", "value": "Attack", "look": true },
+      "waitFor": { "fact": "step", "is": "type" },
+      "waitText": "Go back to step 1, Type",
+      "advance": "next"
+    },
+    {
+      "id": "zone",
+      "title": "Aim it",
+      "text": "Aim it at the legs: tap Low, then Next.",
+      "brief": "Tap Low, then Next.",
+      "target": [
+        { "tour": "forge-zone", "value": "Low", "when": { "not": { "fact": "zone", "is": "Low" } } },
+        { "tour": "forge-next", "when": { "any": [{ "fact": "zone", "is": "Low" }, { "fact": "hasZone", "is": false }] } }
+      ],
+      "waitFor": { "fact": "step", "is": "type" },
+      "waitText": "Go back to step 1, Type",
+      "advance": { "when": { "fact": "stepNumber", "atLeast": 2 } }
+    },
+    {
+      "id": "power",
+      "title": "How hard it hits",
+      "text": "More power hits harder and costs more. Tap + once.",
+      "brief": "Tap + once.",
+      "target": { "tour": "forge-power-plus" },
+      "waitFor": { "fact": "step", "is": "power" },
+      "waitText": "Go to step 2, Power",
+      "advance": { "when": { "any": [{ "fact": "power", "atLeast": 3 }, { "fact": "stepNumber", "atLeast": 3 }, { "fact": "hasPower", "is": false }] } }
+    },
+    {
+      "id": "price",
+      "title": "The price",
+      "text": "It costs {cost} Focus to buy in a match. The Forge works out a fair price for you. Tap Next.",
+      "brief": "Costs {cost} Focus. Tap Next.",
+      "target": [{ "tour": "forge-price", "look": true }, { "tour": "forge-next" }],
+      "waitFor": { "fact": "step", "is": "power" },
+      "waitText": "Go to step 2, Power",
+      "advance": { "when": { "fact": "stepNumber", "atLeast": 3 } }
+    },
+    {
+      "id": "effect",
+      "title": "Add an extra",
+      "text": "Wet Floor makes them slip: slower and easier to hit for 2 rounds. Tap it, then Next.",
+      "brief": "Tap Wet Floor, then Next.",
+      "target": [
+        { "tour": "forge-effect", "value": "wetfloor", "when": { "all": [{ "fact": "offered", "has": "wetfloor" }, { "not": { "fact": "effects", "has": "wetfloor" } }] } },
+        { "tour": "forge-next", "when": { "any": [{ "fact": "effects", "has": "wetfloor" }, { "not": { "fact": "offered", "has": "wetfloor" } }] } }
+      ],
+      "waitFor": { "fact": "step", "is": "effect" },
+      "waitText": "Go to step 3, Effect",
+      "advance": { "when": { "fact": "stepNumber", "atLeast": 4 } }
+    },
+    {
+      "id": "card",
+      "title": "Your card",
+      "text": "This is your card. The Forge named it and drew it to fit. Later, tap any part of it to change that part.",
+      "showIf": { "fact": "stepNumber", "atMost": 4 },
+      "target": { "tour": "forge-card", "look": true },
+      "waitFor": { "fact": "step", "is": "look" },
+      "waitText": "Go to step 4, Look",
+      "advance": "next"
+    },
+    {
+      "id": "name",
+      "title": "Name it",
+      "text": "Keep this name or type your own. Then tap Next.",
+      "brief": "Keep the name or type one. Then Next.",
+      "target": [{ "tour": "forge-next" }, { "tour": "forge-name" }],
+      "waitFor": { "fact": "step", "is": "look" },
+      "waitText": "Go to step 4, Look",
+      "advance": { "when": { "fact": "stepNumber", "atLeast": 5 } }
+    },
+    {
+      "id": "pick-market",
+      "title": "Where it goes",
+      "text": "Pick Save and add to my Market. That is what puts it in your matches.",
+      "optional": true,
+      "showIf": { "all": [{ "fact": "plan", "is": "binder" }, { "fact": "marketOpen", "is": true }] },
+      "target": { "tour": "forge-dest", "value": "market" },
+      "waitFor": { "fact": "step", "is": "finish" },
+      "waitText": "Go to step 5, Finish",
+      "advance": { "when": { "fact": "dest", "is": "market" } }
+    },
+    {
+      "id": "swap",
+      "title": "Make room",
+      "text": "Your Market is full. Pick a card to swap out. It stays in My cards.",
+      "optional": true,
+      "showIf": { "fact": "needSwap", "is": true },
+      "target": { "tour": "forge-swap" },
+      "waitFor": { "fact": "step", "is": "finish" },
+      "waitText": "Go to step 5, Finish",
+      "advance": { "when": { "fact": "needSwap", "is": false } }
+    },
+    {
+      "id": "save",
+      "title": "Save it",
+      "text": "Save and add to my Market is picked: one tap saves your card and puts it in your matches. Tap {saveLabel}.",
+      "brief": "Tap {saveLabel}.",
+      "branch": "save",
+      "showIf": { "any": [{ "fact": "plan", "is": "room" }, { "fact": "plan", "is": "swap" }] },
+      "target": { "tour": "forge-save" },
+      "waitFor": { "fact": "step", "is": "finish" },
+      "waitText": "Go to step 5, Finish",
+      "advance": { "when": { "fact": "saved", "is": true } }
+    },
+    {
+      "id": "save-cards",
+      "title": "Save it",
+      "text": "Tap {saveLabel} to keep your card. The line above the button says where it goes.",
+      "brief": "Tap {saveLabel}.",
+      "branch": "save",
+      "showIf": { "not": { "any": [{ "fact": "plan", "is": "room" }, { "fact": "plan", "is": "swap" }] } },
+      "target": { "tour": "forge-save" },
+      "waitFor": { "fact": "step", "is": "finish" },
+      "waitText": "Go to step 5, Finish",
+      "advance": { "when": { "fact": "saved", "is": true } }
+    },
+    {
+      "id": "done",
+      "title": "In your Market",
+      "text": "Done! {name} is in the Market of your next Quick Duel. The computer can buy it too, so grab it first.",
+      "branch": "ending",
+      "showIf": { "fact": "inMarket", "is": true },
+      "target": { "tour": "forge-play", "look": true },
+      "waitFor": { "fact": "screen", "is": "card" },
+      "waitText": "Open your card to finish",
+      "advance": "next",
+      "nextLabel": "Finish"
+    },
+    {
+      "id": "done-cards",
+      "title": "In My cards",
+      "text": "Done! {name} is saved in My cards. It plays in your matches once it is in your Market.",
+      "branch": "ending",
+      "showIf": { "all": [{ "fact": "saved", "is": true }, { "fact": "inMarket", "is": false }] },
+      "waitFor": { "fact": "screen", "is": "card" },
+      "waitText": "Open your card to finish",
+      "advance": "next",
+      "nextLabel": "Finish"
+    }
+  ]
+}

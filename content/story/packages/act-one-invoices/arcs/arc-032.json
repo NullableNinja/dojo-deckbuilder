@@ -1,0 +1,49 @@
+{
+  "id": "arc-032",
+  "title": "The Order of the Steel-Toed Foot",
+  "protagonistId": "DDB-CHR-CORE-032",
+  "protagonistTags": [
+    "quest"
+  ],
+  "act": "IV",
+  "cover": "covers/arc-032",
+  "tease": "A knight has been invoiced for kindness.",
+  "opensAfter": {
+    "allOf": [
+      {
+        "arcComplete": "arc-002"
+      },
+      {
+        "arcComplete": "arc-028"
+      },
+      {
+        "arcComplete": "arc-039"
+      },
+      {
+        "arcComplete": "arc-025"
+      }
+    ]
+  },
+  "introducedIn": null,
+  "chapters": [
+    "ch-032-1",
+    "ch-032-2",
+    "ch-032-3",
+    "ch-032-4"
+  ],
+  "next": [],
+  "keepsake": {
+    "offer": 3
+  },
+  "rewards": {
+    "onComplete": [
+      {
+        "kind": "forgeMaterial",
+        "id": "gold-star",
+        "amount": 4,
+        "for": "protagonist"
+      }
+    ]
+  },
+  "path": "side"
+}

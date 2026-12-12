@@ -1,0 +1,403 @@
+{
+  "id": "ch-035-2-board",
+  "topology": "figure-8",
+  "art": "boards/ch-035-2",
+  "start": "t00",
+  "bossGate": "t01",
+  "tiles": [
+    {
+      "id": "t00",
+      "kind": "start",
+      "x": 50,
+      "y": 93
+    },
+    {
+      "id": "t01",
+      "kind": "boss-gate",
+      "x": 32.5,
+      "y": 92.3
+    },
+    {
+      "id": "t02",
+      "kind": "event",
+      "x": 17.2,
+      "y": 88
+    },
+    {
+      "id": "t03",
+      "kind": "crossroads",
+      "x": 7.1,
+      "y": 79.5
+    },
+    {
+      "id": "t04",
+      "kind": "key",
+      "x": 7.8,
+      "y": 67.9,
+      "objective": true,
+      "sets": "run.ch-035-2-key"
+    },
+    {
+      "id": "t05",
+      "kind": "bout",
+      "x": 17.7,
+      "y": 59.1
+    },
+    {
+      "id": "t06",
+      "kind": "story",
+      "x": 31.5,
+      "y": 52.2,
+      "scene": "ch-035-2.open"
+    },
+    {
+      "id": "t07",
+      "kind": "crossroads",
+      "x": 47.2,
+      "y": 46.9
+    },
+    {
+      "id": "t08",
+      "kind": "event",
+      "x": 39.1,
+      "y": 39.8,
+      "label": "Draft: noticeboard",
+      "passing": [
+        {
+          "kind": "event.draw"
+        }
+      ]
+    },
+    {
+      "id": "t09",
+      "kind": "hazard",
+      "x": 24,
+      "y": 34,
+      "label": "Wet floor"
+    },
+    {
+      "id": "t10",
+      "kind": "treasure",
+      "x": 12.4,
+      "y": 25.9
+    },
+    {
+      "id": "t11",
+      "kind": "event",
+      "x": 12.3,
+      "y": 15.8
+    },
+    {
+      "id": "t12",
+      "kind": "witness",
+      "x": 23.5,
+      "y": 7.9
+    },
+    {
+      "id": "t13",
+      "kind": "bout",
+      "x": 40.4,
+      "y": 5
+    },
+    {
+      "id": "t14",
+      "kind": "rest",
+      "x": 58,
+      "y": 5
+    },
+    {
+      "id": "t15",
+      "kind": "event",
+      "x": 74.9,
+      "y": 7.6
+    },
+    {
+      "id": "t16",
+      "kind": "shop",
+      "x": 86.9,
+      "y": 14.9
+    },
+    {
+      "id": "t17",
+      "kind": "story",
+      "x": 88.4,
+      "y": 24.9,
+      "scene": "ch-035-2.mid"
+    },
+    {
+      "id": "t18",
+      "kind": "event",
+      "x": 77.5,
+      "y": 33.5
+    },
+    {
+      "id": "t19",
+      "kind": "shortcut",
+      "x": 64.9,
+      "y": 39.5,
+      "exit": "t22",
+      "cost": 3,
+      "label": "Pneumatic tube"
+    },
+    {
+      "id": "t20",
+      "kind": "event",
+      "x": 71.6,
+      "y": 50.2
+    },
+    {
+      "id": "t21",
+      "kind": "rest",
+      "x": 82.3,
+      "y": 59.1
+    },
+    {
+      "id": "t22",
+      "kind": "bout",
+      "x": 92.2,
+      "y": 67.9
+    },
+    {
+      "id": "t23",
+      "kind": "story",
+      "x": 92.9,
+      "y": 79.5,
+      "scene": "ch-035-2.pre-boss"
+    },
+    {
+      "id": "t24",
+      "kind": "event",
+      "x": 82.8,
+      "y": 88,
+      "label": "Draft: noticeboard",
+      "passing": [
+        {
+          "kind": "event.draw"
+        }
+      ]
+    },
+    {
+      "id": "t25",
+      "kind": "treasure",
+      "x": 67.5,
+      "y": 92.3
+    },
+    {
+      "id": "a1",
+      "kind": "door",
+      "x": 20.6,
+      "y": 79.4,
+      "wing": "locked-cupboard",
+      "opensWhen": {
+        "flag": "run.ch-035-2-key"
+      }
+    },
+    {
+      "id": "a2",
+      "kind": "witness",
+      "x": 32.6,
+      "y": 76.5,
+      "wing": "locked-cupboard",
+      "objective": true
+    },
+    {
+      "id": "a3",
+      "kind": "elite",
+      "x": 38.1,
+      "y": 68.8,
+      "wing": "locked-cupboard"
+    },
+    {
+      "id": "a4",
+      "kind": "witness",
+      "x": 36.2,
+      "y": 60.2,
+      "wing": "locked-cupboard",
+      "objective": true
+    },
+    {
+      "id": "b1",
+      "kind": "event",
+      "x": 52.1,
+      "y": 37.4,
+      "wing": "queue"
+    },
+    {
+      "id": "b2",
+      "kind": "rest",
+      "x": 54.7,
+      "y": 28,
+      "wing": "queue"
+    },
+    {
+      "id": "b3",
+      "kind": "treasure",
+      "x": 48.6,
+      "y": 18.9,
+      "wing": "queue"
+    },
+    {
+      "id": "b4",
+      "kind": "event",
+      "x": 36.4,
+      "y": 13.2,
+      "wing": "queue"
+    }
+  ],
+  "wings": {
+    "locked-cupboard": {
+      "theme": "locked-cupboard",
+      "label": "The locked cupboard"
+    },
+    "queue": {
+      "theme": "queue",
+      "label": "The queue"
+    }
+  },
+  "edges": [
+    [
+      "t00",
+      "t01"
+    ],
+    [
+      "t01",
+      "t02"
+    ],
+    [
+      "t02",
+      "t03"
+    ],
+    [
+      "t03",
+      "t04"
+    ],
+    [
+      "t04",
+      "t05"
+    ],
+    [
+      "t05",
+      "t06"
+    ],
+    [
+      "t06",
+      "t07"
+    ],
+    [
+      "t07",
+      "t08"
+    ],
+    [
+      "t08",
+      "t09"
+    ],
+    [
+      "t09",
+      "t10"
+    ],
+    [
+      "t10",
+      "t11"
+    ],
+    [
+      "t11",
+      "t12"
+    ],
+    [
+      "t12",
+      "t13"
+    ],
+    [
+      "t13",
+      "t14"
+    ],
+    [
+      "t14",
+      "t15"
+    ],
+    [
+      "t15",
+      "t16"
+    ],
+    [
+      "t16",
+      "t17"
+    ],
+    [
+      "t17",
+      "t18"
+    ],
+    [
+      "t18",
+      "t19"
+    ],
+    [
+      "t19",
+      "t20"
+    ],
+    [
+      "t20",
+      "t21"
+    ],
+    [
+      "t21",
+      "t22"
+    ],
+    [
+      "t22",
+      "t23"
+    ],
+    [
+      "t23",
+      "t24"
+    ],
+    [
+      "t24",
+      "t25"
+    ],
+    [
+      "t25",
+      "t00"
+    ],
+    [
+      "t03",
+      "a1"
+    ],
+    [
+      "a1",
+      "a2"
+    ],
+    [
+      "a2",
+      "a3"
+    ],
+    [
+      "a3",
+      "a4"
+    ],
+    [
+      "a4",
+      "t06"
+    ],
+    [
+      "t07",
+      "b1"
+    ],
+    [
+      "b1",
+      "b2"
+    ],
+    [
+      "b2",
+      "b3"
+    ],
+    [
+      "b3",
+      "b4"
+    ],
+    [
+      "b4",
+      "t12"
+    ]
+  ]
+}

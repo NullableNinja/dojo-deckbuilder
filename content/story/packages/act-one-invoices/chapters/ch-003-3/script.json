@@ -1,0 +1,211 @@
+{
+  "scenes": {
+    "ch-003-3.open": {
+      "backdrop": "municipal-budget-hearing-mat",
+      "legacyIds": [
+        "003-chapter-3:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-003",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-025",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Seven p. m. The Open Hearing. Miss Direction has arranged a circle of folding chairs.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "The Blurred Monk regards them with considerably more fear than her shuriken.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-003-3.mid": {
+      "backdrop": "municipal-budget-hearing-mat",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-003",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-025",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "To strike the duplicates, the Board needs the genuine records. List every record you have ever appeared in.",
+          "speaker": "STORY-BOARD"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Then appear, voluntarily, in this one.",
+          "speaker": "STORY-BOARD"
+        }
+      ]
+    },
+    "ch-003-3.pre-boss": {
+      "backdrop": "municipal-budget-hearing-mat",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-003",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-025",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Every record. In a circle of chairs. I would rather face a hundred kicks.",
+          "speaker": "DDB-CHR-CORE-003"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "You'll get one opponent, darling. Stay where the witnesses can see you, even when I try to distract you.",
+          "speaker": "DDB-CHR-CORE-025"
+        },
+        {
+          "id": "b3",
+          "kind": "action",
+          "text": "Three afterimages drift toward the empty chairs. The Monk does not let them sit."
+        }
+      ]
+    },
+    "ch-003-3.vs": {
+      "backdrop": "municipal-budget-hearing-mat",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-003",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-025",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "No borrowed echoes. No disappearing from the result. I will give you an actual opponent.",
+          "speaker": "DDB-CHR-CORE-003"
+        }
+      ]
+    },
+    "ch-003-3.won": {
+      "backdrop": "municipal-budget-hearing-mat",
+      "legacyIds": [
+        "003-chapter-3:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-003",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-025",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "The bell rang. I stayed until the end. Even the witnesses look surprised.",
+          "speaker": "DDB-CHR-CORE-003"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "The Board records one voluntary appearance. His former name is entered under seal by Librarian Lin, and not read aloud.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b3",
+          "kind": "caption",
+          "text": "Then he lists his records.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b4",
+          "kind": "caption",
+          "text": "One record the Monk lists: the framed Grand Reopening photograph in the lobby, timestamped 18:41. Three pale afterimages cross it.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b5",
+          "kind": "line",
+          "text": "I was at the reopening. I left before the food. Not entirely, apparently.",
+          "speaker": "DDB-CHR-CORE-003"
+        },
+        {
+          "id": "b6",
+          "kind": "action",
+          "text": "In the lobby, the Recruit notices the edge of the frame, by the door: a sleeve wearing an insurer's badge, Fairly Reasonable Mutual; a"
+        },
+        {
+          "id": "b7",
+          "kind": "action",
+          "text": "half-filled clipboard; a shadow."
+        },
+        {
+          "id": "b8",
+          "kind": "caption",
+          "text": "I have walked past that photograph four hundred times. Eighteen forty-one, and the man at the door is already writing.",
+          "delivery": "night_book"
+        }
+      ]
+    },
+    "ch-003-3.lost": {
+      "backdrop": "municipal-budget-hearing-mat",
+      "legacyIds": [
+        "003-chapter-3:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-003",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-025",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "I did not disappear. It is a better result than it sounds.",
+          "speaker": "DDB-CHR-CORE-003"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Look at that. You lost and you're still here. That's rather useful evidence.",
+          "speaker": "DDB-CHR-CORE-025"
+        }
+      ]
+    }
+  }
+}

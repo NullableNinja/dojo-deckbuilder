@@ -1,0 +1,211 @@
+{
+  "scenes": {
+    "ch-032-2.open": {
+      "backdrop": "certification-franchise-office",
+      "legacyIds": [
+        "032-chapter-2:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-032",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-015",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Nine a. m. The loading dock. Honorable Trash Panda lays three named belts and a cracked mug before Sir Kixalot like relics.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "Then it points at his breastplate. A small purple belt is tucked behind it.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "That purple belt has a name sewn underneath, my liege. It is not thy name. What would thy code say of such treasure?",
+          "speaker": "DDB-CHR-CORE-015"
+        }
+      ]
+    },
+    "ch-032-2.mid": {
+      "backdrop": "certification-franchise-office",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-032",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-015",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "I took it into royal protection when the register tagged it! It was alone on a peg. It looked cold.",
+          "speaker": "DDB-CHR-CORE-032"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "I know that feeling, sire. It is not a feeling to be trusted.",
+          "speaker": "DDB-CHR-CORE-015"
+        }
+      ]
+    },
+    "ch-032-2.pre-boss": {
+      "backdrop": "certification-franchise-office",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-032",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-015",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "action",
+          "text": "Kixalot looks at the belt, then at the mug, then at the ceiling, which offers no guidance."
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "The owner has a claim greater than the finder. Come, a ceremonial challenge to establish our salvage code.",
+          "speaker": "DDB-CHR-CORE-032"
+        }
+      ]
+    },
+    "ch-032-2.vs": {
+      "backdrop": "certification-franchise-office",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-032",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-015",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "An honorable trial. The treasures remain safe with their names attached, whichever of us prevails.",
+          "speaker": "DDB-CHR-CORE-015"
+        }
+      ]
+    },
+    "ch-032-2.won": {
+      "backdrop": "certification-franchise-office",
+      "legacyIds": [
+        "032-chapter-2:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-032",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-015",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Honor upheld. No taking the innocent's things.",
+          "speaker": "DDB-CHR-CORE-032"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "The Board recorded the rule at the Belt Collector's hearing: owner before finder.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b3",
+          "kind": "caption",
+          "text": "Sir Kixalot asks for a copy and writes it into his own code, in ink, under the crown.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b4",
+          "kind": "action",
+          "text": "He takes the purple belt out of his armor and carries it to the name sewn inside: a junior student in the changing room. He bows."
+        },
+        {
+          "id": "b5",
+          "kind": "action",
+          "text": "The student does not know why. He bows anyway."
+        },
+        {
+          "id": "b6",
+          "kind": "line",
+          "text": "Once I took a medal back from a child who had only picked it up. I have looked for that child for years.",
+          "speaker": "DDB-CHR-CORE-032"
+        },
+        {
+          "id": "b7",
+          "kind": "line",
+          "text": "Today I begin doing it the other way round.",
+          "speaker": "DDB-CHR-CORE-032"
+        },
+        {
+          "id": "b8",
+          "kind": "line",
+          "text": "You have judged fairly, armored friend. Let us return the named treasures.",
+          "speaker": "DDB-CHR-CORE-015"
+        }
+      ]
+    },
+    "ch-032-2.lost": {
+      "backdrop": "certification-franchise-office",
+      "legacyIds": [
+        "032-chapter-2:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-032",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-015",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "I accept the little paws' judgment. Return the belt.",
+          "speaker": "DDB-CHR-CORE-032"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "The question remains honorable. We may settle it without raiding each other's pockets.",
+          "speaker": "DDB-CHR-CORE-015"
+        }
+      ]
+    }
+  }
+}

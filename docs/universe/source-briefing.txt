@@ -1,0 +1,1228 @@
+# Dojo Deckbuilder — Expanded Universe, Bosses & Campaign Canon Briefing
+
+## 1. Purpose of This Briefing
+
+Dojo Deckbuilder is entering another major stage of creative development.
+
+The Founder & Chief Creative Architect has approved an expanded vision for the game's bosses, campaigns, narrative structure, recurring events and interconnected universe.
+
+Your responsibility is to incorporate this direction into the existing Living Dojo narrative architecture, canonical lore, character relationships and canon webpage.
+
+This is not a request to independently implement combat mechanics. It is a request to establish the creative and narrative foundation upon which those mechanics will be built.
+
+The objective is to make Dojo Deckbuilder feel like one interconnected universe rather than a collection of loosely related game modes.
+
+---
+
+## 2. Project Identity and Creative Authority
+
+**Project:** Dojo Deckbuilder / Paper-Fu
+
+**Founder & Chief Creative Architect:** Tommy
+
+**Lead Systems Architect & Continuity Director:** ChatGPT
+
+**Lead Software Engineer:** Claude
+
+**Implementation & Automation Support:** DeepSeek, limited to appropriately scoped assignments.
+
+**Canonical repository:**
+
+https://github.com/NullableNinja/dojo-deckbuilder
+
+**Website:**
+
+https://nullableninja.github.io/dojo-deckbuilder/
+
+Tommy is the originator of the world, its characters, creative identity and intended experience. The AI development team exists to help express and realize that vision.
+
+Creative contributions are encouraged, but they must strengthen the established universe rather than independently replace it.
+
+---
+
+# PART I — THE INTERCONNECTED PAPER-FU UNIVERSE
+
+## 3. Establish a Unified Narrative Architecture
+
+Dojo Deckbuilder now contains, or is developing, several different gameplay experiences.
+
+These must increasingly feel like different activities occurring within the same world.
+
+| Game Mode | Narrative Purpose |
+|---|---|
+| Quick Duel | Ordinary competition between fighters |
+| The Fundamentals | Training, certification and introduction to Paper-Fu |
+| Living Dojo | Individual fighter stories and personal development |
+| Major Campaigns | Larger events affecting the Paper-Fu universe |
+| The Corporate Ladder | Roguelite adventure through an increasingly hostile corporate hierarchy |
+| Boss Blitz | Consecutive encounters against significant opponents |
+| Legends Invitational | Weekly challenges from visiting legendary fighters |
+| Daily Bout | Recurring competitive challenges |
+| Kata Problems | Practical martial arts exercises and examinations |
+| Fight a Friend | Competition between players |
+| Secret Encounters | Hidden discoveries within the universe |
+| Personnel Files | Character biographies, relationships and classified information |
+| Hall of Legends | Boss records, trophies, achievements and legendary histories |
+
+IMPORTANT: The roguelite experience formerly called The Field Test has been renamed **The Corporate Ladder**.
+
+Use The Corporate Ladder as its canonical name going forward. Audit the existing lore and webpage for outdated terminology.
+
+Do not assume internal implementation identifiers must also change. Technical migrations are Claude's responsibility.
+
+## 4. The World Must Feel Alive
+
+The individual stories should not exist in isolation.
+
+Characters should have histories with one another. Bosses should have reputations. Campaign events should leave lasting consequences. Locations should have significance beyond being backgrounds.
+
+Examples of desired narrative connections:
+
+- A fighter mentions a legendary opponent long before the player encounters them.
+- A campaign reveals why two ordinary fighters dislike one another.
+- A Corporate Ladder encounter references an organization introduced in another campaign.
+- Defeating a boss reveals new information about an established historical incident.
+- A character's personal story provides a different perspective on a major campaign event.
+- A legendary visitor recognizes one of the existing fighters.
+- A seemingly insignificant training exercise foreshadows a later confrontation.
+- A secret dossier explains an apparently contradictory account of an important event.
+
+Establish a deliberate system of narrative cause, effect, foreshadowing and revelation.
+
+Avoid inserting references merely for the sake of referencing something.
+
+Every connection should contribute humor, character development, mystery or narrative significance.
+
+---
+
+# PART II — THE FUNDAMENTALS
+
+## 5. The First Boss Encounters
+
+The Founder has approved the following characters as the initial boss encounters:
+
+1. The Dummy.
+2. Alice.
+3. Bob.
+4. Formless.
+
+Alice, Bob and Formless should serve as the first three substantial bosses of the game, with the Dummy functioning as an introductory or prologue encounter.
+
+The working name for this experience is **The Fundamentals**.
+
+The exact name can be refined if established lore suggests something more appropriate.
+
+## 6. Purpose of the Introductory Encounters
+
+These encounters introduce the player to the universe and progressively teach the fundamentals of combat.
+
+| Encounter | Narrative Function | Suggested Gameplay Emphasis |
+|---|---|---|
+| The Dummy | Introduction to training | Basic attacks, defenses, Focus and card interactions |
+| Alice | First meaningful examination | Offensive timing and resource management |
+| Bob | Second meaningful examination | Defense, equipment and attrition |
+| Formless | Final introductory challenge | Adaptability, status effects and strategic combinations |
+
+These gameplay emphases are provisional. Establish their final identities by reviewing the existing canon and actual character definitions.
+
+Do not overwrite established personalities or histories merely to match this table.
+
+## 7. Develop Their Narrative Significance
+
+Determine and document:
+
+- Who Alice, Bob and Formless are.
+- Their relationship to the Dojo.
+- Why they are entrusted with evaluating new fighters.
+- Their relationships with one another.
+- Their relationships with the existing fighter roster.
+- Their personal philosophies regarding Paper-Fu.
+- Whether they are mentors, examiners, rivals or something more unusual.
+- What completing their examinations means within the world.
+- How they relate to the game's progression and certification systems.
+- Whether they appear again in later campaigns.
+
+The Dummy should also receive a meaningful, humorous identity.
+
+Consider making the Dummy a recurring training companion whose appearances become increasingly absurd as the player progresses.
+
+Do not confuse the training Dummy with the existing playable fighter Crash Test Dummy unless their relationship is explicitly established in canon.
+
+## 8. Introductory Campaign Narrative
+
+Develop:
+
+- Opening narration.
+- The player's introduction to Paper-Fu.
+- Encounter introductions.
+- Dialogue between examinations.
+- Boss introductions and responses.
+- Victory dialogue.
+- Defeat and retry dialogue.
+- Graduation or certification ceremony.
+- Epilogue.
+- Foreshadowing of subsequent campaigns.
+
+The player should finish this experience understanding not only how to play, but also what kind of world they have entered.
+
+---
+
+# PART III — SIX MAJOR CAMPAIGNS
+
+## 9. Campaign Structure
+
+The Founder has approved the development of five additional major narrative campaigns alongside the existing Card Crew campaign.
+
+This produces six major campaigns in total.
+
+These are separate from the existing individual Living Dojo fighter campaigns.
+
+The current planning target is approximately four boss encounters per additional campaign, subject to narrative requirements.
+
+The Fundamentals is a separate introductory experience.
+
+The following campaign concepts have been approved as the creative direction for further development. Their titles, exact chronology, antagonists and story details remain open to canon review.
+
+## 10. Campaign I — The Card Crew
+
+Preserve the existing Card Crew campaign.
+
+Before making changes, thoroughly review its established:
+
+- Characters.
+- Antagonists.
+- Narrative premise.
+- Encounter progression.
+- Historical significance.
+- Existing artwork.
+- Dialogue.
+- Established outcomes.
+
+Determine how this campaign connects to the wider universe.
+
+Do not replace the existing story with a newly invented interpretation.
+
+## 11. Campaign II — The Corporate Takeover
+
+### Premise
+
+A bureaucratic organization attempts to acquire the Dojo and transform martial arts into a subscription-based enterprise.
+
+Paper-Fu becomes threatened by corporate ownership, administrative restrictions, licensing requirements and increasingly absurd business practices.
+
+### Potential antagonists
+
+- Director Clipwell.
+- Lord Leasehold.
+- Madam Misdemeanor.
+- Chairman Foldwell.
+
+### Themes
+
+- Corporate greed.
+- Exploitation.
+- Administrative absurdity.
+- Ownership versus independence.
+- The commercialization of martial arts.
+
+### Narrative development
+
+Explore the origins of the antagonists, their business interests, their history with the Dojo and their relationships with existing fighters.
+
+Establish meaningful connections to The Corporate Ladder.
+
+The organization appearing in the roguelite mode could potentially be the same institution, a subsidiary, a competitor or an organization affected by this campaign.
+
+Choose the connection that best fits existing canon.
+
+## 12. Campaign III — The Forbidden Curriculum
+
+### Premise
+
+A rival martial arts school begins teaching prohibited Paper-Fu techniques, producing increasingly disastrous consequences.
+
+### Potential antagonists
+
+- Disgraced instructors.
+- Rogue martial arts masters.
+- Practitioners of forbidden techniques.
+- Sister Cinder, where consistent with her existing lore.
+
+### Themes
+
+- Power without discipline.
+- Rival martial arts philosophies.
+- Responsibility and ambition.
+- The consequences of circumventing established rules.
+
+### Narrative development
+
+Establish what constitutes a forbidden technique and why certain practices became prohibited.
+
+Investigate connections to existing Katas, Learned Combos, status effects and historical incidents.
+
+The story should explain these concepts through the mythology of Paper-Fu without inventing unapproved combat rules.
+
+## 13. Campaign IV — Some Assembly Required
+
+### Premise
+
+Equipment within the Paper-Fu universe develops increasingly unexpected forms of sentience.
+
+Office appliances, training machines and poorly manufactured products begin asserting their independence.
+
+### Potential antagonists
+
+- Snack-Fu 5000.
+- Malfunctioning training equipment.
+- Sentient office supplies.
+- The Warranty Void.
+
+### Themes
+
+- Planned obsolescence.
+- Consumer exploitation.
+- Workplace automation.
+- Product warranties.
+- Artificial intelligence.
+- The existential crisis of disposable equipment.
+
+### Narrative development
+
+Explore whether sentient equipment represents a new phenomenon or a previously documented consequence of Paper-Fu.
+
+Determine whether the Great Carbon Copy Incident or another established event contributed to these anomalies.
+
+This campaign presents a natural opportunity to give narrative significance to Equipment Durability, breaking, repair and the Scrap Pile.
+
+## 14. Campaign V — The Tournament of Questionable Legitimacy
+
+### Premise
+
+An underground martial arts tournament attracts eccentric champions, dubious instructors and competitors with questionable credentials.
+
+### Potential antagonists
+
+Original martial arts champions representing distinct schools, traditions and fighting philosophies.
+
+### Themes
+
+- Competition.
+- Pride.
+- Fraudulent credentials.
+- Martial arts showmanship.
+- Reputation versus actual ability.
+- Earning respect.
+
+### Narrative development
+
+Establish the tournament's organizers, history, reputation and rules within the fictional universe.
+
+Explore relationships between its competitors and our existing fighters.
+
+This campaign may also provide narrative connections to the Legends Invitational, but its central story should feature original Paper-Fu characters rather than depend on celebrity-inspired guests.
+
+## 15. Campaign VI — The Great Paper Collapse
+
+### Premise
+
+The boundaries between paperwork and reality begin to unravel.
+
+The Dojo must confront the consequences of its own history, forgotten decisions, unresolved conflicts and increasingly unstable manifestations of Paper-Fu.
+
+### Potential antagonists
+
+- Manifestations of forgotten paperwork.
+- Corrupted martial arts techniques.
+- Bureaucratic anomalies.
+- An original overarching antagonist.
+
+### Themes
+
+- Responsibility.
+- Consequences.
+- Identity.
+- Memory.
+- The absurd power of bureaucracy.
+- The accumulated history of the Dojo.
+
+### Narrative development
+
+This campaign should provide meaningful connections to the previous campaigns.
+
+Review the established mythology of **The Great Carbon Copy Incident** before developing this story.
+
+Do not assume the Great Paper Collapse is a replacement for that incident.
+
+It could instead represent its consequences, a recurrence, an escalation or an entirely separate event with historical connections.
+
+The final campaign should feel like the culmination of a world the player has gradually come to understand.
+
+---
+
+# PART IV — THE LEGENDS INVITATIONAL
+
+## 16. Weekly Legendary Challengers
+
+The Founder has approved a recurring weekly boss feature centered on legendary martial artists and popular culture parodies.
+
+Working title: **The Legends Invitational**.
+
+Every week, a guest challenger arrives at the Dojo.
+
+These opponents should have distinctive personalities, fighting philosophies, signature techniques and humorous biographies.
+
+They do not necessarily need to be villains.
+
+They may instead be:
+
+- Visiting martial arts masters.
+- Retired champions.
+- Eccentric celebrities.
+- Rival instructors.
+- Underground fighting legends.
+- Reluctant challengers.
+- Unlikely masters of unexpected disciplines.
+- Exceptionally accomplished Paper-Fu practitioners.
+
+The current expanded planning target is 25 legendary challengers, with an initial smaller roster suitable for launch.
+
+The roster can grow progressively.
+
+## 17. Celebrity-Inspired Parody Direction
+
+The Founder previously developed concept artwork inspired by recognizable martial arts and popular culture figures.
+
+These concepts should serve as creative inspiration rather than automatically becoming final production artwork.
+
+The desired approach is comparable in spirit to AdVenture Capitalist's humorous cultural references and fictional reinterpretations.
+
+We want characters whose references are recognizable and entertaining, while still possessing meaningful original identities.
+
+Potential concepts include:
+
+| Working Name | Character Identity |
+|---|---|
+| Bruce Leaf | Lightning-fast philosophical martial artist |
+| Chuck No-Risk | Legendary fighter surrounded by impossible stories |
+| Butterbrick | Heavyweight boxing champion |
+| Bob Gloss | Cheerful painter specializing in ink and status effects |
+| The King of Kicks | Theatrical rhythm-based martial artist |
+| Daniel Paper-San | Disciplined precision and defensive specialist |
+| The Human Filing Cabinet | Enormous grappling and wrestling champion |
+| The Iron Invoice | Relentless combination fighter |
+| Madame Disapproval | Intimidating authority figure |
+| Grandmaster Last Word | Experienced technical martial arts master |
+| Master Improviso | Acrobatic improvised-equipment specialist |
+| Jean-Claude Van Stamp | Theatrical kicking specialist |
+| Jet Ream | Exceptionally fast martial arts practitioner |
+| Steven Staplegun | Self-important master of minimal movement |
+| Donnie Pen | Disciplined precision striker |
+
+These names and identities are preliminary brainstorming candidates.
+
+Develop the remaining roster through original combinations of martial arts disciplines, cultural archetypes and Paper-Fu humor.
+
+## 18. Creative and Legal Considerations
+
+Develop substantially original:
+
+- Character names.
+- Biographies.
+- Facial features.
+- Costumes.
+- Personalities.
+- Dialogue.
+- Fighting philosophies.
+- Signature techniques.
+- Histories within the Paper-Fu universe.
+
+Avoid implying endorsement, authorization or affiliation with real celebrities.
+
+Do not reproduce copyrighted dialogue, film scenes, franchise insignia or distinctive costumes without appropriate review.
+
+A pun or stylized portrait is not automatically sufficient to resolve intellectual property or publicity-rights concerns.
+
+Flag potentially sensitive concepts for review before public release.
+
+The goal is to preserve the humor of recognizable cultural references while building original characters capable of standing on their own.
+
+## 19. Weekly Event Narrative
+
+Develop a recurring narrative framework explaining:
+
+- Why the Legends visit the Dojo.
+- Who organizes the Invitational.
+- Why ordinary fighters are permitted to challenge them.
+- What defeating a Legend represents.
+- Whether Legends know one another.
+- Whether Legends have relationships with existing fighters.
+- How returning Legends acknowledge previous encounters.
+- How special holidays or milestones might influence guest appearances.
+
+Create a credible reason for these extraordinary visitors to exist within the established universe.
+
+## 20. Legends Archive
+
+Weekly encounters should eventually become available through a Legends Archive.
+
+Players should not permanently lose access to a character's story simply because they missed a particular week.
+
+Develop lore for:
+
+- Legendary encounter records.
+- Historical victories.
+- Boss trophy cards.
+- Foil rewards.
+- Rematches.
+- Master difficulty accomplishments.
+- Special guest dossiers.
+- Hidden legendary encounters.
+
+The Archive should become an increasingly valuable collection of martial arts mythology.
+
+---
+
+# PART V — THE BOSS ECOSYSTEM
+
+## 21. Boss Classifications
+
+Establish a canonical classification system.
+
+| Classification | Purpose |
+|---|---|
+| Training Boss | Introduces or examines fundamental techniques |
+| Rival | Represents a personal or narrative confrontation |
+| Guardian | Protects a location or campaign milestone |
+| Campaign Boss | Significant antagonist within a major storyline |
+| Legend | Renowned visiting martial artist or guest challenger |
+| Mythic | Exceptional, secret or universe-defining encounter |
+
+These classifications should be useful narratively and eventually support technical encounter definitions.
+
+A character may appear in more than one context without becoming a contradictory duplicate.
+
+## 22. Preserve Existing Bosses
+
+The existing boss roster should not automatically be discarded.
+
+It includes:
+
+- Archive of Practical Fighting Wisdom, Now Upright.
+- Captain Cone.
+- Chairman Foldwell.
+- Chief Inspector Buffer.
+- Director Clipwell.
+- Lord Leasehold.
+- Madam Misdemeanor.
+- Sister Cinder.
+- Snack-Fu 5000.
+- The Warranty Void.
+
+Review their complete canonical identities.
+
+Determine where each belongs within the expanded campaign structure and whether their current biographies require additional development.
+
+Some may be suited to major campaigns, others to The Corporate Ladder, Boss Blitz or secret encounters.
+
+Preserve meaningful existing artwork, lore and creative investments.
+
+## 23. Boss Dossiers
+
+Every substantial boss should receive a dossier comparable to our existing Living Dojo character profiles.
+
+Include:
+
+| Field | Purpose |
+|---|---|
+| Canonical ID | Stable identity |
+| Name and aliases | Recognizable character identity |
+| Classification | Narrative encounter category |
+| Affiliation | Organization or faction |
+| Biography | Personal history |
+| Motivation | Why they fight |
+| Personality | Behavioral identity |
+| Fighting philosophy | Approach to martial arts |
+| Reputation | How others perceive them |
+| Strengths | Recognizable abilities |
+| Weaknesses | Character and combat vulnerabilities |
+| Relationships | Existing and new character connections |
+| Campaign appearances | Narrative involvement |
+| Signature techniques | Distinctive fighting identity |
+| Dialogue guide | Recognizable speech patterns |
+| Visual guide | Artistic continuity |
+| Rewards and discoveries | Narrative significance |
+| Classified information | Unlockable secrets |
+
+Consider adding conflicting witness accounts where appropriate.
+
+A legendary reputation becomes more interesting when different characters tell different versions of the same story.
+
+---
+
+# PART VI — BOSS COMBAT AS NARRATIVE EXPRESSION
+
+## 24. Personalized Boss Encounters
+
+Bosses will no longer rely solely on a generic shared Arsenal with slightly different statistics.
+
+The approved design direction introduces personalized encounters featuring:
+
+- Individual combat identities.
+- Unique techniques.
+- Personalized Arsenal cards.
+- Distinct combat phases.
+- Telegraphed signature attacks.
+- Exploitable weaknesses.
+- Character-specific choreography.
+- Narrative dialogue.
+- Meaningful victory sequences.
+
+Your role is to establish the creative identity of these mechanics, not implement their numerical rules.
+
+## 25. Combat Phases
+
+Individual bosses may change their behavior as an encounter progresses.
+
+For example:
+
+**Master Improviso**
+
+Phase 1: Unscheduled Maintenance.
+
+Phase 2: Everything Is a Weapon.
+
+Phase 3: Workplace Safety Incident.
+
+The phase names, dialogue and visual direction should reinforce the character's personality and fighting philosophy.
+
+Create appropriate phase concepts for each significant boss.
+
+Avoid making every encounter follow the same generic pattern of calm, angry and enraged.
+
+Possible transitions include:
+
+- Changing fighting styles.
+- Losing equipment.
+- Revealing hidden techniques.
+- Abandoning an elaborate performance.
+- Becoming unexpectedly serious.
+- Experiencing a malfunction.
+- Revealing a concealed identity.
+- Recognizing the player's competence.
+- Overcoming a personal fear.
+- Completing part of a ritual.
+
+Combat phases should tell a small story within each encounter.
+
+## 26. Boss Arsenal Narrative Structure
+
+The revised boss card ecosystem will contain four conceptual families.
+
+| Family | Purpose |
+|---|---|
+| Universal Arsenal | Shared foundational attacks and defenses |
+| Campaign Arsenal | Techniques associated with a specific campaign or faction |
+| Personal Arsenal | Techniques belonging to individual bosses |
+| Legendary Arsenal | Signature techniques, phase abilities and ultimates |
+
+A provisional 24-card encounter deck might contain:
+
+- Six universal cards.
+- Six campaign cards.
+- Eight personalized cards.
+- Four signature or legendary cards.
+
+These quantities are design starting points, not final engine requirements.
+
+Work with the narrative identities to propose appropriate technique names, flavor text and thematic relationships.
+
+The Lead Systems Architect and Lead Software Engineer will establish the final executable card contracts.
+
+## 27. Second Printing Integration
+
+Boss narrative concepts should account for the game's evolving combat systems:
+
+- Momentum.
+- Learned Combos.
+- Combo Market.
+- Equipment Durability.
+- Equipment breaking.
+- Scrap Pile.
+- Guard Break.
+- Stagger.
+- Status effects.
+- Focus.
+- HI-YAH.
+- Existing combat zones.
+
+Use the currently approved Second Printing specifications.
+
+Do not revive obsolete mechanics or invent new status effects without documenting them as proposals.
+
+Do not assume every planned mechanic is already implemented.
+
+---
+
+# PART VII — THE CORPORATE LADDER
+
+## 28. Expand the Roguelite's Narrative Importance
+
+The Corporate Ladder is not merely a randomized series of battles.
+
+It should become a recognizable institution and experience within the Paper-Fu universe.
+
+Review the current implementation and all existing narrative content before introducing changes.
+
+The six previously established floors are:
+
+1. The Mailroom.
+2. The Copy Room.
+3. The Open-Plan Office.
+4. Human Resources.
+5. The Server Room.
+6. The Executive Floor.
+
+Verify whether the current repository has changed any of these.
+
+## 29. Corporate Ladder Narrative Questions
+
+Establish:
+
+- Which organization owns the building.
+- Why fighters are climbing the Corporate Ladder.
+- What constitutes a successful promotion.
+- Why employees resolve disputes through combat.
+- Who administers the evaluation process.
+- Why equipment, supplies and techniques are distributed throughout the building.
+- How the institution relates to the Dojo.
+- Whether the existing corporate antagonists are associated with it.
+- Whether the experience takes place before, during or after The Corporate Takeover.
+- Whether repeated runs represent repeated evaluations, different assignments or a fictionalized simulation.
+
+The answers should strengthen existing lore rather than introduce unnecessary contradictions.
+
+## 30. Floor Guardians
+
+Develop appropriate narrative identities for each floor's boss encounters.
+
+Consider assigning actual bosses to floors rather than relying exclusively on ordinary fighters with enhanced statistics.
+
+Potential examples:
+
+| Floor | Boss Direction |
+|---|---|
+| Mailroom | An excessively territorial supervisor |
+| Copy Room | Sentient equipment or a toner-obsessed administrator |
+| Open-Plan Office | A militant productivity specialist |
+| Human Resources | A terrifying personnel compliance officer |
+| Server Room | The Warranty Void or a related anomaly |
+| Executive Floor | A powerful corporate antagonist |
+
+These are suggestions, not final assignments.
+
+Develop alternative guardians where appropriate to preserve replayability.
+
+## 31. Corporate Ladder Dialogue
+
+Expand the narrative experience through:
+
+- Floor introductions.
+- Combat encounters.
+- Supply discoveries.
+- Recovery opportunities.
+- Boss introductions.
+- Rival encounters.
+- Friendly encounters.
+- Equipment-breaking commentary.
+- Spare Uniform retries.
+- Promotions.
+- Defeat reports.
+- Successful completion.
+- Rare environmental events.
+
+Reuse the existing Living Dojo dialogue and relationship architecture wherever appropriate.
+
+Review previously authored Field Test dialogue proposals and migrate suitable material into The Corporate Ladder.
+
+Avoid rebuilding a separate narrative system unnecessarily.
+
+---
+
+# PART VIII — RELATIONSHIPS AND CONTINUITY
+
+## 32. Expand the Relationship Network
+
+Extend the existing fighter relationship system to include bosses, campaign antagonists, mentors and visiting Legends.
+
+Support:
+
+- Rivalries.
+- Friendships.
+- Mentorships.
+- Former partnerships.
+- Professional competition.
+- Family connections where appropriate.
+- Institutional affiliations.
+- Historical disagreements.
+- Shared secrets.
+- Unequal or one-sided relationships.
+- Respect between opponents.
+
+Relationships should influence dialogue and narrative encounters.
+
+They may eventually support tag-team synergies, but do not introduce mechanical relationship bonuses during this lore assignment.
+
+## 33. Establish Major Factions
+
+Investigate whether existing canon supports clearly defined factions or institutions.
+
+Possible areas include:
+
+- The Dojo.
+- Corporate administration.
+- Rival martial arts schools.
+- Underground tournament organizations.
+- Sentient workplace anomalies.
+- Visiting martial arts Legends.
+- Independent practitioners.
+- Historical or secret organizations.
+
+These are organizational possibilities rather than mandatory new factions.
+
+Avoid creating an unnecessarily large political structure when a simpler relationship network would suffice.
+
+## 34. Establish a Canonical Timeline
+
+Create or expand the universe's timeline.
+
+The timeline should identify:
+
+- Foundational historical events.
+- The establishment of the Dojo.
+- Important character origins.
+- The Great Carbon Copy Incident.
+- The emergence of important antagonists.
+- The Card Crew campaign.
+- The Fundamentals.
+- The five additional major campaigns.
+- The Corporate Ladder's narrative placement.
+- Recurring Legends Invitational events.
+- Significant aftermath and future possibilities.
+
+The timeline must distinguish between established events, proposed events, disputed accounts and events whose chronology remains intentionally unknown.
+
+Recurring game modes do not necessarily need a fixed position within the timeline.
+
+## 35. Narrative Cross-Reference Matrix
+
+Create a comprehensive matrix identifying how major characters, bosses, factions, locations and campaigns connect.
+
+For example:
+
+| Narrative Element | Appears In | Connected Characters | Historical Relevance | Future Opportunities |
+|---|---|---|---|---|
+
+Identify meaningful connections and potential contradictions.
+
+Every major campaign should have at least several deliberate connections to the existing universe.
+
+Every major antagonist should have a credible reason for interacting with the Dojo.
+
+---
+
+# PART IX — DIALOGUE AND CHARACTER EXPRESSION
+
+## 36. Expanded Dialogue Requirements
+
+Develop boss dialogue that is comparable in quality and personality to the existing Living Dojo fighter dialogue.
+
+For substantial bosses, the long-term target is approximately 100 distinct lines, adapted to the needs of each character.
+
+Possible categories include:
+
+- General introductions.
+- Character-specific remarks.
+- Rivalry dialogue.
+- Friendly competition.
+- Combat observations.
+- Signature technique announcements.
+- Phase transitions.
+- Guard Break reactions.
+- Equipment-breaking reactions.
+- Victory statements.
+- Defeat statements.
+- Rematches.
+- Campaign-specific exchanges.
+- Weekly event introductions.
+- Rare dialogue.
+- Easter eggs.
+
+Do not generate repetitive filler merely to meet a numerical target.
+
+Training encounters may need fewer lines, while significant recurring Legends may benefit from larger dialogue libraries.
+
+## 37. Delivery and Accessibility
+
+Respect existing character voice and delivery conventions.
+
+Not every character communicates through ordinary spoken dialogue.
+
+Some may communicate through:
+
+- Written notes.
+- Gestures.
+- Mechanical noises.
+- Printed receipts.
+- Administrative announcements.
+- Expressive silence.
+- Narration.
+- Environmental changes.
+
+Maintain the established content and audience guidelines, including the specific requirements associated with junior fighters.
+
+Do not overwrite a character's delivery method to simplify dialogue generation.
+
+---
+
+# PART X — VISUAL AND ANIMATION CONTINUITY
+
+## 38. Boss Animation Tiers
+
+The approved visual direction preserves the existing 32-pose character standard while introducing optional extensions.
+
+| Boss Category | Base Poses | Additional Poses | Target |
+|---|---:|---:|---:|
+| Training Dummy | 32 | 0 | 32 |
+| Introductory Boss | 32 | 8 | 40 |
+| Campaign Guardian | 32 | 0 | 32 |
+| Campaign Final Boss | 32 | 16 | 48 |
+| Weekly Legend | 32 | 16 | 48 |
+| Mythic Boss | 32 | 32 | 64 |
+
+These are proposed key-pose production tiers rather than required sequential animation frame counts.
+
+Develop visual descriptions of important narrative moments, including:
+
+- Cinematic entrances.
+- Intimidation.
+- Phase transitions.
+- Ultimate attack preparation.
+- Ultimate attack execution.
+- Recovery windows.
+- Equipment sacrifices.
+- Guard Break.
+- Desperation techniques.
+- Victory.
+- Defeat.
+
+ChatGPT's visual production work and Claude's animation implementation will consume these descriptions.
+
+Preserve the Paper-Fu identity: layered paper construction, deliberate silhouettes, expressive poses, consistent proportions and distinctive character details.
+
+---
+
+# PART XI — PROGRESSION AND REWARDS
+
+## 39. Narrative Rewards
+
+Different experiences should provide different reasons to engage with the universe.
+
+| Experience | Proposed Narrative Reward |
+|---|---|
+| The Fundamentals | Graduation, certification and introductory unlocks |
+| Living Dojo | Personal stories, fighter foils and classified lore |
+| Major Campaigns | Story artifacts, boss trophies and campaign discoveries |
+| The Corporate Ladder | Clearance records, promotions and institutional lore |
+| Legends Invitational | Legendary trophy cards and guest dossiers |
+| Boss Blitz | Boss mastery and encounter records |
+| Secret Encounters | Hidden discoveries and unusual rewards |
+
+Favor meaningful cosmetic and narrative rewards over permanent competitive advantages.
+
+Final reward mechanics require progression-system review.
+
+## 40. Hall of Legends
+
+Develop a narrative specification for a dedicated collection of legendary encounters.
+
+It should potentially contain:
+
+- Encountered bosses.
+- Defeated bosses.
+- Boss biographies.
+- Signature techniques.
+- Trophy cards.
+- Foil variants.
+- Difficulty accomplishments.
+- Personal encounter history.
+- Historical accounts.
+- Classified records.
+- Unlockable stories.
+- Undiscovered entries.
+
+The Hall of Legends should complement the existing Personnel Files and Collection interfaces rather than duplicate them without purpose.
+
+Consider how these experiences can cross-link naturally.
+
+---
+
+# PART XII — THE CANON WEBPAGE
+
+## 41. Update the Canon and Lore Webpage
+
+Expand the existing webpage to become the authoritative narrative reference for Dojo Deckbuilder.
+
+Organize it so that both humans and AI agents can easily understand the universe.
+
+Recommended sections:
+
+1. Founding creative charter.
+2. World premise.
+3. Canonical terminology.
+4. Historical timeline.
+5. The Dojo and its institutions.
+6. Factions and organizations.
+7. Existing fighter roster.
+8. Character relationship network.
+9. The Fundamentals.
+10. Major campaigns.
+11. The Corporate Ladder.
+12. Boss classifications.
+13. Boss dossiers.
+14. Legends Invitational.
+15. Legendary challenger roster.
+16. Important locations.
+17. Historical incidents.
+18. Narrative rewards.
+19. Unresolved mysteries.
+20. Continuity issues.
+21. Future narrative opportunities.
+22. Canon change history.
+
+Reuse existing content and presentation systems wherever practical.
+
+## 42. Interactive Presentation
+
+Where appropriate, incorporate:
+
+- Search.
+- Campaign filters.
+- Character filters.
+- Boss classifications.
+- Faction filters.
+- Relationship filters.
+- Expandable dossiers.
+- Narrative timelines.
+- Relationship diagrams.
+- Campaign progression diagrams.
+- Cross-linked character references.
+- Spoiler controls.
+- Canon status indicators.
+- Development status indicators.
+
+Maintain both light and dark themes.
+
+Preserve the established Paper-Fu visual language and mobile-first presentation.
+
+## 43. Player-Facing Versus Development Canon
+
+Distinguish between material intended for players and material intended for development agents.
+
+Players should not accidentally encounter complete campaign spoilers, undiscovered secrets or major narrative revelations.
+
+Development-facing material should be comprehensive enough to support continuity across multiple AI sessions.
+
+Suggested content classifications:
+
+| Classification | Meaning |
+|---|---|
+| Public Canon | Established information safe for players |
+| Classified Canon | Information unlocked through progression |
+| Development Canon | Established internal information, potentially containing spoilers |
+| Approved Direction | Concept accepted but not yet fully developed |
+| Proposed | Requires creative review |
+| Disputed | Conflicting accounts intentionally preserved |
+| Retired | Superseded material retained for historical reference |
+
+Do not describe a static client-side spoiler gate as genuine information security.
+
+---
+
+# PART XIII — RULES AND TECHNICAL CONTINUITY
+
+## 44. Canonical Rules Must Be Updated
+
+The narrative expansion must remain synchronized with the evolving gameplay rules.
+
+Coordinate with the Lead Systems Architect and Lead Software Engineer to ensure that new features eventually receive appropriate updates to:
+
+- Canonical rules JSON.
+- Full Rules webpage.
+- Quick Start guide.
+- Tutorials.
+- Glossary.
+- Boss Blitz rules.
+- Campaign instructions.
+- The Corporate Ladder instructions.
+- Legends Invitational rules.
+- Boss phase terminology.
+- Attack intention explanations.
+- Boss Arsenal definitions.
+- Reward and progression documentation.
+- First Printing and Second Printing distinctions.
+
+Narrative documentation must not present proposed mechanics as established playable functionality.
+
+Flag missing or contradictory rules instead of independently inventing replacement rules.
+
+The ultimate requirement is that the canonical rules, card data, engine behavior and narrative presentation agree.
+
+---
+
+# PART XIV — DEVELOPMENT DELIVERABLES
+
+## 45. Required Outputs
+
+Produce a comprehensive narrative expansion package containing:
+
+1. An audit of existing canon.
+2. Updated world and historical continuity.
+3. An expanded canonical timeline.
+4. Complete introductory boss narrative concepts.
+5. The Fundamentals story outline.
+6. A continuity review of the Card Crew campaign.
+7. Five additional major campaign outlines.
+8. Proposed campaign boss rosters.
+9. Existing boss reassignment recommendations.
+10. Expanded boss dossier definitions.
+11. A proposed 25-character Legends Invitational roster.
+12. An initial launch-ready Legendary challenger shortlist.
+13. Expanded Corporate Ladder lore.
+14. Proposed floor guardian identities.
+15. Faction and institutional definitions.
+16. An expanded character relationship network.
+17. A narrative cross-reference matrix.
+18. Boss dialogue and personality guidelines.
+19. Proposed signature technique names.
+20. Narrative reward definitions.
+21. Visual and animation direction.
+22. Updated canon webpage.
+23. Machine-readable narrative definitions compatible with the existing architecture.
+24. A continuity issue register.
+25. A change log documenting new and revised canon.
+26. A list of creative decisions requiring approval.
+27. An implementation handoff for Claude.
+28. A rules synchronization checklist.
+
+For large content initiatives, work in coherent, reviewable batches.
+
+Establish the shared world architecture before generating thousands of individual dialogue lines.
+
+---
+
+# PART XV — EXECUTION ORDER
+
+## 46. Step-by-Step Execution
+
+### Step 1 — Understand what already exists
+
+Read the current repository, existing canon webpage, Living Dojo data, fighter biographies, relationship definitions, campaign scripts and boss content.
+
+Identify the actual source of truth.
+
+Do not assume older documents remain authoritative.
+
+### Step 2 — Establish the approved world structure
+
+Document how training, character stories, major campaigns, The Corporate Ladder, Boss Blitz and weekly Legends coexist within the same universe.
+
+### Step 3 — Develop the introductory characters
+
+Establish the canonical identities and relationships of the Dummy, Alice, Bob and Formless.
+
+### Step 4 — Review the Card Crew
+
+Preserve the existing campaign and identify natural connections to the expanded mythology.
+
+### Step 5 — Outline the five new campaigns
+
+Create complete narrative arcs before writing individual scenes.
+
+Determine how each campaign connects to the others.
+
+### Step 6 — Organize the boss roster
+
+Assign existing bosses to appropriate narrative roles.
+
+Identify where genuinely new characters are necessary.
+
+### Step 7 — Develop factions and relationships
+
+Connect ordinary fighters, mentors, antagonists, organizations and campaign events.
+
+### Step 8 — Expand The Corporate Ladder
+
+Establish its institutional identity, narrative progression and potential floor guardians.
+
+### Step 9 — Develop the Legends Invitational
+
+Create an original, entertaining guest roster and a credible reason for weekly challengers to appear.
+
+### Step 10 — Establish boss personalities
+
+Write dossiers, motivations, fighting philosophies, weaknesses and voice guides.
+
+### Step 11 — Develop encounter narratives
+
+Create dialogue, phase transitions, introductions, defeats, victories and meaningful discoveries.
+
+### Step 12 — Update the canon webpage
+
+Present the resulting universe through an organized, interconnected, accessible and searchable experience.
+
+### Step 13 — Validate continuity
+
+Check character names, identities, relationships, historical events, campaign references, locations, terminology and narrative consequences.
+
+### Step 14 — Prepare engineering and rules handoffs
+
+Document everything Claude and the Lead Systems Architect need to implement the encounters, cards, animations, rewards and corresponding rules.
+
+### Step 15 — Submit creative decisions for review
+
+Clearly distinguish established canon, approved direction, newly proposed lore and unresolved decisions.
+
+Do not silently promote every newly authored concept into immutable canon.
+
+---
+
+## 47. Final Creative Direction
+
+Dojo Deckbuilder should increasingly feel like an absurd but internally coherent universe in which martial arts, office supplies, corporate bureaucracy, unusual personalities and impossible events coexist naturally.
+
+The Dummy introduces us to the world.
+
+Alice, Bob and Formless teach us how to survive within it.
+
+The individual fighter stories introduce us to its people.
+
+The major campaigns reveal its conflicts and history.
+
+The Corporate Ladder allows us to repeatedly experience its institutions.
+
+The Legends Invitational introduces extraordinary visitors.
+
+Boss Blitz tests our accumulated abilities.
+
+The Personnel Files and Hall of Legends preserve what we have learned.
+
+The player should gradually discover that these experiences are connected.
+
+A name mentioned in one campaign might become a boss in another. A character's seemingly insignificant story might explain a much larger event. A familiar location might acquire an entirely different meaning once its history is revealed.
+
+We are not creating isolated game modes.
+
+We are creating a world worth exploring, remembering and returning to.
+
+Begin by reviewing the established canon, then proceed with the expanded narrative architecture and webpage updates in accordance with this briefing.

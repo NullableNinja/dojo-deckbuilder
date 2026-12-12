@@ -1,0 +1,110 @@
+/* The #play desk in three steps (app/play/play-stepper.tsx): collapsible step sections, the mode board of big format
+   cards and special matches, inline match settings, and a sticky ready bar. Paper-Fu tokens in both themes. */
+@layer components {
+  .play-desk--steps { display: grid; gap: 16px; padding-bottom: 110px; }
+  .play-step { scroll-margin-top: 92px; border: 2px solid var(--pf-line-strong); border-radius: 6px; background: var(--pf-surface-raised); box-shadow: var(--pf-shadow-paper); }
+  .play-step.is-open { border-color: var(--pf-ink); }
+  .play-step__head { margin: 0; }
+  .play-step__head button { width: 100%; min-height: 64px; display: grid; grid-template-columns: auto minmax(0, auto) minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 12px 18px; border: 0; color: var(--pf-ink); background: none; text-align: left; cursor: pointer; }
+  .play-step__head button:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: -3px; }
+  .play-step__number { display: grid; place-items: center; width: 40px; height: 40px; border: 2px solid var(--pf-ink); border-radius: 50%; font: 400 22px/1 var(--pf-display); }
+  .play-step.is-open .play-step__number { border-color: var(--pf-action); color: var(--pf-on-blue); background: var(--pf-action); }
+  :root[data-theme="dark"] .play-step.is-open .play-step__number { color: var(--pf-canvas-deep); }
+  .play-step__title { display: grid; gap: 2px; }
+  .play-step__title small { color: var(--pf-ink-soft); font: 700 10px/1 var(--pf-mono); letter-spacing: .1em; text-transform: uppercase; }
+  .play-step__title b { font: 400 clamp(20px, 2.4vw, 28px)/1 var(--pf-display); text-transform: uppercase; }
+  .play-step__summary { min-width: 0; overflow: hidden; color: var(--pf-ink-soft); font: 600 14px/1.3 var(--pf-sans); text-overflow: ellipsis; white-space: nowrap; }
+  .play-step.is-open .play-step__summary { visibility: hidden; }
+  .play-step__chevron { color: var(--pf-action); font: 700 12px/1 var(--pf-label); letter-spacing: .06em; text-transform: uppercase; }
+  .play-step__body { padding: 4px 18px 20px; }
+
+  /* Step 1: the mode board: the four formats, plain names, one line each; then links to the other ways to play. */
+  .play-modes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 20px; }
+  .play-modes > .play-modes__group-title, .play-modes > .play-modes__formats, .play-modes > .play-modes__elsewhere { grid-column: 1 / -1; }
+  /* The other ways to play, as one quiet row of links (each has its own page). */
+  .play-modes__elsewhere { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; padding-top: 12px; border-top: 1px dashed var(--pf-line-strong); }
+  .play-modes__elsewhere > span { color: var(--pf-ink-soft); font: 700 11px/1.2 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; }
+  .play-modes__elsewhere ul { display: flex; flex-wrap: wrap; gap: 0 14px; margin: 0; padding: 0; list-style: none; }
+  .play-modes__elsewhere .text-link { min-height: 44px; font-size: 14px; }
+  .play-modes__group { display: grid; gap: 10px; align-content: start; }
+  .play-modes__group-title { margin: 6px 0 -6px; color: var(--pf-ink-soft); font: 700 12px/1.2 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; }
+  .play-modes__group .play-modes__group-title { margin: 0; }
+  .play-modes__formats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .play-format-card { position: relative; min-height: 168px; display: grid; grid-template-columns: 28px minmax(0, 1fr); align-items: start; gap: 10px; padding: 14px; border: 2px solid var(--pf-line-strong); border-top: 6px solid var(--pf-blue); border-radius: 4px; color: var(--pf-ink); background: var(--pf-surface); text-align: left; cursor: pointer; transition: transform .15s ease, box-shadow .15s ease; }
+  .play-format-card[data-mode="quick-duel"] { border-top-color: var(--pf-action); }
+  .play-format-card[data-mode="tag-team"] { border-top-color: var(--pf-brass); }
+  .play-format-card[data-mode="boss-blitz"] { border-top-color: var(--pf-violet); }
+  .play-format-card:hover { transform: translate(-2px, -3px); box-shadow: 4px 5px 0 var(--pf-line-strong); }
+  .play-format-card.is-on { border-color: var(--pf-ink); box-shadow: 5px 6px 0 var(--pf-action); }
+  .play-format-card:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 3px; }
+  .play-format-card__check { display: grid; place-items: center; width: 26px; height: 26px; border: 2px solid var(--pf-line-strong); border-radius: 50%; color: var(--pf-on-blue); font: 900 14px/1 var(--pf-sans); }
+  .play-format-card.is-on .play-format-card__check { border-color: var(--pf-action); background: var(--pf-action); }
+  :root[data-theme="dark"] .play-format-card.is-on .play-format-card__check { color: var(--pf-canvas-deep); }
+  .play-format-card__text { display: grid; gap: 6px; min-width: 0; }
+  .play-format-card b { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font: 400 23px/1 var(--pf-display); text-transform: uppercase; }
+  .play-format-card__badge { padding: 3px 6px; border-radius: 3px; color: var(--pf-on-blue); background: var(--pf-action); font: 700 10px/1 var(--pf-label); font-style: normal; letter-spacing: .06em; }
+  :root[data-theme="dark"] .play-format-card__badge { color: var(--pf-canvas-deep); }
+  .play-format-card__hook { font-size: 14px; line-height: 1.45; }
+  .play-format-card__facts { color: var(--pf-ink-soft); font: 700 11px/1.35 var(--pf-mono); text-transform: uppercase; }
+  .play-format-card__facts i { font-style: normal; font-weight: 500; text-transform: none; font-family: var(--pf-sans); }
+  .play-desk__lede { margin: 6px 0 0; color: var(--pf-ink-soft); font-size: 15px; }
+  .play-step-settings__lede { margin: 0 0 12px; color: var(--pf-ink-soft); font-size: 14px; }
+  .play-ready__short { display: none; }
+
+  /* Step 2 keeps the roster grid; its Next button sits under the fight card. */
+  .play-step-next { width: 100%; min-height: 52px; margin-top: 10px; }
+
+  /* Step 3: the settings tabs inline, the fight card's format and payroll beside them. */
+  .play-step-settings { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 340px); gap: 20px; align-items: start; }
+  .play-step-settings__card { display: grid; gap: 12px; position: sticky; top: 90px; }
+  .play-step-settings__card .button { min-height: 48px; }
+
+  /* The ready bar rides along the bottom of the viewport. */
+  .play-ready { position: fixed; left: 50%; bottom: 14px; z-index: 40; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 14px; width: min(1100px, calc(100vw - 32px)); padding: 10px 12px 10px 18px; border: 2px solid var(--pf-ink); border-radius: 8px; color: var(--pf-ink); background: var(--pf-surface-raised); box-shadow: 5px 6px 0 var(--pf-shadow-ink-color), 0 14px 34px rgba(0, 0, 0, .18); transform: translateX(-50%); }
+  .play-ready__summary { display: grid; gap: 2px; min-width: 0; margin: 0; }
+  .play-ready__summary span { color: var(--pf-ink-soft); font: 700 12px/1 var(--pf-mono); letter-spacing: .06em; text-transform: uppercase; }
+  .play-ready__summary b { overflow: hidden; font: 600 15px/1.25 var(--pf-sans); text-overflow: ellipsis; white-space: nowrap; }
+  .play-ready__replays { min-height: 44px; }
+  .play-ready__go { min-height: 48px; white-space: nowrap; }
+  /* The ready bar owns the bottom edge at every width: the Top button steps aside so it never covers Fight. */
+  body:has(.play-ready) .back-to-top { display: none; }
+
+  /* Phone landscape (mobile audit mat-6): the ready bar is one slim row (its summary on one line, Fight beside it), so
+     with the top bar and the Thumb Tabs it no longer leaves a 200px window for the ticket. */
+  @media (max-width: 1099px) and (max-height: 500px) and (orientation: landscape) {
+    body .play-ready { padding-block: 4px; gap: 10px; }
+    .play-ready .play-ready__summary { grid-template-columns: auto minmax(0, 1fr); align-items: baseline; column-gap: 8px; }
+    .play-ready .play-ready__summary b { display: block; white-space: nowrap; -webkit-line-clamp: unset; font-size: 14px; }
+    .play-ready .play-ready__go { min-height: 44px; }
+  }
+  @media (max-width: 1080px) { .play-modes__formats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 860px) {
+    .play-step__head button { grid-template-columns: auto minmax(0, 1fr) auto; }
+    .play-step__summary { grid-column: 2 / -1; grid-row: 2; white-space: normal; }
+    .play-step.is-open .play-step__summary { display: none; }
+    .play-step-settings { grid-template-columns: 1fr; }
+    .play-step-settings__card { position: static; }
+    /* Phones: the ready bar spans the screen just above the bottom navigation, with a short label. */
+    .play-ready { left: 12px; right: 12px; bottom: 84px; width: auto; grid-template-columns: minmax(0, 1fr) auto; padding: 8px 8px 8px 14px; transform: none; }
+    .play-ready__replays { display: none; }
+    .play-ready__long { display: none; }
+    .play-ready__short { display: inline; }
+    .play-ready__go { min-width: 104px; }
+    .play-ready__summary b { display: -webkit-box; white-space: normal; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font-size: 14px; }
+    .play-desk--steps { padding-bottom: 170px; }
+  }
+  /* Phones: one column of compact rows, so the whole board fits in about a screen and a half. */
+  @media (max-width: 760px) {
+    .play-modes { grid-template-columns: 1fr; gap: 14px; }
+    .play-modes__formats { grid-template-columns: 1fr; gap: 8px; }
+    .play-format-card { min-height: 0; padding: 12px; border-top-width: 2px; border-left: 6px solid var(--pf-blue); }
+    .play-format-card[data-mode="quick-duel"] { border-left-color: var(--pf-action); }
+    .play-format-card[data-mode="tag-team"] { border-left-color: var(--pf-brass); }
+    .play-format-card[data-mode="boss-blitz"] { border-left-color: var(--pf-violet); }
+    .play-format-card:hover { transform: none; }
+    .play-format-card.is-on { box-shadow: 3px 4px 0 var(--pf-action); }
+    .play-format-card b { font-size: 20px; }
+    .play-format-card__hook { font-size: 13.5px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .play-format-card { transition: none; } .play-format-card:hover { transform: none; } }
+}

@@ -1,0 +1,7 @@
+/* Contrast fixes found by sweeping every route in both themes (text vs its effective background).
+   Unlayered on purpose: app/mat/mat.css is unlayered, so a layered rule here would lose to it.
+   Token values (such as --pf-on-action, ink on ember at night) live in globals.css @layer tokens, never here: an
+   unlayered token beats every layered one, including the accent overrides (the Brass accent's dark --pf-on-action). */
+  :root[data-theme="dark"][data-accent="hot-pink"] .button.primary { color: #23131c; }
+  /* Home: the fighter-count footnote under the bout was navy on the dark stage floor (1:1). */
+  :root[data-theme="dark"] .bout-note { color: var(--pf-ink-soft); }

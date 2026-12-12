@@ -1,0 +1,158 @@
+{
+  "scenes": {
+    "ch-020-4.open": {
+      "backdrop": "office-cubicle-maze",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-020",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-014",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entry. Thursday. Ten twenty-six p.m. Mr. Lee is crossing the lobby with the frame. The Temporary Auditor stops him with a form.",
+          "delivery": "night_book"
+        }
+      ]
+    },
+    "ch-020-4.mid": {
+      "backdrop": "office-cubicle-maze",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-020",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-014",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Just reconciling! Could you run this upstairs on your way? It's only a quick one. Any time tonight is fine. Well, now is best.",
+          "speaker": "NPC-TEMP-AUDITOR"
+        }
+      ]
+    },
+    "ch-020-4.pre-boss": {
+      "backdrop": "office-cubicle-maze",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-020",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-014",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "No. There isn't time.",
+          "speaker": "DDB-CHR-CORE-020"
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "The Auditor waits for the apology. It does not come. Lee checks the clock. Ten twenty-eight. Joe and the bell are ten steps away."
+        },
+        {
+          "id": "b3",
+          "kind": "action",
+          "text": "Closing is at ten-thirty."
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "Two minutes early. I might actually buy a lottery ticket.",
+          "speaker": "DDB-CHR-CORE-020"
+        }
+      ]
+    },
+    "ch-020-4.vs": {
+      "backdrop": "office-cubicle-maze",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-020",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-014",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "He said no to an errand. In a year I have never seen him do it. Ten-thirty. He held the original up to the bell and it rang closing.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "The building closed. Mr. Lee made the ten-forty. Mr. Joe locked up. Quiet night.",
+          "delivery": "night_book"
+        }
+      ]
+    },
+    "ch-020-4.won": {
+      "backdrop": "office-cubicle-maze",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-020",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-014",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "His calendar shows a free afternoon. He checks it for a trap, then takes a nap.",
+          "delivery": "narrator_caption"
+        }
+      ]
+    },
+    "ch-020-4.lost": {
+      "backdrop": "office-cubicle-maze",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-020",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-014",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Draft: Entry. Not tonight. The file stays open on the desk.",
+          "delivery": "night_book"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,252 @@
+{
+  "scenes": {
+    "ch-015-1.open": {
+      "backdrop": "break-room-sink",
+      "legacyIds": [
+        "015-chapter-1:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-015",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-008",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entry. Monday. Stocktaking week.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "Overnight the salvage register tagged everything left alone for more than an hour: two coats, an umbrella, Mr. Bento's ladle, my stapler.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b3",
+          "kind": "caption",
+          "text": "Noted.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "Stocktaking week! Everything gets a little number. Nothing personal.",
+          "speaker": "NPC-TEMP-AUDITOR"
+        },
+        {
+          "id": "b5",
+          "kind": "action",
+          "text": "He ties a tag to Honorable Trash Panda's tail: ABANDONED, SALVAGE. Panda removes it with great dignity and eats it."
+        },
+        {
+          "id": "b6",
+          "kind": "line",
+          "text": "The salvage register says your pockets are abandoned property. Even I know that's rubbish.",
+          "speaker": "DDB-CHR-CORE-015"
+        },
+        {
+          "id": "b7",
+          "kind": "line",
+          "text": "It says whatever is unattended belongs to the finder. I have said those very words. To a sandwich. I did not enjoy hearing them from paper.",
+          "speaker": "DDB-CHR-CORE-015"
+        },
+        {
+          "id": "b8",
+          "kind": "line",
+          "text": "Hear my vow! Every tagged thing with an owner goes home, and I shall keep none of it. Possibly one bottle cap.",
+          "speaker": "DDB-CHR-CORE-015"
+        },
+        {
+          "id": "b9",
+          "kind": "caption",
+          "text": "Four a. m. The loading dock. Custodian Kwon has chalked a cross on a crate of lost property. Every item in it wears a salvage tag. Mr.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b10",
+          "kind": "caption",
+          "text": "Joe mops the corridor behind them. He is always mopping at four a. m.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b11",
+          "kind": "line",
+          "text": "Condemned. The tags are copies, and copies breed. All of it goes out with the bins.",
+          "speaker": "DDB-CHR-CORE-008"
+        }
+      ]
+    },
+    "ch-015-1.mid": {
+      "backdrop": "break-room-sink",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-015",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-008",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "All of it? Noble custodian, there is a scarf in there. Scarves have necks. Necks have people.",
+          "speaker": "DDB-CHR-CORE-015"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Some of it is lost property. Most of it is a yogurt civilization. I do not negotiate with the yogurt.",
+          "speaker": "DDB-CHR-CORE-008"
+        }
+      ]
+    },
+    "ch-015-1.pre-boss": {
+      "backdrop": "break-room-sink",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-015",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-008",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "action",
+          "text": "Panda bows to the crate, then to Kwon, then, after some thought, to the mop."
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "A trial of salvage judgment, noble custodian! Let us contest who supervises the sorting, and obey the return labels.",
+          "speaker": "DDB-CHR-CORE-015"
+        }
+      ]
+    },
+    "ch-015-1.vs": {
+      "backdrop": "break-room-sink",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-015",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-008",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Fine. Winner sorts. The yogurt goes out either way. No appeals from the yogurt.",
+          "speaker": "DDB-CHR-CORE-008"
+        }
+      ]
+    },
+    "ch-015-1.won": {
+      "backdrop": "break-room-sink",
+      "legacyIds": [
+        "015-chapter-1:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-015",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-008",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Approved salvage! I shall only eat the non-document snacks.",
+          "speaker": "DDB-CHR-CORE-015"
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "At the bottom of the crate, under a towel and ten years of dust, the Recruit lifts out an orange lid. Its luggage tag reads: 'Wellness Exh."
+        },
+        {
+          "id": "b3",
+          "kind": "action",
+          "text": "- unclaimed'."
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "Ten years in lost property. Nobody came for it. Nobody threw it out either.",
+          "speaker": "DDB-CHR-CORE-008"
+        },
+        {
+          "id": "b5",
+          "kind": "line",
+          "text": "A lid without its dish. A knight without a quest. I shall log it, not keep it. That sentence cost me something.",
+          "speaker": "DDB-CHR-CORE-015"
+        },
+        {
+          "id": "b6",
+          "kind": "caption",
+          "text": "Logged at the front desk: one orange lid, Wellness Exhibition, owner unknown. The acting recording secretary has a guess.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b7",
+          "kind": "caption",
+          "text": "She does not write it down.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-015-1.lost": {
+      "backdrop": "break-room-sink",
+      "legacyIds": [
+        "015-chapter-1:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-015",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-008",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Your standards are cruel, but the mold was real.",
+          "speaker": "DDB-CHR-CORE-015"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "I said the crate is condemned, not you. We sort it again.",
+          "speaker": "DDB-CHR-CORE-008"
+        }
+      ]
+    }
+  }
+}

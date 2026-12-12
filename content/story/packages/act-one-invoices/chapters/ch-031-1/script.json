@@ -1,0 +1,272 @@
+{
+  "scenes": {
+    "ch-031-1.open": {
+      "backdrop": "canteen-tray-return-conveyor",
+      "legacyIds": [
+        "031-chapter-1:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-031",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-037",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entry. Monday. Six a. m. A second invoice for Sentry Bobby, the training bag at the front door. The first is still taped to his base.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "I taped this one beside it, where he could read it. He has no hands. Noted.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b3",
+          "kind": "action",
+          "text": "DEPRECIATION. One freestanding training bag (equipment), gently used."
+        },
+        {
+          "id": "b4",
+          "kind": "caption",
+          "text": "The first invoice bills him as a student for every punch. This one depreciates him as equipment for the same punches. Same punches.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b5",
+          "kind": "caption",
+          "text": "Two bills.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b6",
+          "kind": "line",
+          "text": "My attendance says student. My inventory says equipment. My pay says nothing. We need to talk.",
+          "speaker": "DDB-CHR-CORE-031"
+        },
+        {
+          "id": "b7",
+          "kind": "line",
+          "text": "Twelve years. The previous owner ordered me from a supply company to be hit, and I was.",
+          "speaker": "DDB-CHR-CORE-031"
+        },
+        {
+          "id": "b8",
+          "kind": "line",
+          "text": "Every punch, every bad review, every new year's resolution. Nobody asked. They just swung.",
+          "speaker": "DDB-CHR-CORE-031"
+        },
+        {
+          "id": "b9",
+          "kind": "line",
+          "text": "I want two things. A line on the roster that says fighter. And a say in when the punching stops. I have never said no.",
+          "speaker": "DDB-CHR-CORE-031"
+        },
+        {
+          "id": "b10",
+          "kind": "line",
+          "text": "I'm not sure this face does no.",
+          "speaker": "DDB-CHR-CORE-031"
+        },
+        {
+          "id": "b11",
+          "kind": "caption",
+          "text": "Monday. Seven forty a.m. The front door. A green gi approaches. Three tails are visible. Sentry Bobby counts them without moving his head.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b12",
+          "kind": "line",
+          "text": "Chairnut: One athlete! Minutes: Three signatures, if we let them rent the legs.",
+          "speaker": "DDB-CHR-CORE-037"
+        },
+        {
+          "id": "b13",
+          "kind": "line",
+          "text": "Bottom: Can somebody please count me before my neck gives out?",
+          "speaker": "DDB-CHR-CORE-037"
+        }
+      ]
+    },
+    "ch-031-1.mid": {
+      "backdrop": "canteen-tray-return-conveyor",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-031",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-037",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Three signatures. One uniform. No renting out the legs.",
+          "speaker": "DDB-CHR-CORE-031"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "The register wants one number. You want three. I want somebody to admit a body can be unusual and still be a fighter.",
+          "speaker": "DDB-CHR-CORE-031"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "That includes the one with no arms.",
+          "speaker": "DDB-CHR-CORE-031"
+        }
+      ]
+    },
+    "ch-031-1.pre-boss": {
+      "backdrop": "canteen-tray-return-conveyor",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-031",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-037",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entered under the Demonstration Clause: a headcount bout at the door. The sentry certifies the count.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Let's test your team entry in a bout. Then testify that a nonstandard body can be a fighter, not a rental item.",
+          "speaker": "DDB-CHR-CORE-031"
+        }
+      ]
+    },
+    "ch-031-1.vs": {
+      "backdrop": "canteen-tray-return-conveyor",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-031",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-037",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Minutes: Agreed. Chairnut: One registered team. Bottom: Three individuals. Finally, arithmetic I can sit behind.",
+          "speaker": "DDB-CHR-CORE-037"
+        }
+      ]
+    },
+    "ch-031-1.won": {
+      "backdrop": "canteen-tray-return-conveyor",
+      "legacyIds": [
+        "031-chapter-1:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-031",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-037",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "One entry for your team. One entry for me. Each person gets a name; nobody gets rented out as spare parts.",
+          "speaker": "DDB-CHR-CORE-031"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "The door register is read aloud. It counts members as the old membership did: one per uniform. One gi, one member.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b3",
+          "kind": "caption",
+          "text": "Sentry Bobby wears a belt and no uniform, and is listed under equipment.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "Minutes: It counts gis, not squirrels? Noted for later. Chairnut: Outrageous! Bottom: Also, why does it want four signatures from one gi?",
+          "speaker": "DDB-CHR-CORE-037"
+        },
+        {
+          "id": "b5",
+          "kind": "action",
+          "text": "The register's last line asks for a fourth signature. The line above it is smudged. Nobody can read whose it was meant to be."
+        },
+        {
+          "id": "b6",
+          "kind": "line",
+          "text": "I would raise my hand in favor of three. Let's pretend the first part happened.",
+          "speaker": "DDB-CHR-CORE-031"
+        },
+        {
+          "id": "b7",
+          "kind": "line",
+          "text": "The fourth I'm not certifying until somebody shows me a fourth tail.",
+          "speaker": "DDB-CHR-CORE-031"
+        }
+      ]
+    },
+    "ch-031-1.lost": {
+      "backdrop": "canteen-tray-return-conveyor",
+      "legacyIds": [
+        "031-chapter-1:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-031",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-037",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Fine. I will accept your count if you accept my name.",
+          "speaker": "DDB-CHR-CORE-031"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Bottom: We can try again. At least you're not charging us by the tail.",
+          "speaker": "DDB-CHR-CORE-037"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,127 @@
+// The chapter board as the whole phone screen (framework S4/S5, SM2-018/039/040/058/060/061/179/196): the run strip on
+// top, the board drawn in ink from the package's percentages (no art needed), the peg travelling space by space, and
+// the dice in the thumb zone with each die's result beside it. Spaces are real buttons (44 px, keyboard-reachable) that
+// name what they are and how they stand (ahead, passed, landed). Every fact comes from the engine's describe(); the
+// board draws, it never decides.
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
+import { boardEdges, boardSpaces, type RunEnv } from "./story-view.ts";
+import { sagaPortrait } from "./story-assets";
+
+export type BoardLight = { id: string; die: number | string; stop: string; focus: boolean };
+
+/** A small ink glyph per space kind (24 × 24, stroked in currentColor). Unknown kinds get a plain dot. */
+const GLYPHS: Record<string, string> = {
+  start: "M7 21V4m0 0h10l-2 4 2 4H7",
+  bout: "M5 5l14 14M19 5 5 19M4 8l4-4m12 4-4-4",
+  elite: "M12 3l2.6 5.6 6 .7-4.5 4.1 1.3 6L12 16.6 6.6 19.4l1.3-6L3.4 9.3l6-.7z",
+  "boss-gate": "M3 7h18M5 4h14M7 7v14m10-14v14M5 11h14",
+  event: "M9 9a3 3 0 1 1 4.4 2.6c-.9.5-1.4 1.2-1.4 2.2V15m0 3.5v.5",
+  shop: "M4 8h16l-1.5 11h-13zM9 8V6a3 3 0 0 1 6 0v2",
+  rest: "M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zm11 1h1.5a2.5 2.5 0 0 1 0 5H16M8 3v3m3-3v3",
+  training: "M3 10v4m3-6v8m12-8v8m3-6v4M6 12h12",
+  story: "M12 6c-2-1.5-5-2-8-1.5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-13c-3-.5-6 0-8 1.5zm0 0v13",
+  treasure: "M4 9h16v10H4zm0 0 2-4h12l2 4M10 13h4",
+  hazard: "M12 4l9 16H3zm0 6v4m0 3v.5",
+  crossroads: "M12 21v-8m0 0L6 7m6 6 6-6M6 7v4m0-4h4m8 0v4m0-4h-4",
+  shortcut: "M4 12h13m-4-5 5 5-5 5M4 7v10",
+  witness: "M4 5h16v10H10l-4 4v-4H4z",
+  door: "M6 21V4h12v17M4 21h16m-6-9v1",
+  key: "M14 10a4 4 0 1 0-1 2.7L21 21m-4-4 2-2m-5-1 2-2",
+  carbon: "M4 9h10v11H4zm4-5h12v11h-6M7 13h4m-4 3h4",
+};
+
+export function SpaceGlyph({ kind }: { kind: string }) {
+  const path = GLYPHS[kind];
+  return <svg className="saga-glyph" viewBox="0 0 24 24" aria-hidden="true">{path ? <path d={path} /> : <circle cx="12" cy="12" r="3" />}</svg>;
+}
+
+type SagaBoardProps = {
+  env: RunEnv;
+  described: any; // eslint-disable-line @typescript-eslint/no-explicit-any
+  /** Where the peg is drawn now (a space id): the engine's peg, or a space on the journey while it travels. */
+  pegAt: string;
+  /** Hop length in ms for the peg's move (0 under reduced motion). */
+  hopMs: number;
+  lights: BoardLight[];
+  protagonistId: string;
+  onSpace?: (id: string) => void;
+  children?: ReactNode;
+};
+
+const MARK_WORDS = { here: "the peg is here", landed: "landed", passed: "passed", ahead: "not yet reached" } as const;
+
+/** The board: an SVG layer of ink paths under a layer of space buttons placed by percentage, and the peg on top. */
+export function SagaBoard({ env, described, pegAt, hopMs, lights, protagonistId, onSpace }: SagaBoardProps) {
+  const spaces = useMemo(() => boardSpaces({ ...described, peg: pegAt }), [described, pegAt]);
+  const byId = useMemo(() => new Map(spaces.map((space) => [space.id, space])), [spaces]);
+  const edges = useMemo(() => boardEdges(env, described.chapterId), [env, described.chapterId]);
+  const lit = new Map(lights.map((light) => [light.id, light]));
+  const peg = byId.get(pegAt);
+  // The board is one tab stop (SM2-188): the space under focus, else the peg's. Arrows walk the road (right and down to
+  // the next space, left and up to the one before), Home is the Front Desk, End the boss gate, Enter opens the sheet.
+  const [focusId, setFocusId] = useState<string | null>(null);
+  const list = useRef<HTMLOListElement>(null);
+  const roving = focusId && byId.has(focusId) ? focusId : described.peg;
+  const { ahead, behind } = useMemo(() => {
+    const next = new Map<string, string>(), previous = new Map<string, string>();
+    for (const [from, to] of edges) { if (!next.has(from)) next.set(from, to); if (!previous.has(to)) previous.set(to, from); }
+    return { ahead: next, behind: previous };
+  }, [edges]);
+  const board = env.pkg.chapters.get(described.chapterId)?.board;
+  const moveFocus = (id: string | undefined) => {
+    if (!id || !byId.has(id)) return;
+    setFocusId(id);
+    list.current?.querySelector<HTMLButtonElement>(`[data-space="${CSS.escape(id)}"]`)?.focus();
+  };
+  const onKey = (event: KeyboardEvent<HTMLOListElement>) => {
+    const at = (event.target as HTMLElement).closest<HTMLElement>("[data-space]")?.dataset.space;
+    if (!at) return;
+    const to = ({ ArrowRight: ahead.get(at), ArrowDown: ahead.get(at), ArrowLeft: behind.get(at), ArrowUp: behind.get(at), Home: board?.start, End: board?.bossGate } as Record<string, string | undefined>)[event.key];
+    if (to === undefined && !["ArrowRight", "ArrowDown", "ArrowLeft", "ArrowUp", "Home", "End"].includes(event.key)) return;
+    event.preventDefault();
+    moveFocus(to);
+  };
+  const portrait = sagaPortrait(protagonistId);
+  // Where the board is taller than its window (a phone held sideways), the window follows the peg, so where you are and
+  // the spaces the dice light stay in view without scrolling for them (mobile audit story-3).
+  const boardRef = useRef<HTMLDivElement>(null);
+  const pegY = peg?.y;
+  useEffect(() => {
+    const element = boardRef.current;
+    const frame = element?.parentElement;
+    if (!element || !frame || pegY === undefined || frame.scrollHeight <= frame.clientHeight + 1) return;
+    const top = (pegY / 100) * element.offsetHeight - frame.clientHeight / 2;
+    frame.scrollTo({ top: Math.max(0, top), behavior: hopMs ? "smooth" : "auto" });
+  }, [pegY, hopMs]);
+  return <div ref={boardRef} className="saga-board" role="group" aria-label={`The board: ${spaces.length} spaces`}>
+    <svg className="saga-board-ink" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      {edges.map(([from, to]) => {
+        const a = byId.get(from), b = byId.get(to);
+        if (!a || !b) return null;
+        const walked = (a.mark !== "ahead") && (b.mark !== "ahead");
+        return <line key={`${from}-${to}`} className={walked ? "is-walked" : undefined} x1={a.x} y1={a.y} x2={b.x} y2={b.y} vectorEffect="non-scaling-stroke" />;
+      })}
+    </svg>
+    <ol className="saga-spaces" ref={list} onKeyDown={onKey} aria-label="Spaces: arrow keys walk the road, Home and End jump to the Front Desk and the boss gate">
+      {spaces.map((space) => {
+        const light = lit.get(space.id);
+        const objective = env.pkg.chapters.get(described.chapterId)?.board?.tiles?.get(space.id)?.objective;
+        const label = `${space.name}${space.wing ? `, ${env.pkg.chapters.get(described.chapterId)?.board?.wings?.[space.wing]?.label ?? space.wing}` : ""}${space.story ? ", story stop" : ""}${objective ? ", goal space" : ""}${space.fresh ? ", new this lap" : ""}: ${MARK_WORDS[space.mark as keyof typeof MARK_WORDS]}${light ? `. A ${light.die} lands here${light.stop === "halt" ? " (the story stops the move here)" : ""}` : ""}`;
+        return <li key={space.id} className={`saga-space is-${space.kind} mark-${space.mark}${light ? " is-lit" : ""}${light?.focus ? " is-lit-focus" : ""}${objective ? " is-objective" : ""}${space.fresh ? " is-fresh" : ""}`} style={{ "--x": `${space.x}%`, "--y": `${space.y}%` } as CSSProperties}>
+          <button type="button" aria-label={label} onClick={() => onSpace?.(space.id)} data-space={space.id} tabIndex={space.id === roving ? 0 : -1} onFocus={() => setFocusId(space.id)}>
+            <SpaceGlyph kind={space.kind} />
+            {space.mark === "landed" && <i className="saga-stamp" aria-hidden="true" />}
+            {space.mark === "passed" && <i className="saga-tick" aria-hidden="true" />}
+            {space.fresh && <i className="saga-fresh" aria-hidden="true">New</i>}
+          </button>
+          {light && <b className="saga-light-die" aria-hidden="true">{light.die}</b>}
+        </li>;
+      })}
+    </ol>
+    {peg && <span className="saga-peg" aria-hidden="true" style={{ "--x": `${peg.x}%`, "--y": `${peg.y}%`, "--hop": `${hopMs}ms` } as CSSProperties}>
+      {portrait ? <img src={portrait} alt="" decoding="async" /> : <i />}
+    </span>}
+    {/* Announced once the move ends (the engine's peg), not on every hop. */}
+    <p className="sr-only" role="status" aria-live="polite">{byId.get(described.peg) ? `The peg is on ${byId.get(described.peg)!.name}.` : ""}</p>
+  </div>;
+}

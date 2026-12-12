@@ -1,0 +1,859 @@
+[
+  {
+    "id": "bento-1-e01-lunch-rush",
+    "title": "The Lunch Rush",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "bento-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "Forty people, one hatch, and the terminal is beeping."
+      }
+    ],
+    "options": [
+      {
+        "label": "Serve faster",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": -2
+          },
+          {
+            "kind": "xp",
+            "amount": 5
+          }
+        ]
+      },
+      {
+        "label": "Serve kinder",
+        "effects": [
+          {
+            "kind": "focus",
+            "amount": 1
+          },
+          {
+            "kind": "xp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "bento-1-e02-parry-at-the-hatch",
+    "title": "Parry at the Hatch",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "bento-1",
+      "crossed-paths"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "Parry is at the hatch with a casserole dish and a stack of invoices."
+      }
+    ],
+    "options": [
+      {
+        "label": "Let her serve",
+        "effects": [
+          {
+            "kind": "flag.set",
+            "flag": "arc.bento-shared-hatch"
+          },
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Guard the pot",
+        "effects": [
+          {
+            "kind": "bout.next",
+            "seat": "opponent",
+            "hp": -2
+          },
+          {
+            "kind": "hp",
+            "amount": -1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "bento-1-e03-combat-buff",
+    "title": "A Free Meal Is a Combat Buff",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "bento-1"
+    ],
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "Memo: Free meals are now classed as paid combat buffs. Pricing to follow."
+      }
+    ],
+    "options": [
+      {
+        "label": "Price it at zero",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.priced-at-zero"
+          }
+        ]
+      },
+      {
+        "label": "Hide the menu",
+        "effects": [
+          {
+            "kind": "board.state",
+            "nearest": "shop",
+            "state": "closed"
+          },
+          {
+            "kind": "receipts",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "bento-1-e04-dumpling-count",
+    "title": "Counting Dumplings",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "bento-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "Entry. Mr. Bento has counted the dumplings three times. The number changes each time."
+      }
+    ],
+    "options": [
+      {
+        "label": "Eat the evidence",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 5
+          }
+        ]
+      },
+      {
+        "label": "Write the number down",
+        "effects": [
+          {
+            "kind": "board.reveal",
+            "ahead": 6
+          },
+          {
+            "kind": "xp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "bento-1-e05-spare-container",
+    "title": "A Spare Empty Container",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "bento-1"
+    ],
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "SPARE CONTAINER. FOR WHOEVER NEEDS IT. NO RECEIPT."
+      }
+    ],
+    "replayOnly": true,
+    "options": [
+      {
+        "label": "Fill it for someone",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          },
+          {
+            "kind": "focus",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Keep it",
+        "effects": [
+          {
+            "kind": "deskItem.add"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "bento-1-e06-terminal-beeps",
+    "title": "The Terminal Beeps at Bento",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "bento-1"
+    ],
+    "delivery": "overheard",
+    "text": [
+      {
+        "delivery": "overheard",
+        "text": "\"Did it just beep at you?\" \"It beeps at everyone.\" \"It beeped louder at you.\""
+      }
+    ],
+    "replayOnly": true,
+    "options": [
+      {
+        "label": "Beep back",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Unplug it",
+        "effects": [
+          {
+            "kind": "board.door",
+            "state": "open"
+          },
+          {
+            "kind": "hp",
+            "amount": -1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "bento-1-e07-same-afternoon",
+    "title": "The Same Afternoon",
+    "rarity": "rare",
+    "kind": "choice",
+    "tags": [
+      "bento-1",
+      "crossed-paths"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "Entry. The same afternoon, from the other side of the counter. The invoices look different from here."
+      }
+    ],
+    "replayOnly": true,
+    "options": [
+      {
+        "label": "Read Parry's invoices",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 6
+          },
+          {
+            "kind": "flag.set",
+            "flag": "arc.read-parry-invoices"
+          }
+        ]
+      },
+      {
+        "label": "Read your own",
+        "effects": [
+          {
+            "kind": "maxHp",
+            "amount": 2
+          },
+          {
+            "kind": "focus",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "bento-1-e08-pay-what-you-can",
+    "title": "A Pay-What-You-Can Jar",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "bento-1"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "Entry. A pay-what-you-can jar by the door, nowhere near the queue."
+      }
+    ],
+    "replayOnly": true,
+    "options": [
+      {
+        "label": "Put something in",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": -2
+          },
+          {
+            "kind": "maxHp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Take something out",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 4
+          },
+          {
+            "kind": "iou",
+            "dueAt": "chapterEnd",
+            "label": "Conscience: 2 HP",
+            "effects": [
+              {
+                "kind": "hp",
+                "amount": -2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "bento-1-e09-ticket-rail",
+    "title": "The Ticket Rail",
+    "rarity": "common",
+    "kind": "curse",
+    "tags": [
+      "bento-1"
+    ],
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "ORDER TICKET. Table 4: one dumpling. Paid: thanks. Terminal says: thanks is not a currency."
+      }
+    ],
+    "options": [
+      {
+        "label": "Accept the thanks",
+        "effects": [
+          {
+            "kind": "objective.progress",
+            "amount": 1
+          },
+          {
+            "kind": "xp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Bill the terminal instead",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 4
+          },
+          {
+            "kind": "curse.add",
+            "curse": "rude"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "bento-1-e10-steam",
+    "title": "Steam in the Kitchen",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "bento-1"
+    ],
+    "delivery": "overheard",
+    "text": [
+      {
+        "delivery": "overheard",
+        "text": "\"Can you see the hatch?\" \"I can't see my hands.\" \"Then trust the ladle.\""
+      }
+    ],
+    "options": [
+      {
+        "label": "Trust the ladle",
+        "effects": [
+          {
+            "kind": "focus",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Open a window",
+        "effects": [
+          {
+            "kind": "board.reveal",
+            "ahead": 8
+          },
+          {
+            "kind": "hp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "bento-1-e11-hairnets",
+    "title": "Hairnets",
+    "rarity": "uncommon",
+    "kind": "bout",
+    "tags": [
+      "bento-1"
+    ],
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "Memo: Kitchen staff must wear hairnets. Kitchen staff must not wear the hairnet as a mask."
+      }
+    ],
+    "options": [
+      {
+        "label": "Wear it properly",
+        "effects": [
+          {
+            "kind": "maxHp",
+            "amount": 2
+          },
+          {
+            "kind": "xp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Wear it as a mask",
+        "effects": [
+          {
+            "kind": "bout.next",
+            "seat": "opponent",
+            "focus": -1
+          },
+          {
+            "kind": "curse.add",
+            "curse": "caught"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "bento-1-e12-parry-offers",
+    "title": "Parry Offers to Help",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "bento-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "\"I can serve. I've served forty people. In a war. Of casseroles.\""
+      }
+    ],
+    "options": [
+      {
+        "label": "Hand her a ladle",
+        "effects": [
+          {
+            "kind": "objective.progress",
+            "amount": 1
+          },
+          {
+            "kind": "flag.set",
+            "flag": "arc.bento-let-parry-serve"
+          }
+        ]
+      },
+      {
+        "label": "Hand her a menu",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 3
+          },
+          {
+            "kind": "flag.set",
+            "flag": "arc.bento-guarded-pot"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "bento-1-e13-seven-pleats",
+    "title": "Seven Pleats",
+    "rarity": "common",
+    "kind": "board",
+    "tags": [
+      "bento-1"
+    ],
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "FOLD SEVEN PLEATS. NOT SIX. SIX IS A POTSTICKER'S EXCUSE."
+      }
+    ],
+    "options": [
+      {
+        "label": "Fold seven",
+        "effects": [
+          {
+            "kind": "card.copy"
+          }
+        ]
+      },
+      {
+        "label": "Fold six, quickly",
+        "effects": [
+          {
+            "kind": "move",
+            "steps": 2
+          },
+          {
+            "kind": "xp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "bento-1-e14-second-service",
+    "title": "Second Service",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "bento-1"
+    ],
+    "delivery": "minutes",
+    "text": [
+      {
+        "delivery": "minutes",
+        "text": "Minutes: Motion to rename 'leftovers' as 'second service.' Seconded by everyone who wants seconds."
+      }
+    ],
+    "options": [
+      {
+        "label": "Second it",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 5
+          },
+          {
+            "kind": "flag.set",
+            "flag": "arc.second-service"
+          }
+        ]
+      },
+      {
+        "label": "Abstain",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          },
+          {
+            "kind": "token.add",
+            "token": "reroll",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "bento-1-e15-stairwell-queue",
+    "title": "The Stairwell Queue",
+    "rarity": "uncommon",
+    "kind": "board",
+    "tags": [
+      "bento-1"
+    ],
+    "delivery": "bulletin",
+    "text": [
+      {
+        "delivery": "bulletin",
+        "text": "Bulletin: the queue now reaches the stairwell. The stairwell has its own queue."
+      }
+    ],
+    "options": [
+      {
+        "label": "Open a second hatch",
+        "effects": [
+          {
+            "kind": "board.plant",
+            "tileKind": "shop",
+            "ahead": [
+              2,
+              6
+            ]
+          },
+          {
+            "kind": "xp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Feed the stairwell",
+        "effects": [
+          {
+            "kind": "objective.progress",
+            "amount": 1
+          },
+          {
+            "kind": "hp",
+            "amount": -2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "bento-1-e16-delivery-driver",
+    "title": "The Delivery Driver",
+    "rarity": "common",
+    "kind": "bout",
+    "tags": [
+      "bento-1"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "\"Forty portions of rice for... Paid Instruction? Is that a person?\""
+      }
+    ],
+    "options": [
+      {
+        "label": "Sign for it",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 3
+          },
+          {
+            "kind": "hp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Send it back",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "bento-1-e17-grammas-order",
+    "title": "Gramma's Order",
+    "rarity": "rare",
+    "kind": "choice",
+    "tags": [
+      "bento-1"
+    ],
+    "delivery": "overheard",
+    "text": [
+      {
+        "delivery": "overheard",
+        "text": "\"Two of whatever Parry is having. And a receipt. I collect them.\""
+      }
+    ],
+    "options": [
+      {
+        "label": "Serve Gramma",
+        "effects": [
+          {
+            "kind": "maxHp",
+            "amount": 3
+          },
+          {
+            "kind": "flag.set",
+            "flag": "arc.served-gramma"
+          }
+        ]
+      },
+      {
+        "label": "Ask what she collects them for",
+        "effects": [
+          {
+            "kind": "board.reveal",
+            "ahead": 10
+          },
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "bento-1-e18-till-roll-ends",
+    "title": "The Till Roll Ends",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "bento-1"
+    ],
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "RECEIPT. Till roll, final metre. Last item: one dumpling. Paid: thanks. Balance: zero. Somehow."
+      }
+    ],
+    "options": [
+      {
+        "label": "Keep the end of the roll",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Start a new roll",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          },
+          {
+            "kind": "receipts",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  }
+]

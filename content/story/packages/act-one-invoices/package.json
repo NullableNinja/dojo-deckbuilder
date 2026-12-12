@@ -1,0 +1,117 @@
+{
+  "id": "act-one-invoices",
+  "title": "Every Fighter's Testimony",
+  "version": "0.1.0",
+  "schemaVersion": 1,
+  "saga": {
+    "acts": [
+      "I",
+      "II",
+      "III",
+      "IV",
+      "V",
+      "VI"
+    ],
+    "arcs": [
+      "arc-parry",
+      "arc-bento",
+      "arc-006",
+      "arc-033",
+      "arc-005",
+      "arc-031",
+      "arc-037",
+      "arc-040",
+      "arc-007",
+      "arc-012",
+      "arc-019",
+      "arc-018",
+      "arc-036",
+      "arc-026",
+      "arc-009",
+      "arc-002",
+      "arc-041",
+      "arc-028",
+      "arc-013",
+      "arc-039",
+      "arc-024",
+      "arc-025",
+      "arc-015",
+      "arc-034",
+      "arc-032",
+      "arc-035",
+      "arc-011",
+      "arc-029",
+      "arc-021",
+      "arc-004",
+      "arc-027",
+      "arc-003",
+      "arc-016",
+      "arc-022",
+      "arc-010",
+      "arc-038",
+      "arc-008",
+      "arc-020",
+      "arc-017",
+      "arc-014",
+      "arc-030",
+      "arc-hearing"
+    ]
+  },
+  "credits": "Cut from the Act I campaign scripts (content/story/campaigns). Events, perks and Desk Items: first drafts for the owner.",
+  "aliases": {
+    "PARRY": "DDB-CHR-CORE-001",
+    "GRAMMA": "DDB-CHR-CORE-014",
+    "BENTO": "DDB-CHR-CORE-023",
+    "STEVE": "DDB-CHR-CORE-033"
+  },
+  "renamed": {},
+  "curses": {
+    "inky": {
+      "label": "Inky",
+      "text": "Ink on the hands: 1 less Focus in your bouts until a rest.",
+      "bout": {
+        "seat": "you",
+        "focus": -1
+      }
+    },
+    "itchy": {
+      "label": "Itchy",
+      "text": "The wrong gi: 1 less Focus in your bouts until a rest.",
+      "bout": {
+        "seat": "you",
+        "focus": -1
+      }
+    },
+    "rude": {
+      "label": "Rude",
+      "text": "Word gets around: opponents start with 1 more HP until a rest.",
+      "bout": {
+        "seat": "opponent",
+        "hp": 1
+      }
+    },
+    "caught": {
+      "label": "Caught",
+      "text": "The Sensei saw: opponents start with 2 more HP until a rest.",
+      "bout": {
+        "seat": "opponent",
+        "hp": 2
+      }
+    }
+  },
+  "rules": {
+    "levels": [
+      6,
+      14,
+      24,
+      36,
+      50,
+      66,
+      84
+    ],
+    "xp": {
+      "lapBonus": 5
+    },
+    "pityAfter": 0
+  }
+}

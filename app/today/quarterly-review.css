@@ -1,0 +1,98 @@
+/* The Quarterly Review (app/today/quarterly-review-panel.tsx): a paper dossier and its Manager's ink stage. */
+.review-page { padding-block: clamp(14px, 3vw, 28px) 40px; }
+.qr-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(200px, 31vw, 355px);
+  grid-template-areas: "heading portrait" "manager portrait" "body portrait";
+  align-items: start;
+  gap: clamp(14px, 3vw, 24px) clamp(16px, 4vw, 36px);
+  padding: clamp(14px, 3.5vw, 34px);
+  border: 2px solid var(--pf-line-strong);
+  border-left: 6px solid var(--pf-brass);
+  border-radius: var(--pf-radius);
+  color: var(--pf-ink);
+  background: var(--pf-surface-raised);
+  box-shadow: var(--pf-stack-sheets);
+}
+
+.qr-panel .eyebrow { color: var(--pf-brass-text); }
+.qr-header { grid-area: heading; min-width: 0; }
+.qr-header h1 { margin: 0; font: 400 clamp(37px, 6vw, 65px)/.95 var(--pf-display); text-transform: uppercase; overflow-wrap: anywhere; }
+.qr-manager { grid-area: manager; align-self: center; min-width: 0; }
+.qr-manager h2 { margin: 4px 0 6px; font: 400 clamp(21px, 5vw, 40px)/1.08 var(--pf-display); overflow-wrap: anywhere; }
+.qr-manager .eyebrow { margin-bottom: 4px; }
+.qr-facts { margin: 0; color: var(--pf-ink-soft); font: 800 clamp(13px, 3.5vw, 17px)/1.2 var(--pf-label); letter-spacing: .05em; text-transform: uppercase; }
+.qr-attempts { display: inline-block; width: fit-content; margin: 10px 0 0; padding: 5px 8px; border: 1.5px solid var(--pf-brass); border-radius: var(--pf-radius-small); color: var(--pf-brass-text); background: var(--pf-surface); font: 800 13px/1.05 var(--pf-label); letter-spacing: .06em; text-transform: uppercase; }
+.qr-boss { grid-area: portrait; display: grid; place-items: end center; align-self: start; min-width: 0; min-height: 155px; overflow: hidden; padding: 14px 10px 6px; background: repeating-conic-gradient(from 8deg at 50% 80%, color-mix(in srgb, var(--pf-stage-glow) 30%, transparent) 0deg 15deg, transparent 15deg 30deg), radial-gradient(ellipse at 50% 70%, var(--pf-stage-glow), var(--pf-stage-deep) 90%); border: 2px solid var(--pf-brass); border-radius: var(--pf-radius); }
+.qr-boss img { min-width: 0; width: 100%; height: clamp(174px, 26vw, 365px); object-fit: contain; object-position: bottom; transform: scaleX(-1); filter: var(--pf-cutout) drop-shadow(4px 5px 0 var(--pf-shadow-ink-color)); }
+.qr-body { grid-area: body; min-width: 0; display: grid; gap: 13px; }
+.qr-scorecard { min-width: 0; padding: 12px 13px 4px; border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); background: var(--pf-surface); }
+.qr-scorecard h3 { margin: 0 0 8px; font: 400 19px/1.1 var(--pf-display); }
+.qr-milestones { position: relative; height: 10px; margin: 16px 12px 26px 0; padding: 0; list-style: none; background: var(--pf-line-strong); border-radius: 5px; }
+.qr-milestones-fill { position: absolute; inset: 0 auto 0 0; background: var(--pf-action); border-radius: 5px; }
+.qr-milestones li { position: absolute; top: 50%; display: grid; place-items: center; width: 26px; height: 26px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 2px solid var(--pf-brass); border-radius: 50%; transform: translate(-50%, -50%); }
+.qr-milestones li b { position: absolute; top: 28px; color: var(--pf-ink-soft); font: 800 11px/1 var(--pf-mono); }
+.qr-milestones li.is-reached { color: var(--pf-stage-edge); background: var(--pf-brass); }
+.qr-milestones li.is-reached::after { content: "✓"; font-size: 12px; font-weight: 800; }
+.qr-stats { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 0; }
+.qr-stats dt { color: var(--pf-brass-text); font: 800 11px/1.3 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; }
+.qr-stats dd { margin: 2px 0 0; font: 400 22px/1.1 var(--pf-display); }
+.qr-stats dd small { color: var(--pf-ink-soft); font: 600 12px/1 var(--pf-sans); }
+.qr-actions { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
+.qr-fighter { display: grid; flex: 1 1 10rem; gap: 4px; min-width: 0; color: var(--pf-brass-text); font: 800 12px/1.3 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; }
+.qr-fighter select { min-width: 0; width: 100%; min-height: 44px; padding: 0 10px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 2px solid var(--pf-brass); border-radius: var(--pf-radius-small); font: 600 15px/1 var(--pf-sans); text-transform: none; letter-spacing: 0; }
+.qr-actions .button { min-height: 48px; box-shadow: 3px 4px 0 var(--pf-action-deep); }
+.qr-details { color: var(--pf-ink-soft); font-size: 14px; }
+.qr-details summary { min-height: 44px; align-content: center; cursor: pointer; color: var(--pf-action-text); font-weight: 700; }
+.qr-details p { margin: 0 0 8px; max-width: 65ch; }
+.qr-briefing { font-style: italic; }
+.qr-panel :is(button, select, summary):focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 3px; }
+.qr-verdict { padding: 12px 14px; border-left: 4px solid var(--pf-brass); background: var(--pf-surface); }
+.qr-verdict p { margin: 4px 0 10px; }
+.qr-verdict .button { min-height: 44px; margin-top: 8px; }
+@media (max-width: 860px) {
+  .qr-panel { grid-template-columns: minmax(0, 1fr) clamp(104px, 35vw, 186px); grid-template-areas: "heading heading" "manager portrait" "body body"; padding: 13px; gap: 14px 10px; }
+  .qr-header h1 { font-size: clamp(33px, 9vw, 56px); }
+  .qr-boss { min-height: 0; padding: 6px 4px 4px; }
+  .qr-boss img { height: clamp(112px, 38vw, 185px); }
+  .qr-milestones { margin-right: 10px; }
+  .qr-milestones li { width: 20px; height: 20px; }
+  .qr-milestones li b { top: 22px; }
+  .qr-actions { display: grid; grid-template-columns: minmax(0, 1fr); }
+}
+@media (min-width: 640px) and (max-width: 860px) and (orientation: landscape) and (max-height: 500px) {
+  .qr-panel { grid-template-areas: "heading portrait" "manager portrait" "body portrait"; row-gap: 8px; padding-block: 11px; }
+  .qr-header .eyebrow { margin-bottom: 3px; }
+  .qr-header h1 { font-size: clamp(27px, 4.2vw, 35px); }
+  .qr-manager h2 { font-size: clamp(24px, 3.5vw, 30px); }
+  .qr-attempts { margin-top: 6px; }
+  .qr-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; }
+}
+
+/* The corner's call inside the bout reel (a coached Quarterly Review): three game plans as paper cards; the plan in
+   force is outlined in brass. The reel's panel is paper in both themes, so these use the paper tokens. */
+.qr-call { display: grid; gap: 10px; width: 100%; }
+.qr-call > p { margin: 0; color: var(--pf-ink); font-size: 14px; line-height: 1.4; }
+.qr-call-plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.qr-plan { display: grid; align-content: start; gap: 4px; min-height: 44px; padding: 10px 12px; text-align: left; border: 2px solid var(--pf-line-strong); border-radius: 4px 10px 6px 4px; color: var(--pf-ink); background: var(--pf-surface); box-shadow: 3px 3px 0 var(--pf-line-strong); cursor: pointer; }
+.qr-plan b { font: 400 17px/1.05 var(--pf-display); text-transform: uppercase; }
+.qr-plan b small { color: var(--pf-brass-text); font: 700 10px/1 var(--pf-mono); letter-spacing: .06em; text-transform: uppercase; }
+:root[data-theme="dark"] .qr-plan b small { color: var(--pf-brass); }
+.qr-plan span { color: var(--pf-ink-soft); font-size: 13px; line-height: 1.35; }
+.qr-plan.is-current { border-color: var(--pf-brass); }
+.qr-plan:hover { border-color: var(--pf-action); transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--pf-line-strong); }
+.qr-plan:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+.qr-calls { color: var(--pf-ink-soft); font-size: 13.5px; }
+@media (max-width: 720px) { .qr-call-plans { grid-template-columns: minmax(0, 1fr); } .qr-plan { padding: 8px 10px; } }
+/* While the coach's call is open on a short phone the fight picture gives up its height, so all three plans are on screen
+   without scrolling inside the pop-up (mobile audit ladder-5). */
+@media (max-height: 760px) {
+  .bout-reel:has(.qr-call) .bout-reel__stage { min-height: 0; }
+  .bout-reel:has(.qr-call) .reel-standee img { height: clamp(80px, 13vh, 120px); }
+}
+/* A phone held sideways (667x375): the three plans sit side by side, so the last one is not cut by the pop-up's edge. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .qr-call-plans { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .qr-plan { padding: 8px 10px; }
+}
+@media (prefers-reduced-motion: reduce) { .qr-plan:hover { transform: none; } }

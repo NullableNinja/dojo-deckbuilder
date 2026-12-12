@@ -1,0 +1,241 @@
+{
+  "scenes": {
+    "ch-029-1.open": {
+      "backdrop": "service-alley-behind-payroll",
+      "legacyIds": [
+        "029-chapter-1:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-029",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-033",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entry. Sunday. Mr. Ronin has carried a folded contract for weeks. Tonight he unfolded it at my desk and asked for a pen.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "I explained that I also borrow pens. He signed with his own. Noted.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b3",
+          "kind": "action",
+          "text": "INFINITE REROLLS, it says. 'Any result may be rejected and rolled again, free to the holder. Issued by: the house.'"
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "An infinite reroll? Finally! Wait. Who pays for the outcomes I throw away?",
+          "speaker": "DDB-CHR-CORE-029"
+        },
+        {
+          "id": "b5",
+          "kind": "line",
+          "text": "Probably nobody. Probably it is a very generous house. I have rolled against worse odds than 'probably'.",
+          "speaker": "DDB-CHR-CORE-029"
+        },
+        {
+          "id": "b6",
+          "kind": "line",
+          "text": "Besides, there is one roll I would take back. Just one. You would too, if you carried my die.",
+          "speaker": "DDB-CHR-CORE-029"
+        },
+        {
+          "id": "b7",
+          "kind": "caption",
+          "text": "Ten a. m. Mr. Steve rolls once to decide who starts. It shows a two.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b8",
+          "kind": "caption",
+          "text": "He pushes the die away and asks whether he needs a better number to start this fight. Ronin looks as if he has witnessed a religious schism.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b9",
+          "kind": "line",
+          "text": "Roll again, Steve. I have a contract now. I rerolled my lunch four times today. It is still soup, but it is better soup.",
+          "speaker": "DDB-CHR-CORE-029"
+        }
+      ]
+    },
+    "ch-029-1.mid": {
+      "backdrop": "service-alley-behind-payroll",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-029",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-033",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "When all this started, you told me to keep my two. I'd also worry about where the other soups went.",
+          "speaker": "DDB-CHR-CORE-033"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "When all this started, I hadn't signed anything.",
+          "speaker": "DDB-CHR-CORE-029"
+        }
+      ]
+    },
+    "ch-029-1.pre-boss": {
+      "backdrop": "service-alley-behind-payroll",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-029",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-033",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "action",
+          "text": "Ronin hears himself say it. He opens his mouth to argue, and finds he has no argument."
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "No, Steve. We'll take one roll as our starting result and fight without changing it.",
+          "speaker": "DDB-CHR-CORE-029"
+        }
+      ]
+    },
+    "ch-029-1.vs": {
+      "backdrop": "service-alley-behind-payroll",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-029",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-033",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Okay. If I lose, that's the result. I'm not going back to the dice shop with a complaint.",
+          "speaker": "DDB-CHR-CORE-033"
+        }
+      ]
+    },
+    "ch-029-1.won": {
+      "backdrop": "service-alley-behind-payroll",
+      "legacyIds": [
+        "029-chapter-1:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-029",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-033",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "You accepted the roll. I think I can do that too.",
+          "speaker": "DDB-CHR-CORE-029"
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "Steve reads the contract slowly, moving a finger along each line, which is how he reads everything."
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "It says the rejected rolls go to 'any registered party, at random'. That's the same words as my invoices.",
+          "speaker": "DDB-CHR-CORE-033"
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "I know them because I've been reading them a lot.",
+          "speaker": "DDB-CHR-CORE-033"
+        },
+        {
+          "id": "b5",
+          "kind": "caption",
+          "text": "The contract cites 'the Agreement, cl. 9', the clause that recovers a cost from any registered party.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b6",
+          "kind": "caption",
+          "text": "It treats every bad roll as a cost, and passes it on to someone else.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b7",
+          "kind": "line",
+          "text": "So every time I roll again, somebody here gets my two. You read the small print, Steve. You absolute menace to the gambling industry.",
+          "speaker": "DDB-CHR-CORE-029"
+        }
+      ]
+    },
+    "ch-029-1.lost": {
+      "backdrop": "service-alley-behind-payroll",
+      "legacyIds": [
+        "029-chapter-1:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-029",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-033",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "You beat me on an honest roll, Steve. I can't argue with that, which is deeply inconvenient.",
+          "speaker": "DDB-CHR-CORE-029"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "We can practice again. But we don't erase this result, right?",
+          "speaker": "DDB-CHR-CORE-033"
+        }
+      ]
+    }
+  }
+}

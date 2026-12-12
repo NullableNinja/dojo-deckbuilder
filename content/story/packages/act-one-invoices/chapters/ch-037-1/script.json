@@ -1,0 +1,272 @@
+{
+  "scenes": {
+    "ch-037-1.open": {
+      "backdrop": "elevator-of-poor-decisions",
+      "legacyIds": [
+        "037-chapter-1:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-037",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-031",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entry. Wednesday. Nine p. m. A contract arrived for 'Three Squirrels in One Gi'. It offers three memberships.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "I counted the squirrels, then the memberships. The numbers agree. I still do not like it.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b3",
+          "kind": "action",
+          "text": "The contract offers each squirrel a membership of its own, if each is listed as a separately rentable limb: Upper (management), Middle"
+        },
+        {
+          "id": "b4",
+          "kind": "action",
+          "text": "(records), Lower (legs, transferable)."
+        },
+        {
+          "id": "b5",
+          "kind": "line",
+          "text": "Minutes: New contract: apparently we are three separately rentable organs.",
+          "speaker": "DDB-CHR-CORE-037"
+        },
+        {
+          "id": "b6",
+          "kind": "line",
+          "text": "Chairnut: Three memberships! Three titles! I could be President of the Arms!",
+          "speaker": "DDB-CHR-CORE-037"
+        },
+        {
+          "id": "b7",
+          "kind": "line",
+          "text": "Minutes: Clause two lets management lend the legs to someone else. Bottom: I am the legs.",
+          "speaker": "DDB-CHR-CORE-037"
+        },
+        {
+          "id": "b8",
+          "kind": "line",
+          "text": "Minutes: Our tree became a parking lot. This gi is our home now. Bottom: Motion to keep living in it. Chairnut: And a vote each!",
+          "speaker": "DDB-CHR-CORE-037"
+        },
+        {
+          "id": "b9",
+          "kind": "line",
+          "text": "Minutes: Seconded. Bottom: Finally.",
+          "speaker": "DDB-CHR-CORE-037"
+        },
+        {
+          "id": "b10",
+          "kind": "caption",
+          "text": "Thursday. Seven forty a. m. The front door, again.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b11",
+          "kind": "caption",
+          "text": "The new membership contract requires the door sentry to certify a headcount before it can be signed.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-037-1.mid": {
+      "backdrop": "elevator-of-poor-decisions",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-037",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-031",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "I counted you on Monday. Three heads, three tails, one gi. The register counted one gi. Now a contract wants it certified.",
+          "speaker": "DDB-CHR-CORE-031"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "How many people am I putting on the attendance sheet?",
+          "speaker": "DDB-CHR-CORE-031"
+        }
+      ]
+    },
+    "ch-037-1.pre-boss": {
+      "backdrop": "elevator-of-poor-decisions",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-037",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-031",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Chairnut: One team! Minutes: Three individuals. Chairnut: Motion to demonstrate in a bout!",
+          "speaker": "DDB-CHR-CORE-037"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Bottom: Without billing my legs separately, please.",
+          "speaker": "DDB-CHR-CORE-037"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "Agreed. Again. I'll count all three of you. But I count people. I don't count parts. Somebody tried that on me.",
+          "speaker": "DDB-CHR-CORE-031"
+        },
+        {
+          "id": "b4",
+          "kind": "caption",
+          "text": "Entered under the Demonstration Clause: a second headcount bout, this one for the contract. The sentry certifies what he sees.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-037-1.vs": {
+      "backdrop": "elevator-of-poor-decisions",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-037",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-031",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Bottom: If we win, are we three people? Minutes: If we lose, we are still three people. Chairnut: Then why are we fighting?",
+          "speaker": "DDB-CHR-CORE-037"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Minutes: For the record.",
+          "speaker": "DDB-CHR-CORE-037"
+        }
+      ]
+    },
+    "ch-037-1.won": {
+      "backdrop": "elevator-of-poor-decisions",
+      "legacyIds": [
+        "037-chapter-1:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-037",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-031",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Minutes: Three signatures accepted. Bottom: Finally.",
+          "speaker": "DDB-CHR-CORE-037"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Count certified. Three people. Not three line items.",
+          "speaker": "DDB-CHR-CORE-031"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "Minutes: Fine print, page four. Each limb is a 'registered party'. Every invoice in this building is billed to a registered party.",
+          "speaker": "DDB-CHR-CORE-037"
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "Chairnut: So three of us is three bills?",
+          "speaker": "DDB-CHR-CORE-037"
+        },
+        {
+          "id": "b5",
+          "kind": "caption",
+          "text": "Noted: the contract splits one member into three registered parties. Every invoice in the building cites 'the Agreement, cl.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b6",
+          "kind": "caption",
+          "text": "9' and bills a registered party. Three parties, three invoices.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b7",
+          "kind": "line",
+          "text": "I'm billed as one bag. They'd bill you as three. Nobody should be billed for being counted.",
+          "speaker": "DDB-CHR-CORE-031"
+        }
+      ]
+    },
+    "ch-037-1.lost": {
+      "backdrop": "elevator-of-poor-decisions",
+      "legacyIds": [
+        "037-chapter-1:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-037",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-031",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Bottom: He's right about the count. We need another argument.",
+          "speaker": "DDB-CHR-CORE-037"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "I will remain at this post while you work out the motion. Conveniently.",
+          "speaker": "DDB-CHR-CORE-031"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,14 @@
+/* A closed mode's page, for direct links only (app/play/mode-gate.tsx). Paper card, brass "Early" stamp, ember action.
+   Tokens only, so light and dark both hold; the stamp does not move under reduced motion. */
+@layer components {
+  .mode-gate { display: grid; place-items: start center; padding-block: clamp(20px, 5vw, 48px) 72px; }
+  .mode-gate-card { position: relative; display: grid; gap: 12px; width: min(640px, 100%); padding: clamp(18px, 5vw, 36px); border: 1px solid var(--pf-line-strong); border-top: 4px solid var(--pf-brass); border-radius: 6px; color: var(--pf-ink); background: var(--pf-surface-raised); box-shadow: var(--pf-shadow-paper); }
+  /* The eyebrow and the title leave room for the stamp in the corner. */
+  .mode-gate-card > .eyebrow { padding-right: 104px; color: var(--pf-brass-text); }
+  .mode-gate-card h1 { margin: 0; padding-right: 72px; font: 400 clamp(30px, 8vw, 52px)/1 var(--pf-display); text-transform: uppercase; overflow-wrap: anywhere; }
+  .mode-gate-pitch { margin: 0; font-size: clamp(16px, 4vw, 19px); line-height: 1.45; }
+  .mode-gate-where { margin: 0; color: var(--pf-ink-soft); }
+  .mode-gate-stamp { position: absolute; top: clamp(14px, 4vw, 28px); right: clamp(12px, 4vw, 26px); padding: 4px 10px; border: 3px double var(--pf-brass-text); border-radius: 4px; color: var(--pf-brass-text); font: 400 18px/1 var(--pf-display); letter-spacing: .08em; text-transform: uppercase; transform: rotate(8deg); }
+  .mode-gate-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .mode-gate-actions .button { min-height: 44px; }
+}

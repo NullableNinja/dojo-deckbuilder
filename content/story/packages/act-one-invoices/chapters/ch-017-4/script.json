@@ -1,0 +1,159 @@
+{
+  "scenes": {
+    "ch-017-4.open": {
+      "backdrop": "canteen-tray-return-conveyor",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-017",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-014",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "action",
+          "text": "Joe hangs every key he owns on the front-desk hook, one at a time. The Room 6 key goes last."
+        }
+      ]
+    },
+    "ch-017-4.mid": {
+      "backdrop": "canteen-tray-return-conveyor",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-017",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-014",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Keys are on the hook. The building is closed. If it catches fire, call somebody else.",
+          "speaker": "DDB-CHR-CORE-017"
+        }
+      ]
+    },
+    "ch-017-4.pre-boss": {
+      "backdrop": "canteen-tray-return-conveyor",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-017",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-014",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entry. Twelve ten a. m. Mr. Kwon made the coffee. Mr. Joe sat down before anyone could classify it as a work activity.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "Dolores is in the corner, off duty.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "Somebody else made this. Tastes like a day off.",
+          "speaker": "DDB-CHR-CORE-017"
+        },
+        {
+          "id": "b4",
+          "kind": "caption",
+          "text": "Thursday dinner went on without him. Mrs. Parry and Gramma sat at opposite ends. Nobody passed the mustard.",
+          "delivery": "night_book"
+        }
+      ]
+    },
+    "ch-017-4.vs": {
+      "backdrop": "canteen-tray-return-conveyor",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-017",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-014",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "He was asleep at the table by one. Nobody woke him. Pen courtesy of Mr. Joe: a pencil from his top pocket, sharpened with a key.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "Quiet night.",
+          "delivery": "night_book"
+        }
+      ]
+    },
+    "ch-017-4.won": {
+      "backdrop": "canteen-tray-return-conveyor",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-017",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-014",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Joe is on the morning bus when his phone buzzes. He turns it off, takes a sip of coffee, and watches the world continue without him.",
+          "delivery": "narrator_caption"
+        }
+      ]
+    },
+    "ch-017-4.lost": {
+      "backdrop": "canteen-tray-return-conveyor",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-017",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-014",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Draft: Entry. Not tonight. The file stays open on the desk.",
+          "delivery": "night_book"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,170 @@
+{
+  "id": "ch-hearing-3",
+  "title": "The Final Bout",
+  "source": "classic",
+  "livingDojoNode": null,
+  "canonId": "hearing-3",
+  "location": "municipal-budget-hearing-mat",
+  "titleCard": null,
+  "board": {
+    "topology": "two-loops",
+    "file": "board.json"
+  },
+  "objective": {
+    "kind": "collect",
+    "count": 3,
+    "label": "Draft: file three statements before closing",
+    "reward": [
+      {
+        "kind": "hp",
+        "amount": "full"
+      },
+      {
+        "kind": "deskItem.add",
+        "offer": 2
+      }
+    ]
+  },
+  "laps": {
+    "max": 3,
+    "gateOpens": {
+      "allOf": [
+        {
+          "storyStopsSeen": "all"
+        },
+        {
+          "lapsDone": 2
+        }
+      ]
+    },
+    "mutations": [
+      {
+        "onLap": 2,
+        "label": "Draft: closing time is called",
+        "effects": [
+          {
+            "kind": "board.plant",
+            "tileKind": "rest",
+            "ahead": [
+              2,
+              8
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "storyStops": [
+    {
+      "scene": "ch-hearing-3.open",
+      "opensOnLap": 1
+    },
+    {
+      "scene": "ch-hearing-3.mid",
+      "opensOnLap": 1
+    },
+    {
+      "scene": "ch-hearing-3.pre-boss",
+      "opensOnLap": 2
+    }
+  ],
+  "bouts": {
+    "fights": {
+      "count": 2,
+      "opponents": [
+        "DDB-CHR-CORE-014",
+        "DDB-CHR-CORE-008"
+      ],
+      "difficulty": "master"
+    },
+    "elite": {
+      "opponentId": "DDB-CHR-CORE-020",
+      "difficultySteps": 1
+    },
+    "boss": {
+      "opponentId": "DDB-BPR-CORE-005",
+      "bossProfileId": "DDB-BPR-CORE-005",
+      "stage": "mini-boss",
+      "encounter": {
+        "id": "story-finale-clipwell",
+        "title": "Director Clipwell and the Three Staplers of Doom",
+        "phases": [
+          {
+            "id": "enrollment",
+            "name": "Enrollment",
+            "intents": [
+              {
+                "id": "press",
+                "name": "Pressing",
+                "telegraph": "Winds up."
+              }
+            ]
+          },
+          {
+            "id": "late-fees",
+            "name": "Late Fees",
+            "at": {
+              "hpFractionAtMost": 0.6
+            },
+            "intents": [
+              {
+                "id": "press",
+                "name": "Pressing",
+                "telegraph": "Winds up."
+              }
+            ]
+          },
+          {
+            "id": "termination-notice",
+            "name": "Termination Notice",
+            "at": {
+              "hpFractionAtMost": 0.3
+            },
+            "intents": [
+              {
+                "id": "press",
+                "name": "Pressing",
+                "telegraph": "Winds up."
+              }
+            ]
+          }
+        ]
+      },
+      "difficulty": "certified",
+      "scene": "ch-hearing-3.vs",
+      "onWin": "ch-hearing-3.won",
+      "onLoss": "ch-hearing-3.lost"
+    },
+    "carbons": [
+      "DDB-CHR-CORE-014",
+      "DDB-CHR-CORE-008"
+    ]
+  },
+  "events": {
+    "act": "VI",
+    "mix": {
+      "chapter": 0,
+      "act": 0.5,
+      "global": 0.5
+    }
+  },
+  "rewards": {
+    "firstClear": [
+      {
+        "kind": "forgeMaterial",
+        "id": "gold-star",
+        "amount": 2,
+        "for": "protagonist"
+      }
+    ]
+  },
+  "consolation": {
+    "tornPage": {
+      "id": "torn-ch-hearing-3",
+      "title": "Draft: the Minutes, page 3",
+      "text": "Draft: a page of the Minutes. Somebody has underlined 'renewed' in pencil."
+    }
+  },
+  "worldChanges": [],
+  "retells": []
+}

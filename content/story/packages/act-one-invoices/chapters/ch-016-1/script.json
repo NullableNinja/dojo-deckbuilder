@@ -1,0 +1,242 @@
+{
+  "scenes": {
+    "ch-016-1.open": {
+      "backdrop": "bulk-records-pallet-bay",
+      "legacyIds": [
+        "016-chapter-1:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-016",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-021",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entry. The forty verdicts Librarian Lin proved were carbons came back down the stairs today, stamped FILE AS ISSUED.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "Every one is signed by Ink Fist. He read the top one and went very still.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b3",
+          "kind": "caption",
+          "text": "Forty tournament verdicts. Forty results. One signature, in permanent ink, on every page. Ink Fist signed none of them.",
+          "delivery": "narrator_caption"
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "My signature is on forty lies. I will add one truth that they cannot shred.",
+          "speaker": "DDB-CHR-CORE-016"
+        },
+        {
+          "id": "b5",
+          "kind": "line",
+          "text": "Once, I refused to sign a false verdict. The ink took my hands for it. I kept the hands. I thought I had kept the name.",
+          "speaker": "DDB-CHR-CORE-016"
+        },
+        {
+          "id": "b6",
+          "kind": "caption",
+          "text": "He would not touch the pile. He said anything his hands touch, they sign. I moved it for him. Noted.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b7",
+          "kind": "caption",
+          "text": "Ten a. m. The Archive. The forty copies are back, stamped FILE AS ISSUED.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b8",
+          "kind": "caption",
+          "text": "Librarian Lin lays Ink Fist's original verdict register beside them, open at the dates.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-016-1.mid": {
+      "backdrop": "bulk-records-pallet-bay",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-016",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-021",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "My lamp showed how these were made: carbons, pressed from behind. The office filed them anyway. The dates will show when.",
+          "speaker": "DDB-CHR-CORE-021"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Dates are harder to file away.",
+          "speaker": "DDB-CHR-CORE-021"
+        }
+      ]
+    },
+    "ch-016-1.pre-boss": {
+      "backdrop": "bulk-records-pallet-bay",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-016",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-021",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "The office says an authentic signature guarantees an authentic result. I have spent years proving otherwise.",
+          "speaker": "DDB-CHR-CORE-016"
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "He takes off his gloves. Where his knuckle rests, the desk acquires a small involuntary signature."
+        },
+        {
+          "id": "b3",
+          "kind": "action",
+          "text": "Lin slides a blotter under it without comment."
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "Let me demonstrate my actual mark under your observation. A live test is harder to counterfeit than a photocopy.",
+          "speaker": "DDB-CHR-CORE-016"
+        }
+      ]
+    },
+    "ch-016-1.vs": {
+      "backdrop": "bulk-records-pallet-bay",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-016",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-021",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Good. A real verdict enters the register on the day of its bout. We enter one today, then read their dates against yours.",
+          "speaker": "DDB-CHR-CORE-021"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Do not sign anything while you're being hit.",
+          "speaker": "DDB-CHR-CORE-021"
+        }
+      ]
+    },
+    "ch-016-1.won": {
+      "backdrop": "bulk-records-pallet-bay",
+      "legacyIds": [
+        "016-chapter-1:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-016",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-021",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "The date proves it. They copied the mark, not the decision.",
+          "speaker": "DDB-CHR-CORE-016"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "All forty copies carry the right mark and the same date: one night last year, when the hall was dark and no bouts were held.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b3",
+          "kind": "caption",
+          "text": "The register spreads the real verdicts across years.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "Right mark, wrong date. A copy remembers what you looked like. It does not remember when.",
+          "speaker": "DDB-CHR-CORE-021"
+        },
+        {
+          "id": "b5",
+          "kind": "line",
+          "text": "Then let the originals remain under glass. I am no longer putting my shame on every page that asks for a signature.",
+          "speaker": "DDB-CHR-CORE-016"
+        }
+      ]
+    },
+    "ch-016-1.lost": {
+      "backdrop": "bulk-records-pallet-bay",
+      "legacyIds": [
+        "016-chapter-1:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-016",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-021",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "I owe you the truth, not a better-looking signature.",
+          "speaker": "DDB-CHR-CORE-016"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "The dates haven't changed because you lost a round. Let's examine them again.",
+          "speaker": "DDB-CHR-CORE-021"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,195 @@
+{
+  "scenes": {
+    "ch-011-3.open": {
+      "backdrop": "assembly-chair-storage-room",
+      "legacyIds": [
+        "011-chapter-3:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-011",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-032",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Seven p. m. The parking lot, roped off. Seven retired mascots stand at ringside in their own heads.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "The company's contract lies folded outside the ring, open at the rematch clause.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-011-3.mid": {
+      "backdrop": "assembly-chair-storage-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-011",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-032",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "The rematch clause says I must defend the mask in public. Bueno. Public is here. And tonight it is the first match of our own league.",
+          "speaker": "DDB-CHR-CORE-011"
+        }
+      ]
+    },
+    "ch-011-3.pre-boss": {
+      "backdrop": "assembly-chair-storage-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-011",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-032",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "One last match to christen the league. No admission royalty, no company mascot, just you and me.",
+          "speaker": "DDB-CHR-CORE-011"
+        }
+      ]
+    },
+    "ch-011-3.vs": {
+      "backdrop": "assembly-chair-storage-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-011",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-032",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Then let our duel be the first entry in an independent record. Guard thy beak, brave rooster!",
+          "speaker": "DDB-CHR-CORE-032"
+        }
+      ]
+    },
+    "ch-011-3.won": {
+      "backdrop": "assembly-chair-storage-room",
+      "legacyIds": [
+        "011-chapter-3:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-011",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-032",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Witnessed! Signed! The rooster has a union card!",
+          "speaker": "DDB-CHR-CORE-011"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "The league's oath is filed with the Board: every performer owns their own face, their own name, and the choice of when either comes off.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b3",
+          "kind": "caption",
+          "text": "No meal deals.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b4",
+          "kind": "caption",
+          "text": "The Board's form asks for the champion's legal name. Pollo writes it, seals it in an envelope and hands it over.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b5",
+          "kind": "caption",
+          "text": "The Board accepts it sealed.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b6",
+          "kind": "line",
+          "text": "I dub thee champion of thy own face. No annual renewal.",
+          "speaker": "DDB-CHR-CORE-032"
+        },
+        {
+          "id": "b7",
+          "kind": "line",
+          "text": "Bawk! That was the sound of a contract becoming somebody else's problem.",
+          "speaker": "DDB-CHR-CORE-011"
+        },
+        {
+          "id": "b8",
+          "kind": "action",
+          "text": "The company's claim goes back to the company, stamped by the Board: declined."
+        }
+      ]
+    },
+    "ch-011-3.lost": {
+      "backdrop": "assembly-chair-storage-room",
+      "legacyIds": [
+        "011-chapter-3:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-011",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-032",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "I'll fight another day. But the mask doesn't go back.",
+          "speaker": "DDB-CHR-CORE-011"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Thy mask stays on, win or lose. Another pass of arms awaits.",
+          "speaker": "DDB-CHR-CORE-032"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,557 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "packs.schema.json",
+  "title": "Dojo Deckbuilder packs and progression",
+  "description": "Shape of content/packs.json: collection rules, unlockable Characters and Bosses, booster rules, earn rules, the Clearance Level track and the every-profile pack (the booster series are content/editions/second-printing/series.json). scripts/check/check-packs.mjs validates this shape and the cross-file rules a schema cannot express. Only a small keyword set is used (type, enum, const, required, properties, additionalProperties, items, minItems, uniqueItems, pattern, minimum, maximum, exclusiveMinimum, minLength, $ref) so the checker needs no dependency.",
+  "type": "object",
+  "required": ["schemaVersion", "status", "rulesVersion", "packsRevision", "description", "unlockEverything", "collection", "unlockables", "boosterRules", "earnRules", "levelTrack", "packs"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "schemaVersion": { "const": 2 },
+    "status": { "enum": ["proposal", "approved"] },
+    "rulesVersion": { "type": "string", "pattern": "^v\\d+\\.\\d+$" },
+    "packsRevision": { "type": "string", "minLength": 1 },
+    "description": { "type": "string", "minLength": 1 },
+    "unlockEverything": { "type": "boolean", "description": "true makes every collectible card, Character and Boss Profile available to everyone, with no packs and no unlocks. The single switch for forks." },
+    "collection": { "$ref": "#/$defs/collection" },
+    "unlockables": { "$ref": "#/$defs/unlockables" },
+    "secondPrinting": {
+      "type": "object",
+      "description": "The collection keys (engine/economy/collection.mjs): every collectible card is collected as keyPrefix + catalog ID. The booster series themselves are content/editions/second-printing/series.json, each with its own Clearance Level.",
+      "required": ["keyPrefix", "nameSuffix"],
+      "additionalProperties": false,
+      "properties": {
+        "summary": { "type": "string" },
+        "keyPrefix": { "type": "string", "minLength": 1 },
+        "nameSuffix": { "type": "string", "minLength": 1, "description": "The printing suffix older series names carried; a series name never ends with it (app/collection/collection-shelf.tsx strips it from a stored name)." },
+        "mirrorCompletionRewards": { "type": "array", "items": { "$ref": "#/$defs/reward" }, "description": "What finishing a series pays when it names no completionRewards of its own." }
+      }
+    },
+    "collectionScore": {
+      "type": "object",
+      "description": "The collection score (engine/economy/collection.mjs collectionScore): points per owned card, foil, completed series, gilded series and fighter cleared for duty. A personal record, never a leaderboard.",
+      "required": ["card", "foil", "seriesComplete", "seriesGilded", "fighter"],
+      "additionalProperties": false,
+      "properties": {
+        "card": { "$ref": "#/$defs/nonNegativeInteger" },
+        "foil": { "$ref": "#/$defs/nonNegativeInteger" },
+        "seriesComplete": { "$ref": "#/$defs/nonNegativeInteger" },
+        "seriesGilded": { "$ref": "#/$defs/nonNegativeInteger" },
+        "fighter": { "$ref": "#/$defs/nonNegativeInteger" }
+      }
+    },
+    "boosterRules": { "$ref": "#/$defs/boosterRules" },
+    "earnRules": { "$ref": "#/$defs/earnRules" },
+    "levelTrack": { "$ref": "#/$defs/levelTrack" },
+    "packs": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/pack" } }
+  },
+  "$defs": {
+    "fieldTestGrant": { "type": "object", "additionalProperties": false, "properties": { "merit": { "type": "integer", "minimum": 0 }, "booster-ticket": { "type": "integer", "minimum": 0 }, "ticket-stub": { "type": "integer", "minimum": 0 } } },
+    "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+    "deckName": { "type": "string", "minLength": 1 },
+    "catalogId": { "type": "string", "pattern": "^DDB-[A-Z]{3}-CORE-\\d{3}$" },
+    "collectionKey": { "type": "string", "pattern": "^SP:DDB-[A-Z]{3}-CORE-\\d{3}$", "description": "A collectible card's key: the printing's keyPrefix and its catalog ID." },
+    "nonNegativeInteger": { "type": "integer", "minimum": 0 },
+    "positiveInteger": { "type": "integer", "minimum": 1 },
+    "cardRef": {
+      "type": "object",
+      "required": ["catalogId", "name"],
+      "additionalProperties": false,
+      "properties": {
+        "catalogId": { "$ref": "#/$defs/catalogId" },
+        "name": { "type": "string", "minLength": 1, "description": "Must match the card's name; kept for readable diffs when rebalancing." }
+      }
+    },
+    "packCardRef": {
+      "type": "object",
+      "required": ["catalogId", "name"],
+      "additionalProperties": false,
+      "properties": {
+        "catalogId": { "$ref": "#/$defs/collectionKey" },
+        "name": { "type": "string", "minLength": 1, "description": "Must match the collectible card's name (content/editions/second-printing/collectible.json); kept for readable diffs when rebalancing." }
+      }
+    },
+    "grants": {
+      "description": "Currency id to amount.",
+      "type": "object",
+      "additionalProperties": { "type": "number", "minimum": 0 }
+    },
+    "collection": {
+      "type": "object",
+      "required": ["ownership", "collectibleDecks", "alwaysAvailableDecks", "unlockableDecks", "matchPools", "poolModel", "openDojo", "minimumStarterPool"],
+      "additionalProperties": false,
+      "properties": {
+        "ownership": { "enum": ["binary"], "description": "Owning a card means it may appear in your matches. There are no copies and no duplicates." },
+        "collectibleDecks": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/deckName" } },
+        "alwaysAvailableDecks": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/deckName" } },
+        "unlockableDecks": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/deckName" }, "description": "Decks whose cards are locked unless listed in unlockables.*.starting or unlocked by a reward." },
+        "matchPools": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["id", "decks"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "$ref": "#/$defs/id" },
+              "decks": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/deckName" } }
+            }
+          }
+        },
+        "poolModel": { "enum": ["union-of-seated-collections", "host-collection", "intersection-of-seated-collections"] },
+        "openDojo": {
+          "type": "object",
+          "required": ["available", "rewards", "summary"],
+          "additionalProperties": false,
+          "properties": {
+            "available": { "type": "boolean" },
+            "rewards": { "enum": ["none", "merit-only", "full"] },
+            "summary": { "type": "string" }
+          }
+        },
+        "minimumStarterPool": {
+          "description": "What the cards granted to every profile must contain, so a brand-new collection still plays a full game.",
+          "type": "object",
+          "required": ["subtypes", "attackZones", "defenseZones"],
+          "additionalProperties": false,
+          "properties": {
+            "subtypes": { "type": "object", "additionalProperties": { "$ref": "#/$defs/nonNegativeInteger" } },
+            "attackZones": { "type": "array", "uniqueItems": true, "items": { "enum": ["High", "Mid", "Low"] } },
+            "defenseZones": { "type": "array", "uniqueItems": true, "items": { "enum": ["High", "Mid", "Low"] } }
+          }
+        }
+      }
+    },
+    "unlockables": {
+      "type": "object",
+      "required": ["characters", "bosses"],
+      "additionalProperties": false,
+      "properties": {
+        "characters": {
+          "type": "object",
+          "required": ["deck", "computerOpponents", "starting"],
+          "additionalProperties": false,
+          "properties": {
+            "deck": { "$ref": "#/$defs/deckName" },
+            "computerOpponents": { "enum": ["any", "unlocked"], "description": "Which Characters computer opponents may field." },
+            "starting": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/cardRef" } }
+          }
+        },
+        "bosses": {
+          "type": "object",
+          "required": ["deck", "starting"],
+          "additionalProperties": false,
+          "properties": {
+            "deck": { "$ref": "#/$defs/deckName" },
+            "starting": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/cardRef" } }
+          }
+        }
+      }
+    },
+    "boosterRules": {
+      "type": "object",
+      "required": ["cardsPerPack", "contents", "lastPack", "completedBooster", "completedCollection", "randomness"],
+      "additionalProperties": false,
+      "properties": {
+        "cardsPerPack": { "$ref": "#/$defs/positiveInteger" },
+        "contents": { "enum": ["new-cards-only"], "description": "A pack only ever contains cards the player does not own yet, drawn at random from the chosen series." },
+        "lastPack": { "enum": ["remaining-cards"], "description": "When fewer than cardsPerPack new cards remain in a series, its last pack holds exactly those." },
+        "completedBooster": { "enum": ["cannot-be-chosen"] },
+        "completedCollection": {
+          "type": "object",
+          "required": ["ticketConvertsToMerit"],
+          "additionalProperties": false,
+          "properties": { "ticketConvertsToMerit": { "$ref": "#/$defs/nonNegativeInteger" } }
+        },
+        "randomness": { "enum": ["seeded-per-profile"] },
+        "reveal": {
+          "type": "object",
+          "description": "How an opened pack is revealed (engine/economy/collection.mjs revealPlan): cards land face down; cards a teaser matches glow before they are flipped, at most maxTeased of them, in the teasers' order.",
+          "required": ["teasers", "maxTeased", "flipMs"],
+          "additionalProperties": false,
+          "properties": {
+            "teasers": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["when", "glow", "stamp"],
+                "additionalProperties": false,
+                "properties": {
+                  "when": { "enum": ["foil", "completes-series", "first-of-subtype-in-collection"] },
+                  "glow": { "enum": ["prismatic", "brass"] },
+                  "stamp": { "type": "string", "minLength": 1 }
+                }
+              }
+            },
+            "maxTeased": { "$ref": "#/$defs/nonNegativeInteger" },
+            "flipMs": {
+              "type": "object",
+              "required": ["plain", "teased", "hold", "shimmer"],
+              "additionalProperties": false,
+              "properties": {
+                "plain": { "$ref": "#/$defs/nonNegativeInteger" },
+                "teased": { "$ref": "#/$defs/nonNegativeInteger" },
+                "hold": { "$ref": "#/$defs/nonNegativeInteger" },
+                "shimmer": { "$ref": "#/$defs/nonNegativeInteger" }
+              }
+            }
+          }
+        },
+        "foil": {
+          "type": "object",
+          "description": "Foil printings (owner, Dec 11): a booster card may arrive foil (a small chance), a card's Gold Seal stamp files its foil, and a Foil Sheet draws one foil from one pool: every collectible card of both printings not yet held in foil, never a repeat. Booster Tickets never buy foils.",
+          "required": ["chance", "draw"],
+          "additionalProperties": false,
+          "properties": {
+            "chance": { "type": "number", "minimum": 0, "maximum": 1, "description": "Chance that each card in a booster arrives foil, rolled from the pack's own seed." },
+            "draw": {
+              "type": "object",
+              "description": "Drawing a foil: which wallet currency pays (an earnRules currency), how many, and how strongly the draw leans toward cards the player owns or has played (a card's weight is base, plus owned if owned, plus played if played).",
+              "required": ["currency", "cost", "weights"],
+              "additionalProperties": false,
+              "properties": {
+                "currency": { "$ref": "#/$defs/id" },
+                "cost": { "$ref": "#/$defs/positiveInteger" },
+                "weights": {
+                  "type": "object",
+                  "required": ["base", "owned", "played"],
+                  "additionalProperties": false,
+                  "properties": { "base": { "type": "number", "exclusiveMinimum": 0 }, "owned": { "type": "number", "minimum": 0 }, "played": { "type": "number", "minimum": 0 } }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "earnRules": {
+      "type": "object",
+      "required": ["currencies", "matchResults", "bonuses", "difficultyMeritMultipliers", "modes", "tables", "eligibility"],
+      "additionalProperties": false,
+      "properties": {
+        "currencies": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["id", "name", "summary"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "$ref": "#/$defs/id" },
+              "name": { "type": "string", "minLength": 1 },
+              "summary": { "type": "string" },
+              "plural": { "type": "string", "minLength": 1, "description": "The name of more than one (\"Foil Sheets\"); without it, the name plus s." },
+              "exchangeRate": { "$ref": "#/$defs/positiveInteger" },
+              "exchangesFor": { "$ref": "#/$defs/id" }
+            }
+          }
+        },
+        "matchResults": {
+          "type": "object",
+          "required": ["win", "loss"],
+          "additionalProperties": false,
+          "properties": { "win": { "$ref": "#/$defs/grants" }, "loss": { "$ref": "#/$defs/grants" } }
+        },
+        "bonuses": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "when", "grants"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "$ref": "#/$defs/id" },
+              "when": { "enum": ["first-win-local-day", "every-third-consecutive-win", "each-in-match-belt-promotion", "win-against-master-difficulty"] },
+              "grants": { "$ref": "#/$defs/grants" }
+            }
+          }
+        },
+        "difficultyMeritMultipliers": { "type": "object", "additionalProperties": { "type": "number", "minimum": 0 } },
+        "modes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["mode", "summary"],
+            "additionalProperties": false,
+            "properties": {
+              "mode": { "$ref": "#/$defs/id" },
+              "summary": { "type": "string" },
+              "extraMeritPerOpponent": { "$ref": "#/$defs/nonNegativeInteger" },
+              "stageMeritMultipliers": { "type": "object", "additionalProperties": { "type": "number", "minimum": 0 } },
+              "extraMeritOnWin": { "type": "boolean", "description": "Pay extraMeritPerOpponent on a win as well as a loss." },
+              "effortMeritMultiplier": { "type": "number", "minimum": 1, "description": "Longer modes pay more: the result Merit times this, shown as its own payroll line. Never below 1, so no mode pays less than Quick Duel." }
+            }
+          }
+        },
+        "fieldTestRun": {
+          "type": "object",
+          "description": "The commendation a finished Field Test run files once (engine/economy/collection.mjs applyFieldTestRun).",
+          "required": ["summary", "meritPerFloorCleared", "pass", "firstPassWithFighter", "ticketsNeedFoughtShare"],
+          "additionalProperties": false,
+          "properties": {
+            "summary": { "type": "string" },
+            "meritPerFloorCleared": { "type": "integer", "minimum": 0 },
+            "ticketsNeedFoughtShare": { "type": "number", "minimum": 0, "maximum": 1 },
+            "pass": { "$ref": "#/$defs/fieldTestGrant" },
+            "firstPassWithFighter": { "$ref": "#/$defs/fieldTestGrant" }
+          }
+        },
+        "autoPlay": {
+          "type": "object",
+          "description": "Pay for a match its player partly handed to Auto (engine/economy/collection.mjs autoPlayShare, docs/auto-battle-plan.md §3.8).",
+          "required": ["summary", "allAutoMeritShare", "ticketsNeedSelfShare"],
+          "additionalProperties": false,
+          "properties": {
+            "summary": { "type": "string" },
+            "allAutoMeritShare": { "type": "number", "minimum": 0, "maximum": 1 },
+            "ticketsNeedSelfShare": { "type": "number", "minimum": 0, "maximum": 1 }
+          }
+        },
+        "timesheet": {
+          "type": "object",
+          "description": "The Timesheet (engine/economy/timesheet.mjs, docs/proposals/progression-plan.md section 3.4): one daily Merit allowance for everything played without the player, with carry-over.",
+          "required": ["summary", "dailyMerit", "carryDays", "sources"],
+          "additionalProperties": false,
+          "properties": {
+            "summary": { "type": "string" },
+            "dailyMerit": { "type": "integer", "minimum": 0 },
+            "carryDays": { "type": "integer", "minimum": 0 },
+            "sources": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "object",
+                "required": ["label"],
+                "additionalProperties": false,
+                "properties": {
+                  "label": { "type": "string", "minLength": 1 },
+                  "dayShare": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 }
+                }
+              }
+            },
+            "exempt": {
+              "type": "object",
+              "description": "Match event kinds never charged to the Timesheet (engine/economy/timesheet.mjs timesheetExempt): they pay in full however they were played, and the payroll says so with `label`.",
+              "required": ["summary", "label", "events"],
+              "additionalProperties": false,
+              "properties": {
+                "summary": { "type": "string" },
+                "label": { "type": "string", "minLength": 1 },
+                "events": { "type": "array", "items": { "type": "string", "pattern": "^[a-z][a-z-]*$" }, "uniqueItems": true }
+              }
+            }
+          }
+        },
+        "clearance": {
+          "type": "object",
+          "description": "What counts toward the Clearance Level (engine/economy/collection.mjs countLines, docs/progression.md): the share of each source's Merit that moves the level; the rest is paid as Merit only. hand, watched and every Timesheet source need a weight (checked by validateClearanceRules).",
+          "required": ["summary", "weights", "handOffFullCreditShare"],
+          "additionalProperties": false,
+          "properties": {
+            "summary": { "type": "string" },
+            "weights": { "type": "object", "required": ["hand", "watched"], "additionalProperties": { "type": "number", "minimum": 0, "maximum": 1 } },
+            "watchedBySpeed": { "type": "object", "description": "The watched weight by the speed Auto was watched at (1x, 2x, 4x); a speed between listed ones uses the slower listed one.", "additionalProperties": { "type": "number", "minimum": 0, "maximum": 1 } },
+            "handOffFullCreditShare": { "type": "number", "minimum": 0, "maximum": 1 }
+          }
+        },
+        "paidTimeOff": {
+          "type": "object",
+          "description": "Paid Time Off (engine/economy/paid-time-off.mjs, docs/proposals/progression-plan.md section 3.2): a bank built by whole hours away and spent only on hand-played Merit.",
+          "required": ["summary", "perHour", "bank", "bonus"],
+          "additionalProperties": false,
+          "properties": {
+            "summary": { "type": "string" },
+            "perHour": { "type": "integer", "minimum": 0 },
+            "bank": { "type": "integer", "minimum": 0 },
+            "bonus": { "type": "number", "minimum": 0, "maximum": 1 }
+          }
+        },
+        "jobBoard": {
+          "type": "object",
+          "description": "The Job Board's contract fees by tier, paid once per contract per day (engine/economy/collection.mjs applyJobBoard).",
+          "required": ["summary", "fees"],
+          "additionalProperties": false,
+          "properties": {
+            "summary": { "type": "string" },
+            "fees": { "type": "object", "additionalProperties": { "type": "object", "additionalProperties": false, "properties": { "merit": { "type": "integer", "minimum": 0 }, "booster-ticket": { "type": "integer", "minimum": 0 }, "ticket-stub": { "type": "integer", "minimum": 0 } } } },
+            "dispatchShare": { "type": "number", "minimum": 0, "maximum": 1 },
+            "punchCard": { "type": "object", "additionalProperties": false, "properties": { "label": { "type": "string" }, "merit": { "type": "integer", "minimum": 0 }, "booster-ticket": { "type": "integer", "minimum": 0 }, "ticket-stub": { "type": "integer", "minimum": 0 } } }
+          }
+        },
+        "orientation": {
+          "type": "object",
+          "description": "Orientation Day's one-time welcome bonus, paid once per career as receiptId when the guided match is finished (app/result/match-kind-filers.ts, through grantRewards).",
+          "required": ["summary", "receiptId", "welcomeMerit"],
+          "additionalProperties": false,
+          "properties": {
+            "summary": { "type": "string" },
+            "receiptId": { "type": "string" },
+            "welcomeMerit": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "weeklyBoss": {
+          "type": "object",
+          "description": "The Quarterly Review's weekly damage milestones (engine/economy/collection.mjs applyWeeklyBoss).",
+          "required": ["summary", "milestones"],
+          "additionalProperties": false,
+          "properties": {
+            "summary": { "type": "string" },
+            "milestones": { "type": "array", "minItems": 1, "items": { "type": "object", "required": ["damage"], "additionalProperties": false, "properties": { "damage": { "type": "integer", "minimum": 1 }, "merit": { "type": "integer", "minimum": 0 }, "booster-ticket": { "type": "integer", "minimum": 0 }, "ticket-stub": { "type": "integer", "minimum": 0 } } } }
+          }
+        },
+        "eventMeritMultipliers": { "type": "object", "description": "Special matches that pay more by event kind (the Field Test: HP carries between bouts). Never below 1.", "additionalProperties": { "type": "number", "minimum": 1 } },
+        "storyReplay": {
+          "type": "object", "description": "Replaying a finished story chapter: a chapter bout's Merit is paid at meritShares[the chapter's finishes so far], the last share beyond the list.",
+          "required": ["events", "meritShares"], "additionalProperties": false,
+          "properties": {
+            "summary": { "type": "string" },
+            "events": { "type": "array", "items": { "type": "string", "pattern": "^[a-z][a-z-]*$" }, "minItems": 1 },
+            "meritShares": { "type": "array", "items": { "type": "number", "minimum": 0, "maximum": 1 }, "minItems": 1 }
+          }
+        },
+        "tables": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "rewards"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "enum": ["vs-bots", "online-lockstep", "local-hot-seat", "auto-battle", "open-dojo"] },
+              "rewards": { "enum": ["none", "merit-only", "full"] },
+              "meritShare": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "The share of a match's Merit this table pays (auto-battled bouts pay part of it). Default 1." },
+              "bonuses": { "type": "boolean", "description": "False: this table pays only the match result: no effort bonus, no extra-opponent Merit, no bonuses, and its wins do not count toward the win streak. Default true." },
+              "timesheet": { "type": "string", "pattern": "^[a-z][a-z-]*$", "description": "A table played wholly without its player: all its Merit is charged to this Timesheet source (earnRules.timesheet.sources). Past the allowance, matches still count but pay no Merit." }
+            }
+          }
+        },
+        "eligibility": {
+          "type": "object",
+          "required": ["minimumCompletedRounds", "concessionBeforeMinimum", "oneRewardPerMatchId"],
+          "additionalProperties": false,
+          "properties": {
+            "minimumCompletedRounds": { "$ref": "#/$defs/nonNegativeInteger" },
+            "concessionBeforeMinimum": { "enum": ["no-reward", "loss-reward"] },
+            "oneRewardPerMatchId": { "type": "boolean" }
+          }
+        }
+      }
+    },
+    "reward": {
+      "type": "object",
+      "required": ["kind"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": { "enum": ["booster-ticket", "unlock-booster", "unlock-character", "unlock-boss", "cosmetic", "title", "unlock-edition", "forge-slot", "gold-star", "foil-sheet", "unlock-mode"] },
+        "mode": { "$ref": "#/$defs/id", "description": "unlock-mode: a mode in content/modes.json that this Clearance Level opens (Level 1: open from the start)." },
+        "comingSoon": { "const": true, "description": "unlock-character: a fighter whose card is still being written. Its ID is reserved; until the card exists the reward shows a silhouette and unlocks nothing." },
+        "slot": { "$ref": "#/$defs/positiveInteger", "description": "forge-slot: the Forge Five slot this Clearance Level opens (app/forge/forge-five.ts), in order, slot 1 with the Card Forge itself; a slot past content/card-forge.json market.maxCards adds nothing." },
+        "edition": { "enum": ["first-printing", "second-printing"], "description": "unlock-edition: the printing a Clearance Level clears for play (app/play/edition-policy.ts enforces it once the Second Printing is playable)." },
+        "count": { "$ref": "#/$defs/positiveInteger" },
+        "pack": { "$ref": "#/$defs/id" },
+        "catalogId": { "$ref": "#/$defs/catalogId" },
+        "name": { "type": "string", "minLength": 1 },
+        "id": { "type": "string", "pattern": "^[a-z-]+:[a-z0-9-]+$" }
+      }
+    },
+    "levelTrack": {
+      "type": "object",
+      "required": ["name", "currency", "summary", "diplomas", "levels", "afterFinalLevel"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "currency": { "$ref": "#/$defs/id" },
+        "curveRevision": { "$ref": "#/$defs/positiveInteger", "description": "Which revision of the Merit curve and reward table this is. A career saved under an earlier one moves to it once (previousRevisions)." },
+        "summary": { "type": "string" },
+        "diplomas": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["id", "name", "belt", "fromLevel"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "$ref": "#/$defs/id" },
+              "name": { "type": "string", "minLength": 1 },
+              "belt": { "$ref": "#/$defs/id" },
+              "fromLevel": { "$ref": "#/$defs/positiveInteger" }
+            }
+          }
+        },
+        "levels": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["level", "meritTotal", "rewards"],
+            "additionalProperties": false,
+            "properties": {
+              "level": { "$ref": "#/$defs/positiveInteger" },
+              "meritTotal": { "$ref": "#/$defs/nonNegativeInteger" },
+              "rewards": { "type": "array", "items": { "$ref": "#/$defs/reward" } },
+              "quarters": {
+                "type": "object",
+                "description": "Milestones on the way to the next level, paid once each at 25, 50 and 75 per cent of its Merit (docs/progression.md).",
+                "additionalProperties": false,
+                "properties": {
+                  "25": { "type": "array", "items": { "$ref": "#/$defs/reward" } },
+                  "50": { "type": "array", "items": { "$ref": "#/$defs/reward" } },
+                  "75": { "type": "array", "items": { "$ref": "#/$defs/reward" } }
+                }
+              }
+            }
+          }
+        },
+        "previousRevisions": {
+          "type": "array",
+          "description": "Earlier tracks, so a career saved under one moves to this track at the same level and share of the way to the next, keeping every fighter and Boss it had (engine/economy/collection.mjs migrateCurve).",
+          "items": {
+            "type": "object",
+            "required": ["revision", "meritTotals"],
+            "additionalProperties": false,
+            "properties": {
+              "revision": { "$ref": "#/$defs/positiveInteger" },
+              "note": { "type": "string" },
+              "meritTotals": { "type": "array", "items": { "$ref": "#/$defs/nonNegativeInteger" } },
+              "afterFinalMeritPerReward": { "$ref": "#/$defs/positiveInteger" },
+              "startingCharacters": { "type": "array", "items": { "$ref": "#/$defs/catalogId" } },
+              "characterLevels": { "type": "object", "additionalProperties": { "$ref": "#/$defs/positiveInteger" } },
+              "bossLevels": { "type": "object", "additionalProperties": { "$ref": "#/$defs/positiveInteger" } },
+              "backPay": { "type": "array", "description": "Reward kinds this track added: paid once for the levels a moved career already held.", "items": { "$ref": "#/$defs/id" } },
+              "foilOrderConversion": {
+                "type": "object",
+                "description": "Foil-order progress under the old rules (a card stamped to the cheap order price, in a completed series, not yet foil) becomes Foil Sheets: one per cardsPerSheet such cards, rounded up.",
+                "required": ["stampedFrom", "cardsPerSheet"],
+                "additionalProperties": false,
+                "properties": { "stampedFrom": { "type": "string" }, "cardsPerSheet": { "$ref": "#/$defs/positiveInteger" } }
+              }
+            }
+          }
+        },
+        "afterFinalLevel": {
+          "type": "object",
+          "required": ["meritPerReward", "rewards"],
+          "additionalProperties": false,
+          "properties": {
+            "meritPerReward": { "$ref": "#/$defs/positiveInteger" },
+            "rewards": { "type": "array", "items": { "$ref": "#/$defs/reward" } }
+          }
+        }
+      }
+    },
+    "pack": {
+      "type": "object",
+      "description": "A pack granted outright. Booster series live in content/editions/second-printing/series.json; the retired Starter Kits' lists are migration data (content/editions/second-printing/migration.json).",
+      "required": ["id", "kind", "grant", "name", "tagline", "description", "themeBuildPaths", "cards"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "kind": { "enum": ["starter"] },
+        "grant": { "enum": ["every-profile"], "description": "Granted to every profile from day one." },
+        "name": { "type": "string", "minLength": 1 },
+        "tagline": { "type": "string" },
+        "description": { "type": "string" },
+        "themeBuildPaths": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
+        "cards": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/packCardRef" } }
+      }
+    }
+  }
+}

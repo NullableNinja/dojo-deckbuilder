@@ -1,0 +1,200 @@
+{
+  "scenes": {
+    "ch-008-3.open": {
+      "backdrop": "pneumatic-records-transfer-room",
+      "legacyIds": [
+        "008-chapter-3:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-008",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-013",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Seven p. m. The Open Hearing. Mr. Kwon files a new inspection rubric with two columns: DANGER, and EVIDENCE OF LIFE.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "Glitterpunch volunteers to test it.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-008-3.mid": {
+      "backdrop": "pneumatic-records-transfer-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-008",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-013",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Same tray, darling. Last time was my rules. Tonight we test yours. A sparkle demonstration, not a second glitter apocalypse.",
+          "speaker": "DDB-CHR-CORE-013"
+        }
+      ]
+    },
+    "ch-008-3.pre-boss": {
+      "backdrop": "pneumatic-records-transfer-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-008",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-013",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "One marked square, one spar. If a single star gets into the ventilation system, we're stopping immediately.",
+          "speaker": "DDB-CHR-CORE-008"
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "Kwon tapes the square's edges. Three times, this time. Mr. Joe watches from the doorway, leaning on Dolores."
+        }
+      ]
+    },
+    "ch-008-3.vs": {
+      "backdrop": "pneumatic-records-transfer-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-008",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-013",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Deal! I'll dazzle you without giving your grandchildren a cleanup assignment.",
+          "speaker": "DDB-CHR-CORE-013"
+        }
+      ]
+    },
+    "ch-008-3.won": {
+      "backdrop": "pneumatic-records-transfer-room",
+      "legacyIds": [
+        "008-chapter-3:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-008",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-013",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Safe, occupied, imperfect. Approved. Do not tell Joe I said that.",
+          "speaker": "DDB-CHR-CORE-008"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "See? I can sparkle without becoming a geological layer.",
+          "speaker": "DDB-CHR-CORE-013"
+        },
+        {
+          "id": "b3",
+          "kind": "action",
+          "text": "Kwon leads the night desk across the hall to the spot by the old serving table, and points at the floor: a faded stain, yellow at one edge."
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "Potato salad, mustard and all. The Exhibition. Parry saved the gravy and the desserts without spilling a drop. The salad went over.",
+          "speaker": "DDB-CHR-CORE-008"
+        },
+        {
+          "id": "b5",
+          "kind": "line",
+          "text": "It landed here.",
+          "speaker": "DDB-CHR-CORE-008"
+        },
+        {
+          "id": "b6",
+          "kind": "line",
+          "text": "Then nobody left. Everyone stayed to clean, and Parry fed them. I did not scrub it. It is not dirt. It is evidence of life.",
+          "speaker": "DDB-CHR-CORE-008"
+        },
+        {
+          "id": "b7",
+          "kind": "caption",
+          "text": "Mr. Joe, from the door: if the Board ever closes this building, he will not go up to Room 6 alone. Mr. Kwon: 'You will not be.'",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b8",
+          "kind": "caption",
+          "text": "Minuted as an agreement. Gladly.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-008-3.lost": {
+      "backdrop": "pneumatic-records-transfer-room",
+      "legacyIds": [
+        "008-chapter-3:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-008",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-013",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "I can live with the stars. You are vacuuming them up with me.",
+          "speaker": "DDB-CHR-CORE-008"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Ooh, okay. I'll clean the test square and we can try again.",
+          "speaker": "DDB-CHR-CORE-013"
+        }
+      ]
+    }
+  }
+}

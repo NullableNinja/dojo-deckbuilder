@@ -1,0 +1,49 @@
+{
+  "id": "arc-024",
+  "title": "The Quietest Riot in History",
+  "protagonistId": "DDB-CHR-CORE-024",
+  "protagonistTags": [
+    "silent"
+  ],
+  "act": "III",
+  "cover": "covers/arc-024",
+  "tease": "Master Mimen has been told he must speak. He has declined, at length.",
+  "opensAfter": {
+    "allOf": [
+      {
+        "arcComplete": "arc-040"
+      },
+      {
+        "arcComplete": "arc-007"
+      },
+      {
+        "arcComplete": "arc-036"
+      },
+      {
+        "arcComplete": "arc-026"
+      }
+    ]
+  },
+  "introducedIn": null,
+  "chapters": [
+    "ch-024-1",
+    "ch-024-2",
+    "ch-024-3",
+    "ch-024-4"
+  ],
+  "next": [],
+  "keepsake": {
+    "offer": 3
+  },
+  "rewards": {
+    "onComplete": [
+      {
+        "kind": "forgeMaterial",
+        "id": "gold-star",
+        "amount": 4,
+        "for": "protagonist"
+      }
+    ]
+  },
+  "path": "side"
+}

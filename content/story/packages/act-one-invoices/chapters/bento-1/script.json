@@ -1,0 +1,244 @@
+{
+  "scenes": {
+    "bento-1.open": {
+      "backdrop": "canteen-tray-return-conveyor",
+      "legacyIds": [
+        "023-chapter-1:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-023",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-001",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entry. Six forty p. m. Mrs. Parry and Mr. Bento are filing a Demonstration Notice at my desk. A meal is not a purchase.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "They intend to prove it by hitting each other.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b3",
+          "kind": "action",
+          "text": "A payment terminal, installed at ten past six by a cheerful man in a visitor badge, sits at the serving hatch and beeps at every dumpling."
+        },
+        {
+          "id": "b4",
+          "kind": "action",
+          "text": "Bento puts a lid over it."
+        }
+      ]
+    },
+    "bento-1.mid": {
+      "backdrop": "canteen-tray-return-conveyor",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-023",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-001",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Rescue invoices for Steve, meal invoices for your queue. Same office, same paper.",
+          "speaker": "DDB-CHR-CORE-001"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "You and I spar, everyone eats, and we file together, sweetheart.",
+          "speaker": "DDB-CHR-CORE-001"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "Your terms, then, with one amendment: we call it a friendly chefs' bout, and the winner serves first. Everybody eats.",
+          "speaker": "DDB-CHR-CORE-023"
+        }
+      ]
+    },
+    "bento-1.pre-boss": {
+      "backdrop": "canteen-tray-return-conveyor",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-023",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-001",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Everybody eats, and both of us serve. That's the demonstration. Win or lose, my ladle goes in your pot.",
+          "speaker": "DDB-CHR-CORE-001"
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "Bento looks at his pot. He looks at her ladle. A long negotiation takes place without words."
+        }
+      ]
+    },
+    "bento-1.vs": {
+      "backdrop": "canteen-tray-return-conveyor",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-023",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-001",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Fine. You may serve. You may not stir. You may not season. You may look at the dumplings if your hands stay where I can see them.",
+          "speaker": "DDB-CHR-CORE-023"
+        }
+      ]
+    },
+    "bento-1.won": {
+      "backdrop": "canteen-tray-return-conveyor",
+      "legacyIds": [
+        "023-chapter-1:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-023",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-001",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "The auditor can have lunch. No receipt required.",
+          "speaker": "DDB-CHR-CORE-023"
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "Parry serves the second ladle. Bento watches every grain of it, and does not stop her."
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "Just reconciling! Is the complimentary biscuit a benefit in kind? The second biscuit may change the answer.",
+          "speaker": "NPC-TEMP-AUDITOR"
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "A meal is not a purchase of victory, whatever the clause says. Eat your biscuit. Both of them.",
+          "speaker": "DDB-CHR-CORE-023"
+        },
+        {
+          "id": "b5",
+          "kind": "caption",
+          "text": "Everyone ate, win or lose, as filed. I have logged the bout in this book. Nobody else is writing it down.",
+          "delivery": "night_book"
+        }
+      ]
+    },
+    "bento-1.lost": {
+      "backdrop": "canteen-tray-return-conveyor",
+      "legacyIds": [
+        "023-chapter-1:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-023",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-001",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Fine. Your casserole wins. The kitchen stays open either way.",
+          "speaker": "DDB-CHR-CORE-023"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Eat first. We can fight again after your blood sugar stops being a legal argument.",
+          "speaker": "DDB-CHR-CORE-001"
+        }
+      ]
+    },
+    "bento-1.crossed": {
+      "backdrop": "canteen-tray-return-conveyor",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-023",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-001",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Crossed Paths. The same afternoon, the same canteen, the other side of the counter.",
+          "delivery": "narrator_caption"
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "The terminal beeps. Master Bento Blitz looks up from a tray of dumplings."
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "A customer is paying with a casserole dish. I will need a receipt for a dumpling.",
+          "speaker": "DDB-CHR-CORE-023"
+        },
+        {
+          "id": "b4",
+          "kind": "caption",
+          "text": "Entry. Mrs. Parry's afternoon, filed. Master Bento's begins at the same minute.",
+          "delivery": "night_book"
+        }
+      ],
+      "stamp": "Crossed Paths"
+    }
+  }
+}

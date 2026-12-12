@@ -1,0 +1,39 @@
+/* Who goes first this round, and why (app/mat/mat-parts.tsx GoesFirstNote). A paper slip with an ink-blue rule on your
+   side and a quieter ink rule on theirs. Colours are semantic tokens (app/ui/globals.css), so light and dark are both
+   designed by the token sets; it never animates, so reduced motion needs nothing extra. */
+.goes-first {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+  margin: 0;
+  padding: 4px 8px 5px;
+  color: var(--pf-ink);
+  background: var(--pf-surface-raised);
+  border: 1.5px solid var(--pf-line-strong);
+  border-left: 4px solid var(--pf-ink-soft);
+  border-radius: var(--pf-radius-small);
+  box-shadow: var(--pf-shadow-paper);
+  text-align: left;
+}
+.goes-first.is-you { border-left-color: var(--pf-blue); }
+.goes-first > span {
+  color: var(--pf-muted);
+  font: 800 12px/1.2 var(--pf-mono);
+  letter-spacing: .02em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+.goes-first > b {
+  font: 800 12px/1.2 var(--pf-sans);
+  text-wrap: balance;
+}
+
+/* Both lines wrap rather than truncate: the reason is the point. */
+
+/* Phone: the arena rail's right-hand slot (the incoming strike takes it while one is declared). */
+.phone-mat .pm-arena-rail > .goes-first--phone { grid-column: 2; grid-row: 1; justify-self: end; max-width: 100%; pointer-events: none; }
+/* While the opponent thinks, its indicator sits under the note, so the reason stays on screen during their turn. */
+.phone-mat .pm-arena-rail:has(> .goes-first--phone) > .pm-thinking { grid-row: 2; }
+
+/* Desk: a line under the scene plaque and the round seal. */
+.combat-stage-heading > .goes-first--desk { grid-column: 1 / -1; justify-self: start; max-width: 100%; }

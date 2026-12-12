@@ -1,0 +1,240 @@
+{
+  "scenes": {
+    "ch-038-1.open": {
+      "backdrop": "employee-recreation-cabinet-room",
+      "legacyIds": [
+        "038-chapter-1:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-038",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-022",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entry. A toll booth appeared on the side door overnight. Nobody delivered it. Nobody signed for it.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "It has a card reader and a sign: PREMIUM ROUTE.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "Somebody just put a toll booth in my favorite training route.",
+          "speaker": "DDB-CHR-CORE-038"
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "Three ways into this building, six to the snack table. The side door is the one beginners use when the front is jammed. Now it costs extra.",
+          "speaker": "DDB-CHR-CORE-038"
+        },
+        {
+          "id": "b5",
+          "kind": "line",
+          "text": "Not on my map.",
+          "speaker": "DDB-CHR-CORE-038"
+        },
+        {
+          "id": "b6",
+          "kind": "caption",
+          "text": "Taped to the booth, an envelope addressed to Tia: one exclusive key, 'complimentary, for valued members'. It opens the side door.",
+          "delivery": "narrator_caption"
+        },
+        {
+          "id": "b7",
+          "kind": "caption",
+          "text": "Only for her.",
+          "delivery": "narrator_caption"
+        },
+        {
+          "id": "b8",
+          "kind": "line",
+          "text": "A free key to a route nobody else can take. That's... honestly very tempting. Which is how I know it's a trap.",
+          "speaker": "DDB-CHR-CORE-038"
+        },
+        {
+          "id": "b9",
+          "kind": "caption",
+          "text": "Ten a.m. The side entrance. Margo Two-Forms lays two admission forms on the mat. Each charges for a different side of the same doorway.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-038-1.mid": {
+      "backdrop": "employee-recreation-cabinet-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-038",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-022",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Form A charges for my left foot. Form B charges for my right. Apparently the only free entrance is a cartwheel.",
+          "speaker": "DDB-CHR-CORE-022"
+        }
+      ]
+    },
+    "ch-038-1.pre-boss": {
+      "backdrop": "employee-recreation-cabinet-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-038",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-022",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Let's test the ordinary entrance in a bout using both your forms. Nobody pays twice for a single route.",
+          "speaker": "DDB-CHR-CORE-038"
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "Tia hangs her three geometric tags on the booth's sign, one per guard."
+        },
+        {
+          "id": "b3",
+          "kind": "action",
+          "text": "Margo reads the posted premium clause aloud twice: once as written, once with her own annotations."
+        }
+      ]
+    },
+    "ch-038-1.vs": {
+      "backdrop": "employee-recreation-cabinet-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-038",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-022",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Deal. Afterward we find where this clause came from and remove it before somebody invoices my socks.",
+          "speaker": "DDB-CHR-CORE-022"
+        }
+      ]
+    },
+    "ch-038-1.won": {
+      "backdrop": "employee-recreation-cabinet-room",
+      "legacyIds": [
+        "038-chapter-1:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-038",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-022",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Two forms, one public entrance.",
+          "speaker": "DDB-CHR-CORE-038"
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "Margo holds the posted clause beside the Dojo's old enrollment rules. The wording matches word for word, down to a typo."
+        },
+        {
+          "id": "b3",
+          "kind": "action",
+          "text": "Only the heading has changed."
+        },
+        {
+          "id": "b4",
+          "kind": "caption",
+          "text": "The premium clause is a copied enrollment rule. The old Dojo charged membership by uniform, so on paper the uniform was the member.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b5",
+          "kind": "caption",
+          "text": "The copy charges by doorway.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b6",
+          "kind": "line",
+          "text": "Both forms now lead to one public route. Officially. And unofficially, my shoes can remain mismatched.",
+          "speaker": "DDB-CHR-CORE-022"
+        },
+        {
+          "id": "b7",
+          "kind": "line",
+          "text": "One route, no fee. The form can stop trying to make a door into a financial product.",
+          "speaker": "DDB-CHR-CORE-038"
+        }
+      ]
+    },
+    "ch-038-1.lost": {
+      "backdrop": "employee-recreation-cabinet-room",
+      "legacyIds": [
+        "038-chapter-1:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-038",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-022",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Good. Now we know what to change.",
+          "speaker": "DDB-CHR-CORE-038"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Noted on both forms. The other route is still open; try it without buying a new one.",
+          "speaker": "DDB-CHR-CORE-022"
+        }
+      ]
+    }
+  }
+}

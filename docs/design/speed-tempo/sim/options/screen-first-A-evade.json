@@ -1,0 +1,29 @@
+{
+ "printing": "first",
+ "rule": "A-evade",
+ "label": "Faster defender +1 Guard on every Defense",
+ "reprice": false,
+ "tiers": {
+  "SPD4vs3": {
+   "n": 307,
+   "winRate": 0.5863192182410424,
+   "se": 0.02810803915294756
+  },
+  "SPD2vs3": {
+   "n": 112,
+   "winRate": 0.5089285714285714,
+   "se": 0.04723802575145413
+  }
+ },
+ "paired": {
+  "spd": {
+   "n": 200,
+   "base": 0.495,
+   "variant": 0.735,
+   "change": 0.24,
+   "margin95": 0.08130109804125378,
+   "flippedToWin": 64,
+   "flippedToLoss": 16
+  }
+ }
+}

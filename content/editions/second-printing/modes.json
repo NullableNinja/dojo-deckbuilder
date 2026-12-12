@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "edition": "second-printing",
+  "source": "2c6ef086bd666f8c4b270345d350c7fbcbdd5f05542adf6013210249f6a6fafd",
+  "waitsFor": {
+    "quick-duel": [],
+    "dojo-drama": [],
+    "tag-team": [],
+    "standard-clash": []
+  }
+}

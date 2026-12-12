@@ -1,0 +1,195 @@
+{
+  "scenes": {
+    "ch-032-3.open": {
+      "backdrop": "certification-franchise-office",
+      "legacyIds": [
+        "032-chapter-3:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-032",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-011",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Four p. m. The Open Hearing. Sir Kixalot reads an oath into the record. It is two lines long.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "He has removed eleven lines of proclamation, under protest.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-032-3.mid": {
+      "backdrop": "certification-franchise-office",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-032",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-011",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "I swear to defend whoever needs defending, for no fee, for as long as I am able. There is no renewal clause. I checked twice.",
+          "speaker": "DDB-CHR-CORE-032"
+        }
+      ]
+    },
+    "ch-032-3.pre-boss": {
+      "backdrop": "certification-franchise-office",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-032",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-011",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "A short oath! From you! Amigo, are you feeling well?",
+          "speaker": "DDB-CHR-CORE-011"
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "Kixalot removes the second cushion from the mat himself."
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "Witness it in a joust, Sir Rojo. No crown shall own the victor, and no fee shall follow the oath. Only my boot, at speed.",
+          "speaker": "DDB-CHR-CORE-032"
+        }
+      ]
+    },
+    "ch-032-3.vs": {
+      "backdrop": "certification-franchise-office",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-032",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-011",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Deal. The winner picks the entrance music, but nobody is licensing my cluck.",
+          "speaker": "DDB-CHR-CORE-011"
+        }
+      ]
+    },
+    "ch-032-3.won": {
+      "backdrop": "certification-franchise-office",
+      "legacyIds": [
+        "032-chapter-3:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-032",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-011",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Arise, independent champion. The crown shall charge thee nothing.",
+          "speaker": "DDB-CHR-CORE-032"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Witnessed! A promise, given free. Bawk. That is the sound of a fee with nowhere to go.",
+          "speaker": "DDB-CHR-CORE-011"
+        },
+        {
+          "id": "b3",
+          "kind": "caption",
+          "text": "The invoice charges a cost for each person defended. The oath is service given freely. Voluntary service is not a cost.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b4",
+          "kind": "caption",
+          "text": "The Board cannot find a heading for the oath.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b5",
+          "kind": "caption",
+          "text": "The acting recording secretary files it in the annex to the Board's ruling, under 'voluntary service is not a cost'.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b6",
+          "kind": "line",
+          "text": "I would appoint thee Royal Minister of Poultry, but the title implies an ownership interest. Let us simply be friends.",
+          "speaker": "DDB-CHR-CORE-032"
+        }
+      ]
+    },
+    "ch-032-3.lost": {
+      "backdrop": "certification-franchise-office",
+      "legacyIds": [
+        "032-chapter-3:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-032",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-011",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Thou hast the final bow. The oath is ours regardless.",
+          "speaker": "DDB-CHR-CORE-032"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "The oath stands, amigo, win or lose. Another bout, just for fun.",
+          "speaker": "DDB-CHR-CORE-011"
+        }
+      ]
+    }
+  }
+}

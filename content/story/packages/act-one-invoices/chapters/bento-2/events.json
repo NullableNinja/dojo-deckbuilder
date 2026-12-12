@@ -1,0 +1,857 @@
+[
+  {
+    "id": "bento-2-e01-hob-dial",
+    "title": "The Hob Dial",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "bento-2"
+    ],
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "Draft: DIAL GOES TO 9. DO NOT GO TO 9. (Broski went to 9.)"
+      }
+    ],
+    "options": [
+      {
+        "label": "Turn it down",
+        "effects": [
+          {
+            "kind": "focus",
+            "amount": 1
+          },
+          {
+            "kind": "xp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Leave it at 9",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": -2
+          },
+          {
+            "kind": "xp",
+            "amount": 5
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "bento-2-e02-cool-box",
+    "title": "The Cool Box",
+    "rarity": "common",
+    "kind": "board",
+    "tags": [
+      "bento-2"
+    ],
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "Draft: Memo: the cool box is for food. It is not a chair. It is not a ring."
+      }
+    ],
+    "options": [
+      {
+        "label": "Use it as a shortcut",
+        "effects": [
+          {
+            "kind": "move",
+            "steps": 2
+          },
+          {
+            "kind": "xp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Fill it with ice",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "bento-2-e03-singed-apron",
+    "title": "A Singed Apron",
+    "rarity": "uncommon",
+    "kind": "bout",
+    "tags": [
+      "bento-2"
+    ],
+    "delivery": "overheard",
+    "text": [
+      {
+        "delivery": "overheard",
+        "text": "Draft: Overheard by the sink: 'It was like that when I got it.' It was not."
+      }
+    ],
+    "options": [
+      {
+        "label": "Wear it anyway",
+        "effects": [
+          {
+            "kind": "bout.next",
+            "seat": "you",
+            "focus": 1
+          },
+          {
+            "kind": "xp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Bin it",
+        "effects": [
+          {
+            "kind": "card.remove"
+          },
+          {
+            "kind": "xp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "bento-2-e04-tasting-spoon",
+    "title": "The Tasting Spoon",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "bento-2"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "Draft: Bento holds out a spoon. 'Tell me if it is too hot. Honestly.'"
+      }
+    ],
+    "options": [
+      {
+        "label": "Taste it",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": -1
+          },
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Blow on it first",
+        "effects": [
+          {
+            "kind": "focus",
+            "amount": 1
+          },
+          {
+            "kind": "xp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "bento-2-e05-heat-log",
+    "title": "The Heat Log",
+    "rarity": "uncommon",
+    "kind": "board",
+    "tags": [
+      "bento-2"
+    ],
+    "delivery": "minutes",
+    "text": [
+      {
+        "delivery": "minutes",
+        "text": "Draft: Minutes: the heat log was signed eleven times by one hand."
+      }
+    ],
+    "options": [
+      {
+        "label": "Check the log",
+        "effects": [
+          {
+            "kind": "board.reveal",
+            "ahead": 6
+          },
+          {
+            "kind": "objective.progress",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Sign it a twelfth time",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 3
+          },
+          {
+            "kind": "curse.add",
+            "curse": "rude"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "bento-2-e06-sponsor-envelope",
+    "title": "The Sponsor Envelope",
+    "rarity": "rare",
+    "kind": "bout",
+    "tags": [
+      "bento-2"
+    ],
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "Draft: DELIVERY: 1 envelope, sponsor. SIGNED: a scorch mark."
+      }
+    ],
+    "options": [
+      {
+        "label": "Open it",
+        "effects": [
+          {
+            "kind": "card.add",
+            "pool": "market",
+            "offer": 3
+          },
+          {
+            "kind": "bout.next",
+            "seat": "opponent",
+            "hp": 2
+          }
+        ]
+      },
+      {
+        "label": "Hand it back unopened",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 6
+          },
+          {
+            "kind": "focus",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "bento-2-e07-extinguisher",
+    "title": "The Extinguisher Drill",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "bento-2"
+    ],
+    "delivery": "bulletin",
+    "text": [
+      {
+        "delivery": "bulletin",
+        "text": "Draft: Bulletin: extinguisher drill at noon. Bring your own extinguisher."
+      }
+    ],
+    "options": [
+      {
+        "label": "Run the drill",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          },
+          {
+            "kind": "token.add",
+            "token": "nudge"
+          }
+        ]
+      },
+      {
+        "label": "Keep cooking",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 3
+          },
+          {
+            "kind": "hp",
+            "amount": -2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "bento-2-e08-steam-hat",
+    "title": "A Steam Hat",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "bento-2"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "Draft: Entry. A chef's hat, left on the steamer to dry. It is now a steam hat."
+      }
+    ],
+    "options": [
+      {
+        "label": "Wear it",
+        "effects": [
+          {
+            "kind": "focus",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Wring it out",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 2
+          },
+          {
+            "kind": "receipts",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "bento-2-e09-practice-bout",
+    "title": "A Practice Bout",
+    "rarity": "uncommon",
+    "kind": "bout",
+    "tags": [
+      "bento-2"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "Draft: Broski cracks his knuckles. 'Just a little heat. A practice round.'"
+      }
+    ],
+    "options": [
+      {
+        "label": "Spar him now",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "fight"
+          },
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Promise him later",
+        "effects": [
+          {
+            "kind": "iou",
+            "label": "A rematch, owed",
+            "dueAt": "nextBout",
+            "effects": [
+              {
+                "kind": "bout.next",
+                "seat": "you",
+                "focus": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "bento-2-e10-cold-rice",
+    "title": "Cold Rice",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "bento-2"
+    ],
+    "delivery": "narrator_caption",
+    "text": [
+      {
+        "delivery": "narrator_caption",
+        "text": "Draft: The rice cooker has been unplugged since breakfast."
+      }
+    ],
+    "options": [
+      {
+        "label": "Fry it",
+        "effects": [
+          {
+            "kind": "card.copy"
+          }
+        ]
+      },
+      {
+        "label": "Start again",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 2
+          },
+          {
+            "kind": "xp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "bento-2-e11-burn-cream",
+    "title": "Burn Cream",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "bento-2"
+    ],
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "Draft: BURN CREAM: TOP SHELF. (Who keeps burn cream on the top shelf.)"
+      }
+    ],
+    "options": [
+      {
+        "label": "Climb for it",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 4
+          },
+          {
+            "kind": "xp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Use ice instead",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 2
+          },
+          {
+            "kind": "focus",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "bento-2-e12-hot-take",
+    "title": "A Hot Take",
+    "rarity": "uncommon",
+    "kind": "curse",
+    "tags": [
+      "bento-2"
+    ],
+    "delivery": "overheard",
+    "text": [
+      {
+        "delivery": "overheard",
+        "text": "Draft: Overheard: 'Spicy is a flavour, not a fighting style.' Broski disagrees, loudly."
+      }
+    ],
+    "options": [
+      {
+        "label": "Agree with Broski",
+        "effects": [
+          {
+            "kind": "bout.next",
+            "seat": "you",
+            "focus": 1
+          },
+          {
+            "kind": "curse.add",
+            "curse": "itchy"
+          }
+        ]
+      },
+      {
+        "label": "Agree with the room",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          },
+          {
+            "kind": "curse.clear"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "bento-2-e13-second-hob",
+    "title": "The Second Hob",
+    "rarity": "common",
+    "kind": "board",
+    "tags": [
+      "bento-2"
+    ],
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "Draft: Memo: the second hob is now available for bookings. Bookings are full."
+      }
+    ],
+    "replayOnly": true,
+    "options": [
+      {
+        "label": "Squeeze in",
+        "effects": [
+          {
+            "kind": "board.plant",
+            "tileKind": "training",
+            "ahead": [
+              2,
+              6
+            ]
+          },
+          {
+            "kind": "xp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Wait your turn",
+        "effects": [
+          {
+            "kind": "focus",
+            "amount": 1
+          },
+          {
+            "kind": "xp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "bento-2-e14-oven-mitt",
+    "title": "The Lost Oven Mitt",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "bento-2"
+    ],
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "Draft: LOST PROPERTY: 1 oven mitt, left. Finder may keep the right one."
+      }
+    ],
+    "replayOnly": true,
+    "options": [
+      {
+        "label": "Take the pair",
+        "effects": [
+          {
+            "kind": "deskItem.add"
+          }
+        ]
+      },
+      {
+        "label": "Leave it for its owner",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "bento-2-e15-hearing-plate",
+    "title": "A Plate for the Hearing",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "bento-2"
+    ],
+    "delivery": "minutes",
+    "text": [
+      {
+        "delivery": "minutes",
+        "text": "Draft: Minutes: a hot meal is to be served to the panel at exactly the right temperature."
+      }
+    ],
+    "replayOnly": true,
+    "options": [
+      {
+        "label": "Serve it hot",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 4
+          },
+          {
+            "kind": "hp",
+            "amount": -2
+          }
+        ]
+      },
+      {
+        "label": "Serve it warm",
+        "effects": [
+          {
+            "kind": "objective.progress",
+            "amount": 1
+          },
+          {
+            "kind": "xp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "bento-2-e16-thermometer",
+    "title": "The Thermometer",
+    "rarity": "common",
+    "kind": "board",
+    "tags": [
+      "bento-2"
+    ],
+    "delivery": "bulletin",
+    "text": [
+      {
+        "delivery": "bulletin",
+        "text": "Draft: Bulletin: the kitchen thermometer reads 'yes'."
+      }
+    ],
+    "replayOnly": true,
+    "options": [
+      {
+        "label": "Replace it",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": -2
+          },
+          {
+            "kind": "board.reveal",
+            "ahead": 6
+          }
+        ]
+      },
+      {
+        "label": "Trust it",
+        "effects": [
+          {
+            "kind": "move",
+            "steps": 1
+          },
+          {
+            "kind": "xp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "bento-2-e17-candle-light",
+    "title": "Lights Out",
+    "rarity": "rare",
+    "kind": "choice",
+    "tags": [
+      "bento-2"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "Draft: Entry. The fuse went. Mr. Broski lit the kitchen himself. Nobody asked how."
+      }
+    ],
+    "replayOnly": true,
+    "options": [
+      {
+        "label": "Cook by the glow",
+        "effects": [
+          {
+            "kind": "card.add",
+            "pool": "market",
+            "offer": 3
+          },
+          {
+            "kind": "xp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Find the fuse box",
+        "effects": [
+          {
+            "kind": "token.add",
+            "token": "reroll"
+          },
+          {
+            "kind": "xp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "bento-2-e18-final-check",
+    "title": "The Final Temperature Check",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "bento-2"
+    ],
+    "delivery": "narrator_caption",
+    "text": [
+      {
+        "delivery": "narrator_caption",
+        "text": "Draft: Two minutes to service. One last check."
+      }
+    ],
+    "replayOnly": true,
+    "options": [
+      {
+        "label": "Check twice",
+        "effects": [
+          {
+            "kind": "focus",
+            "amount": 1
+          },
+          {
+            "kind": "objective.progress",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Plate up now",
+        "effects": [
+          {
+            "kind": "move",
+            "steps": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  }
+]

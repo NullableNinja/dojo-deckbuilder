@@ -1,0 +1,138 @@
+{
+  "schemaVersion": 6,
+  "supportingCast": [
+    {
+      "id": "NPC-FRONT-OFFICE",
+      "name": "The Front Office",
+      "role": "Unseen administrative apparatus; not a new boss or playable character.",
+      "personality": "A cheerful institutional voice that will apologize for the inconvenience but not the policy causing it.",
+      "recurringGag": "A signed response arrives with no named signer.",
+      "sample": "Your appeal has been received. Receiving it was the last available service.",
+      "caseIds": [
+        "case-carbon-copy",
+        "case-equipment-tag",
+        "case-membership-miscalc"
+      ],
+      "limits": "Do not assign a single secret mastermind or contradict existing canonical boss characters. The institution may be mocked, not treated as a new combat faction.",
+      "playable": false,
+      "status": "proposed_supporting_lore",
+      "newArtworkRequired": false
+    },
+    {
+      "id": "NPC-INSURANCE-ADJUSTER",
+      "name": "The Insurance Adjuster",
+      "role": "Off-screen recurring assessor of stage, kitchen and building damage.",
+      "personality": "Has started regarding intact drywall as an implausible claim.",
+      "recurringGag": "Every new form includes an exclusion for something a fighter did last week.",
+      "sample": "We cover acts of nature. Your ponytail is under separate review.",
+      "caseIds": [
+        "case-last-dance",
+        "case-controlled-burn",
+        "case-orange-dish"
+      ],
+      "limits": "Keep the person unnamed and off-screen unless explicitly approved; not a combat opponent.",
+      "playable": false,
+      "status": "proposed_supporting_lore",
+      "newArtworkRequired": false
+    },
+    {
+      "id": "NPC-NIGHT-RECEPTIONIST",
+      "name": "The Night Receptionist",
+      "role": "Witness to the unglamorous hours, custodian of the key hook and appointment slips.",
+      "personality": "Profoundly unbothered by ghosts; deeply annoyed by missing pens.",
+      "recurringGag": "Records impossible events in a completely normal shift diary.",
+      "sample": "One ghost, three squirrels, no missing keys. Quiet night.",
+      "caseIds": [
+        "case-night-shift",
+        "case-unattached-original",
+        "case-membership-miscalc"
+      ],
+      "limits": "No confirmation of Boo-Fu's past identity or the fourth-count rumor.",
+      "playable": false,
+      "status": "proposed_supporting_lore",
+      "newArtworkRequired": false
+    },
+    {
+      "id": "NPC-LAB-ADMIN",
+      "name": "The Lab Administrator",
+      "role": "Unseen former lab contact responsible for C-07's recall notices.",
+      "personality": "Speaks in smooth technical euphemisms until a test subject asks a direct question.",
+      "recurringGag": "The form calls leaving the test a negative result; C-07 annotates it as a successful choice.",
+      "sample": "Your voluntary participation was not included in our definition of voluntary.",
+      "caseIds": [
+        "case-equipment-tag",
+        "case-controlled-burn"
+      ],
+      "limits": "Institutional satire; no additional manufactured fighter or forced participation mechanic.",
+      "playable": false,
+      "status": "proposed_supporting_lore",
+      "newArtworkRequired": false
+    },
+    {
+      "id": "NPC-TEMP-AUDITOR",
+      "name": "The Temporary Auditor",
+      "role": "Recurring unnamed observer of disputed invoices and fees.",
+      "personality": "A stranger to common sense but an expert in the taxable value of lunch.",
+      "recurringGag": "The auditor carries a payment terminal into situations where nobody has agreed to buy anything.",
+      "sample": "Is the complimentary biscuit a benefit in kind? The second biscuit may change the answer.",
+      "caseIds": [
+        "case-orange-dish",
+        "case-belt-auction",
+        "case-membership-miscalc"
+      ],
+      "limits": "Do not elevate the auditor to a boss; keep mentions of real tax rules fictional and comic.",
+      "playable": false,
+      "status": "proposed_supporting_lore",
+      "newArtworkRequired": false
+    },
+    {
+      "id": "NPC-UNKNOWN-REVIEWER",
+      "name": "The Anonymous Reviewer",
+      "role": "Recurring unattributed marginal reviews of performances and classes.",
+      "personality": "Harshly precise and accidentally complimentary when it matters.",
+      "recurringGag": "One-star reviews have unusually helpful corrections.",
+      "sample": "One star. The stage was on the ground as advertised. The Baron was not.",
+      "caseIds": [
+        "case-last-dance",
+        "case-belt-auction"
+      ],
+      "limits": "Do not identify the reviewer as an existing fighter or promise a reveal.",
+      "playable": false,
+      "status": "proposed_supporting_lore",
+      "newArtworkRequired": false
+    },
+    {
+      "id": "NPC-OLD-PROMOTER",
+      "name": "The Former Promoter",
+      "role": "Unseen representative of the exploitative show contracts and mask sponsorships.",
+      "personality": "Treats applause as a revenue stream and loyalty as a product bundle.",
+      "recurringGag": "Attempts to sell naming rights to things already named.",
+      "sample": "The independent champion package includes a compulsory sponsor.",
+      "caseIds": [
+        "case-last-dance",
+        "case-belt-auction"
+      ],
+      "limits": "Not a new playable opponent; leave actual identity and affiliations unspecified.",
+      "playable": false,
+      "status": "proposed_supporting_lore",
+      "newArtworkRequired": false
+    },
+    {
+      "id": "NPC-THE-INTERN",
+      "name": "The Intern",
+      "role": "Off-screen witness whose job is to replace the copier toner and deliver forms.",
+      "personality": "An ordinary person attempting to survive the workday, not a supernatural chosen one.",
+      "recurringGag": "Knows how to fix one genuinely simple issue while senior officials debate metaphysics.",
+      "sample": "Have any of you tried checking the paper tray? No? Okay.",
+      "caseIds": [
+        "case-carbon-copy",
+        "case-unattached-original",
+        "case-night-shift"
+      ],
+      "limits": "Do not pin the original copier incident on the intern or make them a replacement for Steve.",
+      "playable": false,
+      "status": "proposed_supporting_lore",
+      "newArtworkRequired": false
+    }
+  ]
+}

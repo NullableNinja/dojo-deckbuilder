@@ -1,0 +1,153 @@
+{
+  "scenes": {
+    "ch-005-4.open": {
+      "backdrop": "no-parking-loading-dock",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-005",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-006",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Seven p. m. First sitting of the Open Hearing.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "The demonstration bouts logged since the invoices began are entered into the Minutes from the Night Book.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b3",
+          "kind": "caption",
+          "text": "The recording secretary's chair is empty.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-005-4.mid": {
+      "backdrop": "no-parking-loading-dock",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-005",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-006",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "The Recruit will serve these proceedings as field clerk. Carry the docket. The petitioner may sit.",
+          "speaker": "STORY-BOARD"
+        }
+      ]
+    },
+    "ch-005-4.pre-boss": {
+      "backdrop": "no-parking-loading-dock",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-005",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-006",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "action",
+          "text": "Karen replaces the fee schedule on the wall with a complaint box that actually opens. She immediately complains about its hinge."
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "New rule: no fee for reporting danger. Also, I'm taking the big office chair.",
+          "speaker": "DDB-CHR-CORE-005"
+        }
+      ]
+    },
+    "ch-005-4.vs": {
+      "backdrop": "no-parking-loading-dock",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-005",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-006",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "The secretary's booking slip is still in the hall ledger. Tuesday, seven p.m. No date. I have looked at it four times. Quiet night.",
+          "delivery": "night_book"
+        }
+      ]
+    },
+    "ch-005-4.won": {
+      "backdrop": "no-parking-loading-dock",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-005",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-006",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "A satisfaction survey asks whether her complaint was resolved. She circles YES, then writes a complaint about the size of the YES box.",
+          "delivery": "narrator_caption"
+        }
+      ]
+    },
+    "ch-005-4.lost": {
+      "backdrop": "no-parking-loading-dock",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-005",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-006",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Draft: Entry. Not tonight. The file stays open on the desk.",
+          "delivery": "night_book"
+        }
+      ]
+    }
+  }
+}

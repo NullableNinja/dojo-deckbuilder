@@ -1,0 +1,193 @@
+{
+  "scenes": {
+    "ch-019-3.open": {
+      "backdrop": "compliance-recording-studio",
+      "legacyIds": [
+        "019-chapter-3:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-019",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-007",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Seven p. m. The Open Hearing. Mr. Knuckleton and C-07 contest the 'licensed brute' contract.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "Under the Board's stop-signal standard, the demonstration ends on request.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-019-3.mid": {
+      "backdrop": "compliance-recording-studio",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-019",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-007",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Test proposal: you stop a strike when I ask, no matter how good the strike would have been.",
+          "speaker": "DDB-CHR-CORE-007"
+        }
+      ]
+    },
+    "ch-019-3.pre-boss": {
+      "backdrop": "compliance-recording-studio",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-019",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-007",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Agreed. My fists. Your stop word. Begin.",
+          "speaker": "DDB-CHR-CORE-019"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Trial authorized. No sponsor, no stunt. We are testing the ability to stop, not the ability to break me.",
+          "speaker": "DDB-CHR-CORE-007"
+        }
+      ]
+    },
+    "ch-019-3.vs": {
+      "backdrop": "compliance-recording-studio",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-019",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-007",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "action",
+          "text": "C-07 sets a stop marker at the center of the mat. Knuckleton tapes his fists. Neither looks at the promoter's empty chair."
+        }
+      ]
+    },
+    "ch-019-3.won": {
+      "backdrop": "compliance-recording-studio",
+      "legacyIds": [
+        "019-chapter-3:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-019",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-007",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "action",
+          "text": "C-07 says stop. Knuckleton's fist halts a hand's width short, and stays there."
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Before the Board records the result: does Mr. Knuckleton wish to say anything about the contract?",
+          "speaker": "STORY-BOARD"
+        },
+        {
+          "id": "b3",
+          "kind": "action",
+          "text": "A long pause. The hall waits. In the gallery, Gramma Uppercut stops knitting."
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "Strong does not mean property.",
+          "speaker": "DDB-CHR-CORE-019"
+        },
+        {
+          "id": "b5",
+          "kind": "caption",
+          "text": "Entered in the annex to the Board's stop-signal standard, in the speaker's words: 'Strong does not mean property.' Mr.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b6",
+          "kind": "caption",
+          "text": "Knuckleton's longest sentence on record.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b7",
+          "kind": "line",
+          "text": "Consent result positive. The promoter's hypothesis is not supported.",
+          "speaker": "DDB-CHR-CORE-007"
+        }
+      ]
+    },
+    "ch-019-3.lost": {
+      "backdrop": "compliance-recording-studio",
+      "legacyIds": [
+        "019-chapter-3:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-019",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-007",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Stop. We both go home.",
+          "speaker": "DDB-CHR-CORE-019"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Stop acknowledged. That is the result I needed, even if the score is different.",
+          "speaker": "DDB-CHR-CORE-007"
+        }
+      ]
+    }
+  }
+}

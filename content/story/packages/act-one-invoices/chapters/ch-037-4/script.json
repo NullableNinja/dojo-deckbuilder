@@ -1,0 +1,154 @@
+{
+  "scenes": {
+    "ch-037-4.open": {
+      "backdrop": "elevator-of-poor-decisions",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-037",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-007",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entry. Nine p. m. The squirrels adopted a new constitution on a fresh napkin. Article One: any squirrel may veto a dangerous move.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "Article Four is legible. Ketchup has been moved to the far end of the table, by unanimous vote.",
+          "delivery": "night_book"
+        }
+      ]
+    },
+    "ch-037-4.mid": {
+      "backdrop": "elevator-of-poor-decisions",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-037",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-007",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Three chairs are occupied by three individual squirrels. The shared gi hangs on a hook, having no vote of its own.",
+          "delivery": "narrator_caption"
+        }
+      ]
+    },
+    "ch-037-4.pre-boss": {
+      "backdrop": "elevator-of-poor-decisions",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-037",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-007",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Bottom: I have a chair. I am sitting in it. Nobody is sitting on me. Chairnut: Point of order. Bottom: Vetoed. Minutes: Recorded.",
+          "speaker": "DDB-CHR-CORE-037"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Beautifully.",
+          "speaker": "DDB-CHR-CORE-037"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "Minutes: For the record: one uniform does not mean one owner. Chairnut: Hear, hear!",
+          "speaker": "DDB-CHR-CORE-037"
+        }
+      ]
+    },
+    "ch-037-4.vs": {
+      "backdrop": "elevator-of-poor-decisions",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-037",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-007",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "ALL: One gi, three votes, nobody for sale.",
+          "speaker": "DDB-CHR-CORE-037"
+        }
+      ]
+    },
+    "ch-037-4.won": {
+      "backdrop": "elevator-of-poor-decisions",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-037",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-007",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Chairnut calls for a group photograph. Minutes sets the timer. Bottom requests that the camera finally be lowered.",
+          "delivery": "narrator_caption"
+        }
+      ]
+    },
+    "ch-037-4.lost": {
+      "backdrop": "elevator-of-poor-decisions",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-037",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-007",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Draft: Entry. Not tonight. The file stays open on the desk.",
+          "delivery": "night_book"
+        }
+      ]
+    }
+  }
+}

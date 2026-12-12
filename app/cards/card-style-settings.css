@@ -1,0 +1,28 @@
+.card-style-heading { margin: 22px 0 4px; font-family: var(--pf-display); font-size: 19px; font-weight: 400; }
+.card-style-note { max-width: 72ch; margin: 0 0 12px; color: var(--pf-ink-soft); font-size: 14px; line-height: 1.5; }
+.card-style-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(248px, 1fr)); gap: 18px; }
+.card-style-grid.is-faces { grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); }
+.card-style-option { display: grid; gap: 12px; align-content: start; min-height: 44px; padding: 14px 14px 16px; color: var(--pf-ink); background: var(--pf-surface); border: 2px solid var(--pf-line); border-radius: var(--pf-radius); cursor: pointer; font: inherit; text-align: left; }
+.card-style-option.is-on { border-color: var(--pf-blue); box-shadow: 0 0 0 3px color-mix(in srgb, var(--pf-blue) 22%, transparent); }
+.card-style-option.is-locked { cursor: not-allowed; border-style: dashed; }
+.card-style-option.is-locked .card-style-previews { opacity: .78; }
+.card-style-option:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 3px; }
+/* The same card at hand size and at full size, so a face is judged where it is used. */
+.card-style-previews { display: grid; grid-template-columns: 100px 220px; align-items: end; justify-content: start; gap: 12px; padding-top: 14px; }
+/* Prints change only the full-size card, so each print preview is shown at reading size (210 px and up). */
+.card-style-full { display: block; width: 220px; max-width: 100%; }
+.card-style-hand .pf-face, .card-style-full .pf-face { width: 100%; }
+.card-style-copy { display: grid; gap: 4px; }
+.card-style-copy b { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-family: var(--pf-display); font-size: 17px; font-weight: 400; }
+.card-style-copy em { padding: 1px 8px; color: var(--pf-on-blue); background: var(--pf-blue); border-radius: 999px; font-family: var(--pf-sans); font-size: 11px; font-style: normal; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.card-style-copy em.is-lock { color: var(--pf-ink); background: var(--pf-surface-dim); border: 1px dashed var(--pf-line-strong); }
+.card-style-copy small { color: var(--pf-muted); font-size: 13px; line-height: 1.45; }
+@media (max-width: 720px) {
+  .card-style-grid, .card-style-grid.is-faces { grid-template-columns: 1fr; gap: 12px; }
+  .card-style-option { padding: 10px; }
+  .card-style-grid:not(.is-faces) .card-style-option { grid-template-columns: 220px minmax(0, 1fr); align-items: center; }
+  .card-style-previews { grid-template-columns: 92px minmax(0, 220px); }
+}
+@media (max-width: 380px) {
+  .card-style-grid:not(.is-faces) .card-style-option { grid-template-columns: 1fr; }
+}

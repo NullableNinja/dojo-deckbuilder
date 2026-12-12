@@ -1,0 +1,253 @@
+{
+  "scenes": {
+    "ch-013-1.open": {
+      "backdrop": "basement-lost-property-office",
+      "legacyIds": [
+        "013-chapter-1:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-013",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-010",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entry. Wednesday. A sponsor's sample case was delivered for Glitterpunch. I signed for it.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "By the time she arrived the lid was open, and so was everything else.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b3",
+          "kind": "caption",
+          "text": "Each sample jar refills itself whenever the lid opens. Label: SPARKLE. Single use. Licensed. The sparkle is no longer a product.",
+          "delivery": "narrator_caption"
+        },
+        {
+          "id": "b4",
+          "kind": "caption",
+          "text": "It is a species.",
+          "delivery": "narrator_caption"
+        },
+        {
+          "id": "b5",
+          "kind": "line",
+          "text": "They want to sell my sparkle in single-use packets. Let's make the boardroom uninhabitable.",
+          "speaker": "DDB-CHR-CORE-013"
+        },
+        {
+          "id": "b6",
+          "kind": "line",
+          "text": "Spectacle belongs to the people who make it and the people who sweep it up. And the crew who swept up after a show that never happened?",
+          "speaker": "DDB-CHR-CORE-013"
+        },
+        {
+          "id": "b7",
+          "kind": "line",
+          "text": "Still unpaid. I asked nicely. Then less nicely.",
+          "speaker": "DDB-CHR-CORE-013"
+        },
+        {
+          "id": "b8",
+          "kind": "caption",
+          "text": "There is glitter in the front desk drawer now. And on my stamp. Noted.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b9",
+          "kind": "caption",
+          "text": "Ten a. m. The craft closet.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b10",
+          "kind": "caption",
+          "text": "Doodle Bopper finds the sponsor's rejected sketches, and a sample jar that has refilled itself four times since breakfast.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b11",
+          "kind": "line",
+          "text": "Look! They drew you as a SACHET. Little tear-here line right across your forehead. Zzzip! Rude, but very clean linework.",
+          "speaker": "DDB-CHR-CORE-010"
+        }
+      ]
+    },
+    "ch-013-1.mid": {
+      "backdrop": "basement-lost-property-office",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-013",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-010",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "They want my sparkle without the person it comes with. Fine. We make our own show. No sponsor, no packets, no logo on my face.",
+          "speaker": "DDB-CHR-CORE-013"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Shows cost money! I have three crayons and an extremely good attitude.",
+          "speaker": "DDB-CHR-CORE-010"
+        }
+      ]
+    },
+    "ch-013-1.pre-boss": {
+      "backdrop": "basement-lost-property-office",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-013",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-010",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "action",
+          "text": "Glitterpunch clears the craft table with one sweep of a star glove. Kwon will find some of it in March."
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Friendly art bout first. Winner picks the centerpiece; we BOTH get credit and nobody sells their own face.",
+          "speaker": "DDB-CHR-CORE-013"
+        }
+      ]
+    },
+    "ch-013-1.vs": {
+      "backdrop": "basement-lost-property-office",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-013",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-010",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entered as an art bout. The finished pieces are to be sold to fund an independent show.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-013-1.won": {
+      "backdrop": "basement-lost-property-office",
+      "legacyIds": [
+        "013-chapter-1:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-013",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-010",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Our art, our rules, our extremely unfortunate floor.",
+          "speaker": "DDB-CHR-CORE-013"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Zzzing! The exhibition fund is officially a very ugly masterpiece. Ka-ching! In crayon.",
+          "speaker": "DDB-CHR-CORE-010"
+        },
+        {
+          "id": "b3",
+          "kind": "action",
+          "text": "Under the sketches is the sponsor's rights certificate: sparkle rights, purchased from 'Sunnyfold Rights & Licensing'."
+        },
+        {
+          "id": "b4",
+          "kind": "action",
+          "text": "It goes on the Corkboard."
+        },
+        {
+          "id": "b5",
+          "kind": "caption",
+          "text": "Recorder's note. The letterhead's typeface matches the Salvage Opportunities Bureau's, on C-07's salvage order. The name is different.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b6",
+          "kind": "caption",
+          "text": "Noted.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b7",
+          "kind": "line",
+          "text": "Somebody sold my sparkle without asking me. I'd love to meet them. I'll bring a gift. It won't come off.",
+          "speaker": "DDB-CHR-CORE-013"
+        }
+      ]
+    },
+    "ch-013-1.lost": {
+      "backdrop": "basement-lost-property-office",
+      "legacyIds": [
+        "013-chapter-1:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-013",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-010",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Okay, yours was hilarious. We're still not selling the rights.",
+          "speaker": "DDB-CHR-CORE-013"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "We'll make another poster. Nobody has to sell their face for paint money.",
+          "speaker": "DDB-CHR-CORE-010"
+        }
+      ]
+    }
+  }
+}

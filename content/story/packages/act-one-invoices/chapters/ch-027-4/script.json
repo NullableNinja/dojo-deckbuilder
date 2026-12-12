@@ -1,0 +1,159 @@
+{
+  "scenes": {
+    "ch-027-4.open": {
+      "backdrop": "renovation-procurement-bay",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-027",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-003",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entry. Late. Paper Crane studied its own wing under the lamp. Upstairs, the Dojo's application has its nine hundred and ninety-ninth slip.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "It has not come back down yet. Nine hundred and ninety-eight in my log. I am counting.",
+          "delivery": "night_book"
+        }
+      ]
+    },
+    "ch-027-4.mid": {
+      "backdrop": "renovation-procurement-bay",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-027",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-003",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "action",
+          "text": "Then, carefully, Crane adds a tiny fold to the tip of one wing. Nobody ordered it. It is not quite straight."
+        }
+      ]
+    },
+    "ch-027-4.pre-boss": {
+      "backdrop": "renovation-procurement-bay",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-027",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-003",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "It is half a millimetre out. I have decided to keep it.",
+          "speaker": "DDB-CHR-CORE-027"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "The wish survives. The new crease is mine.",
+          "speaker": "DDB-CHR-CORE-027"
+        },
+        {
+          "id": "b3",
+          "kind": "caption",
+          "text": "At Thursday Dinner it re-folded Mrs. Parry's napkins and kept well away from the mustard. Noted.",
+          "delivery": "night_book"
+        }
+      ]
+    },
+    "ch-027-4.vs": {
+      "backdrop": "renovation-procurement-bay",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-027",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-003",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Pencil courtesy of Mr. Clip, who clipped it to my notebook so it would not wander. I asked him to unclip it. He did, eventually.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "He says it felt good. Quiet night.",
+          "delivery": "night_book"
+        }
+      ]
+    },
+    "ch-027-4.won": {
+      "backdrop": "renovation-procurement-bay",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-027",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-003",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "A loose sheet lands nearby. Crane leaves it untouched and waits for its owner to decide what it will become.",
+          "delivery": "narrator_caption"
+        }
+      ]
+    },
+    "ch-027-4.lost": {
+      "backdrop": "renovation-procurement-bay",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-027",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-003",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Draft: Entry. Not tonight. The file stays open on the desk.",
+          "delivery": "night_book"
+        }
+      ]
+    }
+  }
+}

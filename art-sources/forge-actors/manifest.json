@@ -1,0 +1,1914 @@
+{
+  "schemaVersion": 1,
+  "name": "Paper-Fu Card Forge actor pose packs",
+  "date": "2026-12-04",
+  "canvas": {
+    "width": 1536,
+    "height": 1152,
+    "background": "transparent",
+    "colorMode": "RGBA"
+  },
+  "actorCount": 4,
+  "spriteCount": 72,
+  "pathBase": "repository root",
+  "scope": "Static illustration key poses, not a frame-by-frame animation. Props remain separate. Dummy remains an inanimate target without limbs.",
+  "readiness": "Art asset delivery. Forge runtime/schema wiring belongs to the game project.",
+  "actors": [
+    {
+      "id": "ILL-ALICE",
+      "slug": "alice",
+      "name": "Alice",
+      "kind": "human",
+      "identity": "Lean adult woman, warm medium-brown skin, dark curled high puff, ivory gi with slate-teal sleeves and trousers, plain rust-red sash, charcoal training shoes.",
+      "canvas": {
+        "width": 1536,
+        "height": 1152
+      },
+      "poses": [
+        {
+          "id": "ready",
+          "name": "Ready stance",
+          "png": "app/assets/forge/actors/alice/ready.png",
+          "webp": "app/assets/forge/actors/alice/ready.webp",
+          "width": 1536,
+          "height": 1152,
+          "visibleAlphaBounds": [
+            416,
+            8,
+            1114,
+            1146
+          ],
+          "visibleAlphaThreshold": 16,
+          "bottomCenterAnchor": {
+            "x": 0.498047,
+            "y": 0.994792
+          },
+          "master": "redesign/card-forge-actors/masters/alice--ready-v1.png",
+          "provenance": "redesign/card-forge-actors/masters/alice--ready-v1.json",
+          "sha256": {
+            "png": "6a00246299cf90d49810da0fb3a88c3cf126452ac9e549c182cfa228135e69b3",
+            "webp": "b2ff840dbf5b264b50d0b04f610f60d4dc9d493c8fd8829c4eb2b707bfb1eecd"
+          }
+        },
+        {
+          "id": "punch-high",
+          "name": "High straight punch",
+          "png": "app/assets/forge/actors/alice/punch-high.png",
+          "webp": "app/assets/forge/actors/alice/punch-high.webp",
+          "width": 1536,
+          "height": 1152,
+          "visibleAlphaBounds": [
+            344,
+            48,
+            1156,
+            1109
+          ],
+          "visibleAlphaThreshold": 16,
+          "bottomCenterAnchor": {
+            "x": 0.488281,
+            "y": 0.962674
+          },
+          "master": "redesign/card-forge-actors/masters/alice--punch-high-v1.png",
+          "provenance": "redesign/card-forge-actors/masters/alice--punch-high-v1.json",
+          "sha256": {
+            "png": "dfaad0c008c38fbc9a0b86a7862e7bfd94ffe98a3eb6dbfa3a5914a62b70aad6",
+            "webp": "edf94adfb18db4083827cbba96550b6393ca8bc0835cfe0a8c651132e02a6a43"
+          }
+        },
+        {
+          "id": "punch-mid",
+          "name": "Body punch",
+          "png": "app/assets/forge/actors/alice/punch-mid.png",
+          "webp": "app/assets/forge/actors/alice/punch-mid.webp",
+          "width": 1536,
+          "height": 1152,
+          "visibleAlphaBounds": [
+            222,
+            40,
+            1199,
+            1105
+          ],
+          "visibleAlphaThreshold": 16,
+          "bottomCenterAnchor": {
+            "x": 0.462565,
+            "y": 0.959201
+          },
+          "master": "redesign/card-forge-actors/masters/alice--punch-mid-v2.png",
+          "provenance": "redesign/card-forge-actors/masters/alice--punch-mid-v2.json",
+          "sha256": {
+            "png": "53ee6a59d32d081d53a99d9faa1e17fe7d3a627f2e86aaec226a6d5518276bf1",
+            "webp": "3824c10758beaa638194e783c6c80f527e342ffe48c84d52a512b6e0ec0dc1ad"
+          }
+        },
+        {
+          "id": "uppercut",
+          "name": "Uppercut",
+          "png": "app/assets/forge/actors/alice/uppercut.png",
+          "webp": "app/assets/forge/actors/alice/uppercut.webp",
+          "width": 1536,
+          "height": 1152,
+          "visibleAlphaBounds": [
+            300,
+            44,
+            1058,
+            1104
+          ],
+          "visibleAlphaThreshold": 16,
+          "bottomCenterAnchor": {
+            "x": 0.442057,
+            "y": 0.958333
+          },
+          "master": "redesign/card-forge-actors/masters/alice--uppercut-v1.png",
+          "provenance": "redesign/card-forge-actors/masters/alice--uppercut-v1.json",
+          "sha256": {
+            "png": "a4a84085a5013b2c58e390b2d7665cc13b90bf6001205dfd8838061f9336e7fa",
+            "webp": "0d95b1a2ddc500d1fbcf0c09992e4ad9648aabecf51ce0c37509e0de6fe8e108"
+          }
+        },
+        {
+          "id": "kick-front",
+          "name": "Front kick",
+          "png": "app/assets/forge/actors/alice/kick-front.png",
+          "webp": "app/assets/forge/actors/alice/kick-front.webp",
+          "width": 1536,
+          "height": 1152,
+          "visibleAlphaBounds": [
+            360,
+            47,
+            1223,
+            1106
+          ],
+          "visibleAlphaThreshold": 16,
+          "bottomCenterAnchor": {
+            "x": 0.515299,
+            "y": 0.960069
+          },
+          "master": "redesign/card-forge-actors/masters/alice--kick-front-v1.png",
+          "provenance": "redesign/card-forge-actors/masters/alice--kick-front-v1.json",
+          "sha256": {
+            "png": "bb7a65bf3597af2565918e7808efd7516be68ea894a473208be63f8e242e0bde",
+            "webp": "a2e6d0e6fd3d71799d32854c31f3ff083d157715d49fdd9055be6af5ed0874a2"
+          }
+        },
+        {
+          "id": "kick-side",
+          "name": "High side kick",
+          "png": "app/assets/forge/actors/alice/kick-side.png",
+          "webp": "app/assets/forge/actors/alice/kick-side.webp",
+          "width": 1536,
+          "height": 1152,
+          "visibleAlphaBounds": [
+            286,
+            45,
+            1306,
+            1110
+          ],
+          "visibleAlphaThreshold": 16,
+          "bottomCenterAnchor": {
+            "x": 0.518229,
+            "y": 0.963542
+          },
+          "master": "redesign/card-forge-actors/masters/alice--kick-side-v1.png",
+          "provenance": "redesign/card-forge-actors/masters/alice--kick-side-v1.json",
+          "sha256": {
+            "png": "32ba5cff6d3b508d09010e2765edaf5a2796b111eb2c4d6c7bca9eea39449ba4",
+            "webp": "23c48e237f007518a6e73057bc1c86f4581c43c5663657ff4b4cac726ce5fe9b"
+          }
+        },
+        {
+          "id": "kick-low",
+          "name": "Low sweep kick",
+          "png": "app/assets/forge/actors/alice/kick-low.png",
+          "webp": "app/assets/forge/actors/alice/kick-low.webp",
+          "width": 1536,
+          "height": 1152,
+          "visibleAlphaBounds": [
+            241,
+            42,
+            1366,
+            1089
+          ],
+          "visibleAlphaThreshold": 16,
+          "bottomCenterAnchor": {
+            "x": 0.523112,
+            "y": 0.945312
+          },
+          "master": "redesign/card-forge-actors/masters/alice--kick-low-v1.png",
+          "provenance": "redesign/card-forge-actors/masters/alice--kick-low-v1.json",
+          "sha256": {
+            "png": "ab9a7c9298427427c09d85966a8ffa43acdfd203e7b74ab4cd8b55e9c311e10a",
+            "webp": "1948537bbfb0b01cf2978f8315e2dbcd0b48300847449b7610d4db86a222978d"
+          }
+        },
+        {
+          "id": "block-high",
+          "name": "High block",
+          "png": "app/assets/forge/actors/alice/block-high.png",
+          "webp": "app/assets/forge/actors/alice/block-high.webp",
+          "width": 1536,
+          "height": 1152,
+          "visibleAlphaBounds": [
+            411,
+            43,
+            1180,
+            1113
+          ],
+          "visibleAlphaThreshold": 16,
+          "bottomCenterAnchor": {
+            "x": 0.517904,
+            "y": 0.966146
+          },
+          "master": "redesign/card-forge-actors/masters/alice--block-high-v1.png",
+          "provenance": "redesign/card-forge-actors/masters/alice--block-high-v1.json",
+          "sha256": {
+            "png": "586c7e991d0af95ce351399e0eafe980647273f0a33d5de510b4aff456c53981",
+            "webp": "de26dff3b8cb0d6b1adf2ef26192c4ff40cd3a719bb7c4fd85bcc74df04cef0d"
+          }
+        },
+        {
+          "id": "block-mid",
+          "name": "Mid block",
+          "png": "app/assets/forge/actors/alice/block-mid.png",
+          "webp": "app/assets/forge/actors/alice/block-mid.webp",
+          "width": 1536,
+          "height": 1152,
+          "visibleAlphaBounds": [
+            414,
+            41,
+            1108,
+            1118
+          ],
+          "visibleAlphaThreshold": 16,
+          "bottomCenterAnchor": {
+            "x": 0.495443,
+            "y": 0.970486
+          },
+          "master": "redesign/card-forge-actors/masters/alice--block-mid-v1.png",
+          "provenance": "redesign/card-forge-actors/masters/alice--block-mid-v1.json",
+          "sha256": {
+            "png": "63f58ecb37fd90b69c76b446c91d9e38e85326f0c5a9c4cdd0d1f94d8dd41023",
+            "webp": "4eaf56df49bd4ea3c918f861fd1f60a606da502b64dcfd142e78696a70a5176e"
+          }
+        },
+        {
+          "id": "block-low",
+          "name": "Low block",
+          "png": "app/assets/forge/actors/alice/block-low.png",
+          "webp": "app/assets/forge/actors/alice/block-low.webp",
+          "width": 1536,
+          "height": 1152,
+          "visibleAlphaBounds": [
+            308,
+            47,
+            1228,
+            1117
+          ],
+          "visibleAlphaThreshold": 16,
+          "bottomCenterAnchor": {
+            "x": 0.5,
+            "y": 0.969618
+          },
+          "master": "redesign/card-forge-actors/masters/alice--block-low-v1.png",
+          "provenance": "redesign/card-forge-actors/masters/alice--block-low-v1.json",
+          "sha256": {
+            "png": "e91790105ea9bb33eff4bb3a82f94c345ec06ea725c32c9017c8270fc34fa16d",
+            "webp": "74be2d9f252d485cc494086497cbd8f637caf93cb73066bd589b8911d22d8bea"
+          }
+        },
+        {
+          "id": "hit-high",
+          "name": "Taking a high hit",
+          "png": "app/assets/forge/actors/alice/hit-high.png",
+          "webp": "app/assets/forge/actors/alice/hit-high.webp",
+          "width": 1536,
+          "height": 1152,
+          "visibleAlphaBounds": [
+            389,
+            50,
+            1163,
+            1111
+          ],
+          "visibleAlphaThreshold": 16,
+          "bottomCenterAnchor": {
+            "x": 0.505208,
+            "y": 0.96441
+          },
+          "master": "redesign/card-forge-actors/masters/alice--hit-high-v1.png",
+          "provenance": "redesign/card-forge-actors/masters/alice--hit-high-v1.json",
+          "sha256": {
+            "png": "78c0c0dd8b64b5d20b452a5d72e54bab36fb1787dbb4811e6773ec462f6b4d7c",
+            "webp": "a91859d6d3758a4cfb41060a0bf7efe507d6a28588899de407bba120ddc93c10"
+          }
+        },
+        {
+          "id": "hit-mid",
+          "name": "Taking a body hit",
+          "png": "app/assets/forge/actors/alice/hit-mid.png",
+          "webp": "app/assets/forge/actors/alice/hit-mid.webp",
+          "width": 1536,
+          "height": 1152,
+          "visibleAlphaBounds": [
+            410,
+            47,
+            1036,
+            1110
+          ],
+          "visibleAlphaThreshold": 16,
+          "bottomCenterAnchor": {
+            "x": 0.470703,
+            "y": 0.963542
+          },
+          "master": "redesign/card-forge-actors/masters/alice--hit-mid-v1.png",
+          "provenance": "redesign/card-forge-actors/masters/alice--hit-mid-v1.json",
+          "sha256": {
+            "png": "24d3d248aa3009558bf43aef529354782a92ab932ba093caf74f7c9a5b14eb08",
+            "webp": "9914cf983228ba7821eca47399221503b7911f4e1a5ca838cd16a20f5adfe018"
+          }
+        },
+        {
+          "id": "hit-low",
+          "name": "Taking a low hit",
+          "png": "app/assets/forge/actors/alice/hit-low.png",
+          "webp": "app/assets/forge/actors/alice/hit-low.webp",
+          "width": 1536,
+          "height": 1152,
+          "visibleAlphaBounds": [
+            320,
+            43,
+            1149,
+            1111
+          ],
+          "visibleAlphaThreshold": 16,
+          "bottomCenterAnchor": {
+            "x": 0.47819,
+            "y": 0.96441
+          },
+          "master": "redesign/card-forge-actors/masters/alice--hit-low-v1.png",
+          "provenance": "redesign/card-forge-actors/masters/alice--hit-low-v1.json",
+          "sha256": {
+            "png": "17b1b840344615f82c1f727da8e63a9333835fc77f1dcda49a4b13dd302826f1",
+            "webp": "0dbf800da848b47158bf7ff7dc47c62f2cfed0ec3f1886ef198d3a6b213dec2a"
+          }
+        },
+        {
+          "id": "fallen",
+          "name": "Fallen on the ground",
+          "png": "app/assets/forge/actors/alice/fallen.png",
+          "webp": "app/assets/forge/actors/alice/fallen.webp",
+          "width": 1536,
+          "height": 1152,
+          "visibleAlphaBounds": [
+            96,
+            227,
+            1441,
+            979
+          ],
+          "visibleAlphaThreshold": 16,
+          "bottomCenterAnchor": {
+            "x": 0.500326,
+            "y": 0.849826
+          },
+          "master": "redesign/card-forge-actors/masters/alice--fallen-v1.png",
+          "provenance": "redesign/card-forge-actors/masters/alice--fallen-v1.json",
+          "sha256": {
+            "png": "40b0f05da54064c6a3a242fdbce432e478cb35ed43dcd70f775737214c75202f",
+            "webp": "e264d76a9d2fcaf3c7041257779fbee3f12e2e8f59cac3769c6d2594be31d177"
+          }
+        },
+        {
+          "id": "crouch",
+          "name": "Low squat",
+          "png": "app/assets/forge/actors/alice/crouch.png",
+          "webp": "app/assets/forge/actors/alice/crouch.webp",
+          "width": 1536,
+          "height": 1152,
+          "visibleAlphaBounds": [
+            344,
+            42,
+            1164,
+            1110
+          ],
+          "visibleAlphaThreshold": 16,
+          "bottomCenterAnchor": {
+            "x": 0.490885,
+            "y": 0.963542
+          },
+          "master": "redesign/card-forge-actors/masters/alice--crouch-v1.png",
+          "provenance": "redesign/card-forge-actors/masters/alice--crouch-v1.json",
+          "sha256": {
+            "png": "2e59a17ed68b77c992906d9963a8983f517dcfbf3d54a18ee0be0983c5e3a9da",
+            "webp": "bbe4e6184f254c8f0d0dcbb014801120203b8fc0eced832ec9cc21446d7b693c"
+          }
+        },
+        {
+          "id": "dodge",
+          "name": "Lean-back dodge",
+          "png": "app/assets/forge/actors/alice/dodge.png",
+          "webp": "app/assets/forge/actors/alice/dodge.webp",
+          "width": 1536,
+          "height": 1152,
+          "visibleAlphaBounds": [
+            198,
+            48,
+            1353,
+            1107
+          ],
+          "visibleAlphaThreshold": 16,
+          "bottomCenterAnchor": {
+            "x": 0.504883,
+            "y": 0.960938
+          },
+          "master": "redesign/card-forge-actors/masters/alice--dodge-v1.png",
+          "provenance": "redesign/card-forge-actors/masters/alice--dodge-v1.json",
+          "sha256": {
+            "png": "de1293b7fbd188c43b4e8d1700d25e9a8e9c4ad7bd74e9f7d6a430c66d296499",
+            "webp": "72b41ec69532fff3998a9cf770f60ad3b0320df6e83ac84c8ff325991f1afe4f"
+          }
+        },
+        {
+          "id": "lunge",
+          "name": "Forward lunge",
+          "png": "app/assets/forge/actors/alice/lunge.png",
+          "webp": "app/assets/forge/actors/alice/lunge.webp",
+          "width": 1536,
+          "height": 1152,
+          "visibleAlphaBounds": [
+            104,
+            52,
+            1367,
+            1086
+          ],
+          "visibleAlphaThreshold": 16,
+          "bottomCenterAnchor": {
+            "x": 0.478841,
+            "y": 0.942708
+          },
+          "master": "redesign/card-forge-actors/masters/alice--lunge-v1.png",
+          "provenance": "redesign/card-forge-actors/masters/alice--lunge-v1.json",
+          "sha256": {
+            "png": "931ae85f1d5bbb74620c981959802e01d7cd1a84cedf0e75cebc5b7988e3a7b3",
+            "webp": "bd23e1cd31ab94c9fa2c134833b0818e497af56c7613c1befb9917a364877e60"
+          }
+        },
+        {
+          "id": "jump-kick",
+          "name": "Jumping kick",
+          "png": "app/assets/forge/actors/alice/jump-kick.png",
+          "webp": "app/assets/forge/actors/alice/jump-kick.webp",
+          "width": 1536,
+          "height": 1152,
+          "visibleAlphaBounds": [
+            280,
+            45,
+            1358,
+            987
+          ],
+          "visibleAlphaThreshold": 16,
+          "bottomCenterAnchor": {
+            "x": 0.533203,
+            "y": 0.856771
+          },
+          "master": "redesign/card-forge-actors/masters/alice--jump-kick-v1.png",
+          "provenance": "redesign/card-forge-actors/masters/alice--jump-kick-v1.json",
+          "sha256": {
+            "png": "c10b3ad050de5b25a70dd6e374921bd5f1cb5e7dd44907a7d19e29b6f093e0a7",
+            "webp": "2031e130607622c0503262532d002bce3a7d2beddc6b9c75bc71a86df674c592"
+          }
+        },
+        {
+          "id": "recover",
+          "name": "Getting back up",
+          "png": "app/assets/forge/actors/alice/recover.png",
+          "webp": "app/assets/forge/actors/alice/recover.webp",
+          "width": 1536,
+          "height": 1152,
+          "visibleAlphaBounds": [
+            263,
+            41,
+            1217,
+            1099
+          ],
+          "visibleAlphaThreshold": 16,
+          "bottomCenterAnchor": {
+            "x": 0.481771,
+            "y": 0.953993
+          },
+          "master": "redesign/card-forge-actors/masters/alice--recover-v1.png",
+          "provenance": "redesign/card-forge-actors/masters/alice--recover-v1.json",
+          "sha256": {
+            "png": "99e8795cb1455bdd85847b66bd76fa111d46a179ddd4b6920c0b5deae3f85bea",
+            "webp": "218fa030496527f21550fee6b2d8b17ed9d0a4569ff7c78547081b20959174b5"
+          }
+        },
+        {
+          "id": "focus",
+          "name": "Kneeling focus",
+          "png": "app/assets/forge/actors/alice/focus.png",
+          "webp": "app/assets/forge/actors/alice/focus.webp",
+          "width": 1536,
+          "height": 1152,
+          "visibleAlphaBounds": [
+            485,
+            66,
+            1038,
+            1082
+          ],
+          "visibleAlphaThreshold": 16,
+          "bottomCenterAnchor": {
+            "x": 0.495768,
+            "y": 0.939236
+          },
+          "master": "redesign/card-forge-actors/masters/alice--focus-v1.png",
+          "provenance": "redesign/card-forge-actors/masters/alice--focus-v1.json",
+          "sha256": {
+            "png": "c3247e998c4b2607581c78dfdd21b4503b5f50fc0c849b532eeb8abd74640901",
+            "webp": "c90b76e23789cfd17dd64bb11d1bc0692f1d9c07f617ce0a938007844a8f582e"
+          }
+        }
+      ],
+      "defaultFacing": "right",
+      "download": "redesign/card-forge-actors/packs/alice-sprite-pack-v1.zip",
+      "atlas": {
+        "png": "app/assets/forge/actors/alice/atlas.png",
+        "json": "app/assets/forge/actors/alice/atlas.json",
+        "tileWidth": 768,
+        "tileHeight": 576,
+        "columns": 5,
+        "rows": 4,
+        "scale": 0.5
+      }
+    },
+    {
+      "id": "ILL-BOB",
+      "slug": "bob",
+      "name": "Bob",
+      "kind": "human",
+      "identity": "Broad stocky adult man, warm light-tan skin, short wavy chestnut hair, clean-shaven face, brick-red gi, navy trousers, plain ivory sash, charcoal shoes.",
+      "canvas": {
+        "width": 1536,
+        "height": 1152
+      },
+      "poses": [
+        {
+          "id": "ready",
+          "name": "Ready stance",
+          "png": "app/assets/forge/actors/bob/ready.png",
+          "webp": "app/assets/forge/actors/bob/ready.webp",
+          "width": 1536,
+          "height": 1152,
+          "visibleAlphaBounds": [
+            355,
+            6,
+            1163,
+            1152
+          ],
+          "visibleAlphaThreshold": 16,
+          "bottomCenterAnchor": {
+            "x": 0.494141,
+            "y": 1.0
+          },
+          "master": "redesign/card-forge-actors/masters/bob--ready-v1.png",
+          "provenance": "redesign/card-forge-actors/masters/bob--ready-v1.json",
+          "sha256": {
+            "png": "0fd45300cc1a3d72dba825a908cfe57657ae1531931bffb071e55638e9d90c2c",
+            "webp": "69c9fd0a5a8b580c27437ad767ee63475490266ed9f547d9ef910e5333bbe09c"
+          }
+        },
+        {
+          "id": "punch-high",
+          "name": "High straight punch",
+          "png": "app/assets/forge/actors/bob/punch-high.png",
+          "webp": "app/assets/forge/actors/bob/punch-high.webp",
+          "width": 1536,
+          "height": 1152,
+          "visibleAlphaBounds": [
+            273,
+            40,
+            1276,
+            1098
+          ],
+          "visibleAlphaThreshold": 16,
+          "bottomCenterAnchor": {
+            "x": 0.504232,
+            "y": 0.953125
+          },
+          "master": "redesign/card-forge-actors/masters/bob--punch-high-v1.png",
+          "provenance": "redesign/card-forge-actors/masters/bob--punch-high-v1.json",
+          "sha256": {
+            "png": "4433853fc628df792c1c8cb044320e054b8776b32cc8df02200ffabdd337b288",
+            "webp": "65fdac68cc85bd28baa32e6431c0590adf448767444d6c569e6297f5cee5fbd8"
+          }
+        },
+        {
+          "id": "punch-mid",
+          "name": "Body punch",
+          "png": "app/assets/forge/actors/bob/punch-mid.png",
+          "webp": "app/assets/forge/actors/bob/punch-mid.webp",
+          "width": 1536,
+          "height": 1152,
+          "visibleAlphaBounds": [
+            126,
+            45,
+            1236,
+            1092
+          ],
+          "visibleAlphaThreshold": 16,
+          "bottomCenterAnchor": {
+            "x": 0.443359,
+            "y": 0.947917
+          },
+          "master": "redesign/card-forge-actors/masters/bob--punch-mid-v2.png",
+          "provenance": "redesign/card-forge-actors/masters/bob--punch-mid-v2.json",
+          "sha256": {
+            "png": "f607a073a85cab5918ad0c6fcd2da76e401d01b55f4d165548746e56bf7ef175",
+            "webp": "28214d5ee9c39d460f3318576a9fb4549fb1c939cd7019205d8bc1e072ff7fa7"
+          }
+        },
+        {
+          "id": "uppercut",
+          "name": "Uppercut",
+          "png": "app/assets/forge/actors/bob/uppercut.png",
+          "webp": "app/assets/forge/actors/bob/uppercut.webp",
+          "width": 1536,
+          "height": 1152,
+          "visibleAlphaBounds": [
+            218,
+            46,
+            1113,
+            1088
+          ],
+          "visibleAlphaThreshold": 16,
+          "bottomCenterAnchor": {
+            "x": 0.433268,
+            "y": 0.944444
+          },
+          "master": "redesign/card-forge-actors/masters/bob--uppercut-v1.png",
+          "provenance": "redesign/card-forge-actors/masters/bob--uppercut-v1.json",
+          "sha256": {
+            "png": "a7b44671c82edb0a96f5a5ecb138c77b6db3e850f58099431de3372691bedc58",
+            "webp": "e7188234a18c22c23d7774088f9f28580fef9bd15cf37d35c1b55d46d2d10314"
+          }
+        },
+        {
+          "id": "kick-front",
+          "name": "Front kick",
+          "png": "app/assets/forge/actors/bob/kick-front.png",
+          "webp": "app/assets/forge/actors/bob/kick-front.webp",
+          "width": 1536,
+          "height": 1152,
+          "visibleAlphaBounds": [
+            228,
+            42,
+            1306,
+            1108
+          ],
+          "visibleAlphaThreshold": 16,
+          "bottomCenterAnchor": {
+            "x": 0.499349,
+            "y": 0.961806
+          },
+          "master": "redesign/card-forge-actors/masters/bob--kick-front-v1.png",
+          "provenance": "redesign/card-forge-actors/masters/bob--kick-front-v1.json",
+          "sha256": {
+            "png": "d374ec154020f392794dce154d75a8fa1ffd8c364016b8b589d50f13a572e450",
+            "webp": "05a12f56d82e00269116835186d2d4d41b6a4382d0b5539964775bd6b3c1492f"
+          }
+        },
+        {
+          "id": "kick-side",
+          "name": "High side kick",
+          "png": "app/assets/forge/actors/bob/kick-side.png",
+          "webp": "app/assets/forge/actors/bob/kick-side.webp",
+          "width": 1536,
+          "height": 1152,
+          "visibleAlphaBounds": [
+            147,
+            39,
+            1354,
+            1101
+          ],
+          "visibleAlphaThreshold": 16,
+          "bottomCenterAnchor": {
+            "x": 0.488607,
+            "y": 0.955729
+          },
+          "master": "redesign/card-forge-actors/masters/bob--kick-side-v1.png",
+          "provenance": "redesign/card-forge-actors/masters/bob--kick-side-v1.json",
+          "sha256": {
+            "png": "a55d821766d051ea059eed67be2a61fddbaf7ddb6b0f26735b8fa3488dd03d26",
+            "webp": "a3a464503a3aa1a28fb739111a6b789d8dbefa52e925c544847082b66f4c6468"
+          }
+        },
+        {
+          "id": "kick-low",
+          "name": "Low sweep kick",
+          "png": "app/assets/forge/actors/bob/kick-low.png",
+          "webp": "app/assets/forge/actors/bob/kick-low.webp",
+          "width": 1536,
+          "height": 1152,
+          "visibleAlphaBounds": [
+            124,
+            45,
+            1404,
+            1084
+          ],
+          "visibleAlphaThreshold": 16,
+          "bottomCenterAnchor": {
+            "x": 0.497396,
+            "y": 0.940972
+          },
+          "master": "redesign/card-forge-actors/masters/bob--kick-low-v1.png",
+          "provenance": "redesign/card-forge-actors/masters/bob--kick-low-v1.json",
+          "sha256": {
+            "png": "f55927d0ef030c50fd62cba371ea2b55ae7e9be048673553e9866ec097f7a235",
+            "webp": "9d751cc568f3ac57f564f2c32c209944ad194d51fcf75243c738a0194f456fa6"
+          }
+        },
+        {
+          "id": "block-high",
+          "name": "High block",
+          "png": "app/assets/forge/actors/bob/block-high.png",
+          "webp": "app/assets/forge/actors/bob/block-high.webp",
+          "width": 1536,
+          "height": 1152,
+          "visibleAlphaBounds": [
+            362,
+            42,
+            1161,
+            1105
+          ],
+          "visibleAlphaThreshold": 16,
+          "bottomCenterAnchor": {
+            "x": 0.495768,
+            "y": 0.959201
+          },
+          "master": "redesign/card-forge-actors/masters/bob--block-high-v1.png",
+          "provenance": "redesign/card-forge-actors/masters/bob--block-high-v1.json",
+          "sha256": {
+            "png": "dd99eb3ca910c36102edba5b3469d109aa1823e548eb8d57b4a290014aa9a6af",
+            "webp": "4b131b13b66c6e5703fe632b787077241059d436f010a39f377ea7109adb4109"
+          }
+        },
+        {
+          "id": "block-mid",
+          "name": "Mid block",
+          "png": "app/assets/forge/actors/bob/block-mid.png",
+          "webp": "app/assets/forge/actors/bob/block-mid.webp",
+          "width": 1536,
+          "height": 1152,
+          "visibleAlphaBounds": [
+            404,
+            42,
+            1158,
+            1095
+          ],
+          "visibleAlphaThreshold": 16,
+          "bottomCenterAnchor": {
+            "x": 0.508464,
+            "y": 0.950521
+          },
+          "master": "redesign/card-forge-actors/masters/bob--block-mid-v1.png",
+          "provenance": "redesign/card-forge-actors/masters/bob--block-mid-v1.json",
+          "sha256": {
+            "png": "1bcc3dd57352c030246e23799a64e2f897831d83b222931b9ed704a9d895c04e",
+            "webp": "97a32f6554c47fe29f22beb079171d761f363cbd8c5d47b19a4452a62b745441"
+          }
+        },
+        {
+          "id": "block-low",
+          "name": "Low block",
+          "png": "app/assets/forge/actors/bob/block-low.png",
+          "webp": "app/assets/forge/actors/bob/block-low.webp",
+          "width": 1536,
+          "height": 1152,
+          "visibleAlphaBounds": [
+            318,
+            40,
+            1223,
+            1109
+          ],
+          "visibleAlphaThreshold": 16,
+          "bottomCenterAnchor": {
+            "x": 0.501628,
+            "y": 0.962674
+          },
+          "master": "redesign/card-forge-actors/masters/bob--block-low-v1.png",
+          "provenance": "redesign/card-forge-actors/masters/bob--block-low-v1.json",
+          "sha256": {
+            "png": "bad6b68e15e6fa028c0d90ef6beaf81db096198f817af477821ce48735b61148",
+            "webp": "5b7e92ef5f9b219789d1dcc5a4234fd658c73e90edf568aca713a300cc8b0072"
+          }
+        },
+        {
+          "id": "hit-high",
+          "name": "Taking a high hit",
+          "png": "app/assets/forge/actors/bob/hit-high.png",
+          "webp": "app/assets/forge/actors/bob/hit-high.webp",
+          "width": 1536,
+          "height": 1152,
+          "visibleAlphaBounds": [
+            338,
+            52,
+            1217,
+            1108
+          ],
+          "visibleAlphaThreshold": 16,
+          "bottomCenterAnchor": {
+            "x": 0.506185,
+            "y": 0.961806
+          },
+          "master": "redesign/card-forge-actors/masters/bob--hit-high-v1.png",
+          "provenance": "redesign/card-forge-actors/masters/bob--hit-high-v1.json",
+          "sha256": {
+            "png": "0b81f64a2e807e6d5e9cce7de846aadef187ba625fdc1d887f0991a3176be0d5",
+            "webp": "d6eba881ba0f541f9a16f8f42961cb3f771b085b6a0f52a325b7b0e6c443bcc7"
+          }
+        },
+        {
+          "id": "hit-mid",
+          "name": "Taking a body hit",
+          "png": "app/assets/forge/actors/bob/hit-mid.png",
+          "webp": "app/assets/forge/actors/bob/hit-mid.webp",
+          "width": 1536,
+          "height": 1152,
+          "visibleAlphaBounds": [
+            424,
+            60,
+            1069,
+            1100
+          ],
+          "visibleAlphaThreshold": 16,
+          "bottomCenterAnchor": {
+            "x": 0.486003,
+            "y": 0.954861
+          },
+          "master": "redesign/card-forge-actors/masters/bob--hit-mid-v1.png",
+          "provenance": "redesign/card-forge-actors/masters/bob--hit-mid-v1.json",
+          "sha256": {
+            "png": "6a7262dd669273b7b81512dfface005ba03953fa1f1aafd5e34fc6ea241c6cd1",
+            "webp": "574daa29c1592583f91e0d63450e4127e5cf38452fc09535d1f873ac9d0786f1"
+          }
+        },
+        {
+          "id": "hit-low",
+          "name": "Taking a low hit",
+          "png": "app/assets/forge/actors/bob/hit-low.png",
+          "webp": "app/assets/forge/actors/bob/hit-low.webp",
+          "width": 1536,
+          "height": 1152,
+          "visibleAlphaBounds": [
+            209,
+            55,
+            1201,
+            1095
+          ],
+          "visibleAlphaThreshold": 16,
+          "bottomCenterAnchor": {
+            "x": 0.458984,
+            "y": 0.950521
+          },
+          "master": "redesign/card-forge-actors/masters/bob--hit-low-v1.png",
+          "provenance": "redesign/card-forge-actors/masters/bob--hit-low-v1.json",
+          "sha256": {
+            "png": "a8c120d29439ea2df1ed106c352b02be3f3d01252e1dc4ba8fca09c6ff6ba0fa",
+            "webp": "7839d37cbb59b97468b734cc2ccc9f3ca0fa5954ddda21c4196b5b63cbdd4361"
+          }
+        },
+        {
+          "id": "fallen",
+          "name": "Fallen on the ground",
+          "png": "app/assets/forge/actors/bob/fallen.png",
+          "webp": "app/assets/forge/actors/bob/fallen.webp",
+          "width": 1536,
+          "height": 1152,
+          "visibleAlphaBounds": [
+            85,
+            268,
+            1460,
+            974
+          ],
+          "visibleAlphaThreshold": 16,
+          "bottomCenterAnchor": {
+            "x": 0.50293,
+            "y": 0.845486
+          },
+          "master": "redesign/card-forge-actors/masters/bob--fallen-v1.png",
+          "provenance": "redesign/card-forge-actors/masters/bob--fallen-v1.json",
+          "sha256": {
+            "png": "f1d1ff8bb11648e6fbf39638b97da1d197249d7cf10b23d8a60106eb25a79b48",
+            "webp": "27cdb05b5cce95c077a7fa95e0562ea35e20b338075e0fdb30d5229d52692dde"
+          }
+        },
+        {
+          "id": "crouch",
+          "name": "Low squat",
+          "png": "app/assets/forge/actors/bob/crouch.png",
+          "webp": "app/assets/forge/actors/bob/crouch.webp",
+          "width": 1536,
+          "height": 1152,
+          "visibleAlphaBounds": [
+            301,
+            60,
+            1191,
+            1088
+          ],
+          "visibleAlphaThreshold": 16,
+          "bottomCenterAnchor": {
+            "x": 0.485677,
+            "y": 0.944444
+          },
+          "master": "redesign/card-forge-actors/masters/bob--crouch-v1.png",
+          "provenance": "redesign/card-forge-actors/masters/bob--crouch-v1.json",
+          "sha256": {
+            "png": "e004dffe123f6e3eacad36f721e23018d8fc0cf7bb663e69608cc81e83746398",
+            "webp": "519eb28e7e8dc5dd8c461e9f9a5f7bc00693f06607212bbda06a5994f84d4ca8"
+          }
+        },
+        {
+          "id": "dodge",
+          "name": "Lean-back dodge",
+          "png": "app/assets/forge/actors/bob/dodge.png",
+          "webp": "app/assets/forge/actors/bob/dodge.webp",
+          "width": 1536,
+          "height": 1152,
+          "visibleAlphaBounds": [
+            195,
+            62,
+            1300,
+            1094
+          ],
+          "visibleAlphaThreshold": 16,
+          "bottomCenterAnchor": {
+            "x": 0.486654,
+            "y": 0.949653
+          },
+          "master": "redesign/card-forge-actors/masters/bob--dodge-v1.png",
+          "provenance": "redesign/card-forge-actors/masters/bob--dodge-v1.json",
+          "sha256": {
+            "png": "4d96cbb12d1ac210d8b2831a545e7bce6925649499f85b27a955572edd9232a6",
+            "webp": "be784d3579f68b717b2bfce617d306cd8f551830cb80812e3811bb0e3d85be13"
+          }
+        },
+        {
+          "id": "lunge",
+          "name": "Forward lunge",
+          "png": "app/assets/forge/actors/bob/lunge.png",
+          "webp": "app/assets/forge/actors/bob/lunge.webp",
+          "width": 1536,
+          "height": 1152,
+          "visibleAlphaBounds": [
+            84,
+            49,
+            1466,
+            1081
+          ],
+          "visibleAlphaThreshold": 16,
+          "bottomCenterAnchor": {
+            "x": 0.504557,
+            "y": 0.938368
+          },
+          "master": "redesign/card-forge-actors/masters/bob--lunge-v1.png",
+          "provenance": "redesign/card-forge-actors/masters/bob--lunge-v1.json",
+          "sha256": {
+            "png": "f4fb6fa8cb02b9a781c24ffa545cc213f0db0a1bc582a0aacfd20cdf2be00661",
+            "webp": "ed7fed224c56f31c6892c611be539c13d906c8e50365b3ddf21e817418e899dc"
+          }
+        },
+        {
+          "id": "jump-kick",
+          "name": "Jumping kick",
+          "png": "app/assets/forge/actors/bob/jump-kick.png",
+          "webp": "app/assets/forge/actors/bob/jump-kick.webp",
+          "width": 1536,
+          "height": 1152,
+          "visibleAlphaBounds": [
+            143,
+            51,
+            1387,
+            1077
+          ],
+          "visibleAlphaThreshold": 16,
+          "bottomCenterAnchor": {
+            "x": 0.498047,
+            "y": 0.934896
+          },
+          "master": "redesign/card-forge-actors/masters/bob--jump-kick-v1.png",
+          "provenance": "redesign/card-forge-actors/masters/bob--jump-kick-v1.json",
+          "sha256": {
+            "png": "a7a3c3921aa789f6060ca4f88cbc0c51c1855684ba51748c3ceae018f24dc894",
+            "webp": "1cb740ccc9ab81efb42158e5d17963ab6d8a88185cb1518d5e8b92cb7d187afb"
+          }
+        },
+        {
+          "id": "recover",
+          "name": "Getting back up",
+          "png": "app/assets/forge/actors/bob/recover.png",
+          "webp": "app/assets/forge/actors/bob/recover.webp",
+          "width": 1536,
+          "height": 1152,
+          "visibleAlphaBounds": [
+            171,
+            67,
+            1267,
+            1079
+          ],
+          "visibleAlphaThreshold": 16,
+          "bottomCenterAnchor": {
+            "x": 0.468099,
+            "y": 0.936632
+          },
+          "master": "redesign/card-forge-actors/masters/bob--recover-v1.png",
+          "provenance": "redesign/card-forge-actors/masters/bob--recover-v1.json",
+          "sha256": {
+            "png": "a93bc3e304dc16d7cf4aba209b56fbe8eecf255c41e15fd581fad65e403fbb89",
+            "webp": "8938e71d60911d369977f980d954cffb505c633154c351943352ffc922dbcdc9"
+          }
+        },
+        {
+          "id": "focus",
+          "name": "Kneeling focus",
+          "png": "app/assets/forge/actors/bob/focus.png",
+          "webp": "app/assets/forge/actors/bob/focus.webp",
+          "width": 1536,
+          "height": 1152,
+          "visibleAlphaBounds": [
+            418,
+            51,
+            1085,
+            1104
+          ],
+          "visibleAlphaThreshold": 16,
+          "bottomCenterAnchor": {
+            "x": 0.489258,
+            "y": 0.958333
+          },
+          "master": "redesign/card-forge-actors/masters/bob--focus-v1.png",
+          "provenance": "redesign/card-forge-actors/masters/bob--focus-v1.json",
+          "sha256": {
+            "png": "5082c975cb1d6e67d28e5fdb6f121331f0954039c8b2893d3f60e139b4e696f5",
+            "webp": "00f01a8ed1f1f936146f01bcc947c3cd0d8c426bf762d044b7e59c95e23b97cc"
+          }
+        }
+      ],
+      "defaultFacing": "right",
+      "download": "redesign/card-forge-actors/packs/bob-sprite-pack-v1.zip",
+      "atlas": {
+        "png": "app/assets/forge/actors/bob/atlas.png",
+        "json": "app/assets/forge/actors/bob/atlas.json",
+        "tileWidth": 768,
+        "tileHeight": 576,
+        "columns": 5,
+        "rows": 4,
+        "scale": 0.5
+      }
+    },
+    {
+      "id": "ILL-FORM",
+      "slug": "form",
+      "name": "Anonymous form",
+      "kind": "instructional figure",
+      "identity": "Featureless ivory oval head, pale gray articulated paper body, mitten-like hands and flat feet, no face, hair, costume identity or sash.",
+      "canvas": {
+        "width": 1536,
+        "height": 1152
+      },
+      "poses": [
+        {
+          "id": "ready",
+          "name": "Ready stance",
+          "png": "app/assets/forge/actors/form/ready.png",
+          "webp": "app/assets/forge/actors/form/ready.webp",
+          "width": 1536,
+          "height": 1152,
+          "visibleAlphaBounds": [
+            389,
+            5,
+            1101,
+            1133
+          ],
+          "visibleAlphaThreshold": 16,
+          "bottomCenterAnchor": {
+            "x": 0.485026,
+            "y": 0.983507
+          },
+          "master": "redesign/card-forge-actors/masters/form--ready-v1.png",
+          "provenance": "redesign/card-forge-actors/masters/form--ready-v1.json",
+          "sha256": {
+            "png": "c91907fa63dba1fe45e50447e5ac535d2a229a19aca15db1d8ac45996e092a45",
+            "webp": "733c74ddfa8e43a8b078d86f0bb9907699127b5c61ece5443ac9d4419ce39fc0"
+          }
+        },
+        {
+          "id": "punch-high",
+          "name": "High straight punch",
+          "png": "app/assets/forge/actors/form/punch-high.png",
+          "webp": "app/assets/forge/actors/form/punch-high.webp",
+          "width": 1536,
+          "height": 1152,
+          "visibleAlphaBounds": [
+            293,
+            52,
+            1208,
+            1086
+          ],
+          "visibleAlphaThreshold": 16,
+          "bottomCenterAnchor": {
+            "x": 0.488607,
+            "y": 0.942708
+          },
+          "master": "redesign/card-forge-actors/masters/form--punch-high-v1.png",
+          "provenance": "redesign/card-forge-actors/masters/form--punch-high-v1.json",
+          "sha256": {
+            "png": "19a1b943cd287df7422e5c4510ebce45b7a02a791bf5034c74d347e38932e505",
+            "webp": "849298cde858120c5f60405e242e05f9dbb2b91a4d16797b68c9b86b21e779ac"
+          }
+        },
+        {
+          "id": "punch-mid",
+          "name": "Body punch",
+          "png": "app/assets/forge/actors/form/punch-mid.png",
+          "webp": "app/assets/forge/actors/form/punch-mid.webp",
+          "width": 1536,
+          "height": 1152,
+          "visibleAlphaBounds": [
+            269,
+            50,
+            1160,
+            1102
+          ],
+          "visibleAlphaThreshold": 16,
+          "bottomCenterAnchor": {
+            "x": 0.465169,
+            "y": 0.956597
+          },
+          "master": "redesign/card-forge-actors/masters/form--punch-mid-v2.png",
+          "provenance": "redesign/card-forge-actors/masters/form--punch-mid-v2.json",
+          "sha256": {
+            "png": "72f7ea632bd34efd6b08c1d8eb6806c4dc8de8865083414c79424f29abddb3b4",
+            "webp": "09a12c602f494b624c60ea85431fd4b9b42a65c0abc2877a0c1c8df1fe0a0fcf"
+          }
+        },
+        {
+          "id": "uppercut",
+          "name": "Uppercut",
+          "png": "app/assets/forge/actors/form/uppercut.png",
+          "webp": "app/assets/forge/actors/form/uppercut.webp",
+          "width": 1536,
+          "height": 1152,
+          "visibleAlphaBounds": [
+            256,
+            45,
+            1058,
+            1093
+          ],
+          "visibleAlphaThreshold": 16,
+          "bottomCenterAnchor": {
+            "x": 0.427734,
+            "y": 0.948785
+          },
+          "master": "redesign/card-forge-actors/masters/form--uppercut-v1.png",
+          "provenance": "redesign/card-forge-actors/masters/form--uppercut-v1.json",
+          "sha256": {
+            "png": "b66942de9de7a63a16e9af5ba497ca90efcee7a4caafd0dfab2711b7a41437a0",
+            "webp": "77b6066bc670505b19f1cc477d20bd7ce44d820b7825ff836b0cf62427f679ef"
+          }
+        },
+        {
+          "id": "kick-front",
+          "name": "Front kick",
+          "png": "app/assets/forge/actors/form/kick-front.png",
+          "webp": "app/assets/forge/actors/form/kick-front.webp",
+          "width": 1536,
+          "height": 1152,
+          "visibleAlphaBounds": [
+            320,
+            52,
+            1215,
+            1088
+          ],
+          "visibleAlphaThreshold": 16,
+          "bottomCenterAnchor": {
+            "x": 0.499674,
+            "y": 0.944444
+          },
+          "master": "redesign/card-forge-actors/masters/form--kick-front-v1.png",
+          "provenance": "redesign/card-forge-actors/masters/form--kick-front-v1.json",
+          "sha256": {
+            "png": "e42b80c529afdc7f3b13ee21ef95e8b23d533d6c86250cae65a0f961ed9d5c0a",
+            "webp": "9af52a56c29b581879978751a3193b40cb6d6e25217648740edd3ec993a6d4af"
+          }
+        },
+        {
+          "id": "kick-side",
+          "name": "High side kick",
+          "png": "app/assets/forge/actors/form/kick-side.png",
+          "webp": "app/assets/forge/actors/form/kick-side.webp",
+          "width": 1536,
+          "height": 1152,
+          "visibleAlphaBounds": [
+            296,
+            52,
+            1251,
+            1087
+          ],
+          "visibleAlphaThreshold": 16,
+          "bottomCenterAnchor": {
+            "x": 0.503581,
+            "y": 0.943576
+          },
+          "master": "redesign/card-forge-actors/masters/form--kick-side-v1.png",
+          "provenance": "redesign/card-forge-actors/masters/form--kick-side-v1.json",
+          "sha256": {
+            "png": "60c95153dec4acf911bec335f6d68df6639ef420c3c523441a7474521cee8f1d",
+            "webp": "3862854773165f25aff735c1c4676dec3ccc704efe5a38885bb5fac83e869b52"
+          }
+        },
+        {
+          "id": "kick-low",
+          "name": "Low sweep kick",
+          "png": "app/assets/forge/actors/form/kick-low.png",
+          "webp": "app/assets/forge/actors/form/kick-low.webp",
+          "width": 1536,
+          "height": 1152,
+          "visibleAlphaBounds": [
+            169,
+            74,
+            1405,
+            1065
+          ],
+          "visibleAlphaThreshold": 16,
+          "bottomCenterAnchor": {
+            "x": 0.51237,
+            "y": 0.924479
+          },
+          "master": "redesign/card-forge-actors/masters/form--kick-low-v1.png",
+          "provenance": "redesign/card-forge-actors/masters/form--kick-low-v1.json",
+          "sha256": {
+            "png": "751233c11edac1f5b4b157be43d4d4aad239f079dedc6b5d7b67b17708461833",
+            "webp": "c8dbdf8296a4a0cf279b1826929fbd9486e46ed5efdb093648cb21fb6d627143"
+          }
+        },
+        {
+          "id": "block-high",
+          "name": "High block",
+          "png": "app/assets/forge/actors/form/block-high.png",
+          "webp": "app/assets/forge/actors/form/block-high.webp",
+          "width": 1536,
+          "height": 1152,
+          "visibleAlphaBounds": [
+            406,
+            49,
+            1090,
+            1099
+          ],
+          "visibleAlphaThreshold": 16,
+          "bottomCenterAnchor": {
+            "x": 0.486979,
+            "y": 0.953993
+          },
+          "master": "redesign/card-forge-actors/masters/form--block-high-v1.png",
+          "provenance": "redesign/card-forge-actors/masters/form--block-high-v1.json",
+          "sha256": {
+            "png": "9e7dfaaae254abe458697cb102908207796345d87ae499249c7a8d5ceab6006d",
+            "webp": "143157bb43ceb23c0f1cd2909dc71e27e4aab4e4bafcc41ac17eab08b1aa5f02"
+          }
+        },
+        {
+          "id": "block-mid",
+          "name": "Mid block",
+          "png": "app/assets/forge/actors/form/block-mid.png",
+          "webp": "app/assets/forge/actors/form/block-mid.webp",
+          "width": 1536,
+          "height": 1152,
+          "visibleAlphaBounds": [
+            392,
+            46,
+            1113,
+            1107
+          ],
+          "visibleAlphaThreshold": 16,
+          "bottomCenterAnchor": {
+            "x": 0.489909,
+            "y": 0.960938
+          },
+          "master": "redesign/card-forge-actors/masters/form--block-mid-v1.png",
+          "provenance": "redesign/card-forge-actors/masters/form--block-mid-v1.json",
+          "sha256": {
+            "png": "f86a12cdb8ae749021b39443d561568bb4efb6deb04c556a86f70ef13ad231f9",
+            "webp": "ca9ff6cc5e911b053a9a22cf71663fed9a93f2e381761da69b168aca9e841d96"
+          }
+        },
+        {
+          "id": "block-low",
+          "name": "Low block",
+          "png": "app/assets/forge/actors/form/block-low.png",
+          "webp": "app/assets/forge/actors/form/block-low.webp",
+          "width": 1536,
+          "height": 1152,
+          "visibleAlphaBounds": [
+            370,
+            52,
+            1087,
+            1100
+          ],
+          "visibleAlphaThreshold": 16,
+          "bottomCenterAnchor": {
+            "x": 0.474284,
+            "y": 0.954861
+          },
+          "master": "redesign/card-forge-actors/masters/form--block-low-v1.png",
+          "provenance": "redesign/card-forge-actors/masters/form--block-low-v1.json",
+          "sha256": {
+            "png": "bdb299582eef52e2964e2377e2e86cf24307f6df3e0a3ce714534ce5c925c12d",
+            "webp": "6974babdb77c46912fea76eb562800a5c9fa60318e04242aa194a3d5c44dcce8"
+          }
+        },
+        {
+          "id": "hit-high",
+          "name": "Taking a high hit",
+          "png": "app/assets/forge/actors/form/hit-high.png",
+          "webp": "app/assets/forge/actors/form/hit-high.webp",
+          "width": 1536,
+          "height": 1152,
+          "visibleAlphaBounds": [
+            408,
+            51,
+            1135,
+            1098
+          ],
+          "visibleAlphaThreshold": 16,
+          "bottomCenterAnchor": {
+            "x": 0.502279,
+            "y": 0.953125
+          },
+          "master": "redesign/card-forge-actors/masters/form--hit-high-v1.png",
+          "provenance": "redesign/card-forge-actors/masters/form--hit-high-v1.json",
+          "sha256": {
+            "png": "99b31382ddc545eb6ef6bc2cf28f7a875e75a95faa170cb940d6fb5b1068919b",
+            "webp": "4719305e5d2078d95b59df55efe848dadb4bfa563e3765cc16ce6fb0d98ccb3a"
+          }
+        },
+        {
+          "id": "hit-mid",
+          "name": "Taking a body hit",
+          "png": "app/assets/forge/actors/form/hit-mid.png",
+          "webp": "app/assets/forge/actors/form/hit-mid.webp",
+          "width": 1536,
+          "height": 1152,
+          "visibleAlphaBounds": [
+            457,
+            91,
+            1016,
+            1074
+          ],
+          "visibleAlphaThreshold": 16,
+          "bottomCenterAnchor": {
+            "x": 0.479492,
+            "y": 0.932292
+          },
+          "master": "redesign/card-forge-actors/masters/form--hit-mid-v1.png",
+          "provenance": "redesign/card-forge-actors/masters/form--hit-mid-v1.json",
+          "sha256": {
+            "png": "ff8ffcbc3207afb7c72142859274c33c3062434fba2facf4b5e72e592a6a83f4",
+            "webp": "a0345069684cd01fc800b098395ff4975c41b0b62ed5cf6d457867e54ba585a1"
+          }
+        },
+        {
+          "id": "hit-low",
+          "name": "Taking a low hit",
+          "png": "app/assets/forge/actors/form/hit-low.png",
+          "webp": "app/assets/forge/actors/form/hit-low.webp",
+          "width": 1536,
+          "height": 1152,
+          "visibleAlphaBounds": [
+            207,
+            43,
+            1214,
+            1097
+          ],
+          "visibleAlphaThreshold": 16,
+          "bottomCenterAnchor": {
+            "x": 0.462565,
+            "y": 0.952257
+          },
+          "master": "redesign/card-forge-actors/masters/form--hit-low-v1.png",
+          "provenance": "redesign/card-forge-actors/masters/form--hit-low-v1.json",
+          "sha256": {
+            "png": "5d64445984c95fb10dc73fb3ecb92d2f0028715b4d24379456eb626f26c8b945",
+            "webp": "f9d0a6703f4fff92cca3d0656f35d1b6bc8bced5f11748f38fd7236bdce3b171"
+          }
+        },
+        {
+          "id": "fallen",
+          "name": "Fallen on the ground",
+          "png": "app/assets/forge/actors/form/fallen.png",
+          "webp": "app/assets/forge/actors/form/fallen.webp",
+          "width": 1536,
+          "height": 1152,
+          "visibleAlphaBounds": [
+            121,
+            436,
+            1421,
+            996
+          ],
+          "visibleAlphaThreshold": 16,
+          "bottomCenterAnchor": {
+            "x": 0.501953,
+            "y": 0.864583
+          },
+          "master": "redesign/card-forge-actors/masters/form--fallen-v1.png",
+          "provenance": "redesign/card-forge-actors/masters/form--fallen-v1.json",
+          "sha256": {
+            "png": "30ddb98e0d41aaca1e039776d5b76f85b49825b6c9fcc3ed28e021713b972711",
+            "webp": "9a6c165cf91c302b910386551957d14a4d375b746b8a69582132c2dd75f49c90"
+          }
+        },
+        {
+          "id": "crouch",
+          "name": "Low squat",
+          "png": "app/assets/forge/actors/form/crouch.png",
+          "webp": "app/assets/forge/actors/form/crouch.webp",
+          "width": 1536,
+          "height": 1152,
+          "visibleAlphaBounds": [
+            383,
+            77,
+            1128,
+            1089
+          ],
+          "visibleAlphaThreshold": 16,
+          "bottomCenterAnchor": {
+            "x": 0.491862,
+            "y": 0.945312
+          },
+          "master": "redesign/card-forge-actors/masters/form--crouch-v1.png",
+          "provenance": "redesign/card-forge-actors/masters/form--crouch-v1.json",
+          "sha256": {
+            "png": "78e6dea1193d7de4ba86acbb6e9a8f41638fb1fcbd68baf9c8fb5606f3e0cf24",
+            "webp": "67ea8855b57c1d2c84c0dcced32c1048bccd749a1b2eb49d2d6a37a04d98ce1e"
+          }
+        },
+        {
+          "id": "dodge",
+          "name": "Lean-back dodge",
+          "png": "app/assets/forge/actors/form/dodge.png",
+          "webp": "app/assets/forge/actors/form/dodge.webp",
+          "width": 1536,
+          "height": 1152,
+          "visibleAlphaBounds": [
+            248,
+            52,
+            1253,
+            1107
+          ],
+          "visibleAlphaThreshold": 16,
+          "bottomCenterAnchor": {
+            "x": 0.488607,
+            "y": 0.960938
+          },
+          "master": "redesign/card-forge-actors/masters/form--dodge-v1.png",
+          "provenance": "redesign/card-forge-actors/masters/form--dodge-v1.json",
+          "sha256": {
+            "png": "4cf41d8e4474e69f668532d30fb58a7e604a816b172353c2a8bdf2dfcb9b4e73",
+            "webp": "3236301de282cc9e2936a7eb95b8418da95f2c295da5559d287b9a3557812ae5"
+          }
+        },
+        {
+          "id": "lunge",
+          "name": "Forward lunge",
+          "png": "app/assets/forge/actors/form/lunge.png",
+          "webp": "app/assets/forge/actors/form/lunge.webp",
+          "width": 1536,
+          "height": 1152,
+          "visibleAlphaBounds": [
+            123,
+            75,
+            1423,
+            1090
+          ],
+          "visibleAlphaThreshold": 16,
+          "bottomCenterAnchor": {
+            "x": 0.503255,
+            "y": 0.946181
+          },
+          "master": "redesign/card-forge-actors/masters/form--lunge-v1.png",
+          "provenance": "redesign/card-forge-actors/masters/form--lunge-v1.json",
+          "sha256": {
+            "png": "6b4713216c280f63e62e4a9ebac030648102876f69b768d9e8fa0aefef31db97",
+            "webp": "1243ac0fb2f996c6e821b6f841799d7cf6c5f5f1aa3f8155ebc0f3949b6f4adf"
+          }
+        },
+        {
+          "id": "jump-kick",
+          "name": "Jumping kick",
+          "png": "app/assets/forge/actors/form/jump-kick.png",
+          "webp": "app/assets/forge/actors/form/jump-kick.webp",
+          "width": 1536,
+          "height": 1152,
+          "visibleAlphaBounds": [
+            255,
+            66,
+            1328,
+            978
+          ],
+          "visibleAlphaThreshold": 16,
+          "bottomCenterAnchor": {
+            "x": 0.515299,
+            "y": 0.848958
+          },
+          "master": "redesign/card-forge-actors/masters/form--jump-kick-v1.png",
+          "provenance": "redesign/card-forge-actors/masters/form--jump-kick-v1.json",
+          "sha256": {
+            "png": "82579ae399d7e5dd5af91d463267c18ad3be867e6c2ffcdc4b0d644b83fbbd6e",
+            "webp": "cf4234bfcd3449c21cbe83876d8d9804c3fe641e62b127fa40461af2ac7794bb"
+          }
+        },
+        {
+          "id": "recover",
+          "name": "Getting back up",
+          "png": "app/assets/forge/actors/form/recover.png",
+          "webp": "app/assets/forge/actors/form/recover.webp",
+          "width": 1536,
+          "height": 1152,
+          "visibleAlphaBounds": [
+            275,
+            100,
+            1261,
+            1073
+          ],
+          "visibleAlphaThreshold": 16,
+          "bottomCenterAnchor": {
+            "x": 0.5,
+            "y": 0.931424
+          },
+          "master": "redesign/card-forge-actors/masters/form--recover-v1.png",
+          "provenance": "redesign/card-forge-actors/masters/form--recover-v1.json",
+          "sha256": {
+            "png": "3d71ea31a0e48f11761aaae1d9510c27710e5d1874ff56dde86d03614c7e022c",
+            "webp": "47f03051adf511889689b5df0f6e8b9ca0543f8e1979830cee0f1978a06aae5f"
+          }
+        },
+        {
+          "id": "focus",
+          "name": "Kneeling focus",
+          "png": "app/assets/forge/actors/form/focus.png",
+          "webp": "app/assets/forge/actors/form/focus.webp",
+          "width": 1536,
+          "height": 1152,
+          "visibleAlphaBounds": [
+            465,
+            77,
+            1047,
+            1082
+          ],
+          "visibleAlphaThreshold": 16,
+          "bottomCenterAnchor": {
+            "x": 0.492188,
+            "y": 0.939236
+          },
+          "master": "redesign/card-forge-actors/masters/form--focus-v1.png",
+          "provenance": "redesign/card-forge-actors/masters/form--focus-v1.json",
+          "sha256": {
+            "png": "ee9517eca344860839042446e52593e9a60669c80702b179e6b170f585839a8f",
+            "webp": "2ed8d978438885bfbbad0eeac9ede82f2366af2e7590d46000ae123a6bd32137"
+          }
+        }
+      ],
+      "defaultFacing": "right",
+      "download": "redesign/card-forge-actors/packs/form-sprite-pack-v1.zip",
+      "atlas": {
+        "png": "app/assets/forge/actors/form/atlas.png",
+        "json": "app/assets/forge/actors/form/atlas.json",
+        "tileWidth": 768,
+        "tileHeight": 576,
+        "columns": 5,
+        "rows": 4,
+        "scale": 0.5
+      }
+    },
+    {
+      "id": "ILL-DUMMY",
+      "slug": "dummy",
+      "name": "Paper dummy",
+      "kind": "training prop",
+      "identity": "Blank cream form-stack head with punched-paper eyes and a folded mouth, manila accordion torso, brass binder clips, charcoal post and square base; no arms, legs, costume or belt.",
+      "canvas": {
+        "width": 1536,
+        "height": 1152
+      },
+      "poses": [
+        {
+          "id": "ready",
+          "name": "Ready target",
+          "png": "app/assets/forge/actors/dummy/ready.png",
+          "webp": "app/assets/forge/actors/dummy/ready.webp",
+          "width": 1536,
+          "height": 1152,
+          "visibleAlphaBounds": [
+            528,
+            31,
+            957,
+            1141
+          ],
+          "visibleAlphaThreshold": 16,
+          "bottomCenterAnchor": {
+            "x": 0.483398,
+            "y": 0.990451
+          },
+          "master": "redesign/card-forge-actors/masters/dummy--ready-v1.png",
+          "provenance": "redesign/card-forge-actors/masters/dummy--ready-v1.json",
+          "sha256": {
+            "png": "3fd866f2997cddca8afc7a842671ffc545a4890f57348154ef663572c9cff2b5",
+            "webp": "1c35338d26cb1b1a3c3d14be3dfb96e8d1df887ee2d5ce9d47d52321631c27c1"
+          }
+        },
+        {
+          "id": "hit-high",
+          "name": "High impact",
+          "png": "app/assets/forge/actors/dummy/hit-high.png",
+          "webp": "app/assets/forge/actors/dummy/hit-high.webp",
+          "width": 1536,
+          "height": 1152,
+          "visibleAlphaBounds": [
+            456,
+            49,
+            989,
+            1107
+          ],
+          "visibleAlphaThreshold": 16,
+          "bottomCenterAnchor": {
+            "x": 0.470378,
+            "y": 0.960938
+          },
+          "master": "redesign/card-forge-actors/masters/dummy--hit-high-v1.png",
+          "provenance": "redesign/card-forge-actors/masters/dummy--hit-high-v1.json",
+          "sha256": {
+            "png": "f7c158ef275a361cde83c6fe81a12196feb5e1c5c1ef48c56fba2760dedde4d2",
+            "webp": "f81955ac11798e606c4c663cb6b45bfba7d0577f51366cf7101e09ac278339db"
+          }
+        },
+        {
+          "id": "hit-mid",
+          "name": "Mid impact",
+          "png": "app/assets/forge/actors/dummy/hit-mid.png",
+          "webp": "app/assets/forge/actors/dummy/hit-mid.webp",
+          "width": 1536,
+          "height": 1152,
+          "visibleAlphaBounds": [
+            532,
+            58,
+            956,
+            1104
+          ],
+          "visibleAlphaThreshold": 16,
+          "bottomCenterAnchor": {
+            "x": 0.484375,
+            "y": 0.958333
+          },
+          "master": "redesign/card-forge-actors/masters/dummy--hit-mid-v1.png",
+          "provenance": "redesign/card-forge-actors/masters/dummy--hit-mid-v1.json",
+          "sha256": {
+            "png": "62316463997438c0c1d1668ef9e5e6de7b64243bf1d17eeef0cd7b0d78874479",
+            "webp": "a371d689f476f00dfab2d663662ccbe25fe43ceed8fcbbb7393ef47f2aed904a"
+          }
+        },
+        {
+          "id": "hit-low",
+          "name": "Low impact",
+          "png": "app/assets/forge/actors/dummy/hit-low.png",
+          "webp": "app/assets/forge/actors/dummy/hit-low.webp",
+          "width": 1536,
+          "height": 1152,
+          "visibleAlphaBounds": [
+            525,
+            55,
+            1006,
+            1110
+          ],
+          "visibleAlphaThreshold": 16,
+          "bottomCenterAnchor": {
+            "x": 0.498372,
+            "y": 0.963542
+          },
+          "master": "redesign/card-forge-actors/masters/dummy--hit-low-v1.png",
+          "provenance": "redesign/card-forge-actors/masters/dummy--hit-low-v1.json",
+          "sha256": {
+            "png": "58f1319676e91401a509491ad45ae931dc1fc10f3715145753d22350c464c2ca",
+            "webp": "d0c21424e154bfe24fd2aa5bcdfb532f5f7e5ac89e22381d2525aff4df9b1387"
+          }
+        },
+        {
+          "id": "block-high",
+          "name": "High guard",
+          "png": "app/assets/forge/actors/dummy/block-high.png",
+          "webp": "app/assets/forge/actors/dummy/block-high.webp",
+          "width": 1536,
+          "height": 1152,
+          "visibleAlphaBounds": [
+            531,
+            45,
+            961,
+            1112
+          ],
+          "visibleAlphaThreshold": 16,
+          "bottomCenterAnchor": {
+            "x": 0.485677,
+            "y": 0.965278
+          },
+          "master": "redesign/card-forge-actors/masters/dummy--block-high-v1.png",
+          "provenance": "redesign/card-forge-actors/masters/dummy--block-high-v1.json",
+          "sha256": {
+            "png": "63fd6b6b4ac26cca5406e7e8e5aed104bf9b42f5499fd371e46c3f000234de83",
+            "webp": "01f1f43db379623aad06d4b87b8cd7601e253d3cd8ea41983a70954617f3463f"
+          }
+        },
+        {
+          "id": "block-mid",
+          "name": "Mid guard",
+          "png": "app/assets/forge/actors/dummy/block-mid.png",
+          "webp": "app/assets/forge/actors/dummy/block-mid.webp",
+          "width": 1536,
+          "height": 1152,
+          "visibleAlphaBounds": [
+            520,
+            49,
+            960,
+            1102
+          ],
+          "visibleAlphaThreshold": 16,
+          "bottomCenterAnchor": {
+            "x": 0.481771,
+            "y": 0.956597
+          },
+          "master": "redesign/card-forge-actors/masters/dummy--block-mid-v1.png",
+          "provenance": "redesign/card-forge-actors/masters/dummy--block-mid-v1.json",
+          "sha256": {
+            "png": "f914a0c998ca7463193cbe3e02ee2fd3ee925522b3121e619082d4e041a59033",
+            "webp": "d0745bd12090ae76fa2af70d19d231d654b2dbbb645629c6f9915a6ee9791ca8"
+          }
+        },
+        {
+          "id": "block-low",
+          "name": "Low guard",
+          "png": "app/assets/forge/actors/dummy/block-low.png",
+          "webp": "app/assets/forge/actors/dummy/block-low.webp",
+          "width": 1536,
+          "height": 1152,
+          "visibleAlphaBounds": [
+            521,
+            49,
+            975,
+            1112
+          ],
+          "visibleAlphaThreshold": 16,
+          "bottomCenterAnchor": {
+            "x": 0.486979,
+            "y": 0.965278
+          },
+          "master": "redesign/card-forge-actors/masters/dummy--block-low-v1.png",
+          "provenance": "redesign/card-forge-actors/masters/dummy--block-low-v1.json",
+          "sha256": {
+            "png": "419d18ffc6e744cfaa4d57e57892d56749065f04517491a08d35e634253dd963",
+            "webp": "66c63796dea38fe181a13bfc33181b605b624fb5433d42523773725863d61a4d"
+          }
+        },
+        {
+          "id": "bent-back",
+          "name": "Bent backward",
+          "png": "app/assets/forge/actors/dummy/bent-back.png",
+          "webp": "app/assets/forge/actors/dummy/bent-back.webp",
+          "width": 1536,
+          "height": 1152,
+          "visibleAlphaBounds": [
+            318,
+            46,
+            1049,
+            1104
+          ],
+          "visibleAlphaThreshold": 16,
+          "bottomCenterAnchor": {
+            "x": 0.444987,
+            "y": 0.958333
+          },
+          "master": "redesign/card-forge-actors/masters/dummy--bent-back-v1.png",
+          "provenance": "redesign/card-forge-actors/masters/dummy--bent-back-v1.json",
+          "sha256": {
+            "png": "47d5a2e0cafde4902dda96e39ead3bc4d61277faa9f506478aa2d403956e11c1",
+            "webp": "14230fe16653286449eae48911367cc8ac6a38e5f330830fc514db8bcbab6304"
+          }
+        },
+        {
+          "id": "bent-forward",
+          "name": "Bent forward",
+          "png": "app/assets/forge/actors/dummy/bent-forward.png",
+          "webp": "app/assets/forge/actors/dummy/bent-forward.webp",
+          "width": 1536,
+          "height": 1152,
+          "visibleAlphaBounds": [
+            334,
+            57,
+            1199,
+            1105
+          ],
+          "visibleAlphaThreshold": 16,
+          "bottomCenterAnchor": {
+            "x": 0.499023,
+            "y": 0.959201
+          },
+          "master": "redesign/card-forge-actors/masters/dummy--bent-forward-v1.png",
+          "provenance": "redesign/card-forge-actors/masters/dummy--bent-forward-v1.json",
+          "sha256": {
+            "png": "4b76a5c0b0ac54718201846eed71ec2cd299eb3bd86dcf0317ecacc2de62df57",
+            "webp": "8a5a4c7e39a154b449fafdc352a2602cf83ce32ca886ac122dc948acab6da488"
+          }
+        },
+        {
+          "id": "fallen",
+          "name": "Toppled target",
+          "png": "app/assets/forge/actors/dummy/fallen.png",
+          "webp": "app/assets/forge/actors/dummy/fallen.webp",
+          "width": 1536,
+          "height": 1152,
+          "visibleAlphaBounds": [
+            121,
+            514,
+            1438,
+            1011
+          ],
+          "visibleAlphaThreshold": 16,
+          "bottomCenterAnchor": {
+            "x": 0.507487,
+            "y": 0.877604
+          },
+          "master": "redesign/card-forge-actors/masters/dummy--fallen-v1.png",
+          "provenance": "redesign/card-forge-actors/masters/dummy--fallen-v1.json",
+          "sha256": {
+            "png": "f551a8ea50de9f786ab9cf062f9bba9ac7b45583bf292abf78ffa14d022dace6",
+            "webp": "30f0781f36b662cfe58a2a2008c4e0c3440834f71c750d7415654b332ce3afa4"
+          }
+        },
+        {
+          "id": "recover",
+          "name": "Springing upright",
+          "png": "app/assets/forge/actors/dummy/recover.png",
+          "webp": "app/assets/forge/actors/dummy/recover.webp",
+          "width": 1536,
+          "height": 1152,
+          "visibleAlphaBounds": [
+            485,
+            67,
+            1033,
+            1084
+          ],
+          "visibleAlphaThreshold": 16,
+          "bottomCenterAnchor": {
+            "x": 0.494141,
+            "y": 0.940972
+          },
+          "master": "redesign/card-forge-actors/masters/dummy--recover-v1.png",
+          "provenance": "redesign/card-forge-actors/masters/dummy--recover-v1.json",
+          "sha256": {
+            "png": "c78c6930510930306fb38895b72bdfc3c58ec49291442603a49d8f697026ca46",
+            "webp": "ac35851214f2c34cb1c027081536292239ae6cb5ce47010d57de8078658e8ad8"
+          }
+        },
+        {
+          "id": "crumpled",
+          "name": "Crumpled target",
+          "png": "app/assets/forge/actors/dummy/crumpled.png",
+          "webp": "app/assets/forge/actors/dummy/crumpled.webp",
+          "width": 1536,
+          "height": 1152,
+          "visibleAlphaBounds": [
+            530,
+            41,
+            951,
+            1114
+          ],
+          "visibleAlphaThreshold": 16,
+          "bottomCenterAnchor": {
+            "x": 0.482096,
+            "y": 0.967014
+          },
+          "master": "redesign/card-forge-actors/masters/dummy--crumpled-v1.png",
+          "provenance": "redesign/card-forge-actors/masters/dummy--crumpled-v1.json",
+          "sha256": {
+            "png": "e64f8c49c8c2ebef475ed2bfd14c9223e16bb002addc1d4dda9f5abea32c6515",
+            "webp": "fa6e5937dbdc5b2483d0110d20e4347b22c78df25425a35485883ad4c6e02c19"
+          }
+        }
+      ],
+      "defaultFacing": "right",
+      "download": "redesign/card-forge-actors/packs/dummy-sprite-pack-v1.zip",
+      "atlas": {
+        "png": "app/assets/forge/actors/dummy/atlas.png",
+        "json": "app/assets/forge/actors/dummy/atlas.json",
+        "tileWidth": 768,
+        "tileHeight": 576,
+        "columns": 5,
+        "rows": 3,
+        "scale": 0.5
+      }
+    }
+  ]
+}

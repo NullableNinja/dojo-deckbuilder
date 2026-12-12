@@ -1,0 +1,236 @@
+{
+  "scenes": {
+    "ch-019-1.open": {
+      "backdrop": "compliance-recording-studio",
+      "legacyIds": [
+        "019-chapter-1:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-019",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-018",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entry. Thursday. Seven p. m. A contract came for Mr. Knuckleton in a very cheerful font. He read it standing at my desk.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "It took him a long time. It was not the reading.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b3",
+          "kind": "action",
+          "text": "The contract names him the Dojo's 'licensed brute'. Role: the bully in a staged advertisement. Notes for talent: 'Looms. Glowers. No lines.'"
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "Old contract. No. They're my fists. Mine.",
+          "speaker": "DDB-CHR-CORE-019"
+        },
+        {
+          "id": "b5",
+          "kind": "line",
+          "text": "Somebody sold it. Somebody bought it. Nobody asked me.",
+          "speaker": "DDB-CHR-CORE-019"
+        },
+        {
+          "id": "b6",
+          "kind": "caption",
+          "text": "He put the contract under his teacup and left it there. I think he hopes it will go away if nobody mentions it.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b7",
+          "kind": "caption",
+          "text": "Contracts do not, in my experience.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b8",
+          "kind": "caption",
+          "text": "Four p. m. The junior class. The promoter's camera crew is due at five. The script calls for Mr.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b9",
+          "kind": "caption",
+          "text": "Knuckleton to loom over the juniors and look scary.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-019-1.mid": {
+      "backdrop": "compliance-recording-studio",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-019",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-018",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Are you the scary one in the ad? You don't look scary. You look like a big dinosaur who hasn't had lunch yet.",
+          "speaker": "DDB-CHR-CORE-018"
+        }
+      ]
+    },
+    "ch-019-1.pre-boss": {
+      "backdrop": "compliance-recording-studio",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-019",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-018",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "What are your fists for?",
+          "speaker": "DDB-CHR-CORE-018"
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "Knuckleton opens his mouth. Nobody has ever asked him that. He closes it again, and looks at his hands."
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "Can you show me how gentle they can be? Gentle practice. Like dinosaur friends. Nobody gets stomped, especially my volcano. I won it.",
+          "speaker": "DDB-CHR-CORE-018"
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "It makes a horrible noise.",
+          "speaker": "DDB-CHR-CORE-018"
+        }
+      ]
+    },
+    "ch-019-1.vs": {
+      "backdrop": "compliance-recording-studio",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-019",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-018",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Kid sets rules. Kid says stop. We stop.",
+          "speaker": "DDB-CHR-CORE-019"
+        }
+      ]
+    },
+    "ch-019-1.won": {
+      "backdrop": "compliance-recording-studio",
+      "legacyIds": [
+        "019-chapter-1:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-019",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-018",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Good roar. Good guard. No fear.",
+          "speaker": "DDB-CHR-CORE-019"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "You're a really good big dinosaur! So that's what they're for. Gentle!",
+          "speaker": "DDB-CHR-CORE-018"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "Maybe. Thinking.",
+          "speaker": "DDB-CHR-CORE-019"
+        },
+        {
+          "id": "b4",
+          "kind": "caption",
+          "text": "Five p. m. The camera crew finds an empty mat and a juice box. The contract's letterhead is examined: 'Placement Desk Nine'.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b5",
+          "kind": "caption",
+          "text": "No street address. Pinned to the Corkboard.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-019-1.lost": {
+      "backdrop": "compliance-recording-studio",
+      "legacyIds": [
+        "019-chapter-1:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-019",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-018",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Little dinosaur wins. Good.",
+          "speaker": "DDB-CHR-CORE-019"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "That was fun! Can we do it slower next time? My tail wants a turn.",
+          "speaker": "DDB-CHR-CORE-018"
+        }
+      ]
+    }
+  }
+}

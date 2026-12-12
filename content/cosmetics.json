@@ -1,0 +1,464 @@
+{
+  "$comment": "Cosmetics (card backs, mat frames, board tokens for the roguelike boards, titles) earned on the Clearance Level track (content/packs.json names them by id) on the Kata Problems ladder (kata: problems solved; clean: problems solved first try without a hint) on the Job Board ledger (contracts: different contracts completed) and in The Fundamentals (exams: exams passed). Presentation only: none changes a rule. Diplomas follow the plan in docs/packs-and-progression-plan.md. Card faces (cardFaces) are the account-wide reading systems a card is drawn in (docs/card-faces-plan.md): Standard Issue for everyone, the others opened by Clearance Level; the per-card prints stay on the card stamps. A cosmetic with `entitlement` is paid by an entitlement on the signed-in account (app/platform/account-identity.ts), set only server-side; nobody else sees it listed.",
+  "version": 1,
+  "cardBacks": [
+    {
+      "id": "card-back:department-issue",
+      "name": "Department Issue",
+      "level": 1,
+      "blurb": "Ink-blue, brass lettering, regulation everything."
+    },
+    {
+      "id": "card-back:carbon-copy",
+      "name": "Carbon Copy",
+      "level": 3,
+      "blurb": "A smudged duplicate of a duplicate. Legally binding in two colours."
+    },
+    {
+      "id": "card-back:level-15",
+      "name": "Red Tape",
+      "level": 15,
+      "blurb": "Bound in so much red tape that nothing gets out. Including the card."
+    },
+    {
+      "id": "card-back:level-20",
+      "name": "Brass Seal",
+      "level": 20,
+      "blurb": "Embossed with the Department seal. Do not lick."
+    },
+    {
+      "id": "card-back:level-25",
+      "name": "Classified",
+      "level": 25,
+      "blurb": "Manila, redacted, and stamped twice for emphasis."
+    },
+    {
+      "id": "card-back:practice-scroll",
+      "name": "Practice Scroll",
+      "kata": 6,
+      "blurb": "Rice paper, a brush-drawn circle, and the first six forms written in the margin."
+    },
+    {
+      "id": "card-back:enso",
+      "name": "Ensō",
+      "kata": 14,
+      "blurb": "One brushstroke, never quite closed. The Department says that is on purpose."
+    },
+    {
+      "id": "card-back:the-fixer",
+      "name": "The Fixer",
+      "contracts": 50,
+      "blurb": "Cork board, a pinned job slip and red string to every client. All fifty contracts, filed."
+    },
+    {
+      "id": "card-back:interoffice",
+      "name": "Interoffice Envelope",
+      "level": 5.75,
+      "blurb": "String-tied, re-used, every old recipient crossed out but yours."
+    },
+    {
+      "id": "card-back:graph-paper",
+      "name": "Graph Paper",
+      "level": 11.75,
+      "blurb": "Blue grid on cream. Every strike planned to the square."
+    },
+    {
+      "id": "card-back:legal-pad",
+      "name": "Legal Pad",
+      "level": 17.75,
+      "blurb": "Yellow ruled sheets with a red margin. Notes for the hearing."
+    },
+    {
+      "id": "card-back:gilt-ledger",
+      "name": "Gilt Ledger",
+      "level": 27.75,
+      "blurb": "Black cloth and gold leaf: the book the Department keeps on its best."
+    }
+  ],
+  "matFrames": [
+    {
+      "id": "mat-frame:none",
+      "name": "No frame",
+      "level": 1,
+      "blurb": "The mat as issued."
+    },
+    {
+      "id": "mat-frame:orange-diploma",
+      "name": "Orange Diploma Frame",
+      "level": 7,
+      "blurb": "A warm double rule around the mat, the colour of your seventh level."
+    },
+    {
+      "id": "mat-frame:black-diploma",
+      "name": "Black Diploma Frame",
+      "level": 30,
+      "blurb": "Gilt corners on black lacquer. Only Licensed Black Diplomas fight inside it."
+    },
+    {
+      "id": "mat-frame:tatami",
+      "name": "Tatami Border",
+      "kata": 10,
+      "blurb": "Woven straw edging with black cloth borders, like the practice floor."
+    },
+    {
+      "id": "mat-frame:hanko",
+      "name": "Hanko Frame",
+      "clean": 12,
+      "blurb": "A red seal stamped in each corner: twelve clean solves, notarised."
+    },
+    {
+      "id": "mat-frame:gold-diploma",
+      "name": "Gold Diploma Frame",
+      "level": 3.75,
+      "blurb": "A bright gold rule around the mat: you passed your third level."
+    },
+    {
+      "id": "mat-frame:green-diploma",
+      "name": "Green Diploma Frame",
+      "level": 9.75,
+      "blurb": "A green double rule, the colour of the guard you learned to keep."
+    },
+    {
+      "id": "mat-frame:purple-diploma",
+      "name": "Purple Diploma Frame",
+      "level": 12.75,
+      "blurb": "Purple and brass: halfway up the Department's stairs."
+    },
+    {
+      "id": "mat-frame:blue-diploma",
+      "name": "Blue Diploma Frame",
+      "level": 15.75,
+      "blurb": "Ink-blue rules, as on every form that ever mattered."
+    },
+    {
+      "id": "mat-frame:red-diploma",
+      "name": "Red Diploma Frame",
+      "level": 19.75,
+      "blurb": "Red tape, finally used for decoration."
+    },
+    {
+      "id": "mat-frame:brown-diploma",
+      "name": "Brown Diploma Frame",
+      "level": 23.75,
+      "blurb": "Old leather brown, like the chair in the corner office."
+    },
+    {
+      "id": "mat-frame:founder",
+      "name": "Founder's Frame",
+      "entitlement": "founder",
+      "blurb": "Brass rule, ink corners and the first stamp the Department ever pressed. There is one."
+    }
+  ],
+  "boardTokens": [
+    {
+      "id": "board-token:paper-crane",
+      "name": "Paper Crane",
+      "level": 1,
+      "blurb": "Folded from a memo nobody read. Lands lightly."
+    },
+    {
+      "id": "board-token:rubber-stamp",
+      "name": "Rubber Stamp",
+      "level": 1,
+      "blurb": "APPROVED on every space it touches."
+    },
+    {
+      "id": "board-token:stapler",
+      "name": "Stapler",
+      "level": 1,
+      "blurb": "Holds the run together, two sheets at a time."
+    },
+    {
+      "id": "board-token:coffee-mug",
+      "name": "Coffee Mug",
+      "level": 1,
+      "blurb": "Department issue. Never quite empty, never quite hot."
+    },
+    {
+      "id": "board-token:belt-knot",
+      "name": "Belt Knot",
+      "level": 1,
+      "blurb": "Tied once, properly. Black, with brass tips."
+    },
+    {
+      "id": "board-token:paper-clip",
+      "name": "Paper Clip",
+      "level": 1,
+      "blurb": "Bent into shape. Clips onto any space."
+    },
+    {
+      "id": "board-token:push-pin",
+      "name": "Push Pin",
+      "level": 5,
+      "blurb": "Pinned to the board like evidence."
+    },
+    {
+      "id": "board-token:fountain-pen",
+      "name": "Fountain Pen",
+      "level": 11,
+      "blurb": "A brass nib for signing off on each space."
+    },
+    {
+      "id": "board-token:hole-punch",
+      "name": "Hole Punch",
+      "level": 17,
+      "blurb": "Leaves a neat little record wherever it lands."
+    },
+    {
+      "id": "board-token:gilt-crane",
+      "name": "Gilt Crane",
+      "level": 24,
+      "blurb": "The paper crane, folded again in brass leaf."
+    }
+  ],
+  "titles": [
+    {
+      "id": "title:none",
+      "name": "Field Agent",
+      "level": 1
+    },
+    {
+      "id": "title:certified-field-agent",
+      "name": "Certified Field Agent",
+      "level": 10
+    },
+    {
+      "id": "title:licensed-black-diploma",
+      "name": "Licensed Black Diploma",
+      "level": 30
+    },
+    {
+      "id": "title:problem-solver",
+      "name": "Problem Solver",
+      "kata": 3
+    },
+    {
+      "id": "title:clean-form",
+      "name": "Clean Form",
+      "clean": 6
+    },
+    {
+      "id": "title:kata-master",
+      "name": "Kata Master",
+      "kata": 18
+    },
+    {
+      "id": "title:odd-jobs",
+      "name": "Odd Jobs",
+      "contracts": 10
+    },
+    {
+      "id": "title:the-fixer",
+      "name": "The Fixer",
+      "contracts": 50
+    },
+    {
+      "id": "title:certified-recruit",
+      "name": "Certified Recruit",
+      "exams": 4
+    },
+    {
+      "id": "title:iron-wall-archivist",
+      "name": "Iron Wall Archivist",
+      "series": "iron-wall-second-printing"
+    },
+    {
+      "id": "title:pressure-point-archivist",
+      "name": "Pressure Point Archivist",
+      "series": "pressure-point-second-printing"
+    },
+    {
+      "id": "title:flow-state-archivist",
+      "name": "Flow State Archivist",
+      "series": "flow-state-second-printing"
+    },
+    {
+      "id": "title:back-room-armory-archivist",
+      "name": "Back-Room Armory Archivist",
+      "series": "back-room-armory-second-printing"
+    },
+    {
+      "id": "title:counter-culture-archivist",
+      "name": "Counter Culture Archivist",
+      "series": "counter-culture-second-printing"
+    },
+    {
+      "id": "title:stockroom-hustle-archivist",
+      "name": "Stockroom Hustle Archivist",
+      "series": "stockroom-hustle-second-printing"
+    },
+    {
+      "id": "title:combo-theory-archivist",
+      "name": "Combo Theory Archivist",
+      "series": "combo-theory-second-printing"
+    },
+    {
+      "id": "title:red-tape-riot-archivist",
+      "name": "Red Tape Riot Archivist",
+      "series": "red-tape-riot-second-printing"
+    },
+    {
+      "id": "title:first-printing-curator",
+      "name": "Classic Curator",
+      "printing": "first-printing",
+      "retired": true
+    },
+    {
+      "id": "title:second-printing-curator",
+      "name": "Curator",
+      "printing": "second-printing"
+    },
+    {
+      "id": "title:new-hire",
+      "name": "New Hire",
+      "level": 1.75
+    },
+    {
+      "id": "title:filed-in-triplicate",
+      "name": "Filed in Triplicate",
+      "level": 2.75
+    },
+    {
+      "id": "title:mailroom-regular",
+      "name": "Mailroom Regular",
+      "level": 4.75
+    },
+    {
+      "id": "title:desk-warrior",
+      "name": "Desk Warrior",
+      "level": 6.75
+    },
+    {
+      "id": "title:break-room-legend",
+      "name": "Break Room Legend",
+      "level": 7.75
+    },
+    {
+      "id": "title:copy-room-contender",
+      "name": "Copy Room Contender",
+      "level": 8.75
+    },
+    {
+      "id": "title:expense-report-survivor",
+      "name": "Expense Report Survivor",
+      "level": 10.75
+    },
+    {
+      "id": "title:middle-management-material",
+      "name": "Middle Management Material",
+      "level": 13.75
+    },
+    {
+      "id": "title:stapler-sensei",
+      "name": "Stapler Sensei",
+      "level": 14.75
+    },
+    {
+      "id": "title:red-pen-ronin",
+      "name": "Red Pen Ronin",
+      "level": 16.75
+    },
+    {
+      "id": "title:water-cooler-champion",
+      "name": "Water Cooler Champion",
+      "level": 18.75
+    },
+    {
+      "id": "title:quarterly-overachiever",
+      "name": "Quarterly Overachiever",
+      "level": 20.75
+    },
+    {
+      "id": "title:senior-associate-of-pain",
+      "name": "Senior Associate of Pain",
+      "level": 21.75
+    },
+    {
+      "id": "title:notarised-menace",
+      "name": "Notarised Menace",
+      "level": 22.75
+    },
+    {
+      "id": "title:keeper-of-the-good-stapler",
+      "name": "Keeper of the Good Stapler",
+      "level": 24.75
+    },
+    {
+      "id": "title:regional-hero",
+      "name": "Regional Hero",
+      "level": 25.75
+    },
+    {
+      "id": "title:department-legend",
+      "name": "Department Legend",
+      "level": 26.75
+    },
+    {
+      "id": "title:chairman-of-the-bored",
+      "name": "Chairman of the Bored",
+      "level": 28.75
+    },
+    {
+      "id": "title:one-signature-from-black",
+      "name": "One Signature from Black",
+      "level": 29.75
+    },
+    {
+      "id": "title:founder",
+      "name": "Founder",
+      "entitlement": "founder"
+    }
+  ],
+  "cardFaces": [
+    { "id": "card-face:standard", "name": "Standard Issue", "level": 1, "blurb": "The type is the badge: read any card from its corner, in the hand or across the table." },
+    { "id": "card-face:case-file", "name": "Case File", "level": 2, "blurb": "The original tabbed paper file, every print and all. It reads small in the hand." },
+    { "id": "card-face:two-faces", "name": "Two Faces", "level": 6, "blurb": "A compact face for choosing and a full one for reading, on a type-coloured spine." }
+  ],
+  "diplomas": [
+    {
+      "belt": "White",
+      "level": 1,
+      "color": "#f5f1e6"
+    },
+    {
+      "belt": "Gold",
+      "level": 3,
+      "color": "#e8c24a"
+    },
+    {
+      "belt": "Orange",
+      "level": 6,
+      "color": "#e8833a"
+    },
+    {
+      "belt": "Green",
+      "level": 9,
+      "color": "#3f8f5a"
+    },
+    {
+      "belt": "Purple",
+      "level": 12,
+      "color": "#7a4f9e"
+    },
+    {
+      "belt": "Blue",
+      "level": 15,
+      "color": "#2f6db0"
+    },
+    {
+      "belt": "Red",
+      "level": 19,
+      "color": "#c23b2e"
+    },
+    {
+      "belt": "Brown",
+      "level": 23,
+      "color": "#7a4e2d"
+    },
+    {
+      "belt": "Black",
+      "level": 27,
+      "color": "#16181b"
+    }
+  ]
+}

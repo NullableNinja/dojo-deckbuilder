@@ -1,0 +1,42 @@
+{
+ "SPD4-vs-SPD3 tempo:on as printed": {
+  "n": 616,
+  "winRate": 0.25162337662337664,
+  "se": 0.017484178978307743
+ },
+ "SPD4-vs-SPD3 tempo:on speed levelled to 3": {
+  "n": 616,
+  "winRate": 0.137987012987013,
+  "se": 0.013895867205027704
+ },
+ "SPD4-vs-SPD3 tempo:off as printed": {
+  "n": 616,
+  "winRate": 0.16883116883116883,
+  "se": 0.01509317410773965
+ },
+ "SPD4-vs-SPD3 tempo:off speed levelled to 3": {
+  "n": 616,
+  "winRate": 0.11201298701298701,
+  "se": 0.012707120265577729
+ },
+ "SPD2-vs-SPD3 tempo:on as printed": {
+  "n": 112,
+  "winRate": 0.7678571428571429,
+  "se": 0.03989411778835054
+ },
+ "SPD2-vs-SPD3 tempo:on speed levelled to 3": {
+  "n": 112,
+  "winRate": 0.8660714285714286,
+  "se": 0.032181365113501836
+ },
+ "SPD2-vs-SPD3 tempo:off as printed": {
+  "n": 112,
+  "winRate": 0.8660714285714286,
+  "se": 0.032181365113501836
+ },
+ "SPD2-vs-SPD3 tempo:off speed levelled to 3": {
+  "n": 112,
+  "winRate": 0.8928571428571429,
+  "se": 0.02922561029946326
+ }
+}

@@ -1,0 +1,2467 @@
+{
+  "runners": {
+    "away-sparring": {
+      "cases": {
+        "seed-1": {
+          "accrued": {
+            "hours": 2,
+            "pto": 20,
+            "reports": 2
+          },
+          "career": {
+            "merit": 5,
+            "meritOnly": 43,
+            "receiptsHash": "691413cf3f94d973"
+          },
+          "merit": 48,
+          "paid": {
+            "1": 24,
+            "2": 24
+          },
+          "reports": [
+            {
+              "bigHit": {
+                "card": "DDB-STA-CORE-002",
+                "damage": 3
+              },
+              "foeHp": 20,
+              "foeMaxHp": 25,
+              "hp": 0,
+              "maxHp": 25,
+              "n": 1,
+              "opponentId": "DDB-CHR-CORE-021",
+              "promotions": 1,
+              "reversals": 0,
+              "rounds": 5,
+              "won": false
+            },
+            {
+              "bigHit": {
+                "card": "DDB-ATK-CORE-068",
+                "damage": 2
+              },
+              "foeHp": 20,
+              "foeMaxHp": 25,
+              "hp": 0,
+              "maxHp": 25,
+              "n": 2,
+              "opponentId": "DDB-CHR-CORE-026",
+              "promotions": 2,
+              "reversals": 0,
+              "rounds": 6,
+              "won": false
+            }
+          ],
+          "savedHash": "3a5179b577dccbd2",
+          "sheet": {
+            "count": 2,
+            "edition": "second-printing",
+            "fighterId": "DDB-CHR-CORE-002",
+            "id": "26666666266666662666666626666666:1",
+            "style": "offensive"
+          },
+          "short": 0
+        },
+        "seed-13": {
+          "accrued": {
+            "hours": 2,
+            "pto": 20,
+            "reports": 2
+          },
+          "career": {
+            "merit": 5,
+            "meritOnly": 43,
+            "receiptsHash": "d602004306ad8c8f"
+          },
+          "merit": 48,
+          "paid": {
+            "1": 24,
+            "2": 24
+          },
+          "reports": [
+            {
+              "bigHit": {
+                "card": "DDB-ATK-CORE-064",
+                "damage": 4
+              },
+              "foeHp": 20,
+              "foeMaxHp": 25,
+              "hp": 0,
+              "maxHp": 25,
+              "n": 1,
+              "opponentId": "DDB-CHR-CORE-015",
+              "promotions": 2,
+              "reversals": 0,
+              "rounds": 6,
+              "won": false
+            },
+            {
+              "bigHit": {
+                "card": "DDB-ATK-CORE-003",
+                "damage": 3
+              },
+              "foeHp": 19,
+              "foeMaxHp": 25,
+              "hp": 0,
+              "maxHp": 25,
+              "n": 2,
+              "opponentId": "DDB-CHR-CORE-029",
+              "promotions": 2,
+              "reversals": 0,
+              "rounds": 4,
+              "won": false
+            }
+          ],
+          "savedHash": "751386564bf3c8f4",
+          "sheet": {
+            "count": 2,
+            "edition": "second-printing",
+            "fighterId": "DDB-CHR-CORE-002",
+            "id": "59999999599999995999999959999999:1",
+            "style": "offensive"
+          },
+          "short": 0
+        },
+        "seed-2": {
+          "accrued": {
+            "hours": 3,
+            "pto": 30,
+            "reports": 3
+          },
+          "career": {
+            "merit": 18,
+            "meritOnly": 162,
+            "receiptsHash": "ddc67a4aaf724a28"
+          },
+          "merit": 180,
+          "paid": {
+            "1": 60,
+            "2": 60,
+            "3": 60
+          },
+          "reports": [
+            {
+              "bigHit": {
+                "card": "DDB-STA-CORE-003",
+                "damage": 6
+              },
+              "foeHp": 0,
+              "foeMaxHp": 25,
+              "hp": 16,
+              "maxHp": 25,
+              "n": 1,
+              "opponentId": "DDB-CHR-CORE-023",
+              "promotions": 4,
+              "reversals": 2,
+              "rounds": 7,
+              "won": true
+            },
+            {
+              "bigHit": {
+                "card": "DDB-ATK-CORE-005",
+                "damage": 9
+              },
+              "foeHp": 0,
+              "foeMaxHp": 25,
+              "hp": 20,
+              "maxHp": 25,
+              "n": 2,
+              "opponentId": "DDB-CHR-CORE-034",
+              "promotions": 6,
+              "reversals": 5,
+              "rounds": 9,
+              "won": true
+            },
+            {
+              "bigHit": {
+                "card": "DDB-STA-CORE-002",
+                "damage": 6
+              },
+              "foeHp": 0,
+              "foeMaxHp": 25,
+              "hp": 3,
+              "maxHp": 25,
+              "n": 3,
+              "opponentId": "DDB-CHR-CORE-008",
+              "promotions": 4,
+              "reversals": 2,
+              "rounds": 6,
+              "won": true
+            }
+          ],
+          "savedHash": "a5bcb1107e62ba3f",
+          "sheet": {
+            "count": 3,
+            "edition": "second-printing",
+            "fighterId": "DDB-CHR-CORE-003",
+            "id": "40000000400000004000000040000000:1",
+            "style": "defensive"
+          },
+          "short": 0
+        },
+        "seed-3": {
+          "accrued": {
+            "hours": 1,
+            "pto": 10,
+            "reports": 1
+          },
+          "career": {
+            "merit": 2,
+            "meritOnly": 22,
+            "receiptsHash": "58aac5b2b5791081"
+          },
+          "merit": 24,
+          "paid": {
+            "1": 24
+          },
+          "reports": [
+            {
+              "bigHit": {
+                "card": "DDB-STA-CORE-004",
+                "damage": 5
+              },
+              "foeHp": 1,
+              "foeMaxHp": 25,
+              "hp": 0,
+              "maxHp": 25,
+              "n": 1,
+              "opponentId": "DDB-CHR-CORE-015",
+              "promotions": 6,
+              "reversals": 5,
+              "rounds": 7,
+              "won": false
+            }
+          ],
+          "savedHash": "fcdeb454c5e60b8b",
+          "sheet": {
+            "count": 1,
+            "edition": "second-printing",
+            "fighterId": "DDB-CHR-CORE-004",
+            "id": "59999999599999995999999959999999:1",
+            "style": "balanced"
+          },
+          "short": 0
+        },
+        "seed-5": {
+          "accrued": {
+            "hours": 3,
+            "pto": 30,
+            "reports": 3
+          },
+          "career": {
+            "merit": 7,
+            "meritOnly": 65,
+            "receiptsHash": "3da491dd1fb2ddf8"
+          },
+          "merit": 72,
+          "paid": {
+            "1": 24,
+            "2": 24,
+            "3": 24
+          },
+          "reports": [
+            {
+              "bigHit": {
+                "card": "DDB-STA-CORE-004",
+                "damage": 5
+              },
+              "foeHp": 14,
+              "foeMaxHp": 25,
+              "hp": 0,
+              "maxHp": 25,
+              "n": 1,
+              "opponentId": "DDB-CHR-CORE-035",
+              "promotions": 2,
+              "reversals": 1,
+              "rounds": 5,
+              "won": false
+            },
+            {
+              "bigHit": {
+                "card": "DDB-ATK-CORE-058",
+                "damage": 6
+              },
+              "foeHp": 13,
+              "foeMaxHp": 25,
+              "hp": 0,
+              "maxHp": 25,
+              "n": 2,
+              "opponentId": "DDB-CHR-CORE-015",
+              "promotions": 4,
+              "reversals": 1,
+              "rounds": 7,
+              "won": false
+            },
+            {
+              "bigHit": {
+                "card": "DDB-ATK-PPR-006",
+                "damage": 3
+              },
+              "foeHp": 19,
+              "foeMaxHp": 25,
+              "hp": 0,
+              "maxHp": 25,
+              "n": 3,
+              "opponentId": "DDB-CHR-CORE-031",
+              "promotions": 2,
+              "reversals": 2,
+              "rounds": 8,
+              "won": false
+            }
+          ],
+          "savedHash": "33d2f732924613f3",
+          "sheet": {
+            "count": 3,
+            "edition": "second-printing",
+            "fighterId": "DDB-CHR-CORE-006",
+            "id": "8ccccccc8ccccccc8ccccccc8ccccccc:1",
+            "style": "defensive"
+          },
+          "short": 0
+        },
+        "seed-8": {
+          "accrued": {
+            "hours": 3,
+            "pto": 30,
+            "reports": 3
+          },
+          "career": {
+            "merit": 11,
+            "meritOnly": 97,
+            "receiptsHash": "f90af753e637d470"
+          },
+          "merit": 108,
+          "paid": {
+            "1": 60,
+            "2": 24,
+            "3": 24
+          },
+          "reports": [
+            {
+              "bigHit": {
+                "card": "DDB-STA-CORE-011",
+                "damage": 4
+              },
+              "foeHp": 0,
+              "foeMaxHp": 25,
+              "hp": 7,
+              "maxHp": 25,
+              "n": 1,
+              "opponentId": "DDB-CHR-CORE-037",
+              "promotions": 5,
+              "reversals": 4,
+              "rounds": 8,
+              "won": true
+            },
+            {
+              "bigHit": {
+                "card": "DDB-STA-CORE-004",
+                "damage": 5
+              },
+              "foeHp": 8,
+              "foeMaxHp": 25,
+              "hp": 0,
+              "maxHp": 25,
+              "n": 2,
+              "opponentId": "DDB-CHR-CORE-017",
+              "promotions": 4,
+              "reversals": 3,
+              "rounds": 6,
+              "won": false
+            },
+            {
+              "bigHit": {
+                "card": "DDB-STA-CORE-004",
+                "damage": 2
+              },
+              "foeHp": 24,
+              "foeMaxHp": 25,
+              "hp": 0,
+              "maxHp": 25,
+              "n": 3,
+              "opponentId": "DDB-CHR-CORE-040",
+              "promotions": 2,
+              "reversals": 0,
+              "rounds": 6,
+              "won": false
+            }
+          ],
+          "savedHash": "6fe80254806609fc",
+          "sheet": {
+            "count": 3,
+            "edition": "second-printing",
+            "fighterId": "DDB-CHR-CORE-003",
+            "id": "d9999999d9999999d9999999d9999999:1",
+            "style": "defensive"
+          },
+          "short": 0
+        }
+      },
+      "description": "an away round: accrue, play the sheet's reports, file for Merit, collect"
+    },
+    "career-reducer": {
+      "cases": {
+        "seed-1": {
+          "codeRoundTrip": {
+            "backHash": "c7f92679e7c9a608",
+            "codeLength": 747
+          },
+          "level": 1410,
+          "merit": 1302,
+          "meritOnly": 108,
+          "stateHash": "59df80155641e15f",
+          "steps": {
+            "boosters": {
+              "eligible": null,
+              "merit": null,
+              "payrollHash": "861af2e07524e9d4"
+            },
+            "event-rewards": {
+              "eligible": true,
+              "merit": 0,
+              "payrollHash": "7bc7a1a858a66cfb"
+            },
+            "job-board": {
+              "eligible": true,
+              "merit": 110,
+              "payrollHash": "5d3358e428abb624"
+            },
+            "ladder-run": {
+              "eligible": true,
+              "merit": 350,
+              "payrollHash": "2ca5f7384e46102e"
+            },
+            "match-0": {
+              "eligible": true,
+              "merit": 50,
+              "payrollHash": "dd07044a6fc48eaf"
+            },
+            "match-1": {
+              "eligible": true,
+              "merit": 60,
+              "payrollHash": "3cfb4883cf6167b0"
+            },
+            "match-2": {
+              "eligible": true,
+              "merit": 35,
+              "payrollHash": "916ad20793400305"
+            },
+            "match-3": {
+              "eligible": true,
+              "merit": 140,
+              "payrollHash": "95572e94ea1e9a56"
+            },
+            "match-4": {
+              "eligible": true,
+              "merit": 135,
+              "payrollHash": "f851cdcd5df275c2"
+            },
+            "match-5": {
+              "eligible": true,
+              "merit": 35,
+              "payrollHash": "68fa8a56e5784468"
+            },
+            "match-6": {
+              "eligible": true,
+              "merit": 45,
+              "payrollHash": "a0b5a521fcad279a"
+            },
+            "match-7": {
+              "eligible": true,
+              "merit": 50,
+              "payrollHash": "9f7d109acfee82c1"
+            },
+            "punch-card": {
+              "eligible": true,
+              "merit": 0,
+              "payrollHash": "01d56e297671f512"
+            },
+            "quarterly-review": {
+              "eligible": true,
+              "merit": 280,
+              "payrollHash": "3669eb83995f8a78"
+            },
+            "sparring-sheet": {
+              "eligible": true,
+              "merit": 120,
+              "payrollHash": "4ee465898c1f8cd5"
+            }
+          },
+          "wallet": {
+            "booster-ticket": 10,
+            "foil-sheet": 10,
+            "ticket-stub": 2
+          }
+        },
+        "seed-13": {
+          "codeRoundTrip": {
+            "backHash": "31108b2a8266ce8f",
+            "codeLength": 735
+          },
+          "level": 1320,
+          "merit": 1212,
+          "meritOnly": 108,
+          "stateHash": "143eba794b5e56cd",
+          "steps": {
+            "boosters": {
+              "eligible": null,
+              "merit": null,
+              "payrollHash": "6774359a5939bb51"
+            },
+            "event-rewards": {
+              "eligible": true,
+              "merit": 0,
+              "payrollHash": "7bc7a1a858a66cfb"
+            },
+            "job-board": {
+              "eligible": true,
+              "merit": 110,
+              "payrollHash": "44117f709e473a60"
+            },
+            "ladder-run": {
+              "eligible": true,
+              "merit": 300,
+              "payrollHash": "70b1568b32b80417"
+            },
+            "match-0": {
+              "eligible": true,
+              "merit": 50,
+              "payrollHash": "43b35be74ba3b723"
+            },
+            "match-1": {
+              "eligible": true,
+              "merit": 60,
+              "payrollHash": "3cfb4883cf6167b0"
+            },
+            "match-2": {
+              "eligible": true,
+              "merit": 60,
+              "payrollHash": "588df78f6ab2e072"
+            },
+            "match-3": {
+              "eligible": true,
+              "merit": 60,
+              "payrollHash": "d38d71e41b213a5e"
+            },
+            "match-4": {
+              "eligible": true,
+              "merit": 125,
+              "payrollHash": "f265eec9bd63abdd"
+            },
+            "match-5": {
+              "eligible": true,
+              "merit": 75,
+              "payrollHash": "985057cad73c013b"
+            },
+            "match-6": {
+              "eligible": true,
+              "merit": 135,
+              "payrollHash": "4bc7f9ba8dbcbcc8"
+            },
+            "match-7": {
+              "eligible": true,
+              "merit": 125,
+              "payrollHash": "0b799537e4f9479f"
+            },
+            "punch-card": {
+              "eligible": true,
+              "merit": 0,
+              "payrollHash": "01d56e297671f512"
+            },
+            "quarterly-review": {
+              "eligible": true,
+              "merit": 100,
+              "payrollHash": "b7a56046ef0d9c01"
+            },
+            "sparring-sheet": {
+              "eligible": true,
+              "merit": 120,
+              "payrollHash": "4ee465898c1f8cd5"
+            }
+          },
+          "wallet": {
+            "booster-ticket": 10,
+            "foil-sheet": 10,
+            "ticket-stub": 2
+          }
+        },
+        "seed-2": {
+          "codeRoundTrip": {
+            "backHash": "07f03537b8fc1640",
+            "codeLength": 755
+          },
+          "level": 1584,
+          "merit": 1508,
+          "meritOnly": 76,
+          "stateHash": "71604dbc4359ee13",
+          "steps": {
+            "boosters": {
+              "eligible": null,
+              "merit": null,
+              "payrollHash": "7a0ce7191d4d1d92"
+            },
+            "event-rewards": {
+              "eligible": true,
+              "merit": 0,
+              "payrollHash": "f326a3e022cabac3"
+            },
+            "job-board": {
+              "eligible": true,
+              "merit": 110,
+              "payrollHash": "6aee556905433ee0"
+            },
+            "ladder-run": {
+              "eligible": true,
+              "merit": 300,
+              "payrollHash": "764bd733766131b6"
+            },
+            "match-0": {
+              "eligible": true,
+              "merit": 40,
+              "payrollHash": "876f3fc6e5a23b43"
+            },
+            "match-1": {
+              "eligible": true,
+              "merit": 130,
+              "payrollHash": "dc5f2e34be716e35"
+            },
+            "match-2": {
+              "eligible": true,
+              "merit": 125,
+              "payrollHash": "6fa2957abb38647f"
+            },
+            "match-3": {
+              "eligible": true,
+              "merit": 105,
+              "payrollHash": "76b83c94a321000a"
+            },
+            "match-4": {
+              "eligible": true,
+              "merit": 55,
+              "payrollHash": "c7c0b3ca044b9f29"
+            },
+            "match-5": {
+              "eligible": true,
+              "merit": 130,
+              "payrollHash": "6672ac5772441dea"
+            },
+            "match-6": {
+              "eligible": true,
+              "merit": 30,
+              "payrollHash": "ae6ce7c693c03eb8"
+            },
+            "match-7": {
+              "eligible": true,
+              "merit": 45,
+              "payrollHash": "b6719bf430be78b6"
+            },
+            "punch-card": {
+              "eligible": true,
+              "merit": 0,
+              "payrollHash": "acae8809a384019a"
+            },
+            "quarterly-review": {
+              "eligible": true,
+              "merit": 430,
+              "payrollHash": "113678957a15ad2f"
+            },
+            "sparring-sheet": {
+              "eligible": true,
+              "merit": 84,
+              "payrollHash": "02506f7ab8df3a77"
+            }
+          },
+          "wallet": {
+            "booster-ticket": 15,
+            "foil-sheet": 12,
+            "ticket-stub": 0
+          }
+        },
+        "seed-3": {
+          "codeRoundTrip": {
+            "backHash": "e0c6224ef8c2d486",
+            "codeLength": 736
+          },
+          "level": 1159,
+          "merit": 1083,
+          "meritOnly": 76,
+          "stateHash": "684b0042aa052170",
+          "steps": {
+            "boosters": {
+              "eligible": null,
+              "merit": null,
+              "payrollHash": "0311de6d7e0796ef"
+            },
+            "event-rewards": {
+              "eligible": true,
+              "merit": 0,
+              "payrollHash": "7bc7a1a858a66cfb"
+            },
+            "job-board": {
+              "eligible": true,
+              "merit": 110,
+              "payrollHash": "4990dec012b2b571"
+            },
+            "ladder-run": {
+              "eligible": true,
+              "merit": 100,
+              "payrollHash": "2156f8ad7f219515"
+            },
+            "match-0": {
+              "eligible": true,
+              "merit": 65,
+              "payrollHash": "ffab21b31f966110"
+            },
+            "match-1": {
+              "eligible": true,
+              "merit": 155,
+              "payrollHash": "bac789fd1bb3289c"
+            },
+            "match-2": {
+              "eligible": true,
+              "merit": 45,
+              "payrollHash": "cebd7e4303e180e8"
+            },
+            "match-3": {
+              "eligible": true,
+              "merit": 140,
+              "payrollHash": "ef8f19cdb54db43a"
+            },
+            "match-4": {
+              "eligible": true,
+              "merit": 35,
+              "payrollHash": "94723f879ae2a387"
+            },
+            "match-5": {
+              "eligible": true,
+              "merit": 105,
+              "payrollHash": "9c7658d7c92ac910"
+            },
+            "match-6": {
+              "eligible": true,
+              "merit": 140,
+              "payrollHash": "2cdfcac9bc1d41cd"
+            },
+            "match-7": {
+              "eligible": true,
+              "merit": 80,
+              "payrollHash": "ba1b17f3d9a2b6cc"
+            },
+            "punch-card": {
+              "eligible": true,
+              "merit": 0,
+              "payrollHash": "01d56e297671f512"
+            },
+            "quarterly-review": {
+              "eligible": true,
+              "merit": 100,
+              "payrollHash": "defef7e3fc26e511"
+            },
+            "sparring-sheet": {
+              "eligible": true,
+              "merit": 84,
+              "payrollHash": "daed84d16a82a1f0"
+            }
+          },
+          "wallet": {
+            "booster-ticket": 9,
+            "foil-sheet": 10,
+            "ticket-stub": 1
+          }
+        },
+        "seed-5": {
+          "codeRoundTrip": {
+            "backHash": "e278ca928db66a49",
+            "codeLength": 759
+          },
+          "level": 1519,
+          "merit": 1443,
+          "meritOnly": 76,
+          "stateHash": "acc70f0ebcbff609",
+          "steps": {
+            "boosters": {
+              "eligible": null,
+              "merit": null,
+              "payrollHash": "659d1ca46ce0ce50"
+            },
+            "event-rewards": {
+              "eligible": true,
+              "merit": 0,
+              "payrollHash": "f326a3e022cabac3"
+            },
+            "job-board": {
+              "eligible": true,
+              "merit": 110,
+              "payrollHash": "a9fee7f00cc7d73e"
+            },
+            "ladder-run": {
+              "eligible": true,
+              "merit": 100,
+              "payrollHash": "4784b5f0a81a4d23"
+            },
+            "match-0": {
+              "eligible": true,
+              "merit": 45,
+              "payrollHash": "c77d85550a1b7ff8"
+            },
+            "match-1": {
+              "eligible": true,
+              "merit": 150,
+              "payrollHash": "de06001c31e61816"
+            },
+            "match-2": {
+              "eligible": true,
+              "merit": 30,
+              "payrollHash": "fbfe1c058ddcfd39"
+            },
+            "match-3": {
+              "eligible": true,
+              "merit": 90,
+              "payrollHash": "b74d11bf3c3e1e96"
+            },
+            "match-4": {
+              "eligible": true,
+              "merit": 125,
+              "payrollHash": "2dcbae0e147151b7"
+            },
+            "match-5": {
+              "eligible": true,
+              "merit": 135,
+              "payrollHash": "4bc7f9ba8dbcbcc8"
+            },
+            "match-6": {
+              "eligible": true,
+              "merit": 130,
+              "payrollHash": "de518b4146eeae5e"
+            },
+            "match-7": {
+              "eligible": true,
+              "merit": 90,
+              "payrollHash": "3d73cad88592a0a1"
+            },
+            "punch-card": {
+              "eligible": true,
+              "merit": 0,
+              "payrollHash": "acae8809a384019a"
+            },
+            "quarterly-review": {
+              "eligible": true,
+              "merit": 430,
+              "payrollHash": "7a3a57013a897742"
+            },
+            "sparring-sheet": {
+              "eligible": true,
+              "merit": 84,
+              "payrollHash": "02506f7ab8df3a77"
+            }
+          },
+          "wallet": {
+            "booster-ticket": 15,
+            "foil-sheet": 12,
+            "ticket-stub": 2
+          }
+        },
+        "seed-8": {
+          "codeRoundTrip": {
+            "backHash": "f79a897fab325815",
+            "codeLength": 735
+          },
+          "level": 1219,
+          "merit": 1143,
+          "meritOnly": 76,
+          "stateHash": "e1fd071be94991e6",
+          "steps": {
+            "boosters": {
+              "eligible": null,
+              "merit": null,
+              "payrollHash": "d7111b5fdb1289fa"
+            },
+            "event-rewards": {
+              "eligible": true,
+              "merit": 0,
+              "payrollHash": "7bc7a1a858a66cfb"
+            },
+            "job-board": {
+              "eligible": true,
+              "merit": 110,
+              "payrollHash": "008334c5ecc02b0e"
+            },
+            "ladder-run": {
+              "eligible": true,
+              "merit": 50,
+              "payrollHash": "2fe61e59a72ae458"
+            },
+            "match-0": {
+              "eligible": true,
+              "merit": 45,
+              "payrollHash": "c77d85550a1b7ff8"
+            },
+            "match-1": {
+              "eligible": true,
+              "merit": 190,
+              "payrollHash": "72a153f04ab57bee"
+            },
+            "match-2": {
+              "eligible": true,
+              "merit": 100,
+              "payrollHash": "8606d7f1b1799fa2"
+            },
+            "match-3": {
+              "eligible": true,
+              "merit": 125,
+              "payrollHash": "e613ad8124e68693"
+            },
+            "match-4": {
+              "eligible": true,
+              "merit": 135,
+              "payrollHash": "97e2dc10858a18a4"
+            },
+            "match-5": {
+              "eligible": true,
+              "merit": 65,
+              "payrollHash": "d2baaab7efe05ca9"
+            },
+            "match-6": {
+              "eligible": true,
+              "merit": 135,
+              "payrollHash": "13f006ff206be3a1"
+            },
+            "match-7": {
+              "eligible": true,
+              "merit": 80,
+              "payrollHash": "cb53078ee5bb1386"
+            },
+            "punch-card": {
+              "eligible": true,
+              "merit": 0,
+              "payrollHash": "01d56e297671f512"
+            },
+            "quarterly-review": {
+              "eligible": true,
+              "merit": 100,
+              "payrollHash": "b7a56046ef0d9c01"
+            },
+            "sparring-sheet": {
+              "eligible": true,
+              "merit": 84,
+              "payrollHash": "daed84d16a82a1f0"
+            }
+          },
+          "wallet": {
+            "booster-ticket": 10,
+            "foil-sheet": 10,
+            "ticket-stub": 2
+          }
+        }
+      },
+      "description": "a seeded script of filings applied to a fresh career, and its Dojo Record code"
+    },
+    "engine-quick-duel": {
+      "cases": {
+        "aggression/seed-1": {
+          "decisionHash": "0d4b94557a5998aa",
+          "decisions": 166,
+          "finalHp": [
+            18,
+            0
+          ],
+          "reason": "knockout",
+          "rounds": 6,
+          "turns": 10,
+          "winner": 0
+        },
+        "aggression/seed-13": {
+          "decisionHash": "9ca491ed54f26455",
+          "decisions": 149,
+          "finalHp": [
+            2,
+            0
+          ],
+          "reason": "knockout",
+          "rounds": 5,
+          "turns": 9,
+          "winner": 0
+        },
+        "aggression/seed-2": {
+          "decisionHash": "00ce848545ca05b4",
+          "decisions": 157,
+          "finalHp": [
+            0,
+            2
+          ],
+          "reason": "knockout",
+          "rounds": 7,
+          "turns": 12,
+          "winner": 1
+        },
+        "aggression/seed-3": {
+          "decisionHash": "9552da7b8b858d07",
+          "decisions": 92,
+          "finalHp": [
+            17,
+            0
+          ],
+          "reason": "knockout",
+          "rounds": 4,
+          "turns": 6,
+          "winner": 0
+        },
+        "aggression/seed-5": {
+          "decisionHash": "853295ae96dad5e8",
+          "decisions": 136,
+          "finalHp": [
+            8,
+            0
+          ],
+          "reason": "knockout",
+          "rounds": 5,
+          "turns": 9,
+          "winner": 0
+        },
+        "aggression/seed-8": {
+          "decisionHash": "c49567261590254a",
+          "decisions": 196,
+          "finalHp": [
+            4,
+            0
+          ],
+          "reason": "knockout",
+          "rounds": 7,
+          "turns": 12,
+          "winner": 0
+        },
+        "balanced/seed-1": {
+          "decisionHash": "5a3edd74699f76db",
+          "decisions": 188,
+          "finalHp": [
+            0,
+            1
+          ],
+          "reason": "knockout",
+          "rounds": 7,
+          "turns": 12,
+          "winner": 1
+        },
+        "balanced/seed-13": {
+          "decisionHash": "9ca491ed54f26455",
+          "decisions": 149,
+          "finalHp": [
+            2,
+            0
+          ],
+          "reason": "knockout",
+          "rounds": 5,
+          "turns": 9,
+          "winner": 0
+        },
+        "balanced/seed-2": {
+          "decisionHash": "00ce848545ca05b4",
+          "decisions": 157,
+          "finalHp": [
+            0,
+            2
+          ],
+          "reason": "knockout",
+          "rounds": 7,
+          "turns": 12,
+          "winner": 1
+        },
+        "balanced/seed-3": {
+          "decisionHash": "9552da7b8b858d07",
+          "decisions": 92,
+          "finalHp": [
+            17,
+            0
+          ],
+          "reason": "knockout",
+          "rounds": 4,
+          "turns": 6,
+          "winner": 0
+        },
+        "balanced/seed-5": {
+          "decisionHash": "853295ae96dad5e8",
+          "decisions": 136,
+          "finalHp": [
+            8,
+            0
+          ],
+          "reason": "knockout",
+          "rounds": 5,
+          "turns": 9,
+          "winner": 0
+        },
+        "balanced/seed-8": {
+          "decisionHash": "ef946a6fb9a3db9f",
+          "decisions": 196,
+          "finalHp": [
+            4,
+            0
+          ],
+          "reason": "knockout",
+          "rounds": 7,
+          "turns": 12,
+          "winner": 0
+        },
+        "economy/seed-1": {
+          "decisionHash": "7bc1bc626f584eae",
+          "decisions": 177,
+          "finalHp": [
+            7,
+            0
+          ],
+          "reason": "knockout",
+          "rounds": 6,
+          "turns": 11,
+          "winner": 0
+        },
+        "economy/seed-13": {
+          "decisionHash": "53dd810082578e64",
+          "decisions": 160,
+          "finalHp": [
+            1,
+            0
+          ],
+          "reason": "knockout",
+          "rounds": 6,
+          "turns": 10,
+          "winner": 0
+        },
+        "economy/seed-2": {
+          "decisionHash": "093ccff94654410f",
+          "decisions": 144,
+          "finalHp": [
+            0,
+            17
+          ],
+          "reason": "knockout",
+          "rounds": 6,
+          "turns": 10,
+          "winner": 1
+        },
+        "economy/seed-3": {
+          "decisionHash": "9552da7b8b858d07",
+          "decisions": 92,
+          "finalHp": [
+            17,
+            0
+          ],
+          "reason": "knockout",
+          "rounds": 4,
+          "turns": 6,
+          "winner": 0
+        },
+        "economy/seed-5": {
+          "decisionHash": "853295ae96dad5e8",
+          "decisions": 136,
+          "finalHp": [
+            8,
+            0
+          ],
+          "reason": "knockout",
+          "rounds": 5,
+          "turns": 9,
+          "winner": 0
+        },
+        "economy/seed-8": {
+          "decisionHash": "80a83eb9e7f52838",
+          "decisions": 182,
+          "finalHp": [
+            7,
+            0
+          ],
+          "reason": "knockout",
+          "rounds": 7,
+          "turns": 12,
+          "winner": 0
+        },
+        "fortress/seed-1": {
+          "decisionHash": "5a3edd74699f76db",
+          "decisions": 188,
+          "finalHp": [
+            0,
+            1
+          ],
+          "reason": "knockout",
+          "rounds": 7,
+          "turns": 12,
+          "winner": 1
+        },
+        "fortress/seed-13": {
+          "decisionHash": "dc508810cabfd86f",
+          "decisions": 111,
+          "finalHp": [
+            0,
+            11
+          ],
+          "reason": "knockout",
+          "rounds": 4,
+          "turns": 6,
+          "winner": 1
+        },
+        "fortress/seed-2": {
+          "decisionHash": "093ccff94654410f",
+          "decisions": 144,
+          "finalHp": [
+            0,
+            17
+          ],
+          "reason": "knockout",
+          "rounds": 6,
+          "turns": 10,
+          "winner": 1
+        },
+        "fortress/seed-3": {
+          "decisionHash": "76a136c9ee0a74e7",
+          "decisions": 145,
+          "finalHp": [
+            0,
+            10
+          ],
+          "reason": "knockout",
+          "rounds": 5,
+          "turns": 8,
+          "winner": 1
+        },
+        "fortress/seed-5": {
+          "decisionHash": "853295ae96dad5e8",
+          "decisions": 136,
+          "finalHp": [
+            8,
+            0
+          ],
+          "reason": "knockout",
+          "rounds": 5,
+          "turns": 9,
+          "winner": 0
+        },
+        "fortress/seed-8": {
+          "decisionHash": "e2ee83d63d89b5e9",
+          "decisions": 179,
+          "finalHp": [
+            0,
+            17
+          ],
+          "reason": "knockout",
+          "rounds": 7,
+          "turns": 12,
+          "winner": 1
+        }
+      },
+      "description": "a seeded Second Printing Quick Duel played out by the engine's bots, in each strategy"
+    },
+    "forge-sparring": {
+      "cases": {
+        "attack-low-2/first-printing": {
+          "band": 1,
+          "buyRate": 0.3333333333333333,
+          "plays": 1,
+          "reportHash": "3cfdd9cc7e111bed",
+          "verdict": "on"
+        },
+        "attack-low-2/second-printing": {
+          "band": 1,
+          "buyRate": 0.3333333333333333,
+          "plays": 1,
+          "reportHash": "3cfdd9cc7e111bed",
+          "verdict": "on"
+        },
+        "attack-power-4/first-printing": {
+          "band": 0.5773502691896257,
+          "buyRate": 1,
+          "plays": 3,
+          "reportHash": "ad7c21fae769d763",
+          "verdict": "on"
+        },
+        "attack-power-4/second-printing": {
+          "band": 0.5773502691896257,
+          "buyRate": 1,
+          "plays": 3,
+          "reportHash": "ad7c21fae769d763",
+          "verdict": "on"
+        },
+        "guard-high/first-printing": {
+          "band": 0.5773502691896257,
+          "buyRate": 1,
+          "plays": 3,
+          "reportHash": "5eeee1ecadbaad40",
+          "verdict": "on"
+        },
+        "guard-high/second-printing": {
+          "band": 0.5773502691896257,
+          "buyRate": 1,
+          "plays": 3,
+          "reportHash": "5eeee1ecadbaad40",
+          "verdict": "on"
+        }
+      },
+      "description": "a forged design's sparring report, three pairs, on both printings"
+    },
+    "job-board-dispatch": {
+      "cases": {
+        "job-21": {
+          "contractId": "job-21",
+          "crew": [
+            "DDB-CHR-CORE-020",
+            "DDB-CHR-CORE-021"
+          ],
+          "decisionHash": "4ec89439552e4f95",
+          "decisions": 441,
+          "eligible": true,
+          "finalHp": [
+            12,
+            0
+          ],
+          "merit": 20,
+          "opponents": [
+            "DDB-CHR-CORE-007",
+            "DDB-CHR-CORE-001",
+            "DDB-CHR-CORE-014"
+          ],
+          "payrollHash": "ae4262740c957383",
+          "reason": "last-fighter-standing",
+          "receiptHash": "a0dfcdabd0a9adf3",
+          "rounds": 14,
+          "stubs": 0,
+          "synergy": {
+            "focus": 1,
+            "friends": [
+              {
+                "a": "DDB-CHR-CORE-020",
+                "b": "DDB-CHR-CORE-021",
+                "type": "ally"
+              }
+            ],
+            "hpPenalty": 0,
+            "rivals": []
+          },
+          "team": [
+            "DDB-CHR-CORE-020",
+            "DDB-CHR-CORE-021",
+            "DDB-CHR-CORE-040"
+          ],
+          "tickets": 0,
+          "winner": 0,
+          "won": true
+        },
+        "job-31": {
+          "contractId": "job-31",
+          "crew": [
+            "DDB-CHR-CORE-020",
+            "DDB-CHR-CORE-021",
+            "DDB-CHR-CORE-022"
+          ],
+          "decisionHash": "086894bc668f66bb",
+          "decisions": 276,
+          "eligible": true,
+          "finalHp": [
+            21,
+            0
+          ],
+          "merit": 20,
+          "opponents": [
+            "DDB-CHR-CORE-012",
+            "DDB-CHR-CORE-007",
+            "DDB-CHR-CORE-024"
+          ],
+          "payrollHash": "ae4262740c957383",
+          "reason": "last-fighter-standing",
+          "receiptHash": "276124b5e40e9bf3",
+          "rounds": 9,
+          "stubs": 0,
+          "synergy": {
+            "focus": 1,
+            "friends": [
+              {
+                "a": "DDB-CHR-CORE-020",
+                "b": "DDB-CHR-CORE-021",
+                "type": "ally"
+              }
+            ],
+            "hpPenalty": 0,
+            "rivals": []
+          },
+          "team": [
+            "DDB-CHR-CORE-020",
+            "DDB-CHR-CORE-021",
+            "DDB-CHR-CORE-022"
+          ],
+          "tickets": 0,
+          "winner": 0,
+          "won": true
+        },
+        "job-34": {
+          "contractId": "job-34",
+          "crew": [
+            "DDB-CHR-CORE-020"
+          ],
+          "decisionHash": "f9d4d11182d36f33",
+          "decisions": 111,
+          "eligible": true,
+          "finalHp": [
+            13,
+            0
+          ],
+          "merit": 20,
+          "opponents": [
+            "DDB-CHR-CORE-021"
+          ],
+          "payrollHash": "ae4262740c957383",
+          "reason": "knockout",
+          "receiptHash": "0f2f96e44f77195d",
+          "rounds": 4,
+          "stubs": 0,
+          "synergy": {
+            "focus": 0,
+            "friends": [],
+            "hpPenalty": 0,
+            "rivals": []
+          },
+          "team": [
+            "DDB-CHR-CORE-020"
+          ],
+          "tickets": 0,
+          "winner": 0,
+          "won": true
+        },
+        "job-35": {
+          "contractId": "job-35",
+          "crew": [
+            "DDB-CHR-CORE-020"
+          ],
+          "decisionHash": "0d0dfff25cd376cf",
+          "decisions": 198,
+          "eligible": true,
+          "finalHp": [
+            17,
+            0
+          ],
+          "merit": 20,
+          "opponents": [
+            "DDB-CHR-CORE-038"
+          ],
+          "payrollHash": "ae4262740c957383",
+          "reason": "knockout",
+          "receiptHash": "1323d69d7bd5c7b6",
+          "rounds": 6,
+          "stubs": 0,
+          "synergy": {
+            "focus": 0,
+            "friends": [],
+            "hpPenalty": 0,
+            "rivals": []
+          },
+          "team": [
+            "DDB-CHR-CORE-020"
+          ],
+          "tickets": 0,
+          "winner": 0,
+          "won": true
+        }
+      },
+      "description": "every contract on 2026-12-11's board dispatched and paid when won"
+    },
+    "ladder-auto-styles": {
+      "cases": {
+        "balanced/seed-1": {
+          "boutHash": "582ca9983a4a2a8b",
+          "hp": 0,
+          "merit": 79,
+          "orderLogHash": "f9333af03f4da74c",
+          "receiptsHash": "ee490fdc1c673a72",
+          "status": "lost",
+          "stop": 92,
+          "stopReason": "run-over",
+          "tally": {
+            "bouts": 25,
+            "choices": 66,
+            "merit": 750,
+            "unpaid": 0,
+            "won": 23
+          }
+        },
+        "balanced/seed-2": {
+          "boutHash": "5f5a9d9bb532f123",
+          "hp": 0,
+          "merit": 79,
+          "orderLogHash": "ddf8e568425b4122",
+          "receiptsHash": "3c8f4365fb58d404",
+          "status": "lost",
+          "stop": 57,
+          "stopReason": "run-over",
+          "tally": {
+            "bouts": 17,
+            "choices": 40,
+            "merit": 750,
+            "unpaid": 0,
+            "won": 15
+          }
+        },
+        "combo-hunter/seed-1": {
+          "boutHash": "9c7f27525453063c",
+          "hp": 0,
+          "merit": 79,
+          "orderLogHash": "7837a94fa22f7289",
+          "receiptsHash": "4cc8f23b1c947466",
+          "status": "lost",
+          "stop": 92,
+          "stopReason": "run-over",
+          "tally": {
+            "bouts": 25,
+            "choices": 66,
+            "merit": 750,
+            "unpaid": 0,
+            "won": 23
+          }
+        },
+        "combo-hunter/seed-2": {
+          "boutHash": "dfc42f2600ef52e7",
+          "hp": 0,
+          "merit": 73,
+          "orderLogHash": "012d07d8cc773ae6",
+          "receiptsHash": "cdb14a6063b984ff",
+          "status": "lost",
+          "stop": 88,
+          "stopReason": "run-over",
+          "tally": {
+            "bouts": 24,
+            "choices": 63,
+            "merit": 690,
+            "unpaid": 0,
+            "won": 22
+          }
+        },
+        "defensive/seed-1": {
+          "boutHash": "cb16086c97aeb914",
+          "hp": 52,
+          "merit": 79,
+          "orderLogHash": "470a755a1d188c0f",
+          "receiptsHash": "b32f407253eb7297",
+          "status": "won",
+          "stop": 111,
+          "stopReason": "run-over",
+          "tally": {
+            "bouts": 29,
+            "choices": 79,
+            "merit": 750,
+            "unpaid": 0,
+            "won": 28
+          }
+        },
+        "defensive/seed-2": {
+          "boutHash": "2701c2548969da9a",
+          "hp": 0,
+          "merit": 79,
+          "orderLogHash": "d9574d0bb7df5e7f",
+          "receiptsHash": "1b55b670afb5345d",
+          "status": "lost",
+          "stop": 110,
+          "stopReason": "run-over",
+          "tally": {
+            "bouts": 32,
+            "choices": 80,
+            "merit": 750,
+            "unpaid": 0,
+            "won": 28
+          }
+        },
+        "offensive/seed-1": {
+          "boutHash": "4beeb44b74fe2681",
+          "hp": 0,
+          "merit": 79,
+          "orderLogHash": "adfe7370eb941b53",
+          "receiptsHash": "0c70b57acdf1b98e",
+          "status": "lost",
+          "stop": 70,
+          "stopReason": "run-over",
+          "tally": {
+            "bouts": 19,
+            "choices": 50,
+            "merit": 750,
+            "unpaid": 0,
+            "won": 17
+          }
+        },
+        "offensive/seed-2": {
+          "boutHash": "afaaf0746757734a",
+          "hp": 0,
+          "merit": 79,
+          "orderLogHash": "9483a51297b25b04",
+          "receiptsHash": "93e749c675da87fe",
+          "status": "lost",
+          "stop": 92,
+          "stopReason": "run-over",
+          "tally": {
+            "bouts": 27,
+            "choices": 65,
+            "merit": 750,
+            "unpaid": 0,
+            "won": 24
+          }
+        },
+        "tempo/seed-1": {
+          "boutHash": "5422346283e851da",
+          "hp": 0,
+          "merit": 74,
+          "orderLogHash": "6e19454a5121f99c",
+          "receiptsHash": "dfa563d7b913aabb",
+          "status": "lost",
+          "stop": 55,
+          "stopReason": "run-over",
+          "tally": {
+            "bouts": 15,
+            "choices": 40,
+            "merit": 708,
+            "unpaid": 0,
+            "won": 13
+          }
+        },
+        "tempo/seed-2": {
+          "boutHash": "2b758b43bb8f66e8",
+          "hp": 0,
+          "merit": 79,
+          "orderLogHash": "2c3b9e0c6b988001",
+          "receiptsHash": "35e6646e7bd57b34",
+          "status": "lost",
+          "stop": 55,
+          "stopReason": "run-over",
+          "tally": {
+            "bouts": 16,
+            "choices": 39,
+            "merit": 750,
+            "unpaid": 0,
+            "won": 13
+          }
+        }
+      },
+      "description": "whole runs on auto-continue orders in every Auto style, bouts filed for Merit"
+    },
+    "ladder-one-tap": {
+      "cases": {
+        "seed-1": {
+          "decisionHash": "e955add22acd3a04",
+          "decisions": 131,
+          "eligible": true,
+          "finalHp": [
+            26,
+            0
+          ],
+          "hpAfter": 26,
+          "merit": 45,
+          "payrollHash": "56282abe80b7e84f",
+          "reason": "knockout",
+          "receiptHash": "f4034eef3f107aee",
+          "rounds": 5,
+          "stubs": 0,
+          "tickets": 0,
+          "winner": 0,
+          "won": true
+        },
+        "seed-13": {
+          "decisionHash": "f3ebf72fe7d1c9a1",
+          "decisions": 188,
+          "eligible": true,
+          "finalHp": [
+            12,
+            0
+          ],
+          "hpAfter": 12,
+          "merit": 45,
+          "payrollHash": "56282abe80b7e84f",
+          "reason": "knockout",
+          "receiptHash": "e804ff42df1a19bc",
+          "rounds": 6,
+          "stubs": 0,
+          "tickets": 0,
+          "winner": 0,
+          "won": true
+        },
+        "seed-2": {
+          "decisionHash": "8408de5a3f57553d",
+          "decisions": 95,
+          "eligible": true,
+          "finalHp": [
+            22,
+            0
+          ],
+          "hpAfter": 22,
+          "merit": 45,
+          "payrollHash": "56282abe80b7e84f",
+          "reason": "knockout",
+          "receiptHash": "9c218dabbc915209",
+          "rounds": 3,
+          "stubs": 0,
+          "tickets": 0,
+          "winner": 0,
+          "won": true
+        },
+        "seed-3": {
+          "decisionHash": "140b211833484dc1",
+          "decisions": 196,
+          "eligible": true,
+          "finalHp": [
+            14,
+            0
+          ],
+          "hpAfter": 14,
+          "merit": 45,
+          "payrollHash": "56282abe80b7e84f",
+          "reason": "knockout",
+          "receiptHash": "2c00b8be8236666b",
+          "rounds": 6,
+          "stubs": 0,
+          "tickets": 0,
+          "winner": 0,
+          "won": true
+        },
+        "seed-5": {
+          "decisionHash": "c6ef0533229bb4c1",
+          "decisions": 65,
+          "eligible": true,
+          "finalHp": [
+            26,
+            0
+          ],
+          "hpAfter": 26,
+          "merit": 45,
+          "payrollHash": "56282abe80b7e84f",
+          "reason": "knockout",
+          "receiptHash": "f5ba756f5cc708a4",
+          "rounds": 3,
+          "stubs": 0,
+          "tickets": 0,
+          "winner": 0,
+          "won": true
+        },
+        "seed-8": {
+          "decisionHash": "c30e18ef12213ef4",
+          "decisions": 137,
+          "eligible": true,
+          "finalHp": [
+            22,
+            0
+          ],
+          "hpAfter": 22,
+          "merit": 45,
+          "payrollHash": "56282abe80b7e84f",
+          "reason": "knockout",
+          "receiptHash": "38713cd96320cc4a",
+          "rounds": 5,
+          "stubs": 0,
+          "tickets": 0,
+          "winner": 0,
+          "won": true
+        }
+      },
+      "description": "one-tap auto-battle of a fresh run's first stop, seat 0 at Master"
+    },
+    "quarterly-review": {
+      "cases": {
+        "seed-1": {
+          "damage": 15,
+          "decisionHash": "da1c76c9960b5f1d",
+          "decisions": 95,
+          "eligible": false,
+          "finalHp": [
+            0,
+            235
+          ],
+          "merit": 0,
+          "payrollHash": "e4787a0e33a643ea",
+          "plans": [
+            "by-the-book",
+            "all-out"
+          ],
+          "reason": "knockout",
+          "receiptHash": "d920d89852707663",
+          "rounds": 3,
+          "stretchHash": "28c778ae1ffe4384",
+          "stretches": 2,
+          "stubs": 0,
+          "tickets": 0,
+          "week": "2026-W41",
+          "winner": 1
+        },
+        "seed-13": {
+          "damage": 27,
+          "decisionHash": "3f8bbfe2ce0baf98",
+          "decisions": 153,
+          "eligible": true,
+          "finalHp": [
+            0,
+            223
+          ],
+          "merit": 40,
+          "payrollHash": "b23df3fc8ad4c0fe",
+          "plans": [
+            "by-the-book",
+            "all-out",
+            "cover-up"
+          ],
+          "reason": "knockout",
+          "receiptHash": "4781f1c308b3e689",
+          "rounds": 6,
+          "stretchHash": "f7f3fe6c1a43e634",
+          "stretches": 3,
+          "stubs": 0,
+          "tickets": 0,
+          "week": "2026-W53",
+          "winner": 1
+        },
+        "seed-2": {
+          "damage": 3,
+          "decisionHash": "0726fea0db71bb4a",
+          "decisions": 158,
+          "eligible": false,
+          "finalHp": [
+            0,
+            247
+          ],
+          "merit": 0,
+          "payrollHash": "e4787a0e33a643ea",
+          "plans": [
+            "by-the-book",
+            "all-out",
+            "cover-up"
+          ],
+          "reason": "knockout",
+          "receiptHash": "4dfb668aad3efe0e",
+          "rounds": 6,
+          "stretchHash": "cf24641cb3001c89",
+          "stretches": 3,
+          "stubs": 0,
+          "tickets": 0,
+          "week": "2026-W42",
+          "winner": 1
+        },
+        "seed-3": {
+          "damage": 4,
+          "decisionHash": "1d85eb5494622e10",
+          "decisions": 458,
+          "eligible": false,
+          "finalHp": [
+            0,
+            246
+          ],
+          "merit": 0,
+          "payrollHash": "e4787a0e33a643ea",
+          "plans": [
+            "by-the-book",
+            "all-out",
+            "cover-up",
+            "cover-up",
+            "cover-up"
+          ],
+          "reason": "knockout",
+          "receiptHash": "12d5d256a86bc4b8",
+          "rounds": 14,
+          "stretchHash": "4f664669479747a0",
+          "stretches": 5,
+          "stubs": 0,
+          "tickets": 0,
+          "week": "2026-W43",
+          "winner": 1
+        },
+        "seed-5": {
+          "damage": 0,
+          "decisionHash": "7b07161b73aadad6",
+          "decisions": 140,
+          "eligible": false,
+          "finalHp": [
+            0,
+            250
+          ],
+          "merit": 0,
+          "payrollHash": "e4787a0e33a643ea",
+          "plans": [
+            "by-the-book",
+            "all-out",
+            "cover-up"
+          ],
+          "reason": "knockout",
+          "receiptHash": "5f455975057b3b3f",
+          "rounds": 5,
+          "stretchHash": "a2d0c2137da29a74",
+          "stretches": 3,
+          "stubs": 0,
+          "tickets": 0,
+          "week": "2026-W45",
+          "winner": 1
+        },
+        "seed-8": {
+          "damage": 11,
+          "decisionHash": "48ab41cbe1fbcdc9",
+          "decisions": 177,
+          "eligible": false,
+          "finalHp": [
+            0,
+            239
+          ],
+          "merit": 0,
+          "payrollHash": "e4787a0e33a643ea",
+          "plans": [
+            "by-the-book",
+            "all-out",
+            "cover-up"
+          ],
+          "reason": "knockout",
+          "receiptHash": "29763b6a324eea47",
+          "rounds": 6,
+          "stretchHash": "7ba673d90f1e3d35",
+          "stretches": 3,
+          "stubs": 0,
+          "tickets": 0,
+          "week": "2026-W48",
+          "winner": 1
+        }
+      },
+      "description": "a coached Quarterly Review bout, scored by damage and paid"
+    },
+    "save-round-trip": {
+      "cases": {
+        "full": {
+          "bundleHash": "d8fd26c89c85fdff",
+          "landedHash": "9d4d04957d1f6a58",
+          "landedKeys": [
+            "paper-fu:auto-finished-v1",
+            "paper-fu:auto-speed",
+            "paper-fu:auto-style.c985fe8bbc61c3537c78a92e3be4d320",
+            "paper-fu:auto-style.guest",
+            "paper-fu:combo-offers-open-v1",
+            "paper-fu:ddb-engine-duel",
+            "paper-fu:ddb-experiments",
+            "paper-fu:ddb-field-match",
+            "paper-fu:ddb-field-settings",
+            "paper-fu:ddb-saved-teams",
+            "paper-fu:ddb-selected-game-mode",
+            "paper-fu:ddb-vfx-mode",
+            "paper-fu:dojo-binder-v1",
+            "paper-fu:filed-matches-v1",
+            "paper-fu:finished-bouts-v1",
+            "paper-fu:paper-fu-away-v1",
+            "paper-fu:paper-fu-banter-v1",
+            "paper-fu:paper-fu-card-face-v1",
+            "paper-fu:paper-fu-card-layout-v1",
+            "paper-fu:paper-fu-card-picks-v1",
+            "paper-fu:paper-fu-career-v1",
+            "paper-fu:paper-fu-career-v1-before-one-collection",
+            "paper-fu:paper-fu-cases-v1",
+            "paper-fu:paper-fu-celebrated-series-v1",
+            "paper-fu:paper-fu-coffee-v1",
+            "paper-fu:paper-fu-commentary-v1",
+            "paper-fu:paper-fu-cosmetics-v1",
+            "paper-fu:paper-fu-daily-v1",
+            "paper-fu:paper-fu-edition-v1",
+            "paper-fu:paper-fu-field-test-v1",
+            "paper-fu:paper-fu-field-test-watch",
+            "paper-fu:paper-fu-forge-draft-v2",
+            "paper-fu:paper-fu-forge-field-v1",
+            "paper-fu:paper-fu-forge-layout-v1",
+            "paper-fu:paper-fu-forge-v1",
+            "paper-fu:paper-fu-forge-v3",
+            "paper-fu:paper-fu-forge-workshop-v1",
+            "paper-fu:paper-fu-fundamentals-v1",
+            "paper-fu:paper-fu-highlight-binder-v1",
+            "paper-fu:paper-fu-job-board-v1",
+            "paper-fu:paper-fu-kata-v1",
+            "paper-fu:paper-fu-ladder-orders-v1",
+            "paper-fu:paper-fu-living-dojo-v1",
+            "paper-fu:paper-fu-mat-layout",
+            "paper-fu:paper-fu-mode-reveals-v1",
+            "paper-fu:paper-fu-orientation-v1",
+            "paper-fu:paper-fu-personnel-v1",
+            "paper-fu:paper-fu-postcards-v1",
+            "paper-fu:paper-fu-quarterly-review-v1",
+            "paper-fu:paper-fu-recent-searches-v1",
+            "paper-fu:paper-fu-replays-v1",
+            "paper-fu:paper-fu-reprints-seen-v1",
+            "paper-fu:paper-fu-rules-certified-v1",
+            "paper-fu:paper-fu-sound-v1",
+            "paper-fu:paper-fu-story-archive-v1",
+            "paper-fu:paper-fu-story-mode-v1",
+            "paper-fu:paper-fu-story-mode-v1-backup",
+            "paper-fu:paper-fu-story-play-v1",
+            "paper-fu:paper-fu-story-saga-v1",
+            "paper-fu:paper-fu-theme",
+            "paper-fu:paper-fu-tours-v1",
+            "paper-fu:paper-fu-user-profile-v1",
+            "paper-fu:save-stamps",
+            "paper-fu:signin-reminder-v1"
+          ],
+          "records": 63,
+          "transferIsLossless": true
+        },
+        "light": {
+          "bundleHash": "2f0c5d59bba6f475",
+          "landedHash": "44fbae70b7e7d68a",
+          "landedKeys": [
+            "paper-fu:auto-speed",
+            "paper-fu:auto-style.c985fe8bbc61c3537c78a92e3be4d320",
+            "paper-fu:auto-style.guest",
+            "paper-fu:combo-offers-open-v1",
+            "paper-fu:ddb-experiments",
+            "paper-fu:ddb-field-settings",
+            "paper-fu:ddb-saved-teams",
+            "paper-fu:ddb-selected-game-mode",
+            "paper-fu:ddb-vfx-mode",
+            "paper-fu:dojo-binder-v1",
+            "paper-fu:finished-bouts-v1",
+            "paper-fu:paper-fu-away-v1",
+            "paper-fu:paper-fu-banter-v1",
+            "paper-fu:paper-fu-card-face-v1",
+            "paper-fu:paper-fu-card-layout-v1",
+            "paper-fu:paper-fu-card-picks-v1",
+            "paper-fu:paper-fu-career-v1",
+            "paper-fu:paper-fu-cases-v1",
+            "paper-fu:paper-fu-celebrated-series-v1",
+            "paper-fu:paper-fu-coffee-v1",
+            "paper-fu:paper-fu-commentary-v1",
+            "paper-fu:paper-fu-cosmetics-v1",
+            "paper-fu:paper-fu-daily-v1",
+            "paper-fu:paper-fu-edition-v1",
+            "paper-fu:paper-fu-field-test-v1",
+            "paper-fu:paper-fu-field-test-watch",
+            "paper-fu:paper-fu-forge-field-v1",
+            "paper-fu:paper-fu-forge-layout-v1",
+            "paper-fu:paper-fu-forge-v1",
+            "paper-fu:paper-fu-forge-v3",
+            "paper-fu:paper-fu-forge-workshop-v1",
+            "paper-fu:paper-fu-fundamentals-v1",
+            "paper-fu:paper-fu-job-board-v1",
+            "paper-fu:paper-fu-kata-v1",
+            "paper-fu:paper-fu-ladder-orders-v1",
+            "paper-fu:paper-fu-living-dojo-v1",
+            "paper-fu:paper-fu-mat-layout",
+            "paper-fu:paper-fu-mode-reveals-v1",
+            "paper-fu:paper-fu-orientation-v1",
+            "paper-fu:paper-fu-personnel-v1",
+            "paper-fu:paper-fu-quarterly-review-v1",
+            "paper-fu:paper-fu-recent-searches-v1",
+            "paper-fu:paper-fu-reprints-seen-v1",
+            "paper-fu:paper-fu-rules-certified-v1",
+            "paper-fu:paper-fu-sound-v1",
+            "paper-fu:paper-fu-story-archive-v1",
+            "paper-fu:paper-fu-story-mode-v1",
+            "paper-fu:paper-fu-story-mode-v1-backup",
+            "paper-fu:paper-fu-story-play-v1",
+            "paper-fu:paper-fu-story-saga-v1",
+            "paper-fu:paper-fu-theme",
+            "paper-fu:paper-fu-tours-v1",
+            "paper-fu:paper-fu-user-profile-v1",
+            "paper-fu:signin-reminder-v1"
+          ],
+          "records": 54,
+          "transferIsLossless": true
+        }
+      },
+      "description": "a veteran device's save collected, sent as a transfer code and loaded on a fresh device"
+    },
+    "story-chapter": {
+      "cases": {
+        "seed-1": {
+          "actionHash": "540b1d38244fc84e",
+          "actions": 65,
+          "bouts": 4,
+          "hp": 26,
+          "stateHash": "94f4abb2942c66f0",
+          "statsHash": "a05e95b449476b68",
+          "status": "won"
+        },
+        "seed-13": {
+          "actionHash": "ae69b4e60e77f94a",
+          "actions": 71,
+          "bouts": 4,
+          "hp": 11,
+          "stateHash": "d66a45061858a568",
+          "statsHash": "a1c67a2499ba0a04",
+          "status": "won"
+        },
+        "seed-2": {
+          "actionHash": "981814d38eeaeca3",
+          "actions": 57,
+          "bouts": 3,
+          "hp": 29,
+          "stateHash": "ad47d90f77219ffc",
+          "statsHash": "ed6056aba862efe9",
+          "status": "won"
+        },
+        "seed-3": {
+          "actionHash": "b66f5eb9818e7f52",
+          "actions": 79,
+          "bouts": 4,
+          "hp": 21,
+          "stateHash": "4b332d52e15e1828",
+          "statsHash": "ce02575277c36c96",
+          "status": "lost"
+        },
+        "seed-5": {
+          "actionHash": "eea3b3cb8cf067b4",
+          "actions": 70,
+          "bouts": 4,
+          "hp": 11,
+          "stateHash": "bf2d0de1a996b695",
+          "statsHash": "f841b4127b09a298",
+          "status": "won"
+        },
+        "seed-8": {
+          "actionHash": "1088afd13eb4fc56",
+          "actions": 67,
+          "bouts": 4,
+          "hp": 20,
+          "stateHash": "479977c768753e92",
+          "statsHash": "b47aca937d5950cc",
+          "status": "won"
+        }
+      },
+      "description": "a whole Story chapter board run (parry-1) on the auto policy"
+    },
+    "story-hand-back": {
+      "cases": {
+        "seed-1": {
+          "decisionHash": "f5d33c5fa85a59e2",
+          "decisions": 108,
+          "eligible": true,
+          "finalHp": [
+            25,
+            0
+          ],
+          "fromEvent": 140,
+          "handTurns": 2,
+          "merit": 123,
+          "payrollHash": "0d893826f20d0a54",
+          "reason": "knockout",
+          "receiptHash": "37ed76aa763a1d29",
+          "rounds": 4,
+          "stubs": 1,
+          "tickets": 1,
+          "winner": 0
+        },
+        "seed-13": {
+          "decisionHash": "d72a273dd627a3c2",
+          "decisions": 166,
+          "eligible": true,
+          "finalHp": [
+            21,
+            0
+          ],
+          "fromEvent": 213,
+          "handTurns": 2,
+          "merit": 124,
+          "payrollHash": "3ec3ef15c2579009",
+          "reason": "knockout",
+          "receiptHash": "f590885180933096",
+          "rounds": 6,
+          "stubs": 0,
+          "tickets": 0,
+          "winner": 0
+        },
+        "seed-2": {
+          "decisionHash": "bd4e753a6097688d",
+          "decisions": 204,
+          "eligible": true,
+          "finalHp": [
+            0,
+            3
+          ],
+          "fromEvent": 219,
+          "handTurns": 2,
+          "merit": 42,
+          "payrollHash": "62753b68e74fcf21",
+          "reason": "knockout",
+          "receiptHash": "bd6087989c1c0f44",
+          "rounds": 7,
+          "stubs": 0,
+          "tickets": 0,
+          "winner": 1
+        },
+        "seed-3": {
+          "decisionHash": "3cd6c0d47f4c8792",
+          "decisions": 150,
+          "eligible": true,
+          "finalHp": [
+            24,
+            0
+          ],
+          "fromEvent": 168,
+          "handTurns": 2,
+          "merit": 120,
+          "payrollHash": "0c9e83e4639a854f",
+          "reason": "knockout",
+          "receiptHash": "13904b6367dd38dc",
+          "rounds": 5,
+          "stubs": 0,
+          "tickets": 0,
+          "winner": 0
+        },
+        "seed-5": {
+          "decisionHash": "a1a4f7e017e7b6f2",
+          "decisions": 84,
+          "finalHp": [
+            24,
+            0
+          ],
+          "handBack": null,
+          "reason": "knockout",
+          "rounds": 3,
+          "winner": 0
+        },
+        "seed-8": {
+          "decisionHash": "045828dc18a9d5c0",
+          "decisions": 143,
+          "eligible": true,
+          "finalHp": [
+            6,
+            0
+          ],
+          "fromEvent": 177,
+          "handTurns": 2,
+          "merit": 116,
+          "payrollHash": "81c4868cb57bb40f",
+          "reason": "knockout",
+          "receiptHash": "2f3c109f9f851df0",
+          "rounds": 5,
+          "stubs": 0,
+          "tickets": 0,
+          "winner": 0
+        }
+      },
+      "description": "taken over, two turns played by hand, handed back and played out on Auto, filed for Merit"
+    },
+    "story-quick-file": {
+      "cases": {
+        "seed-1": {
+          "eligible": true,
+          "hpAfter": 25,
+          "merit": 102,
+          "opponentHpAfter": 0,
+          "payrollHash": "0795c22f72a772e2",
+          "receiptHash": "fd9e420d1b719d02",
+          "stubs": 0,
+          "tickets": 0,
+          "won": true
+        },
+        "seed-13": {
+          "eligible": true,
+          "hpAfter": 22,
+          "merit": 109,
+          "opponentHpAfter": 0,
+          "payrollHash": "ad3f8bf2f555e225",
+          "receiptHash": "d1129e2800b86c9a",
+          "stubs": 0,
+          "tickets": 0,
+          "won": true
+        },
+        "seed-2": {
+          "eligible": true,
+          "hpAfter": 0,
+          "merit": 38,
+          "opponentHpAfter": 2,
+          "payrollHash": "5238895f4ce0bad9",
+          "receiptHash": "627f7b13dd43f217",
+          "stubs": 0,
+          "tickets": 0,
+          "won": false
+        },
+        "seed-3": {
+          "eligible": true,
+          "hpAfter": 24,
+          "merit": 102,
+          "opponentHpAfter": 0,
+          "payrollHash": "6051167be29c9427",
+          "receiptHash": "61509f3813456880",
+          "stubs": 0,
+          "tickets": 0,
+          "won": true
+        },
+        "seed-5": {
+          "eligible": true,
+          "hpAfter": 24,
+          "merit": 102,
+          "opponentHpAfter": 0,
+          "payrollHash": "0795c22f72a772e2",
+          "receiptHash": "f78051260e42f2c0",
+          "stubs": 0,
+          "tickets": 0,
+          "won": true
+        },
+        "seed-8": {
+          "eligible": true,
+          "hpAfter": 13,
+          "merit": 102,
+          "opponentHpAfter": 0,
+          "payrollHash": "6051167be29c9427",
+          "receiptHash": "3faf53cbb23bed30",
+          "stubs": 0,
+          "tickets": 0,
+          "won": true
+        }
+      },
+      "description": "a Story bout quick-filed (unwatched), filed for Merit"
+    },
+    "story-take-over": {
+      "cases": {
+        "seed-1": {
+          "decisions": 57,
+          "hp": [
+            25,
+            9
+          ],
+          "round": 2,
+          "saveHash": "f03051414a3c71e1"
+        },
+        "seed-13": {
+          "decisions": 108,
+          "hp": [
+            21,
+            8
+          ],
+          "round": 4,
+          "saveHash": "c636efc52af60a77"
+        },
+        "seed-2": {
+          "decisions": 111,
+          "hp": [
+            16,
+            8
+          ],
+          "round": 4,
+          "saveHash": "689bb7778bfc7817"
+        },
+        "seed-3": {
+          "decisions": 70,
+          "hp": [
+            23,
+            8
+          ],
+          "round": 3,
+          "saveHash": "23ad61d9bf386a32"
+        },
+        "seed-5": {
+          "decisions": 50,
+          "hp": [
+            24,
+            9
+          ],
+          "round": 2,
+          "saveHash": "cc26b4618ec5007d"
+        },
+        "seed-8": {
+          "decisions": 69,
+          "hp": [
+            19,
+            12
+          ],
+          "round": 3,
+          "saveHash": "1911c5a962f937fd"
+        }
+      },
+      "description": "a watched Story bout taken over at its middle strike: the save the mat resumes"
+    },
+    "story-watch": {
+      "cases": {
+        "seed-1": {
+          "decisionHash": "3efed4aba5663868",
+          "decisions": 92,
+          "eligible": true,
+          "finalHp": [
+            25,
+            0
+          ],
+          "merit": 102,
+          "payrollHash": "543ef426019deb4b",
+          "reason": "knockout",
+          "receiptHash": "a46a681c47653dfb",
+          "rounds": 3,
+          "stubs": 0,
+          "tickets": 0,
+          "winner": 0
+        },
+        "seed-13": {
+          "decisionHash": "87441a6aa9f8e8c5",
+          "decisions": 168,
+          "eligible": true,
+          "finalHp": [
+            22,
+            0
+          ],
+          "merit": 109,
+          "payrollHash": "000577f7bedd84d0",
+          "reason": "knockout",
+          "receiptHash": "504649111c4b9dc1",
+          "rounds": 6,
+          "stubs": 0,
+          "tickets": 0,
+          "winner": 0
+        },
+        "seed-2": {
+          "decisionHash": "f3f01dba072b16c2",
+          "decisions": 201,
+          "eligible": true,
+          "finalHp": [
+            0,
+            2
+          ],
+          "merit": 38,
+          "payrollHash": "f6a029254414f4bc",
+          "reason": "knockout",
+          "receiptHash": "c491b8bc96b3764f",
+          "rounds": 7,
+          "stubs": 0,
+          "tickets": 0,
+          "winner": 1
+        },
+        "seed-3": {
+          "decisionHash": "02689a997e826273",
+          "decisions": 124,
+          "eligible": true,
+          "finalHp": [
+            24,
+            0
+          ],
+          "merit": 102,
+          "payrollHash": "23a804e2f6fe73d6",
+          "reason": "knockout",
+          "receiptHash": "e1c5d7d9ccfd88bf",
+          "rounds": 4,
+          "stubs": 0,
+          "tickets": 0,
+          "winner": 0
+        },
+        "seed-5": {
+          "decisionHash": "8b361c2947ec8797",
+          "decisions": 87,
+          "eligible": true,
+          "finalHp": [
+            24,
+            0
+          ],
+          "merit": 102,
+          "payrollHash": "543ef426019deb4b",
+          "reason": "knockout",
+          "receiptHash": "b615e80ea536ee5e",
+          "rounds": 3,
+          "stubs": 0,
+          "tickets": 0,
+          "winner": 0
+        },
+        "seed-8": {
+          "decisionHash": "e334426df6518b66",
+          "decisions": 131,
+          "eligible": true,
+          "finalHp": [
+            13,
+            0
+          ],
+          "merit": 102,
+          "payrollHash": "23a804e2f6fe73d6",
+          "reason": "knockout",
+          "receiptHash": "2995acdfdfdbaf03",
+          "rounds": 4,
+          "stubs": 0,
+          "tickets": 0,
+          "winner": 0
+        }
+      },
+      "description": "a Story bout watched to the end at 2x, filed for Merit"
+    }
+  }
+}

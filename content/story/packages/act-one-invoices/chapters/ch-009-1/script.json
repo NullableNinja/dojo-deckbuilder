@@ -1,0 +1,267 @@
+{
+  "scenes": {
+    "ch-009-1.open": {
+      "backdrop": "policy-reference-library",
+      "legacyIds": [
+        "009-chapter-1:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-009",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-002",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entry. Monday. Eleven p. m. Three posters went up in the hall today. Same Saturday, same hall, same name across the top: THE LAST DANCE.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "Each one says EXCLUSIVE. Mr. Dan stood in front of them for some time.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b3",
+          "kind": "action",
+          "text": "Under the posters, a booking sheet for Thursday, Dan's floor night: 'Seminar: Reduced Happiness for Improved Efficiency."
+        },
+        {
+          "id": "b4",
+          "kind": "action",
+          "text": "Best sound system reserved.'"
+        },
+        {
+          "id": "b5",
+          "kind": "line",
+          "text": "They've booked the floor for a seminar on efficiency. I'm putting inefficiency on the turntable.",
+          "speaker": "DDB-CHR-CORE-009"
+        },
+        {
+          "id": "b6",
+          "kind": "action",
+          "text": "He takes a record sleeve out of his bag. It is full of handwritten names: the old crew of the Last Dance. Some retired. Some moved away."
+        },
+        {
+          "id": "b7",
+          "kind": "action",
+          "text": "Some are gone."
+        },
+        {
+          "id": "b8",
+          "kind": "line",
+          "text": "That club closed nine years ago, baby, and somebody's selling its name by the ticket. Nobody defended that room when it mattered.",
+          "speaker": "DDB-CHR-CORE-009"
+        },
+        {
+          "id": "b9",
+          "kind": "line",
+          "text": "This time the room gets a DJ who stays.",
+          "speaker": "DDB-CHR-CORE-009"
+        },
+        {
+          "id": "b10",
+          "kind": "caption",
+          "text": "Four fifteen p. m. The hall. The Baron rehearses one entrance for three audiences.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b11",
+          "kind": "caption",
+          "text": "Two of the three audiences have already written to ask which show they bought.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-009-1.mid": {
+      "backdrop": "policy-reference-library",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-009",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-002",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "My dear, I have promised three dramatic finales and have only one evening in which to perform them. Naturally I shall open.",
+          "speaker": "DDB-CHR-CORE-002"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "An entrance is wasted on the middle.",
+          "speaker": "DDB-CHR-CORE-002"
+        }
+      ]
+    },
+    "ch-009-1.pre-boss": {
+      "backdrop": "policy-reference-library",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-009",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-002",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Whoever opens sets the tempo for the whole night, Your Excellency. I'm not letting a chandelier set the tempo again.",
+          "speaker": "DDB-CHR-CORE-009"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Your knees still owe the last one an apology.",
+          "speaker": "DDB-CHR-CORE-009"
+        },
+        {
+          "id": "b3",
+          "kind": "action",
+          "text": "The Baron rehearses a bow that begins before his entrance has finished. Dan counts it, and it comes out at nine."
+        },
+        {
+          "id": "b4",
+          "kind": "caption",
+          "text": "Mr. Dan files a Demonstration Notice for the opening slot: a dance-fight on the eight-count. The winner opens Saturday. Entered.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-009-1.vs": {
+      "backdrop": "policy-reference-library",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-009",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-002",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "A royal dance-fight! I shall accept second billing only if my name is printed substantially larger.",
+          "speaker": "DDB-CHR-CORE-002"
+        }
+      ]
+    },
+    "ch-009-1.won": {
+      "backdrop": "policy-reference-library",
+      "legacyIds": [
+        "009-chapter-1:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-009",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-002",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "I open. The tempo starts where a beginner can find it, and you land on the downbeat, like old times. Mind the light fittings.",
+          "speaker": "DDB-CHR-CORE-009"
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "Dan turns a poster over to write in the running order. The small print on the back: 'The Last Dance. Bookings: Events Desk, Front Office."
+        },
+        {
+          "id": "b3",
+          "kind": "action",
+          "text": "Venue: premises of Lord Leasehold Commercial Properties.'"
+        },
+        {
+          "id": "b4",
+          "kind": "caption",
+          "text": "Entered: the hall's Saturday bookings are sold by the front office's events desk, under the name The Last Dance.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b5",
+          "kind": "line",
+          "text": "Leasehold. That name was on the demolition notice on the Last Dance's door. He bought the lot and flattened it for a permits office.",
+          "speaker": "DDB-CHR-CORE-009"
+        },
+        {
+          "id": "b6",
+          "kind": "line",
+          "text": "I kept the notice. It's in my sleeve, next to the names.",
+          "speaker": "DDB-CHR-CORE-009"
+        },
+        {
+          "id": "b7",
+          "kind": "line",
+          "text": "Same landlord owns this strip mall, baby. He knocked down my club, and now somebody in his building is selling its name.",
+          "speaker": "DDB-CHR-CORE-009"
+        },
+        {
+          "id": "b8",
+          "kind": "line",
+          "text": "Then we shall perform so magnificently on Saturday that the name is ashamed of itself.",
+          "speaker": "DDB-CHR-CORE-002"
+        }
+      ]
+    },
+    "ch-009-1.lost": {
+      "backdrop": "policy-reference-library",
+      "legacyIds": [
+        "009-chapter-1:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-009",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-002",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Okay, slick. You open. I get the final song.",
+          "speaker": "DDB-CHR-CORE-009"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "You may open next time. The floor needs a moment to recover from me.",
+          "speaker": "DDB-CHR-CORE-002"
+        }
+      ]
+    }
+  }
+}

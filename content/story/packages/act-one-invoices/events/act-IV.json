@@ -1,0 +1,214 @@
+[
+  {
+    "id": "act-iv-enc-another-lot",
+    "title": "Another Lot",
+    "rarity": "common",
+    "kind": "bout",
+    "tags": [
+      "act",
+      "invoices"
+    ],
+    "canonEvent": "EVT-14",
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "A register page lists another fighter's registration as a lot. A Carbon of that fighter collects."
+      }
+    ],
+    "options": [
+      {
+        "label": "Contest the invoice",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "requires": {
+      "chapterWon": "ch-015-2"
+    }
+  },
+  {
+    "id": "act-iv-enc-finders-keepers",
+    "title": "Finders Keepers?",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "act",
+      "invoices"
+    ],
+    "canonEvent": "EVT-22",
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "Return a named belt, or keep it."
+      }
+    ],
+    "options": [
+      {
+        "label": "Return it",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 2
+          },
+          {
+            "kind": "flag.set",
+            "flag": "arc.witness-gratitude"
+          }
+        ]
+      },
+      {
+        "label": "Keep it",
+        "effects": []
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "act-iv-enc-one-roll",
+    "title": "One Roll",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "act",
+      "invoices"
+    ],
+    "canonEvent": "EVT-22",
+    "delivery": "minutes",
+    "text": [
+      {
+        "delivery": "minutes",
+        "text": "Ronin's die. Accept the result, and you get it."
+      }
+    ],
+    "options": [
+      {
+        "label": "Roll once",
+        "effects": []
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "act-iv-enc-revoked",
+    "title": "Revoked!",
+    "rarity": "common",
+    "kind": "bout",
+    "tags": [
+      "act",
+      "invoices"
+    ],
+    "canonEvent": "EVT-22",
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "A Carbon of the Nerfhammer marks you overtuned."
+      }
+    ],
+    "options": [
+      {
+        "label": "Contest the invoice",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "act-iv-enc-chivalry-license",
+    "title": "Chivalry License",
+    "rarity": "common",
+    "kind": "bout",
+    "tags": [
+      "act",
+      "invoices"
+    ],
+    "canonEvent": "EVT-14",
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "A fee for defending someone. Contest it."
+      }
+    ],
+    "options": [
+      {
+        "label": "Contest the invoice",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "act-iv-enc-mascot-head-crate",
+    "title": "Mascot Head Crate",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "act",
+      "invoices"
+    ],
+    "canonEvent": "EVT-14",
+    "delivery": "minutes",
+    "text": [
+      {
+        "delivery": "minutes",
+        "text": "A crate of retired mascot heads. Return them; the narrator logs it."
+      }
+    ],
+    "options": [
+      {
+        "label": "Return them",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 2
+          },
+          {
+            "kind": "flag.set",
+            "flag": "arc.witness-gratitude"
+          }
+        ]
+      },
+      {
+        "label": "Leave the crate",
+        "effects": []
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  }
+]

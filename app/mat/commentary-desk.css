@@ -1,0 +1,51 @@
+/* The Ringside Commentary Desk: the announcers' calls pop up as paper speech bubbles over the top of the combat
+   column (the scene banner), clear of the raised hand, then fade. Play-by-play speaks from the left, colour from
+   the right, each bubble's tail pointing at its announcer's avatar. Paper and ink tokens carry both themes. */
+.playtest-shell--live .combat-stage-column { position: relative; }
+.commentary-chyron {
+  --commentary-hold: 5.2s;
+  position: absolute; top: 8px; left: 12px; right: 12px; z-index: var(--layer-floating, 30);
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-items: start;
+  pointer-events: none;
+}
+.commentary-line { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 8px; align-items: start; margin: 0; }
+.commentary-line--color { grid-column: 2; grid-template-columns: minmax(0, 1fr) 34px; }
+.commentary-line--color img { order: 2; }
+.commentary-line img { width: 34px; height: 34px; border: 2px solid var(--pf-ink); border-radius: 50%; object-fit: cover; background: var(--pf-surface); box-shadow: 2px 2px 0 var(--pf-ink); }
+.commentary-line > span {
+  position: relative; display: grid; gap: 2px; min-width: 0; padding: 7px 11px 8px;
+  color: var(--pf-ink); background: var(--pf-surface-raised); border: 2px solid var(--pf-ink); border-radius: 12px 12px 12px 4px;
+  box-shadow: 3px 3px 0 var(--pf-ink);
+}
+.commentary-line--color > span { border-radius: 12px 12px 4px 12px; }
+/* The tail: a small square turned 45°, sharing the bubble's paper and ink edge. */
+.commentary-line > span::before { content: ""; position: absolute; top: 12px; left: -7px; width: 10px; height: 10px; background: inherit; border-left: 2px solid var(--pf-ink); border-bottom: 2px solid var(--pf-ink); transform: rotate(45deg); }
+.commentary-line--color > span::before { left: auto; right: -7px; transform: rotate(-135deg); }
+.commentary-line b { color: var(--pf-brass-text); font: 700 10px/1.2 var(--pf-mono); letter-spacing: .08em; text-transform: uppercase; }
+:root[data-theme="dark"] .commentary-line b { color: var(--pf-brass); }
+.commentary-line > span > span { display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; font: 600 14px/1.3 var(--pf-sans); }
+.commentary-line--color > span > span { font-style: italic; font-weight: 500; }
+@media (prefers-reduced-motion: no-preference) {
+  .playtest-shell.motion-full .commentary-chyron:not(.is-still) .commentary-line { animation: commentary-pop .26s cubic-bezier(.2, .9, .3, 1.25) both, commentary-out .3s calc(var(--commentary-hold) - .35s) ease-in forwards; }
+  .playtest-shell.motion-full .commentary-chyron:not(.is-still) .commentary-line--color { animation-delay: .9s, calc(var(--commentary-hold) - .35s); }
+  .playtest-shell.motion-full .commentary-chyron:not(.is-still) .commentary-line--pbp > span { transform-origin: 0 20px; }
+}
+@keyframes commentary-pop { from { opacity: 0; transform: translateY(-6px) scale(.86); } }
+@keyframes commentary-out { to { opacity: 0; transform: translateY(-4px); } }
+@media (max-width: 760px) {
+  /* Narrow tables: the combat column scrolls, so the bubbles sit under the HUD and stack. */
+  .commentary-chyron { position: fixed; top: 108px; left: 10px; right: 10px; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .commentary-line--color { grid-column: 1; }
+  .commentary-line > span > span { font-size: 13px; }
+}
+
+/* The transcript in the Fight log. */
+.commentary-transcript { margin-top: 18px; border-top: 2px dashed var(--pf-line-strong); padding-top: 12px; }
+.commentary-transcript h3 { margin: 0 0 8px; font: 400 20px/1 var(--pf-display); text-transform: uppercase; }
+.commentary-transcript ol { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.commentary-transcript li { padding-left: 10px; border-left: 3px solid var(--pf-brass); line-height: 1.4; }
+.commentary-transcript li.is-color { border-left-color: var(--pf-line-strong); font-style: italic; }
+.commentary-transcript li b { display: block; color: var(--pf-brass-text); font: 700 10px/1.3 var(--pf-mono); font-style: normal; letter-spacing: .08em; text-transform: uppercase; }
+:root[data-theme="dark"] .commentary-transcript li b { color: var(--pf-brass); }
+/* While the chyron is up, the "Clipboard thinking" tag under it steps aside. */
+.combat-stage-column:has(.commentary-chyron) .ai-thinking { visibility: hidden; }

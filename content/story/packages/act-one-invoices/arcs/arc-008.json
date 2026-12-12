@@ -1,0 +1,55 @@
+{
+  "id": "arc-008",
+  "title": "The Floor Is Not Your Mother",
+  "protagonistId": "DDB-CHR-CORE-008",
+  "protagonistTags": [
+    "inspection"
+  ],
+  "act": "VI",
+  "cover": "covers/arc-008",
+  "tease": "Mr. Kwon has asked to show me a stain.",
+  "opensAfter": {
+    "allOf": [
+      {
+        "arcComplete": "arc-021"
+      },
+      {
+        "arcComplete": "arc-004"
+      },
+      {
+        "arcComplete": "arc-003"
+      },
+      {
+        "arcComplete": "arc-016"
+      },
+      {
+        "arcComplete": "arc-010"
+      },
+      {
+        "arcComplete": "arc-038"
+      }
+    ]
+  },
+  "introducedIn": null,
+  "chapters": [
+    "ch-008-1",
+    "ch-008-2",
+    "ch-008-3",
+    "ch-008-4"
+  ],
+  "next": [],
+  "keepsake": {
+    "offer": 3
+  },
+  "rewards": {
+    "onComplete": [
+      {
+        "kind": "forgeMaterial",
+        "id": "gold-star",
+        "amount": 4,
+        "for": "protagonist"
+      }
+    ]
+  },
+  "path": "side"
+}

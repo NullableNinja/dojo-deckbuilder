@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "fighterId": "DDB-CHR-CORE-014",
+  "opening": [
+    { "kind": "narration", "delivery": "night_book", "text": "Entry. In my own notebook now. A casserole dish came to the desk for Gramma Uppercut. Inside, a retirement notice quoting 'Incident Report WX-19, section 7: elderly participant, unfit to continue.'" },
+    { "kind": "action", "text": "Gramma reads it twice. She checks the date, then checks whether her fist still works. It does." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-014", "sourceDialogueId": "DDB-CHR-CORE-014-v3-090", "text": "A piece of paper says I'm too old to teach. I have paper that says my first husband was a good idea." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-014", "text": "Forty years I've taught people how to fall down and get back up. I'm not stopping because a form fell on me." },
+    { "kind": "narration", "delivery": "night_book", "text": "Her knitting is behind my desk. Mrs. Parry took it home the night Sensei stood up, to keep it dry, and left it with me the next week. 'For when she asks.' She has not asked. The scarf is very long." }
+  ],
+  "chapters": {
+    "014-chapter-1": {
+      "scene": "Parry arrives with Gramma's retirement notice, Carl's receipt signed out of the front-desk drawer, and a question she has been sitting on since the first week of invoices. Gramma wants a spar, not pity: she talks better once she has been hit. What has Gramma not been saying for ten years?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Six p.m. Mrs. Parry arrives with the notice and Mr. Carl's receipt, signed out of the front-desk drawer this morning. One jar of mustard. Navy yarn stuck to it." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-001", "text": "Where did they get section 4, darling? And section 7? You went white at that report number the first week of invoices. Lots of people knit, you said." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-014", "text": "It was a teaspoon, dear." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-001", "text": "I've been saving something since that week, sweetheart. It wasn't the receipt. It was my mouth, shut. I'm finished saving it." },
+        { "kind": "action", "text": "Gramma moves the teapot off the mat herself, and takes off her cardigan." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-014", "text": "Not over tea, and not with that face. Spar with me first. I talk better once I've been hit." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-001", "text": "Deal, Gramma. Win or lose, I won't let a form decide when you're done. I still want my dish back." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-014", "text": "Yes, it was planned. Not to beat you. So you'd win. That judge marked down timid salads, and your card hadn't changed in years." },
+        { "kind": "action", "text": "From her cardigan pocket, a folded letter, ten years soft. 'Our ref.: Incident Report WX-19.' The number she went quiet at." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-014", "text": "My injury claim's denial letter said store-bought goods. For ten years I've thought my teaspoon is why the claim failed, why we owed the landlord, why Sensei had to sign." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-001", "text": "Ten years. Ten years of Thursdays, and you let me pass you the beans." },
+        { "kind": "narration", "delivery": "minutes", "text": "Mrs. Parry is furious about the ten years. Then she is quiet. Then they spar again, until the tea goes cold." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-014", "sourceDialogueId": "DDB-CHR-CORE-014-v3-097", "text": "You can help me without deciding I'm finished, dear." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-001", "text": "You lost a round, not your entire career. Quit being dramatic." }
+      ]
+    },
+    "014-chapter-2": {
+      "scene": "Section 7 says Gramma is unfit to teach, and the Board wants proof. With Karatesaurus she must teach the oldest lesson she has, falling safely and getting up, without catching her student. Can she keep her hands in her pockets?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Ten a.m. The Board asks the instructor named in section 7 to demonstrate that she can teach. Its one condition: she may not catch her student." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-018", "text": "Gramma! Watch my dinosaur fall! Can we do a practice match so I can try it myself?" },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-014", "sourceDialogueId": "DDB-CHR-CORE-014-v3-092", "text": "Of course, little fossil. We'll go slowly, and I'll let you choose when to demonstrate the fall." },
+        { "kind": "action", "text": "Gramma tucks her hands into her cardigan pockets, with the yarn and the hard candy, and keeps them there." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-018", "text": "Yay! I practiced on a pillow. It was a very brave pillow." }
+      ],
+      "victory": [
+        { "kind": "action", "text": "The kid tucks, rolls, lands and gets up roaring. Nobody catches anything. Nobody needs to." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-014", "sourceDialogueId": "DDB-CHR-CORE-014-v3-095", "text": "Lovely! You don't need me to catch every tail now." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-014", "text": "My first class here was the night of the Wellness Exhibition. Chairs in the air, salad on the floor. I called the falling drill across the room, and everybody went down the right way." },
+        { "kind": "narration", "delivery": "minutes", "text": "Entered: at eight p.m. that night she taught her Safe Falls class as booked, with a sprained wrist. Nobody was badly hurt. Section 7 says she was unfit to continue. She continued." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-018", "text": "You taught a class in a food fight? That's the most dinosaur thing I ever heard. Rawr." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-014", "text": "Look at you, getting better than me. That's the whole point, little fossil." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-018", "text": "We can practice again! I have, like, a million years." }
+      ]
+    },
+    "014-chapter-3": {
+      "scene": "At the Open Hearing, Doodle's comic of Gramma's career hangs as an exhibit with one blank panel: the night of the Wellness Exhibition. Gramma tells the whole night while they spar, and Doodle draws it. On the evidence table waits a sealed envelope from the insurer. What will fill the last panel?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Seven p.m. The Open Hearing. Doodle Bopper's comic of Gramma Uppercut's career is pinned up as an exhibit. One panel is blank: the night of the Wellness Exhibition." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-010", "text": "Forty years, four panels, one scarf! And one blank. I can't draw what nobody tells me. Sketch, sketch... nope. Still blank." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-014", "text": "One gentle round, love. I'll tell the whole night while we go, and you draw it. Half past seven, Parry went to fetch napkins, and I swapped a teaspoon of jar mustard into her salad." },
+        { "kind": "narration", "delivery": "minutes", "text": "Entered as testimony: the night of the Wellness Exhibition, which the Dojo has called the Great Mustard Atrocity for ten years. Mrs. Parry sits in the front row. Doodle Bopper draws a teaspoon." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-014", "text": "Seven forty-nine. The judge tasted Parry's salad and said 'store-bought', loud enough for the car park. He was right, because of me. Parry blamed the next table." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-014", "text": "Words became folding chairs. Lee's bell rang. A gravy boat flew, and Parry caught it. One chair went through the roof. I called the falling drill across the room, and down everybody went, properly." },
+        { "kind": "narration", "delivery": "minutes", "text": "On the evidence table: the certificate from Bob the examiner's boyhood exhibition bout, 'Awarded to Folding Chair, 7:55 p.m.'; Mr. Lee's bell log; the lobby photograph, 18:41; Mr. Carl's receipt; a sealed envelope from the insurer." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-010", "text": "Okay! You show me the move and I'll draw the next page. Boing!" }
+      ],
+      "victory": [
+        { "kind": "narration", "delivery": "minutes", "text": "The insurer's original, opened before the Board: RECEIVED 18:40. Incident time: 19:52, written an hour before anything happened. The food table already listed as 'outside vendor goods'." },
+        { "kind": "narration", "delivery": "minutes", "text": "Below it, twenty printed exclusions. Livestock. Flood. Ceremonial fire. Four ticked later, in a heavier hand. He doesn't predict. He prints a menu and orders afterwards." },
+        { "kind": "narration", "delivery": "minutes", "text": "Mr. Carl's receipt: one guest's jar, not an outside vendor. The claim would have been denied whatever was in the salad. The teaspoon cost nothing. Underlined, at the acting recording secretary's request." },
+        { "kind": "action", "text": "The Belt Collector hands Gramma her belt, its 8 p.m. tag still sewn in. Parry has heard all of it, in public." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-014", "text": "It was a teaspoon. I did it so you'd win. And it turns out it never cost anyone a thing." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-010", "text": "Last panel's done. It's you, teaching, in a food fight. I drew the mustard extra yellow so nobody argues." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-014", "sourceDialogueId": "DDB-CHR-CORE-014-v3-099", "text": "The next row is yours, Doodle. Make it something ridiculous." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-010", "text": "I'll draw another attempt. The ending isn't printed yet." }
+      ]
+    }
+  },
+  "ending": [
+    { "kind": "action", "text": "Parry leaves the room. She comes back with two plates, sets one in front of Gramma, and sits down without a word. Then with several." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-001", "text": "Eat. I am furious with you, I will be furious all week, and you are coming on Thursday. Bring the dish." },
+    { "kind": "action", "text": "The night desk hands Gramma her knitting. The navy scarf comes out of the bag, and keeps coming. She finds her scissors." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-014", "sourceDialogueId": "DDB-CHR-CORE-014-v3-100", "text": "Cut the scarf into pieces, sweeties. You've each earned a bit of my terrible history." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-014", "text": "Parry, Lee, Kwon, Joe, Sensei, Bob. The little fossil, Doodle. And Carl, the night's supplier." },
+    { "kind": "narration", "delivery": "night_book", "text": "Entry. WX-19 goes to the Department as bad faith, for the Renewal. Her notice cites a false section: set aside. Safe Falls, as booked. Somebody tried the orange lid on the orange dish, then on Gramma's. It fits neither. Quiet night." }
+  ],
+  "postCredits": [
+    { "kind": "narration", "delivery": "narrator_caption", "text": "She starts a new scarf with a single row. The label says ONE SIZE DOES NOT FIT ALL." },
+    { "kind": "narration", "delivery": "night_book", "text": "Pen courtesy of Gramma: the one with the pom-pom, back on loan. She says it has earned a row in the next scarf." }
+  ],
+  "storyMode": {
+    "tease": "Mrs. Parry has signed Mr. Carl's receipt out of the drawer. Gramma has received a retirement notice in a casserole dish.",
+    "bridge": "Gramma told the Board everything. Parry left the room, then came back with two plates. I gave Gramma her knitting back."
+  }
+}

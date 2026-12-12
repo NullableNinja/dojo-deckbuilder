@@ -1,0 +1,113 @@
+// Department Case Files (#cases): four Boss Blitz ladders with chosen Bosses, a briefing, a twist and a
+// suggested task force of three. Cases open in order; the finale is the cabinet from the Backstory. One case per page
+// (app/ui/page-tabs.tsx): the tabs say which cases are closed, open or sealed; swipe, the trackpad or the arrow keys
+// move between them.
+import { useState, type CSSProperties } from "react";
+import cardsJson from "../data/cards.json";
+import secondPrinting from "../../content/editions/second-printing/runtime.json";
+import { artistUrl, fighterIllustrationUrl, type ArtCard } from "../cards/card-art";
+import { CASE_FILES, caseOpen, readCaseProgress, type CaseFile, type CaseProgress } from "./case-files.ts";
+import { OFFERS_AUTO, queueLaunch } from "./launch-queue.ts";
+import { matchTable } from "../result/match-edition";
+import { newSeed } from "../mat/engine-session.ts";
+import { navigate } from "../shell/routing";
+import { PageTabs, type PageTab } from "../ui/page-tabs";
+import "./cases.css";
+import { HeroIntro } from "../home/hero-intro";
+import { useMediaQuery } from "../ui/use-media-query";
+import vendingArt from "../assets/locations/backdrops/vending-machine-meditation-nook.webp";
+import trafficArt from "../assets/locations/backdrops/visitor-parking-validation-booth.webp";
+import seatingArt from "../assets/locations/backdrops/assembly-chair-storage-room.webp";
+import archiveArt from "../assets/locations/backdrops/archive-basement.webp";
+
+type Card = ArtCard & { cardType: string; rulesText?: string | null };
+const CARDS = (cardsJson as unknown as { cards: Card[] }).cards;
+const secondBosses = new Map((secondPrinting.cards as unknown as Card[]).filter((card) => card.cardType === "Boss").map((card) => [card.catalogId, { ...card, edition: "second-printing" }]));
+const FIGHTERS = CARDS.filter((card) => card.cardType === "Character").sort((a, b) => a.name.localeCompare(b.name));
+const STAGES = ["Rival", "Mini-Boss", "Final Boss"];
+const shortName = (name = "") => name.split(/[,:]/)[0];
+const CASE_ART: Record<string, string> = { "refund-denial": vendingArt, "traffic-court": trafficArt, "seating-chart": seatingArt, "the-cabinet": archiveArt };
+
+function openCase(file: CaseFile, team: string[]) {
+  queueLaunch({ mode: "dojo-drama", fighterId: team[0], opponentId: team[0], team, seed: newSeed(), table: matchTable("case", { ...file.table }, "dojo-drama"), difficulty: "certified", event: { kind: "case", id: file.id }, bossProfiles: file.bosses, auto: OFFERS_AUTO });
+  navigate({ page: "playtest" });
+}
+
+type CaseRecord = CaseProgress[string] | undefined;
+
+/** Where a case stands, in a few words: the tab's hint and the line under the briefing's title. */
+function caseStatus(open: boolean, record: CaseRecord) {
+  if (!open) return "Sealed";
+  if (record?.closed) return "Closed";
+  return record ? `Open · best ${record.bestStage} of 3` : "Open";
+}
+
+function BossLineup({ file, compact }: { file: CaseFile; compact: boolean }) {
+  const [stage, setStage] = useState(0);
+  // The Boss Profiles are the Second Printing's (the only printing a case deals).
+  const bosses = file.bosses.map((id) => secondBosses.get(id));
+  const artFor = (boss: Card | undefined) => boss ? fighterIllustrationUrl(boss) ?? artistUrl(boss) : undefined;
+  if (!compact) return <ol className="case-ladder">{bosses.map((boss, index) => <li key={file.bosses[index]}><img src={artFor(boss)} alt="" /><small>{STAGES[index]}</small><b>{shortName(boss?.name)}</b></li>)}</ol>;
+
+  const boss = bosses[stage];
+  const rule = boss?.rulesText?.replace(/^Stage Fit: [^.]+\.\s*/i, "");
+  const art = artFor(boss);
+  const scene = CASE_ART[file.id];
+  return <section className="case-preview" aria-label="Boss lineup">
+    <div className="case-preview-art" style={{ "--case-art": scene ? `url(${scene})` : "none" } as CSSProperties} aria-hidden="true">{art && <img src={art} alt="" />}</div>
+    <div className="case-preview-label" aria-live="polite"><h3>{shortName(boss?.name)}</h3><span>{STAGES[stage]}</span></div>
+    <div className="case-preview-stages" role="group" aria-label="Preview a stage">
+      {STAGES.map((name, index) => <button type="button" key={name} aria-pressed={stage === index} onClick={() => setStage(index)}>{name}</button>)}
+    </div>
+    {rule && <section className="case-preview-rule" aria-label="Boss profile rule">
+      <h4>Boss profile</h4>
+      <p>{rule}</p>
+    </section>}
+  </section>;
+}
+
+function Briefing({ file, record, compact }: { file: CaseFile; record: CaseRecord; compact: boolean }) {
+  const [team, setTeam] = useState<string[]>(file.team);
+  const teamPicker = <fieldset className="case-team"><legend>Your task force</legend>{team.map((id, index) => <label key={index}><span>Fighter {index + 1}</span><select value={id} onChange={(event) => setTeam(team.map((entry, at) => at === index ? event.target.value : entry))}>{FIGHTERS.map((fighter) => <option key={fighter.catalogId} value={fighter.catalogId} disabled={team.includes(fighter.catalogId) && fighter.catalogId !== id}>{fighter.name}</option>)}</select></label>)}</fieldset>;
+  return <section className={`case-briefing${record?.closed ? " is-closed" : ""}`} aria-labelledby="case-briefing-title">
+    <span className="case-stamp" aria-hidden="true">{record?.closed ? "CLOSED" : `CASE ${file.number}`}</span>
+    <span className="eyebrow">Case {file.number} · {caseStatus(true, record)}</span>
+    <h2 id="case-briefing-title">{file.title}</h2>
+    {!compact && <p>{file.briefing}</p>}
+    <BossLineup file={file} compact={compact} />
+    {compact ? <>
+      <details className="case-disclosure"><summary>Read the briefing</summary><p>{file.briefing}</p><p className="case-twist"><b>Table rules</b> {file.twist}</p></details>
+      <details className="case-disclosure"><summary>Change task force</summary>{teamPicker}</details>
+    </> : <><p className="case-twist"><b>Twist:</b> {file.twist}</p>{teamPicker}</>}
+    <button type="button" className="bout-fight pf-pinned-cta" onClick={() => openCase(file, team)}>{record?.closed ? "Reopen the case" : "Open the case"} <span aria-hidden="true">→</span></button>
+  </section>;
+}
+
+/** A case that is not open yet: its title and what opens it, without the briefing. */
+function SealedCase({ file, finale }: { file: CaseFile; finale: boolean }) {
+  return <section className="case-briefing is-sealed" aria-labelledby="case-briefing-title">
+    <span className="case-stamp" aria-hidden="true">SEALED</span>
+    <span className="eyebrow">Case {file.number} · Sealed</span>
+    <h2 id="case-briefing-title">{file.title}</h2>
+    <p>{finale ? "This file stays in the cabinet until every other case is closed." : "This file opens when the case before it is closed."}</p>
+  </section>;
+}
+
+/** The case to open on: the first open case not yet closed, else the first. */
+const startingCase = (progress: CaseProgress) => CASE_FILES[Math.max(0, CASE_FILES.findIndex((file, index) => caseOpen(index, progress) && !progress[file.id]?.closed))].id;
+
+export default function CasesPage() {
+  const compact = useMediaQuery("(max-width: 860px)");
+  const [progress] = useState(readCaseProgress);
+  const [chosen, setChosen] = useState(() => startingCase(progress));
+  const closed = CASE_FILES.filter((file) => progress[file.id]?.closed).length;
+  const tabs: PageTab<string>[] = CASE_FILES.map((file, index) => ({ id: file.id, label: `Case ${file.number}`, hint: caseStatus(caseOpen(index, progress), progress[file.id]) }));
+  const at = Math.max(0, CASE_FILES.findIndex((file) => file.id === chosen));
+  const file = CASE_FILES[at];
+  return <main className="page-shell shell cases-page" aria-labelledby="cases-title">
+    <header className="page-hero"><div><span className="eyebrow">Boss Fight series · three Bosses per case</span><h1 id="cases-title">Department Case Files</h1><HeroIntro>Four cases, every Boss on file. Pick a task force of three and take each ladder from Rival to Final Boss. Close the first three and the original case reopens.</HeroIntro></div><div className="page-hero-tally"><b>{closed}</b><span>of {CASE_FILES.length} closed</span></div></header>
+    <PageTabs id="cases" label="Case files" className="case-file-tabs" tabs={tabs} value={file.id} onChange={setChosen}>
+      {caseOpen(at, progress) ? <Briefing key={file.id} file={file} record={progress[file.id]} compact={compact} /> : <SealedCase file={file} finale={at === CASE_FILES.length - 1} />}
+    </PageTabs>
+  </main>;
+}

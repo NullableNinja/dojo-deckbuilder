@@ -1,0 +1,43 @@
+{
+  "id": "arc-004",
+  "title": "Death Is Not a Valid Mailing Address",
+  "protagonistId": "DDB-CHR-CORE-004",
+  "protagonistTags": [
+    "casefile"
+  ],
+  "act": "V",
+  "cover": "covers/arc-004",
+  "tease": "Boo-Fu has received a final notice and is taking it through the ceiling.",
+  "opensAfter": {
+    "allOf": [
+      {
+        "arcComplete": "arc-015"
+      },
+      {
+        "arcComplete": "arc-034"
+      }
+    ]
+  },
+  "introducedIn": null,
+  "chapters": [
+    "ch-004-1",
+    "ch-004-2",
+    "ch-004-3",
+    "ch-004-4"
+  ],
+  "next": [],
+  "keepsake": {
+    "offer": 3
+  },
+  "rewards": {
+    "onComplete": [
+      {
+        "kind": "forgeMaterial",
+        "id": "gold-star",
+        "amount": 6,
+        "for": "protagonist"
+      }
+    ]
+  },
+  "path": "key"
+}

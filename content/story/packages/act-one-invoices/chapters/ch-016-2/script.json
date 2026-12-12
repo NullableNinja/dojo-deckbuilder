@@ -1,0 +1,193 @@
+{
+  "scenes": {
+    "ch-016-2.open": {
+      "backdrop": "bulk-records-pallet-bay",
+      "legacyIds": [
+        "016-chapter-2:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-016",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-010",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Two p. m. The craft closet. Doodle Bopper has redrawn the forty verdicts in pencil, in order.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "The Temporary Auditor appears in the margin as a worried rectangle.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-016-2.mid": {
+      "backdrop": "bulk-records-pallet-bay",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-016",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-010",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "I drew the whole forgery in pencil! Real verdicts here, copies there, and the worried rectangle over there, being worried.",
+          "speaker": "DDB-CHR-CORE-010"
+        }
+      ]
+    },
+    "ch-016-2.pre-boss": {
+      "backdrop": "bulk-records-pallet-bay",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-016",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-010",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Pencil. Everything you draw can be undone.",
+          "speaker": "DDB-CHR-CORE-016"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "That's the good part! If you make a mistake, we fix it. That's why the eraser is wearing a little cape.",
+          "speaker": "DDB-CHR-CORE-010"
+        },
+        {
+          "id": "b3",
+          "kind": "action",
+          "text": "Ink Fist looks at the eraser with the expression of a man watching a crime in progress."
+        }
+      ]
+    },
+    "ch-016-2.vs": {
+      "backdrop": "bulk-records-pallet-bay",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-016",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-010",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Very well. Draft against stroke, on the mat. I shall try to correct my own form without stamping yours.",
+          "speaker": "DDB-CHR-CORE-016"
+        }
+      ]
+    },
+    "ch-016-2.won": {
+      "backdrop": "bulk-records-pallet-bay",
+      "legacyIds": [
+        "016-chapter-2:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-016",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-010",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Your messy draft just exposed a perfect forgery.",
+          "speaker": "DDB-CHR-CORE-016"
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "In Doodle's sequence the real verdicts wander across the years: crossed out, corrected, initialled. The forty copies sit in one tidy column."
+        },
+        {
+          "id": "b3",
+          "kind": "action",
+          "text": "Not one correction among them."
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "Real things have rubbings-out! Copies are too neat. Trust me. I'm an expert in not being neat.",
+          "speaker": "DDB-CHR-CORE-010"
+        },
+        {
+          "id": "b5",
+          "kind": "line",
+          "text": "A mistake can be corrected without erasing the person who made it. I did not believe that this morning.",
+          "speaker": "DDB-CHR-CORE-016"
+        },
+        {
+          "id": "b6",
+          "kind": "line",
+          "text": "See? We can fix the picture without wrecking the page.",
+          "speaker": "DDB-CHR-CORE-010"
+        }
+      ]
+    },
+    "ch-016-2.lost": {
+      "backdrop": "bulk-records-pallet-bay",
+      "legacyIds": [
+        "016-chapter-2:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-016",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-010",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Very well. I will wait until the sketch is finished.",
+          "speaker": "DDB-CHR-CORE-016"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "That's a sketch, not a sentence. We get to try another version.",
+          "speaker": "DDB-CHR-CORE-010"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,266 @@
+{
+  "scenes": {
+    "ch-004-1.open": {
+      "backdrop": "night-shift-reception-kiosk",
+      "legacyIds": [
+        "004-chapter-1:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-004",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-021",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entry. Eleven ten p. m. A final notice was delivered to Mr. Boo-Fu. It went straight through him and landed on my desk. I signed for it.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "He did not ask me to.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b3",
+          "kind": "caption",
+          "text": "Final notice: 'Re: Boo-Fu (late). Original waiver to be withdrawn and shredded. The copy on file will serve.",
+          "delivery": "narrator_caption"
+        },
+        {
+          "id": "b4",
+          "kind": "caption",
+          "text": "Inactive accounts are closed without further notice.'",
+          "delivery": "narrator_caption"
+        },
+        {
+          "id": "b5",
+          "kind": "line",
+          "text": "They marked my waiver FINAL NOTICE. I don't fancy finding out what comes after final.",
+          "speaker": "DDB-CHR-CORE-004"
+        },
+        {
+          "id": "b6",
+          "kind": "line",
+          "text": "All I want is my name on something, permanently, without 'late' in front of it. And somewhere safe for the files nobody else wants.",
+          "speaker": "DDB-CHR-CORE-004"
+        },
+        {
+          "id": "b7",
+          "kind": "line",
+          "text": "Is that so much to ask? I wouldn't know. I've never asked.",
+          "speaker": "DDB-CHR-CORE-004"
+        },
+        {
+          "id": "b8",
+          "kind": "caption",
+          "text": "He spent the night haunting the shredder. It is now very frightened and works perfectly. Nobody has asked him to stop.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b9",
+          "kind": "caption",
+          "text": "Nobody has asked him what is wrong, either. Noted.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b10",
+          "kind": "caption",
+          "text": "Eleven fifty p. m. The closed stacks. Librarian Lin lays Boo-Fu's sealed original waiver under a glass weight.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b11",
+          "kind": "caption",
+          "text": "Boo-Fu floats over it, anxiously.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b12",
+          "kind": "line",
+          "text": "Your original waiver is intact. This is the second paper this week that wants it gone.",
+          "speaker": "DDB-CHR-CORE-021"
+        },
+        {
+          "id": "b13",
+          "kind": "line",
+          "text": "This one says you've expired again, which seems redundant.",
+          "speaker": "DDB-CHR-CORE-021"
+        }
+      ]
+    },
+    "ch-004-1.mid": {
+      "backdrop": "night-shift-reception-kiosk",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-004",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-021",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Give it to me. I'll keep it in my drawer. Nobody shreds a drawer that screams.",
+          "speaker": "DDB-CHR-CORE-004"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Outside the Archive it is a loose paper, in a building that has started destroying loose papers.",
+          "speaker": "DDB-CHR-CORE-021"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "Do you understand what you would be risking?",
+          "speaker": "DDB-CHR-CORE-021"
+        }
+      ]
+    },
+    "ch-004-1.pre-boss": {
+      "backdrop": "night-shift-reception-kiosk",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-004",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-021",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "action",
+          "text": "Boo-Fu looks at the glass weight for a long time. Ghosts cannot sigh. He manages something close."
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Let me demonstrate that I'm the same ghost named on the original. If I can finish a bout, surely I qualify as an active borrower.",
+          "speaker": "DDB-CHR-CORE-004"
+        }
+      ]
+    },
+    "ch-004-1.vs": {
+      "backdrop": "night-shift-reception-kiosk",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-004",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-021",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "A supervised test, then. You may haunt me during the bout, but the original document stays under glass.",
+          "speaker": "DDB-CHR-CORE-021"
+        }
+      ]
+    },
+    "ch-004-1.won": {
+      "backdrop": "night-shift-reception-kiosk",
+      "legacyIds": [
+        "004-chapter-1:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-004",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-021",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "You kept the original. I'm not going anywhere without my name.",
+          "speaker": "DDB-CHR-CORE-004"
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "Lin holds the final notice under the lamp. The ink lies flat. No pressure, no dent. It was run off something else."
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "This notice is a copy. And it is aimed at your waiver, which is the oldest original in the building. Older than the license.",
+          "speaker": "DDB-CHR-CORE-021"
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "Older than the carpet.",
+          "speaker": "DDB-CHR-CORE-021"
+        },
+        {
+          "id": "b5",
+          "kind": "line",
+          "text": "Of course they started with me. I'm the one nobody would miss. Technically, I'm already missing.",
+          "speaker": "DDB-CHR-CORE-004"
+        },
+        {
+          "id": "b6",
+          "kind": "line",
+          "text": "I would miss you. You may borrow the truth. Please return the actual paper.",
+          "speaker": "DDB-CHR-CORE-021"
+        }
+      ]
+    },
+    "ch-004-1.lost": {
+      "backdrop": "night-shift-reception-kiosk",
+      "legacyIds": [
+        "004-chapter-1:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-004",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-021",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Even dead borrowers have to follow your rules, apparently.",
+          "speaker": "DDB-CHR-CORE-004"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "You have waited this long. One more minute under glass will not hurt either of you.",
+          "speaker": "DDB-CHR-CORE-021"
+        }
+      ]
+    }
+  }
+}

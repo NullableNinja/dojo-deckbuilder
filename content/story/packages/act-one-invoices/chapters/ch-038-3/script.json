@@ -1,0 +1,192 @@
+{
+  "scenes": {
+    "ch-038-3.open": {
+      "backdrop": "employee-recreation-cabinet-room",
+      "legacyIds": [
+        "038-chapter-3:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-038",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-031",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Seven p. m. The side entrance, the Board present. Sentry Bobby is asked to certify a shared entrance policy.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "The spare side key lies on the booth's ledge, beside his post.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-038-3.mid": {
+      "backdrop": "employee-recreation-cabinet-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-038",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-031",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "I have one post, zero pockets and a key that needs to be accessible to everyone.",
+          "speaker": "DDB-CHR-CORE-031"
+        }
+      ]
+    },
+    "ch-038-3.pre-boss": {
+      "backdrop": "employee-recreation-cabinet-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-038",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-031",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "action",
+          "text": "Tia takes the complimentary exclusive key out of her pocket and lays it on the ledge beside the spare. She does not look at it again."
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Let's demonstrate that you can guard the public entrance without restricting everybody to one gate. Then the key stays at the desk.",
+          "speaker": "DDB-CHR-CORE-038"
+        }
+      ]
+    },
+    "ch-038-3.vs": {
+      "backdrop": "employee-recreation-cabinet-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-038",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-031",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Agreed. One stationary sentry, three open routes. Please do not put 'foot patrol' anywhere on the form.",
+          "speaker": "DDB-CHR-CORE-031"
+        }
+      ]
+    },
+    "ch-038-3.won": {
+      "backdrop": "employee-recreation-cabinet-room",
+      "legacyIds": [
+        "038-chapter-3:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-038",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-031",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Open all three. Let them choose.",
+          "speaker": "DDB-CHR-CORE-038"
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "Behind the toll booth's posted clause: a floor plan. 'Foldwell Dojo Express, Unit 6. Premises reverting per cl. 12.'"
+        },
+        {
+          "id": "b3",
+          "kind": "action",
+          "text": "It is approved by the landlord, Lord Leasehold, with a claw print."
+        },
+        {
+          "id": "b4",
+          "kind": "caption",
+          "text": "Stapled behind the plan, a carbon of Clause 12: if the license lapses, the lease goes to Foldwell, and so does every registration on the",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b5",
+          "kind": "caption",
+          "text": "Dojo's books. The Board's rulings lapse with it.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b6",
+          "kind": "caption",
+          "text": "Still persons, the Board says. Persons with accounts. The press release from Mr. Pete's script finally makes sense.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b7",
+          "kind": "action",
+          "text": "On the Recruit's record, a new line: 'Registered party, assignable under cl. 12.' Tia hangs the spare side key on the front desk hook."
+        }
+      ]
+    },
+    "ch-038-3.lost": {
+      "backdrop": "employee-recreation-cabinet-room",
+      "legacyIds": [
+        "038-chapter-3:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-038",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-031",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "You guard the opening. I'll get the paperwork fixed.",
+          "speaker": "DDB-CHR-CORE-038"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "I will guard the opening while you try the paperwork again. I am not going anywhere. I physically can't.",
+          "speaker": "DDB-CHR-CORE-031"
+        }
+      ]
+    }
+  }
+}

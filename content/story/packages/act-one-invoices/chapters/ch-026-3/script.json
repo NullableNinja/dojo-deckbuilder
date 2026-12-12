@@ -1,0 +1,211 @@
+{
+  "scenes": {
+    "ch-026-3.open": {
+      "backdrop": "rain-slick-service-corridor",
+      "legacyIds": [
+        "026-chapter-3:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-026",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-027",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Seven p. m. The Open Hearing. Mr. Clip and Paper Crane protest the executive attachment order.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "Their protest is filed with its last page loose.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-026-3.mid": {
+      "backdrop": "rain-slick-service-corridor",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-026",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-027",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "The last page of the protest is loose. It does not need your clasp to be valid.",
+          "speaker": "DDB-CHR-CORE-027"
+        }
+      ]
+    },
+    "ch-026-3.pre-boss": {
+      "backdrop": "rain-slick-service-corridor",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-026",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-027",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Then one last demonstration: I'll fight without attaching it or you. No helpful pop-ups. No compulsory merging.",
+          "speaker": "DDB-CHR-CORE-026"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Before the demonstration: the Board orders the Administrator to produce the original Roof & Shared Services Agreement.",
+          "speaker": "STORY-BOARD"
+        },
+        {
+          "id": "b3",
+          "kind": "action",
+          "text": "Crane lays the loose page beside the mat, where everyone can see it."
+        }
+      ]
+    },
+    "ch-026-3.vs": {
+      "backdrop": "rain-slick-service-corridor",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-026",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-027",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "At the back of the hall, Sensei Ducktape sits with his toolbox on his knees.",
+          "delivery": "narrator_caption"
+        }
+      ]
+    },
+    "ch-026-3.won": {
+      "backdrop": "rain-slick-service-corridor",
+      "legacyIds": [
+        "026-chapter-3:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-026",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-027",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Seven forty p.m. The front office's reply comes down the stairs, stamped: 'The original is not in our possession.' Sensei Ducktape stands.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "I signed a roof agreement. Ten years ago. I didn't read it.",
+          "speaker": "DDB-CHR-CORE-030"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "A courier brought it: standard roof agreement, sign here, here and here, plans to follow by post. It was the Roof Rider.",
+          "speaker": "DDB-CHR-CORE-030"
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "The plans never came.",
+          "speaker": "DDB-CHR-CORE-030"
+        },
+        {
+          "id": "b5",
+          "kind": "action",
+          "text": "He opens his toolbox: his signature page, countersigned with three staple holes and no name; a copy of Schedule A; a denial letter."
+        },
+        {
+          "id": "b6",
+          "kind": "action",
+          "text": "He hands them to the Board."
+        },
+        {
+          "id": "b7",
+          "kind": "caption",
+          "text": "Into the Minutes: Schedule A, an unnumbered insurer's report. 'Section 2: store-bought goods. Section 4: unlicensed private instruction.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b8",
+          "kind": "caption",
+          "text": "Section 7: elderly participant, unfit to continue.' Gramma Uppercut leaves, forgetting her knitting.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b9",
+          "kind": "line",
+          "text": "Finding. The Dojo signed something with the Administrator. What it agreed to is not established until the original pages are found.",
+          "speaker": "STORY-BOARD"
+        }
+      ]
+    },
+    "ch-026-3.lost": {
+      "backdrop": "rain-slick-service-corridor",
+      "legacyIds": [
+        "026-chapter-3:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-026",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-027",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "I can let go. Even when I lose.",
+          "speaker": "DDB-CHR-CORE-026"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "No permanent changes applied. We may attempt the demonstration again.",
+          "speaker": "DDB-CHR-CORE-027"
+        }
+      ]
+    }
+  }
+}

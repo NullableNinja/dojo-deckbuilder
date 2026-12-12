@@ -1,0 +1,97 @@
+// Where each card of the phone hand sits (app/mat/phone-mat.tsx). The hand is a spotlight by default (owner, Dec 12: the
+// fanned cards were "damn near unusable until you expand them"; docs/design/phone-hand/): one card stands upright at
+// full size in the hand, so its art and rules read without opening it, and the rest fan small behind it on both sides.
+// Swiping along the hand or pressing ← → brings another card upright; a tap picks a card as before. The other layouts
+// are the player's to choose in Settings › Play (owner: "maybe those are optional settings ... so that users can
+// choose what works for them"): the wide fan, the rail and the classic fan.
+export type HandLayout = "spotlight" | "wide" | "rail" | "fan";
+/** `behind`: which side of the upright card a spotlight card sits on (its name strip runs down that outer edge). */
+export type HandSlot = { x: number; rotate: number; drop: number; scale?: number; z?: number; behind?: -1 | 1 };
+
+/** Every layout, the default first. */
+export const HAND_LAYOUTS: readonly HandLayout[] = ["spotlight", "wide", "rail", "fan"];
+/** What each layout is called in Settings, and what it does in a line. */
+export const HAND_LAYOUT_WORDS: Record<HandLayout, { label: string; detail: string }> = {
+  spotlight: { label: "Spotlight", detail: "One card upright and readable, the rest fanned behind it" },
+  wide: { label: "Wide fan", detail: "Bigger cards fanned wide, every card's top and art in view" },
+  rail: { label: "Rail", detail: "Whole cards side by side; scroll the row" },
+  fan: { label: "Classic fan", detail: "Small cards overlapping on a shallow arc" },
+};
+
+/** Card widths: today's fan keeps its 92–100 px; the others are bigger so the art reads. Wider than a phone, 150–160. */
+export function handCardWidth(layout: HandLayout, width: number, count: number): number {
+  if (layout === "fan") return width >= 560 ? 150 : width < 360 || count >= 8 ? 92 : 100;
+  if (width >= 560) return 160;
+  if (layout === "spotlight") return width < 380 ? 128 : 140;
+  if (layout === "rail") return width < 380 ? 112 : 120;
+  return count >= 8 ? 112 : 124;
+}
+
+/** The overlapping fan: more overlap as the hand grows, on a shallow arc. */
+export function fanSlots(count: number, width: number, cardWidth: number): HandSlot[] {
+  const middle = (count - 1) / 2;
+  // The tilt swings a card's corners outwards, so the end cards keep a margin for it.
+  // A shallow tilt keeps every card's top-left strip (badge, number, word, zone) at least a badge wide.
+  const tilt = Math.min(3, 8.4 / Math.max(1, count - 1));
+  const swing = cardWidth * 1.4 * Math.sin(tilt * middle * Math.PI / 180);
+  const step = count > 1 ? Math.min(cardWidth * .74, Math.max(12, (width - cardWidth - 2 * swing - 8) / (count - 1))) : 0;
+  return Array.from({ length: count }, (_, index) => { const offset = index - middle; return { x: offset * step, rotate: offset * tilt, drop: offset * offset * 1.4 }; });
+}
+
+/** The wide fan: every card turns about a pivot well below the hand, so the tops spread apart and their art shows. */
+export function wideSlots(count: number, width: number, cardWidth: number): HandSlot[] {
+  const middle = (count - 1) / 2;
+  const tilt = count > 1 ? Math.min(11, 52 / (count - 1)) : 0;
+  const step = count > 1 ? Math.min(cardWidth * .5, Math.max(10, (width - cardWidth - 28) / (count - 1))) : 0;
+  return Array.from({ length: count }, (_, index) => { const offset = index - middle; return { x: offset * step, rotate: offset * tilt, drop: offset * offset * 2.4 }; });
+}
+
+/** How far the cards behind the upright one shrink. */
+export const BEHIND_SCALE = .7;
+
+/**
+ * The spotlight: the card at `at` stands upright; the others keep hand order, those before it fanned to its left and
+ * those after to its right, each side spread over the room it has. The upright card leans toward the emptier side, so
+ * the whole hand sits centred even when the upright card is the first or the last.
+ */
+export function spotlightSlots(count: number, at: number, width: number, cardWidth: number): HandSlot[] {
+  if (count < 1) return [];
+  const before = at, after = count - 1 - at;
+  const reach = Math.max(0, width / 2 - cardWidth / 2 - 6);
+  const lean = count > 1 ? Math.max(-reach, Math.min(reach, ((before - after) / (count - 1)) * width * .22)) : 0;
+  const behind = cardWidth * BEHIND_SCALE;
+  const stepFor = (side: -1 | 1, many: number) => {
+    if (many < 2) return 0;
+    const edge = width / 2 - side * lean;
+    const room = edge - behind / 2 - 4 - cardWidth * .5;
+    return Math.max(8, Math.min(cardWidth * .42, room / (many - 1)));
+  };
+  const steps = { [-1]: stepFor(-1, before), [1]: stepFor(1, after) } as Record<number, number>;
+  return Array.from({ length: count }, (_, index) => {
+    const k = index - at;
+    if (k === 0) return { x: lean, rotate: 0, drop: -10, scale: 1, z: count + 2 };
+    const side = Math.sign(k) as -1 | 1, depth = Math.abs(k);
+    return { x: lean + side * (cardWidth * .5 + (depth - 1) * steps[side]), rotate: side * (4 + depth * 2), drop: 18 + depth * 4, scale: BEHIND_SCALE, z: count - depth, behind: side };
+  });
+}
+
+/** What the spotlight needs to know about each card to choose the one that stands up. */
+type UprightCard = { id: string; playable: boolean; junk: boolean };
+
+/**
+ * Which card stands upright: the one picked, else the one Auto is about to play, else the one last brought up, else
+ * the first playable card, else the first that is not Junk, else the middle of the hand.
+ */
+export function uprightIndex(cards: UprightCard[], { picked = null, autoPick = null, peek = null }: { picked?: string | null; autoPick?: string | null; peek?: string | null } = {}): number {
+  if (!cards.length) return -1;
+  for (const id of [picked, autoPick, peek]) { const at = id ? cards.findIndex((card) => card.id === id) : -1; if (at >= 0) return at; }
+  const playable = cards.findIndex((card) => card.playable);
+  if (playable >= 0) return playable;
+  const notJunk = cards.findIndex((card) => !card.junk);
+  return notJunk >= 0 ? notJunk : Math.floor((cards.length - 1) / 2);
+}
+
+/** How far a finger may drift on the standing card before a long press becomes a drag, in px. */
+const PRESS_SLOP = 8;
+/** Whether a press on the standing card has moved far enough, in any direction, to stop counting as a long press. */
+export const pressMoved = (dx: number, dy: number) => Math.abs(dx) > PRESS_SLOP || Math.abs(dy) > PRESS_SLOP;

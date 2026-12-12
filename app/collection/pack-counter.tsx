@@ -1,0 +1,144 @@
+// The Pack Counter (docs/collection-packs-plan.md, section 3.1): the one place packs are opened. One hero panel for the
+// chosen series (its name, "18 / 43 filed" on a segmented bar, the next unlock, the paper-bag booster and one button),
+// and a row of small bags to choose another series (a radio group: arrow keys on a keyboard, a swipe on a phone). The
+// pack is filed before the opening plays (app/career/career.ts), so the ceremony can never lose it.
+import { useRef, useState, type KeyboardEvent } from "react";
+import { careerStore, economy, TICKET, type CareerState, type SeriesStatus } from "../career/career";
+import { plural } from "../career/career-labels";
+import { collectionSeriesName, entryFor, imageFor, useCollectionFaces, CollectionCardArt } from "./collection-shelf";
+import { PackCeremony } from "./pack-ceremony";
+import { packReveal, type PackReveal } from "./pack-reveal";
+import { PaperBag } from "./paper-bag";
+import { usePaperToast } from "../ui/paper-toast-context";
+import { navigate } from "../shell/routing";
+import { visitStorage } from "../platform/save-store.ts";
+import { shortRewardLabel } from "./series-certificates";
+import { BLOCKER_TEXT, buyItem, cashLabel, shop } from "./shop";
+import { saveKey } from "../platform/save-manifest.ts";
+import "./pack-counter.css";
+
+const SERIES_KEY = saveKey("paper-fu-pack-counter-series");
+const PACK_ITEM = shop.items.find((item) => item.kind === TICKET);
+const SEGMENTS = 12;
+
+type Opened = PackReveal & { seriesId: string; keys: string[]; foils: string[]; serial: number };
+type CounterAction =
+  | { kind: "open"; label: string; note: string }
+  | { kind: "buy"; label: string; note: string }
+  | { kind: "earn"; label: string; note: string }
+  | { kind: "none"; label: string; note: string };
+
+function readSeries() { try { return visitStorage.getItem(SERIES_KEY); } catch { /* storage blocked or the record unreadable: use the fallback */ return null; } }
+function keepSeries(id: string) { try { visitStorage.setItem(SERIES_KEY, id); } catch { /* chosen for this page only */ } }
+
+/** What the counter's one button does for this series right now. */
+function counterAction(state: CareerState, series: SeriesStatus, readOnly: boolean): CounterAction {
+  const tickets = state.wallet[TICKET] ?? 0;
+  if (readOnly) return { kind: "none", label: "Open pack", note: "This record is read-only on this device" };
+  if (state.openDojo) return { kind: "none", label: "Open pack", note: "Open Dojo is on: switch it off in Personal Settings" };
+  if (!series.unlocked) return { kind: "none", label: `Opens at Level ${series.unlockLevel}`, note: "Keep playing to open this series" };
+  // A finished series sells no more packs: foils come from Foil Sheets (app/collection/foil-draw.tsx), never from tickets.
+  if (series.complete) return { kind: "none", label: "Filed", note: series.gilded ? "Every card filed, every foil too" : "Every card filed" };
+  if (tickets > 0) return { kind: "open", label: "Open pack", note: plural(tickets, "Booster Ticket") };
+  if (PACK_ITEM && !shop.buyBlocker(state, PACK_ITEM.id)) return { kind: "buy", label: `Buy a pack · ${cashLabel(PACK_ITEM.price)}`, note: "Opened straight away" };
+  return { kind: "earn", label: "Earn a ticket", note: "Win a match for a Booster Ticket" };
+}
+
+/** The first reward a series pays, in a few words: "The Nerfhammer", "1 Gold Star". */
+const nextUnlock = (series: SeriesStatus) => (series.rewards[0] ? shortRewardLabel(series.rewards[0]) : null);
+
+function SegmentedBar({ owned, total, label }: { owned: number; total: number; label: string }) {
+  const lit = total ? Math.round((owned / total) * SEGMENTS) : 0;
+  return <div className="pack-counter-bar" role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={total} aria-valuenow={owned}>
+    {Array.from({ length: SEGMENTS }, (_, index) => <i key={index} className={index < lit ? "is-lit" : ""} />)}
+  </div>;
+}
+
+/** The small bags: a radio group, arrow keys move and choose. */
+function SeriesPicker({ series, chosen, onChoose }: { series: SeriesStatus[]; chosen: string; onChoose: (id: string) => void }) {
+  const move = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
+    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
+    if (!step) return;
+    event.preventDefault();
+    const next = series[(index + step + series.length) % series.length];
+    onChoose(next.id);
+    (event.currentTarget.parentElement?.querySelector(`[data-series="${next.id}"]`) as HTMLElement | null)?.focus();
+  };
+  return <div className="pack-counter-picker" role="radiogroup" aria-label="Choose a series">
+    {series.map((entry, index) => <button key={entry.id} type="button" role="radio" data-series={entry.id} aria-checked={entry.id === chosen} tabIndex={entry.id === chosen ? 0 : -1}
+      className={`${entry.unlocked ? "" : "is-locked"}${entry.complete ? " is-complete" : ""}`} onClick={() => onChoose(entry.id)} onKeyDown={(event) => move(event, index)}>
+      <PaperBag name={collectionSeriesName(entry.name)} size="sm" look={entry.look} />
+      <b>{collectionSeriesName(entry.name)}</b>
+      <small>{!entry.unlocked ? `Level ${entry.unlockLevel}` : entry.complete ? "Filed" : `${entry.owned}/${entry.total}`}</small>
+    </button>)}
+  </div>;
+}
+
+export function PackCounter({ series, state, readOnly }: { series: SeriesStatus[]; state: CareerState; readOnly: boolean }) {
+  const [chosenId, setChosenId] = useState(readSeries);
+  const [opened, setOpened] = useState<Opened | null>(null);
+  const faces = useCollectionFaces();
+  const toast = usePaperToast();
+  // The pack that finishes a series disables the Open button, so closing hands focus to the chosen series instead.
+  const counterRef = useRef<HTMLElement>(null);
+  const fallback = series.find((entry) => entry.unlocked && !entry.complete) ?? series.find((entry) => !entry.complete) ?? series[0];
+  const chosen = series.find((entry) => entry.id === chosenId) ?? fallback;
+  if (!chosen) return null;
+  const action = counterAction(state, chosen, readOnly);
+  const choose = (id: string) => { setChosenId(id); keepSeries(id); };
+  const name = collectionSeriesName(chosen.name);
+  const unlock = nextUnlock(chosen);
+
+  function open(seriesId: string) {
+    const claimedBefore = careerStore.get().state?.claimedSeries ?? [];
+    const result = careerStore.openBooster(seriesId);
+    const after = careerStore.get().state;
+    if (result.error || !after) {
+      toast({ kind: "warning", eyebrow: "Pack Counter", title: "The pack stays sealed", message: result.error === "no-ticket" ? "You need a Booster Ticket." : "Try again in a moment.", duration: 3600 });
+      return;
+    }
+    setOpened({ ...packReveal(after, seriesId, result.cards, result.foils, claimedBefore), seriesId, keys: result.cards, foils: result.foils, serial: after.packSerial });
+  }
+
+  function buyAndOpen(seriesId: string) {
+    if (!PACK_ITEM) return;
+    const bought = buyItem(PACK_ITEM.id);
+    if (bought.error) { toast({ kind: "warning", eyebrow: "Supply Cabinet", title: "Not bought", message: BLOCKER_TEXT[bought.error], duration: 4200 }); return; }
+    open(seriesId);
+  }
+
+  const act = () => {
+    if (action.kind === "open") open(chosen.id);
+    else if (action.kind === "buy") buyAndOpen(chosen.id);
+    else if (action.kind === "earn") navigate({ page: "playtest" });
+  };
+  const live = opened ? economy.seriesStatus(careerStore.get().state ?? state).find((entry) => entry.id === opened.seriesId) : null;
+  const source = opened ? economy.boosters.find((pack) => pack.id === opened.seriesId) : null;
+
+  return <section className="pack-counter" aria-labelledby="pack-counter-title" ref={counterRef}>
+    <div className="pack-counter-hero">
+      <div className="pack-counter-copy">
+        <span className="eyebrow">Pack Counter</span>
+        <h2 id="pack-counter-title">{name}</h2>
+        <p className="pack-counter-count"><b>{chosen.owned} / {chosen.total}</b> filed{chosen.foils ? ` · ${plural(chosen.foils, "foil")}` : ""}</p>
+        <SegmentedBar owned={chosen.owned} total={chosen.total} label={`${name}: ${chosen.owned} of ${chosen.total} filed`} />
+        {unlock && <p className="pack-counter-next">{chosen.complete ? "Paid" : "Next unlock"} · <b>{unlock}</b></p>}
+        <button type="button" className="button primary pack-counter-open" onClick={act} disabled={action.kind === "none"}>
+          <span>{action.label} {action.kind !== "none" && <span aria-hidden="true">→</span>}</span>
+          <small>{action.note}</small>
+        </button>
+      </div>
+      <div className="pack-counter-bag"><PaperBag name={name} note={`${chosen.cardsPerPack} cards you do not own`} look={chosen.look} /></div>
+    </div>
+    <SeriesPicker series={series} chosen={chosen.id} onChoose={choose} />
+    {opened && source && live && <PackCeremony key={opened.serial}
+      source={{ id: source.id, kind: "booster", name: collectionSeriesName(source.name), tagline: source.tagline, catalogIds: source.cards.map((card) => card.catalogId), look: live.look }}
+      cards={opened.keys.map(entryFor)} packNumber={opened.serial} mode="career"
+      remaining={live.total - live.owned} progress={{ owned: live.owned, total: live.total }}
+      tickets={careerStore.get().state?.wallet[TICKET] ?? 0} foils={opened.foils} plan={opened.plan} completion={opened.completion}
+      imageUrlFor={(card) => imageFor(card.catalogId)}
+      faceFor={(card) => faces ? <CollectionCardArt cardKey={card.catalogId} faces={faces} size="md" /> : null}
+      onKeepGoing={() => open(opened.seriesId)} onDone={() => setOpened(null)}
+      returnFocus={() => counterRef.current?.querySelector<HTMLElement>(".pack-counter-open:not(:disabled), .pack-counter-picker [aria-checked=\"true\"]") ?? null} />}
+  </section>;
+}

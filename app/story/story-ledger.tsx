@@ -1,0 +1,185 @@
+// The Arc Ledger (#campaigns/story/ledger; framework §6.2, SM2-158): every act of the Saga in order, each arc's chapters
+// with the Gold Stars they have paid and the best run that won them, the v1 Archive shelf for acts still being written,
+// and the finale. Loaded on demand (the act titles come from the v1 story data). The figures are the engine's
+// (engine/story/ledger.mjs arcLedger); this screen only prints them.
+import { arcLedger } from "../../engine/story/ledger.mjs";
+import { sagaSpine } from "../../engine/story/saga.mjs";
+import { ACTS } from "./classic-story-data";
+import { sagaNames, sagaPortrait } from "./story-assets";
+import type { RunEnv } from "./story-view.ts";
+import { useState } from "react";
+import { createChapterRun } from "../../engine/story/chapter-run.mjs";
+import { loadSagaChapters } from "./story-package";
+import { SagaStage } from "./story-stage";
+import { sceneCount, sceneShelf, type SceneChapter, type SceneEntry } from "./story-scenes.ts";
+import { cardMotionDisabled } from "../cards/card-motion";
+import { useArchivedMatches } from "../replay/replay-archive.ts";
+import { BINDER_LIMIT, keepBlocker, keepHighlight, readBinder, removeHighlight, storyBouts, type Highlight } from "./story-binder.ts";
+import { serializeRoute } from "../shell/routing";
+import { RetiredMatchNotice } from "../play/retired-match-notice";
+import { useRetiredCodes } from "../collection/use-retired-codes.ts";
+
+type Saga = Parameters<typeof arcLedger>[1];
+type Stars = { paid: number; possible: number };
+type LedgerChapter = { id: string; number: number; title: string; playable: boolean; won: boolean; fromV1: boolean; stars: Stars; shards: number; best: { caseNumber: string | null; rolls: number; laps: number; level: number; boutsWon: number; bouts: number; how: Record<string, number> } | null };
+type LedgerArc = { id: string; title: string; protagonistId: string; open: boolean; complete: boolean; stars: Stars & { arc: number }; chapters: LedgerChapter[] };
+type LedgerAct = { id: string; title: string | null; written: boolean; arcs: LedgerArc[]; archive: { filed: boolean; chaptersWon: string[]; pagesFiled: string[] } | null };
+type Ledger = { acts: LedgerAct[]; finale: { title: string | null } | null; totals: { starsPaid: number; starsPossible: number; chaptersWon: number; chaptersPlayable: number; arcsComplete: number; arcs: number } };
+
+const HOW_WORDS: Record<string, string> = { hand: "by hand", watched: "watched", quick: "quick-filed", sim: "simulated" };
+const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? "" : "s"}`;
+
+function bestLine(best: NonNullable<LedgerChapter["best"]>) {
+  const how = Object.entries(best.how).map(([key, count]) => `${count} ${HOW_WORDS[key] ?? key}`).join(", ");
+  return `${plural(best.rolls, "roll")}, ${plural(best.laps, "lap")}, level ${best.level}, ${best.boutsWon} of ${plural(best.bouts, "bout")} won${how ? ` (${how})` : ""}`;
+}
+
+const STATE_WORDS = { won: "Won", open: "Open", locked: "Locked", planned: "Planned" } as const;
+
+/**
+ * A chapter's stamp. Open means the same as on the chapter picker (the engine's sagaSpine: the chapter before is won), not
+ * merely that its arc is open: the ledger said Open for chapters the picker showed Locked (mobile audit story-11).
+ */
+function ChapterRow({ chapter, open }: { chapter: LedgerChapter; open: boolean }) {
+  const state = chapter.won ? "won" : !chapter.playable ? "planned" : open ? "open" : "locked";
+  return <li className={`saga-ledger-chapter is-${state}`}>
+    <span className="saga-ledger-number" aria-hidden="true">{chapter.number}</span>
+    <span className="saga-ledger-text">
+      <b>{chapter.title}</b>
+      <small>
+        {chapter.won ? (chapter.fromV1 ? "Filed before the Saga" : "Won") : chapter.playable ? "Not won yet" : "Being written"}
+        {chapter.stars.possible > 0 && ` · ${chapter.stars.paid ? `${chapter.stars.paid} Gold Star${chapter.stars.paid === 1 ? "" : "s"} paid` : `${chapter.stars.possible} Gold Star${chapter.stars.possible === 1 ? "" : "s"} on a first clear`}`}
+        {!chapter.won && chapter.shards > 0 && ` · ${plural(chapter.shards, "shard")} toward a star`}
+      </small>
+      {chapter.best && <small className="saga-ledger-best">Best run: {bestLine(chapter.best)}{chapter.best.caseNumber && <> · <span className="saga-ledger-case">Case {chapter.best.caseNumber.split("/").at(-1)}</span></>}</small>}
+    </span>
+    <em className={`saga-chapter-state is-${state}`}>{STATE_WORDS[state]}</em>
+  </li>;
+}
+
+function ArcCard({ arc, opens }: { arc: LedgerArc; opens: ReadonlyMap<string, boolean> }) {
+  const portrait = arc.open ? sagaPortrait(arc.protagonistId) : undefined;
+  const won = arc.chapters.filter((chapter) => chapter.won).length;
+  return <article className={`saga-ledger-arc${arc.complete ? " is-complete" : ""}${arc.open ? "" : " is-locked"}`} aria-label={`${arc.title}, ${sagaNames.fighter(arc.protagonistId)}'s arc`}>
+    <header>
+      {portrait ? <img src={portrait} alt="" decoding="async" loading="lazy" /> : <span className="saga-silhouette" aria-hidden="true" />}
+      <span>
+        <b>{arc.title}</b>
+        <small>{arc.open ? sagaNames.fighter(arc.protagonistId) : "Locked"} · {won} of {plural(arc.chapters.length, "chapter")} won{arc.complete ? " · complete" : ""}</small>
+      </span>
+      <span className="saga-ledger-stars" aria-label={`${arc.stars.paid} of ${arc.stars.possible} Gold Stars paid`}><b>{arc.stars.paid}</b>/{arc.stars.possible} ★</span>
+    </header>
+    {/* A locked arc is its header alone: its chapters are listed once it opens. */}
+    {arc.open && <ol className="saga-ledger-chapters">{arc.chapters.map((chapter) => <ChapterRow key={chapter.id} chapter={chapter} open={arc.open && (opens.get(chapter.id) ?? false)} />)}</ol>}
+    {arc.open && arc.stars.arc > 0 && <p className="saga-note">{arc.complete ? `Arc complete: ${arc.stars.arc} Gold Stars paid.` : `Finishing the arc pays ${arc.stars.arc} Gold Stars, once.`}</p>}
+  </article>;
+}
+
+/** One bout's line: who fought whom, how it ended and when. */
+const boutLine = (entry: { fighters: string[]; human: number; winner: number | null; rounds: number; at: string }) => {
+  const you = entry.fighters[entry.human] ?? entry.fighters[0];
+  const them = entry.fighters.find((_, seat) => seat !== entry.human) ?? "";
+  const result = entry.winner === null ? "unfinished" : entry.winner === entry.human ? "won" : "lost";
+  return `${sagaNames.fighter(you)} vs ${sagaNames.fighter(them)} · ${result} in ${entry.rounds} round${entry.rounds === 1 ? "" : "s"} · ${entry.at.slice(0, 10)}`;
+};
+
+/**
+ * The Highlight Binder (SM2-159): up to ten Story bouts kept as replay codes, each one tap from Instant Replay; recent
+ * Story bouts from this device's archive can be kept, a kept one taken out.
+ */
+function HighlightBinder() {
+  const [binder, setBinder] = useState<Highlight[]>(readBinder);
+  const archive = useArchivedMatches();
+  // A retired First Printing bout (app/play/retired-match.ts) no longer replays: its entry says so and can be taken out,
+  // and one still in the archive is not offered for keeping.
+  const retired = useRetiredCodes([...binder.map((entry) => entry.code), ...storyBouts(archive).map((match) => match.code)]);
+  const recent = storyBouts(archive).filter((match) => !binder.some((entry) => entry.id === match.id) && !retired.has(match.code)).slice(0, 5);
+  return <section className="saga-ledger-act saga-binder" aria-labelledby="saga-binder-title">
+    <h2 id="saga-binder-title"><span>Highlight Binder</span> {binder.length} of {BINDER_LIMIT} kept</h2>
+    {binder.length ? <ul className="saga-binder-list">{binder.map((entry) => retired.has(entry.code) ? <li key={entry.id} className="is-retired">
+      <span><b>{entry.label || boutLine(entry)}</b>{entry.label && <small>{boutLine(entry)}</small>}</span>
+      <RetiredMatchNotice action={{ label: "Take out", onClick: () => setBinder(removeHighlight(entry.id)), ariaLabel: `Take out: ${boutLine(entry)}` }} />
+    </li> : <li key={entry.id}>
+      <span><b>{entry.label || boutLine(entry)}</b>{entry.label && <small>{boutLine(entry)}</small>}</span>
+      <a className="saga-ghost" href={serializeRoute({ page: "replay", code: entry.code })}>Replay</a>
+      <button type="button" className="saga-ghost" onClick={() => setBinder(removeHighlight(entry.id))} aria-label={`Take out: ${boutLine(entry)}`}>Take out</button>
+    </li>)}</ul> : <p className="saga-note">Keep your best Story bouts here to watch again in Instant Replay.</p>}
+    {recent.length > 0 && <>
+      <h3 className="saga-binder-sub">Recent Story bouts</h3>
+      <ul className="saga-binder-list">{recent.map((match) => {
+        const blocked = keepBlocker(binder, match);
+        return <li key={match.id}>
+          <span><b>{boutLine(match)}</b>{blocked && <small>{blocked}</small>}</span>
+          <button type="button" className="saga-ghost" disabled={Boolean(blocked)} onClick={() => setBinder(keepHighlight(match, ""))}>Keep</button>
+        </li>;
+      })}</ul>
+    </>}
+  </section>;
+}
+
+type Reading = { env: RunEnv; state: unknown; chapter: SceneChapter; entry: SceneEntry };
+
+/**
+ * Scenes (the Night Book's replays): every story scene you have seen, by arc and chapter, to read again. The chapter
+ * loads when you open one of its scenes; reading changes nothing (a choice is shown, never filed).
+ */
+function SceneShelf({ env, saga }: { env: RunEnv; saga: Saga }) {
+  const shelf = sceneShelf(env.pkg as never, saga as never);
+  const [reading, setReading] = useState<Reading | null>(null);
+  const read = async (chapter: SceneChapter, entry: SceneEntry) => {
+    const loaded = await loadSagaChapters([chapter.chapterId]);
+    setReading({ env: loaded, state: createChapterRun(loaded, { arcId: chapter.arcId, chapterId: chapter.chapterId, seed: 1, replay: true }), chapter, entry });
+  };
+  return <section className="saga-ledger-act saga-scenes" aria-labelledby="saga-scenes-title">
+    <h2 id="saga-scenes-title"><span>Scenes</span> {plural(sceneCount(shelf), "scene")} to read again</h2>
+    {shelf.length ? shelf.map((arc) => <details key={arc.arcId} className="saga-scenes-arc">
+      <summary><b>{sagaNames.fighter(arc.protagonistId)}</b> {arc.title}</summary>
+      {arc.chapters.map((chapter) => <div key={chapter.chapterId} className="saga-scenes-chapter">
+        <h3>Ch {chapter.number} · {chapter.title}</h3>
+        <div className="saga-scenes-row">{chapter.scenes.map((entry) => <button key={entry.sceneId} type="button" className="saga-ghost"
+          onClick={() => void read(chapter, entry)} aria-label={`Read again: ${chapter.title}, ${entry.label}`}>{entry.label}</button>)}</div>
+      </div>)}
+    </details>) : <p className="saga-note">The scenes you see in Story Mode are kept here to read again.</p>}
+    {reading && <SagaStage env={reading.env} state={reading.state as never} sceneId={reading.entry.sceneId} still={cardMotionDisabled()}
+      title={`Ch ${reading.chapter.number} · ${reading.chapter.title}`} onDone={() => setReading(null)} />}
+  </section>;
+}
+
+export default function SagaLedger({ env, saga, onBack }: { env: RunEnv; saga: Saga; onBack: () => void }) {
+  // The Renewal Hearing is the finale act's last arc, so it is listed with that act.
+  const ledger: Ledger = arcLedger(env.pkg as never, saga, { acts: ACTS.map((act) => ({ id: act.id, title: act.title })) });
+  const { totals } = ledger;
+  // The act being played: the first with an open arc not yet complete (else the last act).
+  const currentAct = ledger.acts.find((act) => act.arcs.some((arc) => arc.open && !arc.complete))?.id ?? ledger.acts.at(-1)?.id;
+  const opens = new Map((sagaSpine(env.pkg as never, saga as never) as { chapters: { id: string; open: boolean }[] }[]).flatMap((arc) => arc.chapters.map((chapter) => [chapter.id, chapter.open] as const)));
+  return <section className="saga-ledger" aria-labelledby="saga-ledger-title">
+    <header className="saga-ledger-head">
+      <span className="saga-eyebrow">The Saga · {env.pkg.title}</span>
+      <h1 id="saga-ledger-title">Arc Ledger</h1>
+      <p className="saga-ledger-totals">
+        <span><b>{totals.starsPaid}</b> of {totals.starsPossible} Gold Stars paid</span>
+        <span><b>{totals.chaptersWon}</b> of {plural(totals.chaptersPlayable, "chapter")} won</span>
+        <span><b>{totals.arcsComplete}</b> of {plural(totals.arcs, "arc")} complete</span>
+      </p>
+    </header>
+    {/* Each act folds (42 arcs are a long read on a phone): the act being played is open, the others one line each. */}
+    {ledger.acts.map((act) => {
+      const chapters = act.arcs.flatMap((arc) => arc.chapters);
+      const wonHere = chapters.filter((chapter) => chapter.won).length;
+      return <details key={act.id} className={`saga-ledger-act${act.written ? "" : " is-unwritten"}`} open={act.id === currentAct}>
+        <summary><h2 id={`saga-ledger-act-${act.id}`}><span>Act {act.id}</span>{act.title && <> {act.title}</>}</h2><small>{act.written ? `${wonHere} of ${plural(chapters.length, "chapter")} won` : "Being written"}</small></summary>
+        {act.written ? act.arcs.map((arc) => <ArcCard key={arc.id} arc={arc} opens={opens} />)
+          : <p className="saga-note">Being written for the Saga.{act.archive && ` From the Classic boards: ${[act.archive.filed ? "act filed" : "", act.archive.chaptersWon.length ? plural(act.archive.chaptersWon.length, "chapter") + " won" : "", act.archive.pagesFiled.length ? plural(act.archive.pagesFiled.length, "page") + " filed" : ""].filter(Boolean).join(", ") || "started"}.`}</p>}
+      </details>;
+    })}
+    {ledger.finale && <section className="saga-ledger-act is-unwritten" aria-labelledby="saga-ledger-finale">
+      <h2 id="saga-ledger-finale"><span>Finale</span> {ledger.finale.title}</h2>
+      <p className="saga-note">Being written for the Saga. It opens when every act is filed.</p>
+    </section>}
+    <HighlightBinder />
+    <SceneShelf env={env} saga={saga} />
+    <div className="saga-sheet-actions is-docked">
+      <button type="button" className="saga-primary" onClick={onBack}>Back to the chapters</button>
+    </div>
+  </section>;
+}

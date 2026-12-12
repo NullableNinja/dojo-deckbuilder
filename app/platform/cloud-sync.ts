@@ -1,0 +1,195 @@
+// Cloud sync rules (docs/platform-plan.md, section 2.2). Pure: the service is behind `CloudBackend`, so the rules are
+// tested with a fake one and the Supabase module stays a thin wrapper.
+//
+//   - Only synced records travel (app/platform/save-manifest.ts: the career, progress and settings). Matches in progress, the
+//     device's layout, bookkeeping and sign-in tokens never leave the device. Heavy records (replays, postcards) stay
+//     in the save file so the cloud copy stays small.
+//   - The career is merged with the career merge: the larger of each counter, the union of cards, foils and stamps.
+//     The cloud copy is the base, so every device ends up with the same career id. The wallet merges by its ledger,
+//     booked to this device's ledger source, which never travels in the record.
+//   - Every other record: the copy changed most recently wins (each record has its own change time); a tie goes to
+//     the cloud's copy.
+//   - Nothing is removed by a sync. A record this build does not know (a newer build's) travels on untouched.
+//   - A career written by a newer build is never merged or replaced here: this build stops syncing until it is updated.
+//   - Writes say which revision they last saw; if another device wrote in between, download, merge and try again.
+//   - Before anything is sent, the save is checked against the database's own rules (app/platform/cloud-save-rules.ts). A
+//     record whose name the database refuses stays on the device instead of blocking the whole save.
+import { CAREER_KEY, careerRecordText, crc32, economy, parseStoredRecord } from "../career/career.ts";
+import { CAREER_SCHEMA } from "../../engine/economy/collection.mjs";
+import { isHeavy, isSynced, recordName, recordSpec } from "./save-manifest.ts";
+import { stampOf, type SaveStamps } from "./save-store.ts";
+import { CLOUD_RECORD_NAME, CLOUD_SAVE_MAX_BYTES, cloudSaveProblem } from "./cloud-save-rules.ts";
+
+export type CloudSave = { format: "paper-fu-profile"; version: 1; savedAt: string; keys: Record<string, string>; stamps: SaveStamps };
+export type CloudRow = { save: CloudSave; revision: number; updatedAt: string };
+export type StoreFailure = "conflict" | "rate-limited" | "too-large" | "offline" | "signed-out" | "refused" | "outdated";
+/** `problem`: what was wrong, in plain words, when the site knows (app/platform/cloud-save-rules.ts). */
+export type StoreResult = { ok: true; row: CloudRow } | { ok: false; reason: StoreFailure; problem?: string };
+
+/** The service, as sync sees it: one row per signed-in player. */
+export interface CloudBackend {
+  /** The row, or null when there is none. `save` is untrusted: a row this build cannot read still has its revision. */
+  load(): Promise<(Omit<CloudRow, "save"> & { save: unknown }) | null>;
+  /** Write `save` if the row is still at `expectedRevision` (0: no row yet). */
+  store(save: CloudSave, expectedRevision: number): Promise<StoreResult>;
+}
+
+/** The largest cloud save accepted, in bytes as the database counts them (app/platform/cloud-save-rules.ts). */
+export const CLOUD_SAVE_LIMIT = CLOUD_SAVE_MAX_BYTES;
+const CAREER = recordName(CAREER_KEY)!;
+/** Synced, not heavy, and named the way the database accepts (a stray name never blocks the rest of the save). */
+export const travelsToCloud = (name: string) => isSynced(name) && !isHeavy(name) && CLOUD_RECORD_NAME.test(name);
+
+/** The part of this device's save that goes to the cloud. */
+export function cloudSaveOf(records: Record<string, string>, stamps: SaveStamps, now = new Date()): CloudSave {
+  const keys = Object.fromEntries(Object.entries(records).filter(([name]) => travelsToCloud(name)));
+  const kept = Object.fromEntries(Object.keys(keys).filter((name) => stamps[name]).map((name) => [name, stamps[name]]));
+  return { format: "paper-fu-profile", version: 1, savedAt: now.toISOString(), keys, stamps: kept };
+}
+
+/** The save envelope's version this build writes and reads. */
+export const CLOUD_SAVE_VERSION = 1;
+
+/**
+ * A cloud row in a newer envelope than this build's: it is never overwritten here (this build may not understand it);
+ * the sync stops as "outdated" until the page is reloaded onto the newer build. An unreadable row of this version or
+ * an older one may still be replaced.
+ */
+export function isNewerCloudSave(value: unknown): boolean {
+  const save = value as { format?: unknown; version?: unknown } | null;
+  return Boolean(save) && typeof save === "object" && save!.format === "paper-fu-profile" && typeof save!.version === "number" && save!.version > CLOUD_SAVE_VERSION;
+}
+
+/** A cloud save is untrusted input too: the shape the database enforces, checked again on the way in. */
+export function isCloudSave(value: unknown): value is CloudSave {
+  const save = value as CloudSave;
+  if (!save || save.format !== "paper-fu-profile" || save.version !== 1 || typeof save.savedAt !== "string") return false;
+  if (!save.keys || typeof save.keys !== "object" || Array.isArray(save.keys)) return false;
+  if (!Object.values(save.keys).every((entry) => typeof entry === "string")) return false;
+  const stamps = save.stamps ?? {};
+  return typeof stamps === "object" && !Array.isArray(stamps) && Object.values(stamps).every((entry) => typeof entry === "string");
+}
+
+const later = (left: string, right: string) => (Date.parse(left) >= Date.parse(right) ? left : right);
+
+/** True for an intact career record whose schema is newer than this build (or the build schema given) reads. */
+export function isNewerCareer(text: string | undefined, buildSchema: number = CAREER_SCHEMA): boolean {
+  try {
+    const record = JSON.parse(text ?? "null") as { checksum?: string; data?: { schema?: unknown } } | null;
+    return Boolean(record?.data) && record!.checksum === crc32(JSON.stringify(record!.data)) && Number(record!.data!.schema) > buildSchema;
+  } catch { return false; }
+}
+
+/**
+ * Merge two career records. Either may be missing or unreadable; the readable one wins then. A newer build's career
+ * always stays. `ledgerSource`: this device's wallet ledger source, which anything the merge itself pays is booked to.
+ */
+export function mergeCareerRecords(local: string | undefined, remote: string | undefined, ledgerSource?: string): string | undefined {
+  if (isNewerCareer(remote)) return remote;
+  if (isNewerCareer(local)) return local;
+  const mine = parseStoredRecord(local), theirs = parseStoredRecord(remote);
+  if (!mine || !theirs) return theirs ? remote : mine ? local : remote ?? local;
+  const merged = careerRecordText(economy.mergeCareers(theirs, mine, { source: ledgerSource }));
+  // Nothing new on this device: keep the cloud's record exactly, so an unchanged career is never uploaded again.
+  return merged === careerRecordText(theirs) ? remote : merged;
+}
+
+/** A record name this build has never heard of (a newer build's record). */
+const unknownRecord = (name: string) => recordSpec(name) === null;
+
+/** Merge this device's save with the cloud's, record by record. Nothing is removed. */
+export function mergeSaves(local: CloudSave, remote: CloudSave | null, now = new Date(), ledgerSource?: string): CloudSave {
+  if (!remote) return { ...local, savedAt: now.toISOString() };
+  const keys: Record<string, string> = {}, stamps: SaveStamps = {};
+  for (const name of Object.keys(remote.keys).filter(unknownRecord)) {
+    keys[name] = remote.keys[name];
+    if (remote.stamps?.[name]) stamps[name] = remote.stamps[name];
+  }
+  const names = new Set([...Object.keys(local.keys), ...Object.keys(remote.keys)].filter(travelsToCloud));
+  for (const name of names) {
+    const mine = local.keys[name], theirs = remote.keys[name];
+    const mineAt = stampOf(local.stamps, name), theirsAt = stampOf(remote.stamps, name);
+    if (name === CAREER) keys[name] = mergeCareerRecords(mine, theirs, ledgerSource)!;
+    else if (mine === undefined) keys[name] = theirs;
+    else if (theirs === undefined) keys[name] = mine;
+    // A tie (two copies with no change time) goes to the cloud's copy, so every device settles on the same one
+    // instead of each keeping its own and the cloud flipping between them.
+    else keys[name] = Date.parse(theirsAt) >= Date.parse(mineAt) ? theirs : mine;
+    stamps[name] = later(mineAt, theirsAt);
+  }
+  return { format: "paper-fu-profile", version: 1, savedAt: now.toISOString(), keys, stamps };
+}
+
+/** Records the device must write to hold the merged save (only the ones this build syncs). */
+function recordsToApply(local: Record<string, string>, merged: CloudSave): Record<string, string> {
+  return Object.fromEntries(Object.entries(merged.keys).filter(([name, value]) => travelsToCloud(name) && local[name] !== value));
+}
+
+/** A thrown failure in the sync's words: the service saying the player is signed out, or else no connection. */
+const thrownFailure = (error: unknown): StoreFailure => ((error as { kind?: unknown } | null)?.kind === "signed-out" ? "signed-out" : "offline");
+
+const sameRecords = (left: CloudSave, right: CloudSave) => {
+  const names = Object.keys(left.keys);
+  return names.length === Object.keys(right.keys).length && names.every((name) => left.keys[name] === right.keys[name]);
+};
+
+export type SyncResult =
+  | { status: "synced" | "up-to-date"; revision: number; applied: string[] }
+  | { status: StoreFailure; applied: string[]; problem?: string };
+
+export type SyncDevice = {
+  /** This device's records and their change times. */
+  read(): { records: Record<string, string>; stamps: SaveStamps };
+  /** Write merged records on this device (the career through the career store). */
+  apply(records: Record<string, string>, stamps: SaveStamps): void;
+  /** This device's wallet ledger source (the career store's), so what a merge pays is booked to this device. */
+  ledgerSource?(): string;
+};
+
+/** One sync: download, merge, write here, upload; on a conflict, start again (up to `attempts` times). */
+export async function syncOnce(backend: CloudBackend, device: SyncDevice, { attempts = 3, now = () => new Date() } = {}): Promise<SyncResult> {
+  const applied = new Set<string>();
+  for (let attempt = 0; attempt < attempts; attempt += 1) {
+    let remote: Awaited<ReturnType<CloudBackend["load"]>>;
+    try { remote = await backend.load(); } catch (error) { return { status: thrownFailure(error), applied: [...applied] }; }
+    if (remote && isNewerCloudSave(remote.save)) return { status: "outdated", applied: [...applied] };
+    const remoteSave = remote && isCloudSave(remote.save) ? remote.save : null;
+    const { records, stamps } = device.read();
+    if (isNewerCareer(records[CAREER]) || isNewerCareer(remoteSave?.keys[CAREER])) return { status: "outdated", applied: [...applied] };
+    const merged = mergeSaves(cloudSaveOf(records, stamps, now()), remoteSave, now(), device.ledgerSource?.());
+    const changes = recordsToApply(records, merged);
+    if (Object.keys(changes).length) {
+      device.apply(changes, merged.stamps);
+      for (const name of Object.keys(changes)) applied.add(name);
+    }
+    if (remote && remoteSave && sameRecords(merged, remoteSave)) return { status: "up-to-date", revision: remote.revision, applied: [...applied] };
+    // Pre-flight: never send a save the database would refuse; say which rule it breaks instead.
+    const problem = cloudSaveProblem(merged);
+    if (problem) return { status: problem.rule === "size" ? "too-large" : "refused", applied: [...applied], problem: problem.words };
+    let result: StoreResult;
+    try { result = await backend.store(merged, remote?.revision ?? 0); } catch (error) { return { status: thrownFailure(error), applied: [...applied] }; }
+    if (result.ok) return { status: "synced", revision: result.row.revision, applied: [...applied] };
+    if (result.reason !== "conflict") return { status: result.reason, applied: [...applied], ...(result.problem ? { problem: result.problem } : {}) };
+  }
+  return { status: "conflict", applied: [...applied] };
+}
+
+/** What the Badge Office says when a sync did not go through. */
+export const SYNC_MESSAGES: Record<StoreFailure, string> = {
+  offline: "No connection right now. Your progress is safe here and syncs when you are back online.",
+  conflict: "Another device was saving at the same time. Trying again shortly.",
+  "rate-limited": "Saving a little too often. Trying again shortly.",
+  "too-large": "Your save is larger than the cloud allows. Use a save file for now.",
+  "signed-out": "You were signed out. Sign in again to keep syncing.",
+  refused: "The save service refused this save. Your progress is safe on this device.",
+  outdated: "Your save was made by a newer version of Paper-Fu. Reload this page to keep syncing. Your progress is safe.",
+};
+
+/** The Badge Office's words for a failed sync: the general line, with the reason when the site knows it. */
+export function syncMessage(result: SyncResult): string | null {
+  if (result.status === "synced" || result.status === "up-to-date") return null;
+  const { status, problem } = result as { status: StoreFailure; problem?: string };
+  if (problem && status === "too-large") return `${problem} Your progress is safe on this device; use a save file for now.`;
+  if (problem && status === "refused") return `The cloud did not take this save: ${problem} Your progress is safe on this device.`;
+  return SYNC_MESSAGES[status];
+}

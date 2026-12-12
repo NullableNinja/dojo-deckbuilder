@@ -1,0 +1,27 @@
+/* One roster strip (app/play/roster-strip.tsx): a sideways row of fighter tiles that scrolls on its own. Tiles snap, the row
+   keeps a little of the next tile in view so it reads as more to swipe, and focus rings stay visible inside it. */
+@layer components {
+  .roster-strip {
+    --tile: 150px;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: var(--tile);
+    gap: 12px;
+    margin: 0;
+    padding: 6px 4px 12px;
+    list-style: none;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: 4px;
+    scrollbar-width: thin;
+  }
+
+  .roster-strip > li { min-width: 0; scroll-snap-align: start; }
+
+  @media (min-width: 861px) {
+    .roster-strip.is-wrap-wide { grid-auto-flow: row; grid-template-columns: repeat(auto-fill, minmax(var(--tile), 1fr)); overflow: visible; }
+  }
+
+  @media (prefers-reduced-motion: reduce) { .roster-strip { scroll-behavior: auto; } }
+}

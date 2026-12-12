@@ -1,0 +1,1001 @@
+{
+  "schemaVersion": 6,
+  "caseFiles": [
+    {
+      "id": "case-carbon-copy",
+      "title": "The Great Carbon Copy Incident",
+      "incidentId": "incident-carbon-copy",
+      "status": "proposed",
+      "fighters": [
+        "DDB-CHR-CORE-030",
+        "DDB-CHR-CORE-026",
+        "DDB-CHR-CORE-036",
+        "DDB-CHR-CORE-031",
+        "DDB-CHR-CORE-040",
+        "DDB-CHR-CORE-010"
+      ],
+      "evidenceNodes": [
+        {
+          "fighterId": "DDB-CHR-CORE-030",
+          "campaignId": "campaign-030",
+          "nodeId": "030-chapter-1",
+          "title": "Tech Support: The Real Fault",
+          "evidence": "Rebooter produces the unresolved repair log. Ducktape must acknowledge his deferred maintenance rather than blaming the machine entirely."
+        },
+        {
+          "fighterId": "DDB-CHR-CORE-026",
+          "campaignId": "campaign-026",
+          "nodeId": "026-chapter-1",
+          "title": "Fold Versus Clip",
+          "evidence": "Crane discovers the compulsory attachment order. A duel tests whether a folded document can stay secure without a metal clasp."
+        },
+        {
+          "fighterId": "DDB-CHR-CORE-036",
+          "campaignId": "campaign-036",
+          "nodeId": "036-chapter-1",
+          "title": "Save Before Exit",
+          "evidence": "C-07 shares the maintenance logs and asks the robot to preserve the unedited record before the forced update."
+        },
+        {
+          "fighterId": "DDB-CHR-CORE-031",
+          "campaignId": "campaign-031",
+          "nodeId": "031-chapter-2",
+          "title": "The Equipment Tag",
+          "evidence": "Clip finds Bobby's original inventory tag attached to his attendance record. A formal bout establishes that the tag documents his origin, not his legal ownership."
+        },
+        {
+          "fighterId": "DDB-CHR-CORE-040",
+          "campaignId": "campaign-040",
+          "nodeId": "040-chapter-2",
+          "title": "An Extremely Stationary Union",
+          "evidence": "Bobby testifies at a hearing about whether a training object can decline a strike. Their voluntary demonstration uses clear start and stop signals."
+        },
+        {
+          "fighterId": "DDB-CHR-CORE-010",
+          "campaignId": "campaign-010",
+          "nodeId": "010-chapter-3",
+          "title": "Intended Feature",
+          "evidence": "Nerfhammer holds the last clean copy. Doodle offers a duel to prove an odd fighter need not be standardized; the rejected sketches form the new zine."
+        }
+      ],
+      "unlock": {
+        "kind": "all_campaigns_completed",
+        "fighterIds": [
+          "DDB-CHR-CORE-030",
+          "DDB-CHR-CORE-026",
+          "DDB-CHR-CORE-036",
+          "DDB-CHR-CORE-031",
+          "DDB-CHR-CORE-040",
+          "DDB-CHR-CORE-010"
+        ]
+      },
+      "partialReveal": {
+        "kind": "any_campaign_completed",
+        "fighterIds": [
+          "DDB-CHR-CORE-030",
+          "DDB-CHR-CORE-026",
+          "DDB-CHR-CORE-036",
+          "DDB-CHR-CORE-031",
+          "DDB-CHR-CORE-040",
+          "DDB-CHR-CORE-010"
+        ]
+      },
+      "reward": {
+        "kind": "readable_lore_document",
+        "text": "The six stories expose the billing and identity consequences from distinct perspectives. Recovered copy of the service ticket: subject fields readable, authorization field left blank.",
+        "artifactDescription": "An overdue maintenance slip has an extra carbon image of a signature nobody remembers putting there.",
+        "gameplayBonus": false,
+        "newArtworkRequired": false,
+        "documentTitle": "RECOVERED SERVICE TICKET · ORIGINAL UNAVAILABLE",
+        "documentBody": [
+          "Problem reported: duplicate student record. Quantity requested: one.",
+          "Problem observed: duplicate claim on student, equipment, credit and liability. Quantity invoiced: all.",
+          "Original corrective action: read the service manual before replacing the subject.",
+          "Handwritten amendment: The subject is not a component. This includes the intern.",
+          "The authorization box contains a carbon mark and no legible signature. No witness has agreed to sign it retrospectively."
+        ],
+        "unlockId": "case-carbon-copy"
+      },
+      "orderIndependent": true,
+      "globalStateMutation": false,
+      "spoiler": true,
+      "teaser": {
+        "title": "The Great Carbon Copy Incident",
+        "text": "An overdue maintenance slip has an extra carbon image of a signature nobody remembers putting there.",
+        "spoiler": false
+      }
+    },
+    {
+      "id": "case-last-dance",
+      "title": "The Night of Three Sold-Out Shows",
+      "incidentId": "incident-last-dance",
+      "status": "proposed",
+      "fighters": [
+        "DDB-CHR-CORE-002",
+        "DDB-CHR-CORE-009",
+        "DDB-CHR-CORE-013",
+        "DDB-CHR-CORE-024",
+        "DDB-CHR-CORE-025",
+        "DDB-CHR-CORE-028",
+        "DDB-CHR-CORE-041",
+        "DDB-CHR-CORE-039"
+      ],
+      "evidenceNodes": [
+        {
+          "fighterId": "DDB-CHR-CORE-002",
+          "campaignId": "campaign-002",
+          "nodeId": "002-chapter-1",
+          "title": "Three Shows, One Chandelier",
+          "evidence": "Dan discovers the Baron's triple-booking before an audience of furious coupon holders. A rehearsal duel decides which performer gets the first number; the loser must run the lights."
+        },
+        {
+          "fighterId": "DDB-CHR-CORE-009",
+          "campaignId": "campaign-009",
+          "nodeId": "009-chapter-1",
+          "title": "The Eight-Count Disaster",
+          "evidence": "The Baron has triple-sold the venue; Dan challenges him for the opening slot before the angry ticket holders arrive."
+        },
+        {
+          "fighterId": "DDB-CHR-CORE-013",
+          "campaignId": "campaign-013",
+          "nodeId": "013-chapter-3",
+          "title": "The Glitterball Reopens",
+          "evidence": "Dan hosts the independently funded final show. A timed spar under the new cleanup conditions proves the spectacle is manageable."
+        },
+        {
+          "fighterId": "DDB-CHR-CORE-024",
+          "campaignId": "campaign-024",
+          "nodeId": "024-chapter-2",
+          "title": "Behind the Curtain",
+          "evidence": "Miss Direction retrieves their old stage contract. Mimen challenges her to help demonstrate the original voluntary performance conditions."
+        },
+        {
+          "fighterId": "DDB-CHR-CORE-025",
+          "campaignId": "campaign-025",
+          "nodeId": "025-chapter-2",
+          "title": "Behind the Curtain",
+          "evidence": "Mimen helps reconstruct the original contract and rehearses the evidence-reveal routine. The duel tests their old silent cues."
+        },
+        {
+          "fighterId": "DDB-CHR-CORE-028",
+          "campaignId": "campaign-028",
+          "nodeId": "028-chapter-2",
+          "title": "The Missed Beat",
+          "evidence": "Dan refuses to let Pete talk over the music. They rehearse a shared variety show with timed pauses and room for real stories."
+        },
+        {
+          "fighterId": "DDB-CHR-CORE-041",
+          "campaignId": "campaign-041",
+          "nodeId": "041-chapter-1",
+          "title": "The Landing Is Not Optional",
+          "evidence": "The Baron attempts a dangerous solo finale. Wynn challenges him to an exhibition scored for controlled landings rather than spectacle."
+        },
+        {
+          "fighterId": "DDB-CHR-CORE-039",
+          "campaignId": "campaign-039",
+          "nodeId": "039-chapter-1",
+          "title": "The Calendar That Ate Tuesday",
+          "evidence": "Lee finds two bookings with identical time stamps. They test the schedule and isolate the copied entries."
+        }
+      ],
+      "unlock": {
+        "kind": "all_campaigns_completed",
+        "fighterIds": [
+          "DDB-CHR-CORE-002",
+          "DDB-CHR-CORE-009",
+          "DDB-CHR-CORE-013",
+          "DDB-CHR-CORE-024",
+          "DDB-CHR-CORE-025",
+          "DDB-CHR-CORE-028",
+          "DDB-CHR-CORE-041",
+          "DDB-CHR-CORE-039"
+        ]
+      },
+      "partialReveal": {
+        "kind": "any_campaign_completed",
+        "fighterIds": [
+          "DDB-CHR-CORE-002",
+          "DDB-CHR-CORE-009",
+          "DDB-CHR-CORE-013",
+          "DDB-CHR-CORE-024",
+          "DDB-CHR-CORE-025",
+          "DDB-CHR-CORE-028",
+          "DDB-CHR-CORE-041",
+          "DDB-CHR-CORE-039"
+        ]
+      },
+      "reward": {
+        "kind": "readable_lore_document",
+        "text": "A reconstructed program exposes the same venue sale from eight viewpoints. The secret fourth performance credit belongs to the crew, not an extra fighter.",
+        "artifactDescription": "A playbill with three incompatible start times and one cleanup line.",
+        "gameplayBonus": false,
+        "newArtworkRequired": false,
+        "documentTitle": "THE LAST DANCE · CORRECTED PROGRAM",
+        "documentBody": [
+          "Opening number: the one the room can actually fit. Closing number: the one the crew requested.",
+          "Featured performers retain their names, masks, costumes and voluntary consent to be featured.",
+          "Insurance note: applause is not a structural support. The ceiling has not signed the contract.",
+          "Production credits: lights, music, performers, illusion crew, stage crew, cleanup. All paid.",
+          "The fourth credit line reads EVERYONE WHO MADE THE SHOW POSSIBLE. It is not a fourth booking."
+        ],
+        "unlockId": "case-last-dance"
+      },
+      "orderIndependent": true,
+      "globalStateMutation": false,
+      "spoiler": true,
+      "teaser": {
+        "title": "The Night of Three Sold-Out Shows",
+        "text": "A playbill with three incompatible start times and one cleanup line.",
+        "spoiler": false
+      }
+    },
+    {
+      "id": "case-orange-dish",
+      "title": "The Competitive Casserole Catastrophe",
+      "incidentId": "incident-orange-dish",
+      "status": "proposed",
+      "fighters": [
+        "DDB-CHR-CORE-001",
+        "DDB-CHR-CORE-014",
+        "DDB-CHR-CORE-023",
+        "DDB-CHR-CORE-006",
+        "DDB-CHR-CORE-033"
+      ],
+      "evidenceNodes": [
+        {
+          "fighterId": "DDB-CHR-CORE-001",
+          "campaignId": "campaign-001",
+          "nodeId": "001-chapter-1",
+          "title": "The Mustard Atrocity",
+          "evidence": "Gramma brings the infamous orange dish to class, packed with signed rescue invoices. She wants Parry to stop swooping in whenever a novice trips; Parry demands a demonstration before surrendering the dish."
+        },
+        {
+          "fighterId": "DDB-CHR-CORE-014",
+          "campaignId": "campaign-014",
+          "nodeId": "014-chapter-1",
+          "title": "The Family Recipe Dispute",
+          "evidence": "Parry presents the retirement notice hidden beneath the returned casserole dish; Gramma insists on a spar instead of a sympathy party."
+        },
+        {
+          "fighterId": "DDB-CHR-CORE-023",
+          "campaignId": "campaign-023",
+          "nodeId": "023-chapter-1",
+          "title": "The Buffet With a Body Count",
+          "evidence": "Parry brings the disputed invoices. The two hold a kitchen exhibition to prove no fee is tied to receiving food."
+        },
+        {
+          "fighterId": "DDB-CHR-CORE-006",
+          "campaignId": "campaign-006",
+          "nodeId": "006-chapter-3",
+          "title": "The Last Receipt",
+          "evidence": "Parry discovers the original receipt is the only thing the office will accept as proof of the predatory copies. Carl spars to decide whether he is willing to relinquish it."
+        },
+        {
+          "fighterId": "DDB-CHR-CORE-033",
+          "campaignId": "campaign-033",
+          "nodeId": "033-chapter-3",
+          "title": "The Accidental Instructor",
+          "evidence": "Parry brings a nervous newcomer and asks Steve to show one honest guard before refusing the executive-class contract."
+        }
+      ],
+      "unlock": {
+        "kind": "all_campaigns_completed",
+        "fighterIds": [
+          "DDB-CHR-CORE-001",
+          "DDB-CHR-CORE-014",
+          "DDB-CHR-CORE-023",
+          "DDB-CHR-CORE-006",
+          "DDB-CHR-CORE-033"
+        ]
+      },
+      "partialReveal": {
+        "kind": "any_campaign_completed",
+        "fighterIds": [
+          "DDB-CHR-CORE-001",
+          "DDB-CHR-CORE-014",
+          "DDB-CHR-CORE-023",
+          "DDB-CHR-CORE-006",
+          "DDB-CHR-CORE-033"
+        ]
+      },
+      "reward": {
+        "kind": "readable_lore_document",
+        "text": "A recipe card reveals that both cooks quietly maintained the free meal tradition long before the rescue-fee scheme. The joke stays unresolved: the lid fits neither published recipe.",
+        "artifactDescription": "An orange lid, recipe card, and modern receipt kept together by mistake.",
+        "gameplayBonus": false,
+        "newArtworkRequired": false,
+        "documentTitle": "THE ORIGINAL RECIPE · AN ANNOTATED COPY",
+        "documentBody": [
+          "Ingredients: a casserole dish, actual food, patience. Mustard: disputed; do not use as a witness statement.",
+          "Emergency meal: no fee. A second helping does not constitute a second class.",
+          "If an adult asks to practice, allow them to try before intervening. If they ask for help, provide it.",
+          "Carl's note: no lifetime subscription. Steve's note: is the lid supposed to fit?",
+          "Gramma's amendment: serve hot. Parry's amendment: give me back the damned dish."
+        ],
+        "unlockId": "case-orange-dish"
+      },
+      "orderIndependent": true,
+      "globalStateMutation": false,
+      "spoiler": true,
+      "teaser": {
+        "title": "The Competitive Casserole Catastrophe",
+        "text": "An orange lid, recipe card, and modern receipt kept together by mistake.",
+        "spoiler": false
+      }
+    },
+    {
+      "id": "case-equipment-tag",
+      "title": "The Recall That Recalled a Person",
+      "incidentId": "incident-equipment-tag",
+      "status": "proposed",
+      "fighters": [
+        "DDB-CHR-CORE-007",
+        "DDB-CHR-CORE-031",
+        "DDB-CHR-CORE-040",
+        "DDB-CHR-CORE-036",
+        "DDB-CHR-CORE-005",
+        "DDB-CHR-CORE-030"
+      ],
+      "evidenceNodes": [
+        {
+          "fighterId": "DDB-CHR-CORE-007",
+          "campaignId": "campaign-007",
+          "nodeId": "007-chapter-2",
+          "title": "Repair, Not Replacement",
+          "evidence": "Ducktape finds a salvage order tucked beneath a target decal. They spar to test which of the existing joints actually need repair; the dummy refuses a full factory reset."
+        },
+        {
+          "fighterId": "DDB-CHR-CORE-031",
+          "campaignId": "campaign-031",
+          "nodeId": "031-chapter-1",
+          "title": "Three Bodies, One Membership",
+          "evidence": "Bobby catches the squirrels sneaking in. Their membership dispute turns into a test of whether the roster can recognize nonstandard bodies at all. The squirrels agree to testify on his behalf."
+        },
+        {
+          "fighterId": "DDB-CHR-CORE-040",
+          "campaignId": "campaign-040",
+          "nodeId": "040-chapter-2",
+          "title": "An Extremely Stationary Union",
+          "evidence": "Bobby testifies at a hearing about whether a training object can decline a strike. Their voluntary demonstration uses clear start and stop signals."
+        },
+        {
+          "fighterId": "DDB-CHR-CORE-036",
+          "campaignId": "campaign-036",
+          "nodeId": "036-chapter-1",
+          "title": "Save Before Exit",
+          "evidence": "C-07 shares the maintenance logs and asks the robot to preserve the unedited record before the forced update."
+        },
+        {
+          "fighterId": "DDB-CHR-CORE-005",
+          "campaignId": "campaign-005",
+          "nodeId": "005-chapter-1",
+          "title": "The Witness Who Can't Walk Away",
+          "evidence": "Bobby was marked equipment and his testimony rejected. Karen must establish that a training dummy can participate in a hearing by sparring with him under observation."
+        },
+        {
+          "fighterId": "DDB-CHR-CORE-030",
+          "campaignId": "campaign-030",
+          "nodeId": "030-chapter-2",
+          "title": "The Consent Checklist",
+          "evidence": "C-07 helps locate the original repair record. A spar proves the sensei can accept a request not to fix something."
+        }
+      ],
+      "unlock": {
+        "kind": "all_campaigns_completed",
+        "fighterIds": [
+          "DDB-CHR-CORE-007",
+          "DDB-CHR-CORE-031",
+          "DDB-CHR-CORE-040",
+          "DDB-CHR-CORE-036",
+          "DDB-CHR-CORE-005",
+          "DDB-CHR-CORE-030"
+        ]
+      },
+      "partialReveal": {
+        "kind": "any_campaign_completed",
+        "fighterIds": [
+          "DDB-CHR-CORE-007",
+          "DDB-CHR-CORE-031",
+          "DDB-CHR-CORE-040",
+          "DDB-CHR-CORE-036",
+          "DDB-CHR-CORE-005",
+          "DDB-CHR-CORE-030"
+        ]
+      },
+      "reward": {
+        "kind": "readable_lore_document",
+        "text": "A subject-owned record shows the four separate identities and their four different objections. No new equipment-rights gameplay faction or rank is implied.",
+        "artifactDescription": "Four distinct object labels with one common error in the ownership field.",
+        "gameplayBonus": false,
+        "newArtworkRequired": false,
+        "documentTitle": "SEPARATE RECORDS · FOUR SUBJECTS",
+        "documentBody": [
+          "C-07: automotive test dummy. Owner of its voluntary test log.",
+          "Sentry Bobby: molded stationary body-opponent bag. Student, chosen sentry. Not a coat rack.",
+          "Wavey Davey: flexible segmented striking bag. Captioned communication. Not rental percussion.",
+          "The Rebooter: robot. Chosen memories retained. Restore only with consent.",
+          "Complaint disposition: no person may be repaired, reset, moved or rented merely because a catalogue once listed them as equipment."
+        ],
+        "unlockId": "case-equipment-tag"
+      },
+      "orderIndependent": true,
+      "globalStateMutation": false,
+      "spoiler": true,
+      "teaser": {
+        "title": "The Recall That Recalled a Person",
+        "text": "Four distinct object labels with one common error in the ownership field.",
+        "spoiler": false
+      }
+    },
+    {
+      "id": "case-night-shift",
+      "title": "The Shift That Never Ended",
+      "incidentId": "incident-night-shift",
+      "status": "proposed",
+      "fighters": [
+        "DDB-CHR-CORE-008",
+        "DDB-CHR-CORE-017",
+        "DDB-CHR-CORE-020",
+        "DDB-CHR-CORE-039",
+        "DDB-CHR-CORE-015",
+        "DDB-CHR-CORE-037"
+      ],
+      "evidenceNodes": [
+        {
+          "fighterId": "DDB-CHR-CORE-008",
+          "campaignId": "campaign-008",
+          "nodeId": "008-chapter-1",
+          "title": "The Mop Wars: Overtime Edition",
+          "evidence": "Joe discovers the cursed duplicate slips produce a new stain after each cleaning. They spar over whether to follow the checklist or break the pattern."
+        },
+        {
+          "fighterId": "DDB-CHR-CORE-017",
+          "campaignId": "campaign-017",
+          "nodeId": "017-chapter-2",
+          "title": "The Last Bus",
+          "evidence": "Lee is trapped in the same endless shift trying to deliver a closing notice. Joe helps him test a timed exit route."
+        },
+        {
+          "fighterId": "DDB-CHR-CORE-020",
+          "campaignId": "campaign-020",
+          "nodeId": "020-chapter-2",
+          "title": "The Last Bus",
+          "evidence": "Joe is trapped on the duplicate night shift; Lee gives him the closing bell and challenges him to practice leaving on time."
+        },
+        {
+          "fighterId": "DDB-CHR-CORE-039",
+          "campaignId": "campaign-039",
+          "nodeId": "039-chapter-2",
+          "title": "Cleanup Is Not a Miracle",
+          "evidence": "Joe refuses to prepare three conflicting rooms; a public inspection demonstrates that safe turnover takes real time."
+        },
+        {
+          "fighterId": "DDB-CHR-CORE-015",
+          "campaignId": "campaign-015",
+          "nodeId": "015-chapter-1",
+          "title": "The Condemned Crate",
+          "evidence": "Kwon declares the cursed salvage labels unsafe. Panda challenges him to distinguish a hazardous pile from treasured items."
+        },
+        {
+          "fighterId": "DDB-CHR-CORE-037",
+          "campaignId": "campaign-037",
+          "nodeId": "037-chapter-2",
+          "title": "The Salvage of Article Four",
+          "evidence": "Trash Panda retrieves the original single-uniform membership notice from the recycling cage. A friendly bout settles a disputed salvage fee."
+        }
+      ],
+      "unlock": {
+        "kind": "all_campaigns_completed",
+        "fighterIds": [
+          "DDB-CHR-CORE-008",
+          "DDB-CHR-CORE-017",
+          "DDB-CHR-CORE-020",
+          "DDB-CHR-CORE-039",
+          "DDB-CHR-CORE-015",
+          "DDB-CHR-CORE-037"
+        ]
+      },
+      "partialReveal": {
+        "kind": "any_campaign_completed",
+        "fighterIds": [
+          "DDB-CHR-CORE-008",
+          "DDB-CHR-CORE-017",
+          "DDB-CHR-CORE-020",
+          "DDB-CHR-CORE-039",
+          "DDB-CHR-CORE-015",
+          "DDB-CHR-CORE-037"
+        ]
+      },
+      "reward": {
+        "kind": "readable_lore_document",
+        "text": "A closing ledger reconstructs the sequence of contradictory times without assigning a single person the blame for all of them. It includes a fully paid cleanup period.",
+        "artifactDescription": "A bin manifest, timeclock strip and three different end times for one shift.",
+        "gameplayBonus": false,
+        "newArtworkRequired": false,
+        "documentTitle": "THE CLOSING LEDGER · CORRECTED TIMESTAMP",
+        "documentBody": [
+          "One shift has one actual end. Yesterday's timestamp does not extend tomorrow's work.",
+          "Inspection result: actual hazards resolved; harmless historical stain retained.",
+          "Returned property: items labeled for their owners. Crate contents remain subject to a separate inventory check.",
+          "Paid turnover: twenty minutes proposed for the event in this record, not a universal game rule.",
+          "Joe's signature: KEYS ON THE HOOK. Lee's note: LAST BUS CAUGHT. Val's note: do not reopen the booking."
+        ],
+        "unlockId": "case-night-shift"
+      },
+      "orderIndependent": true,
+      "globalStateMutation": false,
+      "spoiler": true,
+      "teaser": {
+        "title": "The Shift That Never Ended",
+        "text": "A bin manifest, timeclock strip and three different end times for one shift.",
+        "spoiler": false
+      }
+    },
+    {
+      "id": "case-controlled-burn",
+      "title": "The Wellness Retreat That Failed Inspection",
+      "incidentId": "incident-controlled-burn",
+      "status": "proposed",
+      "fighters": [
+        "DDB-CHR-CORE-012",
+        "DDB-CHR-CORE-007",
+        "DDB-CHR-CORE-018",
+        "DDB-CHR-CORE-019",
+        "DDB-CHR-CORE-014",
+        "DDB-CHR-CORE-038",
+        "DDB-CHR-CORE-023"
+      ],
+      "evidenceNodes": [
+        {
+          "fighterId": "DDB-CHR-CORE-012",
+          "campaignId": "campaign-012",
+          "nodeId": "012-chapter-1",
+          "title": "Consent Is Not Optional",
+          "evidence": "C-07 refuses to be the sponsor's demonstration target; Broski must prove he can spar without unapproved heat."
+        },
+        {
+          "fighterId": "DDB-CHR-CORE-007",
+          "campaignId": "campaign-007",
+          "nodeId": "007-chapter-1",
+          "title": "An Extremely Flammable Variable",
+          "evidence": "Broski offers a lucrative sponsored heat trial. C-07 demands a normal spar and a stop signal before discussing his proposal."
+        },
+        {
+          "fighterId": "DDB-CHR-CORE-018",
+          "campaignId": "campaign-018",
+          "nodeId": "018-chapter-1",
+          "title": "The First Safe Fall",
+          "evidence": "Gramma helps the child demonstrate a real grading skill while wearing the costume, undermining the invalid license category."
+        },
+        {
+          "fighterId": "DDB-CHR-CORE-019",
+          "campaignId": "campaign-019",
+          "nodeId": "019-chapter-1",
+          "title": "The Smallest Opponent",
+          "evidence": "The promoter wants Knuckleton to frighten the junior division for a staged ad. He instead practices a careful spar with Karatesaurus."
+        },
+        {
+          "fighterId": "DDB-CHR-CORE-014",
+          "campaignId": "campaign-014",
+          "nodeId": "014-chapter-2",
+          "title": "The First Safe Fall",
+          "evidence": "Karatesaurus is asked to demonstrate the oldest lesson Gramma teaches: falling and getting up. She has to let her student perform without correcting every wobble."
+        },
+        {
+          "fighterId": "DDB-CHR-CORE-038",
+          "campaignId": "campaign-038",
+          "nodeId": "038-chapter-2",
+          "title": "The Door With Fists",
+          "evidence": "Knuckleton demonstrates the absurdity of access based on force by winning a challenge at the gate; Tia argues that less powerful students deserve access too."
+        },
+        {
+          "fighterId": "DDB-CHR-CORE-023",
+          "campaignId": "campaign-023",
+          "nodeId": "023-chapter-2",
+          "title": "The Cool Lunch",
+          "evidence": "Broski volunteers to heat a meal for the hearing. Bento tests controlled heat and refuses to accept another scorched dish."
+        }
+      ],
+      "unlock": {
+        "kind": "all_campaigns_completed",
+        "fighterIds": [
+          "DDB-CHR-CORE-012",
+          "DDB-CHR-CORE-007",
+          "DDB-CHR-CORE-018",
+          "DDB-CHR-CORE-019",
+          "DDB-CHR-CORE-014",
+          "DDB-CHR-CORE-038",
+          "DDB-CHR-CORE-023"
+        ]
+      },
+      "partialReveal": {
+        "kind": "any_campaign_completed",
+        "fighterIds": [
+          "DDB-CHR-CORE-012",
+          "DDB-CHR-CORE-007",
+          "DDB-CHR-CORE-018",
+          "DDB-CHR-CORE-019",
+          "DDB-CHR-CORE-014",
+          "DDB-CHR-CORE-038",
+          "DDB-CHR-CORE-023"
+        ]
+      },
+      "reward": {
+        "kind": "readable_lore_document",
+        "text": "A revised voluntary demonstration checklist contrasts the sponsor's old form with the junior exhibition's simple rules. It unlocks a readable story document, never a combat buff.",
+        "artifactDescription": "A scorched retreat flyer and an intact junior exhibition permission slip kept on separate pages.",
+        "gameplayBonus": false,
+        "newArtworkRequired": false,
+        "documentTitle": "VOLUNTARY EXHIBITION · REVISED CHECKLIST",
+        "documentBody": [
+          "Ask if the participant wants the demonstration. Stop immediately when the participant says stop.",
+          "Check the route to a real exit. Do not sell the exit as a premium benefit.",
+          "For the junior exhibition: soft mats, clear space, imaginative costumes, no dangerous performance stunts.",
+          "Lunch: warm. Ceiling: not warm. Smoke: not a spiritual endorsement.",
+          "Broski's note: Smallest flame, biggest vibe. C-07's note: a test may be successful because it ended early."
+        ],
+        "unlockId": "case-controlled-burn"
+      },
+      "orderIndependent": true,
+      "globalStateMutation": false,
+      "spoiler": true,
+      "teaser": {
+        "title": "The Wellness Retreat That Failed Inspection",
+        "text": "A scorched retreat flyer and an intact junior exhibition permission slip kept on separate pages.",
+        "spoiler": false
+      }
+    },
+    {
+      "id": "case-belt-auction",
+      "title": "The Auction of Unclaimed Rank",
+      "incidentId": "incident-belt-auction",
+      "status": "proposed",
+      "fighters": [
+        "DDB-CHR-CORE-034",
+        "DDB-CHR-CORE-035",
+        "DDB-CHR-CORE-032",
+        "DDB-CHR-CORE-011",
+        "DDB-CHR-CORE-015",
+        "DDB-CHR-CORE-029",
+        "DDB-CHR-CORE-033"
+      ],
+      "evidenceNodes": [
+        {
+          "fighterId": "DDB-CHR-CORE-034",
+          "campaignId": "campaign-034",
+          "nodeId": "034-chapter-1",
+          "title": "The Dumpster of Provenance",
+          "evidence": "Trash Panda returns a belt with its owner's name intact, forcing a dispute over whether rescue is acquisition."
+        },
+        {
+          "fighterId": "DDB-CHR-CORE-035",
+          "campaignId": "campaign-035",
+          "nodeId": "035-chapter-3",
+          "title": "The Great Un-Nerf",
+          "evidence": "The Collector brings the original and copied rank records. The hammer challenges the resale scheme publicly."
+        },
+        {
+          "fighterId": "DDB-CHR-CORE-032",
+          "campaignId": "campaign-032",
+          "nodeId": "032-chapter-3",
+          "title": "The Unlicensed Order",
+          "evidence": "Pollo co-signs the independent league's oath, and a final exhibition rejects the fee for voluntary service."
+        },
+        {
+          "fighterId": "DDB-CHR-CORE-011",
+          "campaignId": "campaign-011",
+          "nodeId": "011-chapter-3",
+          "title": "The Unlicensed Champion",
+          "evidence": "Kixalot presides over the contractual rematch as the masked representative of the new league; the corporate claim is defeated through public challenge."
+        },
+        {
+          "fighterId": "DDB-CHR-CORE-015",
+          "campaignId": "campaign-015",
+          "nodeId": "015-chapter-2",
+          "title": "Finders Are Not Keepers",
+          "evidence": "The Collector uses the duplicated register to claim students' belts. Panda defends the lost-property cabinet in a formal duel."
+        },
+        {
+          "fighterId": "DDB-CHR-CORE-029",
+          "campaignId": "campaign-029",
+          "nodeId": "029-chapter-2",
+          "title": "The Uncertain Sample",
+          "evidence": "Nerfhammer traces the cursed contract's rejected outcomes to innocent participants. A controlled duel tests the difference between luck and coercion."
+        },
+        {
+          "fighterId": "DDB-CHR-CORE-033",
+          "campaignId": "campaign-033",
+          "nodeId": "033-chapter-3",
+          "title": "The Accidental Instructor",
+          "evidence": "Parry brings a nervous newcomer and asks Steve to show one honest guard before refusing the executive-class contract."
+        }
+      ],
+      "unlock": {
+        "kind": "all_campaigns_completed",
+        "fighterIds": [
+          "DDB-CHR-CORE-034",
+          "DDB-CHR-CORE-035",
+          "DDB-CHR-CORE-032",
+          "DDB-CHR-CORE-011",
+          "DDB-CHR-CORE-015",
+          "DDB-CHR-CORE-029",
+          "DDB-CHR-CORE-033"
+        ]
+      },
+      "partialReveal": {
+        "kind": "any_campaign_completed",
+        "fighterIds": [
+          "DDB-CHR-CORE-034",
+          "DDB-CHR-CORE-035",
+          "DDB-CHR-CORE-032",
+          "DDB-CHR-CORE-011",
+          "DDB-CHR-CORE-015",
+          "DDB-CHR-CORE-029",
+          "DDB-CHR-CORE-033"
+        ]
+      },
+      "reward": {
+        "kind": "readable_lore_document",
+        "text": "A matched claim card shows the same difference between legitimate recognition and a bought certificate from seven viewpoints. One ordinary belt is left out of the auction on purpose.",
+        "artifactDescription": "A provenance sheet next to a rejected promotional certificate.",
+        "gameplayBonus": false,
+        "newArtworkRequired": false,
+        "documentTitle": "RETURNED-PROPERTY REGISTER · RANK IS NOT A PRODUCT",
+        "documentBody": [
+          "A payment record is proof of payment. An authentic belt may still have a rightful owner.",
+          "The mask belongs to the wearer. A title does not transfer a person's face.",
+          "Auction lot rejected: a rank manufactured by confiscating somebody else's record.",
+          "Sample size: one lucky win is still one lucky win. The hammer has been asked to wait.",
+          "Unlisted object: one ordinary belt, freely given. No reserve price. Not for sale."
+        ],
+        "unlockId": "case-belt-auction"
+      },
+      "orderIndependent": true,
+      "globalStateMutation": false,
+      "spoiler": true,
+      "teaser": {
+        "title": "The Auction of Unclaimed Rank",
+        "text": "A provenance sheet next to a rejected promotional certificate.",
+        "spoiler": false
+      }
+    },
+    {
+      "id": "case-unattached-original",
+      "title": "The File That Would Not Stay Filed",
+      "incidentId": "incident-unattached-original",
+      "status": "proposed",
+      "fighters": [
+        "DDB-CHR-CORE-003",
+        "DDB-CHR-CORE-004",
+        "DDB-CHR-CORE-010",
+        "DDB-CHR-CORE-016",
+        "DDB-CHR-CORE-021",
+        "DDB-CHR-CORE-026",
+        "DDB-CHR-CORE-027",
+        "DDB-CHR-CORE-022"
+      ],
+      "evidenceNodes": [
+        {
+          "fighterId": "DDB-CHR-CORE-003",
+          "campaignId": "campaign-003",
+          "nodeId": "003-chapter-2",
+          "title": "The Blank Register",
+          "evidence": "Lin produces the original attendance slip from the locked shelf. He must finish a formal spar without leaving the space designated on it, or the hearing will accept the copy as the original."
+        },
+        {
+          "fighterId": "DDB-CHR-CORE-004",
+          "campaignId": "campaign-004",
+          "nodeId": "004-chapter-1",
+          "title": "The File That Would Not Die",
+          "evidence": "Lin produces the final notice and refuses to release the original waiver until Boo proves he understands what he is risking; their spar is a bizarre chain-of-custody ritual."
+        },
+        {
+          "fighterId": "DDB-CHR-CORE-010",
+          "campaignId": "campaign-010",
+          "nodeId": "010-chapter-2",
+          "title": "Permanent Red Ink",
+          "evidence": "Ink Fist is ordered to sign the revised character sheet. Doodle challenges him to distinguish the official correction from an unwanted overwrite."
+        },
+        {
+          "fighterId": "DDB-CHR-CORE-016",
+          "campaignId": "campaign-016",
+          "nodeId": "016-chapter-1",
+          "title": "The Original Verdict",
+          "evidence": "Lin shows Ink Fist the sealed original document. A formal archive challenge establishes that the copied marks are not the original."
+        },
+        {
+          "fighterId": "DDB-CHR-CORE-021",
+          "campaignId": "campaign-021",
+          "nodeId": "021-chapter-2",
+          "title": "A Signature Is Not a Verdict",
+          "evidence": "Ink Fist produces the forged copies; Lin tests the sequence of original dates and refuses to let the false signatures stand."
+        },
+        {
+          "fighterId": "DDB-CHR-CORE-026",
+          "campaignId": "campaign-026",
+          "nodeId": "026-chapter-3",
+          "title": "The Last Unattached Page",
+          "evidence": "The executive order is presented in the tribunal. Clip and Crane demonstrate a reversible filing method and leave one page loose as the signed protest."
+        },
+        {
+          "fighterId": "DDB-CHR-CORE-027",
+          "campaignId": "campaign-027",
+          "nodeId": "027-chapter-2",
+          "title": "The Creased Signature",
+          "evidence": "Ink Fist identifies the hidden appeal inside the wing. Crane must unfold just enough to reveal it without surrendering its body to the archive."
+        },
+        {
+          "fighterId": "DDB-CHR-CORE-022",
+          "campaignId": "campaign-022",
+          "nodeId": "022-chapter-3",
+          "title": "The Unified Fold",
+          "evidence": "Crane helps Margo make a single folded form containing both schools' approvals; a ceremonial bout demonstrates their synthesis."
+        }
+      ],
+      "unlock": {
+        "kind": "all_campaigns_completed",
+        "fighterIds": [
+          "DDB-CHR-CORE-003",
+          "DDB-CHR-CORE-004",
+          "DDB-CHR-CORE-010",
+          "DDB-CHR-CORE-016",
+          "DDB-CHR-CORE-021",
+          "DDB-CHR-CORE-026",
+          "DDB-CHR-CORE-027",
+          "DDB-CHR-CORE-022"
+        ]
+      },
+      "partialReveal": {
+        "kind": "any_campaign_completed",
+        "fighterIds": [
+          "DDB-CHR-CORE-003",
+          "DDB-CHR-CORE-004",
+          "DDB-CHR-CORE-010",
+          "DDB-CHR-CORE-016",
+          "DDB-CHR-CORE-021",
+          "DDB-CHR-CORE-026",
+          "DDB-CHR-CORE-027",
+          "DDB-CHR-CORE-022"
+        ]
+      },
+      "reward": {
+        "kind": "readable_lore_document",
+        "text": "A reproduction preserves visible text and explicitly marks unreadable material rather than claiming to reveal protected identities. The complete case is a comparison of evidence, not an omniscient truth dump.",
+        "artifactDescription": "A margin note with two incompatible interpretations and one original crease.",
+        "gameplayBonus": false,
+        "newArtworkRequired": false,
+        "documentTitle": "ARCHIVE COPY · WITH THE ORIGINAL PRESERVED",
+        "documentBody": [
+          "Name: protected at the request of the record's owner. Do not reconstruct it from the carbon marks.",
+          "Original signature: visible. Correction: adjacent, legible, and not a replacement for the original.",
+          "Crease: preserved. Hidden testimony: remains private. A cleaner document is not necessarily a truer one.",
+          "Attachments: optional. Illustrations: accepted, including the dragon in the margin.",
+          "Borrower's status: living, deceased, other, or unclassified. The archive remains open to the borrower."
+        ],
+        "unlockId": "case-unattached-original"
+      },
+      "orderIndependent": true,
+      "globalStateMutation": false,
+      "spoiler": true,
+      "teaser": {
+        "title": "The File That Would Not Stay Filed",
+        "text": "A margin note with two incompatible interpretations and one original crease.",
+        "spoiler": false
+      }
+    },
+    {
+      "id": "case-membership-miscalc",
+      "title": "The Fourth Count That Wasn't",
+      "incidentId": "incident-membership-miscalc",
+      "status": "proposed",
+      "fighters": [
+        "DDB-CHR-CORE-037",
+        "DDB-CHR-CORE-031",
+        "DDB-CHR-CORE-038",
+        "DDB-CHR-CORE-039",
+        "DDB-CHR-CORE-022",
+        "DDB-CHR-CORE-005",
+        "DDB-CHR-CORE-015"
+      ],
+      "evidenceNodes": [
+        {
+          "fighterId": "DDB-CHR-CORE-037",
+          "campaignId": "campaign-037",
+          "nodeId": "037-chapter-1",
+          "title": "One Membership, Three Citizens",
+          "evidence": "Bobby is asked to certify the true headcount while the squirrels demand their personhood, not an extra invoice."
+        },
+        {
+          "fighterId": "DDB-CHR-CORE-031",
+          "campaignId": "campaign-031",
+          "nodeId": "031-chapter-1",
+          "title": "Three Bodies, One Membership",
+          "evidence": "Bobby catches the squirrels sneaking in. Their membership dispute turns into a test of whether the roster can recognize nonstandard bodies at all. The squirrels agree to testify on his behalf."
+        },
+        {
+          "fighterId": "DDB-CHR-CORE-038",
+          "campaignId": "campaign-038",
+          "nodeId": "038-chapter-3",
+          "title": "The Sentry's Spare Key",
+          "evidence": "Bobby certifies the entrance policy after a voluntary guard demonstration. The spare key goes to the desk rather than a private holder."
+        },
+        {
+          "fighterId": "DDB-CHR-CORE-039",
+          "campaignId": "campaign-039",
+          "nodeId": "039-chapter-3",
+          "title": "Three Chairs, One Team",
+          "evidence": "The squirrels demonstrate how the copied ledger erases low-paying occupants. Val opens an exhibition with three actual seats."
+        },
+        {
+          "fighterId": "DDB-CHR-CORE-022",
+          "campaignId": "campaign-022",
+          "nodeId": "022-chapter-2",
+          "title": "The Duplicate Enrollment",
+          "evidence": "Karen presents two notices of rejection, each citing the other as fraudulent. Margo challenges her to accept the original stitched application."
+        },
+        {
+          "fighterId": "DDB-CHR-CORE-005",
+          "campaignId": "campaign-005",
+          "nodeId": "005-chapter-3",
+          "title": "One Complaint, Two Copies",
+          "evidence": "Margo produces contradictory stamped copies; the final duel decides which version is presented as the original, and both women sign the proposed reform."
+        },
+        {
+          "fighterId": "DDB-CHR-CORE-015",
+          "campaignId": "campaign-015",
+          "nodeId": "015-chapter-3",
+          "title": "The Mug of Honor",
+          "evidence": "Kixalot serves as witness when Panda returns the cracked mug to its rightful family. A ceremonial spar ratifies the gift back to Panda."
+        }
+      ],
+      "unlock": {
+        "kind": "all_campaigns_completed",
+        "fighterIds": [
+          "DDB-CHR-CORE-037",
+          "DDB-CHR-CORE-031",
+          "DDB-CHR-CORE-038",
+          "DDB-CHR-CORE-039",
+          "DDB-CHR-CORE-022",
+          "DDB-CHR-CORE-005",
+          "DDB-CHR-CORE-015"
+        ]
+      },
+      "partialReveal": {
+        "kind": "any_campaign_completed",
+        "fighterIds": [
+          "DDB-CHR-CORE-037",
+          "DDB-CHR-CORE-031",
+          "DDB-CHR-CORE-038",
+          "DDB-CHR-CORE-039",
+          "DDB-CHR-CORE-022",
+          "DDB-CHR-CORE-005",
+          "DDB-CHR-CORE-015"
+        ]
+      },
+      "reward": {
+        "kind": "readable_lore_document",
+        "text": "A corrected attendance form records three individuals and one team without claiming to know what the smudge means. The final note is a dissent about the size of the chairs.",
+        "artifactDescription": "A smudged occupancy record and three signed witness boxes.",
+        "gameplayBonus": false,
+        "newArtworkRequired": false,
+        "documentTitle": "OCCUPANCY CORRECTION · MINUTES ATTACHED",
+        "documentBody": [
+          "Occupants: Chairnut, Minutes, Bottom. Uniforms: one. Unresolved smudge: not an occupant.",
+          "Chair count: three. Invoice count: one team registration. No additional charge for a limb.",
+          "Chairnut's motion: leadership seating. Minutes: entered in record. Bottom: vetoes uncomfortable chair height.",
+          "Stationary sentry: volunteer post, no walking patrol. Ordinary entrances remain open.",
+          "Disposition: all present, all persons, no fourth resident inferred. The crate crumb has no voting rights."
+        ],
+        "unlockId": "case-membership-miscalc"
+      },
+      "orderIndependent": true,
+      "globalStateMutation": false,
+      "spoiler": true,
+      "teaser": {
+        "title": "The Fourth Count That Wasn't",
+        "text": "A smudged occupancy record and three signed witness boxes.",
+        "spoiler": false
+      }
+    }
+  ]
+}

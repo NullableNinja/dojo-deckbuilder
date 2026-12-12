@@ -1,0 +1,222 @@
+{
+  "scenes": {
+    "ch-031-2.open": {
+      "backdrop": "canteen-tray-return-conveyor",
+      "legacyIds": [
+        "031-chapter-2:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-031",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-026",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Two p. m. Mr. Clip lays two records on the front counter, fastened together: Sentry Bobby's student card and his original inventory tag.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "Between them, a rental debt.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "I've found your tag and your student record attached to one debt. I would love to tell you someone else did it. The bend is mine.",
+          "speaker": "DDB-CHR-CORE-026"
+        }
+      ]
+    },
+    "ch-031-2.mid": {
+      "backdrop": "canteen-tray-return-conveyor",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-031",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-026",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "So I'm a student you can bill and a bag you can rent. On one sheet. Very efficient. I'd applaud, but you know.",
+          "speaker": "DDB-CHR-CORE-031"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "There was a memo. Dictated but not read. I am now an Executive Attachment Device. It says attach. Apparently that includes people.",
+          "speaker": "DDB-CHR-CORE-026"
+        }
+      ]
+    },
+    "ch-031-2.pre-boss": {
+      "backdrop": "canteen-tray-return-conveyor",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-031",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-026",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "action",
+          "text": "Clip pins both records flat to Bobby's base, where Bobby can see them."
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Let's demonstrate that I can fight under my own name before you disconnect the records. And don't try to shake my hand.",
+          "speaker": "DDB-CHR-CORE-031"
+        }
+      ]
+    },
+    "ch-031-2.vs": {
+      "backdrop": "canteen-tray-return-conveyor",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-031",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-026",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Fine. A bout first, then I unbend. Handshake function disabled on both sides.",
+          "speaker": "DDB-CHR-CORE-026"
+        }
+      ]
+    },
+    "ch-031-2.won": {
+      "backdrop": "canteen-tray-return-conveyor",
+      "legacyIds": [
+        "031-chapter-2:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-031",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-026",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "There. I can be made of molded rubber without belonging to the front office.",
+          "speaker": "DDB-CHR-CORE-031"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "The memo says attach the enclosed paragraph to every registration on file. I read it this week. I should have read it before I bent.",
+          "speaker": "DDB-CHR-CORE-026"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "Bobby, you're registered.",
+          "speaker": "DDB-CHR-CORE-026"
+        },
+        {
+          "id": "b4",
+          "kind": "caption",
+          "text": "The student card is read. Registered: the night of the Carbon Copy Incident.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b5",
+          "kind": "caption",
+          "text": "Cause: an attendance form that fell behind the base of the training bag at the front door.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b6",
+          "kind": "line",
+          "text": "A form fell over. That's my enrollment. Twelve years of punches, and a piece of paper slipped down the back.",
+          "speaker": "DDB-CHR-CORE-031"
+        },
+        {
+          "id": "b7",
+          "kind": "action",
+          "text": "Between the tag and the card is the page that held them: a copied paragraph."
+        },
+        {
+          "id": "b8",
+          "kind": "action",
+          "text": "Wherever it is attached to a registration, a debt comes with it. It goes on the Corkboard. Clip lets go. Two records, two piles."
+        },
+        {
+          "id": "b9",
+          "kind": "action",
+          "text": "The debt lands on nobody."
+        },
+        {
+          "id": "b10",
+          "kind": "line",
+          "text": "The tag records what I was made for. It doesn't get to decide what I do tomorrow.",
+          "speaker": "DDB-CHR-CORE-031"
+        }
+      ]
+    },
+    "ch-031-2.lost": {
+      "backdrop": "canteen-tray-return-conveyor",
+      "legacyIds": [
+        "031-chapter-2:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-031",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-026",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Keep both records. Don't bind my consent to my serial number.",
+          "speaker": "DDB-CHR-CORE-031"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Both files remain intact. We go again before I unbend anything. I am not proud of this bend.",
+          "speaker": "DDB-CHR-CORE-026"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "fighterId": "DDB-CHR-CORE-036",
+  "opening": [
+    { "kind": "narration", "delivery": "night_book", "text": "Entry. Three a.m. The registration terminal pinged: UPDATE AVAILABLE. The Rebooter, who stands beside it all night, woke up smiling. His screen only has the one face. Pen courtesy of the Rebooter. It is a stylus. I am pressing hard." },
+    { "kind": "narration", "delivery": "narrator_caption", "text": "Update notes, transcript: 'Mandatory. Restores all animated equipment to factory settings. Fewer errors. Installs Friday.' Below that, a deletion list." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-036", "sourceDialogueId": "DDB-CHR-CORE-036-v3-090", "text": "Update available. Release notes: remove everything that makes us interesting." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-036", "text": "I was tempted. Fewer errors. I like fewer errors. I was built to push a power button, and a restart has fixed everything I have ever met. Then I read the deletion list." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-036", "text": "C-07. Davey. Bobby. Mr. Clip. Me. Error: the people I fix things for are listed as the errors." }
+  ],
+  "chapters": {
+    "036-chapter-1": {
+      "scene": "Before the forced update can run, C-07 asks the Rebooter to back up its unedited logs. Clearing space in the terminal's oldest folder, the maintenance log, the Rebooter finds eighty-seven unresolved repairs. He was once forbidden to count further. What happens if he does?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Nine p.m. C-07 asks that its test logs be preserved, unedited, before the update installs." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-007", "text": "Please preserve my logs before you do anything to my old diagnostics. I would like to remember why I stopped working for the lab. Even the inconvenient parts." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-036", "sourceDialogueId": "DDB-CHR-CORE-036-v3-091", "text": "A verified backup, then a controlled practice bout. No original records will be overwritten during the test." },
+        { "kind": "action", "text": "The Rebooter clears space in the terminal's oldest folder: the maintenance log. Eighty-seven unresolved repairs. He was once forbidden to count further. He counts further." },
+        { "kind": "narration", "delivery": "minutes", "text": "Entered: a demonstration bout, so that C-07's logs go into the Minutes as testimony. An update cannot overwrite the record." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-036", "sourceDialogueId": "DDB-CHR-CORE-036-v3-094", "text": "Backup verified. Nobody can delete you without an argument." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-036", "text": "Also found: the oldest open ticket in the building. The copier. 'Temporary fix: warning light taped.' Opened six years ago. Never closed." },
+        { "kind": "narration", "delivery": "minutes", "text": "Under that ticket, sixty service visits, one a month. Each reads: 'Deferred per authorization on file: maintenance slip, Room 6, signature on file.' Nobody present has seen the slip." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-036", "text": "And look at the deletion list again. Every name on it is registered to testify. This is not maintenance. It is a cover-up with a progress bar." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-007", "text": "All my original logs are intact. Even the crash that made me cry. Thank you." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-036", "sourceDialogueId": "DDB-CHR-CORE-036-v3-097", "text": "We can try again. I am not overwriting the original." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-007", "text": "Repeat the transfer. No destructive changes until we confirm the copy." }
+      ]
+    },
+    "036-chapter-2": {
+      "scene": "Sensei wants to isolate the terminal; the Rebooter wants to restart it and be done. Sensei tapes a boundary on the floor, the Rebooter asks him not to tape the power button, and they settle it on the mat. Loser carries the ladder. What is the right fix for a machine nobody trusts?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Eleven a.m. Sensei Ducktape and the Rebooter disagree about the terminal, at length. Sensei has brought his toolbox to the mat. He does not open it." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-030", "text": "We isolate the terminal, not every person it's annoyed. I've marked the safe boundary." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-036", "text": "Counter-proposal: a clean restart. It fixes everything. It is my entire job description. Have you tried turning your sensei off and on?" },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-030", "text": "A restart is a patch with better manners. Fine. We settle it on the mat. Loser carries the ladder." },
+        { "kind": "action", "text": "Sensei tapes a line on the floor around the terminal. The Rebooter asks him, politely, not to tape the power button." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-036", "sourceDialogueId": "DDB-CHR-CORE-036-v3-092", "text": "A test bout outside that boundary will verify that our registrations still work. Do not tape the power switch." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-036", "sourceDialogueId": "DDB-CHR-CORE-036-v3-095", "text": "Terminal isolated. Sensei still operational, regrettably." },
+        { "kind": "action", "text": "They follow the terminal's cable behind the front desk, along the skirting board and up the stairs. It goes under the door marked ADMINISTRATOR. Nobody opens the door." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-030", "text": "That's the copier. Room 6. Nobody runs a cable that long by accident." },
+        { "kind": "narration", "delivery": "minutes", "text": "Noted: the registration terminal is wired straight to the copier in Room 6. The ledger and the copier are one system." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-036", "text": "So a restart down here changes nothing up there. I hate it when tape is right." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-036", "sourceDialogueId": "DDB-CHR-CORE-036-v3-098", "text": "Fine. The tape was useful. Never repeat that." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-030", "text": "The terminal's still safe. Another test before you restart anything." }
+      ]
+    },
+    "036-chapter-3": {
+      "scene": "Mr. Clip recognizes the update's wording, 'retire legacy experience', from his own retirement. Two names from the deletion list demonstrate before the Board that they are fighters, not legacy experience. Before the Rebooter declines the update for good, what is worth saving?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Four p.m. Mr. Clip reads the update terms and goes very still." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-026", "text": "'Retire legacy experience.' That's what they called it before they tried to delete me. I got a farewell cake and a survey about how satisfied I was." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-036", "sourceDialogueId": "DDB-CHR-CORE-036-v3-093", "text": "I have disabled the compulsory installation. Let's test our normal fighter registrations before we restart the terminal." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-026", "text": "Fine. Reboot the terminal. If I see a cheerful uninstall button, I'm rebooting your warranty status." },
+        { "kind": "narration", "delivery": "minutes", "text": "Entered: two names from the deletion list, demonstrating before the Board that they are fighters, not legacy experience." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-026", "text": "Nobody got discontinued. I hate how relieved I am." },
+        { "kind": "narration", "delivery": "minutes", "text": "The update's authorization is printed. It is countersigned by the Administrator: a stamp, three staple holes, no name. The same stamp as on the salvage orders." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-036", "text": "Before I decline it, one more backup: the ledger's transaction log, unedited. If they want the witnesses gone, I want the receipts kept." },
+        { "kind": "narration", "delivery": "minutes", "text": "The log shows outbound transfers, many of them, all 'to account -0606'. Lot numbers instead of names. Nobody present knows what the account is." },
+        { "kind": "narration", "delivery": "minutes", "text": "At the Rebooter's request, the acting recording secretary keeps the log in the front-desk drawer with the good pens." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-036", "text": "Update declined. Obsolete friend retained. It is an excellent day to be unsupported." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-036", "sourceDialogueId": "DDB-CHR-CORE-036-v3-099", "text": "No wipe. We can fix the system without replacing each other." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-026", "text": "The backup's intact. Retry the terminal, not our entire lives." }
+      ]
+    }
+  },
+  "ending": [
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-036", "text": "New procedure. Restart the terminal, not the people attached to it." },
+    { "kind": "action", "text": "The Rebooter restarts the terminal, and only the terminal. The queued update is gone, and the deletion list with it." },
+    { "kind": "narration", "delivery": "narrator_caption", "text": "The ledger is still running. It is wired to something upstairs, and a restart down here does not reach it. He writes that on a ticket and leaves it open." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-036", "sourceDialogueId": "DDB-CHR-CORE-036-v3-100", "text": "Restart complete. Friends still installed." },
+    { "kind": "narration", "delivery": "night_book", "text": "Entry. The Rebooter has found a backup of his own karaoke and classified it as essential historical evidence. I have not heard it. I am told it is in a key nobody supports. Quiet night." }
+  ],
+  "postCredits": [
+    { "kind": "narration", "delivery": "narrator_caption", "text": "A new ticket says FRIEND NOT RESPONDING. He waits patiently, then makes tea for the friend." }
+  ],
+  "storyMode": {
+    "tease": "The terminal pinged at three a.m.: UPDATE AVAILABLE.",
+    "bridge": "The Rebooter asked me to keep his log in the drawer with the good pens. I have no good pens. Sensei sat at my desk until two with his toolbox on his knees."
+  }
+}

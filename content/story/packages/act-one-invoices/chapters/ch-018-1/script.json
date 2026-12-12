@@ -1,0 +1,243 @@
+{
+  "scenes": {
+    "ch-018-1.open": {
+      "backdrop": "certification-franchise-office",
+      "legacyIds": [
+        "018-chapter-1:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-018",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-014",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entry. Sunday. Nine a. m. A junior license came out of the terminal for the student known as Karatesaurus.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "Category, ticked: UNAUTHORIZED EXOTIC ANIMAL. Below it: 'Costume may constitute misrepresentation.'",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "They said I'm an unauthorized dinosaur! I am going to be EXTRA dinosaur!",
+          "speaker": "DDB-CHR-CORE-018"
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "Hi! I'm a karate dinosaur! Well, a person inside one, but we're very good at pretending.",
+          "speaker": "DDB-CHR-CORE-018"
+        },
+        {
+          "id": "b5",
+          "kind": "line",
+          "text": "I'm going to keep my costume AND do real karate. And win best costume. Every year. Forever. Nobody else is allowed to be a dinosaur.",
+          "speaker": "DDB-CHR-CORE-018"
+        },
+        {
+          "id": "b6",
+          "kind": "caption",
+          "text": "The kid asked whether there is a form for 'extra dinosaur'. There is not. I have started one.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b7",
+          "kind": "caption",
+          "text": "Ten a. m. Junior grading. The license states that a costume cannot be graded.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b8",
+          "kind": "caption",
+          "text": "Gramma Uppercut puts a small padded mat down and asks for the first skill every student learns, black belts included: the safe fall.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-018-1.mid": {
+      "backdrop": "certification-franchise-office",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-018",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-014",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "A dinosaur can't be graded? Nonsense, dear. Show me your safe fall. We'll do it as a slow bout, and the examiner can watch every bit of it.",
+          "speaker": "DDB-CHR-CORE-014"
+        }
+      ]
+    },
+    "ch-018-1.pre-boss": {
+      "backdrop": "certification-franchise-office",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-018",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-014",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Okay! I'll tuck my chin and try the fall on the soft mat. Watch the tail!",
+          "speaker": "DDB-CHR-CORE-018"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "You don't have to land on the tail to impress me. Chin in, arms out, breathe. Then up again.",
+          "speaker": "DDB-CHR-CORE-014"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "Falling's like casting off, dear: do it neat and you can start again.",
+          "speaker": "DDB-CHR-CORE-014"
+        }
+      ]
+    },
+    "ch-018-1.vs": {
+      "backdrop": "certification-franchise-office",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-018",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-014",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entered under the Demonstration Clause: a grading bout in costume. Skill to be examined: the safe fall.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-018-1.won": {
+      "backdrop": "certification-franchise-office",
+      "legacyIds": [
+        "018-chapter-1:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-018",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-014",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "I did it! The tail didn't even get in the way!",
+          "speaker": "DDB-CHR-CORE-018"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "Safe fall: passed. Examined in costume. The examiner notes that the costume made no difference to the fall.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "Gramma, who taught YOU to fall?",
+          "speaker": "DDB-CHR-CORE-018"
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "Nobody, sweetheart. I learned it the hard way.",
+          "speaker": "DDB-CHR-CORE-014"
+        },
+        {
+          "id": "b5",
+          "kind": "line",
+          "text": "My first class here was on the worst night of my life, and I taught everyone in the room to fall. They all got up again.",
+          "speaker": "DDB-CHR-CORE-014"
+        },
+        {
+          "id": "b6",
+          "kind": "line",
+          "text": "That's the whole lesson.",
+          "speaker": "DDB-CHR-CORE-014"
+        },
+        {
+          "id": "b7",
+          "kind": "action",
+          "text": "Gramma goes back to her knitting. She does not say which night, and the kid does not ask."
+        },
+        {
+          "id": "b8",
+          "kind": "line",
+          "text": "Now. Again. And tuck that chin, my little champion.",
+          "speaker": "DDB-CHR-CORE-014"
+        }
+      ]
+    },
+    "ch-018-1.lost": {
+      "backdrop": "certification-franchise-office",
+      "legacyIds": [
+        "018-chapter-1:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-018",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-014",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "I got up by myself! That counts, right?",
+          "speaker": "DDB-CHR-CORE-018"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Getting up counts double, dear. Again, on the soft mat.",
+          "speaker": "DDB-CHR-CORE-014"
+        }
+      ]
+    }
+  }
+}

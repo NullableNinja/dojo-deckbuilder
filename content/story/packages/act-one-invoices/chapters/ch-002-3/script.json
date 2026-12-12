@@ -1,0 +1,193 @@
+{
+  "scenes": {
+    "ch-002-3.open": {
+      "backdrop": "mail-canal-sorting-dock",
+      "legacyIds": [
+        "002-chapter-3:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-002",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-009",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Saturday. Eight p.m. Three audiences, one hall. The car park is jammed solid. Two of the shows cannot go on. One can.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "We practiced the cues. Now let's do the finale as a proper duet, fight and all. No stealing my solo.",
+          "speaker": "DDB-CHR-CORE-009"
+        }
+      ]
+    },
+    "ch-002-3.mid": {
+      "backdrop": "mail-canal-sorting-dock",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-002",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-009",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "One entrance, one bow apiece. If I miss my cue, you have permission to play something humiliating.",
+          "speaker": "DDB-CHR-CORE-002"
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "Coupon Carl sets up at the side of the stage with the refund ledger and three stacks of refund forms, one per audience."
+        }
+      ]
+    },
+    "ch-002-3.pre-boss": {
+      "backdrop": "mail-canal-sorting-dock",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-002",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-009",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Two audiences go home with their money tonight, or I start charging the stage for my time. Dance. I'll count.",
+          "speaker": "DDB-CHR-CORE-006"
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "Wynn's square of tape is still on the stage. The Baron notices it. He says nothing."
+        }
+      ]
+    },
+    "ch-002-3.vs": {
+      "backdrop": "mail-canal-sorting-dock",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-002",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-009",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Baby, I already have the toilet-flush record cued. Don't make me use it.",
+          "speaker": "DDB-CHR-CORE-009"
+        }
+      ]
+    },
+    "ch-002-3.won": {
+      "backdrop": "mail-canal-sorting-dock",
+      "legacyIds": [
+        "002-chapter-3:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-002",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-009",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "A duet! The people adore us. The ceiling merely tolerates us.",
+          "speaker": "DDB-CHR-CORE-002"
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "The last move lands inside Wynn's square. The Baron stays there and lets Dan take the final eight bars alone."
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "A standing ovation! How refreshing to receive one while standing.",
+          "speaker": "DDB-CHR-CORE-002"
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "Bad news in small print. Every refund request on this ledger routes to Room 6. Upstairs. Status: pending. Forever, by the look of it.",
+          "speaker": "DDB-CHR-CORE-006"
+        },
+        {
+          "id": "b5",
+          "kind": "caption",
+          "text": "The deposits for all three Saturday bookings were paid to the front office. None has been refunded. The front office keeps the deposits.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b6",
+          "kind": "line",
+          "text": "Sold the room three times and kept the money three times. Baby, that's not a booking. That's a cover charge on the whole building.",
+          "speaker": "DDB-CHR-CORE-009"
+        }
+      ]
+    },
+    "ch-002-3.lost": {
+      "backdrop": "mail-canal-sorting-dock",
+      "legacyIds": [
+        "002-chapter-3:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-002",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-009",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Take the bow, Dan. I'll bill the floor for artistic obstruction.",
+          "speaker": "DDB-CHR-CORE-002"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Get up, darling. There's still room for you in the second number.",
+          "speaker": "DDB-CHR-CORE-009"
+        }
+      ]
+    }
+  }
+}

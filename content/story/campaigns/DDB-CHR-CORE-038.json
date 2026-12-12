@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "fighterId": "DDB-CHR-CORE-038",
+  "opening": [
+    { "kind": "narration", "delivery": "night_book", "text": "Entry. A toll booth appeared on the side door overnight. Nobody delivered it. Nobody signed for it. It has a card reader and a sign: PREMIUM ROUTE." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-038", "sourceDialogueId": "DDB-CHR-CORE-038-v3-090", "text": "Somebody just put a toll booth in my favorite training route." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-038", "text": "Three ways into this building, six to the snack table. The side door is the one beginners use when the front is jammed. Now it costs extra. Not on my map." },
+    { "kind": "narration", "delivery": "narrator_caption", "text": "Taped to the booth, an envelope addressed to Tia: one exclusive key, 'complimentary, for valued members'. It opens the side door. Only for her." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-038", "text": "A free key to a route nobody else can take. That's... honestly very tempting. Which is how I know it's a trap." }
+  ],
+  "chapters": {
+    "038-chapter-1": {
+      "scene": "Margo Two-Forms brings two admission forms for the side door, each charging for a different side of the same doorway. She and Tia test the ordinary entrance in a bout using both forms. Where did the premium clause come from?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Ten a.m. The side entrance. Margo Two-Forms lays two admission forms on the mat. Each charges for a different side of the same doorway." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-022", "text": "Form A charges for my left foot. Form B charges for my right. Apparently the only free entrance is a cartwheel." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-038", "sourceDialogueId": "DDB-CHR-CORE-038-v3-091", "text": "Let's test the ordinary entrance in a bout using both your forms. Nobody pays twice for a single route." },
+        { "kind": "action", "text": "Tia hangs her three geometric tags on the booth's sign, one per guard. Margo reads the posted premium clause aloud twice: once as written, once with her own annotations." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-022", "text": "Deal. Afterward we find where this clause came from and remove it before somebody invoices my socks." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-038", "sourceDialogueId": "DDB-CHR-CORE-038-v3-094", "text": "Two forms, one public entrance." },
+        { "kind": "action", "text": "Margo holds the posted clause beside the Dojo's old enrollment rules. The wording matches word for word, down to a typo. Only the heading has changed." },
+        { "kind": "narration", "delivery": "minutes", "text": "The premium clause is a copied enrollment rule. The old Dojo charged membership by uniform, so on paper the uniform was the member. The copy charges by doorway." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-022", "text": "Both forms now lead to one public route. Officially. And unofficially, my shoes can remain mismatched." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-038", "text": "One route, no fee. The form can stop trying to make a door into a financial product." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-038", "sourceDialogueId": "DDB-CHR-CORE-038-v3-097", "text": "Good. Now we know what to change." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-022", "text": "Noted on both forms. The other route is still open; try it without buying a new one." }
+      ]
+    },
+    "038-chapter-2": {
+      "scene": "A heavy second door has been fitted behind the toll booth, and Knuckleton opens it with one hand. The Temporary Auditor explains, cheerfully, that it helps non-premium units self-select. Tia and Knuckleton spar with every other exit open. Who designs a door to keep people out?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Two p.m. The side entrance. A heavy second door has been fitted behind the booth. Knuckleton the Brawler opens it with one hand." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-019", "text": "Door heavy. I open. Small people can't." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-038", "sourceDialogueId": "DDB-CHR-CORE-038-v3-092", "text": "Show me a practice route that doesn't require knocking the door down. We'll spar with the other exits open." },
+        { "kind": "action", "text": "The Temporary Auditor appears at the booth with his terminal, beaming." },
+        { "kind": "dialogue", "speakerId": "NPC-TEMP-AUDITOR", "text": "Please don't take it personally. You're an asset class. The heavy door is only for non-premium units. It helps them self-select!" },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-019", "text": "Not units. People. Fight now." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-038", "sourceDialogueId": "DDB-CHR-CORE-038-v3-095", "text": "We found a route that doesn't require your biceps." },
+        { "kind": "action", "text": "On the heavy door's hinge plate, a fitting label: 'Access tier: force. Premium units admitted by card. Design ref.: Foldwell Shared Services.'" },
+        { "kind": "narration", "delivery": "minutes", "text": "Force-based access is a Foldwell design. The strong get in, the paying get in, and everyone else is a unit waiting at the door." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-019", "text": "Open for small people too." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-038", "text": "The door is open without your fists. That's an actual technique, not an admission requirement." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-038", "sourceDialogueId": "DDB-CHR-CORE-038-v3-098", "text": "You proved the point. Now help me keep the door open." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-019", "text": "Again. No breaking." }
+      ]
+    },
+    "038-chapter-3": {
+      "scene": "Before the Board, Sentry Bobby is asked to certify a shared entrance policy for the side door, after a voluntary guard demonstration. Tia lays her complimentary exclusive key beside the spare before the bout. To certify the entrance, the toll booth's posted clause has to come down. What is behind it?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Seven p.m. The side entrance, the Board present. Sentry Bobby is asked to certify a shared entrance policy. The spare side key lies on the booth's ledge, beside his post." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-031", "text": "I have one post, zero pockets and a key that needs to be accessible to everyone." },
+        { "kind": "action", "text": "Tia takes the complimentary exclusive key out of her pocket and lays it on the ledge beside the spare. She does not look at it again." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-038", "sourceDialogueId": "DDB-CHR-CORE-038-v3-093", "text": "Let's demonstrate that you can guard the public entrance without restricting everybody to one gate. Then the key stays at the desk." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-031", "text": "Agreed. One stationary sentry, three open routes. Please do not put 'foot patrol' anywhere on the form." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-038", "sourceDialogueId": "DDB-CHR-CORE-038-v3-096", "text": "Open all three. Let them choose." },
+        { "kind": "action", "text": "Behind the toll booth's posted clause: a floor plan. 'Foldwell Dojo Express, Unit 6. Premises reverting per cl. 12.' It is approved by the landlord, Lord Leasehold, with a claw print." },
+        { "kind": "narration", "delivery": "minutes", "text": "Stapled behind the plan, a carbon of Clause 12: if the license lapses, the lease goes to Foldwell, and so does every registration on the Dojo's books. The Board's rulings lapse with it." },
+        { "kind": "narration", "delivery": "night_book", "text": "Still persons, the Board says. Persons with accounts. The press release from Mr. Pete's script finally makes sense." },
+        { "kind": "action", "text": "On the Recruit's record, a new line: 'Registered party, assignable under cl. 12.' Tia hangs the spare side key on the front desk hook." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-038", "sourceDialogueId": "DDB-CHR-CORE-038-v3-099", "text": "You guard the opening. I'll get the paperwork fixed." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-031", "text": "I will guard the opening while you try the paperwork again. I am not going anywhere. I physically can't." }
+      ]
+    }
+  },
+  "ending": [
+    { "kind": "narration", "delivery": "night_book", "text": "Entry. Late. The Board read Clause 12 into the Minutes twice, the second time slowly. Nobody in the hall said anything for a full minute. I counted." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-030", "text": "'Plans to follow by post,' the courier said. Ten years. Here's the post." },
+    { "kind": "narration", "delivery": "narrator_caption", "text": "Tia's three tags still swing at her belt. The spare key hangs on the hook, low, where a beginner can reach it. The exclusive key goes in the lost property box, next to an orange lid nobody has claimed in ten years." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-038", "sourceDialogueId": "DDB-CHR-CORE-038-v3-100", "text": "The side door is open. No secret handshake, no premium fee." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-038", "text": "I love a secret route. I do. But a route is only useful if someone else can take it too." },
+    { "kind": "narration", "delivery": "night_book", "text": "One more key on the hook. Pen courtesy of Tia Three Gates. She offered me three and let me choose. Quiet night." }
+  ],
+  "postCredits": [
+    { "kind": "narration", "delivery": "narrator_caption", "text": "A premium route sign appears. Tia turns it into an arrow pointing to the ordinary entrance." }
+  ],
+  "storyMode": {
+    "tease": "Tia has found a toll booth on the side door.",
+    "bridge": "If the license lapses, they get the lease and every one of us on their books. Still persons, the Board says. Persons with accounts."
+  }
+}

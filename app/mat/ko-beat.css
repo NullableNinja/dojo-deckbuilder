@@ -1,0 +1,35 @@
+/* The K.O. beat (app/mat/ko-beat.tsx): one moment under the stage lights before the result. The stage tokens are "under the
+   lights" in both themes, so light and dark share this one design; every colour is a --pf token. No green. Reduced
+   motion never shows the beat at all (app/result/result-flow.ts skipsBeat), and the motion here is guarded anyway. */
+@layer components {
+  .ko-beat { position: fixed; inset: 0; overflow: hidden; color: var(--pf-cutout-paper);
+    background: radial-gradient(110% 75% at 50% 38%, var(--pf-stage-glow), var(--pf-stage) 55%, var(--pf-stage-deep)); }
+  .ko-beat-skip { position: absolute; top: max(10px, env(safe-area-inset-top)); right: 12px; z-index: 3; min-height: 44px; min-width: 76px; padding: 0 14px;
+    border: 1.5px solid color-mix(in srgb, var(--pf-cutout-paper) 40%, transparent); background: color-mix(in srgb, var(--pf-stage-edge) 40%, transparent);
+    color: var(--pf-cutout-paper); font: 700 16px/1 var(--pf-label); letter-spacing: .06em; text-transform: uppercase; cursor: pointer; }
+  .ko-beat-skip:focus-visible { outline: 3px solid var(--pf-focus-on-stage); outline-offset: 3px; }
+  .ko-beat-stage { position: absolute; inset: 0; cursor: pointer; }
+  .ko-beat-floor { position: absolute; inset: auto -10% 0; height: 34%; background: linear-gradient(var(--pf-floor-top), var(--pf-floor-bottom));
+    clip-path: polygon(8% 0, 92% 0, 100% 100%, 0 100%); box-shadow: inset 0 3px 0 var(--pf-floor-seam); }
+  .ko-beat-winner, .ko-beat-loser { position: absolute; filter: drop-shadow(6px 8px 0 var(--pf-stage-edge)); }
+  .ko-beat-winner { left: max(-2%, calc(50% - 320px)); bottom: 17%; height: min(44vh, 440px); width: auto; }
+  .ko-beat-loser { right: max(-2%, calc(50% - 320px)); bottom: 14%; height: min(30vh, 330px); scale: -1 1; }
+  .ko-beat-loser img { height: 100%; width: auto; }
+  .ko-beat-loser.is-portrait { bottom: 8%; height: min(22vh, 220px); rotate: 78deg; transform-origin: 50% 90%; }
+  .ko-beat-word { position: absolute; top: 11%; left: 50%; translate: -50% 0; rotate: -7deg; z-index: 2; white-space: nowrap;
+    font: 400 clamp(84px, 27vw, 190px)/.9 var(--pf-impact); color: var(--pf-cutout-paper);
+    text-shadow: 6px 7px 0 var(--pf-object-ember), 9px 11px 0 var(--pf-stage-edge); -webkit-text-stroke: 2px var(--pf-stage-edge); }
+  .ko-beat-tape { position: absolute; bottom: 7%; left: 50%; translate: -50% 0; rotate: -2deg; z-index: 2; width: max-content; max-width: calc(100% - 32px);
+    padding: 9px 16px 8px; background: var(--pf-object-manila); color: var(--pf-manila-ink); font: 700 18px/1.15 var(--pf-label); letter-spacing: .03em; text-transform: uppercase; text-align: center;
+    clip-path: polygon(0 6%, 4% 0, 96% 4%, 100% 0, 99% 94%, 95% 100%, 5% 96%, 0 100%); box-shadow: 4px 4px 0 var(--pf-stage-edge); }
+  .ko-beat-hint { position: absolute; bottom: max(12px, env(safe-area-inset-bottom)); left: 0; right: 0; text-align: center; font: 700 14px/1 var(--pf-label); letter-spacing: .1em; text-transform: uppercase; color: var(--pf-brass-on-ink); }
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-motion="reduced"]) .ko-beat-word { animation: ko-beat-slam .42s cubic-bezier(.2, 1.6, .4, 1) both; }
+    :root:not([data-motion="reduced"]) .ko-beat-loser { animation: ko-beat-fall .5s .15s ease-out both; }
+    :root:not([data-motion="reduced"]) .ko-beat-tape { animation: ko-beat-drop .3s .45s both; }
+  }
+  @keyframes ko-beat-slam { from { scale: 2.4; opacity: 0; } to { scale: 1; opacity: 1; } }
+  @keyframes ko-beat-fall { from { translate: 30px -20px; opacity: 0; } to { translate: 0 0; opacity: 1; } }
+  @keyframes ko-beat-drop { from { translate: -50% -16px; opacity: 0; } to { translate: -50% 0; opacity: 1; } }
+  @media (min-width: 900px) { .ko-beat-hint { display: none; } }
+}

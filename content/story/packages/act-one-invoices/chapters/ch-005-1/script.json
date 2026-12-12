@@ -1,0 +1,235 @@
+{
+  "scenes": {
+    "ch-005-1.open": {
+      "backdrop": "no-parking-loading-dock",
+      "legacyIds": [
+        "005-chapter-1:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-005",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-031",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entry. Coach Karen's binder has its own spinal problems. The first complaint in it is about the bill for the previous complaint.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "They're charging me for complaints about the complaint charge. Somebody has chosen violence.",
+          "speaker": "DDB-CHR-CORE-005"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "The Department's postal queue is two thousand and eleven items long. I am going over their heads. I want this place to answer for real harm.",
+          "speaker": "DDB-CHR-CORE-005"
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "Also, the cups here are too small.",
+          "speaker": "DDB-CHR-CORE-005"
+        },
+        {
+          "id": "b5",
+          "kind": "line",
+          "text": "I need a name for the petition, as receiving officer. Yours. Please state it for the record.",
+          "speaker": "DDB-CHR-CORE-005"
+        },
+        {
+          "id": "b6",
+          "kind": "caption",
+          "text": "Seven p. m. The bell for the evening class.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b7",
+          "kind": "caption",
+          "text": "When I looked back, my second-best pen was clipped to her clipboard and she was halfway to the door, looking for a witness.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b8",
+          "kind": "caption",
+          "text": "Entry. Sentry Bobby's weighted base has an equipment tag where a witness name ought to be.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b9",
+          "kind": "caption",
+          "text": "His statement came back stamped REJECTED: EQUIPMENT.",
+          "delivery": "night_book"
+        }
+      ]
+    },
+    "ch-005-1.mid": {
+      "backdrop": "no-parking-loading-dock",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-005",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-031",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "They want to know whether the equipment at the entrance saw the fee scam. I saw it. I am the equipment.",
+          "speaker": "DDB-CHR-CORE-031"
+        }
+      ]
+    },
+    "ch-005-1.pre-boss": {
+      "backdrop": "no-parking-loading-dock",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-005",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-031",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Then we need to demonstrate you're a person who can give testimony. Will you join me in a voluntary spar?",
+          "speaker": "DDB-CHR-CORE-005"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "I will. Put 'voluntary' on the record. I've been an involuntary sparring partner for twelve years.",
+          "speaker": "DDB-CHR-CORE-031"
+        }
+      ]
+    },
+    "ch-005-1.vs": {
+      "backdrop": "no-parking-loading-dock",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-005",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-031",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "action",
+          "text": "Karen reads the rule aloud: any registered party may contest a record, or testify to one, in a witnessed bout."
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "Then she checks the register, and stops."
+        }
+      ]
+    },
+    "ch-005-1.won": {
+      "backdrop": "no-parking-loading-dock",
+      "legacyIds": [
+        "005-chapter-1:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-005",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-031",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Statement admitted. Anyone who calls him furniture answers to me.",
+          "speaker": "DDB-CHR-CORE-005"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "The copier registered Mr. Bobby as a student. A registered party may testify, so the Department must hear him.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b3",
+          "kind": "caption",
+          "text": "The first witness of his kind. Coach Karen has attached his bout to her petition.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "Put 'person' in the box. If it's too small, get a bigger box.",
+          "speaker": "DDB-CHR-CORE-031"
+        },
+        {
+          "id": "b5",
+          "kind": "action",
+          "text": "Taped to the back of Bobby's base, an invoice: 'Punch rental. Four hundred and twelve punches received. Billed to: Sentry Bobby.'"
+        },
+        {
+          "id": "b6",
+          "kind": "line",
+          "text": "They're charging him for being hit. If the man at the door has better testimony than management, management can wait in line.",
+          "speaker": "DDB-CHR-CORE-005"
+        }
+      ]
+    },
+    "ch-005-1.lost": {
+      "backdrop": "no-parking-loading-dock",
+      "legacyIds": [
+        "005-chapter-1:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-005",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-031",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Fine, Bobby. I'll write it exactly as you indicated.",
+          "speaker": "DDB-CHR-CORE-005"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Your loss doesn't erase my testimony. Write it down and ask me for another practice round when you're ready.",
+          "speaker": "DDB-CHR-CORE-031"
+        }
+      ]
+    }
+  }
+}

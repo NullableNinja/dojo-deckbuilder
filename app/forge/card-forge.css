@@ -1,0 +1,654 @@
+/* The Card Forge (#forge, docs/card-forge-v6-plan.md). Paper-Fu tokens only, so light and dark are designed together:
+   paper panels on the canvas, ink-blue structure, ember for the one action that matters, brass for what is certified
+   (the price, the Forge Five, Gold Stars). Never green. Phones first: the narrow layout (860 px and under, or a short
+   landscape phone) is the same media query the page reads (app/forge/card-forge-page.tsx NARROW_MEDIA). */
+
+/* ---------- The page and its shared pieces ---------- */
+main.forge-page { min-width: 0; border: 0; background: transparent; padding-inline: 0; }
+/* The site header is sticky: a control reached with Tab or Shift+Tab scrolls into view below it, never under it. */
+html:has(main.forge-page) { scroll-padding-top: 88px; }
+/* The how-to's paused and waiting chip sits at the bottom, clear of the site's bottom bar (and, below, of the dock). */
+body:has(main.forge-page) { --pf-tour-chip-lift: calc(var(--pf-thumb-bar-space, 0px) + 12px); }
+.forge-page :is(h1, h2, h3) { margin: 0; color: var(--pf-ink); font-family: var(--pf-display); font-weight: 400; line-height: 1.05; text-transform: uppercase; }
+.forge-page .eyebrow { display: block; color: var(--pf-action-text); font: 800 12px/1.2 var(--pf-label); letter-spacing: .14em; text-transform: uppercase; }
+.forge-page .eyebrow::before { content: "// "; color: var(--pf-brass-text); }
+.forge-page .button { min-height: 44px; }
+.forge-page :is(button, input, select, textarea, a, summary):focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+.forge-page fieldset { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 12px; min-width: 0; margin: 0; padding: 14px; border: 1px solid var(--pf-line); border-radius: var(--pf-radius-small); }
+.forge-page legend { padding: 0 6px; font-family: var(--pf-display); font-size: 15px; }
+.forge-page legend small { font-family: var(--pf-sans); font-size: 12px; color: var(--pf-muted); }
+.forge-page fieldset label { display: grid; gap: 5px; min-width: 0; font-size: 12px; font-weight: 800; letter-spacing: .04em; color: var(--pf-ink-soft); }
+.forge-page :is(input:not([type="checkbox"]):not([type="range"]):not([type="radio"]), select, textarea) { min-height: 44px; padding: 8px 10px; color: var(--pf-ink); background: var(--pf-surface); border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); font: inherit; font-size: 16px; font-weight: 400; letter-spacing: 0; }
+.forge-wide { grid-column: 1 / -1; }
+.forge-hint { grid-column: 1 / -1; margin: 0; color: var(--pf-muted); font-size: 14px; line-height: 1.45; }
+.forge-note { margin: 0; color: var(--pf-muted); font-size: 14px; line-height: 1.45; }
+.forge-lead { margin: 6px 0 14px; color: var(--pf-ink-soft); font-size: 16px; line-height: 1.5; }
+.forge-group-title { display: block; margin: 6px 0 8px; color: var(--pf-muted); font: 800 12px/1.3 var(--pf-mono); letter-spacing: .1em; text-transform: uppercase; }
+.forge-group-title small { font-weight: 700; letter-spacing: 0; text-transform: none; }
+.forge-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.forge-chips button { min-width: 44px; min-height: 44px; padding: 0 12px; color: var(--pf-ink); background: var(--pf-surface); border: 1px solid var(--pf-line-strong); border-radius: 999px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.forge-chips button small { color: var(--pf-muted); font-weight: 600; }
+.forge-chips button:disabled { opacity: .5; cursor: not-allowed; }
+.forge-chips button[aria-pressed="true"] { color: var(--pf-on-blue); background: var(--pf-blue); border-color: var(--pf-blue); }
+.forge-heads-up { margin: 0; padding: 10px 12px; color: var(--pf-ink); background: var(--pf-surface); border-left: 4px solid var(--pf-brass); font-size: 14px; line-height: 1.45; }
+.forge-back { gap: 4px; font-size: 14px; letter-spacing: .06em; text-transform: uppercase; }
+.forge-serial { justify-self: start; padding: 1px 6px; color: var(--pf-brass-text); border: 1.5px solid var(--pf-brass); border-radius: 3px; font: 800 11px/1.4 var(--pf-mono); letter-spacing: .06em; transform: rotate(-2deg); }
+/* The cards read as printed paper under either lighting setting, the same on every Forge screen and sheet. */
+:root[data-theme="dark"] :is(.forge-page, .forge-sheet-card) .pf-face {
+  --face-paper: var(--pf-cutout-paper);
+  --face-sheet: color-mix(in srgb, var(--pf-cutout-paper) 88%, var(--face-accent));
+  --face-ink: var(--pf-cutout-ink);
+  --pf-ink: var(--pf-cutout-ink);
+  --pf-muted: color-mix(in srgb, var(--pf-cutout-ink) 74%, var(--pf-cutout-paper));
+  --pf-danger: var(--pf-object-ember);
+  --pf-surface-raised: var(--pf-cutout-paper);
+}
+:root[data-theme="dark"] :is(.forge-page, .forge-sheet-card) .pf-face-rules h4 { color: var(--face-ink); }
+/* The character face (app/cards/character-card.tsx) also reads the soft ink, the art paper, the slot and the edge. */
+:root[data-theme="dark"] :is(.forge-page, .forge-sheet-card) .pf-face[data-face="character"] {
+  --pf-ink-soft: color-mix(in srgb, var(--pf-cutout-ink) 82%, var(--pf-cutout-paper));
+  --pf-surface: color-mix(in srgb, var(--pf-cutout-paper) 92%, var(--pf-cutout-ink));
+  --pf-canvas: var(--pf-cutout-paper);
+  --pf-type-edge: var(--pf-cutout-ink);
+}
+
+/* A game word that opens its definition: a real button, 44 px to tap, without changing the line around it. */
+.forge-term { display: inline; margin: -13px -2px; padding: 13px 2px; color: inherit; background: none; border: 0; font: inherit; font-weight: 800; text-transform: inherit; text-decoration: underline dotted var(--pf-blue) 2px; text-underline-offset: 4px; cursor: help; }
+.forge-term:hover { color: var(--pf-blue); }
+.forge-term-line { margin: 0 0 6px; font-size: 18px; line-height: 1.45; }
+.forge-which > summary { display: flex; align-items: center; min-height: 44px; color: var(--pf-ink); font-weight: 800; cursor: pointer; }
+.forge-which p { margin: 0; color: var(--pf-ink-soft); font-size: 14px; line-height: 1.5; }
+.forge-five-notes { display: grid; gap: 4px; }
+
+/* ---------- Home ---------- */
+.forge-home { display: grid; gap: 22px; }
+.forge-hero { position: relative; display: grid; gap: 8px; padding: 26px 28px; background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong); border-left: 8px solid var(--pf-blue); box-shadow: 0 6px 0 var(--pf-line); }
+.forge-hero h1 { font-size: clamp(44px, 7vw, 64px); }
+.forge-hero p { max-width: 36em; margin: 0; color: var(--pf-ink-soft); font-size: 17px; line-height: 1.5; }
+/* The "After hours" stamp belongs to the hero: brass ink, tilted, like a rubber stamp. */
+.forge-hero-stamp { position: absolute; top: 18px; right: 22px; padding: 4px 16px; color: var(--pf-brass-text); border: 3px solid var(--pf-brass); border-radius: 6px; font: 400 20px/1 var(--pf-display); letter-spacing: .06em; text-transform: uppercase; transform: rotate(-6deg); }
+.forge-home-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 22px; align-items: start; }
+.forge-home-main, .forge-home-side { display: grid; gap: 22px; min-width: 0; }
+.forge-panel { position: relative; display: grid; gap: 10px; min-width: 0; padding: 22px 20px; color: var(--pf-ink); }
+.forge-panel > p { margin: 0; color: var(--pf-ink-soft); font-size: 16px; line-height: 1.5; }
+.forge-panel h2 { font-size: clamp(26px, 3.2vw, 32px); }
+.forge-start { border: 1.5px solid var(--pf-action); }
+.forge-tape { position: absolute; top: -11px; left: 50%; translate: -50% 0; rotate: -1.5deg; }
+.forge-step-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0; padding: 0; list-style: none; }
+.forge-step-chips li { display: inline-flex; align-items: center; gap: 8px; padding: 4px 14px 4px 4px; background: var(--pf-surface); border: 1px solid var(--pf-line-strong); border-radius: 999px; font-weight: 700; }
+.forge-step-chips b { display: grid; place-items: center; width: 30px; height: 30px; color: var(--pf-on-blue); background: var(--pf-blue); border-radius: 50%; font: 800 14px/1 var(--pf-mono); }
+.forge-start-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.forge-start-actions .button { flex: 1 1 200px; min-height: 52px; font: 400 21px/1.1 var(--pf-display); letter-spacing: .02em; text-transform: uppercase; }
+.forge-show-me-how { justify-self: start; font-size: 15px; }
+.forge-draft-row { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 10px; background: var(--pf-surface); border: 1.5px dashed var(--pf-line-strong); border-radius: var(--pf-radius-small); }
+.forge-draft-face .pf-face { width: 52px; }
+/* At thumbnail size the "Forged · Unofficial" mark would cover the art; the full card shows it. */
+:is(.forge-draft-face, .forge-recipe-face) .pf-face-forged { display: none; }
+.forge-draft-row p { display: grid; gap: 2px; min-width: 0; margin: 0; overflow-wrap: anywhere; }
+.forge-draft-row p b { font-size: 17px; }
+.forge-draft-row p span { color: var(--pf-muted); font-size: 14px; }
+.forge-recipes { display: grid; gap: 10px; margin: 4px 0 0; padding: 0; list-style: none; }
+.forge-recipe { display: grid; grid-template-columns: 62px minmax(0, 1fr) auto; align-items: center; gap: 14px; width: 100%; min-height: 84px; padding: 8px 10px; color: var(--pf-ink); background: var(--pf-surface); border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); text-align: left; cursor: pointer; font: inherit; }
+.forge-recipe:hover { border-color: var(--pf-action); box-shadow: 3px 3px 0 var(--pf-shadow-ink-color); }
+.forge-recipe-face .pf-face { width: 62px; }
+.forge-recipe-copy { display: grid; gap: 3px; min-width: 0; }
+.forge-recipe-copy b { font: 400 19px/1.1 var(--pf-display); text-transform: uppercase; }
+.forge-recipe-copy span { color: var(--pf-ink-soft); font-size: 14.5px; line-height: 1.35; }
+.forge-recipe-price { display: grid; justify-items: center; gap: 1px; min-width: 58px; padding: 6px 8px; color: var(--pf-on-blue); background: var(--pf-blue); border-radius: var(--pf-radius-small); }
+.forge-recipe-price small { font: 800 10px/1.2 var(--pf-mono); letter-spacing: .08em; text-transform: uppercase; }
+.forge-recipe-price b { font: 400 26px/1 var(--pf-display); }
+.forge-more-link { justify-self: start; gap: 6px; font-size: 15px; }
+/* The Forge Five as a row of slots: brass when filled, an ember dash when open, ink dashes while a level keeps it shut. */
+.forge-five-strip { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin: 4px 0; padding: 0; list-style: none; }
+.forge-five-strip li { display: grid; place-items: center; align-content: center; gap: 6px; min-height: 96px; padding: 6px 4px; color: var(--pf-muted); border: 1.5px dashed var(--pf-line-strong); border-radius: var(--pf-radius-small); font: 800 11px/1.25 var(--pf-mono); letter-spacing: .06em; text-align: center; text-transform: uppercase; }
+.forge-five-strip li.is-open { color: var(--pf-action-text); border-color: var(--pf-action); }
+/* The slot words stay 11 px (not the browser's "smaller"), wrapping in two lines on a 360 px phone. */
+.forge-five-strip li > small { font-size: 11px; letter-spacing: .02em; }
+.forge-five-strip li.is-filled { padding: 0; border: 1.5px solid var(--pf-brass); background: var(--pf-brass-soft); }
+.forge-five-strip li.is-filled button { display: grid; place-items: center; align-content: center; gap: 4px; width: 100%; height: 100%; min-height: 94px; padding: 6px 4px; color: var(--pf-ink); background: none; border: 0; font: inherit; cursor: pointer; }
+.forge-five-strip li.is-filled span { color: var(--pf-brass-text); font-size: 20px; }
+.forge-five-strip li.is-filled small { font-size: 11px; letter-spacing: 0; text-transform: none; overflow-wrap: anywhere; }
+.forge-lock { position: relative; width: 14px; height: 12px; margin-top: 6px; border: 2px solid currentColor; border-radius: 2px; }
+.forge-lock::before { content: ""; position: absolute; left: 1px; top: -8px; width: 8px; height: 8px; border: 2px solid currentColor; border-bottom: 0; border-radius: 6px 6px 0 0; }
+.forge-gold-panel { padding: 18px 20px; background: var(--pf-surface-raised); border: 1px solid var(--pf-brass); box-shadow: var(--pf-shadow-paper); }
+.forge-gold-panel .eyebrow { color: var(--pf-brass-text); }
+.forge-gold-head { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 14px; }
+.forge-gold-head .workshop-stamp { min-width: 58px; min-height: 58px; font-size: 28px; transform: rotate(-4deg); }
+.forge-gold-head h2 { font-size: 26px; }
+.forge-gold-head p { margin: 4px 0 0; color: var(--pf-ink-soft); font-size: 14.5px; line-height: 1.45; }
+.forge-doors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.forge-door { display: grid; gap: 4px; min-height: 72px; padding: 10px 12px; color: var(--pf-ink); background: var(--pf-surface); border: 1.5px solid var(--pf-brass); border-radius: var(--pf-radius-small); text-align: left; font: inherit; cursor: pointer; }
+.forge-door b { font: 400 18px/1.1 var(--pf-display); text-transform: uppercase; }
+.forge-door span { color: var(--pf-ink-soft); font-size: 13px; line-height: 1.35; }
+.forge-door:hover { background: var(--pf-brass-soft); }
+
+/* ---------- Screens off the home: My cards, recipes, a saved card, Gold Stars ---------- */
+.forge-screen { display: grid; gap: 12px; }
+.forge-screen > h1, .forge-screen-head h1 { font-size: clamp(34px, 5vw, 46px); }
+.forge-screen-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.forge-screen-head { display: grid; gap: 6px; margin-bottom: 6px; }
+.forge-screen-head .eyebrow { color: var(--pf-brass-text); }
+.forge-gold-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; color: var(--pf-ink); background: var(--pf-brass-soft); border: 2px solid var(--pf-brass); border-radius: 999px; font-weight: 800; }
+.forge-crumbs { display: flex; gap: 14px; margin: 0; padding: 0; list-style: none; color: var(--pf-muted); font: 800 12px/1.3 var(--pf-mono); letter-spacing: .1em; text-transform: uppercase; }
+.forge-crumbs li + li::before { content: "› "; }
+.forge-crumbs [aria-current] { color: var(--pf-action-text); }
+.forge-gold { gap: 16px; }
+.forge-gold-compare { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 10px; }
+.forge-gold-compare > div { display: grid; gap: 6px; padding: 14px; background: var(--pf-surface-raised); border: 1.5px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); }
+.forge-gold-compare > div[data-improved] { border-color: var(--pf-brass); background: var(--pf-brass-soft); }
+.forge-gold-compare b { font: 400 26px/1.1 var(--pf-display); }
+.forge-gold-label { color: var(--pf-muted); font: 800 11px/1.2 var(--pf-mono); letter-spacing: .1em; text-transform: uppercase; }
+[data-improved] .forge-gold-label { color: var(--pf-brass-text); }
+.forge-gold-arrow { color: var(--pf-brass-text); font: 400 28px/1 var(--pf-display); }
+/* The printed and improved faces of the card (app/forge/forge-gold-stars.tsx RefineFaces): side by side on every width. */
+.forge-gold-faces { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 10px; max-width: 400px; }
+.forge-gold-faces .pf-face { width: 100%; }
+.forge-gold-faces .forge-gold-arrow { rotate: none; }
+.forge-gold-actions { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; }
+.forge-gold-spend { gap: 10px; min-height: 52px; color: var(--pf-ink); background: var(--pf-brass-soft); border: 2px solid var(--pf-brass); box-shadow: 4px 5px 0 var(--pf-brass); font: 400 19px/1.1 var(--pf-display); text-transform: uppercase; }
+.forge-gold-spend small { font: 800 11px/1.2 var(--pf-mono); }
+.forge-gold-picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.forge-gold-picks button { display: grid; gap: 3px; width: 100%; min-height: 60px; padding: 8px 12px; color: var(--pf-ink); background: var(--pf-surface); border: 1px solid var(--pf-line-strong); border-left: 4px solid var(--pf-brass); border-radius: var(--pf-radius-small); text-align: left; font: inherit; cursor: pointer; }
+.forge-gold-picks b { font-size: 16px; }
+.forge-gold-picks small { color: var(--pf-muted); font-size: 13px; }
+.forge-gold-picks button:hover { background: var(--pf-brass-soft); }
+
+/* A saved card's screen: the card big with its stamp, then where it plays and what to do next. */
+.forge-card-screen { display: grid; gap: 12px; }
+.forge-card-layout { display: grid; grid-template-columns: minmax(240px, 340px) minmax(0, 1fr); gap: 32px; align-items: start; }
+.forge-card-show { display: grid; justify-items: center; gap: 12px; }
+.forge-card-frame { position: relative; width: 100%; max-width: 320px; }
+.forge-card-frame .pf-face { width: 100%; }
+.forge-market-stamp { position: absolute; z-index: 3; top: 44%; left: 50%; translate: -50% -50%; rotate: -9deg; padding: 6px 14px; color: var(--pf-action-text); background: color-mix(in srgb, var(--pf-surface) 84%, transparent); border: 4px solid var(--pf-action); border-radius: 5px; box-shadow: 4px 5px 0 var(--pf-shadow-ink-color); font: 400 30px/1 var(--pf-display); letter-spacing: .04em; text-align: center; text-transform: uppercase; white-space: nowrap; pointer-events: none; }
+@keyframes forge-stamp-land { 0% { scale: 1.9; opacity: 0; } 55% { scale: .94; opacity: 1; } 100% { scale: 1; opacity: 1; } }
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="reduced"]) .forge-card-frame[data-fresh] .forge-market-stamp { animation: forge-stamp-land .42s cubic-bezier(.2, 1.3, .4, 1) both; }
+}
+.forge-card-copy { display: grid; gap: 14px; min-width: 0; }
+.forge-card-copy h1 { font-size: clamp(32px, 4.6vw, 48px); overflow-wrap: anywhere; }
+.forge-next-match { margin: 0; padding: 12px 14px; color: var(--pf-ink); background: var(--pf-surface-raised); border-left: 4px solid var(--pf-brass); font-size: 16px; line-height: 1.5; }
+.forge-card-actions, .forge-card-more { display: grid; gap: 10px; }
+.forge-card-actions .button.primary { min-height: 56px; font: 400 22px/1.1 var(--pf-display); text-transform: uppercase; }
+.forge-card-actions .button.ghost { min-height: 50px; font-size: 15px; }
+.forge-card-more { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.forge-fighter-pick { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px; color: var(--pf-ink-soft); font-size: 13px; font-weight: 800; }
+.forge-share { padding: 0 12px; border: 1px solid var(--pf-line); border-radius: var(--pf-radius-small); }
+.forge-share > summary { display: flex; align-items: center; min-height: 44px; font-weight: 800; cursor: pointer; }
+.forge-share[open] { padding-bottom: 12px; }
+.forge-share-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+
+/* ---------- The builder ---------- */
+.forge-builder { display: grid; gap: 14px; }
+.forge-builder-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--pf-line-strong); }
+.forge-close { display: grid; place-items: center; width: 48px; height: 48px; padding: 0; color: var(--pf-ink); background: var(--pf-surface); border: 1.5px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); font: 400 30px/1 var(--pf-sans); cursor: pointer; }
+.forge-builder-title { display: grid; gap: 2px; min-width: 0; }
+.forge-builder-title .eyebrow::before { content: none; }
+.forge-builder-title h1 { font-size: clamp(26px, 4vw, 34px); overflow-wrap: anywhere; }
+.forge-builder-title h1:focus { outline: none; }
+.forge-mode { gap: 8px; padding: 0 14px; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; background: var(--pf-surface); }
+.forge-mode[aria-pressed="true"] { color: var(--pf-on-blue); background: var(--pf-blue); border-color: var(--pf-blue); }
+/* Two small drawn icons owned by the switch: a page with lines, and a list of steps. */
+.forge-icon-page, .forge-icon-steps { position: relative; flex: none; width: 14px; height: 18px; border: 2px solid currentColor; border-radius: 2px; }
+.forge-icon-page::before { content: ""; position: absolute; inset: 3px 2px auto; height: 6px; border-block: 2px solid currentColor; }
+.forge-icon-steps { width: 18px; height: 16px; border: 0; background: linear-gradient(currentColor 0 0) 6px 1px / 12px 2px no-repeat, linear-gradient(currentColor 0 0) 6px 7px / 12px 2px no-repeat, linear-gradient(currentColor 0 0) 6px 13px / 12px 2px no-repeat, linear-gradient(currentColor 0 0) 0 0 / 3px 3px no-repeat, linear-gradient(currentColor 0 0) 0 6px / 3px 3px no-repeat, linear-gradient(currentColor 0 0) 0 12px / 3px 3px no-repeat; }
+.forge-builder-grid { display: grid; grid-template-columns: minmax(200px, 240px) minmax(0, 1fr) minmax(260px, 310px); gap: 32px; align-items: start; }
+.forge-builder[data-mode="page"] .forge-builder-grid { grid-template-columns: minmax(0, 1fr) minmax(260px, 310px); }
+.forge-builder-main { display: grid; gap: 18px; min-width: 0; }
+.forge-step { display: grid; gap: 12px; min-width: 0; }
+.forge-step h2 { font-size: clamp(28px, 3.6vw, 36px); }
+.forge-step h2:focus { outline: none; }
+.forge-step-lead { margin: -4px 0 0; color: var(--pf-ink-soft); font-size: 17px; line-height: 1.5; }
+.forge-builder[data-mode="page"] .forge-step { padding: 18px 0 22px; border-bottom: 1px solid var(--pf-line); }
+.forge-page-step { display: flex; align-items: center; gap: 12px; }
+.forge-page-step b { display: grid; place-items: center; width: 38px; height: 38px; color: var(--pf-on-blue); background: var(--pf-blue); border-radius: 50%; font: 800 18px/1 var(--pf-mono); }
+.forge-step-question { margin: 0; color: var(--pf-ink-soft); font-size: 16px; font-weight: 700; }
+.forge-step-body { display: grid; gap: 12px; min-width: 0; }
+.forge-keys { margin: 0; color: var(--pf-muted); font-size: 13px; text-align: right; }
+
+/* The desktop step list: a check once passed, the step in ember while it is the one open. */
+.forge-step-list { position: sticky; top: 96px; display: grid; gap: 14px; }
+.forge-step-list ol { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.forge-step-list button { display: grid; grid-template-columns: 34px minmax(0, 1fr); align-items: center; gap: 12px; width: 100%; min-height: 58px; padding: 8px 12px; color: var(--pf-ink); background: transparent; border: 1.5px solid transparent; border-radius: var(--pf-radius-small); text-align: left; font: inherit; cursor: pointer; }
+.forge-step-list button:disabled { cursor: default; color: var(--pf-muted); }
+.forge-step-list button[data-state="now"] { background: var(--pf-surface-raised); border-color: var(--pf-action); box-shadow: 4px 4px 0 var(--pf-action-deep); }
+.forge-step-list i { display: grid; place-items: center; width: 34px; height: 34px; border: 2px solid var(--pf-line-strong); border-radius: 50%; font: 800 14px/1 var(--pf-mono); font-style: normal; }
+.forge-step-list [data-state="now"] i { color: var(--pf-on-action); background: var(--pf-action); border-color: var(--pf-action); }
+.forge-step-list [data-state="done"] i { color: var(--pf-on-blue); background: var(--pf-blue); border-color: var(--pf-blue); }
+.forge-step-list [data-state="done"] i::before { content: ""; width: 10px; height: 6px; border: solid currentColor; border-width: 0 0 2.5px 2.5px; rotate: -45deg; translate: 0 -2px; }
+.forge-step-list b { display: block; font: 400 17px/1.1 var(--pf-display); text-transform: uppercase; }
+.forge-step-list small { display: block; color: var(--pf-muted); font-size: 13px; line-height: 1.3; overflow-wrap: anywhere; }
+.forge-step-list .forge-note { padding-top: 12px; border-top: 1px dashed var(--pf-line-strong); font-size: 13px; }
+
+/* The live card on the right, sticky, with the price meter under it. */
+.forge-side { position: sticky; top: 96px; display: grid; justify-items: center; gap: 12px; }
+.forge-side .eyebrow { justify-self: start; color: var(--pf-brass-text); }
+.forge-side > small { color: var(--pf-muted); font-size: 13px; text-align: center; }
+.forge-live-card { display: block; width: 100%; padding: 0; background: none; border: 0; border-radius: 10px; cursor: zoom-in; }
+.forge-live-card .pf-face { width: 100%; }
+
+/* The price meter: the coin, the words and a pip for each Focus up to the Forge's top price. Brass, never green. */
+.forge-meter { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 4px 12px; width: 100%; padding: 10px 12px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); }
+.forge-coin { display: inline-grid; place-items: center; flex: none; width: 38px; height: 38px; color: var(--pf-brass-on-ink); background: var(--pf-ink-panel); border: 2.5px solid var(--pf-brass); border-radius: 50%; font: 400 20px/1 var(--pf-display); }
+.forge-meter > .forge-coin { grid-row: span 2; }
+.forge-meter-words { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.forge-meter-words b { font-size: 16px; }
+.forge-fair { padding: 2px 7px; color: var(--pf-brass-text); border: 1.5px solid var(--pf-brass); border-radius: 3px; font: 800 10.5px/1.3 var(--pf-mono); letter-spacing: .08em; text-transform: uppercase; }
+.forge-meter-pips { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 3px; }
+.forge-meter-pips i { height: 7px; background: var(--pf-line); border-radius: 2px; }
+.forge-meter-pips i[data-on] { background: var(--pf-brass); }
+
+/* Back and Next: under the question on wide screens; fixed to the bottom on a phone (see the narrow layout). */
+.forge-dock { display: grid; gap: 8px; padding: 12px; background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); }
+.forge-dock-buttons { display: grid; grid-template-columns: minmax(84px, auto) minmax(0, 1fr); gap: 10px; }
+.forge-dock-buttons .button { min-height: 54px; font: 400 20px/1 var(--pf-display); letter-spacing: .03em; text-transform: uppercase; }
+.forge-dock-buttons .button:disabled { opacity: .45; cursor: not-allowed; }
+.forge-dock-main { gap: 10px; }
+.forge-dock-main small { font: 800 11px/1 var(--pf-mono); letter-spacing: .1em; opacity: .85; }
+.forge-dock-main[aria-disabled="true"] { opacity: .6; box-shadow: none; cursor: not-allowed; }
+.forge-dock-why { margin: 0; color: var(--pf-action-text); font-size: 13px; font-weight: 700; }
+
+/* The big card sheet: tap a part of the card, or a button under it. */
+.forge-sheet-card { width: min(100%, 320px); margin: 10px auto; cursor: pointer; }
+.forge-sheet-card .pf-face { width: 100%; }
+.forge-sheet-parts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+
+/* ---------- Step 1: type and zone ---------- */
+.forge-kinds { display: grid; gap: 10px; }
+.forge-kinds button { position: relative; display: grid; grid-template-columns: 60px minmax(0, 1fr); align-items: center; gap: 14px; min-height: 84px; padding: 10px 14px 10px 10px; color: var(--pf-ink); background: var(--pf-surface); border: 1.5px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); text-align: left; font: inherit; cursor: pointer; }
+.forge-kinds button[aria-checked="true"], .forge-dests button[aria-checked="true"] { border: 2.5px solid var(--pf-action); box-shadow: 4px 4px 0 var(--pf-action-deep); }
+.forge-kinds button[aria-checked="true"]::after, .forge-dests button[aria-checked="true"]::after { content: ""; position: absolute; top: 10px; right: 12px; width: 28px; height: 28px; background: var(--pf-action); border-radius: 50%; }
+.forge-kinds button[aria-checked="true"]::before, .forge-dests button[aria-checked="true"]::before { content: ""; position: absolute; z-index: 1; top: 19px; right: 20px; width: 11px; height: 6px; border: solid var(--pf-on-action); border-width: 0 0 2.5px 2.5px; rotate: -45deg; }
+.forge-kind-badge { display: grid; place-items: center; width: 60px; height: 60px; color: var(--pf-cutout-paper); border-radius: 4px; font: 400 18px/1 var(--pf-display); }
+.forge-kind-badge[data-kind="Attack"] { background: var(--pf-accent-attack); }
+.forge-kind-badge[data-kind="Defense"] { background: var(--pf-accent-block); }
+.forge-kind-badge[data-kind="Kata"] { background: var(--pf-violet); }
+/* Dark mode lightens the three accents, so the badge's letters turn to the dark canvas to keep their contrast. */
+:root[data-theme="dark"] .forge-kind-badge { color: var(--pf-canvas); }
+.forge-kind-copy { display: grid; gap: 3px; padding-right: 32px; }
+.forge-kind-copy b { font: 400 22px/1.05 var(--pf-display); text-transform: uppercase; }
+.forge-kind-copy span { color: var(--pf-ink-soft); font-size: 15px; line-height: 1.35; }
+.forge-zone-row { display: grid; grid-template-columns: 54px minmax(0, 1fr); align-items: start; gap: 16px; }
+.forge-zone-figure { width: 54px; height: auto; }
+.forge-zone-figure :is(circle, rect) { fill: var(--pf-line-strong); }
+.forge-zone-figure [data-on] { fill: var(--pf-action); }
+.forge-zone-pick { display: grid; gap: 10px; }
+.forge-segment { display: flex; gap: 0; border: 1.5px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); overflow: hidden; }
+.forge-segment button { flex: 1; min-height: 44px; color: var(--pf-ink); background: var(--pf-surface); border: 0; border-right: 1px solid var(--pf-line); font: 700 14px/1 var(--pf-sans); cursor: pointer; }
+.forge-segment button:last-child { border-right: 0; }
+.forge-segment button[aria-checked="true"] { color: var(--pf-on-action); background: var(--pf-action); }
+.forge-page .forge-segment button:focus-visible { outline-offset: -4px; outline-color: var(--pf-blue); }
+.forge-zones button { display: grid; justify-items: center; gap: 3px; min-height: 62px; padding: 6px 2px; }
+.forge-zones b { font: 400 22px/1 var(--pf-display); text-transform: uppercase; }
+.forge-zones small { font: 800 10px/1.1 var(--pf-mono); letter-spacing: .06em; text-transform: uppercase; opacity: .85; }
+
+/* ---------- Step 2: power and price ---------- */
+.forge-power { display: grid; gap: 8px; padding: 14px 16px; background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong); border-radius: 4px 28px 4px 4px; box-shadow: var(--pf-shadow-paper); }
+.forge-power .forge-group-title { margin: 0; color: var(--pf-ink); }
+.forge-power > small { color: var(--pf-muted); font-size: 14px; }
+.forge-power-stepper { display: grid; grid-template-columns: 1fr 1.3fr 1fr; overflow: hidden; border-radius: 3px; }
+.forge-power-stepper button { min-height: 66px; color: var(--pf-cutout-paper); background: var(--pf-ink-panel); border: 0; font: 400 40px/1 var(--pf-display); cursor: pointer; }
+.forge-power-stepper button:disabled { opacity: .45; cursor: not-allowed; }
+.forge-page .forge-power-stepper button:focus-visible { outline-offset: -5px; outline-color: var(--pf-brass); }
+.forge-power-stepper output { display: grid; place-items: center; color: var(--pf-on-action); background: var(--pf-action); font: 400 46px/1 var(--pf-display); }
+/* The price slip: a receipt with a brass rule on top and the total under an ink rule. */
+.forge-slip { margin: 0; padding: 14px 16px 12px; color: var(--pf-ink); background: var(--pf-surface); border: 1px solid var(--pf-line); border-top: 4px solid var(--pf-brass); box-shadow: 3px 4px 0 var(--pf-shadow-ink-color); font: 500 15px/1.45 var(--pf-sans); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%); }
+.forge-slip-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 8px; color: var(--pf-ink-soft); font: 800 12px/1.3 var(--pf-mono); letter-spacing: .1em; text-transform: uppercase; }
+.forge-slip-lines { display: grid; gap: 3px; margin: 0; padding: 0; list-style: none; }
+.forge-slip-lines li, .forge-slip-total { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 0; }
+.forge-slip-lines b { font-family: var(--pf-mono); }
+.forge-slip-total { margin-top: 6px; padding-top: 6px; border-top: 2px solid var(--pf-ink); font-weight: 800; }
+.forge-slip-total b { font: 400 22px/1 var(--pf-display); }
+.forge-slip-note { margin: 10px 0 0; color: var(--pf-ink-soft); font-size: 14px; line-height: 1.55; }
+.forge-slip-note a { margin: -14px 0; padding: 14px 0; color: var(--pf-blue); font-weight: 700; }
+
+/* ---------- Step 3: effects ---------- */
+.forge-count { justify-self: start; margin: 0; padding: 4px 12px; background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong); border-radius: 999px; font-size: 14px; font-weight: 800; }
+.forge-effects { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.forge-effects li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: stretch; gap: 8px; }
+.forge-effect { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 12px; min-height: 64px; padding: 10px 14px; color: var(--pf-ink); background: var(--pf-surface); border: 1.5px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); text-align: left; font: inherit; cursor: pointer; }
+.forge-effects li.is-on .forge-effect { grid-column: 1; }
+.forge-effect[aria-pressed="true"] { border: 2.5px solid var(--pf-action); box-shadow: 4px 4px 0 var(--pf-action-deep); }
+.forge-effect[aria-disabled="true"] { opacity: .65; cursor: not-allowed; }
+.forge-effect-name { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.forge-effect-name b { font-size: 17px; }
+.forge-on { padding: 1px 7px; border: 1.5px solid currentColor; border-radius: 3px; font: 800 10.5px/1.4 var(--pf-mono); letter-spacing: .08em; text-transform: uppercase; }
+.forge-on[data-side="them"] { color: var(--pf-action-text); }
+.forge-on[data-side="you"] { color: var(--pf-blue); }
+.forge-effect-help { grid-column: 1; color: var(--pf-ink-soft); font-size: 14.5px; line-height: 1.4; }
+.forge-effect-price { grid-column: 2; grid-row: 1 / span 2; padding: 4px 10px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 1.5px solid var(--pf-line-strong); border-radius: 999px; font: 800 13px/1.2 var(--pf-mono); white-space: nowrap; }
+.forge-effect[aria-pressed="true"] .forge-effect-price { color: var(--pf-on-action); background: var(--pf-action); border-color: var(--pf-action); }
+.forge-amount { display: grid; grid-template-rows: 1fr auto 1fr; align-items: center; justify-items: center; gap: 2px; padding: 2px; background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); }
+.forge-amount button { width: 44px; height: 44px; color: var(--pf-ink); background: var(--pf-surface); border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); font: 800 20px/1 var(--pf-sans); cursor: pointer; }
+.forge-amount button:disabled { opacity: .4; cursor: not-allowed; }
+.forge-amount b { font: 400 20px/1 var(--pf-display); }
+.forge-limit-note { grid-column: 1 / -1; margin: 0; padding: 6px 10px; color: var(--pf-action-text); background: var(--pf-surface); border-left: 4px solid var(--pf-action); font-size: 14px; font-weight: 700; }
+.forge-more-effects > summary { display: flex; align-items: center; min-height: 44px; color: var(--pf-blue); font-size: 17px; font-weight: 800; cursor: pointer; }
+
+/* ---------- Step 4: name and picture ---------- */
+.forge-name { display: grid; gap: 4px; }
+.forge-name .forge-group-title { margin: 0; }
+.forge-name-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; }
+.forge-page .forge-name-row input { width: 100%; min-width: 0; box-sizing: border-box; min-height: 52px; font-size: 18px; }
+.forge-name-row .button { gap: 8px; min-height: 52px; font: 400 17px/1 var(--pf-display); text-transform: uppercase; }
+.forge-name > small { justify-self: end; color: var(--pf-muted); font-size: 13px; }
+/* A die, drawn: owned by the New idea button. */
+.forge-dice { flex: none; width: 16px; height: 16px; border: 2px solid currentColor; border-radius: 3px; background: radial-gradient(circle, currentColor 1.6px, transparent 2px) 1px 1px / 6px 6px; }
+.forge-cast { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.forge-cast li { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 8px 10px; background: var(--pf-surface); border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); }
+.forge-cast img { width: 64px; height: 48px; object-fit: contain; }
+.forge-cast li > span { display: grid; gap: 2px; min-width: 0; }
+.forge-cast b { font-size: 17px; }
+.forge-cast small { color: var(--pf-muted); font-size: 14px; }
+.forge-cast .button { font-size: 13px; letter-spacing: .06em; text-transform: uppercase; }
+.forge-art-more { padding: 0 12px; border: 1px solid var(--pf-line); border-radius: var(--pf-radius-small); }
+.forge-art-more > summary { display: flex; align-items: center; min-height: 48px; font-weight: 800; cursor: pointer; }
+.forge-art-more[open] { padding-bottom: 12px; }
+
+/* ---------- Step 5: finish ---------- */
+.forge-checklist { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.forge-checklist li { position: relative; min-height: 26px; padding: 2px 0 0 38px; font-size: 16px; line-height: 1.35; }
+.forge-checklist li::before { content: ""; position: absolute; top: 0; left: 0; width: 26px; height: 26px; background: var(--pf-blue); border-radius: 50%; }
+.forge-checklist li::after { content: ""; position: absolute; top: 8px; left: 8px; width: 10px; height: 5px; border: solid var(--pf-on-blue); border-width: 0 0 2.5px 2.5px; rotate: -45deg; }
+.forge-dests { display: grid; gap: 10px; }
+.forge-dests button { position: relative; display: grid; gap: 6px; justify-items: start; padding: 14px 16px; color: var(--pf-ink); background: var(--pf-surface); border: 1.5px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); text-align: left; font: inherit; cursor: pointer; }
+.forge-dest-title { padding-right: 36px; font: 400 21px/1.1 var(--pf-display); text-transform: uppercase; }
+.forge-tag { padding: 2px 8px; color: var(--pf-ink); background: var(--pf-brass-soft); border: 1px solid var(--pf-brass); border-radius: 3px; font: 800 10.5px/1.3 var(--pf-mono); letter-spacing: .08em; text-transform: uppercase; }
+.forge-dest-line { color: var(--pf-ink-soft); font-size: 15px; line-height: 1.45; }
+.forge-page .forge-swap { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 0; border: 0; }
+.forge-page .forge-swap legend { margin-bottom: 4px; padding: 0; font-family: var(--pf-mono); font-size: 12px; }
+.forge-page .forge-swap-option { display: grid; grid-template-columns: auto 44px minmax(0, 1fr); align-items: center; gap: 12px; min-height: 64px; padding: 8px 12px; color: var(--pf-ink); background: var(--pf-surface); border: 1.5px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); font-size: 15px; font-weight: 400; letter-spacing: 0; cursor: pointer; }
+.forge-page .forge-swap-option:has(input:checked) { border: 2.5px solid var(--pf-action); }
+.forge-swap-option input { width: 24px; height: 24px; accent-color: var(--pf-action); }
+.forge-swap-star { display: grid; place-items: center; width: 44px; height: 44px; color: var(--pf-brass-on-ink); background: var(--pf-ink-panel); border-radius: 4px; font-size: 18px; }
+.forge-swap-option > span:last-child { display: grid; gap: 2px; }
+.forge-swap-option b { font: 400 18px/1.1 var(--pf-display); text-transform: uppercase; }
+.forge-swap-option small { color: var(--pf-ink-soft); font-size: 14px; }
+.forge-in-market { margin: 0; padding: 12px 14px; background: var(--pf-brass-soft); border: 1.5px solid var(--pf-brass); border-radius: var(--pf-radius-small); font-weight: 800; }
+.forge-changes ul { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.forge-changes li { padding: 4px 10px; background: var(--pf-surface); border-left: 3px solid var(--pf-brass); font-size: 14.5px; }
+.forge-copy { justify-self: start; }
+
+/* ---------- My cards: the Forge Five slots, the filter and sort bar, the grid, and the binder tools ---------- */
+.forge-binder { display: grid; gap: 14px; }
+.forge-binder h1 { font-size: clamp(34px, 5vw, 46px); }
+.forge-binder h1 small { color: var(--pf-muted); font-family: var(--pf-sans); font-size: 15px; text-transform: none; }
+.forge-binder h1:focus { outline: none; }
+.forge-binder h1:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+.forge-binder-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 18px; margin: 0; padding: 0; list-style: none; }
+.forge-binder-grid li { position: relative; display: grid; gap: 6px; }
+/* A removed design's Undo, waiting in its place in the grid (not a toast over the binder). */
+.forge-binder-grid li.forge-undo { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 10px; padding: 14px 12px; border-style: dashed; border-left-style: solid; color: var(--pf-ink); }
+.forge-binder-card { padding: 0; background: none; border: 0; cursor: pointer; border-radius: 10px; }
+.forge-binder-card .pf-face { width: 100%; }
+.forge-binder-tools { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.forge-star { min-height: 44px; padding: 0 8px; color: var(--pf-ink); background: var(--pf-surface); border: 1.5px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); font: 800 13px/1 var(--pf-sans); cursor: pointer; }
+.forge-star span { color: var(--pf-brass-text); font-size: 16px; }
+.forge-star.is-on { color: var(--pf-ink); background: var(--pf-brass-soft); border-color: var(--pf-brass); }
+.forge-binder-remove { padding: 0 8px; }
+.forge-binder-play, .forge-binder-more { justify-self: start; }
+.forge-binder-empty { display: grid; gap: 12px; }
+.forge-binder-bar { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 10px; }
+.forge-binder-sort { display: grid; gap: 4px; font-size: 12px; font-weight: 800; color: var(--pf-ink-soft); }
+.forge-undo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 0; padding: 6px 6px 6px 12px; background: var(--pf-surface); border: 1px solid var(--pf-line-strong); border-left: 4px solid var(--pf-blue); border-radius: var(--pf-radius-small); }
+.forge-binder-tools-panel { padding: 0 12px; border: 1px solid var(--pf-line); border-radius: var(--pf-radius-small); }
+.forge-binder-tools-panel > summary { display: flex; align-items: center; min-height: 44px; font-weight: 800; cursor: pointer; }
+.forge-binder-tools-panel[open] { padding-bottom: 12px; }
+.forge-binder-tools-panel > .forge-hint { margin-bottom: 8px; }
+.forge-binder-files { display: flex; flex-wrap: wrap; gap: 8px; }
+/* A binder card's notes: what a menu update changed, and why a design sits out. */
+.forge-binder-note { margin: 4px 0 0; padding: 4px 8px; font-size: 12px; line-height: 1.35; border-left: 3px solid var(--pf-line-strong); background: var(--pf-surface); color: var(--pf-ink); overflow-wrap: anywhere; }
+.forge-binder-note[data-tone="fix"] { border-left-color: var(--pf-action); }
+.forge-binder-note[data-tone="fix"] b { color: var(--pf-action-text); }
+/* The Forge Five on My cards: filled slots in order (← → reorder them), empty ones, and the ones a level still has to open. */
+.forge-five { display: grid; gap: 8px; padding: 12px; background: var(--pf-surface); border: 1.5px solid var(--pf-brass); border-radius: var(--pf-radius-small); box-shadow: 3px 4px 0 var(--pf-shadow-ink-color); }
+.forge-five h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font-size: 18px; }
+.forge-five h3 > span { color: var(--pf-brass-text); }
+.forge-five h3 small { color: var(--pf-brass-text); font: 800 12px/1.3 var(--pf-mono); letter-spacing: .04em; text-transform: none; }
+.forge-five-slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.forge-five-slot { display: grid; gap: 2px; align-content: start; min-height: 64px; padding: 8px 10px; background: var(--pf-surface-raised); border: 1.5px solid var(--pf-brass); border-radius: var(--pf-radius-small); }
+.forge-five-slot b { color: var(--pf-brass-text); font: 800 11px/1.3 var(--pf-mono); letter-spacing: .06em; text-transform: uppercase; }
+.forge-five-slot span { font-size: 13px; }
+.forge-five-slot.is-empty { border-style: dashed; color: var(--pf-muted); }
+.forge-five-slot.is-locked { color: var(--pf-muted); background: transparent; border: 1.5px dashed var(--pf-line-strong); }
+.forge-five-slot.is-locked b { color: var(--pf-muted); }
+.forge-five-name { overflow: hidden; font: 400 15px/1.25 var(--pf-display); white-space: nowrap; text-overflow: ellipsis; }
+.forge-five-tools { display: flex; gap: 4px; margin-top: 4px; }
+.forge-five-tools button { width: 44px; height: 44px; color: var(--pf-ink); background: var(--pf-surface); border: 1.5px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); font: 800 16px/1 var(--pf-sans); cursor: pointer; }
+.forge-five-tools button:disabled { opacity: .4; cursor: not-allowed; }
+.forge-swap-list { display: grid; gap: 8px; margin: 12px 0 0; padding: 0; list-style: none; }
+.forge-swap-list .button { width: 100%; justify-content: flex-start; gap: 10px; }
+.forge-swap-list .button span { color: var(--pf-brass-text); font: 800 11px/1 var(--pf-mono); text-transform: uppercase; }
+
+/* ---------- The art desk (the Look step's Art desk) ---------- */
+.forge-art { display: grid; gap: 16px; min-width: 0; }
+.forge-art-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.forge-history { display: flex; gap: 6px; }
+.forge-history .button:disabled { opacity: .45; cursor: not-allowed; }
+.forge-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 6px; }
+.forge-swatches button { display: grid; gap: 4px; justify-items: center; min-height: 44px; padding: 5px; color: var(--pf-ink); background: var(--pf-surface); border: 1.5px solid var(--pf-line); border-radius: var(--pf-radius-small); font: 700 11px/1.2 var(--pf-sans); cursor: pointer; }
+.forge-swatches button[aria-checked="true"] { border: 2.5px solid var(--pf-action); }
+.forge-swatches button small { font-size: 11px; }
+.forge-swatch { display: block; width: 100%; aspect-ratio: 4 / 3; background: var(--pf-surface-raised); border: 1px solid var(--pf-line); border-radius: 3px; }
+.forge-layer-tools { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 10px; padding: 10px 12px; background: var(--pf-surface); border: 1.5px solid var(--pf-action); border-radius: var(--pf-radius-small); }
+.forge-layer-name { flex-basis: 100%; font: 400 16px/1.2 var(--pf-display); }
+.forge-page .forge-layer-tools label { display: grid; gap: 4px; font-size: 12px; font-weight: 700; color: var(--pf-muted); }
+.forge-size input { width: 140px; min-height: 44px; accent-color: var(--pf-action); }
+.forge-layer-remove { color: var(--pf-danger); }
+.forge-prop-shelf > summary { display: flex; align-items: center; gap: 8px; min-height: 44px; margin: 0; cursor: pointer; list-style: none; }
+.forge-prop-shelf > summary::-webkit-details-marker { display: none; }
+.forge-prop-shelf > summary::before { content: "▸"; color: var(--pf-blue); }
+.forge-prop-shelf[open] > summary::before { rotate: 90deg; }
+.forge-props { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
+.forge-props button { display: grid; place-items: center; width: 100%; aspect-ratio: 4 / 3; min-height: 44px; padding: 2px; background: var(--pf-surface); border: 1.5px solid var(--pf-line); border-radius: var(--pf-radius-small); cursor: pointer; }
+.forge-props button:hover:not(:disabled) { border-color: var(--pf-action); }
+/* Each prop is named under its picture: the name was a hover tooltip only, which a phone never shows (mobile audit
+   collection-14). */
+.forge-props button { aspect-ratio: auto; gap: 2px; padding: 4px 2px; }
+.forge-props button img { width: 100%; height: 40px; object-fit: contain; }
+.forge-props button small { max-width: 100%; overflow: hidden; color: var(--pf-ink-soft); font: 600 12px/1.2 var(--pf-sans); text-overflow: ellipsis; white-space: nowrap; }
+.forge-props button:disabled { opacity: .45; cursor: not-allowed; }
+.forge-props img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+.forge-page .forge-check { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+.forge-check input { width: 28px; height: 28px; accent-color: var(--pf-action); }
+.forge-upload input { padding: 8px; }
+
+/* ---------- The pose picker and its sheet ---------- */
+.forge-pose-button { display: inline-flex; align-items: center; gap: 10px; min-height: 56px; padding: 4px 12px 4px 4px; text-align: left; }
+.forge-pose-button img { width: 64px; height: 48px; object-fit: contain; background: var(--pf-surface); border: 1px solid var(--pf-line); border-radius: 4px; }
+.forge-pose-button span { display: grid; gap: 1px; line-height: 1.2; }
+.forge-pose-button small { color: var(--pf-muted); font: 700 11px/1.2 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; }
+/* The pose sheet: search, family chips and the thumbnail grid (3 across at 360 px, 4 at 430 px). */
+.forge-pose-sheet { display: grid; gap: 10px; }
+.forge-pose-search { display: grid; gap: 4px; font-weight: 700; color: var(--pf-muted); font-size: 12px; }
+.forge-pose-search input { min-height: 44px; padding: 0 12px; color: var(--pf-ink); background: var(--pf-surface); border: 1.5px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); font: inherit; font-size: 16px; font-weight: 500; }
+.forge-pose-families { display: flex; flex-wrap: wrap; gap: 6px; }
+.forge-pose-families button[aria-checked="true"] { color: var(--pf-on-blue); background: var(--pf-blue); border-color: var(--pf-blue); }
+.forge-pose-count { margin: 0; color: var(--pf-muted); font: 700 12px/1.2 var(--pf-mono); }
+.forge-pose-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+.forge-pose-cell { display: grid; align-content: start; gap: 4px; min-height: 44px; padding: 4px; color: var(--pf-ink); background: var(--pf-surface); border: 1.5px solid var(--pf-line); border-radius: var(--pf-radius-small); cursor: pointer; font-size: 12px; line-height: 1.2; text-align: center; }
+.forge-pose-cell img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: contain; }
+.forge-pose-cell[aria-selected="true"] { border-color: var(--pf-brass); box-shadow: inset 0 0 0 2px var(--pf-brass); background: var(--pf-surface-raised); }
+.forge-pose-cell:hover { border-color: var(--pf-line-strong); }
+.forge-pose-cell:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+.forge-pose-none { display: grid; gap: 8px; justify-items: start; }
+/* The Forge's sheets open over the page: a plain scrim, without the shared modal's blur, which repaints the page under
+   it and costs a mid phone a few frames before the first thumbnails show. */
+.modal-backdrop--sheet { backdrop-filter: none; }
+/* The shared modal's red "!" stamp reads as a warning; a sheet has nothing to warn about. */
+.detail-modal--sheet > .modal-burst { display: none; }
+
+/* ---------- Live feedback ---------- */
+/* When the cost or rules change, the card settles like a dropped sheet and the coin ticks; the rules show in ember ink
+   for a moment (data-fresh), a colour change that stays when reduced motion removes the movement. */
+@keyframes forge-settle-a { 0% { translate: 0 -4px; } 100% { translate: 0 0; } }
+@keyframes forge-settle-b { 0% { translate: 0 -4px; } 100% { translate: 0 0; } }
+@keyframes forge-tick-a { 40% { scale: 1.18; } }
+@keyframes forge-tick-b { 40% { scale: 1.18; } }
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="reduced"]) [data-pulse="a"] .forge-live-card .pf-face { animation: forge-settle-a .16s ease-out; }
+  :root:not([data-motion="reduced"]) [data-pulse="b"] .forge-live-card .pf-face { animation: forge-settle-b .16s ease-out; }
+  :root:not([data-motion="reduced"]) [data-pulse="a"] :is(.pf-face-coin, .sf-price, .forge-coin) { animation: forge-tick-a .24s ease-out; }
+  :root:not([data-motion="reduced"]) [data-pulse="b"] :is(.pf-face-coin, .sf-price, .forge-coin) { animation: forge-tick-b .24s ease-out; }
+  :root:not([data-motion="reduced"]) .forge-prop-shelf > summary::before { transition: rotate .15s ease; }
+}
+.forge-live-card :is(.pf-face-rules, .sf-rules) p { transition: color .45s ease-out; }
+[data-fresh] .forge-live-card :is(.pf-face-rules, .sf-rules) p { color: var(--pf-action-text); transition: none; }
+
+/* ---------- Tablet landscape and small laptops: the step list becomes a row over the question ---------- */
+@media (min-width: 861px) and (max-width: 1180px) {
+  .forge-builder-grid { grid-template-columns: minmax(0, 1fr) minmax(240px, 280px); }
+  .forge-builder[data-mode="steps"] .forge-step-list { grid-column: 1 / -1; position: static; }
+  .forge-step-list ol { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .forge-step-list button { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+  .forge-step-list small, .forge-step-list .forge-note { display: none; }
+}
+
+/* ---------- Phones and narrow windows ---------- */
+@media (max-width: 860px), (max-width: 1000px) and (max-height: 500px) and (orientation: landscape) {
+  main.forge-page { margin-top: 14px; padding-block: 0 40px; }
+  .forge-home, .forge-home-main, .forge-home-side { gap: 16px; }
+  .forge-home-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .forge-hero { padding: 26px 18px 20px; border-left-width: 6px; }
+  .forge-hero h1 { font-size: 46px; }
+  .forge-hero-stamp { top: -12px; right: 10px; font-size: 18px; background: var(--pf-surface-raised); }
+  .forge-panel { padding: 22px 16px 18px; }
+  .forge-start-actions { display: grid; }
+  .forge-five-strip li { min-height: 78px; }
+  .forge-five-strip li.is-filled button { min-height: 76px; }
+  .forge-doors { grid-template-columns: minmax(0, 1fr); }
+  .forge-recipe { grid-template-columns: 52px minmax(0, 1fr) auto; gap: 10px; }
+  .forge-recipe-face .pf-face { width: 52px; }
+  .forge-card-layout { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .forge-card-frame { max-width: 260px; }
+  .forge-card-copy h1 { text-align: center; }
+  .forge-card-more { grid-template-columns: minmax(0, 1fr); }
+  .forge-gold-actions { position: sticky; bottom: calc(var(--pf-thumb-bar-space) + 8px); z-index: 4; padding: 8px; background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong); }
+  .forge-gold-compare { grid-template-columns: minmax(0, 1fr); }
+  .forge-gold-arrow { justify-self: center; rotate: 90deg; }
+  .forge-binder-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .forge-five-slots { grid-template-columns: minmax(0, 1fr); }
+  .forge-five-slot.is-filled { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+  .forge-five-slot.is-filled b { grid-column: 1 / -1; }
+  .forge-five-slot.is-filled .forge-five-tools { margin-top: 0; }
+  .forge-page fieldset { grid-template-columns: 1fr 1fr; padding: 10px; }
+
+  /* The builder: the bench above the question and the dock fixed to the bottom, where the site's bottom bar was. */
+  .forge-builder { gap: 10px; padding-bottom: 150px; }
+  .forge-builder-head { grid-template-columns: 48px minmax(0, 1fr) auto; gap: 10px; padding-bottom: 10px; }
+  .forge-builder-title h1 { font-size: 28px; }
+  .forge-mode { padding: 0 10px; font-size: 12px; }
+  .forge-builder-grid, .forge-builder[data-mode="page"] .forge-builder-grid { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .forge-progress ol { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
+  .forge-progress button { display: grid; gap: 6px; width: 100%; min-height: 44px; padding: 6px 0 0; color: var(--pf-muted); background: none; border: 0; font: 800 11px/1 var(--pf-label); letter-spacing: .1em; text-transform: uppercase; cursor: pointer; }
+  .forge-progress button:disabled { cursor: default; }
+  .forge-progress i { height: 6px; background: var(--pf-line-strong); border-radius: 3px; }
+  .forge-progress [data-state="done"] i { background: var(--pf-blue); }
+  .forge-progress [data-state="now"] { color: var(--pf-ink); }
+  .forge-progress [data-state="now"] i { background: var(--pf-action); }
+  .forge-bench { display: grid; grid-template-columns: minmax(130px, 42%) minmax(0, 1fr); align-items: start; gap: 14px; padding: 12px; background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); }
+  .forge-bench-copy { display: grid; gap: 6px; min-width: 0; }
+  .forge-bench-copy .eyebrow { font-size: 11px; }
+  .forge-bench-name { font: 400 20px/1.05 var(--pf-display); text-transform: uppercase; overflow-wrap: anywhere; }
+  .forge-bench-kind { color: var(--pf-ink-soft); font-size: 14px; }
+  .forge-bench-cost { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 800; }
+  .forge-bench-cost .forge-coin { width: 34px; height: 34px; font-size: 18px; }
+  .forge-bench-copy .text-link { justify-self: start; font-size: 14px; }
+  .forge-bench-copy small { color: var(--pf-muted); font-size: 13px; }
+  .forge-step h2 { font-size: 30px; }
+  .forge-step-lead { font-size: 16px; }
+  .forge-dock.is-fixed { position: fixed; z-index: 61; inset: auto 0 0; gap: 0; padding: 0 max(10px, env(safe-area-inset-right, 0px)) calc(8px + env(safe-area-inset-bottom, 0px)) max(10px, env(safe-area-inset-left, 0px)); border: 0; border-top: 2px solid var(--pf-line-strong); border-radius: 0; box-shadow: 0 -4px 12px var(--pf-line); }
+  .forge-dock.is-fixed .forge-dock-buttons { grid-template-columns: minmax(76px, auto) auto minmax(0, 1fr); align-items: center; gap: 8px; padding-top: 8px; }
+  .forge-dock.is-fixed .forge-dock-buttons .button { min-height: 48px; }
+  /* The price rides in the Back/Next row as one coin, so the dock is one ~64px row, not 115px (owner call LP-3,
+     mobile audit collection-2). Its words are in the label; the bench above says "Costs N to buy" in full. */
+  .forge-dock-price { display: grid; justify-items: center; gap: 2px; min-width: 44px; color: var(--pf-ink-soft); }
+  .forge-dock-price .forge-coin { width: 34px; height: 34px; font-size: 18px; }
+  .forge-dock-price small { font: 800 12px/1 var(--pf-label); letter-spacing: .06em; text-transform: uppercase; }
+  /* Steps 1-3 (type, power, effect): the bench card shrinks to a mini card, so the step's choices start on the first
+     screen; Look and Finish keep the big preview, where the picture is the choice. */
+  .forge-bench.is-mini { grid-template-columns: 76px minmax(0, 1fr); align-items: center; gap: 12px; padding: 8px 10px; }
+  .forge-bench.is-mini .forge-bench-copy { gap: 3px; }
+  .forge-bench.is-mini .forge-bench-copy .eyebrow, .forge-bench.is-mini .forge-bench-copy small, .forge-bench.is-mini .forge-bench-cost { display: none; }
+  .forge-bench.is-mini .forge-bench-name { font-size: 18px; }
+  .forge-bench.is-mini .forge-bench-copy .text-link { min-height: 44px; }
+  .forge-dock.is-fixed .forge-dock-why { padding-top: 6px; }
+  /* The how-to's paused and waiting chip floats just above the fixed dock (app/learn/tour/spotlight.css, .tour-chip.is-bottom). */
+  body:has(main.forge-page .forge-dock.is-fixed) { --pf-tour-chip-lift: 80px; }
+  /* The fixed Back/Next dock is the bottom of the visible page: scrolling a control into view (the tour lighting the
+     Power +, focus moving) stops above it, not behind it (mobile audit collection-1). */
+  html:has(main.forge-page .forge-dock.is-fixed) { scroll-padding-bottom: 80px; }
+  .forge-sheet-card { width: min(100%, 280px); }
+  .forge-sheet-parts { grid-template-columns: minmax(0, 1fr); }
+  /* The builder takes the bottom of the screen: the site's bottom bar steps aside (decision 235), the dock is in reach. */
+  .site-frame:has(.forge-builder) { padding-bottom: var(--pf-dock-space, 0px); }
+  /* With no bottom bar under it, an auto battle's pop-up stands on the builder's own dock (app/mat/live-bout-dock.tsx lifts it). */
+  body:has(.forge-builder) .live-dock { bottom: calc(8px + var(--live-dock-lift, 0px)); }
+  /* The shell's Thumb Tabs bar steps aside too, and its space with it, so nothing measured from the bar floats over
+     the dock. Notes keep the shell's one lane at the top (app/shell/shell.css), clear of the dock. */
+  :root:has(.forge-builder) { --pf-shell-bar: 0px; }
+  .site-frame:has(.forge-builder) .shell-bar, body:has(.forge-builder) .back-to-top { display: none; }
+  html:has(.forge-builder) { scroll-padding-bottom: 170px; }
+  /* The pose sheet and the other sheets rise from the bottom edge on phones. */
+  .modal-backdrop--sheet { place-items: end stretch; padding: 0; }
+  .detail-modal--sheet { width: 100%; max-height: min(86vh, 720px); padding: 18px 14px calc(14px + env(safe-area-inset-bottom, 0px)); border-radius: 14px 14px 0 0; }
+  .detail-modal--sheet > h2 { font-size: 28px; margin-bottom: 10px; }
+  .forge-pose-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+}
+@media (min-width: 420px) and (max-width: 860px) { .forge-pose-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+/* A phone sees its saved card, the headline and "Play a Quick Duel with it" on the first screen, without scrolling. */
+@media (max-width: 600px) {
+  .forge-card-screen { gap: 8px; }
+  .forge-card-layout { gap: 12px; }
+  .forge-card-show { gap: 8px; }
+  .forge-card-frame { max-width: 180px; }
+  .forge-market-stamp { padding: 4px 10px; border-width: 3px; font-size: 21px; }
+  .forge-card-copy { gap: 12px; }
+  .forge-card-copy h1 { font-size: 30px; }
+  .forge-next-match { padding: 10px 12px; font-size: 15px; line-height: 1.45; }
+}
+/* A tablet in portrait keeps the phone's layout, with the bench card at a size that leaves the question in view. */
+@media (min-width: 600px) and (max-width: 860px) { .forge-bench { grid-template-columns: 210px minmax(0, 1fr); } .forge-bench.is-mini { grid-template-columns: 96px minmax(0, 1fr); } }
+@media (max-width: 379px) {
+  .forge-hero h1 { font-size: 40px; }
+  .forge-bench { grid-template-columns: minmax(118px, 40%) minmax(0, 1fr); gap: 10px; }
+  .forge-kinds button { grid-template-columns: 50px minmax(0, 1fr); }
+  .forge-kind-badge { width: 50px; height: 50px; font-size: 16px; }
+  .forge-five-strip { gap: 5px; }
+  .forge-card-frame { max-width: 164px; }
+  .forge-card-copy h1 { font-size: 26px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .forge-hero-stamp, .forge-market-stamp, .forge-serial { transform: none; rotate: none; }
+}
+/* A phone held sideways: the mini card drops to 56px so the step's first choice shows above the one-row dock. */
+@media (max-width: 1000px) and (max-height: 500px) and (orientation: landscape) {
+  .forge-bench.is-mini { grid-template-columns: 56px minmax(0, 1fr); padding: 6px 10px; }
+}
+/* Sideways, the bench stands beside the step instead of above it (a short column: the card over its name), so the
+   step's first choice is above the one-row dock (mobile audit collection-2, owner call LP-3). */
+@media (max-width: 1000px) and (max-height: 500px) and (orientation: landscape) {
+  .forge-builder-main:has(> .forge-bench) { display: grid; grid-template-columns: 168px minmax(0, 1fr); align-items: start; column-gap: 16px; }
+  .forge-builder-main > .forge-bench { grid-column: 1; grid-row: 1 / span 20; position: sticky; top: 64px; grid-template-columns: minmax(0, 1fr); justify-items: start; }
+  .forge-builder-main > .forge-bench.is-mini { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .forge-builder-main > .forge-bench.is-mini .forge-live-card { width: 56px; }
+  .forge-builder-main > .forge-bench .forge-bench-name { font-size: 16px; overflow-wrap: break-word; }
+  .forge-builder-main > .forge-bench:not(.is-mini) .forge-live-card { width: 120px; }
+  .forge-builder-main > :not(.forge-bench) { grid-column: 2; min-width: 0; }
+  .forge-builder-main .forge-step h2 { font-size: 24px; }
+}
+
+/* Phones: the Forge home is a short hub (mobile scoreboard: 3.2 screens at 360x740). The hero is one short block, the
+   five steps are one row of small chips, and the recipes are one sideways row, so "Start a new card" is on the first
+   screen and Forge Five and Gold Stars follow. */
+@media (max-width: 600px) {
+  .forge-hero { gap: 4px; padding: 14px 14px 12px; }
+  .forge-hero h1 { font-size: 34px; }
+  .forge-hero p { font-size: 15px; line-height: 1.4; }
+  .forge-hero-stamp { scale: .8; transform-origin: top right; }
+  .forge-step-chips { flex-wrap: nowrap; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+  .forge-step-chips::-webkit-scrollbar { display: none; }
+  .forge-step-chips li { flex: none; gap: 6px; padding: 2px 10px 2px 2px; font-size: 13px; }
+  .forge-step-chips b { width: 24px; height: 24px; font-size: 12px; }
+  .forge-recipes { grid-auto-flow: column; grid-auto-columns: min(82%, 300px); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; padding-bottom: 6px; }
+  .forge-recipes > li { scroll-snap-align: start; min-width: 0; }
+}

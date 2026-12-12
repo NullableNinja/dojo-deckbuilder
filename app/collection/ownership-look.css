@@ -1,0 +1,42 @@
+/* Filed and unfiled cards in the Collection and the Card Library only (docs/collection-packs-plan.md, section 4).
+   An unfiled card keeps its whole face readable: only its art is drained, never its text, and it lies flat inside a
+   dashed outline with a manila "Unfiled" tab. A filed card sits on its paper shadow with a red FILED rubber stamp in
+   the top corner, clear of the cost and the rules. Matches, previews and the dossier's large face never use these. */
+@layer components {
+  .ownership { --ownership-stamp: var(--pf-action-deep); position: relative; }
+  :root[data-theme="dark"] .ownership { --ownership-stamp: var(--pf-action); }
+
+  .ownership.is-unfiled { box-shadow: none; outline: 2px dashed var(--pf-line-strong); outline-offset: 3px; }
+  .ownership.is-unfiled :is(.pf-face-art, .sf-art, .tf-art, .cf-art, .collection-binder-art) { filter: saturate(.15) contrast(.92); }
+  .ownership.is-unfiled .pf-face { box-shadow: none; }
+
+  .ownership-stamp {
+    position: absolute; top: 34%; right: 8px; z-index: 3; padding: 3px 7px 2px;
+    border: 2px solid var(--ownership-stamp); border-radius: 3px; color: var(--ownership-stamp);
+    background: color-mix(in srgb, var(--pf-surface-raised) 72%, transparent);
+    font: 400 12px/1 var(--pf-impact); letter-spacing: .1em; text-transform: uppercase;
+    transform: rotate(-8deg); pointer-events: none; mix-blend-mode: normal;
+  }
+  .ownership-tab {
+    position: absolute; top: 0; left: 12px; z-index: 3; padding: 4px 9px 3px; border-radius: 0 0 4px 4px;
+    color: var(--pf-manila-ink); background: var(--pf-manila); box-shadow: 0 1px 0 var(--pf-manila-deep);
+    font: 700 10px/1 var(--pf-label); letter-spacing: .12em; text-transform: uppercase; pointer-events: none;
+  }
+
+  /* The All · Filed · Unfiled · Foil chips: 44px on every width. */
+  /* On digital faces (the binder, the Second Printing grid) the tab stands up above the card like a folder tab, so it
+     never covers the card's type line or name. Those grids leave a row gap tall enough for it. */
+  :is(.series-binder-card, .sp-grid .ownership) .ownership-tab { top: -3px; border-radius: 4px 4px 0 0; box-shadow: none; transform: translateY(-100%); }
+
+  .ownership-filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; border: 0; }
+  .ownership-filters button {
+    min-height: 44px; min-width: 64px; padding: 0 14px; border: 1px solid var(--pf-line-strong); border-radius: 4px;
+    color: var(--pf-ink); background: var(--pf-surface-raised); font: 700 13px/1 var(--pf-label); letter-spacing: .06em; text-transform: uppercase; cursor: pointer;
+  }
+  .ownership-filters button[aria-pressed="true"] { border-color: var(--pf-blue); color: var(--pf-on-blue); background: var(--pf-blue); box-shadow: 3px 3px 0 var(--pf-line-strong); }
+  .ownership-filters button:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+}
+
+/* Outside the layers on purpose, like the selected Play settings tab (app/play/play-setup.css): the pressed chip's
+   on-blue text holds even where production ranks components below reset's "button { color: inherit }". */
+.ownership-filters button[aria-pressed="true"] { color: var(--pf-on-blue); }

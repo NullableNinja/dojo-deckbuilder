@@ -1,0 +1,205 @@
+{
+  "scenes": {
+    "ch-025-3.open": {
+      "backdrop": "rail-archive-mezzanine",
+      "legacyIds": [
+        "025-chapter-3:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-025",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-004",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Seven p. m. The Open Hearing. Miss Direction has asked for the stage. Boo-Fu rises through the floor without a smoke machine.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "The audience laughs nervously.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-025-3.mid": {
+      "backdrop": "rail-archive-mezzanine",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-025",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-004",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "I'm a genuine ghost, not a theatrical rental. I'd like that established before anyone asks for the fog machine.",
+          "speaker": "DDB-CHR-CORE-004"
+        }
+      ]
+    },
+    "ch-025-3.pre-boss": {
+      "backdrop": "rail-archive-mezzanine",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-025",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-004",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Then you're not my effect tonight. You're my witness. Fight me as yourself, and afterwards the audience sees your waiver.",
+          "speaker": "DDB-CHR-CORE-025"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Wonderful. If they still think I'm a special effect, they can explain it to my landlord.",
+          "speaker": "DDB-CHR-CORE-004"
+        }
+      ]
+    },
+    "ch-025-3.vs": {
+      "backdrop": "rail-archive-mezzanine",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-025",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-004",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "action",
+          "text": "A waiver lies on the Board's table in the hearing file. Another is somewhere about Miss Direction. Nobody can tell which is which."
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "That is the point."
+        }
+      ]
+    },
+    "ch-025-3.won": {
+      "backdrop": "rail-archive-mezzanine",
+      "legacyIds": [
+        "025-chapter-3:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-025",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-004",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "The ghost is real. The file is real. The office can find its own way out.",
+          "speaker": "DDB-CHR-CORE-025"
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "She performs the vanish the front office paid for: a silk, a flourish, and the waiver on the Board's table is gone. The hall gasps."
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "Ladies and gentlemen, that was the copy. The original never left the room.",
+          "speaker": "DDB-CHR-CORE-025"
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "It has been pinned to the hearing's notice board all evening, in front of you the whole time.",
+          "speaker": "DDB-CHR-CORE-025"
+        },
+        {
+          "id": "b5",
+          "kind": "caption",
+          "text": "Boo-Fu's original waiver is produced in full view, unharmed. Miss Direction lays the job sheet and the fee beside it.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b6",
+          "kind": "line",
+          "text": "Finding. Someone paid to destroy an original record before this Board. Evidence tampering is noted.",
+          "speaker": "STORY-BOARD"
+        },
+        {
+          "id": "b7",
+          "kind": "line",
+          "text": "The original goes back to the Archive, under seal.",
+          "speaker": "STORY-BOARD"
+        },
+        {
+          "id": "b8",
+          "kind": "line",
+          "text": "That's my name. Thank you for making the right thing appear.",
+          "speaker": "DDB-CHR-CORE-004"
+        }
+      ]
+    },
+    "ch-025-3.lost": {
+      "backdrop": "rail-archive-mezzanine",
+      "legacyIds": [
+        "025-chapter-3:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-025",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-004",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "I lost the duel. The document is still going into the record.",
+          "speaker": "DDB-CHR-CORE-025"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "I'm still here. The witnesses can wait for the next take.",
+          "speaker": "DDB-CHR-CORE-004"
+        }
+      ]
+    }
+  }
+}

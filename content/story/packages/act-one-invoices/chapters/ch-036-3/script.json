@@ -1,0 +1,202 @@
+{
+  "scenes": {
+    "ch-036-3.open": {
+      "backdrop": "department-lobby-during-a-fire-drill",
+      "legacyIds": [
+        "036-chapter-3:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-036",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-026",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Four p.m. Mr. Clip reads the update terms and goes very still.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-036-3.mid": {
+      "backdrop": "department-lobby-during-a-fire-drill",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-036",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-026",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "'Retire legacy experience.' That's what they called it before they tried to delete me.",
+          "speaker": "DDB-CHR-CORE-026"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "I got a farewell cake and a survey about how satisfied I was.",
+          "speaker": "DDB-CHR-CORE-026"
+        }
+      ]
+    },
+    "ch-036-3.pre-boss": {
+      "backdrop": "department-lobby-during-a-fire-drill",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-036",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-026",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "I have disabled the compulsory installation. Let's test our normal fighter registrations before we restart the terminal.",
+          "speaker": "DDB-CHR-CORE-036"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Fine. Reboot the terminal. If I see a cheerful uninstall button, I'm rebooting your warranty status.",
+          "speaker": "DDB-CHR-CORE-026"
+        }
+      ]
+    },
+    "ch-036-3.vs": {
+      "backdrop": "department-lobby-during-a-fire-drill",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-036",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-026",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entered: two names from the deletion list, demonstrating before the Board that they are fighters, not legacy experience.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-036-3.won": {
+      "backdrop": "department-lobby-during-a-fire-drill",
+      "legacyIds": [
+        "036-chapter-3:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-036",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-026",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Nobody got discontinued. I hate how relieved I am.",
+          "speaker": "DDB-CHR-CORE-026"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "The update's authorization is printed. It is countersigned by the Administrator: a stamp, three staple holes, no name.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b3",
+          "kind": "caption",
+          "text": "The same stamp as on the salvage orders.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "Before I decline it, one more backup: the ledger's transaction log, unedited. If they want the witnesses gone, I want the receipts kept.",
+          "speaker": "DDB-CHR-CORE-036"
+        },
+        {
+          "id": "b5",
+          "kind": "caption",
+          "text": "The log shows outbound transfers, many of them, all 'to account -0606'. Lot numbers instead of names.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b6",
+          "kind": "caption",
+          "text": "Nobody present knows what the account is.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b7",
+          "kind": "caption",
+          "text": "At the Rebooter's request, the acting recording secretary keeps the log in the front-desk drawer with the good pens.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b8",
+          "kind": "line",
+          "text": "Update declined. Obsolete friend retained. It is an excellent day to be unsupported.",
+          "speaker": "DDB-CHR-CORE-036"
+        }
+      ]
+    },
+    "ch-036-3.lost": {
+      "backdrop": "department-lobby-during-a-fire-drill",
+      "legacyIds": [
+        "036-chapter-3:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-036",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-026",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "No wipe. We can fix the system without replacing each other.",
+          "speaker": "DDB-CHR-CORE-036"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "The backup's intact. Retry the terminal, not our entire lives.",
+          "speaker": "DDB-CHR-CORE-026"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,201 @@
+{
+  "scenes": {
+    "ch-004-3.open": {
+      "backdrop": "night-shift-reception-kiosk",
+      "legacyIds": [
+        "004-chapter-3:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-004",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-005",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Seven p.m. The Open Hearing. Coach Karen chairs the residents' panel. Before her: Boo-Fu's original waiver, and the copied final notice.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-004-3.mid": {
+      "backdrop": "night-shift-reception-kiosk",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-004",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-005",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "The form asks whether you're breathing. Crossed out. It wants proof of occupancy from someone who can't sit in a chair. Crossed out.",
+          "speaker": "DDB-CHR-CORE-005"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Whoever wrote this form, I want their manager.",
+          "speaker": "DDB-CHR-CORE-005"
+        }
+      ]
+    },
+    "ch-004-3.pre-boss": {
+      "backdrop": "night-shift-reception-kiosk",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-004",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-005",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "For the record, I'm asking. Not haunting. Asking. I invoke the Demonstration Clause: a witnessed bout, under my own name.",
+          "speaker": "DDB-CHR-CORE-004"
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "The hall goes quiet. Nobody has ever heard Boo-Fu ask for anything. In the corner, the shredder is silent too."
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "I've got a voice, a name and a very cold bathroom. Let me demonstrate the first two in the ring.",
+          "speaker": "DDB-CHR-CORE-004"
+        }
+      ]
+    },
+    "ch-004-3.vs": {
+      "backdrop": "night-shift-reception-kiosk",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-004",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-005",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Fine. The bout is evidence, not an eviction notice. And if anybody asks you to breathe into a tube, send them to me.",
+          "speaker": "DDB-CHR-CORE-005"
+        }
+      ]
+    },
+    "ch-004-3.won": {
+      "backdrop": "night-shift-reception-kiosk",
+      "legacyIds": [
+        "004-chapter-3:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-004",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-005",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Resident approved. I am going to cry through the floor.",
+          "speaker": "DDB-CHR-CORE-004"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Finding. Where an original and its copy disagree, the original governs. The waiver stands; the final notice is set aside.",
+          "speaker": "STORY-BOARD"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "This holds for every original before this Board.",
+          "speaker": "STORY-BOARD"
+        },
+        {
+          "id": "b4",
+          "kind": "caption",
+          "text": "The Board accepts a ghost's original over its copy. From tonight, every original in the building outranks its copy.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b5",
+          "kind": "caption",
+          "text": "The front office has asked for a copy of the finding. It has been supplied.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b6",
+          "kind": "line",
+          "text": "Approved. And I will personally complain if anyone tries to charge you for breathing.",
+          "speaker": "DDB-CHR-CORE-005"
+        },
+        {
+          "id": "b7",
+          "kind": "line",
+          "text": "Well, that's a first. Somebody has put my name on a document without the word 'late' in front of it.",
+          "speaker": "DDB-CHR-CORE-004"
+        }
+      ]
+    },
+    "ch-004-3.lost": {
+      "backdrop": "night-shift-reception-kiosk",
+      "legacyIds": [
+        "004-chapter-3:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-004",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-005",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Fine. But I am coming back with witnesses and a very cold bathroom.",
+          "speaker": "DDB-CHR-CORE-004"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "I am not voting you out of existence. I'm asking you to appeal again.",
+          "speaker": "DDB-CHR-CORE-005"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,156 @@
+{
+  "id": "ch-006-3",
+  "title": "The Last Receipt",
+  "source": "classic",
+  "livingDojoNode": "006-chapter-3",
+  "canonId": "ch-006-3",
+  "location": "office-cubicle-maze",
+  "titleCard": "campaigns/006/006-chapter-3",
+  "board": {
+    "topology": "two-loops",
+    "file": "board.json"
+  },
+  "objective": {
+    "kind": "collect",
+    "count": 3,
+    "label": "Draft: file three statements before closing",
+    "reward": [
+      {
+        "kind": "hp",
+        "amount": "full"
+      },
+      {
+        "kind": "deskItem.add",
+        "offer": 2
+      }
+    ]
+  },
+  "laps": {
+    "max": 3,
+    "gateOpens": {
+      "allOf": [
+        {
+          "storyStopsSeen": "all"
+        },
+        {
+          "lapsDone": 2
+        }
+      ]
+    },
+    "mutations": [
+      {
+        "onLap": 2,
+        "label": "Draft: closing time is called",
+        "effects": [
+          {
+            "kind": "board.plant",
+            "tileKind": "rest",
+            "ahead": [
+              2,
+              8
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "storyStops": [
+    {
+      "scene": "ch-006-3.open",
+      "opensOnLap": 1
+    },
+    {
+      "scene": "ch-006-3.mid",
+      "opensOnLap": 1
+    },
+    {
+      "scene": "ch-006-3.pre-boss",
+      "opensOnLap": 2
+    }
+  ],
+  "bouts": {
+    "fights": {
+      "count": 2,
+      "opponents": [
+        "DDB-CHR-CORE-023",
+        "DDB-CHR-CORE-033"
+      ],
+      "difficulty": "student"
+    },
+    "elite": {
+      "opponentId": "DDB-BPR-CORE-009",
+      "bossProfileId": "DDB-BPR-CORE-009",
+      "stage": "rival",
+      "encounter": {
+        "id": "story-i-snack-fu",
+        "title": "Snack-Fu 5000",
+        "phases": [
+          {
+            "id": "change",
+            "name": "Change Swallowed",
+            "intents": [
+              {
+                "id": "press",
+                "name": "Pressing",
+                "telegraph": "Winds up."
+              }
+            ]
+          },
+          {
+            "id": "fees",
+            "name": "Instruction Fees",
+            "at": {
+              "hpFractionAtMost": 0.5
+            },
+            "intents": [
+              {
+                "id": "press",
+                "name": "Pressing",
+                "telegraph": "Winds up."
+              }
+            ]
+          }
+        ]
+      },
+      "difficultySteps": 1
+    },
+    "boss": {
+      "opponentId": "DDB-CHR-CORE-001",
+      "difficulty": "student",
+      "scene": "ch-006-3.vs",
+      "onWin": "ch-006-3.won",
+      "onLoss": "ch-006-3.lost"
+    },
+    "carbons": [
+      "DDB-CHR-CORE-023",
+      "DDB-CHR-CORE-033"
+    ]
+  },
+  "events": {
+    "act": "I",
+    "mix": {
+      "chapter": 0,
+      "act": 0.5,
+      "global": 0.5
+    }
+  },
+  "rewards": {
+    "firstClear": [
+      {
+        "kind": "forgeMaterial",
+        "id": "gold-star",
+        "amount": 2,
+        "for": "protagonist"
+      }
+    ]
+  },
+  "consolation": {
+    "tornPage": {
+      "id": "torn-ch-006-3",
+      "title": "Draft: Buy One, Get Your Soul Back, page 3",
+      "text": "Draft: a page torn from Buy One, Get Your Soul Back. The rest of it is still on file."
+    }
+  },
+  "worldChanges": [],
+  "retells": []
+}

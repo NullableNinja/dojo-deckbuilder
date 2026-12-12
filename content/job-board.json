@@ -1,0 +1,519 @@
+{
+  "$comment": "The Job Board (owner idea, Dec 5): contracts posted on a board, a fresh set every local day. Each is a short story that ends in a Quick Duel against the opponent; the client posted it. Briefs are placeholder copy in the house voice for ChatGPT and Tommy to replace one at a time. A twist only uses engine positions (opponentHp, yourHp, yourFocus, opponentEquipment, yourEquipment); tiers set the opponent's difficulty and the fee (content/packs.json earnRules.jobBoard). Presentation and bookkeeping only. Dispatch (owner decision 162): a crew can be sent instead; it is away for the tier's dispatchMinutes (app/today/job-dispatch.ts).",
+  "title": "The Job Board",
+  "postedPerDay": {
+    "min": 3,
+    "max": 5
+  },
+  "tiers": {
+    "routine": {
+      "label": "Routine",
+      "difficulty": "student",
+      "dispatchMinutes": 15
+    },
+    "standard": {
+      "label": "Standard",
+      "difficulty": "certified",
+      "dispatchMinutes": 30
+    },
+    "hazardous": {
+      "label": "Hazardous",
+      "difficulty": "master",
+      "dispatchMinutes": 60
+    }
+  },
+  "contracts": [
+    {
+      "id": "job-01",
+      "title": "The Missing Casserole",
+      "tier": "routine",
+      "client": "DDB-CHR-CORE-001",
+      "opponent": "DDB-CHR-CORE-033",
+      "brief": "My potluck casserole vanished between the blessing and the serving spoon. Steve was standing beside the table holding a fork and an expression. Get a confession, or at least the dish back."
+    },
+    {
+      "id": "job-02",
+      "title": "Landing Insurance",
+      "tier": "routine",
+      "client": "DDB-CHR-CORE-007",
+      "opponent": "DDB-CHR-CORE-002",
+      "brief": "The Baron's insurer wants one documented bout proving his landings are survivable. I volunteered, which is how I end up in every study. Please be the one he lands on instead.",
+      "twist": {
+        "opponentEquipment": [
+          "DDB-DEQ-CORE-003"
+        ]
+      }
+    },
+    {
+      "id": "job-03",
+      "title": "Locker 13",
+      "tier": "standard",
+      "client": "DDB-CHR-CORE-017",
+      "opponent": "DDB-CHR-CORE-004",
+      "brief": "Locker 13 slams itself shut at 3 a.m. and the waiver inside is signed by nobody. Kwon says it's the pipes. I say evict the pipes."
+    },
+    {
+      "id": "job-04",
+      "title": "Noise Complaint",
+      "tier": "routine",
+      "client": "DDB-CHR-CORE-021",
+      "opponent": "DDB-CHR-CORE-009",
+      "brief": "The archive shares a wall with Dan's practice room, and the wall has started to groove. I have asked nicely. Now I am asking you.",
+      "twist": {
+        "yourEquipment": [
+          "DDB-GEA-CORE-014"
+        ]
+      }
+    },
+    {
+      "id": "job-05",
+      "title": "The Last Dumpling",
+      "tier": "standard",
+      "client": "DDB-CHR-CORE-023",
+      "opponent": "DDB-CHR-CORE-015",
+      "brief": "One dumpling remained in my bento at the end of training. Then it remained in the paws of the Trash Panda. A master does not chase his lunch. You will chase it for him.",
+      "twist": {
+        "opponentHp": 28
+      }
+    },
+    {
+      "id": "job-06",
+      "title": "Scarf Delivery",
+      "tier": "routine",
+      "client": "DDB-CHR-CORE-014",
+      "opponent": "DDB-CHR-CORE-041",
+      "brief": "I knitted Wynn a scarf for the cold snap and she says it ruins her silhouette. I'm not taking it back. Make her wear it, dear, and don't let her spin out of it."
+    },
+    {
+      "id": "job-07",
+      "title": "Dinosaur in the Ball Pit",
+      "tier": "routine",
+      "client": "DDB-CHR-CORE-039",
+      "opponent": "DDB-CHR-CORE-018",
+      "brief": "The birthday party is booked for four o'clock. Karatesaurus is in the ball pit and says it is his natural habitat. Clear the pit before the cake arrives."
+    },
+    {
+      "id": "job-08",
+      "title": "Stage Fright",
+      "tier": "standard",
+      "client": "DDB-CHR-CORE-028",
+      "opponent": "DDB-CHR-CORE-025",
+      "brief": "My big set is tonight and my opening act keeps disappearing with my closing joke. Catch her and I can finish the bit. Heckling isn't in the contract, but it is encouraged."
+    },
+    {
+      "id": "job-09",
+      "title": "Joust by Proxy",
+      "tier": "standard",
+      "client": "DDB-CHR-CORE-032",
+      "opponent": "DDB-CHR-CORE-011",
+      "brief": "I have challenged El Pollo Rojo to a joust for the honour of the barnyard. He accepted, and I have pulled a hamstring. Ride in my stead, champion. The lance is a queue pole; don't ask.",
+      "twist": {
+        "yourEquipment": [
+          "DDB-WPN-CORE-011"
+        ]
+      }
+    },
+    {
+      "id": "job-10",
+      "title": "Locked Out",
+      "tier": "hazardous",
+      "client": "DDB-CHR-CORE-030",
+      "opponent": "DDB-CHR-CORE-031",
+      "brief": "Bobby has guarded the front door for nine hours, which is fine, except he now believes I am the intruder. My keys, my tape and my lunch are inside. Get past him. He does not get tired.",
+      "twist": {
+        "opponentHp": 32,
+        "opponentEquipment": [
+          "DDB-DEQ-CORE-010"
+        ]
+      }
+    },
+    {
+      "id": "job-11",
+      "title": "Fingerprints",
+      "tier": "routine",
+      "client": "DDB-CHR-CORE-027",
+      "opponent": "DDB-CHR-CORE-016",
+      "brief": "Ink Fist sparred in the origami room, and now every crane on the shelf has a thumbprint. Precision demands an apology. A thorough one."
+    },
+    {
+      "id": "job-12",
+      "title": "Natural Twenty",
+      "tier": "routine",
+      "client": "DDB-CHR-CORE-006",
+      "opponent": "DDB-CHR-CORE-029",
+      "brief": "The Ronin rolled for the last parking spot and claims a natural twenty. I hold a valid coupon for that spot, expiring at noon. Settle it before the coupon does."
+    },
+    {
+      "id": "job-13",
+      "title": "Item Three: The Cat",
+      "tier": "standard",
+      "client": "DDB-CHR-CORE-037",
+      "opponent": "DDB-CHR-CORE-010",
+      "brief": "Minutes, item one: Doodle Bopper drew a cat on the minutes. Item two: the cat moved. Item three: motion to hire a fighter, carried three votes to none."
+    },
+    {
+      "id": "job-14",
+      "title": "Punctuality Seminar",
+      "tier": "standard",
+      "client": "DDB-CHR-CORE-020",
+      "opponent": "DDB-CHR-CORE-005",
+      "brief": "Coach Karen has scheduled a 6 a.m. punctuality seminar and made me the example. I'd like to skip it by winning. Arrive early. I'll lend you the head start.",
+      "twist": {
+        "yourFocus": 2
+      }
+    },
+    {
+      "id": "job-15",
+      "title": "The Invisible Belt",
+      "tier": "hazardous",
+      "client": "DDB-CHR-CORE-024",
+      "opponent": "DDB-CHR-CORE-034",
+      "brief": "A drawing pinned to the board: Master Mimen's invisible belt, and The Belt Collector walking away with it. Underneath, in careful handwriting, someone has added the word PLEASE.",
+      "twist": {
+        "opponentHp": 30,
+        "opponentEquipment": [
+          "DDB-GEA-CORE-015"
+        ]
+      }
+    },
+    {
+      "id": "job-16",
+      "title": "Science Fair",
+      "tier": "routine",
+      "client": "DDB-CHR-CORE-019",
+      "opponent": "DDB-CHR-CORE-012",
+      "brief": "Science fair. Volcano. Monk. Fire. Too much fire. Help."
+    },
+    {
+      "id": "job-17",
+      "title": "Wobble Inspection",
+      "tier": "standard",
+      "client": "DDB-CHR-CORE-035",
+      "opponent": "DDB-CHR-CORE-040",
+      "brief": "Wavey Davey wobbles out of every strike. I suspect a balance issue. I would like a second opinion, delivered at speed."
+    },
+    {
+      "id": "job-18",
+      "title": "The Glitter Incident",
+      "tier": "standard",
+      "client": "DDB-CHR-CORE-008",
+      "opponent": "DDB-CHR-CORE-013",
+      "brief": "The dojo floor sparkles. It has sparkled for three weeks. It will sparkle at my funeral. Glitterpunch must be stopped before the spring recital. Take my mop.",
+      "twist": {
+        "yourEquipment": [
+          "DDB-WPN-CORE-014"
+        ]
+      }
+    },
+    {
+      "id": "job-19",
+      "title": "Reboot Loop",
+      "tier": "hazardous",
+      "client": "DDB-CHR-CORE-022",
+      "opponent": "DDB-CHR-CORE-036",
+      "brief": "The Rebooter fixed my second form and broke my first. Then he fixed that and broke my lunch hour. Win before he reboots again; he always comes back with fresh ideas.",
+      "twist": {
+        "opponentHp": 30
+      }
+    },
+    {
+      "id": "job-20",
+      "title": "The Blurry Photo",
+      "tier": "routine",
+      "client": "DDB-CHR-CORE-033",
+      "opponent": "DDB-CHR-CORE-003",
+      "brief": "Somebody took my photo for the tournament ID and all you can see is a monk. I think he stepped in front of me. He says he was over there. Help me get my face back."
+    },
+    {
+      "id": "job-21",
+      "title": "Sparring Partner Wanted",
+      "tier": "routine",
+      "client": "DDB-CHR-CORE-040",
+      "opponent": "DDB-CHR-CORE-007",
+      "brief": "[hopeful wobbling] [points at the Crash Test Dummy] [mimes a very big punch] [the sound of a handshake]"
+    },
+    {
+      "id": "job-22",
+      "title": "The Padlocked Bins",
+      "tier": "standard",
+      "client": "DDB-CHR-CORE-015",
+      "opponent": "DDB-CHR-CORE-017",
+      "brief": "Joe has locked the breakroom bins with a padlock and a lecture. The bins hold my retirement fund (half a sandwich). Honourable work only: nothing is garbage until the bout says so."
+    },
+    {
+      "id": "job-23",
+      "title": "Mirror Room",
+      "tier": "routine",
+      "client": "DDB-CHR-CORE-009",
+      "opponent": "DDB-CHR-CORE-039",
+      "brief": "Val booked the mirrored room for hazard drills during my rehearsal slot. The mirrors are for me. The hazards are for her. Win me the room."
+    },
+    {
+      "id": "job-24",
+      "title": "Kite Festival",
+      "tier": "standard",
+      "client": "DDB-CHR-CORE-041",
+      "opponent": "DDB-CHR-CORE-027",
+      "brief": "The kite festival is tomorrow and Paper Crane insists the kite category is for paper only. I would like to enter. I am, technically, wind. Make the case."
+    },
+    {
+      "id": "job-25",
+      "title": "The Family Recipe",
+      "tier": "hazardous",
+      "client": "DDB-CHR-CORE-001",
+      "opponent": "DDB-CHR-CORE-014",
+      "brief": "Gramma keeps the family pie recipe and won't share it until someone beats her in her own kitchen. Many have tried. She knits between rounds. Bring an appetite and a mouthguard.",
+      "twist": {
+        "opponentHp": 30,
+        "opponentEquipment": [
+          "DDB-WPN-CORE-028"
+        ]
+      }
+    },
+    {
+      "id": "job-26",
+      "title": "Stolen Panels",
+      "tier": "routine",
+      "client": "DDB-CHR-CORE-016",
+      "opponent": "DDB-CHR-CORE-028",
+      "brief": "Pete keeps stealing my comic panels for his stand-up. I draw the punches; he takes the punchlines. Return the favour, in ink."
+    },
+    {
+      "id": "job-27",
+      "title": "9:07",
+      "tier": "standard",
+      "client": "DDB-CHR-CORE-034",
+      "opponent": "DDB-CHR-CORE-020",
+      "brief": "A rare buckle went missing from the trophy case at 9:07. Lee arrived at 9:14 and won't say where he was at 9:07. Be on time for once, and ask him."
+    },
+    {
+      "id": "job-28",
+      "title": "Fitness Test",
+      "tier": "routine",
+      "client": "DDB-CHR-CORE-018",
+      "opponent": "DDB-CHR-CORE-005",
+      "brief": "Coach Karen says I failed fitness because my arms are too short for push-ups. Push-ups are a mammal invention. Defeat her on behalf of every extinct creature."
+    },
+    {
+      "id": "job-29",
+      "title": "Unauthorised Origami",
+      "tier": "standard",
+      "client": "DDB-CHR-CORE-026",
+      "opponent": "DDB-CHR-CORE-022",
+      "brief": "Margo folded the curriculum into a swan to improve its flow. It is now a very elegant swan and a useless curriculum. Unfold the situation."
+    },
+    {
+      "id": "job-30",
+      "title": "Ghost Writer",
+      "tier": "hazardous",
+      "client": "DDB-CHR-CORE-021",
+      "opponent": "DDB-CHR-CORE-004",
+      "brief": "The archive's oldest scroll was rewritten overnight, in fresh ink, by someone who is not alive. I want the original back and the ghost on a late fee. Fair warning: you've been haunted all week.",
+      "twist": {
+        "yourHp": 20,
+        "opponentEquipment": [
+          "DDB-DEQ-CORE-046"
+        ]
+      }
+    },
+    {
+      "id": "job-31",
+      "title": "Smoking Section",
+      "tier": "routine",
+      "client": "DDB-CHR-CORE-030",
+      "opponent": "DDB-CHR-CORE-012",
+      "brief": "Broski meditated under the smoke alarm again. The sprinklers did what sprinklers do. Explain to him, firmly, that inner peace has a smoking section."
+    },
+    {
+      "id": "job-32",
+      "title": "The Rubber Chicken",
+      "tier": "standard",
+      "client": "DDB-CHR-CORE-011",
+      "opponent": "DDB-CHR-CORE-019",
+      "brief": "Somebody swapped my lucky rubber chicken for an ordinary chicken. The ordinary chicken is fine; I'm worried about the rubber one. Knuckleton was seen nearby, not explaining himself, as usual."
+    },
+    {
+      "id": "job-33",
+      "title": "Clipboard Review",
+      "tier": "hazardous",
+      "client": "DDB-CHR-CORE-005",
+      "opponent": "DDB-CHR-CORE-035",
+      "brief": "The Nerfhammer has scheduled a balance review of my clipboard. Nobody balances my clipboard. Hold the line, and if he swings at my alphabetical list, swing back.",
+      "twist": {
+        "opponentHp": 30,
+        "opponentEquipment": [
+          "DDB-WPN-CORE-051"
+        ]
+      }
+    },
+    {
+      "id": "job-34",
+      "title": "Wrong Gate",
+      "tier": "routine",
+      "client": "DDB-CHR-CORE-038",
+      "opponent": "DDB-CHR-CORE-021",
+      "brief": "Lin says I returned a book through the wrong gate and owe a fee. I used the side gate. There are three gates! Win and the fee is waived. Lose and I'm reading in detention."
+    },
+    {
+      "id": "job-35",
+      "title": "One Front Door",
+      "tier": "routine",
+      "client": "DDB-CHR-CORE-031",
+      "opponent": "DDB-CHR-CORE-038",
+      "brief": "I was shipped to Entrance One. Tia added two more entrances overnight, and my invoice no longer knows where I live. Win me a single, legal front door."
+    },
+    {
+      "id": "job-36",
+      "title": "Coupon Championship",
+      "tier": "standard",
+      "client": "DDB-CHR-CORE-006",
+      "opponent": "DDB-CHR-CORE-023",
+      "brief": "The coupon-clipping championship is Saturday. Bento Blitz cuts coupons with chopsticks, which should not be faster than scissors, but is. Slow him down."
+    },
+    {
+      "id": "job-37",
+      "title": "Top Billing",
+      "tier": "standard",
+      "client": "DDB-CHR-CORE-013",
+      "opponent": "DDB-CHR-CORE-002",
+      "brief": "The recital needs a backflip in act two. The Baron agreed, then demanded top billing. I'm the top billing. Remind him who sparkles in this production."
+    },
+    {
+      "id": "job-38",
+      "title": "The Acorn Clause",
+      "tier": "hazardous",
+      "client": "DDB-CHR-CORE-039",
+      "opponent": "DDB-CHR-CORE-037",
+      "brief": "Three squirrels in one gi have taken the snack table and declared it sovereign territory. They have a constitution. Negotiations failed at the acorn clause.",
+      "twist": {
+        "opponentHp": 30,
+        "opponentEquipment": [
+          "DDB-DEQ-CORE-027"
+        ]
+      }
+    },
+    {
+      "id": "job-39",
+      "title": "Taped Over",
+      "tier": "standard",
+      "client": "DDB-CHR-CORE-036",
+      "opponent": "DDB-CHR-CORE-030",
+      "brief": "Sensei Ducktape taped over my reset button for safety. I cannot reboot. I cannot even restart politely. Win, and peel that tape off."
+    },
+    {
+      "id": "job-40",
+      "title": "Doodles Can't Dance",
+      "tier": "routine",
+      "client": "DDB-CHR-CORE-010",
+      "opponent": "DDB-CHR-CORE-009",
+      "brief": "Dan said my doodles can't dance. Then they did. Then he said they can't dance well. Settle it on the floor, with rhythm."
+    },
+    {
+      "id": "job-41",
+      "title": "The Fortune Cookie",
+      "tier": "routine",
+      "client": "DDB-CHR-CORE-029",
+      "opponent": "DDB-CHR-CORE-001",
+      "brief": "My fortune cookie said: You will be defeated by a woman with snacks. Auntie Parry is the only woman with snacks. Prove the cookie wrong. I've already rerolled it twice."
+    },
+    {
+      "id": "job-42",
+      "title": "Wet Floor",
+      "tier": "standard",
+      "client": "DDB-CHR-CORE-025",
+      "opponent": "DDB-CHR-CORE-008",
+      "brief": "Kwon put a Wet Floor sign exactly where I planned to vanish. I slipped, which is the opposite of vanishing. I want the floor dry and my reputation back."
+    },
+    {
+      "id": "job-43",
+      "title": "Silent Proctor",
+      "tier": "hazardous",
+      "client": "DDB-CHR-CORE-033",
+      "opponent": "DDB-CHR-CORE-024",
+      "brief": "My belt exam is with Master Mimen. He won't say what the test is. He hasn't said anything. I think it has already started? Please win, then tell me if I passed.",
+      "twist": {
+        "opponentHp": 30
+      }
+    },
+    {
+      "id": "job-44",
+      "title": "Paper Airplane Race",
+      "tier": "routine",
+      "client": "DDB-CHR-CORE-026",
+      "opponent": "DDB-CHR-CORE-041",
+      "brief": "The paper airplane race is in the courtyard and Wynn keeps accidentally becoming a crosswind. My entry is held together by me. Win before the next gust."
+    },
+    {
+      "id": "job-45",
+      "title": "Bake Sale Bouncer",
+      "tier": "standard",
+      "client": "DDB-CHR-CORE-014",
+      "opponent": "DDB-CHR-CORE-033",
+      "brief": "The bake sale needs a bouncer. Steve has bought nothing, eaten four samples and asked about the loyalty scheme. Escort him to the till, dear."
+    },
+    {
+      "id": "job-46",
+      "title": "Stick the Landing",
+      "tier": "routine",
+      "client": "DDB-CHR-CORE-002",
+      "opponent": "DDB-CHR-CORE-032",
+      "brief": "Sir Kixalot has challenged my landings to a duel of honour. I accept, but I'm busy being upside down until Thursday. Represent the Baron. Stick the landing."
+    },
+    {
+      "id": "job-47",
+      "title": "Glitter. Eyes.",
+      "tier": "hazardous",
+      "client": "DDB-CHR-CORE-019",
+      "opponent": "DDB-CHR-CORE-013",
+      "brief": "Glitter. In eyes. In gi. In soul. Help. Fast.",
+      "twist": {
+        "opponentHp": 28,
+        "yourHp": 21
+      }
+    },
+    {
+      "id": "job-48",
+      "title": "Dice for Chopsticks",
+      "tier": "standard",
+      "client": "DDB-CHR-CORE-023",
+      "opponent": "DDB-CHR-CORE-029",
+      "brief": "The Ronin borrowed my chopsticks to roll for initiative and returned two dice. They are excellent dice. They are terrible chopsticks."
+    },
+    {
+      "id": "job-49",
+      "title": "Meant to Stay Haunted",
+      "tier": "hazardous",
+      "client": "DDB-CHR-CORE-004",
+      "opponent": "DDB-CHR-CORE-036",
+      "brief": "The Rebooter keeps trying to restart me. I am a ghost. I have been restarted enough. Beat him, and tell him some things are meant to stay haunted.",
+      "twist": {
+        "opponentHp": 32
+      }
+    },
+    {
+      "id": "job-50",
+      "title": "Grand Opening",
+      "tier": "hazardous",
+      "client": "DDB-CHR-CORE-015",
+      "opponent": "DDB-CHR-CORE-030",
+      "brief": "The Sensei says my new dumpster dojo isn't up to code. It has a roof (lid), a mat (pizza box) and a mascot (me). Prove it in a bout before the grand opening.",
+      "twist": {
+        "opponentHp": 30,
+        "opponentEquipment": [
+          "DDB-DEQ-CORE-011"
+        ]
+      }
+    },
+    {
+      "id": "job-world-wx19-refund",
+      "title": "Refund the Line",
+      "tier": "routine",
+      "client": "DDB-CHR-CORE-023",
+      "opponent": "DDB-CHR-CORE-029",
+      "brief": "Draft: the canteen queue is holding WX-19s instead of trays. Refund the line, one invoice at a time.",
+      "requires": {
+        "worldFlag": "world.wx19-everywhere"
+      }
+    }
+  ]
+}

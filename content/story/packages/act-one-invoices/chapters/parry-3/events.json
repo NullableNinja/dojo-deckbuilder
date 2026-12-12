@@ -1,0 +1,866 @@
+[
+  {
+    "id": "parry-3-e01-falling-lesson",
+    "title": "Fall Properly Once",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "parry-3"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "\"Chin in. Arm out. Let the floor have you.\""
+      }
+    ],
+    "options": [
+      {
+        "label": "Fall properly",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": -2
+          },
+          {
+            "kind": "xp",
+            "amount": 5
+          }
+        ]
+      },
+      {
+        "label": "Watch someone else fall",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 2
+          },
+          {
+            "kind": "focus",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "parry-3-e02-steve-invoice",
+    "title": "Steve's Invoice",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "parry-3"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "Entry. An invoice in Steve's name, for being caught. He has paid it. He did not have to."
+      }
+    ],
+    "options": [
+      {
+        "label": "Refund him from your purse",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": -3
+          },
+          {
+            "kind": "maxHp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Tear it up",
+        "effects": [
+          {
+            "kind": "card.remove"
+          },
+          {
+            "kind": "xp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "parry-3-e03-first-aid-kit",
+    "title": "The First-Aid Kit Is Full",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "parry-3"
+    ],
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "FIRST AID KIT RESTOCKED. PLEASE STOP USING THE PLASTERS AS NAME TAGS."
+      }
+    ],
+    "options": [
+      {
+        "label": "Patch up",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 6
+          }
+        ]
+      },
+      {
+        "label": "Make name tags",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          },
+          {
+            "kind": "focus",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "parry-3-e04-crash-mat",
+    "title": "A Crash Mat in the Hallway",
+    "rarity": "common",
+    "kind": "board",
+    "tags": [
+      "parry-3"
+    ],
+    "delivery": "overheard",
+    "text": [
+      {
+        "delivery": "overheard",
+        "text": "\"Why is there a crash mat in the hallway?\" \"For the hallway.\""
+      }
+    ],
+    "options": [
+      {
+        "label": "Practise on it",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          },
+          {
+            "kind": "hp",
+            "amount": -1
+          }
+        ]
+      },
+      {
+        "label": "Drag it to the class",
+        "effects": [
+          {
+            "kind": "board.plant",
+            "tileKind": "training",
+            "ahead": [
+              2,
+              5
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "parry-3-e05-certificate",
+    "title": "A Certificate in the Wrong Name",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "parry-3"
+    ],
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "Certificate of completion: Falling Class. Awarded to: S. Guy. Signed: Admin."
+      }
+    ],
+    "replayOnly": true,
+    "options": [
+      {
+        "label": "Correct it",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          },
+          {
+            "kind": "flag.set",
+            "flag": "arc.certificate-corrected"
+          }
+        ]
+      },
+      {
+        "label": "Frame it",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 3
+          },
+          {
+            "kind": "iou",
+            "dueAt": "bossGate",
+            "label": "Steve sees the frame: +1 Focus",
+            "effects": [
+              {
+                "kind": "focus",
+                "amount": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "parry-3-e06-parry-hovers",
+    "title": "Parry Hovers",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "parry-3"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "Entry. Mrs. Parry has hovered over the same student for twenty minutes. He has not fallen once."
+      }
+    ],
+    "replayOnly": true,
+    "options": [
+      {
+        "label": "Step back",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          },
+          {
+            "kind": "flag.set",
+            "flag": "arc.parry-stepped-back"
+          }
+        ]
+      },
+      {
+        "label": "Keep hovering",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "parry-3-e07-mat-burn",
+    "title": "Mat Burn",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "parry-3"
+    ],
+    "delivery": "overheard",
+    "text": [
+      {
+        "delivery": "overheard",
+        "text": "\"It's not a burn, it's a lesson.\""
+      }
+    ],
+    "replayOnly": true,
+    "options": [
+      {
+        "label": "Learn the lesson",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": -2
+          },
+          {
+            "kind": "card.copy"
+          }
+        ]
+      },
+      {
+        "label": "Get the cream",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "parry-3-e08-whole-class-falls",
+    "title": "The Whole Class Falls at Once",
+    "rarity": "rare",
+    "kind": "choice",
+    "tags": [
+      "parry-3"
+    ],
+    "delivery": "bulletin",
+    "text": [
+      {
+        "delivery": "bulletin",
+        "text": "Bulletin: the whole Falling Class fell at once. Nobody was caught. Nobody was hurt."
+      }
+    ],
+    "replayOnly": true,
+    "options": [
+      {
+        "label": "Applaud",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 6
+          },
+          {
+            "kind": "focus",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Fall with them",
+        "effects": [
+          {
+            "kind": "maxHp",
+            "amount": 2
+          },
+          {
+            "kind": "hp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "parry-3-e09-frozen-peas",
+    "title": "Frozen Peas",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "parry-3"
+    ],
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "RECEIPT. Bruise, minor, left shin. Treatment: frozen peas. Peas: 2 Receipts."
+      }
+    ],
+    "options": [
+      {
+        "label": "Pay for the peas",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": -2
+          },
+          {
+            "kind": "hp",
+            "amount": 6
+          }
+        ]
+      },
+      {
+        "label": "Walk it off",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": -1
+          },
+          {
+            "kind": "xp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "parry-3-e10-steve-asks",
+    "title": "Steve Asks a Favour",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "parry-3"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "\"Mrs. Parry, could you not catch me this time? I want to see what happens.\""
+      }
+    ],
+    "options": [
+      {
+        "label": "Promise not to",
+        "effects": [
+          {
+            "kind": "flag.set",
+            "flag": "arc.parry-let-steve-fall"
+          },
+          {
+            "kind": "xp",
+            "amount": 4
+          },
+          {
+            "kind": "focus",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Catch him anyway",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": -2
+          },
+          {
+            "kind": "maxHp",
+            "amount": 2
+          },
+          {
+            "kind": "flag.set",
+            "flag": "arc.parry-caught-steve"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "parry-3-e11-recovery-position",
+    "title": "The Recovery Position",
+    "rarity": "common",
+    "kind": "curse",
+    "tags": [
+      "parry-3"
+    ],
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "Memo: Practise the recovery position on a partner. Not on the instructor. Not on the vending machine."
+      }
+    ],
+    "options": [
+      {
+        "label": "Practise on a partner",
+        "effects": [
+          {
+            "kind": "card.fromDeck",
+            "to": "hand"
+          },
+          {
+            "kind": "xp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Practise on the vending machine",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 3
+          },
+          {
+            "kind": "curse.add",
+            "curse": "caught"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "parry-3-e12-sling-workshop",
+    "title": "Sling Workshop",
+    "rarity": "uncommon",
+    "kind": "bout",
+    "tags": [
+      "parry-3"
+    ],
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "SLINGS: TAKE ONE. TRIANGLE BANDAGES ARE NOT CAPES."
+      }
+    ],
+    "options": [
+      {
+        "label": "Take a sling",
+        "effects": [
+          {
+            "kind": "card.add",
+            "pool": "equipment",
+            "count": 1,
+            "to": "equipment"
+          }
+        ]
+      },
+      {
+        "label": "Wear it as a cape",
+        "effects": [
+          {
+            "kind": "bout.next",
+            "seat": "opponent",
+            "focus": -1
+          },
+          {
+            "kind": "xp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "parry-3-e13-on-the-syllabus",
+    "title": "On the Syllabus",
+    "rarity": "common",
+    "kind": "board",
+    "tags": [
+      "parry-3"
+    ],
+    "delivery": "overheard",
+    "text": [
+      {
+        "delivery": "overheard",
+        "text": "\"She caught him before he even tripped.\" \"Is that allowed?\" \"It's on the syllabus now.\""
+      }
+    ],
+    "options": [
+      {
+        "label": "Check the syllabus",
+        "effects": [
+          {
+            "kind": "board.reveal",
+            "ahead": 8
+          },
+          {
+            "kind": "xp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Ask a witness to sign it",
+        "effects": [
+          {
+            "kind": "board.plant",
+            "tileKind": "witness",
+            "ahead": [
+              3,
+              7
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "parry-3-e14-one-fall-missing",
+    "title": "One Fall Unaccounted For",
+    "rarity": "uncommon",
+    "kind": "board",
+    "tags": [
+      "parry-3"
+    ],
+    "delivery": "minutes",
+    "text": [
+      {
+        "delivery": "minutes",
+        "text": "Minutes: Attendance twelve. Falls forty. Catches thirty-nine. One fall unaccounted for."
+      }
+    ],
+    "options": [
+      {
+        "label": "Account for it",
+        "effects": [
+          {
+            "kind": "move",
+            "to": {
+              "nearest": "witness"
+            }
+          }
+        ]
+      },
+      {
+        "label": "Take the blame",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": -2
+          },
+          {
+            "kind": "xp",
+            "amount": 5
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "parry-3-e15-visitor-lanyard",
+    "title": "A Visitor's Lanyard",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "parry-3"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "Entry. A lanyard on the classroom floor. The badge says VISITOR. The photo is of a crash mat."
+      }
+    ],
+    "options": [
+      {
+        "label": "Pocket it",
+        "effects": [
+          {
+            "kind": "objective.progress",
+            "amount": 1
+          },
+          {
+            "kind": "xp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Hand it in",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "parry-3-e16-dummy-day-off",
+    "title": "The Dummy's Day Off",
+    "rarity": "uncommon",
+    "kind": "board",
+    "tags": [
+      "parry-3"
+    ],
+    "delivery": "bulletin",
+    "text": [
+      {
+        "delivery": "bulletin",
+        "text": "Bulletin: the defibrillator demonstration is cancelled. The dummy has asked for a rest day."
+      }
+    ],
+    "options": [
+      {
+        "label": "Set up the practice mats instead",
+        "effects": [
+          {
+            "kind": "board.plant",
+            "tileKind": "training",
+            "ahead": [
+              1,
+              4
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Give everyone the day off",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 5
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "parry-3-e17-advanced-falling",
+    "title": "Advanced Falling",
+    "rarity": "rare",
+    "kind": "choice",
+    "tags": [
+      "parry-3"
+    ],
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "Memo: Advanced Falling is now open to students who have mastered Falling. Nobody has mastered Falling."
+      }
+    ],
+    "options": [
+      {
+        "label": "Enrol anyway",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": -3
+          },
+          {
+            "kind": "maxHp",
+            "amount": 3
+          },
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Teach it",
+        "effects": [
+          {
+            "kind": "card.copy"
+          },
+          {
+            "kind": "xp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "parry-3-e18-thank-you-card",
+    "title": "Steve's Thank-You Card",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "parry-3"
+    ],
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "THANK YOU FOR CATCHING ME (EVERY TIME). - S."
+      }
+    ],
+    "options": [
+      {
+        "label": "Pin it up",
+        "effects": [
+          {
+            "kind": "flag.set",
+            "flag": "arc.steve-thank-you"
+          },
+          {
+            "kind": "focus",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Write one back",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          },
+          {
+            "kind": "token.add",
+            "token": "nudge",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  }
+]

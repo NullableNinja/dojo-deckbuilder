@@ -1,0 +1,10 @@
+/* Pride stamps for forged cards (content/forge-stamps.json): rubber-stamp ink, ember or brass, never green. Shared by
+   the Card Forge's binder and Performance Review and by the payroll receipt. Tokens only, so light and dark both hold. */
+.forge-pride-stamp {
+  display: inline-block; padding: 2px 7px; border: 2px solid currentColor; border-radius: 3px;
+  font-family: var(--pf-mono); font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; line-height: 1.3;
+  transform: rotate(-2deg); color: var(--pf-action-text); background: color-mix(in srgb, var(--pf-surface) 88%, transparent);
+}
+.forge-pride-stamp[data-ink="brass"] { color: var(--pf-brass-text); }
+.forge-pride-stamp.is-locked { color: var(--pf-muted); border-style: dashed; transform: none; opacity: .85; }
+.payroll-forge-stamp { margin: 6px 0 0; }

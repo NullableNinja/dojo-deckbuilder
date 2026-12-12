@@ -1,0 +1,6 @@
+/* The page-wide series celebration (app/collection/series-celebration-host.tsx): one paper certificate card over a scrim. */
+@layer components {
+  .series-celebration-backdrop { position: fixed; inset: 0; z-index: 14500; display: grid; place-items: center; padding: 16px; background: var(--pf-scrim); }
+  .series-celebration { display: grid; justify-items: center; gap: 16px; width: min(480px, 100%); max-height: calc(100dvh - 32px); overflow: auto; padding: 24px 20px; border: 1px solid var(--pf-line-strong); border-top: 6px solid var(--pf-brass); border-radius: 6px; color: var(--pf-ink); background: var(--pf-surface-raised); box-shadow: 10px 12px 0 var(--pf-stage-edge), var(--pf-shadow-lifted); text-align: center; }
+  .series-celebration .button { min-height: 44px; min-width: 160px; }
+}

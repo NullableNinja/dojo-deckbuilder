@@ -1,0 +1,173 @@
+/* The Corporate Ladder's richer stops and half floors (app/ladder/ladder-stops-ui.tsx). Paper-Fu tokens only, so light and
+   dark come from the same rules (globals.css redefines the tokens for dark): paper surfaces, ink-blue structure, ember
+   for the action, brass for Petty Cash and certification, manila for the Building Notice. Green is never used.
+   Targets are at least 44px; motion is opt-in under prefers-reduced-motion: no-preference. */
+
+/* ---------- shared: stamps, chips, actions, focus ---------- */
+.lstop-stamp { display: inline-block; padding: 2px 8px; color: var(--lstop-tone, var(--pf-ink)); border: 2px solid currentColor; border-radius: 2px; font: 800 12px/1.3 var(--pf-label); letter-spacing: .12em; text-transform: uppercase; transform: rotate(-3deg); white-space: nowrap; }
+:is(.lstop-route, .lstop-stamp, .lstop-path__lane).is-fight { --lstop-tone: var(--pf-action-text); --lstop-edge: var(--pf-action); }
+:is(.lstop-route, .lstop-stamp, .lstop-path__lane).is-quiet { --lstop-tone: var(--pf-blue); --lstop-edge: var(--pf-blue); }
+:is(.lstop-route, .lstop-stamp, .lstop-path__lane).is-risk { --lstop-tone: var(--pf-brass-text); --lstop-edge: var(--pf-brass); }
+.lstop-chip { display: inline-block; padding: 2px 8px 2px 7px; color: var(--pf-ink-soft); background: var(--pf-surface-dim); border: 1px solid var(--pf-line-strong); font: 700 11.5px/1.35 var(--pf-label); letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 0 100%); }
+.lstop-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.lstop-actions .button { min-height: 46px; }
+:is(.lstop-routes, .lstop-shop, .lstop-choice, .lstop-result, .lstop-sheet) :is(button, [tabindex]):focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 3px; }
+.lstop-icon { width: 22px; height: 22px; }
+
+/* ---------- the Building Notice: a taped manila slip ---------- */
+.lstop-notice { position: relative; display: grid; max-width: 760px; justify-items: start; gap: 4px; margin: 18px 0 14px; padding: 18px 18px 16px; color: var(--pf-manila-ink); background: var(--pf-manila); border: 1.5px solid var(--pf-manila-deep); border-top: 5px solid var(--pf-ink-panel); border-radius: var(--pf-radius-small) var(--pf-radius-small) var(--pf-radius) var(--pf-radius-small); box-shadow: 4px 5px 0 var(--pf-shadow-ink-color); transform: rotate(-.6deg); }
+.lstop-notice__tape { position: absolute; top: -13px; left: 50%; width: 92px; height: 22px; margin-left: -46px; background: color-mix(in srgb, var(--pf-brass-on-ink) 72%, transparent); border: 1px solid color-mix(in srgb, var(--pf-brass) 40%, transparent); transform: rotate(-3deg); }
+.lstop-notice__stamp { padding: 2px 8px; border: 2px solid currentColor; border-radius: 2px; font: 800 12px/1.3 var(--pf-label); letter-spacing: .14em; text-transform: uppercase; transform: rotate(-2deg); }
+.lstop-notice__line { margin: 0; max-width: 60ch; font: 700 clamp(16px, 3.8vw, 18px)/1.4 var(--pf-sans); }
+.lstop-notice--compact { width: fit-content; max-width: 100%; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 4px 12px; margin: 14px 0 10px; padding: 10px 14px; border-top-width: 4px; transform: rotate(-.3deg); }
+.lstop-notice--compact .lstop-notice__tape { top: -11px; left: auto; right: 18px; width: 64px; height: 18px; margin: 0; transform: rotate(4deg); }
+.lstop-notice--compact .lstop-notice__stamp { font-size: 12px; }
+.lstop-notice--compact .lstop-notice__line { font-size: 15px; }
+@media (max-width: 430px) { .lstop-notice--compact { grid-template-columns: minmax(0, 1fr); justify-items: start; } }
+
+/* ---------- the fork's route cards ---------- */
+.lstop-routes { container-type: inline-size; }
+.lstop-routes__list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
+@container (max-width: 429px) { .lstop-routes__list { grid-template-columns: minmax(0, 1fr); } }
+.lstop-route { position: relative; display: grid; grid-template-rows: auto auto 1fr auto auto; gap: 8px; min-width: 0; padding: 14px 14px 12px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong); border-top: 5px solid var(--lstop-edge); border-radius: var(--pf-radius-small) var(--pf-radius-small) var(--pf-radius) var(--pf-radius-small); box-shadow: var(--pf-shadow-paper); }
+.lstop-route__top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.lstop-route__count { color: var(--pf-muted); font: 800 12px/1.2 var(--pf-mono); letter-spacing: .06em; text-transform: uppercase; }
+.lstop-route__name { margin: 2px 0 0; font: 400 clamp(20px, 2.2vw, 24px)/1.1 var(--pf-display); overflow-wrap: anywhere; }
+.lstop-route__stops { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; counter-reset: lstop-stop; }
+.lstop-route__stops li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 7px 8px 7px 30px; position: relative; background: var(--pf-surface); border: 1px solid var(--pf-line); border-radius: var(--pf-radius-small); counter-increment: lstop-stop; }
+.lstop-route__stops li::before { content: counter(lstop-stop); position: absolute; left: 7px; top: 50%; display: grid; place-items: center; width: 17px; height: 17px; margin-top: -8.5px; color: var(--pf-surface-raised); background: var(--pf-ink-soft); border-radius: 50%; font: 800 10.5px/1 var(--pf-mono); }
+.lstop-route__stop { font-weight: 700; font-size: 14.5px; line-height: 1.3; }
+.lstop-route__prize { margin: 0; color: var(--pf-ink-soft); font-size: 14px; line-height: 1.4; }
+.lstop-route__prize span { margin-right: 4px; color: var(--pf-brass-text); font: 800 12px/1 var(--pf-label); letter-spacing: .1em; text-transform: uppercase; }
+.lstop-route__actions { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin-top: 2px; }
+.lstop-route__actions .button { min-height: 46px; }
+.lstop-route__picked { display: grid; place-items: center; min-height: 46px; padding: 0 10px; color: var(--pf-muted); border: 1px dashed var(--pf-line-strong); border-radius: var(--pf-radius-small); font: 800 13px/1.2 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; }
+.lstop-route.is-chosen { border-color: var(--pf-action); box-shadow: 0 0 0 2px var(--pf-action), var(--pf-shadow-paper); }
+.lstop-route.is-chosen .lstop-route__picked { color: var(--pf-on-action); background: var(--pf-action); border: 0; }
+.lstop-route.is-passed { background: var(--pf-surface-dim); box-shadow: none; }
+.lstop-route.is-passed > :not(.lstop-route__actions) { opacity: .55; }
+
+/* ---------- sheets (route details, the grudge match) ---------- */
+.lstop-sheet { width: calc(100% - 24px); max-width: 560px; max-height: 92dvh; padding: 0; color: var(--pf-ink); background: transparent; border: 0; overflow: visible; }
+.lstop-sheet::backdrop { background: var(--pf-scrim); }
+.lstop-sheet[data-fallback] { display: flex; align-items: center; justify-content: center; background: var(--pf-scrim); }
+.lstop-sheet__paper { display: grid; gap: 12px; max-height: 92dvh; overflow-y: auto; overscroll-behavior: contain; padding: 20px; background: var(--pf-surface-raised); border: 1.5px solid var(--pf-line-strong); border-top: 5px solid var(--pf-ink-panel); border-radius: var(--pf-radius); box-shadow: var(--pf-stack-sheets), var(--pf-shadow-lifted); }
+.lstop-sheet__head { position: relative; display: grid; justify-items: start; gap: 6px; padding-right: 50px; }
+.lstop-sheet__head .eyebrow { margin: 0; }
+.lstop-sheet__head h2 { margin: 0; font: 400 clamp(24px, 6vw, 30px)/1.08 var(--pf-display); }
+.lstop-sheet__close { position: absolute; top: -6px; right: -6px; display: grid; place-items: center; width: 44px; height: 44px; color: var(--pf-ink); background: var(--pf-surface); border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); font-size: 26px; line-height: 1; cursor: pointer; }
+.lstop-sheet__close:hover { background: var(--pf-surface-dim); }
+.lstop-sheet__text { margin: 0; color: var(--pf-ink-soft); font-size: 15px; line-height: 1.5; }
+.lstop-sheet__foot { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.lstop-sheet__foot .button { min-height: 46px; flex: 1 1 140px; }
+.lstop-detail-list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.lstop-detail-list li { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 12px; align-items: start; padding: 10px; background: var(--pf-surface); border: 1px solid var(--pf-line); border-radius: var(--pf-radius-small); }
+.lstop-detail-list b { margin-right: 8px; font-size: 15px; }
+.lstop-detail-list p { margin: 6px 0 0; color: var(--pf-ink-soft); font-size: 14px; line-height: 1.45; }
+.lstop-detail-list__node { display: grid; place-items: center; width: 44px; height: 44px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 2px solid var(--pf-line-strong); border-radius: 50%; }
+.lstop-grudge__vs { margin: 0; font: 400 20px/1.2 var(--pf-display); }
+.lstop-grudge__vs span { margin-right: 6px; color: var(--pf-action-text); font: 800 12px/1 var(--pf-label); letter-spacing: .12em; text-transform: uppercase; vertical-align: middle; }
+.lstop-stakes { margin: 0; padding: 10px 12px; color: var(--pf-ink); background: var(--pf-surface); border: 1px solid var(--pf-line); border-left: 4px solid var(--pf-brass); border-radius: 0 var(--pf-radius-small) var(--pf-radius-small) 0; font-weight: 700; font-size: 14.5px; line-height: 1.45; }
+.lstop-grudge__skip { flex: 0 1 auto !important; }
+@media (max-width: 560px) {
+  .lstop-sheet { width: 100%; max-width: none; margin: auto auto 0; }
+  .lstop-sheet__paper { padding: 16px; border-radius: var(--pf-radius) var(--pf-radius) 0 0; }
+}
+
+/* ---------- Petty Cash and the merchant ---------- */
+.lstop-cash { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 4px; color: var(--pf-ink); background: var(--pf-surface); border: 1px solid var(--pf-brass); border-radius: 999px; font: 700 13px/1.2 var(--pf-label); letter-spacing: .03em; white-space: nowrap; }
+.lstop-cash__coin { display: grid; place-items: center; width: 22px; height: 22px; color: var(--pf-manila-ink); background: var(--pf-brass); border: 1.5px solid var(--pf-brass-text); border-radius: 50%; font: 800 13px/1 var(--pf-mono); }
+.lstop-cash b { font: 800 15px/1 var(--pf-mono); font-variant-numeric: tabular-nums; }
+.lstop-cash__word { color: var(--pf-ink-soft); text-transform: uppercase; }
+.lstop-shop, .lstop-choice, .lstop-result { margin: 14px 0 0; padding: 16px 16px 14px; background: var(--pf-surface); border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); }
+.lstop-shop__head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 14px; }
+.lstop-shop__head h2, .lstop-choice h2, .lstop-result h2 { margin: 0; font: 400 clamp(22px, 3vw, 28px)/1.1 var(--pf-display); }
+.lstop-shop__head .eyebrow, .lstop-choice .eyebrow { margin: 0 0 4px; }
+.lstop-shop__text, .lstop-choice__text { margin: 8px 0 12px; color: var(--pf-ink-soft); font-size: 15px; line-height: 1.5; }
+.lstop-shop__offers, .lstop-choice__list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.lstop-offer, .lstop-choice__option { display: grid; align-content: start; gap: 6px; width: 100%; height: 100%; min-height: 44px; padding: 12px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); box-shadow: var(--pf-shadow-paper); cursor: pointer; font: inherit; text-align: left; }
+.lstop-offer { border-top: 4px solid var(--pf-brass); }
+.lstop-offer__label, .lstop-choice__option b { font: 400 17px/1.2 var(--pf-display); }
+.lstop-offer__text, .lstop-choice__option span { color: var(--pf-ink-soft); font-size: 14px; line-height: 1.4; }
+.lstop-offer__price { justify-self: start; margin-top: 4px; padding: 4px 9px; color: var(--pf-ink); background: var(--pf-brass-soft); border: 1px solid var(--pf-brass); border-radius: var(--pf-radius-small); font: 800 13px/1.3 var(--pf-label); letter-spacing: .04em; text-transform: uppercase; }
+.lstop-offer__why { color: var(--pf-muted); font: 700 12.5px/1.3 var(--pf-label); letter-spacing: .04em; text-transform: uppercase; }
+.lstop-offer:disabled, .lstop-choice__option:disabled { cursor: not-allowed; background: var(--pf-surface-dim); box-shadow: none; }
+.lstop-offer:disabled > :not(.lstop-offer__why) { opacity: .6; }
+.lstop-offer:disabled .lstop-offer__price { background: transparent; border-style: dashed; }
+.lstop-offer.is-sold { border-top-color: var(--pf-line-strong); }
+.lstop-choice__option { border-left: 4px solid var(--pf-action); }
+.lstop-choice__option:disabled > * { opacity: .55; }
+.lstop-choice h2:focus-visible, .lstop-result h2:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 3px; }
+.lstop-choice h2:focus:not(:focus-visible), .lstop-result h2:focus:not(:focus-visible) { outline: none; }
+
+/* ---------- the grudge match's result ---------- */
+.lstop-result { position: relative; display: grid; justify-items: start; gap: 8px; box-shadow: var(--pf-shadow-paper); }
+.lstop-result p { margin: 0; line-height: 1.5; }
+.lstop-result__stamp { padding: 3px 12px; border: 3px solid currentColor; border-radius: 3px; font: 400 20px/1.2 var(--pf-display); letter-spacing: .08em; text-transform: uppercase; transform: rotate(-4deg); }
+.lstop-result.is-won .lstop-result__stamp { color: var(--pf-brass-text); }
+.lstop-result.is-lost .lstop-result__stamp { color: var(--pf-danger); }
+.lstop-result__note { color: var(--pf-muted); font: 700 13px/1.4 var(--pf-label); letter-spacing: .04em; text-transform: uppercase; }
+
+/* ---------- twist and Case chips ---------- */
+.lstop-twist { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; max-width: 100%; margin: 8px 0 0; padding: 6px 10px; color: var(--pf-ink); background: var(--pf-surface); border: 1px solid var(--pf-line-strong); border-left: 4px solid var(--pf-ink-panel); border-radius: 0 var(--pf-radius-small) var(--pf-radius-small) 0; font-size: 14px; line-height: 1.4; }
+.lstop-twist__kind { align-self: center; padding: 1px 7px; color: var(--pf-brass-on-ink); background: var(--pf-ink-panel); border-radius: 2px; font: 800 12px/1.4 var(--pf-label); letter-spacing: .03em; text-transform: uppercase; }
+.lstop-twist__name { font-weight: 800; }
+.lstop-twist__text { color: var(--pf-ink-soft); }
+.lstop-twist.is-case { border-left-color: var(--pf-danger); }
+.lstop-twist.is-case .lstop-twist__kind { color: var(--pf-danger); background: transparent; box-shadow: inset 0 0 0 2px currentColor; }
+
+/* ---------- the half step on the rung strip (app/ladder/ladder-map.tsx) ---------- */
+.ladder-rung.ladder-rung--half { min-height: 18px; font-size: 11px; font-weight: 600; }
+.ladder-rung--half .ladder-rung-number { width: 30px; height: 15px; margin-left: 7px; font-size: 9.5px; border-width: 1.5px; border-style: dashed; }
+.ladder-rung--half.is-done .ladder-rung-number { border-style: solid; }
+@media (max-width: 860px) {
+  .ladder-rungs.ladder-rungs--with-halves { grid-template-columns: repeat(6, minmax(0, 1fr) minmax(0, .72fr)) minmax(0, 1fr); gap: 3px; }
+  .ladder-rungs--with-halves .ladder-rung-number { font-size: 11px; }
+  .ladder-rungs--with-halves .ladder-rung--half { align-self: center; }
+  .ladder-rungs--with-halves .ladder-rung--half .ladder-rung-number { width: 100%; height: 20px; margin: 0; font-size: 9.5px; letter-spacing: -.02em; }
+}
+
+/* ---------- the half-floor path (vertical, with the fork) ---------- */
+.lstop-path { display: grid; gap: 0; padding: 12px 14px 14px; background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); }
+.lstop-path__head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.lstop-path__head b { font: 400 clamp(19px, 4.4vw, 22px)/1.1 var(--pf-display); }
+.lstop-path__number { display: grid; place-items: center; min-width: 44px; height: 28px; padding: 0 6px; color: var(--pf-brass-on-ink); background: var(--pf-ink-panel); border-radius: 3px; font: 800 14px/1 var(--pf-mono); }
+.lstop-path__run { position: relative; display: grid; gap: 6px; margin: 0; padding: 4px 0; list-style: none; }
+/* The trail: a dashed ink line down the middle of the nodes, owned by each run so it moves with it. */
+.lstop-path__run::before { content: ""; position: absolute; top: 0; bottom: 0; left: 21px; border-left: 3px dashed var(--pf-line-strong); }
+.lstop-path__stop { position: relative; display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: center; gap: 10px; min-height: 44px; }
+.lstop-path__node { position: relative; z-index: 1; display: grid; place-items: center; width: 44px; height: 44px; color: var(--pf-ink); background: var(--pf-surface); border: 2px solid var(--pf-line-strong); border-radius: 50%; box-shadow: 2px 3px 0 var(--pf-line); }
+.lstop-path__label { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; color: var(--pf-ink-soft); font: 700 14px/1.25 var(--pf-sans); }
+.lstop-path__check { position: absolute; right: -4px; bottom: -4px; display: grid; place-items: center; width: 18px; height: 18px; color: var(--pf-surface-raised); background: var(--pf-ink-soft); border-radius: 50%; font-size: 11px; font-weight: 800; }
+.lstop-path__stop.is-done .lstop-path__node { color: var(--pf-muted); background: var(--pf-surface-dim); border-color: var(--pf-line); box-shadow: none; }
+.lstop-path__stop.is-done .lstop-path__node > svg { opacity: .5; }
+.lstop-path__stop.is-done .lstop-path__label { color: var(--pf-muted); }
+.lstop-path__stop.is-here .lstop-path__node { color: var(--pf-on-action); background: var(--pf-action); border-color: var(--pf-action-deep); box-shadow: 3px 4px 0 var(--pf-action-deep); }
+.lstop-path__stop.is-here .lstop-path__label { color: var(--pf-ink); font-weight: 800; }
+.lstop-path__fork { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 6px 0; }
+.lstop-path__lane { min-width: 0; padding: 8px 8px 4px; background: var(--pf-surface); border: 1.5px solid var(--pf-line-strong); border-top: 4px solid var(--lstop-edge); border-radius: var(--pf-radius-small); }
+.lstop-path__lane-name { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-height: 26px; font: 800 13px/1.2 var(--pf-label); letter-spacing: .03em; text-transform: uppercase; }
+.lstop-path__lane-name .lstop-stamp { padding: 0 6px; font-size: 12px; }
+.lstop-path__lane .lstop-path__label { font-size: 13px; }
+.lstop-path__lane.is-chosen { border-color: var(--pf-action); box-shadow: 0 0 0 2px var(--pf-action); }
+.lstop-path__lane.is-passed { background: var(--pf-surface-dim); border-style: dashed; }
+.lstop-path__lane.is-passed > * { opacity: .5; }
+.lstop-path__lane.is-passed .lstop-path__run::before { border-left-style: dotted; }
+@media (max-width: 400px) {
+  .lstop-path { padding: 10px; }
+  .lstop-path__lane { padding: 6px 6px 2px; }
+  .lstop-path__lane .lstop-path__stop { grid-template-columns: 44px minmax(0, 1fr); gap: 6px; }
+  .lstop-path__lane .lstop-chip { white-space: normal; }
+}
+
+/* ---------- motion: opt-in only ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="reduced"]) .lstop-route.is-open { transition: transform .16s ease, box-shadow .16s ease; }
+  :root:not([data-motion="reduced"]) .lstop-route.is-open:hover { transform: translate(-2px, -3px); box-shadow: var(--pf-shadow-lifted); }
+  :root:not([data-motion="reduced"]) :is(.lstop-offer, .lstop-choice__option):not(:disabled) { transition: transform .15s ease; }
+  :root:not([data-motion="reduced"]) :is(.lstop-offer, .lstop-choice__option):not(:disabled):hover { transform: translateY(-3px) rotate(-.4deg); }
+  :root:not([data-motion="reduced"]) .lstop-result__stamp { animation: lstop-stamp .35s cubic-bezier(.2, 1.6, .4, 1) both; }
+  :root:not([data-motion="reduced"]) .lstop-notice:not(.lstop-notice--compact) { animation: lstop-slip .4s cubic-bezier(.2, .9, .3, 1.2) both; }
+}
+@keyframes lstop-stamp { from { transform: scale(1.8) rotate(-12deg); opacity: 0; } to { transform: rotate(-4deg); opacity: 1; } }
+@keyframes lstop-slip { from { transform: translateY(-10px) rotate(-3deg); opacity: 0; } to { transform: rotate(-.6deg); opacity: 1; } }

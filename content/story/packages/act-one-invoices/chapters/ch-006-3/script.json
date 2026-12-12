@@ -1,0 +1,192 @@
+{
+  "scenes": {
+    "ch-006-3.open": {
+      "backdrop": "office-cubicle-maze",
+      "legacyIds": [
+        "006-chapter-3:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-006",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-001",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entry. Mrs. Parry brought Mr. Carl to my desk.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "The Department's reviewer will accept one thing as proof against the copies: his original receipt.",
+          "delivery": "night_book"
+        }
+      ]
+    },
+    "ch-006-3.mid": {
+      "backdrop": "office-cubicle-maze",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-006",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-001",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "That receipt is worth four cents and you're clutching it like a dying relative. Send it in and let it go.",
+          "speaker": "DDB-CHR-CORE-001"
+        }
+      ]
+    },
+    "ch-006-3.pre-boss": {
+      "backdrop": "office-cubicle-maze",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-006",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-001",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "It's the last original! How about a bout, Auntie? If I win, I'll have the courage to hand it over myself.",
+          "speaker": "DDB-CHR-CORE-006"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Fine, sweetheart. And if I win, I won't take it. This isn't a lesson about stealing receipts.",
+          "speaker": "DDB-CHR-CORE-001"
+        }
+      ]
+    },
+    "ch-006-3.vs": {
+      "backdrop": "office-cubicle-maze",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-006",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-001",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "action",
+          "text": "Carl hands the Recruit the PRICELESS sleeve to hold while he counts the copies one last time."
+        }
+      ]
+    },
+    "ch-006-3.won": {
+      "backdrop": "office-cubicle-maze",
+      "legacyIds": [
+        "006-chapter-3:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-006",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-001",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "action",
+          "text": "Carl takes out the four-cent receipt and puts it with the notice."
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "In the sleeve, behind where it was, the Recruit finds another receipt, folded very small."
+        },
+        {
+          "id": "b3",
+          "kind": "caption",
+          "text": "Entry. In Mr. Carl's sleeve, behind his own receipt: one jar of mustard, terrifying discount, the morning of the Wellness Exhibition.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b4",
+          "kind": "caption",
+          "text": "A strand of navy yarn is stuck to it.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b5",
+          "kind": "line",
+          "text": "Clearance counter, ten years ago. I was the clerk who sold it. Best markdown I ever rang up. I decline to identify the purchaser.",
+          "speaker": "DDB-CHR-CORE-006"
+        },
+        {
+          "id": "b6",
+          "kind": "action",
+          "text": "Parry looks at the yarn for a long time."
+        },
+        {
+          "id": "b7",
+          "kind": "caption",
+          "text": "Mrs. Parry has asked me not to write down what she said next. I have written down that she said it.",
+          "delivery": "night_book"
+        }
+      ]
+    },
+    "ch-006-3.lost": {
+      "backdrop": "office-cubicle-maze",
+      "legacyIds": [
+        "006-chapter-3:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-006",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-001",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "I lost. I thought I'd be ready to let it go by now. Give me a minute, Auntie.",
+          "speaker": "DDB-CHR-CORE-006"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Nobody's taking it by force. Come back when you're ready to let it go.",
+          "speaker": "DDB-CHR-CORE-001"
+        }
+      ]
+    }
+  }
+}

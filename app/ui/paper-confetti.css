@@ -1,0 +1,36 @@
+/* Paper confetti (app/ui/paper-confetti.tsx). Fixed over the whole screen, above dialogs, never catching a click. Each
+   piece is two layers: the <i> flies the path (up, then down with a drift), the <b> tumbles in 3D so the paper flutters.
+   Colours come from tokens (plus a little gold), so both themes are covered. Reduced motion: not drawn. */
+.paper-confetti { position: fixed; inset: 0; z-index: 14001; overflow: hidden; pointer-events: none; perspective: 700px; }
+.paper-confetti i { position: absolute; left: 50%; top: 46%; opacity: 0; will-change: transform, opacity; }
+.paper-confetti--poppers i.is-left { left: 3%; top: 102%; }
+.paper-confetti--poppers i.is-right { left: 97%; top: 102%; }
+.paper-confetti b { display: block; width: calc(9px * var(--s)); height: calc(16px * var(--s)); background: var(--c); box-shadow: 1px 1px 0 rgba(0, 0, 0, .18); backface-visibility: visible; }
+.paper-confetti b.is-square { width: calc(10px * var(--s)); height: calc(10px * var(--s)); }
+.paper-confetti b.is-dot { width: calc(9px * var(--s)); height: calc(9px * var(--s)); border-radius: 50%; }
+.paper-confetti b.is-curl { width: calc(6px * var(--s)); height: calc(22px * var(--s)); border-radius: 6px 0 6px 0; }
+.paper-confetti b.is-ticket { width: calc(18px * var(--s)); height: calc(10px * var(--s)); border-radius: 2px;
+  -webkit-mask: radial-gradient(circle at 0 50%, transparent 3px, #000 3.5px) left / 51% 100% no-repeat, radial-gradient(circle at 100% 50%, transparent 3px, #000 3.5px) right / 51% 100% no-repeat;
+  mask: radial-gradient(circle at 0 50%, transparent 3px, #000 3.5px) left / 51% 100% no-repeat, radial-gradient(circle at 100% 50%, transparent 3px, #000 3.5px) right / 51% 100% no-repeat; }
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="reduced"]) .paper-confetti i { animation: paper-confetti-burst var(--t) cubic-bezier(.2, .6, .4, 1) var(--wait) forwards; }
+  :root:not([data-motion="reduced"]) .paper-confetti--poppers i { animation-name: paper-confetti-pop; animation-timing-function: cubic-bezier(.12, .7, .35, 1); }
+  :root:not([data-motion="reduced"]) .paper-confetti b { animation: paper-confetti-tumble var(--tumble) linear var(--wait) infinite; }
+}
+@keyframes paper-confetti-burst {
+  0% { opacity: 1; transform: translate(-50%, 0) translateX(calc(var(--x) * .2)) rotate(0deg); }
+  30% { opacity: 1; transform: translate(-50%, 0) translate(var(--x), calc(var(--up) * -1)) rotate(calc(var(--spin) * .35)); }
+  85% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, 0) translate(calc(var(--x) + var(--dx)), var(--fall)) rotate(var(--spin)); }
+}
+/* A popper: a fast throw up and inward from the corner, a hang at the top, then a long flutter down. */
+@keyframes paper-confetti-pop {
+  0% { opacity: 1; transform: translate(-50%, 0) scale(.6) rotate(0deg); }
+  28% { opacity: 1; transform: translate(-50%, 0) translate(var(--x), calc(var(--up) * -1)) scale(1) rotate(calc(var(--spin) * .3)); }
+  88% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, 0) translate(calc(var(--x) + var(--dx)), 6vh) rotate(var(--spin)); }
+}
+@keyframes paper-confetti-tumble { 0% { transform: rotateX(0deg) rotateY(0deg); } 50% { transform: rotateX(180deg) rotateY(90deg); } 100% { transform: rotateX(360deg) rotateY(180deg); } }
+@media (prefers-reduced-motion: reduce) { .paper-confetti { display: none; } }
+:root[data-motion="reduced"] .paper-confetti { display: none; }

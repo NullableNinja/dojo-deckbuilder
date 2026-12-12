@@ -1,0 +1,133 @@
+{
+  "id": "bento-1",
+  "title": "Crossed Paths",
+  "livingDojoNode": "023-chapter-1",
+  "canonId": "bento-1",
+  "location": "canteen-tray-return-conveyor",
+  "titleCard": "campaigns/023/023-chapter-1",
+  "board": {
+    "topology": "hub-spokes",
+    "file": "board.json"
+  },
+  "objective": {
+    "kind": "collect",
+    "count": 3,
+    "label": "Feed three people before the rush",
+    "reward": [
+      {
+        "kind": "maxHp",
+        "amount": 4
+      },
+      {
+        "kind": "token.add",
+        "token": "nudge",
+        "amount": 2
+      }
+    ]
+  },
+  "laps": {
+    "max": 3,
+    "gateOpens": {
+      "allOf": [
+        {
+          "storyStopsSeen": "all"
+        },
+        {
+          "lapsDone": 2
+        }
+      ]
+    },
+    "mutations": [
+      {
+        "onLap": 2,
+        "label": "The lunch rush begins",
+        "effects": [
+          {
+            "kind": "board.plant",
+            "tileKind": "hazard",
+            "ahead": [
+              3,
+              8
+            ]
+          },
+          {
+            "kind": "board.plant",
+            "tileKind": "treasure",
+            "ahead": [
+              2,
+              6
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "storyStops": [
+    {
+      "scene": "bento-1.open",
+      "opensOnLap": 1
+    },
+    {
+      "scene": "bento-1.mid",
+      "opensOnLap": 1
+    },
+    {
+      "scene": "bento-1.pre-boss",
+      "opensOnLap": 2
+    }
+  ],
+  "bouts": {
+    "fights": {
+      "count": 2,
+      "opponents": [
+        "DDB-CHR-CORE-012",
+        "DDB-CHR-CORE-029"
+      ],
+      "difficulty": "student"
+    },
+    "elite": {
+      "opponentId": "DDB-CHR-CORE-005",
+      "difficultySteps": 1
+    },
+    "boss": {
+      "opponentId": "DDB-CHR-CORE-001",
+      "scene": "bento-1.vs",
+      "onWin": "bento-1.won",
+      "onLoss": "bento-1.lost"
+    },
+    "carbons": [
+      "DDB-CHR-CORE-012",
+      "DDB-CHR-CORE-029"
+    ]
+  },
+  "events": {
+    "file": "events.json",
+    "act": "I",
+    "mix": {
+      "chapter": 0.5,
+      "act": 0.2,
+      "global": 0.3
+    }
+  },
+  "rewards": {
+    "firstClear": [
+      {
+        "kind": "forgeMaterial",
+        "id": "gold-star",
+        "amount": 3,
+        "for": "protagonist"
+      }
+    ]
+  },
+  "consolation": {
+    "tornPage": {
+      "id": "torn-bento-1-stub",
+      "title": "Till Roll Stub",
+      "text": "A till roll stub: 'DUMPLING x1. PAID: thanks.' The terminal has flagged the payment method for review."
+    }
+  },
+  "worldChanges": [],
+  "retells": [
+    "EVT-17"
+  ]
+}

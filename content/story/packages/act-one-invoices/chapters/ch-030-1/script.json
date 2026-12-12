@@ -1,0 +1,252 @@
+{
+  "scenes": {
+    "ch-030-1.open": {
+      "backdrop": "bulk-records-pallet-bay",
+      "legacyIds": [
+        "030-chapter-1:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-030",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-036",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entry. Room 6 is open. Sensei stood in its doorway this morning for a long time, looking at the copier.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "Then he peeled the tape off its warning light. The light is still on.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "I fixed the symptoms for years. Turns out the disease had a desk upstairs.",
+          "speaker": "DDB-CHR-CORE-030"
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "The Renewal's tomorrow. I want this building standing and these people in it. That means fixing what's actually broken. No tape. For once.",
+          "speaker": "DDB-CHR-CORE-030"
+        },
+        {
+          "id": "b5",
+          "kind": "action",
+          "text": "On the evidence table, the slip the Recruit lifted out of Room 6's in-tray. A signature on the deferral line that nobody can account for."
+        },
+        {
+          "id": "b6",
+          "kind": "action",
+          "text": "Sensei asks to see it."
+        },
+        {
+          "id": "b7",
+          "kind": "caption",
+          "text": "He asked me to sit with him while he looks. Pen courtesy of Sensei: a ballpoint with tape round the middle. He says the tape is structural.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b8",
+          "kind": "caption",
+          "text": "Nine a. m. The Rebooter projects the copier's repair log on the hall wall. The oldest open ticket: 'Temporary fix: warning light taped.'",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b9",
+          "kind": "caption",
+          "text": "Opened six years ago.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-030-1.mid": {
+      "backdrop": "bulk-records-pallet-bay",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-030",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-036",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "The service log says you taped the machine's warning light shut six years ago. It is still warning you.",
+          "speaker": "DDB-CHR-CORE-036"
+        }
+      ]
+    },
+    "ch-030-1.pre-boss": {
+      "backdrop": "bulk-records-pallet-bay",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-030",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-036",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Also queued: the signature on the Room 6 slip, by Ink Fist's method. A stroke presses down. A carbon presses through.",
+          "speaker": "DDB-CHR-CORE-036"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Estimated time to discomfort: one bout.",
+          "speaker": "DDB-CHR-CORE-036"
+        },
+        {
+          "id": "b3",
+          "kind": "action",
+          "text": "Sensei sets his toolbox on the bench and does not open it."
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "Right. A controlled test on the mat, then we inspect the machine instead of pretending the tape fixed the fault.",
+          "speaker": "DDB-CHR-CORE-030"
+        }
+      ]
+    },
+    "ch-030-1.vs": {
+      "backdrop": "bulk-records-pallet-bay",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-030",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-036",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Agreed. If I demonstrate a failure, you will record it. Do not put adhesive over the error report.",
+          "speaker": "DDB-CHR-CORE-036"
+        }
+      ]
+    },
+    "ch-030-1.won": {
+      "backdrop": "bulk-records-pallet-bay",
+      "legacyIds": [
+        "030-chapter-1:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-030",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-036",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "I taped it. Six years ago. The light came on, servicing was 'the Administrator's side', and I had tape.",
+          "speaker": "DDB-CHR-CORE-030"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "I remember the day it started smelling wrong.",
+          "speaker": "DDB-CHR-CORE-030"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "It came with the lease, as is. The Department's old Duplicator. It printed their first starter decks. I kept meaning to have it serviced.",
+          "speaker": "DDB-CHR-CORE-030"
+        },
+        {
+          "id": "b4",
+          "kind": "caption",
+          "text": "The slip, under the Rebooter's lamp. The signature on 'Service deferral authorized by' is not a stroke.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b5",
+          "kind": "caption",
+          "text": "It is a pressed-through carbon, offset, reversed in pressure: copied from another document.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b6",
+          "kind": "line",
+          "text": "Diagnosis: nobody signed this slip. Somebody signed something on top of it. Shall I open a ticket?",
+          "speaker": "DDB-CHR-CORE-036"
+        },
+        {
+          "id": "b7",
+          "kind": "action",
+          "text": "Sensei Ducktape goes pale. He sits down on a bench he once taped, and does not get up."
+        },
+        {
+          "id": "b8",
+          "kind": "line",
+          "text": "Leave it on the table. Ask the Board for my signature page. I need to see the back of it.",
+          "speaker": "DDB-CHR-CORE-030"
+        }
+      ]
+    },
+    "ch-030-1.lost": {
+      "backdrop": "bulk-records-pallet-bay",
+      "legacyIds": [
+        "030-chapter-1:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-030",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-036",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Fine. Put my name on the incident report.",
+          "speaker": "DDB-CHR-CORE-030"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "The log remains unchanged. Try again without concealing the fault.",
+          "speaker": "DDB-CHR-CORE-036"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,126 @@
+{
+  "id": "ch-hearing-1",
+  "title": "The Claims",
+  "source": "classic",
+  "livingDojoNode": null,
+  "canonId": "hearing-1",
+  "location": "municipal-budget-hearing-mat",
+  "titleCard": null,
+  "board": {
+    "topology": "ring-wings",
+    "file": "board.json"
+  },
+  "objective": {
+    "kind": "collect",
+    "count": 3,
+    "label": "Draft: take three witness statements",
+    "reward": [
+      {
+        "kind": "maxHp",
+        "amount": 3
+      },
+      {
+        "kind": "token.add",
+        "token": "reroll"
+      }
+    ]
+  },
+  "laps": {
+    "max": 3,
+    "gateOpens": {
+      "allOf": [
+        {
+          "storyStopsSeen": "all"
+        },
+        {
+          "lapsDone": 2
+        }
+      ]
+    },
+    "mutations": [
+      {
+        "onLap": 2,
+        "label": "Draft: the office fills up",
+        "effects": [
+          {
+            "kind": "board.plant",
+            "tileKind": "hazard",
+            "ahead": [
+              2,
+              7
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "storyStops": [
+    {
+      "scene": "ch-hearing-1.open",
+      "opensOnLap": 1
+    },
+    {
+      "scene": "ch-hearing-1.mid",
+      "opensOnLap": 1
+    },
+    {
+      "scene": "ch-hearing-1.pre-boss",
+      "opensOnLap": 2
+    }
+  ],
+  "bouts": {
+    "fights": {
+      "count": 2,
+      "opponents": [
+        "DDB-CHR-CORE-020",
+        "DDB-CHR-CORE-017"
+      ],
+      "difficulty": "master"
+    },
+    "elite": {
+      "opponentId": "DDB-BPR-CORE-003",
+      "bossProfileId": "DDB-BPR-CORE-003",
+      "stage": "rival",
+      "encounter": null,
+      "difficultySteps": 1
+    },
+    "boss": {
+      "opponentId": "DDB-CHR-CORE-008",
+      "difficulty": "certified",
+      "scene": "ch-hearing-1.vs",
+      "onWin": "ch-hearing-1.won",
+      "onLoss": "ch-hearing-1.lost"
+    },
+    "carbons": [
+      "DDB-CHR-CORE-020",
+      "DDB-CHR-CORE-017"
+    ]
+  },
+  "events": {
+    "act": "VI",
+    "mix": {
+      "chapter": 0,
+      "act": 0.5,
+      "global": 0.5
+    }
+  },
+  "rewards": {
+    "firstClear": [
+      {
+        "kind": "forgeMaterial",
+        "id": "gold-star",
+        "amount": 2,
+        "for": "protagonist"
+      }
+    ]
+  },
+  "consolation": {
+    "tornPage": {
+      "id": "torn-ch-hearing-1",
+      "title": "Draft: the Minutes, page 1",
+      "text": "Draft: a page of the Minutes. Somebody has underlined 'renewed' in pencil."
+    }
+  },
+  "worldChanges": [],
+  "retells": []
+}

@@ -1,0 +1,2141 @@
+{
+  "$comment": "The booster series (cut-over M10; self-contained since M13): their own card lists, edited by hand. Each series names the Clearance Level it opens at (`unlockLevel`); the level track's unlock-booster rewards announce the same level. Ids and keys are those of the mirrors they replaced, so collections carry over; which First Printing booster each replaced lives only in content/editions/second-printing/migration.json. Optional per series: \"boosterRules\" (cardsPerPack, foil.chance) over content/packs.json boosterRules, and \"look\" (the paper bag's tape and ink colours and its stamp; a printed object, the same in both themes). Validate with node scripts/build/build-card-series.mjs --check.",
+  "schemaVersion": 1,
+  "series": [
+    {
+      "id": "iron-wall-second-printing",
+      "name": "Iron Wall",
+      "tagline": "Outlast the paperwork.",
+      "description": "Guards, armor, healing and the Equipment to wear it all.",
+      "themeBuildPaths": [
+        "Fortress",
+        "Sustain",
+        "Anti-Weapon"
+      ],
+      "unlockLevel": 1,
+      "completionRewards": [
+        {
+          "kind": "unlock-character",
+          "catalogId": "DDB-CHR-CORE-026",
+          "name": "Mr. Clip"
+        },
+        {
+          "kind": "gold-star",
+          "count": 1
+        },
+        {
+          "kind": "foil-sheet",
+          "count": 2
+        },
+        {
+          "kind": "title",
+          "id": "title:iron-wall-archivist"
+        }
+      ],
+      "look": {
+        "tape": "#4a5a6a",
+        "ink": "#1d3a5f",
+        "stamp": "Load-bearing"
+      },
+      "cards": [
+        {
+          "catalogId": "SP:DDB-ATK-CORE-011",
+          "name": "Service-Desk Knee"
+        },
+        {
+          "catalogId": "SP:DDB-ATK-CORE-021",
+          "name": "Emergency Exit Elbow"
+        },
+        {
+          "catalogId": "SP:DDB-ATK-CORE-029",
+          "name": "Binder-Ring Hook Kick"
+        },
+        {
+          "catalogId": "SP:DDB-ATK-CORE-035",
+          "name": "Expense-Report Body Shot"
+        },
+        {
+          "catalogId": "SP:DDB-CMB-CORE-045",
+          "name": "Sweep Dreams"
+        },
+        {
+          "catalogId": "SP:DDB-CON-CORE-034",
+          "name": "Manager-Approved Trail Mix"
+        },
+        {
+          "catalogId": "SP:DDB-CON-CORE-038",
+          "name": "Night-Shift Noodles"
+        },
+        {
+          "catalogId": "SP:DDB-DEF-CORE-014",
+          "name": "Emergency Cubicle"
+        },
+        {
+          "catalogId": "SP:DDB-DEF-CORE-028",
+          "name": "Not the Face!"
+        },
+        {
+          "catalogId": "SP:DDB-DEF-CORE-038",
+          "name": "Hands-Up Roll Call"
+        },
+        {
+          "catalogId": "SP:DDB-DEF-CORE-047",
+          "name": "Stand-Up Reassessment"
+        },
+        {
+          "catalogId": "SP:DDB-DEQ-CORE-006",
+          "name": "Cardboard Chestplate"
+        },
+        {
+          "catalogId": "SP:DDB-DEQ-CORE-035",
+          "name": "Reflective Safety Vest"
+        },
+        {
+          "catalogId": "SP:DDB-DEQ-CORE-041",
+          "name": "Taekwondo Hogu"
+        },
+        {
+          "catalogId": "SP:DDB-KAT-CORE-003",
+          "name": "Fortress Evacuation Drill"
+        },
+        {
+          "catalogId": "SP:DDB-KAT-CORE-028",
+          "name": "The Patient In-Tray"
+        },
+        {
+          "catalogId": "SP:DDB-LOC-CORE-044",
+          "name": "Certification Franchise Office"
+        },
+        {
+          "catalogId": "SP:DDB-LOC-CORE-045",
+          "name": "Executive Skybridge Queue"
+        },
+        {
+          "catalogId": "SP:DDB-WPN-CORE-012",
+          "name": "Letter-Sorter Saber"
+        },
+        {
+          "catalogId": "SP:DDB-WPN-CORE-018",
+          "name": "Emotional Support Brick"
+        },
+        {
+          "catalogId": "SP:DDB-WPN-CORE-033",
+          "name": "Correction-Tape Batons"
+        },
+        {
+          "catalogId": "SP:DDB-ATK-CORE-002",
+          "name": "Margin Cutter"
+        },
+        {
+          "catalogId": "SP:DDB-CMB-CORE-019",
+          "name": "Head, Shoulders, Knees & Regret"
+        },
+        {
+          "catalogId": "SP:DDB-CON-CORE-032",
+          "name": "Last-Call Electrolytes"
+        },
+        {
+          "catalogId": "SP:DDB-GEA-CORE-015",
+          "name": "Plastic Medal Rack"
+        },
+        {
+          "catalogId": "SP:DDB-GEA-CORE-018",
+          "name": "Portable Suggestion Box"
+        },
+        {
+          "catalogId": "SP:DDB-KAT-CORE-046",
+          "name": "Provisional Equipment Seminar"
+        },
+        {
+          "catalogId": "SP:DDB-KAT-CORE-049",
+          "name": "Saifa: Unpick the Binder"
+        },
+        {
+          "catalogId": "SP:DDB-LOC-CORE-001",
+          "name": "After-Hours Equipment Cage"
+        },
+        {
+          "catalogId": "SP:DDB-LOC-CORE-038",
+          "name": "Permit Office Rooftop Garden"
+        },
+        {
+          "catalogId": "SP:DDB-LOC-CORE-048",
+          "name": "Heritage Training Office"
+        },
+        {
+          "catalogId": "SP:DDB-WPN-CORE-005",
+          "name": "Binder-Ring Knuckles"
+        },
+        {
+          "catalogId": "SP:DDB-WPN-CORE-037",
+          "name": "Boardroom Paper Katana"
+        },
+        {
+          "catalogId": "SP:DDB-WPN-CORE-051",
+          "name": "Rolled-Up Rulebook"
+        },
+        {
+          "catalogId": "SP:DDB-CMB-CORE-012",
+          "name": "Clock In, Block Out"
+        },
+        {
+          "catalogId": "SP:DDB-CON-CORE-020",
+          "name": "Fine-Print Fortune Cookie"
+        },
+        {
+          "catalogId": "SP:DDB-CON-CORE-031",
+          "name": "Laminated Pep Talk"
+        },
+        {
+          "catalogId": "SP:DDB-CON-CORE-058",
+          "name": "Warranty-Approved Ice Pop"
+        },
+        {
+          "catalogId": "SP:DDB-KAT-CORE-014",
+          "name": "Emergency Oxygen Circular"
+        },
+        {
+          "catalogId": "SP:DDB-RIT-CORE-010",
+          "name": "Temporary Tattoo Pass"
+        },
+        {
+          "catalogId": "SP:DDB-CMB-CORE-005",
+          "name": "Block, Stock, and Barrel"
+        },
+        {
+          "catalogId": "SP:DDB-DEQ-CORE-003",
+          "name": "Bubble Wrap Gi"
+        },
+        {
+          "catalogId": "SP:DDB-ATK-CORE-006",
+          "name": "Blind-Copy Backfist"
+        },
+        {
+          "catalogId": "SP:DDB-ATK-CORE-014",
+          "name": "Reply-All Side Kick"
+        },
+        {
+          "catalogId": "SP:DDB-ATK-CORE-046",
+          "name": "Return-Address Thrust"
+        },
+        {
+          "catalogId": "SP:DDB-CMB-CORE-041",
+          "name": "Shell Company"
+        },
+        {
+          "catalogId": "SP:DDB-CMB-CORE-055",
+          "name": "You Missed, Congratulations"
+        },
+        {
+          "catalogId": "SP:DDB-CON-CORE-014",
+          "name": "Emergency Burrito"
+        },
+        {
+          "catalogId": "SP:DDB-CON-CORE-027",
+          "name": "Ice Pack"
+        },
+        {
+          "catalogId": "SP:DDB-DEF-CORE-010",
+          "name": "Crossed-Out X-Block"
+        },
+        {
+          "catalogId": "SP:DDB-DEF-CORE-012",
+          "name": "Two-Forearm Filing"
+        },
+        {
+          "catalogId": "SP:DDB-DEF-CORE-013",
+          "name": "Desk-Sweep Down Block"
+        },
+        {
+          "catalogId": "SP:DDB-DEF-CORE-035",
+          "name": "Top-Shelf Rising Block"
+        },
+        {
+          "catalogId": "SP:DDB-DEQ-CORE-021",
+          "name": "Kendo Do"
+        },
+        {
+          "catalogId": "SP:DDB-DEQ-CORE-022",
+          "name": "Kendo Men"
+        },
+        {
+          "catalogId": "SP:DDB-DEQ-CORE-024",
+          "name": "Kote"
+        },
+        {
+          "catalogId": "SP:DDB-DEQ-CORE-043",
+          "name": "Traffic Cone Helmet"
+        },
+        {
+          "catalogId": "SP:DDB-GEA-CORE-022",
+          "name": "Three-Hole Punch Holster"
+        },
+        {
+          "catalogId": "SP:DDB-KAT-CORE-047",
+          "name": "Recovery Stance: Desk Duty"
+        },
+        {
+          "catalogId": "SP:DDB-LOC-CORE-043",
+          "name": "First-Aid Certification Classroom"
+        },
+        {
+          "catalogId": "SP:DDB-RIT-CORE-012",
+          "name": "X-Ray Paper"
+        },
+        {
+          "catalogId": "SP:DDB-WPN-CORE-062",
+          "name": "Stapler-Handle Tonfa"
+        }
+      ]
+    },
+    {
+      "id": "pressure-point-second-printing",
+      "name": "Pressure Point",
+      "tagline": "Every Attack is a deadline.",
+      "description": "Heavy strikes, armor breakers and Attack Setup.",
+      "themeBuildPaths": [
+        "Pressure",
+        "Anti-Armor",
+        "Momentum"
+      ],
+      "unlockLevel": 1,
+      "completionRewards": [
+        {
+          "kind": "unlock-character",
+          "catalogId": "DDB-CHR-CORE-035",
+          "name": "The Nerfhammer"
+        },
+        {
+          "kind": "gold-star",
+          "count": 1
+        },
+        {
+          "kind": "foil-sheet",
+          "count": 2
+        },
+        {
+          "kind": "title",
+          "id": "title:pressure-point-archivist"
+        }
+      ],
+      "look": {
+        "tape": "#b5482a",
+        "ink": "#6b2414",
+        "stamp": "Urgent"
+      },
+      "cards": [
+        {
+          "catalogId": "SP:DDB-ATK-CORE-030",
+          "name": "Callback Hook"
+        },
+        {
+          "catalogId": "SP:DDB-ATK-CORE-039",
+          "name": "Overhead Allocation"
+        },
+        {
+          "catalogId": "SP:DDB-ATK-CORE-052",
+          "name": "Partition Side Kick"
+        },
+        {
+          "catalogId": "SP:DDB-ATK-CORE-069",
+          "name": "Staple-Lifter Uppercut"
+        },
+        {
+          "catalogId": "SP:DDB-CMB-CORE-018",
+          "name": "Hands, Feet, Repeat"
+        },
+        {
+          "catalogId": "SP:DDB-CMB-CORE-030",
+          "name": "One-Two-Oh-No"
+        },
+        {
+          "catalogId": "SP:DDB-CON-CORE-002",
+          "name": "Banana Peel"
+        },
+        {
+          "catalogId": "SP:DDB-CON-CORE-059",
+          "name": "Water Balloon"
+        },
+        {
+          "catalogId": "SP:DDB-CON-CORE-061",
+          "name": "Weighted Vest"
+        },
+        {
+          "catalogId": "SP:DDB-DEF-CORE-049",
+          "name": "Two-Handrail Tuck"
+        },
+        {
+          "catalogId": "SP:DDB-DEQ-CORE-007",
+          "name": "Cardboard Cutout of Yourself"
+        },
+        {
+          "catalogId": "SP:DDB-DEQ-CORE-013",
+          "name": "Emotional Support Pillow"
+        },
+        {
+          "catalogId": "SP:DDB-DEQ-CORE-028",
+          "name": "Mouthguard"
+        },
+        {
+          "catalogId": "SP:DDB-KAT-CORE-016",
+          "name": "Empty-Hand Expense Account"
+        },
+        {
+          "catalogId": "SP:DDB-KAT-CORE-026",
+          "name": "Beginner's Zoning Permit"
+        },
+        {
+          "catalogId": "SP:DDB-KAT-CORE-062",
+          "name": "Weapon Form: Rest the Implement"
+        },
+        {
+          "catalogId": "SP:DDB-LOC-CORE-003",
+          "name": "Service Alley Behind Payroll"
+        },
+        {
+          "catalogId": "SP:DDB-LOC-CORE-021",
+          "name": "Fastener Supply Counter"
+        },
+        {
+          "catalogId": "SP:DDB-LOC-CORE-036",
+          "name": "Spiral Records Ramp"
+        },
+        {
+          "catalogId": "SP:DDB-LOC-CORE-050",
+          "name": "After-Hours Disciplinary Pit"
+        },
+        {
+          "catalogId": "SP:DDB-WPN-CORE-017",
+          "name": "Inbox Snow-Shovel Paddle"
+        },
+        {
+          "catalogId": "SP:DDB-WPN-CORE-044",
+          "name": "Mop-Handle Polearm"
+        },
+        {
+          "catalogId": "SP:DDB-ATK-CORE-004",
+          "name": "Redundancy Axe Kick"
+        },
+        {
+          "catalogId": "SP:DDB-CMB-CORE-044",
+          "name": "Swan Song"
+        },
+        {
+          "catalogId": "SP:DDB-CMB-CORE-047",
+          "name": "Three Breaths, One Regret"
+        },
+        {
+          "catalogId": "SP:DDB-CON-CORE-010",
+          "name": "Department-Issue Trail Mix"
+        },
+        {
+          "catalogId": "SP:DDB-DEF-CORE-017",
+          "name": "Folding-Screen Guard"
+        },
+        {
+          "catalogId": "SP:DDB-DEF-CORE-048",
+          "name": "Department of No, You"
+        },
+        {
+          "catalogId": "SP:DDB-DEQ-CORE-027",
+          "name": "Mom's Tupperware Lid"
+        },
+        {
+          "catalogId": "SP:DDB-GEA-CORE-020",
+          "name": "Rental Chair Recoil"
+        },
+        {
+          "catalogId": "SP:DDB-KAT-CORE-025",
+          "name": "First Drawer, Best Drawer"
+        },
+        {
+          "catalogId": "SP:DDB-KAT-CORE-027",
+          "name": "Peaceful Retirement of the Fist"
+        },
+        {
+          "catalogId": "SP:DDB-RIT-CORE-009",
+          "name": "Pop-Up Safety Seminar"
+        },
+        {
+          "catalogId": "SP:DDB-WPN-CORE-056",
+          "name": "Utility-Knife Shortsword"
+        },
+        {
+          "catalogId": "SP:DDB-WPN-CORE-057",
+          "name": "Bulldog-Clip Throwing Star"
+        },
+        {
+          "catalogId": "SP:DDB-ATK-CORE-005",
+          "name": "Out-of-Office Back Kick"
+        },
+        {
+          "catalogId": "SP:DDB-CMB-CORE-038",
+          "name": "Permit and Roundhouse"
+        },
+        {
+          "catalogId": "SP:DDB-DEF-CORE-007",
+          "name": "Calculated Flinch"
+        },
+        {
+          "catalogId": "SP:DDB-GEA-CORE-003",
+          "name": "Blue Belt Equipment Trolley"
+        },
+        {
+          "catalogId": "SP:DDB-LOC-CORE-042",
+          "name": "Skylight Pitch Terrace"
+        },
+        {
+          "catalogId": "SP:DDB-WPN-CORE-058",
+          "name": "Staff of Questionable Lineage"
+        },
+        {
+          "catalogId": "SP:DDB-CON-CORE-046",
+          "name": "Rubber Chicken"
+        },
+        {
+          "catalogId": "SP:DDB-WPN-CORE-030",
+          "name": "Coat-Hook Swords"
+        },
+        {
+          "catalogId": "SP:DDB-ATK-CORE-003",
+          "name": "Follow-up Memo"
+        },
+        {
+          "catalogId": "SP:DDB-ATK-CORE-027",
+          "name": "Stapler Hammerfist"
+        },
+        {
+          "catalogId": "SP:DDB-ATK-CORE-028",
+          "name": "Helmet Check"
+        },
+        {
+          "catalogId": "SP:DDB-ATK-CORE-033",
+          "name": "Under-Desk Knee"
+        },
+        {
+          "catalogId": "SP:DDB-ATK-CORE-037",
+          "name": "Mall Ninja Flying Side Kick"
+        },
+        {
+          "catalogId": "SP:DDB-ATK-CORE-059",
+          "name": "Change-Order Axe Kick"
+        },
+        {
+          "catalogId": "SP:DDB-CMB-CORE-035",
+          "name": "Pointy End Forward"
+        },
+        {
+          "catalogId": "SP:DDB-CMB-CORE-051",
+          "name": "Two Sticks, No Plan"
+        },
+        {
+          "catalogId": "SP:DDB-CON-CORE-042",
+          "name": "Flambé Plum Wine"
+        },
+        {
+          "catalogId": "SP:DDB-CON-CORE-051",
+          "name": "Sparring Dummy"
+        },
+        {
+          "catalogId": "SP:DDB-DEF-CORE-021",
+          "name": "Internal-Mail Block"
+        },
+        {
+          "catalogId": "SP:DDB-DEQ-CORE-018",
+          "name": "Helmet Made of Smaller Helmets"
+        },
+        {
+          "catalogId": "SP:DDB-GEA-CORE-010",
+          "name": "Laminated Floor Plan"
+        },
+        {
+          "catalogId": "SP:DDB-KAT-CORE-032",
+          "name": "Look Up, File Down"
+        },
+        {
+          "catalogId": "SP:DDB-KAT-CORE-054",
+          "name": "Seisan: Count the Bruises"
+        },
+        {
+          "catalogId": "SP:DDB-LOC-CORE-047",
+          "name": "Armor Inspection Turntable"
+        },
+        {
+          "catalogId": "SP:DDB-WPN-CORE-008",
+          "name": "Folding Desk Scissors"
+        },
+        {
+          "catalogId": "SP:DDB-WPN-CORE-015",
+          "name": "Boardroom Dragon Gavel"
+        },
+        {
+          "catalogId": "SP:DDB-WPN-CORE-029",
+          "name": "Fire-Door Hatchet"
+        },
+        {
+          "catalogId": "SP:DDB-WPN-CORE-054",
+          "name": "Paper-Ream Scythe"
+        }
+      ]
+    },
+    {
+      "id": "flow-state-second-printing",
+      "name": "Flow State",
+      "tagline": "Breathe in. Kick twice.",
+      "description": "Flow, Katas, Speed, spins and jumps.",
+      "themeBuildPaths": [
+        "Flow",
+        "Kata",
+        "Speed"
+      ],
+      "unlockLevel": 1,
+      "completionRewards": [
+        {
+          "kind": "unlock-character",
+          "catalogId": "DDB-CHR-CORE-041",
+          "name": "Whirlwind Wynn"
+        },
+        {
+          "kind": "gold-star",
+          "count": 1
+        },
+        {
+          "kind": "foil-sheet",
+          "count": 2
+        },
+        {
+          "kind": "title",
+          "id": "title:flow-state-archivist"
+        }
+      ],
+      "look": {
+        "tape": "#3f6f9a",
+        "ink": "#1d3a5f",
+        "stamp": "Breathe"
+      },
+      "cards": [
+        {
+          "catalogId": "SP:DDB-ATK-CORE-007",
+          "name": "Swivel-Chair Side Kick"
+        },
+        {
+          "catalogId": "SP:DDB-ATK-CORE-054",
+          "name": "Pivot-Table Backfist"
+        },
+        {
+          "catalogId": "SP:DDB-CMB-CORE-009",
+          "name": "Budget, Breathe, Bonk"
+        },
+        {
+          "catalogId": "SP:DDB-CMB-CORE-024",
+          "name": "Kata-lytic Converter"
+        },
+        {
+          "catalogId": "SP:DDB-CMB-CORE-034",
+          "name": "Pocket Snack Tactics"
+        },
+        {
+          "catalogId": "SP:DDB-CON-CORE-004",
+          "name": "Carbon-Knuckle Boxing Gloves"
+        },
+        {
+          "catalogId": "SP:DDB-CON-CORE-015",
+          "name": "Emergency Bus Fare"
+        },
+        {
+          "catalogId": "SP:DDB-CON-CORE-028",
+          "name": "Instant Noodles"
+        },
+        {
+          "catalogId": "SP:DDB-DEQ-CORE-032",
+          "name": "Participation Trophy Shield"
+        },
+        {
+          "catalogId": "SP:DDB-DEQ-CORE-034",
+          "name": "Pool Noodle Shield"
+        },
+        {
+          "catalogId": "SP:DDB-DEQ-CORE-037",
+          "name": "Sensei's Disapproving Stare"
+        },
+        {
+          "catalogId": "SP:DDB-DEQ-CORE-040",
+          "name": "Stunt Double"
+        },
+        {
+          "catalogId": "SP:DDB-GEA-CORE-014",
+          "name": "Noise-Cancelling Headband"
+        },
+        {
+          "catalogId": "SP:DDB-KAT-CORE-004",
+          "name": "Capital Expenditure Hearing"
+        },
+        {
+          "catalogId": "SP:DDB-KAT-CORE-005",
+          "name": "Lunchbox Breathing"
+        },
+        {
+          "catalogId": "SP:DDB-KAT-CORE-017",
+          "name": "Read the Exploded Diagram"
+        },
+        {
+          "catalogId": "SP:DDB-KAT-CORE-033",
+          "name": "Ledger-Line Footwork"
+        },
+        {
+          "catalogId": "SP:DDB-KAT-CORE-041",
+          "name": "Off-Peak Enlightenment"
+        },
+        {
+          "catalogId": "SP:DDB-LOC-CORE-026",
+          "name": "Equipment Locker Room"
+        },
+        {
+          "catalogId": "SP:DDB-RIT-CORE-005",
+          "name": "Instant Noodle Smokescreen"
+        },
+        {
+          "catalogId": "SP:DDB-WPN-CORE-045",
+          "name": "Telephone-Cord Nunchaku"
+        },
+        {
+          "catalogId": "SP:DDB-ATK-CORE-071",
+          "name": "Caster-Wheel Kick"
+        },
+        {
+          "catalogId": "SP:DDB-CMB-CORE-004",
+          "name": "Blitzed Expectations"
+        },
+        {
+          "catalogId": "SP:DDB-CMB-CORE-033",
+          "name": "Personal Space Violation"
+        },
+        {
+          "catalogId": "SP:DDB-CON-CORE-053",
+          "name": "Sports Drink"
+        },
+        {
+          "catalogId": "SP:DDB-DEF-CORE-022",
+          "name": "Inspection-Grade Tilt"
+        },
+        {
+          "catalogId": "SP:DDB-DEF-CORE-044",
+          "name": "Step-Back Revision"
+        },
+        {
+          "catalogId": "SP:DDB-GEA-CORE-008",
+          "name": "Emergency Whistle Lanyard"
+        },
+        {
+          "catalogId": "SP:DDB-KAT-CORE-034",
+          "name": "Please Remain on This Screen"
+        },
+        {
+          "catalogId": "SP:DDB-LOC-CORE-005",
+          "name": "Indoor Sandbox Wellness Room"
+        },
+        {
+          "catalogId": "SP:DDB-LOC-CORE-028",
+          "name": "Interior Zen Atrium"
+        },
+        {
+          "catalogId": "SP:DDB-LOC-CORE-039",
+          "name": "Policy Reference Library"
+        },
+        {
+          "catalogId": "SP:DDB-LOC-CORE-053",
+          "name": "Wellness Stretch Office"
+        },
+        {
+          "catalogId": "SP:DDB-WPN-CORE-053",
+          "name": "Binder-Clip Trident"
+        },
+        {
+          "catalogId": "SP:DDB-ATK-CORE-057",
+          "name": "Executive Fly-In"
+        },
+        {
+          "catalogId": "SP:DDB-CON-CORE-040",
+          "name": "Overtime Espresso"
+        },
+        {
+          "catalogId": "SP:DDB-DEF-CORE-003",
+          "name": "Asset-Register Brace"
+        },
+        {
+          "catalogId": "SP:DDB-DEF-CORE-034",
+          "name": "Receipt-Check Guard"
+        },
+        {
+          "catalogId": "SP:DDB-WPN-CORE-016",
+          "name": "Telescoping Desk Leg"
+        },
+        {
+          "catalogId": "SP:DDB-WPN-CORE-035",
+          "name": "Breakroom Bench Plank"
+        },
+        {
+          "catalogId": "SP:DDB-ATK-CORE-043",
+          "name": "Punch-Clock Uppercut"
+        },
+        {
+          "catalogId": "SP:DDB-WPN-CORE-042",
+          "name": "Parking-Lot Patience Stick"
+        },
+        {
+          "catalogId": "SP:DDB-ATK-CORE-049",
+          "name": "Reverse-Charge Punch"
+        },
+        {
+          "catalogId": "SP:DDB-ATK-CORE-056",
+          "name": "Lanyard Hook Kick"
+        },
+        {
+          "catalogId": "SP:DDB-ATK-CORE-065",
+          "name": "Paper-Storm Round Kick"
+        },
+        {
+          "catalogId": "SP:DDB-CMB-CORE-008",
+          "name": "Breathe In, Violence Out"
+        },
+        {
+          "catalogId": "SP:DDB-CMB-CORE-049",
+          "name": "Three-Piece & Hydration"
+        },
+        {
+          "catalogId": "SP:DDB-CON-CORE-006",
+          "name": "Caffeinated Mochi"
+        },
+        {
+          "catalogId": "SP:DDB-CON-CORE-048",
+          "name": "Sensei's Advice"
+        },
+        {
+          "catalogId": "SP:DDB-CON-CORE-054",
+          "name": "Sweat Towel"
+        },
+        {
+          "catalogId": "SP:DDB-DEF-CORE-025",
+          "name": "Letter-Opener Block"
+        },
+        {
+          "catalogId": "SP:DDB-DEF-CORE-046",
+          "name": "Palm-Up Paperwork"
+        },
+        {
+          "catalogId": "SP:DDB-DEQ-CORE-011",
+          "name": "Emergency Clipboard"
+        },
+        {
+          "catalogId": "SP:DDB-GEA-CORE-002",
+          "name": "Belt-Exam Punch Card"
+        },
+        {
+          "catalogId": "SP:DDB-GEA-CORE-007",
+          "name": "Dojo Suggestion Slot"
+        },
+        {
+          "catalogId": "SP:DDB-KAT-CORE-008",
+          "name": "Syncopated Paper Jam"
+        },
+        {
+          "catalogId": "SP:DDB-KAT-CORE-021",
+          "name": "Fast Lane, Slow Paperwork"
+        },
+        {
+          "catalogId": "SP:DDB-KAT-CORE-051",
+          "name": "Second Wind, First Form"
+        },
+        {
+          "catalogId": "SP:DDB-KAT-CORE-058",
+          "name": "Tensho: Rotate the In-Trays"
+        },
+        {
+          "catalogId": "SP:DDB-KAT-CORE-061",
+          "name": "Weapon Familiarization: Appendix B"
+        },
+        {
+          "catalogId": "SP:DDB-LOC-CORE-020",
+          "name": "Night-Shift Reception Kiosk"
+        },
+        {
+          "catalogId": "SP:DDB-WPN-CORE-032",
+          "name": "Whiteboard Marker Staff"
+        }
+      ]
+    },
+    {
+      "id": "back-room-armory-second-printing",
+      "name": "Back-Room Armory",
+      "tagline": "Everything in here is technically a weapon.",
+      "description": "Traditional and improvised Weapons, and the Katas that use them.",
+      "themeBuildPaths": [
+        "Arsenal",
+        "Anti-Weapon",
+        "Unarmed"
+      ],
+      "unlockLevel": 1,
+      "completionRewards": [
+        {
+          "kind": "unlock-character",
+          "catalogId": "DDB-CHR-CORE-036",
+          "name": "The Rebooter"
+        },
+        {
+          "kind": "gold-star",
+          "count": 1
+        },
+        {
+          "kind": "foil-sheet",
+          "count": 2
+        },
+        {
+          "kind": "title",
+          "id": "title:back-room-armory-archivist"
+        }
+      ],
+      "look": {
+        "tape": "#6b5a45",
+        "ink": "#3b2f17",
+        "stamp": "Inventory"
+      },
+      "cards": [
+        {
+          "catalogId": "SP:DDB-ATK-CORE-051",
+          "name": "Second Opinion Straight"
+        },
+        {
+          "catalogId": "SP:DDB-CMB-CORE-022",
+          "name": "Improvised Curriculum"
+        },
+        {
+          "catalogId": "SP:DDB-CMB-CORE-026",
+          "name": "Lowered Expectations"
+        },
+        {
+          "catalogId": "SP:DDB-CMB-CORE-052",
+          "name": "Weaponized Serenity"
+        },
+        {
+          "catalogId": "SP:DDB-CON-CORE-001",
+          "name": "Emergency Coffee"
+        },
+        {
+          "catalogId": "SP:DDB-CON-CORE-056",
+          "name": "Tiger Balm"
+        },
+        {
+          "catalogId": "SP:DDB-DEF-CORE-009",
+          "name": "Clipboard Cover"
+        },
+        {
+          "catalogId": "SP:DDB-DEF-CORE-030",
+          "name": "Outgoing-Mail Block"
+        },
+        {
+          "catalogId": "SP:DDB-DEQ-CORE-004",
+          "name": "Buckler"
+        },
+        {
+          "catalogId": "SP:DDB-DEQ-CORE-009",
+          "name": "Cookie Sheet Bracer"
+        },
+        {
+          "catalogId": "SP:DDB-DEQ-CORE-026",
+          "name": "Leather Bracers"
+        },
+        {
+          "catalogId": "SP:DDB-GEA-CORE-017",
+          "name": "Portable Belt-Exam Bell"
+        },
+        {
+          "catalogId": "SP:DDB-KAT-CORE-030",
+          "name": "Where Did I Park My Gear?"
+        },
+        {
+          "catalogId": "SP:DDB-LOC-CORE-010",
+          "name": "Renovation Procurement Bay"
+        },
+        {
+          "catalogId": "SP:DDB-LOC-CORE-014",
+          "name": "Shredding Bay Behind Records"
+        },
+        {
+          "catalogId": "SP:DDB-LOC-CORE-035",
+          "name": "Rail Archive Mezzanine"
+        },
+        {
+          "catalogId": "SP:DDB-WPN-CORE-019",
+          "name": "Paired Highlighters"
+        },
+        {
+          "catalogId": "SP:DDB-WPN-CORE-021",
+          "name": "Extension-Cord Nunchaku"
+        },
+        {
+          "catalogId": "SP:DDB-WPN-CORE-024",
+          "name": "Folding-Sign Staff"
+        },
+        {
+          "catalogId": "SP:DDB-WPN-CORE-043",
+          "name": "Municipal Training Tonfa"
+        },
+        {
+          "catalogId": "SP:DDB-WPN-CORE-050",
+          "name": "Receipt-Spindle Sai"
+        },
+        {
+          "catalogId": "SP:DDB-ATK-CORE-031",
+          "name": "Desk-Clearing Elbow"
+        },
+        {
+          "catalogId": "SP:DDB-CMB-CORE-006",
+          "name": "Blunt Force Seminar"
+        },
+        {
+          "catalogId": "SP:DDB-CMB-CORE-016",
+          "name": "Flexible Schedule"
+        },
+        {
+          "catalogId": "SP:DDB-CON-CORE-037",
+          "name": "Mystery Dojo Jerky"
+        },
+        {
+          "catalogId": "SP:DDB-CON-CORE-047",
+          "name": "Seaweed Wrap"
+        },
+        {
+          "catalogId": "SP:DDB-CON-CORE-049",
+          "name": "Smoke Bomb"
+        },
+        {
+          "catalogId": "SP:DDB-DEF-CORE-029",
+          "name": "Office-Chair Rollaway"
+        },
+        {
+          "catalogId": "SP:DDB-DEF-CORE-037",
+          "name": "Quick-Release Guard"
+        },
+        {
+          "catalogId": "SP:DDB-DEQ-CORE-001",
+          "name": "Personnel File Fortress"
+        },
+        {
+          "catalogId": "SP:DDB-KAT-CORE-043",
+          "name": "Parking-Lot Physics Seminar"
+        },
+        {
+          "catalogId": "SP:DDB-KAT-CORE-056",
+          "name": "Swan Lake in the Supply Closet"
+        },
+        {
+          "catalogId": "SP:DDB-LOC-CORE-011",
+          "name": "Corporate Conference Room"
+        },
+        {
+          "catalogId": "SP:DDB-RIT-CORE-007",
+          "name": "Parking Validation Stub"
+        },
+        {
+          "catalogId": "SP:DDB-ATK-CORE-010",
+          "name": "Notarized Palm"
+        },
+        {
+          "catalogId": "SP:DDB-ATK-CORE-048",
+          "name": "Refundable Elbow"
+        },
+        {
+          "catalogId": "SP:DDB-CON-CORE-036",
+          "name": "Muscle Relaxant"
+        },
+        {
+          "catalogId": "SP:DDB-KAT-CORE-060",
+          "name": "Three-Ring Attendance Form"
+        },
+        {
+          "catalogId": "SP:DDB-LOC-CORE-002",
+          "name": "Projection Training Suite"
+        },
+        {
+          "catalogId": "SP:DDB-WPN-CORE-023",
+          "name": "Folding Chair of Destiny"
+        },
+        {
+          "catalogId": "SP:DDB-ATK-CORE-020",
+          "name": "Fire-Drill Feint"
+        },
+        {
+          "catalogId": "SP:DDB-KAT-CORE-048",
+          "name": "Red-Stamp Graduation"
+        }
+      ]
+    },
+    {
+      "id": "counter-culture-second-printing",
+      "name": "Counter Culture",
+      "tagline": "Thank you for your Attack. Here is ours.",
+      "description": "Parries, dodges, Reaction Items and punishing counters.",
+      "themeBuildPaths": [
+        "Counter",
+        "Catch-Up",
+        "Control"
+      ],
+      "unlockLevel": 4,
+      "completionRewards": [
+        {
+          "kind": "unlock-character",
+          "catalogId": "DDB-CHR-CORE-040",
+          "name": "Wavey Davey"
+        },
+        {
+          "kind": "gold-star",
+          "count": 1
+        },
+        {
+          "kind": "foil-sheet",
+          "count": 2
+        },
+        {
+          "kind": "title",
+          "id": "title:counter-culture-archivist"
+        }
+      ],
+      "look": {
+        "tape": "#7a4a8c",
+        "ink": "#43265a",
+        "stamp": "Returned"
+      },
+      "cards": [
+        {
+          "catalogId": "SP:DDB-ATK-CORE-026",
+          "name": "Folder-Tab Ridgehand"
+        },
+        {
+          "catalogId": "SP:DDB-ATK-CORE-045",
+          "name": "Carbon-Back Straight"
+        },
+        {
+          "catalogId": "SP:DDB-ATK-CORE-058",
+          "name": "Letterhead Swan Kick"
+        },
+        {
+          "catalogId": "SP:DDB-CMB-CORE-020",
+          "name": "High-Low Budget Cut"
+        },
+        {
+          "catalogId": "SP:DDB-CMB-CORE-028",
+          "name": "No, YOU Come Here"
+        },
+        {
+          "catalogId": "SP:DDB-CMB-CORE-029",
+          "name": "Not Today, Gravity"
+        },
+        {
+          "catalogId": "SP:DDB-CMB-CORE-042",
+          "name": "Shin Happens"
+        },
+        {
+          "catalogId": "SP:DDB-CON-CORE-016",
+          "name": "Emergency Ice Pack"
+        },
+        {
+          "catalogId": "SP:DDB-CON-CORE-017",
+          "name": "Emergency Shoelace"
+        },
+        {
+          "catalogId": "SP:DDB-CON-CORE-019",
+          "name": "Expired Protein Shake"
+        },
+        {
+          "catalogId": "SP:DDB-CON-CORE-041",
+          "name": "Painkiller"
+        },
+        {
+          "catalogId": "SP:DDB-DEF-CORE-004",
+          "name": "Bob and Weave"
+        },
+        {
+          "catalogId": "SP:DDB-DEF-CORE-040",
+          "name": "Shin-Splint Check"
+        },
+        {
+          "catalogId": "SP:DDB-DEQ-CORE-046",
+          "name": "Yoga Mat Cape"
+        },
+        {
+          "catalogId": "SP:DDB-GEA-CORE-006",
+          "name": "Department-Issue Stopwatch"
+        },
+        {
+          "catalogId": "SP:DDB-LOC-CORE-008",
+          "name": "Freezer-Storage Annex"
+        },
+        {
+          "catalogId": "SP:DDB-LOC-CORE-019",
+          "name": "Ergonomics Test Lab"
+        },
+        {
+          "catalogId": "SP:DDB-LOC-CORE-030",
+          "name": "Municipal Budget Hearing Mat"
+        },
+        {
+          "catalogId": "SP:DDB-WPN-CORE-013",
+          "name": "Staple-Remover Antlers"
+        },
+        {
+          "catalogId": "SP:DDB-WPN-CORE-027",
+          "name": "Inbox-Divider Gladius"
+        },
+        {
+          "catalogId": "SP:DDB-WPN-CORE-031",
+          "name": "Letter-Opening Foil"
+        },
+        {
+          "catalogId": "SP:DDB-WPN-CORE-059",
+          "name": "Tactical Baguette"
+        },
+        {
+          "catalogId": "SP:DDB-ATK-CORE-044",
+          "name": "Clarification Kick"
+        },
+        {
+          "catalogId": "SP:DDB-CON-CORE-021",
+          "name": "Paper-Edge Foam Finger"
+        },
+        {
+          "catalogId": "SP:DDB-DEF-CORE-008",
+          "name": "Catch-and-File Sweep"
+        },
+        {
+          "catalogId": "SP:DDB-DEF-CORE-031",
+          "name": "Palm-Receipt Parry"
+        },
+        {
+          "catalogId": "SP:DDB-DEQ-CORE-029",
+          "name": "Museum Rope Barrier"
+        },
+        {
+          "catalogId": "SP:DDB-DEQ-CORE-030",
+          "name": "No Soliciting Sign"
+        },
+        {
+          "catalogId": "SP:DDB-KAT-CORE-024",
+          "name": "Apology With Attachments"
+        },
+        {
+          "catalogId": "SP:DDB-KAT-CORE-035",
+          "name": "Lost-Property Exchange Stance"
+        },
+        {
+          "catalogId": "SP:DDB-KAT-CORE-037",
+          "name": "Margin-of-Error Insurance"
+        },
+        {
+          "catalogId": "SP:DDB-LOC-CORE-031",
+          "name": "Janitorial Hydrotherapy Room"
+        },
+        {
+          "catalogId": "SP:DDB-LOC-CORE-033",
+          "name": "No-Parking Loading Dock"
+        },
+        {
+          "catalogId": "SP:DDB-RIT-CORE-011",
+          "name": "Witness Statement in Crayon"
+        },
+        {
+          "catalogId": "SP:DDB-WPN-CORE-002",
+          "name": "Telescoping Presentation Pointer"
+        },
+        {
+          "catalogId": "SP:DDB-ATK-CORE-013",
+          "name": "Doorstop Front Kick"
+        },
+        {
+          "catalogId": "SP:DDB-CMB-CORE-013",
+          "name": "Comment Period Closed"
+        },
+        {
+          "catalogId": "SP:DDB-CON-CORE-033",
+          "name": "Stapled Fortune Dumpling"
+        },
+        {
+          "catalogId": "SP:DDB-DEQ-CORE-012",
+          "name": "Emergency Exit Sign"
+        },
+        {
+          "catalogId": "SP:DDB-GEA-CORE-009",
+          "name": "Green Counter-Signature"
+        },
+        {
+          "catalogId": "SP:DDB-KAT-CORE-020",
+          "name": "Fold the Safety Manual"
+        },
+        {
+          "catalogId": "SP:DDB-KAT-CORE-023",
+          "name": "Form 82-C: Scheduled Escalation"
+        },
+        {
+          "catalogId": "SP:DDB-WPN-CORE-055",
+          "name": "Three-Section Tripod Staff"
+        }
+      ]
+    },
+    {
+      "id": "stockroom-hustle-second-printing",
+      "name": "Stockroom Hustle",
+      "tagline": "Buy low. Punch high.",
+      "description": "Focus, Market tricks, Consumables and deck thinning.",
+      "themeBuildPaths": [
+        "Economy",
+        "Deck-Thin",
+        "Consumable",
+        "Catch-Up"
+      ],
+      "unlockLevel": 6,
+      "completionRewards": [
+        {
+          "kind": "unlock-character",
+          "catalogId": "DDB-CHR-CORE-023",
+          "name": "Master Bento Blitz"
+        },
+        {
+          "kind": "gold-star",
+          "count": 1
+        },
+        {
+          "kind": "foil-sheet",
+          "count": 2
+        },
+        {
+          "kind": "title",
+          "id": "title:stockroom-hustle-archivist"
+        }
+      ],
+      "look": {
+        "tape": "#c08a1e",
+        "ink": "#5a3f0a",
+        "stamp": "Clearance"
+      },
+      "cards": [
+        {
+          "catalogId": "SP:DDB-ATK-CORE-001",
+          "name": "Priority Stamp"
+        },
+        {
+          "catalogId": "SP:DDB-ATK-CORE-040",
+          "name": "Overtime Open-Palm"
+        },
+        {
+          "catalogId": "SP:DDB-CMB-CORE-050",
+          "name": "Three-Piece, No Biscuit"
+        },
+        {
+          "catalogId": "SP:DDB-DEF-CORE-019",
+          "name": "Duplicate-Receipt Parry"
+        },
+        {
+          "catalogId": "SP:DDB-DEF-CORE-027",
+          "name": "Lunch-Tray Lid"
+        },
+        {
+          "catalogId": "SP:DDB-DEF-CORE-033",
+          "name": "Permit-Pending Posture"
+        },
+        {
+          "catalogId": "SP:DDB-DEQ-CORE-002",
+          "name": "Breakroom Apron Plating"
+        },
+        {
+          "catalogId": "SP:DDB-DEQ-CORE-005",
+          "name": "Budget Bike Helmet"
+        },
+        {
+          "catalogId": "SP:DDB-GEA-CORE-011",
+          "name": "Late-Fee Wrist Counter"
+        },
+        {
+          "catalogId": "SP:DDB-GEA-CORE-012",
+          "name": "Market Aisle Map"
+        },
+        {
+          "catalogId": "SP:DDB-KAT-CORE-001",
+          "name": "Collate and Conquer"
+        },
+        {
+          "catalogId": "SP:DDB-KAT-CORE-011",
+          "name": "Last Customer Meditation"
+        },
+        {
+          "catalogId": "SP:DDB-KAT-CORE-013",
+          "name": "Industrial Coupon Origami"
+        },
+        {
+          "catalogId": "SP:DDB-KAT-CORE-039",
+          "name": "Morning-Shift Waste Sorting"
+        },
+        {
+          "catalogId": "SP:DDB-KAT-CORE-059",
+          "name": "Three-Receipt Rhythm"
+        },
+        {
+          "catalogId": "SP:DDB-LOC-CORE-013",
+          "name": "Surplus Supply Grand Reopening"
+        },
+        {
+          "catalogId": "SP:DDB-LOC-CORE-022",
+          "name": "Basement Lost-Property Office"
+        },
+        {
+          "catalogId": "SP:DDB-LOC-CORE-032",
+          "name": "Under-Desk Night Exchange"
+        },
+        {
+          "catalogId": "SP:DDB-RIT-CORE-004",
+          "name": "Emergency Coupon Override"
+        },
+        {
+          "catalogId": "SP:DDB-WPN-CORE-003",
+          "name": "Thumbtack Dispenser"
+        },
+        {
+          "catalogId": "SP:DDB-WPN-CORE-020",
+          "name": "Executive Foam Sword"
+        },
+        {
+          "catalogId": "SP:DDB-WPN-CORE-048",
+          "name": "Pool Noodle of Shame"
+        },
+        {
+          "catalogId": "SP:DDB-ATK-CORE-012",
+          "name": "Final Notice Knee"
+        },
+        {
+          "catalogId": "SP:DDB-ATK-CORE-064",
+          "name": "Shredder-Vortex Crescent"
+        },
+        {
+          "catalogId": "SP:DDB-ATK-CORE-070",
+          "name": "Raised-Exception Elbow"
+        },
+        {
+          "catalogId": "SP:DDB-CMB-CORE-046",
+          "name": "The Full Tax Audit"
+        },
+        {
+          "catalogId": "SP:DDB-CMB-CORE-048",
+          "name": "Three Forms, No Refunds"
+        },
+        {
+          "catalogId": "SP:DDB-CON-CORE-011",
+          "name": "Dojo Coupon"
+        },
+        {
+          "catalogId": "SP:DDB-CON-CORE-012",
+          "name": "Dojo Raffle Ticket"
+        },
+        {
+          "catalogId": "SP:DDB-CON-CORE-029",
+          "name": "Kombucha"
+        },
+        {
+          "catalogId": "SP:DDB-DEF-CORE-045",
+          "name": "Expense-Account Wing"
+        },
+        {
+          "catalogId": "SP:DDB-DEQ-CORE-044",
+          "name": "Trash Can Lid"
+        },
+        {
+          "catalogId": "SP:DDB-KAT-CORE-022",
+          "name": "Form 27B: Replace the Problem"
+        },
+        {
+          "catalogId": "SP:DDB-LOC-CORE-017",
+          "name": "Wellness Produce Counter"
+        },
+        {
+          "catalogId": "SP:DDB-WPN-CORE-060",
+          "name": "Capped Letter Opener"
+        },
+        {
+          "catalogId": "SP:DDB-CMB-CORE-036",
+          "name": "Purchase Order of Pain"
+        },
+        {
+          "catalogId": "SP:DDB-CON-CORE-022",
+          "name": "Fortune Cookie"
+        },
+        {
+          "catalogId": "SP:DDB-DEQ-CORE-025",
+          "name": "Layers of Hoodies"
+        },
+        {
+          "catalogId": "SP:DDB-LOC-CORE-012",
+          "name": "Department Lobby During a Fire Drill"
+        },
+        {
+          "catalogId": "SP:DDB-WPN-CORE-022",
+          "name": "Folding Payroll Fan"
+        },
+        {
+          "catalogId": "SP:DDB-WPN-CORE-028",
+          "name": "Grandma's Wooden Spoon"
+        },
+        {
+          "catalogId": "SP:DDB-CMB-CORE-014",
+          "name": "Curriculum Vitae"
+        },
+        {
+          "catalogId": "SP:DDB-CON-CORE-062",
+          "name": "Pocket Yoyo"
+        }
+      ]
+    },
+    {
+      "id": "combo-theory-second-printing",
+      "name": "Combo Theory",
+      "tagline": "Two kicks are a sentence. Three are a thesis.",
+      "description": "Chains, zone changes, finishers and the cards that set them up.",
+      "themeBuildPaths": [
+        "Combo",
+        "Momentum"
+      ],
+      "unlockLevel": 8,
+      "completionRewards": [
+        {
+          "kind": "unlock-character",
+          "catalogId": "DDB-CHR-CORE-038",
+          "name": "Tia Three Gates"
+        },
+        {
+          "kind": "gold-star",
+          "count": 1
+        },
+        {
+          "kind": "foil-sheet",
+          "count": 2
+        },
+        {
+          "kind": "title",
+          "id": "title:combo-theory-archivist"
+        }
+      ],
+      "look": {
+        "tape": "#2f4b6e",
+        "ink": "#1d3a5f",
+        "stamp": "Cc: all"
+      },
+      "cards": [
+        {
+          "catalogId": "SP:DDB-ATK-CORE-022",
+          "name": "Air-Mail Front Kick"
+        },
+        {
+          "catalogId": "SP:DDB-ATK-CORE-055",
+          "name": "Office-Chair Elbow"
+        },
+        {
+          "catalogId": "SP:DDB-ATK-CORE-061",
+          "name": "Inbox Blitz"
+        },
+        {
+          "catalogId": "SP:DDB-CMB-CORE-002",
+          "name": "Appeal Denied"
+        },
+        {
+          "catalogId": "SP:DDB-CMB-CORE-037",
+          "name": "Questionable Geometry"
+        },
+        {
+          "catalogId": "SP:DDB-CON-CORE-009",
+          "name": "Toner Confetti Cannon"
+        },
+        {
+          "catalogId": "SP:DDB-CON-CORE-024",
+          "name": "Fresh Martial Arts Gi"
+        },
+        {
+          "catalogId": "SP:DDB-CON-CORE-043",
+          "name": "Toner Pocket Sand"
+        },
+        {
+          "catalogId": "SP:DDB-CON-CORE-050",
+          "name": "Spare Wrap"
+        },
+        {
+          "catalogId": "SP:DDB-DEF-CORE-011",
+          "name": "Do-Not-Enter Stance"
+        },
+        {
+          "catalogId": "SP:DDB-DEF-CORE-036",
+          "name": "Rolling-Chair Retreat"
+        },
+        {
+          "catalogId": "SP:DDB-GEA-CORE-004",
+          "name": "Caution-Tape Spool"
+        },
+        {
+          "catalogId": "SP:DDB-KAT-CORE-010",
+          "name": "Desktop Spring Cleaning"
+        },
+        {
+          "catalogId": "SP:DDB-KAT-CORE-031",
+          "name": "Bad-Habit Buyback Scheme"
+        },
+        {
+          "catalogId": "SP:DDB-KAT-CORE-042",
+          "name": "One More Time From the Top"
+        },
+        {
+          "catalogId": "SP:DDB-LOC-CORE-016",
+          "name": "Employee Recreation Cabinet Room"
+        },
+        {
+          "catalogId": "SP:DDB-LOC-CORE-023",
+          "name": "Staff Birthday Party Room"
+        },
+        {
+          "catalogId": "SP:DDB-RIT-CORE-006",
+          "name": "Official Time-Out Card"
+        },
+        {
+          "catalogId": "SP:DDB-WPN-CORE-041",
+          "name": "Suspended Desk Pendulum"
+        },
+        {
+          "catalogId": "SP:DDB-WPN-CORE-061",
+          "name": "Stapler-Grip Tekko"
+        },
+        {
+          "catalogId": "SP:DDB-WPN-CORE-065",
+          "name": "Badge-Reel Yo-Yo"
+        },
+        {
+          "catalogId": "SP:DDB-ATK-CORE-016",
+          "name": "Two-Factor Punch"
+        },
+        {
+          "catalogId": "SP:DDB-ATK-CORE-024",
+          "name": "Revolving-Door Crescent"
+        },
+        {
+          "catalogId": "SP:DDB-ATK-CORE-067",
+          "name": "Turn-the-Page Side Kick"
+        },
+        {
+          "catalogId": "SP:DDB-CMB-CORE-001",
+          "name": "Per My Last Elbow"
+        },
+        {
+          "catalogId": "SP:DDB-CMB-CORE-003",
+          "name": "Bird Law"
+        },
+        {
+          "catalogId": "SP:DDB-CMB-CORE-007",
+          "name": "Body Shop Special"
+        },
+        {
+          "catalogId": "SP:DDB-CON-CORE-035",
+          "name": "Solvent Muscle Ointment"
+        },
+        {
+          "catalogId": "SP:DDB-DEQ-CORE-020",
+          "name": "Inspection-Grade Headgear"
+        },
+        {
+          "catalogId": "SP:DDB-KAT-CORE-006",
+          "name": "Water-Cooler Sidestep"
+        },
+        {
+          "catalogId": "SP:DDB-KAT-CORE-029",
+          "name": "Skylight Filing Method"
+        },
+        {
+          "catalogId": "SP:DDB-WPN-CORE-007",
+          "name": "Badge-Reel Flail"
+        },
+        {
+          "catalogId": "SP:DDB-WPN-CORE-026",
+          "name": "Giant Foam Finger"
+        },
+        {
+          "catalogId": "SP:DDB-WPN-CORE-040",
+          "name": "Pushpin Throwing Kit"
+        },
+        {
+          "catalogId": "SP:DDB-DEF-CORE-050",
+          "name": "Witness-Protection Posture"
+        },
+        {
+          "catalogId": "SP:DDB-DEQ-CORE-045",
+          "name": "Two-Way Mirror Bracer"
+        },
+        {
+          "catalogId": "SP:DDB-GEA-CORE-024",
+          "name": "Yellow Tape Measure"
+        },
+        {
+          "catalogId": "SP:DDB-LOC-CORE-018",
+          "name": "Fire Exit Between Two Training Rooms"
+        },
+        {
+          "catalogId": "SP:DDB-LOC-CORE-025",
+          "name": "Compliance Recording Studio"
+        },
+        {
+          "catalogId": "SP:DDB-LOC-CORE-049",
+          "name": "Assembly-Chair Storage Room"
+        },
+        {
+          "catalogId": "SP:DDB-DEF-CORE-002",
+          "name": "Return to Sender"
+        },
+        {
+          "catalogId": "SP:DDB-DEQ-CORE-014",
+          "name": "Fire-Code Padded Vest"
+        }
+      ]
+    },
+    {
+      "id": "red-tape-riot-second-printing",
+      "name": "Red Tape Riot",
+      "tagline": "Please take a number. Then take a hit.",
+      "description": "Control, disruption, Belt Exam bureaucracy and absurd gambles.",
+      "themeBuildPaths": [
+        "Control",
+        "Chaos",
+        "Utility"
+      ],
+      "unlockLevel": 10,
+      "completionRewards": [
+        {
+          "kind": "unlock-character",
+          "catalogId": "DDB-CHR-CORE-034",
+          "name": "The Belt Collector"
+        },
+        {
+          "kind": "gold-star",
+          "count": 1
+        },
+        {
+          "kind": "foil-sheet",
+          "count": 2
+        },
+        {
+          "kind": "title",
+          "id": "title:red-tape-riot-archivist"
+        }
+      ],
+      "look": {
+        "tape": "#a8262b",
+        "ink": "#6b1418",
+        "stamp": "Denied"
+      },
+      "cards": [
+        {
+          "catalogId": "SP:DDB-ATK-CORE-009",
+          "name": "Three-Hole Breach"
+        },
+        {
+          "catalogId": "SP:DDB-ATK-CORE-015",
+          "name": "Discount Dim Mak"
+        },
+        {
+          "catalogId": "SP:DDB-ATK-CORE-034",
+          "name": "Letter-Opener Chop"
+        },
+        {
+          "catalogId": "SP:DDB-ATK-CORE-063",
+          "name": "Three-Stamp Roundhouse"
+        },
+        {
+          "catalogId": "SP:DDB-CMB-CORE-025",
+          "name": "Low-Hanging Fruit"
+        },
+        {
+          "catalogId": "SP:DDB-CMB-CORE-053",
+          "name": "Wing It"
+        },
+        {
+          "catalogId": "SP:DDB-CON-CORE-007",
+          "name": "Carbonated Confidence"
+        },
+        {
+          "catalogId": "SP:DDB-CON-CORE-008",
+          "name": "Complimentary Fruit Cup"
+        },
+        {
+          "catalogId": "SP:DDB-CON-CORE-039",
+          "name": "Overbooked Protein Shake"
+        },
+        {
+          "catalogId": "SP:DDB-CON-CORE-045",
+          "name": "Receipt-Printer Ribbon"
+        },
+        {
+          "catalogId": "SP:DDB-DEF-CORE-018",
+          "name": "Desktop Forearm Frame"
+        },
+        {
+          "catalogId": "SP:DDB-DEF-CORE-023",
+          "name": "Kick-Jam Doorstop"
+        },
+        {
+          "catalogId": "SP:DDB-DEQ-CORE-015",
+          "name": "Foot Guards"
+        },
+        {
+          "catalogId": "SP:DDB-GEA-CORE-019",
+          "name": "Refillable Punch Card"
+        },
+        {
+          "catalogId": "SP:DDB-KAT-CORE-036",
+          "name": "Mall Demonstration Waiver"
+        },
+        {
+          "catalogId": "SP:DDB-KAT-CORE-038",
+          "name": "Mirror the Overflowing Inbox"
+        },
+        {
+          "catalogId": "SP:DDB-LOC-CORE-024",
+          "name": "Uniform Laundry Room"
+        },
+        {
+          "catalogId": "SP:DDB-LOC-CORE-034",
+          "name": "Office Cubicle Maze"
+        },
+        {
+          "catalogId": "SP:DDB-RIT-CORE-008",
+          "name": "Pocket-Sand Receipt"
+        },
+        {
+          "catalogId": "SP:DDB-WPN-CORE-039",
+          "name": "Keychain Kubotan"
+        },
+        {
+          "catalogId": "SP:DDB-WPN-CORE-046",
+          "name": "Orange Permit Puncher"
+        },
+        {
+          "catalogId": "SP:DDB-WPN-CORE-049",
+          "name": "Retractable Laser Pointer"
+        },
+        {
+          "catalogId": "SP:DDB-ATK-CORE-018",
+          "name": "Emotional Support Headbutt"
+        },
+        {
+          "catalogId": "SP:DDB-CMB-CORE-027",
+          "name": "Maximum Overdojo"
+        },
+        {
+          "catalogId": "SP:DDB-CMB-CORE-043",
+          "name": "Stick Around"
+        },
+        {
+          "catalogId": "SP:DDB-CON-CORE-030",
+          "name": "Laminated Lunch Voucher"
+        },
+        {
+          "catalogId": "SP:DDB-DEF-CORE-016",
+          "name": "Final-Notice Shell"
+        },
+        {
+          "catalogId": "SP:DDB-DEQ-CORE-019",
+          "name": "Inflatable Sumo Suit"
+        },
+        {
+          "catalogId": "SP:DDB-DEQ-CORE-042",
+          "name": "Three-Ring Binder Cuirass"
+        },
+        {
+          "catalogId": "SP:DDB-GEA-CORE-013",
+          "name": "Municipal Lanyard of Authority"
+        },
+        {
+          "catalogId": "SP:DDB-KAT-CORE-018",
+          "name": "Exhibit A: Excellent Posture"
+        },
+        {
+          "catalogId": "SP:DDB-LOC-CORE-004",
+          "name": "Accreditation Stamp Room"
+        },
+        {
+          "catalogId": "SP:DDB-LOC-CORE-046",
+          "name": "Live-Demo Boardroom"
+        },
+        {
+          "catalogId": "SP:DDB-WPN-CORE-036",
+          "name": "Box-Cutter Hook"
+        },
+        {
+          "catalogId": "SP:DDB-WPN-CORE-038",
+          "name": "Ribbon-Cutting Scissors"
+        },
+        {
+          "catalogId": "SP:DDB-CMB-CORE-054",
+          "name": "Wrong Door, Right Elbow"
+        },
+        {
+          "catalogId": "SP:DDB-DEF-CORE-043",
+          "name": "Sprawl on the Backlog"
+        },
+        {
+          "catalogId": "SP:DDB-DEQ-CORE-010",
+          "name": "Dojo Door"
+        },
+        {
+          "catalogId": "SP:DDB-KAT-CORE-002",
+          "name": "Exit Interview"
+        },
+        {
+          "catalogId": "SP:DDB-KAT-CORE-012",
+          "name": "Two-Item Shopping Pilgrimage"
+        },
+        {
+          "catalogId": "SP:DDB-WPN-CORE-006",
+          "name": "Chipped Coffee Mug"
+        },
+        {
+          "catalogId": "SP:DDB-ATK-CORE-062",
+          "name": "Three-Gate Tour"
+        },
+        {
+          "catalogId": "SP:DDB-LOC-CORE-006",
+          "name": "Belt Testing Annex, Room 4"
+        }
+      ]
+    },
+    {
+      "id": "fine-print-second-printing",
+      "name": "Fine Print",
+      "tagline": "Read it before it reads you.",
+      "description": "The Paperwork cards: Paper Cuts, Scorch, Ink Blots, Laminate, Wet Floors, Denied stamps and the desk supplies that deal them.",
+      "themeBuildPaths": [
+        "Control",
+        "Utility",
+        "Chaos"
+      ],
+      "unlockLevel": 3,
+      "boosterRules": {
+        "cardsPerPack": 5,
+        "foil": {
+          "chance": 0.02
+        }
+      },
+      "completionRewards": [
+        {
+          "kind": "gold-star",
+          "count": 1
+        },
+        {
+          "kind": "foil-sheet",
+          "count": 2
+        }
+      ],
+      "look": {
+        "tape": "#c9657f",
+        "ink": "#5c1f33",
+        "stamp": "Form 9"
+      },
+      "cards": [
+        {
+          "catalogId": "SP:DDB-ATK-PPR-001",
+          "name": "Toaster Uppercut"
+        },
+        {
+          "catalogId": "SP:DDB-ATK-PPR-002",
+          "name": "Cold Storage Kick"
+        },
+        {
+          "catalogId": "SP:DDB-ATK-PPR-003",
+          "name": "Laminate Ripper"
+        },
+        {
+          "catalogId": "SP:DDB-ATK-PPR-004",
+          "name": "Appeal Rejected"
+        },
+        {
+          "catalogId": "SP:DDB-ATK-PPR-005",
+          "name": "Sharp Memo"
+        },
+        {
+          "catalogId": "SP:DDB-ATK-PPR-006",
+          "name": "Slip Sweep"
+        },
+        {
+          "catalogId": "SP:DDB-ATK-PPR-007",
+          "name": "Photocopier Jam"
+        },
+        {
+          "catalogId": "SP:DDB-ATK-PPR-008",
+          "name": "Overnight Delivery Kick"
+        },
+        {
+          "catalogId": "SP:DDB-ATK-PPR-009",
+          "name": "Crumple Zone"
+        },
+        {
+          "catalogId": "SP:DDB-ATK-PPR-010",
+          "name": "Paper Shredder"
+        },
+        {
+          "catalogId": "SP:DDB-ATK-PPR-011",
+          "name": "Footnote Feint"
+        },
+        {
+          "catalogId": "SP:DDB-ATK-PPR-012",
+          "name": "Recycling Kick"
+        },
+        {
+          "catalogId": "SP:DDB-CMB-PPR-001",
+          "name": "Slip and Seal"
+        },
+        {
+          "catalogId": "SP:DDB-CMB-PPR-002",
+          "name": "Inkfire"
+        },
+        {
+          "catalogId": "SP:DDB-CMB-PPR-003",
+          "name": "Carbon-Copy Bonfire"
+        },
+        {
+          "catalogId": "SP:DDB-CMB-PPR-004",
+          "name": "Paper Trail"
+        },
+        {
+          "catalogId": "SP:DDB-CON-PPR-001",
+          "name": "Toner Cloud"
+        },
+        {
+          "catalogId": "SP:DDB-CON-PPR-002",
+          "name": "Correction Fluid"
+        },
+        {
+          "catalogId": "SP:DDB-CON-PPR-003",
+          "name": "Form 27-B"
+        },
+        {
+          "catalogId": "SP:DDB-CON-PPR-004",
+          "name": "First-Aid Tape"
+        },
+        {
+          "catalogId": "SP:DDB-CON-PPR-005",
+          "name": "Mop Bucket"
+        },
+        {
+          "catalogId": "SP:DDB-CON-PPR-006",
+          "name": "Express Courier"
+        },
+        {
+          "catalogId": "SP:DDB-CON-PPR-007",
+          "name": "Margin Notes"
+        },
+        {
+          "catalogId": "SP:DDB-CON-PPR-008",
+          "name": "Staple Remover"
+        },
+        {
+          "catalogId": "SP:DDB-CON-PPR-009",
+          "name": "Clean Counter"
+        },
+        {
+          "catalogId": "SP:DDB-DEF-PPR-001",
+          "name": "Pinning Stance"
+        },
+        {
+          "catalogId": "SP:DDB-DEF-PPR-002",
+          "name": "File in Triplicate"
+        },
+        {
+          "catalogId": "SP:DDB-DEF-PPR-003",
+          "name": "Carbon Copy"
+        },
+        {
+          "catalogId": "SP:DDB-DEQ-PPR-001",
+          "name": "Bureaucratic Wall"
+        },
+        {
+          "catalogId": "SP:DDB-DEQ-PPR-002",
+          "name": "Accordion Folder"
+        },
+        {
+          "catalogId": "SP:DDB-DEQ-PPR-003",
+          "name": "Expense Report Buckler"
+        },
+        {
+          "catalogId": "SP:DDB-GEA-PPR-001",
+          "name": "Industrial Stapler"
+        },
+        {
+          "catalogId": "SP:DDB-GEA-PPR-002",
+          "name": "Binder Clip"
+        },
+        {
+          "catalogId": "SP:DDB-KAT-PPR-001",
+          "name": "Hot Coffee Spill"
+        },
+        {
+          "catalogId": "SP:DDB-KAT-PPR-002",
+          "name": "Laminating Press"
+        },
+        {
+          "catalogId": "SP:DDB-KAT-PPR-003",
+          "name": "Carpet Shuffle"
+        },
+        {
+          "catalogId": "SP:DDB-KAT-PPR-004",
+          "name": "Index Finger Feng Shui"
+        },
+        {
+          "catalogId": "SP:DDB-KAT-PPR-005",
+          "name": "Archive Dive"
+        },
+        {
+          "catalogId": "SP:DDB-KAT-PPR-006",
+          "name": "Open-Hand Ledger"
+        },
+        {
+          "catalogId": "SP:DDB-LOC-PPR-001",
+          "name": "Server Room"
+        },
+        {
+          "catalogId": "SP:DDB-LOC-PPR-002",
+          "name": "Break Room Sink"
+        },
+        {
+          "catalogId": "SP:DDB-LOC-PPR-003",
+          "name": "Archive Basement"
+        },
+        {
+          "catalogId": "SP:DDB-RIT-PPR-001",
+          "name": "Burn After Reading"
+        },
+        {
+          "catalogId": "SP:DDB-RIT-PPR-002",
+          "name": "Rubber Stamp of Refusal"
+        },
+        {
+          "catalogId": "SP:DDB-RIT-PPR-003",
+          "name": "Unfiled Appeal"
+        },
+        {
+          "catalogId": "SP:DDB-WPN-PPR-001",
+          "name": "Leaky Fountain Pen"
+        },
+        {
+          "catalogId": "SP:DDB-WPN-PPR-002",
+          "name": "Envelope Edge"
+        },
+        {
+          "catalogId": "SP:DDB-WPN-PPR-003",
+          "name": "Petty Cash Letter Opener"
+        },
+        {
+          "catalogId": "SP:DDB-WPN-PPR-004",
+          "name": "Red Pen"
+        }
+      ]
+    }
+  ]
+}

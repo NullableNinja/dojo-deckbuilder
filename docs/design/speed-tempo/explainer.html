@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Speed and Tempo</title>
+<style>
+  :root {
+    --paper: #ded6c8; --sheet: #fffaf0; --sheet-dim: #efe8dc; --ink: #17263a; --ink-soft: #405064;
+    --line: #c7bdad; --blue: #183f62; --ember: #bf4630; --ember-deep: #8e2f24; --brass: #8a6214; --brass-soft: #f0dca9;
+    --bar: #183f62; --bar-hi: #bf4630; --track: #e5dccd; --shadow: 4px 4px 0 rgba(23, 38, 58, .18);
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #181a1e; --sheet: #2a2e34; --sheet-dim: #25292e; --ink: #f3f1ec; --ink-soft: #c9c7c2;
+      --line: #454b54; --blue: #cfd3d8; --ember: #f3866c; --ember-deep: #f3866c; --brass: #e8bd62; --brass-soft: #5a4522;
+      --bar: #9fb4cc; --bar-hi: #f3866c; --track: #343941; --shadow: 4px 4px 0 rgba(0, 0, 0, .45);
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #181a1e; --sheet: #2a2e34; --sheet-dim: #25292e; --ink: #f3f1ec; --ink-soft: #c9c7c2;
+    --line: #454b54; --blue: #cfd3d8; --ember: #f3866c; --ember-deep: #f3866c; --brass: #e8bd62; --brass-soft: #5a4522;
+    --bar: #9fb4cc; --bar-hi: #f3866c; --track: #343941; --shadow: 4px 4px 0 rgba(0, 0, 0, .45);
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 24px 16px 48px; }
+  header { margin-bottom: 20px; }
+  .eyebrow { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--brass); font-weight: 700; }
+  h1 { font-size: 30px; line-height: 1.15; margin: 4px 0 8px; }
+  h2 { font-size: 20px; margin: 0 0 10px; display: flex; gap: 10px; align-items: baseline; }
+  h2 .num { font-size: 13px; color: var(--ember-deep); font-weight: 800; letter-spacing: .08em; }
+  h3 { font-size: 16px; margin: 0 0 6px; }
+  p { margin: 0 0 10px; }
+  .lede { color: var(--ink-soft); font-size: 17px; }
+  section.sheet { background: var(--sheet); border: 1px solid var(--line); box-shadow: var(--shadow); padding: 18px 16px; margin: 0 0 18px;
+    clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%); }
+  .example { background: var(--sheet-dim); border-left: 3px solid var(--blue); padding: 10px 12px; margin-top: 10px; font-size: 15px; }
+  .sum { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .verdict { border: 2px solid var(--ember); color: var(--ember-deep); font-weight: 700; padding: 8px 12px; display: inline-block; transform: rotate(-1deg); margin: 4px 0 0; }
+  ol.tempos { padding-left: 22px; margin: 0; }
+  ol.tempos li { margin-bottom: 8px; }
+  .muted { color: var(--ink-soft); font-size: 14px; }
+  /* chart table */
+  table.chart { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  table.chart th, table.chart td { padding: 7px 4px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  table.chart thead th { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-soft); font-weight: 700; }
+  table.chart tbody th { font-weight: 600; width: 32%; }
+  .cell { display: flex; align-items: center; gap: 8px; }
+  .track { flex: 1; height: 12px; background: var(--track); border-radius: 0 4px 4px 0; min-width: 40px; }
+  .bar { height: 12px; background: var(--bar); border-radius: 0 4px 4px 0; }
+  tr.hi .bar { background: var(--bar-hi); }
+  tr.hi th { color: var(--ember-deep); }
+  .val { width: 3.2em; text-align: right; font-weight: 700; }
+  /* options */
+  .options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 6px; }
+  .opt { border: 1px solid var(--line); background: var(--sheet-dim); padding: 12px; position: relative; }
+  .opt.pick { border: 2px solid var(--ember); background: var(--sheet); }
+  .opt .tag { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; font-weight: 800; color: var(--ink-soft); }
+  .opt.pick .tag { color: var(--ember-deep); }
+  .opt ul { margin: 6px 0 0; padding-left: 18px; font-size: 14px; }
+  .opt li { margin-bottom: 4px; }
+  .score { font-size: 13px; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line); font-variant-numeric: tabular-nums; }
+  .stamp { position: absolute; top: -10px; right: 8px; background: var(--ember); color: var(--sheet); font-size: 11px; font-weight: 800; letter-spacing: .1em; padding: 2px 8px; transform: rotate(3deg); }
+  ol.qs { padding-left: 22px; margin: 0; }
+  ol.qs li { margin-bottom: 10px; }
+  .fine { font-size: 13px; color: var(--ink-soft); margin-top: 18px; }
+  @media (max-width: 640px) {
+    h1 { font-size: 25px; }
+    .options { grid-template-columns: 1fr; gap: 16px; }
+    table.chart tbody th { width: 30%; font-size: 14px; }
+    .val { width: 2.8em; font-size: 14px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="eyebrow">Design study · for Tommy · Dec 12</div>
+    <h1>What do Speed and Tempo actually do?</h1>
+    <p class="lede">You asked us to define them and check that Speed matters enough to be a stat. Short answer: it does. It is just unclear, mostly hidden, and fast fighters pay too much for it.</p>
+    <p class="verdict">Keep Speed. Give it one job and one sentence.</p>
+  </header>
+
+  <section class="sheet" aria-labelledby="s1">
+    <h2 id="s1"><span class="num">01</span> What Speed does today</h2>
+    <p>Speed does two things. First, at the start of every round the faster fighter goes first. On a tie the referee marker decides. Second, the faster fighter gets <b>Tempo</b>: once a round, +1 on one Attack (or, rarely, +1 Guard on one block). That's it. Speed doesn't draw cards or give Focus. Every fighter has 9 points spread across Attack, Defense and Speed, so a Speed-4 fighter gave up a point of Attack or Defense to get it.</p>
+    <div class="example">
+      <b>From a real test match (round 1):</b> Sir Kixalot (Speed 4, Attack 3) against Flaming Monk Dude Broski (Speed 3, Attack 4). Kixalot is faster, so Kixalot swung first:
+      <span class="sum">card 2 + Attack 3 + Tempo 1 + setup 1 = 7</span>.
+      The Monk answered with <span class="sum">card 2 + Attack 4 + setup 1 = 7</span>.
+      The Tempo point exactly paid back the Attack point Kixalot traded for his Speed, and Kixalot got to hit first.
+    </div>
+  </section>
+
+  <section class="sheet" aria-labelledby="s2">
+    <h2 id="s2"><span class="num">02</span> The three "Tempos" today</h2>
+    <ol class="tempos">
+      <li><b>The boost.</b> The once-a-round +1 for the faster fighter (the glossary's "Tempo Advantage").</li>
+      <li><b>The table switch.</b> A setting that turns the boost off. The Daily Bulletin flips it off for "Slow Motion Week" and "Power Outage".</li>
+      <li><b>The Auto style.</b> One of the five Auto personalities: "Stays faster than the opponent, buys every card its Focus allows, keeps the hand moving."</li>
+    </ol>
+    <p class="muted" style="margin-top:8px">Also confusing: the "Tempo ready" chip shows on <em>both</em> fighters every round, even the slower one, who can't use it. And nothing on the mat says <em>why</em> someone goes first.</p>
+  </section>
+
+  <section class="sheet" aria-labelledby="s3">
+    <h2 id="s3"><span class="num">03</span> Does it matter?</h2>
+    <p>We gave one fighter a single extra point of each stat and replayed the same 500 matches. Each bar is how many more matches out of 100 that fighter then won.</p>
+    <table class="chart">
+      <caption class="muted" style="caption-side:bottom;text-align:left;padding-top:8px">Extra wins per 100 matches from one extra point. Bots on both sides, Quick Duel, about ±4 either way.</caption>
+      <thead><tr><th scope="col">One extra point of</th><th scope="col">First Printing</th><th scope="col">Second Printing</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Attack</th>
+          <td><div class="cell" title="First Printing, +1 Attack: +29.4 wins per 100"><div class="track"><div class="bar" style="width:73.5%"></div></div><span class="val">+29</span></div></td>
+          <td><div class="cell" title="Second Printing, +1 Attack: +37.0 wins per 100"><div class="track"><div class="bar" style="width:92.5%"></div></div><span class="val">+37</span></div></td></tr>
+        <tr><th scope="row">Defense</th>
+          <td><div class="cell" title="First Printing, +1 Defense: +27.2 wins per 100"><div class="track"><div class="bar" style="width:68%"></div></div><span class="val">+27</span></div></td>
+          <td><div class="cell" title="Second Printing, +1 Defense: +32.6 wins per 100"><div class="track"><div class="bar" style="width:81.5%"></div></div><span class="val">+33</span></div></td></tr>
+        <tr class="hi"><th scope="row">Speed</th>
+          <td><div class="cell" title="First Printing, +1 Speed: +20.0 wins per 100"><div class="track"><div class="bar" style="width:50%"></div></div><span class="val">+20</span></div></td>
+          <td><div class="cell" title="Second Printing, +1 Speed: +16.4 wins per 100"><div class="track"><div class="bar" style="width:41%"></div></div><span class="val">+16</span></div></td></tr>
+        <tr><th scope="row">Max HP</th>
+          <td><div class="cell" title="First Printing, +1 HP: +2.6 wins per 100"><div class="track"><div class="bar" style="width:6.5%"></div></div><span class="val">+3</span></div></td>
+          <td><div class="cell" title="Second Printing, +1 HP: +3.0 wins per 100"><div class="track"><div class="bar" style="width:7.5%"></div></div><span class="val">+3</span></div></td></tr>
+      </tbody>
+    </table>
+    <p style="margin-top:12px"><b>So Speed matters a lot.</b> One point of Speed is worth six or seven points of HP. About two-thirds of it comes from going first, and the rest from the +1 boost.</p>
+    <p><b>But it costs too much.</b> A fast fighter pays a whole Attack or Defense point for a Speed point worth only about half to two-thirds as much. With 50 out of 100 as fair, Speed-4 fighters beat Speed-3 fighters only <b>42</b> times in 100 in the First Printing and <b>25</b> in the Second. The slow Speed-2 fighters win 60 and 77.</p>
+  </section>
+
+  <section class="sheet" aria-labelledby="s4">
+    <h2 id="s4"><span class="num">04</span> Three ways forward</h2>
+    <p class="muted">Scores are how often Speed-4 fighters beat Speed-3 fighters, out of 100. Fair is 50. Shown as First Printing / Second Printing; read anything within about 6 of 50 as fair.</p>
+    <div class="options">
+      <div class="opt">
+        <div class="tag">Option A</div>
+        <h3>Give Speed more to do</h3>
+        <ul>
+          <li>For example, the faster fighter also gets +1 on every block, or a bigger boost.</li>
+          <li>Keeps every card as it is.</li>
+          <li>Anything strong enough to fix the Second Printing makes fast fighters too strong in the First.</li>
+        </ul>
+        <div class="score">Best mix: <b>64 / 43</b>. The First Printing overshoots.</div>
+      </div>
+      <div class="opt">
+        <div class="tag">Option B</div>
+        <h3>Retire Speed</h3>
+        <ul>
+          <li>Everyone is equal. The referee marker picks who goes first. No boost.</li>
+          <li>The fairest numbers on paper.</li>
+          <li>Loses a stat that clearly matters, and means rewriting about 80 cards, three statuses, the Green Belt bonus and an Auto style.</li>
+        </ul>
+        <div class="score">Re-priced: <b>47 / 46</b>. Fair, but flatter.</div>
+      </div>
+      <div class="opt pick">
+        <span class="stamp">OUR PICK</span>
+        <div class="tag">Option C</div>
+        <h3>Initiative</h3>
+        <ul>
+          <li><b>Whoever goes first this round gets the boost:</b> +1, or +2 if they are 2 or more Speed ahead.</li>
+          <li>On a tie, first place takes turns, so the boost happens in every match. Today about 6 matches in 10 start tied and nobody gets it.</li>
+          <li>No card rewrites.</li>
+        </ul>
+        <div class="score">First Printing <b>54</b>, fair. Second Printing <b>33</b>, still off.</div>
+      </div>
+    </div>
+    <p style="margin-top:14px"><b>Why C:</b> it gives Speed one rule you can say in a sentence ("go first, and the first one gets a boost"). It makes the First Printing fair without touching a card, and every card that mentions Speed keeps working. The Second Printing values Attack and Defense more, so its 11 Speed-4 fighters also need a fix. The cleanest is to re-price them one at a time during the card pass we already have planned. The fallback is a "faster fighter blocks +1" rule for that printing only, which tested at 43 / 100.</p>
+    <p class="muted"><b>Whatever we choose:</b> show why someone goes first ("Kixalot goes first: Speed 4 vs 3"), show "Tempo ready" only on the fighter who can use it, and give each of the three Tempos its own name.</p>
+  </section>
+
+  <section class="sheet" aria-labelledby="s5">
+    <h2 id="s5"><span class="num">05</span> Three questions for you</h2>
+    <ol class="qs">
+      <li><b>Go with Option C?</b> Speed decides who goes first, and whoever goes first gets the boost (+2 if they are much faster).</li>
+      <li><b>The Second Printing's 11 fast fighters:</b> re-price them one at a time in the card pass (our pick), or add a "faster fighter blocks +1" rule just for that printing?</li>
+      <li><b>Names:</b> keep "Tempo" for the boost and rename the Auto style (to something like "Hustle"), or call the boost "Initiative" and leave the Auto style as it is?</li>
+    </ol>
+  </section>
+
+  <p class="fine">How we measured: thousands of seeded bot-against-bot Quick Duels on the current game. Fighters were picked by their stats, never by name, and nothing in the game was changed. The machine was busy, so some samples are smaller than we'd like: treat differences under about 6 in 100 as noise. The numbers in sections 03 and 04 came from different batches of matches, so they don't match exactly. Scripts and raw results are in the study's <code>sim/</code> folder.</p>
+</main>
+</body>
+</html>

@@ -1,0 +1,199 @@
+{
+  "scenes": {
+    "ch-021-3.open": {
+      "backdrop": "permit-office-rooftop-garden",
+      "legacyIds": [
+        "021-chapter-3:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-021",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-010",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Six p. m. The Archive, its doors propped open for the first time on record.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "Doodle Bopper presents a zine of the verified records, with diagrams.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-021-3.mid": {
+      "backdrop": "permit-office-rooftop-garden",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-021",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-010",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "I drew the forbidden guard in a comic! With arrows! One arrow is just decoration, but it's very proud of itself.",
+          "speaker": "DDB-CHR-CORE-010"
+        }
+      ]
+    },
+    "ch-021-3.pre-boss": {
+      "backdrop": "permit-office-rooftop-garden",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-021",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-010",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "An illustrated scroll once threw three students into a shelving unit. In this building, a picture can make a reader move.",
+          "speaker": "DDB-CHR-CORE-021"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "So we test it! If it needs another panel, I can draw it instead of pretending the first picture was perfect.",
+          "speaker": "DDB-CHR-CORE-010"
+        },
+        {
+          "id": "b3",
+          "kind": "action",
+          "text": "Lin props the reading-room door open with a dictionary, then opens the zine to page one."
+        }
+      ]
+    },
+    "ch-021-3.vs": {
+      "backdrop": "permit-office-rooftop-garden",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-021",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-010",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Yes. Supervised, on the mat, before anyone else reads a page. No dangerous moves, and no eating the page.",
+          "speaker": "DDB-CHR-CORE-021"
+        }
+      ]
+    },
+    "ch-021-3.won": {
+      "backdrop": "permit-office-rooftop-garden",
+      "legacyIds": [
+        "021-chapter-3:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-021",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-010",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Readable, reproducible, appallingly colorful. Approved.",
+          "speaker": "DDB-CHR-CORE-021"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "Seven p.m. The reading room opens for the hearing's evidence. Copies on open shelves; originals under supervision.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "Night desk. You have written all of this down, every night, by hand. Bring it in.",
+          "speaker": "DDB-CHR-CORE-021"
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "It's my diary. Does a diary count?",
+          "speaker": "NPC-NIGHT-RECEPTIONIST"
+        },
+        {
+          "id": "b5",
+          "kind": "line",
+          "text": "A first-hand record is an original.",
+          "speaker": "DDB-CHR-CORE-021"
+        },
+        {
+          "id": "b6",
+          "kind": "action",
+          "text": "Re-shelving the restricted cabinet, Lin stops at a gap. One manual is missing. Its catalogue card is still in the drawer."
+        },
+        {
+          "id": "b7",
+          "kind": "action",
+          "text": "Its shelf is empty."
+        }
+      ]
+    },
+    "ch-021-3.lost": {
+      "backdrop": "permit-office-rooftop-garden",
+      "legacyIds": [
+        "021-chapter-3:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-021",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-010",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "The guard wasn't clear enough in the comic. Let's look at the panel where I missed it.",
+          "speaker": "DDB-CHR-CORE-021"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "I'll draw another arrow! Can we try the new version after I finish it?",
+          "speaker": "DDB-CHR-CORE-010"
+        }
+      ]
+    }
+  }
+}

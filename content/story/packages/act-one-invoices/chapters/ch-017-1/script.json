@@ -1,0 +1,235 @@
+{
+  "scenes": {
+    "ch-017-1.open": {
+      "backdrop": "canteen-tray-return-conveyor",
+      "legacyIds": [
+        "017-chapter-1:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-017",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-008",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entry. Thursday. Six p. m. Mr. Joe punched in. The time clock printed his start time and, where the end goes, an eight lying on its side.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "He asked me if that was a number. I said technically.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "My schedule says I work until the end of time. I'm not even getting holiday pay.",
+          "speaker": "DDB-CHR-CORE-017"
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "I don't want a medal. I want paying, and one evening off.",
+          "speaker": "DDB-CHR-CORE-017"
+        },
+        {
+          "id": "b5",
+          "kind": "line",
+          "text": "Sit at a table, drink a coffee somebody else made, and not hear a single thing drip.",
+          "speaker": "DDB-CHR-CORE-017"
+        },
+        {
+          "id": "b6",
+          "kind": "action",
+          "text": "On his way past the desk he tightens a hinge, unblocks a drain and changes a bulb, all on his break. Nobody asked. Nobody noticed."
+        },
+        {
+          "id": "b7",
+          "kind": "caption",
+          "text": "He has done that every night for a year. I have counted. Three hundred and sixty-five bulbs. One a night. Noted.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b8",
+          "kind": "caption",
+          "text": "Thursday. Six fifteen p.m. Mr. Kwon arrives to inspect Mr. Joe's floor. He inspects Mr. Joe's rota instead, and goes very quiet.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-017-1.mid": {
+      "backdrop": "canteen-tray-return-conveyor",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-017",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-008",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Your shift has no end time and my inspection cannot happen until the room closes.",
+          "speaker": "DDB-CHR-CORE-008"
+        }
+      ]
+    },
+    "ch-017-1.pre-boss": {
+      "backdrop": "canteen-tray-return-conveyor",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-017",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-008",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Then let's settle who does what, Kwon. A friendly bout decides first choice of the split shifts, and both of us clock out.",
+          "speaker": "DDB-CHR-CORE-017"
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "Joe leans Dolores the mop against the wall. Kwon looks at her the way a dentist looks at a smile."
+        }
+      ]
+    },
+    "ch-017-1.vs": {
+      "backdrop": "canteen-tray-return-conveyor",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-017",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-008",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Agreed. I shall inspect your mop afterward, during my paid hours. It has been a professional concern for some time.",
+          "speaker": "DDB-CHR-CORE-008"
+        }
+      ]
+    },
+    "ch-017-1.won": {
+      "backdrop": "canteen-tray-return-conveyor",
+      "legacyIds": [
+        "017-chapter-1:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-017",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-008",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Fine, we split the work. No extra polishing after midnight.",
+          "speaker": "DDB-CHR-CORE-017"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "Mr. Kwon reads Mr. Joe's registration. One line Mr. Joe never signed: 'Premises to be attended at all hours.'",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b3",
+          "kind": "caption",
+          "text": "Copied from the Premises Closing Notice in the file upstairs.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "Citation. Run date: the night upstairs had its \"plumbing issue\". A copy of the file copy. The original hangs in the lobby.",
+          "speaker": "DDB-CHR-CORE-008"
+        },
+        {
+          "id": "b5",
+          "kind": "line",
+          "text": "Closing, ten-thirty p. m. It has been there the whole time.",
+          "speaker": "DDB-CHR-CORE-008"
+        },
+        {
+          "id": "b6",
+          "kind": "line",
+          "text": "Lee says it wins now. He's coming for it at half ten.",
+          "speaker": "DDB-CHR-CORE-017"
+        },
+        {
+          "id": "b7",
+          "kind": "action",
+          "text": "Kwon signs the split rota and hands Joe the pen. Joe signs under him. It is the first schedule Joe has ever signed."
+        },
+        {
+          "id": "b8",
+          "kind": "line",
+          "text": "I shall also submit your hours, Joe. All of them, since last year. Someone will have to pay for infinity.",
+          "speaker": "DDB-CHR-CORE-008"
+        }
+      ]
+    },
+    "ch-017-1.lost": {
+      "backdrop": "canteen-tray-return-conveyor",
+      "legacyIds": [
+        "017-chapter-1:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-017",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-008",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "All right. We'll do it your way during your paid hours.",
+          "speaker": "DDB-CHR-CORE-017"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Fine, we can argue about the mop tomorrow. After you have slept.",
+          "speaker": "DDB-CHR-CORE-008"
+        }
+      ]
+    }
+  }
+}

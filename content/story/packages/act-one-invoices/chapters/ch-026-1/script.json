@@ -1,0 +1,230 @@
+{
+  "scenes": {
+    "ch-026-1.open": {
+      "backdrop": "rain-slick-service-corridor",
+      "legacyIds": [
+        "026-chapter-1:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-026",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-027",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entry. A memo came down from upstairs for Mr. Clip. He read it at my desk, then read it again, which for Mr. Clip is a kind of shouting.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "Pen courtesy of Gramma. It has a pom-pom on it.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b3",
+          "kind": "caption",
+          "text": "Memo from upstairs: 'Mr. Clip is promoted to Executive Attachment Device, effective at once.",
+          "delivery": "narrator_caption"
+        },
+        {
+          "id": "b4",
+          "kind": "caption",
+          "text": "Duties: attach the enclosed paragraph to every registration on file. Dictated but not read. D. C.'",
+          "delivery": "narrator_caption"
+        },
+        {
+          "id": "b5",
+          "kind": "line",
+          "text": "Executive Attachment Device? They have mistaken my entire personality for a billing feature.",
+          "speaker": "DDB-CHR-CORE-026"
+        },
+        {
+          "id": "b6",
+          "kind": "line",
+          "text": "I like keeping things together. I always have. I was retired once for liking it too much. Nobody warned me I could be promoted for it.",
+          "speaker": "DDB-CHR-CORE-026"
+        },
+        {
+          "id": "b7",
+          "kind": "line",
+          "text": "I attach what belongs together, when the people involved say so. That's the job. This memo would like it to be a different job.",
+          "speaker": "DDB-CHR-CORE-026"
+        },
+        {
+          "id": "b8",
+          "kind": "caption",
+          "text": "Ten a.m. Mr. Clip attempts a compulsory attachment. Paper Crane declines it.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-026-1.mid": {
+      "backdrop": "rain-slick-service-corridor",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-026",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-027",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "My folds hold without your clasp. You are not required to keep me in one piece.",
+          "speaker": "DDB-CHR-CORE-027"
+        }
+      ]
+    },
+    "ch-026-1.pre-boss": {
+      "backdrop": "rain-slick-service-corridor",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-026",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-027",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "You fold. I hold. That is how this has always worked. If I'm not holding anything, what exactly am I?",
+          "speaker": "DDB-CHR-CORE-026"
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "Crane folds its application into a shape that stands up on its own, and sets it on the edge of the mat."
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "A wire with an opinion. Test it. If my form holds through a bout, you attach nothing to me.",
+          "speaker": "DDB-CHR-CORE-027"
+        }
+      ]
+    },
+    "ch-026-1.vs": {
+      "backdrop": "rain-slick-service-corridor",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-026",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-027",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Fine. A bout to test your form without my assistance. If it holds, the unsolicited tutorial stays disabled.",
+          "speaker": "DDB-CHR-CORE-026"
+        }
+      ]
+    },
+    "ch-026-1.won": {
+      "backdrop": "rain-slick-service-corridor",
+      "legacyIds": [
+        "026-chapter-1:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-026",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-027",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Your fold works. I didn't have to be the attachment.",
+          "speaker": "DDB-CHR-CORE-026"
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "Clip unfolds the enclosure from the memo. He has carried it all week without reading it. He reads it aloud."
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "'The Administrator may recover any cost arising from the premises from any registered party, in any amount the Administrator deems",
+          "speaker": "DDB-CHR-CORE-026"
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "instructional.'",
+          "speaker": "DDB-CHR-CORE-026"
+        },
+        {
+          "id": "b5",
+          "kind": "caption",
+          "text": "The paragraph is entered in full. It is numbered 9 in the margin. It is the 'Agreement, cl. 9' that every invoice cites.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b6",
+          "kind": "line",
+          "text": "Any cost. Any party. Any amount. That is not a paragraph. That is a net.",
+          "speaker": "DDB-CHR-CORE-027"
+        }
+      ]
+    },
+    "ch-026-1.lost": {
+      "backdrop": "rain-slick-service-corridor",
+      "legacyIds": [
+        "026-chapter-1:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-026",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-027",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Fine. Leave the page loose. I'll cope.",
+          "speaker": "DDB-CHR-CORE-026"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "I have not torn the page. You may attempt a less permanent attachment.",
+          "speaker": "DDB-CHR-CORE-027"
+        }
+      ]
+    }
+  }
+}

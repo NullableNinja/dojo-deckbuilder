@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "fighterId": "DDB-CHR-CORE-005",
+  "opening": [
+    { "kind": "narration", "delivery": "night_book", "text": "Entry. Coach Karen's binder has its own spinal problems. The first complaint in it is about the bill for the previous complaint." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-005", "sourceDialogueId": "DDB-CHR-CORE-005-v3-090", "text": "They're charging me for complaints about the complaint charge. Somebody has chosen violence." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-005", "text": "The Department's postal queue is two thousand and eleven items long. I am going over their heads. I want this place to answer for real harm. Also, the cups here are too small." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-005", "text": "I need a name for the petition, as receiving officer. Yours. Please state it for the record." },
+    { "kind": "narration", "delivery": "night_book", "text": "Seven p.m. The bell for the evening class. When I looked back, my second-best pen was clipped to her clipboard and she was halfway to the door, looking for a witness." }
+  ],
+  "chapters": {
+    "005-chapter-1": {
+      "scene": "Sentry Bobby saw the fee scam at the entrance, but his statement came back stamped REJECTED: EQUIPMENT. Karen needs him for her petition. Under the Demonstration Clause any registered party may testify, so they hold a voluntary, witnessed spar. Is Bobby a witness or a piece of equipment?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "night_book", "text": "Entry. Sentry Bobby's weighted base has an equipment tag where a witness name ought to be. His statement came back stamped REJECTED: EQUIPMENT." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-031", "text": "They want to know whether the equipment at the entrance saw the fee scam. I saw it. I am the equipment." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-005", "sourceDialogueId": "DDB-CHR-CORE-005-v3-091", "text": "Then we need to demonstrate you're a person who can give testimony. Will you join me in a voluntary spar?" },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-031", "text": "I will. Put 'voluntary' on the record. I've been an involuntary sparring partner for twelve years." },
+        { "kind": "action", "text": "Karen reads the rule aloud: any registered party may contest a record, or testify to one, in a witnessed bout. Then she checks the register, and stops." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-005", "sourceDialogueId": "DDB-CHR-CORE-005-v3-094", "text": "Statement admitted. Anyone who calls him furniture answers to me." },
+        { "kind": "narration", "delivery": "night_book", "text": "The copier registered Mr. Bobby as a student. A registered party may testify, so the Department must hear him. The first witness of his kind. Coach Karen has attached his bout to her petition." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-031", "text": "Put 'person' in the box. If it's too small, get a bigger box." },
+        { "kind": "action", "text": "Taped to the back of Bobby's base, an invoice: 'Punch rental. Four hundred and twelve punches received. Billed to: Sentry Bobby.'" },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-005", "text": "They're charging him for being hit. If the man at the door has better testimony than management, management can wait in line." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-005", "sourceDialogueId": "DDB-CHR-CORE-005-v3-097", "text": "Fine, Bobby. I'll write it exactly as you indicated." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-031", "text": "Your loss doesn't erase my testimony. Write it down and ask me for another practice round when you're ready." }
+      ]
+    },
+    "005-chapter-2": {
+      "scene": "Carl has found a fee clause that cancels itself if disputed in the correct box. Karen will not file a loophole she has not tested, so they spar over it. If she wins, Carl will show her page six, where they charge you for disagreeing with page five. What else is on page six?",
+      "preMatch": [
+        { "kind": "action", "text": "Carl fans out coupons like a priest preparing a very cheap exorcism." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-006", "text": "The fee cancels itself if you dispute it in the correct box. I found the cancellation clause." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-005", "sourceDialogueId": "DDB-CHR-CORE-005-v3-092", "text": "You've been selling these coupons for years. Prove you can defend your terms, and I'll use the original clause in my appeal." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-006", "text": "A challenge, then. If you win, I'll show you page six, where they charge you for disagreeing with page five." },
+        { "kind": "narration", "delivery": "night_book", "text": "Entry. Another notice at my desk. Coach Karen will not file a loophole she has not personally tested. She is testing it now. Sensei is watching from the door with his tea." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-005", "sourceDialogueId": "DDB-CHR-CORE-005-v3-095", "text": "Fine print upheld. I hate how much I enjoyed that." },
+        { "kind": "narration", "delivery": "night_book", "text": "Page six of the fee schedule charges you for disagreeing with page five. Every fee cites one document: 'the Agreement, cl. 9'. Coach Karen underlined it twice." },
+        { "kind": "action", "text": "Sensei, reading over her shoulder, goes quiet. He says nothing. He finishes his tea." },
+        { "kind": "narration", "delivery": "night_book", "text": "Later. He came to the desk with his mug." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-030", "text": "Night desk. 'The Agreement.' Which agreement is that?" },
+        { "kind": "narration", "delivery": "night_book", "text": "I told him I did not know. He did not ask again." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-005", "sourceDialogueId": "DDB-CHR-CORE-005-v3-098", "text": "I can't believe I'm saying this: show me the rest of the receipt." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-006", "text": "The loophole remains valid even if you personally have terrible luck." }
+      ]
+    },
+    "005-chapter-3": {
+      "scene": "Karen's complaint has come back as two stamped copies that contradict each other: one says she is two complaint officers, the other says Margo is two instructors. The petition cannot go up in two versions. Karen and Margo spar to settle which stands. Can one appeal be filed from two copies?",
+      "preMatch": [
+        { "kind": "action", "text": "Margo lays two stamped copies of one complaint on the mat. Each insists the other is the copy." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-022", "text": "This notice says I'm two instructors. The other says you're two complaint officers. It's an impressively expensive misunderstanding." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-005", "text": "And my petition goes nowhere while there are two of it. I filed that complaint in a temper. Possibly twice." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-005", "sourceDialogueId": "DDB-CHR-CORE-005-v3-093", "text": "We're settling which form stands in a practice bout. Then we submit one appeal together, not two competing complaints." },
+        { "kind": "narration", "delivery": "night_book", "text": "Entry. One notice, two copies, two signatures. I have filed it once." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-022", "text": "Agreed. Formally: one appeal. Informally: I will not open a third file, even if you defeat both of my theoretical selves." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-005", "text": "One appeal. On the record: three hundred of those queued complaints are mine, about cups. Withdraw them. Leave one. I point the clipboard at whoever is actually responsible: whoever wrote 'the Agreement, cl. 9'." },
+        { "kind": "narration", "delivery": "narrator_caption", "text": "Karen's petition reaches the Department. The Licensing Board will sit here, at the Dojo: an Open Hearing, with the license renewal as its deadline." },
+        { "kind": "narration", "delivery": "night_book", "text": "Six fifty p.m. The Department's recording secretary came ahead of the Board to book the hall. She signed the slip at my desk: Tuesday, seven p.m. No date." },
+        { "kind": "narration", "delivery": "night_book", "text": "At seven the bell rang by itself. She went to look at the hall. The hall is empty. Noted." },
+        { "kind": "narration", "delivery": "minutes", "text": "The Board sits without her and appoints the night receptionist acting recording secretary. The Minutes are headed: 'Recorded by: TEMP'." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-005", "sourceDialogueId": "DDB-CHR-CORE-005-v3-099", "text": "That was my mistake. Please record that before I change my mind." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-022", "text": "You can object to the result without manufacturing another result. Here, try again." }
+      ]
+    }
+  },
+  "ending": [
+    { "kind": "narration", "delivery": "minutes", "text": "Seven p.m. First sitting of the Open Hearing. The demonstration bouts logged since the invoices began are entered into the Minutes from the Night Book. The recording secretary's chair is empty." },
+    { "kind": "dialogue", "speakerId": "STORY-BOARD", "text": "The Recruit will serve these proceedings as field clerk. Carry the docket. The petitioner may sit." },
+    { "kind": "action", "text": "Karen replaces the fee schedule on the wall with a complaint box that actually opens. She immediately complains about its hinge." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-005", "sourceDialogueId": "DDB-CHR-CORE-005-v3-100", "text": "New rule: no fee for reporting danger. Also, I'm taking the big office chair." },
+    { "kind": "narration", "delivery": "night_book", "text": "The secretary's booking slip is still in the hall ledger. Tuesday, seven p.m. No date. I have looked at it four times. Quiet night." }
+  ],
+  "postCredits": [
+    { "kind": "narration", "delivery": "narrator_caption", "text": "A satisfaction survey asks whether her complaint was resolved. She circles YES, then writes a complaint about the size of the YES box." }
+  ],
+  "storyMode": {
+    "tease": "The Department's postal queue is two thousand and eleven items long. Coach Karen says she is going over their heads.",
+    "bridge": "I am the acting recording secretary. I asked what it pays. The Board said 'acting'. Sensei asked me what 'the Agreement' was. I said I didn't know."
+  }
+}

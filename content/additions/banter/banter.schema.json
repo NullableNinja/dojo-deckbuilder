@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "World banter line (content/additions/banter/<id>.json)",
+  "type": "object",
+  "required": ["id", "speakerId", "text", "audience"],
+  "additionalProperties": false,
+  "properties": {
+    "$comment": { "type": "string" },
+    "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "description": "a new lowercase slug such as world-wx19-steve-1" },
+    "speakerId": { "type": "string", "pattern": "^DDB-CHR-CORE-[0-9]{3}$", "description": "the fighter who says it, by catalog ID" },
+    "targetId": { "type": "string", "pattern": "^DDB-CHR-CORE-[0-9]{3}$" },
+    "text": { "type": "string", "minLength": 1, "maxLength": 140 },
+    "audience": { "type": "string", "enum": ["general_teen_plus", "junior_safe"] },
+    "delivery": { "type": "string", "enum": ["spoken", "silent_gesture_or_written_note", "named_squirrel_speakers_as_written", "captioned_bag_noise_no_voice"] },
+    "weight": { "type": "number", "minimum": 0 },
+    "requires": { "type": "object", "description": "the World Change that unlocks it, e.g. { \"worldFlag\": \"world.wx19-everywhere\" }" },
+    "draft": { "type": "boolean" }
+  }
+}

@@ -1,0 +1,122 @@
+{
+  "id": "bento-2",
+  "title": "The Cool Lunch",
+  "livingDojoNode": "023-chapter-2",
+  "canonId": "bento-2",
+  "location": "canteen-tray-return-conveyor",
+  "titleCard": "campaigns/023/023-chapter-2",
+  "board": {
+    "topology": "ring-wings",
+    "file": "board.json"
+  },
+  "objective": {
+    "kind": "collect",
+    "count": 3,
+    "label": "Draft: take three temperature readings",
+    "reward": [
+      {
+        "kind": "maxHp",
+        "amount": 3
+      },
+      {
+        "kind": "token.add",
+        "token": "reroll"
+      }
+    ]
+  },
+  "laps": {
+    "max": 3,
+    "gateOpens": {
+      "allOf": [
+        {
+          "storyStopsSeen": "all"
+        },
+        {
+          "lapsDone": 2
+        }
+      ]
+    },
+    "mutations": [
+      {
+        "onLap": 2,
+        "label": "The hob is turned up",
+        "effects": [
+          {
+            "kind": "board.plant",
+            "tileKind": "hazard",
+            "ahead": [
+              2,
+              7
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "storyStops": [
+    {
+      "scene": "bento-2.open",
+      "opensOnLap": 1
+    },
+    {
+      "scene": "bento-2.mid",
+      "opensOnLap": 1
+    },
+    {
+      "scene": "bento-2.pre-boss",
+      "opensOnLap": 2
+    }
+  ],
+  "bouts": {
+    "fights": {
+      "count": 2,
+      "opponents": [
+        "DDB-CHR-CORE-029",
+        "DDB-CHR-CORE-005"
+      ],
+      "difficulty": "student"
+    },
+    "elite": {
+      "opponentId": "DDB-CHR-CORE-033",
+      "difficultySteps": 1
+    },
+    "boss": {
+      "opponentId": "DDB-CHR-CORE-012",
+      "scene": "bento-2.vs",
+      "onWin": "bento-2.won",
+      "onLoss": "bento-2.lost"
+    },
+    "carbons": [
+      "DDB-CHR-CORE-029",
+      "DDB-CHR-CORE-005"
+    ]
+  },
+  "events": {
+    "file": "events.json",
+    "act": "I",
+    "mix": {
+      "chapter": 0.5,
+      "act": 0.2,
+      "global": 0.3
+    }
+  },
+  "rewards": {
+    "firstClear": [
+      {
+        "kind": "forgeMaterial",
+        "id": "gold-star",
+        "amount": 2,
+        "for": "protagonist"
+      }
+    ]
+  },
+  "consolation": {
+    "tornPage": {
+      "id": "torn-bento-2-envelope",
+      "title": "A Sponsor's Envelope",
+      "text": "Draft: an unopened sponsor envelope, singed at one corner. Broski says it was like that when he got it."
+    }
+  },
+  "worldChanges": [],
+  "retells": []
+}

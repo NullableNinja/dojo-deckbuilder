@@ -1,0 +1,25 @@
+{
+  "source": "docs/card-faces-plan.md section 2.9 and step 6; engine/why-not.mjs WHY_NOT_KINDS",
+  "summary": "The words a card shows when it can't be played. `chip` is the ink tab on the card (capitals, at most two words of at most eight letters); `sentence` is what the lifted card and screen readers say. {incoming} is the incoming strike's zone; {covers} is filled with `coversClause` when the card prints a zone; a `timing` reason takes the entry of the window the card is used in.",
+  "reasons": {
+    "their-turn": { "chip": "THEIR TURN", "sentence": "Can't play: it is your opponent's turn." },
+    "waiting": { "chip": "WAITING", "sentence": "Can't play yet: your opponent is answering." },
+    "answer-first": { "chip": "ANSWER FIRST", "sentence": "Can't play: answer the open choice first." },
+    "react-first": { "chip": "REACT FIRST", "sentence": "Can't block yet: play a Reaction or pass first." },
+    "zone": { "chip": "NOT {incoming}", "sentence": "Can't play: the incoming strike is {incoming}{covers}." },
+    "no-target": { "chip": "NO TARGET", "sentence": "Can't play: there is no fighter you can target." },
+    "restricted": { "chip": "LOCKED", "sentence": "Can't play: an effect stops you playing this right now." },
+    "cost": { "chip": "CAN'T PAY", "sentence": "Can't play: you can't pay its cost right now." },
+    "condition": { "chip": "NOT MET", "sentence": "Can't play: what it needs to be played isn't true yet." },
+    "used": { "chip": "USED", "sentence": "Can't play: its once-per-turn use is spent." },
+    "focus": { "chip": "NEEDS FOCUS", "sentence": "Can't play: you don't have enough Focus." },
+    "not-now": { "chip": "NOT NOW", "sentence": "Can't play this right now." }
+  },
+  "coversClause": ", and this {type} covers {zone}",
+  "timing": {
+    "Initiate": { "chip": "IN INITIATE", "sentence": "Can't play now: equip it in your Initiate." },
+    "Yell": { "chip": "IN YELL", "sentence": "Can't play now: play it in your Yell." },
+    "Ascend": { "chip": "IN ASCEND", "sentence": "Can't play now: play it in your Ascend." },
+    "Defense": { "chip": "ON DEFENSE", "sentence": "Can't play now: it answers a strike aimed at you." }
+  }
+}

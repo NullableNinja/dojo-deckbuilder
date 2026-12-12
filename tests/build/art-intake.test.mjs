@@ -1,0 +1,106 @@
+// The art intake (scripts/build/art-intake.mjs): a PNG master dropped in an art folder becomes the WebP the loaders
+// find, at the shipped size, keeping alpha where the shipped files have it; the master moves to art-sources/; a second
+// run changes nothing; a WebP without a master is never touched. Everything runs on a temporary root
+// (ART_INTAKE_ROOT), so the real art folders are never read or written.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+
+const PYTHON = process.env.PYTHON || "python3";
+const hasPillow = spawnSync(PYTHON, ["-I", "-c", "import PIL.features as f; assert f.check('webp')"]).status === 0;
+const skip = hasPillow ? false : "needs python3 with Pillow (WebP); CI installs it";
+
+const ROOT = mkdtempSync(join(tmpdir(), "paperfu-art-intake-"));
+test.after(() => rmSync(ROOT, { recursive: true, force: true }));
+
+/** Runs a short Python snippet with Pillow; `args` is passed as JSON in sys.argv[1]. Returns its stdout. */
+function python(code, args) {
+  const result = spawnSync(PYTHON, ["-I", "-c", `import json, sys\nfrom PIL import Image\nargs = json.loads(sys.argv[1])\n${code}`, JSON.stringify(args)], { encoding: "utf8" });
+  assert.equal(result.status, 0, result.stderr);
+  return result.stdout;
+}
+
+/** Writes a PNG at root/rel: an opaque block, or (transparent) a block on a clear canvas. */
+function png(rel, [width, height], transparent = false) {
+  mkdirSync(dirname(join(ROOT, rel)), { recursive: true });
+  python(`image = Image.new("RGBA", tuple(args["size"]), (0, 0, 0, 0) if args["clear"] else (230, 220, 200, 255))
+w, h = args["size"]
+image.paste((40, 50, 90, 255), (w // 4, h // 4, w // 2, h // 2))
+image.save(args["path"])`, { path: join(ROOT, rel), size: [width, height], clear: transparent });
+}
+
+/** { size: [w, h], format, minAlpha } of an image under root. */
+function inspect(rel) {
+  return JSON.parse(python(`image = Image.open(args["path"])
+alpha = image.getchannel("A").getextrema()[0] if image.mode == "RGBA" else 255
+print(json.dumps({"size": list(image.size), "format": image.format, "minAlpha": alpha}))`, { path: join(ROOT, rel) }));
+}
+
+async function intake() {
+  process.env.ART_INTAKE_ROOT = ROOT;
+  const { runIntake } = await import("../../scripts/build/art-intake.mjs");
+  return runIntake();
+}
+
+test("a dropped card PNG becomes a 640x480 WebP and its master is archived", { skip }, async () => {
+  png("app/assets/editions/second-printing/DDB-ATK-CORE-001.png", [1536, 1152]);
+  png("app/assets/fighters/test-fighter/sprites/ready-stance.png", [2294, 2744], true);
+  png("app/assets/fighters/test-fighter/sprites/01-ready-stance.png", [1147, 1372], true);
+  png("app/assets/story/campaigns/001/001-chapter-1.png", [3840, 2160]);
+  png("content/additions/fighters/test-fighter/portrait.png", [1440, 2160], true);
+  writeFileSync(join(ROOT, "app/assets/editions/second-printing/ddb-atk-core-002.webp"), "not a master's output");
+
+  const records = await intake();
+  assert.deepEqual(records.map((record) => record.webp).sort(), [
+    "app/assets/editions/second-printing/ddb-atk-core-001.webp",
+    "app/assets/fighters/test-fighter/sprites/ready-stance.webp",
+    "app/assets/story/campaigns/001/001-chapter-1.webp",
+    "content/additions/fighters/test-fighter/portrait.webp",
+  ]);
+
+  const card = inspect("app/assets/editions/second-printing/ddb-atk-core-001.webp");
+  assert.deepEqual(card.size, [640, 480]);
+  assert.equal(card.format, "WEBP");
+  assert.ok(!existsSync(join(ROOT, "app/assets/editions/second-printing/DDB-ATK-CORE-001.png")), "the master left the art folder");
+  assert.deepEqual(inspect("art-sources/app/assets/editions/second-printing/DDB-ATK-CORE-001.png").size, [1536, 1152]);
+
+  const sprite = inspect("app/assets/fighters/test-fighter/sprites/ready-stance.webp");
+  assert.deepEqual(sprite.size, [1147, 1372]);
+  assert.equal(sprite.minAlpha, 0, "the sprite keeps its transparent background");
+  assert.equal(inspect("content/additions/fighters/test-fighter/portrait.webp").minAlpha, 0);
+  assert.deepEqual(inspect("app/assets/story/campaigns/001/001-chapter-1.webp").size, [1920, 1080]);
+
+  // The numbered V2 sprite pack stays PNG (app/mat/fighter-sprites.ts loads NN-<pose>.png as V2 on purpose).
+  assert.ok(existsSync(join(ROOT, "app/assets/fighters/test-fighter/sprites/01-ready-stance.png")));
+  assert.ok(!existsSync(join(ROOT, "app/assets/fighters/test-fighter/sprites/01-ready-stance.webp")));
+  // A WebP with no master is never touched.
+  assert.equal(readFileSync(join(ROOT, "app/assets/editions/second-printing/ddb-atk-core-002.webp"), "utf8"), "not a master's output");
+});
+
+test("a second run changes nothing", { skip }, async () => {
+  const before = readFileSync(join(ROOT, "app/assets/editions/second-printing/ddb-atk-core-001.webp"));
+  assert.deepEqual(await intake(), []);
+  assert.ok(before.equals(readFileSync(join(ROOT, "app/assets/editions/second-printing/ddb-atk-core-001.webp"))));
+});
+
+test("a new master for the same picture archives the older one instead of overwriting it", { skip }, async () => {
+  png("app/assets/editions/second-printing/DDB-ATK-CORE-001.png", [1600, 1200]);
+  const [record] = await intake();
+  assert.match(record.archived, /^art-sources\/app\/assets\/editions\/second-printing\/DDB-ATK-CORE-001\.[0-9a-f]{8}\.png$/);
+  assert.deepEqual(inspect(record.archived).size, [1536, 1152]);
+  assert.deepEqual(inspect("art-sources/app/assets/editions/second-printing/DDB-ATK-CORE-001.png").size, [1600, 1200]);
+  assert.deepEqual(inspect("app/assets/editions/second-printing/ddb-atk-core-001.webp").size, [640, 480]);
+});
+
+test("content:check and the intake agree on what is a waiting master", async () => {
+  const { intakeRuleFor } = await import("../../scripts/build/art-intake.mjs");
+  assert.equal(intakeRuleFor("app/assets/editions/second-printing/ddb-atk-core-001.png").kind, "card art");
+  assert.equal(intakeRuleFor("app/assets/story/stamps/won.png").alpha, true);
+  assert.equal(intakeRuleFor("app/assets/locations/backdrops/copy-room.jpg").kind, "location backdrop");
+  assert.equal(intakeRuleFor("app/assets/fighters/auntie-parry/sprites/01-ready-stance.png"), null);
+  assert.equal(intakeRuleFor("app/assets/editions/second-printing/ddb-atk-core-001.webp"), null);
+  assert.equal(intakeRuleFor("app/assets/forge/props-runtime/desk.png"), null);
+});

@@ -1,0 +1,457 @@
+{
+  "id": "ch-033-3-board",
+  "topology": "two-loops",
+  "art": "boards/ch-033-3",
+  "start": "t00",
+  "bossGate": "t01",
+  "tiles": [
+    {
+      "id": "t00",
+      "kind": "start",
+      "x": 50,
+      "y": 93,
+      "exact": {
+        "effects": [
+          {
+            "kind": "objective.progress"
+          }
+        ]
+      }
+    },
+    {
+      "id": "t01",
+      "kind": "boss-gate",
+      "x": 36.4,
+      "y": 93
+    },
+    {
+      "id": "t02",
+      "kind": "event",
+      "x": 22.7,
+      "y": 93
+    },
+    {
+      "id": "t03",
+      "kind": "bout",
+      "x": 12.2,
+      "y": 89.2
+    },
+    {
+      "id": "t04",
+      "kind": "story",
+      "x": 8,
+      "y": 81.1,
+      "scene": "ch-033-3.open"
+    },
+    {
+      "id": "t05",
+      "kind": "treasure",
+      "x": 8,
+      "y": 72.1
+    },
+    {
+      "id": "t06",
+      "kind": "event",
+      "x": 8,
+      "y": 63.1,
+      "label": "Draft: noticeboard",
+      "passing": [
+        {
+          "kind": "event.draw"
+        }
+      ]
+    },
+    {
+      "id": "t07",
+      "kind": "hazard",
+      "x": 8,
+      "y": 54.1,
+      "label": "Wet floor"
+    },
+    {
+      "id": "t08",
+      "kind": "event",
+      "x": 8,
+      "y": 45.1
+    },
+    {
+      "id": "t09",
+      "kind": "crossroads",
+      "x": 8,
+      "y": 36.1
+    },
+    {
+      "id": "t10",
+      "kind": "witness",
+      "x": 8,
+      "y": 27.1,
+      "objective": true
+    },
+    {
+      "id": "t11",
+      "kind": "rest",
+      "x": 8,
+      "y": 18.1
+    },
+    {
+      "id": "t12",
+      "kind": "bout",
+      "x": 12.5,
+      "y": 9.9
+    },
+    {
+      "id": "t13",
+      "kind": "training",
+      "x": 22.7,
+      "y": 6
+    },
+    {
+      "id": "t14",
+      "kind": "shop",
+      "x": 36.4,
+      "y": 6
+    },
+    {
+      "id": "t15",
+      "kind": "treasure",
+      "x": 50,
+      "y": 6
+    },
+    {
+      "id": "t16",
+      "kind": "event",
+      "x": 63.6,
+      "y": 6,
+      "label": "Draft: noticeboard",
+      "passing": [
+        {
+          "kind": "event.draw"
+        }
+      ]
+    },
+    {
+      "id": "t17",
+      "kind": "witness",
+      "x": 77.3,
+      "y": 6,
+      "objective": true
+    },
+    {
+      "id": "t18",
+      "kind": "event",
+      "x": 87.5,
+      "y": 9.9
+    },
+    {
+      "id": "t19",
+      "kind": "rest",
+      "x": 92,
+      "y": 18.1
+    },
+    {
+      "id": "t20",
+      "kind": "treasure",
+      "x": 92,
+      "y": 27.1
+    },
+    {
+      "id": "t21",
+      "kind": "story",
+      "x": 92,
+      "y": 36.1,
+      "scene": "ch-033-3.mid"
+    },
+    {
+      "id": "t22",
+      "kind": "crossroads",
+      "x": 92,
+      "y": 45.1
+    },
+    {
+      "id": "t23",
+      "kind": "shortcut",
+      "x": 92,
+      "y": 54.1,
+      "exit": "t26",
+      "cost": 3,
+      "label": "Pneumatic tube"
+    },
+    {
+      "id": "t24",
+      "kind": "rest",
+      "x": 92,
+      "y": 63.1
+    },
+    {
+      "id": "t25",
+      "kind": "event",
+      "x": 92,
+      "y": 72.1
+    },
+    {
+      "id": "t26",
+      "kind": "bout",
+      "x": 92,
+      "y": 81.1
+    },
+    {
+      "id": "t27",
+      "kind": "story",
+      "x": 87.8,
+      "y": 89.2,
+      "scene": "ch-033-3.pre-boss"
+    },
+    {
+      "id": "t28",
+      "kind": "event",
+      "x": 77.3,
+      "y": 93
+    },
+    {
+      "id": "t29",
+      "kind": "witness",
+      "x": 63.6,
+      "y": 93
+    },
+    {
+      "id": "a1",
+      "kind": "event",
+      "x": 22,
+      "y": 36.1,
+      "wing": "back-room"
+    },
+    {
+      "id": "a2",
+      "kind": "witness",
+      "x": 36,
+      "y": 36.1,
+      "wing": "back-room"
+    },
+    {
+      "id": "a3",
+      "kind": "hazard",
+      "x": 50,
+      "y": 36.1,
+      "wing": "back-room",
+      "label": "Wet floor"
+    },
+    {
+      "id": "a4",
+      "kind": "event",
+      "x": 64,
+      "y": 36.1,
+      "wing": "back-room"
+    },
+    {
+      "id": "a5",
+      "kind": "rest",
+      "x": 78,
+      "y": 36.1,
+      "wing": "back-room"
+    },
+    {
+      "id": "b1",
+      "kind": "event",
+      "x": 79.7,
+      "y": 51.1,
+      "wing": "front-desk"
+    },
+    {
+      "id": "b2",
+      "kind": "elite",
+      "x": 70.4,
+      "y": 58.8,
+      "wing": "front-desk"
+    },
+    {
+      "id": "b3",
+      "kind": "training",
+      "x": 70.1,
+      "y": 68.4,
+      "wing": "front-desk"
+    },
+    {
+      "id": "b4",
+      "kind": "rest",
+      "x": 79.4,
+      "y": 75.8,
+      "wing": "front-desk"
+    }
+  ],
+  "wings": {
+    "back-room": {
+      "theme": "back-room",
+      "label": "The back room"
+    },
+    "front-desk": {
+      "theme": "front-desk",
+      "label": "The front desk"
+    }
+  },
+  "edges": [
+    [
+      "t00",
+      "t01"
+    ],
+    [
+      "t01",
+      "t02"
+    ],
+    [
+      "t02",
+      "t03"
+    ],
+    [
+      "t03",
+      "t04"
+    ],
+    [
+      "t04",
+      "t05"
+    ],
+    [
+      "t05",
+      "t06"
+    ],
+    [
+      "t06",
+      "t07"
+    ],
+    [
+      "t07",
+      "t08"
+    ],
+    [
+      "t08",
+      "t09"
+    ],
+    [
+      "t09",
+      "t10"
+    ],
+    [
+      "t10",
+      "t11"
+    ],
+    [
+      "t11",
+      "t12"
+    ],
+    [
+      "t12",
+      "t13"
+    ],
+    [
+      "t13",
+      "t14"
+    ],
+    [
+      "t14",
+      "t15"
+    ],
+    [
+      "t15",
+      "t16"
+    ],
+    [
+      "t16",
+      "t17"
+    ],
+    [
+      "t17",
+      "t18"
+    ],
+    [
+      "t18",
+      "t19"
+    ],
+    [
+      "t19",
+      "t20"
+    ],
+    [
+      "t20",
+      "t21"
+    ],
+    [
+      "t21",
+      "t22"
+    ],
+    [
+      "t22",
+      "t23"
+    ],
+    [
+      "t23",
+      "t24"
+    ],
+    [
+      "t24",
+      "t25"
+    ],
+    [
+      "t25",
+      "t26"
+    ],
+    [
+      "t26",
+      "t27"
+    ],
+    [
+      "t27",
+      "t28"
+    ],
+    [
+      "t28",
+      "t29"
+    ],
+    [
+      "t29",
+      "t00"
+    ],
+    [
+      "t09",
+      "a1"
+    ],
+    [
+      "a1",
+      "a2"
+    ],
+    [
+      "a2",
+      "a3"
+    ],
+    [
+      "a3",
+      "a4"
+    ],
+    [
+      "a4",
+      "a5"
+    ],
+    [
+      "a5",
+      "t21"
+    ],
+    [
+      "t22",
+      "b1"
+    ],
+    [
+      "b1",
+      "b2"
+    ],
+    [
+      "b2",
+      "b3"
+    ],
+    [
+      "b3",
+      "b4"
+    ],
+    [
+      "b4",
+      "t26"
+    ]
+  ]
+}

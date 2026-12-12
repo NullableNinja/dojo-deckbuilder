@@ -1,0 +1,240 @@
+{
+  "scenes": {
+    "ch-010-3.open": {
+      "backdrop": "armor-inspection-turntable",
+      "legacyIds": [
+        "010-chapter-3:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-010",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-035",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Six p. m. The front desk. The Nerfhammer holds the last clean copy of the brand standard.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "A second memo: 'Unapproved versions of the Doodle figure to be destroyed wherever found.'",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-010-3.mid": {
+      "backdrop": "armor-inspection-turntable",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-010",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-035",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Patch review. The brand desk wants your elbow re-tested against its template. I passed it once already.",
+          "speaker": "DDB-CHR-CORE-035"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Demonstrate it again, and I will cite myself. I assess moves, not eyebrows.",
+          "speaker": "DDB-CHR-CORE-035"
+        }
+      ]
+    },
+    "ch-010-3.pre-boss": {
+      "backdrop": "armor-inspection-turntable",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-010",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-035",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "I'll show you my weird elbow! If it works, the original drawing stays in the exhibit.",
+          "speaker": "DDB-CHR-CORE-010"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Proceed. If it works twice, the patch note goes through the ordinary approval process. I have learned that lesson. Painfully.",
+          "speaker": "DDB-CHR-CORE-035"
+        },
+        {
+          "id": "b3",
+          "kind": "action",
+          "text": "Behind the front desk, Doodle keeps glancing at an old metal hatch in the wall, taped shut."
+        },
+        {
+          "id": "b4",
+          "kind": "action",
+          "text": "Sensei Ducktape sits beside it at the front desk, toolbox on his knees."
+        }
+      ]
+    },
+    "ch-010-3.vs": {
+      "backdrop": "armor-inspection-turntable",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-010",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-035",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "My first sketch never came out of the machine. I did. It's still up there, and 'wherever found' includes up there. So: win first.",
+          "speaker": "DDB-CHR-CORE-010"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Then a field trip.",
+          "speaker": "DDB-CHR-CORE-010"
+        }
+      ]
+    },
+    "ch-010-3.won": {
+      "backdrop": "armor-inspection-turntable",
+      "legacyIds": [
+        "010-chapter-3:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-010",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-035",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Patch note: being weird is now working as intended.",
+          "speaker": "DDB-CHR-CORE-035"
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "Behind the front desk, the old copy chute, taped shut since the office upstairs moved in. Doodle is paper."
+        },
+        {
+          "id": "b3",
+          "kind": "action",
+          "text": "He slips past the tape and climbs."
+        },
+        {
+          "id": "b4",
+          "kind": "caption",
+          "text": "In the jammed feed path: his first notebook page, and the scorched first page of the Agreement Sensei signed.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b5",
+          "kind": "caption",
+          "text": "It opens: 'Whereas the insurer's report WX-19 found that assistance rendered on the premises constitutes instruction...'",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b6",
+          "kind": "line",
+          "text": "That's me. Three fists, terrible elbow. Somebody drew me anyway.",
+          "speaker": "DDB-CHR-CORE-010"
+        },
+        {
+          "id": "b7",
+          "kind": "caption",
+          "text": "Entered: the Agreement stands on the insurer's report; that line turns help into a bill.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b8",
+          "kind": "caption",
+          "text": "Only ash reached the tray, so upstairs logged the original as burned. They hold copies. An original outranks a copy.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b9",
+          "kind": "caption",
+          "text": "That is why they fear originals.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b10",
+          "kind": "caption",
+          "text": "Doodle climbs down, sooty, and hands Sensei the page. In the margin, by hand: 'Landlord to receive 15% of recoveries under cl. 9.'",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b11",
+          "kind": "caption",
+          "text": "Every leak is a recovery; the landlord takes a cut. That is why the roof leaks. Sensei reads it twice.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-010-3.lost": {
+      "backdrop": "armor-inspection-turntable",
+      "legacyIds": [
+        "010-chapter-3:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-010",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-035",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Fine, but I'm drawing myself in the margins of your next patch.",
+          "speaker": "DDB-CHR-CORE-010"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "I haven't deleted the page. Show me what it can do next round.",
+          "speaker": "DDB-CHR-CORE-035"
+        }
+      ]
+    }
+  }
+}

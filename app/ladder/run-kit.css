@@ -1,0 +1,71 @@
+/* The run kit's shared pieces (app/ladder/run-kit-panel.tsx, app/ladder/run-offers.tsx): the kit panel, offer cards, Office
+   Incident choices, the face-off and notices. Used by the Corporate Ladder and Story Mode; moved here from
+   field-test.css unchanged. Paper-Fu tokens only, so light and dark are both covered. */
+.field-kit { grid-area: kit; align-self: start; padding: 16px; background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius); }
+.field-kit-head { display: flex; gap: 12px; align-items: center; }
+.field-kit-head img { width: 72px; height: 72px; object-fit: contain; background: var(--pf-surface-dim); border-radius: 50%; }
+.field-kit-head b { display: block; font-family: var(--pf-display); font-size: 17px; line-height: 1.15; }
+.field-hp { position: relative; display: flex; align-items: baseline; gap: 6px; margin: 16px 0 12px; padding: 10px 12px 14px; background: var(--pf-surface); border: 1px solid var(--pf-line); border-radius: var(--pf-radius-small); overflow: hidden; }
+.field-hp span { font-size: 12px; font-weight: 800; letter-spacing: .1em; color: var(--pf-muted); }
+.field-hp b { font-family: var(--pf-display); font-size: 28px; }
+.field-hp small { color: var(--pf-muted); }
+.field-hp i { position: absolute; left: 0; bottom: 0; height: 5px; background: var(--pf-health-high); transition: width .4s ease; }
+.field-perks { display: grid; gap: 10px; margin: 0; font-size: 13px; }
+.field-perks dt { font-size: 12px; font-weight: 800; letter-spacing: .03em; text-transform: uppercase; color: var(--pf-muted); }
+.field-perks dd { margin: 2px 0 0; line-height: 1.4; }
+.field-flavor { margin: 6px 0 14px; font: italic 16px/1.5 Georgia, serif; color: var(--pf-ink-soft); }
+.field-versus { display: flex; align-items: center; gap: 14px; }
+.field-versus img { width: 120px; height: 120px; object-fit: contain; background: var(--pf-surface-dim); border-radius: 50%; }
+.field-versus span { font-family: var(--pf-display); font-size: 28px; color: var(--pf-action); }
+.field-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.field-offers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 14px 0; padding: 0; list-style: none; }
+.field-offer { display: grid; gap: 6px; align-content: start; width: 100%; height: 100%; min-height: 44px; padding: 12px; color: var(--pf-ink); background: var(--pf-surface); border: 1px solid var(--pf-line-strong); border-top: 4px solid var(--pf-action); border-radius: var(--pf-radius-small); box-shadow: var(--pf-shadow-paper); cursor: pointer; font: inherit; text-align: left; transition: transform .15s ease; }
+.field-offer:hover { transform: translateY(-3px) rotate(-.5deg); }
+.field-offer img { width: 100%; height: 120px; object-fit: contain; }
+.field-offer-mark { display: grid; place-items: center; height: 120px; color: var(--pf-brass-text); font-size: 48px; }
+.field-offer b { font-family: var(--pf-display); font-size: 15px; line-height: 1.2; }
+.field-offer span { color: var(--pf-ink-soft); font-size: 13px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.field-talk { display: grid; gap: 10px; margin: 14px 0 4px; padding: 0; list-style: none; }
+.field-talk li { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 10px; align-items: start; max-width: 560px; }
+.field-talk li.is-them { grid-template-columns: minmax(0, 1fr) 44px; justify-self: end; }
+.field-talk li.is-them img { order: 2; }
+.field-talk img { width: 44px; height: 44px; object-fit: contain; background: var(--pf-surface-dim); border-radius: 50%; }
+.field-talk p { position: relative; margin: 0; padding: 8px 12px; background: var(--pf-surface); border: 1px solid var(--pf-line); border-radius: 12px; line-height: 1.45; }
+.field-talk li.is-you p { border-top-left-radius: 3px; }
+.field-talk li.is-them p { border-top-right-radius: 3px; background: var(--pf-surface-dim); }
+.field-talk b { display: block; color: var(--pf-muted); font: 800 12px/1.3 var(--pf-label); letter-spacing: .03em; text-transform: uppercase; }
+.field-reroll[disabled] { opacity: .55; cursor: not-allowed; }
+.field-versus img:last-of-type, .field-talk li.is-them img { transform: scaleX(-1); }
+.field-notice { margin: 10px 0 0; padding: 10px 12px; background: var(--pf-surface); border-left: 4px solid var(--pf-action); border-radius: 0 var(--pf-radius-small) var(--pf-radius-small) 0; line-height: 1.45; }
+.field-incident { position: relative; margin-top: 10px; padding: 16px 18px; background: var(--pf-surface); border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); box-shadow: var(--pf-shadow-paper); }
+.field-incident-stamp { position: absolute; top: 12px; right: 14px; padding: 3px 8px; color: var(--pf-danger); border: 2px solid currentColor; border-radius: 3px; font: 800 12px/1.2 var(--pf-mono); letter-spacing: .03em; text-transform: uppercase; transform: rotate(4deg); }
+.field-incident h2 { padding-right: 120px; }
+.field-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 12px 0 0; padding: 0; list-style: none; }
+.field-choice { display: grid; gap: 4px; width: 100%; height: 100%; min-height: 44px; padding: 12px 14px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 1.5px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); text-align: left; cursor: pointer; transition: transform .15s ease, border-color .15s ease; }
+.field-choice:hover { border-color: var(--pf-action); transform: translateY(-2px); }
+.field-choice b { font: 400 17px/1.15 var(--pf-display); }
+.field-choice span { color: var(--pf-ink-soft); font-size: 13.5px; line-height: 1.4; }
+.field-choice[disabled] { cursor: not-allowed; background: var(--pf-surface-dim); }
+.field-choice[disabled]:hover { border-color: var(--pf-line-strong); transform: none; }
+.field-choice[disabled] > :not(.field-choice-note) { opacity: .6; }
+.field-choice-note { justify-self: start; color: var(--pf-ink); font: 800 12px/1.3 var(--pf-mono); text-transform: uppercase; }
+/* Two classes, so `.field-offer span` above does not paint it ink-soft on ember (mobile audit ladder-1, 1.6:1). */
+.field-offer .field-offer-cost { display: inline-block; justify-self: start; padding: 2px 8px; color: var(--pf-on-action); background: var(--pf-action); border-radius: 3px; font: 800 12px/1.3 var(--pf-mono); text-transform: uppercase; }
+.field-offer[disabled] { opacity: .55; cursor: not-allowed; transform: none; }
+.field-offer[disabled] .field-offer-cost { color: var(--pf-ink); background: var(--pf-surface-dim); }
+
+@media (max-width: 860px) {
+  .field-offers { grid-template-columns: 1fr; }
+  .field-offer { grid-template-columns: 84px minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 12px; }
+  .field-offer img, .field-offer-mark { grid-row: span 2; height: 84px; }
+  .field-versus img { width: 92px; height: 92px; }
+  .field-talk li { grid-template-columns: 36px minmax(0, 1fr); }
+  .field-talk li.is-them { grid-template-columns: minmax(0, 1fr) 36px; }
+  .field-talk img { width: 36px; height: 36px; }
+  .field-incident h2 { padding-right: 0; padding-top: 18px; }
+  .field-offer-cost { grid-column: 1 / -1; }
+}
+.field-actions .button { min-height: 44px; }
+@media (prefers-reduced-motion: reduce) { .field-offer, .field-choice { transition: none; } .field-offer:hover, .field-choice:hover { transform: none; } }
+:root[data-motion="reduced"] :is(.field-offer, .field-choice) { transition: none; }
+:root[data-motion="reduced"] :is(.field-offer, .field-choice):hover { transform: none; }

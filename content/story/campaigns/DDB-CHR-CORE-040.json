@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "fighterId": "DDB-CHR-CORE-040",
+  "opening": [
+    { "kind": "narration", "delivery": "night_book", "text": "Entry. Monday. Two ten a.m. Something in the equipment cage is thumping in four-four time. I went to look. It was Davey, the striking bag. He stopped when I looked, which I thought was polite." },
+    { "kind": "action", "text": "A notice is taped to the bag's stem: SPRING LOCK ORDER. Item: striking bag, three-segment. Stem to be fixed in the upright position, pending hazard review." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-040", "text": "[thump] They want to lock my spring. My spring would like to file an objection." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-040", "text": "[creak] I want three things. My spring. My own practice hours. And credit for the rebound. First class, I put a student in the shoe rack. They blamed the student." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-040", "text": "[squeak] Locked, I'm a post. Posts don't get practice hours. Posts get coats." }
+  ],
+  "chapters": {
+    "040-chapter-1": {
+      "scene": "The Temporary Auditor inventories the equipment cage and lists Davey as item nine: a striking bag that 'makes noises'. Disco Dojo Dan files a rhythm bout to prove the thumps are timed speech. Can a rhythm be testimony?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Ten fifteen a.m. The Temporary Auditor inventories the equipment cage with a clipboard and a payment terminal." },
+        { "kind": "dialogue", "speakerId": "NPC-TEMP-AUDITOR", "text": "Have you been inventoried? It's very quick. You won't feel depreciated. Item nine: striking bag, three-segment, makes noises." },
+        { "kind": "action", "text": "Davey rocks back at the word 'noises' and springs upright. The auditor's clipboard goes into the shoe rack." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-040", "text": "[creak] That one wasn't a sentence. That one was a reflex. I'm working on it. [thump] Item nine objects. Item nine has been objecting for a year. Nobody reads the caption." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-009", "text": "That's not noise, baby, that's a backbeat. Three thumps and a rest. Nobody lands a rest by accident." },
+        { "kind": "narration", "delivery": "minutes", "text": "Mr. Dan contests the entry 'makes noises' under the Demonstration Clause: a rhythm bout, with Davey to signal the start and the stop. Entered." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-040", "sourceDialogueId": "DDB-CHR-CORE-040-v3-091", "text": "[thump] Yes. My signal means ready. My next stop signal means stop." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-009", "text": "Understood. You set the beat, darling. Nobody rents you out as a drum tonight." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-040", "sourceDialogueId": "DDB-CHR-CORE-040-v3-094", "text": "[boing] That's my beat. Nobody else owns it." },
+        { "kind": "narration", "delivery": "minutes", "text": "Item nine is amended to 'communicates by thump'. His registration is dated the night last year when the copier upstairs went strange (the front office called it plumbing). The form is still wedged between his second and third pads." },
+        { "kind": "narration", "delivery": "minutes", "text": "Two lines further down, the same inventory lists the Board's new field clerk: 'Equipment: field clerk, one unit.' Entered as the second line on the Recruit's record, and held for the Board's ruling." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-009", "text": "Well, look at that. They put our field clerk in the cage with us." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-040", "text": "[thump] Welcome to the cage, field clerk. Rule one: nobody hits you without asking. Rule two: see rule one." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-040", "sourceDialogueId": "DDB-CHR-CORE-040-v3-097", "text": "[squeak] Again, slower. The captions missed a word." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-009", "text": "Slow count this time. Let the captions catch up with the groove." }
+      ]
+    },
+    "040-chapter-2": {
+      "scene": "The spring lock now has a date: Friday. Locked, Davey cannot thump, and without thumps his caption has nothing to say. Sentry Bobby, who cannot walk out either, testifies beside him in a bout either of them can stop. Who actually ordered the lock?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Two p.m. The spring lock order is entered with a date: Friday. Item: one flexible stem, to be fixed upright. Reason given: 'hazard review'." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-040", "text": "[creak] Here's what nobody read. The caption runs on my thumps. Lock the spring: no thumps. No thumps: no words. I'd be a post with a blank screen." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-031", "text": "I've been a post with opinions for twelve years. Nobody noticed the opinions. Don't let them make you the quiet kind." },
+        { "kind": "narration", "delivery": "minutes", "text": "Sentry Bobby asks to testify beside Davey: that equipment may decline a strike. Neither witness can leave the mat, so either may stop the bout by signal." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-040", "sourceDialogueId": "DDB-CHR-CORE-040-v3-092", "text": "[thump] One voluntary bout. Either of us can stop it. Nobody owns the spring or the weighted base." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-031", "text": "Agreed. I'd shake on it, but let's not reopen that particular anatomical discussion." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-040", "sourceDialogueId": "DDB-CHR-CORE-040-v3-095", "text": "[boing] We stopped when asked. The score doesn't own the stop signal. Put that in the minutes." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-031", "text": "For the record: he talks with that spring. Lock it and you haven't made him safe. You've made him quiet. I know the difference." },
+        { "kind": "narration", "delivery": "minutes", "text": "Sentry Bobby's statement is entered. The lock order is turned over. It is not the front office's. It is a hazard rider from Fairly Reasonable Mutual, event insurers. Their file reference: WX-19." },
+        { "kind": "narration", "delivery": "minutes", "text": "WX-19 is the report from the night of the 19th Family Wellness Exhibition, the one every invoice cites. The firm whose adjuster wrote it now rates Davey a hazard. The letterhead goes on the Corkboard." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-040", "text": "[thump] Charging me for a dent before I made one." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-040", "sourceDialogueId": "DDB-CHR-CORE-040-v3-098", "text": "[creak] We're still colleagues. Somebody check the spring before I try another round." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-031", "text": "Take your time. Neither of us is going anywhere. That's rather the point." }
+      ]
+    },
+    "040-chapter-3": {
+      "scene": "Before the Board, the spring lock's rider calls Davey's rebound an attack on paying customers. Whirlwind Wynn shows the difference between a controlled spin and an involuntary rebound, and Davey files his own start and stop signals. Is a rebound on the count an accident?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Six p.m. The Board hears the spring lock. The rider's ground: 'involuntary rebound constitutes an attack on paying customers.'" },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-041", "text": "Involuntary? I've watched him for a year. He comes back on three, every time. That's not an accident. That's footwork without feet." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-040", "sourceDialogueId": "DDB-CHR-CORE-040-v3-093", "text": "[squeak] Ready, spin cycle. Please leave enough space for the return swing." },
+        { "kind": "action", "text": "Wynn walks a wide circle around Davey's base and checks that the stem is unlocked." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-041", "text": "Circle's clear, spring's unlocked. I'll show them a spin, you show them a rebound, and they can try to find the attack." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-040", "text": "[thump] Two thumps, start. One thump, stop. My signals, not my reflexes. Nobody else's. Somebody write that down." },
+        { "kind": "narration", "delivery": "minutes", "text": "Davey's signals are entered as filed by Davey: two thumps to start, one to stop." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-040", "sourceDialogueId": "DDB-CHR-CORE-040-v3-096", "text": "[boing] The spring stays. Great hair, by the way." },
+        { "kind": "dialogue", "speakerId": "STORY-BOARD", "text": "Finding, for the duration of these proceedings: items of equipment registered at these premises are persons, not property, and may decline a strike. The Board cites the statement of Sentry Bobby, on this record." },
+        { "kind": "narration", "delivery": "minutes", "text": "The spring lock is refused. Fairly Reasonable Mutual is notified by post." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-041", "text": "Funny. That firm sent me an exclusive policy last week. I'd be the only insured spinner in the building. Very flattering. I haven't signed it." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-040", "text": "[squeak] Read the exclusions first. Then read them again. Then ask me what they wrote about my spring." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-040", "sourceDialogueId": "DDB-CHR-CORE-040-v3-099", "text": "[thump] Good demonstration. Do not ask me to do your footwork." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-041", "text": "Again, with more room around the base. The wind's on our side, not theirs." }
+      ]
+    }
+  },
+  "ending": [
+    { "kind": "narration", "delivery": "night_book", "text": "Entry. Friday. The spring lock was to be fitted today. It was not. At nine a.m. Davey thumped twice, which I now know means start. At five he thumped once. He kept his own hours." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-040", "text": "[thump] [thump] [thump] Please stop being a jerk." },
+    { "kind": "narration", "delivery": "narrator_caption", "text": "His first officially approved message. The office prints it on a motivational poster and charges twelve dollars. Davey gets half." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-040", "text": "[boing] Freedom of recoil. About time." },
+    { "kind": "narration", "delivery": "night_book", "text": "I asked Mr. Dan whether the caption was the full translation. He said the caption is the radio edit. Quiet night." }
+  ],
+  "postCredits": [
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-040", "text": "[boing] The room is quiet. [tiny squeak] That's my favorite number." }
+  ],
+  "storyMode": {
+    "tease": "Something in the equipment cage is thumping in four-four time.",
+    "bridge": "Fairly Reasonable Mutual. I have now written that name three times."
+  }
+}

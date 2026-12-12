@@ -1,0 +1,246 @@
+{
+  "description": "The Card Forge's recipes (app/forge-recipes.ts): finished, fairly priced designs a player can start from on the Forge's home, then change anything before saving. Presentation only and never read by the engine: each design is cleaned through the Forge's own rules (app/forge/card-forge.ts cleanDesign), and its price comes from the engine's one cost formula. `pitch` is the one line the recipe list shows.",
+  "recipes": [
+    {
+      "id": "slippery-sweep",
+      "pitch": "A cheap Low kick that leaves them on a wet floor.",
+      "design": {
+        "name": "Slippery Sweep",
+        "kind": "Attack",
+        "zone": "Low",
+        "power": 1,
+        "effects": [
+          {
+            "id": "wetfloor",
+            "amount": 1
+          }
+        ],
+        "flavor": "Caution signs are a suggestion.",
+        "scene": {
+          "layers": [
+            {
+              "kind": "cast",
+              "id": "alice",
+              "pose": "kick-low",
+              "x": 0.36,
+              "y": 1,
+              "scale": 1,
+              "flip": false
+            },
+            {
+              "kind": "cast",
+              "id": "dummy",
+              "pose": "hit-low",
+              "x": 0.7,
+              "y": 1,
+              "scale": 0.9,
+              "flip": true
+            },
+            {
+              "kind": "prop",
+              "id": "traffic-cone",
+              "x": 0.88,
+              "y": 0.98,
+              "scale": 0.6,
+              "flip": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "quick-jab",
+      "pitch": "A fast High punch that draws you a card.",
+      "design": {
+        "name": "Quick Jab",
+        "kind": "Attack",
+        "zone": "High",
+        "power": 2,
+        "effects": [
+          {
+            "id": "draw",
+            "amount": 1
+          }
+        ],
+        "flavor": "Quick, quiet, and filed before lunch.",
+        "scene": {
+          "layers": [
+            {
+              "kind": "cast",
+              "id": "alice",
+              "pose": "punch-high",
+              "x": 0.36,
+              "y": 1,
+              "scale": 1,
+              "flip": false
+            },
+            {
+              "kind": "cast",
+              "id": "dummy",
+              "pose": "hit-high",
+              "x": 0.7,
+              "y": 1,
+              "scale": 0.9,
+              "flip": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "brace",
+      "pitch": "A Mid block that stings whoever swung at you.",
+      "design": {
+        "name": "Brace",
+        "kind": "Defense",
+        "zone": "Mid",
+        "power": 3,
+        "effects": [
+          {
+            "id": "counter",
+            "amount": 1
+          }
+        ],
+        "flavor": "Feet planted. Elbows in. Stapler ready.",
+        "scene": {
+          "layers": [
+            {
+              "kind": "cast",
+              "id": "bob",
+              "pose": "block-mid",
+              "x": 0.5,
+              "y": 1,
+              "scale": 1.05,
+              "flip": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "inkwell-elbow",
+      "pitch": "A Mid strike that leaves an Ink Blot behind.",
+      "design": {
+        "name": "Inkwell Elbow",
+        "kind": "Attack",
+        "zone": "Mid",
+        "power": 2,
+        "effects": [
+          {
+            "id": "inkblot",
+            "amount": 1
+          }
+        ],
+        "flavor": "Signed, sealed, smudged.",
+        "scene": {
+          "layers": [
+            {
+              "kind": "cast",
+              "id": "bob",
+              "pose": "punch-mid",
+              "x": 0.36,
+              "y": 1,
+              "scale": 1,
+              "flip": false
+            },
+            {
+              "kind": "cast",
+              "id": "dummy",
+              "pose": "hit-mid",
+              "x": 0.7,
+              "y": 1,
+              "scale": 0.9,
+              "flip": true
+            },
+            {
+              "kind": "prop",
+              "id": "fountain-pen",
+              "x": 0.86,
+              "y": 0.97,
+              "scale": 0.5,
+              "flip": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "paper-shield",
+      "pitch": "A High block that puts up a Barrier for later.",
+      "design": {
+        "name": "Paper Shield",
+        "kind": "Defense",
+        "zone": "High",
+        "power": 2,
+        "effects": [
+          {
+            "id": "barrier",
+            "amount": 1
+          }
+        ],
+        "flavor": "Laminated for your protection.",
+        "scene": {
+          "layers": [
+            {
+              "kind": "cast",
+              "id": "alice",
+              "pose": "block-high",
+              "x": 0.46,
+              "y": 1,
+              "scale": 1.05,
+              "flip": false
+            },
+            {
+              "kind": "prop",
+              "id": "clipboard",
+              "x": 0.82,
+              "y": 0.98,
+              "scale": 0.55,
+              "flip": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "breathe",
+      "pitch": "A calm breath: gain Focus and power up your next Attack.",
+      "design": {
+        "name": "Breathe",
+        "kind": "Kata",
+        "effects": [
+          {
+            "id": "focus",
+            "amount": 1
+          },
+          {
+            "id": "power",
+            "amount": 1
+          }
+        ],
+        "flavor": "In through the nose. Out through the inbox.",
+        "scene": {
+          "layers": [
+            {
+              "kind": "cast",
+              "id": "form",
+              "pose": "focus",
+              "x": 0.5,
+              "y": 1,
+              "scale": 1,
+              "flip": false
+            },
+            {
+              "kind": "prop",
+              "id": "coffee-mug",
+              "x": 0.82,
+              "y": 0.98,
+              "scale": 0.6,
+              "flip": false
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

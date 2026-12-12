@@ -1,0 +1,27 @@
+/* Supporting the game (app/platform/support-links.tsx): plain links on paper, never louder than the game. Tokens only, so light
+   and dark both hold; every link is at least 44px tall. Brass, not ember: it is a thank-you, not an action. */
+@layer components {
+  .coffee-link { min-height: 44px; display: inline-flex; align-items: center; gap: 8px; color: var(--pf-ink); font: 600 14px/1.3 var(--pf-sans); text-decoration: none; }
+  .coffee-link > i { margin-left: auto; color: var(--pf-ink-soft); font-style: normal; }
+  .coffee-link:hover span:not(.coffee-cup) { text-decoration: underline; text-underline-offset: 3px; }
+  .coffee-link:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+  .coffee-cup { display: inline-grid; place-items: center; width: 30px; height: 30px; flex: none; border: 1.5px solid var(--pf-brass-text); border-radius: 50%; background: var(--pf-surface); font-size: 15px; line-height: 1; }
+  /* The Desk's foot: a permanent row on ledger paper. */
+  .coffee-link--desk { display: flex; width: 100%; padding: 6px 12px; border: 1.5px dashed var(--pf-line-strong); background: var(--pf-surface-raised); }
+  /* The ID card: one small line. */
+  .coffee-link--card { width: 100%; padding: 2px 0; font-size: 13px; color: var(--pf-ink-soft); }
+  /* The Field Manual's About note. */
+  .coffee-link--manual { padding: 4px 0; }
+  .manual-about { display: grid; gap: 4px; margin-top: 28px; padding: 14px 16px; border-top: 3px double var(--pf-line-strong); color: var(--pf-ink-soft); }
+  .manual-about h2 { margin: 0; color: var(--pf-ink); font: 700 12px/1.2 var(--pf-label); letter-spacing: .14em; text-transform: uppercase; }
+  .manual-about p { margin: 0; font-size: 14px; line-height: 1.5; }
+
+  /* Home's "Coffee break?" slip: a taped note, one tap to put away. */
+  .coffee-slip { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: start; margin-block: 18px; padding: 18px 16px 16px; border: 1.5px solid var(--pf-ink); background: var(--pf-surface-raised); box-shadow: 4px 4px 0 var(--pf-line-strong); }
+  .coffee-slip-tape { position: absolute; top: -8px; left: 22px; width: 70px; height: 18px; background: color-mix(in srgb, var(--pf-manila) 80%, transparent); transform: rotate(-3deg); }
+  .coffee-slip-cup { width: 44px; height: 44px; font-size: 22px; }
+  .coffee-slip h2 { margin: 0 0 4px; font: 400 24px/1 var(--pf-display); text-transform: uppercase; color: var(--pf-ink); }
+  .coffee-slip p { margin: 0 0 10px; color: var(--pf-ink-soft); font-size: 14.5px; line-height: 1.45; }
+  .coffee-slip-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .coffee-slip-actions .button { min-height: 44px; }
+}

@@ -1,0 +1,45 @@
+// The chapter's last bout, watched on the board, ends the run while the chapter screen stays on screen; that render
+// must call the same hooks as the one before it, or React stops with error #300 and blanks the whole app (mobile audit
+// story-1, a blocker: the receipt used to return before the auto-play effect).
+import test from "node:test";
+import assert from "node:assert/strict";
+import { hooksOf } from "../helpers/tsx-hooks.mjs";
+import { demoEnv } from "../helpers/story-fixtures.mjs";
+import { createChapterRun, step } from "../../engine/story/chapter-run.mjs";
+import { autoAction, simBout } from "../../engine/story/sim.mjs";
+
+const { SagaChapterPlay } = await import("../../app/story/story-play.tsx");
+const ENV = demoEnv();
+/** Two seeded runs of the demo package whose last action is the final bout's result: one won, one lost. */
+const RUNS = [{ arcId: "arc-bento", chapterId: "bento-1", seed: 1, ends: "won" }, { arcId: "arc-bento", chapterId: "bento-2", seed: 4, ends: "lost" }];
+
+/** The chapter played to its end, with its last action (the final bout's result) kept apart. */
+function playedToTheEnd(run) {
+  let state = createChapterRun(ENV, run);
+  const actions = [];
+  for (let guard = 0; guard < 1500 && state.status === "active"; guard += 1) {
+    const action = state.queue[0]?.kind === "bout" ? simBout(ENV, state) : autoAction(ENV, state);
+    actions.push(action);
+    state = step(ENV, state, action).state;
+  }
+  return { before: actions.slice(0, -1), last: actions.at(-1), status: state.status };
+}
+
+const render = ({ arcId, chapterId, seed }, actions) => hooksOf("SagaChapterPlay", () =>
+  SagaChapterPlay({ env: ENV, arcId, chapterId, seed, actions, still: true, onBout: () => {}, onExit: () => {} }));
+/** Every element a render returned, flattened, for finding the receipt or the board. */
+const flatten = (node) => (node && typeof node === "object" ? [node, ...[node.props?.children].flat().flatMap(flatten)] : []);
+
+for (const run of RUNS) {
+  test(`a chapter ${run.ends} on a Watched final bout renders its receipt with the same hooks as the board before it`, () => {
+    const { before, last, status } = playedToTheEnd(run);
+    assert.equal(last.type, "boutResult", "this run ends on its final bout");
+    assert.equal(status, run.ends);
+    const board = render(run, before);
+    const receipt = render(run, [...before, { ...last, how: "watched" }]);
+    assert.ok(!flatten(board.result).some((node) => node.type?.name === "SagaReceipt"), "before the result, the board is up");
+    assert.ok(flatten(receipt.result).some((node) => node.type?.name === "SagaReceipt"), "after it, the receipt is");
+    assert.ok(board.hooks.length > 0);
+    assert.deepEqual(receipt.hooks, board.hooks);
+  });
+}

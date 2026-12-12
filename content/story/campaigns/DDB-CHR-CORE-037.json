@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "fighterId": "DDB-CHR-CORE-037",
+  "opening": [
+    { "kind": "narration", "delivery": "night_book", "text": "Entry. Wednesday. Nine p.m. A contract arrived for 'Three Squirrels in One Gi'. It offers three memberships. I counted the squirrels, then the memberships. The numbers agree. I still do not like it." },
+    { "kind": "action", "text": "The contract offers each squirrel a membership of its own, if each is listed as a separately rentable limb: Upper (management), Middle (records), Lower (legs, transferable)." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-037", "sourceDialogueId": "DDB-CHR-CORE-037-v3-090", "text": "Minutes: New contract: apparently we are three separately rentable organs." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-037", "text": "Chairnut: Three memberships! Three titles! I could be President of the Arms! Minutes: Clause two lets management lend the legs to someone else. Bottom: I am the legs." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-037", "text": "Minutes: Our tree became a parking lot. This gi is our home now. Bottom: Motion to keep living in it. Chairnut: And a vote each! Minutes: Seconded. Bottom: Finally." }
+  ],
+  "chapters": {
+    "037-chapter-1": {
+      "scene": "Thursday. Before the squirrels can sign the new membership contract, it wants the door sentry to certify how many of them there are. Sentry Bobby counted them on Monday, and he counts people, not parts. Why would a contract want them split?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Thursday. Seven forty a.m. The front door, again. The new membership contract requires the door sentry to certify a headcount before it can be signed." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-031", "text": "I counted you on Monday. Three heads, three tails, one gi. The register counted one gi. Now a contract wants it certified. How many people am I putting on the attendance sheet?" },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-037", "text": "Chairnut: One team! Minutes: Three individuals. Chairnut: Motion to demonstrate in a bout! Bottom: Without billing my legs separately, please." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-031", "text": "Agreed. Again. I'll count all three of you. But I count people. I don't count parts. Somebody tried that on me." },
+        { "kind": "narration", "delivery": "minutes", "text": "Entered under the Demonstration Clause: a second headcount bout, this one for the contract. The sentry certifies what he sees." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-037", "text": "Bottom: If we win, are we three people? Minutes: If we lose, we are still three people. Chairnut: Then why are we fighting? Minutes: For the record." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-037", "sourceDialogueId": "DDB-CHR-CORE-037-v3-094", "text": "Minutes: Three signatures accepted. Bottom: Finally." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-031", "text": "Count certified. Three people. Not three line items." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-037", "text": "Minutes: Fine print, page four. Each limb is a 'registered party'. Every invoice in this building is billed to a registered party. Chairnut: So three of us is three bills?" },
+        { "kind": "narration", "delivery": "minutes", "text": "Noted: the contract splits one member into three registered parties. Every invoice in the building cites 'the Agreement, cl. 9' and bills a registered party. Three parties, three invoices." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-031", "text": "I'm billed as one bag. They'd bill you as three. Nobody should be billed for being counted." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-037", "sourceDialogueId": "DDB-CHR-CORE-037-v3-097", "text": "Bottom: He's right about the count. We need another argument." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-031", "text": "I will remain at this post while you work out the motion. Conveniently." }
+      ]
+    },
+    "037-chapter-2": {
+      "scene": "Honorable Trash Panda has rescued the Dojo's original membership notice from the recycling cage, and asks a fair salvage fee: three acorns. A ceremonial bout comes before the exchange. What does the notice say, under the ketchup stain on Article Four?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Noon. Honorable Trash Panda presents a notice recovered from the recycling cage: the Dojo's original membership notice, from before the copier. Salvage fee requested: three acorns." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-015", "text": "I request three acorns for the salvage work. Not ownership of the notice. A knight is paid for the labor, never for the treasure. Also, it smelled of yogurt. That was extra labor." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-037", "text": "Minutes: Article Four of our constitution is under a ketchup stain. We copied it off that notice the day we joined. Chairnut: Nobody has read it since. Bottom: It was a very good ketchup." },
+        { "kind": "action", "text": "Panda lays the notice face down on the mat, between the two corners, where nobody can read it until the bout is done." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-037", "sourceDialogueId": "DDB-CHR-CORE-037-v3-092", "text": "Minutes: A fair fee. Chairnut: Let us do a ceremonial bout before the exchange. Bottom: No selling any body parts this time." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-015", "text": "An honorable bargain. Win or lose, the notice is yours to present, and my acorns carry no surprise amendments." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-037", "sourceDialogueId": "DDB-CHR-CORE-037-v3-095", "text": "Chairnut: The evidence is ours to present. Thank you, trash knight." },
+        { "kind": "action", "text": "Minutes reads the notice aloud: 'Membership charged per uniform. The uniform is the member.'" },
+        { "kind": "narration", "delivery": "minutes", "text": "Entered: the old Dojo charged membership by uniform. That is where the door register's Monday count came from. On paper, the member was never the squirrels. It was the gi." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-037", "text": "Bottom: So the gi is the member, and we just live in it? Chairnut: I negotiated paying per uniform. I did not agree to BE the uniform. Minutes: Article Four, restored." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-015", "text": "A fair exchange. Keep your constitution and, on my honor, give Bottom a break." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-037", "sourceDialogueId": "DDB-CHR-CORE-037-v3-098", "text": "Bottom: You earned the acorns. Keep them." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-015", "text": "The notice is yours to present regardless. We may dispute the acorns next round." }
+      ]
+    },
+    "037-chapter-3": {
+      "scene": "Venue Val has booked three chairs for the squirrels at the Open Hearing, on one condition: proof that any one of them can veto a dangerous move. Bottom has never vetoed anything. Can Bottom say stop?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Six p.m. The Open Hearing. Venue Val has set three chairs at the edge of the mat, with place cards." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-039", "text": "Three chairs, one team entry. Before I seat anyone at a hearing, I want proof that any one of you can veto a dangerous move. Exits clear, please. Tails included." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-037", "text": "Bottom: I have never vetoed anything. I have been outvoted onto my own face. Chairnut: Point of order, that was a great formation." },
+        { "kind": "action", "text": "Bottom looks at the place card marked BOTTOM for a long moment." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-037", "text": "Chairnut: Motion to test it in a bout! Minutes: Seconded. Bottom: I suppose. Minutes: Three affirmative votes." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-039", "text": "Lovely. If any one of you calls stop, I stop it. The chairs are yours regardless of the score. I've already printed the place cards, and I do not reprint." },
+        { "kind": "narration", "delivery": "minutes", "text": "Also before the Board: the door register's request for four signatures from one gi. The Board asks for the count to be explained." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-037", "text": "Chairnut: Tower stack! Bottom: No. Minutes: Veto recorded. The stack does not happen." },
+        { "kind": "action", "text": "Val stops the demonstration." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-037", "sourceDialogueId": "DDB-CHR-CORE-037-v3-096", "text": "ALL: One team. Three chairs. No mandatory stacking." },
+        { "kind": "narration", "delivery": "minutes", "text": "The fourth count, explained. The copier counted the gi as a member, as the old notice did, and then counted three squirrels. Four. There is no fourth squirrel." },
+        { "kind": "dialogue", "speakerId": "STORY-BOARD", "text": "Finding. Three members, each with a vote. The gi has no vote." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-039", "text": "Capacity confirmed. I refuse to book a person as a folding accessory. Or a uniform as a guest." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-037", "sourceDialogueId": "DDB-CHR-CORE-037-v3-099", "text": "Chairnut: We lost. Bottom: And I got to call stop. Minutes: That result is going in the record." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-039", "text": "Keep the chairs. We'll repeat the demonstration when everybody votes yes." }
+      ]
+    }
+  },
+  "ending": [
+    { "kind": "narration", "delivery": "night_book", "text": "Entry. Nine p.m. The squirrels adopted a new constitution on a fresh napkin. Article One: any squirrel may veto a dangerous move. Article Four is legible. Ketchup has been moved to the far end of the table, by unanimous vote." },
+    { "kind": "narration", "delivery": "narrator_caption", "text": "Three chairs are occupied by three individual squirrels. The shared gi hangs on a hook, having no vote of its own." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-037", "text": "Bottom: I have a chair. I am sitting in it. Nobody is sitting on me. Chairnut: Point of order. Bottom: Vetoed. Minutes: Recorded. Beautifully." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-037", "text": "Minutes: For the record: one uniform does not mean one owner. Chairnut: Hear, hear!" },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-037", "sourceDialogueId": "DDB-CHR-CORE-037-v3-100", "text": "ALL: One gi, three votes, nobody for sale." }
+  ],
+  "postCredits": [
+    { "kind": "narration", "delivery": "narrator_caption", "text": "Chairnut calls for a group photograph. Minutes sets the timer. Bottom requests that the camera finally be lowered." }
+  ],
+  "storyMode": {
+    "tease": "Three squirrels have requested three chairs and one veto each.",
+    "bridge": "The Board says the gi has no vote. Noted."
+  }
+}

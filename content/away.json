@@ -1,0 +1,7 @@
+{
+  "$comment": "Time away (docs/proposals/progression-plan.md section 3.2, engine/economy/away.mjs, app/career/away.ts). One sparring report for each whole hour with the app closed or hidden, up to maxReports waiting: a full day away fills the sheet, and after that it stops filling until the sheet is played. Each report is a seeded Quick Duel on the Corporate Ladder's printing: the drilled fighter plays the player's Auto style habits at this difficulty's judgement, against a sparring partner at this difficulty. Reports pay at the auto-battle table's rate (packs.json earnRules.tables auto-battle) with no bonuses, and only from the Timesheet's offline share (earnRules.timesheet.sources.offline.dayShare, 250 of 750 a day): that share is the daily cap on what time away can pay. Never paid offline: Booster Tickets, Ticket Stubs, card stamps, Gold Stars, Grading passes or Personnel Seals. mode: the mode sparring belongs to (content/modes.json); reports accrue and play only while it is open for the player (mode unlocks), while Paid Time Off accrues either way.",
+  "mode": "corporate-ladder",
+  "hoursPerReport": 1,
+  "maxReports": 24,
+  "difficulty": "certified"
+}

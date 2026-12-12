@@ -1,0 +1,132 @@
+{
+  "version": "paper-fu-combat-v3-playtest-01",
+  "source": "Latest user redesign/status/durability/game-integration instructions,2026-12-02",
+  "baselineModels": "redesign/combat-v3/baseline/models.json",
+  "canonicalScope": 646,
+  "ordinaryMarketCards": 434,
+  "retainedFighters": 41,
+  "statuses": {
+    "Ink Blot": {
+      "cap": 3,
+      "rules": "Poison, cap 3. At each Honor, lose HP equal to current stacks, then remove 1 stack. It has no healing penalty. Direct status damage bypasses Armor, Guard and Barrier and generates no Momentum."
+    },
+    "Scorch": {
+      "cap": 3,
+      "rules": "Cap 3. At each of the next two Honors, lose HP equal to stacks. Reapplying refreshes the shared two-tick counter. Applying Scorch removes Laminate without its tear bonus."
+    },
+    "Laminate": {
+      "cap": 1,
+      "rules": "One token. Speed −2, floor 0. The next legal Attack declaration has −2 first-strike Power and consumes it. Alternatively, an actual Hit tears it for +1 pre-cap damage. Explicit removal gives no tear bonus. Reapply only after the next Honor following removal. Expires at the affected controller’s next-turn Hide."
+    },
+    "Stapled": {
+      "cap": 1,
+      "rules": "One recorded-zone token. Before the next Attack declaration, discard 1 card to remove it or use the recorded zone legally and consume it. It grants no new zone permission. Expires at the affected controller’s next-turn Hide."
+    },
+    "Denied": {
+      "cap": 1,
+      "rules": "One token. The next positive own-turn printed Focus gain is reduced by 1, floor 0, then consumes it. Bonus Focus is unaffected. It never cancels a play. Expires at the affected controller’s next-turn Hide."
+    },
+    "Paper Cut": {
+      "cap": 2,
+      "rules": "Cap 2. Each actual Attack-card play, including a normal Reversal, loses HP equal to stacks and removes 1. A repeated strike is not another play. Expires at the affected controller’s next-turn Hide."
+    },
+    "Wet Floor": {
+      "cap": 1,
+      "rules": "One token. Speed −2 and Character DEF −1, each floor 0. It never reduces Armor or Guard, reorders initiative or refreshes Tempo. Expires at the affected controller’s next-turn Hide."
+    },
+    "Barrier": {
+      "cap": 3,
+      "rules": "Cap 3. After strike bonuses and caps, spend only stacks needed to absorb 1 strike damage each. Zero actual HP loss is a Block. It cannot absorb direct/status damage. Expires at the affected controller’s next-turn Hide."
+    },
+    "Rush Order": {
+      "cap": 1,
+      "alias": "Haste",
+      "rules": "Haste. One token: Speed +2 and one extra draw at the next Initiate beginning after application. Refreshing the same token never queues a consumed draw again. Removing it cancels its unused draw. Expires at the affected controller’s next-turn Hide."
+    },
+    "Crumpled": {
+      "cap": 2,
+      "renamedFrom": "Dog-Eared",
+      "rules": "Cap 2. A strike with positive pre-Barrier damage gains +1 per stack before the strike cap and Barrier. Consume all only on an actual Hit. It never reduces Guard. Expires at the affected controller’s next-turn Hide."
+    }
+  },
+  "removedActiveStatuses": [
+    "Static Shock",
+    "Red Tape"
+  ],
+  "minimumOrdinaryMarketAppliers": {
+    "Ink Blot": 20,
+    "Scorch": 18,
+    "Rush Order": 16,
+    "Crumpled": 14,
+    "Laminate": 12,
+    "Paper Cut": 14,
+    "Stapled": 12,
+    "Denied": 10,
+    "Wet Floor": 12,
+    "Barrier": 18
+  },
+  "coveragePolicy": "These are provisional density floors for real deck construction, not claims of balance. Use actual printed/structured application, not tags, Bosses, Locations, aliases or ultimates that cannot seed the engine. Spread costs and families; preserve unique card identity and alternative nonstatus strategies. Count support/payoffs/answers separately and run market-access/combined-match tests.",
+  "qualityWear": {
+    "Flimsy": 20,
+    "Office Grade": 10,
+    "Reinforced": 5,
+    "Industrial": 2
+  },
+  "durability": "Hidden initial100. On each qualifying item/action use subtract quality wear, roll d100; break if roll>remainingcondition, forced0. Final use fully resolves; dedup natural wear/roll by item-instance/action. No visible current/max DUR meter, no reset from moves/readies/Equip, no ordinary Scrap retrieval. Repair points need explicit balanced review.",
+  "sourceRules": "Keep stable IDs and41fighter identities/stats/abilities; ordinary card effects/costs/archetypes freely redesigned. Keep existing approved tint/frame/cast and reuse art only if it genuinely fits; mark artNeedsRevision for changed depictions. Full relevant JSON plus separate1536x1152art required. Only parent runs included image generation, no paid API. No merge/deployment.",
+  "effectProgram": {
+    "purpose": "Explicit proposed runtime sidecar, not rules-text parsing. Include effectProgram on authored models; native exporter must keep it in sidecars. Unsupported complex operations remain honestly flagged until implemented.",
+    "shape": "Array of {trigger,action,target?,amount?,status?,conditions?,limit?,options?,then?,else?,duration?}",
+    "triggers": [
+      "onPlay",
+      "onHit",
+      "onBlock",
+      "afterResolve",
+      "onEquip",
+      "onInitiate",
+      "onHide",
+      "onAttackDeclared",
+      "onDefenseDeclared",
+      "passive",
+      "activate"
+    ],
+    "actions": [
+      "applyStatus",
+      "removeStatus",
+      "draw",
+      "discard",
+      "gainFocus",
+      "heal",
+      "loseHP",
+      "modifyAttackPower",
+      "modifyGuard",
+      "modifySpeed",
+      "piercing",
+      "grantFlow",
+      "chooseZone",
+      "repeatStrike",
+      "repair",
+      "damageDurability",
+      "exhaustSource",
+      "destroySource",
+      "bottomDeck",
+      "destroyJunk",
+      "inspect",
+      "choice",
+      "conditional"
+    ],
+    "targets": [
+      "self",
+      "opponent",
+      "source",
+      "chosenEquipment",
+      "allOpponents",
+      "recordedOriginalTarget"
+    ],
+    "targetDefinitions": {
+      "recordedOriginalTarget": "The fighter a recorded Attack targeted when it was declared (an Attack card replayed from the play area: 'against the same fighter'). Only that same fighter: if it has been knocked out or replaced by a tag, there is no recorded original target and the effect cannot be used. Its zone is recordedOriginalZone, the zone that Attack was declared in."
+    },
+    "conditions": "Use explicit simple {kind,status?,target?,amount?,operator?,value?}; recommended kinds hasStatus,previousHadStatus,attackZone,attackTag,attackHit,attackBlocked,hasEquipment,hasJunk,hasTempo,firstAttack,firstDefense,ownTurn,cardType,missingHP. Unsupported predicates must be named in runtimeNotes, never silently ignored.",
+    "limits": "turn/round limits are player+catalog shared across copies unless explicitly specified; {sharedBy:\"player+keyword\",keyword} shares one limit across every card of that player carrying the keyword. A program is only a proposed implementation plan until real engine tests verify it matches all rules and costs."
+  }
+}

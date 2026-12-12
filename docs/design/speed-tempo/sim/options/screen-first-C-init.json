@@ -1,0 +1,29 @@
+{
+ "printing": "first",
+ "rule": "C-init",
+ "label": "Initiative holds Tempo (ties alternate)",
+ "reprice": false,
+ "tiers": {
+  "SPD4vs3": {
+   "n": 308,
+   "winRate": 0.5032467532467533,
+   "se": 0.028489543456188635
+  },
+  "SPD2vs3": {
+   "n": 112,
+   "winRate": 0.5535714285714286,
+   "se": 0.046973596500817075
+  }
+ },
+ "paired": {
+  "spd": {
+   "n": 200,
+   "base": 0.495,
+   "variant": 0.7,
+   "change": 0.205,
+   "margin95": 0.0777292285104138,
+   "flippedToWin": 56,
+   "flippedToLoss": 15
+  }
+ }
+}

@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "fighterId": "DDB-CHR-CORE-016",
+  "opening": [
+    { "kind": "narration", "delivery": "night_book", "text": "Entry. The forty verdicts Librarian Lin proved were carbons came back down the stairs today, stamped FILE AS ISSUED. Every one is signed by Ink Fist. He read the top one and went very still." },
+    { "kind": "narration", "delivery": "narrator_caption", "text": "Forty tournament verdicts. Forty results. One signature, in permanent ink, on every page. Ink Fist signed none of them." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-016", "sourceDialogueId": "DDB-CHR-CORE-016-v3-090", "text": "My signature is on forty lies. I will add one truth that they cannot shred." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-016", "text": "Once, I refused to sign a false verdict. The ink took my hands for it. I kept the hands. I thought I had kept the name." },
+    { "kind": "narration", "delivery": "night_book", "text": "He would not touch the pile. He said anything his hands touch, they sign. I moved it for him. Noted." }
+  ],
+  "chapters": {
+    "016-chapter-1": {
+      "scene": "The forty copies come back stamped FILE AS ISSUED. Lin's lamp has already shown how they were made; now she opens Ink Fist's original register to show when. A dated bout puts one real verdict on the record beside them. What will the dates say?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Ten a.m. The Archive. The forty copies are back, stamped FILE AS ISSUED. Librarian Lin lays Ink Fist's original verdict register beside them, open at the dates." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-021", "text": "My lamp showed how these were made: carbons, pressed from behind. The office filed them anyway. The dates will show when. Dates are harder to file away." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-016", "text": "The office says an authentic signature guarantees an authentic result. I have spent years proving otherwise." },
+        { "kind": "action", "text": "He takes off his gloves. Where his knuckle rests, the desk acquires a small involuntary signature. Lin slides a blotter under it without comment." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-016", "sourceDialogueId": "DDB-CHR-CORE-016-v3-091", "text": "Let me demonstrate my actual mark under your observation. A live test is harder to counterfeit than a photocopy." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-021", "text": "Good. A real verdict enters the register on the day of its bout. We enter one today, then read their dates against yours. Do not sign anything while you're being hit." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-016", "sourceDialogueId": "DDB-CHR-CORE-016-v3-094", "text": "The date proves it. They copied the mark, not the decision." },
+        { "kind": "narration", "delivery": "minutes", "text": "All forty copies carry the right mark and the same date: one night last year, when the hall was dark and no bouts were held. The register spreads the real verdicts across years." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-021", "text": "Right mark, wrong date. A copy remembers what you looked like. It does not remember when." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-016", "text": "Then let the originals remain under glass. I am no longer putting my shame on every page that asks for a signature." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-016", "sourceDialogueId": "DDB-CHR-CORE-016-v3-097", "text": "I owe you the truth, not a better-looking signature." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-021", "text": "The dates haven't changed because you lost a round. Let's examine them again." }
+      ]
+    },
+    "016-chapter-2": {
+      "scene": "Doodle Bopper has reconstructed the forty verdicts in pencil, in order, rubbings-out and all. Ink Fist distrusts anything that can be erased, but agrees to test the working draft in a bout. Can a pencil show what a perfect forgery hides?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Two p.m. The craft closet. Doodle Bopper has redrawn the forty verdicts in pencil, in order. The Temporary Auditor appears in the margin as a worried rectangle." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-010", "text": "I drew the whole forgery in pencil! Real verdicts here, copies there, and the worried rectangle over there, being worried." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-016", "text": "Pencil. Everything you draw can be undone." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-010", "text": "That's the good part! If you make a mistake, we fix it. That's why the eraser is wearing a little cape." },
+        { "kind": "action", "text": "Ink Fist looks at the eraser with the expression of a man watching a crime in progress." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-016", "sourceDialogueId": "DDB-CHR-CORE-016-v3-092", "text": "Very well. Draft against stroke, on the mat. I shall try to correct my own form without stamping yours." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-016", "sourceDialogueId": "DDB-CHR-CORE-016-v3-095", "text": "Your messy draft just exposed a perfect forgery." },
+        { "kind": "action", "text": "In Doodle's sequence the real verdicts wander across the years: crossed out, corrected, initialled. The forty copies sit in one tidy column. Not one correction among them." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-010", "text": "Real things have rubbings-out! Copies are too neat. Trust me. I'm an expert in not being neat." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-016", "text": "A mistake can be corrected without erasing the person who made it. I did not believe that this morning." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-010", "text": "See? We can fix the picture without wrecking the page." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-016", "sourceDialogueId": "DDB-CHR-CORE-016-v3-098", "text": "Very well. I will wait until the sketch is finished." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-010", "text": "That's a sketch, not a sentence. We get to try another version." }
+      ]
+    },
+    "016-chapter-3": {
+      "scene": "At the Open Hearing Ink Fist asks to correct forty verdicts in public, and Paper Crane brings the copies, folded along an old crease. They spar to prove a correction can sit beside the original without hiding it. The Board has an exhibit waiting to test Ink's method on. Which one?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Seven p.m. The Open Hearing. Ink Fist asks to correct forty verdicts in public. Paper Crane brings the copies, folded." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-027", "text": "Every copy was printed with its appeal box folded under. The machine copied the fold. Nobody was meant to find the space where an appeal goes." },
+        { "kind": "action", "text": "Crane opens one copy along its old crease. Inside, untouched, is a printed box marked APPEAL." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-016", "sourceDialogueId": "DDB-CHR-CORE-016-v3-093", "text": "Demonstrate the fold against my technique. After our bout I'll add the correction beside it, not across your words." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-027", "text": "Agreed. The sheet stays folded unless I choose to open it. And keep your hands off my wings. I am not a verdict." },
+        { "kind": "dialogue", "speakerId": "STORY-BOARD", "text": "After the demonstration the Board will hear the witness's method. It has an exhibit to test it on." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-016", "sourceDialogueId": "DDB-CHR-CORE-016-v3-096", "text": "There. Both records survive. Nobody gets erased." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-016", "text": "My signature proves I was there. It does not prove the statement was true. Librarian Lin showed me under her lamp: a stroke presses from the front. A carbon presses from behind." },
+        { "kind": "dialogue", "speakerId": "STORY-BOARD", "text": "Adopted. A signature on a page proves presence, not consent. Test it on Sensei Ducktape's signature page, entered by him before this Board." },
+        { "kind": "action", "text": "Ink Fist tilts Sensei's page under Lin's lamp. The stroke is real and deliberate, pressed from the front. Then he turns the page over." },
+        { "kind": "narration", "delivery": "minutes", "text": "On the back, faint: the impression of whatever lay beneath it when it was signed. A printed grid, and a line ending '...authorized by'. Some kind of service form. Nobody knows which." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-030", "text": "I don't remember what was under it. I didn't read that either." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-016", "sourceDialogueId": "DDB-CHR-CORE-016-v3-099", "text": "Keep the fold intact. I will sign after I admit my part." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-027", "text": "The crease is still there. We may unfold it another way." }
+      ]
+    }
+  },
+  "ending": [
+    { "kind": "narration", "delivery": "night_book", "text": "Entry. Late. Ink Fist signed one statement tonight, in permanent ink, before the Board. It lists forty false verdicts. It also lists the years before he refused, when he signed whatever he was handed." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-016", "text": "Before I refused, I signed what I was given and did not ask. Some of it was wrong. That goes in the record too. Next to theirs." },
+    { "kind": "narration", "delivery": "narrator_caption", "text": "Ink Fist puts a new stamp in the rack. For the first time it has a deliberate blank in the middle: a space for an appeal." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-016", "sourceDialogueId": "DDB-CHR-CORE-016-v3-100", "text": "Verdict amended. My name is mine again. Leave a blank for the next appeal." },
+    { "kind": "narration", "delivery": "night_book", "text": "Sensei stayed after everyone left, turning his page over and back. Pen courtesy of Ink Fist, from his collection of novelty pens. It is shaped like a gavel. Quiet night." }
+  ],
+  "postCredits": [
+    { "kind": "narration", "delivery": "narrator_caption", "text": "He writes CORRECTION beside an old signature. The paper absorbs the new ink without hiding the original." }
+  ],
+  "storyMode": {
+    "tease": "Ink Fist's signature is on forty verdicts he never signed.",
+    "bridge": "A signature proves presence, not consent. Sensei's was signed on top of something with a line that ends 'authorized by'."
+  }
+}

@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "fighterId": "DDB-CHR-CORE-039",
+  "opening": [
+    { "kind": "narration", "delivery": "night_book", "text": "Entry. Ms. Val brought her ledger to my desk at closing. Three parties have paid for the small hall on Friday, each exclusively. There is also a Tuesday in it with no date. It has been there a year. She cannot cancel it." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-039", "sourceDialogueId": "DDB-CHR-CORE-039-v3-090", "text": "Three parties have paid for a room that physically holds one." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-039", "text": "On Saturday I kept the exits open for three shows sold into one hall. I thought it was the worst night of my career. The ledger appears to think it was a business model." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-039", "text": "And yet. Three exclusive fees would pay for a roofer. A real one. The bucket in the hall could finally retire. Ladies and gentlemen, please do not look at me while I think about it." },
+    { "kind": "narration", "delivery": "narrator_caption", "text": "Under the triple booking, the ledger prints one helpful line: 'Conflict detected. Resolve automatically?' Val does not press anything. Yet." }
+  ],
+  "chapters": {
+    "039-chapter-1": {
+      "scene": "Tuesday. Lee brings two papers with one written time, both ringing his bell every Tuesday at seven: a hall booking filed on the Tuesday with no date, and the Board's counterfoil of the same form. One match on the working clock decides which is real. Why has the person who signed it never arrived?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Tuesday. Six fifteen p.m. Mr. Lee arrives at a run with two papers. His bell rings once, out of nerves." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-020", "text": "Two papers, one written time: 'Tuesday, 7:00 p.m.' Both ring my bell every Tuesday at seven. One says I'm late, the other says I'm early. I am, somehow, both." },
+        { "kind": "narration", "delivery": "minutes", "text": "One is the recording secretary's hall booking, filed in Ms. Val's ledger on the Tuesday with no date. The other is the Board's counterfoil of the same form. She signed it before the hearing began. The Board sat without her." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-039", "sourceDialogueId": "DDB-CHR-CORE-039-v3-032", "text": "Lee, I am begging you to use the calendar with today's date." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-020", "text": "I would love to. Which today? I have three of your schedules. I have missed all three." },
+        { "kind": "action", "text": "Val sets her stopwatch beside the hall clock and checks them against each other twice." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-039", "sourceDialogueId": "DDB-CHR-CORE-039-v3-091", "text": "We'll time one match on the working clock and cancel the copied booking afterward." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-020", "text": "Deal. If the Tuesday with no date tries to sneak into the schedule, I'm giving you the bell and running." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-039", "text": "Her slip says Tuesday, seven. No date. The only Tuesday in this ledger with no date is the one the copier made. So I'm giving her one." },
+        { "kind": "action", "text": "Val writes today's date on the Board's counterfoil, and cancels the Tuesday with no date." },
+        { "kind": "narration", "delivery": "minutes", "text": "Seven p.m. The bell rings by itself. A woman walks out of the hall. Her notebook says 'Seven p.m. Hall empty.' on every page." },
+        { "kind": "dialogue", "speakerId": "STORY-RECORDING-SECRETARY", "text": "And you are?" },
+        { "kind": "dialogue", "speakerId": "NPC-NIGHT-RECEPTIONIST", "text": "Night desk." },
+        { "kind": "narration", "delivery": "minutes", "text": "The Department's recording secretary reads the Minutes, every page since the first sitting, and declines to take the job back: 'You've been awake for all of it.'" }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-039", "sourceDialogueId": "DDB-CHR-CORE-039-v3-097", "text": "Keep the bell. We will check the original ledger together." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-020", "text": "I'll bring both papers again. Please don't book the next round yesterday." }
+      ]
+    },
+    "039-chapter-2": {
+      "scene": "Joe refuses to prepare three rooms at once, and a demonstration bout sets the real turnaround time. Val means to pay him for every minute he works. How many minutes is that?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Wednesday. Ten p.m. Mr. Joe parks his mop bucket across the hall door. Three rooms are booked for turnaround by eleven." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-017", "text": "I can't mop a room while three different parties are trying to use it. I need an actual closing period." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-039", "sourceDialogueId": "DDB-CHR-CORE-039-v3-092", "text": "One demonstration bout to establish the turnaround time. After the bell, the room closes and you get paid for every minute." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-017", "text": "Fine. I have one mop and two knees. Neither is capable of being in three parties simultaneously." },
+        { "kind": "action", "text": "Val writes 'TURNAROUND: REAL' on her clipboard and underlines it twice." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-039", "sourceDialogueId": "DDB-CHR-CORE-039-v3-095", "text": "We are closing this room for maintenance. No exceptions." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-017", "text": "Actual labor, actual pay. Somebody write down this historic discovery." },
+        { "kind": "action", "text": "Val pulls his time sheet to pay him. It prints a start time. Where the end should be, there is nothing. Under it, every copied booking has added its own turnaround." },
+        { "kind": "narration", "delivery": "minutes", "text": "Nobody at the Dojo wrote Mr. Joe's schedule. Mr. Joe did not write it either. Where it came from is not known. It is entered as found." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-017", "text": "Every key on this ring, I use. Except one. Room 6. Leased space, not my floor. Don't ask me twice." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-039", "text": "Then I pay you for this floor. Every minute, starting with the ones nobody wrote down." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-039", "sourceDialogueId": "DDB-CHR-CORE-039-v3-098", "text": "Fine, you win. Put the actual labor on my invoice." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-017", "text": "The room still needs maintenance. We'll try again after it's safe." }
+      ]
+    },
+    "039-chapter-3": {
+      "scene": "The squirrels bring a team booking that the ledger has 'resolved' on its own: the headcount has gone from three to two. Val sets out three chairs for an exhibition with every occupant counted. What does 'resolve automatically' actually do?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Thursday. Four p.m. The Three Squirrels present their team booking. The ledger has resolved a conflict on it automatically. The headcount has gone from three to two." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-037", "text": "Minutes: Three occupants. Bottom: The booking deleted me. Chairnut: We request the missing chair, an apology, and the chair first." },
+        { "kind": "action", "text": "Val sets out three chairs in a row and labels each one by hand." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-039", "sourceDialogueId": "DDB-CHR-CORE-039-v3-093", "text": "You have three chairs. One team event, all three of you counted, no surcharge for the small one. Begin when Minutes says so." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-037", "text": "Minutes: Accepted. Bottom: If I get to sit down afterward, this is the greatest event in history." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-039", "sourceDialogueId": "DDB-CHR-CORE-039-v3-096", "text": "Capacity confirmed. Nobody deleted. Snacks available." },
+        { "kind": "action", "text": "Val opens the ledger's log for 'Resolve automatically'. It is not one booking. It is every double booking in the building." },
+        { "kind": "narration", "delivery": "minutes", "text": "The ledger's rule for double-booking, as printed: 'Remove lowest-yield occupant from venue record.' Bottom was entered as lowest yield. Bottom was removed." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-039", "text": "It doesn't move a booking. It deletes a person. Whoever pays least stops existing on paper, so the room can be sold again." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-037", "text": "Chairnut: Motion to object! Minutes: Seconded. Bottom: I would like to be undeleted, please." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-039", "sourceDialogueId": "DDB-CHR-CORE-039-v3-079", "text": "You cannot fix a schedule by erasing a guest." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-039", "sourceDialogueId": "DDB-CHR-CORE-039-v3-099", "text": "You keep the room. I'll watch the door until the next real booking." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-037", "text": "Bottom: Please keep the chairs here. Minutes: We can vote on another round." }
+      ]
+    }
+  },
+  "ending": [
+    { "kind": "narration", "delivery": "night_book", "text": "Entry. Friday. Ms. Val refunded all three exclusive fees and invited all three parties to one function instead. The roof, she says, can wait for honest money." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-039", "text": "House rules for tonight: nobody is sold twice, the exits stay open, and the refreshments are free." },
+    { "kind": "action", "text": "Val arrives with a clipboard. Janitor Joe takes it off her, sits her down at the refreshment table and hands her a cookie." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-039", "sourceDialogueId": "DDB-CHR-CORE-039-v3-100", "text": "The room is open. For once, I'm not working the door." },
+    { "kind": "narration", "delivery": "night_book", "text": "She sat on her own hands most of the evening. Twice she got up to clear plates. Twice Mr. Joe sat her back down. Pen courtesy of Ms. Val. It is tied to her clipboard. Quiet night." }
+  ],
+  "postCredits": [
+    { "kind": "narration", "delivery": "narrator_caption", "text": "A reservation comes in for zero attendees. She declines the upsell and puts the kettle on." }
+  ],
+  "storyMode": {
+    "tease": "Ms. Val has three bookings for one room, and a Tuesday with no date.",
+    "bridge": "The real recording secretary walked out of a Tuesday with no date, read my minutes and said, 'You've been awake for all of it.' Mr. Joe showed me the one key he will not use."
+  }
+}

@@ -1,0 +1,153 @@
+{
+  "scenes": {
+    "ch-036-4.open": {
+      "backdrop": "department-lobby-during-a-fire-drill",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-036",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-040",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "New procedure. Restart the terminal, not the people attached to it.",
+          "speaker": "DDB-CHR-CORE-036"
+        }
+      ]
+    },
+    "ch-036-4.mid": {
+      "backdrop": "department-lobby-during-a-fire-drill",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-036",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-040",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "action",
+          "text": "The Rebooter restarts the terminal, and only the terminal. The queued update is gone, and the deletion list with it."
+        }
+      ]
+    },
+    "ch-036-4.pre-boss": {
+      "backdrop": "department-lobby-during-a-fire-drill",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-036",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-040",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "The ledger is still running. It is wired to something upstairs, and a restart down here does not reach it.",
+          "delivery": "narrator_caption"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "He writes that on a ticket and leaves it open.",
+          "delivery": "narrator_caption"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "Restart complete. Friends still installed.",
+          "speaker": "DDB-CHR-CORE-036"
+        }
+      ]
+    },
+    "ch-036-4.vs": {
+      "backdrop": "department-lobby-during-a-fire-drill",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-036",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-040",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entry. The Rebooter has found a backup of his own karaoke and classified it as essential historical evidence. I have not heard it.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "I am told it is in a key nobody supports. Quiet night.",
+          "delivery": "night_book"
+        }
+      ]
+    },
+    "ch-036-4.won": {
+      "backdrop": "department-lobby-during-a-fire-drill",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-036",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-040",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "A new ticket says FRIEND NOT RESPONDING. He waits patiently, then makes tea for the friend.",
+          "delivery": "narrator_caption"
+        }
+      ]
+    },
+    "ch-036-4.lost": {
+      "backdrop": "department-lobby-during-a-fire-drill",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-036",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-040",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Draft: Entry. Not tonight. The file stays open on the desk.",
+          "delivery": "night_book"
+        }
+      ]
+    }
+  }
+}

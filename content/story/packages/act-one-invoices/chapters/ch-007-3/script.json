@@ -1,0 +1,196 @@
+{
+  "scenes": {
+    "ch-007-3.open": {
+      "backdrop": "permit-office-rooftop-garden",
+      "legacyIds": [
+        "007-chapter-3:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-007",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-036",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Three p. m. The Rebooter opens C-07's old diagnostics. A lab renewal program is running. The accept button is enormous.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "The decline button is hidden under a cartoon frown.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-007-3.mid": {
+      "backdrop": "permit-office-rooftop-garden",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-007",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-036",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "The lab's software starts a test automatically and won't let the subject cancel it. I've added a stop button. It is small.",
+          "speaker": "DDB-CHR-CORE-036"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "I am working on its confidence.",
+          "speaker": "DDB-CHR-CORE-036"
+        }
+      ]
+    },
+    "ch-007-3.pre-boss": {
+      "backdrop": "permit-office-rooftop-garden",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-007",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-036",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Let's test it with a voluntary bout. I'll tell you when to end the test; it must obey even if the score is unfinished.",
+          "speaker": "DDB-CHR-CORE-007"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Confirmed. The button ends the experiment, not you. I cannot believe that required clarification.",
+          "speaker": "DDB-CHR-CORE-036"
+        }
+      ]
+    },
+    "ch-007-3.vs": {
+      "backdrop": "permit-office-rooftop-garden",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-007",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-036",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entered: a demonstration in which the subject ends the test. The score is to be recorded as it stands when the subject says stop.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-007-3.won": {
+      "backdrop": "permit-office-rooftop-garden",
+      "legacyIds": [
+        "007-chapter-3:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-007",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-036",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Termination successful. Nobody gets to buckle me in again.",
+          "speaker": "DDB-CHR-CORE-007"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Test ended by subject. Data gap retained. Beautifully incomplete.",
+          "speaker": "DDB-CHR-CORE-036"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "One more thing. The lab's program isn't running inside you. It's running on the Dojo's registration terminal. My terminal.",
+          "speaker": "DDB-CHR-CORE-036"
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "The one the ledger lives on.",
+          "speaker": "DDB-CHR-CORE-036"
+        },
+        {
+          "id": "b5",
+          "kind": "caption",
+          "text": "Noted: the lab's software and the ledger that issues the Dojo's invoices run on one machine, the registration terminal at the front desk.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b6",
+          "kind": "line",
+          "text": "So the experiment and the bill come out of the same box. Fascinating. I hate that word. It's still the right one.",
+          "speaker": "DDB-CHR-CORE-007"
+        }
+      ]
+    },
+    "ch-007-3.lost": {
+      "backdrop": "permit-office-rooftop-garden",
+      "legacyIds": [
+        "007-chapter-3:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-007",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-036",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Stop. That's my decision, not a malfunction.",
+          "speaker": "DDB-CHR-CORE-007"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Trial halted. Subject remains authorized to refuse the next one.",
+          "speaker": "DDB-CHR-CORE-036"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,217 @@
+{
+  "scenes": {
+    "ch-024-2.open": {
+      "backdrop": "projection-training-suite",
+      "legacyIds": [
+        "024-chapter-2:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-024",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-025",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Five p. m. Backstage. Miss Direction opens the prop trunk from their old double act. She says she is looking for a rabbit.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "She is looking for a contract.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-024-2.mid": {
+      "backdrop": "projection-training-suite",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-024",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-025",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Found it. Our original contract, under the trick handcuffs. Want to rehearse the act exactly as written? No interview clause.",
+          "speaker": "DDB-CHR-CORE-025"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "I checked twice, which for me is practically a confession.",
+          "speaker": "DDB-CHR-CORE-025"
+        }
+      ]
+    },
+    "ch-024-2.pre-boss": {
+      "backdrop": "projection-training-suite",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-024",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-025",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "action",
+          "text": "Among the props is a large payment envelope, sealed."
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "Miss Direction moves it to the bottom of the trunk without opening it, and drapes a scarf over it."
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "(mimes lifting a curtain, offers a bow and gestures toward the practice mat)",
+          "speaker": "DDB-CHR-CORE-024"
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "Perfect. The rehearsal will show we can perform without surrendering our own voices. I'll wait for your cue.",
+          "speaker": "DDB-CHR-CORE-025"
+        }
+      ]
+    },
+    "ch-024-2.vs": {
+      "backdrop": "projection-training-suite",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-024",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-025",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entered as a demonstration rehearsal: the act, performed under its original terms.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-024-2.won": {
+      "backdrop": "projection-training-suite",
+      "legacyIds": [
+        "024-chapter-2:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-024",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-025",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "(holds up the original contract, taps the signature)",
+          "speaker": "DDB-CHR-CORE-024"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "The original is read into the Minutes: 'The performer appears voluntarily, in his own manner. No speech required. None requested.'",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b3",
+          "kind": "caption",
+          "text": "There is no Clause 4(b).",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "So. Are you all right? Not the bit. The answer.",
+          "speaker": "DDB-CHR-CORE-025"
+        },
+        {
+          "id": "b5",
+          "kind": "line",
+          "text": "(starts building a small invisible wall between them, stops halfway, takes it down one brick at a time, then points at the scarf in the",
+          "speaker": "DDB-CHR-CORE-024"
+        },
+        {
+          "id": "b6",
+          "kind": "line",
+          "text": "trunk)",
+          "speaker": "DDB-CHR-CORE-024"
+        },
+        {
+          "id": "b7",
+          "kind": "line",
+          "text": "That's for a different trick, darling. Unopened, and staying that way. Eyes on the contract.",
+          "speaker": "DDB-CHR-CORE-025"
+        },
+        {
+          "id": "b8",
+          "kind": "action",
+          "text": "When the rehearsal ends, Miss Direction lifts the scarf, envelope and all, and takes it with her."
+        }
+      ]
+    },
+    "ch-024-2.lost": {
+      "backdrop": "projection-training-suite",
+      "legacyIds": [
+        "024-chapter-2:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-024",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-025",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "(pantomimes agreeing to another rehearsal, then shakes her hand)",
+          "speaker": "DDB-CHR-CORE-024"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Reset the cue. I'll wait until you signal.",
+          "speaker": "DDB-CHR-CORE-025"
+        }
+      ]
+    }
+  }
+}

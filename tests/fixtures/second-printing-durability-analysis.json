@@ -1,0 +1,1648 @@
+{
+  "schemaVersion": 1,
+  "model": "Paper-Fu combat-v3 hidden per-instance condition",
+  "rules": {
+    "schemaVersion": 1,
+    "maxCondition": 100,
+    "initialCondition": 100,
+    "conditionVisibility": "hidden; host/debug/save data only",
+    "qualityWear": {
+      "Flimsy": 20,
+      "OfficeGrade": 10,
+      "Reinforced": 5,
+      "Industrial": 2
+    },
+    "scrapZone": "Scrap",
+    "equippedZone": "Equipped",
+    "timing": "Resolve the full qualifying action, subtract wear (floor 0), roll integer d100, then settle break.",
+    "breakRule": "roll > remaining condition; condition 0 always breaks; even forced breaks consume one roll"
+  },
+  "exportedApi": {
+    "version": 1,
+    "module": "engine/durability.mjs",
+    "exports": {
+      "DURABILITY_RULES": "Frozen initial condition, quality wear, zones and timing contract.",
+      "DURABILITY_API": "Export signatures and parent integration responsibilities.",
+      "createDurabilityState": "({ instanceId, quality, zone = 'Inventory' }) -> immutable per-instance state at 100.",
+      "getDurabilityReceipt": "(state, actionId) -> prior immutable transition or null.",
+      "hasDurabilityAction": "(state, actionId) -> boolean; deduplicates by instance + action ID, never catalog ID.",
+      "settleDurabilityUse": "(state, { actionId, qualifies, effectResolved }, rollD100) -> { state, applied, reason, transition }.",
+      "moveDurabilityItem": "(state, zone) -> state; preserves condition and receipts; Scrap is terminal and break-only.",
+      "equipDurabilityItem": "(state) -> state in Equipped; preserves condition, receipts and existing readiness.",
+      "setDurabilityReady": "(state, ready) -> state; requires unbroken Equipped item; never repairs or wears.",
+      "repairDurabilityItem": "(state, { amount, explicit }) -> state; explicit=true, unbroken only, cap 100.",
+      "serializeDurabilityState": "(state) -> JSON string including all action receipts.",
+      "restoreDurabilityState": "(JSON string or parsed state) -> validated immutable state, no reset.",
+      "createDurabilityRng": "(uint32 seed or snapshot) -> { rollD100(), snapshot() }; serializable mulberry32-v1 stream.",
+      "analyzeDurability": "(quality) -> exact un-repaired item lifetime probabilities, mean, variance and quantiles.",
+      "simulateDurability": "(quality, { trials = 100000, seed = 20261202 }) -> seeded isolated lifetimes via the actual transition API.",
+      "buildDurabilityAnalysis": "({ trials = 100000, seed = 20261202 } = {}) -> complete deterministic analysis artifact."
+    },
+    "integrationOrder": [
+      "Create once per physical instance using its stable instanceId; never reinitialize on equip, ready or zone moves.",
+      "Host decides qualifying use: participating weapon (Hit/Block/miss), positive applicable defense, or resolved printed activation. No wear for idle gear, fully bypassed defense, status DOT, or external exhaustion alone.",
+      "Use one stable actionId for all strikes/hooks of an action; distinct activations/actions use distinct IDs. IDs must remain unique for the instance lifetime, including after load.",
+      "Check hasDurabilityAction if a host callback can repeat the effect itself; settlement deduplicates wear and rolls, not host effects.",
+      "Resolve every strike, rider and final-use effect before settlement; keep full item efficacy throughout that action. Host controls nested-action eligibility.",
+      "Pass qualifies=true and effectResolved=true, with an injected function returning an integer 1..100. A no-qualification event records nothing and consumes no roll.",
+      "Persist the returned state in authoritative instance storage immediately. Serialize all receipts and the host RNG state together; never retry against a stale pre-settlement snapshot.",
+      "Only applied=true with transition.broke=true emits a break. Move the physical instance to its owner's separate Scrap zone, remove ongoing item passives and release attachments. Already resolved finite effects retain their duration.",
+      "Keep condition off ordinary card/UI presentation. Ready/zone/equip operations do not repair. Repair requires a separate explicit effect; broken Scrap is never repairable, retrievable as discard, or equippable."
+    ],
+    "scope": "Pure synchronous per-instance transitions; no app integration, card classification, UI RNG, match simulation or balance approval."
+  },
+  "scope": {
+    "experiment": "Independent item lifetimes with repeated qualifying uses, starting at 100; no repairs or other condition modifiers.",
+    "finalUseIncluded": true,
+    "fullMatchSimulation": false,
+    "balanceClaim": false,
+    "limitations": [
+      "Qualifying-use cadence, card value/cost, match length, statuses, fighter abilities, replacement availability and repair access are not modeled.",
+      "These lifetime estimates do not establish full-match balance, deck strength, quality assignments, or integration readiness.",
+      "Hidden condition preserves full effect until break. Quantiles count the final resolved use, not rounds or turns.",
+      "Each quality uses a separate RNG initialized to the same recorded seed; samples across qualities are not asserted independent.",
+      "Monte Carlo is a deterministic seeded diagnostic; approximate confidence intervals do not constitute balance approval."
+    ]
+  },
+  "methodology": {
+    "survival": "S(0)=1; c(k)=max(0,100-k*wear); S(k)=product(j=1..k,c(j)/100)=P(T>k).",
+    "lifetime": "P(T=k)=S(k-1)-S(k); every reaching action resolves, including the break action.",
+    "mean": "E[T]=sum(k=0..ceil(100/wear)-1,S(k)).",
+    "variance": "E[T^2]=sum(k=1..ceil(100/wear),(2*k-1)*S(k-1)); Var[T]=E[T^2]-E[T]^2.",
+    "quantiles": "Smallest integer k with P(T<=k)>=p; p10/p25/p50/p75/p90/p95/p99.",
+    "monteCarlo": "100000 item lifetimes per quality by default, using createDurabilityState and settleDurabilityUse. One d100 draw per resolved use, including forced zero-condition breaks.",
+    "reproduction": "Import buildDurabilityAnalysis from engine/durability.mjs; JSON.stringify(buildDurabilityAnalysis({trials:100000,seed:20261202}),null,2) + '\\n'. No timestamp or ambient randomness.",
+    "trialsPerQuality": 100000,
+    "seedPerQuality": 20261202
+  },
+  "qualities": {
+    "Flimsy": {
+      "analytic": {
+        "quality": "Flimsy",
+        "wear": 20,
+        "maxUses": 5,
+        "meanUses": 2.5104000000000006,
+        "variance": 1.187491839999998,
+        "quantiles": {
+          "p10": 1,
+          "p25": 2,
+          "p50": 2,
+          "p75": 3,
+          "p90": 4,
+          "p95": 4,
+          "p99": 5
+        },
+        "distribution": [
+          {
+            "use": 1,
+            "conditionAfterWear": 80,
+            "conditionalBreakProbability": 0.19999999999999996,
+            "reachesUseProbability": 1,
+            "survivesUseProbability": 0.8,
+            "breaksOnUseProbability": 0.19999999999999996,
+            "cumulativeBreakProbability": 0.19999999999999996
+          },
+          {
+            "use": 2,
+            "conditionAfterWear": 60,
+            "conditionalBreakProbability": 0.4,
+            "reachesUseProbability": 0.8,
+            "survivesUseProbability": 0.48,
+            "breaksOnUseProbability": 0.32000000000000006,
+            "cumulativeBreakProbability": 0.52
+          },
+          {
+            "use": 3,
+            "conditionAfterWear": 40,
+            "conditionalBreakProbability": 0.6,
+            "reachesUseProbability": 0.48,
+            "survivesUseProbability": 0.192,
+            "breaksOnUseProbability": 0.288,
+            "cumulativeBreakProbability": 0.808
+          },
+          {
+            "use": 4,
+            "conditionAfterWear": 20,
+            "conditionalBreakProbability": 0.8,
+            "reachesUseProbability": 0.192,
+            "survivesUseProbability": 0.038400000000000004,
+            "breaksOnUseProbability": 0.15360000000000001,
+            "cumulativeBreakProbability": 0.9616
+          },
+          {
+            "use": 5,
+            "conditionAfterWear": 0,
+            "conditionalBreakProbability": 1,
+            "reachesUseProbability": 0.038400000000000004,
+            "survivesUseProbability": 0,
+            "breaksOnUseProbability": 0.038400000000000004,
+            "cumulativeBreakProbability": 1
+          }
+        ]
+      },
+      "monteCarlo": {
+        "trials": 100000,
+        "seed": 20261202,
+        "algorithm": "mulberry32-v1; uint32 rejection sampling then modulo 100 + 1",
+        "totalUses": 251317,
+        "rngFinalSnapshot": {
+          "algorithm": "mulberry32-v1",
+          "state": 3410640011,
+          "draws": 251317,
+          "uint32Draws": 251317
+        },
+        "meanUses": 2.51317,
+        "sampleVariance": 1.1848984000840008,
+        "standardError": 0.003442235320375411,
+        "approximate95PercentMeanInterval": [
+          2.5064232187720643,
+          2.519916781227936
+        ],
+        "meanErrorVsExact": 0.002769999999999495,
+        "maxAbsoluteSurvivalError": 0.0015099999999999003,
+        "quantiles": {
+          "p10": 1,
+          "p25": 2,
+          "p50": 2,
+          "p75": 3,
+          "p90": 4,
+          "p95": 4,
+          "p99": 5
+        },
+        "distribution": [
+          {
+            "use": 1,
+            "breakCount": 19849,
+            "breaksOnUseProbability": 0.19849,
+            "cumulativeBreakProbability": 0.19849,
+            "survivesUseProbability": 0.80151
+          },
+          {
+            "use": 2,
+            "breakCount": 32069,
+            "breaksOnUseProbability": 0.32069,
+            "cumulativeBreakProbability": 0.51918,
+            "survivesUseProbability": 0.48082
+          },
+          {
+            "use": 3,
+            "breakCount": 28818,
+            "breaksOnUseProbability": 0.28818,
+            "cumulativeBreakProbability": 0.80736,
+            "survivesUseProbability": 0.19264
+          },
+          {
+            "use": 4,
+            "breakCount": 15444,
+            "breaksOnUseProbability": 0.15444,
+            "cumulativeBreakProbability": 0.9618,
+            "survivesUseProbability": 0.0382
+          },
+          {
+            "use": 5,
+            "breakCount": 3820,
+            "breaksOnUseProbability": 0.0382,
+            "cumulativeBreakProbability": 1,
+            "survivesUseProbability": 0
+          }
+        ]
+      }
+    },
+    "OfficeGrade": {
+      "analytic": {
+        "quality": "OfficeGrade",
+        "wear": 10,
+        "maxUses": 10,
+        "meanUses": 3.6602156800000003,
+        "variance": 2.9426054958821357,
+        "quantiles": {
+          "p10": 1,
+          "p25": 2,
+          "p50": 4,
+          "p75": 5,
+          "p90": 6,
+          "p95": 7,
+          "p99": 8
+        },
+        "distribution": [
+          {
+            "use": 1,
+            "conditionAfterWear": 90,
+            "conditionalBreakProbability": 0.09999999999999998,
+            "reachesUseProbability": 1,
+            "survivesUseProbability": 0.9,
+            "breaksOnUseProbability": 0.09999999999999998,
+            "cumulativeBreakProbability": 0.09999999999999998
+          },
+          {
+            "use": 2,
+            "conditionAfterWear": 80,
+            "conditionalBreakProbability": 0.19999999999999996,
+            "reachesUseProbability": 0.9,
+            "survivesUseProbability": 0.7200000000000001,
+            "breaksOnUseProbability": 0.17999999999999994,
+            "cumulativeBreakProbability": 0.2799999999999999
+          },
+          {
+            "use": 3,
+            "conditionAfterWear": 70,
+            "conditionalBreakProbability": 0.30000000000000004,
+            "reachesUseProbability": 0.7200000000000001,
+            "survivesUseProbability": 0.504,
+            "breaksOnUseProbability": 0.21600000000000008,
+            "cumulativeBreakProbability": 0.496
+          },
+          {
+            "use": 4,
+            "conditionAfterWear": 60,
+            "conditionalBreakProbability": 0.4,
+            "reachesUseProbability": 0.504,
+            "survivesUseProbability": 0.3024,
+            "breaksOnUseProbability": 0.2016,
+            "cumulativeBreakProbability": 0.6976
+          },
+          {
+            "use": 5,
+            "conditionAfterWear": 50,
+            "conditionalBreakProbability": 0.5,
+            "reachesUseProbability": 0.3024,
+            "survivesUseProbability": 0.1512,
+            "breaksOnUseProbability": 0.1512,
+            "cumulativeBreakProbability": 0.8488
+          },
+          {
+            "use": 6,
+            "conditionAfterWear": 40,
+            "conditionalBreakProbability": 0.6,
+            "reachesUseProbability": 0.1512,
+            "survivesUseProbability": 0.060480000000000006,
+            "breaksOnUseProbability": 0.09072,
+            "cumulativeBreakProbability": 0.93952
+          },
+          {
+            "use": 7,
+            "conditionAfterWear": 30,
+            "conditionalBreakProbability": 0.7,
+            "reachesUseProbability": 0.060480000000000006,
+            "survivesUseProbability": 0.018144,
+            "breaksOnUseProbability": 0.042336000000000006,
+            "cumulativeBreakProbability": 0.981856
+          },
+          {
+            "use": 8,
+            "conditionAfterWear": 20,
+            "conditionalBreakProbability": 0.8,
+            "reachesUseProbability": 0.018144,
+            "survivesUseProbability": 0.0036288,
+            "breaksOnUseProbability": 0.0145152,
+            "cumulativeBreakProbability": 0.9963712
+          },
+          {
+            "use": 9,
+            "conditionAfterWear": 10,
+            "conditionalBreakProbability": 0.9,
+            "reachesUseProbability": 0.0036288,
+            "survivesUseProbability": 0.00036288000000000005,
+            "breaksOnUseProbability": 0.0032659200000000003,
+            "cumulativeBreakProbability": 0.99963712
+          },
+          {
+            "use": 10,
+            "conditionAfterWear": 0,
+            "conditionalBreakProbability": 1,
+            "reachesUseProbability": 0.00036288000000000005,
+            "survivesUseProbability": 0,
+            "breaksOnUseProbability": 0.00036288000000000005,
+            "cumulativeBreakProbability": 1
+          }
+        ]
+      },
+      "monteCarlo": {
+        "trials": 100000,
+        "seed": 20261202,
+        "algorithm": "mulberry32-v1; uint32 rejection sampling then modulo 100 + 1",
+        "totalUses": 366469,
+        "rngFinalSnapshot": {
+          "algorithm": "mulberry32-v1",
+          "state": 3213101211,
+          "draws": 366469,
+          "uint32Draws": 366469
+        },
+        "meanUses": 3.66469,
+        "sampleVariance": 2.928826492164921,
+        "standardError": 0.005411863350237994,
+        "approximate95PercentMeanInterval": [
+          3.654082747833533,
+          3.6752972521664664
+        ],
+        "meanErrorVsExact": 0.0044743199999994765,
+        "maxAbsoluteSurvivalError": 0.0016100000000000003,
+        "quantiles": {
+          "p10": 2,
+          "p25": 2,
+          "p50": 4,
+          "p75": 5,
+          "p90": 6,
+          "p95": 7,
+          "p99": 8
+        },
+        "distribution": [
+          {
+            "use": 1,
+            "breakCount": 9839,
+            "breaksOnUseProbability": 0.09839,
+            "cumulativeBreakProbability": 0.09839,
+            "survivesUseProbability": 0.90161
+          },
+          {
+            "use": 2,
+            "breakCount": 18002,
+            "breaksOnUseProbability": 0.18002,
+            "cumulativeBreakProbability": 0.27841,
+            "survivesUseProbability": 0.72159
+          },
+          {
+            "use": 3,
+            "breakCount": 21737,
+            "breaksOnUseProbability": 0.21737,
+            "cumulativeBreakProbability": 0.49578,
+            "survivesUseProbability": 0.50422
+          },
+          {
+            "use": 4,
+            "breakCount": 20085,
+            "breaksOnUseProbability": 0.20085,
+            "cumulativeBreakProbability": 0.69663,
+            "survivesUseProbability": 0.30337
+          },
+          {
+            "use": 5,
+            "breakCount": 15122,
+            "breaksOnUseProbability": 0.15122,
+            "cumulativeBreakProbability": 0.84785,
+            "survivesUseProbability": 0.15215
+          },
+          {
+            "use": 6,
+            "breakCount": 9148,
+            "breaksOnUseProbability": 0.09148,
+            "cumulativeBreakProbability": 0.93933,
+            "survivesUseProbability": 0.06067
+          },
+          {
+            "use": 7,
+            "breakCount": 4310,
+            "breaksOnUseProbability": 0.0431,
+            "cumulativeBreakProbability": 0.98243,
+            "survivesUseProbability": 0.01757
+          },
+          {
+            "use": 8,
+            "breakCount": 1432,
+            "breaksOnUseProbability": 0.01432,
+            "cumulativeBreakProbability": 0.99675,
+            "survivesUseProbability": 0.00325
+          },
+          {
+            "use": 9,
+            "breakCount": 299,
+            "breaksOnUseProbability": 0.00299,
+            "cumulativeBreakProbability": 0.99974,
+            "survivesUseProbability": 0.00026
+          },
+          {
+            "use": 10,
+            "breakCount": 26,
+            "breaksOnUseProbability": 0.00026,
+            "cumulativeBreakProbability": 1,
+            "survivesUseProbability": 0
+          }
+        ]
+      }
+    },
+    "Reinforced": {
+      "analytic": {
+        "quality": "Reinforced",
+        "wear": 5,
+        "maxUses": 20,
+        "meanUses": 5.2935845860008985,
+        "variance": 6.684377644852805,
+        "quantiles": {
+          "p10": 2,
+          "p25": 3,
+          "p50": 5,
+          "p75": 7,
+          "p90": 9,
+          "p95": 10,
+          "p99": 12
+        },
+        "distribution": [
+          {
+            "use": 1,
+            "conditionAfterWear": 95,
+            "conditionalBreakProbability": 0.050000000000000044,
+            "reachesUseProbability": 1,
+            "survivesUseProbability": 0.95,
+            "breaksOnUseProbability": 0.050000000000000044,
+            "cumulativeBreakProbability": 0.050000000000000044
+          },
+          {
+            "use": 2,
+            "conditionAfterWear": 90,
+            "conditionalBreakProbability": 0.09999999999999998,
+            "reachesUseProbability": 0.95,
+            "survivesUseProbability": 0.855,
+            "breaksOnUseProbability": 0.09499999999999997,
+            "cumulativeBreakProbability": 0.14500000000000002
+          },
+          {
+            "use": 3,
+            "conditionAfterWear": 85,
+            "conditionalBreakProbability": 0.15000000000000002,
+            "reachesUseProbability": 0.855,
+            "survivesUseProbability": 0.72675,
+            "breaksOnUseProbability": 0.12824999999999998,
+            "cumulativeBreakProbability": 0.27325
+          },
+          {
+            "use": 4,
+            "conditionAfterWear": 80,
+            "conditionalBreakProbability": 0.19999999999999996,
+            "reachesUseProbability": 0.72675,
+            "survivesUseProbability": 0.5814,
+            "breaksOnUseProbability": 0.14534999999999998,
+            "cumulativeBreakProbability": 0.41859999999999997
+          },
+          {
+            "use": 5,
+            "conditionAfterWear": 75,
+            "conditionalBreakProbability": 0.25,
+            "reachesUseProbability": 0.5814,
+            "survivesUseProbability": 0.43605000000000005,
+            "breaksOnUseProbability": 0.14534999999999998,
+            "cumulativeBreakProbability": 0.56395
+          },
+          {
+            "use": 6,
+            "conditionAfterWear": 70,
+            "conditionalBreakProbability": 0.30000000000000004,
+            "reachesUseProbability": 0.43605000000000005,
+            "survivesUseProbability": 0.30523500000000003,
+            "breaksOnUseProbability": 0.13081500000000001,
+            "cumulativeBreakProbability": 0.694765
+          },
+          {
+            "use": 7,
+            "conditionAfterWear": 65,
+            "conditionalBreakProbability": 0.35,
+            "reachesUseProbability": 0.30523500000000003,
+            "survivesUseProbability": 0.19840275000000002,
+            "breaksOnUseProbability": 0.10683225000000002,
+            "cumulativeBreakProbability": 0.8015972499999999
+          },
+          {
+            "use": 8,
+            "conditionAfterWear": 60,
+            "conditionalBreakProbability": 0.4,
+            "reachesUseProbability": 0.19840275000000002,
+            "survivesUseProbability": 0.11904165,
+            "breaksOnUseProbability": 0.07936110000000002,
+            "cumulativeBreakProbability": 0.88095835
+          },
+          {
+            "use": 9,
+            "conditionAfterWear": 55,
+            "conditionalBreakProbability": 0.44999999999999996,
+            "reachesUseProbability": 0.11904165,
+            "survivesUseProbability": 0.06547290750000001,
+            "breaksOnUseProbability": 0.05356874249999999,
+            "cumulativeBreakProbability": 0.9345270925
+          },
+          {
+            "use": 10,
+            "conditionAfterWear": 50,
+            "conditionalBreakProbability": 0.5,
+            "reachesUseProbability": 0.06547290750000001,
+            "survivesUseProbability": 0.032736453750000005,
+            "breaksOnUseProbability": 0.032736453750000005,
+            "cumulativeBreakProbability": 0.96726354625
+          },
+          {
+            "use": 11,
+            "conditionAfterWear": 45,
+            "conditionalBreakProbability": 0.55,
+            "reachesUseProbability": 0.032736453750000005,
+            "survivesUseProbability": 0.014731404187500003,
+            "breaksOnUseProbability": 0.0180050495625,
+            "cumulativeBreakProbability": 0.9852685958125
+          },
+          {
+            "use": 12,
+            "conditionAfterWear": 40,
+            "conditionalBreakProbability": 0.6,
+            "reachesUseProbability": 0.014731404187500003,
+            "survivesUseProbability": 0.005892561675000001,
+            "breaksOnUseProbability": 0.008838842512500002,
+            "cumulativeBreakProbability": 0.994107438325
+          },
+          {
+            "use": 13,
+            "conditionAfterWear": 35,
+            "conditionalBreakProbability": 0.65,
+            "reachesUseProbability": 0.005892561675000001,
+            "survivesUseProbability": 0.00206239658625,
+            "breaksOnUseProbability": 0.0038301650887500012,
+            "cumulativeBreakProbability": 0.99793760341375
+          },
+          {
+            "use": 14,
+            "conditionAfterWear": 30,
+            "conditionalBreakProbability": 0.7,
+            "reachesUseProbability": 0.00206239658625,
+            "survivesUseProbability": 0.000618718975875,
+            "breaksOnUseProbability": 0.001443677610375,
+            "cumulativeBreakProbability": 0.999381281024125
+          },
+          {
+            "use": 15,
+            "conditionAfterWear": 25,
+            "conditionalBreakProbability": 0.75,
+            "reachesUseProbability": 0.000618718975875,
+            "survivesUseProbability": 0.00015467974396875,
+            "breaksOnUseProbability": 0.00046403923190625003,
+            "cumulativeBreakProbability": 0.9998453202560312
+          },
+          {
+            "use": 16,
+            "conditionAfterWear": 20,
+            "conditionalBreakProbability": 0.8,
+            "reachesUseProbability": 0.00015467974396875,
+            "survivesUseProbability": 0.00003093594879375,
+            "breaksOnUseProbability": 0.000123743795175,
+            "cumulativeBreakProbability": 0.9999690640512062
+          },
+          {
+            "use": 17,
+            "conditionAfterWear": 15,
+            "conditionalBreakProbability": 0.85,
+            "reachesUseProbability": 0.00003093594879375,
+            "survivesUseProbability": 0.0000046403923190625,
+            "breaksOnUseProbability": 0.0000262955564746875,
+            "cumulativeBreakProbability": 0.9999953596076809
+          },
+          {
+            "use": 18,
+            "conditionAfterWear": 10,
+            "conditionalBreakProbability": 0.9,
+            "reachesUseProbability": 0.0000046403923190625,
+            "survivesUseProbability": 4.6403923190625006e-7,
+            "breaksOnUseProbability": 0.000004176353087156251,
+            "cumulativeBreakProbability": 0.9999995359607681
+          },
+          {
+            "use": 19,
+            "conditionAfterWear": 5,
+            "conditionalBreakProbability": 0.95,
+            "reachesUseProbability": 4.6403923190625006e-7,
+            "survivesUseProbability": 2.3201961595312506e-8,
+            "breaksOnUseProbability": 4.4083727031093756e-7,
+            "cumulativeBreakProbability": 0.9999999767980384
+          },
+          {
+            "use": 20,
+            "conditionAfterWear": 0,
+            "conditionalBreakProbability": 1,
+            "reachesUseProbability": 2.3201961595312506e-8,
+            "survivesUseProbability": 0,
+            "breaksOnUseProbability": 2.3201961595312506e-8,
+            "cumulativeBreakProbability": 1
+          }
+        ]
+      },
+      "monteCarlo": {
+        "trials": 100000,
+        "seed": 20261202,
+        "algorithm": "mulberry32-v1; uint32 rejection sampling then modulo 100 + 1",
+        "totalUses": 528607,
+        "rngFinalSnapshot": {
+          "algorithm": "mulberry32-v1",
+          "state": 2707142077,
+          "draws": 528607,
+          "uint32Draws": 528607
+        },
+        "meanUses": 5.28607,
+        "sampleVariance": 6.622220177301771,
+        "standardError": 0.00813770248737429,
+        "approximate95PercentMeanInterval": [
+          5.270120103124746,
+          5.302019896875253
+        ],
+        "meanErrorVsExact": -0.007514586000898937,
+        "maxAbsoluteSurvivalError": 0.003210000000000046,
+        "quantiles": {
+          "p10": 2,
+          "p25": 3,
+          "p50": 5,
+          "p75": 7,
+          "p90": 9,
+          "p95": 10,
+          "p99": 12
+        },
+        "distribution": [
+          {
+            "use": 1,
+            "breakCount": 4894,
+            "breaksOnUseProbability": 0.04894,
+            "cumulativeBreakProbability": 0.04894,
+            "survivesUseProbability": 0.95106
+          },
+          {
+            "use": 2,
+            "breakCount": 9448,
+            "breaksOnUseProbability": 0.09448,
+            "cumulativeBreakProbability": 0.14342,
+            "survivesUseProbability": 0.85658
+          },
+          {
+            "use": 3,
+            "breakCount": 12986,
+            "breaksOnUseProbability": 0.12986,
+            "cumulativeBreakProbability": 0.27328,
+            "survivesUseProbability": 0.72672
+          },
+          {
+            "use": 4,
+            "breakCount": 14669,
+            "breaksOnUseProbability": 0.14669,
+            "cumulativeBreakProbability": 0.41997,
+            "survivesUseProbability": 0.58003
+          },
+          {
+            "use": 5,
+            "breakCount": 14719,
+            "breaksOnUseProbability": 0.14719,
+            "cumulativeBreakProbability": 0.56716,
+            "survivesUseProbability": 0.43284
+          },
+          {
+            "use": 6,
+            "breakCount": 12902,
+            "breaksOnUseProbability": 0.12902,
+            "cumulativeBreakProbability": 0.69618,
+            "survivesUseProbability": 0.30382
+          },
+          {
+            "use": 7,
+            "breakCount": 10528,
+            "breaksOnUseProbability": 0.10528,
+            "cumulativeBreakProbability": 0.80146,
+            "survivesUseProbability": 0.19854
+          },
+          {
+            "use": 8,
+            "breakCount": 8036,
+            "breaksOnUseProbability": 0.08036,
+            "cumulativeBreakProbability": 0.88182,
+            "survivesUseProbability": 0.11818
+          },
+          {
+            "use": 9,
+            "breakCount": 5399,
+            "breaksOnUseProbability": 0.05399,
+            "cumulativeBreakProbability": 0.93581,
+            "survivesUseProbability": 0.06419
+          },
+          {
+            "use": 10,
+            "breakCount": 3267,
+            "breaksOnUseProbability": 0.03267,
+            "cumulativeBreakProbability": 0.96848,
+            "survivesUseProbability": 0.03152
+          },
+          {
+            "use": 11,
+            "breakCount": 1701,
+            "breaksOnUseProbability": 0.01701,
+            "cumulativeBreakProbability": 0.98549,
+            "survivesUseProbability": 0.01451
+          },
+          {
+            "use": 12,
+            "breakCount": 877,
+            "breaksOnUseProbability": 0.00877,
+            "cumulativeBreakProbability": 0.99426,
+            "survivesUseProbability": 0.00574
+          },
+          {
+            "use": 13,
+            "breakCount": 395,
+            "breaksOnUseProbability": 0.00395,
+            "cumulativeBreakProbability": 0.99821,
+            "survivesUseProbability": 0.00179
+          },
+          {
+            "use": 14,
+            "breakCount": 134,
+            "breaksOnUseProbability": 0.00134,
+            "cumulativeBreakProbability": 0.99955,
+            "survivesUseProbability": 0.00045
+          },
+          {
+            "use": 15,
+            "breakCount": 35,
+            "breaksOnUseProbability": 0.00035,
+            "cumulativeBreakProbability": 0.9999,
+            "survivesUseProbability": 0.0001
+          },
+          {
+            "use": 16,
+            "breakCount": 10,
+            "breaksOnUseProbability": 0.0001,
+            "cumulativeBreakProbability": 1,
+            "survivesUseProbability": 0
+          },
+          {
+            "use": 17,
+            "breakCount": 0,
+            "breaksOnUseProbability": 0,
+            "cumulativeBreakProbability": 1,
+            "survivesUseProbability": 0
+          },
+          {
+            "use": 18,
+            "breakCount": 0,
+            "breaksOnUseProbability": 0,
+            "cumulativeBreakProbability": 1,
+            "survivesUseProbability": 0
+          },
+          {
+            "use": 19,
+            "breakCount": 0,
+            "breaksOnUseProbability": 0,
+            "cumulativeBreakProbability": 1,
+            "survivesUseProbability": 0
+          },
+          {
+            "use": 20,
+            "breakCount": 0,
+            "breaksOnUseProbability": 0,
+            "cumulativeBreakProbability": 1,
+            "survivesUseProbability": 0
+          }
+        ]
+      }
+    },
+    "Industrial": {
+      "analytic": {
+        "quality": "Industrial",
+        "wear": 2,
+        "maxUses": 50,
+        "meanUses": 8.543127039343952,
+        "variance": 18.471853350286224,
+        "quantiles": {
+          "p10": 3,
+          "p25": 5,
+          "p50": 8,
+          "p75": 11,
+          "p90": 14,
+          "p95": 16,
+          "p99": 20
+        },
+        "distribution": [
+          {
+            "use": 1,
+            "conditionAfterWear": 98,
+            "conditionalBreakProbability": 0.020000000000000018,
+            "reachesUseProbability": 1,
+            "survivesUseProbability": 0.98,
+            "breaksOnUseProbability": 0.020000000000000018,
+            "cumulativeBreakProbability": 0.020000000000000018
+          },
+          {
+            "use": 2,
+            "conditionAfterWear": 96,
+            "conditionalBreakProbability": 0.040000000000000036,
+            "reachesUseProbability": 0.98,
+            "survivesUseProbability": 0.9408,
+            "breaksOnUseProbability": 0.03920000000000001,
+            "cumulativeBreakProbability": 0.05920000000000003
+          },
+          {
+            "use": 3,
+            "conditionAfterWear": 94,
+            "conditionalBreakProbability": 0.06000000000000005,
+            "reachesUseProbability": 0.9408,
+            "survivesUseProbability": 0.8843519999999999,
+            "breaksOnUseProbability": 0.056448000000000054,
+            "cumulativeBreakProbability": 0.11564800000000008
+          },
+          {
+            "use": 4,
+            "conditionAfterWear": 92,
+            "conditionalBreakProbability": 0.07999999999999996,
+            "reachesUseProbability": 0.8843519999999999,
+            "survivesUseProbability": 0.81360384,
+            "breaksOnUseProbability": 0.07074815999999995,
+            "cumulativeBreakProbability": 0.18639616000000003
+          },
+          {
+            "use": 5,
+            "conditionAfterWear": 90,
+            "conditionalBreakProbability": 0.09999999999999998,
+            "reachesUseProbability": 0.81360384,
+            "survivesUseProbability": 0.732243456,
+            "breaksOnUseProbability": 0.08136038400000001,
+            "cumulativeBreakProbability": 0.26775654400000004
+          },
+          {
+            "use": 6,
+            "conditionAfterWear": 88,
+            "conditionalBreakProbability": 0.12,
+            "reachesUseProbability": 0.732243456,
+            "survivesUseProbability": 0.64437424128,
+            "breaksOnUseProbability": 0.08786921471999998,
+            "cumulativeBreakProbability": 0.35562575872
+          },
+          {
+            "use": 7,
+            "conditionAfterWear": 86,
+            "conditionalBreakProbability": 0.14,
+            "reachesUseProbability": 0.64437424128,
+            "survivesUseProbability": 0.5541618475008,
+            "breaksOnUseProbability": 0.09021239377919998,
+            "cumulativeBreakProbability": 0.4458381524992
+          },
+          {
+            "use": 8,
+            "conditionAfterWear": 84,
+            "conditionalBreakProbability": 0.16000000000000003,
+            "reachesUseProbability": 0.5541618475008,
+            "survivesUseProbability": 0.465495951900672,
+            "breaksOnUseProbability": 0.088665895600128,
+            "cumulativeBreakProbability": 0.5345040480993279
+          },
+          {
+            "use": 9,
+            "conditionAfterWear": 82,
+            "conditionalBreakProbability": 0.18000000000000005,
+            "reachesUseProbability": 0.465495951900672,
+            "survivesUseProbability": 0.381706680558551,
+            "breaksOnUseProbability": 0.083789271342121,
+            "cumulativeBreakProbability": 0.618293319441449
+          },
+          {
+            "use": 10,
+            "conditionAfterWear": 80,
+            "conditionalBreakProbability": 0.19999999999999996,
+            "reachesUseProbability": 0.381706680558551,
+            "survivesUseProbability": 0.3053653444468408,
+            "breaksOnUseProbability": 0.07634133611171018,
+            "cumulativeBreakProbability": 0.6946346555531592
+          },
+          {
+            "use": 11,
+            "conditionAfterWear": 78,
+            "conditionalBreakProbability": 0.21999999999999997,
+            "reachesUseProbability": 0.3053653444468408,
+            "survivesUseProbability": 0.23818496866853586,
+            "breaksOnUseProbability": 0.06718037577830496,
+            "cumulativeBreakProbability": 0.7618150313314641
+          },
+          {
+            "use": 12,
+            "conditionAfterWear": 76,
+            "conditionalBreakProbability": 0.24,
+            "reachesUseProbability": 0.23818496866853586,
+            "survivesUseProbability": 0.18102057618808726,
+            "breaksOnUseProbability": 0.057164392480448606,
+            "cumulativeBreakProbability": 0.8189794238119128
+          },
+          {
+            "use": 13,
+            "conditionAfterWear": 74,
+            "conditionalBreakProbability": 0.26,
+            "reachesUseProbability": 0.18102057618808726,
+            "survivesUseProbability": 0.13395522637918456,
+            "breaksOnUseProbability": 0.0470653498089027,
+            "cumulativeBreakProbability": 0.8660447736208154
+          },
+          {
+            "use": 14,
+            "conditionAfterWear": 72,
+            "conditionalBreakProbability": 0.28,
+            "reachesUseProbability": 0.13395522637918456,
+            "survivesUseProbability": 0.09644776299301287,
+            "breaksOnUseProbability": 0.03750746338617168,
+            "cumulativeBreakProbability": 0.9035522370069872
+          },
+          {
+            "use": 15,
+            "conditionAfterWear": 70,
+            "conditionalBreakProbability": 0.30000000000000004,
+            "reachesUseProbability": 0.09644776299301287,
+            "survivesUseProbability": 0.067513434095109,
+            "breaksOnUseProbability": 0.02893432889790387,
+            "cumulativeBreakProbability": 0.932486565904891
+          },
+          {
+            "use": 16,
+            "conditionAfterWear": 68,
+            "conditionalBreakProbability": 0.31999999999999995,
+            "reachesUseProbability": 0.067513434095109,
+            "survivesUseProbability": 0.04590913518467413,
+            "breaksOnUseProbability": 0.021604298910434874,
+            "cumulativeBreakProbability": 0.9540908648153259
+          },
+          {
+            "use": 17,
+            "conditionAfterWear": 66,
+            "conditionalBreakProbability": 0.33999999999999997,
+            "reachesUseProbability": 0.04590913518467413,
+            "survivesUseProbability": 0.030300029221884926,
+            "breaksOnUseProbability": 0.0156091059627892,
+            "cumulativeBreakProbability": 0.9696999707781151
+          },
+          {
+            "use": 18,
+            "conditionAfterWear": 64,
+            "conditionalBreakProbability": 0.36,
+            "reachesUseProbability": 0.030300029221884926,
+            "survivesUseProbability": 0.019392018702006353,
+            "breaksOnUseProbability": 0.010908010519878573,
+            "cumulativeBreakProbability": 0.9806079812979936
+          },
+          {
+            "use": 19,
+            "conditionAfterWear": 62,
+            "conditionalBreakProbability": 0.38,
+            "reachesUseProbability": 0.019392018702006353,
+            "survivesUseProbability": 0.012023051595243939,
+            "breaksOnUseProbability": 0.007368967106762414,
+            "cumulativeBreakProbability": 0.987976948404756
+          },
+          {
+            "use": 20,
+            "conditionAfterWear": 60,
+            "conditionalBreakProbability": 0.4,
+            "reachesUseProbability": 0.012023051595243939,
+            "survivesUseProbability": 0.007213830957146363,
+            "breaksOnUseProbability": 0.004809220638097576,
+            "cumulativeBreakProbability": 0.9927861690428537
+          },
+          {
+            "use": 21,
+            "conditionAfterWear": 58,
+            "conditionalBreakProbability": 0.42000000000000004,
+            "reachesUseProbability": 0.007213830957146363,
+            "survivesUseProbability": 0.004184021955144891,
+            "breaksOnUseProbability": 0.0030298090020014724,
+            "cumulativeBreakProbability": 0.9958159780448551
+          },
+          {
+            "use": 22,
+            "conditionAfterWear": 56,
+            "conditionalBreakProbability": 0.43999999999999995,
+            "reachesUseProbability": 0.004184021955144891,
+            "survivesUseProbability": 0.002343052294881139,
+            "breaksOnUseProbability": 0.0018409696602637517,
+            "cumulativeBreakProbability": 0.9976569477051188
+          },
+          {
+            "use": 23,
+            "conditionAfterWear": 54,
+            "conditionalBreakProbability": 0.45999999999999996,
+            "reachesUseProbability": 0.002343052294881139,
+            "survivesUseProbability": 0.0012652482392358153,
+            "breaksOnUseProbability": 0.0010778040556453238,
+            "cumulativeBreakProbability": 0.9987347517607642
+          },
+          {
+            "use": 24,
+            "conditionAfterWear": 52,
+            "conditionalBreakProbability": 0.48,
+            "reachesUseProbability": 0.0012652482392358153,
+            "survivesUseProbability": 0.0006579290844026239,
+            "breaksOnUseProbability": 0.0006073191548331913,
+            "cumulativeBreakProbability": 0.9993420709155973
+          },
+          {
+            "use": 25,
+            "conditionAfterWear": 50,
+            "conditionalBreakProbability": 0.5,
+            "reachesUseProbability": 0.0006579290844026239,
+            "survivesUseProbability": 0.00032896454220131195,
+            "breaksOnUseProbability": 0.00032896454220131195,
+            "cumulativeBreakProbability": 0.9996710354577987
+          },
+          {
+            "use": 26,
+            "conditionAfterWear": 48,
+            "conditionalBreakProbability": 0.52,
+            "reachesUseProbability": 0.00032896454220131195,
+            "survivesUseProbability": 0.00015790298025662974,
+            "breaksOnUseProbability": 0.00017106156194468221,
+            "cumulativeBreakProbability": 0.9998420970197434
+          },
+          {
+            "use": 27,
+            "conditionAfterWear": 46,
+            "conditionalBreakProbability": 0.54,
+            "reachesUseProbability": 0.00015790298025662974,
+            "survivesUseProbability": 0.00007263537091804968,
+            "breaksOnUseProbability": 0.00008526760933858006,
+            "cumulativeBreakProbability": 0.9999273646290819
+          },
+          {
+            "use": 28,
+            "conditionAfterWear": 44,
+            "conditionalBreakProbability": 0.56,
+            "reachesUseProbability": 0.00007263537091804968,
+            "survivesUseProbability": 0.00003195956320394186,
+            "breaksOnUseProbability": 0.000040675807714107816,
+            "cumulativeBreakProbability": 0.9999680404367961
+          },
+          {
+            "use": 29,
+            "conditionAfterWear": 42,
+            "conditionalBreakProbability": 0.5800000000000001,
+            "reachesUseProbability": 0.00003195956320394186,
+            "survivesUseProbability": 0.000013423016545655581,
+            "breaksOnUseProbability": 0.00001853654665828628,
+            "cumulativeBreakProbability": 0.9999865769834544
+          },
+          {
+            "use": 30,
+            "conditionAfterWear": 40,
+            "conditionalBreakProbability": 0.6,
+            "reachesUseProbability": 0.000013423016545655581,
+            "survivesUseProbability": 0.000005369206618262232,
+            "breaksOnUseProbability": 0.000008053809927393349,
+            "cumulativeBreakProbability": 0.9999946307933817
+          },
+          {
+            "use": 31,
+            "conditionAfterWear": 38,
+            "conditionalBreakProbability": 0.62,
+            "reachesUseProbability": 0.000005369206618262232,
+            "survivesUseProbability": 0.0000020402985149396485,
+            "breaksOnUseProbability": 0.000003328908103322584,
+            "cumulativeBreakProbability": 0.9999979597014851
+          },
+          {
+            "use": 32,
+            "conditionAfterWear": 36,
+            "conditionalBreakProbability": 0.64,
+            "reachesUseProbability": 0.0000020402985149396485,
+            "survivesUseProbability": 7.345074653782735e-7,
+            "breaksOnUseProbability": 0.000001305791049561375,
+            "cumulativeBreakProbability": 0.9999992654925346
+          },
+          {
+            "use": 33,
+            "conditionAfterWear": 34,
+            "conditionalBreakProbability": 0.6599999999999999,
+            "reachesUseProbability": 7.345074653782735e-7,
+            "survivesUseProbability": 2.49732538228613e-7,
+            "breaksOnUseProbability": 4.847749271496604e-7,
+            "cumulativeBreakProbability": 0.9999997502674618
+          },
+          {
+            "use": 34,
+            "conditionAfterWear": 32,
+            "conditionalBreakProbability": 0.6799999999999999,
+            "reachesUseProbability": 2.49732538228613e-7,
+            "survivesUseProbability": 7.991441223315616e-8,
+            "breaksOnUseProbability": 1.6981812599545686e-7,
+            "cumulativeBreakProbability": 0.9999999200855878
+          },
+          {
+            "use": 35,
+            "conditionAfterWear": 30,
+            "conditionalBreakProbability": 0.7,
+            "reachesUseProbability": 7.991441223315616e-8,
+            "survivesUseProbability": 2.397432366994685e-8,
+            "breaksOnUseProbability": 5.594008856320932e-8,
+            "cumulativeBreakProbability": 0.9999999760256764
+          },
+          {
+            "use": 36,
+            "conditionAfterWear": 28,
+            "conditionalBreakProbability": 0.72,
+            "reachesUseProbability": 2.397432366994685e-8,
+            "survivesUseProbability": 6.712810627585119e-9,
+            "breaksOnUseProbability": 1.7261513042361732e-8,
+            "cumulativeBreakProbability": 0.9999999932871894
+          },
+          {
+            "use": 37,
+            "conditionAfterWear": 26,
+            "conditionalBreakProbability": 0.74,
+            "reachesUseProbability": 6.712810627585119e-9,
+            "survivesUseProbability": 1.745330763172131e-9,
+            "breaksOnUseProbability": 4.9674798644129876e-9,
+            "cumulativeBreakProbability": 0.9999999982546692
+          },
+          {
+            "use": 38,
+            "conditionAfterWear": 24,
+            "conditionalBreakProbability": 0.76,
+            "reachesUseProbability": 1.745330763172131e-9,
+            "survivesUseProbability": 4.1887938316131146e-10,
+            "breaksOnUseProbability": 1.3264513800108196e-9,
+            "cumulativeBreakProbability": 0.9999999995811206
+          },
+          {
+            "use": 39,
+            "conditionAfterWear": 22,
+            "conditionalBreakProbability": 0.78,
+            "reachesUseProbability": 4.1887938316131146e-10,
+            "survivesUseProbability": 9.215346429548852e-11,
+            "breaksOnUseProbability": 3.267259188658229e-10,
+            "cumulativeBreakProbability": 0.9999999999078465
+          },
+          {
+            "use": 40,
+            "conditionAfterWear": 20,
+            "conditionalBreakProbability": 0.8,
+            "reachesUseProbability": 9.215346429548852e-11,
+            "survivesUseProbability": 1.8430692859097706e-11,
+            "breaksOnUseProbability": 7.372277143639081e-11,
+            "cumulativeBreakProbability": 0.9999999999815693
+          },
+          {
+            "use": 41,
+            "conditionAfterWear": 18,
+            "conditionalBreakProbability": 0.8200000000000001,
+            "reachesUseProbability": 1.8430692859097706e-11,
+            "survivesUseProbability": 3.317524714637587e-12,
+            "breaksOnUseProbability": 1.5113168144460118e-11,
+            "cumulativeBreakProbability": 0.9999999999966824
+          },
+          {
+            "use": 42,
+            "conditionAfterWear": 16,
+            "conditionalBreakProbability": 0.84,
+            "reachesUseProbability": 3.317524714637587e-12,
+            "survivesUseProbability": 5.308039543420139e-13,
+            "breaksOnUseProbability": 2.786720760295573e-12,
+            "cumulativeBreakProbability": 0.9999999999994692
+          },
+          {
+            "use": 43,
+            "conditionAfterWear": 14,
+            "conditionalBreakProbability": 0.86,
+            "reachesUseProbability": 5.308039543420139e-13,
+            "survivesUseProbability": 7.431255360788195e-14,
+            "breaksOnUseProbability": 4.564914007341319e-13,
+            "cumulativeBreakProbability": 0.9999999999999257
+          },
+          {
+            "use": 44,
+            "conditionAfterWear": 12,
+            "conditionalBreakProbability": 0.88,
+            "reachesUseProbability": 7.431255360788195e-14,
+            "survivesUseProbability": 8.917506432945834e-15,
+            "breaksOnUseProbability": 6.539504717493612e-14,
+            "cumulativeBreakProbability": 0.9999999999999911
+          },
+          {
+            "use": 45,
+            "conditionAfterWear": 10,
+            "conditionalBreakProbability": 0.9,
+            "reachesUseProbability": 8.917506432945834e-15,
+            "survivesUseProbability": 8.917506432945835e-16,
+            "breaksOnUseProbability": 8.025755789651251e-15,
+            "cumulativeBreakProbability": 0.9999999999999991
+          },
+          {
+            "use": 46,
+            "conditionAfterWear": 8,
+            "conditionalBreakProbability": 0.92,
+            "reachesUseProbability": 8.917506432945835e-16,
+            "survivesUseProbability": 7.134005146356668e-17,
+            "breaksOnUseProbability": 8.204105918310168e-16,
+            "cumulativeBreakProbability": 0.9999999999999999
+          },
+          {
+            "use": 47,
+            "conditionAfterWear": 6,
+            "conditionalBreakProbability": 0.94,
+            "reachesUseProbability": 7.134005146356668e-17,
+            "survivesUseProbability": 4.280403087814001e-18,
+            "breaksOnUseProbability": 6.705964837575268e-17,
+            "cumulativeBreakProbability": 1
+          },
+          {
+            "use": 48,
+            "conditionAfterWear": 4,
+            "conditionalBreakProbability": 0.96,
+            "reachesUseProbability": 4.280403087814001e-18,
+            "survivesUseProbability": 1.7121612351256003e-19,
+            "breaksOnUseProbability": 4.109186964301441e-18,
+            "cumulativeBreakProbability": 1
+          },
+          {
+            "use": 49,
+            "conditionAfterWear": 2,
+            "conditionalBreakProbability": 0.98,
+            "reachesUseProbability": 1.7121612351256003e-19,
+            "survivesUseProbability": 3.424322470251201e-21,
+            "breaksOnUseProbability": 1.6779180104230884e-19,
+            "cumulativeBreakProbability": 1
+          },
+          {
+            "use": 50,
+            "conditionAfterWear": 0,
+            "conditionalBreakProbability": 1,
+            "reachesUseProbability": 3.424322470251201e-21,
+            "survivesUseProbability": 0,
+            "breaksOnUseProbability": 3.424322470251201e-21,
+            "cumulativeBreakProbability": 1
+          }
+        ]
+      },
+      "monteCarlo": {
+        "trials": 100000,
+        "seed": 20261202,
+        "algorithm": "mulberry32-v1; uint32 rejection sampling then modulo 100 + 1",
+        "totalUses": 853142,
+        "rngFinalSnapshot": {
+          "algorithm": "mulberry32-v1",
+          "state": 3624366816,
+          "draws": 853142,
+          "uint32Draws": 853142
+        },
+        "meanUses": 8.53142,
+        "sampleVariance": 18.465517438774388,
+        "standardError": 0.013588788554825036,
+        "approximate95PercentMeanInterval": [
+          8.504785974432544,
+          8.558054025567458
+        ],
+        "meanErrorVsExact": -0.011707039343951564,
+        "maxAbsoluteSurvivalError": 0.002211847500799946,
+        "quantiles": {
+          "p10": 3,
+          "p25": 5,
+          "p50": 8,
+          "p75": 11,
+          "p90": 14,
+          "p95": 16,
+          "p99": 20
+        },
+        "distribution": [
+          {
+            "use": 1,
+            "breakCount": 1932,
+            "breaksOnUseProbability": 0.01932,
+            "cumulativeBreakProbability": 0.01932,
+            "survivesUseProbability": 0.98068
+          },
+          {
+            "use": 2,
+            "breakCount": 3956,
+            "breaksOnUseProbability": 0.03956,
+            "cumulativeBreakProbability": 0.05888,
+            "survivesUseProbability": 0.94112
+          },
+          {
+            "use": 3,
+            "breakCount": 5749,
+            "breaksOnUseProbability": 0.05749,
+            "cumulativeBreakProbability": 0.11637,
+            "survivesUseProbability": 0.88363
+          },
+          {
+            "use": 4,
+            "breakCount": 7118,
+            "breaksOnUseProbability": 0.07118,
+            "cumulativeBreakProbability": 0.18755,
+            "survivesUseProbability": 0.81245
+          },
+          {
+            "use": 5,
+            "breakCount": 8192,
+            "breaksOnUseProbability": 0.08192,
+            "cumulativeBreakProbability": 0.26947,
+            "survivesUseProbability": 0.73053
+          },
+          {
+            "use": 6,
+            "breakCount": 8695,
+            "breaksOnUseProbability": 0.08695,
+            "cumulativeBreakProbability": 0.35642,
+            "survivesUseProbability": 0.64358
+          },
+          {
+            "use": 7,
+            "breakCount": 9163,
+            "breaksOnUseProbability": 0.09163,
+            "cumulativeBreakProbability": 0.44805,
+            "survivesUseProbability": 0.55195
+          },
+          {
+            "use": 8,
+            "breakCount": 8809,
+            "breaksOnUseProbability": 0.08809,
+            "cumulativeBreakProbability": 0.53614,
+            "survivesUseProbability": 0.46386
+          },
+          {
+            "use": 9,
+            "breakCount": 8379,
+            "breaksOnUseProbability": 0.08379,
+            "cumulativeBreakProbability": 0.61993,
+            "survivesUseProbability": 0.38007
+          },
+          {
+            "use": 10,
+            "breakCount": 7519,
+            "breaksOnUseProbability": 0.07519,
+            "cumulativeBreakProbability": 0.69512,
+            "survivesUseProbability": 0.30488
+          },
+          {
+            "use": 11,
+            "breakCount": 6768,
+            "breaksOnUseProbability": 0.06768,
+            "cumulativeBreakProbability": 0.7628,
+            "survivesUseProbability": 0.2372
+          },
+          {
+            "use": 12,
+            "breakCount": 5614,
+            "breaksOnUseProbability": 0.05614,
+            "cumulativeBreakProbability": 0.81894,
+            "survivesUseProbability": 0.18106
+          },
+          {
+            "use": 13,
+            "breakCount": 4757,
+            "breaksOnUseProbability": 0.04757,
+            "cumulativeBreakProbability": 0.86651,
+            "survivesUseProbability": 0.13349
+          },
+          {
+            "use": 14,
+            "breakCount": 3749,
+            "breaksOnUseProbability": 0.03749,
+            "cumulativeBreakProbability": 0.904,
+            "survivesUseProbability": 0.096
+          },
+          {
+            "use": 15,
+            "breakCount": 2871,
+            "breaksOnUseProbability": 0.02871,
+            "cumulativeBreakProbability": 0.93271,
+            "survivesUseProbability": 0.06729
+          },
+          {
+            "use": 16,
+            "breakCount": 2136,
+            "breaksOnUseProbability": 0.02136,
+            "cumulativeBreakProbability": 0.95407,
+            "survivesUseProbability": 0.04593
+          },
+          {
+            "use": 17,
+            "breakCount": 1572,
+            "breaksOnUseProbability": 0.01572,
+            "cumulativeBreakProbability": 0.96979,
+            "survivesUseProbability": 0.03021
+          },
+          {
+            "use": 18,
+            "breakCount": 1097,
+            "breaksOnUseProbability": 0.01097,
+            "cumulativeBreakProbability": 0.98076,
+            "survivesUseProbability": 0.01924
+          },
+          {
+            "use": 19,
+            "breakCount": 728,
+            "breaksOnUseProbability": 0.00728,
+            "cumulativeBreakProbability": 0.98804,
+            "survivesUseProbability": 0.01196
+          },
+          {
+            "use": 20,
+            "breakCount": 485,
+            "breaksOnUseProbability": 0.00485,
+            "cumulativeBreakProbability": 0.99289,
+            "survivesUseProbability": 0.00711
+          },
+          {
+            "use": 21,
+            "breakCount": 300,
+            "breaksOnUseProbability": 0.003,
+            "cumulativeBreakProbability": 0.99589,
+            "survivesUseProbability": 0.00411
+          },
+          {
+            "use": 22,
+            "breakCount": 166,
+            "breaksOnUseProbability": 0.00166,
+            "cumulativeBreakProbability": 0.99755,
+            "survivesUseProbability": 0.00245
+          },
+          {
+            "use": 23,
+            "breakCount": 105,
+            "breaksOnUseProbability": 0.00105,
+            "cumulativeBreakProbability": 0.9986,
+            "survivesUseProbability": 0.0014
+          },
+          {
+            "use": 24,
+            "breakCount": 79,
+            "breaksOnUseProbability": 0.00079,
+            "cumulativeBreakProbability": 0.99939,
+            "survivesUseProbability": 0.00061
+          },
+          {
+            "use": 25,
+            "breakCount": 32,
+            "breaksOnUseProbability": 0.00032,
+            "cumulativeBreakProbability": 0.99971,
+            "survivesUseProbability": 0.00029
+          },
+          {
+            "use": 26,
+            "breakCount": 14,
+            "breaksOnUseProbability": 0.00014,
+            "cumulativeBreakProbability": 0.99985,
+            "survivesUseProbability": 0.00015
+          },
+          {
+            "use": 27,
+            "breakCount": 9,
+            "breaksOnUseProbability": 0.00009,
+            "cumulativeBreakProbability": 0.99994,
+            "survivesUseProbability": 0.00006
+          },
+          {
+            "use": 28,
+            "breakCount": 0,
+            "breaksOnUseProbability": 0,
+            "cumulativeBreakProbability": 0.99994,
+            "survivesUseProbability": 0.00006
+          },
+          {
+            "use": 29,
+            "breakCount": 3,
+            "breaksOnUseProbability": 0.00003,
+            "cumulativeBreakProbability": 0.99997,
+            "survivesUseProbability": 0.00003
+          },
+          {
+            "use": 30,
+            "breakCount": 1,
+            "breaksOnUseProbability": 0.00001,
+            "cumulativeBreakProbability": 0.99998,
+            "survivesUseProbability": 0.00002
+          },
+          {
+            "use": 31,
+            "breakCount": 2,
+            "breaksOnUseProbability": 0.00002,
+            "cumulativeBreakProbability": 1,
+            "survivesUseProbability": 0
+          },
+          {
+            "use": 32,
+            "breakCount": 0,
+            "breaksOnUseProbability": 0,
+            "cumulativeBreakProbability": 1,
+            "survivesUseProbability": 0
+          },
+          {
+            "use": 33,
+            "breakCount": 0,
+            "breaksOnUseProbability": 0,
+            "cumulativeBreakProbability": 1,
+            "survivesUseProbability": 0
+          },
+          {
+            "use": 34,
+            "breakCount": 0,
+            "breaksOnUseProbability": 0,
+            "cumulativeBreakProbability": 1,
+            "survivesUseProbability": 0
+          },
+          {
+            "use": 35,
+            "breakCount": 0,
+            "breaksOnUseProbability": 0,
+            "cumulativeBreakProbability": 1,
+            "survivesUseProbability": 0
+          },
+          {
+            "use": 36,
+            "breakCount": 0,
+            "breaksOnUseProbability": 0,
+            "cumulativeBreakProbability": 1,
+            "survivesUseProbability": 0
+          },
+          {
+            "use": 37,
+            "breakCount": 0,
+            "breaksOnUseProbability": 0,
+            "cumulativeBreakProbability": 1,
+            "survivesUseProbability": 0
+          },
+          {
+            "use": 38,
+            "breakCount": 0,
+            "breaksOnUseProbability": 0,
+            "cumulativeBreakProbability": 1,
+            "survivesUseProbability": 0
+          },
+          {
+            "use": 39,
+            "breakCount": 0,
+            "breaksOnUseProbability": 0,
+            "cumulativeBreakProbability": 1,
+            "survivesUseProbability": 0
+          },
+          {
+            "use": 40,
+            "breakCount": 0,
+            "breaksOnUseProbability": 0,
+            "cumulativeBreakProbability": 1,
+            "survivesUseProbability": 0
+          },
+          {
+            "use": 41,
+            "breakCount": 0,
+            "breaksOnUseProbability": 0,
+            "cumulativeBreakProbability": 1,
+            "survivesUseProbability": 0
+          },
+          {
+            "use": 42,
+            "breakCount": 0,
+            "breaksOnUseProbability": 0,
+            "cumulativeBreakProbability": 1,
+            "survivesUseProbability": 0
+          },
+          {
+            "use": 43,
+            "breakCount": 0,
+            "breaksOnUseProbability": 0,
+            "cumulativeBreakProbability": 1,
+            "survivesUseProbability": 0
+          },
+          {
+            "use": 44,
+            "breakCount": 0,
+            "breaksOnUseProbability": 0,
+            "cumulativeBreakProbability": 1,
+            "survivesUseProbability": 0
+          },
+          {
+            "use": 45,
+            "breakCount": 0,
+            "breaksOnUseProbability": 0,
+            "cumulativeBreakProbability": 1,
+            "survivesUseProbability": 0
+          },
+          {
+            "use": 46,
+            "breakCount": 0,
+            "breaksOnUseProbability": 0,
+            "cumulativeBreakProbability": 1,
+            "survivesUseProbability": 0
+          },
+          {
+            "use": 47,
+            "breakCount": 0,
+            "breaksOnUseProbability": 0,
+            "cumulativeBreakProbability": 1,
+            "survivesUseProbability": 0
+          },
+          {
+            "use": 48,
+            "breakCount": 0,
+            "breaksOnUseProbability": 0,
+            "cumulativeBreakProbability": 1,
+            "survivesUseProbability": 0
+          },
+          {
+            "use": 49,
+            "breakCount": 0,
+            "breaksOnUseProbability": 0,
+            "cumulativeBreakProbability": 1,
+            "survivesUseProbability": 0
+          },
+          {
+            "use": 50,
+            "breakCount": 0,
+            "breaksOnUseProbability": 0,
+            "cumulativeBreakProbability": 1,
+            "survivesUseProbability": 0
+          }
+        ]
+      }
+    }
+  }
+}

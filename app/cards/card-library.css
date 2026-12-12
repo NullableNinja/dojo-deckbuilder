@@ -1,0 +1,20 @@
+/* Card Library: the page around the cards (app/cards/card-library.tsx): its compact heading on phones and the way to the Pack
+   Counter. The cards are app/cards/printing-page.css. Designed for light and dark together: every color is a token
+   from app/ui/globals.css. */
+
+@media (max-width: 860px), (max-width: 1000px) and (max-height: 500px) and (orientation: landscape) {
+  /* The cards' sticky filters (app/cards/printing-page.css) sit under the phone header. */
+  main.card-library-page { --library-sticky-top: var(--pf-mobile-header-space, 70px); margin-top: 12px; padding: 0 0 28px; border: 0; background: transparent; }
+  .library-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; margin-bottom: 12px; padding: 6px 10px; border: 1px solid var(--pf-line-strong); border-left: 4px solid var(--pf-action); border-radius: var(--pf-radius-small); background: var(--pf-surface-raised); }
+  .library-heading h1 { margin: 0; color: var(--pf-ink); font: 400 clamp(23px, 6vw, 36px)/1 var(--pf-display); text-transform: uppercase; }
+  .library-heading .button { min-height: 44px; padding: 0 9px; font: 700 14px/1 var(--pf-label); }
+}
+
+@media (max-width: 1000px) and (max-height: 500px) and (orientation: landscape) {
+  main.card-library-page { --library-sticky-top: 0px; }
+}
+
+/* The way to the Pack Counter, where the Packs tab used to be. */
+.library-pack-counter-link { margin: -6px 0 16px; }
+.library-pack-counter-link .button { min-height: 44px; }
+.card-library-page .ownership-filters { margin: 0 0 12px; }

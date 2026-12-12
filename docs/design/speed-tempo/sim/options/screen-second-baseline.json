@@ -1,0 +1,19 @@
+{
+ "printing": "second",
+ "rule": "baseline",
+ "label": "As printed",
+ "reprice": false,
+ "tiers": {
+  "SPD4vs3": {
+   "n": 308,
+   "winRate": 0.2435064935064935,
+   "se": 0.0244558362305591
+  },
+  "SPD2vs3": {
+   "n": 112,
+   "winRate": 0.7678571428571429,
+   "se": 0.03989411778835054
+  }
+ },
+ "paired": {}
+}

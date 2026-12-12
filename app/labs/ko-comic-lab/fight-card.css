@@ -1,0 +1,92 @@
+/* Concept A, the Fight Card (app/labs/ko-comic-lab/fight-card.tsx): one bout poster. Paper poster on paper by day; a night
+   print (raised graphite, cream type, the same ember and brass) by night. Ink lines, clipped corners, offset shadow. */
+.fc { display: grid; justify-items: center; }
+.fc-poster {
+  position: relative; width: min(100%, 600px); display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "band band" "stage stage" "copy card" "stats stats" "foot foot";
+  background: var(--pf-surface-raised); color: var(--pf-ink); border: 3px solid var(--pf-ink); box-shadow: 9px 9px 0 var(--pf-action-deep), var(--pf-shadow-paper);
+  clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 22px 100%, 0 calc(100% - 22px));
+}
+:root[data-theme="dark"] .fc-poster { border-color: var(--pf-line-strong); box-shadow: 9px 9px 0 var(--pf-action-deep), var(--pf-shadow-ink); }
+
+.fc-band { grid-area: band; display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 9px 30px 9px 14px; background: var(--pf-ink-panel); color: var(--pf-brass-on-ink); font: 700 13px/1.15 var(--pf-label); letter-spacing: .1em; text-transform: uppercase; }
+.fc-band-where { flex: 1; min-width: 0; text-align: center; color: var(--pf-on-blue, #fffaf0); color: color-mix(in srgb, var(--pf-brass-on-ink) 55%, #fff); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:root[data-theme="dark"] .fc-band { background: var(--pf-stage-deep); }
+
+/* The stage: the Location's backdrop printed in halftone, or a paper set with a floor when there is none. */
+.fc-stage { grid-area: stage; position: relative; aspect-ratio: 5 / 4; overflow: hidden; border-block: 3px solid var(--pf-ink);
+  background: linear-gradient(transparent 64%, var(--pf-floor-seam) 64% calc(64% + 2px), transparent 0), linear-gradient(var(--pf-surface-dim) 0 64%, var(--pf-floor-top) 64%, var(--pf-floor-bottom)); }
+.fc-stage.has-backdrop { background:
+  radial-gradient(circle, color-mix(in srgb, var(--pf-ink) 26%, transparent) 1px, transparent 1.3px) 0 0 / 6px 6px,
+  linear-gradient(color-mix(in srgb, var(--pf-surface-raised) 22%, transparent), color-mix(in srgb, var(--pf-surface-raised) 6%, transparent)),
+  var(--fc-backdrop) center / cover no-repeat; }
+:root[data-theme="dark"] .fc-stage { border-color: var(--pf-line-strong); }
+:root[data-theme="dark"] .fc-stage.has-backdrop { background:
+  radial-gradient(circle, rgba(0, 0, 0, .34) 1px, transparent 1.3px) 0 0 / 6px 6px,
+  linear-gradient(rgba(17, 19, 22, .38), rgba(17, 19, 22, .2)), var(--fc-backdrop) center / cover no-repeat; }
+.fc-burst { position: absolute; left: var(--fc-hero-x, 32%); top: 46%; width: 125%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; opacity: .62;
+  background: repeating-conic-gradient(from 4deg, var(--pf-action) 0 5deg, transparent 5deg 15deg); mask: radial-gradient(circle, transparent 15%, #000 16%, #000 44%, transparent 66%); }
+:root[data-theme="dark"] .fc-burst { opacity: .55; }
+.fc-poster--right .fc-burst { --fc-hero-x: 68%; }
+.fc-winner { bottom: 0; height: 94%; width: 56%; left: 4%; z-index: 2; }
+.fc-poster--right .fc-winner { left: auto; right: 4%; }
+.fc-fallen { bottom: 1%; height: 50%; width: 40%; right: 3%; z-index: 1; }
+.fc-poster--right .fc-fallen { right: auto; left: 3%; }
+.fc-fallen img { filter: grayscale(.35) var(--pf-cutout) drop-shadow(3px 4px 0 var(--pf-shadow-ink-color)); }
+
+/* The finishing move: a strip of paper tape with the card's name and its damage. */
+.fc-move { position: absolute; z-index: 3; top: 7%; right: 4%; max-width: 50%; display: grid; grid-template-columns: 1fr auto; column-gap: 10px; align-items: center; padding: 8px 12px 9px;
+  background: var(--pf-surface-raised); color: var(--pf-ink); border: 2px solid var(--pf-ink); box-shadow: 4px 4px 0 var(--pf-ink); rotate: 2deg; }
+.fc-poster--right .fc-move { right: auto; left: 4%; rotate: -2deg; }
+.fc-move small { grid-column: 1 / -1; font: 700 11px/1.2 var(--pf-label); letter-spacing: .12em; text-transform: uppercase; color: var(--pf-muted); }
+.fc-move b { font: 400 clamp(17px, 3.6vw, 24px)/1.02 var(--pf-display); }
+.fc-move i { font: 400 clamp(24px, 5vw, 34px)/1 var(--pf-impact); font-style: normal; color: var(--pf-action-text); }
+:root[data-theme="dark"] .fc-move { border-color: var(--pf-ink); box-shadow: 4px 4px 0 var(--pf-stage-edge); }
+
+/* "You": a small ink stamp by whichever fighter is the player. */
+.fc-you { position: absolute; z-index: 4; bottom: 6%; padding: 3px 9px; border: 2px solid currentColor; color: var(--pf-ink); background: var(--pf-surface-raised); font: 700 13px/1.2 var(--pf-label); letter-spacing: .14em; text-transform: uppercase; rotate: -6deg; }
+.fc-poster--left .fc-you--winner, .fc-poster--right .fc-you--fallen { left: 4%; }
+.fc-poster--left .fc-you--fallen, .fc-poster--right .fc-you--winner { right: 4%; }
+.fc-you--fallen { bottom: 52%; }
+
+.fc-copy { grid-area: copy; min-width: 0; padding: 14px 6px 12px 16px; }
+.fc-verdict { display: inline-block; margin: 0 0 6px; padding: 3px 9px; border: 2px solid var(--pf-ink); font: 700 13px/1.15 var(--pf-label); letter-spacing: .12em; text-transform: uppercase; }
+.fc-verdict.is-win { background: var(--pf-brass-soft); color: var(--pf-manila-ink); border-color: var(--pf-brass-text); }
+:root[data-theme="dark"] .fc-verdict.is-win { color: var(--pf-brass-on-ink); background: transparent; }
+.fc-headline { margin: 0; font: 400 clamp(26px, 6vw, 40px)/.98 var(--pf-display); text-wrap: balance; }
+.fc-deck { margin: 8px 0 12px; font: 500 15px/1.4 var(--pf-sans); color: var(--pf-ink-soft); max-width: 46ch; }
+.fc-stats { grid-area: stats; padding: 0 16px 16px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; }
+.fc-stats > div { min-width: 0; padding: 7px 8px 8px; border: 2px solid var(--pf-ink); border-top-width: 5px; border-top-color: var(--pf-brass); background: var(--pf-surface); }
+:root[data-theme="dark"] .fc-stats > div { border-color: var(--pf-line-strong); border-top-color: var(--pf-brass); }
+.fc-stats dt { font: 700 11px/1.15 var(--pf-label); letter-spacing: .1em; text-transform: uppercase; color: var(--pf-muted); }
+.fc-stats dd { margin: 2px 0 0; }
+.fc-stats dd b { display: block; font: 400 clamp(22px, 4.6vw, 28px)/1 var(--pf-display); }
+.fc-stats dd span { display: block; margin-top: 3px; font: 600 12px/1.25 var(--pf-sans); color: var(--pf-ink-soft); overflow-wrap: anywhere; }
+
+/* The winner's Character card (decision 283), taped in the corner at its pip size. */
+.fc-card { grid-area: card; position: relative; width: 118px; margin: 14px 16px 0 4px; align-self: start; rotate: 3deg; }
+.fc-tape { position: absolute; z-index: 2; top: -9px; left: 50%; width: 58px; height: 18px; translate: -50% 0; rotate: -4deg; background: color-mix(in srgb, var(--pf-brass-soft) 78%, transparent); border: 1px solid color-mix(in srgb, var(--pf-brass) 45%, transparent); }
+.fc-foot { grid-area: foot; display: flex; justify-content: space-between; gap: 10px; padding: 7px 26px 8px 14px; border-top: 2px dashed var(--pf-line-strong); font: 700 11px/1.2 var(--pf-label); letter-spacing: .14em; text-transform: uppercase; color: var(--pf-muted); }
+
+@media (max-width: 460px) {
+  .fc-copy { padding: 12px 4px 10px 12px; }
+  .fc-card { margin: 16px 10px 0 2px; width: 86px; }
+  .fc-stats { padding: 0 10px 12px; gap: 6px; }
+  .fc-stats dd span { font-size: 11.5px; }
+  .fc-band { font-size: 12px; gap: 8px; }
+}
+
+/* Printing, with motion: the stage, then the figures, then the ink. Under a second; reduced motion shows it whole. */
+@media (prefers-reduced-motion: no-preference) {
+  .fc:not(.is-still) .fc-burst { animation: fc-burst .7s cubic-bezier(.2, .9, .3, 1) both; }
+  .fc:not(.is-still) .fc-winner { animation: fc-drop .5s .12s cubic-bezier(.2, 1.3, .4, 1) both; }
+  .fc:not(.is-still) .fc-fallen { animation: fc-fall .45s .25s ease-out both; }
+  .fc:not(.is-still) .fc-move { animation: fc-stamp .32s .55s cubic-bezier(.2, 1.4, .4, 1) both; }
+  .fc:not(.is-still) .fc-stats > div { animation: fc-up .3s calc(.7s + var(--i, 0) * 80ms) ease-out both; }
+  .fc:not(.is-still) .fc-stats > div:nth-child(2) { --i: 1; }
+  .fc:not(.is-still) .fc-stats > div:nth-child(3) { --i: 2; }
+}
+@keyframes fc-burst { from { opacity: 0; scale: .4; rotate: -30deg; } }
+@keyframes fc-drop { from { opacity: 0; translate: 0 -14%; scale: 1.08; } }
+@keyframes fc-fall { from { opacity: 0; translate: 0 -30%; } }
+@keyframes fc-stamp { from { opacity: 0; scale: 1.6; } }
+@keyframes fc-up { from { opacity: 0; translate: 0 8px; } }

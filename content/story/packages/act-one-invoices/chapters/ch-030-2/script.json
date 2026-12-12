@@ -1,0 +1,217 @@
+{
+  "scenes": {
+    "ch-030-2.open": {
+      "backdrop": "bulk-records-pallet-bay",
+      "legacyIds": [
+        "030-chapter-2:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-030",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-007",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Noon. C-07 presents a repair checklist with a clearly marked refusal box.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "Sensei Ducktape arrives with his toolbox and a stack of invoices, all read.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-030-2.mid": {
+      "backdrop": "bulk-records-pallet-bay",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-030",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-007",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Every invoice that ledger printed. I've read them since I stood up. All two thousand. I owe them that.",
+          "speaker": "DDB-CHR-CORE-030"
+        }
+      ]
+    },
+    "ch-030-2.pre-boss": {
+      "backdrop": "bulk-records-pallet-bay",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-030",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-007",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Request: my hip hinge squeaks. Repair the hinge, only the hinge. Observation: you look terrible. Do you need a checklist too?",
+          "speaker": "DDB-CHR-CORE-007"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Let's test the movement in a light practice round. You tell me when it hurts, and I'll only fix what you ask me to.",
+          "speaker": "DDB-CHR-CORE-030"
+        },
+        {
+          "id": "b3",
+          "kind": "action",
+          "text": "Sensei turns to the hall. 'After this, I've got more to tell you. If you'll have it.' Nobody leaves. Kwon sits down in the front row."
+        }
+      ]
+    },
+    "ch-030-2.vs": {
+      "backdrop": "bulk-records-pallet-bay",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-030",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-007",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Confirmed. I retain my original terrible opinions. You may service the hinge if I approve the repair.",
+          "speaker": "DDB-CHR-CORE-007"
+        }
+      ]
+    },
+    "ch-030-2.won": {
+      "backdrop": "bulk-records-pallet-bay",
+      "legacyIds": [
+        "030-chapter-2:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-030",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-007",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "action",
+          "text": "His signature page, the Board's exhibit since his statement, is laid over the slip from Room 6. The ghost lines up exactly."
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "The grid on the back of his page is the slip's."
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "I signed the Agreement on top of the copier's slip. At the front desk, after the roof, after the mustard.",
+          "speaker": "DDB-CHR-CORE-030"
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "One unread signature let them in, and put off the copier's service until it broke.",
+          "speaker": "DDB-CHR-CORE-030"
+        },
+        {
+          "id": "b5",
+          "kind": "caption",
+          "text": "Entered: the 'premises service charge' on the Dojo's rent, paid every month for ten years, was Clause 9. He was paying for the leak.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b6",
+          "kind": "caption",
+          "text": "He reads Clause 9 aloud, all of it, for the first time.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b7",
+          "kind": "line",
+          "text": "'The Administrator may recover any cost arising from the premises from any registered party, in any amount the Administrator deems",
+          "speaker": "DDB-CHR-CORE-030"
+        },
+        {
+          "id": "b8",
+          "kind": "line",
+          "text": "instructional.' Ten years. I never read a word of it.",
+          "speaker": "DDB-CHR-CORE-030"
+        },
+        {
+          "id": "b9",
+          "kind": "line",
+          "text": "Overdue, Sensei. Not condemned.",
+          "speaker": "DDB-CHR-CORE-008"
+        },
+        {
+          "id": "b10",
+          "kind": "line",
+          "text": "Hinge repaired. Sensei, would you like a stop signal? They're free now. I checked.",
+          "speaker": "DDB-CHR-CORE-007"
+        }
+      ]
+    },
+    "ch-030-2.lost": {
+      "backdrop": "bulk-records-pallet-bay",
+      "legacyIds": [
+        "030-chapter-2:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-030",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-007",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Fine. You said stop. We stop.",
+          "speaker": "DDB-CHR-CORE-030"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Stop request received. Please try again after reading the actual checklist.",
+          "speaker": "DDB-CHR-CORE-007"
+        }
+      ]
+    }
+  }
+}

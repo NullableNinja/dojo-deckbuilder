@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "fighterId": "DDB-CHR-CORE-023",
+  "title": "The Lunch Rush of Doom",
+  "opening": [
+    { "kind": "narration", "delivery": "night_book", "text": "Entry. Five p.m. Mr. Bento came to my desk and asked for a receipt for a dumpling. He gave the dumpling away at lunch. According to his kitchen, it was sold." },
+    { "kind": "action", "text": "A copied concession contract is taped over the serving hatch: free meals are 'unlicensed combat advantages'. Under it, a notice: KITCHEN SEIZED PENDING PAYMENT." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-023", "sourceDialogueId": "DDB-CHR-CORE-023-v3-090", "text": "They are seizing the kitchen because generosity isn't on the approved menu." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-023", "text": "I will get it back. I will feed the queue myself. Every compartment, every grain. Nobody else touches a meal in my kitchen. Nobody." },
+    { "kind": "action", "text": "Bento serves through the hatch from the corridor side. The notice says nothing about corridors." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-023", "text": "And I want that receipt. It should say FREE. Then I will frame it." }
+  ],
+  "chapters": {
+    "023-chapter-1": {
+      "scene": "The week the invoices start. A copied concession contract calls Bento's free meals paid combat buffs, and Parry brings rescue invoices from the same office. They file a joint Demonstration Notice: they spar, and everyone eats, win or lose. Parry wants her ladle in his pot. Will Bento let her serve?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "night_book", "text": "Entry. Six forty p.m. Mrs. Parry and Mr. Bento are filing a Demonstration Notice at my desk. A meal is not a purchase. They intend to prove it by hitting each other." },
+        { "kind": "action", "text": "A payment terminal, installed at ten past six by a cheerful man in a visitor badge, sits at the serving hatch and beeps at every dumpling. Bento puts a lid over it." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-001", "text": "Rescue invoices for Steve, meal invoices for your queue. Same office, same paper. You and I spar, everyone eats, and we file together, sweetheart." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-023", "text": "Your terms, then, with one amendment: we call it a friendly chefs' bout, and the winner serves first. Everybody eats." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-001", "text": "Everybody eats, and both of us serve. That's the demonstration. Win or lose, my ladle goes in your pot." },
+        { "kind": "action", "text": "Bento looks at his pot. He looks at her ladle. A long negotiation takes place without words." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-023", "text": "Fine. You may serve. You may not stir. You may not season. You may look at the dumplings if your hands stay where I can see them." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-023", "sourceDialogueId": "DDB-CHR-CORE-023-v3-094", "text": "The auditor can have lunch. No receipt required." },
+        { "kind": "action", "text": "Parry serves the second ladle. Bento watches every grain of it, and does not stop her." },
+        { "kind": "dialogue", "speakerId": "NPC-TEMP-AUDITOR", "text": "Just reconciling! Is the complimentary biscuit a benefit in kind? The second biscuit may change the answer." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-023", "text": "A meal is not a purchase of victory, whatever the clause says. Eat your biscuit. Both of them." },
+        { "kind": "narration", "delivery": "night_book", "text": "Everyone ate, win or lose, as filed. I have logged the bout in this book. Nobody else is writing it down." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-023", "sourceDialogueId": "DDB-CHR-CORE-023-v3-097", "text": "Fine. Your casserole wins. The kitchen stays open either way." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-001", "text": "Eat first. We can fight again after your blood sugar stops being a legal argument." }
+      ]
+    },
+    "023-chapter-2": {
+      "scene": "For a kitchen dispute, the Department wants a hot meal served under supervision. Bento has the supervision; Broski volunteers the heat, and a practice bout tests whether he can control it. Broski is also carrying an unopened sponsor envelope. What does the sponsor want?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "night_book", "text": "Entry. A second notice. For a kitchen dispute the Department wants a hot meal, served under supervision. Mr. Bento has supervision. He needs heat." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-012", "text": "Dude, I think I've finally learned how to heat something without summoning the fire brigade." },
+        { "kind": "action", "text": "Bento removes three flammable decorations from the room, then a fourth he had not noticed was flammable until Broski arrived." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-023", "sourceDialogueId": "DDB-CHR-CORE-023-v3-092", "text": "Show me the controlled setting. The dumplings stay in the kitchen until I have seen it with my own eyes." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-012", "text": "Deal. Respectful dumpling mode activated. Also, some sponsor sent me an envelope. I'll open it after. It smells like a brochure." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-023", "sourceDialogueId": "DDB-CHR-CORE-023-v3-095", "text": "Perfect. Not one eyebrow lost. We can serve this." },
+        { "kind": "action", "text": "Broski opens the sponsor envelope. A glossy flyer: '20th Annual Family Wellness Retreat. Now recruiting disposable participants.'" },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-012", "text": "Disposable participants. That's, like, paper cups, right? Dude. Right?" },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-023", "text": "There was no twentieth. Everyone who was there knows why." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-023", "text": "Do not answer it on an empty stomach. Nobody makes good decisions on an empty stomach. Eat. Then pin it to the board at the front desk." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-023", "sourceDialogueId": "DDB-CHR-CORE-023-v3-098", "text": "Turn the flame down. You don't need to impress the rice." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-012", "text": "Okay. Too much heat. I'll cool it down and we'll try again." }
+      ]
+    },
+    "023-chapter-3": {
+      "scene": "The final service: donations in a jar by the door, separate from the queue, and the seized kitchen back to its staff if the free meal is older than the fee. To prove it, Bento has to open his 'classified' recipe box. What is in it?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "night_book", "text": "Entry. Last notice of the week. Donations in a jar by the door; the queue does not pass the jar. The kitchen goes back to its staff if the free meal is older than the fee." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-001", "text": "Then prove it's older. You've fed people for years, Bento. Show them the paperwork." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-023", "text": "The recipe box is classified." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-001", "text": "So is my patience, dear. Open it." },
+        { "kind": "action", "text": "Bento puts the recipe box on the counter, unopened, and picks up his rice paddle instead." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-023", "sourceDialogueId": "DDB-CHR-CORE-023-v3-093", "text": "Then one friendly round, Parry. Both of us serve when the bell rings, regardless of the result." }
+      ],
+      "victory": [
+        { "kind": "action", "text": "The recipe box, opened: years of dated cards. Among them, the potato-salad card Parry lent the free-lunch program, long before anyone billed a meal." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-023", "text": "We were giving it away before they thought to sell it. Both of us. That is the evidence." },
+        { "kind": "action", "text": "In the margin of the potato-salad card, in somebody else's hand: 'needs nerve'." },
+        { "kind": "narration", "delivery": "night_book", "text": "Mrs. Parry looked at the margin for a very long time. Then she said, 'Somebody has opinions.' Whose recipe it is remains her business." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-023", "text": "Parry, take the ladle. Broski, the heat, low. I will do the rice. Only the rice." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-023", "sourceDialogueId": "DDB-CHR-CORE-023-v3-099", "text": "Take the serving spoon. I will wash the dishes." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-001", "text": "It's still free. We'll repeat the demonstration until the auditor gets it." }
+      ]
+    }
+  },
+  "ending": [
+    { "kind": "narration", "delivery": "night_book", "text": "Entry. The kitchen has been returned to its staff. There are now three of them. Mr. Bento appears to have survived it." },
+    { "kind": "action", "text": "A pay-what-you-can jar by the door, nowhere near the queue. Bento packs a spare empty container for whoever asks for seconds and draws a furious little smiley face on the lid." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-023", "text": "A kitchen is free only if more than one person is allowed to cook in it. I have written that down. I will deny it." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-023", "sourceDialogueId": "DDB-CHR-CORE-023-v3-100", "text": "Free lunch. Paid staff. No auditors in the soup." },
+    { "kind": "narration", "delivery": "night_book", "text": "Entry. Every meal tonight came with a receipt marked FREE. Mr. Bento framed the first one and hung it over the hatch, next to the terminal with the lid on. Quiet night." }
+  ],
+  "postCredits": [
+    { "kind": "narration", "delivery": "night_book", "text": "Mr. Bento has added a special to the board: NO MEAL DEAL. Mr. Pollo checked the illustration, approved it, and ordered the vegetarian dumplings." }
+  ],
+  "storyMode": {
+    "tease": "Bento has asked for a receipt for a dumpling.",
+    "bridge": "Somebody wrote 'needs nerve' in the margin of a recipe card. Mrs. Parry will not say whose hand it is."
+  }
+}

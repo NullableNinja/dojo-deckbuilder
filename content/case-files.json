@@ -1,0 +1,22 @@
+{
+  "$comment": "Department Case Files: a campaign of Boss Blitz ladders with chosen Bosses (Rival, Mini-Boss, Final Boss), a briefing and a table twist each. Every Boss appears at least once; the finale is the filing cabinet from the Backstory. Presentation and setup only: the engine plays Boss Blitz as written.",
+  "version": 1,
+  "cases": [
+    { "id": "refund-denial", "number": "11-A", "title": "The Vending Incident", "bosses": ["DDB-BPR-CORE-009", "DDB-BPR-CORE-008", "DDB-BPR-CORE-010"],
+      "briefing": "A vending machine on the third floor has stopped giving refunds and started giving judgement. Its legal counsel is on fire, and its warranty has gone missing in a very literal, very armed way.",
+      "twist": "Standard table. The Department expects a clean, procedural takedown.", "table": { "tempo": true, "locations": true, "balancedMarket": true, "houseRules": [], "cardPool": null },
+      "team": ["DDB-CHR-CORE-001", "DDB-CHR-CORE-017", "DDB-CHR-CORE-030"] },
+    { "id": "traffic-court", "number": "11-B", "title": "Traffic Court", "bosses": ["DDB-BPR-CORE-002", "DDB-BPR-CORE-004", "DDB-BPR-CORE-007"],
+      "briefing": "Cones are blocking the fire lane, the floor is wet on purpose, and an unlicensed trolley has been subleased to a crime. Night court is in session and the lights are off.",
+      "twist": "Night court: no Locations, no scene changes.", "table": { "tempo": true, "locations": false, "balancedMarket": true, "houseRules": [], "cardPool": null },
+      "team": ["DDB-CHR-CORE-038", "DDB-CHR-CORE-020", "DDB-CHR-CORE-013"] },
+    { "id": "seating-chart", "number": "11-C", "title": "The Seating Chart", "bosses": ["DDB-BPR-CORE-005", "DDB-BPR-CORE-006", "DDB-BPR-CORE-003"],
+      "briefing": "Form 11-B has been filed in triplicate, a parking-lot dragon has raised the rent, and the Supreme Director of Seating has promoted a folding chair over your head.",
+      "twist": "Market Scramble: the Market is replaced every round, like the seating chart.", "table": { "tempo": true, "locations": true, "balancedMarket": true, "houseRules": ["market-scramble"], "cardPool": null },
+      "team": ["DDB-CHR-CORE-006", "DDB-CHR-CORE-026", "DDB-CHR-CORE-019"] },
+    { "id": "the-cabinet", "number": "00-0", "title": "The Cabinet Walks", "bosses": ["DDB-BPR-CORE-004", "DDB-BPR-CORE-005", "DDB-BPR-CORE-001"],
+      "briefing": "The filing cabinet that started Paper-Fu has stood up, remembered every filing error, and walked out of the archive. It still insists it is not a monster. Close the original case.",
+      "twist": "Fast Belts: the exam board knows what is at stake. Later promotions arrive three XP sooner.", "table": { "tempo": true, "locations": true, "balancedMarket": true, "houseRules": ["fast-belts"], "cardPool": null },
+      "team": ["DDB-CHR-CORE-021", "DDB-CHR-CORE-014", "DDB-CHR-CORE-030"] }
+  ]
+}

@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "fighterId": "DDB-CHR-CORE-009",
+  "opening": [
+    { "kind": "narration", "delivery": "night_book", "text": "Entry. Monday. Eleven p.m. Three posters went up in the hall today. Same Saturday, same hall, same name across the top: THE LAST DANCE. Each one says EXCLUSIVE. Mr. Dan stood in front of them for some time." },
+    { "kind": "action", "text": "Under the posters, a booking sheet for Thursday, Dan's floor night: 'Seminar: Reduced Happiness for Improved Efficiency. Best sound system reserved.'" },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-009", "sourceDialogueId": "DDB-CHR-CORE-009-v3-090", "text": "They've booked the floor for a seminar on efficiency. I'm putting inefficiency on the turntable." },
+    { "kind": "action", "text": "He takes a record sleeve out of his bag. It is full of handwritten names: the old crew of the Last Dance. Some retired. Some moved away. Some are gone." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-009", "text": "That club closed nine years ago, baby, and somebody's selling its name by the ticket. Nobody defended that room when it mattered. This time the room gets a DJ who stays." }
+  ],
+  "chapters": {
+    "009-chapter-1": {
+      "scene": "Three posters sell one Saturday in the hall as an exclusive Last Dance night, and the Baron has promised a finale to all three audiences. Dan challenges him for the opening slot, because the opener sets the tempo. Who sold the night three times over?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Four fifteen p.m. The hall. The Baron rehearses one entrance for three audiences. Two of the three audiences have already written to ask which show they bought." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-002", "text": "My dear, I have promised three dramatic finales and have only one evening in which to perform them. Naturally I shall open. An entrance is wasted on the middle." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-009", "text": "Whoever opens sets the tempo for the whole night, Your Excellency. I'm not letting a chandelier set the tempo again. Your knees still owe the last one an apology." },
+        { "kind": "action", "text": "The Baron rehearses a bow that begins before his entrance has finished. Dan counts it, and it comes out at nine." },
+        { "kind": "narration", "delivery": "minutes", "text": "Mr. Dan files a Demonstration Notice for the opening slot: a dance-fight on the eight-count. The winner opens Saturday. Entered." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-002", "text": "A royal dance-fight! I shall accept second billing only if my name is printed substantially larger." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-009", "text": "I open. The tempo starts where a beginner can find it, and you land on the downbeat, like old times. Mind the light fittings." },
+        { "kind": "action", "text": "Dan turns a poster over to write in the running order. The small print on the back: 'The Last Dance. Bookings: Events Desk, Front Office. Venue: premises of Lord Leasehold Commercial Properties.'" },
+        { "kind": "narration", "delivery": "minutes", "text": "Entered: the hall's Saturday bookings are sold by the front office's events desk, under the name The Last Dance." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-009", "text": "Leasehold. That name was on the demolition notice on the Last Dance's door. He bought the lot and flattened it for a permits office. I kept the notice. It's in my sleeve, next to the names." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-009", "text": "Same landlord owns this strip mall, baby. He knocked down my club, and now somebody in his building is selling its name." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-002", "text": "Then we shall perform so magnificently on Saturday that the name is ashamed of itself." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-009", "sourceDialogueId": "DDB-CHR-CORE-009-v3-097", "text": "Okay, slick. You open. I get the final song." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-002", "text": "You may open next time. The floor needs a moment to recover from me." }
+      ]
+    },
+    "009-chapter-2": {
+      "scene": "At Saturday's rehearsal Wynn spins six rotations into every eight counts so three shows' worth of acts fit into one evening. Dan insists the tempo suit the weakest dancer, not the strongest, and they dance it out. Why is Wynn in such a hurry?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Two p.m. Rehearsal for Saturday. Ms. Wynn fits six rotations into eight counts. The beginner marked out behind her in tape is still on count three." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-041", "text": "Three shows of acts, one evening. If everyone moves at my speed, we finish by ten." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-009", "text": "At your speed the beginners finish by Tuesday, kid. The tempo suits the weakest dancer on the floor, not the strongest. That's the whole job." },
+        { "kind": "action", "text": "Wynn half takes a folded document out of her jacket, then puts it back as if that had not happened." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-009", "sourceDialogueId": "DDB-CHR-CORE-009-v3-092", "text": "Dance-fight with me at a pace a beginner can follow. No solo speed runs, no airborne audience members." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-041", "text": "Fine. I'll demonstrate that a turn can still look good without creating a local weather emergency." },
+        { "kind": "narration", "delivery": "minutes", "text": "Entered as a rhythm bout: whether Saturday's tempo is set for the strongest dancer or the weakest." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-009", "sourceDialogueId": "DDB-CHR-CORE-009-v3-095", "text": "There. That's the speed where the rest of us can dance." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-041", "text": "My insurer won't like it. The policy I told the Board about pays out only if I'm the only one spinning. Everybody else slow and in the back is the next best thing. I still haven't signed it." },
+        { "kind": "narration", "delivery": "minutes", "text": "Ms. Wynn shows the policy. Fairly Reasonable Mutual. Title: Exclusive Performer Policy. Signature line: blank." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-009", "text": "Exclusive. Baby, that's the word on three posters for my dead club. Exclusive means somebody else stays home." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-009", "text": "You learned to spin on my floor, kid. Nobody on it was insured. Half the fire exits weren't either. Everybody danced anyway." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-009", "sourceDialogueId": "DDB-CHR-CORE-009-v3-098", "text": "You can outrun the record. Doesn't mean you should." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-041", "text": "Nice try, Dan. The beat didn't abandon you. You rushed it. Nobody's leaving. Breathe." }
+      ]
+    },
+    "009-chapter-3": {
+      "scene": "Thursday is Dan's floor night, and the hall has been booked for a seminar on reduced happiness, with the best sound system. Dan contests the booking with an all-abilities dance-off built around Wavey Davey's own signals, and runs the line of dancers out to the entrance. Who booked the seminar?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Thursday. Six p.m. The hall is booked for 'Reduced Happiness for Improved Efficiency'. The best sound system is reserved for it. Attendance: not stated." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-009", "text": "Thursday is floor night. It's been floor night since I walked in. They booked a seminar on less happiness into the one room in this building that still works." },
+        { "kind": "narration", "delivery": "minutes", "text": "Mr. Dan contests the booking under the Demonstration Clause: an all-abilities dance-off, to show who uses the floor. Wavey Davey at the centre. His own signals start and stop it." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-040", "text": "[thump] Two thumps, start. One thump, stop. I can keep time. I cannot make a grand entrance because I was already here." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-009", "sourceDialogueId": "DDB-CHR-CORE-009-v3-093", "text": "Baby, you're my final dance partner. Let's do a rhythm bout using your own signals and my eight-count." },
+        { "kind": "action", "text": "The dancers form a ring around Davey's base. Dan stretches the ring out of the hall and down the corridor as far as the entrance, so Sentry Bobby is on the floor too." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-040", "text": "[boing] Agreed. Please introduce me by name, not by the manufacturer's percussion warranty." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-009", "sourceDialogueId": "DDB-CHR-CORE-009-v3-096", "text": "Baby, the floor belongs to everyone. Even the fellow who brought his own floor in the form of a weighted base." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-040", "text": "[boing] Dance floor certified for the aggressively legless." },
+        { "kind": "narration", "delivery": "minutes", "text": "Nobody arrived for the seminar. Its booking sheet is read into the Minutes. Booked by: the front office, for Foldwell's own staff. Room, sound system and refreshments: charged to the Dojo." },
+        { "kind": "narration", "delivery": "minutes", "text": "The front office gave itself the best room in the building and sent the Dojo the bill. The sheet goes on the Corkboard." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-009", "text": "A seminar on less happiness, and we paid for the speakers. Nobody came down. Baby, even their own staff would rather dance." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-009", "sourceDialogueId": "DDB-CHR-CORE-009-v3-099", "text": "Outdanced by a man with no feet. Baby, I may have to revise my definition of dancing." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-040", "text": "[squeak] The beat dropped. Pick it up and try again." }
+      ]
+    }
+  },
+  "ending": [
+    { "kind": "narration", "delivery": "night_book", "text": "Entry. Thursday. Nine forty p.m. The hall was full. I counted thirty-eight dancers, one striking bag, and one sentry at the end of the line, who kept time by standing very still." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-009", "sourceDialogueId": "DDB-CHR-CORE-009-v3-100", "text": "That's a full dance floor, baby. Even the bag is moving." },
+    { "kind": "action", "text": "At closing Dan puts on one more record and does not announce it. He stands the sleeve of names against the turntable, open, facing the room. Mr. Joe and Mr. Kwon lean on their mops until it ends." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-009", "text": "This one's for the Last Dance crew. You don't have to dance. Just stay till it's over." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-009", "text": "I don't need the biggest applause. I need the floor full. Saturday, whoever walks in, the floor holds." },
+    { "kind": "narration", "delivery": "night_book", "text": "Mrs. Gramma sent down sandwiches for the dancers. No mustard. She checked twice. Pen courtesy of Mr. Dan. It is shaped like a microphone, and it is not one. Quiet night." }
+  ],
+  "postCredits": [
+    { "kind": "narration", "delivery": "narrator_caption", "text": "Memo from upstairs: 'An efficiency playlist is attached for all future events. One track, repeated. Dictated but not read. D.C.'" },
+    { "kind": "action", "text": "Dan files it in a record sleeve labeled MUSIC TO QUIT TO." }
+  ],
+  "storyMode": {
+    "tease": "The dance floor has been sold three times. Mr. Dan would like a word with it.",
+    "bridge": "Mr. Dan played one record for the people who used to dance at the Last Dance. Nobody danced. Everybody stayed."
+  }
+}

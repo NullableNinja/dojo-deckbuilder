@@ -1,0 +1,123 @@
+{
+  "id": "ch-037-3",
+  "title": "The Seating Arrangement",
+  "source": "classic",
+  "livingDojoNode": "037-chapter-3",
+  "canonId": "ch-037-3",
+  "location": "elevator-of-poor-decisions",
+  "titleCard": "campaigns/037/037-chapter-3",
+  "board": {
+    "topology": "two-loops",
+    "file": "board.json"
+  },
+  "objective": {
+    "kind": "collect",
+    "count": 3,
+    "label": "Draft: file three statements before closing",
+    "reward": [
+      {
+        "kind": "hp",
+        "amount": "full"
+      },
+      {
+        "kind": "deskItem.add",
+        "offer": 2
+      }
+    ]
+  },
+  "laps": {
+    "max": 3,
+    "gateOpens": {
+      "allOf": [
+        {
+          "storyStopsSeen": "all"
+        },
+        {
+          "lapsDone": 2
+        }
+      ]
+    },
+    "mutations": [
+      {
+        "onLap": 2,
+        "label": "Draft: closing time is called",
+        "effects": [
+          {
+            "kind": "board.plant",
+            "tileKind": "rest",
+            "ahead": [
+              2,
+              8
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "storyStops": [
+    {
+      "scene": "ch-037-3.open",
+      "opensOnLap": 1
+    },
+    {
+      "scene": "ch-037-3.mid",
+      "opensOnLap": 1
+    },
+    {
+      "scene": "ch-037-3.pre-boss",
+      "opensOnLap": 2
+    }
+  ],
+  "bouts": {
+    "fights": {
+      "count": 2,
+      "opponents": [
+        "DDB-CHR-CORE-036",
+        "DDB-CHR-CORE-026"
+      ],
+      "difficulty": "student"
+    },
+    "elite": {
+      "opponentId": "DDB-CHR-CORE-031",
+      "difficultySteps": 1
+    },
+    "boss": {
+      "opponentId": "DDB-CHR-CORE-039",
+      "difficulty": "student",
+      "scene": "ch-037-3.vs",
+      "onWin": "ch-037-3.won",
+      "onLoss": "ch-037-3.lost"
+    },
+    "carbons": [
+      "DDB-CHR-CORE-036",
+      "DDB-CHR-CORE-026"
+    ]
+  },
+  "events": {
+    "act": "II",
+    "mix": {
+      "chapter": 0,
+      "act": 0.5,
+      "global": 0.5
+    }
+  },
+  "rewards": {
+    "firstClear": [
+      {
+        "kind": "forgeMaterial",
+        "id": "gold-star",
+        "amount": 2,
+        "for": "protagonist"
+      }
+    ]
+  },
+  "consolation": {
+    "tornPage": {
+      "id": "torn-ch-037-3",
+      "title": "Draft: Motion Carried, Bottom Carried Harder, page 3",
+      "text": "Draft: a page torn from Motion Carried, Bottom Carried Harder. The rest of it is still on file."
+    }
+  },
+  "worldChanges": [],
+  "retells": []
+}

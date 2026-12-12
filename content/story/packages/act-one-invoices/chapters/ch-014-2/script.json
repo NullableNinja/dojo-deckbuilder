@@ -1,0 +1,194 @@
+{
+  "scenes": {
+    "ch-014-2.open": {
+      "backdrop": "belt-testing-annex-room-4",
+      "legacyIds": [
+        "014-chapter-2:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-014",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-018",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Ten a. m. The Board asks the instructor named in section 7 to demonstrate that she can teach.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "Its one condition: she may not catch her student.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-014-2.mid": {
+      "backdrop": "belt-testing-annex-room-4",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-014",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-018",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Gramma! Watch my dinosaur fall! Can we do a practice match so I can try it myself?",
+          "speaker": "DDB-CHR-CORE-018"
+        }
+      ]
+    },
+    "ch-014-2.pre-boss": {
+      "backdrop": "belt-testing-annex-room-4",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-014",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-018",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Of course, little fossil. We'll go slowly, and I'll let you choose when to demonstrate the fall.",
+          "speaker": "DDB-CHR-CORE-014"
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "Gramma tucks her hands into her cardigan pockets, with the yarn and the hard candy, and keeps them there."
+        }
+      ]
+    },
+    "ch-014-2.vs": {
+      "backdrop": "belt-testing-annex-room-4",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-014",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-018",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Yay! I practiced on a pillow. It was a very brave pillow.",
+          "speaker": "DDB-CHR-CORE-018"
+        }
+      ]
+    },
+    "ch-014-2.won": {
+      "backdrop": "belt-testing-annex-room-4",
+      "legacyIds": [
+        "014-chapter-2:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-014",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-018",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "action",
+          "text": "The kid tucks, rolls, lands and gets up roaring. Nobody catches anything. Nobody needs to."
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Lovely! You don't need me to catch every tail now.",
+          "speaker": "DDB-CHR-CORE-014"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "My first class here was the night of the Wellness Exhibition. Chairs in the air, salad on the floor.",
+          "speaker": "DDB-CHR-CORE-014"
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "I called the falling drill across the room, and everybody went down the right way.",
+          "speaker": "DDB-CHR-CORE-014"
+        },
+        {
+          "id": "b5",
+          "kind": "caption",
+          "text": "Entered: at eight p. m. that night she taught her Safe Falls class as booked, with a sprained wrist. Nobody was badly hurt.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b6",
+          "kind": "caption",
+          "text": "Section 7 says she was unfit to continue. She continued.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b7",
+          "kind": "line",
+          "text": "You taught a class in a food fight? That's the most dinosaur thing I ever heard. Rawr.",
+          "speaker": "DDB-CHR-CORE-018"
+        }
+      ]
+    },
+    "ch-014-2.lost": {
+      "backdrop": "belt-testing-annex-room-4",
+      "legacyIds": [
+        "014-chapter-2:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-014",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-018",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Look at you, getting better than me. That's the whole point, little fossil.",
+          "speaker": "DDB-CHR-CORE-014"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "We can practice again! I have, like, a million years.",
+          "speaker": "DDB-CHR-CORE-018"
+        }
+      ]
+    }
+  }
+}

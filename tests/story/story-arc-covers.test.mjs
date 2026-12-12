@@ -1,0 +1,21 @@
+// The Story arc covers pick which arc the page shows. They were announced as tabs (role=tab in a tablist) with no tab
+// panel, no roving tabindex and no arrow keys, so screen readers promised a widget that did not behave like one. They
+// are plain toggle buttons in a labelled group now, like the chapter buttons under them.
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+
+const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
+
+test("arc covers are a group of pressed/unpressed buttons, not an incomplete tab widget", () => {
+  const source = read("app/story/story-arc.tsx");
+  assert.doesNotMatch(source, /role="tablist"|role="tab"|aria-selected/);
+  assert.match(source, /<div className="saga-covers" role="group" aria-label="Arcs">/);
+  assert.match(source, /className=\{`saga-cover[^`]*`\}[^>]*aria-pressed=\{entry\.id === arc\.id\}|aria-pressed=\{entry\.id === arc\.id\}[^>]*className=\{`saga-cover/);
+});
+
+test("the chosen cover keeps its look in both themes (one semantic-token rule, keyed on aria-pressed)", () => {
+  const css = read("app/story/story.css");
+  assert.doesNotMatch(css, /\.saga-cover\[aria-selected/);
+  assert.match(css, /\.saga-cover\[aria-pressed="true"\] \{ background: var\(--pf-surface-raised\); border: 2px solid var\(--pf-action\);/);
+});

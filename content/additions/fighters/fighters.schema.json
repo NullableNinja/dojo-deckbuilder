@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "New fighter (content/additions/fighters/<slug>/fighter.json), the round-2 request template",
+  "type": "object",
+  "required": ["fighter", "card", "personnel"],
+  "additionalProperties": false,
+  "properties": {
+    "$comment": { "type": "string" },
+    "fighter": { "type": "string", "minLength": 1, "description": "the fighter's everyday name, used by other fighters' files (Alice)" },
+    "catalogId": { "type": "string", "pattern": "^DDB-CHR-CORE-[0-9]{3}$", "description": "leave it out: npm run content:check -- --assign reserves it (the examiners take their reserved IDs)" },
+    "junior": { "type": "boolean" },
+    "card": {
+      "type": "object", "required": ["name", "stats", "rulesText", "flavorText", "weakness"], "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 48, "description": "the card's printed name; the folder is this name in lowercase-with-dashes" },
+        "stats": { "type": "object", "required": ["HP", "ATK", "DEF", "Speed"], "additionalProperties": false, "properties": {
+          "HP": { "type": "integer", "minimum": 15, "maximum": 35 }, "ATK": { "type": "integer", "minimum": 1, "maximum": 5 },
+          "DEF": { "type": "integer", "minimum": 1, "maximum": 5 }, "Speed": { "type": "integer", "minimum": 1, "maximum": 5 } } },
+        "rulesText": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "reminder": { "type": ["string", "null"] },
+        "flavorText": { "type": "string", "maxLength": 200 },
+        "weakness": { "type": "string", "minLength": 1 },
+        "decision": { "type": "string" }, "ruling": { "type": "string" }, "example": { "type": "string" },
+        "tags": { "type": "array", "items": { "type": "string" } },
+        "effects": { "type": "array", "items": { "type": "object", "required": ["effect", "trigger", "target", "resolver"], "properties": { "resolver": { "type": "string" } } }, "description": "the ability as engine effects (the engine team writes this from rulesText); each names a resolver from engine/effects/character-abilities.mjs" }
+      }
+    },
+    "personnel": {
+      "type": "object", "required": ["biography", "profile", "lines"],
+      "properties": {
+        "delivery": { "type": "string" },
+        "biography": { "type": "object" },
+        "profile": { "type": "object", "properties": { "public": { "type": "object" }, "confidential": { "type": "string" }, "highlyClassified": { "type": "string" }, "voiceGuide": { "type": "string" } } },
+        "accentColour": { "type": "string" },
+        "sayings": { "type": "array", "items": { "type": "object", "required": ["context", "text"], "properties": { "context": { "type": "string", "enum": ["philosophy", "lore", "rare"] }, "text": { "type": "string", "maxLength": 140 } } } },
+        "rivals": { "type": "array", "items": { "type": "string" } },
+        "relationships": { "type": "array", "items": { "type": "object", "required": ["with", "type"], "properties": {
+          "with": { "type": "string", "description": "the other fighter's name or catalog ID" },
+          "type": { "type": "string", "enum": ["ally", "professional_rival", "mentor", "rival"] },
+          "intensity": { "type": "integer", "minimum": 1, "maximum": 3 }, "title": { "type": "string" }, "sharedHistory": { "type": "string" },
+          "banter": { "type": "array", "items": { "type": "object", "properties": { "variant": { "type": "string" }, "turns": { "type": "array", "items": { "type": "object", "required": ["speaker", "text"], "properties": { "speaker": { "type": "string" }, "text": { "type": "string", "maxLength": 140 } } } } } } } } } },
+        "lines": { "type": "array", "items": { "type": "object", "required": ["context", "text"], "properties": {
+          "context": { "type": "string", "enum": ["general", "first_meeting", "rematch", "rivalry_intro", "rivalry_exchange", "ally_intro", "tag_team", "boss_intro", "mirror_match", "combat", "taking_damage", "comeback", "victory", "defeat"] },
+          "text": { "type": "string", "minLength": 1, "maxLength": 140 }, "audience": { "type": "string", "enum": ["general_teen_plus", "junior_safe"] } } } },
+        "reactive": { "type": "array" },
+        "cardLore": { "type": "array" }
+      }
+    },
+    "art": { "type": "object" }
+  }
+}

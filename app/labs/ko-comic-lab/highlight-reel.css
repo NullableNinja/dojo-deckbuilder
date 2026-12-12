@@ -1,0 +1,112 @@
+/* Concept B, the Highlight Reel (app/labs/ko-comic-lab/highlight-reel.tsx). The screen is a stage like the bout reel's,
+   with ink HP bars (you ember, them blue: the chart tokens, never green) and the card that did it. */
+.hr { display: grid; gap: 12px; }
+.hr-head { display: grid; gap: 4px; }
+.hr-verdict { margin: 0; font: 700 13px/1.2 var(--pf-label); letter-spacing: .12em; text-transform: uppercase; color: var(--pf-action-text); }
+.hr-title { margin: 0; font: 400 clamp(24px, 4.4vw, 36px)/1 var(--pf-display); text-wrap: balance; }
+.hr-screen { display: grid; border: 3px solid var(--pf-ink); background: var(--pf-ink-panel); box-shadow: 6px 6px 0 var(--pf-ink); }
+:root[data-theme="dark"] .hr-screen { border-color: var(--pf-line-strong); box-shadow: 6px 6px 0 var(--pf-stage-edge); }
+
+.hr-stage { position: relative; aspect-ratio: 16 / 9; overflow: hidden; isolation: isolate;
+  background: linear-gradient(transparent 70%, var(--pf-floor-seam) 70% calc(70% + 2px), transparent 0), linear-gradient(var(--pf-surface-dim) 0 70%, var(--pf-floor-top) 70%, var(--pf-floor-bottom)); }
+.hr-stage.has-backdrop { background: linear-gradient(color-mix(in srgb, var(--pf-surface-raised) 14%, transparent), transparent 40%), var(--hr-backdrop) center / cover no-repeat; }
+:root[data-theme="dark"] .hr-stage.has-backdrop { background: linear-gradient(rgba(17, 19, 22, .45), rgba(17, 19, 22, .2) 50%, rgba(17, 19, 22, .35)), var(--hr-backdrop) center / cover no-repeat; }
+.hr-stage.is-impact::after { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; background: radial-gradient(circle at var(--hr-hit, 70%) 55%, color-mix(in srgb, var(--pf-action) 32%, transparent), transparent 36%); }
+.hr-stage--from-right { --hr-hit: 30%; }
+
+/* HP: names and numbers always printed; the bar is only a picture of them. */
+.hr-hp { position: absolute; z-index: 4; inset: 10px 10px auto; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.hr-hp-side { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name num" "track track"; gap: 3px 8px; padding: 6px 9px 8px; background: var(--pf-surface-raised); color: var(--pf-ink); border: 2px solid var(--pf-ink); box-shadow: 3px 3px 0 var(--pf-shadow-ink-color); }
+.hr-hp-side--them { text-align: right; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "num name" "track track"; }
+.hr-hp-side b { grid-area: name; font: 700 15px/1.1 var(--pf-label); letter-spacing: .04em; text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hr-hp-side b small { color: var(--pf-action-text); font-size: 13px; }
+.hr-hp-num { grid-area: num; font: 400 18px/1 var(--pf-display); }
+.hr-hp-num small { font: 700 11px/1 var(--pf-label); color: var(--pf-muted); letter-spacing: .06em; }
+.hr-hp-track { grid-area: track; position: relative; height: 9px; background: var(--pf-surface-dim); border: 1.5px solid var(--pf-ink); }
+.hr-hp-track i { position: absolute; inset: 0 auto 0 0; width: calc(var(--hp) * 100%); background: var(--pf-chart-you); transition: width .45s ease-out; }
+.hr-hp-side--them .hr-hp-track i { inset: 0 0 0 auto; background: var(--pf-chart-them); }
+
+.hr-chip { position: absolute; z-index: 4; left: 50%; top: 74px; translate: -50% 0; padding: 4px 11px; background: var(--pf-ink-panel); color: var(--pf-brass-on-ink); font: 700 13px/1.2 var(--pf-label); letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; border: 2px solid var(--pf-brass); }
+
+.hr-fighter { bottom: 2%; height: 66%; width: 38%; z-index: 2; }
+.hr-fighter--left { left: 8%; }
+.hr-fighter--right { right: 8%; }
+.hr-fighter[data-pose="ko-flat"] { height: 40%; }
+
+/* The card that did it: a small printed card slid in from the attacker's side. */
+.hr-card { position: absolute; z-index: 3; top: 30%; width: clamp(74px, 13%, 118px); display: grid; background: var(--pf-surface-raised); border: 2px solid var(--pf-ink); box-shadow: 4px 4px 0 var(--pf-ink); padding: 4px 4px 6px; rotate: -5deg; }
+.hr-card--left { left: 39%; }
+.hr-card--right { right: 39%; rotate: 5deg; }
+.hr-card img, .hr-card i { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: var(--pf-surface-dim); }
+.hr-card b { margin-top: 4px; font: 700 12px/1.1 var(--pf-label); text-transform: uppercase; letter-spacing: .03em; color: var(--pf-ink); }
+.hr-pop { position: absolute; z-index: 4; top: 36%; padding: 2px 10px 4px; background: var(--pf-action); color: var(--pf-on-action); border: 3px solid var(--pf-ink); font: 400 clamp(26px, 5vw, 44px)/1 var(--pf-impact); box-shadow: 4px 4px 0 var(--pf-ink); rotate: -4deg; }
+.hr-pop--right { right: 10%; }
+.hr-pop--left { left: 10%; rotate: 4deg; }
+.hr-pop.is-heavy { font-size: clamp(32px, 6vw, 56px); }
+.hr-ko { position: absolute; z-index: 3; left: 50%; top: 52%; translate: -50% -50%; padding: 4px 16px 8px; border: 4px solid var(--pf-action); color: var(--pf-action-text); background: color-mix(in srgb, var(--pf-surface-raised) 88%, transparent); font: 400 clamp(36px, 7vw, 64px)/1 var(--pf-impact); rotate: -6deg; }
+.hr-say { position: absolute; z-index: 4; top: 30%; max-width: 30%; padding: 8px 12px; background: var(--pf-surface-raised); color: var(--pf-ink); border: 2px solid var(--pf-ink); border-radius: 16px; font: 700 14px/1.3 var(--pf-sans); box-shadow: 3px 3px 0 var(--pf-shadow-ink-color); }
+.hr-say--left { left: 30%; }
+.hr-say--right { right: 30%; }
+.hr-belt { position: absolute; z-index: 4; top: 36%; padding: 5px 12px; background: var(--pf-brass-soft); color: var(--pf-manila-ink); border: 2px solid var(--pf-brass-text); font: 700 18px/1 var(--pf-label); letter-spacing: .1em; text-transform: uppercase; }
+:root[data-theme="dark"] .hr-belt { background: var(--pf-ink-panel); color: var(--pf-brass-on-ink); border-color: var(--pf-brass); }
+.hr-belt--left { left: 12%; }
+.hr-belt--right { right: 12%; }
+
+.hr-caption { margin: 0; padding: 12px 14px; background: var(--pf-surface-raised); color: var(--pf-ink); border-top: 3px solid var(--pf-ink); font: 600 17px/1.4 var(--pf-sans); min-height: 3.4em; }
+.hr-caption b { font-family: var(--pf-label); letter-spacing: .06em; text-transform: uppercase; color: var(--pf-action-text); }
+:root[data-theme="dark"] .hr-caption { border-top-color: var(--pf-line-strong); }
+
+.hr-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.hr-step { width: 48px; justify-content: center; padding: 0; font-size: 24px; }
+.hr-play { min-width: 120px; justify-content: center; }
+.kl-btn:disabled { opacity: .45; cursor: default; box-shadow: none; }
+.hr-chapters { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 0 auto; padding: 0; list-style: none; }
+.hr-chapters button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; min-width: 44px; padding: 0 10px; border: 2px solid var(--pf-line-strong); background: transparent; color: var(--pf-ink); font: 700 13px/1 var(--pf-label); letter-spacing: .06em; text-transform: uppercase; cursor: pointer; }
+.hr-chapters button.is-seen { border-color: var(--pf-ink); }
+.hr-chapters button[aria-current="step"] { background: var(--pf-ink); color: var(--pf-surface-raised); border-color: var(--pf-ink); }
+.hr-chapters button:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+.hr-chapter-num { font: 400 16px/1 var(--pf-display); }
+
+/* The contact sheet (reduced motion): every beat as a still, two across on wide screens. */
+.hr-sheet { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
+.hr-still { border: 2px solid var(--pf-ink); background: var(--pf-surface-raised); box-shadow: 4px 4px 0 var(--pf-shadow-ink-color); }
+:root[data-theme="dark"] .hr-still { border-color: var(--pf-line-strong); }
+.hr-still .hr-stage { aspect-ratio: 4 / 3; }
+.hr-still .hr-hp-side b { font-size: 13px; }
+.hr-still .hr-chip { top: 66px; font-size: 12px; }
+.hr-still-caption { margin: 0; padding: 9px 11px 11px; font: 500 15px/1.4 var(--pf-sans); }
+.hr-still-caption b { font-family: var(--pf-label); letter-spacing: .05em; text-transform: uppercase; color: var(--pf-action-text); }
+
+@media (max-width: 620px) {
+  .hr-stage { aspect-ratio: 4 / 5; }
+  .hr-hp { grid-template-columns: 1fr; gap: 6px; }
+  .hr-hp-side--them { text-align: left; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name num" "track track"; }
+  .hr-hp-side--them .hr-hp-track i { inset: 0 auto 0 0; }
+  .hr-chip { top: 128px; }
+  .hr-fighter { height: 52%; width: 50%; }
+  .hr-fighter--left { left: -2%; }
+  .hr-fighter--right { right: -2%; }
+  .hr-card { top: 37%; width: 92px; }
+  .hr-card--left { left: 34%; }
+  .hr-card--right { right: 34%; }
+  .hr-say { display: none; }
+  .hr-belt { top: 48%; font-size: 15px; }
+  .hr-ko { top: 46%; }
+  .hr-chapters { margin: 0; width: 100%; }
+  .hr-chapter-label { display: none; }
+  .hr-chapters button { flex: 1; justify-content: center; }
+  .hr-still .hr-stage { aspect-ratio: 4 / 5; }
+  .hr-still .hr-chip { top: 116px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hr:not(.is-still) .hr-card { animation: hr-card-left .5s cubic-bezier(.2, 1.1, .4, 1) both; }
+  .hr:not(.is-still) .hr-card--right { animation-name: hr-card-right; }
+  .hr:not(.is-still) .hr-pop { animation: hr-pop .38s cubic-bezier(.2, 1.5, .4, 1) both; }
+  .hr:not(.is-still) .hr-ko { animation: hr-pop .5s .2s cubic-bezier(.2, 1.4, .4, 1) both; }
+  .hr:not(.is-still) .hr-stage.is-impact .hr-fighter { animation: hr-jolt .22s ease-out; }
+}
+@keyframes hr-card-left { from { opacity: 0; translate: -120% 10%; rotate: -20deg; } }
+@keyframes hr-card-right { from { opacity: 0; translate: 120% 10%; rotate: 20deg; } }
+@keyframes hr-pop { from { opacity: 0; scale: 1.8; } }
+@keyframes hr-jolt { 40% { translate: 0 -3%; } }

@@ -1,0 +1,37 @@
+/* The dev-only board spot picker (app/labs/spot-picker.tsx). Paper surfaces and ink lines from the token set, in both
+   themes; every control is at least 44 px. */
+.spot-picker { min-height: 100dvh; padding: 12px 16px 24px; color: var(--pf-ink); background: var(--pf-canvas); font-family: var(--pf-sans); }
+.spot-picker-bar { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: end; margin-bottom: 12px; }
+.spot-picker-bar h1 { flex: 1 1 100%; margin: 0; font: 900 20px/1.2 var(--pf-display, inherit); }
+.spot-picker-bar h1 small { font: 700 11px/1 var(--pf-mono); color: var(--pf-muted); text-transform: uppercase; letter-spacing: .06em; }
+.spot-picker label { display: grid; gap: 4px; font: 700 12px/1.2 var(--pf-sans); color: var(--pf-ink-soft, var(--pf-ink)); }
+.spot-picker select, .spot-picker input[type="file"], .spot-picker button {
+  min-height: 44px; padding: 6px 10px; color: var(--pf-ink); background: var(--pf-surface-raised);
+  border: 1.5px solid var(--pf-line-strong); border-radius: var(--pf-radius-small, 4px); font: 700 14px/1.2 var(--pf-sans);
+}
+.spot-picker button { cursor: pointer; box-shadow: 1px 2px 0 var(--pf-line-strong); }
+.spot-picker button:disabled { opacity: .5; cursor: default; }
+.spot-picker :focus-visible { outline: 3px solid var(--pf-action); outline-offset: 2px; }
+.spot-picker-body { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 900px) { .spot-picker-body { grid-template-columns: minmax(0, 520px) minmax(280px, 1fr); align-items: start; } }
+.spot-picker-frame {
+  position: relative; width: 100%; max-height: 82dvh; margin-inline: auto; touch-action: none;
+  background: var(--pf-surface-raised) center / 100% 100% no-repeat; border: 1.5px solid var(--pf-line-strong); box-shadow: var(--pf-stack-sheets);
+}
+.spot-picker-paths { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.spot-picker-paths line { stroke: var(--pf-ink); stroke-width: 2.5; stroke-dasharray: 3 5; stroke-linecap: round; opacity: .8; }
+.spot-picker-spot.saga-space {
+  position: absolute; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; translate: -50% -50%;
+  background: var(--pf-surface-raised); border: 2px solid var(--space-ink, var(--pf-ink)); border-radius: 50%; box-shadow: 1px 2px 0 var(--pf-line-strong); touch-action: none;
+}
+.spot-picker-spot small { position: absolute; top: 100%; font: 700 9px/1.2 var(--pf-mono); color: var(--pf-ink); background: var(--pf-surface-raised); padding: 0 2px; }
+.spot-picker-spot.is-selected { outline: 3px solid var(--pf-action); outline-offset: 2px; z-index: 2; }
+.spot-picker-spot.is-cramped { border-style: dashed; border-color: var(--pf-danger); }
+.spot-picker-side { display: grid; gap: 12px; }
+.spot-picker-help, .spot-picker-now, .spot-picker-warn { margin: 0; font-size: 14px; line-height: 1.4; }
+.spot-picker-now { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.spot-picker-warn { padding: 8px 10px; background: var(--pf-surface-raised); border-left: 4px solid var(--pf-line-strong); }
+.spot-picker-warn.is-on { border-left-color: var(--pf-danger); }
+.spot-picker-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.spot-picker-out textarea { width: 100%; min-height: 180px; padding: 8px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 1.5px solid var(--pf-line-strong); font: 12px/1.4 var(--pf-mono); }
+.spot-picker-spot.is-start { background: var(--pf-ink-panel); }

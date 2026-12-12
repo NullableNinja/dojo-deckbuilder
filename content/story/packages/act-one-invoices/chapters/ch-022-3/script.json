@@ -1,0 +1,182 @@
+{
+  "scenes": {
+    "ch-022-3.open": {
+      "backdrop": "pneumatic-records-transfer-room",
+      "legacyIds": [
+        "022-chapter-3:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-022",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-027",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Ten a.m. The reading room. Paper Crane folds one sheet so that two seals face outward: the Dojo's and the Department's.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-022-3.mid": {
+      "backdrop": "pneumatic-records-transfer-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-022",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-027",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Two seals, two forms, and the ledger bills each form as if it were a separate me. The office calls it procedure. I call it double-dipping.",
+          "speaker": "DDB-CHR-CORE-022"
+        }
+      ]
+    },
+    "ch-022-3.pre-boss": {
+      "backdrop": "pneumatic-records-transfer-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-022",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-027",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Two seals fit on a single sheet. The fold does not cancel either one.",
+          "speaker": "DDB-CHR-CORE-027"
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "Crane holds out the folded sheet. A fold has a front. One seal must lead, and the other sit behind it."
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "Then let's test my combined form against your fold. One fighter, two techniques, no cutting me down the middle.",
+          "speaker": "DDB-CHR-CORE-022"
+        }
+      ]
+    },
+    "ch-022-3.vs": {
+      "backdrop": "pneumatic-records-transfer-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-022",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-027",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Precisely. The sheet stays whole, whether we win or lose. Afterwards, you choose which seal leads.",
+          "speaker": "DDB-CHR-CORE-027"
+        }
+      ]
+    },
+    "ch-022-3.won": {
+      "backdrop": "pneumatic-records-transfer-room",
+      "legacyIds": [
+        "022-chapter-3:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-022",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-027",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "One knot. Two colors. Approved.",
+          "speaker": "DDB-CHR-CORE-022"
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "Margo turns the sheet so the Dojo's seal leads and the Department's sits behind it. She does not apologize."
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "The Dojo's seal goes on the front. It's my school. The Department's goes on the back. It isn't offended. It's a seal.",
+          "speaker": "DDB-CHR-CORE-022"
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "An excellent fold. Both approvals remain legible. And dry, which is the only review I truly fear.",
+          "speaker": "DDB-CHR-CORE-027"
+        },
+        {
+          "id": "b5",
+          "kind": "line",
+          "text": "Look, one application. No need to split the fee like a restaurant bill after a disastrous date.",
+          "speaker": "DDB-CHR-CORE-022"
+        }
+      ]
+    },
+    "ch-022-3.lost": {
+      "backdrop": "pneumatic-records-transfer-room",
+      "legacyIds": [
+        "022-chapter-3:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-022",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-027",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "I chose one move and lost. The other move still belongs to me.",
+          "speaker": "DDB-CHR-CORE-022"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Nothing tore. Nothing got wet. Those are the only two disasters. Fold again.",
+          "speaker": "DDB-CHR-CORE-027"
+        }
+      ]
+    }
+  }
+}

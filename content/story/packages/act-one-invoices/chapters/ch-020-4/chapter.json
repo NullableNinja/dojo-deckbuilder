@@ -1,0 +1,123 @@
+{
+  "id": "ch-020-4",
+  "title": "Draft: Better Late Than Eternally Employed, the ending",
+  "source": "classic",
+  "livingDojoNode": null,
+  "canonId": "020-ending",
+  "location": "office-cubicle-maze",
+  "titleCard": null,
+  "board": {
+    "topology": "ring-wings",
+    "file": "board.json"
+  },
+  "objective": {
+    "kind": "collect",
+    "count": 3,
+    "label": "Draft: take three witness statements",
+    "reward": [
+      {
+        "kind": "maxHp",
+        "amount": 3
+      },
+      {
+        "kind": "token.add",
+        "token": "reroll"
+      }
+    ]
+  },
+  "laps": {
+    "max": 3,
+    "gateOpens": {
+      "allOf": [
+        {
+          "storyStopsSeen": "all"
+        },
+        {
+          "lapsDone": 2
+        }
+      ]
+    },
+    "mutations": [
+      {
+        "onLap": 2,
+        "label": "Draft: the office fills up",
+        "effects": [
+          {
+            "kind": "board.plant",
+            "tileKind": "hazard",
+            "ahead": [
+              2,
+              7
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "storyStops": [
+    {
+      "scene": "ch-020-4.open",
+      "opensOnLap": 1
+    },
+    {
+      "scene": "ch-020-4.mid",
+      "opensOnLap": 1
+    },
+    {
+      "scene": "ch-020-4.pre-boss",
+      "opensOnLap": 2
+    }
+  ],
+  "bouts": {
+    "fights": {
+      "count": 2,
+      "opponents": [
+        "DDB-CHR-CORE-008",
+        "DDB-CHR-CORE-017"
+      ],
+      "difficulty": "master"
+    },
+    "elite": {
+      "opponentId": "DDB-CHR-CORE-030",
+      "difficultySteps": 1
+    },
+    "boss": {
+      "opponentId": "DDB-CHR-CORE-014",
+      "difficulty": "certified",
+      "scene": "ch-020-4.vs",
+      "onWin": "ch-020-4.won",
+      "onLoss": "ch-020-4.lost"
+    },
+    "carbons": [
+      "DDB-CHR-CORE-008",
+      "DDB-CHR-CORE-017"
+    ]
+  },
+  "events": {
+    "act": "VI",
+    "mix": {
+      "chapter": 0,
+      "act": 0.5,
+      "global": 0.5
+    }
+  },
+  "rewards": {
+    "firstClear": [
+      {
+        "kind": "forgeMaterial",
+        "id": "gold-star",
+        "amount": 2,
+        "for": "protagonist"
+      }
+    ]
+  },
+  "consolation": {
+    "tornPage": {
+      "id": "torn-ch-020-4",
+      "title": "Draft: Better Late Than Eternally Employed, page 4",
+      "text": "Draft: a page torn from Better Late Than Eternally Employed. The rest of it is still on file."
+    }
+  },
+  "worldChanges": [],
+  "retells": []
+}

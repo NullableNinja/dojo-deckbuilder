@@ -1,0 +1,123 @@
+{
+  "id": "ch-010-1",
+  "title": "The Unauthorized Color Palette",
+  "source": "classic",
+  "livingDojoNode": "010-chapter-1",
+  "canonId": "ch-010-1",
+  "location": "armor-inspection-turntable",
+  "titleCard": "campaigns/010/010-chapter-1",
+  "board": {
+    "topology": "ring-wings",
+    "file": "board.json"
+  },
+  "objective": {
+    "kind": "collect",
+    "count": 3,
+    "label": "Draft: take three witness statements",
+    "reward": [
+      {
+        "kind": "maxHp",
+        "amount": 3
+      },
+      {
+        "kind": "token.add",
+        "token": "reroll"
+      }
+    ]
+  },
+  "laps": {
+    "max": 3,
+    "gateOpens": {
+      "allOf": [
+        {
+          "storyStopsSeen": "all"
+        },
+        {
+          "lapsDone": 2
+        }
+      ]
+    },
+    "mutations": [
+      {
+        "onLap": 2,
+        "label": "Draft: the office fills up",
+        "effects": [
+          {
+            "kind": "board.plant",
+            "tileKind": "hazard",
+            "ahead": [
+              2,
+              7
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "storyStops": [
+    {
+      "scene": "ch-010-1.open",
+      "opensOnLap": 1
+    },
+    {
+      "scene": "ch-010-1.mid",
+      "opensOnLap": 1
+    },
+    {
+      "scene": "ch-010-1.pre-boss",
+      "opensOnLap": 2
+    }
+  ],
+  "bouts": {
+    "fights": {
+      "count": 2,
+      "opponents": [
+        "DDB-CHR-CORE-021",
+        "DDB-CHR-CORE-004"
+      ],
+      "difficulty": "master"
+    },
+    "elite": {
+      "opponentId": "DDB-CHR-CORE-027",
+      "difficultySteps": 1
+    },
+    "boss": {
+      "opponentId": "DDB-CHR-CORE-013",
+      "difficulty": "certified",
+      "scene": "ch-010-1.vs",
+      "onWin": "ch-010-1.won",
+      "onLoss": "ch-010-1.lost"
+    },
+    "carbons": [
+      "DDB-CHR-CORE-021",
+      "DDB-CHR-CORE-004"
+    ]
+  },
+  "events": {
+    "act": "V",
+    "mix": {
+      "chapter": 0,
+      "act": 0.5,
+      "global": 0.5
+    }
+  },
+  "rewards": {
+    "firstClear": [
+      {
+        "kind": "forgeMaterial",
+        "id": "gold-star",
+        "amount": 2,
+        "for": "protagonist"
+      }
+    ]
+  },
+  "consolation": {
+    "tornPage": {
+      "id": "torn-ch-010-1",
+      "title": "Draft: Please Do Not Erase Me, page 1",
+      "text": "Draft: a page torn from Please Do Not Erase Me. The rest of it is still on file."
+    }
+  },
+  "worldChanges": [],
+  "retells": []
+}

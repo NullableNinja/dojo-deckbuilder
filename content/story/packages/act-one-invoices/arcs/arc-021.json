@@ -1,0 +1,43 @@
+{
+  "id": "arc-021",
+  "title": "The Library Is Not a Mausoleum",
+  "protagonistId": "DDB-CHR-CORE-021",
+  "protagonistTags": [
+    "archive"
+  ],
+  "act": "V",
+  "cover": "covers/arc-021",
+  "tease": "The order to burn the archive came from upstairs.",
+  "opensAfter": {
+    "allOf": [
+      {
+        "arcComplete": "arc-015"
+      },
+      {
+        "arcComplete": "arc-034"
+      }
+    ]
+  },
+  "introducedIn": null,
+  "chapters": [
+    "ch-021-1",
+    "ch-021-2",
+    "ch-021-3",
+    "ch-021-4"
+  ],
+  "next": [],
+  "keepsake": {
+    "offer": 3
+  },
+  "rewards": {
+    "onComplete": [
+      {
+        "kind": "forgeMaterial",
+        "id": "gold-star",
+        "amount": 6,
+        "for": "protagonist"
+      }
+    ]
+  },
+  "path": "key"
+}

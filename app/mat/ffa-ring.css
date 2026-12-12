@@ -1,0 +1,42 @@
+/* The Free-for-All ring on the mat (OpponentRing in app/mat/match-table.tsx). Tokens only: both themes. */
+.ffa-ring { position: relative; z-index: 2; margin: 8px 0 0; padding: 8px 10px 10px; background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); box-shadow: var(--pf-shadow-paper); }
+.ffa-ring-title { display: block; margin-bottom: 6px; color: var(--pf-muted); font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.ffa-ring ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.ffa-seat { position: relative; display: flex; align-items: center; gap: 8px; width: 100%; min-height: 56px; padding: 6px 8px 10px; overflow: hidden; color: var(--pf-ink); background: var(--pf-surface); border: 2px solid var(--pf-line); border-radius: var(--pf-radius-small); cursor: pointer; font: inherit; text-align: left; }
+.ffa-seat img { width: 42px; height: 42px; flex: 0 0 auto; object-fit: contain; background: var(--pf-surface-dim); border-radius: 50%; }
+.ffa-seat-copy { display: grid; min-width: 0; line-height: 1.2; }
+.ffa-seat-copy b { overflow: hidden; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+.ffa-seat-copy small { color: var(--pf-muted); font-size: 11px; }
+.ffa-seat-copy .ffa-seat-status { color: var(--pf-brass-text); }
+.ffa-seat-hp { position: absolute; left: 0; bottom: 0; height: 4px; background: var(--pf-health-high); transition: width .3s ease; }
+.ffa-seat.is-target { border-color: var(--pf-action); box-shadow: 0 0 0 3px color-mix(in srgb, var(--pf-action) 25%, transparent); }
+.ffa-seat.is-attacking { border-color: var(--pf-danger); }
+.ffa-seat-tag { position: absolute; bottom: 7px; right: 6px; padding: 1px 6px; color: var(--pf-on-blue); background: var(--pf-action); border-radius: 999px; font-size: 9px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; }
+.ffa-seat-tag.is-attacking { background: var(--pf-danger); bottom: auto; top: 4px; }
+.ffa-seat.is-out { cursor: default; opacity: .62; }
+.ffa-seat.is-out img { filter: grayscale(1); }
+.ffa-seat-stamp { position: absolute; right: 8px; top: 50%; padding: 2px 8px; color: var(--pf-danger); border: 3px solid currentColor; border-radius: 4px; font-family: var(--pf-display); font-size: 18px; transform: translateY(-50%) rotate(-10deg); }
+.ffa-seat:focus-visible { outline: 3px solid var(--pf-action); outline-offset: 2px; }
+@media (max-width: 720px) { .ffa-ring ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ffa-seat img { width: 34px; height: 34px; } }
+@media (prefers-reduced-motion: reduce) { .ffa-seat-hp { transition: none; } }
+/* On the desktop mat the ring sits above the combat stage as one compact row (the hand tray covers what is below). */
+.combat-stage-column.has-ffa-ring { height: auto; }
+.combat-stage-column.has-ffa-ring > .ffa-ring { margin: 0 0 8px; padding: 6px 8px 8px; }
+.combat-stage-column.has-ffa-ring > .ffa-ring ul { grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 6px; }
+.combat-stage-column.has-ffa-ring > .ffa-ring .ffa-seat { min-height: 46px; padding: 4px 6px 8px; }
+.combat-stage-column.has-ffa-ring > .ffa-ring .ffa-seat img { width: 32px; height: 32px; }
+
+/* Desktop score bar: the Free-for-All targets as chips under the Target's HP. */
+.hud-targets { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; margin-top: 6px; }
+.hud-target { position: relative; display: inline-flex; align-items: center; gap: 4px; min-width: 44px; min-height: 44px; /* mobile audit modes-14 */ padding: 2px 8px 5px 2px; overflow: hidden; color: #fffaf0; background: color-mix(in srgb, #000 22%, transparent); border: 2px solid color-mix(in srgb, #fffaf0 30%, transparent); border-radius: 999px; font: 800 12px/1 var(--pf-mono); cursor: pointer; }
+.hud-target img { width: 28px; height: 28px; object-fit: cover; object-position: top; background: var(--pf-surface-dim); border-radius: 50%; }
+.hud-target i { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--pf-health-high); }
+.hud-target.is-target { border-color: var(--pf-action); box-shadow: 0 0 0 2px color-mix(in srgb, var(--pf-action) 40%, transparent); }
+.hud-target.is-attacking { border-color: var(--pf-danger); }
+.hud-target.is-out { opacity: .5; cursor: default; }
+.hud-target.is-out img { filter: grayscale(1); }
+.hud-target:focus-visible { outline: 3px solid var(--pf-brass); outline-offset: 2px; }
+/* The chips hang from the bottom-right of the score bar (its grid is full), over the top edge of the stage. */
+.battle-versus-hud { position: relative; }
+.battle-versus-hud > .hud-targets { position: absolute; right: 14px; top: calc(100% - 4px); z-index: 30; margin: 0; padding: 4px 6px 6px; background: var(--pf-stage); border: 2px solid var(--pf-stage-edge); border-top: 0; border-radius: 0 0 12px 12px; box-shadow: 0 4px 0 var(--pf-stage-edge); }
+.battle-versus-hud > .hud-targets .hud-target i { position: absolute; left: 0; bottom: 0; width: auto; height: 3px; border: 0; border-radius: 0; box-shadow: none; background: var(--pf-health-high); }

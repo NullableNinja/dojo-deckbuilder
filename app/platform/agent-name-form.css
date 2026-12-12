@@ -1,0 +1,25 @@
+/* The screen-name form and the handle (app/platform/agent-name-form.tsx): paper field, ember "File it", a quiet roll button.
+   Tokens only, so light and dark both hold; nothing moves, so reduced motion needs nothing extra. */
+@layer components {
+  .agent-handle { display: inline; overflow-wrap: anywhere; }
+  .agent-handle-number { color: var(--pf-muted); font-family: var(--pf-mono); font-size: .62em; letter-spacing: .04em; white-space: nowrap; }
+  /* The Settings badge styles its own spans; the handle keeps the name's type and its number. */
+  .settings-profile-badge .agent-handle,
+  .settings-profile-badge .agent-handle-name { display: inline; max-width: none; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; }
+  .settings-profile-badge .agent-handle-number { display: inline; color: var(--pf-muted); font-family: var(--pf-mono); font-size: .58em; letter-spacing: .04em; text-transform: none; }
+
+  .agent-name-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; max-width: 650px; margin-top: 22px; }
+  .agent-name-form > label { color: var(--pf-action-text); font-family: var(--pf-mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; }
+  .agent-name-row { display: flex; gap: 8px; }
+  .agent-name-row input { flex: 1 1 8rem; width: 0; min-width: 0; min-height: 44px; border: 1px solid var(--pf-line-strong); border-radius: 0; padding: 0 12px; color: var(--pf-ink); background: var(--pf-surface); font-size: 16px; }
+  .agent-name-row input[aria-invalid="true"] { border-color: var(--pf-danger); box-shadow: inset 3px 0 0 var(--pf-danger); }
+  .agent-name-row .button, .agent-name-actions .button { flex: 0 0 auto; min-height: 44px; }
+  .agent-name-rule { margin: 0; color: var(--pf-muted); font-size: 12px; line-height: 1.4; }
+  .agent-name-problem { margin: 0; color: var(--pf-danger); font-size: 13px; font-weight: 700; line-height: 1.35; }
+  .agent-name-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+  .agent-name-status { color: var(--pf-ink-soft); font-size: 13px; line-height: 1.35; }
+  .agent-name-status:empty { display: none; }
+
+  .agent-name-form--compact { margin-top: 2px; }
+  .agent-name-form--compact .agent-name-rule { font-size: 11px; }
+}

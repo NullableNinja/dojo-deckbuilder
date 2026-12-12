@@ -1,0 +1,133 @@
+{
+  "id": "parry-1",
+  "title": "The Dish",
+  "livingDojoNode": "001-chapter-1",
+  "canonId": "parry-1",
+  "location": "break-room-sink",
+  "titleCard": "campaigns/001/001-chapter-1",
+  "board": {
+    "topology": "hand",
+    "file": "board.json"
+  },
+  "objective": {
+    "kind": "collect",
+    "count": 3,
+    "label": "Take three witness statements",
+    "reward": [
+      {
+        "kind": "deskItem.add",
+        "offer": 2
+      }
+    ]
+  },
+  "laps": {
+    "max": 3,
+    "gateOpens": {
+      "allOf": [
+        {
+          "storyStopsSeen": "all"
+        },
+        {
+          "lapsDone": 2
+        }
+      ]
+    },
+    "mutations": [
+      {
+        "onLap": 2,
+        "label": "A spare table appears by the hatch",
+        "effects": [
+          {
+            "kind": "board.plant",
+            "tileKind": "treasure",
+            "ahead": [
+              3,
+              9
+            ]
+          }
+        ]
+      },
+      {
+        "onLap": 3,
+        "label": "Someone has put the kettle on",
+        "effects": [
+          {
+            "kind": "board.plant",
+            "tileKind": "rest",
+            "ahead": [
+              1,
+              4
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "storyStops": [
+    {
+      "scene": "parry-1.open",
+      "opensOnLap": 1
+    },
+    {
+      "scene": "parry-1.mid",
+      "opensOnLap": 1
+    },
+    {
+      "scene": "parry-1.pre-boss",
+      "opensOnLap": 2
+    }
+  ],
+  "bouts": {
+    "fights": {
+      "count": 2,
+      "opponents": [
+        "DDB-CHR-CORE-012",
+        "DDB-CHR-CORE-029"
+      ],
+      "difficulty": "student"
+    },
+    "elite": {
+      "opponentId": "DDB-CHR-CORE-006",
+      "difficulty": "student"
+    },
+    "boss": {
+      "opponentId": "DDB-CHR-CORE-014",
+      "difficulty": "student",
+      "scene": "parry-1.vs",
+      "onWin": "parry-1.won",
+      "onLoss": "parry-1.lost"
+    },
+    "carbons": [
+      "DDB-CHR-CORE-012",
+      "DDB-CHR-CORE-029"
+    ]
+  },
+  "events": {
+    "file": "events.json",
+    "act": "I",
+    "mix": {
+      "chapter": 0.5,
+      "act": 0.2,
+      "global": 0.3
+    }
+  },
+  "rewards": {
+    "firstClear": [
+      {
+        "kind": "forgeMaterial",
+        "id": "gold-star",
+        "amount": 2,
+        "for": "protagonist"
+      }
+    ]
+  },
+  "consolation": {
+    "tornPage": {
+      "id": "torn-parry-1-dish",
+      "title": "The Dish, Itemized",
+      "text": "A page torn from a ledger: 'One casserole dish, orange, with lid. Lid: on loan.' The loan has no end date."
+    }
+  },
+  "worldChanges": [],
+  "retells": []
+}

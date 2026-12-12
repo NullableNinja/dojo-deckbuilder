@@ -1,0 +1,219 @@
+{
+  "scenes": {
+    "ch-041-3.open": {
+      "backdrop": "renovation-procurement-bay",
+      "legacyIds": [
+        "041-chapter-3:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-041",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-040",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Six p. m. The hall. The policy rates Wavey Davey: 'uncontrolled rebound, hazard'. Ms.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "Wynn contests the rating with a demonstration of controlled recoil.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-041-3.mid": {
+      "backdrop": "renovation-procurement-bay",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-041",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-040",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "[thump] The Board says my spring stays. The insurance company says my spring is still a hazard.",
+          "speaker": "DDB-CHR-CORE-040"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Apparently both are true until somebody checks.",
+          "speaker": "DDB-CHR-CORE-040"
+        }
+      ]
+    },
+    "ch-041-3.pre-boss": {
+      "backdrop": "renovation-procurement-bay",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-041",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-040",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "We'll demonstrate your controlled rebound in the marked circle. I'll give you the same space I'd give any fighter.",
+          "speaker": "DDB-CHR-CORE-041"
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "Wynn chalks the circle an arm's length wider than the rules ask. She does not correct Davey's angle. She wants to. She doesn't."
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "[boing] Accepted. Please record the actual movement, not a complaint about my lack of feet.",
+          "speaker": "DDB-CHR-CORE-040"
+        }
+      ]
+    },
+    "ch-041-3.vs": {
+      "backdrop": "renovation-procurement-bay",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-041",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-040",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Davey's signals are already on file, from the spring-lock hearing. The Minutes note them again, at his request.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-041-3.won": {
+      "backdrop": "renovation-procurement-bay",
+      "legacyIds": [
+        "041-chapter-3:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-041",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-040",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "The rebound stayed in its circle. I saw it, the witnesses saw it, and the insurance company can go spin itself.",
+          "speaker": "DDB-CHR-CORE-041"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "[boing] Controlled recoil. Now turn to the back page. They always hide something on the back page.",
+          "speaker": "DDB-CHR-CORE-040"
+        },
+        {
+          "id": "b3",
+          "kind": "caption",
+          "text": "The policy's schedule of prior incidents on the premises has one line: 'WX-19 · Family Wellness Exhibition · incident time 19:52 · adj.'",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b4",
+          "kind": "caption",
+          "text": ", then two initials.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b5",
+          "kind": "caption",
+          "text": "The adjuster who signed off Ms. Wynn's own policy used the same two initials. WX-19 is the old report the invoices cite.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b6",
+          "kind": "caption",
+          "text": "The minute is printed: nineteen fifty-two. It goes on the Corkboard.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b7",
+          "kind": "line",
+          "text": "Same initials on my policy and on a ten-year-old report.",
+          "speaker": "DDB-CHR-CORE-041"
+        },
+        {
+          "id": "b8",
+          "kind": "line",
+          "text": "Whoever signs with those initials has been deciding who counts as a hazard in this building for a long time.",
+          "speaker": "DDB-CHR-CORE-041"
+        },
+        {
+          "id": "b9",
+          "kind": "line",
+          "text": "[thump] Told you. Back page.",
+          "speaker": "DDB-CHR-CORE-040"
+        }
+      ]
+    },
+    "ch-041-3.lost": {
+      "backdrop": "renovation-procurement-bay",
+      "legacyIds": [
+        "041-chapter-3:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-041",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-040",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "You proved it. I'll sign the appeal with you.",
+          "speaker": "DDB-CHR-CORE-041"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "[squeak] Good spin. Another round, with a little more room for the bag.",
+          "speaker": "DDB-CHR-CORE-040"
+        }
+      ]
+    }
+  }
+}

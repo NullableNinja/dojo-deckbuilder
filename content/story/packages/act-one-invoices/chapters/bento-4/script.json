@@ -1,0 +1,158 @@
+{
+  "scenes": {
+    "bento-4.open": {
+      "backdrop": "canteen-tray-return-conveyor",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-023",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-006",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entry. The kitchen has been returned to its staff. There are now three of them. Mr. Bento appears to have survived it.",
+          "delivery": "night_book"
+        }
+      ]
+    },
+    "bento-4.mid": {
+      "backdrop": "canteen-tray-return-conveyor",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-023",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-006",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "action",
+          "text": "A pay-what-you-can jar by the door, nowhere near the queue."
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "Bento packs a spare empty container for whoever asks for seconds and draws a furious little smiley face on the lid."
+        }
+      ]
+    },
+    "bento-4.pre-boss": {
+      "backdrop": "canteen-tray-return-conveyor",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-023",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-006",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "A kitchen is free only if more than one person is allowed to cook in it. I have written that down. I will deny it.",
+          "speaker": "DDB-CHR-CORE-023"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Free lunch. Paid staff. No auditors in the soup.",
+          "speaker": "DDB-CHR-CORE-023"
+        }
+      ]
+    },
+    "bento-4.vs": {
+      "backdrop": "canteen-tray-return-conveyor",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-023",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-006",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entry. Every meal tonight came with a receipt marked FREE. Mr.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "Bento framed the first one and hung it over the hatch, next to the terminal with the lid on. Quiet night.",
+          "delivery": "night_book"
+        }
+      ]
+    },
+    "bento-4.won": {
+      "backdrop": "canteen-tray-return-conveyor",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-023",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-006",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Mr. Bento has added a special to the board: NO MEAL DEAL. Mr.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "Pollo checked the illustration, approved it, and ordered the vegetarian dumplings.",
+          "delivery": "night_book"
+        }
+      ]
+    },
+    "bento-4.lost": {
+      "backdrop": "canteen-tray-return-conveyor",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-023",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-006",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entry. The fine print held another night. Mr. Bento washed every pot anyway.",
+          "delivery": "night_book"
+        }
+      ]
+    }
+  }
+}

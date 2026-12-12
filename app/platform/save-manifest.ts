@@ -1,0 +1,211 @@
+// Every record the site keeps in browser storage, in one list (docs/platform-plan.md, section 2.1).
+//
+// Each record has a name (stored as `paper-fu:<name>`, see saveKey), the area it lives in (`local` survives closing the
+// browser, `visit` is sessionStorage and ends with the tab), and a policy that says where a copy may travel:
+//
+//   career   - the career: merged with the career merge (largest of each counter, union of cards; nothing removed)
+//   progress - a mode's progress: travels in save files and the cloud; newest copy wins
+//   setting  - a preference: travels like progress; newest copy wins
+//   device   - this device only: the save file carries it, the cloud never does (matches in progress)
+//   account  - the signed-in account only: the cloud save carries it; save files, #save/ links, transfer codes and QR
+//              codes never do (the player's own picture: it should not travel in a file they share)
+//   internal - bookkeeping: never exported or synced (the career's own backup, format number, stamps, prints)
+//   private  - secrets: never exported, synced or shown (sign-in tokens)
+//
+// tests/save-manifest.test.mjs fails when the code uses a record name that is not listed here, and when a name that
+// has shipped disappears without a `renamedFrom` entry. That stops a repeat of Dec 3, when every record was renamed and
+// nothing carried the old saves over.
+
+export const SAVE_PREFIX = "paper-fu:";
+/**
+ * Where releases before the repository move (Dec 12) kept every record. Save migration "prefix move" (app/platform/save-store.ts
+ * moveSavePrefix) copies each one under SAVE_PREFIX once and never removes the old copy in this release.
+ *
+ * The site's origin (nullableninja.github.io) is shared with the classic game at /dojo-deckbuilder-classic/, which keeps
+ * bare `paper-fu-*` and `ddb-*` records (no colon). Never use a `dojo-deckbuilder:` prefix here.
+ */
+export const LEGACY_SAVE_PREFIX = "dojo-deckbuilder-v2:";
+
+/** The full storage key of a record: the one helper every module uses to name its storage key. */
+export const saveKey = (name: string) => `${SAVE_PREFIX}${name}`;
+
+export type SaveArea = "local" | "visit";
+type SavePolicy = "career" | "progress" | "setting" | "device" | "account" | "internal" | "private";
+type SaveRecordSpec = {
+  name: string;
+  area: SaveArea;
+  policy: SavePolicy;
+  /** Left out of the transfer code (kept in the save file): replays, postcards, matches in progress. */
+  heavy?: boolean;
+  /** Earlier names of this record under the prefix. Migrations copy them over (app/platform/save-store.ts). */
+  renamedFrom?: string[];
+  /** A family of records that share a prefix (`ddb-reloaded-<build>`). */
+  family?: boolean;
+  /** Belongs to the player rather than the device, whatever its policy: it moves with the account slot (below). */
+  player?: boolean;
+};
+
+const local = (policy: SavePolicy, names: string[], extra: Partial<SaveRecordSpec> = {}): SaveRecordSpec[] =>
+  names.map((name) => ({ name, area: "local", policy, ...extra }));
+const visit = (names: string[], extra: Partial<SaveRecordSpec> = {}): SaveRecordSpec[] =>
+  names.map((name) => ({ name, area: "visit", policy: "device", ...extra }));
+
+export const SAVE_RECORDS: readonly SaveRecordSpec[] = [
+  ...local("career", ["paper-fu-career-v1"]),
+  ...local("progress", [
+    "paper-fu-field-test-v1", "paper-fu-cases-v1", "paper-fu-kata-v1", "paper-fu-daily-v1", "paper-fu-job-board-v1",
+    "paper-fu-quarterly-review-v1", "paper-fu-fundamentals-v1", "paper-fu-story-mode-v1", "paper-fu-personnel-v1",
+    "paper-fu-living-dojo-v1", "finished-bouts-v1", "paper-fu-banter-v1", "paper-fu-orientation-v1",
+    "paper-fu-cosmetics-v1", "paper-fu-card-picks-v1", "dojo-binder-v1", "paper-fu-forge-v3", "paper-fu-forge-v1",
+    "paper-fu-forge-field-v1", "paper-fu-forge-workshop-v1", "paper-fu-rules-certified-v1", "ddb-saved-teams",
+  ]),
+  // Story Mode v2, the Saga (app/story/story-store.ts, engine/story/saga.mjs SAGA_KEY): won chapters, Gold Stars and the run in
+  // progress as seed + actions. The story archive (ARCHIVE_KEY) keeps the v1 Story Mode save's permanent finds,
+  // union-merged on every load by absorbV1.
+  // The retired Classic boards' record (paper-fu-story-mode-v1) is still read to carry a device's Classic progress in;
+  // its backup is the copy taken before the first carry.
+  ...local("progress", ["paper-fu-story-saga-v1", "paper-fu-story-archive-v1", "paper-fu-story-mode-v1-backup"]),
+  // How Story Mode v2 plays here (app/story/story-prefs.ts): Auto-roll, Auto-steer and Fast animations.
+  ...local("setting", ["paper-fu-story-play-v1"]),
+  // Guided tours (docs/spotlight-tutorial-plan.md §3.4): where each spotlight tour stands (in progress at a step,
+  // declined, skipped or completed).
+  ...local("progress", ["paper-fu-tours-v1"]),
+  // The unlock reveal (app/play/mode-reveal.ts): the modes whose reveal has played (once per mode, on any device), and the
+  // revealed modes whose first visit still owes a welcome.
+  ...local("progress", ["paper-fu-mode-reveals-v1"]),
+  // "Your cards were reprinted" (app/cards/reprinted-cards-data.ts): the one-time note about renamed cards has been read, or
+  // was never owed (a career that held no renamed card).
+  ...local("progress", ["paper-fu-reprints-seen-v1"]),
+  ...local("progress", ["paper-fu-postcards-v1", "paper-fu-replays-v1"], { heavy: true }),
+  // The Highlight Binder (app/story/story-binder.ts): up to ten kept Story bouts as replay codes, at most 64 KB.
+  ...local("progress", ["paper-fu-highlight-binder-v1"], { heavy: true }),
+  // Time away (app/career/away.ts): the away clock, the drilled fighter, sparring reports waiting and the last sheet's slip.
+  ...local("progress", ["paper-fu-away-v1"]),
+  ...local("setting", [
+    "paper-fu-theme", "paper-fu-sound-v1", "paper-fu-edition-v1", "ddb-experiments",
+    "paper-fu-card-layout-v1", "paper-fu-card-face-v1", "paper-fu-commentary-v1", "paper-fu-field-test-watch", "ddb-field-settings",
+    "ddb-vfx-mode", "ddb-selected-game-mode",
+  ]),
+  // The agent profile (app/platform/user-preferences.ts): the agent's name, avatar, title and accent, with the presentation
+  // choices filed beside them. A setting by policy, but it says who the player is, so it moves with the account slot.
+  ...local("setting", ["paper-fu-user-profile-v1"], { player: true }),
+  // Second Printing Combo offers: a Breakthrough waits as a quiet chip or opens its draft sheet at once.
+  ...local("setting", ["combo-offers-open-v1"]),
+  // The player's own picture (app/platform/picture-store.ts): an upload, a Gravatar hash or "use my sign-in photo". It rides the
+  // cloud save to the player's other devices, never a save file, a link or a code.
+  ...local("account", ["paper-fu-picture-v1"]),
+  // The "Coffee break?" slip on Home (app/platform/support.ts): when this device first saw the profile, when the slip last showed.
+  ...local("device", ["paper-fu-coffee-v1"]),
+  // The sign-in reminder's snooze (app/platform/signin-reminder.ts): how many times "Not now", until when, or "Don't ask again".
+  ...local("setting", ["signin-reminder-v1"]),
+  // The Card Forge builder's layout: the five steps one at a time, or all on one page (docs/card-forge-v6-plan.md).
+  ...local("setting", ["paper-fu-forge-layout-v1"]),
+  // Auto battle (docs/auto-battle-plan.md): the watch speed, and the style each career profile used last
+  // (`auto-style.<profile>`, autoStyleRecord below). Until Dec 12 the style was kept as `auto-style:<profile>`: the
+  // cloud refuses a colon in a record name, and that one record blocked every upload (decision 309). Those old copies
+  // stay on the device (listed first, so the family below never claims them) until save migration 2 renames them.
+  ...local("setting", ["auto-speed"]),
+  ...local("device", ["auto-style:"], { family: true }),
+  ...local("setting", ["auto-style"], { family: true }),
+  // Standing Orders for auto-continue on the Corporate Ladder, and the Watch or Brief view (app/ladder/ladder-orders.ts).
+  ...local("setting", ["paper-fu-ladder-orders-v1"]),
+  ...local("device", ["paper-fu-mat-layout", "paper-fu-recent-searches-v1"]),
+  // The last sync on this device (when, the cloud row's revision) and whose account it was: this device's bookkeeping,
+  // never exported or synced. A save file or transfer code never carries the account id, and a save loaded on another
+  // browser never makes it look signed in before (app/platform/account-slots.ts offers that progress to its first account).
+  ...local("internal", ["cloud-sync-v1"]),
+  ...local("device", ["paper-fu-celebrated-series-v1"], { player: true }),
+  // Matches in progress and the Forge's unfinished draft: this player's play, so they move with the account slot.
+  ...local("device", ["ddb-engine-duel", "ddb-field-match", "paper-fu-forge-draft-v2"], { heavy: true, player: true }),
+  // A bout Auto finished while its player was away (its card waits), and the ledger that files each result once.
+  ...local("device", ["auto-finished-v1", "filed-matches-v1"], { heavy: true, player: true }),
+  // The career as it was before the one-collection migration (cut-over M11): kept once, in the save file, to restore by hand.
+  ...local("device", ["paper-fu-career-v1-before-one-collection"], { heavy: true, player: true }),
+  // The career's previous good record (app/career/career.ts restores a damaged career from it): the player's, like the career.
+  ...local("internal", ["paper-fu-career-v1-backup"], { player: true }),
+  // Account slots (app/platform/account-slots.ts): which account the records in use belong to and whether the guest's progress
+  // was offered, and one stash per account (`paper-fu-slot-v1.<account id>`) and for the guest (`paper-fu-slot-v1.guest`).
+  // Device bookkeeping: never exported or synced.
+  ...local("internal", ["paper-fu-slots-v1"]),
+  ...local("internal", ["paper-fu-slot-v1."], { family: true }),
+  ...local("internal", ["paper-fu-career-v1-probe", "paper-fu-career-v1-source", "paper-fu-design-lab-v2", "save-format", "save-stamps", "save-prints", "save-prefix-moved", "paper-fu-cotd-v1"]),
+  // The pre-Dec-3 rescue's answer. The rescue was retired Dec 12; the name stays listed so a stale copy is never exported.
+  ...local("internal", ["save-rescue-v1"]),
+  ...local("private", ["cloud-session-v1", "cloud-pkce-v1"]),
+  ...visit([
+    "paper-fu-launch-v1", "ddb-stale-build-retry-at", "ddb-ticket-toast", "fundamentals-file-seen",
+    "paper-fu-quickstart-setup", "paper-fu-quickstart-step", "paper-fu-library-tab", "paper-fu-settings-tab",
+    "paper-fu-collection-printing", "paper-fu-collection-tab", "paper-fu-forge-draft",
+    "paper-fu-forge-desk-v2", "paper-fu-collection-filter", "paper-fu-pack-counter-series",
+    "dojo-backstory-chapter", "ddb-dev-service-worker-cleared", "live-bout-view",
+    // When this visit began, so the "Coffee break?" slip never shows in a profile's first visit (app/platform/support-links.tsx).
+    "coffee-visit-start",
+    // The Desk drawer the player had open (app/shell/desk.tsx), for the rest of the visit.
+    "desk-drawer",
+    // The sign-in reminder has shown in this tab (it shows at most once per visit).
+    "signin-reminder-shown",
+    // A sign-in link merged this device with the account: the ID card opens on "Welcome back" after the reload, once.
+    "cloud-arrival",
+    // The service signed this device out and the page reloaded: the card says why, once (app/platform/cloud-runtime.ts).
+    "cloud-signed-out",
+    // The phone pages' folder tabs (docs/design/pages/pages-plan.md): Home's lower folder, Personnel Files.
+    "paper-fu-home-folder", "paper-fu-personnel-tab",
+    // A level-up a match result owes its ceremony, played once the player leaves the result (app/collection/deferred-ceremony.ts).
+    "paper-fu-ceremony-owed-v1", "paper-fu-ceremony-level-v1",
+    // The match result the Instant Replay was opened from, for its "‹ Back to the result" (app/result/result-return.ts).
+    "paper-fu-result-return-v1",
+  ]),
+  ...visit(["ddb-reloaded-"], { family: true }),
+];
+
+const byName = new Map(SAVE_RECORDS.filter((spec) => !spec.family).map((spec) => [`${spec.area}:${spec.name}`, spec]));
+const families = SAVE_RECORDS.filter((spec) => spec.family);
+
+/** The record a name belongs to in an area, or null for a name the manifest does not list. */
+export function recordSpec(name: string, area: SaveArea = "local"): SaveRecordSpec | null {
+  return byName.get(`${area}:${name}`) ?? families.find((spec) => spec.area === area && name.startsWith(spec.name)) ?? null;
+}
+
+/** The record name inside a full storage key, or null for a key outside the site's prefix. */
+export const recordName = (key: string) => (key.startsWith(SAVE_PREFIX) ? key.slice(SAVE_PREFIX.length) : null);
+
+/** Policies whose records carry a change time and travel between devices. */
+const SYNCED: ReadonlySet<SavePolicy> = new Set(["career", "progress", "setting", "account"]);
+/** Policies a save file carries. Unknown names travel too, so nothing new is ever left behind. */
+const EXPORTED: ReadonlySet<SavePolicy> = new Set(["career", "progress", "setting", "device"]);
+
+export const isSynced = (name: string) => SYNCED.has(recordSpec(name)?.policy ?? "device");
+export function isExported(name: string) {
+  const spec = recordSpec(name);
+  if (spec) return EXPORTED.has(spec.policy);
+  return recordSpec(name, "visit") === null; // a visit record written to the device by an older build stays behind
+}
+/**
+ * Records that belong to one player, kept per account on a shared browser (app/platform/account-slots.ts): the career, every
+ * mode's progress and the account's own picture by policy, plus the records flagged `player` (the agent profile, the
+ * career's backup, matches in progress). Everything else is the device's and stays when the account changes: settings
+ * such as the theme, sound, layouts and speeds, the device's bookkeeping (stamps, the ledger source, the format
+ * number) and the sign-in tokens.
+ */
+const PLAYER_POLICIES: ReadonlySet<SavePolicy> = new Set(["career", "progress", "account"]);
+export function movesWithPlayer(name: string) {
+  const spec = recordSpec(name);
+  return Boolean(spec && !spec.family && (spec.player || PLAYER_POLICIES.has(spec.policy)));
+}
+/** Records that belong to the signed-in account: they leave the device when the account signs out. */
+export const ACCOUNT_ONLY_RECORDS = SAVE_RECORDS.filter((spec) => spec.policy === "account").map((spec) => spec.name);
+export const isHeavy = (name: string) => Boolean(recordSpec(name)?.heavy);
+
+/**
+ * The record that keeps the Auto style a career profile used last. A profile id is 32 hex digits; an imported career
+ * may carry any text, so anything outside the cloud's record-name letters is replaced by a short hash of it.
+ */
+export function autoStyleRecord(player: string) {
+  const id = player || "guest";
+  if (/^[a-z0-9][a-z0-9._-]{0,63}$/.test(id)) return `auto-style.${id}`;
+  let hash = 0x811c9dc5; // FNV-1a, 32 bits
+  for (let index = 0; index < id.length; index += 1) hash = Math.imul(hash ^ id.charCodeAt(index), 0x01000193) >>> 0;
+  return `auto-style.id-${hash.toString(16).padStart(8, "0")}`;
+}
+/** The pre-Dec-12 name of the same record (`auto-style:<profile>`), read once and renamed. */
+export const legacyAutoStyleRecord = (player: string) => `auto-style:${player || "guest"}`;

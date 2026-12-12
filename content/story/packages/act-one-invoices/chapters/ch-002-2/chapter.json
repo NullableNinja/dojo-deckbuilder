@@ -1,0 +1,119 @@
+{
+  "id": "ch-002-2",
+  "title": "The Insured Landing",
+  "source": "classic",
+  "livingDojoNode": "002-chapter-2",
+  "canonId": "ch-002-2",
+  "location": "mail-canal-sorting-dock",
+  "titleCard": "campaigns/002/002-chapter-2",
+  "board": {
+    "topology": "figure-8",
+    "file": "board.json"
+  },
+  "objective": {
+    "kind": "key",
+    "count": 3,
+    "label": "Draft: find the key, then two files behind its door",
+    "reward": [
+      {
+        "kind": "deskItem.add",
+        "offer": 2
+      }
+    ]
+  },
+  "laps": {
+    "max": 3,
+    "gateOpens": {
+      "allOf": [
+        {
+          "storyStopsSeen": "all"
+        },
+        {
+          "lapsDone": 2
+        }
+      ]
+    },
+    "mutations": [
+      {
+        "onLap": 2,
+        "label": "Draft: the queue reaches the door",
+        "effects": [
+          {
+            "kind": "board.plant",
+            "tileKind": "event",
+            "ahead": [
+              2,
+              8
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "storyStops": [
+    {
+      "scene": "ch-002-2.open",
+      "opensOnLap": 1
+    },
+    {
+      "scene": "ch-002-2.mid",
+      "opensOnLap": 1
+    },
+    {
+      "scene": "ch-002-2.pre-boss",
+      "opensOnLap": 2
+    }
+  ],
+  "bouts": {
+    "fights": {
+      "count": 2,
+      "opponents": [
+        "DDB-CHR-CORE-039",
+        "DDB-CHR-CORE-024"
+      ],
+      "difficulty": "certified"
+    },
+    "elite": {
+      "opponentId": "DDB-CHR-CORE-025",
+      "difficultySteps": 1
+    },
+    "boss": {
+      "opponentId": "DDB-CHR-CORE-041",
+      "difficulty": "student",
+      "scene": "ch-002-2.vs",
+      "onWin": "ch-002-2.won",
+      "onLoss": "ch-002-2.lost"
+    },
+    "carbons": [
+      "DDB-CHR-CORE-039",
+      "DDB-CHR-CORE-024"
+    ]
+  },
+  "events": {
+    "act": "III",
+    "mix": {
+      "chapter": 0,
+      "act": 0.5,
+      "global": 0.5
+    }
+  },
+  "rewards": {
+    "firstClear": [
+      {
+        "kind": "forgeMaterial",
+        "id": "gold-star",
+        "amount": 2,
+        "for": "protagonist"
+      }
+    ]
+  },
+  "consolation": {
+    "tornPage": {
+      "id": "torn-ch-002-2",
+      "title": "Draft: The Ceiling Shall Not Have Me, page 2",
+      "text": "Draft: a page torn from The Ceiling Shall Not Have Me. The rest of it is still on file."
+    }
+  },
+  "worldChanges": [],
+  "retells": []
+}

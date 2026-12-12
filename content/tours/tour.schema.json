@@ -1,0 +1,82 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://dojo-deckbuilder/content/tours/tour.schema.json",
+  "title": "Spotlight tour",
+  "description": "One guided tour (docs/spotlight-tutorial-plan.md, Part 3). app/learn/tour/tour-script.ts checks the same rules at load time and tests/learn/tour-script.test.mjs checks every file in content/tours against them.",
+  "type": "object",
+  "required": ["id", "version", "surface", "title", "summary", "guide", "outro", "steps"],
+  "additionalProperties": false,
+  "properties": {
+    "$comment": { "type": "string" },
+    "id": { "$ref": "#/definitions/id" },
+    "version": { "type": "integer", "minimum": 1, "description": "A newer version changes what \"Show me again\" plays; it never re-offers a completed tour." },
+    "surface": { "type": "string", "description": "Which facts the tour reads: \"mat\" (app/learn/tour/mat-tour-facts.ts) or \"forge\" (app/learn/tour/forge-tour-facts.ts)." },
+    "title": { "type": "string", "minLength": 1 },
+    "summary": { "type": "string", "minLength": 1, "description": "One sentence for Settings → Play → Guided tours." },
+    "guide": { "description": "One guide, or a list of guides who take turns, one per run, in this order (guideFor in app/learn/tour/tour-script.ts).", "oneOf": [{ "$ref": "#/definitions/guide" }, { "type": "array", "minItems": 1, "items": { "$ref": "#/definitions/guide" } }] },
+    "outro": { "type": "string", "minLength": 1, "description": "The closing note when the tour runs out of steps before the surface is done." },
+    "offer": {
+      "type": "object", "required": ["eyebrow", "title", "text", "accept", "decline"], "additionalProperties": false,
+      "description": "The words of the surface's one-time offer (the Forge's first visit). The tour engine never reads it.",
+      "properties": { "eyebrow": { "type": "string", "minLength": 1 }, "title": { "type": "string", "minLength": 1 }, "text": { "type": "string", "minLength": 1 }, "accept": { "type": "string", "minLength": 1 }, "decline": { "type": "string", "minLength": 1 } }
+    },
+    "match": { "type": "object", "description": "Surface-specific data (the first match's table and position). The tour engine never reads it." },
+    "steps": { "type": "array", "minItems": 1, "items": { "$ref": "#/definitions/step" } }
+  },
+  "definitions": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+    "guide": {
+      "type": "object", "required": ["name"], "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "art": { "type": "string", "minLength": 1, "description": "The fighter whose portrait the note shows; the name when absent." },
+        "say": { "type": "object", "additionalProperties": { "type": "string", "minLength": 1 }, "description": "The guide's own words for some steps, by step id, in place of the step's text." },
+        "outro": { "type": "string", "minLength": 1, "description": "The guide's own closing note, in place of the tour's outro." }
+      }
+    },
+    "target": {
+      "type": "object",
+      "required": ["tour"],
+      "additionalProperties": false,
+      "properties": {
+        "tour": { "$ref": "#/definitions/id", "description": "The control's data-tour hook." },
+        "card": { "type": "string", "minLength": 1, "description": "Only the card with this catalog id (data-tour-card)." },
+        "kind": { "type": "string", "minLength": 1, "description": "Only cards of this kind (data-tour-kind: attack, defense, ...)." },
+        "value": { "type": "string", "minLength": 1, "description": "Only the choice with this value (data-tour-value: the Low zone, the Market)." },
+        "look": { "type": "boolean", "description": "Lit to read, not to press." },
+        "when": { "$ref": "#/definitions/condition", "description": "Lit only while this holds (a step that spans Proceed and then a throw)." }
+      }
+    },
+    "condition": {
+      "oneOf": [
+        { "type": "object", "required": ["fact", "is"], "additionalProperties": false, "properties": { "fact": { "type": "string" }, "is": { "type": ["string", "number", "boolean", "null"] } } },
+        { "type": "object", "required": ["fact", "atLeast"], "additionalProperties": false, "properties": { "fact": { "type": "string" }, "atLeast": { "type": "number" } } },
+        { "type": "object", "required": ["fact", "atMost"], "additionalProperties": false, "properties": { "fact": { "type": "string" }, "atMost": { "type": "number" } } },
+        { "type": "object", "required": ["fact", "has"], "additionalProperties": false, "properties": { "fact": { "type": "string" }, "has": { "type": "string" } } },
+        { "type": "object", "required": ["all"], "additionalProperties": false, "properties": { "all": { "type": "array", "minItems": 1, "items": { "$ref": "#/definitions/condition" } } } },
+        { "type": "object", "required": ["any"], "additionalProperties": false, "properties": { "any": { "type": "array", "minItems": 1, "items": { "$ref": "#/definitions/condition" } } } },
+        { "type": "object", "required": ["not"], "additionalProperties": false, "properties": { "not": { "$ref": "#/definitions/condition" } } }
+      ]
+    },
+    "step": {
+      "type": "object",
+      "required": ["id", "title", "text", "advance"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/definitions/id" },
+        "title": { "type": "string", "minLength": 1 },
+        "text": { "type": "string", "minLength": 1, "description": "One or two short sentences. {fact.path} placeholders are filled from live facts." },
+        "brief": { "type": "string", "minLength": 1, "description": "The action in one short line, shown when the note folds to a strip (no room beside a standing card)." },
+        "target": { "oneOf": [{ "$ref": "#/definitions/target" }, { "type": "array", "items": { "$ref": "#/definitions/target" } }] },
+        "advance": { "oneOf": [{ "const": "next" }, { "type": "object", "required": ["when"], "additionalProperties": false, "properties": { "when": { "$ref": "#/definitions/condition" } } }] },
+        "waitFor": { "$ref": "#/definitions/condition" },
+        "waitText": { "type": "string", "minLength": 1 },
+        "showIf": { "$ref": "#/definitions/condition" },
+        "optional": { "type": "boolean" },
+        "branch": { "$ref": "#/definitions/id", "description": "Alternative endings share a branch: \"Step n of m\" gives the branch one slot, whichever of its steps the player sees." },
+        "nextLabel": { "type": "string", "minLength": 1, "description": "The Next button's words on an explain step (\"Finish\" on the last one)." }
+      },
+      "dependencies": { "waitFor": ["waitText"] }
+    }
+  }
+}

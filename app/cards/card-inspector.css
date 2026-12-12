@@ -1,0 +1,810 @@
+/* Universal Card Inspector
+   Shared inspection surface for the Card Library and Quick Duel. */
+
+.universal-card-inspector-backdrop {
+  position: fixed;
+  inset: 0;
+  /* The same inspector is used above the Quick Duel Ascend desk, whose
+     controls intentionally sit above normal page overlays. */
+  z-index: 14000;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: var(--pf-scrim);
+  backdrop-filter: blur(10px);
+}
+
+body:has(.universal-card-inspector-backdrop) {
+  overflow: hidden;
+}
+
+.universal-card-inspector {
+  position: relative;
+  width: min(1280px, calc(100vw - 40px));
+  height: min(900px, calc(100vh - 40px));
+  max-height: 94vh;
+  overflow: hidden;
+  border: 1px solid var(--pf-line);
+  border-radius: 13px 9px 16px 10px;
+  background:
+    radial-gradient(circle at 12% 4%, var(--pf-gloss), transparent 27%),
+    repeating-linear-gradient(0deg, color-mix(in srgb, var(--pf-ink) 2%, transparent) 0 1px, transparent 1px 5px),
+    var(--pf-surface-raised);
+  box-shadow: 0 34px 90px var(--pf-shadow-ink-color);
+  outline: 0;
+}
+
+.universal-card-inspector::before {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  z-index: 0;
+  border: 1px solid color-mix(in srgb, var(--pf-ink) 8%, transparent);
+  border-radius: 9px 7px 12px 8px;
+  pointer-events: none;
+}
+
+.card-inspector-close {
+  position: absolute;
+  top: 13px;
+  right: 13px;
+  z-index: 6;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--pf-line-strong);
+  border-radius: 50%;
+  background: var(--pf-surface);
+  color: var(--pf-ink);
+  font-size: 26px;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 5px 15px color-mix(in srgb, var(--pf-shadow-ink-color) 35%, transparent);
+}
+
+.card-inspector-close:hover { background: var(--pf-surface-dim); }
+
+.card-inspector-nav {
+  position: relative;
+  z-index: 2;
+  min-height: 70px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 10px 72px 10px 18px;
+  border-bottom: 1px solid var(--pf-line);
+  background: var(--pf-surface);
+}
+
+.card-inspector-nav > button {
+  min-width: 0;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  border: 0;
+  padding: 6px 10px;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+}
+
+.card-inspector-nav > button:last-child {
+  justify-content: flex-end;
+  text-align: right;
+}
+
+.card-inspector-nav > button:hover:not(:disabled) { background: var(--pf-surface-raised); }
+.card-inspector-nav > button:disabled { opacity: .4; cursor: default; }
+.card-inspector-nav > button > span:first-child,
+.card-inspector-nav > button > span:last-child { font-size: 22px; }
+.card-inspector-nav button span { min-width: 0; }
+.card-inspector-nav small {
+  display: block;
+  color: var(--pf-action-text);
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.card-inspector-nav b {
+  display: block;
+  max-width: 300px;
+  overflow: hidden;
+  margin-top: 2px;
+  font-family: var(--pf-display);
+  font-size: 15px;
+  line-height: 1.05;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.card-inspector-nav > span {
+  border: 1px solid var(--pf-line);
+  border-radius: 999px;
+  padding: 7px 11px;
+  background: var(--pf-surface-raised);
+  color: var(--pf-muted);
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.card-inspector-layout {
+  position: relative;
+  z-index: 1;
+  height: calc(100% - 70px);
+  display: grid;
+  grid-template-columns: minmax(340px, 465px) minmax(0, 1fr);
+}
+
+.card-inspector-card-stage {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  padding: 28px 26px 24px;
+  border-right: 1px solid var(--pf-line);
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--pf-action) 5%, transparent), transparent 34%),
+    var(--pf-surface-dim);
+}
+
+.card-inspector-card-wrap {
+  position: relative;
+  width: min(100%, 430px);
+  max-height: calc(94vh - 150px);
+  display: grid;
+  place-items: center;
+}
+
+.card-inspector-card-wrap::before,
+.card-inspector-card-wrap::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 74px;
+  height: 24px;
+  background: rgba(220,197,147,.72);
+  box-shadow: 0 1px 2px rgba(53,43,24,.15);
+}
+.card-inspector-card-wrap::before { top: -7px; left: 28px; transform: rotate(-7deg); }
+.card-inspector-card-wrap::after { right: 27px; bottom: -5px; transform: rotate(6deg); }
+
+.card-inspector-print > img {
+  width: 100%;
+  max-height: calc(94vh - 150px);
+  aspect-ratio: 11 / 15;
+  object-fit: contain;
+  border-radius: 7px;
+  filter: drop-shadow(0 17px 16px color-mix(in srgb, var(--pf-shadow-ink-color) 85%, transparent));
+}
+
+.card-inspector-star {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 4;
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--pf-surface-raised);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--pf-ink-panel) 90%, transparent);
+  color: #fffaf0;
+  font-size: 28px;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 8px 20px var(--pf-shadow-ink-color);
+  transition: transform .14s, background .14s, color .14s;
+}
+.card-inspector-star:hover { transform: scale(1.08) rotate(4deg); }
+.card-inspector-star.is-saved { background: var(--pf-brass); color: var(--pf-manila-ink); }
+.card-inspector-star.is-saved:hover { background: color-mix(in srgb, var(--pf-brass) 85%, #000); }
+
+.card-inspector-card-stage > p {
+  max-width: 360px;
+  margin: 0;
+  color: var(--pf-muted);
+  font-size: 12px;
+  text-align: center;
+}
+
+.card-inspector-details {
+  min-width: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 34px 38px 42px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--pf-action) var(--pf-canvas-deep);
+}
+
+.card-inspector-title-block { padding-right: 24px; }
+.card-inspector-title-block h2 {
+  margin: 3px 0 10px;
+  font-family: var(--pf-display);
+  font-size: clamp(38px, 4.2vw, 60px);
+  line-height: .94;
+  letter-spacing: 0;
+}
+.card-inspector-flavor {
+  max-width: 680px;
+  margin: 0;
+  color: var(--pf-muted);
+  font-size: 14px;
+  line-height: 1.6;
+  font-style: italic;
+}
+
+.card-inspector-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 20px 0;
+}
+.card-inspector-badges span {
+  border: 1px solid var(--pf-line);
+  border-radius: 999px;
+  padding: 6px 9px;
+  background: var(--pf-surface);
+  font-size: 12px;
+  font-weight: 850;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+.card-inspector-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
+  gap: 8px;
+  margin-bottom: 22px;
+}
+.card-inspector-facts > div {
+  min-height: 72px;
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: center;
+  border: 1px solid var(--pf-line);
+  border-radius: 7px 5px 8px 6px;
+  padding: 10px 12px;
+  background: var(--pf-surface);
+}
+.card-inspector-facts span {
+  margin-top: 3px;
+  color: var(--pf-muted);
+  font-size: 12px;
+  font-weight: 850;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+.card-inspector-facts strong {
+  font-family: var(--pf-display);
+  font-size: 21px;
+  line-height: 1.1;
+}
+
+.card-inspector-rules {
+  position: relative;
+  margin: 0 0 30px;
+  border-left: 7px solid var(--pf-action);
+  border-radius: 0 8px 8px 0;
+  padding: 19px 21px;
+  background: color-mix(in srgb, var(--pf-manila) 35%, var(--pf-surface-raised));
+}
+.card-inspector-rules > span,
+.card-inspector-taxonomy > div > span,
+.card-inspector-design-notes .design-note-grid span {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--pf-action-text);
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.card-inspector-rules p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+.card-inspector-effects {
+  margin: 0 -2px 28px;
+  border-top: 1px solid var(--pf-line);
+  padding-top: 25px;
+}
+.card-inspector-section-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 14px;
+}
+.card-inspector-section-heading .eyebrow { margin-bottom: 4px; }
+.card-inspector-section-heading h3 {
+  margin: 0;
+  font-family: var(--pf-display);
+  font-size: 29px;
+  line-height: 1;
+}
+.structured-status {
+  flex: 0 0 auto;
+  border: 1px solid var(--pf-line);
+  border-radius: 999px;
+  padding: 6px 9px;
+  color: var(--pf-muted);
+  background: var(--pf-surface);
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.structured-status.is-structured {
+  /* Engine-structured reads as structure (ink-blue), not guard green. */
+  border-color: color-mix(in srgb, var(--pf-blue) 30%, transparent);
+  color: var(--pf-blue);
+  background: color-mix(in srgb, var(--pf-blue) 8%, transparent);
+}
+
+.structured-effect-list { display: grid; gap: 10px; }
+.structured-effect {
+  overflow: hidden;
+  border: 1px solid var(--pf-line);
+  border-radius: 9px 6px 10px 7px;
+  background: var(--pf-surface);
+}
+.structured-effect > header {
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--pf-line);
+  background: color-mix(in srgb, var(--pf-blue) 7%, transparent);
+}
+.structured-effect > header span {
+  color: var(--pf-blue);
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.structured-effect > header strong {
+  font-family: var(--pf-display);
+  font-size: 18px;
+  text-align: right;
+}
+.structured-effect dl {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  margin: 0;
+}
+.structured-effect dl > div {
+  padding: 11px 14px;
+  border-right: 1px solid var(--pf-line);
+}
+.structured-effect dl > div:nth-child(2n) { border-right: 0; }
+.structured-effect dl > .effect-conditions {
+  grid-column: 1 / -1;
+  border-top: 1px solid var(--pf-line);
+  border-right: 0;
+}
+.structured-effect dt {
+  margin-bottom: 4px;
+  color: var(--pf-muted);
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.structured-effect dd { margin: 0; font-size: 12px; line-height: 1.45; }
+.effect-conditions dd { display: flex; flex-wrap: wrap; gap: 6px; }
+.effect-conditions dd span {
+  border-radius: 999px;
+  padding: 4px 7px;
+  background: color-mix(in srgb, var(--pf-action) 10%, transparent);
+  color: var(--pf-action-text);
+  font-size: 12px;
+  font-weight: 750;
+}
+.structured-empty {
+  margin: 0;
+  border: 1px dashed var(--pf-line-strong);
+  border-radius: 8px;
+  padding: 15px;
+  color: var(--pf-muted);
+  background: var(--pf-surface);
+  font-size: 12px;
+  line-height: 1.55;
+}
+.structured-source {
+  margin: 10px 2px 0;
+  color: var(--pf-muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+.structured-source code { font-size: 10px; }
+
+.card-inspector-taxonomy {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+  margin-bottom: 25px;
+}
+.card-inspector-taxonomy > div {
+  border-top: 1px solid var(--pf-line);
+  padding-top: 13px;
+}
+.card-inspector-taxonomy p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+}
+.card-inspector-taxonomy b {
+  border-radius: 999px;
+  padding: 4px 7px;
+  background: color-mix(in srgb, var(--pf-ink) 7%, transparent);
+  font-size: 12px;
+}
+
+.card-inspector-design-notes {
+  border-top: 1px solid var(--pf-line);
+  border-bottom: 1px solid var(--pf-line);
+}
+.card-inspector-design-notes summary {
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  cursor: pointer;
+  list-style: none;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+.card-inspector-design-notes summary::-webkit-details-marker { display: none; }
+.card-inspector-design-notes summary span { font-size: 22px; transition: transform .16s; }
+.card-inspector-design-notes[open] summary span { transform: rotate(45deg); }
+.design-note-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  padding: 0 0 15px;
+}
+.design-note-grid > div {
+  border: 1px solid var(--pf-line);
+  border-radius: 7px;
+  padding: 12px;
+  background: var(--pf-surface);
+}
+.design-note-grid p { margin: 0; font-size: 12px; line-height: 1.5; }
+.registry-note-list {
+  display: grid;
+  gap: 7px;
+  padding-bottom: 18px;
+}
+.registry-note-list > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  border-left: 3px solid var(--pf-blue);
+  padding: 7px 10px;
+  background: color-mix(in srgb, var(--pf-blue) 6%, transparent);
+}
+.registry-note-list b { margin-right: auto; font-size: 12px; }
+.registry-note-list code {
+  border-radius: 4px;
+  padding: 3px 5px;
+  background: color-mix(in srgb, var(--pf-ink) 8%, transparent);
+  font-size: 12px;
+}
+
+/* The Dossier's sections as pages (app/ui/page-tabs.tsx): compact tabs under the title, the page below a rule. The
+   page's own top rules and margins step aside, since the tabs already open it. A turn scrolls back to the tabs. */
+.card-inspector-pages { margin-top: 4px; }
+.card-inspector-pages .page-tabs button { min-height: 44px; padding: 8px 12px; }
+.card-inspector-pages .page-tabs button b { font-size: 17px; }
+.card-inspector-pages .page-tabpanel { gap: 0; padding: 22px 0 0; border: 0; border-top: 2px solid var(--pf-line-strong); border-radius: 0; background: transparent; scroll-margin-top: 60px; }
+/* The page has no side padding, so its focus ring (after a swipe or ‹ ›) stands off the text, inside the column's gutter. */
+.card-inspector-pages .page-tabpanel:focus-visible { outline-offset: 8px; }
+.card-inspector-pages .card-inspector-effects { margin-bottom: 18px; border-top: 0; padding-top: 0; }
+.card-inspector-pages .field-data { margin-top: 0; }
+
+@media (max-width: 980px) {
+  .universal-card-inspector { width: min(900px, calc(100vw - 24px)); height: calc(100vh - 24px); max-height: none; }
+  .card-inspector-layout { grid-template-columns: minmax(290px, 38vw) minmax(0, 1fr); }
+  .card-inspector-card-stage { padding-inline: 18px; }
+  .card-inspector-details { padding: 28px 25px 36px; }
+  .card-inspector-card-wrap { width: min(100%, 360px); }
+  .card-inspector-title-block h2 { font-size: clamp(35px, 5vw, 49px); }
+}
+
+@media (max-width: 720px) {
+  .universal-card-inspector-backdrop { padding: 0; place-items: stretch; }
+  .universal-card-inspector {
+    width: 100vw;
+    height: 100dvh;
+    max-height: none;
+    border: 0;
+    border-radius: 0;
+    overflow-y: auto;
+  }
+  .card-inspector-nav {
+    position: sticky;
+    top: 0;
+    z-index: 8;
+    min-height: 62px;
+    /* The notch and home bar in the installed app (mobile audit collection-7). */
+    padding: calc(7px + env(safe-area-inset-top, 0px)) 55px 7px 6px;
+    background: color-mix(in srgb, var(--pf-surface-raised) 94%, transparent);
+    backdrop-filter: blur(12px);
+  }
+  .card-inspector-nav b { max-width: 24vw; font-size: 12px; }
+  .card-inspector-nav > button { min-height: 44px; gap: 5px; padding-inline: 5px; }
+  .card-inspector-nav > button > span:first-child,
+  .card-inspector-nav > button > span:last-child { font-size: 18px; }
+  .card-inspector-nav > span { padding: 6px; font-size: 12px; }
+  .card-inspector-close { position: fixed; top: calc(9px + env(safe-area-inset-top, 0px)); right: max(8px, env(safe-area-inset-right, 0px)); z-index: 10; width: 44px; height: 44px; }
+  .card-inspector-layout { height: auto; display: block; }
+  .card-inspector-card-stage {
+    min-height: 0;
+    border-right: 0;
+    border-bottom: 1px solid var(--pf-line);
+    padding: 24px 16px 18px;
+  }
+  .card-inspector-card-wrap { width: min(82vw, 390px); max-height: none; }
+  .card-inspector-print > img { max-height: none; width: 100%; }
+  .card-inspector-star { width: 50px; height: 50px; top: 10px; right: 10px; }
+  .card-inspector-details { overflow: visible; padding: 26px 17px calc(90px + env(safe-area-inset-bottom, 0px)); }
+  .card-inspector-pages .page-tabpanel { padding-top: 16px; scroll-margin-top: 120px; }
+  .card-inspector-pages .page-tabs button { padding: 8px 10px; }
+  .card-inspector-pages .page-tabs button b { font-size: 14px; }
+  .card-inspector-title-block { padding-right: 0; }
+  .card-inspector-title-block h2 { font-size: clamp(36px, 12vw, 50px); }
+  .card-inspector-section-heading { align-items: flex-start; flex-direction: column; gap: 8px; }
+  .structured-effect > header { align-items: flex-start; flex-direction: column; gap: 3px; }
+  .structured-effect > header strong { text-align: left; }
+  .card-inspector-taxonomy,
+  .design-note-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 430px) {
+  .card-inspector-nav b { display: none; }
+  /* At the 10 px floor the tracked labels no longer fit beside the position pill: tighten the tracking, and on the
+     narrowest phones keep the arrows alone (each button still names its card to a screen reader). */
+  .card-inspector-nav small { letter-spacing: .03em; }
+  .card-inspector-nav > span { padding: 6px 7px; letter-spacing: 0; }
+  .card-inspector-nav > button { justify-content: center; }
+  .card-inspector-nav > button:last-child { justify-content: center; }
+  .card-inspector-card-wrap { width: min(88vw, 365px); }
+  .card-inspector-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .structured-effect dl { grid-template-columns: 1fr; }
+  .structured-effect dl > div { border-right: 0; border-bottom: 1px solid var(--pf-line); }
+  .structured-effect dl > div:last-child { border-bottom: 0; }
+}
+@media (max-width: 400px) {
+  .card-inspector-nav small { display: none; }
+  .card-inspector-nav > button > span:first-child,
+  .card-inspector-nav > button > span:last-child { font-size: 22px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-inspector-star,
+  .card-inspector-design-notes summary span { transition: none; }
+}
+
+/* ==========================================================================
+   CARD INSPECTOR HOST INTEGRATION
+   Consolidated from app/card-inspector-host-fix.css. Keep future rules in canonical JSON/runtime;
+   this section owns presentation only.
+   ========================================================================== */
+
+/* Card Inspector host-lifecycle recovery -----------------------------------
+   Final overlay authority for the shared Library / Quick Duel inspector.
+   The universal inspector is a portal overlay. It must never change the
+   lifetime, geometry, or visibility of the page that launched it.
+
+   This file intentionally loads after the playtest/card-inspector cascade so
+   the Library and Quick Duel share one final overlay contract. */
+
+/* Do not use the inspector as a global body scroll/layout switch. The modal
+   owns its own scrolling and overscroll containment; the host page stays
+   mounted exactly where it was so closing the inspector restores instantly. */
+body:has(.universal-card-inspector-backdrop) {
+  overflow-y: auto !important;
+}
+
+.universal-card-inspector-backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: var(--pf-scrim);
+  backdrop-filter: blur(6px);
+}
+
+/* Quick Duel dialogs must remain above the fixed HUD, arena, Ascend desk,
+   acquisition rail, and VFX layers. A previous recovery pass lowered every
+   playtest dialog to z-index 15000, which left the dialog visible but allowed
+   higher transparent/fixed playtest surfaces to intercept pointer input. */
+.playtest-inspector-backdrop {
+  z-index: 2147483500 !important;
+  isolation: isolate;
+  pointer-events: auto !important;
+}
+
+/* Printed-effect decisions are blocking gameplay choices. Keep them at the
+   absolute top of the Quick Duel interaction stack and make the complete
+   choice surface interactive so Reduce/Skip cannot be trapped behind another
+   fixed layer. */
+.playtest-shell.playtest-shell--live .effect-choice-backdrop {
+  position: fixed !important;
+  z-index: 2147483647 !important;
+  inset: 0 !important;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: var(--pf-scrim);
+  pointer-events: auto !important;
+  isolation: isolate !important;
+}
+
+.playtest-shell.playtest-shell--live .effect-choice-backdrop .effect-choice-dialog,
+.playtest-shell.playtest-shell--live .effect-choice-backdrop .effect-choice-options,
+.playtest-shell.playtest-shell--live .effect-choice-backdrop .effect-choice-options > button,
+.playtest-shell.playtest-shell--live .effect-choice-backdrop footer,
+.playtest-shell.playtest-shell--live .effect-choice-backdrop footer .button {
+  pointer-events: auto !important;
+}
+
+.playtest-shell.playtest-shell--live .effect-choice-backdrop button {
+  touch-action: manipulation;
+}
+
+/* The loadout tabs physically hang off the fighter dossier. Earlier cascade
+   layers deliberately put pointer-events:none on their container and only
+   re-enabled the buttons. That became fragile once later layout layers added
+   new stacking contexts. Make the complete loadout control an interaction
+   surface again. */
+.playtest-shell.playtest-shell--live .fighter-equipment-tabs,
+.playtest-shell.playtest-shell--live .fighter-equipment-tabs.is-enemy {
+  z-index: 120 !important;
+  pointer-events: auto !important;
+}
+
+.playtest-shell.playtest-shell--live .fighter-equipment-tabs button,
+.playtest-shell.playtest-shell--live .fighter-loadout-launch,
+.playtest-shell.playtest-shell--live .fighter-equipment-tab,
+.playtest-shell.playtest-shell--live .fighter-equipment-overflow {
+  position: relative;
+  z-index: 1;
+  pointer-events: auto !important;
+}
+
+/* Equipment loadout thumbnails sometimes use NativeCardArt when a finished
+   card image is unavailable. NativeCardArt is globally absolute/inset:0, so
+   the thumbnail itself must be its containing block. Without this {
+  position: relative !important;
+  display: block;
+  width: 43px;
+  min-width: 43px;
+  max-width: 43px;
+  height: 59px;
+  min-height: 59px;
+  max-height: 59px;
+  overflow: hidden !important;
+  contain: strict;
+  isolation: isolate;
+}
+
+/* Side tabs must be allowed to receive a pointer outside the paper edge. */
+@media (min-width: 761px) {
+  .playtest-shell.playtest-shell--live .fighter-column,
+  .playtest-shell.playtest-shell--live .fighter-panel.living-fighter-card {
+    overflow: visible !important;
+  }
+}
+
+/* Dossier moments (Card Library) ---------------------------------------------
+   The printed card flips in, a FILED stamp lands when it joins the Dojo Binder,
+   and a preview-only sealed envelope can cover it (its button opens the series pack). Instant under reduced motion. */
+.card-inspector-print { position: relative; display: block; width: 100%; }
+.card-inspector-print.is-revealing { transform-origin: 50% 60%; animation: pf-dossier-reveal .5s cubic-bezier(.2, .8, .25, 1) backwards; }
+.card-inspector-filed {
+  position: absolute;
+  top: 36%;
+  right: 5%;
+  z-index: 3;
+  display: grid;
+  gap: 2px;
+  border: 4px double var(--pf-action);
+  border-radius: 4px;
+  padding: 7px 12px 6px;
+  color: var(--pf-action);
+  background: color-mix(in srgb, var(--pf-surface-raised) 86%, transparent);
+  font: 400 clamp(22px, 2.6vw, 30px)/1 var(--pf-impact);
+  letter-spacing: .06em;
+  text-align: center;
+  text-transform: uppercase;
+  transform: rotate(9deg);
+  pointer-events: none;
+  box-shadow: 3px 4px 0 rgba(0, 0, 0, .18);
+}
+.card-inspector-filed small { font: 700 12px/1 var(--pf-label); letter-spacing: .16em; }
+.card-inspector-filed.is-fresh { animation: pf-filed-slam .46s cubic-bezier(.2, .9, .3, 1.2) both; }
+
+.dossier-provenance { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: -6px 0 20px; border: 1px dashed var(--pf-line-strong); border-radius: 4px; padding: 11px 14px; background: var(--pf-surface); }
+.dossier-provenance p { flex: 1 1 260px; margin: 0; color: var(--pf-ink-soft); font-size: 13px; line-height: 1.5; }
+.dossier-provenance p b { color: var(--pf-ink); }
+/* A Gold Star refinement (RefinedNote at the table, the Library's GoldStarLine): brass certification, never green. */
+.card-inspector-refined, .dossier-gold-star { margin: -6px 0 20px; border: 2px solid var(--pf-brass); border-radius: 4px; padding: 10px 14px; color: var(--pf-ink-soft); background: color-mix(in srgb, var(--pf-brass-soft) 55%, var(--pf-surface)); font-size: 13px; line-height: 1.5; }
+.card-inspector-refined b, .dossier-gold-star b { color: var(--pf-ink); }
+.card-inspector-refined > span[aria-hidden], .dossier-gold-star > span[aria-hidden] { color: var(--pf-brass-text); }
+.dossier-gold-star { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.dossier-gold-star p { flex: 1 1 240px; margin: 0; }
+.dossier-gold-star .button { min-height: 44px; }
+.dossier-provenance-status { display: inline-block; margin-left: 4px; border-bottom: 2px solid var(--pf-brass); color: var(--pf-ink); font-weight: 700; }
+.dossier-provenance.is-sealed { border-color: var(--pf-manila-deep); background: color-mix(in srgb, var(--pf-manila) 22%, var(--pf-surface)); }
+.dossier-provenance.is-sealed .dossier-provenance-status { border-bottom-color: var(--pf-action); }
+
+
+.dossier-envelope {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  align-content: end;
+  gap: 18px;
+  overflow: hidden;
+  border-radius: 8px;
+  padding: 26px 20px 30px;
+  color: var(--pf-manila-ink);
+  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, .025) 0 1px, transparent 1px 6px), linear-gradient(160deg, var(--pf-manila), var(--pf-manila-deep));
+  box-shadow: 0 17px 16px rgba(38, 29, 18, .24);
+}
+.dossier-envelope-flap { position: absolute; inset: 0 0 auto; height: 44%; transform-origin: 50% 0; background: linear-gradient(180deg, var(--pf-manila-deep), color-mix(in srgb, var(--pf-manila-deep) 82%, #000)); clip-path: polygon(0 0, 100% 0, 50% 100%); }
+.dossier-envelope-flap::after { content: ""; position: absolute; left: 50%; bottom: 5%; width: 46px; height: 46px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ec7a63 0 16%, var(--pf-action) 18% 62%, var(--pf-action-deep) 64%); transform: translateX(-50%); }
+.dossier-envelope-label { display: grid; justify-items: center; gap: 6px; text-align: center; }
+.dossier-envelope-label small { font: 700 12px/1 var(--pf-label); letter-spacing: .14em; text-transform: uppercase; opacity: .8; }
+.dossier-envelope-label b { border: 3px solid var(--pf-action-deep); padding: 6px 14px; color: var(--pf-action-deep); font: 400 34px/1 var(--pf-impact); letter-spacing: .06em; text-transform: uppercase; transform: rotate(-5deg); }
+.dossier-envelope-label span { font: 700 14px/1.2 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; }
+.dossier-envelope .button small { font-weight: 600; opacity: .85; }
+.dossier-envelope-note { position: relative; max-width: 30ch; color: var(--pf-manila-ink); font: 600 12px/1.35 var(--pf-sans); text-align: center; }
+.dossier-envelope .button:disabled { cursor: default; opacity: .6; transform: none; box-shadow: none; }
+
+@keyframes pf-dossier-reveal { from { opacity: 0; transform: perspective(1100px) rotateY(-68deg) translateY(10px) scale(.94); } 65% { opacity: 1; transform: perspective(1100px) rotateY(5deg); } to { opacity: 1; transform: none; } }
+@keyframes pf-filed-slam { 0% { opacity: 0; transform: rotate(22deg) scale(1.9); } 60% { opacity: 1; transform: rotate(7deg) scale(.94); } 100% { opacity: 1; transform: rotate(9deg) scale(1); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .card-inspector-print.is-revealing, .card-inspector-filed.is-fresh { animation: none; }
+}
+:root[data-motion="reduced"] :is(.card-inspector-print.is-revealing, .card-inspector-filed.is-fresh) { animation: none; }
+
+/* Foil line on a dossier (app/collection/foil-draw.tsx FoilStatus): held, or how foils are earned now (Foil Sheets, the Gold Seal). */
+.foil-status { flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; border-top: 1px dashed var(--pf-line-strong); padding-top: 10px; }
+.foil-status p { flex: 1 1 260px; margin: 0; color: var(--pf-ink-soft); font-size: 13px; line-height: 1.5; }
+.foil-status .button { min-height: 44px; }
+.foil-status.is-held p { color: var(--pf-ink); }
+
+/* A digital card face keeps its own price tag and badge clear: the Dojo Binder star sits beside the card instead. */
+.card-inspector-save-row { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.card-inspector-save-row > .card-inspector-star { position: static; flex: none; width: 48px; height: 48px; }
+.card-inspector-save-row > p { max-width: 260px; margin: 0; color: var(--pf-muted); font-size: 12px; text-align: left; }
+
+/* Phone landscape (mobile audit collection-5): the card is sized by the height, not the column, and its stage scrolls if
+   it must, so the whole card and its save star are on screen beside the details. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .universal-card-inspector { height: calc(100dvh - 16px); }
+  .card-inspector-card-stage { overflow-y: auto; padding-block: 12px; }
+  .card-inspector-card-wrap { width: min(100%, calc((100dvh - 130px) * .66)); }
+}

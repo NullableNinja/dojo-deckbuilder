@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "fighterId": "DDB-CHR-CORE-003",
+  "opening": [
+    { "kind": "narration", "delivery": "night_book", "text": "Entry. Three attendance cards arrived for the Blurred Monk, each with his face at a slightly different offset. One has a sympathy card attached. Noted." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-003", "sourceDialogueId": "DDB-CHR-CORE-003-v3-090", "text": "The ledger says I attended three funerals. I was late to none of them." },
+    { "kind": "narration", "delivery": "narrator_caption", "text": "Also enclosed: invitations to three meetings at the same hour, two outstanding library fines, and an Employee of the Month certificate made out to an afterimage." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-003", "text": "I would like my name back. And my afternoons. One of each." },
+    { "kind": "narration", "delivery": "night_book", "text": "I asked which meeting he would attend. When I looked up he had already gone. A note on my desk said: 'None.' The ink was still wet. Noted." }
+  ],
+  "chapters": {
+    "003-chapter-1": {
+      "scene": "Miss Direction chalks one mark for one entrance, and three Blurred Monks are standing on it. She challenges him to stay inside her staging until the bell. One of his afterimages is wearing a lanyard it did not have yesterday. Which one is the Monk?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Ten a.m. The stage. Miss Direction chalks one mark for one entrance. Three Blurred Monks are standing on it. One of them is the Monk." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-025", "text": "I marked one spot for your entrance. There are three of you standing on it. Which one am I supposed to fight?" },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-003", "sourceDialogueId": "DDB-CHR-CORE-003-v3-091", "text": "The one who answers. Let's see whether I can stay inside your marked space until the bell." },
+        { "kind": "action", "text": "An afterimage raises a polite hand in apology. It is wearing a lanyard. It was not wearing a lanyard yesterday." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-025", "text": "Excellent. If your spare selves take a bow, I'll be charging them separately." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-003", "sourceDialogueId": "DDB-CHR-CORE-003-v3-094", "text": "Your trick works when I choose to stay. Interesting." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-025", "text": "Darling, your echo has a badge. 'Attendee, registered.' So does the one by the curtain. They have better paperwork than I do." },
+        { "kind": "narration", "delivery": "minutes", "text": "The badges are read into the Minutes. Each afterimage is registered as a separate attendee, in the ledger's own type. Source: a copied attendance register." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-003", "text": "I have been upstaged by myself. Again. This time with paperwork." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-003", "sourceDialogueId": "DDB-CHR-CORE-003-v3-097", "text": "I have been successfully misdirected into the present." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-025", "text": "A disappearance is only clever if somebody knows where to look for you." }
+      ]
+    },
+    "003-chapter-2": {
+      "scene": "In the Archive, Lin turns the copied attendance register toward the Monk: three accounts, two with fines. Beside it lies the original slip from the locked shelf, face down. He must finish a formal spar inside her chalk square so she can tell which account is real. Which of the three borrows books?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Two p.m. The Archive. Librarian Lin turns the copied attendance register toward the Monk. Beside it lies the original slip from the locked shelf, face down." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-021", "text": "There are three accounts in the register. Two have outstanding fines. I need to establish which of you actually borrows books." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-003", "sourceDialogueId": "DDB-CHR-CORE-003-v3-092", "text": "A single test, a single name. Watch me closely while we spar; the other silhouettes are not borrowers." },
+        { "kind": "action", "text": "Lin sets a single cushion inside a chalk square. The original slip stays face down. She does not read the name on it aloud. She never has." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-021", "text": "I'll witness the test. Then I'll close the extra accounts before they start requesting interlibrary loans." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-003", "sourceDialogueId": "DDB-CHR-CORE-003-v3-095", "text": "One name is sufficient. I have no intention of borrowing another." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-021", "text": "One name, one person. Duplicate registrations of one person are void." },
+        { "kind": "action", "text": "Lin runs a finger down the copied register for other doubles. Near the bottom she stops. The Recruit is on it twice: Form A and Form B." },
+        { "kind": "narration", "delivery": "minutes", "text": "A fifth line appears on the Recruit's record, in the ledger's type: 'Duplicate enrollment: the Recruit (Form A), the Recruit (Form B).' Held for the Board's ruling." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-003", "text": "Welcome. Do not answer to both. It is less restful than it sounds." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-003", "sourceDialogueId": "DDB-CHR-CORE-003-v3-098", "text": "The record is correct. I would prefer to be elsewhere." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-021", "text": "The book is still open. So is your opportunity to try again." }
+      ]
+    },
+    "003-chapter-3": {
+      "scene": "To strike his duplicates, the Board needs the Monk's genuine records. He must list every record he has ever appeared in, then appear, voluntarily, in a public exhibition with Miss Direction. No afterimage may take his place. Can the man who misses his own hearings stay in one?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Seven p.m. The Open Hearing. Miss Direction has arranged a circle of folding chairs. The Blurred Monk regards them with considerably more fear than her shuriken." },
+        { "kind": "dialogue", "speakerId": "STORY-BOARD", "text": "To strike the duplicates, the Board needs the genuine records. List every record you have ever appeared in. Then appear, voluntarily, in this one." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-003", "text": "Every record. In a circle of chairs. I would rather face a hundred kicks." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-025", "text": "You'll get one opponent, darling. Stay where the witnesses can see you, even when I try to distract you." },
+        { "kind": "action", "text": "Three afterimages drift toward the empty chairs. The Monk does not let them sit." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-003", "sourceDialogueId": "DDB-CHR-CORE-003-v3-093", "text": "No borrowed echoes. No disappearing from the result. I will give you an actual opponent." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-003", "sourceDialogueId": "DDB-CHR-CORE-003-v3-096", "text": "The bell rang. I stayed until the end. Even the witnesses look surprised." },
+        { "kind": "narration", "delivery": "minutes", "text": "The Board records one voluntary appearance. His former name is entered under seal by Librarian Lin, and not read aloud. Then he lists his records." },
+        { "kind": "narration", "delivery": "minutes", "text": "One record the Monk lists: the framed Grand Reopening photograph in the lobby, timestamped 18:41. Three pale afterimages cross it." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-003", "text": "I was at the reopening. I left before the food. Not entirely, apparently." },
+        { "kind": "action", "text": "In the lobby, the Recruit notices the edge of the frame, by the door: a sleeve wearing an insurer's badge, Fairly Reasonable Mutual; a half-filled clipboard; a shadow." },
+        { "kind": "narration", "delivery": "night_book", "text": "I have walked past that photograph four hundred times. Eighteen forty-one, and the man at the door is already writing." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-003", "sourceDialogueId": "DDB-CHR-CORE-003-v3-099", "text": "I did not disappear. It is a better result than it sounds." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-025", "text": "Look at that. You lost and you're still here. That's rather useful evidence." }
+      ]
+    }
+  },
+  "ending": [
+    { "kind": "narration", "delivery": "narrator_caption", "text": "He sits in the only chair assigned to him. The attendance clerk watches the seat as if it might become a portal." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-003", "sourceDialogueId": "DDB-CHR-CORE-003-v3-100", "text": "I am here. One name. One chair. Please do not schedule a second meeting." },
+    { "kind": "narration", "delivery": "night_book", "text": "Entry. Late. He stayed in the chair until the closing bell. Then I copied the photograph by hand: the clock, the three pale shapes, the sleeve at the door. I filed it with the Minutes. Not the frame. Mr. Joe would notice the frame." },
+    { "kind": "narration", "delivery": "night_book", "text": "Pen courtesy of the Blurred Monk. He lent it before I asked. I have been trying to give it back ever since. Quiet night." }
+  ],
+  "postCredits": [
+    { "kind": "narration", "delivery": "narrator_caption", "text": "A photocopy of his signed attendance sheet arrives empty. The monk places the original beside it and pours exactly one cup." }
+  ],
+  "storyMode": {
+    "tease": "The Blurred Monk has been invited to three meetings at once.",
+    "bridge": "The man at the door was writing at eighteen forty-one. I would like to know what."
+  }
+}

@@ -1,0 +1,30 @@
+/* The Card Forge's scene (app/forge/forge-scene-view.tsx). The art box holds a 4:3 stage, fitted inside it and standing on
+   its bottom edge; layers sit on the stage by their bottom centre. The card and the editor share the stage, so the
+   editor shows exactly what the card prints. Backdrops fill the whole art box and are drawn from tokens only. */
+.forge-scene { position: absolute; inset: 0; overflow: hidden; container-type: size; }
+.forge-stage { position: absolute; left: 50%; bottom: 0; width: min(100cqw, 133.333cqh); height: min(100cqh, 75cqw); translate: -50% 0; }
+.forge-layer { position: absolute; max-width: none; object-fit: contain; object-position: bottom center; pointer-events: none; user-select: none; }
+
+/* Backdrops: papers behind the art (content/card-forge.json `backdrops`). Plain paper is no backdrop at all. */
+:is(.forge-scene, .forge-swatch)[data-backdrop="ink-wash"] { background: radial-gradient(circle at 28% 18%, color-mix(in srgb, var(--pf-blue) 30%, transparent), transparent 62%), linear-gradient(180deg, color-mix(in srgb, var(--pf-blue) 16%, var(--pf-surface)), var(--pf-surface)); }
+:is(.forge-scene, .forge-swatch)[data-backdrop="carpet"] { background: repeating-linear-gradient(45deg, color-mix(in srgb, var(--pf-blue-deep) 16%, var(--pf-surface-dim)) 0 3px, var(--pf-surface-dim) 3px 7px), var(--pf-surface-dim); }
+:is(.forge-scene, .forge-swatch)[data-backdrop="graph"] { background: linear-gradient(var(--pf-line) 1px, transparent 1px) 0 0 / 100% 12.5%, linear-gradient(90deg, var(--pf-line) 1px, transparent 1px) 0 0 / 9.375% 100%, var(--pf-surface); }
+:is(.forge-scene, .forge-swatch)[data-backdrop="blinds"] { background: repeating-linear-gradient(180deg, color-mix(in srgb, var(--pf-brass) 26%, var(--pf-surface)) 0 7%, var(--pf-surface) 7% 10%); }
+:is(.forge-scene, .forge-swatch)[data-backdrop="burst"] { background: repeating-conic-gradient(from 0deg at 50% 100%, color-mix(in srgb, var(--pf-action) 20%, var(--pf-surface)) 0deg 6deg, var(--pf-surface) 6deg 12deg); }
+
+/* The editor: the same box and stage, bigger, with layers you can grab. */
+.forge-scene--editor { position: relative; inset: auto; width: 100%; aspect-ratio: 4 / 3; overflow: hidden; background: repeating-linear-gradient(45deg, var(--pf-surface) 0 12px, var(--pf-surface-dim) 12px 24px); border: 2px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); touch-action: none; }
+/* A layer box is its whole 4:3 canvas, mostly transparent, so it ignores pointers; its body (the picture's opaque box,
+   app/forge/forge-layer-geometry.ts) takes taps, drags and focus, and carries the outline. A layer in front never steals a tap
+   from the visible body of the one behind it. The body sits inside the (possibly mirrored) layer box, so it flips too. */
+.forge-edit-layer { position: absolute; display: grid; place-items: end center; pointer-events: none; }
+.forge-edit-layer img { width: 100%; height: 100%; max-width: none; object-fit: contain; object-position: bottom center; user-select: none; -webkit-user-drag: none; }
+.forge-edit-body { position: absolute; pointer-events: auto; cursor: grab; touch-action: none; outline: none; }
+.forge-edit-body:active { cursor: grabbing; }
+.forge-edit-layer.is-selected .forge-edit-body { outline: 2px dashed var(--pf-action); outline-offset: 2px; }
+.forge-edit-body:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+/* A 44 px grip around a 26 px dot, kept inside the stage by its own clamp. */
+.forge-resize { position: absolute; z-index: 2; display: grid; place-items: center; width: 44px; height: 44px; translate: -50% -50%; cursor: nesw-resize; touch-action: none; }
+.forge-resize i { width: 26px; height: 26px; background: var(--pf-action); border: 3px solid var(--pf-surface-raised); border-radius: 50%; box-shadow: 0 2px 0 var(--pf-action-deep); }
+.forge-layer-missing { padding: 4px 8px; color: var(--pf-muted); background: var(--pf-surface-raised); border: 1px dashed var(--pf-line-strong); font-size: 12px; }
+.forge-scene-empty { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: 20px; color: var(--pf-muted); font-size: 14px; text-align: center; }

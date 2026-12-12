@@ -1,0 +1,156 @@
+{
+  "id": "ch-007-3",
+  "title": "Subject Withdrawn",
+  "source": "classic",
+  "livingDojoNode": "007-chapter-3",
+  "canonId": "ch-007-3",
+  "location": "permit-office-rooftop-garden",
+  "titleCard": "campaigns/007/007-chapter-3",
+  "board": {
+    "topology": "two-loops",
+    "file": "board.json"
+  },
+  "objective": {
+    "kind": "collect",
+    "count": 3,
+    "label": "Draft: file three statements before closing",
+    "reward": [
+      {
+        "kind": "hp",
+        "amount": "full"
+      },
+      {
+        "kind": "deskItem.add",
+        "offer": 2
+      }
+    ]
+  },
+  "laps": {
+    "max": 3,
+    "gateOpens": {
+      "allOf": [
+        {
+          "storyStopsSeen": "all"
+        },
+        {
+          "lapsDone": 2
+        }
+      ]
+    },
+    "mutations": [
+      {
+        "onLap": 2,
+        "label": "Draft: closing time is called",
+        "effects": [
+          {
+            "kind": "board.plant",
+            "tileKind": "rest",
+            "ahead": [
+              2,
+              8
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "storyStops": [
+    {
+      "scene": "ch-007-3.open",
+      "opensOnLap": 1
+    },
+    {
+      "scene": "ch-007-3.mid",
+      "opensOnLap": 1
+    },
+    {
+      "scene": "ch-007-3.pre-boss",
+      "opensOnLap": 2
+    }
+  ],
+  "bouts": {
+    "fights": {
+      "count": 2,
+      "opponents": [
+        "DDB-CHR-CORE-026",
+        "DDB-CHR-CORE-031"
+      ],
+      "difficulty": "student"
+    },
+    "elite": {
+      "opponentId": "DDB-BPR-CORE-008",
+      "bossProfileId": "DDB-BPR-CORE-008",
+      "stage": "mini-boss",
+      "encounter": {
+        "id": "story-ii-sister-cinder",
+        "title": "Sister Cinder",
+        "phases": [
+          {
+            "id": "objection",
+            "name": "Objection",
+            "intents": [
+              {
+                "id": "press",
+                "name": "Pressing",
+                "telegraph": "Winds up."
+              }
+            ]
+          },
+          {
+            "id": "on-fire",
+            "name": "On Fire",
+            "at": {
+              "hpFractionAtMost": 0.5
+            },
+            "intents": [
+              {
+                "id": "press",
+                "name": "Pressing",
+                "telegraph": "Winds up."
+              }
+            ]
+          }
+        ]
+      },
+      "difficultySteps": 1
+    },
+    "boss": {
+      "opponentId": "DDB-CHR-CORE-036",
+      "difficulty": "student",
+      "scene": "ch-007-3.vs",
+      "onWin": "ch-007-3.won",
+      "onLoss": "ch-007-3.lost"
+    },
+    "carbons": [
+      "DDB-CHR-CORE-026",
+      "DDB-CHR-CORE-031"
+    ]
+  },
+  "events": {
+    "act": "II",
+    "mix": {
+      "chapter": 0,
+      "act": 0.5,
+      "global": 0.5
+    }
+  },
+  "rewards": {
+    "firstClear": [
+      {
+        "kind": "forgeMaterial",
+        "id": "gold-star",
+        "amount": 2,
+        "for": "protagonist"
+      }
+    ]
+  },
+  "consolation": {
+    "tornPage": {
+      "id": "torn-ch-007-3",
+      "title": "Draft: Test Subject Has Left the Vehicle, page 3",
+      "text": "Draft: a page torn from Test Subject Has Left the Vehicle. The rest of it is still on file."
+    }
+  },
+  "worldChanges": [],
+  "retells": []
+}

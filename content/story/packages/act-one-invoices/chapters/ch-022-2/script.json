@@ -1,0 +1,207 @@
+{
+  "scenes": {
+    "ch-022-2.open": {
+      "backdrop": "pneumatic-records-transfer-room",
+      "legacyIds": [
+        "022-chapter-2:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-022",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-005",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Seven p. m. The Open Hearing. Coach Karen presents two rejections. Form A rejects Ms. Margo as a duplicate of Form B.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "Form B rejects her as a duplicate of Form A.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "Each of these says you need two enrollments, and each says the other one is a fraud. I have read a lot of bad paper this year.",
+          "speaker": "DDB-CHR-CORE-005"
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "This one has a sequel.",
+          "speaker": "DDB-CHR-CORE-005"
+        }
+      ]
+    },
+    "ch-022-2.mid": {
+      "backdrop": "pneumatic-records-transfer-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-022",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-005",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "This Board has ruled that one name is one person. The office asks Ms. Margo to choose which half of her is the person.",
+          "speaker": "STORY-BOARD"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "The Monk proved he is one man. My question is harder. Can one person be two styles, and stay one person?",
+          "speaker": "DDB-CHR-CORE-022"
+        }
+      ]
+    },
+    "ch-022-2.pre-boss": {
+      "backdrop": "pneumatic-records-transfer-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-022",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-005",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "action",
+          "text": "Margo turns once on the spot. Red side, blue side. The seam down her back is stitched by hand, and neatly."
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Let me demonstrate both techniques in one bout. Then you can file the signatures under one name.",
+          "speaker": "DDB-CHR-CORE-022"
+        }
+      ]
+    },
+    "ch-022-2.vs": {
+      "backdrop": "pneumatic-records-transfer-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-022",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-005",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Agreed. And if anyone demands a second fee after that, they'll meet both of my theoretical complaint officers.",
+          "speaker": "DDB-CHR-CORE-005"
+        }
+      ]
+    },
+    "ch-022-2.won": {
+      "backdrop": "pneumatic-records-transfer-room",
+      "legacyIds": [
+        "022-chapter-2:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-022",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-005",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "One enrollment, two forms. Please file that once.",
+          "speaker": "DDB-CHR-CORE-022"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Annex to the Board's ruling: one person, one record, any number of forms. The duplicate enrollment is struck. Both styles stay on Ms.",
+          "speaker": "STORY-BOARD"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "Margo's one record.",
+          "speaker": "STORY-BOARD"
+        },
+        {
+          "id": "b4",
+          "kind": "caption",
+          "text": "One enrollment is struck. Ms. Margo's record now carries both styles, red and blue, under one name. One mat fee.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b5",
+          "kind": "line",
+          "text": "Both signatures accepted. Whoever printed the other notice can complain to me. In person. I'll bring a chair.",
+          "speaker": "DDB-CHR-CORE-005"
+        },
+        {
+          "id": "b6",
+          "kind": "line",
+          "text": "Both halves are authorized. The uniform is no longer being invoiced as a duplex.",
+          "speaker": "DDB-CHR-CORE-022"
+        }
+      ]
+    },
+    "ch-022-2.lost": {
+      "backdrop": "pneumatic-records-transfer-room",
+      "legacyIds": [
+        "022-chapter-2:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-022",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-005",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Fine. I will simplify the application, not myself.",
+          "speaker": "DDB-CHR-CORE-022"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "I'm not deleting one of your names because you lost a round. Try the unified form again.",
+          "speaker": "DDB-CHR-CORE-005"
+        }
+      ]
+    }
+  }
+}

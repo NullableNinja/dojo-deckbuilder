@@ -1,0 +1,164 @@
+{
+  "scenes": {
+    "ch-025-4.open": {
+      "backdrop": "rail-archive-mezzanine",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-025",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-041",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entry. Late. The fee was counted into the Minutes as evidence, note by note. It took forty minutes.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "Miss Direction watched every note go and did not blink once.",
+          "delivery": "night_book"
+        }
+      ]
+    },
+    "ch-025-4.mid": {
+      "backdrop": "rail-archive-mezzanine",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-025",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-041",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Ladies and gentlemen, the missing document was right here. The lie was the illusion.",
+          "speaker": "DDB-CHR-CORE-025"
+        }
+      ]
+    },
+    "ch-025-4.pre-boss": {
+      "backdrop": "rail-archive-mezzanine",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-025",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-041",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "action",
+          "text": "She keeps one thing: the empty envelope, three staple holes and all. For one night only, she says. A souvenir."
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "You don't owe everybody an explanation, just the people you're hurting.",
+          "speaker": "DDB-CHR-CORE-025"
+        },
+        {
+          "id": "b3",
+          "kind": "action",
+          "text": "On her way out she winks at the Recruit. It is either a warning that she knows more than she is saying, or a promise. Possibly both."
+        }
+      ]
+    },
+    "ch-025-4.vs": {
+      "backdrop": "rail-archive-mezzanine",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-025",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-041",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "She says she will bring the envelope to my desk in the morning. I believe her. That is new. Pen courtesy of Miss Direction.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "I did not see her lend it, and I have not seen it since. Quiet night.",
+          "delivery": "night_book"
+        }
+      ]
+    },
+    "ch-025-4.won": {
+      "backdrop": "rail-archive-mezzanine",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-025",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-041",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "The Temporary Auditor looks behind the curtain for a missing page. It is clipped to the front of his own clipboard.",
+          "delivery": "narrator_caption"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "'Just reconciling,' he tells nobody.",
+          "delivery": "narrator_caption"
+        }
+      ]
+    },
+    "ch-025-4.lost": {
+      "backdrop": "rail-archive-mezzanine",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-025",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-041",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Draft: Entry. Not tonight. The file stays open on the desk.",
+          "delivery": "night_book"
+        }
+      ]
+    }
+  }
+}

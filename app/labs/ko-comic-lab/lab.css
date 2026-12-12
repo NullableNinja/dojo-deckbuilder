@@ -1,0 +1,26 @@
+/* The K.O. comic lab's shared pieces (ko-comic-lab.html, dev only): the sheet the concept sits in, the standee and
+   the action bar. Every colour is a token from app/ui/globals.css, so light and dark are each designed, not inverted. */
+.kl-root { min-height: 100vh; padding: 16px 16px 40px; background: var(--pf-canvas); color: var(--pf-ink); font-family: var(--pf-sans); }
+.kl-bar { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; max-width: 1120px; margin: 0 auto 14px; font: 700 12px/1.3 var(--pf-label); letter-spacing: .06em; text-transform: uppercase; color: var(--pf-muted); }
+.kl-bar a { color: var(--pf-ink); }
+.kl-bar a[aria-current="true"] { color: var(--pf-action-text); text-decoration-thickness: 2px; }
+.kl-sheet { position: relative; max-width: 1120px; margin: 0 auto; padding: 18px; background: var(--pf-surface); border: 1px solid var(--pf-line-strong); border-radius: 4px; box-shadow: var(--pf-shadow-paper); }
+.kl-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 14px; }
+.kl-sheet-head h1 { margin: 0; font: 400 clamp(20px, 3vw, 26px)/1.05 var(--pf-display); }
+.kl-close { min-width: 44px; min-height: 44px; border: 2px solid var(--pf-ink); border-radius: 2px; background: var(--pf-surface-raised); color: var(--pf-ink); font: 700 18px/1 var(--pf-sans); cursor: pointer; }
+
+/* A standee: the fighter's cut-out, mirrored when it faces left. A missing K.O. pose tips the standee over. */
+.kl-standee { position: absolute; display: block; pointer-events: none; }
+.kl-standee img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: center bottom; filter: var(--pf-cutout) drop-shadow(4px 5px 0 var(--pf-shadow-ink-color)); }
+.kl-standee--left img { transform: scaleX(-1); }
+.kl-standee.is-tipped img { transform: rotate(80deg) scale(.78); transform-origin: 50% 70%; filter: grayscale(.6) var(--pf-cutout); }
+.kl-standee--left.is-tipped img { transform: scaleX(-1) rotate(80deg) scale(.78); }
+
+/* Actions: Share is the one primary (ember); the others are quiet. 48 px tall. */
+.kl-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 16px; }
+.kl-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 18px; border: 2px solid var(--pf-ink); border-radius: 2px; background: var(--pf-surface-raised); color: var(--pf-ink); font: 700 15px/1 var(--pf-label); letter-spacing: .06em; text-transform: uppercase; cursor: pointer; box-shadow: 3px 3px 0 var(--pf-ink); }
+.kl-btn--primary { background: var(--pf-action); color: var(--pf-on-action); border-color: var(--pf-action-deep); box-shadow: 3px 3px 0 var(--pf-action-deep); }
+.kl-btn--quiet { box-shadow: none; border-color: var(--pf-line-strong); background: transparent; }
+.kl-btn:focus-visible, .kl-close:focus-visible, .kl-root a:focus-visible, .kl-root [tabindex]:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 3px; }
+.kl-actions-note { font: 600 13px/1.3 var(--pf-sans); color: var(--pf-muted); }
+@media (max-width: 520px) { .kl-sheet { padding: 12px; } .kl-actions .kl-btn { flex: 1 1 auto; justify-content: center; } }

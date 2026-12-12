@@ -1,0 +1,194 @@
+{
+  "scenes": {
+    "ch-039-3.open": {
+      "backdrop": "equipment-locker-room",
+      "legacyIds": [
+        "039-chapter-3:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-039",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-037",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Thursday. Four p. m. The Three Squirrels present their team booking. The ledger has resolved a conflict on it automatically.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "The headcount has gone from three to two.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-039-3.mid": {
+      "backdrop": "equipment-locker-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-039",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-037",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Minutes: Three occupants. Bottom: The booking deleted me. Chairnut: We request the missing chair, an apology, and the chair first.",
+          "speaker": "DDB-CHR-CORE-037"
+        }
+      ]
+    },
+    "ch-039-3.pre-boss": {
+      "backdrop": "equipment-locker-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-039",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-037",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "action",
+          "text": "Val sets out three chairs in a row and labels each one by hand."
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "You have three chairs. One team event, all three of you counted, no surcharge for the small one. Begin when Minutes says so.",
+          "speaker": "DDB-CHR-CORE-039"
+        }
+      ]
+    },
+    "ch-039-3.vs": {
+      "backdrop": "equipment-locker-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-039",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-037",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Minutes: Accepted. Bottom: If I get to sit down afterward, this is the greatest event in history.",
+          "speaker": "DDB-CHR-CORE-037"
+        }
+      ]
+    },
+    "ch-039-3.won": {
+      "backdrop": "equipment-locker-room",
+      "legacyIds": [
+        "039-chapter-3:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-039",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-037",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Capacity confirmed. Nobody deleted. Snacks available.",
+          "speaker": "DDB-CHR-CORE-039"
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "Val opens the ledger's log for 'Resolve automatically'. It is not one booking. It is every double booking in the building."
+        },
+        {
+          "id": "b3",
+          "kind": "caption",
+          "text": "The ledger's rule for double-booking, as printed: 'Remove lowest-yield occupant from venue record.' Bottom was entered as lowest yield.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b4",
+          "kind": "caption",
+          "text": "Bottom was removed.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b5",
+          "kind": "line",
+          "text": "It doesn't move a booking. It deletes a person. Whoever pays least stops existing on paper, so the room can be sold again.",
+          "speaker": "DDB-CHR-CORE-039"
+        },
+        {
+          "id": "b6",
+          "kind": "line",
+          "text": "Chairnut: Motion to object! Minutes: Seconded. Bottom: I would like to be undeleted, please.",
+          "speaker": "DDB-CHR-CORE-037"
+        },
+        {
+          "id": "b7",
+          "kind": "line",
+          "text": "You cannot fix a schedule by erasing a guest.",
+          "speaker": "DDB-CHR-CORE-039"
+        }
+      ]
+    },
+    "ch-039-3.lost": {
+      "backdrop": "equipment-locker-room",
+      "legacyIds": [
+        "039-chapter-3:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-039",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-037",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "You keep the room. I'll watch the door until the next real booking.",
+          "speaker": "DDB-CHR-CORE-039"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Bottom: Please keep the chairs here. Minutes: We can vote on another round.",
+          "speaker": "DDB-CHR-CORE-037"
+        }
+      ]
+    }
+  }
+}

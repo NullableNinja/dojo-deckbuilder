@@ -1,0 +1,147 @@
+{
+  "scenes": {
+    "ch-034-4.open": {
+      "backdrop": "concrete-stairwell-between-departments",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-034",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-035",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entry. Late. The Board wants the Rebooter's log as an exhibit. The drawer is going to look bigger without it.",
+          "delivery": "night_book"
+        }
+      ]
+    },
+    "ch-034-4.mid": {
+      "backdrop": "concrete-stairwell-between-departments",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-034",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-035",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "action",
+          "text": "The Collector folds the worthless belt from his first academy beside Doodle's certificate. The black belt is still his blanket."
+        }
+      ]
+    },
+    "ch-034-4.pre-boss": {
+      "backdrop": "concrete-stairwell-between-departments",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-034",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-035",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "I'm keeping my belts. Everyone else can keep theirs.",
+          "speaker": "DDB-CHR-CORE-034"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "He asked me which belt in the building was the most valuable. I said the one on the Recruit. He wrote that down.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b3",
+          "kind": "caption",
+          "text": "Pen courtesy of the Belt Collector. It is mint. He wants it back with a provenance note.",
+          "delivery": "night_book"
+        }
+      ]
+    },
+    "ch-034-4.vs": {
+      "backdrop": "concrete-stairwell-between-departments",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-034",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-035",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "One belt is still on the table, folded, with a tag in his neat hand. Nobody has identified the condiment. Quiet night.",
+          "delivery": "night_book"
+        }
+      ]
+    },
+    "ch-034-4.won": {
+      "backdrop": "concrete-stairwell-between-departments",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-034",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-035",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "A buyer offers a fortune for the most ordinary belt. He declines, then makes sure he did not accidentally bid on his own auction.",
+          "delivery": "narrator_caption"
+        }
+      ]
+    },
+    "ch-034-4.lost": {
+      "backdrop": "concrete-stairwell-between-departments",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-034",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-035",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Draft: Entry. Not tonight. The file stays open on the desk.",
+          "delivery": "night_book"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,218 @@
+{
+  "scenes": {
+    "ch-009-3.open": {
+      "backdrop": "policy-reference-library",
+      "legacyIds": [
+        "009-chapter-3:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-009",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-040",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Thursday. Six p. m. The hall is booked for 'Reduced Happiness for Improved Efficiency'. The best sound system is reserved for it.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "Attendance: not stated.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "Thursday is floor night. It's been floor night since I walked in.",
+          "speaker": "DDB-CHR-CORE-009"
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "They booked a seminar on less happiness into the one room in this building that still works.",
+          "speaker": "DDB-CHR-CORE-009"
+        }
+      ]
+    },
+    "ch-009-3.mid": {
+      "backdrop": "policy-reference-library",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-009",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-040",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Mr. Dan contests the booking under the Demonstration Clause: an all-abilities dance-off, to show who uses the floor.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "Wavey Davey at the centre. His own signals start and stop it.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "[thump] Two thumps, start. One thump, stop. I can keep time. I cannot make a grand entrance because I was already here.",
+          "speaker": "DDB-CHR-CORE-040"
+        }
+      ]
+    },
+    "ch-009-3.pre-boss": {
+      "backdrop": "policy-reference-library",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-009",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-040",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Baby, you're my final dance partner. Let's do a rhythm bout using your own signals and my eight-count.",
+          "speaker": "DDB-CHR-CORE-009"
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "The dancers form a ring around Davey's base."
+        },
+        {
+          "id": "b3",
+          "kind": "action",
+          "text": "Dan stretches the ring out of the hall and down the corridor as far as the entrance, so Sentry Bobby is on the floor too."
+        }
+      ]
+    },
+    "ch-009-3.vs": {
+      "backdrop": "policy-reference-library",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-009",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-040",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "[boing] Agreed. Please introduce me by name, not by the manufacturer's percussion warranty.",
+          "speaker": "DDB-CHR-CORE-040"
+        }
+      ]
+    },
+    "ch-009-3.won": {
+      "backdrop": "policy-reference-library",
+      "legacyIds": [
+        "009-chapter-3:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-009",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-040",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Baby, the floor belongs to everyone. Even the fellow who brought his own floor in the form of a weighted base.",
+          "speaker": "DDB-CHR-CORE-009"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "[boing] Dance floor certified for the aggressively legless.",
+          "speaker": "DDB-CHR-CORE-040"
+        },
+        {
+          "id": "b3",
+          "kind": "caption",
+          "text": "Nobody arrived for the seminar. Its booking sheet is read into the Minutes. Booked by: the front office, for Foldwell's own staff.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b4",
+          "kind": "caption",
+          "text": "Room, sound system and refreshments: charged to the Dojo.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b5",
+          "kind": "caption",
+          "text": "The front office gave itself the best room in the building and sent the Dojo the bill. The sheet goes on the Corkboard.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b6",
+          "kind": "line",
+          "text": "A seminar on less happiness, and we paid for the speakers. Nobody came down. Baby, even their own staff would rather dance.",
+          "speaker": "DDB-CHR-CORE-009"
+        }
+      ]
+    },
+    "ch-009-3.lost": {
+      "backdrop": "policy-reference-library",
+      "legacyIds": [
+        "009-chapter-3:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-009",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-040",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Outdanced by a man with no feet. Baby, I may have to revise my definition of dancing.",
+          "speaker": "DDB-CHR-CORE-009"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "[squeak] The beat dropped. Pick it up and try again.",
+          "speaker": "DDB-CHR-CORE-040"
+        }
+      ]
+    }
+  }
+}

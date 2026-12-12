@@ -1,0 +1,36 @@
+{
+  "id": "arc-005",
+  "title": "I Am the Manager Now",
+  "protagonistId": "DDB-CHR-CORE-005",
+  "protagonistTags": [
+    "complaint"
+  ],
+  "act": "I",
+  "cover": "covers/arc-005",
+  "tease": "The Department's postal queue is two thousand and eleven items long. Coach Karen says she is going over their heads.",
+  "opensAfter": {
+    "arcComplete": "arc-parry"
+  },
+  "introducedIn": null,
+  "chapters": [
+    "ch-005-1",
+    "ch-005-2",
+    "ch-005-3",
+    "ch-005-4"
+  ],
+  "next": [],
+  "keepsake": {
+    "offer": 3
+  },
+  "rewards": {
+    "onComplete": [
+      {
+        "kind": "forgeMaterial",
+        "id": "gold-star",
+        "amount": 6,
+        "for": "protagonist"
+      }
+    ]
+  },
+  "path": "key"
+}

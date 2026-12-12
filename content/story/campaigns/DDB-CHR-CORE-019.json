@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "fighterId": "DDB-CHR-CORE-019",
+  "opening": [
+    { "kind": "narration", "delivery": "night_book", "text": "Entry. Thursday. Seven p.m. A contract came for Mr. Knuckleton in a very cheerful font. He read it standing at my desk. It took him a long time. It was not the reading." },
+    { "kind": "action", "text": "The contract names him the Dojo's 'licensed brute'. Role: the bully in a staged advertisement. Notes for talent: 'Looms. Glowers. No lines.'" },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-019", "sourceDialogueId": "DDB-CHR-CORE-019-v3-090", "text": "Old contract. No. They're my fists. Mine." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-019", "text": "Somebody sold it. Somebody bought it. Nobody asked me." },
+    { "kind": "narration", "delivery": "night_book", "text": "He put the contract under his teacup and left it there. I think he hopes it will go away if nobody mentions it. Contracts do not, in my experience." }
+  ],
+  "chapters": {
+    "019-chapter-1": {
+      "scene": "The promoter's camera crew is due at five to film Knuckleton looming over the junior class. Karatesaurus is first in line, and asks him something nobody ever has: what are your fists for? How gentle can they be?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Four p.m. The junior class. The promoter's camera crew is due at five. The script calls for Mr. Knuckleton to loom over the juniors and look scary." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-018", "text": "Are you the scary one in the ad? You don't look scary. You look like a big dinosaur who hasn't had lunch yet." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-018", "text": "What are your fists for?" },
+        { "kind": "action", "text": "Knuckleton opens his mouth. Nobody has ever asked him that. He closes it again, and looks at his hands." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-018", "text": "Can you show me how gentle they can be? Gentle practice. Like dinosaur friends. Nobody gets stomped, especially my volcano. I won it. It makes a horrible noise." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-019", "sourceDialogueId": "DDB-CHR-CORE-019-v3-091", "text": "Kid sets rules. Kid says stop. We stop." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-019", "sourceDialogueId": "DDB-CHR-CORE-019-v3-094", "text": "Good roar. Good guard. No fear." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-018", "text": "You're a really good big dinosaur! So that's what they're for. Gentle!" },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-019", "text": "Maybe. Thinking." },
+        { "kind": "narration", "delivery": "minutes", "text": "Five p.m. The camera crew finds an empty mat and a juice box. The contract's letterhead is examined: 'Placement Desk Nine'. No street address. Pinned to the Corkboard." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-019", "sourceDialogueId": "DDB-CHR-CORE-019-v3-097", "text": "Little dinosaur wins. Good." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-018", "text": "That was fun! Can we do it slower next time? My tail wants a turn." }
+      ]
+    },
+    "019-chapter-2": {
+      "scene": "Knuckleton's plan is to keep quiet until the contract gives up. Tia Three Gates thinks silence is a wall, not a gate, and offers him three ways to refuse that don't involve punching the person holding the paper. Which gate will he pick?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Ten a.m. The side entrance. Tia Three Gates hangs three route tags on a hook and hands Mr. Knuckleton a blank statement." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-038", "text": "Three ways to refuse that contract. One: don't sign. Two: send it back. Three: say no out loud, in front of witnesses. None of them involve punching the person holding it." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-019", "text": "Third one. Hard." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-038", "text": "And the teacup plan? Silence isn't a gate. It's a wall with a contract taped to it. Somebody always walks around a wall." },
+        { "kind": "action", "text": "Knuckleton looks at the three tags for a long time. Then at the door." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-019", "text": "Show me. We spar. I pick one." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-038", "text": "Good. Every gate is a move. By the end, pick one. Your answer can be one word." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-019", "sourceDialogueId": "DDB-CHR-CORE-019-v3-095", "text": "Front gate open. Walk through." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-038", "text": "Good. A sentence is a move too." },
+        { "kind": "action", "text": "He writes one word on the blank statement: NO. Under it he signs his own name, slowly, in full." },
+        { "kind": "narration", "delivery": "minutes", "text": "On the way out: a new sticker on the side entrance. PREMIUM ROUTE. Tia Three Gates did not put it there." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-038", "text": "Premium? It's my side door. It was free this morning. Somebody is putting prices on my gates." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-019", "text": "Door open. Fists mine." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-019", "text": "Better way. Fine." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-038", "text": "You still have a choice. Pick your route and try it." }
+      ]
+    },
+    "019-chapter-3": {
+      "scene": "At the Open Hearing C-07 joins Knuckleton's challenge to the 'licensed brute' contract. Under the Board's stop-signal standard the bout ends on request, and C-07 sets a stop marker in the middle of the mat. Can the strongest man in the building stop on a word?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Seven p.m. The Open Hearing. Mr. Knuckleton and C-07 contest the 'licensed brute' contract. Under the Board's stop-signal standard, the demonstration ends on request." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-007", "text": "Test proposal: you stop a strike when I ask, no matter how good the strike would have been." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-019", "sourceDialogueId": "DDB-CHR-CORE-019-v3-093", "text": "Agreed. My fists. Your stop word. Begin." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-007", "text": "Trial authorized. No sponsor, no stunt. We are testing the ability to stop, not the ability to break me." },
+        { "kind": "action", "text": "C-07 sets a stop marker at the center of the mat. Knuckleton tapes his fists. Neither looks at the promoter's empty chair." }
+      ],
+      "victory": [
+        { "kind": "action", "text": "C-07 says stop. Knuckleton's fist halts a hand's width short, and stays there." },
+        { "kind": "dialogue", "speakerId": "STORY-BOARD", "text": "Before the Board records the result: does Mr. Knuckleton wish to say anything about the contract?" },
+        { "kind": "action", "text": "A long pause. The hall waits. In the gallery, Gramma Uppercut stops knitting." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-019", "text": "Strong does not mean property." },
+        { "kind": "narration", "delivery": "minutes", "text": "Entered in the annex to the Board's stop-signal standard, in the speaker's words: 'Strong does not mean property.' Mr. Knuckleton's longest sentence on record." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-007", "text": "Consent result positive. The promoter's hypothesis is not supported." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-019", "sourceDialogueId": "DDB-CHR-CORE-019-v3-099", "text": "Stop. We both go home." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-007", "text": "Stop acknowledged. That is the result I needed, even if the score is different." }
+      ]
+    }
+  },
+  "ending": [
+    { "kind": "narration", "delivery": "night_book", "text": "Entry. Late. Mr. Knuckleton took the contract out from under his teacup, tore it in half, then in quarters, and asked me where the recycling goes. Pen courtesy of C-07. It has a crash rating." },
+    { "kind": "narration", "delivery": "narrator_caption", "text": "He eats a sandwich cut in half. Nobody asks him to look angry for a camera." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-019", "sourceDialogueId": "DDB-CHR-CORE-019-v3-100", "text": "No contract. Good fight. Home." },
+    { "kind": "narration", "delivery": "night_book", "text": "I asked if he would like to say more, for the record. He said, 'No.' Then, 'Thanks.' Two words. He had said what needed saying. I did not add to it." }
+  ],
+  "postCredits": [
+    { "kind": "narration", "delivery": "narrator_caption", "text": "He slips a tiny knitted cover over a cracked training handle. A student asks who made it. He says: Me." }
+  ],
+  "storyMode": {
+    "tease": "A promoter has sent Knuckleton a contract in a cheerful font.",
+    "bridge": "Mr. Knuckleton said one whole sentence to the Board. I have underlined it."
+  }
+}

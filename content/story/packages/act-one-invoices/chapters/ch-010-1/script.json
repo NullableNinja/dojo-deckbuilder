@@ -1,0 +1,230 @@
+{
+  "scenes": {
+    "ch-010-1.open": {
+      "backdrop": "armor-inspection-turntable",
+      "legacyIds": [
+        "010-chapter-1:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-010",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-013",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entry. A proof sheet was left on my desk for Doodle Bopper. Doodle found it before I could warn him.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "He looked at it for a long time, which for Doodle is about four seconds.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b3",
+          "kind": "caption",
+          "text": "Brand standard, proof one: 'Doodle (approved).'",
+          "delivery": "narrator_caption"
+        },
+        {
+          "id": "b4",
+          "kind": "caption",
+          "text": "No teeth, no wrinkles, licensed proportions, regulation elbows, and the charisma of a tax form.",
+          "delivery": "narrator_caption"
+        },
+        {
+          "id": "b5",
+          "kind": "line",
+          "text": "They want to redraw me with approved proportions. I'm gonna draw a mustache on their approval stamp. A big one. With opinions.",
+          "speaker": "DDB-CHR-CORE-010"
+        },
+        {
+          "id": "b6",
+          "kind": "line",
+          "text": "Nobody drew me on purpose. Somebody was bored in a meeting. But I'm the one who got out of the notebook, and I'm keeping my elbow.",
+          "speaker": "DDB-CHR-CORE-010"
+        },
+        {
+          "id": "b7",
+          "kind": "line",
+          "text": "And the sketches that didn't get out? Somebody should go back for them.",
+          "speaker": "DDB-CHR-CORE-010"
+        },
+        {
+          "id": "b8",
+          "kind": "caption",
+          "text": "He made eleven jokes in four minutes. I counted. He did not finish the twelfth. Noted.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b9",
+          "kind": "caption",
+          "text": "Ten a.m. The craft closet. Glitterpunch opens a disposal bin. Inside: rejected sketches of Doodle Bopper. One is just a very angry eyebrow.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-010-1.mid": {
+      "backdrop": "armor-inspection-turntable",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-010",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-013",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Somebody binned your eyebrow, sweetie. Nobody bins an eyebrow on my watch. Want to make a poster so loud they regret owning eyes?",
+          "speaker": "DDB-CHR-CORE-013"
+        }
+      ]
+    },
+    "ch-010-1.pre-boss": {
+      "backdrop": "armor-inspection-turntable",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-010",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-013",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Yes! Art spar. Whoever wins picks the headline picture, but BOTH sets of rejected drawings go in our show.",
+          "speaker": "DDB-CHR-CORE-010"
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "Glitterpunch produces a jar of sealed glitter. The bin is moved, very gently, out of the splash zone."
+        }
+      ]
+    },
+    "ch-010-1.vs": {
+      "backdrop": "armor-inspection-turntable",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-010",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-013",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "You got it! The losing artist gets creative control over the border. Winner does the sparkle. Everybody does the sparkle.",
+          "speaker": "DDB-CHR-CORE-013"
+        }
+      ]
+    },
+    "ch-010-1.won": {
+      "backdrop": "armor-inspection-turntable",
+      "legacyIds": [
+        "010-chapter-1:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-010",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-013",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Look at that! A whole audience for the rejected pages.",
+          "speaker": "DDB-CHR-CORE-010"
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "Under the sketches, at the bottom of the bin, is the work order. Glitterpunch reads it with one perfect eyebrow raised."
+        },
+        {
+          "id": "b3",
+          "kind": "caption",
+          "text": "Work order: 'Redesign Doodle to brand standard. Dispose of unapproved versions. Ordered by: Foldwell Shared Services, brand desk.",
+          "delivery": "narrator_caption"
+        },
+        {
+          "id": "b4",
+          "kind": "caption",
+          "text": "Dictated but not read. D. C.'",
+          "delivery": "narrator_caption"
+        },
+        {
+          "id": "b5",
+          "kind": "line",
+          "text": "Foldwell has a whole brand desk, and they spent it on you? Babe, that's the most flattering threat I've ever seen.",
+          "speaker": "DDB-CHR-CORE-013"
+        },
+        {
+          "id": "b6",
+          "kind": "line",
+          "text": "We're giving the ugly drawings top billing. Forty pages of them. Anyone who complains gets drawn as a decorative turnip.",
+          "speaker": "DDB-CHR-CORE-010"
+        }
+      ]
+    },
+    "ch-010-1.lost": {
+      "backdrop": "armor-inspection-turntable",
+      "legacyIds": [
+        "010-chapter-1:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-010",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-013",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Okay, yours is shinier. Mine has a punchable plot.",
+          "speaker": "DDB-CHR-CORE-010"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Nobody's erasing anybody. We can redraw the plan and try again.",
+          "speaker": "DDB-CHR-CORE-013"
+        }
+      ]
+    }
+  }
+}

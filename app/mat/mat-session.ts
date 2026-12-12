@@ -1,0 +1,42 @@
+// The session a launch opens on the mat (app/mat/match-table.tsx): the match it names, set up once, with the launch's
+// say over Auto battle (docs/auto-battle-plan.md §3.9). Framework-free, so Node tests check who gets Auto and how a
+// bout launched on Auto begins.
+import { EngineSession, newSeed, type SavedSession, type SessionMode, type SessionSetup, type TableOptions } from "./engine-session.ts";
+import { handToAuto, readAutoStyle } from "./auto-battle-controls.ts";
+import type { AutoLaunch } from "../play/launch-queue.ts";
+import type { FriendMeta } from "../play/friend-duel.ts";
+
+/** A launch can fix the seed, table and difficulty (the Daily Bout, puzzles, Case Files); otherwise the player's settings apply. */
+export type MatLaunch = {
+  mode?: SessionMode; fighterId: string; opponentId: string; team?: string[]; opponentTeam?: string[]; seed?: number; table?: TableOptions; difficulty?: string;
+  event?: SessionSetup["event"]; restore?: SavedSession; viewSeat?: number; friends?: FriendMeta; bossProfiles?: string[]; bossStages?: SessionSetup["bossStages"];
+  encounters?: SessionSetup["encounters"]; position?: SessionSetup["position"]; opponents?: string[]; characterCards?: SessionSetup["characterCards"];
+  /** Auto battle for this bout: offered (the default against the computer), hidden (`offer: false`), or started on Auto. */
+  auto?: AutoLaunch;
+};
+
+/** The player's settings a launch falls back on, and whose remembered Auto style a bout launched on Auto plays. */
+type MatDefaults = { rulesVersion: string; table: TableOptions; difficulty: string; player: string };
+
+/** The setup a launch names. `offer: false` is stored on the setup, so a resumed save still offers no Auto. */
+export function matSetup(start: MatLaunch, { rulesVersion, table, difficulty }: Omit<MatDefaults, "player">): SessionSetup {
+  const mode = start.mode ?? "quick-duel";
+  const rosters = mode === "tag-team" ? [start.team!, start.opponentTeam!] : mode === "dojo-drama" ? [start.team!] : undefined;
+  const fighters = rosters ? rosters.map((roster) => roster[0]) : mode === "standard-clash" && start.opponents?.length ? [start.fighterId, ...start.opponents] : [start.fighterId, start.opponentId];
+  return {
+    mode, seed: start.seed ?? newSeed(), fighters, ...(rosters ? { rosters } : {}), humanSeats: [0], rulesVersion, table: start.table ?? table, difficulty: start.difficulty ?? difficulty,
+    ...(start.event ? { event: start.event } : {}), ...(start.bossProfiles ? { bossProfiles: start.bossProfiles } : {}), ...(start.bossStages ? { bossStages: start.bossStages } : {}),
+    ...(start.encounters ? { encounters: start.encounters } : {}), ...(start.position ? { position: start.position } : {}), ...(start.characterCards ? { characterCards: start.characterCards } : {}),
+    ...(start.auto?.offer === false ? { auto: { allowed: false } } : {}),
+  };
+}
+
+/**
+ * A new session for a launch. `auto.start` hands the player's seat to Auto before the first bell (Story Mode's "Watch"),
+ * in its style or the player's last one; where Auto is not allowed, the bout simply starts with the player.
+ */
+export function newMatSession(start: MatLaunch, defaults: MatDefaults, storage?: Storage | null): EngineSession {
+  const session = new EngineSession(matSetup(start, defaults));
+  if (start.auto?.start) handToAuto(session, 0, start.auto.start.style ?? readAutoStyle(defaults.player, storage).id);
+  return session;
+}

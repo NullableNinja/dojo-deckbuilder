@@ -1,0 +1,12 @@
+// The Card Library and the Collection, in their own chunk: the shell never downloads the card database
+// (docs/performance-audit.md).
+import { CardLibrary } from "./card-library";
+import CollectionPage from "../collection/collection-page";
+
+export function CardsPage({ cardId, headerArt }: { cardId?: string; headerArt: string }) {
+  return <CardLibrary cardId={cardId} headerArt={headerArt} />;
+}
+
+export function CollectionRoute({ routeTab }: { routeTab?: string }) {
+  return <CollectionPage routeTab={routeTab} />;
+}

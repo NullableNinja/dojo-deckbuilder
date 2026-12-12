@@ -1,0 +1,187 @@
+{
+  "scenes": {
+    "ch-024-3.open": {
+      "backdrop": "projection-training-suite",
+      "legacyIds": [
+        "024-chapter-3:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-024",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-028",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Seven p. m. The Open Hearing, a week after its ruling. A second silent showcase, requested by Master Mimen himself. Hosted by Mr. Pete.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "Master Mimen owes nobody a word.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-024-3.mid": {
+      "backdrop": "projection-training-suite",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-024",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-028",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Here's the thing, partner. You're free. You don't have to give them anything. Do the volcano bit and go home. I'd laugh. Quietly.",
+          "speaker": "DDB-CHR-CORE-028"
+        }
+      ]
+    },
+    "ch-024-3.pre-boss": {
+      "backdrop": "projection-training-suite",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-024",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-028",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "(holds up a written statement, then a sign reading PLEASE WAIT FOR MY SIGNAL)",
+          "speaker": "DDB-CHR-CORE-024"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Understood. I can provide the introduction, but the testimony is yours. My mouth is going on a very overdue break.",
+          "speaker": "DDB-CHR-CORE-028"
+        }
+      ]
+    },
+    "ch-024-3.vs": {
+      "backdrop": "projection-training-suite",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-024",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-028",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entered as an exhibition bout, to be followed by a statement, if the witness chooses to give one.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-024-3.won": {
+      "backdrop": "projection-training-suite",
+      "legacyIds": [
+        "024-chapter-3:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-024",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-028",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "That was the first standing ovation I didn't talk over.",
+          "speaker": "DDB-CHR-CORE-028"
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "Mimen does not do the volcano bit. He sweeps. An invisible broom, a floor ankle-deep in Saturday, two in the morning."
+        },
+        {
+          "id": "b3",
+          "kind": "action",
+          "text": "He sweeps until the room can see the dust."
+        },
+        {
+          "id": "b4",
+          "kind": "action",
+          "text": "Then he holds out one empty hand, palm up, the way the crew held theirs out at the end of the night. Nothing lands in it."
+        },
+        {
+          "id": "b5",
+          "kind": "line",
+          "text": "(holds up a card: PAY THEM)",
+          "speaker": "DDB-CHR-CORE-024"
+        },
+        {
+          "id": "b6",
+          "kind": "caption",
+          "text": "It is the first thing he has ever asked an audience for. The Board enters it as voluntary testimony, given by gesture.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-024-3.lost": {
+      "backdrop": "projection-training-suite",
+      "legacyIds": [
+        "024-chapter-3:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-024",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-028",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "(hands Pete a sign reading I CHOOSE SILENCE)",
+          "speaker": "DDB-CHR-CORE-024"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "I'll give you the stage again. No commentary, no translation.",
+          "speaker": "DDB-CHR-CORE-028"
+        }
+      ]
+    }
+  }
+}

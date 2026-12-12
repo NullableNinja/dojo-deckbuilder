@@ -1,0 +1,488 @@
+{
+  "description": "The Card Forge's menu: what a forged card may be, and how its Focus cost is set. A forged card is built from these pieces only, so the engine can play it (engine/custom-cards.mjs). Cost = power + the kind's baseCost + the zone's cost (Any adds 0.5: printed Any cards cost about that much more) + each effect's weight x amount, rounded up, at most maxCost; printed cards price the same way on average. Each kind and effect carries `secondPrinting`: the trigger, label and timing a forged card prints, and the effect-program operation and text each effect compiles to (engine/custom-cards.mjs customCardProgram), so a forged card runs on the same rules printed cards run on. `status` names an effect's status (the Forge groups status effects; their help is the status summary). Presentation only, and never read by the engine: `help` (what an effect does, shown before you choose it; status effects use their status summary), `backdrops` (papers behind the art, drawn by the app from its colour tokens) and `stagePresets` (one-tap compositions of the cast and props). `market` is read by the engine when a table places its custom cards in the Market (customCardPlacement \"market\", the Forge Five): copiesEach copies of each card join the Market Deck, openingRow of them are guaranteed in the opening row, and a market table brings at most maxCards. `forgeFive` is read by the app (app/forge/forge-five.ts): the activities whose matches add the player's Forge Five to the Market, and the shared or competitive ones that never do.",
+  "kinds": {
+    "Attack": {
+      "stat": "Attack Power",
+      "min": 1,
+      "max": 5,
+      "zone": true,
+      "baseCost": 1,
+      "secondPrinting": {
+        "trigger": "onHit",
+        "label": "On Hit",
+        "timing": "Yell"
+      }
+    },
+    "Defense": {
+      "stat": "Guard",
+      "min": 1,
+      "max": 5,
+      "zone": true,
+      "baseCost": 1,
+      "secondPrinting": {
+        "trigger": "onBlock",
+        "label": "On Block",
+        "timing": "Reaction"
+      }
+    },
+    "Kata": {
+      "stat": null,
+      "min": 0,
+      "max": 0,
+      "zone": false,
+      "baseCost": 2,
+      "minEffects": 1,
+      "secondPrinting": {
+        "trigger": "onPlay",
+        "label": "As you play this",
+        "timing": "Yell"
+      }
+    }
+  },
+  "zones": [
+    "High",
+    "Mid",
+    "Low",
+    "Any"
+  ],
+  "maxEffects": 2,
+  "baseCost": 1,
+  "maxCost": 9,
+  "focusValue": 1,
+  "effects": [
+    {
+      "id": "draw",
+      "kinds": [
+        "Attack",
+        "Defense",
+        "Kata"
+      ],
+      "label": "Draw cards",
+      "min": 1,
+      "max": 2,
+      "weight": 1,
+      "help": "Take cards from your deck into your hand.",
+      "secondPrinting": {
+        "op": {
+          "action": "draw",
+          "target": "self"
+        },
+        "text": "draw {n} {cards}"
+      }
+    },
+    {
+      "id": "focus",
+      "kinds": [
+        "Attack",
+        "Kata"
+      ],
+      "label": "Gain Focus",
+      "min": 1,
+      "max": 2,
+      "weight": 0.5,
+      "help": "Gain Focus to spend this turn on cards and plays.",
+      "secondPrinting": {
+        "op": {
+          "action": "gainFocus",
+          "target": "self"
+        },
+        "text": "gain {n} Focus"
+      }
+    },
+    {
+      "id": "weaken",
+      "kinds": [
+        "Attack"
+      ],
+      "label": "Weaken their next Attack",
+      "min": 1,
+      "max": 2,
+      "weight": 0.5,
+      "negative": true,
+      "help": "Their next Attack this round lands softer, so it is easier to block or survive.",
+      "secondPrinting": {
+        "op": {
+          "action": "modifyAttackPower",
+          "target": "opponent",
+          "duration": "nextAttack"
+        },
+        "text": "the opponent's next Attack gets −{n} Power"
+      }
+    },
+    {
+      "id": "counter",
+      "kinds": [
+        "Defense"
+      ],
+      "label": "Counter damage",
+      "min": 1,
+      "max": 2,
+      "weight": 1,
+      "help": "Damage straight to the attacker; Guard and armor do not stop it.",
+      "secondPrinting": {
+        "op": {
+          "action": "loseHP",
+          "target": "opponent"
+        },
+        "text": "deal {n} direct damage to the opponent"
+      }
+    },
+    {
+      "id": "riposte",
+      "kinds": [
+        "Defense"
+      ],
+      "label": "Power up your next Attack",
+      "min": 1,
+      "max": 2,
+      "weight": 0.5,
+      "help": "Block, then hit back harder against the same fighter this round.",
+      "secondPrinting": {
+        "op": {
+          "action": "modifyAttackPower",
+          "target": "self",
+          "duration": "nextAttack"
+        },
+        "text": "your next Attack gets +{n} Power"
+      }
+    },
+    {
+      "id": "power",
+      "kinds": [
+        "Kata"
+      ],
+      "label": "Power up your next Attack",
+      "min": 1,
+      "max": 2,
+      "weight": 0.5,
+      "help": "Your next Attack this turn hits harder.",
+      "secondPrinting": {
+        "op": {
+          "action": "modifyAttackPower",
+          "target": "self",
+          "duration": "nextAttackThisTurnFirstStrike"
+        },
+        "text": "your next Attack this turn gets +{n} Power on its first strike"
+      }
+    },
+    {
+      "id": "speed",
+      "kinds": [
+        "Kata"
+      ],
+      "label": "Gain Speed",
+      "min": 1,
+      "max": 2,
+      "weight": 0.5,
+      "help": "Faster fighters act first in a clash until the round ends.",
+      "secondPrinting": {
+        "op": {
+          "action": "modifySpeed",
+          "target": "self",
+          "duration": "thisRound"
+        },
+        "text": "gain +{n} Speed until the end of the round"
+      }
+    },
+    {
+      "id": "inkblot",
+      "kinds": [
+        "Attack",
+        "Kata"
+      ],
+      "status": "poison",
+      "label": "Ink Blot",
+      "min": 1,
+      "max": 2,
+      "weight": 1,
+      "secondPrinting": {
+        "op": {
+          "action": "applyStatus",
+          "target": "opponent",
+          "status": "Ink Blot"
+        },
+        "text": "give the opponent {n} Ink Blot"
+      }
+    },
+    {
+      "id": "scorch",
+      "kinds": [
+        "Attack"
+      ],
+      "status": "burn",
+      "label": "Scorch",
+      "min": 1,
+      "max": 2,
+      "weight": 1.5,
+      "secondPrinting": {
+        "op": {
+          "action": "applyStatus",
+          "target": "opponent",
+          "status": "Scorch"
+        },
+        "text": "give the opponent {n} Scorch"
+      }
+    },
+    {
+      "id": "papercut",
+      "kinds": [
+        "Attack",
+        "Defense"
+      ],
+      "status": "papercut",
+      "label": "Paper Cut",
+      "min": 1,
+      "max": 2,
+      "weight": 1,
+      "secondPrinting": {
+        "op": {
+          "action": "applyStatus",
+          "target": "opponent",
+          "status": "Paper Cut"
+        },
+        "text": "give the opponent {n} Paper {cuts}"
+      }
+    },
+    {
+      "id": "wetfloor",
+      "kinds": [
+        "Attack",
+        "Defense"
+      ],
+      "status": "wetfloor",
+      "label": "Wet Floor",
+      "min": 1,
+      "max": 1,
+      "weight": 1,
+      "secondPrinting": {
+        "op": {
+          "action": "applyStatus",
+          "target": "opponent",
+          "status": "Wet Floor"
+        },
+        "text": "give the opponent {n} Wet Floor"
+      }
+    },
+    {
+      "id": "dogeared",
+      "kinds": [
+        "Attack"
+      ],
+      "status": "brittle",
+      "label": "Crumpled",
+      "min": 1,
+      "max": 2,
+      "weight": 1,
+      "secondPrinting": {
+        "op": {
+          "action": "applyStatus",
+          "target": "opponent",
+          "status": "Crumpled"
+        },
+        "text": "give the opponent {n} Crumpled"
+      }
+    },
+    {
+      "id": "laminate",
+      "kinds": [
+        "Attack"
+      ],
+      "status": "freeze",
+      "label": "Laminate",
+      "min": 1,
+      "max": 1,
+      "weight": 2,
+      "secondPrinting": {
+        "op": {
+          "action": "applyStatus",
+          "target": "opponent",
+          "status": "Laminate"
+        },
+        "text": "give the opponent {n} Laminate"
+      }
+    },
+    {
+      "id": "barrier",
+      "kinds": [
+        "Defense",
+        "Kata"
+      ],
+      "status": "barrier",
+      "label": "Barrier",
+      "min": 1,
+      "max": 2,
+      "weight": 1,
+      "secondPrinting": {
+        "op": {
+          "action": "applyStatus",
+          "target": "self",
+          "status": "Barrier"
+        },
+        "text": "gain {n} Barrier"
+      }
+    },
+    {
+      "id": "rush",
+      "kinds": [
+        "Kata"
+      ],
+      "status": "haste",
+      "label": "Rush Order",
+      "min": 1,
+      "max": 1,
+      "weight": 1.5,
+      "secondPrinting": {
+        "op": {
+          "action": "applyStatus",
+          "target": "self",
+          "status": "Rush Order"
+        },
+        "text": "gain {n} Rush Order"
+      }
+    }
+  ],
+  "zoneCost": {
+    "Any": 0.5
+  },
+  "market": {
+    "copiesEach": 1,
+    "openingRow": 1,
+    "maxCards": 5
+  },
+  "forgeFive": {
+    "activities": [
+      "play",
+      "personnel",
+      "story",
+      "field-test",
+      "contract",
+      "dispatch"
+    ],
+    "excluded": [
+      "daily",
+      "incident",
+      "orientation",
+      "exam",
+      "kata",
+      "weekly",
+      "case",
+      "friend",
+      "forge",
+      "story-mode",
+      "saga"
+    ]
+  },
+  "backdrops": [
+    {
+      "id": "plain",
+      "label": "Plain paper"
+    },
+    {
+      "id": "ink-wash",
+      "label": "Ink wash"
+    },
+    {
+      "id": "carpet",
+      "label": "Office carpet"
+    },
+    {
+      "id": "graph",
+      "label": "Graph paper"
+    },
+    {
+      "id": "blinds",
+      "label": "Window blinds"
+    },
+    {
+      "id": "burst",
+      "label": "Ember burst"
+    }
+  ],
+  "stagePresets": [
+    {
+      "id": "duel",
+      "label": "Duel",
+      "scene": {
+        "layers": [
+          {
+            "kind": "cast",
+            "id": "alice",
+            "pose": "punch-mid",
+            "x": 0.32,
+            "y": 1,
+            "scale": 1,
+            "flip": false
+          },
+          {
+            "kind": "cast",
+            "id": "bob",
+            "pose": "block-mid",
+            "x": 0.7,
+            "y": 1,
+            "scale": 1,
+            "flip": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "ambush",
+      "label": "Ambush",
+      "scene": {
+        "layers": [
+          {
+            "kind": "prop",
+            "id": "swivel-chair",
+            "x": 0.76,
+            "y": 1,
+            "scale": 1.3,
+            "flip": true
+          },
+          {
+            "kind": "cast",
+            "id": "bob",
+            "pose": "ready",
+            "x": 0.72,
+            "y": 0.92,
+            "scale": 0.7,
+            "flip": true
+          },
+          {
+            "kind": "cast",
+            "id": "alice",
+            "pose": "jump-kick",
+            "x": 0.3,
+            "y": 0.82,
+            "scale": 1.15,
+            "flip": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "solo",
+      "label": "Solo pose",
+      "scene": {
+        "layers": [
+          {
+            "kind": "cast",
+            "id": "alice",
+            "pose": "focus",
+            "x": 0.5,
+            "y": 1,
+            "scale": 1.2,
+            "flip": false
+          },
+          {
+            "kind": "prop",
+            "id": "rubber-stamp",
+            "x": 0.16,
+            "y": 1,
+            "scale": 0.7,
+            "flip": false
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "fighterId": "DDB-CHR-CORE-021",
+  "opening": [
+    { "kind": "narration", "delivery": "night_book", "text": "Entry. Nine fifteen p.m. A destruction order came down the stairs for the Archive's restricted cabinet. It arrived with a box of matches and a cassette. I signed for the cassette. I did not sign for the matches." },
+    { "kind": "narration", "delivery": "narrator_caption", "text": "Cassette transcript: ...the restricted cabinet is a fire risk, so we'll be removing the risk with fire, full stop. A brochure will replace the Archive. Do thank the librarian for her years of service. Dictated but not read." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-021", "sourceDialogueId": "DDB-CHR-CORE-021-v3-090", "text": "They are offering to replace the archive with a brochure. I am about to be very loud." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-021", "text": "I have kept the dangerous books locked for years. I have kept everything else locked too. I told myself that was protection. An archive nobody can enter is a mausoleum with better shelving." },
+    { "kind": "narration", "delivery": "night_book", "text": "She said 'very loud' at the volume of a page turning. Three people left the reading room anyway. Noted." }
+  ],
+  "chapters": {
+    "021-chapter-1": {
+      "scene": "The destruction order covers the restricted cabinet, and Boo-Fu's original waiver is inside it. Inactive files may be burned; a borrower's may not. Lin and Boo spar to prove he is an active witness. Is a ghost with three overdue books an active borrower?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Ten a.m. The Archive. The restricted cabinet is tagged for destruction. Inside it, under glass, is Boo-Fu's original waiver." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-004", "text": "My waiver is on the list for burning. I've been dead for years and this is the first time I've felt genuinely threatened." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-021", "text": "The order allows the disposal of inactive files. It does not allow the disposal of a borrower's record. Are you an active borrower?" },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-004", "text": "I have three overdue books and a personal grudge against the returns slot. Extremely active." },
+        { "kind": "action", "text": "Boo-Fu peers through the cabinet rather than opening it. The waiver is still there. So is the tag." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-021", "sourceDialogueId": "DDB-CHR-CORE-021-v3-091", "text": "The original is intact. Take part in a supervised bout so I can record you as an active witness." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-004", "text": "Gladly. If my elbow goes through you, please don't send me a fine for improper shelving." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-021", "sourceDialogueId": "DDB-CHR-CORE-021-v3-094", "text": "Your name is preserved. You are not an accident of the catalog." },
+        { "kind": "action", "text": "Boo-Fu drifts into the destruction order and reads its routing slip from the inside. Originating office: Room 6." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-004", "text": "It came from upstairs. The office that bills everybody wants to burn the oldest paper we have. That's either tidiness or panic." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-021", "text": "The Archive was founded the day a cabinet marked TAX RECEIPTS fell over, and its first rule was this: the original outranks the copy. Every bill upstairs is a copy. Every original I keep is an argument." },
+        { "kind": "narration", "delivery": "minutes", "text": "The waiver is entered as the record of an active witness and withdrawn from the destruction order. The rest of the cabinet is still tagged." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-021", "sourceDialogueId": "DDB-CHR-CORE-021-v3-097", "text": "You can have the original in supervised custody. No haunting the shredder." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-004", "text": "I'm not going anywhere. That is both comforting and legally inconvenient." }
+      ]
+    },
+    "021-chapter-2": {
+      "scene": "Ink Fist brings forty verdicts that carry his signature and none of his decisions. Lin lays out carbon paper, a clean page and a lamp, and agrees to compare the copies with his live stroke in a supervised bout. How do you tell a carbon from a stroke?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Two p.m. The reading desk. Ink Fist sets down forty verdicts bearing his signature. Librarian Lin opens the original register." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-016", "text": "Someone copied my signature onto a verdict. Forty times. The mark is mine. The decisions are not." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-021", "text": "Then we need your real mark, made today, under observation. A copy cannot spar." },
+        { "kind": "action", "text": "Lin lays a sheet of carbon paper on the desk with a clean page beneath it, and a lamp beside both. She does not explain yet." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-021", "sourceDialogueId": "DDB-CHR-CORE-021-v3-092", "text": "Demonstrate your original mark while we spar. I'll keep the documents safe until we can compare the live result." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-016", "text": "Agreed. I will sign a correction afterward, not the forged verdict." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-021", "sourceDialogueId": "DDB-CHR-CORE-021-v3-095", "text": "Evidence verified. I will put the false copies beside the original." },
+        { "kind": "action", "text": "She holds a copied verdict and Ink's fresh stroke under the lamp. The fresh stroke presses into the page from the front. On the copy, the mark sits a hair to one side, and its dent rises from behind." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-021", "text": "A copy can reproduce a signature. It cannot reproduce the date, or the pressure. A carbon image sits slightly offset, with the pressure on the wrong side." },
+        { "kind": "narration", "delivery": "minutes", "text": "The method is entered in full: date, pressure, offset. The Archive files it under T, for tools, and under C, for carbon, in case." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-016", "text": "I will sign the correction and leave the false mark visible." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-021", "sourceDialogueId": "DDB-CHR-CORE-021-v3-098", "text": "Your mark is strong. Our evidence will be stronger." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-016", "text": "A wrong verdict deserves a second reading. Not a new victim." }
+      ]
+    },
+    "021-chapter-3": {
+      "scene": "Doodle Bopper has drawn the verified records into a zine anyone can read. In this archive pictures can move people, so Lin and Doodle spar to check the drawn techniques are safe before the reading room opens to the hearing. Are the pictures safe to read?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Six p.m. The Archive, its doors propped open for the first time on record. Doodle Bopper presents a zine of the verified records, with diagrams." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-010", "text": "I drew the forbidden guard in a comic! With arrows! One arrow is just decoration, but it's very proud of itself." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-021", "text": "An illustrated scroll once threw three students into a shelving unit. In this building, a picture can make a reader move." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-010", "text": "So we test it! If it needs another panel, I can draw it instead of pretending the first picture was perfect." },
+        { "kind": "action", "text": "Lin props the reading-room door open with a dictionary, then opens the zine to page one." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-021", "sourceDialogueId": "DDB-CHR-CORE-021-v3-093", "text": "Yes. Supervised, on the mat, before anyone else reads a page. No dangerous moves, and no eating the page." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-021", "sourceDialogueId": "DDB-CHR-CORE-021-v3-096", "text": "Readable, reproducible, appallingly colorful. Approved." },
+        { "kind": "narration", "delivery": "minutes", "text": "Seven p.m. The reading room opens for the hearing's evidence. Copies on open shelves; originals under supervision." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-021", "text": "Night desk. You have written all of this down, every night, by hand. Bring it in." },
+        { "kind": "dialogue", "speakerId": "NPC-NIGHT-RECEPTIONIST", "text": "It's my diary. Does a diary count?" },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-021", "text": "A first-hand record is an original." },
+        { "kind": "action", "text": "Re-shelving the restricted cabinet, Lin stops at a gap. One manual is missing. Its catalogue card is still in the drawer. Its shelf is empty." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-021", "sourceDialogueId": "DDB-CHR-CORE-021-v3-099", "text": "The guard wasn't clear enough in the comic. Let's look at the panel where I missed it." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-010", "text": "I'll draw another arrow! Can we try the new version after I finish it?" }
+      ]
+    }
+  },
+  "ending": [
+    { "kind": "narration", "delivery": "night_book", "text": "Entry. Late. The reading room stayed open until ten. Eleven people read things. Nobody was thrown into a shelving unit. The brochure is being used to level a table." },
+    { "kind": "narration", "delivery": "narrator_caption", "text": "Lin files Boo's borrower card under B, for belonging, and puts a particularly loud book trolley on a disciplinary warning." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-021", "text": "The door stays open. If you want a dangerous book, ask me. I will say no in person, quietly, with reasons. That is a library. The other thing was a vault." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-021", "sourceDialogueId": "DDB-CHR-CORE-021-v3-100", "text": "Read the copies. Preserve the originals. And stop eating the corners." },
+    { "kind": "narration", "delivery": "night_book", "text": "She wrote one new card for the missing manual: WHEREABOUTS UNKNOWN. She does not like that card. Pen courtesy of Librarian Lin. It is a pencil. She says ink is for people who are sure. Quiet night." }
+  ],
+  "postCredits": [
+    { "kind": "narration", "delivery": "narrator_caption", "text": "A book on boundaries comes back with a note from Clip: UNREQUESTED HELP. She adds it to the collection under autobiography." }
+  ],
+  "storyMode": {
+    "tease": "The order to burn the archive came from upstairs.",
+    "bridge": "Lin says a first-hand record is an original. I am, apparently, an original."
+  }
+}

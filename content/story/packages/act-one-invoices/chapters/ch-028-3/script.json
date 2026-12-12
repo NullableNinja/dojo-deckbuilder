@@ -1,0 +1,187 @@
+{
+  "scenes": {
+    "ch-028-3.open": {
+      "backdrop": "server-room",
+      "legacyIds": [
+        "028-chapter-3:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-028",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-024",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Seven p.m. The Open Hearing. Master Mimen's showcase, hosted by Mr. Pete. The sponsor's script waits on the lectern.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-028-3.mid": {
+      "backdrop": "server-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-028",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-024",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "action",
+          "text": "Pete turns the script face down without opening it. His hand stays on it a moment longer than it needs to."
+        }
+      ]
+    },
+    "ch-028-3.pre-boss": {
+      "backdrop": "server-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-028",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-024",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Here's the format, partner. We spar as the exhibition. Then the stage is yours, and I don't say one word for you.",
+          "speaker": "DDB-CHR-CORE-028"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "If that breaks my contract, I'm a terrible employee and a great guy.",
+          "speaker": "DDB-CHR-CORE-028"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "(holds up a card: DEAL, points to the audience, and bows)",
+          "speaker": "DDB-CHR-CORE-024"
+        }
+      ]
+    },
+    "ch-028-3.vs": {
+      "backdrop": "server-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-028",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-024",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Wait for it.",
+          "speaker": "DDB-CHR-CORE-028"
+        }
+      ]
+    },
+    "ch-028-3.won": {
+      "backdrop": "server-room",
+      "legacyIds": [
+        "028-chapter-3:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-028",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-024",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "The audience listened. I didn't even have to fill the silence.",
+          "speaker": "DDB-CHR-CORE-028"
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "Mimen holds the stage for a full minute without a sound. Pete stands beside him and says nothing at all. Nobody laughs. Nobody leaves."
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "Finding. Testimony can never be compelled. A witness speaks freely, in their own way, or not at all, and nobody speaks for them.",
+          "speaker": "STORY-BOARD"
+        },
+        {
+          "id": "b4",
+          "kind": "action",
+          "text": "The Recruit turns the script Pete refused to its last page. It is a press release, dated renewal day."
+        },
+        {
+          "id": "b5",
+          "kind": "caption",
+          "text": "'Dojo License Lapses; Foldwell Steps In to Save Beloved Community Space.'",
+          "delivery": "narrator_caption"
+        },
+        {
+          "id": "b6",
+          "kind": "line",
+          "text": "Somebody has already written the ending. And they didn't even leave room for a joke.",
+          "speaker": "DDB-CHR-CORE-028"
+        }
+      ]
+    },
+    "ch-028-3.lost": {
+      "backdrop": "server-room",
+      "legacyIds": [
+        "028-chapter-3:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-028",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-024",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "You take the bow. I can be the guy holding the curtain.",
+          "speaker": "DDB-CHR-CORE-028"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "(turns back one invisible page and gives Pete an encouraging nod)",
+          "speaker": "DDB-CHR-CORE-024"
+        }
+      ]
+    }
+  }
+}

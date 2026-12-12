@@ -1,0 +1,141 @@
+{
+  "scenes": {
+    "ch-029-4.open": {
+      "backdrop": "service-alley-behind-payroll",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-029",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-032",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "action",
+          "text": "Ronin rolls for the last dumpling, loses, and hands it over. He looks as if he has survived an exorcism."
+        }
+      ]
+    },
+    "ch-029-4.mid": {
+      "backdrop": "service-alley-behind-payroll",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-029",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-032",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "There is a die in my hat I have never rolled. It was for the one result I would take back. It stays in the hat. Some results you carry.",
+          "speaker": "DDB-CHR-CORE-029"
+        }
+      ]
+    },
+    "ch-029-4.pre-boss": {
+      "backdrop": "service-alley-behind-payroll",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-029",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-032",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "One roll. One result. My choice. The house can rot.",
+          "speaker": "DDB-CHR-CORE-029"
+        }
+      ]
+    },
+    "ch-029-4.vs": {
+      "backdrop": "service-alley-behind-payroll",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-029",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-032",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entry. Late. The front office wants a word with me tomorrow, about my contract. I have decided nothing yet. Pen courtesy of Mr. Ronin.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "He did not roll for which one to lend me.",
+          "delivery": "night_book"
+        }
+      ]
+    },
+    "ch-029-4.won": {
+      "backdrop": "service-alley-behind-payroll",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-029",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-032",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Steve flips a coin to pick lunch. Ronin accepts the result before the coin lands, then discovers both sides say SOUP.",
+          "delivery": "narrator_caption"
+        }
+      ]
+    },
+    "ch-029-4.lost": {
+      "backdrop": "service-alley-behind-payroll",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-029",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-032",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Draft: Entry. Not tonight. The file stays open on the desk.",
+          "delivery": "night_book"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,198 @@
+{
+  "scenes": {
+    "ch-015-2.open": {
+      "backdrop": "break-room-sink",
+      "legacyIds": [
+        "015-chapter-2:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-015",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-034",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Ten p.m. The lost-property cabinet. The Belt Collector arrives in every belt he owns, carrying two pages of the salvage register.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-015-2.mid": {
+      "backdrop": "break-room-sink",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-015",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-034",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "An exclusive offer: every revoked belt in the city, by the lot. The lot in this cabinet is mine. Provenance excellent. Resale better.",
+          "speaker": "DDB-CHR-CORE-034"
+        }
+      ]
+    },
+    "ch-015-2.pre-boss": {
+      "backdrop": "break-room-sink",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-015",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-034",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "These hung on pegs in the changing room while their owners showered. Unattended is not abandoned. I have recently learned this. Painfully.",
+          "speaker": "DDB-CHR-CORE-015"
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "Panda turns one belt over. A name is sewn on the underside."
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "Its owner is alive and its name is sewn underneath. Fight me for the privilege of personally returning it, not owning it.",
+          "speaker": "DDB-CHR-CORE-015"
+        }
+      ]
+    },
+    "ch-015-2.vs": {
+      "backdrop": "break-room-sink",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-015",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-034",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "A formal duel, then. The named belts stay in the cabinet until we're finished. I suppose I can afford one honorable decision.",
+          "speaker": "DDB-CHR-CORE-034"
+        }
+      ]
+    },
+    "ch-015-2.won": {
+      "backdrop": "break-room-sink",
+      "legacyIds": [
+        "015-chapter-2:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-015",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-034",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Fine. I won't bid on the named ones. Don't ask me to enjoy it.",
+          "speaker": "DDB-CHR-CORE-034"
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "Panda reads the Collector's first page. Letterhead: 'Recoverable Assets Ltd. (a division)'. 'Lot 14: revoked ranks, assorted.'"
+        },
+        {
+          "id": "b3",
+          "kind": "action",
+          "text": "Remit to: account -0606."
+        },
+        {
+          "id": "b4",
+          "kind": "caption",
+          "text": "The Rebooter's log comes out of the front-desk drawer. Every transfer in it goes 'to account -0606'. Lot 14 is there.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b5",
+          "kind": "caption",
+          "text": "So is the lot on C-07's salvage order, from the Salvage Opportunities Bureau. Two sellers, one account.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b6",
+          "kind": "action",
+          "text": "The next page lists Lot 22: 'one white belt (revocable). Holder: the Recruit.' The belt is for sale. The Recruit is wearing it."
+        },
+        {
+          "id": "b7",
+          "kind": "caption",
+          "text": "Entered as the fourth line on the Recruit's record, and held for the Board's ruling.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b8",
+          "kind": "line",
+          "text": "Squire, they are selling the belt around your waist. I have never wanted to bite a page so much. I shall not. Knights do not bite evidence.",
+          "speaker": "DDB-CHR-CORE-015"
+        }
+      ]
+    },
+    "ch-015-2.lost": {
+      "backdrop": "break-room-sink",
+      "legacyIds": [
+        "015-chapter-2:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-015",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-034",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "You may win the bout. I am still returning those belts.",
+          "speaker": "DDB-CHR-CORE-015"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "The cabinet stays locked until we settle it properly. Try again.",
+          "speaker": "DDB-CHR-CORE-034"
+        }
+      ]
+    }
+  }
+}

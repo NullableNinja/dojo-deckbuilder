@@ -1,0 +1,36 @@
+{
+  "id": "arc-006",
+  "title": "Buy One, Get Your Soul Back",
+  "protagonistId": "DDB-CHR-CORE-006",
+  "protagonistTags": [
+    "receipt"
+  ],
+  "act": "I",
+  "cover": "covers/arc-006",
+  "tease": "A coupon renewed itself twice while I was writing this sentence.",
+  "opensAfter": {
+    "arcComplete": "arc-parry"
+  },
+  "introducedIn": null,
+  "chapters": [
+    "ch-006-1",
+    "ch-006-2",
+    "ch-006-3",
+    "ch-006-4"
+  ],
+  "next": [],
+  "keepsake": {
+    "offer": 3
+  },
+  "rewards": {
+    "onComplete": [
+      {
+        "kind": "forgeMaterial",
+        "id": "gold-star",
+        "amount": 6,
+        "for": "protagonist"
+      }
+    ]
+  },
+  "path": "key"
+}

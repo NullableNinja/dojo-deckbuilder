@@ -1,0 +1,95 @@
+// Watching a Story Mode v2 bout (framework §3.6 "Watch"): the same bout the mat would deal (the engine's boutSetup, as
+// the protagonist on a Story loan) played out by the computer on both seats with the real rules engine, then shown as
+// the bout reel the Corporate Ladder uses (app/story/story-bout-play.ts plays it). The result is the engine's, so watching the
+// same bout again gives the same result. Loaded only when Watch is pressed,
+// so the board never carries the match runtime.
+import { useMemo, useRef } from "react";
+import { reelBeats, type HpSnapshot, type ReelStatus } from "../mat/bout-reel";
+import { BoutReelDialog } from "../mat/bout-reel-dialog";
+import type { SavedSession } from "../mat/engine-session";
+import { encodeReplay } from "../replay/replay-code.ts";
+import { archiveMatch } from "../replay/replay-archive.ts";
+import type { ArtCard } from "../cards/card-art";
+import { sagaCard, sagaNames } from "./story-assets";
+import { SAGA_EVENT, sagaTable, type SagaBout } from "./story-launch";
+import { autoReceipt, boutChapter, handBackReceipt, handBackSession, takeOverSave, outcomeOf, playToEnd, sagaBoutSession, type AutoReceipt, type WatchRecord } from "./story-bout-play";
+import { readSagaPrefs, withSpeed, writeSagaPrefs } from "./story-prefs";
+import { softFailure } from "../platform/soft-failure.ts";
+
+/**
+ * Plays the whole bout on the engine with the computer on both seats, in the run's printing; the reel and the result.
+ * Handed back (`from`, the mat's save of a bout taken over): it plays on from there under the watched bout's policy,
+ * and the reel starts at the hand-back.
+ */
+function watchBout(bout: SagaBout, key: string, from?: SavedSession | null) {
+  const back = from ? handBackSession(from) : null;
+  const { session, game } = back ?? sagaBoutSession(bout, sagaTable(), { kind: SAGA_EVENT, id: key, ...boutChapter(bout) });
+  const fromEvent = back?.fromEvent ?? 0;
+  const hpNow = (): [number, number] => [game.players[0].hp, game.players[1].hp];
+  const start = hpNow();
+  const startStatus = statusOf(game);
+  const snapshots: HpSnapshot[] = [];
+  playToEnd(session, game, () => snapshots.push({ events: game.events.length, hp: hpNow(), status: statusOf(game) }));
+  return {
+    beats: reelBeats({ events: game.events, snapshots, start, winner: game.winner, reason: game.reason }).filter((beat) => !("at" in beat) || beat.at >= fromEvent), start, startStatus,
+    handedBack: back ? { round: back.round, before: back.before } : null,
+    maxHp: [game.players[0].maxHp, game.players[1].maxHp] as [number, number],
+    outcome: outcomeOf(game), session,
+    // The receipt is written when the reel closes, with how it was watched (its fastest speed, any part skipped).
+    receipt: (watch: WatchRecord) => (back ? handBackReceipt(session, game, back.handTurns, watch) : autoReceipt(session, game, "watched", watch)),
+  };
+}
+
+type StatusGame = {
+  players: { beltIndex?: number; hand: unknown[]; trainingStripes?: { held?: number } }[];
+  definition?: { progression?: { belts?: { name?: string; id?: string }[] } };
+  currentLocation?: { name?: string } | null;
+  momentum?: (seat: unknown) => number;
+  comboRules?: { momentum?: { cap?: number } } | null;
+};
+
+/** The status strip's facts now (SM2-132): Belts and stripes, Momentum when the printing has it, location, hands. */
+function statusOf(raw: unknown): ReelStatus {
+  const game = raw as StatusGame;
+  const belts = game.definition?.progression?.belts ?? [];
+  const beltOf = (seat: number) => { const belt = belts[game.players[seat].beltIndex ?? 0]; return belt?.name ?? belt?.id ?? "White"; };
+  const momentum = game.comboRules && game.momentum ? [game.momentum(game.players[0]), game.momentum(game.players[1])] as [number, number] : null;
+  return {
+    belts: [beltOf(0), beltOf(1)], stripes: [game.players[0].trainingStripes?.held ?? 0, game.players[1].trainingStripes?.held ?? 0],
+    momentum, momentumCap: momentum ? game.comboRules?.momentum?.cap ?? null : null,
+    location: game.currentLocation?.name ?? null, hands: [game.players[0].hand.length, game.players[1].hand.length],
+  };
+}
+
+const reelFighter = (id: string, maxHp: number) => ({ card: sagaCard(id) as unknown as ArtCard, name: sagaNames.fighter(id), maxHp });
+
+/** A watched bout joins the device's archive as a replay code, so the Highlight Binder can keep it (SM2-159). */
+function archiveWatched(session: ReturnType<typeof sagaBoutSession>["session"], won: boolean) {
+  const saved = session.save();
+  void encodeReplay(saved).then((code) => {
+    if (!code) return;
+    archiveMatch({ id: `${saved.setup.mode}:${saved.setup.seed}:${saved.setup.fighters.join("+")}`, at: new Date().toISOString(), mode: saved.setup.mode, fighters: saved.setup.fighters, human: 0, winner: won ? 0 : 1, rounds: session.game.round, code, event: "saga" });
+  }).catch((error) => softFailure("saga-watch-archive", error));
+}
+
+/** The watched bout as the bout reel; closing it files the result. */
+export default function SagaWatch({ bout, boutKey, place, onDone, onTakeOver, from = null }: {
+  bout: SagaBout; boutKey: string; place: string; onDone: (result: { won: boolean; hpAfter: number; opponentHpAfter?: number; receipt?: AutoReceipt | null }) => void;
+  /** Take over (SM2-133): the bout as a save the mat resumes at the beat on screen, with the player in the seat. */
+  onTakeOver?: (save: SavedSession) => void;
+  /** Hand back (SM2-134): the mat's save of a bout the player took over; Ringside plays on from it. */
+  from?: SavedSession | null;
+}) {
+  const watched = useMemo(() => watchBout(bout, boutKey, from), [bout, boutKey, from]);
+  // The rate this kind of bout was last watched at (fights 2×, elites and the boss 1× until changed).
+  const speed = readSagaPrefs().speeds[bout.kind as keyof ReturnType<typeof readSagaPrefs>["speeds"]] ?? 1;
+  // How it was watched, for the receipt (decision 268's weights by speed): the fastest rate it ran at, the share skipped.
+  const fastest = useRef(Math.max(1, speed));
+  const skipped = useRef(0);
+  return <BoutReelDialog beats={watched.beats} start={watched.start} place={place} cardName={sagaNames.card} eyebrow={watched.handedBack ? `Story Mode · handed back, round ${watched.handedBack.round} · ${place}` : `Story Mode · watching · ${place}`}
+    fighters={[reelFighter(bout.protagonistId, watched.maxHp[0]), reelFighter(bout.opponentId, watched.maxHp[1])]}
+    startStatus={watched.startStatus} resumedAt={watched.handedBack?.round} speed={speed} onSpeed={(next) => { fastest.current = Math.max(fastest.current, next); writeSagaPrefs(withSpeed(readSagaPrefs(), bout.kind, next)); }}
+    onSkip={(share) => { skipped.current = share; }}
+    onTakeOver={onTakeOver ? (eventIndex) => { const save = takeOverSave(watched.session, eventIndex, { speed: fastest.current, before: watched.handedBack?.before }); if (save) onTakeOver(save); } : undefined}
+    onClose={() => { archiveWatched(watched.session, watched.outcome.won); onDone({ ...watched.outcome, receipt: watched.receipt({ speed: fastest.current, skippedShare: skipped.current }) }); }} />;
+}

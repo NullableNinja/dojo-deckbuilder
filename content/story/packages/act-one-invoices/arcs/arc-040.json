@@ -1,0 +1,49 @@
+{
+  "id": "arc-040",
+  "title": "The Right to Bounce Back",
+  "protagonistId": "DDB-CHR-CORE-040",
+  "protagonistTags": [
+    "record"
+  ],
+  "act": "II",
+  "cover": "covers/arc-040",
+  "tease": "Something in the equipment cage is thumping in four-four time.",
+  "opensAfter": {
+    "allOf": [
+      {
+        "arcComplete": "arc-parry"
+      },
+      {
+        "arcComplete": "arc-006"
+      },
+      {
+        "arcComplete": "arc-033"
+      },
+      {
+        "arcComplete": "arc-005"
+      }
+    ]
+  },
+  "introducedIn": null,
+  "chapters": [
+    "ch-040-1",
+    "ch-040-2",
+    "ch-040-3",
+    "ch-040-4"
+  ],
+  "next": [],
+  "keepsake": {
+    "offer": 3
+  },
+  "rewards": {
+    "onComplete": [
+      {
+        "kind": "forgeMaterial",
+        "id": "gold-star",
+        "amount": 6,
+        "for": "protagonist"
+      }
+    ]
+  },
+  "path": "key"
+}

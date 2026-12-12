@@ -1,0 +1,119 @@
+{
+  "id": "ch-036-2",
+  "title": "The Analog Fix",
+  "source": "classic",
+  "livingDojoNode": "036-chapter-2",
+  "canonId": "ch-036-2",
+  "location": "department-lobby-during-a-fire-drill",
+  "titleCard": "campaigns/036/036-chapter-2",
+  "board": {
+    "topology": "figure-8",
+    "file": "board.json"
+  },
+  "objective": {
+    "kind": "key",
+    "count": 3,
+    "label": "Draft: find the key, then two files behind its door",
+    "reward": [
+      {
+        "kind": "deskItem.add",
+        "offer": 2
+      }
+    ]
+  },
+  "laps": {
+    "max": 3,
+    "gateOpens": {
+      "allOf": [
+        {
+          "storyStopsSeen": "all"
+        },
+        {
+          "lapsDone": 2
+        }
+      ]
+    },
+    "mutations": [
+      {
+        "onLap": 2,
+        "label": "Draft: the queue reaches the door",
+        "effects": [
+          {
+            "kind": "board.plant",
+            "tileKind": "event",
+            "ahead": [
+              2,
+              8
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "storyStops": [
+    {
+      "scene": "ch-036-2.open",
+      "opensOnLap": 1
+    },
+    {
+      "scene": "ch-036-2.mid",
+      "opensOnLap": 1
+    },
+    {
+      "scene": "ch-036-2.pre-boss",
+      "opensOnLap": 2
+    }
+  ],
+  "bouts": {
+    "fights": {
+      "count": 2,
+      "opponents": [
+        "DDB-CHR-CORE-007",
+        "DDB-CHR-CORE-012"
+      ],
+      "difficulty": "student"
+    },
+    "elite": {
+      "opponentId": "DDB-CHR-CORE-019",
+      "difficultySteps": 1
+    },
+    "boss": {
+      "opponentId": "DDB-CHR-CORE-030",
+      "difficulty": "student",
+      "scene": "ch-036-2.vs",
+      "onWin": "ch-036-2.won",
+      "onLoss": "ch-036-2.lost"
+    },
+    "carbons": [
+      "DDB-CHR-CORE-007",
+      "DDB-CHR-CORE-012"
+    ]
+  },
+  "events": {
+    "act": "II",
+    "mix": {
+      "chapter": 0,
+      "act": 0.5,
+      "global": 0.5
+    }
+  },
+  "rewards": {
+    "firstClear": [
+      {
+        "kind": "forgeMaterial",
+        "id": "gold-star",
+        "amount": 2,
+        "for": "protagonist"
+      }
+    ]
+  },
+  "consolation": {
+    "tornPage": {
+      "id": "torn-ch-036-2",
+      "title": "Draft: Your Memories Are Not Temporary Files, page 2",
+      "text": "Draft: a page torn from Your Memories Are Not Temporary Files. The rest of it is still on file."
+    }
+  },
+  "worldChanges": [],
+  "retells": []
+}

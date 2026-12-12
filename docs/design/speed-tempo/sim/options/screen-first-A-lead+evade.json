@@ -1,0 +1,29 @@
+{
+ "printing": "first",
+ "rule": "A-lead+evade",
+ "label": "Tempo = lead (max +2) and Evade",
+ "reprice": false,
+ "tiers": {
+  "SPD4vs3": {
+   "n": 308,
+   "winRate": 0.6363636363636364,
+   "se": 0.02741012223434215
+  },
+  "SPD2vs3": {
+   "n": 112,
+   "winRate": 0.45535714285714285,
+   "se": 0.04705686295268228
+  }
+ },
+ "paired": {
+  "spd": {
+   "n": 200,
+   "base": 0.49,
+   "variant": 0.785,
+   "change": 0.295,
+   "margin95": 0.08312963660700103,
+   "flippedToWin": 74,
+   "flippedToLoss": 15
+  }
+ }
+}

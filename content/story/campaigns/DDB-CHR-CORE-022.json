@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "fighterId": "DDB-CHR-CORE-022",
+  "opening": [
+    { "kind": "narration", "delivery": "night_book", "text": "Entry. Two enrollment notices arrived for Ms. Margo Two-Forms: Form A and Form B. Each says the other is a forgery. Each bills her in full. She read both twice: once formally, once not." },
+    { "kind": "dialogue", "speakerId": "NPC-TEMP-AUDITOR", "text": "Just reconciling! Two enrollments, two of everything. Please don't take it personally. You're an asset class. Twice!" },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-022", "sourceDialogueId": "DDB-CHR-CORE-022-v3-090", "text": "They have rejected both of my perfectly valid forms. Time for the third option: spite." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-022", "text": "I'm one person with two styles. I'd like both recognized, as one. I will choose how to prove it as soon as I've compared every option. Twice." },
+    { "kind": "narration", "delivery": "night_book", "text": "She keeps two calendars, two sets of notes and, she says, one very tired kitchen table. She asked me which notice was the real her. I said I only sign for deliveries. Noted." }
+  ],
+  "chapters": {
+    "022-chapter-1": {
+      "scene": "Tia Three Gates hangs three practice gates across the mat and catches Margo calculating six ways through them. They spar to practise committing to one route, with Margo's two enrollment bills tucked under her shoe. Why does one Margo get two bills?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Ten a.m. The training floor. Tia Three Gates hangs three route tags across the mat. Margo Two-Forms begins calculating six permutations." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-038", "text": "You are comparing six permutations when you only need to choose a gate. Want to test that on the mat?" },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-022", "sourceDialogueId": "DDB-CHR-CORE-022-v3-091", "text": "One bout. I'll pick a form when I need it, without consulting the other form first." },
+        { "kind": "action", "text": "Margo tucks both enrollment bills under her left shoe, the red one, so she cannot read them during the bout." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-038", "text": "Good. Changing your mind afterward is allowed. We are practicing decisions, not taking out a mortgage on one." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-022", "text": "One decision! That was terrifying. Somebody take away my comparison spreadsheet." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-038", "text": "There. One decision. The other two routes survived the insult." },
+        { "kind": "action", "text": "Tia slides the two bills out from under the red shoe and lays them side by side. Two mat fees. Two locker rents. Two lunch surcharges. Same day, same hour, same body." },
+        { "kind": "narration", "delivery": "minutes", "text": "Both bills cite 'the Agreement, cl. 9': any cost, from any registered party. Two enrollments make two registered parties, and two of every cost." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-038", "text": "They didn't split you, Margo. They doubled the bill. Two of you are worth twice as much to them as one." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-022", "text": "So I'm not a contradiction. I'm a revenue stream. That's almost flattering. Almost." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-022", "sourceDialogueId": "DDB-CHR-CORE-022-v3-097", "text": "You picked faster. Teach me that, please." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-038", "text": "Pick again. Committing once doesn't mean signing a lifetime contract." }
+      ]
+    },
+    "022-chapter-2": {
+      "scene": "Coach Karen brings two rejections to the Open Hearing: Form A rejects Margo as a duplicate of Form B, and Form B rejects her as a duplicate of Form A. The Board has already ruled that one name is one person. Margo asks the harder question, and means to answer it in one bout: can one person be two styles?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Seven p.m. The Open Hearing. Coach Karen presents two rejections. Form A rejects Ms. Margo as a duplicate of Form B. Form B rejects her as a duplicate of Form A." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-005", "text": "Each of these says you need two enrollments, and each says the other one is a fraud. I have read a lot of bad paper this year. This one has a sequel." },
+        { "kind": "dialogue", "speakerId": "STORY-BOARD", "text": "This Board has ruled that one name is one person. The office asks Ms. Margo to choose which half of her is the person." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-022", "text": "The Monk proved he is one man. My question is harder. Can one person be two styles, and stay one person?" },
+        { "kind": "action", "text": "Margo turns once on the spot. Red side, blue side. The seam down her back is stitched by hand, and neatly." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-022", "sourceDialogueId": "DDB-CHR-CORE-022-v3-092", "text": "Let me demonstrate both techniques in one bout. Then you can file the signatures under one name." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-005", "text": "Agreed. And if anyone demands a second fee after that, they'll meet both of my theoretical complaint officers." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-022", "text": "One enrollment, two forms. Please file that once." },
+        { "kind": "dialogue", "speakerId": "STORY-BOARD", "text": "Annex to the Board's ruling: one person, one record, any number of forms. The duplicate enrollment is struck. Both styles stay on Ms. Margo's one record." },
+        { "kind": "narration", "delivery": "minutes", "text": "One enrollment is struck. Ms. Margo's record now carries both styles, red and blue, under one name. One mat fee." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-005", "text": "Both signatures accepted. Whoever printed the other notice can complain to me. In person. I'll bring a chair." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-022", "text": "Both halves are authorized. The uniform is no longer being invoiced as a duplex." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-022", "sourceDialogueId": "DDB-CHR-CORE-022-v3-098", "text": "Fine. I will simplify the application, not myself." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-005", "text": "I'm not deleting one of your names because you lost a round. Try the unified form again." }
+      ]
+    },
+    "022-chapter-3": {
+      "scene": "Margo's one record still needs two seals, the Dojo's and the Department's, and the ledger bills every form as a separate party. Paper Crane offers to fold both seals onto one sheet, and a ceremonial bout tests whether the fold holds. A fold has a front. Which seal will lead?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Ten a.m. The reading room. Paper Crane folds one sheet so that two seals face outward: the Dojo's and the Department's." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-022", "text": "Two seals, two forms, and the ledger bills each form as if it were a separate me. The office calls it procedure. I call it double-dipping." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-027", "text": "Two seals fit on a single sheet. The fold does not cancel either one." },
+        { "kind": "action", "text": "Crane holds out the folded sheet. A fold has a front. One seal must lead, and the other sit behind it." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-022", "sourceDialogueId": "DDB-CHR-CORE-022-v3-093", "text": "Then let's test my combined form against your fold. One fighter, two techniques, no cutting me down the middle." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-027", "text": "Precisely. The sheet stays whole, whether we win or lose. Afterwards, you choose which seal leads." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-022", "sourceDialogueId": "DDB-CHR-CORE-022-v3-096", "text": "One knot. Two colors. Approved." },
+        { "kind": "action", "text": "Margo turns the sheet so the Dojo's seal leads and the Department's sits behind it. She does not apologize." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-022", "text": "The Dojo's seal goes on the front. It's my school. The Department's goes on the back. It isn't offended. It's a seal." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-027", "text": "An excellent fold. Both approvals remain legible. And dry, which is the only review I truly fear." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-022", "text": "Look, one application. No need to split the fee like a restaurant bill after a disastrous date." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-022", "sourceDialogueId": "DDB-CHR-CORE-022-v3-099", "text": "I chose one move and lost. The other move still belongs to me." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-027", "text": "Nothing tore. Nothing got wet. Those are the only two disasters. Fold again." }
+      ]
+    }
+  },
+  "ending": [
+    { "kind": "narration", "delivery": "narrator_caption", "text": "Margo walks out wearing both mismatched shoes. The clerk asks which one is official. Margo keeps walking." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-022", "sourceDialogueId": "DDB-CHR-CORE-022-v3-100", "text": "Unified application approved. The uniform stays exactly like this." },
+    { "kind": "narration", "delivery": "night_book", "text": "Entry. Late. One sheet, two seals. I have drawn Ms. Margo's fold in the back of my own book, step by step, in case anyone ever needs it. Noted." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-022", "text": "One sheet, two seals. It would make a very good renewal application, you know. If anyone filed one." },
+    { "kind": "narration", "delivery": "night_book", "text": "Pens courtesy of Ms. Margo: two identical pens, in case one form felt left out. I used both. Same handwriting. Quiet night." }
+  ],
+  "postCredits": [
+    { "kind": "narration", "delivery": "narrator_caption", "text": "An official offers a third form for the unified application. Margo turns it over and uses the blank side as a grocery list." }
+  ],
+  "storyMode": {
+    "tease": "Margo has been charged for both halves of herself.",
+    "bridge": "One sheet, two seals. Ms. Margo says it would make a very good renewal application, if anyone filed one."
+  }
+}

@@ -1,0 +1,16 @@
+/* Sprites on the mat standee (app/mat/fighter-sprite.tsx). A sprite may be drawn on a wider canvas than the portrait
+   (Auntie Parry and Coupon Carl are square), so its box is wider than the standee and centred: the picture still
+   fits by height ("contain"), so a tall sprite looks exactly as before and a square one keeps its full height,
+   with wide flourishes spilling past the frame instead of shrinking the fighter. Unlayered, like the mat's rules. */
+.playtest-shell.mat-v3 .fighter-panel-art.fighter-card-illustration img.fighter-sprite,
+.playtest-shell.mat-v3 .fighter-panel.is-enemy .fighter-panel-art.fighter-card-illustration img.fighter-sprite {
+  width: 130% !important;
+  max-width: none !important;
+  margin-inline: -15% !important;
+}
+/* Narrow columns (the phone face-off row, where a column is the screen's half, and the tablet mat's fighter rails): the
+   spill would run off the screen edge (it started at x=-28 on a 768 tablet). The sprite fits its column there. */
+@media (max-width: 1023px), (max-width: 1100px) and (orientation: portrait) {
+  .playtest-shell.mat-v3 .fighter-panel-art.fighter-card-illustration img.fighter-sprite,
+  .playtest-shell.mat-v3 .fighter-panel.is-enemy .fighter-panel-art.fighter-card-illustration img.fighter-sprite { width: 100% !important; margin-inline: 0 !important; }
+}

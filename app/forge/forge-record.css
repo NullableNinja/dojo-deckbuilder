@@ -1,0 +1,40 @@
+/* A forged card's record (app/forge/forge-ledger.ts): the strip under a binder card, its Performance Review and the sparring
+   report. Paper-Fu tokens only, so light and dark are both covered; brass and ember ink, never green. */
+.forge-binder-stamps { display: flex; flex-wrap: wrap; gap: 4px; }
+.forge-binder-stamps .forge-pride-stamp { font-size: 10px; padding: 1px 5px; }
+/* The record strip is the button that opens the review: a typed line on a ruled slip. */
+.forge-field-strip {
+  min-height: 44px; padding: 6px 8px; text-align: left; color: var(--pf-muted); background: var(--pf-surface);
+  border: 1px dashed var(--pf-line-strong); border-radius: var(--pf-radius-small); font: 600 11.5px/1.35 var(--pf-mono); cursor: pointer;
+}
+.forge-field-strip.has-record { color: var(--pf-ink-soft); border-style: solid; border-left: 3px solid var(--pf-brass); }
+.forge-field-strip:hover { border-color: var(--pf-brass); }
+.forge-review { display: grid; gap: 12px; }
+.forge-review-figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 6px 14px; margin: 0; }
+.forge-review-figures div { display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; border-bottom: 1px dotted var(--pf-line-strong); }
+.forge-review-figures dt { color: var(--pf-ink-soft); font-size: 13px; }
+.forge-review-figures dd { margin: 0; font: 700 13px/1.4 var(--pf-mono); text-align: right; }
+.forge-review-best { margin: 0; padding: 8px 10px; background: var(--pf-brass-soft); border-left: 3px solid var(--pf-brass); color: var(--pf-ink); font-size: 14px; }
+.forge-review-stamps { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.forge-review-stamps li { display: grid; grid-template-columns: minmax(0, max-content) minmax(0, 1fr); align-items: center; gap: 10px; }
+.forge-review-stamps small { color: var(--pf-ink-soft); font-size: 12.5px; line-height: 1.35; }
+
+/* The sparring report: a progress bar while the bots play, then the verdict stamp and the numbers. */
+.forge-sparring { display: grid; gap: 10px; }
+.forge-sparring > * { grid-column: 1 / -1; }
+.forge-sparring-report { display: grid; gap: 8px; }
+.forge-sparring-report > p { margin: 0; }
+.forge-sparring-bar { height: 10px; overflow: hidden; background: var(--pf-surface-dim); border: 1px solid var(--pf-line-strong); border-radius: 999px; }
+.forge-sparring-bar i { display: block; height: 100%; background: var(--pf-brass); transition: width .2s ease-out; }
+.forge-sparring-verdict { justify-self: start; padding: 4px 10px; border: 2.5px solid currentColor; border-radius: 4px; font: 800 15px/1.2 var(--pf-mono); letter-spacing: .08em; text-transform: uppercase; transform: rotate(-2deg); color: var(--pf-brass-text); }
+.forge-sparring-verdict[data-verdict="over"] { color: var(--pf-action-text); }
+.forge-sparring-verdict[data-verdict="under"] { color: var(--pf-blue); }
+.forge-sparring-caution { margin: 0; color: var(--pf-muted); font-size: 12.5px; font-style: italic; }
+@media (prefers-reduced-motion: reduce) {
+  .forge-sparring-bar i { transition: none; }
+  .forge-pride-stamp, .forge-sparring-verdict { transform: none; }
+}
+@media (max-width: 860px) {
+  .forge-review-stamps li { grid-template-columns: minmax(0, 1fr); justify-items: start; gap: 6px; }
+  .forge-review-figures { grid-template-columns: minmax(0, 1fr); }
+}

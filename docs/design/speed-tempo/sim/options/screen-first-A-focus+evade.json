@@ -1,0 +1,29 @@
+{
+ "printing": "first",
+ "rule": "A-focus+evade",
+ "label": "Quick Hands and Evade",
+ "reprice": false,
+ "tiers": {
+  "SPD4vs3": {
+   "n": 308,
+   "winRate": 0.5681818181818182,
+   "se": 0.028224013428136477
+  },
+  "SPD2vs3": {
+   "n": 112,
+   "winRate": 0.41964285714285715,
+   "se": 0.04663141277154243
+  }
+ },
+ "paired": {
+  "spd": {
+   "n": 200,
+   "base": 0.5,
+   "variant": 0.765,
+   "change": 0.265,
+   "margin95": 0.08039074298567558,
+   "flippedToWin": 67,
+   "flippedToLoss": 14
+  }
+ }
+}

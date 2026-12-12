@@ -1,0 +1,202 @@
+{
+  "description": "How the Card Forge's builder guides a new card (app/forge/forge-flow.ts). Presentation only and never read by the engine. `firstPicks`: the effects the Effect step offers first for each type, before More effects. `pictures`: the picture the Forge draws for a new card's type and zone, kept in step while the player has not changed the picture. `terms`: the one-line definitions a game word opens, with the Glossary entry behind each.",
+  "firstPicks": {
+    "Attack": [
+      "draw",
+      "focus",
+      "weaken",
+      "wetfloor"
+    ],
+    "Defense": [
+      "counter",
+      "riposte",
+      "draw",
+      "barrier"
+    ],
+    "Kata": [
+      "focus",
+      "power",
+      "draw",
+      "speed"
+    ]
+  },
+  "pictures": {
+    "Attack": {
+      "High": {
+        "layers": [
+          {
+            "kind": "cast",
+            "id": "alice",
+            "pose": "punch-high",
+            "x": 0.36,
+            "y": 1,
+            "scale": 1,
+            "flip": false
+          },
+          {
+            "kind": "cast",
+            "id": "dummy",
+            "pose": "hit-high",
+            "x": 0.7,
+            "y": 1,
+            "scale": 0.9,
+            "flip": true
+          }
+        ]
+      },
+      "Mid": {
+        "layers": [
+          {
+            "kind": "cast",
+            "id": "alice",
+            "pose": "punch-mid",
+            "x": 0.36,
+            "y": 1,
+            "scale": 1,
+            "flip": false
+          },
+          {
+            "kind": "cast",
+            "id": "dummy",
+            "pose": "hit-mid",
+            "x": 0.7,
+            "y": 1,
+            "scale": 0.9,
+            "flip": true
+          }
+        ]
+      },
+      "Low": {
+        "layers": [
+          {
+            "kind": "cast",
+            "id": "alice",
+            "pose": "kick-low",
+            "x": 0.36,
+            "y": 1,
+            "scale": 1,
+            "flip": false
+          },
+          {
+            "kind": "cast",
+            "id": "dummy",
+            "pose": "hit-low",
+            "x": 0.7,
+            "y": 1,
+            "scale": 0.9,
+            "flip": true
+          }
+        ]
+      },
+      "Any": {
+        "layers": [
+          {
+            "kind": "cast",
+            "id": "alice",
+            "pose": "kick-side",
+            "x": 0.36,
+            "y": 1,
+            "scale": 1,
+            "flip": false
+          },
+          {
+            "kind": "cast",
+            "id": "dummy",
+            "pose": "hit-mid",
+            "x": 0.7,
+            "y": 1,
+            "scale": 0.9,
+            "flip": true
+          }
+        ]
+      }
+    },
+    "Defense": {
+      "High": {
+        "layers": [
+          {
+            "kind": "cast",
+            "id": "bob",
+            "pose": "block-high",
+            "x": 0.5,
+            "y": 1,
+            "scale": 1.05,
+            "flip": false
+          }
+        ]
+      },
+      "Mid": {
+        "layers": [
+          {
+            "kind": "cast",
+            "id": "bob",
+            "pose": "block-mid",
+            "x": 0.5,
+            "y": 1,
+            "scale": 1.05,
+            "flip": false
+          }
+        ]
+      },
+      "Low": {
+        "layers": [
+          {
+            "kind": "cast",
+            "id": "bob",
+            "pose": "block-low",
+            "x": 0.5,
+            "y": 1,
+            "scale": 1.05,
+            "flip": false
+          }
+        ]
+      },
+      "Any": {
+        "layers": [
+          {
+            "kind": "cast",
+            "id": "bob",
+            "pose": "sidestep-guard",
+            "x": 0.5,
+            "y": 1,
+            "scale": 1.05,
+            "flip": false
+          }
+        ]
+      }
+    },
+    "Kata": {
+      "Any": {
+        "layers": [
+          {
+            "kind": "cast",
+            "id": "form",
+            "pose": "focus",
+            "x": 0.5,
+            "y": 1,
+            "scale": 1,
+            "flip": false
+          }
+        ]
+      }
+    }
+  },
+  "terms": {
+    "Market": {
+      "line": "The row of cards both players can buy from during a match.",
+      "glossary": "Market"
+    },
+    "Focus": {
+      "line": "What you spend to buy and play cards. You get more each turn.",
+      "glossary": "Focus"
+    },
+    "Forge Five": {
+      "line": "Your starred cards. They show up in the Market of your own matches. One slot at first; Clearance Levels open more.",
+      "glossary": "Forge Five"
+    },
+    "Gold Stars": {
+      "line": "Earned at Clearance Levels. Each one improves a card you own or upgrades a fighter, for good.",
+      "glossary": "Gold Star"
+    }
+  }
+}

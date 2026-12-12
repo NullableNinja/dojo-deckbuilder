@@ -1,0 +1,188 @@
+{
+  "scenes": {
+    "ch-012-2.open": {
+      "backdrop": "bamboo-partition-design-studio",
+      "legacyIds": [
+        "012-chapter-2:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-012",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-023",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "One p.m. The kitchen. Master Bento Blitz sets a timer for one dumpling, to be steamed during a bout and served intact at the bell.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "The sponsor has asked for a 'fire chef finale'. I have asked for a dumpling. One. Steamed. It must survive the bout.",
+          "speaker": "DDB-CHR-CORE-023"
+        }
+      ]
+    },
+    "ch-012-2.mid": {
+      "backdrop": "bamboo-partition-design-studio",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-012",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-023",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "What if the finale was, like, a bigger dumpling? On fire? For the crowd?",
+          "speaker": "DDB-CHR-CORE-012"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "No.",
+          "speaker": "DDB-CHR-CORE-023"
+        }
+      ]
+    },
+    "ch-012-2.pre-boss": {
+      "backdrop": "bamboo-partition-design-studio",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-012",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-023",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "action",
+          "text": "Bento sets the dumpling in its basket, well back from the mat, and starts the timer."
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Bro, watch this. Small flame. Tiny. Basically a candle with ambition.",
+          "speaker": "DDB-CHR-CORE-012"
+        }
+      ]
+    },
+    "ch-012-2.vs": {
+      "backdrop": "bamboo-partition-design-studio",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-012",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-023",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Fine. Keep your heat away from the food during the bout. The dumpling will not be providing consent forms.",
+          "speaker": "DDB-CHR-CORE-023"
+        }
+      ]
+    },
+    "ch-012-2.won": {
+      "backdrop": "bamboo-partition-design-studio",
+      "legacyIds": [
+        "012-chapter-2:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-012",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-023",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Perfect temperature! Nothing called the fire department!",
+          "speaker": "DDB-CHR-CORE-012"
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "While the dumpling cools, Bento reads the sponsor's participant list. He stops on page two."
+        },
+        {
+          "id": "b3",
+          "kind": "caption",
+          "text": "Page two: 'Disposable participants: the junior class.' Twelve names follow. They are the children who eat at Mr. Bento's hatch.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "I know every one of these names. They eat here. They are not participants. They are customers who don't pay, on purpose.",
+          "speaker": "DDB-CHR-CORE-023"
+        },
+        {
+          "id": "b5",
+          "kind": "line",
+          "text": "Kids? Bro. I thought 'disposable' was, like, a vibe. It's a list. This isn't about how big the flame is anymore. Nobody asked them.",
+          "speaker": "DDB-CHR-CORE-012"
+        }
+      ]
+    },
+    "ch-012-2.lost": {
+      "backdrop": "bamboo-partition-design-studio",
+      "legacyIds": [
+        "012-chapter-2:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-012",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-023",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Okay, dude. I lost the practice round. I'll turn down the heat before I go anywhere near the dumpling.",
+          "speaker": "DDB-CHR-CORE-012"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Take a breath. The rice has already suffered enough.",
+          "speaker": "DDB-CHR-CORE-023"
+        }
+      ]
+    }
+  }
+}

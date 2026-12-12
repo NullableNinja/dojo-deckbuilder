@@ -1,0 +1,214 @@
+/* ==========================================================================
+   TABLET MAT (761-1023px wide, and up to 1100px in portrait)
+   One layout for tablets, built from the mat's own grid and tokens: the HUD on
+   top, the player's rail | the combat stage | the opponent's rail in one row,
+   and the hand in its own lane under it. The board takes the height the HUD
+   and the lane leave, and the lane holds whole cards with room for the one
+   standing up, so the hand never covers a fighter's Loadout or the stage.
+   Landscape tablets (1024px and wider) keep the desktop mat; phones keep the
+   face-off row (playtest.css, 760px and below).
+   The only !important flags here answer the mat's unscoped mat-v3 rules, which
+   are !important themselves; no other stylesheet styles the mat in this range.
+   Paper and ink tokens carry both themes.
+   ========================================================================== */
+@media (min-width: 761px) and (max-width: 1023px), (min-width: 761px) and (max-width: 1100px) and (orientation: portrait) {
+  /* ---------- Tokens: rail width, hand card size, the lane the hand owns, and the three bands ---------- */
+  .playtest-shell.playtest-shell--live.playtest-shell--engine.mat-v3 {
+    --tablet-rail: clamp(184px, 24vw, 250px);
+    --playtest-side-min: var(--tablet-rail);
+    --playtest-center-min: 0px;
+    --playtest-gap: 10px;
+    --qd-card-w: clamp(100px, 12.4vw, 132px);
+    --qd-tab-h: 26px;
+    --qd-zoom: 1.2;
+    --qd-peek: var(--qd-card-h);
+    /* Nothing tucks, so a raised hand does not rise: only playable and answering cards keep their small lift. */
+    --qd-raise: 0px;
+    /* Whole cards, with headroom for the one standing up and zoomed, then the action bar. */
+    --tablet-fan-h: calc((var(--qd-tab-h) + var(--qd-card-h)) * var(--qd-zoom) + 14px);
+    --tablet-bar-h: 100px;
+    --tablet-tools-w: 196px;
+    --clash-card-h: clamp(96px, 11dvh, 168px);
+    /* Three bands down one screen: the HUD and the hand's lane take their own height, the board takes the rest. */
+    display: flex; flex-direction: column; min-height: calc(100dvh - 14px);
+  }
+
+  /* ---------- The board: rail | stage | rail ----------
+     The floor (430px) is what a rail needs with its standee at its 120px minimum, so an iPad mini under Safari's bars
+     (768 x ~950) holds the HUD, the board, the lane and the action bar on one screen. */
+  .playtest-shell.mat-v3 > .playtest-arena { flex: 1 0 0; height: auto !important; min-height: 430px !important; max-height: 900px; overflow: hidden !important; }
+  .playtest-shell.mat-v3 > .playtest-arena > .playtest-table { height: 100% !important; min-height: 0 !important; padding: 12px 14px !important; }
+  .playtest-shell.mat-v3 .fighter-column,
+  .playtest-shell.mat-v3 .combat-stage-column { height: 100%; min-height: 0; min-width: 0; }
+
+  /* ---------- Fighter rails: a capped standee, then stats, XP, ability and the Loadout at the foot ---------- */
+  .playtest-shell.mat-v3 .fighter-panel.living-fighter-card,
+  .playtest-shell.mat-v3 .fighter-panel.living-fighter-card.is-enemy,
+  .playtest-shell.mat-v3 .fighter-column:has(.fighter-combo-rack) .fighter-panel.living-fighter-card {
+    height: 100% !important; min-height: 0 !important; gap: 8px !important;
+    grid-template-rows: auto minmax(120px, clamp(220px, 32dvh, 440px)) auto auto auto auto 1fr !important;
+  }
+  /* The name wraps between words instead of running under the belt badge (never mid-word: "Karatesauru / s"; at 19px the
+     longest one-word names fit the narrowest rail), and is a 44px target; the heading grows to hold it and its label. */
+  .playtest-shell--live .fighter-card-heading { height: auto; }
+  .playtest-shell.mat-v3 .fighter-dossier-name { min-height: 44px; display: flex; align-items: center; font-size: 19px !important; white-space: normal; overflow-wrap: normal; }
+  .playtest-shell.mat-v3 .fighter-card-heading span { font-size: 12px !important; }
+  /* Stats read as glyph and number; the glyph names the stat (as on the phone mat). */
+  .playtest-shell.mat-v3 :is(.fighter-stats.fighter-stats--combat > b, .fighter-focus-seal) { display: flex !important; align-items: center; justify-content: center; gap: 4px; padding: 2px !important; }
+  .playtest-shell.mat-v3 :is(.fighter-stats.fighter-stats--combat > b, .fighter-focus-seal) small { display: none; }
+  .playtest-shell.mat-v3 :is(.fighter-stats.fighter-stats--combat > b, .fighter-focus-seal) span { display: inline; font-size: 20px; font-weight: 900; line-height: 1; }
+  .playtest-shell.mat-v3 :is(.fighter-stats.fighter-stats--combat > b, .fighter-focus-seal) svg { flex: none; width: 18px; height: 18px; }
+  .playtest-shell.mat-v3 .fighter-xp-meter { width: 58%; }
+  .playtest-shell.mat-v3 .fighter-xp-meter b { font-size: 12px; }
+  .playtest-shell.mat-v3 .fighter-xp-meter small { font-size: 11px; }
+  .playtest-shell.mat-v3 .fighter-status-tray span { font-size: 11px; }
+  .playtest-shell.mat-v3 .fighter-panel .fighter-ability b { font-size: 11px; }
+  .playtest-shell.mat-v3 .fighter-panel .fighter-ability span { font-size: 14px; line-height: 1.3; -webkit-line-clamp: 3; line-clamp: 3; }
+  .playtest-shell.mat-v3 .fighter-panel .fighter-belt-badge small { font-size: 8px; }
+  .playtest-shell.mat-v3 .fighter-panel-art.fighter-card-illustration > span:last-child { font-size: 11px; }
+  .playtest-shell.mat-v3 .fighter-loadout { align-self: end; min-height: 48px; }
+  .playtest-shell.mat-v3 .fighter-loadout :is(small, .fighter-loadout__gear i) { font-size: 11px; }
+
+  /* ---------- The stage: Current Scene, the clash, the readout, zones and filed cards ---------- */
+  .playtest-shell.mat-v3 .playtest-combat-desk.combat-stage {
+    height: 100%; min-height: 0;
+    grid-template-rows: auto minmax(calc(var(--clash-card-h) + 88px), 1fr) auto auto auto minmax(0, auto) !important;
+  }
+  .playtest-shell--engine .combat-stage > .combat-stage-heading { grid-row: 1; }
+  .playtest-shell--engine .combat-stage > .clash-field { grid-row: 2; }
+  .playtest-shell--engine .combat-stage > .impact-readout { grid-row: 3; }
+  .playtest-shell--engine .combat-stage > .contextual-coach-slip { grid-row: 4; }
+  .playtest-shell--engine .combat-stage > .combat-zone-board { grid-row: 5; }
+  .playtest-shell--engine .combat-stage > .live-mat-play--stage { grid-row: 6; }
+  .playtest-shell.mat-v3 .combat-stage-heading { flex-wrap: wrap; }
+  /* Current Scene: the label over the name, and the name wraps instead of clipping in the narrow ring. */
+  .playtest-shell--live .combat-stage-heading,
+  .playtest-shell.mat-v3 .combat-stage-heading > button { height: auto; }
+  .playtest-shell.mat-v3 .combat-stage-heading > button { flex-direction: column; justify-content: center; gap: 2px; min-height: 44px; }
+  .playtest-shell.mat-v3 .combat-stage-heading > button > b { white-space: normal !important; line-height: 1 !important; }
+  .playtest-shell.mat-v3 .combat-stage-heading > .phase-ribbon { flex: 1 1 100%; justify-content: center; }
+  .playtest-shell.mat-v3 .combat-stage-heading > button > span { font-size: 11px !important; }
+  .playtest-shell--live .combat-zone-board { height: auto; }
+  .playtest-shell.mat-v3 .combat-zone-board > span { height: 44px; min-height: 44px !important; font-size: 14px !important; }
+  .playtest-shell.mat-v3 .combat-zone-board > span::after { content: none !important; }
+  /* The ring is narrow: a smaller seal leaves each filed card its own column. */
+  .playtest-shell.mat-v3 .clash-field { gap: 6px !important; padding: 10px 8px !important; }
+  .playtest-shell.mat-v3 .clash-seal { width: 62px !important; height: 62px !important; }
+  .playtest-shell.mat-v3 .clash-seal b { font-size: 24px !important; }
+  .playtest-shell.mat-v3 .clash-card-slot > span { font-size: 12px !important; }
+  .playtest-shell.mat-v3 .clash-card-copy small { font-size: 12px; }
+  .playtest-shell.mat-v3 .clash-card-empty small { font-size: 11px; }
+  .playtest-shell.mat-v3 .clash-seal :is(small, span) { font-size: 11px; }
+  /* What the clash costs sits on its own row under the two cards, so it never covers them. */
+  .playtest-shell--engine .clash-preview { position: static; grid-column: 1 / -1; justify-self: center; translate: none; }
+  .playtest-shell--engine .clash-preview span { font-size: 11px; }
+  /* The readout under the clash, at arm's length. */
+  .playtest-shell--live .impact-readout > header :is(span, b),
+  .playtest-shell--live .impact-readout > span { font-size: 11px; }
+  .playtest-shell--live .impact-readout > p { font-size: 14px; }
+  .playtest-shell--live .impact-readout > p strong { font-size: 16px; }
+  .playtest-shell--live .impact-readout > div :is(b, strong) { font-size: 24px; }
+  .playtest-shell--live .impact-readout > div small { font-size: 11px; }
+  .playtest-shell--live .impact-readout > small { font-size: 12px; }
+  /* Tracking tightened so "Opponent filings" and its count share the narrow lane's header. */
+  .playtest-shell--live .live-mat-play--stage .mat-lane-toggle { gap: 4px; }
+  .playtest-shell--live .live-mat-play--stage .mat-lane-toggle :is(span, b) { font-size: 11px; letter-spacing: .01em; }
+  /* A filed card is a slip: its art at the edge and its name beside it (stacked in the 70px slip, the name sat on the
+     art). The art is the slip's inner height (70px less 8px padding) at the card's 11:15. */
+  .playtest-shell--live .live-mat-play--stage .mat-lane-cards > button { grid-template-columns: 46px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); align-items: center; }
+  .playtest-shell--live .live-mat-play--stage .mat-card-visual { width: 46px; height: 62px; min-height: 0; max-height: none; }
+  .playtest-shell--live .live-mat-play--stage .mat-card-visual > img { max-height: none; }
+  .playtest-shell--live .live-mat-play--stage .mat-card-copy { grid-template-columns: minmax(0, 1fr); align-content: center; }
+  .playtest-shell--live .live-mat-play--stage .mat-card-copy b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; font-size: 12px; line-height: 1.1; white-space: normal; }
+  .playtest-shell--live .live-mat-play--stage .mat-card-copy small { font-size: 11px; letter-spacing: .01em; }
+  .commentary-line b { font-size: 12px; }
+  .commentary-line > span > span { font-size: 15px; }
+
+  /* ---------- Shorter screens ----------
+     Up to an 11-inch iPad (1200px tall or less), a two-line scene name and the filed-card tray leave the ring too short
+     for the labels around the clash: the card art and the stage's preview name the cards, so the labels step aside.
+     On an iPad mini (1100px or less) the registered ability (one tap away on the fighter) also gives the standee its
+     room, as on a short desktop. */
+  @media (max-height: 1200px) {
+    .playtest-shell.mat-v3 :is(.clash-card-copy, .clash-card-slot > span) { display: none !important; }
+  }
+  @media (max-height: 1100px) {
+    .playtest-shell.mat-v3 .fighter-ability { display: none !important; }
+  }
+
+  /* ---------- The hand's lane: whole cards over the action bar, under the board ---------- */
+  /* In the page flow, not floating: when the board and the lane outgrow a short screen, the page scrolls rather than
+     letting the hand cover anything. */
+  .qd-hand { display: grid; grid-template-rows: var(--tablet-fan-h) auto; margin-top: 10px; }
+  .qd-hand-fan-zone { min-width: 0; }
+  /* A seven-card hand fits the narrowest lane (7 x 100px cards and 6px gaps in 740px); a bigger one swipes. */
+  .qd-hand-fan {
+    display: flex; gap: 6px; height: var(--tablet-fan-h); padding: calc(var(--qd-tab-h) * var(--qd-zoom) + var(--qd-card-h) * (var(--qd-zoom) - 1) + 6px) 14px 0;
+    overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-padding-inline: 14px; scrollbar-width: none;
+    justify-content: safe center;
+  }
+  .qd-hand-fan::-webkit-scrollbar { display: none; }
+  .qd-hand-slot { --qd-angle: 0deg; --qd-drop: 0px; scroll-snap-align: start; }
+  /* The zoomed card (selected, focused or hovered) stands on the lane floor: its headroom has no room for a lift, which
+     would push its tab out of the lane. The selector outranks the hand's raised and focus-visible lifts. */
+  .qd-hand .qd-hand-fan .qd-hand-slot:is(.is-playable, .is-unplayable):is(.is-selected, :has(:focus-visible), :hover) { --qd-lift: 0px; }
+  /* The tab spans its card, so the label, the zone and the Focus value all fit a 100px card ("PRACTICE HIGH 1"), not
+     "D... HIGH 1". */
+  .qd-hand-card-tab { left: 3px; max-width: calc(100% - 6px); gap: 2px; padding: 0 2px 0 4px; font-size: 12px; letter-spacing: 0; }
+  .qd-hand-card-tab i { padding: 2px; font-size: 11px; letter-spacing: 0; }
+  .qd-hand-card-tab em { width: 17px; height: 17px; font-size: 11px; }
+  .qd-hand-card-inspect { left: 6px; right: auto; font-size: 13px; }
+  /* Two tabs do not fit a lane-sized card: on the standing card Inspect takes the tab's place (the action bar names the
+     card and the stage shows its zone). */
+  .qd-hand-slot:is(.is-selected, :focus-within) .qd-hand-card-tab { visibility: hidden; }
+  @media (hover: hover) and (pointer: fine) { .qd-hand-slot:hover .qd-hand-card-tab { visibility: hidden; } }
+  /* Cards are never tucked here, so the slip sits on the card's foot and opens upward, staying inside the lane. */
+  .qd-hand-card-preview { top: auto; bottom: 8px; font-size: 14px; }
+  .qd-hand-card-preview-more small { font-size: 11px; }
+
+  .qd-hand-bar {
+    display: grid; grid-template-columns: var(--tablet-tools-w) minmax(0, 1fr); align-items: center; gap: 10px; min-height: var(--tablet-bar-h);
+    padding: 8px 12px 10px; border: 3px solid var(--stage-ink-deep); border-radius: 12px 6px 12px 8px; background: var(--mat-raised); box-shadow: 0 -4px 0 color-mix(in srgb, var(--stage-ink-deep) 35%, transparent);
+    pointer-events: auto;
+  }
+  /* Every card is already whole, so there is nothing to tuck. */
+  .qd-hand-handle { display: none; }
+  .qd-action-pill { grid-column: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; min-width: 0; }
+  .qd-hand-counters { flex: 1 1 100%; }
+  .qd-hand-counters dt { font-size: 12px; }
+  .qd-hand-counters dd { font-size: 15px; }
+  .qd-action-pill-status { flex: 1 1 140px; flex-direction: column; align-items: flex-start; gap: 2px; }
+  .qd-action-pill-status span { font-size: 13px; }
+  .qd-action-pill-status b { font-size: 16px; }
+  .qd-action-pill-buttons { flex: 1 1 auto; flex-wrap: nowrap; justify-content: flex-end; min-width: 0; }
+  .qd-action-pill-buttons > button { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .qd-action-pill .qd-pill-primary { flex: 0 1 auto; min-height: 50px; padding: 0 18px; font-size: 19px; }
+  /* Combo and scene actions share one row, so a turn with both keeps the bar to two lines. */
+  .qd-action-pill-extras { flex: 1 1 180px; flex-wrap: nowrap; }
+  .qd-action-pill-extras button { flex: 1 1 0; min-width: 0; }
+  .qd-action-pill-extras button :is(span, b) { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* The mat utilities (a footer after the hand) ride in the bar's left column. */
+  .qd-mat-utilities {
+    position: relative; z-index: calc(var(--layer-floating) + 1); display: grid; grid-template-columns: repeat(2, max-content); align-content: center; gap: 6px;
+    width: var(--tablet-tools-w); height: var(--tablet-bar-h); margin: calc(-1 * var(--tablet-bar-h)) 0 0 15px; padding: 0; pointer-events: none;
+  }
+  .qd-mat-utilities :is(button, .qd-mat-more) { pointer-events: auto; }
+  .qd-mat-rules { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  /* Toasts float over the board, above the action bar. */
+  .site-frame:has(.playtest-shell--engine) .paper-toast-stack { bottom: 120px; }
+}
+
+/* ---------- Auto battle (app/mat/auto-battle-ui.tsx) on a tablet ----------
+   The AUTO button joins the utilities in the bar's left column (a third column, so the bar keeps its height), and the
+   Take over bar takes the action pill's column: the tape across the top, Take over, speed and Skip in one row under
+   it. The hand is always whole here (decision 244), so it stays visible, dimmed, while Auto plays. */
+@media (min-width: 761px) and (max-width: 1023px), (min-width: 761px) and (max-width: 1100px) and (orientation: portrait) {
+  .playtest-shell.playtest-shell--live.playtest-shell--engine.mat-v3:has(.qd-mat-utilities .auto-button) { --tablet-tools-w: 284px; }
+  .qd-mat-utilities:has(.auto-button) { grid-template-columns: repeat(3, max-content); }
+  .auto-bar--desk { grid-column: 2; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "tape tape" "take tools"; gap: 6px 10px; }
+  .auto-bar--desk .auto-tape { justify-self: start; padding-block: 4px; }
+  .auto-bar--desk .auto-takeover { min-height: 50px; }
+  .auto-bar--desk .auto-skip { flex: 0 1 auto; }
+}

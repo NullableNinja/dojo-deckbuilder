@@ -1,0 +1,217 @@
+{
+  "scenes": {
+    "ch-018-3.open": {
+      "backdrop": "certification-franchise-office",
+      "legacyIds": [
+        "018-chapter-3:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-018",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-033",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Eleven a. m. The parking lot.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "A Wellness Retreat had booked it, and listed the junior class as 'disposable participants', before its booking was cancelled.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b3",
+          "kind": "caption",
+          "text": "The juniors have asked to use the lot instead.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "So the lot's free, and I thought, a costume exhibition? I brought spare hoods. And snacks. And a permit form I don't understand.",
+          "speaker": "DDB-CHR-CORE-033"
+        },
+        {
+          "id": "b5",
+          "kind": "line",
+          "text": "It has a box for 'tail length'.",
+          "speaker": "DDB-CHR-CORE-033"
+        }
+      ]
+    },
+    "ch-018-3.mid": {
+      "backdrop": "certification-franchise-office",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-018",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-033",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Okay! But I'm still the best dinosaur. The other kids can be... smaller dinosaurs. Behind me.",
+          "speaker": "DDB-CHR-CORE-018"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Sure. I mean, I'm not a judge. I'm barely a Steve. But the exhibition needs one costume bout to open it. Can we do a friendly one?",
+          "speaker": "DDB-CHR-CORE-033"
+        }
+      ]
+    },
+    "ch-018-3.pre-boss": {
+      "backdrop": "certification-franchise-office",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-018",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-033",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "action",
+          "text": "Steve pulls a spare hood over his head. It is a dinosaur with a coffee cup drawn on it in marker."
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Yeah! You can be Coffee-saurus. After our match the other kids can try their costumes too!",
+          "speaker": "DDB-CHR-CORE-018"
+        }
+      ]
+    },
+    "ch-018-3.vs": {
+      "backdrop": "certification-franchise-office",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-018",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-033",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Deal. I have absolutely no idea how a Coffee-saurus blocks, but I've been drinking coffee for years.",
+          "speaker": "DDB-CHR-CORE-033"
+        }
+      ]
+    },
+    "ch-018-3.won": {
+      "backdrop": "certification-franchise-office",
+      "legacyIds": [
+        "018-chapter-3:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-018",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-033",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Everybody gets a costume day! RAWR!",
+          "speaker": "DDB-CHR-CORE-018"
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "The whole junior class marches across the lot behind Karatesaurus: a stegosaurus, two dragons, a cardboard robot and one very determined"
+        },
+        {
+          "id": "b3",
+          "kind": "action",
+          "text": "fish."
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "I don't have to be the best dinosaur. I want everybody to have one. Even the fish. ESPECIALLY the fish.",
+          "speaker": "DDB-CHR-CORE-018"
+        },
+        {
+          "id": "b5",
+          "kind": "caption",
+          "text": "The junior exhibition is held on the lot the Retreat had booked. The juniors the Retreat had listed put on their own show.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b6",
+          "kind": "caption",
+          "text": "The Board records: pretending is not cheating.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b7",
+          "kind": "line",
+          "text": "That was awesome. Do I get a dinosaur certificate too? I'd frame it. Next to my other certificate, which is wrong.",
+          "speaker": "DDB-CHR-CORE-033"
+        }
+      ]
+    },
+    "ch-018-3.lost": {
+      "backdrop": "certification-franchise-office",
+      "legacyIds": [
+        "018-chapter-3:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-018",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-033",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "You won, coffee-saurus! Let's invite all the other kids.",
+          "speaker": "DDB-CHR-CORE-018"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "We can go again. Nobody's costume gets taken away. That's, like, the one rule I'm sure of.",
+          "speaker": "DDB-CHR-CORE-033"
+        }
+      ]
+    }
+  }
+}

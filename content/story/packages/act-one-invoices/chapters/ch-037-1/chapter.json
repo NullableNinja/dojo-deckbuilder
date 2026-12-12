@@ -1,0 +1,123 @@
+{
+  "id": "ch-037-1",
+  "title": "One Membership, Three Citizens",
+  "source": "classic",
+  "livingDojoNode": "037-chapter-1",
+  "canonId": "ch-037-1",
+  "location": "elevator-of-poor-decisions",
+  "titleCard": "campaigns/037/037-chapter-1",
+  "board": {
+    "topology": "ring-wings",
+    "file": "board.json"
+  },
+  "objective": {
+    "kind": "collect",
+    "count": 3,
+    "label": "Draft: take three witness statements",
+    "reward": [
+      {
+        "kind": "maxHp",
+        "amount": 3
+      },
+      {
+        "kind": "token.add",
+        "token": "reroll"
+      }
+    ]
+  },
+  "laps": {
+    "max": 3,
+    "gateOpens": {
+      "allOf": [
+        {
+          "storyStopsSeen": "all"
+        },
+        {
+          "lapsDone": 2
+        }
+      ]
+    },
+    "mutations": [
+      {
+        "onLap": 2,
+        "label": "Draft: the office fills up",
+        "effects": [
+          {
+            "kind": "board.plant",
+            "tileKind": "hazard",
+            "ahead": [
+              2,
+              7
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "storyStops": [
+    {
+      "scene": "ch-037-1.open",
+      "opensOnLap": 1
+    },
+    {
+      "scene": "ch-037-1.mid",
+      "opensOnLap": 1
+    },
+    {
+      "scene": "ch-037-1.pre-boss",
+      "opensOnLap": 2
+    }
+  ],
+  "bouts": {
+    "fights": {
+      "count": 2,
+      "opponents": [
+        "DDB-CHR-CORE-040",
+        "DDB-CHR-CORE-007"
+      ],
+      "difficulty": "student"
+    },
+    "elite": {
+      "opponentId": "DDB-CHR-CORE-012",
+      "difficultySteps": 1
+    },
+    "boss": {
+      "opponentId": "DDB-CHR-CORE-031",
+      "difficulty": "student",
+      "scene": "ch-037-1.vs",
+      "onWin": "ch-037-1.won",
+      "onLoss": "ch-037-1.lost"
+    },
+    "carbons": [
+      "DDB-CHR-CORE-040",
+      "DDB-CHR-CORE-007"
+    ]
+  },
+  "events": {
+    "act": "II",
+    "mix": {
+      "chapter": 0,
+      "act": 0.5,
+      "global": 0.5
+    }
+  },
+  "rewards": {
+    "firstClear": [
+      {
+        "kind": "forgeMaterial",
+        "id": "gold-star",
+        "amount": 2,
+        "for": "protagonist"
+      }
+    ]
+  },
+  "consolation": {
+    "tornPage": {
+      "id": "torn-ch-037-1",
+      "title": "Draft: Motion Carried, Bottom Carried Harder, page 1",
+      "text": "Draft: a page torn from Motion Carried, Bottom Carried Harder. The rest of it is still on file."
+    }
+  },
+  "worldChanges": [],
+  "retells": []
+}

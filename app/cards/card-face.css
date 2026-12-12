@@ -1,0 +1,414 @@
+/* The Case File card face (app/cards/card-face-case-file.tsx) and the art parts every face shares (cast art, status chips,
+   stamps, the forged mark). Case File sizes scale with the card's own width (container units), so one design
+   serves a hand fan, a gallery tile and the inspector. Colours come from the Paper-Fu tokens, so light and dark
+   themes are both covered by the token system; the family accent is the only per-card colour. */
+.pf-face {
+  --face-accent: var(--pf-ink-soft);
+  --face-paper: var(--pf-surface-raised);
+  --face-sheet: var(--pf-surface);
+  --face-ink: var(--pf-ink);
+  position: relative;
+  container-type: inline-size;
+  width: var(--face-width, 100%);
+  aspect-ratio: 5 / 7;
+  isolation: isolate;
+  color: var(--face-ink);
+  font-family: var(--pf-sans);
+}
+.pf-face[data-family="attack"] { --face-accent: var(--pf-action); }
+.pf-face[data-family="defense"] { --face-accent: var(--pf-blue); }
+.pf-face[data-family="kata"] { --face-accent: var(--pf-violet); }
+.pf-face[data-family="consumable"] { --face-accent: var(--pf-brass-text); }
+.pf-face[data-family="weapon"] { --face-accent: var(--pf-action-deep); }
+.pf-face[data-family="armor"] { --face-accent: var(--pf-guard); }
+.pf-face[data-family="gear"] { --face-accent: var(--pf-muted); }
+.pf-face[data-family="reaction"] { --face-accent: var(--pf-danger); }
+.pf-face[data-family="combo"] { --face-accent: var(--pf-violet); }
+.pf-face[data-family="location"] { --face-accent: var(--pf-ink-soft); }
+.pf-face[data-family="boss"] { --face-accent: var(--pf-ink); }
+.pf-face[data-family="fighter"] { --face-accent: var(--pf-blue); }
+.pf-face[data-family="junk"] { --face-accent: var(--pf-muted); }
+
+/* An offset paper sheet behind the card, owned by the card. */
+.pf-face[data-face="case-file"]::before {
+  content: "";
+  position: absolute;
+  inset: 1.6cqw -1.6cqw -1.8cqw 1.6cqw;
+  z-index: -1;
+  border-radius: 3cqw;
+  background: color-mix(in srgb, var(--face-accent) 22%, var(--pf-surface-dim));
+  transform: rotate(1deg);
+  box-shadow: var(--pf-shadow-paper);
+}
+
+.pf-face-sheet {
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 2cqw;
+  padding: 3.6cqw 3.8cqw 2.6cqw;
+  overflow: hidden;
+  background: var(--face-sheet);
+  border: 1px solid var(--pf-line-strong);
+  border-top: 1.6cqw solid var(--face-accent);
+  border-radius: 3cqw;
+  box-shadow: var(--pf-shadow-lifted);
+}
+
+.pf-face-head {
+  position: relative;
+  padding: 3cqw 14cqw 3.4cqw 3.6cqw;
+  background: var(--face-paper);
+  border-radius: 1.4cqw 3.6cqw 1.4cqw 1.4cqw;
+  box-shadow: 0 1cqw 1cqw var(--pf-shadow-ink-color);
+}
+.pf-face-head::after {
+  content: "";
+  position: absolute;
+  left: 3.6cqw;
+  right: 14cqw;
+  bottom: 1.4cqw;
+  height: .8cqw;
+  border-radius: 1px;
+  background: var(--face-accent);
+  opacity: .82;
+}
+.pf-face-series {
+  display: block;
+  margin-bottom: 1.2cqw;
+  color: var(--pf-muted);
+  font-size: 2.4cqw;
+  font-weight: 800;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+.pf-face-name {
+  margin: 0;
+  font-family: var(--pf-display);
+  font-size: 6.4cqw;
+  font-weight: 900;
+  line-height: 1.02;
+  letter-spacing: -.02em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+.pf-face-coin {
+  position: absolute;
+  top: 2.4cqw;
+  right: 2.4cqw;
+  display: grid;
+  place-items: center;
+  width: 10.5cqw;
+  height: 10.5cqw;
+  color: var(--pf-on-blue);
+  background: var(--face-accent);
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 .7cqw color-mix(in srgb, var(--pf-surface) 40%, transparent), 0 .8cqw 1cqw var(--pf-shadow-ink-color);
+  font-family: var(--pf-display);
+  font-size: 5.4cqw;
+  font-weight: 900;
+  line-height: 1;
+}
+.pf-face-coin small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* Durability (app/mat/durability.ts). Outside a match a Weapon or Armor prints its Wear price on a paper chip owned by the
+   coin; in a match with Durability on the coin shows the Wear price with a crack notch and the chip names the normal
+   price. Paper, not brass (brass means certification), and never green. The chip keeps a readable floor size. */
+.pf-face-price-chip {
+  position: absolute;
+  top: 14cqw;
+  right: 1.4cqw;
+  z-index: 1;
+  display: inline-flex;
+  align-items: baseline;
+  gap: .35em;
+  padding: .3em .5em .25em;
+  color: var(--pf-ink);
+  background: var(--pf-surface-raised);
+  border: 1px solid var(--pf-line-strong);
+  border-radius: 2px 2px 6px 2px;
+  box-shadow: 1px 1px 0 var(--pf-line-strong);
+  font-family: var(--pf-display);
+  font-size: max(10px, 3.4cqw);
+  font-weight: 900;
+  line-height: 1;
+  white-space: nowrap;
+  transform: rotate(-3deg);
+}
+.pf-face-price-chip i { color: var(--pf-muted); font-family: var(--pf-mono); font-size: .72em; font-style: normal; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.pf-face-price-chip[data-kind="wear"]::before {
+  content: "";
+  align-self: center;
+  width: .55em;
+  height: .8em;
+  background: currentColor;
+  clip-path: polygon(55% 0, 20% 45%, 60% 55%, 25% 100%, 45% 100%, 85% 50%, 45% 40%, 75% 0);
+}
+.pf-face-coin[data-worn] { box-shadow: inset 0 0 0 .7cqw color-mix(in srgb, var(--pf-surface) 40%, transparent), 0 .8cqw 1cqw var(--pf-shadow-ink-color), 0 0 0 .5cqw var(--pf-surface), 0 0 0 .9cqw var(--pf-line-strong); }
+.pf-face-crack { position: absolute; top: -.6cqw; right: 1.2cqw; width: 3.6cqw; height: 3.6cqw; fill: none; stroke: var(--pf-surface); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.pf-face[data-layout="poster"] .pf-face-price-chip { top: 18.5cqw; right: 2.4cqw; }
+.pf-face[data-layout="comic"] .pf-face-price-chip { top: 13cqw; right: 1cqw; }
+.pf-face[data-layout="index"] .pf-face-price-chip { top: 11cqw; right: 0; }
+/* A small face (a hand or a Market strip) has no room for the chip: the Buy button and the face's label carry it. */
+.pf-face[data-size="sm"] .pf-face-price-chip { display: none; }
+/* The Quality cell only matters with Durability on; otherwise it reads muted (still 3:1 or better). */
+.pf-face-rail > div[data-muted] { color: var(--pf-muted); background: var(--pf-surface-dim); box-shadow: inset 0 0 0 1px var(--pf-line-strong); }
+.pf-face[data-layout="index"] .pf-face-rail > div[data-muted] { color: var(--pf-muted); background: none; box-shadow: none; }
+.pf-face[data-layout="comic"] .pf-face-rail > div[data-muted] { color: var(--pf-muted); background: var(--pf-surface-dim); }
+
+.pf-face-tab {
+  position: absolute;
+  top: 34cqw;
+  left: 0;
+  z-index: 2;
+  padding: 2.4cqw .9cqw;
+  color: var(--pf-on-blue);
+  background: var(--face-accent);
+  border-radius: 0 1cqw 1cqw 0;
+  font-size: 2.3cqw;
+  font-weight: 800;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+
+.pf-face-art {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0 -1cqw;
+}
+.pf-face-art > img,
+.pf-face-cast > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(.8cqw 1.4cqw .6cqw var(--pf-shadow-ink-color));
+}
+.pf-face-cast { position: absolute; inset: 0; }
+.pf-face-cast[data-count="2"] > img:first-child { inset: 4% 38% 0 0; width: 62%; }
+.pf-face-cast[data-count="2"] > img:nth-child(2) { inset: 4% 0 0 38%; width: 62%; }
+.pf-face-cast > img { opacity: .58; filter: grayscale(.4) drop-shadow(.8cqw 1.4cqw .6cqw var(--pf-shadow-ink-color)); }
+.pf-face-cast[data-chosen] > img { opacity: 1; filter: drop-shadow(.8cqw 1.4cqw .6cqw var(--pf-shadow-ink-color)); }
+.pf-face-wip {
+  position: absolute;
+  right: 3cqw;
+  bottom: 2cqw;
+  padding: 1cqw 2.2cqw;
+  color: var(--pf-action-deep);
+  border: .5cqw solid currentColor;
+  border-radius: 1cqw;
+  font-family: var(--pf-mono);
+  font-size: 2.6cqw;
+  font-weight: 800;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  transform: rotate(-6deg);
+  background: color-mix(in srgb, var(--pf-surface) 75%, transparent);
+}
+
+.pf-face-rail {
+  display: grid;
+  grid-template-columns: repeat(var(--rail-count, 3), minmax(0, 1fr));
+  gap: 1.6cqw;
+  margin: 0;
+}
+.pf-face-rail[data-count="1"] { --rail-count: 1; }
+.pf-face-rail[data-count="2"] { --rail-count: 2; }
+.pf-face-rail > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1cqw;
+  min-width: 0;
+  padding: 1.6cqw 2.2cqw;
+  color: var(--pf-on-blue);
+  background: var(--pf-blue);
+  border-radius: 1.2cqw;
+  box-shadow: 0 .8cqw .6cqw var(--pf-shadow-ink-color);
+}
+.pf-face-rail > div[data-role="power"] { background: var(--face-accent); }
+.pf-face-rail dt { font-size: 2.2cqw; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; line-height: 1.15; }
+.pf-face-rail dd[data-long] { font-size: 3cqw; white-space: normal; line-height: 1.05; }
+.pf-face-rail dd { margin: 0; font-family: var(--pf-display); font-size: 5.6cqw; font-weight: 900; line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.pf-face-rules {
+  padding: 2.4cqw 2.8cqw 2.8cqw;
+  background: var(--face-paper);
+  border-radius: 1.2cqw;
+  box-shadow: 0 .6cqw .6cqw var(--pf-shadow-ink-color);
+}
+.pf-face-rules h4 {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 2cqw;
+  margin: 0 0 1.6cqw;
+  color: var(--face-accent);
+  font-size: 2.4cqw;
+  font-weight: 900;
+  letter-spacing: .1em;
+}
+.pf-face-rules h4 small { color: var(--pf-muted); font-size: 2.1cqw; font-weight: 700; letter-spacing: .06em; text-align: right; }
+.pf-face-rules p { margin: 0; font-size: 3.5cqw; line-height: 1.38; }
+.pf-face-status {
+  padding: 0 .8cqw;
+  border-radius: .8cqw;
+  background: color-mix(in srgb, var(--pf-brass) 22%, transparent);
+  box-shadow: inset 0 -.3cqw 0 var(--pf-brass);
+  font-weight: 800;
+  white-space: nowrap;
+}
+.pf-face-flavor {
+  margin: 0 1cqw;
+  color: var(--pf-muted);
+  font: italic 2.8cqw/1.3 Georgia, serif;
+  text-align: center;
+}
+.pf-face-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 2cqw;
+  color: var(--pf-muted);
+  font-family: var(--pf-mono);
+  font-size: 2.2cqw;
+}
+.pf-face-focus { display: flex; flex-direction: column; align-items: end; color: var(--pf-ink); font-family: var(--pf-display); font-size: 3.4cqw; font-weight: 900; }
+.pf-face-focus small { font-family: var(--pf-mono); font-size: 1.9cqw; font-weight: 700; color: var(--pf-muted); letter-spacing: .1em; text-transform: uppercase; }
+
+/* Small faces (a hand or a strip) drop the flavor and footer to keep the rules readable. */
+.pf-face[data-size="sm"] .pf-face-flavor,
+.pf-face[data-size="sm"] .pf-face-series { display: none; }
+.pf-face[data-size="sm"] .pf-face-rules p { font-size: 4cqw; }
+
+/* ---------- Foil: a prismatic edge that turns slowly, a fine holographic weave in the paper behind the text, and a
+   sweep of light across the art. Text panels stay solid, so every rule stays readable. Still under reduced motion. */
+@property --foil-turn { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+/* The ring and the weave are overlays owned by the card, so foil works the same on every card style. */
+.pf-face { --face-radius: 3cqw; }
+.pf-face[data-layout="index"], .pf-face[data-layout="comic"] { --face-radius: 1.4cqw; }
+.pf-face[data-face="case-file"][data-finish="foil"]::after {
+  content: ""; position: absolute; inset: 0; z-index: 4; pointer-events: none; padding: 1cqw; border-radius: var(--face-radius);
+  background: conic-gradient(from var(--foil-turn), var(--pf-brass), var(--pf-violet), var(--pf-blue), var(--pf-guard), var(--pf-action), var(--pf-brass));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation: pf-face-foil-turn 9s linear infinite;
+}
+.pf-face[data-finish="foil"] .pf-face-sheet { box-shadow: 0 0 2.4cqw color-mix(in srgb, var(--pf-brass) 50%, transparent), var(--pf-shadow-lifted); }
+.pf-face[data-finish="foil"] .pf-face-sheet::after {
+  content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; mix-blend-mode: soft-light; opacity: .55;
+  background:
+    linear-gradient(115deg, color-mix(in srgb, var(--pf-violet) 40%, transparent), color-mix(in srgb, var(--pf-brass) 45%, transparent) 30%, color-mix(in srgb, var(--pf-guard) 40%, transparent) 55%, color-mix(in srgb, var(--pf-action) 35%, transparent) 80%),
+    repeating-linear-gradient(135deg, color-mix(in srgb, var(--pf-brass) 30%, transparent) 0 .7cqw, transparent .7cqw 1.4cqw);
+}
+.pf-face[data-finish="foil"] .pf-face-art { border-radius: 1.4cqw; overflow: hidden; }
+.pf-face .pf-face-art-sheen { border-radius: inherit; mix-blend-mode: color-dodge; opacity: .7; background-size: 260% 100%, auto; }
+.pf-face[data-finish="foil"] .pf-face-series::after { content: " · Foil"; color: var(--pf-brass-text); }
+@keyframes pf-face-foil-turn { to { --foil-turn: 360deg; } }
+@media (prefers-reduced-motion: reduce) { .pf-face[data-face="case-file"][data-finish="foil"]::after { animation: none; --foil-turn: 40deg; } }
+:root[data-motion="reduced"] .pf-face[data-face="case-file"][data-finish="foil"]::after { animation: none; --foil-turn: 40deg; }
+
+
+/* =====================================================================================================
+   Card styles (app/cards/card-style.ts). Same markup, four looks; picked in Personal settings.
+   ===================================================================================================== */
+
+/* ---------- Fight Poster: full-bleed art, big title, rules on a paper slip. The poster is printed on stage ink
+   in both themes, so its own text uses the brass-on-ink token; the slip is theme paper. ---------- */
+.pf-face[data-layout="poster"]::before { background: var(--pf-stage-edge); }
+.pf-face[data-layout="poster"] .pf-face-sheet { gap: 0; padding: 0; background: var(--pf-stage); border: 1px solid var(--pf-stage-edge); border-bottom: 1.6cqw solid var(--face-accent); }
+.pf-face[data-layout="poster"] .pf-face-art { position: absolute; inset: 0 0 30% 0; margin: 0; }
+.pf-face[data-layout="poster"] .pf-face-art > img { object-fit: cover; filter: none; }
+.pf-face[data-layout="poster"] .pf-face-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, color-mix(in srgb, var(--pf-stage) 92%, transparent) 0%, transparent 30%, transparent 58%, var(--pf-stage) 100%); }
+.pf-face[data-layout="poster"] .pf-face-head { z-index: 2; padding: 4.5cqw 17cqw 0 5cqw; background: none; box-shadow: none; }
+.pf-face[data-layout="poster"] .pf-face-head::after { right: auto; left: 5cqw; bottom: -2cqw; width: 18cqw; height: 1.2cqw; background: var(--face-accent); opacity: 1; }
+.pf-face[data-layout="poster"] .pf-face-series { color: var(--pf-brass-on-ink); opacity: .85; }
+.pf-face[data-layout="poster"] .pf-face-name { color: var(--pf-brass-on-ink); font-size: 8.6cqw; line-height: .95; text-shadow: .7cqw .7cqw 0 var(--pf-stage-edge); }
+.pf-face[data-layout="poster"] .pf-face-coin { top: 3.4cqw; right: 3.4cqw; width: 13cqw; height: 13cqw; font-size: 7cqw; box-shadow: 0 0 0 .8cqw var(--pf-brass-on-ink), .8cqw .8cqw 0 .8cqw var(--pf-stage-edge); }
+.pf-face[data-layout="poster"] .pf-face-tab { display: none; }
+.pf-face[data-layout="poster"] .pf-face-rail { position: relative; z-index: 2; margin: auto 4cqw 0; }
+.pf-face[data-layout="poster"] .pf-face-art + .pf-face-rules { margin-top: auto; }
+.pf-face[data-layout="poster"] .pf-face-rail > div { box-shadow: .6cqw .6cqw 0 var(--pf-stage-edge); }
+.pf-face[data-layout="poster"] .pf-face-rules { position: relative; z-index: 2; margin: 2.4cqw 4cqw 0; border-radius: .6cqw; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 3cqw), calc(100% - 3cqw) 100%, 0 100%); }
+.pf-face[data-layout="poster"] .pf-face-flavor { position: relative; z-index: 2; margin: 1.8cqw 5cqw 0; color: var(--pf-brass-on-ink); opacity: .82; }
+.pf-face[data-layout="poster"] .pf-face-foot { position: relative; z-index: 2; padding: 1.6cqw 5cqw 3cqw; color: var(--pf-brass-on-ink); opacity: .9; }
+.pf-face[data-layout="poster"] .pf-face-focus { color: var(--pf-brass-on-ink); }
+.pf-face[data-layout="poster"] .pf-face-focus small { color: inherit; opacity: .75; }
+
+/* ---------- Index Card: ruled lines and a red margin, typed text, a taped photo, a rubber-stamp cost. ---------- */
+.pf-face[data-layout="index"]::before { transform: rotate(-1.6deg); background: var(--pf-surface-dim); }
+.pf-face[data-layout="index"] .pf-face-sheet {
+  gap: 1.6cqw; padding: 4.5cqw 4.5cqw 3cqw 13cqw; border-top: 1px solid var(--pf-line-strong); border-radius: 1.4cqw;
+  background:
+    linear-gradient(90deg, transparent 10cqw, color-mix(in srgb, var(--pf-danger) 55%, transparent) 10cqw 10.4cqw, transparent 10.4cqw),
+    repeating-linear-gradient(180deg, transparent 0 calc(6cqw - 1px), color-mix(in srgb, var(--pf-blue) 26%, transparent) calc(6cqw - 1px) 6cqw),
+    var(--pf-surface-raised);
+}
+.pf-face[data-layout="index"] .pf-face-head { padding: 0 15cqw 0 0; background: none; box-shadow: none; }
+.pf-face[data-layout="index"] .pf-face-head::after { display: none; }
+.pf-face[data-layout="index"] :is(.pf-face-series, .pf-face-name, .pf-face-rules, .pf-face-rail, .pf-face-foot, .pf-face-flavor) { font-family: var(--pf-mono); }
+.pf-face[data-layout="index"] .pf-face-name { font-size: 5.6cqw; font-weight: 800; letter-spacing: -.03em; text-transform: none; }
+.pf-face[data-layout="index"] .pf-face-coin { top: -1cqw; right: -1cqw; color: var(--face-accent); background: transparent; border: .8cqw double var(--face-accent); box-shadow: none; transform: rotate(-14deg); font-family: var(--pf-mono); opacity: .9; }
+.pf-face[data-layout="index"] .pf-face-tab { top: 3cqw; left: 2.6cqw; border-radius: 1cqw; }
+.pf-face[data-layout="index"] .pf-face-art { flex: 1 1 44cqw; width: 84%; margin: 1cqw auto 1.4cqw; padding: 2cqw 2cqw 6cqw; background: var(--pf-surface); box-shadow: .6cqw 1.2cqw 1.6cqw var(--pf-shadow-ink-color); transform: rotate(1.8deg); }
+.pf-face[data-layout="index"] .pf-face-art::before { content: ""; position: absolute; top: -2cqw; left: 50%; z-index: 2; width: 18cqw; height: 4.6cqw; background: color-mix(in srgb, var(--pf-brass) 45%, transparent); transform: translateX(-50%) rotate(-4deg); }
+.pf-face[data-layout="index"] .pf-face-art > img, .pf-face[data-layout="index"] .pf-face-cast { inset: 2cqw 2cqw 6cqw; width: calc(100% - 4cqw); height: calc(100% - 8cqw); }
+.pf-face[data-layout="index"] .pf-face-rail > div { color: var(--pf-ink); background: none; border-bottom: .4cqw dashed var(--pf-line-strong); border-radius: 0; box-shadow: none; padding: .6cqw 0; }
+.pf-face[data-layout="index"] .pf-face-rail > div[data-role="power"] { color: var(--face-accent); background: none; }
+.pf-face[data-layout="index"] .pf-face-rail dd { font-family: var(--pf-mono); }
+.pf-face[data-layout="index"] .pf-face-rules { padding: 0; background: none; box-shadow: none; }
+.pf-face[data-layout="index"] .pf-face-rules p { font-size: 3.3cqw; line-height: 6cqw; }
+.pf-face[data-layout="index"] .pf-face-flavor { margin: 0; text-align: left; font-style: italic; }
+.pf-face[data-layout="index"] .pf-face-status { background: none; box-shadow: none; text-decoration: underline .4cqw var(--pf-brass); }
+
+/* ---------- Comic Panel: ink borders on a halftone of the family colour, a caption box, a starburst cost and the
+   rules in a speech bubble. ---------- */
+.pf-face[data-layout="comic"]::before { background: var(--pf-stage-edge); transform: none; inset: 1.6cqw -1.6cqw -1.6cqw 1.6cqw; border-radius: 1.4cqw; }
+.pf-face[data-layout="comic"] .pf-face-sheet {
+  gap: 2cqw; padding: 3.4cqw; border: .9cqw solid var(--pf-stage-edge); border-radius: 1.4cqw; box-shadow: none;
+  background: radial-gradient(color-mix(in srgb, var(--pf-stage-edge) 24%, transparent) 22%, transparent 24%) 0 0 / 2.6cqw 2.6cqw, var(--face-accent);
+}
+.pf-face[data-layout="comic"] .pf-face-head { padding: 2.4cqw 14cqw 2.6cqw 3cqw; color: var(--pf-stage-edge); background: var(--pf-brass); border: .6cqw solid var(--pf-stage-edge); border-radius: .6cqw; box-shadow: 1cqw 1cqw 0 var(--pf-stage-edge); transform: rotate(-1deg); }
+.pf-face[data-layout="comic"] .pf-face-head::after { display: none; }
+.pf-face[data-layout="comic"] .pf-face-series { color: var(--pf-stage-edge); opacity: .75; }
+.pf-face[data-layout="comic"] .pf-face-name { font-family: var(--pf-impact); font-weight: 400; font-size: 6.4cqw; }
+.pf-face[data-layout="comic"] .pf-face-coin { top: -3cqw; right: -3cqw; width: 15cqw; height: 15cqw; color: var(--pf-brass-on-ink); background: var(--pf-danger); border-radius: 0; box-shadow: none; clip-path: polygon(50% 0, 61% 30%, 95% 20%, 72% 47%, 100% 70%, 64% 70%, 58% 100%, 44% 74%, 10% 88%, 30% 58%, 0 36%, 35% 33%); font-family: var(--pf-impact); font-weight: 400; transform: rotate(8deg); }
+.pf-face[data-layout="comic"] .pf-face-tab { display: none; }
+.pf-face[data-layout="comic"] .pf-face-art { margin: 0; background: var(--pf-surface); border: .7cqw solid var(--pf-stage-edge); box-shadow: 1cqw 1cqw 0 var(--pf-stage-edge); }
+.pf-face[data-layout="comic"] .pf-face-rail > div { color: var(--pf-ink); background: var(--pf-surface); border: .5cqw solid var(--pf-stage-edge); box-shadow: .7cqw .7cqw 0 var(--pf-stage-edge); }
+.pf-face[data-layout="comic"] .pf-face-rail > div[data-role="power"] { color: var(--pf-stage-edge); background: var(--pf-brass); }
+.pf-face[data-layout="comic"] .pf-face-rules { position: relative; border: .6cqw solid var(--pf-stage-edge); border-radius: 4cqw; box-shadow: none; }
+.pf-face[data-layout="comic"] .pf-face-rules::before { content: ""; position: absolute; top: -3.4cqw; left: 12cqw; width: 5cqw; height: 3.4cqw; background: var(--pf-stage-edge); clip-path: polygon(0 100%, 30% 0, 100% 100%); }
+.pf-face[data-layout="comic"] .pf-face-rules::after { content: ""; position: absolute; top: -2.2cqw; left: 13.1cqw; width: 3.2cqw; height: 2.6cqw; background: var(--face-paper); clip-path: polygon(0 100%, 30% 0, 100% 100%); }
+.pf-face[data-layout="comic"] .pf-face-rules h4 { color: var(--pf-ink); }
+.pf-face[data-layout="comic"] .pf-face-flavor { margin: 0; padding: 1cqw 2cqw; color: var(--pf-stage-edge); background: color-mix(in srgb, var(--pf-brass) 70%, var(--pf-surface)); border: .4cqw solid var(--pf-stage-edge); font-style: normal; text-align: left; }
+.pf-face[data-layout="comic"] .pf-face-foot { color: var(--pf-on-blue); }
+.pf-face[data-layout="comic"] .pf-face-focus, .pf-face[data-layout="comic"] .pf-face-focus small { color: var(--pf-on-blue); }
+.pf-face[data-layout="comic"][data-finish="foil"] .pf-face-series::after { color: var(--pf-stage-edge); text-decoration: underline .4cqw var(--pf-violet); }
+
+/* ---------- Card stamps (content/card-stamps.json): a rubber stamp on the art, one ink per rung ---------- */
+.pf-face-stamp {
+  position: absolute; left: 3cqw; bottom: 3cqw; z-index: 3; padding: .8cqw 2.2cqw; color: var(--stamp-ink, var(--pf-blue));
+  border: .7cqw double currentColor; border-radius: 1.2cqw; font-family: var(--pf-mono); font-size: 2.8cqw; font-weight: 900; letter-spacing: .12em;
+  text-transform: uppercase; transform: rotate(-8deg); background: color-mix(in srgb, var(--pf-surface) 72%, transparent); mix-blend-mode: normal; pointer-events: none;
+}
+.pf-face-stamp.is-filed { --stamp-ink: var(--pf-muted); }
+.pf-face-stamp.is-approved { --stamp-ink: var(--pf-blue); }
+.pf-face-stamp.is-certified { --stamp-ink: var(--pf-action-deep); }
+.pf-face-stamp.is-distinguished { --stamp-ink: var(--pf-violet); }
+.pf-face-stamp.is-gold { --stamp-ink: var(--pf-brass-text); border-style: solid; box-shadow: 0 0 0 .4cqw color-mix(in srgb, var(--pf-brass) 50%, transparent); }
+
+/* Card Forge cards say so on their art: made for fun, not an official card. */
+.pf-face-forged { position: absolute; left: 6px; bottom: 6px; z-index: 3; padding: 2px 7px; color: var(--pf-danger); background: color-mix(in srgb, var(--pf-surface-raised) 88%, transparent); border: 2px solid currentColor; border-radius: 3px; font: 800 9px/1.3 var(--pf-mono); letter-spacing: .08em; text-transform: uppercase; transform: rotate(-3deg); pointer-events: none; }
+.pf-face[data-size="sm"] .pf-face-forged { left: 3px; bottom: 3px; padding: 1px 4px; font-size: 7px; border-width: 1.5px; }
+/* A Gold Star refinement on this copy (app/cards/card-face-parts.tsx ArtMarks): brass certification on the art's lower left,
+   the corner a right-over-left fan leaves showing (a forged card is never refined, so the two marks never meet). The
+   raised number itself is on the badge and rail. It scales with the card's own width, from a hand fan to the dossier.
+   Never green; the brass tokens cover both themes. */
+.pf-face-refined { position: absolute; left: 2.5cqw; bottom: 2.5cqw; z-index: 3; display: inline-flex; align-items: center; gap: .2em; padding: .15em .5em; color: var(--pf-brass-text); background: color-mix(in srgb, var(--pf-brass-soft) 80%, var(--pf-surface-raised)); border: clamp(1.5px, .7cqw, 2.5px) solid var(--pf-brass); border-radius: 3px; box-shadow: 1px 1px 0 var(--pf-line-strong); font: 900 clamp(8px, 4.2cqw, 15px)/1.2 var(--pf-mono); letter-spacing: .04em; white-space: nowrap; transform: rotate(-3deg); pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .pf-face-refined { transform: none; } }

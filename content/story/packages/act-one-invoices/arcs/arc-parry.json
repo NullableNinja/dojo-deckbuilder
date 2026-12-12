@@ -1,0 +1,45 @@
+{
+  "id": "arc-parry",
+  "title": "The Last Clean Casserole Dish",
+  "protagonistId": "DDB-CHR-CORE-001",
+  "protagonistTags": [
+    "domestic",
+    "kitchen"
+  ],
+  "act": "I",
+  "cover": "covers/arc-parry",
+  "tease": "Mrs. Parry has come to collect her dish.",
+  "opensAfter": null,
+  "introducedIn": null,
+  "chapters": [
+    "parry-1",
+    "parry-2",
+    "parry-3",
+    "parry-4"
+  ],
+  "next": [
+    {
+      "arcId": "arc-bento",
+      "when": {
+        "arcComplete": "arc-parry"
+      },
+      "chapterId": "bento-1",
+      "scene": "bento-1.crossed",
+      "stamp": "Crossed Paths",
+      "tease": "Same lunch rush. His side of it."
+    }
+  ],
+  "keepsake": {
+    "offer": 3
+  },
+  "rewards": {
+    "onComplete": [
+      {
+        "kind": "forgeMaterial",
+        "id": "gold-star",
+        "amount": 6,
+        "for": "protagonist"
+      }
+    ]
+  }
+}

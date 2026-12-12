@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "fighterId": "DDB-CHR-CORE-025",
+  "opening": [
+    { "kind": "narration", "delivery": "night_book", "text": "Entry. An envelope came down the stairs for Miss Direction. It is very large and very full. It is sealed with three staple holes in a row, and no name. Noted." },
+    { "kind": "narration", "delivery": "narrator_caption", "text": "Job sheet: 'Make one original document disappear. The copies may stay. Fee enclosed. Dictated but not read. D.C.'" },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-025", "text": "Do you know what this is, darling? This is an offensively good payday. I could make a building disappear for this. Possibly two." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-025", "text": "One page, one vanish, one exit. I take the money, the audience gets a trick, and nobody gets hurt. That is how it usually works." },
+    { "kind": "narration", "delivery": "night_book", "text": "I asked what was in it. She said a birthday card. Then a tax refund. Then, 'none of your business, darling.' The third one was true." }
+  ],
+  "chapters": {
+    "025-chapter-1": {
+      "scene": "Miss Direction rehearses the vanish, and the Blurred Monk's afterimages keep landing on her marks while he is elsewhere. She asks him to take part on purpose instead of leaving: stay on her mark until the cue. What is the vanish actually for?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Ten a.m. The stage. Miss Direction rehearses a vanishing. The Blurred Monk's afterimage lands on the trapdoor's mark. The Monk himself is elsewhere." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-003", "text": "Your trapdoor is where I was, not where I am." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-025", "sourceDialogueId": "DDB-CHR-CORE-025-v3-036", "text": "Monk, I spent six hours on that distraction. You left before the first cue." },
+        { "kind": "action", "text": "An afterimage of the Monk politely raises a hand to apologise. The Monk does not." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-025", "sourceDialogueId": "DDB-CHR-CORE-025-v3-091", "text": "Then help me test the illusion in a spar. You stay on my mark until I give the cue; no borrowed silhouettes." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-003", "text": "Agreed. You make the exit, I choose whether to use it. The afterimages will not be eligible for overtime." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-025", "sourceDialogueId": "DDB-CHR-CORE-025-v3-094", "text": "A successful trick needs somebody willing to stay." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-003", "text": "I stayed. Now you stay a moment. Look at the envelope, not at your hands." },
+        { "kind": "narration", "delivery": "minutes", "text": "The envelope's return address: Room 6, upstairs. Its seal is three staple holes in a row, no name. It is the Administrator's stamp, the one on the salvage orders." },
+        { "kind": "action", "text": "Under the money, the job sheet names the document: 'Item: one waiver, original. Party: Boo-Fu.'" },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-025", "text": "A ghost's waiver. They are paying me a fortune to make a ghost's paperwork vanish. That is either a very small job or a very big lie." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-025", "sourceDialogueId": "DDB-CHR-CORE-025-v3-097", "text": "Fine. I'll stop trying to hide you. You do that perfectly yourself." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-003", "text": "Your plan was sound. My timing was not. Shall we repeat it?" }
+      ]
+    },
+    "025-chapter-2": {
+      "scene": "Her old stage partner Mimen opens their prop trunk again to rebuild the act, and the two of them set out to make a perfect double of Boo-Fu's waiver. They spar to their old silent cues. Why would anyone upstairs pay to make a ghost's waiver disappear?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Two p.m. Backstage. Master Mimen opens the old prop trunk. On top, where Miss Direction left it after their last rehearsal: the stage contract they signed years ago. Underneath: blank paper, an ink pad, a prop stamp." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-024", "text": "(holds up their old contract and taps the line VOLUNTARY PERFORMANCE, then holds up a card: WE BUILD THE DOUBLE)" },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-025", "text": "One rehearsal, old friend, to our old cues. If the switch gets past you, it gets past anyone." },
+        { "kind": "action", "text": "Mimen builds an invisible cabinet around the mat. Miss Direction steps into it without being asked." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-024", "text": "(holds up a card: READY WHEN YOU ARE, then bows)" }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-025", "sourceDialogueId": "DDB-CHR-CORE-025-v3-095", "text": "Beautiful. Not a word, not a lie." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-024", "text": "(holds up a card: OLDEST PAPER IN THE BUILDING, taps Boo's name on the job sheet, then points up the stairs)" },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-025", "text": "Of course. Boo's waiver is older than anything on file. If a ghost's original outranks its copy, every original does. And every bill upstairs is a copy." },
+        { "kind": "narration", "delivery": "narrator_caption", "text": "Cassette transcript, clipped to the job sheet: '...the original only, please. The copies are perfectly good, full stop. Thank you for your discretion, which is included in the fee.'" },
+        { "kind": "narration", "delivery": "minutes", "text": "Noted: the front office has moved from billing to destroying evidence. Why it is so afraid of originals is not yet clear." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-025", "text": "I have lied for a living my whole life, darling. I know a cover story when I'm being paid to be one." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-025", "sourceDialogueId": "DDB-CHR-CORE-025-v3-098", "text": "You caught the trick. That's why I missed working with you." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-024", "text": "(resets an invisible stage marker and gestures for another take)" }
+      ]
+    },
+    "025-chapter-3": {
+      "scene": "At the Open Hearing Boo-Fu appears as himself, a witness and not a hired effect. Miss Direction fights him in full view, and then she has a vanish to perform. One waiver lies on the Board's table; another is somewhere about her. Nobody can tell which is which. Which page will disappear?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Seven p.m. The Open Hearing. Miss Direction has asked for the stage. Boo-Fu rises through the floor without a smoke machine. The audience laughs nervously." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-004", "text": "I'm a genuine ghost, not a theatrical rental. I'd like that established before anyone asks for the fog machine." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-025", "text": "Then you're not my effect tonight. You're my witness. Fight me as yourself, and afterwards the audience sees your waiver." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-004", "text": "Wonderful. If they still think I'm a special effect, they can explain it to my landlord." },
+        { "kind": "action", "text": "A waiver lies on the Board's table in the hearing file. Another is somewhere about Miss Direction. Nobody can tell which is which. That is the point." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-025", "text": "The ghost is real. The file is real. The office can find its own way out." },
+        { "kind": "action", "text": "She performs the vanish the front office paid for: a silk, a flourish, and the waiver on the Board's table is gone. The hall gasps." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-025", "text": "Ladies and gentlemen, that was the copy. The original never left the room. It has been pinned to the hearing's notice board all evening, in front of you the whole time." },
+        { "kind": "narration", "delivery": "minutes", "text": "Boo-Fu's original waiver is produced in full view, unharmed. Miss Direction lays the job sheet and the fee beside it." },
+        { "kind": "dialogue", "speakerId": "STORY-BOARD", "text": "Finding. Someone paid to destroy an original record before this Board. Evidence tampering is noted. The original goes back to the Archive, under seal." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-004", "text": "That's my name. Thank you for making the right thing appear." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-025", "sourceDialogueId": "DDB-CHR-CORE-025-v3-099", "text": "I lost the duel. The document is still going into the record." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-004", "text": "I'm still here. The witnesses can wait for the next take." }
+      ]
+    }
+  },
+  "ending": [
+    { "kind": "narration", "delivery": "night_book", "text": "Entry. Late. The fee was counted into the Minutes as evidence, note by note. It took forty minutes. Miss Direction watched every note go and did not blink once." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-025", "sourceDialogueId": "DDB-CHR-CORE-025-v3-100", "text": "Ladies and gentlemen, the missing document was right here. The lie was the illusion." },
+    { "kind": "action", "text": "She keeps one thing: the empty envelope, three staple holes and all. For one night only, she says. A souvenir." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-025", "sourceDialogueId": "DDB-CHR-CORE-025-v3-078", "text": "You don't owe everybody an explanation, just the people you're hurting." },
+    { "kind": "action", "text": "On her way out she winks at the Recruit. It is either a warning that she knows more than she is saying, or a promise. Possibly both." },
+    { "kind": "narration", "delivery": "night_book", "text": "She says she will bring the envelope to my desk in the morning. I believe her. That is new. Pen courtesy of Miss Direction. I did not see her lend it, and I have not seen it since. Quiet night." }
+  ],
+  "postCredits": [
+    { "kind": "narration", "delivery": "narrator_caption", "text": "The Temporary Auditor looks behind the curtain for a missing page. It is clipped to the front of his own clipboard. 'Just reconciling,' he tells nobody." }
+  ],
+  "storyMode": {
+    "tease": "Miss Direction has an envelope. It has three staple holes. I know that stamp.",
+    "bridge": "They tried to make a ghost's waiver disappear. They are not just billing us any more. They are hiding things."
+  }
+}

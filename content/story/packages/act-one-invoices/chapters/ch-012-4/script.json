@@ -1,0 +1,142 @@
+{
+  "scenes": {
+    "ch-012-4.open": {
+      "backdrop": "bamboo-partition-design-studio",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-012",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-040",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entry. Late. At eight the hall the Retreat had booked was empty. Mr. Bento's hatch was not. Mr.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "Broski warmed twelve lunches and burned none of them. Pen courtesy of Mr. Bento. It has rice on it.",
+          "delivery": "night_book"
+        }
+      ]
+    },
+    "ch-012-4.mid": {
+      "backdrop": "bamboo-partition-design-studio",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-012",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-040",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Broski lights one candle in his palm without scorching the wick, and takes a deeply unhumble photograph of it. Caption: HUMBLE.",
+          "delivery": "narrator_caption"
+        }
+      ]
+    },
+    "ch-012-4.pre-boss": {
+      "backdrop": "bamboo-partition-design-studio",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-012",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-040",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "One candle. No casualty reports. Humble, dude. Extremely, aggressively humble.",
+          "speaker": "DDB-CHR-CORE-012"
+        }
+      ]
+    },
+    "ch-012-4.vs": {
+      "backdrop": "bamboo-partition-design-studio",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-012",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-040",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Nobody applauded. He said that was the best part. Quiet night.",
+          "delivery": "night_book"
+        }
+      ]
+    },
+    "ch-012-4.won": {
+      "backdrop": "bamboo-partition-design-studio",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-012",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-040",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "A birthday candle refuses to light. Broski calls that advanced discipline, then asks whether the guest would like help.",
+          "delivery": "narrator_caption"
+        }
+      ]
+    },
+    "ch-012-4.lost": {
+      "backdrop": "bamboo-partition-design-studio",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-012",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-040",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Draft: Entry. Not tonight. The file stays open on the desk.",
+          "delivery": "night_book"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,128 @@
+/* The live bout pop-up and its chip (app/mat/live-bout-dock.tsx, docs/auto-battle-reel-plan.md §3.5, §3.9, §3.10). The stage
+   itself is the bout reel's (app/mat/bout-reel-dialog.css); this file places it above every page, phone first, and sizes it
+   down. Paper-Fu tokens only, light and dark designed together in app/ui/globals.css (--pf-dock-*): paper surface, ink-blue
+   Auto tape, ember Take over, ghost paper speed and Skip, never green. The page leaves room for it with --pf-dock-space. */
+
+.live-dock {
+  /* --live-dock-lift: the height of a page's own bar pinned to the floor (set by the dock), so the dock stands on it. */
+  position: fixed; z-index: 50; right: 22px; bottom: calc(22px + var(--live-dock-lift, 0px)); width: min(400px, calc(100vw - 32px));
+  display: grid; justify-items: end; pointer-events: none;
+}
+.live-dock > * { pointer-events: auto; }
+.live-dock.is-small { width: auto; }
+
+/* ---------- The pop-up ---------- */
+.live-dock .live-bout {
+  position: relative; width: 100%; max-height: min(70dvh, 560px); overflow: auto; overscroll-behavior: contain;
+  color: var(--pf-ink); background: var(--pf-dock-paper); border: 2px solid var(--pf-dock-edge); border-radius: var(--pf-radius);
+  box-shadow: 6px 7px 0 var(--pf-dock-shadow), var(--pf-shadow-lifted);
+  animation: live-dock-in .28s cubic-bezier(.2, .9, .3, 1.05) both;
+}
+.live-bout__head {
+  position: sticky; top: 0; z-index: 5; display: grid; grid-template-columns: minmax(0, 1fr) auto 44px; align-items: center; gap: 2px 8px;
+  padding: 10px 8px 8px 14px; background: var(--pf-dock-paper); border-bottom: 1px solid var(--pf-line);
+}
+.live-bout__head .eyebrow {
+  grid-column: 1 / -2; justify-self: start; margin: 0; padding: 2px 8px; color: var(--pf-auto-tape-ink); background: var(--pf-auto-tape);
+  font: 800 10px/1.3 var(--pf-mono); letter-spacing: .12em; text-transform: uppercase; transform: rotate(-1.5deg);
+}
+.live-bout__head h2 { grid-column: 1; min-width: 0; margin: 0; overflow-wrap: anywhere; font: 400 18px/1.1 var(--pf-display); }
+.live-bout__head h2 em { color: var(--pf-action-text); font-style: normal; }
+.live-bout__head h2:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+.live-bout__head .bout-reel__round { grid-column: 2; }
+.live-bout__small {
+  grid-column: 3; grid-row: 1 / span 2; display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
+  color: var(--pf-ink); background: var(--pf-surface); border: 1.5px solid var(--pf-line-strong); border-radius: var(--pf-radius-small);
+  font: 800 22px/1 var(--pf-mono); cursor: pointer;
+}
+
+/* The stage, smaller than the modal reel's. */
+.live-bout__stage.bout-reel__stage { min-height: 0; padding: 8px 12px 0; gap: 6px; }
+.live-bout .reel-standee img { width: min(100%, 170px); height: clamp(104px, 26vw, 150px); }
+.live-bout .reel-hp { padding: 4px 8px 8px; }
+.live-bout .reel-hp b { font-size: 13px; }
+.live-bout .reel-hp span { font-size: 12px; }
+.live-bout .reel-pop { font-size: 20px; }
+.live-bout .reel-pop.is-heavy { font-size: 26px; }
+.live-bout .bout-reel__stamp { font-size: 28px; }
+.live-bout .reel-standee { transition-duration: calc(.22s / var(--reel-speed, 1)); }
+.live-bout :is(.reel-pop, .reel-fighter.is-struck .reel-standee) { animation-duration: calc(.9s / var(--reel-speed, 1)); }
+
+.live-bout__crowd { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0; padding: 6px 14px 0; list-style: none; color: var(--pf-ink-soft); font: 700 12px/1.3 var(--pf-mono); }
+.live-bout__crowd b { font-family: var(--pf-label); letter-spacing: .04em; text-transform: uppercase; }
+.live-bout__crowd .is-out { opacity: .6; text-decoration: line-through; }
+.live-bout__caption.bout-reel__caption { min-height: 2.9em; padding: 8px 14px 4px; font-size: 14px; }
+
+.live-bout__controls { display: grid; gap: 8px; padding: 6px 12px 12px; }
+.live-bout__pace { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.live-bout__speed { display: inline-flex; gap: 0; border: 1.5px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); overflow: hidden; }
+.live-bout__speed button, .live-bout__skip {
+  min-width: 44px; min-height: 44px; padding: 0 12px; color: var(--pf-ink); background: var(--pf-surface); border: 0;
+  font: 800 14px/1 var(--pf-mono); cursor: pointer;
+}
+.live-bout__speed button + button { border-left: 1.5px solid var(--pf-line-strong); }
+.live-bout__speed button[aria-pressed="true"] { color: var(--pf-auto-tape-ink); background: var(--pf-auto-tape); }
+.live-bout__skip { border: 1.5px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); font: 800 13px/1.1 var(--pf-label); letter-spacing: .06em; text-transform: uppercase; }
+.live-bout__skip:disabled { opacity: .5; cursor: not-allowed; }
+.live-bout__hands { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.live-bout__hands :is(.auto-start, .auto-cancel) { min-height: 48px; padding: 0 10px; font-size: 14px; }
+.live-bout__result { padding: 8px 14px 14px; }
+.live-bout :is(button):focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+
+/* ---------- The chip ---------- */
+.live-chip {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) 20px; align-items: center; gap: 8px; min-height: 52px; max-width: 250px; padding: 5px 10px 5px 6px;
+  color: var(--pf-ink); background: var(--pf-dock-paper); border: 2px solid var(--pf-dock-edge); border-radius: 999px 10px 10px 999px;
+  box-shadow: 4px 5px 0 var(--pf-dock-shadow); text-align: left; cursor: pointer;
+  animation: live-dock-in .24s cubic-bezier(.2, .9, .3, 1.05) both;
+}
+.live-chip:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 3px; }
+.live-chip-faces { display: flex; }
+.live-chip-faces img { width: 36px; height: 36px; object-fit: cover; object-position: top; background: var(--pf-surface); border: 2px solid var(--pf-dock-edge); border-radius: 50%; }
+.live-chip-faces img + img { margin-left: -12px; transform: scaleX(-1); }
+.live-chip-body { display: grid; gap: 3px; min-width: 0; }
+.live-chip-line { overflow: hidden; color: var(--pf-ink); font: 800 11px/1.2 var(--pf-mono); letter-spacing: .1em; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap; }
+.live-chip-bars { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.live-chip-hp { display: grid; grid-template-columns: auto minmax(24px, 1fr); align-items: center; gap: 4px; font: 800 11px/1 var(--pf-mono); }
+.live-chip-hp i { position: relative; height: 5px; background: var(--pf-surface-dim); border-radius: 2px; overflow: hidden; }
+.live-chip-hp i::after { content: ""; position: absolute; inset: 0 auto 0 0; width: calc(var(--hp) * 100%); background: var(--pf-health-high); }
+.live-chip-hp i.is-mid::after { background: var(--pf-health-warning); }
+.live-chip-hp i.is-low::after { background: var(--pf-health-critical); }
+.live-chip-open { color: var(--pf-action-text); font-size: 14px; }
+.live-chip.is-over .live-chip-line { color: var(--pf-brass-text); }
+
+@keyframes live-dock-in { from { opacity: 0; transform: translateY(12px); } }
+
+/* ---------- Phones and tablets (where the shell's bottom bar shows, below 1100px): above the bar, never on it ---------- */
+@media (max-width: 1099px) {
+  /* 20px above the bar: the shell's raised PLAY tab stands 12px over it (app/shell/shell.css). */
+  .live-dock { right: 12px; left: 12px; bottom: calc(var(--pf-thumb-bar-space, 0px) + 20px + var(--live-dock-lift, 0px)); width: auto; }
+  .live-dock.is-small { left: auto; }
+  .live-dock .live-bout { max-height: min(calc(64dvh - var(--live-dock-lift, 0px)), 520px); }
+  /* On a short phone the result face keeps its actions in view: the card says who won, so the stage steps back. */
+  .live-bout.is-over .reel-standee img { height: clamp(64px, 11dvh, 104px); }
+  /* A page that keeps its notes above its own pinned bar (the Forge) keeps them above the dock too. */
+  /* The open pop-up already fills the foot of a phone: the Top button steps aside rather than float over the page. */
+  body:has(.live-dock.is-open) .back-to-top { display: none; }
+}
+/* A tablet, or a phone on its side, still has the bottom bar but room beside the pop-up: it keeps to the right corner. */
+@media (min-width: 600px) and (max-width: 1099px) {
+  .live-dock { left: auto; width: min(420px, calc(100vw - 24px)); }
+  .live-dock.is-small { width: auto; }
+}
+@media (max-width: 380px) {
+  .live-bout__hands :is(.auto-start, .auto-cancel) { font-size: 13px; letter-spacing: .03em; }
+  .live-bout__skip { padding: 0 8px; }
+}
+@media (max-width: 1000px) and (max-height: 500px) and (orientation: landscape) {
+  /* Below the site header, so its search, profile and Index stay in reach. */
+  .live-dock .live-bout { max-height: calc(100dvh - var(--pf-thumb-bar-space, 0px) - var(--pf-mobile-header-space, 60px) - 20px); }
+  .live-bout .reel-standee img { height: 84px; }
+}
+
+/* ---------- Reduced motion: no slide-in, no lunges or floating pops (the stage's is-still) ---------- */
+.live-bout.is-still, .live-bout.is-still ~ .live-chip { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .live-dock .live-bout, .live-chip { animation: none; }
+}
+:root[data-motion="reduced"] :is(.live-dock .live-bout, .live-chip) { animation: none; }

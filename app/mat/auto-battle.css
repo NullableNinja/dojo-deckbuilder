@@ -1,0 +1,180 @@
+/* Auto battle on the mat (app/mat/auto-battle-ui.tsx, docs/auto-battle-plan.md §3.10). Paper-Fu tokens only, light and dark
+   designed together: Auto is ink-blue structure (the --pf-auto-tape paper tape) with an ember action (Take over, Start
+   Auto); brass marks the choice; never green. Targets are 44px or more. Unlayered like the mat's own stylesheets and
+   prefixed .auto-, so nothing here reaches past its own parts. Phone, tablet and desktop placement live with each
+   mat (app/mat/phone-mat.css, app/mat/tablet-mat.css, app/mat/match-hand.css). */
+
+/* ---------- The AUTO button ---------- */
+.auto-button {
+  display: inline-grid; grid-auto-flow: column; align-items: center; justify-content: center; gap: 6px;
+  min-width: 52px; min-height: 44px; padding: 0 10px;
+  color: inherit; background: transparent;
+  border: 2px solid currentColor; border-radius: var(--pf-radius-small);
+  font: 800 13px/1 var(--pf-label); letter-spacing: .1em; text-transform: uppercase; cursor: pointer;
+  /* A clipped corner, like the mat's paper chips. */
+  clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 0 100%);
+}
+.auto-button.is-on { color: var(--pf-auto-tape-ink); background: var(--pf-auto-tape); border-color: var(--pf-auto-tape-edge); }
+.auto-button.is-on::before { content: ""; width: 7px; height: 7px; background: var(--pf-auto-tape-edge); border-radius: 50%; animation: auto-pulse 1.6s ease-in-out infinite; }
+.auto-button small { font: inherit; letter-spacing: .04em; opacity: .9; }
+.auto-button:focus-visible { outline: 3px solid var(--pf-focus-on-stage); outline-offset: 2px; }
+
+/* ---------- Sheets (the style sheet and the Take over choice) ---------- */
+.auto-sheet { width: 100%; max-width: 560px; max-height: 92dvh; padding: 0; color: var(--pf-ink); background: transparent; border: 0; overflow: visible; }
+.auto-sheet::backdrop { background: var(--pf-scrim); }
+.auto-sheet--phone { margin: auto auto 0; }
+.auto-sheet--desk { margin: auto; }
+.auto-sheet[data-fallback] { position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column; justify-content: flex-end; max-width: none; max-height: none; background: var(--pf-scrim); }
+.auto-sheet--desk[data-fallback] { justify-content: center; align-items: center; }
+.auto-sheet-paper {
+  display: grid; gap: 14px; max-height: 92dvh; overflow-y: auto; overscroll-behavior: contain;
+  padding: 18px 16px calc(16px + env(safe-area-inset-bottom));
+  background: var(--pf-surface-raised); border-top: 4px solid var(--pf-auto-tape);
+  border-radius: 14px 14px 0 0; box-shadow: var(--pf-shadow-lifted);
+}
+.auto-sheet--desk .auto-sheet-paper { padding: 22px 22px 20px; border: 1.5px solid var(--pf-line-strong); border-top: 4px solid var(--pf-auto-tape); border-radius: var(--pf-radius); box-shadow: var(--pf-stack-sheets), var(--pf-shadow-lifted); }
+.auto-sheet[open] .auto-sheet-paper { animation: auto-sheet-in .22s cubic-bezier(.2, .9, .3, 1.05) both; }
+.auto-sheet--desk[open] .auto-sheet-paper { animation-name: auto-dialog-in; }
+.auto-sheet-head .eyebrow { margin: 0; color: var(--pf-muted); }
+.auto-sheet-head h2 { margin: 2px 0 0; font: 400 26px/1.08 var(--pf-display); }
+.auto-sheet-head p { margin: 6px 0 0; color: var(--pf-ink-soft); font-size: 14px; line-height: 1.4; }
+.auto-sheet-foot { display: grid; gap: 8px; }
+.auto-sheet--desk .auto-sheet-foot { grid-template-columns: 1fr auto; }
+.auto-sheet :is(button):focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+
+/* ---------- The five styles: a radio group of paper cards ---------- */
+.auto-styles { display: grid; gap: 8px; }
+.auto-style {
+  position: relative; display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; align-items: center; gap: 10px;
+  min-height: 64px; padding: 10px 12px; text-align: left;
+  color: var(--pf-ink); background: var(--pf-surface); border: 1.5px solid var(--pf-line-strong); border-radius: var(--pf-radius-small);
+  box-shadow: 2px 3px 0 var(--pf-line); font: inherit; cursor: pointer;
+}
+.auto-style[aria-checked="true"] { background: var(--pf-surface-raised); border: 2px solid var(--pf-auto-pick); box-shadow: 3px 4px 0 var(--pf-brass-text); }
+.auto-style-mark { width: 22px; height: 22px; border: 2px solid var(--pf-line-strong); border-radius: 50%; background: var(--pf-surface-raised); }
+.auto-style[aria-checked="true"] .auto-style-mark { border-color: var(--pf-ink); background: radial-gradient(circle, var(--pf-action) 0 5px, var(--pf-surface-raised) 6px); }
+.auto-style-text { display: grid; gap: 2px; min-width: 0; }
+.auto-style-text b { font: 400 18px/1.1 var(--pf-display); }
+.auto-style-text span { color: var(--pf-ink-soft); font-size: 13px; line-height: 1.3; }
+.auto-gauges { display: grid; gap: 3px; }
+.auto-gauge { display: grid; grid-template-columns: auto auto; align-items: center; justify-content: end; gap: 6px; }
+.auto-gauge small { color: var(--pf-muted); font: 800 9px/1 var(--pf-mono); letter-spacing: .06em; text-transform: uppercase; }
+.auto-gauge-pips { display: flex; gap: 2px; }
+.auto-gauge-pips i { width: 9px; height: 9px; background: var(--pf-surface-dim); border: 1.5px solid var(--pf-line-strong); transform: skewX(-12deg); }
+.auto-gauge-pips i.is-on { background: var(--pf-auto-tape); border-color: var(--pf-auto-tape); }
+/* Two columns of style cards where there is room. */
+@media (min-width: 640px) {
+  .auto-sheet--desk { max-width: 720px; }
+  .auto-sheet--desk .auto-styles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .auto-sheet--desk .auto-style:first-child { grid-column: 1 / -1; }
+}
+@media (max-width: 380px) {
+  .auto-style { grid-template-columns: 22px minmax(0, 1fr); }
+  .auto-gauges { grid-column: 2; grid-auto-flow: column; justify-content: start; gap: 10px; }
+}
+
+/* ---------- While Auto plays: the Take over bar ---------- */
+.auto-bar {
+  position: relative; display: grid; gap: 8px;
+  grid-template-columns: minmax(0, 1fr); grid-template-areas: "tape" "take" "tools";
+}
+.auto-tape {
+  grid-area: tape; justify-self: stretch; display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0;
+  padding: 6px 14px; color: var(--pf-auto-tape-ink); background: var(--pf-auto-tape);
+  border-block: 1.5px dashed color-mix(in srgb, var(--pf-auto-tape-ink) 45%, transparent);
+  font: 800 13px/1 var(--pf-label); letter-spacing: .18em; text-transform: uppercase;
+  /* Torn tape ends, owned by the tape. */
+  clip-path: polygon(0 8%, 2% 0, 98% 6%, 100% 0, 99% 50%, 100% 100%, 97% 94%, 2% 100%, 0 92%, 1% 50%);
+  transform: rotate(-.6deg);
+}
+.auto-tape b { color: var(--pf-auto-tape-edge); font-weight: 900; }
+.auto-takeover {
+  grid-area: take; min-height: 52px; padding: 0 16px;
+  color: var(--pf-on-action); background: var(--pf-action); border: 2px solid var(--pf-action); border-radius: var(--pf-radius-small);
+  box-shadow: 3px 4px 0 var(--pf-action-deep); font: 400 20px/1 var(--pf-display); letter-spacing: .03em; text-transform: uppercase; cursor: pointer;
+}
+/* `.phone-mat button { color: inherit }` outranks the bare class: cream on light ember in dark (mobile audit modes-4). */
+.phone-mat .auto-takeover { color: var(--pf-on-action); }
+.auto-takeover:active { translate: 1px 2px; box-shadow: 1px 2px 0 var(--pf-action-deep); }
+.auto-tools { grid-area: tools; display: flex; gap: 8px; }
+.auto-speed { display: flex; flex: 0 0 auto; }
+.auto-speed button, .auto-skip {
+  min-width: 44px; min-height: 44px; padding: 0 10px; color: inherit; background: transparent;
+  border: 1.5px solid color-mix(in srgb, currentColor 55%, transparent); font: 800 13px/1 var(--pf-mono); cursor: pointer;
+}
+.auto-speed button + button { margin-left: -1.5px; }
+.auto-speed button:first-child { border-radius: var(--pf-radius-small) 0 0 var(--pf-radius-small); }
+.auto-speed button:last-child { border-radius: 0 var(--pf-radius-small) var(--pf-radius-small) 0; }
+.auto-speed button[aria-pressed="true"] { position: relative; color: var(--pf-auto-tape-ink); background: var(--pf-auto-tape); border-color: var(--pf-auto-tape-edge); }
+.auto-skip { flex: 1 1 auto; border-radius: var(--pf-radius-small); font: 800 13px/1.1 var(--pf-label); letter-spacing: .06em; text-transform: uppercase; }
+.auto-bar :is(button):focus-visible { outline: 3px solid var(--pf-focus-on-stage); outline-offset: 2px; }
+
+/* ---------- Take over: two choices ---------- */
+.auto-choices { display: grid; gap: 8px; }
+.auto-choice {
+  display: grid; gap: 3px; min-height: 64px; padding: 10px 14px; text-align: left;
+  color: var(--pf-ink); background: var(--pf-surface); border: 1.5px solid var(--pf-line-strong); border-radius: var(--pf-radius-small);
+  box-shadow: 2px 3px 0 var(--pf-line); font: inherit; cursor: pointer;
+}
+.auto-choice b { font: 400 19px/1.1 var(--pf-display); }
+.auto-choice span { color: var(--pf-ink-soft); font-size: 13px; line-height: 1.35; }
+.auto-choice.is-primary { color: var(--pf-on-action); background: var(--pf-action); border: 2px solid var(--pf-action); box-shadow: 3px 4px 0 var(--pf-action-deep); }
+.auto-choice.is-primary span { color: inherit; opacity: .92; }
+.auto-takeover-sheet .auto-sheet-foot, .auto-sheet .auto-sheet-foot--single { grid-template-columns: 1fr; }
+/* Abandon is the quiet, last choice: paper with a dashed edge, never the ember of the action. */
+.auto-choice.is-quiet { background: transparent; border-style: dashed; box-shadow: none; }
+
+/* ---------- The fight log: Auto's plays and the changes of hands ---------- */
+.auto-log-tag {
+  display: inline-block; margin-right: 6px; padding: 1px 5px; vertical-align: 1px;
+  color: var(--pf-auto-tape-ink) !important; background: var(--pf-auto-tape); border-radius: 2px;
+  font: 800 9px/1.3 var(--pf-mono) !important; letter-spacing: .1em; text-transform: uppercase;
+}
+.auto-log-tag::before { content: none !important; }
+.auto-log-switch { font-weight: 800; font-style: italic; border-block: 1px dashed currentColor; padding-block: 2px; }
+
+/* ---------- Motion (none of it with reduced motion) ---------- */
+@keyframes auto-sheet-in { from { transform: translateY(24px); opacity: .4; } }
+@keyframes auto-dialog-in { from { transform: translateY(10px) scale(.98); opacity: 0; } }
+@keyframes auto-pulse { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) {
+  .auto-button.is-on::before, .auto-sheet[open] .auto-sheet-paper { animation: none !important; }
+  .auto-takeover:active { translate: none; }
+}
+/* The mat's own motion setting (Settings → motion), as well as the system's. */
+:is(.motion-reduced, .motion-off, .is-still) .auto-sheet[open] .auto-sheet-paper { animation: none !important; }
+:is(.motion-reduced, .motion-off, .is-still) .auto-button.is-on::before { animation: none !important; }
+
+/* ---------- Desktop and tablet placement (app/mat/match-table.tsx; tablet sizes in app/mat/tablet-mat.css) ----------
+   The AUTO button is one of the mat utilities beside the sound toggle; the Take over bar takes the action pill's place
+   under the hand, as a raised paper card like the pill. */
+.qd-mat-utilities .auto-button--desk { min-height: 44px; color: var(--mat-ink); background: var(--mat-raised); border: 2px solid var(--stage-ink-deep); border-radius: 999px; box-shadow: 2px 3px 0 var(--stage-ink-deep); clip-path: none; font-size: 12px; letter-spacing: .06em; }
+.qd-mat-utilities .auto-button--desk.is-on { color: var(--pf-auto-tape-ink); background: var(--pf-auto-tape); border-color: var(--pf-auto-tape-edge); }
+.qd-mat-utilities .auto-button--desk:focus-visible { outline: 3px solid var(--pf-brass); outline-offset: 2px; }
+.auto-bar--desk { grid-area: pill; min-width: 0; color: var(--mat-ink); grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "tape tape" "take tools"; align-items: center; }
+.auto-bar--desk .auto-tape { justify-self: start; padding-inline: 18px; }
+.auto-bar--desk .auto-takeover { min-height: 48px; font-size: 18px; }
+.auto-bar--desk .auto-speed button, .auto-bar--desk .auto-skip { border-color: var(--stage-ink-deep); background: var(--mat-surface); }
+.auto-bar--desk .auto-speed button[aria-pressed="true"] { background: var(--pf-auto-tape); border-color: var(--pf-auto-tape-edge); }
+.auto-bar--desk :is(button):focus-visible { outline-color: var(--pf-brass); }
+/* The hand Auto holds: dimmed and faded back, so it reads as "not yours to play right now"; a card you hover or focus
+   to read comes forward. The card Auto is about to play stands up in brass, with the Auto tape where Inspect would be. */
+.qd-hand.is-auto .qd-hand-slot { filter: var(--pf-auto-hand-filter); opacity: var(--pf-auto-hand-opacity); }
+.qd-hand.is-auto .qd-hand-slot:is(.is-auto-pick, :focus-within) { filter: none; opacity: 1; }
+@media (hover: hover) and (pointer: fine) { .qd-hand.is-auto .qd-hand-slot:hover { filter: none; opacity: 1; } }
+.qd-hand.is-auto .qd-hand-slot.is-auto-pick .qd-hand-card-art { box-shadow: 0 0 0 3px var(--pf-auto-pick), 0 0 0 6px var(--pf-auto-tape), 4px 6px 0 6px var(--stage-ink-deep); }
+.qd-hand-card-auto {
+  position: absolute; top: calc(4px - var(--qd-tab-h)); right: 6px; z-index: 2; display: grid; place-items: center; height: var(--qd-tab-h); padding: 0 8px;
+  color: var(--pf-auto-tape-ink); background: var(--pf-auto-tape); border: 2px solid var(--pf-auto-tape-edge); border-bottom: 0; border-radius: 6px 6px 0 0;
+  font: 800 11px/1 var(--pf-label); letter-spacing: .12em; text-transform: uppercase; pointer-events: none;
+}
+@media (min-width: 1101px), (min-width: 1024px) and (orientation: landscape) {
+  .auto-bar--desk {
+    align-self: end; justify-self: end; width: calc(100% - 22px); margin: 0 8px 4px 0; padding: 8px 10px 10px;
+    background: var(--mat-raised); border: 3px solid var(--stage-ink-deep); border-radius: 14px 6px 14px 8px; box-shadow: 4px 5px 0 var(--stage-ink-deep);
+  }
+  .auto-bar--desk { grid-template-columns: minmax(0, 1fr); grid-template-areas: "tape" "take" "tools"; }
+}
+@media (max-width: 760px) {
+  .auto-bar--desk { grid-template-columns: minmax(0, 1fr); grid-template-areas: "tape" "take" "tools"; }
+}

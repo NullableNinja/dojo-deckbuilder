@@ -1,0 +1,18 @@
+/* A mode's run context on the mat (app/mat/event-context-strip.tsx): a slim ink strip, the same in both themes, brass for
+   the badge. Paper-Fu tokens only; it never takes a touch target from the mat (it holds no controls). */
+.event-context {
+  /* The ink panel is dark in both themes, so its text is the same paper white in both (as the Saga's run strip). */
+  --event-on-ink: #fffaf0;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; min-width: 0; padding: 4px 12px;
+  color: var(--event-on-ink); background: var(--pf-ink-panel); border-bottom: 2px solid var(--pf-brass-on-ink);
+  font: 700 12px/1.3 var(--pf-sans);
+}
+.event-context-title { display: flex; align-items: center; gap: 8px; min-width: 0; margin: 0; }
+.event-context-title b { overflow: hidden; font: 400 14px/1.2 var(--pf-display); white-space: nowrap; text-overflow: ellipsis; }
+.event-context-badge { flex: none; padding: 1px 6px; color: var(--pf-ink-panel); background: var(--pf-brass-on-ink); border-radius: 2px; font: 800 10px/1.3 var(--pf-mono); letter-spacing: .08em; text-transform: uppercase; }
+/* On a phone the facts keep to one line (the mat needs the height); the rest fades out at the edge. */
+.event-context-facts { display: flex; flex-wrap: nowrap; gap: 2px 10px; min-width: 0; margin: 0; overflow: hidden; white-space: nowrap; mask-image: linear-gradient(to right, #000 88%, transparent); }
+@media (min-width: 700px) { .event-context-facts { flex-wrap: wrap; mask-image: none; } }
+.event-context-facts > div { display: flex; gap: 4px; align-items: baseline; }
+.event-context-facts dt { color: var(--pf-brass-on-ink); font: 800 9px/1 var(--pf-label); letter-spacing: .1em; text-transform: uppercase; }
+.event-context-facts dd { margin: 0; font: 800 12px/1.2 var(--pf-mono); }

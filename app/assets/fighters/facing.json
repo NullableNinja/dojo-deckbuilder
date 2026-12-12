@@ -1,0 +1,21 @@
+{
+  "description": "Fighter art drawn facing left (the art contract is facing right: app/assets/fighters/README.md). Pages that put two fighters face to face mark these images data-faces=\"left\", and app/ui/globals.css turns them to face right before each page's own mirroring, so opponents always face each other. Judged by eye on 2026-12-05. When a fighter's art is redrawn facing right, remove it here.",
+  "portraits": [
+    "baron-von-backflip",
+    "blurred-monk",
+    "coach-karen",
+    "director-clipwell-and-the-three-staplers-of-doom",
+    "doodle-bopper",
+    "glitterpunch",
+    "gramma-uppercut",
+    "ink-fist",
+    "janitor-joe",
+    "knuckleton-the-brawler",
+    "librarian-lin",
+    "miss-direction",
+    "punchline-pete",
+    "ronin-reroll",
+    "the-belt-collector"
+  ],
+  "sprites": {}
+}

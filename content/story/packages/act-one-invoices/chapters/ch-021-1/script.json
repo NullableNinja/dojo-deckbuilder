@@ -1,0 +1,242 @@
+{
+  "scenes": {
+    "ch-021-1.open": {
+      "backdrop": "permit-office-rooftop-garden",
+      "legacyIds": [
+        "021-chapter-1:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-021",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-004",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entry. Nine fifteen p. m. A destruction order came down the stairs for the Archive's restricted cabinet.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "It arrived with a box of matches and a cassette. I signed for the cassette. I did not sign for the matches.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b3",
+          "kind": "caption",
+          "text": "Cassette transcript: ... the restricted cabinet is a fire risk, so we'll be removing the risk with fire, full stop.",
+          "delivery": "narrator_caption"
+        },
+        {
+          "id": "b4",
+          "kind": "caption",
+          "text": "A brochure will replace the Archive. Do thank the librarian for her years of service. Dictated but not read.",
+          "delivery": "narrator_caption"
+        },
+        {
+          "id": "b5",
+          "kind": "line",
+          "text": "They are offering to replace the archive with a brochure. I am about to be very loud.",
+          "speaker": "DDB-CHR-CORE-021"
+        },
+        {
+          "id": "b6",
+          "kind": "line",
+          "text": "I have kept the dangerous books locked for years. I have kept everything else locked too. I told myself that was protection.",
+          "speaker": "DDB-CHR-CORE-021"
+        },
+        {
+          "id": "b7",
+          "kind": "line",
+          "text": "An archive nobody can enter is a mausoleum with better shelving.",
+          "speaker": "DDB-CHR-CORE-021"
+        },
+        {
+          "id": "b8",
+          "kind": "caption",
+          "text": "She said 'very loud' at the volume of a page turning. Three people left the reading room anyway. Noted.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b9",
+          "kind": "caption",
+          "text": "Ten a.m. The Archive. The restricted cabinet is tagged for destruction. Inside it, under glass, is Boo-Fu's original waiver.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b10",
+          "kind": "line",
+          "text": "My waiver is on the list for burning. I've been dead for years and this is the first time I've felt genuinely threatened.",
+          "speaker": "DDB-CHR-CORE-004"
+        }
+      ]
+    },
+    "ch-021-1.mid": {
+      "backdrop": "permit-office-rooftop-garden",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-021",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-004",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "The order allows the disposal of inactive files. It does not allow the disposal of a borrower's record. Are you an active borrower?",
+          "speaker": "DDB-CHR-CORE-021"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "I have three overdue books and a personal grudge against the returns slot. Extremely active.",
+          "speaker": "DDB-CHR-CORE-004"
+        }
+      ]
+    },
+    "ch-021-1.pre-boss": {
+      "backdrop": "permit-office-rooftop-garden",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-021",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-004",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "action",
+          "text": "Boo-Fu peers through the cabinet rather than opening it. The waiver is still there. So is the tag."
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "The original is intact. Take part in a supervised bout so I can record you as an active witness.",
+          "speaker": "DDB-CHR-CORE-021"
+        }
+      ]
+    },
+    "ch-021-1.vs": {
+      "backdrop": "permit-office-rooftop-garden",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-021",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-004",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Gladly. If my elbow goes through you, please don't send me a fine for improper shelving.",
+          "speaker": "DDB-CHR-CORE-004"
+        }
+      ]
+    },
+    "ch-021-1.won": {
+      "backdrop": "permit-office-rooftop-garden",
+      "legacyIds": [
+        "021-chapter-1:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-021",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-004",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Your name is preserved. You are not an accident of the catalog.",
+          "speaker": "DDB-CHR-CORE-021"
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "Boo-Fu drifts into the destruction order and reads its routing slip from the inside. Originating office: Room 6."
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "It came from upstairs. The office that bills everybody wants to burn the oldest paper we have. That's either tidiness or panic.",
+          "speaker": "DDB-CHR-CORE-004"
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "The Archive was founded the day a cabinet marked TAX RECEIPTS fell over, and its first rule was this: the original outranks the copy.",
+          "speaker": "DDB-CHR-CORE-021"
+        },
+        {
+          "id": "b5",
+          "kind": "line",
+          "text": "Every bill upstairs is a copy. Every original I keep is an argument.",
+          "speaker": "DDB-CHR-CORE-021"
+        },
+        {
+          "id": "b6",
+          "kind": "caption",
+          "text": "The waiver is entered as the record of an active witness and withdrawn from the destruction order. The rest of the cabinet is still tagged.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-021-1.lost": {
+      "backdrop": "permit-office-rooftop-garden",
+      "legacyIds": [
+        "021-chapter-1:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-021",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-004",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "You can have the original in supervised custody. No haunting the shredder.",
+          "speaker": "DDB-CHR-CORE-021"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "I'm not going anywhere. That is both comforting and legally inconvenient.",
+          "speaker": "DDB-CHR-CORE-004"
+        }
+      ]
+    }
+  }
+}

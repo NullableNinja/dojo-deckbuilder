@@ -1,0 +1,77 @@
+/* The Field Manual (app/learn/field-manual-page.tsx). A plain head (eyebrow, title, one line, the search: no hero art, B8),
+   the quiet folder strip, then each tab's one thing on paper: chip indexes, ruled rows, two small tables. Ink-blue
+   structure, ember for the open door, brass for certification; green appears nowhere. Both themes from tokens. */
+@layer components {
+  .manual-page { display: grid; gap: 14px; padding-block-start: 18px; }
+  .manual-head { display: grid; gap: 6px; }
+  .manual-head h1 { margin: 0; color: var(--pf-ink); font: 400 clamp(34px, 9vw, 56px)/.95 var(--pf-display); text-transform: uppercase; }
+  .manual-head > p { margin: 0; color: var(--pf-ink-soft); font-size: 15px; }
+  .manual-search { margin-top: 6px; }
+  .manual-search input { min-height: 48px; font-size: 16px; }
+  .manual-search button { min-width: 44px; min-height: 44px; }
+
+  .manual-folder > .page-tabpanel { gap: 14px; }
+  .manual-lede { margin: 0; color: var(--pf-ink-soft); font-size: 15px; line-height: 1.45; }
+  .manual-key { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-left: 4px; color: var(--pf-muted); font-size: 13px; }
+  .manual-section-label { display: flex; align-items: baseline; gap: 8px; margin: 2px 0 6px; color: var(--pf-ink); font: 700 14px/1.2 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; }
+  .manual-section-label small { color: var(--pf-muted); font: 700 12px/1 var(--pf-mono); letter-spacing: .04em; }
+  .manual-topic { display: grid; }
+
+  /* Chips: the index. Every chip is a 44px target; a draft entry's chip has a dashed edge (and says so to readers). */
+  .manual-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .manual-chip { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 4px 10px; color: var(--pf-ink); background: var(--pf-surface); border: 1.5px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); box-shadow: 2px 2px 0 var(--pf-shadow-ink-color); font: 600 14px/1.2 var(--pf-sans); text-align: left; cursor: pointer; }
+  .manual-chip:hover { border-color: var(--pf-action); }
+  .manual-chip:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+  .manual-chip.is-draft { border-style: dashed; border-color: var(--pf-action-text); }
+  .manual-chip.is-key { min-height: 0; padding: 2px 8px; font-size: 12px; font-style: normal; box-shadow: none; cursor: default; }
+
+  /* Rows: a ruled list on one sheet of paper. */
+  .manual-rows { display: grid; background: var(--pf-surface); border: 1.5px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); }
+  .manual-row { min-height: 56px; display: grid; grid-template-columns: minmax(0, 1fr) 20px; align-items: center; gap: 10px; padding: 8px 14px; color: var(--pf-ink); background: none; border: 0; border-bottom: 1px solid var(--pf-line); text-align: left; cursor: pointer; }
+  .manual-row:last-child { border-bottom: 0; }
+  .manual-row > span { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; min-width: 0; }
+  .manual-row b { font: 700 15px/1.2 var(--pf-label); letter-spacing: .04em; text-transform: uppercase; }
+  .manual-row small { flex-basis: 100%; color: var(--pf-ink-soft); font-size: 14px; line-height: 1.35; }
+  .manual-row > i { color: var(--pf-action-text); font: 400 24px/1 var(--pf-display); font-style: normal; }
+  .manual-row:hover b { color: var(--pf-action-text); }
+  .manual-row:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: -3px; }
+
+  /* A sheet of paper clipped into the folder: the one thing a tab opens on. */
+  .manual-paper { display: grid; gap: 10px; padding: 14px 14px 16px; background: var(--pf-surface); border: 1.5px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); box-shadow: 3px 4px 0 var(--pf-shadow-ink-color); }
+  .manual-paper.is-lead { border-left: 6px solid var(--pf-blue); }
+  .manual-paper h2 { margin: 0; color: var(--pf-ink); font: 400 22px/1 var(--pf-display); text-transform: uppercase; }
+  .manual-judge { display: grid; gap: 6px; margin: 0; padding-left: 22px; color: var(--pf-ink-soft); font-size: 14px; line-height: 1.4; }
+  .manual-judge li::marker { color: var(--pf-action-text); font: 700 13px var(--pf-mono); }
+  .manual-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .manual-table th, .manual-table td { padding: 7px 0; border-bottom: 1px solid var(--pf-line); text-align: left; vertical-align: top; }
+  .manual-table tr:last-child :is(th, td) { border-bottom: 0; }
+  .manual-table th { width: 42%; padding-right: 10px; color: var(--pf-ink); font: 700 13px/1.3 var(--pf-label); letter-spacing: .04em; text-transform: uppercase; }
+  .manual-table td { color: var(--pf-ink-soft); }
+  .manual-chain { margin: 0; color: var(--pf-ink-soft); font: 600 13px/1.4 var(--pf-mono); }
+  .manual-chain b { color: var(--pf-ink); }
+  .manual-results { display: grid; gap: 4px; }
+
+  /* Inside an entry's sheet. */
+  .manual-meaning { color: var(--pf-ink); font-size: 16px; line-height: 1.55; }
+  .manual-note { color: var(--pf-ink-soft); font-size: 14px; }
+  .manual-note b { margin-right: 6px; color: var(--pf-ink); font: 700 12px/1 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; }
+  .manual-links { display: grid; gap: 6px; }
+  .manual-links > span { color: var(--pf-muted); font: 700 11px/1.2 var(--pf-mono); letter-spacing: .1em; text-transform: uppercase; }
+  .manual-links > div { display: flex; flex-wrap: wrap; gap: 6px; }
+  .manual-draft-stamp.is-sheet { align-self: center; }
+  .manual-ruling { border-bottom: 1px solid var(--pf-line); }
+  .manual-ruling > summary { min-height: 48px; display: grid; gap: 2px; padding: 8px 0; cursor: pointer; list-style: none; }
+  .manual-ruling > summary::-webkit-details-marker { display: none; }
+  .manual-ruling > summary b { color: var(--pf-ink); font: 700 15px/1.25 var(--pf-label); letter-spacing: .03em; }
+  .manual-ruling > summary small { color: var(--pf-muted); font: 600 11px/1.2 var(--pf-mono); }
+  .manual-ruling > summary:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+  .manual-ruling > p { margin: 0 0 6px; }
+  .manual-ruling .text-link { min-height: 44px; margin-bottom: 6px; }
+
+  @media (min-width: 861px) {
+    .manual-page { max-width: 980px; }
+    .manual-head { grid-template-columns: minmax(0, 1fr) minmax(280px, 380px); align-items: end; column-gap: 24px; }
+    .manual-head > :not(.manual-search) { grid-column: 1; }
+    .manual-search { grid-column: 2; grid-row: 1 / span 3; }
+  }
+}

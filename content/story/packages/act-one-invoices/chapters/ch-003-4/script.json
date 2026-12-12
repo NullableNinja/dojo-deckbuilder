@@ -1,0 +1,148 @@
+{
+  "scenes": {
+    "ch-003-4.open": {
+      "backdrop": "municipal-budget-hearing-mat",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-003",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-027",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "He sits in the only chair assigned to him. The attendance clerk watches the seat as if it might become a portal.",
+          "delivery": "narrator_caption"
+        }
+      ]
+    },
+    "ch-003-4.mid": {
+      "backdrop": "municipal-budget-hearing-mat",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-003",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-027",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "I am here. One name. One chair. Please do not schedule a second meeting.",
+          "speaker": "DDB-CHR-CORE-003"
+        }
+      ]
+    },
+    "ch-003-4.pre-boss": {
+      "backdrop": "municipal-budget-hearing-mat",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-003",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-027",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entry. Late. He stayed in the chair until the closing bell.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "Then I copied the photograph by hand: the clock, the three pale shapes, the sleeve at the door. I filed it with the Minutes. Not the frame.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b3",
+          "kind": "caption",
+          "text": "Mr. Joe would notice the frame.",
+          "delivery": "night_book"
+        }
+      ]
+    },
+    "ch-003-4.vs": {
+      "backdrop": "municipal-budget-hearing-mat",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-003",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-027",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Pen courtesy of the Blurred Monk. He lent it before I asked. I have been trying to give it back ever since. Quiet night.",
+          "delivery": "night_book"
+        }
+      ]
+    },
+    "ch-003-4.won": {
+      "backdrop": "municipal-budget-hearing-mat",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-003",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-027",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "A photocopy of his signed attendance sheet arrives empty. The monk places the original beside it and pours exactly one cup.",
+          "delivery": "narrator_caption"
+        }
+      ]
+    },
+    "ch-003-4.lost": {
+      "backdrop": "municipal-budget-hearing-mat",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-003",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-027",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Draft: Entry. Not tonight. The file stays open on the desk.",
+          "delivery": "night_book"
+        }
+      ]
+    }
+  }
+}

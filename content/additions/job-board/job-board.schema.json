@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Job Board contract (content/additions/job-board/<id>.json)",
+  "type": "object",
+  "required": ["id", "title", "tier", "client", "opponent", "brief"],
+  "additionalProperties": false,
+  "properties": {
+    "$comment": { "type": "string" },
+    "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "description": "a new lowercase slug such as job-lost-stapler; never reuse job-01 to job-51" },
+    "title": { "type": "string", "minLength": 1, "maxLength": 60 },
+    "tier": { "type": "string", "enum": ["routine", "standard", "hazardous"] },
+    "client": { "type": "string", "pattern": "^DDB-CHR-CORE-[0-9]{3}$", "description": "the fighter who posts the job, by catalog ID" },
+    "opponent": { "type": "string", "pattern": "^DDB-CHR-CORE-[0-9]{3}$", "description": "the fighter you face, by catalog ID" },
+    "brief": { "type": "string", "minLength": 1, "maxLength": 320 },
+    "twist": { "type": "object", "description": "optional, e.g. { \"opponentEquipment\": [\"DDB-DEQ-CORE-003\"] }" },
+    "requires": { "type": "object", "description": "optional condition such as { \"worldFlag\": \"world.x\" }" }
+  }
+}

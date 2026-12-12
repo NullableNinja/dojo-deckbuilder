@@ -1,0 +1,18 @@
+/* Settings → Play → Guided tours, and the one-time offers (the Play page's "First match?", the Forge's first visit). Paper-Fu tokens only, both themes. */
+.guided-tours { display: grid; gap: 10px; margin: 14px 0 0; padding: 0; list-style: none; }
+.guided-tours li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px 14px; align-items: center; padding: 12px 14px; border: 2px solid var(--pf-line-strong); background: var(--pf-surface); box-shadow: 3px 4px 0 var(--pf-brass-soft); }
+.guided-tour-copy { display: grid; gap: 3px; min-width: 0; }
+.guided-tour-copy b { font: 400 19px/1.1 var(--pf-display); text-transform: uppercase; }
+.guided-tour-copy small { color: var(--pf-ink-soft); font-size: 14px; line-height: 1.4; }
+.guided-tour-status { color: var(--pf-brass-text); font: 700 11px/1.2 var(--pf-mono); letter-spacing: .08em; text-transform: uppercase; }
+.guided-tours .button { min-height: 44px; }
+@media (max-width: 640px) { .guided-tours li { grid-template-columns: minmax(0, 1fr); } }
+
+.tour-offer { max-width: min(460px, calc(100vw - 32px)); padding: 0; border: 0; background: transparent; color: var(--pf-ink); }
+.tour-offer::backdrop { background: var(--pf-scrim); }
+.tour-offer__sheet { position: relative; display: grid; gap: 10px; padding: 22px 20px 18px; border: 2px solid var(--pf-stage-edge); border-radius: 3px 10px 5px 8px; background: var(--pf-surface-raised); box-shadow: 5px 6px 0 var(--pf-brass); }
+.tour-offer__sheet::before { content: ""; position: absolute; top: -10px; left: 50%; width: 82px; height: 18px; margin-left: -41px; background: color-mix(in srgb, var(--pf-brass) 50%, transparent); transform: rotate(-3deg); }
+.tour-offer h2 { margin: 0; font: 400 26px/1.05 var(--pf-display); text-transform: uppercase; }
+.tour-offer p { margin: 0; color: var(--pf-ink-soft); line-height: 1.45; }
+.tour-offer__actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+.tour-offer__actions .button { min-height: 44px; }

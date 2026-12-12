@@ -1,0 +1,25 @@
+/* Term slips (app/ui/term.tsx): a dotted ember underline on the word; a small taped paper slip beside it. Tokens only, so
+   light and dark come from the same rules; the slip simply appears under reduced motion. */
+@layer components {
+  .term { display: inline; }
+  .term-word { position: relative; display: inline; padding: 0; color: inherit; background: none; border: 0; border-bottom: 2px dotted var(--pf-action-text); font: inherit; letter-spacing: inherit; text-align: inherit; text-transform: inherit; cursor: help; }
+  /* An invisible pad: the tap target is 44px tall without moving the line it sits in. */
+  .term-word::after { content: ""; position: absolute; inset: -14px -4px; }
+  .term-word:hover, .term-word[aria-expanded="true"] { border-bottom-style: solid; }
+  .term-word:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; border-radius: 2px; }
+  .term-slip { position: fixed; z-index: 70; display: grid; gap: 6px; max-width: 320px; padding: 14px 14px 6px; color: var(--pf-ink-soft); background: var(--pf-surface-raised); border: 1.5px solid var(--pf-line-strong); border-radius: 3px; box-shadow: 4px 5px 0 var(--pf-shadow-ink-color); font: 400 14px/1.45 var(--pf-sans); text-align: left; text-transform: none; letter-spacing: 0; white-space: normal; }
+  /* The tape that holds the slip to the page. */
+  .term-slip::before { content: ""; position: absolute; top: -8px; left: 22px; width: 54px; height: 16px; background: color-mix(in srgb, var(--pf-manila) 75%, transparent); border: 1px solid color-mix(in srgb, var(--pf-line-strong) 35%, transparent); transform: rotate(-4deg); }
+  .term-slip-where { display: flex; align-items: center; gap: 8px; color: var(--pf-action-text); font: 800 11px/1.2 var(--pf-mono); letter-spacing: .1em; text-transform: uppercase; }
+  .term-slip b { color: var(--pf-ink); font: 400 19px/1.05 var(--pf-display); text-transform: uppercase; }
+  .term-slip-open { justify-self: start; min-height: 44px; padding: 0 2px; color: var(--pf-ink); background: none; border: 0; font: 700 13px/1 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
+  .term-slip-open:hover { color: var(--pf-action-text); }
+  .term-slip-open:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-motion="reduced"]) .term-slip { animation: term-slip-in .14s ease-out; }
+  }
+  @keyframes term-slip-in { from { opacity: 0; transform: translateY(-4px); } }
+
+  /* The "draft" stamp on a Manual entry whose wording waits for the owner's approval. */
+  .manual-draft-stamp { display: inline-block; padding: 2px 6px; color: var(--pf-action-text); border: 1.5px dashed currentColor; border-radius: 3px; font: 800 10px/1.1 var(--pf-mono); font-style: normal; letter-spacing: .12em; text-transform: uppercase; transform: rotate(-3deg); }
+}

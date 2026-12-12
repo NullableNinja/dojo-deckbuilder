@@ -1,0 +1,170 @@
+{
+  "scenes": {
+    "ch-030-4.open": {
+      "backdrop": "bulk-records-pallet-bay",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-030",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-017",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entry. The copier is gone. The room upstairs is very quiet.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "Sensei sat at my desk for an hour with his toolbox open, and nothing in it needed fixing.",
+          "delivery": "night_book"
+        }
+      ]
+    },
+    "ch-030-4.mid": {
+      "backdrop": "bulk-records-pallet-bay",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-030",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-017",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "I fixed the symptoms for years. The disease had a desk upstairs, and my one signature let it in twice.",
+          "speaker": "DDB-CHR-CORE-030"
+        }
+      ]
+    },
+    "ch-030-4.pre-boss": {
+      "backdrop": "bulk-records-pallet-bay",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-030",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-017",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "action",
+          "text": "He drops the strip of tape from the copier's warning light into the tin of things he never managed to repair, beside the old copier part,"
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "and closes the lid. The patches on his gi stay."
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "Knowing when to replace a thing is part of knowing how to repair it.",
+          "speaker": "DDB-CHR-CORE-030"
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "Whatever the Board says, somebody buy a proper copier.",
+          "speaker": "DDB-CHR-CORE-030"
+        }
+      ]
+    },
+    "ch-030-4.vs": {
+      "backdrop": "bulk-records-pallet-bay",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-030",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-017",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "At dinner Mrs. Parry and Gramma sat side by side. Nobody mentioned the mustard. Noted. The roof dripped into the bucket all evening.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "For once he did not reach for the tape. Quiet night.",
+          "delivery": "night_book"
+        }
+      ]
+    },
+    "ch-030-4.won": {
+      "backdrop": "bulk-records-pallet-bay",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-030",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-017",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "The replacement copier arrives.",
+          "delivery": "narrator_caption"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "Ducktape puts the unopened tape roll away, reads the manual, all of it, and mutters that the manual is far too long.",
+          "delivery": "narrator_caption"
+        }
+      ]
+    },
+    "ch-030-4.lost": {
+      "backdrop": "bulk-records-pallet-bay",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-030",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-017",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Draft: Entry. Not tonight. The file stays open on the desk.",
+          "delivery": "night_book"
+        }
+      ]
+    }
+  }
+}

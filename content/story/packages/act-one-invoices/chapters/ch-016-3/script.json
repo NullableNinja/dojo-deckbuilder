@@ -1,0 +1,206 @@
+{
+  "scenes": {
+    "ch-016-3.open": {
+      "backdrop": "bulk-records-pallet-bay",
+      "legacyIds": [
+        "016-chapter-3:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-016",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-027",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Seven p.m. The Open Hearing. Ink Fist asks to correct forty verdicts in public. Paper Crane brings the copies, folded.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-016-3.mid": {
+      "backdrop": "bulk-records-pallet-bay",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-016",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-027",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Every copy was printed with its appeal box folded under. The machine copied the fold.",
+          "speaker": "DDB-CHR-CORE-027"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Nobody was meant to find the space where an appeal goes.",
+          "speaker": "DDB-CHR-CORE-027"
+        }
+      ]
+    },
+    "ch-016-3.pre-boss": {
+      "backdrop": "bulk-records-pallet-bay",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-016",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-027",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "action",
+          "text": "Crane opens one copy along its old crease. Inside, untouched, is a printed box marked APPEAL."
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Demonstrate the fold against my technique. After our bout I'll add the correction beside it, not across your words.",
+          "speaker": "DDB-CHR-CORE-016"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "Agreed. The sheet stays folded unless I choose to open it. And keep your hands off my wings. I am not a verdict.",
+          "speaker": "DDB-CHR-CORE-027"
+        }
+      ]
+    },
+    "ch-016-3.vs": {
+      "backdrop": "bulk-records-pallet-bay",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-016",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-027",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "After the demonstration the Board will hear the witness's method. It has an exhibit to test it on.",
+          "speaker": "STORY-BOARD"
+        }
+      ]
+    },
+    "ch-016-3.won": {
+      "backdrop": "bulk-records-pallet-bay",
+      "legacyIds": [
+        "016-chapter-3:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-016",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-027",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "There. Both records survive. Nobody gets erased.",
+          "speaker": "DDB-CHR-CORE-016"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "My signature proves I was there. It does not prove the statement was true.",
+          "speaker": "DDB-CHR-CORE-016"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "Librarian Lin showed me under her lamp: a stroke presses from the front. A carbon presses from behind.",
+          "speaker": "DDB-CHR-CORE-016"
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "Adopted. A signature on a page proves presence, not consent. Test it on Sensei Ducktape's signature page, entered by him before this Board.",
+          "speaker": "STORY-BOARD"
+        },
+        {
+          "id": "b5",
+          "kind": "action",
+          "text": "Ink Fist tilts Sensei's page under Lin's lamp. The stroke is real and deliberate, pressed from the front. Then he turns the page over."
+        },
+        {
+          "id": "b6",
+          "kind": "caption",
+          "text": "On the back, faint: the impression of whatever lay beneath it when it was signed. A printed grid, and a line ending '... authorized by'.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b7",
+          "kind": "caption",
+          "text": "Some kind of service form. Nobody knows which.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b8",
+          "kind": "line",
+          "text": "I don't remember what was under it. I didn't read that either.",
+          "speaker": "DDB-CHR-CORE-030"
+        }
+      ]
+    },
+    "ch-016-3.lost": {
+      "backdrop": "bulk-records-pallet-bay",
+      "legacyIds": [
+        "016-chapter-3:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-016",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-027",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Keep the fold intact. I will sign after I admit my part.",
+          "speaker": "DDB-CHR-CORE-016"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "The crease is still there. We may unfold it another way.",
+          "speaker": "DDB-CHR-CORE-027"
+        }
+      ]
+    }
+  }
+}

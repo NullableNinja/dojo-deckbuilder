@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 2,
+  "edition": "second-printing",
+  "description": "How Second Printing players learn and use Learned Combos (owner decisions 226 and the Combo offer fix; docs/combo-redesign-options.md, recommendation A + B). Authored by hand, read by engine/combos/learned-combos.mjs; scripts/build/build-cards.mjs copies it into runtime.json. Momentum is filled by the player's own Hits and Blocks (never Focus); a Combo is used by paying its printed Momentum (MOMENTUM on the card). Each Belt promotion shows one draft sheet of Combos (choosing what to forget on the same sheet when full); performing the First Printing pattern of a Combo you do not know may earn a quiet Breakthrough offer (a chip the player opens), at most perMatch a match, rolled with the match seed. A Combo offered to a player is never offered to them again that match. earlierTables keeps the rules older saves were played with (table option learnedCombos). The amounts were measured with seeded games (docs/second-printing-waves.md).",
+  "momentum": { "cap": 100, "perHit": 25, "perBlock": 25 },
+  "known": { "max": 2 },
+  "draft": { "offers": 3, "forget": "same-sheet" },
+  "breakthrough": { "offer": "quiet", "perMatch": 1, "chance": 0.06, "standsForTurns": 2 },
+  "repeatOffers": false,
+  "earlierTables": {
+    "v1": {
+      "draft": { "offers": 3, "forget": "second-prompt" },
+      "breakthrough": { "offer": "prompt", "offersPerTurn": 1 },
+      "repeatOffers": true
+    }
+  }
+}

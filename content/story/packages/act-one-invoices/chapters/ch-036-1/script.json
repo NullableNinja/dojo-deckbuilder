@@ -1,0 +1,248 @@
+{
+  "scenes": {
+    "ch-036-1.open": {
+      "backdrop": "department-lobby-during-a-fire-drill",
+      "legacyIds": [
+        "036-chapter-1:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-036",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-007",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entry. Three a. m. The registration terminal pinged: UPDATE AVAILABLE. The Rebooter, who stands beside it all night, woke up smiling.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "His screen only has the one face. Pen courtesy of the Rebooter. It is a stylus. I am pressing hard.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b3",
+          "kind": "caption",
+          "text": "Update notes, transcript: 'Mandatory. Restores all animated equipment to factory settings. Fewer errors. Installs Friday.'",
+          "delivery": "narrator_caption"
+        },
+        {
+          "id": "b4",
+          "kind": "caption",
+          "text": "Below that, a deletion list.",
+          "delivery": "narrator_caption"
+        },
+        {
+          "id": "b5",
+          "kind": "line",
+          "text": "Update available. Release notes: remove everything that makes us interesting.",
+          "speaker": "DDB-CHR-CORE-036"
+        },
+        {
+          "id": "b6",
+          "kind": "line",
+          "text": "I was tempted. Fewer errors. I like fewer errors. I was built to push a power button, and a restart has fixed everything I have ever met.",
+          "speaker": "DDB-CHR-CORE-036"
+        },
+        {
+          "id": "b7",
+          "kind": "line",
+          "text": "Then I read the deletion list.",
+          "speaker": "DDB-CHR-CORE-036"
+        },
+        {
+          "id": "b8",
+          "kind": "line",
+          "text": "C-07. Davey. Bobby. Mr. Clip. Me. Error: the people I fix things for are listed as the errors.",
+          "speaker": "DDB-CHR-CORE-036"
+        },
+        {
+          "id": "b9",
+          "kind": "caption",
+          "text": "Nine p.m. C-07 asks that its test logs be preserved, unedited, before the update installs.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-036-1.mid": {
+      "backdrop": "department-lobby-during-a-fire-drill",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-036",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-007",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Please preserve my logs before you do anything to my old diagnostics. I would like to remember why I stopped working for the lab.",
+          "speaker": "DDB-CHR-CORE-007"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Even the inconvenient parts.",
+          "speaker": "DDB-CHR-CORE-007"
+        }
+      ]
+    },
+    "ch-036-1.pre-boss": {
+      "backdrop": "department-lobby-during-a-fire-drill",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-036",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-007",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "A verified backup, then a controlled practice bout. No original records will be overwritten during the test.",
+          "speaker": "DDB-CHR-CORE-036"
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "The Rebooter clears space in the terminal's oldest folder: the maintenance log. Eighty-seven unresolved repairs."
+        },
+        {
+          "id": "b3",
+          "kind": "action",
+          "text": "He was once forbidden to count further. He counts further."
+        }
+      ]
+    },
+    "ch-036-1.vs": {
+      "backdrop": "department-lobby-during-a-fire-drill",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-036",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-007",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entered: a demonstration bout, so that C-07's logs go into the Minutes as testimony. An update cannot overwrite the record.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-036-1.won": {
+      "backdrop": "department-lobby-during-a-fire-drill",
+      "legacyIds": [
+        "036-chapter-1:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-036",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-007",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Backup verified. Nobody can delete you without an argument.",
+          "speaker": "DDB-CHR-CORE-036"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Also found: the oldest open ticket in the building. The copier. 'Temporary fix: warning light taped.' Opened six years ago. Never closed.",
+          "speaker": "DDB-CHR-CORE-036"
+        },
+        {
+          "id": "b3",
+          "kind": "caption",
+          "text": "Under that ticket, sixty service visits, one a month.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b4",
+          "kind": "caption",
+          "text": "Each reads: 'Deferred per authorization on file: maintenance slip, Room 6, signature on file.' Nobody present has seen the slip.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b5",
+          "kind": "line",
+          "text": "And look at the deletion list again. Every name on it is registered to testify. This is not maintenance.",
+          "speaker": "DDB-CHR-CORE-036"
+        },
+        {
+          "id": "b6",
+          "kind": "line",
+          "text": "It is a cover-up with a progress bar.",
+          "speaker": "DDB-CHR-CORE-036"
+        },
+        {
+          "id": "b7",
+          "kind": "line",
+          "text": "All my original logs are intact. Even the crash that made me cry. Thank you.",
+          "speaker": "DDB-CHR-CORE-007"
+        }
+      ]
+    },
+    "ch-036-1.lost": {
+      "backdrop": "department-lobby-during-a-fire-drill",
+      "legacyIds": [
+        "036-chapter-1:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-036",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-007",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "We can try again. I am not overwriting the original.",
+          "speaker": "DDB-CHR-CORE-036"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Repeat the transfer. No destructive changes until we confirm the copy.",
+          "speaker": "DDB-CHR-CORE-007"
+        }
+      ]
+    }
+  }
+}

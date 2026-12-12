@@ -1,0 +1,11 @@
+# Probes
+
+One-off measurement and browser-check scripts. No npm script, CI step or test runs them; run them by hand when the
+area they probe changes. Each file's header says how to run it.
+
+- `difficulty-benchmark.mjs`: pits the engine difficulty policies against each other and prints win rates.
+- `kata-forge.mjs`: searches the real engine for new Kata Problem positions.
+- `measure-result.mjs`: screenshots and measures the match result page in a browser.
+- `play-phone-check.mjs`: browser walk of `#play` on phones (targets, overflow), light and dark.
+- `play-phone-shots.mjs`: screenshots of `#play` on phones, light and dark, new and veteran save.
+- `route-smoke.mjs`: every main route of a built site on a phone, light and dark, with a veteran save.

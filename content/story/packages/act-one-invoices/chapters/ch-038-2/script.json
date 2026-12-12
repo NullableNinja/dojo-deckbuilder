@@ -1,0 +1,187 @@
+{
+  "scenes": {
+    "ch-038-2.open": {
+      "backdrop": "employee-recreation-cabinet-room",
+      "legacyIds": [
+        "038-chapter-2:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-038",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-019",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Two p.m. The side entrance. A heavy second door has been fitted behind the booth. Knuckleton the Brawler opens it with one hand.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-038-2.mid": {
+      "backdrop": "employee-recreation-cabinet-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-038",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-019",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Door heavy. I open. Small people can't.",
+          "speaker": "DDB-CHR-CORE-019"
+        }
+      ]
+    },
+    "ch-038-2.pre-boss": {
+      "backdrop": "employee-recreation-cabinet-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-038",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-019",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Show me a practice route that doesn't require knocking the door down. We'll spar with the other exits open.",
+          "speaker": "DDB-CHR-CORE-038"
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "The Temporary Auditor appears at the booth with his terminal, beaming."
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "Please don't take it personally. You're an asset class. The heavy door is only for non-premium units. It helps them self-select!",
+          "speaker": "NPC-TEMP-AUDITOR"
+        }
+      ]
+    },
+    "ch-038-2.vs": {
+      "backdrop": "employee-recreation-cabinet-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-038",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-019",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Not units. People. Fight now.",
+          "speaker": "DDB-CHR-CORE-019"
+        }
+      ]
+    },
+    "ch-038-2.won": {
+      "backdrop": "employee-recreation-cabinet-room",
+      "legacyIds": [
+        "038-chapter-2:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-038",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-019",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "We found a route that doesn't require your biceps.",
+          "speaker": "DDB-CHR-CORE-038"
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "On the heavy door's hinge plate, a fitting label: 'Access tier: force. Premium units admitted by card. Design ref."
+        },
+        {
+          "id": "b3",
+          "kind": "action",
+          "text": ": Foldwell Shared Services.'"
+        },
+        {
+          "id": "b4",
+          "kind": "caption",
+          "text": "Force-based access is a Foldwell design. The strong get in, the paying get in, and everyone else is a unit waiting at the door.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b5",
+          "kind": "line",
+          "text": "Open for small people too.",
+          "speaker": "DDB-CHR-CORE-019"
+        },
+        {
+          "id": "b6",
+          "kind": "line",
+          "text": "The door is open without your fists. That's an actual technique, not an admission requirement.",
+          "speaker": "DDB-CHR-CORE-038"
+        }
+      ]
+    },
+    "ch-038-2.lost": {
+      "backdrop": "employee-recreation-cabinet-room",
+      "legacyIds": [
+        "038-chapter-2:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-038",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-019",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "You proved the point. Now help me keep the door open.",
+          "speaker": "DDB-CHR-CORE-038"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Again. No breaking.",
+          "speaker": "DDB-CHR-CORE-019"
+        }
+      ]
+    }
+  }
+}

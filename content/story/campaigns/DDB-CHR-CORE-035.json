@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "fighterId": "DDB-CHR-CORE-035",
+  "opening": [
+    { "kind": "narration", "delivery": "night_book", "text": "Entry. Friday. A page came down the stairs for the Nerfhammer: a rule letting him mark any fighter 'overtuned' and cut their rank on the spot. No hearing, no form. He was delighted. Noted." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-035", "text": "Patch notes, day one. Knuckleton's fists: overtuned. The Collector's armor: overtuned. Coffee: not game-breaking. I am having a wonderful time." },
+    { "kind": "narration", "delivery": "night_book", "text": "Five minutes later he reached the bottom of his list. He stopped smiling." },
+    { "kind": "action", "text": "The last name on the overtuned list: Some guy named Steve. One lucky win. Flagged: 'illegal ability'." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-035", "sourceDialogueId": "DDB-CHR-CORE-035-v3-090", "text": "A copied rule says I can nerf a human being. That's not a rule." }
+  ],
+  "chapters": {
+    "035-chapter-1": {
+      "scene": "Ronin Reroll's rank has been revoked for 'one improbable result', and the hammer is already halfway raised. Ronin asks the Nerfhammer to look at more than one result before swinging, and they run an honest exhibition. Where did Ronin's rank go?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Ten a.m. Ronin Reroll lays his revocation slip on the mat. Grounds: 'one improbable result'. The hammer is already halfway raised." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-029", "text": "You called my one lucky roll an exploit. Would you care to observe a second honest match?" },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-035", "sourceDialogueId": "DDB-CHR-CORE-035-v3-091", "text": "Yes. Same rules, no tampered dice, no changes to either fighter until I've seen more than one outcome." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-029", "text": "Very good. Perhaps the hammer would benefit from evidence before it becomes a management style." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-035", "sourceDialogueId": "DDB-CHR-CORE-035-v3-094", "text": "Repeatable evidence. How irritatingly useful." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-035", "text": "Hrm. By my beard, one win does not establish an exploit. I have written that sentence in ink too large to ignore." },
+        { "kind": "action", "text": "Ronin turns his revocation slip over. A carbon on the back: 'Revoked rank, R. Reroll. Transferred same day to Lot 14: revoked ranks, assorted.'" },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-029", "text": "Cut at nine, on sale by ten. Your hammer isn't a referee, friend. It's a till." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-035", "text": "A nerf is a sale. I have been ringing up my own colleagues." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-035", "sourceDialogueId": "DDB-CHR-CORE-035-v3-097", "text": "Fine. One loss is not a trend either." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-029", "text": "Collect another sample, chief. Don't delete the one you disliked." }
+      ]
+    },
+    "035-chapter-2": {
+      "scene": "Doodle Bopper's improvised elbow has been flagged as illegal for having no approved template. The Nerfhammer agrees to watch it in a bout before ruling. Does an odd move need a template to be legal?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Two p.m. Doodle Bopper has been flagged: 'technique has no approved template'. Doodle draws the move in question. It looks like a dancing comma." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-010", "text": "You said my elbow was unregistered. Want me to show you the actual move? Fwoosh!" },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-035", "sourceDialogueId": "DDB-CHR-CORE-035-v3-092", "text": "Show me. I will judge its effect, not your outline." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-010", "text": "Great! If it breaks a rule, tell me which one. If it just looks funny, the elbow stays." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-035", "sourceDialogueId": "DDB-CHR-CORE-035-v3-095", "text": "A new move is not necessarily a bug. Noted." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-010", "text": "Finally! My elbow has been declared legal in three jurisdictions! The eyebrow is next." },
+        { "kind": "action", "text": "The Nerfhammer holds his overtuned rule up to the window. It is a copy of a rulebook page. At the bottom, the line 'Approved by:' is blank." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-010", "text": "It's a tracing! You can always tell. The lines are very confident and nobody signed it." },
+        { "kind": "narration", "delivery": "minutes", "text": "Noted: the rule was copied without its approval. A copy skips the approval process. In the margin, Doodle draws the hammer a tiny hat." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-035", "text": "Patch note: a rule nobody approved is a rumour with a hammer. Elbow retained. The hammer gets a tiny hat. Apparently." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-035", "sourceDialogueId": "DDB-CHR-CORE-035-v3-098", "text": "Keep the sketchbook. I will strike out the citation." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-010", "text": "Don't erase the test. I'll draw another version and we can compare." }
+      ]
+    },
+    "035-chapter-3": {
+      "scene": "At the Open Hearing the Belt Collector brings two records for the same student: the original rank, and the copy the Nerfhammer's rule revoked and put on sale. They fight a baseline bout without the disputed rule. If the data says the Nerfhammer is the overtuned one, will he accept the patch?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Five p.m. The Open Hearing. The Belt Collector lays out two rank records for the same student: the original, signed by an instructor, and the copy, revoked under the Nerfhammer's rule." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-034", "text": "Every rank your rule revoked became a belt someone could buy. I know. I was the someone." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-035", "sourceDialogueId": "DDB-CHR-CORE-035-v3-093", "text": "Let's do a final baseline bout without the disputed clause, then compare the result to the sale ledger." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-034", "text": "Deal. The belts already went home. Now the ranks do. It turns out the actual exploit was the auction, not the belts." },
+        { "kind": "action", "text": "The Nerfhammer sets his hammer down beside the two records, handle first." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-035", "text": "And if the data says I am the overtuned one, I accept the patch. Write that down, night desk." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-035", "sourceDialogueId": "DDB-CHR-CORE-035-v3-096", "text": "The fraudulent clause is gone. Your rank is yours." },
+        { "kind": "narration", "delivery": "minutes", "text": "Every automatic revocation under the copied rule is stopped. The revoked ranks go back to the records they came from." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-035", "text": "Proposed, for the Board: only the ordinary approval process may alter a record. That includes me. Especially me." },
+        { "kind": "narration", "delivery": "minutes", "text": "Entered in the annex to the Board's ruling, with the Nerfhammer's name beside it, at his request, as its first test case." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-035", "text": "Reversal approved. I am nerfing the only part of this system that was actually overperforming: greed." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-035", "sourceDialogueId": "DDB-CHR-CORE-035-v3-099", "text": "I lost the bout. The copied clause still goes to review." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-034", "text": "We can settle another round. The belts remain frozen from sale." }
+      ]
+    }
+  },
+  "ending": [
+    { "kind": "action", "text": "The Nerfhammer hangs his hammer beside an actual approval form. He may hit things in a legal bout. He may not edit people with it." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-035", "text": "Patch notes, final. The hammer may alter rules only through the ordinary approval process. It may still hit things. Tested on myself first." },
+    { "kind": "action", "text": "He opens his notebook marked THINGS THAT ARE NOT GAME-BREAKING. First entry: coffee. Second: Steve. He adds a third: beginners." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-035", "sourceDialogueId": "DDB-CHR-CORE-035-v3-100", "text": "I have submitted a patch for myself. The hammer stays." },
+    { "kind": "narration", "delivery": "night_book", "text": "Pen courtesy of the Nerfhammer. It writes thinner than it did this morning. He says that is a balance change. Quiet night." }
+  ],
+  "postCredits": [
+    { "kind": "narration", "delivery": "narrator_caption", "text": "A complaint alleges the hammer is too loud. He asks C-07 for a sample size, then puts a felt pad under it." }
+  ],
+  "storyMode": {
+    "tease": "The Nerfhammer has been given permission to nerf people. He is enjoying it. That will not last.",
+    "bridge": "New rule: nothing changes a record without approval. I read my own employment contract. Nobody approved that either."
+  }
+}

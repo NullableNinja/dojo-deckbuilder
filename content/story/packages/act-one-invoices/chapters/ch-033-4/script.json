@@ -1,0 +1,135 @@
+{
+  "scenes": {
+    "ch-033-4.open": {
+      "backdrop": "compliance-recording-studio",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-033",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-006",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entry. Mr. Steve tried to leave unnoticed. Someone put his name on a thank-you card. He is considering changing it to Other Steve.",
+          "delivery": "night_book"
+        }
+      ]
+    },
+    "ch-033-4.mid": {
+      "backdrop": "compliance-recording-studio",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-033",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-006",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "A false belt is still false when it pays well, dear. One honest guard is enough to teach. Now eat something.",
+          "speaker": "DDB-CHR-CORE-001"
+        }
+      ]
+    },
+    "ch-033-4.pre-boss": {
+      "backdrop": "compliance-recording-studio",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-033",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-006",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "action",
+          "text": "Steve finishes his coffee. It is lukewarm. He drinks all of it anyway."
+        }
+      ]
+    },
+    "ch-033-4.vs": {
+      "backdrop": "compliance-recording-studio",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-033",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-006",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Okay. I told them the truth. Does anyone know where the exit is?",
+          "speaker": "DDB-CHR-CORE-033"
+        }
+      ]
+    },
+    "ch-033-4.won": {
+      "backdrop": "compliance-recording-studio",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-033",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-006",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "The exit sign led Mr. Steve to the snack table. He looked relieved for the first time all day. Noted.",
+          "delivery": "night_book"
+        }
+      ]
+    },
+    "ch-033-4.lost": {
+      "backdrop": "compliance-recording-studio",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-033",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-006",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Draft: Entry. Not tonight. The file stays open on the desk.",
+          "delivery": "night_book"
+        }
+      ]
+    }
+  }
+}

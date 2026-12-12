@@ -1,0 +1,91 @@
+[
+  {
+    "id": "late1-flashlight",
+    "title": "A Flashlight",
+    "rarity": "common",
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "A flashlight on the bench. Batteries: optimistic."
+      }
+    ],
+    "options": [
+      {
+        "label": "Take it",
+        "effects": [
+          {
+            "kind": "board.reveal",
+            "ahead": 6
+          },
+          {
+            "kind": "xp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "late1-vending",
+    "title": "The Vending Machine",
+    "rarity": "common",
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "It hums. It has opinions about coins."
+      }
+    ],
+    "options": [
+      {
+        "label": "Pay 2 Receipts",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": -2
+          },
+          {
+            "kind": "hp",
+            "amount": 5
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "late1-shadow",
+    "title": "A Shadow Sparring",
+    "rarity": "uncommon",
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "A shadow on the wall throws a jab at you."
+      }
+    ],
+    "options": [
+      {
+        "label": "Spar it",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  }
+]

@@ -1,0 +1,255 @@
+{
+  "scenes": {
+    "ch-014-3.open": {
+      "backdrop": "belt-testing-annex-room-4",
+      "legacyIds": [
+        "014-chapter-3:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-014",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-010",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Seven p. m. The Open Hearing. Doodle Bopper's comic of Gramma Uppercut's career is pinned up as an exhibit.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "One panel is blank: the night of the Wellness Exhibition.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "Forty years, four panels, one scarf! And one blank. I can't draw what nobody tells me. Sketch, sketch... nope. Still blank.",
+          "speaker": "DDB-CHR-CORE-010"
+        }
+      ]
+    },
+    "ch-014-3.mid": {
+      "backdrop": "belt-testing-annex-room-4",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-014",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-010",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "One gentle round, love. I'll tell the whole night while we go, and you draw it.",
+          "speaker": "DDB-CHR-CORE-014"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Half past seven, Parry went to fetch napkins, and I swapped a teaspoon of jar mustard into her salad.",
+          "speaker": "DDB-CHR-CORE-014"
+        },
+        {
+          "id": "b3",
+          "kind": "caption",
+          "text": "Entered as testimony: the night of the Wellness Exhibition, which the Dojo has called the Great Mustard Atrocity for ten years. Mrs.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b4",
+          "kind": "caption",
+          "text": "Parry sits in the front row. Doodle Bopper draws a teaspoon.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-014-3.pre-boss": {
+      "backdrop": "belt-testing-annex-room-4",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-014",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-010",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Seven forty-nine. The judge tasted Parry's salad and said 'store-bought', loud enough for the car park. He was right, because of me.",
+          "speaker": "DDB-CHR-CORE-014"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Parry blamed the next table.",
+          "speaker": "DDB-CHR-CORE-014"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "Words became folding chairs. Lee's bell rang. A gravy boat flew, and Parry caught it. One chair went through the roof.",
+          "speaker": "DDB-CHR-CORE-014"
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "I called the falling drill across the room, and down everybody went, properly.",
+          "speaker": "DDB-CHR-CORE-014"
+        },
+        {
+          "id": "b5",
+          "kind": "caption",
+          "text": "On the evidence table: the certificate from Bob the examiner's boyhood exhibition bout, 'Awarded to Folding Chair, 7:55 p. m.' ; Mr.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b6",
+          "kind": "caption",
+          "text": "Lee's bell log; the lobby photograph, 18:41; Mr. Carl's receipt; a sealed envelope from the insurer.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-014-3.vs": {
+      "backdrop": "belt-testing-annex-room-4",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-014",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-010",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Okay! You show me the move and I'll draw the next page. Boing!",
+          "speaker": "DDB-CHR-CORE-010"
+        }
+      ]
+    },
+    "ch-014-3.won": {
+      "backdrop": "belt-testing-annex-room-4",
+      "legacyIds": [
+        "014-chapter-3:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-014",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-010",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "The insurer's original, opened before the Board: RECEIVED 18:40. Incident time: 19:52, written an hour before anything happened.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "The food table already listed as 'outside vendor goods'.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b3",
+          "kind": "caption",
+          "text": "Below it, twenty printed exclusions. Livestock. Flood. Ceremonial fire. Four ticked later, in a heavier hand. He doesn't predict.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b4",
+          "kind": "caption",
+          "text": "He prints a menu and orders afterwards.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b5",
+          "kind": "caption",
+          "text": "Mr. Carl's receipt: one guest's jar, not an outside vendor. The claim would have been denied whatever was in the salad.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b6",
+          "kind": "caption",
+          "text": "The teaspoon cost nothing. Underlined, at the acting recording secretary's request.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b7",
+          "kind": "action",
+          "text": "The Belt Collector hands Gramma her belt, its 8 p.m. tag still sewn in. Parry has heard all of it, in public."
+        },
+        {
+          "id": "b8",
+          "kind": "line",
+          "text": "It was a teaspoon. I did it so you'd win. And it turns out it never cost anyone a thing.",
+          "speaker": "DDB-CHR-CORE-014"
+        },
+        {
+          "id": "b9",
+          "kind": "line",
+          "text": "Last panel's done. It's you, teaching, in a food fight. I drew the mustard extra yellow so nobody argues.",
+          "speaker": "DDB-CHR-CORE-010"
+        }
+      ]
+    },
+    "ch-014-3.lost": {
+      "backdrop": "belt-testing-annex-room-4",
+      "legacyIds": [
+        "014-chapter-3:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-014",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-010",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "The next row is yours, Doodle. Make it something ridiculous.",
+          "speaker": "DDB-CHR-CORE-014"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "I'll draw another attempt. The ending isn't printed yet.",
+          "speaker": "DDB-CHR-CORE-010"
+        }
+      ]
+    }
+  }
+}

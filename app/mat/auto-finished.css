@@ -1,0 +1,63 @@
+/* "Your fighter finished the bout" (app/mat/auto-finished-card.tsx, docs/auto-battle-plan.md §3.7): the paper card that waits
+   on the mat, or in the live bout pop-up on any other page, after Auto finished a bout while you were away; and the
+   ember / quiet button pair that every Auto sheet shares. Paper-Fu
+   tokens only, light and dark designed together; the Auto tape is ink-blue, the action ember, never green. */
+
+/* The two kinds of sheet button: Start / See (ember) and the quiet one beside it. */
+.auto-start, .auto-cancel {
+  min-height: 50px; padding: 0 16px; border-radius: var(--pf-radius-small);
+  font: 800 15px/1.1 var(--pf-label); letter-spacing: .05em; text-transform: uppercase; cursor: pointer;
+}
+.auto-start { color: var(--pf-on-action); background: var(--pf-action); border: 2px solid var(--pf-action); box-shadow: 3px 4px 0 var(--pf-action-deep); }
+.auto-start:active { translate: 1px 2px; box-shadow: 1px 2px 0 var(--pf-action-deep); }
+.auto-cancel { color: var(--pf-ink); background: var(--pf-surface); border: 1.5px solid var(--pf-line-strong); }
+
+.auto-finished :is(button):focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+
+/* ---------- "Your fighter finished the bout." ---------- */
+.auto-finished {
+  position: relative; display: grid; gap: 10px; width: min(380px, calc(100vw - 32px)); padding: 22px 18px 16px;
+  color: var(--pf-ink); background: var(--pf-surface-raised); border: 1.5px solid var(--pf-line-strong); border-radius: var(--pf-radius-small);
+  box-shadow: var(--pf-stack-sheets), var(--pf-shadow-lifted); text-align: left;
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
+}
+.auto-finished--mat { position: absolute; z-index: 70; left: 50%; top: 50%; translate: -50% -50%; animation: auto-card-in .32s cubic-bezier(.2, .9, .3, 1.05) both; }
+/* In the live bout pop-up (app/mat/live-bout.css): the pop-up is the paper; the card is its result face. */
+.auto-finished--reel { width: auto; padding: 4px 0 0; background: none; border: 0; box-shadow: none; clip-path: none; }
+.auto-finished--reel .eyebrow { margin: 0; }
+.auto-finished--reel h2 { font-size: 21px; }
+.auto-finished--reel .auto-finished-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.auto-finished--reel .auto-finished-actions > .auto-start:first-child { grid-column: 1 / -1; }
+.auto-finished-tape {
+  position: absolute; top: -2px; left: 18px; padding: 3px 12px; color: var(--pf-auto-tape-ink); background: var(--pf-auto-tape);
+  font: 800 10px/1.2 var(--pf-mono); letter-spacing: .16em; text-transform: uppercase; transform: rotate(-3deg);
+}
+.auto-finished .eyebrow { margin: 6px 0 0; color: var(--pf-muted); }
+.auto-finished h2 { margin: 0; font: 400 24px/1.1 var(--pf-display); }
+.auto-finished-body { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 14px; }
+.auto-finished-stamp {
+  display: grid; place-items: center; width: 76px; height: 76px; border: 3px double currentColor; border-radius: 50%;
+  font: 400 20px/1 var(--pf-impact); letter-spacing: .04em; text-transform: uppercase; transform: rotate(-9deg);
+}
+.auto-finished-stamp.is-won { color: var(--pf-brass-text); }
+.auto-finished-stamp.is-lost { color: var(--pf-ink-soft); }
+.auto-finished dl { display: grid; gap: 4px; margin: 0; }
+.auto-finished dl > div { display: flex; justify-content: space-between; gap: 10px; padding-bottom: 3px; border-bottom: 1px dashed var(--pf-line); }
+.auto-finished dt { color: var(--pf-muted); font: 800 11px/1.3 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; }
+.auto-finished dd { margin: 0; font: 900 15px/1.2 var(--pf-mono); }
+.auto-finished dd small { font-size: 11px; font-weight: 700; opacity: .8; }
+.auto-finished-split, .auto-merit-split { display: flex; align-items: baseline; gap: 8px; margin: 0; color: var(--pf-ink-soft); font-size: 13px; line-height: 1.35; }
+.auto-finished-split b, .auto-merit-split b { flex: none; padding: 1px 5px; color: var(--pf-auto-tape-ink); background: var(--pf-auto-tape); border-radius: 2px; font: 800 9px/1.3 var(--pf-mono); letter-spacing: .1em; text-transform: uppercase; }
+.auto-finished-actions { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+.auto-finished-actions > :only-child { grid-column: 1 / -1; }
+.auto-finished-close {
+  position: absolute; top: 4px; right: 18px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
+  color: var(--pf-ink-soft); background: none; border: 0; font-size: 24px; line-height: 1; cursor: pointer;
+}
+
+@keyframes auto-card-in { from { transform: translateY(14px) rotate(-1.5deg); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .auto-finished { animation: none !important; }
+  .auto-start:active { translate: none; }
+}
+:is(.motion-reduced, .motion-off, .is-still) .auto-finished { animation: none !important; }

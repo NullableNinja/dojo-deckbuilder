@@ -1,0 +1,261 @@
+{
+  "scenes": {
+    "ch-007-1.open": {
+      "backdrop": "permit-office-rooftop-garden",
+      "legacyIds": [
+        "007-chapter-1:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-007",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-012",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entry. Wednesday. On Monday I declined to sign as witness to a salvage order, and my pens were taken as Foldwell property.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "Pen courtesy of Mrs. Parry. It smells faintly of gravy.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b3",
+          "kind": "caption",
+          "text": "Letter for 'Unit C-07', care of the front desk. Transcript: 'Recall notice. Unit to be returned for an experimental rig.",
+          "delivery": "narrator_caption"
+        },
+        {
+          "id": "b4",
+          "kind": "caption",
+          "text": "Your voluntary participation was not included in our definition of voluntary.'",
+          "delivery": "narrator_caption"
+        },
+        {
+          "id": "b5",
+          "kind": "line",
+          "text": "The lab wants its unit back. I want a say in what the unit is for.",
+          "speaker": "DDB-CHR-CORE-007"
+        },
+        {
+          "id": "b6",
+          "kind": "line",
+          "text": "I was built to be broken. Seven thousand impacts, two compliments, one of them about the wall.",
+          "speaker": "DDB-CHR-CORE-007"
+        },
+        {
+          "id": "b7",
+          "kind": "line",
+          "text": "Just once, I would like to design the experiment.",
+          "speaker": "DDB-CHR-CORE-007"
+        },
+        {
+          "id": "b8",
+          "kind": "line",
+          "text": "Hypothesis: a test subject can choose not to finish the test.",
+          "speaker": "DDB-CHR-CORE-007"
+        },
+        {
+          "id": "b9",
+          "kind": "line",
+          "text": "Equipment needed: one notebook, one control group, and ideally nobody setting me on fire.",
+          "speaker": "DDB-CHR-CORE-007"
+        },
+        {
+          "id": "b10",
+          "kind": "caption",
+          "text": "Eleven a.m. Mr. Broski presents a sponsor's envelope. Contents: a heat-trial schedule for the Wellness Retreat, and a salvage claim on C-07.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b11",
+          "kind": "line",
+          "text": "Bro, the sponsor wants me to set you on fire. For wellness. I said I'd ask you first. That's growth, right?",
+          "speaker": "DDB-CHR-CORE-012"
+        }
+      ]
+    },
+    "ch-007-1.mid": {
+      "backdrop": "permit-office-rooftop-garden",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-007",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-012",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "The lab wants me back, and now the sponsor's bought a piece of me too. The claim calls my dents 'parts'. Left knee: part. Chest: part.",
+          "speaker": "DDB-CHR-CORE-007"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Every dent I have was somebody else's result.",
+          "speaker": "DDB-CHR-CORE-007"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "The heat data would be spectacular. I'd get a graph. I'd have to be the graph.",
+          "speaker": "DDB-CHR-CORE-007"
+        }
+      ]
+    },
+    "ch-007-1.pre-boss": {
+      "backdrop": "permit-office-rooftop-garden",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-007",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-012",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "action",
+          "text": "C-07's pen hovers over the box on the schedule marked SUBJECT. Then it puts the pen down."
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "I've asked to hit things. I have never once asked not to be hit. I'm asking now. A normal spar. No accelerants, no surprise combustion.",
+          "speaker": "DDB-CHR-CORE-007"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "If I give the stop signal, the experiment ends.",
+          "speaker": "DDB-CHR-CORE-007"
+        },
+        {
+          "id": "b4",
+          "kind": "caption",
+          "text": "Entered: C-07's request for a normal spar with a stop signal. The first request on its file.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-007-1.vs": {
+      "backdrop": "permit-office-rooftop-garden",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-007",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-012",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Deal, dude. Two consenting fighters look better than one melted crash-test dummy. That's, like, ancient wisdom.",
+          "speaker": "DDB-CHR-CORE-012"
+        }
+      ]
+    },
+    "ch-007-1.won": {
+      "backdrop": "permit-office-rooftop-garden",
+      "legacyIds": [
+        "007-chapter-1:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-007",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-012",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "We can be friends without discovering my melting point.",
+          "speaker": "DDB-CHR-CORE-007"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Stop signal worked first time, bro. The sponsor's gonna hate our restraint.",
+          "speaker": "DDB-CHR-CORE-012"
+        },
+        {
+          "id": "b3",
+          "kind": "caption",
+          "text": "The claim's letterhead is examined. The sponsor bought it from a 'Salvage Opportunities Bureau'. No street address.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b4",
+          "kind": "caption",
+          "text": "The letterhead is pinned to the Corkboard.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b5",
+          "kind": "line",
+          "text": "Conclusion: the independent variable has learned the word no. Second conclusion: somebody sold me. I'm putting both in the abstract.",
+          "speaker": "DDB-CHR-CORE-007"
+        }
+      ]
+    },
+    "ch-007-1.lost": {
+      "backdrop": "permit-office-rooftop-garden",
+      "legacyIds": [
+        "007-chapter-1:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-007",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-012",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Trial stopped. That's a complete result, bro.",
+          "speaker": "DDB-CHR-CORE-007"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Good data, dude. Reset the trial, not your feelings.",
+          "speaker": "DDB-CHR-CORE-012"
+        }
+      ]
+    }
+  }
+}

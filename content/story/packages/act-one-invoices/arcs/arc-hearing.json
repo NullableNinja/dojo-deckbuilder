@@ -1,0 +1,47 @@
+{
+  "id": "arc-hearing",
+  "title": "The Renewal Hearing",
+  "protagonistId": "DDB-CHR-CORE-030",
+  "protagonistTags": [],
+  "act": "VI",
+  "cover": "covers/arc-hearing",
+  "tease": "The Board is sitting. The license is up for renewal.",
+  "introducedIn": null,
+  "next": [],
+  "opensAfter": {
+    "allOf": [
+      {
+        "arcComplete": "arc-020"
+      },
+      {
+        "arcComplete": "arc-017"
+      },
+      {
+        "arcComplete": "arc-014"
+      },
+      {
+        "arcComplete": "arc-030"
+      }
+    ]
+  },
+  "chapters": [
+    "ch-hearing-1",
+    "ch-hearing-2",
+    "ch-hearing-3",
+    "ch-hearing-4"
+  ],
+  "keepsake": {
+    "offer": 3
+  },
+  "rewards": {
+    "onComplete": [
+      {
+        "kind": "forgeMaterial",
+        "id": "gold-star",
+        "amount": 10,
+        "for": "protagonist"
+      }
+    ]
+  },
+  "path": "finale"
+}

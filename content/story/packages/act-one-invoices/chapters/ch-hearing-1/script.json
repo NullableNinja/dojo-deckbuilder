@@ -1,0 +1,439 @@
+{
+  "scenes": {
+    "ch-hearing-1.open": {
+      "backdrop": "municipal-budget-hearing-mat",
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-030",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-008",
+          "side": "left"
+        }
+      ],
+      "legacyIds": [
+        "finale:claim:claim-deferrals"
+      ],
+      "beats": [
+        {
+          "id": "c1",
+          "kind": "line",
+          "speaker": "STORY-CLIPWELL",
+          "text": "The Licensee authorized every deferral. It's signed."
+        },
+        {
+          "id": "present",
+          "kind": "choice",
+          "prompt": "Present an exhibit",
+          "options": [
+            {
+              "label": "The insurer's original WX-19",
+              "goto": "ch-hearing-1.open-again"
+            },
+            {
+              "label": "The maintenance slip",
+              "goto": "ch-hearing-1.open-ruled",
+              "effects": [
+                {
+                  "kind": "flag.set",
+                  "flag": "arc.hearing-claim-deferrals"
+                },
+                {
+                  "kind": "xp",
+                  "amount": 3
+                }
+              ]
+            },
+            {
+              "label": "The Rebooter's transaction log",
+              "goto": "ch-hearing-1.open-again"
+            }
+          ]
+        }
+      ]
+    },
+    "ch-hearing-1.open-again": {
+      "backdrop": "municipal-budget-hearing-mat",
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-030",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-008",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "d1",
+          "kind": "line",
+          "speaker": "STORY-CLIPWELL",
+          "text": "That is a very good exhibit. For something else."
+        },
+        {
+          "id": "present-again",
+          "kind": "choice",
+          "prompt": "Present another exhibit",
+          "options": [
+            {
+              "label": "What survives of the Roof Rider",
+              "goto": "ch-hearing-1.open-ruled"
+            },
+            {
+              "label": "The maintenance slip",
+              "goto": "ch-hearing-1.open-ruled",
+              "effects": [
+                {
+                  "kind": "flag.set",
+                  "flag": "arc.hearing-claim-deferrals"
+                },
+                {
+                  "kind": "xp",
+                  "amount": 1
+                }
+              ]
+            },
+            {
+              "label": "The private Night Book",
+              "goto": "ch-hearing-1.open-ruled"
+            }
+          ]
+        }
+      ]
+    },
+    "ch-hearing-1.open-ruled": {
+      "backdrop": "municipal-budget-hearing-mat",
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-030",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-008",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "r1",
+          "kind": "caption",
+          "delivery": "minutes",
+          "text": "A carbon proves presence, not consent."
+        }
+      ]
+    },
+    "ch-hearing-1.mid": {
+      "backdrop": "municipal-budget-hearing-mat",
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-030",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-008",
+          "side": "left"
+        }
+      ],
+      "legacyIds": [
+        "finale:claim:claim-clause-9"
+      ],
+      "beats": [
+        {
+          "id": "c1",
+          "kind": "line",
+          "speaker": "STORY-CLIPWELL",
+          "text": "Clause 9 is in a signed agreement."
+        },
+        {
+          "id": "present",
+          "kind": "choice",
+          "prompt": "Present an exhibit",
+          "options": [
+            {
+              "label": "What survives of the Roof Rider",
+              "goto": "ch-hearing-1.mid-ruled",
+              "effects": [
+                {
+                  "kind": "flag.set",
+                  "flag": "arc.hearing-claim-clause-9"
+                },
+                {
+                  "kind": "xp",
+                  "amount": 3
+                }
+              ]
+            },
+            {
+              "label": "The private Night Book",
+              "goto": "ch-hearing-1.mid-again"
+            },
+            {
+              "label": "The Rebooter's transaction log",
+              "goto": "ch-hearing-1.mid-again"
+            }
+          ]
+        }
+      ]
+    },
+    "ch-hearing-1.mid-again": {
+      "backdrop": "municipal-budget-hearing-mat",
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-030",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-008",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "d1",
+          "kind": "line",
+          "speaker": "STORY-CLIPWELL",
+          "text": "That is a very good exhibit. For something else."
+        },
+        {
+          "id": "present-again",
+          "kind": "choice",
+          "prompt": "Present another exhibit",
+          "options": [
+            {
+              "label": "The insurer's original WX-19",
+              "goto": "ch-hearing-1.mid-ruled"
+            },
+            {
+              "label": "What survives of the Roof Rider",
+              "goto": "ch-hearing-1.mid-ruled",
+              "effects": [
+                {
+                  "kind": "flag.set",
+                  "flag": "arc.hearing-claim-clause-9"
+                },
+                {
+                  "kind": "xp",
+                  "amount": 1
+                }
+              ]
+            },
+            {
+              "label": "The maintenance slip",
+              "goto": "ch-hearing-1.mid-ruled"
+            }
+          ]
+        }
+      ]
+    },
+    "ch-hearing-1.mid-ruled": {
+      "backdrop": "municipal-budget-hearing-mat",
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-030",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-008",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "r1",
+          "kind": "caption",
+          "delivery": "minutes",
+          "text": "A clause written on a bad-faith report binds nobody."
+        }
+      ]
+    },
+    "ch-hearing-1.pre-boss": {
+      "backdrop": "municipal-budget-hearing-mat",
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-030",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-008",
+          "side": "left"
+        }
+      ],
+      "legacyIds": [
+        "finale:claim:claim-valid-claims"
+      ],
+      "beats": [
+        {
+          "id": "c1",
+          "kind": "line",
+          "speaker": "STORY-CLIPWELL",
+          "text": "Every claim we sold was a valid claim."
+        },
+        {
+          "id": "present",
+          "kind": "choice",
+          "prompt": "Present an exhibit",
+          "options": [
+            {
+              "label": "What survives of the Roof Rider",
+              "goto": "ch-hearing-1.pre-boss-again"
+            },
+            {
+              "label": "The maintenance slip",
+              "goto": "ch-hearing-1.pre-boss-again"
+            },
+            {
+              "label": "The Rebooter's transaction log",
+              "goto": "ch-hearing-1.pre-boss-ruled",
+              "effects": [
+                {
+                  "kind": "flag.set",
+                  "flag": "arc.hearing-claim-valid-claims"
+                },
+                {
+                  "kind": "xp",
+                  "amount": 3
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "ch-hearing-1.pre-boss-again": {
+      "backdrop": "municipal-budget-hearing-mat",
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-030",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-008",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "d1",
+          "kind": "line",
+          "speaker": "STORY-CLIPWELL",
+          "text": "That is a very good exhibit. For something else."
+        },
+        {
+          "id": "present-again",
+          "kind": "choice",
+          "prompt": "Present another exhibit",
+          "options": [
+            {
+              "label": "The insurer's original WX-19",
+              "goto": "ch-hearing-1.pre-boss-ruled"
+            },
+            {
+              "label": "The private Night Book",
+              "goto": "ch-hearing-1.pre-boss-ruled"
+            },
+            {
+              "label": "The Rebooter's transaction log",
+              "goto": "ch-hearing-1.pre-boss-ruled",
+              "effects": [
+                {
+                  "kind": "flag.set",
+                  "flag": "arc.hearing-claim-valid-claims"
+                },
+                {
+                  "kind": "xp",
+                  "amount": 1
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "ch-hearing-1.pre-boss-ruled": {
+      "backdrop": "municipal-budget-hearing-mat",
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-030",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-008",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "r1",
+          "kind": "caption",
+          "delivery": "minutes",
+          "text": "Copies of claims are void, and so is every sale of them."
+        }
+      ]
+    },
+    "ch-hearing-1.vs": {
+      "backdrop": "municipal-budget-hearing-mat",
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-030",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-008",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "v1",
+          "kind": "caption",
+          "delivery": "minutes",
+          "text": "The Board calls a witness."
+        }
+      ]
+    },
+    "ch-hearing-1.won": {
+      "backdrop": "municipal-budget-hearing-mat",
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-030",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-008",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "w1",
+          "kind": "caption",
+          "delivery": "minutes",
+          "text": "Noted in the Minutes."
+        }
+      ]
+    },
+    "ch-hearing-1.lost": {
+      "backdrop": "municipal-budget-hearing-mat",
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-030",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-008",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "l1",
+          "kind": "caption",
+          "delivery": "minutes",
+          "text": "The Board adjourns. The hearing will sit again."
+        }
+      ]
+    }
+  }
+}

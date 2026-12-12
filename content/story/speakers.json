@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "notes": "Speakers in campaign scripts who are not playable fighters and not in the roster's supporting cast. The narrator (the Night Receptionist) speaks through narration beats with no speakerId; give her an id only when another character addresses her in dialogue and she answers aloud. Add a speaker here before using it in content/story/campaigns.",
+  "speakers": [
+    { "id": "STORY-CLIPWELL", "name": "Director Clipwell", "note": "Foldwell's Administrator. Heard only as memo and cassette transcripts before the finale; in person only at the Renewal Hearing." },
+    { "id": "STORY-LEASEHOLD", "name": "Lord Leasehold", "note": "The landlord." },
+    { "id": "STORY-MISDEMEANOR", "name": "Madam Misdemeanor", "note": "Act IV elite." },
+    { "id": "STORY-RECORDING-SECRETARY", "name": "The Recording Secretary", "note": "The Department's recording secretary, stuck in the Tuesday with no date until Val ch1." },
+    { "id": "STORY-BOARD", "name": "The Licensing Board", "note": "The Board speaking as one, at the Open Hearing." },
+    { "id": "training-bob", "name": "Bob", "note": "The Fundamentals examiner." },
+    { "id": "training-alice", "name": "Alice", "note": "The Fundamentals instructor." }
+  ]
+}

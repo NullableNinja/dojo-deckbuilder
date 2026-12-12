@@ -1,0 +1,845 @@
+[
+  {
+    "id": "bento-4-e01-hiring-sign",
+    "title": "The Hiring Sign",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "bento-4"
+    ],
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "Draft: STAFF WANTED. MUST LIKE RICE. MUST LIKE PEOPLE."
+      }
+    ],
+    "options": [
+      {
+        "label": "Put it in the window",
+        "effects": [
+          {
+            "kind": "objective.progress",
+            "amount": 1
+          },
+          {
+            "kind": "xp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Put it on the till",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "bento-4-e02-fine-print",
+    "title": "The Fine Print",
+    "rarity": "uncommon",
+    "kind": "curse",
+    "tags": [
+      "bento-4"
+    ],
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "Draft: TERMS: FREE MEALS ARE FREE (SEE CLAUSE 41 (SEE CLAUSE 1))."
+      }
+    ],
+    "options": [
+      {
+        "label": "Read every clause",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 5
+          },
+          {
+            "kind": "focus",
+            "amount": -1
+          }
+        ]
+      },
+      {
+        "label": "Sign without reading",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 4
+          },
+          {
+            "kind": "curse.add",
+            "curse": "caught"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "bento-4-e03-interview",
+    "title": "An Interview",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "bento-4"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "Draft: A dishwasher at the door: 'I can wash, and I can block.'"
+      }
+    ],
+    "options": [
+      {
+        "label": "Hire them",
+        "effects": [
+          {
+            "kind": "objective.progress",
+            "amount": 1
+          },
+          {
+            "kind": "xp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Ask them to spar first",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "fight"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "bento-4-e04-staff-room",
+    "title": "The Staff Room",
+    "rarity": "common",
+    "kind": "board",
+    "tags": [
+      "bento-4"
+    ],
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "Draft: Memo: the staff room is now a staff room again. Please stop storing auditors in it."
+      }
+    ],
+    "options": [
+      {
+        "label": "Clear it out",
+        "effects": [
+          {
+            "kind": "board.plant",
+            "tileKind": "rest",
+            "ahead": [
+              2,
+              6
+            ]
+          },
+          {
+            "kind": "xp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Use it for practice",
+        "effects": [
+          {
+            "kind": "board.plant",
+            "tileKind": "training",
+            "ahead": [
+              2,
+              6
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "bento-4-e05-coupon-book",
+    "title": "Carl's Coupon Book",
+    "rarity": "uncommon",
+    "kind": "bout",
+    "tags": [
+      "bento-4"
+    ],
+    "delivery": "overheard",
+    "text": [
+      {
+        "delivery": "overheard",
+        "text": "Draft: Overheard: 'This coupon covers one free meal, minus the free.'"
+      }
+    ],
+    "options": [
+      {
+        "label": "Tear it up",
+        "effects": [
+          {
+            "kind": "bout.next",
+            "seat": "opponent",
+            "hp": -2
+          },
+          {
+            "kind": "xp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Read the coupons",
+        "effects": [
+          {
+            "kind": "card.add",
+            "pool": "market",
+            "offer": 3
+          },
+          {
+            "kind": "focus",
+            "amount": -1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "bento-4-e06-three-aprons",
+    "title": "Three Aprons",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "bento-4"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "Draft: Entry. Three aprons on three hooks. Mr. Bento keeps counting them."
+      }
+    ],
+    "options": [
+      {
+        "label": "Wear one",
+        "effects": [
+          {
+            "kind": "focus",
+            "amount": 1
+          },
+          {
+            "kind": "xp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Wash all three",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "bento-4-e07-payroll",
+    "title": "Payroll Day",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "bento-4"
+    ],
+    "delivery": "minutes",
+    "text": [
+      {
+        "delivery": "minutes",
+        "text": "Draft: Minutes: staff are to be paid. In money. Not in dumplings."
+      }
+    ],
+    "options": [
+      {
+        "label": "Pay in money",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": -3
+          },
+          {
+            "kind": "xp",
+            "amount": 5
+          }
+        ]
+      },
+      {
+        "label": "Offer dumplings as well",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 2
+          },
+          {
+            "kind": "xp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "bento-4-e08-night-close",
+    "title": "Closing Time",
+    "rarity": "common",
+    "kind": "board",
+    "tags": [
+      "bento-4"
+    ],
+    "delivery": "narrator_caption",
+    "text": [
+      {
+        "delivery": "narrator_caption",
+        "text": "Draft: The lights dim over the hatch. One more service to go."
+      }
+    ],
+    "options": [
+      {
+        "label": "Close the hatch",
+        "effects": [
+          {
+            "kind": "move",
+            "steps": 2
+          }
+        ]
+      },
+      {
+        "label": "Keep it open",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          },
+          {
+            "kind": "hp",
+            "amount": -1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "bento-4-e09-framed-receipt",
+    "title": "The Framed Receipt",
+    "rarity": "rare",
+    "kind": "choice",
+    "tags": [
+      "bento-4"
+    ],
+    "delivery": "bulletin",
+    "text": [
+      {
+        "delivery": "bulletin",
+        "text": "Draft: Bulletin: a receipt marked FREE now hangs over the till. Please do not tip it."
+      }
+    ],
+    "options": [
+      {
+        "label": "Straighten the frame",
+        "effects": [
+          {
+            "kind": "card.add",
+            "pool": "market",
+            "offer": 3
+          },
+          {
+            "kind": "xp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Make a copy",
+        "effects": [
+          {
+            "kind": "card.copy"
+          },
+          {
+            "kind": "deskItem.add"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "bento-4-e10-auditor-soup",
+    "title": "An Auditor in the Soup",
+    "rarity": "uncommon",
+    "kind": "bout",
+    "tags": [
+      "bento-4"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "Draft: Coupon Carl leans over the pot. 'Is this soup... compliant?'"
+      }
+    ],
+    "options": [
+      {
+        "label": "Show him the door",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "fight"
+          },
+          {
+            "kind": "xp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Show him the recipe",
+        "effects": [
+          {
+            "kind": "bout.next",
+            "seat": "you",
+            "focus": 1
+          },
+          {
+            "kind": "objective.progress",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "bento-4-e11-rota",
+    "title": "The Rota",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "bento-4"
+    ],
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "Draft: ROTA: MON BENTO. TUE BENTO. WED BENTO. (FIX THIS.)"
+      }
+    ],
+    "options": [
+      {
+        "label": "Fix the rota",
+        "effects": [
+          {
+            "kind": "objective.progress",
+            "amount": 1
+          },
+          {
+            "kind": "focus",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Work Wednesday too",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          },
+          {
+            "kind": "hp",
+            "amount": -2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "bento-4-e12-pot-wash",
+    "title": "The Big Pot Wash",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "bento-4"
+    ],
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "Draft: PAID: 1 hour, pots. TIP: 1 dumpling."
+      }
+    ],
+    "options": [
+      {
+        "label": "Wash them yourself",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": -1
+          },
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Teach the new hire",
+        "effects": [
+          {
+            "kind": "focus",
+            "amount": 1
+          },
+          {
+            "kind": "xp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "bento-4-e13-clause-41",
+    "title": "Clause 41",
+    "rarity": "uncommon",
+    "kind": "board",
+    "tags": [
+      "bento-4"
+    ],
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "Draft: Memo: Clause 41 has been found. It is about napkins."
+      }
+    ],
+    "replayOnly": true,
+    "options": [
+      {
+        "label": "File it",
+        "effects": [
+          {
+            "kind": "board.reveal",
+            "ahead": 6
+          },
+          {
+            "kind": "xp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Fold it into a napkin",
+        "effects": [
+          {
+            "kind": "token.add",
+            "token": "nudge"
+          },
+          {
+            "kind": "xp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "bento-4-e14-broski-visit",
+    "title": "Broski Drops By",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "bento-4"
+    ],
+    "delivery": "overheard",
+    "text": [
+      {
+        "delivery": "overheard",
+        "text": "Draft: Overheard at the hatch: 'I'm just here to keep things warm. Legally.'"
+      }
+    ],
+    "replayOnly": true,
+    "options": [
+      {
+        "label": "Let him keep it warm",
+        "effects": [
+          {
+            "kind": "bout.next",
+            "seat": "you",
+            "focus": 1
+          }
+        ]
+      },
+      {
+        "label": "Give him a bowl",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "bento-4-e15-parry-chair",
+    "title": "An Extra Chair",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "bento-4"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "Draft: Entry. Mrs. Parry has brought a chair. There is now room for one more staff member."
+      }
+    ],
+    "replayOnly": true,
+    "options": [
+      {
+        "label": "Set a place",
+        "effects": [
+          {
+            "kind": "objective.progress",
+            "amount": 1
+          },
+          {
+            "kind": "hp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Offer her the till",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "bento-4-e16-last-coupon",
+    "title": "The Last Coupon",
+    "rarity": "rare",
+    "kind": "curse",
+    "tags": [
+      "bento-4"
+    ],
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "Draft: COUPON: VOID WHERE KIND. EXPIRES: NOW."
+      }
+    ],
+    "replayOnly": true,
+    "options": [
+      {
+        "label": "Void it",
+        "effects": [
+          {
+            "kind": "curse.clear"
+          },
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Keep it as a souvenir",
+        "effects": [
+          {
+            "kind": "deskItem.add"
+          },
+          {
+            "kind": "curse.add",
+            "curse": "rude"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "bento-4-e17-staff-meal",
+    "title": "The Staff Meal",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "bento-4"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "Draft: Bento sets four bowls. 'Staff eat first. That is the rule now.'"
+      }
+    ],
+    "replayOnly": true,
+    "options": [
+      {
+        "label": "Eat with them",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Serve them",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          },
+          {
+            "kind": "focus",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "bento-4-e18-lights-up",
+    "title": "Lights Up",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "bento-4"
+    ],
+    "delivery": "narrator_caption",
+    "text": [
+      {
+        "delivery": "narrator_caption",
+        "text": "Draft: The kitchen lights come on, all of them, for the first time this week."
+      }
+    ],
+    "replayOnly": true,
+    "options": [
+      {
+        "label": "Open early",
+        "effects": [
+          {
+            "kind": "move",
+            "steps": 2
+          },
+          {
+            "kind": "xp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Take a breath",
+        "effects": [
+          {
+            "kind": "focus",
+            "amount": 1
+          },
+          {
+            "kind": "hp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  }
+]

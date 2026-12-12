@@ -1,0 +1,123 @@
+{
+  "id": "ch-024-1",
+  "title": "Silence Versus Comedy",
+  "source": "classic",
+  "livingDojoNode": "024-chapter-1",
+  "canonId": "ch-024-1",
+  "location": "projection-training-suite",
+  "titleCard": "campaigns/024/024-chapter-1",
+  "board": {
+    "topology": "ring-wings",
+    "file": "board.json"
+  },
+  "objective": {
+    "kind": "collect",
+    "count": 3,
+    "label": "Draft: take three witness statements",
+    "reward": [
+      {
+        "kind": "maxHp",
+        "amount": 3
+      },
+      {
+        "kind": "token.add",
+        "token": "reroll"
+      }
+    ]
+  },
+  "laps": {
+    "max": 3,
+    "gateOpens": {
+      "allOf": [
+        {
+          "storyStopsSeen": "all"
+        },
+        {
+          "lapsDone": 2
+        }
+      ]
+    },
+    "mutations": [
+      {
+        "onLap": 2,
+        "label": "Draft: the office fills up",
+        "effects": [
+          {
+            "kind": "board.plant",
+            "tileKind": "hazard",
+            "ahead": [
+              2,
+              7
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "storyStops": [
+    {
+      "scene": "ch-024-1.open",
+      "opensOnLap": 1
+    },
+    {
+      "scene": "ch-024-1.mid",
+      "opensOnLap": 1
+    },
+    {
+      "scene": "ch-024-1.pre-boss",
+      "opensOnLap": 2
+    }
+  ],
+  "bouts": {
+    "fights": {
+      "count": 2,
+      "opponents": [
+        "DDB-CHR-CORE-009",
+        "DDB-CHR-CORE-002"
+      ],
+      "difficulty": "certified"
+    },
+    "elite": {
+      "opponentId": "DDB-CHR-CORE-041",
+      "difficultySteps": 1
+    },
+    "boss": {
+      "opponentId": "DDB-CHR-CORE-028",
+      "difficulty": "student",
+      "scene": "ch-024-1.vs",
+      "onWin": "ch-024-1.won",
+      "onLoss": "ch-024-1.lost"
+    },
+    "carbons": [
+      "DDB-CHR-CORE-009",
+      "DDB-CHR-CORE-002"
+    ]
+  },
+  "events": {
+    "act": "III",
+    "mix": {
+      "chapter": 0,
+      "act": 0.5,
+      "global": 0.5
+    }
+  },
+  "rewards": {
+    "firstClear": [
+      {
+        "kind": "forgeMaterial",
+        "id": "gold-star",
+        "amount": 2,
+        "for": "protagonist"
+      }
+    ]
+  },
+  "consolation": {
+    "tornPage": {
+      "id": "torn-ch-024-1",
+      "title": "Draft: The Quietest Riot in History, page 1",
+      "text": "Draft: a page torn from The Quietest Riot in History. The rest of it is still on file."
+    }
+  },
+  "worldChanges": [],
+  "retells": []
+}

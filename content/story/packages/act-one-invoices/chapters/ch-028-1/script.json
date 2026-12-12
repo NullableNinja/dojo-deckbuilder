@@ -1,0 +1,254 @@
+{
+  "scenes": {
+    "ch-028-1.open": {
+      "backdrop": "server-room",
+      "legacyIds": [
+        "028-chapter-1:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-028",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-024",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entry. A contract came for Mr. Pete: exclusive host of the Open Hearing's compulsory interviews.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "He read it at my desk and laughed in all the right places. There were a lot of places.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b3",
+          "kind": "caption",
+          "text": "It offers a cape allowance, a theme tune, and his face on every poster for the hearing. Guest one: Master Mimen. Format: spoken interview.",
+          "delivery": "narrator_caption"
+        },
+        {
+          "id": "b4",
+          "kind": "caption",
+          "text": "Attendance: compulsory.",
+          "delivery": "narrator_caption"
+        },
+        {
+          "id": "b5",
+          "kind": "line",
+          "text": "Exclusive host! My face on a poster! Somebody finally wants the hero, and not the guy who does balloon animals at the hero's party.",
+          "speaker": "DDB-CHR-CORE-028"
+        },
+        {
+          "id": "b6",
+          "kind": "line",
+          "text": "I've been a sponsored joke in a cape my whole career. Just once I'd like to be an actual hero. This could be how. Probably. Possibly.",
+          "speaker": "DDB-CHR-CORE-028"
+        },
+        {
+          "id": "b7",
+          "kind": "line",
+          "text": "Don't quote me, I'm contractually exclusive.",
+          "speaker": "DDB-CHR-CORE-028"
+        },
+        {
+          "id": "b8",
+          "kind": "caption",
+          "text": "He signed nothing yet. He did take the theme tune home to practise. I heard it twice through the wall. Noted.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b9",
+          "kind": "caption",
+          "text": "Two p.m. The interview stage. Master Mimen stands beside the guest stool and does not sit on it. The refusal is very clear.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-028-1.mid": {
+      "backdrop": "server-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-028",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-024",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "(sets the microphone back on its stand, holds up a card: I WILL ANSWER FOR MYSELF, then offers a practice bow)",
+          "speaker": "DDB-CHR-CORE-024"
+        }
+      ]
+    },
+    "ch-028-1.pre-boss": {
+      "backdrop": "server-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-028",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-024",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "He won't sit, he won't talk, and I'm contracted to fill an hour. Folks, this is either a disaster or performance art. Possibly both.",
+          "speaker": "DDB-CHR-CORE-028"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "That's my whole career.",
+          "speaker": "DDB-CHR-CORE-028"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "Okay, partner. We spar first, and afterward you get the stage. I won't translate your gestures into a joke.",
+          "speaker": "DDB-CHR-CORE-028"
+        },
+        {
+          "id": "b4",
+          "kind": "action",
+          "text": "(Mimen holds up a card: GOOD. Then he locks an imaginary microphone in an imaginary box and pockets the key.)"
+        }
+      ]
+    },
+    "ch-028-1.vs": {
+      "backdrop": "server-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-028",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-024",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "The bout is entered as a demonstration: whether the show can run without its host speaking for his guest.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-028-1.won": {
+      "backdrop": "server-room",
+      "legacyIds": [
+        "028-chapter-1:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-028",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-024",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "You had the whole room without saying a word. I needed that.",
+          "speaker": "DDB-CHR-CORE-028"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Lovely show! Just reconciling the schedule. The front office commissioned the whole series.",
+          "speaker": "NPC-TEMP-AUDITOR"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "A little publicity before the renewal, so everyone feels the right way about the hearing. Nothing personal!",
+          "speaker": "NPC-TEMP-AUDITOR"
+        },
+        {
+          "id": "b4",
+          "kind": "action",
+          "text": "Pete reads the guest list. Master Mimen. Three squirrels (one interview, three fees). Last line: 'The Board's field clerk (the Recruit).'"
+        },
+        {
+          "id": "b5",
+          "kind": "caption",
+          "text": "Entered as the third line on the Recruit's record, in the ledger's type: 'Compulsory interview: one hour, billable.'",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b6",
+          "kind": "caption",
+          "text": "Held for the Board's ruling.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b7",
+          "kind": "line",
+          "text": "They booked the Board's own clerk? Before the renewal? That's not a talk show. That's an advert with a cape in it. And I'm the cape.",
+          "speaker": "DDB-CHR-CORE-028"
+        },
+        {
+          "id": "b8",
+          "kind": "line",
+          "text": "(applauds a short silence, then offers Pete the stool)",
+          "speaker": "DDB-CHR-CORE-024"
+        }
+      ]
+    },
+    "ch-028-1.lost": {
+      "backdrop": "server-room",
+      "legacyIds": [
+        "028-chapter-1:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-028",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-024",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "You won the fight without a word. I think the microphone can survive a few minutes of unemployment.",
+          "speaker": "DDB-CHR-CORE-028"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "(rewinds an imaginary film reel and points at the microphone on its stand)",
+          "speaker": "DDB-CHR-CORE-024"
+        }
+      ]
+    }
+  }
+}

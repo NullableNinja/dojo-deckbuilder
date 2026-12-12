@@ -1,0 +1,84 @@
+[
+  {
+    "id": "ns-memo",
+    "title": "A Late Memo",
+    "rarity": "common",
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "Please lock up. Signed, whoever locks up."
+      }
+    ],
+    "options": [
+      {
+        "label": "Lock up",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ns-mop",
+    "title": "The Mop",
+    "rarity": "common",
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "The mop has moved. Again."
+      }
+    ],
+    "options": [
+      {
+        "label": "Follow the drips",
+        "effects": [
+          {
+            "kind": "move",
+            "to": {
+              "nearest": "event"
+            }
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "ns-tape",
+    "title": "Loose Tape",
+    "rarity": "common",
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "A roll of tape, half used."
+      }
+    ],
+    "options": [
+      {
+        "label": "Tape a card",
+        "effects": [
+          {
+            "kind": "card.copy"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  }
+]

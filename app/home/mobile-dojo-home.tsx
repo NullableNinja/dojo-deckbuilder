@@ -1,0 +1,156 @@
+import { useEffect, useState } from "react";
+import type { Docket } from "../story/story-docket";
+import { facingProps, fighterIllustrationUrl } from "../mat/fighter-art";
+import { fighterById, fighterName, todaysBout } from "../today/daily-launch";
+import { useDailyRecord } from "../today/daily-store";
+import { fieldTestStatus } from "../ladder/ladder-status";
+import type { HomeHero } from "./home-hero";
+import { boardFor, completedOn } from "../today/job-board";
+import { attemptsLeft, readReview, REVIEW, reviewFor } from "../today/quarterly-review";
+import { serializeRoute, type SiteRoute } from "../shell/routing";
+import { sagaRunLine, sagaStatus } from "../story/story-status";
+import { useModeAccess } from "../play/mode-gate";
+import mailroomArt from "../assets/locations/backdrops/pneumatic-records-transfer-room.webp";
+import officeArt from "../assets/locations/backdrops/office-cubicle-maze.webp";
+import storyArt from "../assets/locations/backdrops/corporate-conference-room.webp";
+import "./mobile-dojo-home.css";
+import { currentWorldFlags } from "../story/world-state.ts";
+import { softFailure } from "../platform/soft-failure.ts";
+
+type HomeLead = {
+  route: SiteRoute;
+  title: string;
+  detail: string;
+  action: string;
+  artwork: string;
+  fighterId: string;
+  /** The stamp on the art while something is in progress ("Run in progress", "Match on hold"). */
+  stamp?: string;
+};
+
+
+function homeLead(hero: HomeHero): HomeLead {
+  // A match left on the mat and kept leads: it is what the player walked away from last.
+  if (hero.kind === "match") {
+    const { match } = hero;
+    return {
+      route: { page: "playtest" }, title: "Your match is waiting", detail: `${match.label} · ${fighterName(match.fighterId)}${match.opponentId ? ` vs ${fighterName(match.opponentId)}` : ""}`,
+      action: "Resume the match", artwork: officeArt, fighterId: hero.faceOff.fighterId, stamp: "Match on hold",
+    };
+  }
+  const ladder = fieldTestStatus();
+  if (ladder.active) {
+    const { fighterId, floor, floorName } = ladder.active;
+    return {
+      route: { page: "fieldtest" }, title: floorName, detail: `Corporate Ladder · Floor ${floor} of ${ladder.floors}`,
+      action: "Continue run", artwork: floor === 1 ? mailroomArt : officeArt, fighterId, stamp: "Run in progress",
+    };
+  }
+  const { fighterId } = hero.faceOff;
+  if (hero.kind === "story") return {
+    route: { page: "campaigns", story: { view: "board" } }, title: "Story Mode", detail: sagaRunLine(hero.run),
+    action: "Continue Story Mode", artwork: storyArt, fighterId, stamp: "Run in progress",
+  };
+  return {
+    route: { page: "fieldtest" }, title: "The Corporate Ladder", detail: `${ladder.floors} floors · One stop at a time`,
+    action: "Start a run", artwork: mailroomArt, fighterId,
+  };
+}
+
+function FighterArt({ fighterId, eager = false }: { fighterId: string; eager?: boolean }) {
+  const fighter = fighterById.get(fighterId);
+  const image = fighter && fighterIllustrationUrl(fighter);
+  return image ? <img src={image} alt="" {...facingProps(image)} loading={eager ? "eager" : "lazy"} decoding="async" /> : null;
+}
+
+/**
+ * The Saga's "Next on the docket" (app/story/story-docket.ts), loaded after Home has painted so Home's own bundle carries none
+ * of the story files; until then the card shows the line below.
+ */
+function useSagaDocket(): Docket | null {
+  const [docket, setDocket] = useState<Docket | null>(null);
+  useEffect(() => {
+    let live = true;
+    import("../story/story-docket").then((module) => { if (live) setDocket(module.sagaDocket()); }).catch((error) => softFailure("saga-docket-load", error));
+    return () => { live = false; };
+  }, []);
+  return docket;
+}
+
+/** Story Mode's card in Today until the docket has loaded: the run in progress, else the way in. */
+function storyCaption(): string {
+  const { active } = sagaStatus();
+  return active ? sagaRunLine(active) : "Pick a chapter";
+}
+
+/** Today: four even cards (owner's mockup; outside UX review, points 6 and 13), so Story Mode and the Job Board are
+ * one tap from Home without a fifth tab in the bottom bar. */
+function Today({ storyUrl, storyFighterId }: { storyUrl: string; storyFighterId: string }) {
+  const docket = useSagaDocket();
+  const bout = todaysBout();
+  const daily = useDailyRecord();
+  const review = readReview();
+  const left = attemptsLeft(review);
+  const { bossId } = reviewFor(review.week);
+  const board = boardFor(undefined, currentWorldFlags());
+  const done = completedOn();
+  const open = board.filter((contract) => !done.has(contract.id));
+  // A closed mode has no card here at all: it arrives with the unlock reveal (app/mode-reveal.tsx), not as a teaser.
+  const access = useModeAccess();
+  const shown = (page: string) => access.forPage(page)?.open !== false;
+
+  return <section className="mobile-dojo-today" aria-labelledby="mobile-dojo-today-title">
+    <h2 id="mobile-dojo-today-title">Today</h2>
+    <div className="mobile-dojo-today-grid">
+      {shown("daily") && <a className="mobile-dojo-today-card" href={serializeRoute({ page: "daily" })}>
+        <div className="mobile-dojo-today-art mobile-dojo-today-art--duel" aria-hidden="true">
+          <FighterArt fighterId={bout.fighterId} /><b>VS</b><FighterArt fighterId={bout.opponentId} />
+        </div>
+        <span className="mobile-dojo-today-caption"><strong>Daily Bout</strong><small>{daily.results[bout.day] ? "Filed today" : `Bout #${bout.number}`}</small></span>
+      </a>}
+      {shown("review") && <a className="mobile-dojo-today-card" href={serializeRoute({ page: "review" })}>
+        <div className="mobile-dojo-today-art mobile-dojo-today-art--review" aria-hidden="true"><FighterArt fighterId={bossId} /></div>
+        <span className="mobile-dojo-today-caption"><strong>{REVIEW.title}</strong><small>{left ? `${left} ${left === 1 ? "attempt" : "attempts"} left` : "Back tomorrow"}</small></span>
+      </a>}
+      <a className="mobile-dojo-today-card" href={docket ? serializeRoute(docket.route) : storyUrl}>
+        <div className="mobile-dojo-today-art mobile-dojo-today-art--story" aria-hidden="true"><img className="mobile-dojo-today-venue" src={storyArt} alt="" loading="lazy" decoding="async" /><FighterArt fighterId={docket?.fighterId ?? storyFighterId} /></div>
+        <span className="mobile-dojo-today-caption"><strong>Story Mode</strong><small>{docket ? docket.line : storyCaption()}</small></span>
+      </a>
+      {shown("jobs") && <a className="mobile-dojo-today-card" href={serializeRoute({ page: "jobs" })}>
+        <div className="mobile-dojo-today-art mobile-dojo-today-art--jobs" aria-hidden="true"><FighterArt fighterId={(open[0] ?? board[0])?.client ?? bout.opponentId} /></div>
+        <span className="mobile-dojo-today-caption"><strong>Job Board</strong><small>{open.length ? `${open.length} of ${board.length} open` : "All done today"}</small></span>
+      </a>}
+    </div>
+  </section>;
+}
+
+export function MobileDojoHome({ hero }: { hero: HomeHero }) {
+  const lead = homeLead(hero);
+  const access = useModeAccess();
+  const shown = (page: string) => access.forPage(page)?.open !== false;
+  const storyUrl = serializeRoute({ page: "campaigns", story: hero.kind === "story" ? { view: "board" } : {} });
+  return <section className="mobile-dojo-home shell" aria-label="Dojo home">
+    <section className="mobile-dojo-feature" aria-labelledby="mobile-dojo-title">
+      <div className="mobile-dojo-feature-art" aria-hidden="true">
+        <img className="mobile-dojo-venue" src={lead.artwork} alt="" fetchPriority="high" decoding="async" />
+        <div className="mobile-dojo-feature-fighter"><FighterArt fighterId={lead.fighterId} eager /></div>
+        {lead.stamp && <span className="mobile-dojo-feature-stamp">{lead.stamp}</span>}
+      </div>
+      <div className="mobile-dojo-feature-copy">
+        <h1 id="mobile-dojo-title">{lead.title}</h1>
+        <p>{lead.detail}{lead.stamp && <span className="sr-only">. {lead.stamp}.</span>}</p>
+        <a className="mobile-dojo-feature-action button primary" href={serializeRoute(lead.route)}>{lead.action}<span aria-hidden="true">→</span></a>
+      </div>
+    </section>
+
+    <Today storyUrl={storyUrl} storyFighterId={hero.faceOff.fighterId} />
+
+    {/* Story Mode and the Job Board live in Today now; a lone last link spans the row (no orphan). */}
+    <nav className="mobile-dojo-files" aria-label="More ways to play">
+      {shown("cases") && <a href={serializeRoute({ page: "cases" })}>Case Files <span aria-hidden="true">→</span></a>}
+      {lead.route.page !== "playtest" && <a href={serializeRoute({ page: "playtest" })}>Quick Duel <span aria-hidden="true">→</span></a>}
+      {lead.route.page !== "fieldtest" && <a href={serializeRoute({ page: "fieldtest" })}>Corporate Ladder <span aria-hidden="true">→</span></a>}
+      {shown("duel") && <a href={serializeRoute({ page: "duel" })}>Fight a Friend <span aria-hidden="true">→</span></a>}
+    </nav>
+  </section>;
+}

@@ -1,0 +1,148 @@
+{
+  "scenes": {
+    "ch-040-4.open": {
+      "backdrop": "rain-slick-service-corridor",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-040",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-007",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entry. Friday. The spring lock was to be fitted today. It was not. At nine a. m. Davey thumped twice, which I now know means start.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "At five he thumped once. He kept his own hours.",
+          "delivery": "night_book"
+        }
+      ]
+    },
+    "ch-040-4.mid": {
+      "backdrop": "rain-slick-service-corridor",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-040",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-007",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "[thump] [thump] [thump] Please stop being a jerk.",
+          "speaker": "DDB-CHR-CORE-040"
+        }
+      ]
+    },
+    "ch-040-4.pre-boss": {
+      "backdrop": "rain-slick-service-corridor",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-040",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-007",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "His first officially approved message. The office prints it on a motivational poster and charges twelve dollars. Davey gets half.",
+          "delivery": "narrator_caption"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "[boing] Freedom of recoil. About time.",
+          "speaker": "DDB-CHR-CORE-040"
+        }
+      ]
+    },
+    "ch-040-4.vs": {
+      "backdrop": "rain-slick-service-corridor",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-040",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-007",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "I asked Mr. Dan whether the caption was the full translation. He said the caption is the radio edit. Quiet night.",
+          "delivery": "night_book"
+        }
+      ]
+    },
+    "ch-040-4.won": {
+      "backdrop": "rain-slick-service-corridor",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-040",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-007",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "[boing] The room is quiet. [tiny squeak] That's my favorite number.",
+          "speaker": "DDB-CHR-CORE-040"
+        }
+      ]
+    },
+    "ch-040-4.lost": {
+      "backdrop": "rain-slick-service-corridor",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-040",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-007",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Draft: Entry. Not tonight. The file stays open on the desk.",
+          "delivery": "night_book"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,208 @@
+{
+  "scenes": {
+    "ch-040-2.open": {
+      "backdrop": "rain-slick-service-corridor",
+      "legacyIds": [
+        "040-chapter-2:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-040",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-031",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Two p.m. The spring lock order is entered with a date: Friday. Item: one flexible stem, to be fixed upright. Reason given: 'hazard review'.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-040-2.mid": {
+      "backdrop": "rain-slick-service-corridor",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-040",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-031",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "[creak] Here's what nobody read. The caption runs on my thumps. Lock the spring: no thumps. No thumps: no words.",
+          "speaker": "DDB-CHR-CORE-040"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "I'd be a post with a blank screen.",
+          "speaker": "DDB-CHR-CORE-040"
+        }
+      ]
+    },
+    "ch-040-2.pre-boss": {
+      "backdrop": "rain-slick-service-corridor",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-040",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-031",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "I've been a post with opinions for twelve years. Nobody noticed the opinions. Don't let them make you the quiet kind.",
+          "speaker": "DDB-CHR-CORE-031"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "Sentry Bobby asks to testify beside Davey: that equipment may decline a strike.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b3",
+          "kind": "caption",
+          "text": "Neither witness can leave the mat, so either may stop the bout by signal.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "[thump] One voluntary bout. Either of us can stop it. Nobody owns the spring or the weighted base.",
+          "speaker": "DDB-CHR-CORE-040"
+        }
+      ]
+    },
+    "ch-040-2.vs": {
+      "backdrop": "rain-slick-service-corridor",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-040",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-031",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Agreed. I'd shake on it, but let's not reopen that particular anatomical discussion.",
+          "speaker": "DDB-CHR-CORE-031"
+        }
+      ]
+    },
+    "ch-040-2.won": {
+      "backdrop": "rain-slick-service-corridor",
+      "legacyIds": [
+        "040-chapter-2:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-040",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-031",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "[boing] We stopped when asked. The score doesn't own the stop signal. Put that in the minutes.",
+          "speaker": "DDB-CHR-CORE-040"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "For the record: he talks with that spring. Lock it and you haven't made him safe. You've made him quiet. I know the difference.",
+          "speaker": "DDB-CHR-CORE-031"
+        },
+        {
+          "id": "b3",
+          "kind": "caption",
+          "text": "Sentry Bobby's statement is entered. The lock order is turned over. It is not the front office's.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b4",
+          "kind": "caption",
+          "text": "It is a hazard rider from Fairly Reasonable Mutual, event insurers. Their file reference: WX-19.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b5",
+          "kind": "caption",
+          "text": "WX-19 is the report from the night of the 19th Family Wellness Exhibition, the one every invoice cites.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b6",
+          "kind": "caption",
+          "text": "The firm whose adjuster wrote it now rates Davey a hazard. The letterhead goes on the Corkboard.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b7",
+          "kind": "line",
+          "text": "[thump] Charging me for a dent before I made one.",
+          "speaker": "DDB-CHR-CORE-040"
+        }
+      ]
+    },
+    "ch-040-2.lost": {
+      "backdrop": "rain-slick-service-corridor",
+      "legacyIds": [
+        "040-chapter-2:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-040",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-031",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "[creak] We're still colleagues. Somebody check the spring before I try another round.",
+          "speaker": "DDB-CHR-CORE-040"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Take your time. Neither of us is going anywhere. That's rather the point.",
+          "speaker": "DDB-CHR-CORE-031"
+        }
+      ]
+    }
+  }
+}

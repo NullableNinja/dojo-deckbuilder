@@ -1,0 +1,195 @@
+{
+  "scenes": {
+    "ch-012-3.open": {
+      "backdrop": "bamboo-partition-design-studio",
+      "legacyIds": [
+        "012-chapter-3:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-012",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-007",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Six p.m. The Open Hearing. The sponsor's new contract arrives with a bigger bonus and a smaller safety section.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-012-3.mid": {
+      "backdrop": "bamboo-partition-design-studio",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-012",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-007",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Safety section, in full: 'Participants are disposable. Heat is unlimited. No refunds.'",
+          "delivery": "narrator_caption"
+        }
+      ]
+    },
+    "ch-012-3.pre-boss": {
+      "backdrop": "bamboo-partition-design-studio",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-012",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-007",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "The new offer still calls me a consumable. I'd prefer one more test of the safe setting. In public, this time.",
+          "speaker": "DDB-CHR-CORE-007"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "One final bout, dude. Your stop signal outranks the sponsor, the score and any absolutely sick bonus.",
+          "speaker": "DDB-CHR-CORE-012"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "Confirmed. Mutual stop signal. Either of us ends it, and the result stands as it is.",
+          "speaker": "DDB-CHR-CORE-007"
+        }
+      ]
+    },
+    "ch-012-3.vs": {
+      "backdrop": "bamboo-partition-design-studio",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-012",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-007",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "The Board's stop-signal standard applies. The Retreat is to be inspected against it tonight.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-012-3.won": {
+      "backdrop": "bamboo-partition-design-studio",
+      "legacyIds": [
+        "012-chapter-3:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-012",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-007",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "action",
+          "text": "Broski opens one hand. One small flame. C-07 says stop. The flame goes out."
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "C-07. Before the score. I set you on fire once, for a sponsor, and I called it a breakthrough. I'm sorry. No 'but'. Just sorry.",
+          "speaker": "DDB-CHR-CORE-012"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "Apology received. Peer-reviewed. Accepted. Keep the corner. It is now a citation.",
+          "speaker": "DDB-CHR-CORE-007"
+        },
+        {
+          "id": "b4",
+          "kind": "caption",
+          "text": "Inspection of the Wellness Retreat: no stop signal offered. Failed. Booking cancelled.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b5",
+          "kind": "caption",
+          "text": "The sponsor's name is not entered; the sponsor did not give one.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b6",
+          "kind": "caption",
+          "text": "The booking's address forwards to Room 6, upstairs. The front office's events desk rented the sponsor the Dojo's own hall and parking lot.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b7",
+          "kind": "line",
+          "text": "No disposable dudes. No surprise heat. Let's eat.",
+          "speaker": "DDB-CHR-CORE-012"
+        }
+      ]
+    },
+    "ch-012-3.lost": {
+      "backdrop": "bamboo-partition-design-studio",
+      "legacyIds": [
+        "012-chapter-3:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-012",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-007",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "I quit the sponsorship, bro. You're worth more than it.",
+          "speaker": "DDB-CHR-CORE-012"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "We stopped on time. That's successful safety data, whatever the score says.",
+          "speaker": "DDB-CHR-CORE-007"
+        }
+      ]
+    }
+  }
+}

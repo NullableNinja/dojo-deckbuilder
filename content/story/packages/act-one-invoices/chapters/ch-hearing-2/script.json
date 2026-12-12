@@ -1,0 +1,342 @@
+{
+  "scenes": {
+    "ch-hearing-2.open": {
+      "backdrop": "municipal-budget-hearing-mat",
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-030",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-020",
+          "side": "left"
+        }
+      ],
+      "legacyIds": [
+        "finale:claim:claim-diary-copy"
+      ],
+      "beats": [
+        {
+          "id": "c1",
+          "kind": "line",
+          "speaker": "STORY-CLIPWELL",
+          "text": "The witness's diary is a copy."
+        },
+        {
+          "id": "present",
+          "kind": "choice",
+          "prompt": "Present an exhibit",
+          "options": [
+            {
+              "label": "The insurer's original WX-19",
+              "goto": "ch-hearing-2.open-again"
+            },
+            {
+              "label": "What survives of the Roof Rider",
+              "goto": "ch-hearing-2.open-again"
+            },
+            {
+              "label": "The private Night Book",
+              "goto": "ch-hearing-2.open-ruled",
+              "effects": [
+                {
+                  "kind": "flag.set",
+                  "flag": "arc.hearing-claim-diary-copy"
+                },
+                {
+                  "kind": "xp",
+                  "amount": 3
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "ch-hearing-2.open-again": {
+      "backdrop": "municipal-budget-hearing-mat",
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-030",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-020",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "d1",
+          "kind": "line",
+          "speaker": "STORY-CLIPWELL",
+          "text": "That is a very good exhibit. For something else."
+        },
+        {
+          "id": "present-again",
+          "kind": "choice",
+          "prompt": "Present another exhibit",
+          "options": [
+            {
+              "label": "The maintenance slip",
+              "goto": "ch-hearing-2.open-ruled"
+            },
+            {
+              "label": "The private Night Book",
+              "goto": "ch-hearing-2.open-ruled",
+              "effects": [
+                {
+                  "kind": "flag.set",
+                  "flag": "arc.hearing-claim-diary-copy"
+                },
+                {
+                  "kind": "xp",
+                  "amount": 1
+                }
+              ]
+            },
+            {
+              "label": "The Rebooter's transaction log",
+              "goto": "ch-hearing-2.open-ruled"
+            }
+          ]
+        }
+      ]
+    },
+    "ch-hearing-2.open-ruled": {
+      "backdrop": "municipal-budget-hearing-mat",
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-030",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-020",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "x1",
+          "kind": "line",
+          "speaker": "DDB-CHR-CORE-021",
+          "text": "A copier copies. A witness remembers."
+        },
+        {
+          "id": "r1",
+          "kind": "caption",
+          "delivery": "minutes",
+          "text": "A witness's own hand is an original."
+        }
+      ]
+    },
+    "ch-hearing-2.mid": {
+      "backdrop": "municipal-budget-hearing-mat",
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-030",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-020",
+          "side": "left"
+        }
+      ],
+      "legacyIds": [
+        "finale:claim:claim-roof"
+      ],
+      "beats": [
+        {
+          "id": "c1",
+          "kind": "line",
+          "speaker": "STORY-CLIPWELL",
+          "text": "The roof was the tenant's own fault. The insurer said so."
+        },
+        {
+          "id": "present",
+          "kind": "choice",
+          "prompt": "Present an exhibit",
+          "options": [
+            {
+              "label": "The insurer's original WX-19",
+              "goto": "ch-hearing-2.mid-ruled",
+              "effects": [
+                {
+                  "kind": "flag.set",
+                  "flag": "arc.hearing-claim-roof"
+                },
+                {
+                  "kind": "xp",
+                  "amount": 3
+                }
+              ]
+            },
+            {
+              "label": "The maintenance slip",
+              "goto": "ch-hearing-2.mid-again"
+            },
+            {
+              "label": "The private Night Book",
+              "goto": "ch-hearing-2.mid-again"
+            }
+          ]
+        }
+      ]
+    },
+    "ch-hearing-2.mid-again": {
+      "backdrop": "municipal-budget-hearing-mat",
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-030",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-020",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "d1",
+          "kind": "line",
+          "speaker": "STORY-CLIPWELL",
+          "text": "That is a very good exhibit. For something else."
+        },
+        {
+          "id": "present-again",
+          "kind": "choice",
+          "prompt": "Present another exhibit",
+          "options": [
+            {
+              "label": "The insurer's original WX-19",
+              "goto": "ch-hearing-2.mid-ruled",
+              "effects": [
+                {
+                  "kind": "flag.set",
+                  "flag": "arc.hearing-claim-roof"
+                },
+                {
+                  "kind": "xp",
+                  "amount": 1
+                }
+              ]
+            },
+            {
+              "label": "What survives of the Roof Rider",
+              "goto": "ch-hearing-2.mid-ruled"
+            },
+            {
+              "label": "The Rebooter's transaction log",
+              "goto": "ch-hearing-2.mid-ruled"
+            }
+          ]
+        }
+      ]
+    },
+    "ch-hearing-2.mid-ruled": {
+      "backdrop": "municipal-budget-hearing-mat",
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-030",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-020",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "r1",
+          "kind": "caption",
+          "delivery": "minutes",
+          "text": "Bad faith goes back to where it started. The insurer reopens the claims."
+        }
+      ]
+    },
+    "ch-hearing-2.pre-boss": {
+      "backdrop": "municipal-budget-hearing-mat",
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-030",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-020",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "p1",
+          "kind": "line",
+          "speaker": "STORY-CLIPWELL",
+          "text": "Every invoice was technically authorized."
+        }
+      ]
+    },
+    "ch-hearing-2.vs": {
+      "backdrop": "municipal-budget-hearing-mat",
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-030",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-020",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "v1",
+          "kind": "caption",
+          "delivery": "minutes",
+          "text": "The Board calls a witness."
+        }
+      ]
+    },
+    "ch-hearing-2.won": {
+      "backdrop": "municipal-budget-hearing-mat",
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-030",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-020",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "w1",
+          "kind": "caption",
+          "delivery": "minutes",
+          "text": "Noted in the Minutes."
+        }
+      ]
+    },
+    "ch-hearing-2.lost": {
+      "backdrop": "municipal-budget-hearing-mat",
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-030",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-020",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "l1",
+          "kind": "caption",
+          "delivery": "minutes",
+          "text": "The Board adjourns. The hearing will sit again."
+        }
+      ]
+    }
+  }
+}

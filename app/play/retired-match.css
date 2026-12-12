@@ -1,0 +1,7 @@
+/* The retired-match slip (app/play/retired-match-notice.tsx): a plain paper note, ink-blue rule, no alarm colour. Every
+   colour is a theme token from app/ui/globals.css, so light and dark both come from the same rules. */
+@layer components {
+  .retired-match { display: flex; flex-wrap: wrap; align-items: center; align-content: flex-start; align-self: start; gap: 10px 16px; margin: 0; padding: 10px 14px; border: 1px solid var(--pf-line-strong); border-left: 4px solid var(--pf-blue); border-radius: var(--pf-radius-small); color: var(--pf-ink); background: var(--pf-surface-raised); box-shadow: 3px 4px 0 var(--pf-line); }
+  .retired-match p { flex: 1 1 220px; margin: 0; font: 600 15px/1.4 var(--pf-sans); color: var(--pf-ink); }
+  .retired-match-action { min-height: 44px; }
+}

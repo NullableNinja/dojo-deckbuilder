@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "fighterId": "DDB-CHR-CORE-015",
+  "opening": [
+    { "kind": "narration", "delivery": "night_book", "text": "Entry. Monday. Stocktaking week. Overnight the salvage register tagged everything left alone for more than an hour: two coats, an umbrella, Mr. Bento's ladle, my stapler. Noted." },
+    { "kind": "dialogue", "speakerId": "NPC-TEMP-AUDITOR", "text": "Stocktaking week! Everything gets a little number. Nothing personal." },
+    { "kind": "action", "text": "He ties a tag to Honorable Trash Panda's tail: ABANDONED, SALVAGE. Panda removes it with great dignity and eats it." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-015", "text": "The salvage register says your pockets are abandoned property. Even I know that's rubbish." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-015", "text": "It says whatever is unattended belongs to the finder. I have said those very words. To a sandwich. I did not enjoy hearing them from paper." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-015", "text": "Hear my vow! Every tagged thing with an owner goes home, and I shall keep none of it. Possibly one bottle cap." }
+  ],
+  "chapters": {
+    "015-chapter-1": {
+      "scene": "Four a.m. at the loading dock. Custodian Kwon has condemned a crate of lost property buried under the register's salvage tags. Panda insists some of it still has owners, and they spar for the right to sort it. Whose things are these?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Four a.m. The loading dock. Custodian Kwon has chalked a cross on a crate of lost property. Every item in it wears a salvage tag. Mr. Joe mops the corridor behind them. He is always mopping at four a.m." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-008", "text": "Condemned. The tags are copies, and copies breed. All of it goes out with the bins." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-015", "text": "All of it? Noble custodian, there is a scarf in there. Scarves have necks. Necks have people." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-008", "text": "Some of it is lost property. Most of it is a yogurt civilization. I do not negotiate with the yogurt." },
+        { "kind": "action", "text": "Panda bows to the crate, then to Kwon, then, after some thought, to the mop." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-015", "sourceDialogueId": "DDB-CHR-CORE-015-v3-091", "text": "A trial of salvage judgment, noble custodian! Let us contest who supervises the sorting, and obey the return labels." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-008", "text": "Fine. Winner sorts. The yogurt goes out either way. No appeals from the yogurt." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-015", "sourceDialogueId": "DDB-CHR-CORE-015-v3-094", "text": "Approved salvage! I shall only eat the non-document snacks." },
+        { "kind": "action", "text": "At the bottom of the crate, under a towel and ten years of dust, the Recruit lifts out an orange lid. Its luggage tag reads: 'Wellness Exh. - unclaimed'." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-008", "text": "Ten years in lost property. Nobody came for it. Nobody threw it out either." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-015", "text": "A lid without its dish. A knight without a quest. I shall log it, not keep it. That sentence cost me something." },
+        { "kind": "narration", "delivery": "minutes", "text": "Logged at the front desk: one orange lid, Wellness Exhibition, owner unknown. The acting recording secretary has a guess. She does not write it down." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-015", "sourceDialogueId": "DDB-CHR-CORE-015-v3-097", "text": "Your standards are cruel, but the mold was real." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-008", "text": "I said the crate is condemned, not you. We sort it again." }
+      ]
+    },
+    "015-chapter-2": {
+      "scene": "The Belt Collector arrives at the lost-property cabinet with an exclusive offer on revoked belts and two pages from the salvage register to prove it. The belts inside hung on changing-room pegs while their owners showered. Panda defends them in a formal duel. Who is selling them?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Ten p.m. The lost-property cabinet. The Belt Collector arrives in every belt he owns, carrying two pages of the salvage register." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-034", "text": "An exclusive offer: every revoked belt in the city, by the lot. The lot in this cabinet is mine. Provenance excellent. Resale better." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-015", "text": "These hung on pegs in the changing room while their owners showered. Unattended is not abandoned. I have recently learned this. Painfully." },
+        { "kind": "action", "text": "Panda turns one belt over. A name is sewn on the underside." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-015", "sourceDialogueId": "DDB-CHR-CORE-015-v3-092", "text": "Its owner is alive and its name is sewn underneath. Fight me for the privilege of personally returning it, not owning it." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-034", "text": "A formal duel, then. The named belts stay in the cabinet until we're finished. I suppose I can afford one honorable decision." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-034", "text": "Fine. I won't bid on the named ones. Don't ask me to enjoy it." },
+        { "kind": "action", "text": "Panda reads the Collector's first page. Letterhead: 'Recoverable Assets Ltd. (a division)'. 'Lot 14: revoked ranks, assorted.' Remit to: account -0606." },
+        { "kind": "narration", "delivery": "minutes", "text": "The Rebooter's log comes out of the front-desk drawer. Every transfer in it goes 'to account -0606'. Lot 14 is there. So is the lot on C-07's salvage order, from the Salvage Opportunities Bureau. Two sellers, one account." },
+        { "kind": "action", "text": "The next page lists Lot 22: 'one white belt (revocable). Holder: the Recruit.' The belt is for sale. The Recruit is wearing it." },
+        { "kind": "narration", "delivery": "minutes", "text": "Entered as the fourth line on the Recruit's record, and held for the Board's ruling." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-015", "text": "Squire, they are selling the belt around your waist. I have never wanted to bite a page so much. I shall not. Knights do not bite evidence." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-015", "sourceDialogueId": "DDB-CHR-CORE-015-v3-098", "text": "You may win the bout. I am still returning those belts." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-034", "text": "The cabinet stays locked until we settle it properly. Try again." }
+      ]
+    },
+    "015-chapter-3": {
+      "scene": "The register tagged Panda's cracked mug too, and billed the holder for keeping it, so Panda carried it back to the family of the student who fed it through a winter. Now Sir Kixalot crosses the dock with the mug on a cushion. Panda will not take it as a prize. Can it be taken as a gift?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Six p.m. The loading dock. The cracked mug's salvage tag read: 'Recovery cost charged to holder.' On Tuesday Panda carried the mug, tag and all, to the family of the student who fed it one winter." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-015", "text": "I could not keep it under a tag that says abandoned. She never abandoned me. Not once, all winter." },
+        { "kind": "action", "text": "Sir Kixalot crosses the dock with the mug on a cushion and a folded note beside it." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-032", "text": "The family hath returned the mug as a gift. I bring it with their written permission, and a biscuit of uncertain lineage." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-015", "sourceDialogueId": "DDB-CHR-CORE-015-v3-093", "text": "Then I challenge thee to a ceremonial bout of gratitude! I shall accept the cup after our duel, not as the prize of conquest." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-032", "text": "A fine distinction, brave raccoon. The cup is thine regardless of the score. Prepare thy tiny paws!" }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-015", "sourceDialogueId": "DDB-CHR-CORE-015-v3-096", "text": "The duel is done! And the mug is mine because it was freely given. I have discovered an alarming new way to acquire treasure." },
+        { "kind": "action", "text": "Kixalot unfolds the note: 'For the raccoon who waited at the door all winter. Given freely. Keep it.'" },
+        { "kind": "narration", "delivery": "minutes", "text": "The register calls the mug a cost to its holder. The family says it was given. A thing freely given is not a cost, and Clause 9 recovers only costs. Noted for the Board." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-032", "text": "Then the register hath met a door it cannot open. A gift fairly given, Sir Raccoon. Guard it well." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-015", "text": "Then I accept. Your kingdom may visit my bin, but please knock." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-015", "sourceDialogueId": "DDB-CHR-CORE-015-v3-099", "text": "I lost the duel, but I did the right thing. Is this knighthood?" },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-032", "text": "Thy honor is not dependent on the score. Come, another ceremonial pass." }
+      ]
+    }
+  },
+  "ending": [
+    { "kind": "action", "text": "Panda polishes the mug until it shines and gives it its own dignified place on the labelled shelves. Then it inspects the bin for a suitable second breakfast." },
+    { "kind": "narration", "delivery": "night_book", "text": "Entry. Also credited to Honorable Trash Panda this week: one old membership notice from the recycling cage, for three members who share one uniform. Now in evidence. Fee paid in acorns. The Board did not ask about the acorns." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-015", "sourceDialogueId": "DDB-CHR-CORE-015-v3-100", "text": "The mug is mine because somebody gave it to me. Now, back to the bin!" },
+    { "kind": "narration", "delivery": "night_book", "text": "Lost property still holds one orange lid, logged, unclaimed. Pen courtesy of Honorable Trash Panda. It came out of a bin and has been washed, in a puddle. Quiet night." }
+  ],
+  "postCredits": [
+    { "kind": "narration", "delivery": "narrator_caption", "text": "A bin's lost-property notice reads FREE. Panda checks it twice, bows to it and takes one spoon." }
+  ],
+  "storyMode": {
+    "tease": "Lost property is full of belts.",
+    "bridge": "Item logged: one orange lid, unclaimed. I have a guess. Lot fourteen pays into account zero six zero six."
+  }
+}

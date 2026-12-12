@@ -1,0 +1,123 @@
+{
+  "id": "ch-011-3",
+  "title": "The Unlicensed Champion",
+  "source": "classic",
+  "livingDojoNode": "011-chapter-3",
+  "canonId": "ch-011-3",
+  "location": "assembly-chair-storage-room",
+  "titleCard": "campaigns/011/011-chapter-3",
+  "board": {
+    "topology": "two-loops",
+    "file": "board.json"
+  },
+  "objective": {
+    "kind": "collect",
+    "count": 3,
+    "label": "Draft: file three statements before closing",
+    "reward": [
+      {
+        "kind": "hp",
+        "amount": "full"
+      },
+      {
+        "kind": "deskItem.add",
+        "offer": 2
+      }
+    ]
+  },
+  "laps": {
+    "max": 3,
+    "gateOpens": {
+      "allOf": [
+        {
+          "storyStopsSeen": "all"
+        },
+        {
+          "lapsDone": 2
+        }
+      ]
+    },
+    "mutations": [
+      {
+        "onLap": 2,
+        "label": "Draft: closing time is called",
+        "effects": [
+          {
+            "kind": "board.plant",
+            "tileKind": "rest",
+            "ahead": [
+              2,
+              8
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "storyStops": [
+    {
+      "scene": "ch-011-3.open",
+      "opensOnLap": 1
+    },
+    {
+      "scene": "ch-011-3.mid",
+      "opensOnLap": 1
+    },
+    {
+      "scene": "ch-011-3.pre-boss",
+      "opensOnLap": 2
+    }
+  ],
+  "bouts": {
+    "fights": {
+      "count": 2,
+      "opponents": [
+        "DDB-CHR-CORE-035",
+        "DDB-CHR-CORE-029"
+      ],
+      "difficulty": "certified"
+    },
+    "elite": {
+      "opponentId": "DDB-CHR-CORE-015",
+      "difficultySteps": 1
+    },
+    "boss": {
+      "opponentId": "DDB-CHR-CORE-032",
+      "difficulty": "certified",
+      "scene": "ch-011-3.vs",
+      "onWin": "ch-011-3.won",
+      "onLoss": "ch-011-3.lost"
+    },
+    "carbons": [
+      "DDB-CHR-CORE-035",
+      "DDB-CHR-CORE-029"
+    ]
+  },
+  "events": {
+    "act": "IV",
+    "mix": {
+      "chapter": 0,
+      "act": 0.5,
+      "global": 0.5
+    }
+  },
+  "rewards": {
+    "firstClear": [
+      {
+        "kind": "forgeMaterial",
+        "id": "gold-star",
+        "amount": 2,
+        "for": "protagonist"
+      }
+    ]
+  },
+  "consolation": {
+    "tornPage": {
+      "id": "torn-ch-011-3",
+      "title": "Draft: The Chicken Is Not Company Property, page 3",
+      "text": "Draft: a page torn from The Chicken Is Not Company Property. The rest of it is still on file."
+    }
+  },
+  "worldChanges": [],
+  "retells": []
+}

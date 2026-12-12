@@ -1,0 +1,263 @@
+[
+  {
+    "id": "desk-orange-lid",
+    "name": "The orange lid",
+    "flavor": "Item logged: one orange lid, unclaimed.",
+    "tags": [
+      "domestic"
+    ],
+    "effects": [
+      {
+        "kind": "maxHp",
+        "amount": 3
+      }
+    ]
+  },
+  {
+    "id": "desk-leftovers-tub",
+    "name": "A Thursday Dinner leftovers tub",
+    "flavor": "Mustard on the side. As a hope.",
+    "tags": [
+      "domestic"
+    ],
+    "effects": [
+      {
+        "kind": "modifier",
+        "stat": "healOnWin",
+        "amount": 0.15
+      }
+    ]
+  },
+  {
+    "id": "desk-backup-drive",
+    "name": "The Rebooter's backup drive",
+    "flavor": "Kept in the drawer with the good pens.",
+    "tags": [
+      "office"
+    ],
+    "effects": [
+      {
+        "kind": "token.add",
+        "token": "reroll"
+      }
+    ]
+  },
+  {
+    "id": "desk-borrowed-pen",
+    "name": "A borrowed pen, courtesy of Mr. Kwon",
+    "flavor": "Pen courtesy of Mr. Kwon.",
+    "tags": [
+      "office"
+    ],
+    "effects": [
+      {
+        "kind": "modifier",
+        "stat": "boutFocus",
+        "amount": 1
+      }
+    ]
+  },
+  {
+    "id": "desk-priceless-sleeve",
+    "name": "Carl's PRICELESS sleeve",
+    "flavor": "Mr. Carl has left one receipt for safekeeping.",
+    "tags": [
+      "receipt"
+    ],
+    "effects": [
+      {
+        "kind": "card.add",
+        "pool": "equipment",
+        "to": "equipment"
+      },
+      {
+        "kind": "modifier",
+        "stat": "shopDiscount",
+        "amount": 1
+      }
+    ]
+  },
+  {
+    "id": "desk-spare-side-key",
+    "name": "The spare side key",
+    "flavor": "The spare side key goes on the hook.",
+    "tags": [
+      "office"
+    ],
+    "effects": [
+      {
+        "kind": "token.add",
+        "token": "spareUniform"
+      },
+      {
+        "kind": "board.door",
+        "state": "open",
+        "all": true
+      }
+    ]
+  },
+  {
+    "id": "desk-laminated-badge",
+    "name": "Laminated Badge",
+    "flavor": "It will survive anything except a second lamination.",
+    "tags": [
+      "office"
+    ],
+    "effects": [
+      {
+        "kind": "maxHp",
+        "amount": 2
+      },
+      {
+        "kind": "modifier",
+        "stat": "lapBonus",
+        "amount": 1
+      }
+    ]
+  },
+  {
+    "id": "desk-tea-towel",
+    "name": "The tea towel over the terminal",
+    "flavor": "What the terminal cannot see, it cannot bill.",
+    "tags": [
+      "domestic"
+    ],
+    "effects": [
+      {
+        "kind": "modifier",
+        "stat": "receiptBonus",
+        "amount": 1
+      }
+    ]
+  },
+  {
+    "id": "desk-whistle",
+    "name": "A gym whistle",
+    "flavor": "One blast and everyone stands up straighter.",
+    "tags": [
+      "dojo"
+    ],
+    "effects": [
+      {
+        "kind": "modifier",
+        "stat": "opponentHp",
+        "amount": 1
+      }
+    ]
+  },
+  {
+    "id": "desk-ladle",
+    "name": "A good ladle",
+    "flavor": "Every kitchen has one. This is the one.",
+    "tags": [
+      "kitchen"
+    ],
+    "effects": [
+      {
+        "kind": "hp",
+        "amount": 6
+      },
+      {
+        "kind": "maxHp",
+        "amount": 2
+      }
+    ]
+  },
+  {
+    "id": "desk-stopwatch",
+    "name": "The falling-class stopwatch",
+    "flavor": "It has timed a thousand falls and judged none.",
+    "tags": [
+      "dojo"
+    ],
+    "effects": [
+      {
+        "kind": "token.add",
+        "token": "nudge",
+        "amount": 2
+      }
+    ]
+  },
+  {
+    "id": "desk-rubber-stamp",
+    "name": "An APPROVED stamp",
+    "flavor": "Nobody knows whose it is. Everyone uses it.",
+    "tags": [
+      "office"
+    ],
+    "effects": [
+      {
+        "kind": "modifier",
+        "stat": "xpBonus",
+        "amount": 1
+      }
+    ]
+  },
+  {
+    "id": "desk-dice-cup",
+    "name": "A dice cup from the staff party",
+    "flavor": "Still smells of punch.",
+    "tags": [
+      "office"
+    ],
+    "effects": [
+      {
+        "kind": "dice.add",
+        "die": "sprint"
+      }
+    ]
+  },
+  {
+    "id": "desk-index-cards",
+    "name": "A pack of index cards",
+    "flavor": "One says ALWAYS BLOCK. The rest are blank.",
+    "tags": [
+      "dojo"
+    ],
+    "effects": [
+      {
+        "kind": "card.copy"
+      }
+    ]
+  },
+  {
+    "id": "liability-overdue-invoice",
+    "name": "An overdue invoice (Liability)",
+    "flavor": "It is addressed to you. It is overdue. It is somehow warm.",
+    "liability": true,
+    "tags": [
+      "invoices"
+    ],
+    "effects": [
+      {
+        "kind": "receipts",
+        "amount": 8
+      },
+      {
+        "kind": "modifier",
+        "stat": "opponentHp",
+        "amount": -1
+      }
+    ]
+  },
+  {
+    "id": "liability-sticky-drawer",
+    "name": "A sticky drawer (Liability)",
+    "flavor": "Everything in it is useful. Getting it out is not.",
+    "liability": true,
+    "tags": [
+      "office"
+    ],
+    "effects": [
+      {
+        "kind": "token.add",
+        "token": "pocket"
+      },
+      {
+        "kind": "modifier",
+        "stat": "nextMovePips",
+        "amount": -1
+      }
+    ]
+  }
+]

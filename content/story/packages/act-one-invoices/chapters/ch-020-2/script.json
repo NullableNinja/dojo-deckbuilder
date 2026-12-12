@@ -1,0 +1,193 @@
+{
+  "scenes": {
+    "ch-020-2.open": {
+      "backdrop": "office-cubicle-maze",
+      "legacyIds": [
+        "020-chapter-2:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-020",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-017",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Wednesday. Ten fifteen p.m. Mr. Joe stands at the exit with his mop. His time sheet has a start and no end. The last bus is at ten-forty.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-020-2.mid": {
+      "backdrop": "office-cubicle-maze",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-020",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-017",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Every night I watch the ten-forty go. Same driver. He waves now. I think he feels sorry for me.",
+          "speaker": "DDB-CHR-CORE-017"
+        }
+      ]
+    },
+    "ch-020-2.pre-boss": {
+      "backdrop": "office-cubicle-maze",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-020",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-017",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Let's test the route from mat to bus. One short bout, then I'll ring the actual closing bell and we'll both leave.",
+          "speaker": "DDB-CHR-CORE-020"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "You got it. And if you win by running into the broom cupboard, I'm not clocking back in to get you.",
+          "speaker": "DDB-CHR-CORE-017"
+        }
+      ]
+    },
+    "ch-020-2.vs": {
+      "backdrop": "office-cubicle-maze",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-020",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-017",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "action",
+          "text": "Lee puts a coffee on the bench for Joe, lid on. Joe leans Dolores the mop against the wall, where she can watch."
+        }
+      ]
+    },
+    "ch-020-2.won": {
+      "backdrop": "office-cubicle-maze",
+      "legacyIds": [
+        "020-chapter-2:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-020",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-017",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Ten thirty p.m. Mr. Lee rings closing. Nothing closes. Ten forty p.m. Wednesday's last bus leaves without them. The driver waves.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Same as every night. Go home, kid. You could've made that one.",
+          "speaker": "DDB-CHR-CORE-017"
+        },
+        {
+          "id": "b3",
+          "kind": "action",
+          "text": "Later, at the front desk, Lee reads the Minutes of the ghost's hearing twice. Beside them, one of Monday's copied slips."
+        },
+        {
+          "id": "b4",
+          "kind": "action",
+          "text": "Its footer: 'Premises to be attended at all hours.' He looks up at the frame on the lobby wall."
+        },
+        {
+          "id": "b5",
+          "kind": "line",
+          "text": "The copy says all hours. The one in the frame says ten-thirty. And since the ghost's hearing, the original wins.",
+          "speaker": "DDB-CHR-CORE-020"
+        },
+        {
+          "id": "b6",
+          "kind": "line",
+          "text": "Tomorrow I'm taking it to the bell. Before it expires with the license.",
+          "speaker": "DDB-CHR-CORE-020"
+        },
+        {
+          "id": "b7",
+          "kind": "caption",
+          "text": "Then a question he cannot put down: if the bell rings for paper, what paper did it ring for on the night of the Wellness Exhibition?",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b8",
+          "kind": "caption",
+          "text": "He goes looking for his bell log from that night.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-020-2.lost": {
+      "backdrop": "office-cubicle-maze",
+      "legacyIds": [
+        "020-chapter-2:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-020",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-017",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Fine, old man. I'm staying until you hand me the keys.",
+          "speaker": "DDB-CHR-CORE-020"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "We'll try again, kid. No bus should be a boss fight.",
+          "speaker": "DDB-CHR-CORE-017"
+        }
+      ]
+    }
+  }
+}

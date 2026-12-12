@@ -1,0 +1,45 @@
+/* Foils: the Collection's "Draw a foil" desk and its reveal (app/collection/foil-draw.tsx). Tokens only, so light and dark are both
+   covered; the sheet and the card own their sheen. Reduced motion: no flip, the face simply fades in. */
+@layer components {
+  .foil-desk { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px clamp(12px, 3vw, 22px); padding: clamp(12px, 3vw, 22px); border: 1px solid var(--pf-line-strong); border-top: 3px solid var(--pf-brass); border-radius: 6px; color: var(--pf-ink); background: var(--pf-surface-raised); box-shadow: var(--pf-shadow-paper); }
+  .foil-desk-sheet { position: relative; display: grid; place-items: center; width: 64px; aspect-ratio: 5 / 7; overflow: hidden; border: 2px solid var(--pf-brass); border-radius: 5px; color: var(--pf-ink); background: linear-gradient(135deg, var(--pf-surface), var(--pf-brass-soft) 55%, var(--pf-surface)); box-shadow: 3px 4px 0 var(--pf-shadow-ink-color); }
+  .foil-desk-sheet b { position: relative; z-index: 4; font: 400 30px/1 var(--pf-display); }
+  .foil-desk-copy { display: grid; gap: 4px; min-width: 0; }
+  .foil-desk-copy h2 { margin: 0; font: 400 clamp(22px, 5vw, 32px)/1.05 var(--pf-display); text-transform: uppercase; }
+  .foil-desk-copy .eyebrow { color: var(--pf-brass-text); }
+  .foil-desk-copy p { margin: 0; color: var(--pf-ink-soft); font-size: 14px; line-height: 1.5; }
+  .foil-desk-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; }
+  .foil-desk-actions .button { min-height: 44px; }
+  @media (min-width: 720px) {
+    .foil-desk { grid-template-columns: auto minmax(0, 1fr) auto; }
+    .foil-desk-actions { grid-column: auto; }
+  }
+
+  .foil-reveal { width: min(420px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: 0; border: 0; border-radius: 8px; color: var(--pf-ink); background: transparent; }
+  .foil-reveal::backdrop { background: var(--pf-scrim); }
+  .foil-reveal-paper { display: grid; justify-items: center; gap: 10px; padding: 20px 16px 16px; border: 1px solid var(--pf-line-strong); border-top: 4px solid var(--pf-brass); border-radius: 8px; background: var(--pf-surface-raised); box-shadow: var(--pf-shadow-lifted); text-align: center; }
+  .foil-reveal-paper .eyebrow { color: var(--pf-brass-text); }
+  .foil-reveal-paper h2 { margin: 0; font: 400 clamp(22px, 6vw, 30px)/1.05 var(--pf-display); text-transform: uppercase; overflow-wrap: anywhere; }
+  .foil-reveal-paper p { margin: 0; color: var(--pf-ink-soft); font-size: 14px; }
+  .foil-reveal-card { position: relative; width: min(220px, 60vw); aspect-ratio: 5 / 7; perspective: 900px; }
+  .foil-reveal-back, .foil-reveal-front { position: absolute; inset: 0; overflow: hidden; border-radius: 8px; backface-visibility: hidden; transition: transform .6s cubic-bezier(.2, .8, .2, 1.1); }
+  .foil-reveal-back.pack-card-back { display: grid; place-items: center; border: 3px solid var(--pf-surface-raised); color: var(--pf-brass-on-ink); background: repeating-linear-gradient(45deg, rgba(255, 250, 240, .05) 0 6px, transparent 6px 12px), var(--pf-ink-panel); box-shadow: 0 0 0 1px var(--pf-line-strong); transform: rotateY(0deg); }
+  .foil-reveal-back b { font: 400 28px/1 var(--pf-display); letter-spacing: .06em; }
+  .foil-reveal-front { transform: rotateY(-180deg); box-shadow: 4px 6px 0 var(--pf-shadow-ink-color); }
+  .foil-reveal-front img { display: block; width: 100%; height: 100%; object-fit: contain; background: var(--pf-surface); }
+  .foil-reveal-card.is-turned .foil-reveal-back { transform: rotateY(180deg); }
+  .foil-reveal-card.is-turned .foil-reveal-front { transform: rotateY(0deg); }
+  .foil-reveal-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: 100%; }
+  .foil-reveal-actions .button { min-height: 44px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .foil-reveal-back, .foil-reveal-front { transition: opacity .3s ease; transform: none; }
+    .foil-reveal-front { opacity: 0; }
+    .foil-reveal-card.is-turned .foil-reveal-back { opacity: 0; transform: none; }
+    .foil-reveal-card.is-turned .foil-reveal-front { opacity: 1; transform: none; }
+  }
+  :root[data-motion="reduced"] .foil-reveal-back, :root[data-motion="reduced"] .foil-reveal-front { transition: opacity .3s ease; transform: none; }
+  :root[data-motion="reduced"] .foil-reveal-front { opacity: 0; }
+  :root[data-motion="reduced"] .foil-reveal-card.is-turned .foil-reveal-back { opacity: 0; transform: none; }
+  :root[data-motion="reduced"] .foil-reveal-card.is-turned .foil-reveal-front { opacity: 1; transform: none; }
+}

@@ -1,0 +1,153 @@
+{
+  "scenes": {
+    "ch-013-4.open": {
+      "backdrop": "basement-lost-property-office",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-013",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-041",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entry. Sunday, late. A show went on in the hall, and its crew went home on time, paid. I have never written that sentence before.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "I wrote it twice to be sure.",
+          "delivery": "night_book"
+        }
+      ]
+    },
+    "ch-013-4.mid": {
+      "backdrop": "basement-lost-property-office",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-013",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-041",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "action",
+          "text": "Glitterpunch presents Kwon with the credits in gold foil. He holds the paper at arm's length."
+        }
+      ]
+    },
+    "ch-013-4.pre-boss": {
+      "backdrop": "basement-lost-property-office",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-013",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-041",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Look at the credits! Kwon gets top billing and the building gets to breathe.",
+          "speaker": "DDB-CHR-CORE-013"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "The foil is contained. Acceptable.",
+          "speaker": "DDB-CHR-CORE-008"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "Sparkle in a tray. Who knew. I'm still terrifying, darling. I'm just terrifying on paid time now.",
+          "speaker": "DDB-CHR-CORE-013"
+        }
+      ]
+    },
+    "ch-013-4.vs": {
+      "backdrop": "basement-lost-property-office",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-013",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-041",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entry. Late. The hall is swept. Mr. Kwon says some of it will turn up in March. Quiet night.",
+          "delivery": "night_book"
+        }
+      ]
+    },
+    "ch-013-4.won": {
+      "backdrop": "basement-lost-property-office",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-013",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-041",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Kwon receives a thank-you card in a sealed envelope. There is one star inside, drawn in ordinary pencil. He files it under IMPROVEMENTS.",
+          "delivery": "narrator_caption"
+        }
+      ]
+    },
+    "ch-013-4.lost": {
+      "backdrop": "basement-lost-property-office",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-013",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-041",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Draft: Entry. Not tonight. The file stays open on the desk.",
+          "delivery": "night_book"
+        }
+      ]
+    }
+  }
+}

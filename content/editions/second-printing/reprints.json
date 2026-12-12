@@ -1,0 +1,1029 @@
+{
+  "$comment": "Cards the Second Printing renamed, by catalog ID: the First Printing name (from) and the current one (to). Frozen at the cut-over (M11) so the one-time \"Your cards were reprinted\" note (app/cards/reprinted-cards.tsx) can name them after the First Printing data is gone. Generated once from app/data/cards.json and content/editions/second-printing/collectible.json; edit by hand only to fix a name.",
+  "cards": {
+    "DDB-ATK-CORE-001": {
+      "from": "Aftermarket Uppercut",
+      "to": "Priority Stamp"
+    },
+    "DDB-ATK-CORE-002": {
+      "from": "Aisle-Seven Sweep",
+      "to": "Margin Cutter"
+    },
+    "DDB-ATK-CORE-003": {
+      "from": "Ankle Invoice",
+      "to": "Follow-up Memo"
+    },
+    "DDB-ATK-CORE-004": {
+      "from": "Axe Kick",
+      "to": "Redundancy Axe Kick"
+    },
+    "DDB-ATK-CORE-005": {
+      "from": "Back Kick",
+      "to": "Out-of-Office Back Kick"
+    },
+    "DDB-ATK-CORE-006": {
+      "from": "Backfist",
+      "to": "Blind-Copy Backfist"
+    },
+    "DDB-ATK-CORE-007": {
+      "from": "Backleg Side, Turning Side",
+      "to": "Swivel-Chair Side Kick"
+    },
+    "DDB-ATK-CORE-009": {
+      "from": "Centerline Breaker",
+      "to": "Three-Hole Breach"
+    },
+    "DDB-ATK-CORE-010": {
+      "from": "Certified Palm Stamp",
+      "to": "Notarized Palm"
+    },
+    "DDB-ATK-CORE-011": {
+      "from": "Courtesy-Counter Knee",
+      "to": "Service-Desk Knee"
+    },
+    "DDB-ATK-CORE-012": {
+      "from": "Courtesy-Notice Knee",
+      "to": "Final Notice Knee"
+    },
+    "DDB-ATK-CORE-013": {
+      "from": "Defensive Front Kick",
+      "to": "Doorstop Front Kick"
+    },
+    "DDB-ATK-CORE-014": {
+      "from": "Defensive Side Kick",
+      "to": "Reply-All Side Kick"
+    },
+    "DDB-ATK-CORE-016": {
+      "from": "Double Punch",
+      "to": "Two-Factor Punch"
+    },
+    "DDB-ATK-CORE-017": {
+      "from": "Dragon Tail Sweep",
+      "to": "Cable-Management Sweep"
+    },
+    "DDB-ATK-CORE-019": {
+      "from": "Escalator Dropkick",
+      "to": "Upward Mobility Dropkick"
+    },
+    "DDB-ATK-CORE-021": {
+      "from": "Fire-Exit Flying Elbow",
+      "to": "Emergency Exit Elbow"
+    },
+    "DDB-ATK-CORE-022": {
+      "from": "Flying Front Kick",
+      "to": "Air-Mail Front Kick"
+    },
+    "DDB-ATK-CORE-023": {
+      "from": "Flying Knee",
+      "to": "Ceiling-Tile Knee"
+    },
+    "DDB-ATK-CORE-024": {
+      "from": "Flying Spin Crescent Kick",
+      "to": "Revolving-Door Crescent"
+    },
+    "DDB-ATK-CORE-025": {
+      "from": "Front Jab",
+      "to": "First Draft Jab"
+    },
+    "DDB-ATK-CORE-026": {
+      "from": "Front Ridgehand",
+      "to": "Folder-Tab Ridgehand"
+    },
+    "DDB-ATK-CORE-027": {
+      "from": "Hammerfist",
+      "to": "Stapler Hammerfist"
+    },
+    "DDB-ATK-CORE-029": {
+      "from": "Hook Kick",
+      "to": "Binder-Ring Hook Kick"
+    },
+    "DDB-ATK-CORE-030": {
+      "from": "Hook Punch",
+      "to": "Callback Hook"
+    },
+    "DDB-ATK-CORE-031": {
+      "from": "Horizontal Elbow",
+      "to": "Desk-Clearing Elbow"
+    },
+    "DDB-ATK-CORE-032": {
+      "from": "Inside Crescent Kick",
+      "to": "In-Tray Crescent"
+    },
+    "DDB-ATK-CORE-033": {
+      "from": "Knee Strike",
+      "to": "Under-Desk Knee"
+    },
+    "DDB-ATK-CORE-034": {
+      "from": "Knifehand Strike",
+      "to": "Letter-Opener Chop"
+    },
+    "DDB-ATK-CORE-035": {
+      "from": "Liver Shot",
+      "to": "Expense-Report Body Shot"
+    },
+    "DDB-ATK-CORE-038": {
+      "from": "Outside Crescent Kick",
+      "to": "Out-Tray Crescent"
+    },
+    "DDB-ATK-CORE-039": {
+      "from": "Overhand Right",
+      "to": "Overhead Allocation"
+    },
+    "DDB-ATK-CORE-041": {
+      "from": "Palm Heel Strike",
+      "to": "Severance Palm"
+    },
+    "DDB-ATK-CORE-042": {
+      "from": "Pop-up Roundhouse Kick",
+      "to": "Pop-Up Roundhouse"
+    },
+    "DDB-ATK-CORE-044": {
+      "from": "Question Mark Kick",
+      "to": "Clarification Kick"
+    },
+    "DDB-ATK-CORE-045": {
+      "from": "Rear Hand Punch",
+      "to": "Carbon-Back Straight"
+    },
+    "DDB-ATK-CORE-046": {
+      "from": "Rear Thrust Kick",
+      "to": "Return-Address Thrust"
+    },
+    "DDB-ATK-CORE-049": {
+      "from": "Reverse Punch",
+      "to": "Reverse-Charge Punch"
+    },
+    "DDB-ATK-CORE-050": {
+      "from": "Roundhouse Kick",
+      "to": "Circular Memo Kick"
+    },
+    "DDB-ATK-CORE-052": {
+      "from": "Side Kick",
+      "to": "Partition Side Kick"
+    },
+    "DDB-ATK-CORE-053": {
+      "from": "Snap Front Kick",
+      "to": "Rubber-Band Snap Kick"
+    },
+    "DDB-ATK-CORE-054": {
+      "from": "Spinning Backfist",
+      "to": "Pivot-Table Backfist"
+    },
+    "DDB-ATK-CORE-055": {
+      "from": "Spinning Elbow",
+      "to": "Office-Chair Elbow"
+    },
+    "DDB-ATK-CORE-056": {
+      "from": "Spinning Hook Kick",
+      "to": "Lanyard Hook Kick"
+    },
+    "DDB-ATK-CORE-057": {
+      "from": "Superman Punch",
+      "to": "Executive Fly-In"
+    },
+    "DDB-ATK-CORE-058": {
+      "from": "Swan Kick",
+      "to": "Letterhead Swan Kick"
+    },
+    "DDB-ATK-CORE-059": {
+      "from": "Switching Axe Kick",
+      "to": "Change-Order Axe Kick"
+    },
+    "DDB-ATK-CORE-060": {
+      "from": "Teep (Push Kick)",
+      "to": "Do-Not-Disturb Teep"
+    },
+    "DDB-ATK-CORE-061": {
+      "from": "The Blitz",
+      "to": "Inbox Blitz"
+    },
+    "DDB-ATK-CORE-064": {
+      "from": "Tornado Crescent Kick",
+      "to": "Shredder-Vortex Crescent"
+    },
+    "DDB-ATK-CORE-065": {
+      "from": "Tornado Round Kick",
+      "to": "Paper-Storm Round Kick"
+    },
+    "DDB-ATK-CORE-066": {
+      "from": "Triple Round Kick",
+      "to": "Three-Copy Round Kick"
+    },
+    "DDB-ATK-CORE-067": {
+      "from": "Turning Side Kick",
+      "to": "Turn-the-Page Side Kick"
+    },
+    "DDB-ATK-CORE-069": {
+      "from": "Uppercut",
+      "to": "Staple-Lifter Uppercut"
+    },
+    "DDB-ATK-CORE-070": {
+      "from": "Upward Elbow",
+      "to": "Raised-Exception Elbow"
+    },
+    "DDB-ATK-CORE-071": {
+      "from": "Wheel Kick",
+      "to": "Caster-Wheel Kick"
+    },
+    "DDB-CMB-CORE-001": {
+      "from": "Aisle-Three Ambush",
+      "to": "Per My Last Elbow"
+    },
+    "DDB-CMB-CORE-038": {
+      "from": "Red Tape and Roundhouse",
+      "to": "Permit and Roundhouse"
+    },
+    "DDB-CON-CORE-001": {
+      "from": "Air Horn",
+      "to": "Emergency Coffee"
+    },
+    "DDB-CON-CORE-004": {
+      "from": "Boxing Gloves",
+      "to": "Carbon-Knuckle Boxing Gloves"
+    },
+    "DDB-CON-CORE-009": {
+      "from": "Confetti Cannon",
+      "to": "Toner Confetti Cannon"
+    },
+    "DDB-CON-CORE-018": {
+      "from": "Energy Gel of Questionable Origin",
+      "to": "Leaking Energy Gel"
+    },
+    "DDB-CON-CORE-021": {
+      "from": "Foam Finger",
+      "to": "Paper-Edge Foam Finger"
+    },
+    "DDB-CON-CORE-026": {
+      "from": "Herbal Tea",
+      "to": "Herbal Carbon Tea"
+    },
+    "DDB-CON-CORE-033": {
+      "from": "Lucky Dumpling",
+      "to": "Stapled Fortune Dumpling"
+    },
+    "DDB-CON-CORE-035": {
+      "from": "Muscle Ointment",
+      "to": "Solvent Muscle Ointment"
+    },
+    "DDB-CON-CORE-042": {
+      "from": "Plum Wine",
+      "to": "Flambé Plum Wine"
+    },
+    "DDB-CON-CORE-043": {
+      "from": "Pocket Sand",
+      "to": "Toner Pocket Sand"
+    },
+    "DDB-CON-CORE-052": {
+      "from": "Spinach",
+      "to": "Sizzling Spinach"
+    },
+    "DDB-CON-CORE-055": {
+      "from": "Sweatband",
+      "to": "Paper-Seam Sweatband"
+    },
+    "DDB-DEF-CORE-001": {
+      "from": "Accordion-Folder Guard",
+      "to": "Triplicate Parry"
+    },
+    "DDB-DEF-CORE-002": {
+      "from": "After-Hours Counterform",
+      "to": "Return to Sender"
+    },
+    "DDB-DEF-CORE-003": {
+      "from": "Blue Belt Inventory Audit",
+      "to": "Asset-Register Brace"
+    },
+    "DDB-DEF-CORE-005": {
+      "from": "Bong Sao",
+      "to": "Carbon-Wing Bong Sao"
+    },
+    "DDB-DEF-CORE-006": {
+      "from": "Bus-Shelter Slip",
+      "to": "Last-Bus Sidestep"
+    },
+    "DDB-DEF-CORE-008": {
+      "from": "Catch and Sweep",
+      "to": "Catch-and-File Sweep"
+    },
+    "DDB-DEF-CORE-010": {
+      "from": "Cross Block (X-Block)",
+      "to": "Crossed-Out X-Block"
+    },
+    "DDB-DEF-CORE-011": {
+      "from": "Do Not Enter Stance",
+      "to": "Do-Not-Enter Stance"
+    },
+    "DDB-DEF-CORE-012": {
+      "from": "Double Forearm Guard",
+      "to": "Two-Forearm Filing"
+    },
+    "DDB-DEF-CORE-013": {
+      "from": "Downward Block (Gedan Barai)",
+      "to": "Desk-Sweep Down Block"
+    },
+    "DDB-DEF-CORE-014": {
+      "from": "Emergency Turtling",
+      "to": "Emergency Cubicle"
+    },
+    "DDB-DEF-CORE-015": {
+      "from": "Evade and Pivot",
+      "to": "Pivot-Table Evade"
+    },
+    "DDB-DEF-CORE-017": {
+      "from": "Folding Screen",
+      "to": "Folding-Screen Guard"
+    },
+    "DDB-DEF-CORE-018": {
+      "from": "Forearm Frame",
+      "to": "Desktop Forearm Frame"
+    },
+    "DDB-DEF-CORE-019": {
+      "from": "Form-Triplicate Parry",
+      "to": "Duplicate-Receipt Parry"
+    },
+    "DDB-DEF-CORE-020": {
+      "from": "Hip Escape (Shrimp)",
+      "to": "Shrimp Under the Desk"
+    },
+    "DDB-DEF-CORE-021": {
+      "from": "Inside Block (Uchi Uke)",
+      "to": "Internal-Mail Block"
+    },
+    "DDB-DEF-CORE-022": {
+      "from": "Inspection-Grade Head Tilt",
+      "to": "Inspection-Grade Tilt"
+    },
+    "DDB-DEF-CORE-023": {
+      "from": "Jam the Kick",
+      "to": "Kick-Jam Doorstop"
+    },
+    "DDB-DEF-CORE-024": {
+      "from": "Knee Shield",
+      "to": "Knee-High Privacy Screen"
+    },
+    "DDB-DEF-CORE-025": {
+      "from": "Knife-Hand Block (Shuto Uke)",
+      "to": "Letter-Opener Block"
+    },
+    "DDB-DEF-CORE-026": {
+      "from": "Long Guard",
+      "to": "Long-Reach Desk Guard"
+    },
+    "DDB-DEF-CORE-027": {
+      "from": "Lunch-Tray Cover",
+      "to": "Lunch-Tray Lid"
+    },
+    "DDB-DEF-CORE-030": {
+      "from": "Outside Block (Soto Uke)",
+      "to": "Outgoing-Mail Block"
+    },
+    "DDB-DEF-CORE-031": {
+      "from": "Pak Sao",
+      "to": "Palm-Receipt Parry"
+    },
+    "DDB-DEF-CORE-032": {
+      "from": "Parry",
+      "to": "Rubber-Stamp Parry"
+    },
+    "DDB-DEF-CORE-035": {
+      "from": "Rising Block (Age Uke)",
+      "to": "Top-Shelf Rising Block"
+    },
+    "DDB-DEF-CORE-037": {
+      "from": "Seatbelt Block",
+      "to": "Quick-Release Guard"
+    },
+    "DDB-DEF-CORE-038": {
+      "from": "Sensei Said Hands Up",
+      "to": "Hands-Up Roll Call"
+    },
+    "DDB-DEF-CORE-039": {
+      "from": "Shell Guard",
+      "to": "In-Tray Shell Guard"
+    },
+    "DDB-DEF-CORE-040": {
+      "from": "Shin Check",
+      "to": "Shin-Splint Check"
+    },
+    "DDB-DEF-CORE-041": {
+      "from": "Shoulder Roll",
+      "to": "Liability Shoulder Roll"
+    },
+    "DDB-DEF-CORE-042": {
+      "from": "Slip",
+      "to": "Out-of-Office Slip"
+    },
+    "DDB-DEF-CORE-043": {
+      "from": "Sprawl",
+      "to": "Sprawl on the Backlog"
+    },
+    "DDB-DEF-CORE-044": {
+      "from": "Step Back",
+      "to": "Step-Back Revision"
+    },
+    "DDB-DEF-CORE-045": {
+      "from": "Swan Wing Guard",
+      "to": "Expense-Account Wing"
+    },
+    "DDB-DEF-CORE-046": {
+      "from": "Tan Sao",
+      "to": "Palm-Up Paperwork"
+    },
+    "DDB-DEF-CORE-047": {
+      "from": "Technical Stand-Up",
+      "to": "Stand-Up Reassessment"
+    },
+    "DDB-DEF-CORE-048": {
+      "from": "The Ancient Art of No, You",
+      "to": "Department of No, You"
+    },
+    "DDB-DEF-CORE-050": {
+      "from": "Witness Protection Stance",
+      "to": "Witness-Protection Posture"
+    },
+    "DDB-DEQ-CORE-001": {
+      "from": "Body Shield",
+      "to": "Personnel File Fortress"
+    },
+    "DDB-GEA-CORE-001": {
+      "from": "Battery-Powered Incense Fan",
+      "to": "Carbon Copy Clip"
+    },
+    "DDB-KAT-CORE-001": {
+      "from": "Advanced Snack Accounting",
+      "to": "Collate and Conquer"
+    },
+    "DDB-KAT-CORE-002": {
+      "from": "After-Action Huddle",
+      "to": "Exit Interview"
+    },
+    "DDB-KAT-CORE-003": {
+      "from": "Bassai Dai",
+      "to": "Fortress Evacuation Drill"
+    },
+    "DDB-KAT-CORE-004": {
+      "from": "Black-Belt Budget Hearing",
+      "to": "Capital Expenditure Hearing"
+    },
+    "DDB-KAT-CORE-005": {
+      "from": "Breakroom Box Breathing",
+      "to": "Lunchbox Breathing"
+    },
+    "DDB-KAT-CORE-006": {
+      "from": "Breakroom Mobility Drill",
+      "to": "Water-Cooler Sidestep"
+    },
+    "DDB-KAT-CORE-007": {
+      "from": "Breath Control",
+      "to": "Bellows in the Breakroom"
+    },
+    "DDB-KAT-CORE-008": {
+      "from": "Broken Rhythm Drill",
+      "to": "Syncopated Paper Jam"
+    },
+    "DDB-KAT-CORE-009": {
+      "from": "Chinto",
+      "to": "Night-Shift Listening Form"
+    },
+    "DDB-KAT-CORE-010": {
+      "from": "Clean Slate Drill",
+      "to": "Desktop Spring Cleaning"
+    },
+    "DDB-KAT-CORE-011": {
+      "from": "Closing-Time Concentration",
+      "to": "Last Customer Meditation"
+    },
+    "DDB-KAT-CORE-012": {
+      "from": "Compliance Shopping List",
+      "to": "Two-Item Shopping Pilgrimage"
+    },
+    "DDB-KAT-CORE-013": {
+      "from": "Coupon-Stack Stance",
+      "to": "Industrial Coupon Origami"
+    },
+    "DDB-KAT-CORE-014": {
+      "from": "Emergency Breathing Memorandum",
+      "to": "Emergency Oxygen Circular"
+    },
+    "DDB-KAT-CORE-015": {
+      "from": "Empi",
+      "to": "Upwardly Mobile Swallow"
+    },
+    "DDB-KAT-CORE-016": {
+      "from": "Empty Hand Form",
+      "to": "Empty-Hand Expense Account"
+    },
+    "DDB-KAT-CORE-017": {
+      "from": "Equipment-Manual Mudra",
+      "to": "Read the Exploded Diagram"
+    },
+    "DDB-KAT-CORE-018": {
+      "from": "Exhibit A: Your Own Footwork",
+      "to": "Exhibit A: Excellent Posture"
+    },
+    "DDB-KAT-CORE-019": {
+      "from": "Five-Minute Training Montage",
+      "to": "Mandatory Training Video"
+    },
+    "DDB-KAT-CORE-020": {
+      "from": "Folding-Rulebook Stance",
+      "to": "Fold the Safety Manual"
+    },
+    "DDB-KAT-CORE-021": {
+      "from": "Footwork Drill",
+      "to": "Fast Lane, Slow Paperwork"
+    },
+    "DDB-KAT-CORE-022": {
+      "from": "Form 27B: Administrative Fury",
+      "to": "Form 27B: Replace the Problem"
+    },
+    "DDB-KAT-CORE-023": {
+      "from": "Form 82-C: Controlled Escalation",
+      "to": "Form 82-C: Scheduled Escalation"
+    },
+    "DDB-KAT-CORE-024": {
+      "from": "Formal Apology Form",
+      "to": "Apology With Attachments"
+    },
+    "DDB-KAT-CORE-025": {
+      "from": "Gekisai Dai Ichi",
+      "to": "First Drawer, Best Drawer"
+    },
+    "DDB-KAT-CORE-026": {
+      "from": "Heian Shodan",
+      "to": "Beginner's Zoning Permit"
+    },
+    "DDB-KAT-CORE-027": {
+      "from": "Inner Peace, Outer Violence",
+      "to": "Peaceful Retirement of the Fist"
+    },
+    "DDB-KAT-CORE-028": {
+      "from": "Jion",
+      "to": "The Patient In-Tray"
+    },
+    "DDB-KAT-CORE-029": {
+      "from": "Kanku Dai",
+      "to": "Skylight Filing Method"
+    },
+    "DDB-KAT-CORE-030": {
+      "from": "Kata of the Lost Car Keys",
+      "to": "Where Did I Park My Gear?"
+    },
+    "DDB-KAT-CORE-031": {
+      "from": "Kata of the Unlearned Bad Habit",
+      "to": "Bad-Habit Buyback Scheme"
+    },
+    "DDB-KAT-CORE-032": {
+      "from": "Kusanku",
+      "to": "Look Up, File Down"
+    },
+    "DDB-KAT-CORE-034": {
+      "from": "Loading-Screen Kata",
+      "to": "Please Remain on This Screen"
+    },
+    "DDB-KAT-CORE-035": {
+      "from": "Lost-and-Found Meditation",
+      "to": "Lost-Property Exchange Stance"
+    },
+    "DDB-KAT-CORE-036": {
+      "from": "Mall Dojo Demonstration Form",
+      "to": "Mall Demonstration Waiver"
+    },
+    "DDB-KAT-CORE-037": {
+      "from": "Margin-of-Error Meditation",
+      "to": "Margin-of-Error Insurance"
+    },
+    "DDB-KAT-CORE-038": {
+      "from": "Mirror Form",
+      "to": "Mirror the Overflowing Inbox"
+    },
+    "DDB-KAT-CORE-039": {
+      "from": "Morning-Shift Meditation",
+      "to": "Morning-Shift Waste Sorting"
+    },
+    "DDB-KAT-CORE-040": {
+      "from": "Naihanchi",
+      "to": "Persistent Knocking Stance"
+    },
+    "DDB-KAT-CORE-043": {
+      "from": "Parking-Lot Physics",
+      "to": "Parking-Lot Physics Seminar"
+    },
+    "DDB-KAT-CORE-044": {
+      "from": "Pinan Nidan",
+      "to": "Pinan: Advance Deposit"
+    },
+    "DDB-KAT-CORE-047": {
+      "from": "Recovery Stance",
+      "to": "Recovery Stance: Desk Duty"
+    },
+    "DDB-KAT-CORE-048": {
+      "from": "Red-Stamp Finish",
+      "to": "Red-Stamp Graduation"
+    },
+    "DDB-KAT-CORE-049": {
+      "from": "Saifa",
+      "to": "Saifa: Unpick the Binder"
+    },
+    "DDB-KAT-CORE-050": {
+      "from": "Sanchin",
+      "to": "Sanchin: Lock the Desk"
+    },
+    "DDB-KAT-CORE-051": {
+      "from": "Second Wind Form",
+      "to": "Second Wind, First Form"
+    },
+    "DDB-KAT-CORE-053": {
+      "from": "Seipai",
+      "to": "Seipai: Browse the Syllabus"
+    },
+    "DDB-KAT-CORE-054": {
+      "from": "Seisan",
+      "to": "Seisan: Count the Bruises"
+    },
+    "DDB-KAT-CORE-055": {
+      "from": "Shadowboxing",
+      "to": "Shadowboxing the Backlog"
+    },
+    "DDB-KAT-CORE-056": {
+      "from": "Swan Lake Kata",
+      "to": "Swan Lake in the Supply Closet"
+    },
+    "DDB-KAT-CORE-057": {
+      "from": "Tekki Shodan",
+      "to": "Tekki: Low Drawer Rhythm"
+    },
+    "DDB-KAT-CORE-058": {
+      "from": "Tensho",
+      "to": "Tensho: Rotate the In-Trays"
+    },
+    "DDB-KAT-CORE-060": {
+      "from": "Three-Ring Focus",
+      "to": "Three-Ring Attendance Form"
+    },
+    "DDB-KAT-CORE-061": {
+      "from": "Weapon Familiarization",
+      "to": "Weapon Familiarization: Appendix B"
+    },
+    "DDB-KAT-CORE-062": {
+      "from": "Weapon Form",
+      "to": "Weapon Form: Rest the Implement"
+    },
+    "DDB-LOC-CORE-002": {
+      "from": "Astral Training Plane",
+      "to": "Projection Training Suite"
+    },
+    "DDB-LOC-CORE-003": {
+      "from": "Back Alley",
+      "to": "Service Alley Behind Payroll"
+    },
+    "DDB-LOC-CORE-004": {
+      "from": "Backyard Belt Mill",
+      "to": "Accreditation Stamp Room"
+    },
+    "DDB-LOC-CORE-005": {
+      "from": "Beach Training Montage",
+      "to": "Indoor Sandbox Wellness Room"
+    },
+    "DDB-LOC-CORE-007": {
+      "from": "City Bus in Motion",
+      "to": "Pneumatic Records Transfer Room"
+    },
+    "DDB-LOC-CORE-008": {
+      "from": "Community Ice Rink",
+      "to": "Freezer-Storage Annex"
+    },
+    "DDB-LOC-CORE-009": {
+      "from": "Concrete Stairwell",
+      "to": "Concrete Stairwell Between Departments"
+    },
+    "DDB-LOC-CORE-010": {
+      "from": "Construction Site",
+      "to": "Renovation Procurement Bay"
+    },
+    "DDB-LOC-CORE-013": {
+      "from": "Discount Dojo Grand Reopening",
+      "to": "Surplus Supply Grand Reopening"
+    },
+    "DDB-LOC-CORE-014": {
+      "from": "Dumpster Behind the Dojo",
+      "to": "Shredding Bay Behind Records"
+    },
+    "DDB-LOC-CORE-016": {
+      "from": "Family Pizza Arcade",
+      "to": "Employee Recreation Cabinet Room"
+    },
+    "DDB-LOC-CORE-017": {
+      "from": "Farmers Market",
+      "to": "Wellness Produce Counter"
+    },
+    "DDB-LOC-CORE-018": {
+      "from": "Fire Exit Between Two Gyms",
+      "to": "Fire Exit Between Two Training Rooms"
+    },
+    "DDB-LOC-CORE-019": {
+      "from": "Furniture Showroom Maze",
+      "to": "Ergonomics Test Lab"
+    },
+    "DDB-LOC-CORE-020": {
+      "from": "Gas Station at 2 A.M.",
+      "to": "Night-Shift Reception Kiosk"
+    },
+    "DDB-LOC-CORE-021": {
+      "from": "Hardware Store Aisle 12",
+      "to": "Fastener Supply Counter"
+    },
+    "DDB-LOC-CORE-022": {
+      "from": "Haunted Dojo",
+      "to": "Basement Lost-Property Office"
+    },
+    "DDB-LOC-CORE-023": {
+      "from": "Kids' Birthday Party",
+      "to": "Staff Birthday Party Room"
+    },
+    "DDB-LOC-CORE-024": {
+      "from": "Laundromat of Pain",
+      "to": "Uniform Laundry Room"
+    },
+    "DDB-LOC-CORE-025": {
+      "from": "Local-Access Television Studio",
+      "to": "Compliance Recording Studio"
+    },
+    "DDB-LOC-CORE-026": {
+      "from": "Locker Room",
+      "to": "Equipment Locker Room"
+    },
+    "DDB-LOC-CORE-027": {
+      "from": "Mall Food Court",
+      "to": "Canteen Tray-Return Conveyor"
+    },
+    "DDB-LOC-CORE-028": {
+      "from": "Meditation Garden",
+      "to": "Interior Zen Atrium"
+    },
+    "DDB-LOC-CORE-029": {
+      "from": "Moonlit Bamboo Grove",
+      "to": "Bamboo-Partition Design Studio"
+    },
+    "DDB-LOC-CORE-031": {
+      "from": "Municipal Pool After Closing",
+      "to": "Janitorial Hydrotherapy Room"
+    },
+    "DDB-LOC-CORE-032": {
+      "from": "Night Market",
+      "to": "Under-Desk Night Exchange"
+    },
+    "DDB-LOC-CORE-035": {
+      "from": "Old Train Yard",
+      "to": "Rail Archive Mezzanine"
+    },
+    "DDB-LOC-CORE-036": {
+      "from": "Parking Garage Spiral",
+      "to": "Spiral Records Ramp"
+    },
+    "DDB-LOC-CORE-037": {
+      "from": "Parking Lot Behind the Dojo",
+      "to": "Visitor Parking Validation Booth"
+    },
+    "DDB-LOC-CORE-039": {
+      "from": "Public Library",
+      "to": "Policy Reference Library"
+    },
+    "DDB-LOC-CORE-040": {
+      "from": "Rain-Slick Alley",
+      "to": "Rain-Slick Service Corridor"
+    },
+    "DDB-LOC-CORE-041": {
+      "from": "River Dock",
+      "to": "Mail-Canal Sorting Dock"
+    },
+    "DDB-LOC-CORE-042": {
+      "from": "Rooftop at Sunset",
+      "to": "Skylight Pitch Terrace"
+    },
+    "DDB-LOC-CORE-043": {
+      "from": "School Gymnasium",
+      "to": "First-Aid Certification Classroom"
+    },
+    "DDB-LOC-CORE-044": {
+      "from": "Strip-Mall McDojo",
+      "to": "Certification Franchise Office"
+    },
+    "DDB-LOC-CORE-045": {
+      "from": "Subway Platform",
+      "to": "Executive Skybridge Queue"
+    },
+    "DDB-LOC-CORE-046": {
+      "from": "The Demonstration of Unnecessary Confidence",
+      "to": "Live-Demo Boardroom"
+    },
+    "DDB-LOC-CORE-047": {
+      "from": "Tournament Mat",
+      "to": "Armor Inspection Turntable"
+    },
+    "DDB-LOC-CORE-048": {
+      "from": "Traditional Dojo",
+      "to": "Heritage Training Office"
+    },
+    "DDB-LOC-CORE-049": {
+      "from": "Unattended Folding-Chair Warehouse",
+      "to": "Assembly-Chair Storage Room"
+    },
+    "DDB-LOC-CORE-050": {
+      "from": "Underground Fight Club",
+      "to": "After-Hours Disciplinary Pit"
+    },
+    "DDB-LOC-CORE-052": {
+      "from": "Warehouse After Hours",
+      "to": "Bulk Records Pallet Bay"
+    },
+    "DDB-LOC-CORE-053": {
+      "from": "Yoga Studio",
+      "to": "Wellness Stretch Office"
+    },
+    "DDB-WPN-CORE-001": {
+      "from": "Baseball Bat",
+      "to": "Desktop Guillotine"
+    },
+    "DDB-WPN-CORE-002": {
+      "from": "Bo Staff (Long Staff)",
+      "to": "Telescoping Presentation Pointer"
+    },
+    "DDB-WPN-CORE-003": {
+      "from": "Bo-Shuriken (Throwing Spikes)",
+      "to": "Thumbtack Dispenser"
+    },
+    "DDB-WPN-CORE-004": {
+      "from": "Bokken (Wooden Sword)",
+      "to": "Proofreader's Ruler"
+    },
+    "DDB-WPN-CORE-005": {
+      "from": "Brass Knuckles",
+      "to": "Binder-Ring Knuckles"
+    },
+    "DDB-WPN-CORE-006": {
+      "from": "Broken Bottle",
+      "to": "Chipped Coffee Mug"
+    },
+    "DDB-WPN-CORE-007": {
+      "from": "Museum-Gift Nunchaku",
+      "to": "Badge-Reel Flail"
+    },
+    "DDB-WPN-CORE-008": {
+      "from": "Butterfly Knife (Balisong)",
+      "to": "Folding Desk Scissors"
+    },
+    "DDB-WPN-CORE-009": {
+      "from": "Chain Whip",
+      "to": "Queue-Belt Chain"
+    },
+    "DDB-WPN-CORE-010": {
+      "from": "Club",
+      "to": "Rubber Mallet of Calibration"
+    },
+    "DDB-WPN-CORE-012": {
+      "from": "Dao (Chinese Saber)",
+      "to": "Letter-Sorter Saber"
+    },
+    "DDB-WPN-CORE-013": {
+      "from": "Deer Horn Knives",
+      "to": "Staple-Remover Antlers"
+    },
+    "DDB-WPN-CORE-015": {
+      "from": "Dragon Sword",
+      "to": "Boardroom Dragon Gavel"
+    },
+    "DDB-WPN-CORE-016": {
+      "from": "Eko Bo (Short Staff)",
+      "to": "Telescoping Desk Leg"
+    },
+    "DDB-WPN-CORE-017": {
+      "from": "Eku (Okinawan Oar)",
+      "to": "Inbox Snow-Shovel Paddle"
+    },
+    "DDB-WPN-CORE-019": {
+      "from": "Escrima Sticks",
+      "to": "Paired Highlighters"
+    },
+    "DDB-WPN-CORE-022": {
+      "from": "Fan (Tessen)",
+      "to": "Folding Payroll Fan"
+    },
+    "DDB-WPN-CORE-027": {
+      "from": "Gladius",
+      "to": "Inbox-Divider Gladius"
+    },
+    "DDB-WPN-CORE-029": {
+      "from": "Hand Axe",
+      "to": "Fire-Door Hatchet"
+    },
+    "DDB-WPN-CORE-030": {
+      "from": "Hook Swords",
+      "to": "Coat-Hook Swords"
+    },
+    "DDB-WPN-CORE-031": {
+      "from": "Jian (Straight Sword)",
+      "to": "Letter-Opening Foil"
+    },
+    "DDB-WPN-CORE-032": {
+      "from": "Jo Staff (Short Staff)",
+      "to": "Whiteboard Marker Staff"
+    },
+    "DDB-WPN-CORE-033": {
+      "from": "Kali Sticks (Arnis)",
+      "to": "Correction-Tape Batons"
+    },
+    "DDB-WPN-CORE-034": {
+      "from": "Kama (Sickle)",
+      "to": "Staple-Lifter Sickle"
+    },
+    "DDB-WPN-CORE-035": {
+      "from": "Kampalan (Southeast Asian Weapon)",
+      "to": "Breakroom Bench Plank"
+    },
+    "DDB-WPN-CORE-036": {
+      "from": "Karambit (Hooked Dagger)",
+      "to": "Box-Cutter Hook"
+    },
+    "DDB-WPN-CORE-037": {
+      "from": "Katana (Japanese Sword)",
+      "to": "Boardroom Paper Katana"
+    },
+    "DDB-WPN-CORE-038": {
+      "from": "Kris (Curved Dagger)",
+      "to": "Ribbon-Cutting Scissors"
+    },
+    "DDB-WPN-CORE-039": {
+      "from": "Kubotan",
+      "to": "Keychain Kubotan"
+    },
+    "DDB-WPN-CORE-040": {
+      "from": "Kunai (Throwing Knives)",
+      "to": "Pushpin Throwing Kit"
+    },
+    "DDB-WPN-CORE-041": {
+      "from": "Meteor Hammer",
+      "to": "Suspended Desk Pendulum"
+    },
+    "DDB-WPN-CORE-044": {
+      "from": "Naginata (Polearm)",
+      "to": "Mop-Handle Polearm"
+    },
+    "DDB-WPN-CORE-045": {
+      "from": "Nunchaku",
+      "to": "Telephone-Cord Nunchaku"
+    },
+    "DDB-WPN-CORE-047": {
+      "from": "Pocket Stick",
+      "to": "Pocket Mechanical Pencil"
+    },
+    "DDB-WPN-CORE-049": {
+      "from": "Qiang (Spear)",
+      "to": "Retractable Laser Pointer"
+    },
+    "DDB-WPN-CORE-052": {
+      "from": "Rope Dart",
+      "to": "Charging-Cable Rope Dart"
+    },
+    "DDB-WPN-CORE-053": {
+      "from": "Sai (Trident)",
+      "to": "Binder-Clip Trident"
+    },
+    "DDB-WPN-CORE-054": {
+      "from": "Scythe",
+      "to": "Paper-Ream Scythe"
+    },
+    "DDB-WPN-CORE-055": {
+      "from": "Sectional Staff",
+      "to": "Three-Section Tripod Staff"
+    },
+    "DDB-WPN-CORE-056": {
+      "from": "Short Sword",
+      "to": "Utility-Knife Shortsword"
+    },
+    "DDB-WPN-CORE-057": {
+      "from": "Shuriken (Throwing Stars)",
+      "to": "Bulldog-Clip Throwing Star"
+    },
+    "DDB-WPN-CORE-060": {
+      "from": "Tanto (Dagger)",
+      "to": "Capped Letter Opener"
+    },
+    "DDB-WPN-CORE-061": {
+      "from": "Tekko (Brass Knuckles)",
+      "to": "Stapler-Grip Tekko"
+    },
+    "DDB-WPN-CORE-062": {
+      "from": "Tonfa (Police Baton)",
+      "to": "Stapler-Handle Tonfa"
+    },
+    "DDB-WPN-CORE-064": {
+      "from": "Whip",
+      "to": "Retractable Lanyard Whip"
+    },
+    "DDB-WPN-CORE-065": {
+      "from": "Yo-Yo",
+      "to": "Badge-Reel Yo-Yo"
+    }
+  }
+}

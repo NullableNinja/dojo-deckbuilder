@@ -1,0 +1,155 @@
+// The Quarterly Review (app/today/quarterly-review.ts): the weekly boss's week, its seeded table, the bout as an engine
+// position, and the milestones that pay once a week (engine/economy/collection.mjs applyWeeklyBoss).
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { REVIEW, fightersIn, reviewCardName, reviewFor, reviewSetup, weekKey } from "../../app/today/quarterly-review.ts";
+import { FIGHTER_CARDS } from "../../app/cards/card-index.ts";
+import { EngineSession } from "../../app/mat/engine-session.ts";
+import { withEdition } from "../../app/play/editions.ts";
+import { loadEconomy } from "../../scripts/lib/economy-inputs.mjs";
+
+const packs = JSON.parse(readFileSync(new URL("../../content/packs.json", import.meta.url), "utf8"));
+const fighters = JSON.parse(readFileSync(new URL("../../app/data/cards.json", import.meta.url), "utf8")).cards.filter((card) => card.cardType === "Character");
+
+test("weeks are ISO weeks, Monday to Sunday", () => {
+  assert.equal(weekKey(new Date(2026, 11, 5)), "2026-W49");
+  assert.equal(weekKey(new Date(2026, 11, 6)), "2026-W49", "Sunday ends the week");
+  assert.equal(weekKey(new Date(2026, 11, 7)), "2026-W50", "Monday starts the next");
+  assert.equal(weekKey(new Date(2024, 11, 30)), "2025-W01");
+  assert.equal(weekKey(new Date(2027, 0, 3)), "2026-W53");
+});
+
+test("the week fixes the Regional Manager, its Equipment and the shuffle; you never fight yourself", () => {
+  assert.deepEqual(reviewFor("2026-W49"), reviewFor("2026-W49"));
+  assert.notDeepEqual(reviewFor("2026-W49"), reviewFor("2026-W50"));
+  const { bossId } = reviewFor("2026-W49");
+  const setup = reviewSetup("2026-W49", bossId);
+  assert.notEqual(setup.opponentId, bossId);
+  assert.equal(setup.position.seats[1].hp, REVIEW.bossHp);
+  assert.deepEqual(setup.event, { kind: "weekly", id: "2026-W49" });
+});
+
+test("an attempt is a normal Quick Duel against a Manager with the review's HP and Equipment", () => {
+  const review = reviewFor("2026-W49");
+  const fighter = fighters.find((card) => card.catalogId !== review.bossId).catalogId;
+  const setup = reviewSetup("2026-W49", fighter);
+  const session = new EngineSession({ mode: "quick-duel", seed: setup.seed, fighters: [setup.fighterId, setup.opponentId], humanSeats: [0], rulesVersion: "test", difficulty: setup.difficulty, position: setup.position, table: withEdition({ tempo: true, locations: false, balancedMarket: true, houseRules: [] }, "second-printing") });
+  const boss = session.game.players[1];
+  assert.equal(boss.maxHp, REVIEW.bossHp);
+  assert.ok(boss.equipment.some((card) => card.catalogId === review.equipment));
+});
+
+// ---------- The Equipment, drawn from the cards the Second Printing deals (docs/second-printing-bosses-plan.md, 3d) ----------
+
+const runtime = JSON.parse(readFileSync(new URL("../../content/editions/second-printing/runtime.json", import.meta.url), "utf8")).cards;
+const yearOfWeeks = Array.from({ length: 52 }, (_, index) => `2027-W${String(index + 1).padStart(2, "0")}`);
+
+test("the draw of past weeks does not move: Manager and seed are pinned (the Equipment is the Second Printing's)", () => {
+  const pinned = [["2026-W45", "DDB-CHR-CORE-031", 1900864373], ["2026-W46", "DDB-CHR-CORE-011", 1680843382], ["2026-W47", "DDB-CHR-CORE-032", 1460822390], ["2026-W48", "DDB-CHR-CORE-002", 466169967], ["2026-W49", "DDB-CHR-CORE-023", 246148975], ["2026-W50", "DDB-CHR-CORE-014", 838465068]];
+  for (const [week, bossId, seed] of pinned) {
+    assert.deepEqual(reviewFor(week), reviewFor(week, "second-printing"), "the Second Printing is the default");
+    const review = reviewFor(week);
+    assert.deepEqual([review.bossId, review.seed], [bossId, seed], week);
+  }
+});
+
+test("the Equipment follows the content rule: a Second Printing card of those subtypes, never a hand-picked ID", () => {
+  for (const week of yearOfWeeks) {
+    const review = reviewFor(week);
+    const card = runtime.find((entry) => entry.catalogId === review.equipment);
+    assert.ok(card, `${week}: ${review.equipment} is dealt in the Second Printing`);
+    assert.ok(REVIEW.bossEquipment.subtypes.includes(card.subtype), `${week}: ${card.subtype}`);
+    assert.equal(reviewCardName(review.equipment), card.name);
+    assert.equal(reviewSetup(week, "DDB-CHR-CORE-001").edition, "second-printing", "the setup carries its printing");
+  }
+  assert.ok(new Set(yearOfWeeks.map((week) => reviewFor(week).equipment)).size > 1, "the weeks deal different Equipment");
+});
+
+test("every week of a year builds on the Second Printing, with the Manager holding its Equipment", () => {
+  const table = withEdition({ tempo: true, locations: false, balancedMarket: true, houseRules: [] }, "second-printing");
+  for (const week of yearOfWeeks) {
+    const setup = reviewSetup(week, "DDB-CHR-CORE-004", "second-printing");
+    const session = new EngineSession({ mode: "quick-duel", seed: setup.seed, fighters: [setup.fighterId, setup.opponentId], humanSeats: [0], rulesVersion: "test", difficulty: setup.difficulty, position: setup.position, table });
+    assert.equal(session.setup.edition, "second-printing", week);
+    const boss = session.game.players[1];
+    assert.equal(boss.maxHp, REVIEW.bossHp, week);
+    assert.ok(boss.equipment.some((card) => card.catalogId === setup.position.seats[1].equipment[0]), `${week}: the Manager holds ${setup.position.seats[1].equipment[0]}`);
+  }
+});
+
+test("milestones pay once a week each: a better attempt pays only the milestones it newly reaches", () => {
+  const economy = loadEconomy({ packs, stamps: null });
+  const milestones = packs.earnRules.weeklyBoss.milestones;
+  let state = economy.newCareer({ profileId: "qr", createdAt: "2026-12-05T00:00:00Z", rngSeed: 2 });
+  const first = economy.applyWeeklyBoss(state, { week: "2026-W49", damage: milestones[1].damage });
+  assert.equal(first.payroll.lines.length, 2);
+  state = first.state;
+  assert.equal(economy.applyWeeklyBoss(state, { week: "2026-W49", damage: milestones[1].damage }).payroll.reason, "already-paid");
+  const better = economy.applyWeeklyBoss(state, { week: "2026-W49", damage: milestones[3].damage });
+  assert.deepEqual(better.payroll.lines.map((line) => line.times), [milestones[2].damage, milestones[3].damage]);
+  assert.equal(economy.applyWeeklyBoss(better.state, { week: "2026-W50", damage: milestones[0].damage }).payroll.lines.length, 1, "a new week pays again");
+});
+
+// ---------- The coached auto-battle (owner decision 185) ----------
+import { coachedPolicy, validateGamePlan } from "../../engine/bots/difficulty.mjs";
+import { COACHING, CoachedBout, PLANS, callRounds } from "../../app/today/quarterly-coaching.ts";
+
+const coachTable = (edition = "first-printing") => withEdition({ tempo: true, locations: false, balancedMarket: true, houseRules: [] }, edition);
+function coachedRun(week, fighterId, calls, edition = "first-printing") {
+  const setup = reviewSetup(week, fighterId, edition);
+  const bout = new CoachedBout({ mode: "quick-duel", seed: setup.seed, fighters: [setup.fighterId, setup.opponentId], table: coachTable(edition), difficulty: setup.difficulty, position: setup.position, event: setup.event });
+  const stretches = [bout.playStretch()];
+  while (!stretches.at(-1).done) { bout.coach(calls[Math.min(stretches.length - 1, calls.length - 1)]); stretches.push(bout.playStretch()); }
+  return { bout, stretches, damage: stretches.at(-1).damage };
+}
+
+test("every coaching plan is a valid game plan, and bad habits are refused", () => {
+  assert.ok(PLANS.some((plan) => plan.id === COACHING.opening));
+  for (const plan of PLANS) assert.deepEqual(validateGamePlan(plan.habits), [], plan.id);
+  assert.match(validateGamePlan({ cheat: true })[0], /unknown habit/);
+  assert.match(validateGamePlan({ skipDefenseChance: 2 })[0], /cannot be/);
+  assert.throws(() => coachedPolicy("master", { market: "everything" }));
+});
+
+test("a coached review pauses at the call rounds, ends on a finish and scores the damage dealt", () => {
+  const { bout, stretches, damage } = coachedRun("2026-W49", "DDB-CHR-CORE-004", ["cover-up"]);
+  assert.ok(bout.done);
+  assert.deepEqual(callRounds().slice(0, 2), [COACHING.firstRound, COACHING.firstRound + COACHING.every]);
+  assert.ok(stretches.length <= COACHING.calls + 1, "never more calls than the content allows");
+  for (const stretch of stretches.slice(0, -1)) assert.equal(stretch.beats.at(-1).kind, "break");
+  assert.equal(stretches.at(-1).beats.at(-1).kind, "finish");
+  assert.equal(damage, REVIEW.bossHp - bout.session.game.players[1].hp);
+  assert.deepEqual(bout.plans.slice(0, 2), [COACHING.opening, "cover-up"]);
+});
+
+test("the same calls give the same bout; the calls can change it", () => {
+  const calls = ["all-out", "cover-up"];
+  assert.equal(coachedRun("2026-W48", "DDB-CHR-CORE-001", calls).damage, coachedRun("2026-W48", "DDB-CHR-CORE-001", calls).damage);
+  const outcomes = new Set(["by-the-book", "all-out", "cover-up"].map((plan) => coachedRun("2026-W48", "DDB-CHR-CORE-007", [plan]).damage));
+  assert.ok(outcomes.size > 1, "the plans make a difference");
+});
+
+test("a coached review plays to a finish on the Second Printing at Master difficulty", () => {
+  const { bout, stretches, damage } = coachedRun("2026-W49", "DDB-CHR-CORE-004", ["all-out", "cover-up"], "second-printing");
+  assert.ok(bout.done);
+  assert.equal(bout.session.setup.edition, "second-printing");
+  assert.equal(bout.session.setup.difficulty, REVIEW.difficulty);
+  assert.equal(stretches.at(-1).beats.at(-1).kind, "finish");
+  assert.equal(damage, REVIEW.bossHp - bout.session.game.players[1].hp);
+});
+
+test("a fighter dropped in later never changes a past week's Manager, and can be drawn from its added week on", () => {
+  // As content:check --assign records it (content/additions/fighter-ids.json addedWeek) and game:generate files it.
+  const added = "2027-W10";
+  const grown = [...FIGHTER_CARDS, { catalogId: "DDB-CHR-CORE-099", name: "Temp Examiner", cardType: "Character", deck: "Character Deck", addedWeek: added }];
+  const weeks = [...Array.from({ length: 52 }, (_, index) => `2026-W${String(index + 1).padStart(2, "0")}`), ...Array.from({ length: 9 }, (_, index) => `2027-W0${index + 1}`)];
+  for (const week of weeks) {
+    assert.equal(fightersIn(week, grown).includes("DDB-CHR-CORE-099"), false, week);
+    assert.deepEqual(reviewFor(week, "second-printing", grown), reviewFor(week), `${week} keeps its Manager, Equipment and seed`);
+  }
+  assert.ok(fightersIn(added, grown).includes("DDB-CHR-CORE-099"), "present from its added week");
+  const later = Array.from({ length: 400 }, (_, index) => weekKey(new Date(Date.UTC(2027, 2, 8 + index * 7))));
+  assert.ok(later.every((week) => week >= added));
+  assert.ok(later.some((week) => reviewFor(week, "second-printing", grown).bossId === "DDB-CHR-CORE-099"), "drawn in some week from then on");
+});

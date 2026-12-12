@@ -1,0 +1,38 @@
+{
+ "printing": "first",
+ "rule": "C-full",
+ "label": "Initiative holds Tempo (+2 at lead 2) and Evade",
+ "reprice": false,
+ "tiers": {
+  "SPD4vs3": {
+   "n": 308,
+   "winRate": 0.672077922077922,
+   "se": 0.02674975353287018
+  },
+  "SPD2vs3": {
+   "n": 112,
+   "winRate": 0.4107142857142857,
+   "se": 0.046486178939137555
+  }
+ },
+ "paired": {
+  "spd": {
+   "n": 200,
+   "base": 0.51,
+   "variant": 0.835,
+   "change": 0.325,
+   "margin95": 0.07973974627297484,
+   "flippedToWin": 76,
+   "flippedToLoss": 11
+  },
+  "atk": {
+   "n": 200,
+   "base": 0.51,
+   "variant": 0.755,
+   "change": 0.245,
+   "margin95": 0.06290424884388233,
+   "flippedToWin": 51,
+   "flippedToLoss": 2
+  }
+ }
+}

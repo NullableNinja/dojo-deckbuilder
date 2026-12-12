@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "fighterId": "DDB-CHR-CORE-041",
+  "opening": [
+    { "kind": "narration", "delivery": "night_book", "text": "Entry. Tuesday. A courier delivered Ms. Wynn's insurance policy again. The first copy came weeks ago, plain. This one came in a padded envelope with a ribbon, and a deadline. Nothing I have ever signed for came with a ribbon." },
+    { "kind": "narration", "delivery": "narrator_caption", "text": "Fairly Reasonable Mutual. Exclusive Performer Policy. Insured: Whirlwind Wynn, sole rotational performer on the premises. Final notice: please sign by Friday." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-041", "sourceDialogueId": "DDB-CHR-CORE-041-v3-090", "text": "They want to insure my spin and ban everyone else's." },
+    { "kind": "action", "text": "She turns a scuffed token from the Last Dance over her knuckles while she reads the exclusions. There are a great many exclusions." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-041", "text": "It's flattering. So is a very expensive cage. I want room for every kind of motion in this building, and I don't want an insurer deciding which ones count as skill." }
+  ],
+  "chapters": {
+    "041-chapter-1": {
+      "scene": "After Saturday's landing the Baron wants to prove it was not a fluke: a solo finale from the lighting rig, landing inside Wynn's square. Wynn holds him to an exhibition scored on controlled landings, and corrects his stance, his cape and his chin on the way. What is Wynn's own policy asking of her?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Eleven a.m. The Baron announces a solo finale for Friday's exhibition: a reverse somersault from the lighting rig. The rig has not been consulted." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-002", "text": "On Saturday they applauded a landing. On Friday they shall applaud the same landing, from considerably higher. Alone. Restraint, my dear, but with altitude." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-041", "text": "Altitude is the problem, Your Excellency. Saturday was one landing. Friday is the same landing from the rig. I'm scoring this one on landings." },
+        { "kind": "action", "text": "Wynn re-tapes Saturday's square; one corner has lifted. Then she adjusts the Baron's stance, his cape and his chin, in that order." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-002", "text": "My dear, you are correcting my chin. My chin has never once been wrong." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-041", "sourceDialogueId": "DDB-CHR-CORE-041-v3-091", "text": "Practice bout inside the square, Your Excellency. You may keep the flourish if you finish on your feet." },
+        { "kind": "narration", "delivery": "minutes", "text": "Entered as an exhibition bout, scored on controlled landings." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-041", "sourceDialogueId": "DDB-CHR-CORE-041-v3-094", "text": "You can keep the applause. Just finish on your feet." },
+        { "kind": "narration", "delivery": "minutes", "text": "Ms. Wynn's policy is read into the Minutes. She would be the only insured spinner in the building. Every other rotating, airborne or rebounding act is excluded." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-041", "text": "Safe, and alone. I learned to spin in the Last Dance's basement. Everybody danced at once. Nobody was safe. Best room I've ever been in." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-041", "text": "On Saturday I kept a landing square clear by the stage while three shows collided. That square was for anybody who needed it. This policy is for me." },
+        { "kind": "action", "text": "The policy's hazard ratings come on a separate letterhead: 'Recoverable Assets Ltd. (a division)'. It goes on the Corkboard." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-002", "text": "Alone is a dreadful place to land, my dear. I have tried it. The applause is very thin up there." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-041", "sourceDialogueId": "DDB-CHR-CORE-041-v3-097", "text": "Fine, you had style. Now show me the safer version." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-002", "text": "The square remains intact. Permit me one more spectacular attempt at restraint." }
+      ]
+    },
+    "041-chapter-2": {
+      "scene": "Dan sets a slow record and builds an eight-count with room in it for a spin, a spring and a falling nobleman. Wynn tests it against his footwork, one rotation per count. Can her policy dance to it?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Four p.m. Mr. Dan sets a slow record on the turntable. Ms. Wynn starts counting rotations, and deliberately stops." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-009", "text": "Eight counts, baby. Room in the groove for a spin, a spring and a nobleman falling off something. Let's see if your policy can dance to it." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-041", "sourceDialogueId": "DDB-CHR-CORE-041-v3-092", "text": "Let's do the slower rhythm bout, Dan. One spin per count, enough room for everybody else." },
+        { "kind": "action", "text": "Wynn checks the floor for lamps. There is one. She moves it. It looks relieved." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-009", "text": "Beautiful. The bass line finally gets some air, and the floor isn't an audition for a ceiling fan." },
+        { "kind": "narration", "delivery": "minutes", "text": "Entered as a rhythm bout: whether one beat can hold different rotations at once." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-041", "sourceDialogueId": "DDB-CHR-CORE-041-v3-095", "text": "That rhythm belongs to everybody on the floor." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-009", "text": "Then why does your policy say it belongs to you, darling? Read me the conditions. Slowly. I'll count." },
+        { "kind": "narration", "delivery": "minutes", "text": "Condition four: no springs, stunts or rebounds on the premises during an insured performance. It names Wavey Davey's spring and the Baron's stunts." },
+        { "kind": "narration", "delivery": "minutes", "text": "An endorsement from the front office's events desk is stapled behind it: hall slots with the insured performer to be sold as 'exclusive', at a premium." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-041", "text": "They're not keeping me safe. They're clearing the stage so they can sell it." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-009", "text": "Exclusive. I've heard that word before, baby. It's what they write on the door the week before they lock it." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-041", "sourceDialogueId": "DDB-CHR-CORE-041-v3-098", "text": "I missed the beat. Let's give the others room to try." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-009", "text": "No rush. The next beat is still coming." }
+      ]
+    },
+    "041-chapter-3": {
+      "scene": "The policy rates Wavey Davey an uncontrolled rebound and a hazard. Wynn contests the rating with a demonstration of controlled recoil, and leaves Davey's angle alone, which costs her something. What does the rating rest on?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Six p.m. The hall. The policy rates Wavey Davey: 'uncontrolled rebound, hazard'. Ms. Wynn contests the rating with a demonstration of controlled recoil." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-040", "text": "[thump] The Board says my spring stays. The insurance company says my spring is still a hazard. Apparently both are true until somebody checks." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-041", "sourceDialogueId": "DDB-CHR-CORE-041-v3-093", "text": "We'll demonstrate your controlled rebound in the marked circle. I'll give you the same space I'd give any fighter." },
+        { "kind": "action", "text": "Wynn chalks the circle an arm's length wider than the rules ask. She does not correct Davey's angle. She wants to. She doesn't." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-040", "text": "[boing] Accepted. Please record the actual movement, not a complaint about my lack of feet." },
+        { "kind": "narration", "delivery": "minutes", "text": "Davey's signals are already on file, from the spring-lock hearing. The Minutes note them again, at his request." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-041", "sourceDialogueId": "DDB-CHR-CORE-041-v3-096", "text": "The rebound stayed in its circle. I saw it, the witnesses saw it, and the insurance company can go spin itself." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-040", "text": "[boing] Controlled recoil. Now turn to the back page. They always hide something on the back page." },
+        { "kind": "narration", "delivery": "minutes", "text": "The policy's schedule of prior incidents on the premises has one line: 'WX-19 · Family Wellness Exhibition · incident time 19:52 · adj.', then two initials." },
+        { "kind": "narration", "delivery": "minutes", "text": "The adjuster who signed off Ms. Wynn's own policy used the same two initials. WX-19 is the old report the invoices cite. The minute is printed: nineteen fifty-two. It goes on the Corkboard." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-041", "text": "Same initials on my policy and on a ten-year-old report. Whoever signs with those initials has been deciding who counts as a hazard in this building for a long time." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-040", "text": "[thump] Told you. Back page." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-041", "sourceDialogueId": "DDB-CHR-CORE-041-v3-099", "text": "You proved it. I'll sign the appeal with you." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-040", "text": "[squeak] Good spin. Another round, with a little more room for the bag." }
+      ]
+    }
+  },
+  "ending": [
+    { "kind": "narration", "delivery": "night_book", "text": "Entry. Friday. Ms. Wynn returned the policy unsigned. Across the signature line she wrote 'Declined, with thanks', which is more thanks than it got from me." },
+    { "kind": "action", "text": "She opens the stage for the afternoon. The Baron lands inside the square. Davey rebounds on three. Dan keeps the count. The lamps have been moved to a safe distance and are under witness protection." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-041", "text": "Confession. I hate being dizzy. I've smiled through it for years so nobody would fix my landings for me. Turns out I've been fixing everybody else's." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-041", "sourceDialogueId": "DDB-CHR-CORE-041-v3-100", "text": "Different movements, same stage. Somebody warn the lamps." },
+    { "kind": "narration", "delivery": "night_book", "text": "Pen courtesy of Ms. Wynn. She checked its balance before she lent it. Quiet night." }
+  ],
+  "postCredits": [
+    { "kind": "narration", "delivery": "narrator_caption", "text": "A fan asks her to spin for a camera. She points to the clear floor and asks if they want to learn the first step instead." }
+  ],
+  "storyMode": {
+    "tease": "Ms. Wynn has received a very flattering insurance policy.",
+    "bridge": "Nineteen fifty-two. I wrote it down because it was printed. Same initials as an old report."
+  }
+}

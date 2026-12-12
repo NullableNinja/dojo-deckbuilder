@@ -1,0 +1,142 @@
+name: Dojo Deckbuilder CI + Pages
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: dojo-ci-${{ github.ref }}
+  # Pushes to main land every few minutes from several merge stations. Cancelling the run in progress meant no
+  # deploy ever finished; now the run in progress completes and only the newest waiting run is kept.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # Art intake (scripts/build/art-intake.mjs): PNG masters uploaded to an art folder become the WebP files the game
+  # loads, and the result is committed back to main. Only on a push to main of this repository, never on a pull
+  # request or a fork. A push made with GITHUB_TOKEN starts no new run, so this same run verifies, builds and deploys
+  # the converted tree. If main moved meanwhile the push-back is refused and this run stops cleanly: the run for the
+  # newer push does the intake again. Never a force push.
+  art-intake:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository_owner == 'NullableNinja'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    outputs:
+      sha: ${{ steps.intake.outputs.sha }}
+      stopped: ${{ steps.intake.outputs.stopped }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.12.0'
+
+      - name: Set up Python with Pillow (the WebP encoder)
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Pillow
+        run: python -m pip install --disable-pip-version-check 'pillow==11.3.0'
+
+      - name: Convert uploaded art and commit it back to main
+        id: intake
+        run: |
+          node scripts/build/art-intake.mjs --commit-message "$RUNNER_TEMP/art-intake-message.txt"
+          if [ -z "$(git status --porcelain -- app/assets content/additions/fighters art-sources)" ]; then
+            echo "Nothing to convert."
+            echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -- app/assets content/additions/fighters art-sources
+          git commit --quiet --file "$RUNNER_TEMP/art-intake-message.txt"
+          if git push origin HEAD:refs/heads/main; then
+            echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::main moved while the art was converted; the run for the newer push converts it instead."
+            echo "stopped=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  verify:
+    needs: art-intake
+    # Runs after the intake, or without it (pull requests, other branches); not when the intake stopped or failed.
+    if: ${{ !cancelled() && (needs.art-intake.result == 'success' || needs.art-intake.result == 'skipped') && needs.art-intake.outputs.stopped != 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GITHUB_PAGES: true
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          # The commit the art intake made, when it made one; otherwise the event's own commit.
+          ref: ${{ needs.art-intake.outputs.sha || '' }}
+
+      - name: Set up Python with Pillow (tests/build/art-intake.test.mjs)
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Pillow
+        run: python -m pip install --disable-pip-version-check 'pillow==11.3.0'
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.12.0'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Verify canonical JSON, runtime, and production build
+        run: npm run verify
+        env:
+          # Sign-in (docs/supabase-setup.md). Repository variables, not secrets: both values are public by design and
+          # end up in the page. Absent by default, which leaves sign-in off and the site making no cloud requests.
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+          VITE_SUPABASE_REDIRECT_URL: ${{ vars.VITE_SUPABASE_REDIRECT_URL }}
+          # Social sign-ins to show besides e-mail links, e.g. "google,discord" (only once switched on in Supabase).
+          VITE_AUTH_PROVIDERS: ${{ vars.VITE_AUTH_PROVIDERS }}
+
+      - name: Configure GitHub Pages
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/configure-pages@v5
+
+      - name: Stamp deployment and bust stale stylesheet caches
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          DDB_BUILD: ${{ needs.art-intake.outputs.sha || github.sha }}
+        run: node scripts/build/stamp-build.mjs
+
+      - name: Upload GitHub Pages artifact
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: verify
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

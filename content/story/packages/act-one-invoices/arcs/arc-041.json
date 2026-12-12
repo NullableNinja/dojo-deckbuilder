@@ -1,0 +1,49 @@
+{
+  "id": "arc-041",
+  "title": "Wind Advisory for Inflated Egos",
+  "protagonistId": "DDB-CHR-CORE-041",
+  "protagonistTags": [
+    "route"
+  ],
+  "act": "III",
+  "cover": "covers/arc-041",
+  "tease": "Ms. Wynn has received a very flattering insurance policy.",
+  "opensAfter": {
+    "allOf": [
+      {
+        "arcComplete": "arc-040"
+      },
+      {
+        "arcComplete": "arc-007"
+      },
+      {
+        "arcComplete": "arc-036"
+      },
+      {
+        "arcComplete": "arc-026"
+      }
+    ]
+  },
+  "introducedIn": null,
+  "chapters": [
+    "ch-041-1",
+    "ch-041-2",
+    "ch-041-3",
+    "ch-041-4"
+  ],
+  "next": [],
+  "keepsake": {
+    "offer": 3
+  },
+  "rewards": {
+    "onComplete": [
+      {
+        "kind": "forgeMaterial",
+        "id": "gold-star",
+        "amount": 4,
+        "for": "protagonist"
+      }
+    ]
+  },
+  "path": "side"
+}

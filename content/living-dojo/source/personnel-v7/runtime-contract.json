@@ -1,0 +1,489 @@
+{
+  "schemaVersion": 6,
+  "status": "proposed_engine_contract",
+  "sourceOfTruth": "roster.json",
+  "legacyCompatibility": {
+    "baseDialogueIdsPreserved": true,
+    "existingLegacyVoiceSnapshot": "legacy-production-voices.json",
+    "doNotReplaceCurrentFighterVoicesWithRoster": true,
+    "migration": "Adapter must read the additive v6 fields; keep old faceOff API until integrated tests pass. Legacy engine consumes content/fighter-voices.json, not this archive."
+  },
+  "audiencePolicy": {
+    "juniorFighterIds": [
+      "DDB-CHR-CORE-018"
+    ],
+    "default": "general_teen_plus",
+    "juniorMatch": "Select only explicit junior_safe exact-pair material or junior-safe child solo lines; adult generic fallback forbidden; if no eligible record use silence. Campaign scenes involving junior participants are reviewed authored exhibitions, not adult random dialogue.",
+    "delivery": {
+      "DDB-CHR-CORE-001": "spoken",
+      "DDB-CHR-CORE-002": "spoken",
+      "DDB-CHR-CORE-003": "spoken",
+      "DDB-CHR-CORE-004": "spoken",
+      "DDB-CHR-CORE-005": "spoken",
+      "DDB-CHR-CORE-006": "spoken",
+      "DDB-CHR-CORE-007": "spoken",
+      "DDB-CHR-CORE-008": "spoken",
+      "DDB-CHR-CORE-009": "spoken",
+      "DDB-CHR-CORE-010": "spoken",
+      "DDB-CHR-CORE-011": "spoken",
+      "DDB-CHR-CORE-012": "spoken",
+      "DDB-CHR-CORE-013": "spoken",
+      "DDB-CHR-CORE-014": "spoken",
+      "DDB-CHR-CORE-015": "spoken",
+      "DDB-CHR-CORE-016": "spoken",
+      "DDB-CHR-CORE-017": "spoken",
+      "DDB-CHR-CORE-018": "spoken",
+      "DDB-CHR-CORE-019": "spoken",
+      "DDB-CHR-CORE-020": "spoken",
+      "DDB-CHR-CORE-021": "spoken",
+      "DDB-CHR-CORE-022": "spoken",
+      "DDB-CHR-CORE-023": "spoken",
+      "DDB-CHR-CORE-024": "silent_gesture_or_written_note",
+      "DDB-CHR-CORE-025": "spoken",
+      "DDB-CHR-CORE-026": "spoken",
+      "DDB-CHR-CORE-027": "spoken",
+      "DDB-CHR-CORE-028": "spoken",
+      "DDB-CHR-CORE-029": "spoken",
+      "DDB-CHR-CORE-030": "spoken",
+      "DDB-CHR-CORE-031": "spoken",
+      "DDB-CHR-CORE-032": "spoken",
+      "DDB-CHR-CORE-033": "spoken",
+      "DDB-CHR-CORE-034": "spoken",
+      "DDB-CHR-CORE-035": "spoken",
+      "DDB-CHR-CORE-036": "spoken",
+      "DDB-CHR-CORE-037": "named_squirrel_speakers_as_written",
+      "DDB-CHR-CORE-038": "spoken",
+      "DDB-CHR-CORE-039": "spoken",
+      "DDB-CHR-CORE-040": "captioned_bag_noise_no_voice",
+      "DDB-CHR-CORE-041": "spoken"
+    }
+  },
+  "triggers": [
+    {
+      "id": "first_win",
+      "event": "post_win",
+      "priority": 90,
+      "conditions": [
+        {
+          "field": "fighterWinsAfter",
+          "op": "eq",
+          "value": 1
+        }
+      ],
+      "description": "First career victory for speaking fighter.",
+      "maxPerMatch": 1,
+      "minimumMatchesBetweenSameLine": 3,
+      "allowInCampaign": false,
+      "status": "proposed_thresholds"
+    },
+    {
+      "id": "loss_streak",
+      "event": "post_loss",
+      "priority": 90,
+      "conditions": [
+        {
+          "field": "fighterLossStreakAfter",
+          "op": "gte",
+          "value": 10
+        }
+      ],
+      "description": "Ten or more consecutive losses; rate limit this line.",
+      "maxPerMatch": 1,
+      "minimumMatchesBetweenSameLine": 3,
+      "allowInCampaign": false,
+      "status": "proposed_thresholds"
+    },
+    {
+      "id": "rival_win_streak",
+      "event": "post_win",
+      "priority": 80,
+      "conditions": [
+        {
+          "field": "pairWinStreakAfter",
+          "op": "gte",
+          "value": 3
+        },
+        {
+          "field": "isDocumentedRival",
+          "op": "eq",
+          "value": true
+        }
+      ],
+      "description": "Three consecutive victories against a documented rival.",
+      "maxPerMatch": 1,
+      "minimumMatchesBetweenSameLine": 3,
+      "allowInCampaign": false,
+      "status": "proposed_thresholds"
+    },
+    {
+      "id": "one_hp_win",
+      "event": "post_win",
+      "priority": 100,
+      "conditions": [
+        {
+          "field": "speakerRemainingHP",
+          "op": "eq",
+          "value": 1
+        }
+      ],
+      "description": "One actual remaining HP at match end; do not use a rounded percentage.",
+      "maxPerMatch": 1,
+      "minimumMatchesBetweenSameLine": 3,
+      "allowInCampaign": false,
+      "status": "proposed_thresholds"
+    },
+    {
+      "id": "defensive_opponent",
+      "event": "in_match",
+      "priority": 55,
+      "conditions": [
+        {
+          "field": "opponentDefenseRatio",
+          "op": "gte",
+          "value": 0.7
+        },
+        {
+          "field": "opponentEligibleActions",
+          "op": "gte",
+          "value": 5
+        }
+      ],
+      "description": "At least five eligible opponent actions and 70% categorized as defensive; skip if telemetry unavailable.",
+      "maxPerMatch": 1,
+      "minimumMatchesBetweenSameLine": 3,
+      "allowInCampaign": false,
+      "status": "proposed_thresholds"
+    },
+    {
+      "id": "long_match",
+      "event": "in_match",
+      "priority": 50,
+      "conditions": [
+        {
+          "field": "elapsedActiveMatchSeconds",
+          "op": "gte",
+          "value": 180
+        }
+      ],
+      "description": "Active combat time excludes pauses and story screens; once per match.",
+      "maxPerMatch": 1,
+      "minimumMatchesBetweenSameLine": 3,
+      "allowInCampaign": false,
+      "status": "proposed_thresholds"
+    },
+    {
+      "id": "mastered_opponent",
+      "event": "post_win",
+      "priority": 70,
+      "conditions": [
+        {
+          "field": "opponentMastered",
+          "op": "eq",
+          "value": true
+        }
+      ],
+      "description": "Opponent mastery is explicitly known from the current player profile.",
+      "maxPerMatch": 1,
+      "minimumMatchesBetweenSameLine": 3,
+      "allowInCampaign": false,
+      "status": "proposed_thresholds"
+    },
+    {
+      "id": "opponent_campaign_complete",
+      "event": "pre_match",
+      "priority": 65,
+      "conditions": [
+        {
+          "field": "opponentCampaignCompleted",
+          "op": "eq",
+          "value": true
+        }
+      ],
+      "description": "Player has completed the opponent campaign; never reveal plot specifics.",
+      "maxPerMatch": 1,
+      "minimumMatchesBetweenSameLine": 3,
+      "allowInCampaign": false,
+      "status": "proposed_thresholds"
+    },
+    {
+      "id": "returning_player",
+      "event": "pre_match",
+      "priority": 70,
+      "conditions": [
+        {
+          "field": "daysSinceLastPlay",
+          "op": "gte",
+          "value": 14
+        },
+        {
+          "field": "hasPlayedBefore",
+          "op": "eq",
+          "value": true
+        }
+      ],
+      "description": "Previously played and at least fourteen days since last activity.",
+      "maxPerMatch": 1,
+      "minimumMatchesBetweenSameLine": 3,
+      "allowInCampaign": false,
+      "status": "proposed_thresholds"
+    },
+    {
+      "id": "comeback_win",
+      "event": "post_win",
+      "priority": 85,
+      "conditions": [
+        {
+          "field": "fighterLossStreakBefore",
+          "op": "gte",
+          "value": 3
+        }
+      ],
+      "description": "Victory after at least three consecutive losses.",
+      "maxPerMatch": 1,
+      "minimumMatchesBetweenSameLine": 3,
+      "allowInCampaign": false,
+      "status": "proposed_thresholds"
+    }
+  ],
+  "selection": {
+    "campaign": "Campaign scene scripts always take precedence; no generic/conditional interruption.",
+    "preMatchPriority": [
+      "authored_pair_conversation",
+      "eligible_reactive",
+      "eligible_existing_named_rivalry",
+      "eligible_targeted_line",
+      "eligible_first_or_rematch_line",
+      "eligible_general_line",
+      "silence"
+    ],
+    "inMatchPriority": [
+      "eligible_reactive",
+      "eligible_combat_line",
+      "silence"
+    ],
+    "postMatchPriority": [
+      "campaign_outcome",
+      "eligible_reactive",
+      "eligible_victory_or_defeat",
+      "silence"
+    ],
+    "conversationPolicy": "Pick one entire conversation per introduction, never independently randomize its turns. Variant 2 requires at least one previous pair match; select variant 1 or 2 on rematches, subject to cooldown. Respect original left/right speaker IDs. Legacy rival exchanges remain unchanged as fallback.",
+    "reactivePolicy": "Evaluate only known facts; no inferred or missing-value comparisons. Highest priority wins; ties seeded stable order. One reactive cue per event per speaker; one in-match cue total per match proposed. Do not replay on rerender, reload or retries of the same event. All new thresholds are presentation-only proposals.",
+    "seedPolicy": "Use stable seed derived from persisted match ID, event key, speaker ID and candidate IDs sorted lexicographically. No Math.random in pure selector. Persist picked record ID in match/replay.",
+    "cooldownPolicy": "Store recent record IDs by speaker or pair; if all eligible candidates are on cooldown, prefer neutral fallback, not repeated special cue. No network calls.",
+    "spoilerPolicy": "Filter before selection; locked personal and case content is not part of generic line pools. Preview archive may show all with labels. No spoiler protection from inspecting raw local JSON.",
+    "standaloneFallbackPolicy": "One independent statement only by default. Do not select a second fighter line as a conversational reply. Only complete authored exchanges are rendered as multi-turn conversations; legacy named exchanges preserve original speaker order. Outcome reactions are independent, not replies."
+  },
+  "factFields": {
+    "fighterWinsAfter": "nonnegative integer, committed career result",
+    "fighterLossStreakAfter": "nonnegative integer, committed",
+    "fighterLossStreakBefore": "nonnegative integer, pre-match",
+    "pairWinStreakAfter": "nonnegative integer, same ordered speaker/opponent pair",
+    "isDocumentedRival": "boolean, derived from relationship type contains rival",
+    "speakerRemainingHP": "integer, final resolved HP",
+    "opponentDefenseRatio": "number 0..1, defense count / eligible actions",
+    "opponentEligibleActions": "nonnegative integer, category from actual event log",
+    "elapsedActiveMatchSeconds": "nonnegative number, exclude pause and cutscenes",
+    "opponentMastered": "boolean, existing local mastery model; missing is unknown",
+    "opponentCampaignCompleted": "boolean, local progression",
+    "daysSinceLastPlay": "nonnegative integer, persisted UTC timestamps; missing is unknown",
+    "hasPlayedBefore": "boolean, previous session existence",
+    "priorPairMatches": "nonnegative integer, committed ordered or unordered pair history, choose one consistent definition for banter"
+  },
+  "progression": {
+    "unlockKinds": [
+      "fighter_discovered",
+      "campaign_completed",
+      "fighter_mastered",
+      "any_campaign_completed",
+      "all_campaigns_completed",
+      "campaign_node_completed"
+    ],
+    "campaignCompletion": "Commit final win once; unlock cosmetic foil if approved, confidential profile and optional postcredits. Duplicate completion does not duplicate reward.",
+    "mastery": "Map to existing mastery policy, not a new threshold. Highly classified also requires campaign completion.",
+    "caseFiles": "Derived from set of completed fighter campaigns; never create ordered prerequisites; partial teaser after any, full file after all. No stats, card effects, rewards with gameplay value.",
+    "storage": "Use existing local save framework; version migration should preserve old saves, user-approved sync only. No telemetry or cloud dependency.",
+    "caseClues": "Show an optional text clue card after a committed evidence-node victory. If partial-node tracking is not implemented, show the clue on campaign completion. Do not interrupt the existing transition or alter the reward. Full case remains gated on all required campaigns.",
+    "localProfileOnly": "Do not infer private opposing players’ progress, mastery or history; use only explicitly available local-profile and match facts. Unknown values disable the trigger."
+  },
+  "artPolicy": {
+    "mode": "portrait_and_text_first",
+    "requiredNewImages": 0,
+    "existingScenePrompts": 205,
+    "optionalTargetDimensions": [
+      1920,
+      1080
+    ],
+    "noFactions": true,
+    "noNewGameMechanics": true
+  },
+  "cardPolicy": {
+    "narrativeOnly": true,
+    "provisionalLinksRequireCatalogVerification": true,
+    "unresolvedAction": "Skip unresolved link in production and report exact ID. Never rename cards or infer printed effects from art filename."
+  },
+  "presentationTemplates": [
+    {
+      "label": "Recipe / kitchen ticket",
+      "motif": "paper recipe cards and warm kitchen accents",
+      "chapterLabel": "Recipe step",
+      "id": "domestic",
+      "requiredNewImages": 0,
+      "layout": "shared_runner",
+      "reducedMotionSafe": true
+    },
+    {
+      "label": "Playbill / show program",
+      "motif": "folded program with theater color accent",
+      "chapterLabel": "Act",
+      "id": "playbill",
+      "requiredNewImages": 0,
+      "layout": "shared_runner",
+      "reducedMotionSafe": true
+    },
+    {
+      "label": "Archive folio",
+      "motif": "file tab, indexed records and redaction accents",
+      "chapterLabel": "Record",
+      "id": "archive",
+      "requiredNewImages": 0,
+      "layout": "shared_runner",
+      "reducedMotionSafe": true
+    },
+    {
+      "label": "Paranormal case file",
+      "motif": "evidence cards with restrained haunted accents",
+      "chapterLabel": "Exhibit",
+      "id": "casefile",
+      "requiredNewImages": 0,
+      "layout": "shared_runner",
+      "reducedMotionSafe": true
+    },
+    {
+      "label": "Escalation record",
+      "motif": "ticket timeline and stamps rendered as UI text",
+      "chapterLabel": "Escalation",
+      "id": "complaint",
+      "requiredNewImages": 0,
+      "layout": "shared_runner",
+      "reducedMotionSafe": true
+    },
+    {
+      "label": "Receipt / transaction ledger",
+      "motif": "receipt strip and monospaced totals",
+      "chapterLabel": "Entry",
+      "id": "receipt",
+      "requiredNewImages": 0,
+      "layout": "shared_runner",
+      "reducedMotionSafe": true
+    },
+    {
+      "label": "Voluntary test report",
+      "motif": "hypothesis card and status field",
+      "chapterLabel": "Trial",
+      "id": "lab",
+      "requiredNewImages": 0,
+      "layout": "shared_runner",
+      "reducedMotionSafe": true
+    },
+    {
+      "label": "Inspection / work order",
+      "motif": "checklist and repair log",
+      "chapterLabel": "Finding",
+      "id": "inspection",
+      "requiredNewImages": 0,
+      "layout": "shared_runner",
+      "reducedMotionSafe": true
+    },
+    {
+      "label": "Record sleeve / percussion score",
+      "motif": "track number and music-inspired geometry",
+      "chapterLabel": "Track",
+      "id": "record",
+      "requiredNewImages": 0,
+      "layout": "shared_runner",
+      "reducedMotionSafe": true
+    },
+    {
+      "label": "Comic issue",
+      "motif": "paper comic frame and bold captions",
+      "chapterLabel": "Panel",
+      "id": "comic",
+      "requiredNewImages": 0,
+      "layout": "shared_runner",
+      "reducedMotionSafe": true
+    },
+    {
+      "label": "Quest proclamation",
+      "motif": "folded parchment and heraldic accent",
+      "chapterLabel": "Quest",
+      "id": "quest",
+      "requiredNewImages": 0,
+      "layout": "shared_runner",
+      "reducedMotionSafe": true
+    },
+    {
+      "label": "Timecard / event schedule",
+      "motif": "itinerary cards and timestamp",
+      "chapterLabel": "Slot",
+      "id": "shift",
+      "requiredNewImages": 0,
+      "layout": "shared_runner",
+      "reducedMotionSafe": true
+    },
+    {
+      "label": "Folded double dossier",
+      "motif": "two-pane card reflowed vertically on mobile",
+      "chapterLabel": "Fold",
+      "id": "split",
+      "requiredNewImages": 0,
+      "layout": "shared_runner",
+      "reducedMotionSafe": true
+    },
+    {
+      "label": "Silent film",
+      "motif": "intertitles and captions; no generated voice",
+      "chapterLabel": "Scene",
+      "id": "silent",
+      "requiredNewImages": 0,
+      "layout": "shared_runner",
+      "reducedMotionSafe": true
+    },
+    {
+      "label": "Minimal fight card",
+      "motif": "large short text with deliberate pauses",
+      "chapterLabel": "Round",
+      "id": "sparse",
+      "requiredNewImages": 0,
+      "layout": "shared_runner",
+      "reducedMotionSafe": true
+    },
+    {
+      "label": "Fictional support terminal",
+      "motif": "status cards and accessible monospace text; no real brand",
+      "chapterLabel": "Log",
+      "id": "terminal",
+      "requiredNewImages": 0,
+      "layout": "shared_runner",
+      "reducedMotionSafe": true
+    },
+    {
+      "label": "Meeting minutes",
+      "motif": "votes and named speaker captions",
+      "chapterLabel": "Motion",
+      "id": "minutes",
+      "requiredNewImages": 0,
+      "layout": "shared_runner",
+      "reducedMotionSafe": true
+    },
+    {
+      "label": "Route / weather advisory",
+      "motif": "simple geometric path cards, not gameplay navigation",
+      "chapterLabel": "Checkpoint",
+      "id": "route",
+      "requiredNewImages": 0,
+      "layout": "shared_runner",
+      "reducedMotionSafe": true
+    }
+  ]
+}

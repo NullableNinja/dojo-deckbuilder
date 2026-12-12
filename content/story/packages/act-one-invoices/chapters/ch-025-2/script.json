@@ -1,0 +1,207 @@
+{
+  "scenes": {
+    "ch-025-2.open": {
+      "backdrop": "rail-archive-mezzanine",
+      "legacyIds": [
+        "025-chapter-2:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-025",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-024",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Two p. m. Backstage. Master Mimen opens the old prop trunk.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "On top, where Miss Direction left it after their last rehearsal: the stage contract they signed years ago.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b3",
+          "kind": "caption",
+          "text": "Underneath: blank paper, an ink pad, a prop stamp.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-025-2.mid": {
+      "backdrop": "rail-archive-mezzanine",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-025",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-024",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "(holds up their old contract and taps the line VOLUNTARY PERFORMANCE, then holds up a card: WE BUILD THE DOUBLE)",
+          "speaker": "DDB-CHR-CORE-024"
+        }
+      ]
+    },
+    "ch-025-2.pre-boss": {
+      "backdrop": "rail-archive-mezzanine",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-025",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-024",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "One rehearsal, old friend, to our old cues. If the switch gets past you, it gets past anyone.",
+          "speaker": "DDB-CHR-CORE-025"
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "Mimen builds an invisible cabinet around the mat. Miss Direction steps into it without being asked."
+        }
+      ]
+    },
+    "ch-025-2.vs": {
+      "backdrop": "rail-archive-mezzanine",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-025",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-024",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "(holds up a card: READY WHEN YOU ARE, then bows)",
+          "speaker": "DDB-CHR-CORE-024"
+        }
+      ]
+    },
+    "ch-025-2.won": {
+      "backdrop": "rail-archive-mezzanine",
+      "legacyIds": [
+        "025-chapter-2:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-025",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-024",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Beautiful. Not a word, not a lie.",
+          "speaker": "DDB-CHR-CORE-025"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "(holds up a card: OLDEST PAPER IN THE BUILDING, taps Boo's name on the job sheet, then points up the stairs)",
+          "speaker": "DDB-CHR-CORE-024"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "Of course. Boo's waiver is older than anything on file. If a ghost's original outranks its copy, every original does.",
+          "speaker": "DDB-CHR-CORE-025"
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "And every bill upstairs is a copy.",
+          "speaker": "DDB-CHR-CORE-025"
+        },
+        {
+          "id": "b5",
+          "kind": "caption",
+          "text": "Cassette transcript, clipped to the job sheet: '... the original only, please. The copies are perfectly good, full stop.",
+          "delivery": "narrator_caption"
+        },
+        {
+          "id": "b6",
+          "kind": "caption",
+          "text": "Thank you for your discretion, which is included in the fee.'",
+          "delivery": "narrator_caption"
+        },
+        {
+          "id": "b7",
+          "kind": "caption",
+          "text": "Noted: the front office has moved from billing to destroying evidence. Why it is so afraid of originals is not yet clear.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b8",
+          "kind": "line",
+          "text": "I have lied for a living my whole life, darling. I know a cover story when I'm being paid to be one.",
+          "speaker": "DDB-CHR-CORE-025"
+        }
+      ]
+    },
+    "ch-025-2.lost": {
+      "backdrop": "rail-archive-mezzanine",
+      "legacyIds": [
+        "025-chapter-2:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-025",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-024",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "You caught the trick. That's why I missed working with you.",
+          "speaker": "DDB-CHR-CORE-025"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "(resets an invisible stage marker and gestures for another take)",
+          "speaker": "DDB-CHR-CORE-024"
+        }
+      ]
+    }
+  }
+}

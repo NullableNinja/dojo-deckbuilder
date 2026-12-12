@@ -1,0 +1,283 @@
+// Story Mode v2 M2a (framework §11): Parry's arc of four chapters on four board shapes, the hand-off to Bento's Crossed
+// Paths chapter, the arc's Gold Stars once, the Keepsake carried between chapters, elites' rewards, Quick-file at the
+// package's odds for half XP, the crossroads look-ahead, gambles drawn as a wheel of the engine's own odds, the boss-odds
+// previews behind a level-up, the pay printed on each way into a bout, and the save's reconciling and carry-over.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { demoEnv, demoRaw } from "../helpers/story-fixtures.mjs";
+import { bossPreview, createChapterRun, describe, legalActions, replay, step, BRANCH_LOOK } from "../../engine/story/chapter-run.mjs";
+import { boutPrizes, fileBout } from "../../engine/story/bouts.mjs";
+import { settleIous } from "../../engine/story/spaces.mjs";
+import { gambleShares } from "../../engine/story/events.mjs";
+import { boutOdds, oddsKey, quickFileOpen } from "../../engine/story/odds.mjs";
+import { topologyReport } from "../../engine/story/package-check.mjs";
+import { indexPackage } from "../../engine/story/package.mjs";
+import { ARCHIVE_KEY, SAGA_KEY, V1_KEY, arcHandoff, chapterStamp, emptySaga, parseSaga, pendingHandoff, recordChapterResult, sagaSpine, takeHandoff } from "../../engine/story/saga.mjs";
+import { autoAction } from "../../engine/story/sim.mjs";
+import { absorbV1, commitSaga, finishRun, holdsLog, pickKeepsake, readSaga, reconcileSaga, runState, startChapter, startHandoff, startRun, withActions } from "../../app/story/story-store.ts";
+import { boutPay, decisionOf, levelUpPreviews } from "../../app/story/story-view.ts";
+import { collectBundle } from "../../app/platform/profile-bundle.ts";
+
+const ENV = demoEnv();
+const PARRY = ENV.pkg.arcs.get("arc-parry");
+
+function memoryStorage(seed = {}) {
+  const data = new Map(Object.entries(seed));
+  return { getItem: (key) => data.get(key) ?? null, setItem: (key, value) => data.set(key, String(value)), removeItem: (key) => data.delete(key), key: (index) => [...data.keys()][index] ?? null, get length() { return data.size; }, data };
+}
+
+/** Plays a run with the simulator's choices until `stop(state)` holds (or the run ends); bouts are won at full HP. */
+function playUntil(env, start, stop, guard = 800) {
+  let state = start;
+  for (let at = 0; at < guard && state.status === "active" && !stop(state); at += 1) {
+    const action = state.queue[0]?.kind === "bout" ? { type: "boutResult", won: true, hpAfter: state.hp, how: "sim" } : autoAction(env, state);
+    state = step(env, state, action).state;
+  }
+  return state;
+}
+
+/** A Saga with every chapter of an arc won, filed one by one. */
+function sagaWithArcWon(env, arc, saga = emptySaga(env.pkg)) {
+  let next = saga;
+  const grants = [];
+  for (const chapterId of arc.chapters) {
+    const result = recordChapterResult(env.pkg, next, { arcId: arc.id, chapterId, won: true });
+    next = result.saga;
+    grants.push(...result.grants);
+  }
+  return { saga: next, grants };
+}
+
+test("Arc 1 is four playable chapters on at least four board shapes, each naming its boss, with a tube, a crossroads and spaces that act when passed", () => {
+  assert.equal(PARRY.chapters.length, 4);
+  const shapes = topologyReport(demoRaw());
+  assert.ok(Object.keys(shapes).length >= 4, JSON.stringify(shapes));
+  assert.ok(shapes.hand?.length >= 1, "one board is hand-authored");
+  for (const chapterId of PARRY.chapters) {
+    const chapter = ENV.pkg.chapters.get(chapterId);
+    assert.ok(chapter.board, `${chapterId} has a board`);
+    assert.ok(chapter.bouts.boss.opponentId, `${chapterId} names its boss`);
+    const tiles = [...chapter.board.tiles.values()];
+    assert.ok(tiles.some((tile) => tile.kind === "shortcut" && tile.exit), `${chapterId} has a shortcut tube`);
+    assert.ok(tiles.some((tile) => tile.kind === "crossroads"), `${chapterId} has a crossroads`);
+    const passing = tiles.filter((tile) => tile.passing?.length || ["start", "hazard", "witness"].includes(tile.kind)).length;
+    assert.ok(passing / tiles.length >= 0.15, `${chapterId}: ${passing} of ${tiles.length} act when passed`);
+    assert.ok(chapter.objective?.label, `${chapterId} has a board goal`);
+  }
+});
+
+test("a crossroads shows the next three spaces down each branch", () => {
+  const state = playUntil(ENV, createChapterRun(ENV, { arcId: "arc-parry", chapterId: "parry-1", seed: 11 }), (now) => now.queue[0]?.kind === "branch");
+  assert.equal(state.queue[0]?.kind, "branch", "the run reached a crossroads");
+  const decision = decisionOf(ENV, state);
+  for (const first of decision.options) {
+    assert.equal(decision.ahead[first][0].id, first);
+    assert.ok(decision.ahead[first].length <= BRANCH_LOOK && decision.ahead[first].length >= 2, JSON.stringify(decision.ahead[first]));
+  }
+});
+
+test("an elite won with every Desk Item held and every rare perk seen queues no empty reward: the run can go on", () => {
+  const state = structuredClone(createChapterRun(ENV, { arcId: "arc-parry", chapterId: "parry-1", seed: 5 }));
+  state.deskItems = [...ENV.pkg.deskItems.values()].filter((item) => !item.liability).map((item) => item.id);
+  state.perksOffered.push(...[...ENV.pkg.perks.values()].filter((perk) => perk.rarity === "rare").map((perk) => perk.id));
+  fileBout(ENV, state, { kind: "bout", boutKind: "elite", tile: null, attempt: 0, opponentId: "DDB-CHR-CORE-006" }, { won: true, hpAfter: state.hp, how: "hand" }, [], settleIous);
+  assert.ok(!state.queue.some((pending) => pending.kind === "choice" && !pending.options.length), "no choice with nothing to choose");
+  assert.ok(legalActions(ENV, state).length > 0, "something can be done");
+});
+
+test("an elite won offers two Desk Items and a rare perk; Quick-file is for routine fights at the package's odds, for half XP", () => {
+  const start = createChapterRun(ENV, { arcId: "arc-parry", chapterId: "parry-1", seed: 5 });
+  const won = (boutKind, how, odds) => { const state = structuredClone(start); fileBout(ENV, state, { kind: "bout", boutKind, tile: null, attempt: 0, opponentId: "DDB-CHR-CORE-006" }, { won: true, hpAfter: state.hp, how, odds }, [], settleIous); return state; };
+  const elite = won("elite", "hand");
+  const reward = elite.queue.find((pending) => pending.source === "eliteReward");
+  assert.ok(reward, "the elite's reward is queued");
+  assert.equal(reward.options.filter((option) => option.deskItem).length, 2);
+  assert.equal(reward.options.filter((option) => option.rarity === "rare" && option.perk).length, 1);
+  assert.throws(() => won("elite", "quick", 0.99), /Only routine fights/);
+  assert.throws(() => won("fight", "quick", 0.6), /quick-filed only at 75%/);
+  const byHand = won("fight", "hand");
+  const quick = won("fight", "quick", 0.8);
+  const { xp, quickXp } = boutPrizes(ENV, "fight");
+  assert.equal(byHand.xp - start.xp, xp);
+  assert.equal(quick.xp - start.xp, quickXp);
+  assert.equal(quickXp, Math.floor(xp * ENV.pkg.rules.quickFile.xpShare));
+  const setup = bossPreview(ENV, start);
+  assert.equal(setup.kind, "boss");
+  assert.equal(setup.quickFile, null, "never for the boss");
+  assert.equal(quickFileOpen({ kind: "fight", quickFile: { minOdds: 0.75 } }, { win: 0.75 }), true);
+  assert.equal(quickFileOpen({ kind: "fight", quickFile: { minOdds: 0.75 } }, { win: 0.74 }), false);
+});
+
+test("bout odds are measured from a fixed seed set (the setup's own seed never moves them) and keyed without the seed", () => {
+  const setup = bossPreview(ENV, createChapterRun(ENV, { arcId: "arc-parry", chapterId: "parry-1", seed: 5 }));
+  const seen = [];
+  const play = (seeded) => { seen.push(seeded.seed); return { won: seeded.seed % 2 === 1, hpAfter: 10 }; };
+  const odds = boutOdds(setup, play);
+  assert.equal(oddsKey(setup), oddsKey({ ...setup, seed: 99 }));
+  assert.deepEqual(boutOdds({ ...setup, seed: 99 }, play), odds);
+  assert.ok(!seen.includes(setup.seed));
+  assert.equal(odds.runs, 8);
+});
+
+test("a gamble's wheel is the engine's odds, and the log names the segment drawn", () => {
+  const gamble = [{ label: "Heads", weight: 3, effects: [] }, { label: "Tails", weight: 1, effects: [] }];
+  assert.deepEqual(gambleShares(gamble).map((entry) => entry.share), [0.75, 0.25]);
+  const events = [...ENV.pkg.events.values()].filter((event) => event.options.some((option) => option.gamble));
+  assert.ok(events.length >= 1, "the demo has gambles");
+  let state = createChapterRun(ENV, { arcId: "arc-parry", chapterId: "parry-1", seed: 3 });
+  const event = events[0];
+  const index = event.options.findIndex((option) => option.gamble);
+  state = structuredClone(state);
+  state.queue.push({ kind: "choice", source: "event", event: event.id, title: event.title, options: event.options });
+  const { log } = step(ENV, state, { type: "choose", option: index });
+  const drawn = log.find((entry) => entry.kind === "gamble");
+  assert.equal(drawn.shares.length, event.options[index].gamble.length);
+  assert.equal(drawn.shares[drawn.index].label, drawn.label);
+});
+
+test("a level-up previews the boss as each pick would leave it, and the bout card prints each way's pay", () => {
+  const state = playUntil(ENV, createChapterRun(ENV, { arcId: "arc-parry", chapterId: "parry-1", seed: 21 }), (now) => now.queue[0]?.source === "levelUp");
+  const decision = decisionOf(ENV, state);
+  assert.equal(decision.kind, "levelUp");
+  const previews = levelUpPreviews(ENV, state, decision.options);
+  assert.equal(previews.before.kind, "boss");
+  assert.ok(previews.after.filter(Boolean).length >= 2, "at least two picks preview the boss");
+  const pay = boutPay({ kind: "fight", prizes: { xp: 12, quickXp: 6, receipts: 3, deskItems: 0, rarePerk: false, cards: 0 } });
+  assert.equal(pay.fight, "+12 XP · +3 Receipts");
+  assert.equal(pay.quick, "+6 XP · +3 Receipts");
+  assert.match(boutPay({ kind: "boss", prizes: { xp: 0, quickXp: null, receipts: 0, deskItems: 0, rarePerk: false, cards: 0 } }, 2).fight, /wins the chapter · 2 Gold Stars/);
+  assert.equal(boutPay({ kind: "elite", prizes: { xp: 20, quickXp: null, receipts: 5, deskItems: 2, rarePerk: true, cards: 0 } }).quick, null);
+});
+
+test("Arc 1 complete pays its Gold Stars once and hands off to Bento's Crossed Paths chapter with the perspective switch", () => {
+  const before = sagaSpine(ENV.pkg, emptySaga(ENV.pkg));
+  assert.deepEqual(before.slice(0, 2).map((arc) => [arc.id, arc.open]), [["arc-parry", true], ["arc-bento", false]]);
+  assert.deepEqual(before.filter((arc) => arc.open).map((arc) => arc.id), ["arc-parry"], "Parry's arc is the way in");
+  assert.deepEqual(before[0].chapters.map((chapter) => chapter.open), [true, false, false, false], "each chapter opens when the one before is won");
+  assert.equal(arcHandoff(ENV.pkg, emptySaga(ENV.pkg), "arc-parry"), null);
+  const { saga, grants } = sagaWithArcWon(ENV, PARRY);
+  const arcGrants = grants.filter((grant) => grant.key.startsWith("saga:arc:"));
+  assert.equal(arcGrants.length, 1);
+  assert.deepEqual(arcGrants[0].rewards, [{ kind: "forgeMaterial", id: "gold-star", amount: 6, for: PARRY.protagonistId }]);
+  const again = recordChapterResult(ENV.pkg, saga, { arcId: "arc-parry", chapterId: "parry-4", won: true });
+  assert.deepEqual(again.grants, [], "a replay pays nothing");
+  const spine = sagaSpine(ENV.pkg, saga);
+  assert.equal(spine[0].complete, true);
+  assert.equal(spine[1].open, true);
+  const handoff = arcHandoff(ENV.pkg, saga, "arc-parry");
+  assert.equal(handoff.chapterId, "bento-1");
+  assert.equal(handoff.stamp, "Crossed Paths");
+  const taken = takeHandoff(ENV.pkg, saga, "arc-parry");
+  assert.equal(chapterStamp(taken.saga, "bento-1"), "Crossed Paths");
+  assert.equal(takeHandoff(ENV.pkg, taken.saga, "arc-parry").saga.stamps.length, 1, "the stamp is filed once");
+  const started = startHandoff(ENV, saga, "arc-parry", 77);
+  assert.equal(started.run.arcId, "arc-bento");
+  const state = runState(ENV, started.run);
+  assert.equal(state.protagonistId, ENV.pkg.arcs.get("arc-bento").protagonistId, "every bout of the new arc is fought as Bento");
+  assert.deepEqual(decisionOf(ENV, state), { kind: "scene", scene: "bento-1.crossed", vs: false, halt: false, intro: true });
+  const after = step(ENV, state, { type: "sceneDone", picks: [] }).state;
+  assert.equal(decisionOf(ENV, after).kind, "roll", "the board opens after the switch");
+  assert.equal(replay(ENV, createChapterRun(ENV, { arcId: "arc-bento", chapterId: "bento-1", seed: 77, carry: started.run.carry }), [{ type: "sceneDone", picks: [] }]).peg, after.peg);
+});
+
+test("a hand-off with no stamp still counts as taken once: its switch plays on the first start only, and a save keeps it", () => {
+  const raw = demoRaw();
+  delete raw.arcs.find((arc) => arc.id === "arc-parry").next[0].stamp;
+  const env = { ...ENV, pkg: indexPackage(raw) };
+  const { saga } = sagaWithArcWon(env, env.pkg.arcs.get("arc-parry"));
+  const first = startChapter(env, saga, "arc-bento", "bento-1", 101);
+  assert.equal(first.run.carry.introScene, "bento-1.crossed", "the first start plays the switch");
+  const reloaded = parseSaga(JSON.stringify({ ...first, run: null }));
+  assert.equal(pendingHandoff(env.pkg, reloaded, "arc-bento", "bento-1"), null, "the hand-off is taken");
+  assert.equal(startChapter(env, reloaded, "arc-bento", "bento-1", 102).run.carry.introScene ?? null, null, "a retry goes straight to the board");
+  assert.equal(chapterStamp(reloaded, "bento-1"), null, "no stamp to show");
+});
+
+test("leaving or reloading the arc complete screen still opens Bento's chapter with the perspective switch, once", () => {
+  const { saga } = sagaWithArcWon(ENV, PARRY);
+  assert.equal(pendingHandoff(ENV.pkg, saga, "arc-bento", "bento-1"), "arc-parry");
+  assert.equal(pendingHandoff(ENV.pkg, saga, "arc-parry", "parry-1"), null, "a chapter no hand-off leads to");
+  const fromSpine = startChapter(ENV, saga, "arc-bento", "bento-1", 77);
+  assert.equal(fromSpine.run.carry.introScene, "bento-1.crossed", "the switch plays before the first roll");
+  assert.equal(chapterStamp(fromSpine, "bento-1"), "Crossed Paths", "the stamp is filed");
+  assert.equal(decisionOf(ENV, runState(ENV, fromSpine.run)).intro, true);
+  assert.equal(pendingHandoff(ENV.pkg, fromSpine, "arc-bento", "bento-1"), null, "taken once");
+  const retry = startChapter(ENV, { ...fromSpine, run: null }, "arc-bento", "bento-1", 78);
+  assert.equal(retry.run.carry.introScene, undefined, "a second try starts on the board");
+  assert.equal(retry.stamps.length, 1);
+});
+
+test("a stale tab's log never overwrites the run another tab moved on (SM2-254)", () => {
+  const store = memoryStorage();
+  commitSaga((saga) => startRun(ENV, saga, "arc-parry", "parry-1", 9), store);
+  const start = runState(ENV, readSaga(store).run);
+  let state = start;
+  const actions = [];
+  for (let at = 0; at < 4; at += 1) { const action = autoAction(ENV, state); actions.push(action); state = step(ENV, state, action).state; }
+  const ahead = commitSaga((saga) => withActions(saga, actions, state), store);
+  assert.ok(holdsLog(ahead, actions), "the tab that is ahead writes");
+  const staleAction = autoAction(ENV, start);
+  const stale = commitSaga((saga) => withActions(saga, [staleAction], step(ENV, start, staleAction).state), store);
+  assert.equal(holdsLog(stale, [staleAction]), false, "the stale tab's write is refused");
+  assert.deepEqual(readSaga(store).run.actions, actions, "the newer log survives");
+  commitSaga((saga) => startRun(ENV, saga, "arc-parry", "parry-2", 5), store);
+  const other = commitSaga((saga) => withActions(saga, actions, state), store);
+  assert.equal(other.run.chapterId, "parry-2");
+  assert.deepEqual(other.run.actions, [], "a log from another chapter is never written onto this one");
+});
+
+test("Gold Stars pay once across a package that renames its chapters", () => {
+  const { saga } = sagaWithArcWon(ENV, PARRY);
+  const raw = demoRaw();
+  for (const entry of raw.chapters) if (entry.chapter.id === "parry-1") entry.chapter.id = "parry-1-recut";
+  const arc = raw.arcs.find((entry) => entry.id === "arc-parry");
+  arc.chapters = arc.chapters.map((id) => (id === "parry-1" ? "parry-1-recut" : id));
+  raw.package.renamed = { "parry-1": "parry-1-recut" };
+  const swapped = { pkg: indexPackage(raw), catalog: ENV.catalog };
+  const moved = reconcileSaga(swapped, { ...saga, run: null });
+  assert.equal(moved.arcs["arc-parry"].chapters["parry-1-recut"].won, true);
+  assert.deepEqual(recordChapterResult(swapped.pkg, moved, { arcId: "arc-parry", chapterId: "parry-1-recut", won: true }).grants, [], "the canon key already paid");
+});
+
+test("a won chapter offers a Keepsake and a card to carry, and the arc's next chapter starts with them", () => {
+  const store = memoryStorage();
+  let saga = startRun(ENV, readSaga(store), "arc-parry", "parry-1", 9);
+  const state = playUntil(ENV, runState(ENV, saga.run), () => false, 2000);
+  assert.equal(state.status, "won", "the sim wins parry-1 with every bout won");
+  const finished = finishRun(ENV, { ...saga, run: { ...saga.run } }, state);
+  const offer = finished.saga.arcs["arc-parry"].offer;
+  assert.ok(offer.deskItems.length + offer.cards.length > 0, JSON.stringify(offer));
+  saga = pickKeepsake(finished.saga, "arc-parry", { keepsake: offer.deskItems[0] ?? null, card: offer.cards[0] ?? null });
+  const next = startRun(ENV, saga, "arc-parry", "parry-2", 4);
+  const run = runState(ENV, next.run);
+  if (offer.deskItems[0]) assert.ok(run.deskItems.includes(offer.deskItems[0]), "the Keepsake is on the desk");
+  if (offer.cards[0]) assert.ok(run.deck.added.includes(offer.cards[0]), "the kept card is in the deck");
+  assert.equal(pickKeepsake(finished.saga, "arc-parry", { keepsake: "not-offered", card: null }).arcs["arc-parry"].keepsake, null, "only what was offered");
+});
+
+test("a run the package no longer replays closes as Case reassigned; a v1 save's finds are merged into the archive", () => {
+  const saga = startRun(ENV, emptySaga(ENV.pkg), "arc-parry", "parry-1", 9);
+  const broken = { ...saga, run: { ...saga.run, actions: [{ type: "choose", option: 42 }] } };
+  const reassigned = reconcileSaga(ENV, broken);
+  assert.equal(reassigned.run, null);
+  assert.equal(reassigned.receipts.at(-1).kind, "case-reassigned");
+  assert.equal(reconcileSaga(ENV, saga), saga, "a run that replays is left alone");
+  const v1 = { story: { corkboard: ["pin-1"], nightBook: { flags: [], seenScenes: [], outtakes: [], tally: {} } } };
+  const living = { version: 1, campaigns: { "DDB-CHR-CORE-001": { nodes: [ENV.pkg.chapters.get("parry-1").livingDojoNode] } }, seenPostCredits: [] };
+  const store = memoryStorage({ [V1_KEY]: JSON.stringify(v1), "paper-fu:paper-fu-living-dojo-v1": JSON.stringify(living), [ARCHIVE_KEY]: JSON.stringify({ corkboard: ["pin-v2"] }) });
+  const migrated = absorbV1(ENV, readSaga(store), store);
+  assert.equal(migrated.arcs["arc-parry"].chapters["parry-1"].won, true, "v1's chapter won carries over");
+  assert.deepEqual(JSON.parse(store.getItem(ARCHIVE_KEY)).corkboard.sort(), ["pin-1", "pin-v2"], "a v2 find survives an old tab's v1 write");
+});
+
+test("the Saga's keys travel in the save bundle (export, import and sync use it)", () => {
+  const store = memoryStorage({ [SAGA_KEY]: "{}", [ARCHIVE_KEY]: "{}", "unrelated": "x" });
+  const bundle = collectBundle(store);
+  assert.ok(Object.keys(bundle.keys).includes(SAGA_KEY.split(":").at(-1)));
+  assert.ok(Object.keys(bundle.keys).includes(ARCHIVE_KEY.split(":").at(-1)));
+});
+
+test("the hand-off scene is validated against the chapter it opens", () => {
+  assert.ok(legalActions(ENV, createChapterRun(ENV, { arcId: "arc-bento", chapterId: "bento-1", seed: 1, carry: { introScene: "bento-1.crossed" } })).some((action) => action.type === "sceneDone"));
+  assert.equal(describe(ENV, createChapterRun(ENV, { arcId: "arc-bento", chapterId: "bento-1", seed: 1 })).pending, null, "a replay from the arc screen starts on the board");
+});

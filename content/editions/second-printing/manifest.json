@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "edition": "second-printing",
+  "source": "content/editions/second-printing/source/published-models.json",
+  "sha256": "2c6ef086bd666f8c4b270345d350c7fbcbdd5f05542adf6013210249f6a6fafd",
+  "counts": {
+    "cards": 646,
+    "programs": 604,
+    "customResolvers": 61
+  },
+  "vocabulary": {
+    "triggers": [
+      "onPlay",
+      "onHit",
+      "onBlock",
+      "afterResolve",
+      "onEquip",
+      "onInitiate",
+      "onHide",
+      "onAttackDeclared",
+      "onDefenseDeclared",
+      "passive",
+      "activate"
+    ],
+    "actions": [
+      "applyStatus",
+      "removeStatus",
+      "draw",
+      "discard",
+      "gainFocus",
+      "heal",
+      "loseHP",
+      "modifyAttackPower",
+      "modifyGuard",
+      "modifySpeed",
+      "piercing",
+      "grantFlow",
+      "chooseZone",
+      "repeatStrike",
+      "repair",
+      "damageDurability",
+      "exhaustSource",
+      "destroySource",
+      "bottomDeck",
+      "destroyJunk",
+      "inspect",
+      "choice",
+      "conditional"
+    ],
+    "targets": [
+      "self",
+      "opponent",
+      "source",
+      "chosenEquipment",
+      "allOpponents",
+      "recordedOriginalTarget"
+    ],
+    "statuses": [
+      "Ink Blot",
+      "Scorch",
+      "Laminate",
+      "Stapled",
+      "Denied",
+      "Paper Cut",
+      "Wet Floor",
+      "Barrier",
+      "Rush Order",
+      "Crumpled"
+    ]
+  }
+}

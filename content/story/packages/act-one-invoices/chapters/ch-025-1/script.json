@@ -1,0 +1,230 @@
+{
+  "scenes": {
+    "ch-025-1.open": {
+      "backdrop": "rail-archive-mezzanine",
+      "legacyIds": [
+        "025-chapter-1:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-025",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-003",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entry. An envelope came down the stairs for Miss Direction. It is very large and very full.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "It is sealed with three staple holes in a row, and no name. Noted.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b3",
+          "kind": "caption",
+          "text": "Job sheet: 'Make one original document disappear. The copies may stay. Fee enclosed. Dictated but not read. D.C.'",
+          "delivery": "narrator_caption"
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "Do you know what this is, darling? This is an offensively good payday. I could make a building disappear for this. Possibly two.",
+          "speaker": "DDB-CHR-CORE-025"
+        },
+        {
+          "id": "b5",
+          "kind": "line",
+          "text": "One page, one vanish, one exit. I take the money, the audience gets a trick, and nobody gets hurt. That is how it usually works.",
+          "speaker": "DDB-CHR-CORE-025"
+        },
+        {
+          "id": "b6",
+          "kind": "caption",
+          "text": "I asked what was in it. She said a birthday card. Then a tax refund. Then, 'none of your business, darling.' The third one was true.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b7",
+          "kind": "caption",
+          "text": "Ten a. m. The stage. Miss Direction rehearses a vanishing. The Blurred Monk's afterimage lands on the trapdoor's mark.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b8",
+          "kind": "caption",
+          "text": "The Monk himself is elsewhere.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-025-1.mid": {
+      "backdrop": "rail-archive-mezzanine",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-025",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-003",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Your trapdoor is where I was, not where I am.",
+          "speaker": "DDB-CHR-CORE-003"
+        }
+      ]
+    },
+    "ch-025-1.pre-boss": {
+      "backdrop": "rail-archive-mezzanine",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-025",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-003",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Monk, I spent six hours on that distraction. You left before the first cue.",
+          "speaker": "DDB-CHR-CORE-025"
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "An afterimage of the Monk politely raises a hand to apologise. The Monk does not."
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "Then help me test the illusion in a spar. You stay on my mark until I give the cue; no borrowed silhouettes.",
+          "speaker": "DDB-CHR-CORE-025"
+        }
+      ]
+    },
+    "ch-025-1.vs": {
+      "backdrop": "rail-archive-mezzanine",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-025",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-003",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Agreed. You make the exit, I choose whether to use it. The afterimages will not be eligible for overtime.",
+          "speaker": "DDB-CHR-CORE-003"
+        }
+      ]
+    },
+    "ch-025-1.won": {
+      "backdrop": "rail-archive-mezzanine",
+      "legacyIds": [
+        "025-chapter-1:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-025",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-003",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "A successful trick needs somebody willing to stay.",
+          "speaker": "DDB-CHR-CORE-025"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "I stayed. Now you stay a moment. Look at the envelope, not at your hands.",
+          "speaker": "DDB-CHR-CORE-003"
+        },
+        {
+          "id": "b3",
+          "kind": "caption",
+          "text": "The envelope's return address: Room 6, upstairs. Its seal is three staple holes in a row, no name.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b4",
+          "kind": "caption",
+          "text": "It is the Administrator's stamp, the one on the salvage orders.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b5",
+          "kind": "action",
+          "text": "Under the money, the job sheet names the document: 'Item: one waiver, original. Party: Boo-Fu.'"
+        },
+        {
+          "id": "b6",
+          "kind": "line",
+          "text": "A ghost's waiver. They are paying me a fortune to make a ghost's paperwork vanish. That is either a very small job or a very big lie.",
+          "speaker": "DDB-CHR-CORE-025"
+        }
+      ]
+    },
+    "ch-025-1.lost": {
+      "backdrop": "rail-archive-mezzanine",
+      "legacyIds": [
+        "025-chapter-1:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-025",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-003",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Fine. I'll stop trying to hide you. You do that perfectly yourself.",
+          "speaker": "DDB-CHR-CORE-025"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Your plan was sound. My timing was not. Shall we repeat it?",
+          "speaker": "DDB-CHR-CORE-003"
+        }
+      ]
+    }
+  }
+}

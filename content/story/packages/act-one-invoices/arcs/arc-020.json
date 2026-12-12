@@ -1,0 +1,55 @@
+{
+  "id": "arc-020",
+  "title": "Better Late Than Eternally Employed",
+  "protagonistId": "DDB-CHR-CORE-020",
+  "protagonistTags": [
+    "shift"
+  ],
+  "act": "VI",
+  "cover": "covers/arc-020",
+  "tease": "Lee's bell rang twice tonight for one written time.",
+  "opensAfter": {
+    "allOf": [
+      {
+        "arcComplete": "arc-021"
+      },
+      {
+        "arcComplete": "arc-004"
+      },
+      {
+        "arcComplete": "arc-003"
+      },
+      {
+        "arcComplete": "arc-016"
+      },
+      {
+        "arcComplete": "arc-010"
+      },
+      {
+        "arcComplete": "arc-038"
+      }
+    ]
+  },
+  "introducedIn": null,
+  "chapters": [
+    "ch-020-1",
+    "ch-020-2",
+    "ch-020-3",
+    "ch-020-4"
+  ],
+  "next": [],
+  "keepsake": {
+    "offer": 3
+  },
+  "rewards": {
+    "onComplete": [
+      {
+        "kind": "forgeMaterial",
+        "id": "gold-star",
+        "amount": 6,
+        "for": "protagonist"
+      }
+    ]
+  },
+  "path": "key"
+}

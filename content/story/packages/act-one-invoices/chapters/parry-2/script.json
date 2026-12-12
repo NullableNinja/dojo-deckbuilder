@@ -1,0 +1,224 @@
+{
+  "scenes": {
+    "parry-2.open": {
+      "backdrop": "canteen-tray-return-conveyor",
+      "legacyIds": [
+        "001-chapter-2:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-001",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-023",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entry. Six ten p. m. A cheerful man in a visitor badge installed a payment terminal at Mr. Bento's serving hatch, and another on my desk.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "I did not order one. It faces away from me.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "Just reconciling! I'm from the office upstairs. Any meal that helps a student win counts as paid instruction now.",
+          "speaker": "NPC-TEMP-AUDITOR"
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "It's a fee, not a judgement.",
+          "speaker": "NPC-TEMP-AUDITOR"
+        }
+      ]
+    },
+    "parry-2.mid": {
+      "backdrop": "canteen-tray-return-conveyor",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-001",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-023",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "So a dumpling is now a lesson. I would like to see the syllabus.",
+          "speaker": "DDB-CHR-CORE-023"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Same rule that's billing my rescues. Somebody has decided a kindness is a lesson, and lessons cost.",
+          "speaker": "DDB-CHR-CORE-001"
+        }
+      ]
+    },
+    "parry-2.pre-boss": {
+      "backdrop": "canteen-tray-return-conveyor",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-001",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-023",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Any registered party may contest a record in a witnessed bout. The Department decides by post. Mrs. Parry and Mr.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "Bento filed a notice at the front desk. I stamped it with the date stamp. It is the only stamp I have.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "Then let's give him a proper demonstration. You and I spar, and every spectator gets a free meal whether we win or lose.",
+          "speaker": "DDB-CHR-CORE-001"
+        }
+      ]
+    },
+    "parry-2.vs": {
+      "backdrop": "canteen-tray-return-conveyor",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-001",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-023",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Agreed. The auditor may watch. He may not touch the rice.",
+          "speaker": "DDB-CHR-CORE-023"
+        }
+      ]
+    },
+    "parry-2.won": {
+      "backdrop": "canteen-tray-return-conveyor",
+      "legacyIds": [
+        "001-chapter-2:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-001",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-023",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "I read the fee line back for the notice: 'in any amount the Administrator deems instructional.'",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "Behind me, Sensei put his mug down very carefully.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "Every office has an administrator, Bento. Eat your lunch.",
+          "speaker": "DDB-CHR-CORE-030"
+        },
+        {
+          "id": "b4",
+          "kind": "action",
+          "text": "Bento turns the new terminal around. The casing says FOLDWELL SHARED SERVICES. Nobody knows the name."
+        },
+        {
+          "id": "b5",
+          "kind": "action",
+          "text": "Sensei shrugs and goes back to his tea."
+        },
+        {
+          "id": "b6",
+          "kind": "caption",
+          "text": "I know that logo. It is on my pay slip. I did not know it was upstairs.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b7",
+          "kind": "line",
+          "text": "Excellent. Put the auditor's receipt underneath the hot dish.",
+          "speaker": "DDB-CHR-CORE-001"
+        },
+        {
+          "id": "b8",
+          "kind": "caption",
+          "text": "Everyone ate, win or lose, as filed. I have logged the bout in this book. Nobody else is writing it down.",
+          "delivery": "night_book"
+        }
+      ]
+    },
+    "parry-2.lost": {
+      "backdrop": "canteen-tray-return-conveyor",
+      "legacyIds": [
+        "001-chapter-2:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-001",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-023",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "You've beaten me, but those kids are still eating for free.",
+          "speaker": "DDB-CHR-CORE-001"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Have a dumpling. You don't have to win to qualify. That's rather the point.",
+          "speaker": "DDB-CHR-CORE-023"
+        }
+      ]
+    }
+  }
+}

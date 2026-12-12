@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "fighterId": "DDB-CHR-CORE-033",
+  "opening": [
+    { "kind": "narration", "delivery": "night_book", "text": "Entry. A man named Steve has been invited to teach executives karate. He was trying to redeem a coffee voucher. The invitation says 'synergy' four times." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-033", "sourceDialogueId": "DDB-CHR-CORE-033-v3-090", "text": "Apparently I'm teaching an advanced class. I learned the guard on Tuesday." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-033", "text": "I tapped 'black coffee'. The printer gave me a black belt. I've been trying to return it for months. Now it's been billed, upgraded and offered a salary." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-033", "text": "I would like the paperwork fixed, my coffee warm and nobody's bones to be my responsibility. In that order. The coffee is already lukewarm." }
+  ],
+  "chapters": {
+    "033-chapter-1": {
+      "scene": "Everyone says Steve's famous wins are luck; the ledger says he's a master. Ronin offers a wager-free test: one roll, one honest result, then a fair bout to see which of them is lying. Which one is?",
+      "preMatch": [
+        { "kind": "action", "text": "Ronin rolls a die for Steve. It shows a two. Ronin does not pick it up again." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-029", "text": "I rolled you a two. I propose we accept it and see how well you actually fight, without borrowing someone else's luck." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-033", "sourceDialogueId": "DDB-CHR-CORE-033-v3-091", "text": "Okay. For the record, my guard is slightly better than my understanding of the dice." },
+        { "kind": "action", "text": "Steve picks up the die, apologizes to it, and puts it back exactly as it was." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-029", "text": "No wagers. One honest result. The dojo says you're lucky. The ledger says you're a master. I would like to know which one is lying." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-033", "text": "Probably both? I'd like that on the record too." },
+        { "kind": "narration", "delivery": "night_book", "text": "A practice bout, no stakes, logged at Mr. Steve's request. He asked me to spell his name 'Steve, just Steve'. Noted." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-033", "sourceDialogueId": "DDB-CHR-CORE-033-v3-094", "text": "Hey, I did a thing without falling over. That's new." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-029", "text": "That was not luck. You kept your guard up. Practice, Steve. Small, boring and yours." },
+        { "kind": "action", "text": "Ronin takes a folded contract from his pocket. INFINITE REROLLS, it says. He does not sign it. He does not throw it away either." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-029", "text": "Someone is offering me every roll I ever wanted back. Odd, how much that costs." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-033", "text": "I learned something and nobody asked me to pay the house. Is this what a hobby is supposed to feel like?" }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-033", "sourceDialogueId": "DDB-CHR-CORE-033-v3-097", "text": "See? That's the normal amount of luck I have." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-029", "text": "The dice haven't changed, Steve. Try another guard instead of another miracle." }
+      ]
+    },
+    "033-chapter-2": {
+      "scene": "Carl unrolls the copied voucher that turned Steve's coffee order into a premium black-belt package. They file a refund demonstration: one practice bout, then a cancellation. What else did the voucher sign Steve up for?",
+      "preMatch": [
+        { "kind": "action", "text": "Carl unrolls a voucher long enough to go round Steve twice." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-006", "text": "This voucher is wearing my terms, not my coupon. It enrolled you in a premium black-belt package. You've been billed for a qualification you don't have." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-033", "sourceDialogueId": "DDB-CHR-CORE-033-v3-092", "text": "Can you show me what an honest beginner's match is supposed to look like? Then let's get my real rank back." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-006", "text": "Spar me for it, then we cancel. Keep the coffee. Stop being a recurring charge." },
+        { "kind": "narration", "delivery": "night_book", "text": "A refund demonstration, filed at my desk. Two witnesses, one coffee. The Department will decide by post." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-033", "text": "If the Department agrees, I'm a beginner again. Being an executive black belt was exhausting and I hadn't even started." },
+        { "kind": "action", "text": "The voucher's last page: 'Placed: Executive Development Program, Foldwell headquarters tower.' The tower everyone calls the Corporate Ladder." },
+        { "kind": "narration", "delivery": "night_book", "text": "Foldwell again. The name on my pay slip. Noted." },
+        { "kind": "action", "text": "In the corner, a referral stamp: PLACEMENT DESK NINE. No address. No telephone number." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-006", "text": "I've traced vouchers through four bankruptcies and a merger. I can't trace this one." },
+        { "kind": "narration", "delivery": "night_book", "text": "Mr. Carl tore off the stamped corner and gave it to me. No charge. I have pinned it to the corkboard behind my desk. There is no Desk Nine here. There is one desk. It is mine." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-033", "text": "Keep the change. I need the mistake corrected." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-006", "text": "The voucher is still wrong. Another round won't increase its validity." }
+      ]
+    },
+    "033-chapter-3": {
+      "scene": "The ledger has copied Steve's mistaken black belt onto the newest name on the Dojo's books: the Recruit, now holding an instructor credential and an executive-class offer. Parry asks Steve for one honest beginner's bout in front of the false belt. What will the two of them do with their belts?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "night_book", "text": "Entry. The ledger has copied Mr. Steve's black belt onto the Recruit, certified this week as a white belt. Instructor credential, black belt, and an offer to teach executives." },
+        { "kind": "action", "text": "The Recruit stands at the edge of the mat with a black belt they did not earn and an envelope they have not opened." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-033", "text": "Oh no. It's contagious. I'm so sorry. I tapped 'coffee'. I want you to know I tapped 'coffee'." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-001", "text": "That belt was copied off yours, sweetheart, and now it's on them. Spar with me as what you are, a beginner, honestly, in front of it. Then you can both decide what you're wearing." },
+        { "kind": "action", "text": "Steve looks at the Recruit, then at his granola bar, then puts the granola bar down where nobody can copy it." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-033", "sourceDialogueId": "DDB-CHR-CORE-033-v3-093", "text": "A beginner's bout? Okay. I can do beginner. It's the one thing I'm actually qualified for." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-001", "text": "Exactly. I'm not going to do it for you. I may make a very supportive casserole afterward." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-033", "sourceDialogueId": "DDB-CHR-CORE-033-v3-096", "text": "Okay. That was a beginner's bout. Honest. Nothing in it a black belt would sign." },
+        { "kind": "action", "text": "The Recruit is already standing in the guard Steve showed them for the Department. Steve sees it, and does not correct a thing." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-033", "text": "I'm Steve. I'm a beginner. I refuse the black belt and the executive class. Please write that down before I agree to something else." },
+        { "kind": "action", "text": "The Recruit looks at the envelope, then at Steve. They untie the black belt, fold it, tie the white one back on, and hand the envelope back unopened." },
+        { "kind": "narration", "delivery": "night_book", "text": "Two refusals: Mr. Steve's and the Recruit's. The first on record. The Recruit's card still reads, line 1: 'Instructor credential (black belt), issued in error.' Refused. Not yet struck." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-033", "sourceDialogueId": "DDB-CHR-CORE-033-v3-099", "text": "Okay, you teach me again. I'll show the next person tomorrow." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-001", "text": "Well done for trying, sweetheart. Again, slower. A beginner gets as many goes as he needs." }
+      ]
+    }
+  },
+  "ending": [
+    { "kind": "narration", "delivery": "night_book", "text": "Entry. Mr. Steve tried to leave unnoticed. Someone put his name on a thank-you card. He is considering changing it to Other Steve." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-001", "text": "A false belt is still false when it pays well, dear. One honest guard is enough to teach. Now eat something." },
+    { "kind": "action", "text": "Steve finishes his coffee. It is lukewarm. He drinks all of it anyway." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-033", "sourceDialogueId": "DDB-CHR-CORE-033-v3-100", "text": "Okay. I told them the truth. Does anyone know where the exit is?" }
+  ],
+  "postCredits": [
+    { "kind": "narration", "delivery": "night_book", "text": "The exit sign led Mr. Steve to the snack table. He looked relieved for the first time all day. Noted." }
+  ],
+  "storyMode": {
+    "tease": "A man named Steve has been billed for being an expert. So, this morning, has our new recruit.",
+    "bridge": "Coach Karen asked my name. The bell rang before I could answer, and she took my second-best pen instead. I will not see it again."
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Second Printing card (content/additions/cards/<slug>.json)",
+  "type": "object",
+  "required": ["name", "type", "cost", "focus", "timing", "tags", "triggerLabel", "limitLabel", "rules", "flavor", "effectProgram"],
+  "additionalProperties": false,
+  "properties": {
+    "$comment": { "type": "string" },
+    "catalogId": { "type": "string", "pattern": "^DDB-(ATK|DEF|KAT|CON|WPN|DEQ|GEA|RIT|LOC|CMB)-EXP-[0-9]{3}$", "description": "leave it out: npm run content:check -- --assign reserves one in content/additions/card-ids.json" },
+    "name": { "type": "string", "minLength": 1, "maxLength": 40, "description": "a name no other card has" },
+    "type": { "type": "string", "enum": ["Attack", "Defense", "Kata", "Consumable", "Weapon", "Armor", "Gear", "Reaction Item", "Location", "Learned Combo"] },
+    "series": { "type": "string", "description": "the booster series it joins (content/editions/second-printing/series.json), optional" },
+    "rarity": { "type": "string", "enum": ["Common", "Rare"] },
+    "cost": { "type": "integer", "minimum": 0, "maximum": 12 },
+    "focus": { "type": "integer", "minimum": 0, "maximum": 5 },
+    "timing": { "type": "string", "minLength": 1, "description": "when it is played, as printed (Yell, Reaction, Ascend, Initiate · Equip...)" },
+    "zone": { "type": ["string", "null"], "enum": ["High", "Mid", "Low", "Any", "High / Mid", "High / Low", "Mid / Low", null] },
+    "power": { "type": "integer", "minimum": 0, "maximum": 9 },
+    "guard": { "type": "integer", "minimum": 0, "maximum": 9 },
+    "tags": { "type": "array", "items": { "type": "string" } },
+    "archetypes": { "type": "array", "items": { "type": "string" } },
+    "triggerLabel": { "type": "string", "minLength": 1, "description": "the printed trigger, e.g. ON PLAY" },
+    "limitLabel": { "type": "string", "minLength": 1, "description": "the printed limit, e.g. NO LIMIT or ONCE / TURN" },
+    "rail": { "type": "array", "items": { "type": "object", "required": ["label", "value"], "properties": { "label": { "type": "string" }, "value": {}, "role": { "type": "string" } } } },
+    "rules": { "type": "string", "minLength": 1, "maxLength": 400 },
+    "flavor": { "type": "string", "maxLength": 200 },
+    "reminder": { "type": "string" },
+    "decision": { "type": "string" },
+    "weakness": { "type": "string" },
+    "ruling": { "type": "string" },
+    "example": { "type": "string" },
+    "artFile": { "type": "string", "description": "the master art file name, if any; the game art is app/assets/editions/second-printing/<catalog id lowercase>.webp" },
+    "effectProgram": {
+      "type": "array", "minItems": 1,
+      "description": "the card's program in the engine's vocabulary (content/editions/second-printing/source/authoring-contract.json); anything the engine cannot run is reported as needing a new engine rule",
+      "items": { "type": "object", "required": ["trigger", "action"], "properties": { "trigger": { "type": "string" }, "action": { "type": "string" } } }
+    }
+  }
+}

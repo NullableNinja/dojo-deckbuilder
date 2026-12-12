@@ -1,0 +1,191 @@
+{
+  "scenes": {
+    "ch-034-3.open": {
+      "backdrop": "concrete-stairwell-between-departments",
+      "legacyIds": [
+        "034-chapter-3:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-034",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-010",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Six p. m. The hall. The Collector has laid the whole shipment out on trestle tables, labelled by owner.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "Doodle Bopper arrives with a certificate in an envelope.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-034-3.mid": {
+      "backdrop": "concrete-stairwell-between-departments",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-034",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-010",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "I made an award for returning things! Want to do a practice bout at the exhibit before I give it to you? Boing!",
+          "speaker": "DDB-CHR-CORE-010"
+        }
+      ]
+    },
+    "ch-034-3.pre-boss": {
+      "backdrop": "concrete-stairwell-between-departments",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-034",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-010",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "A certificate with no appraisal value? Fine. Show me what you've learned and I'll give you back the last disputed belts.",
+          "speaker": "DDB-CHR-CORE-034"
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "He means the owners. Doodle nods as if that were obvious."
+        }
+      ]
+    },
+    "ch-034-3.vs": {
+      "backdrop": "concrete-stairwell-between-departments",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-034",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-010",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Deal! The certificate is a gift, not a prize. I used the terrible crayons so nobody can resell it.",
+          "speaker": "DDB-CHR-CORE-010"
+        }
+      ]
+    },
+    "ch-034-3.won": {
+      "backdrop": "concrete-stairwell-between-departments",
+      "legacyIds": [
+        "034-chapter-3:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-034",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-010",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Not for sale. That's the first label I've liked.",
+          "speaker": "DDB-CHR-CORE-034"
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "He tears the ticket for Lot 22, 'one white belt (revocable)', and hands the pieces to the Recruit."
+        },
+        {
+          "id": "b3",
+          "kind": "action",
+          "text": "The belt stays where it has always been: around the Recruit's waist."
+        },
+        {
+          "id": "b4",
+          "kind": "action",
+          "text": "Then the rest, one belt at a time, to the name sewn underneath. Honorable Trash Panda carries the ones whose owners are out."
+        },
+        {
+          "id": "b5",
+          "kind": "line",
+          "text": "Finding. Where an owner is named, the owner comes before the finder. Lot twenty-two is withdrawn.",
+          "speaker": "STORY-BOARD"
+        },
+        {
+          "id": "b6",
+          "kind": "action",
+          "text": "One belt stays folded on the table, apart from the others: the mustard one. Its new tag, in his neat hand, says 'To be returned in person.'"
+        },
+        {
+          "id": "b7",
+          "kind": "line",
+          "text": "Congratulations! You now own something that doesn't require somebody else's humiliation.",
+          "speaker": "DDB-CHR-CORE-010"
+        }
+      ]
+    },
+    "ch-034-3.lost": {
+      "backdrop": "concrete-stairwell-between-departments",
+      "legacyIds": [
+        "034-chapter-3:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-034",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-010",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "The belts still go back. I haven't earned the exhibition round yet, but I'm not holding anybody's rank hostage.",
+          "speaker": "DDB-CHR-CORE-034"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "I'll draw another certificate for the next attempt. It still won't be rare. Squeak!",
+          "speaker": "DDB-CHR-CORE-010"
+        }
+      ]
+    }
+  }
+}

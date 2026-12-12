@@ -1,0 +1,189 @@
+{
+  "scenes": {
+    "ch-018-2.open": {
+      "backdrop": "certification-franchise-office",
+      "legacyIds": [
+        "018-chapter-2:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-018",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-019",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Two p.m. The examiner asks for proof that the costume does not alter the student's technique. Mr. Knuckleton volunteers.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-018-2.mid": {
+      "backdrop": "certification-franchise-office",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-018",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-019",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "action",
+          "text": "Knuckleton crouches to the kid's eye level and offers an extremely serious dinosaur roar."
+        }
+      ]
+    },
+    "ch-018-2.pre-boss": {
+      "backdrop": "certification-franchise-office",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-018",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-019",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Rawr. Practice? Gentle.",
+          "speaker": "DDB-CHR-CORE-019"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Yes! I'll show you the dino guard and you show me the big-person guard.",
+          "speaker": "DDB-CHR-CORE-018"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "Good. Tiny arms. Strong guard. Slow first. You say stop. We stop.",
+          "speaker": "DDB-CHR-CORE-019"
+        }
+      ]
+    },
+    "ch-018-2.vs": {
+      "backdrop": "certification-franchise-office",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-018",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-019",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "The junior tests the stop signal before the bout begins. It works. The junior says it works very well.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-018-2.won": {
+      "backdrop": "certification-franchise-office",
+      "legacyIds": [
+        "018-chapter-2:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-018",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-019",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "We speak the same dinosaur language!",
+          "speaker": "DDB-CHR-CORE-018"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Costume. Same kick. Good kick.",
+          "speaker": "DDB-CHR-CORE-019"
+        },
+        {
+          "id": "b3",
+          "kind": "caption",
+          "text": "The 'exotic animal' box is traced. It is not on any Department form. It came off a copied form.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b4",
+          "kind": "caption",
+          "text": "Under the Department's youth rules, no ledger category may be placed on a junior. The box is struck.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b5",
+          "kind": "line",
+          "text": "I taught a grown-up to roar! His roar needs work but his dinosaur feet are very good.",
+          "speaker": "DDB-CHR-CORE-018"
+        },
+        {
+          "id": "b6",
+          "kind": "line",
+          "text": "Fun fact: stegosauruses bow sideways so their plates don't bonk anybody.",
+          "speaker": "DDB-CHR-CORE-018"
+        }
+      ]
+    },
+    "ch-018-2.lost": {
+      "backdrop": "certification-franchise-office",
+      "legacyIds": [
+        "018-chapter-2:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-018",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-019",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "You win. You're an honorary big dinosaur now.",
+          "speaker": "DDB-CHR-CORE-018"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Again. Slow. Rawr.",
+          "speaker": "DDB-CHR-CORE-019"
+        }
+      ]
+    }
+  }
+}

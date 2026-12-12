@@ -1,0 +1,223 @@
+{
+  "scenes": {
+    "ch-035-1.open": {
+      "backdrop": "corporate-conference-room",
+      "legacyIds": [
+        "035-chapter-1:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-035",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-029",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entry. Friday.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "A page came down the stairs for the Nerfhammer: a rule letting him mark any fighter 'overtuned' and cut their rank on the spot.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b3",
+          "kind": "caption",
+          "text": "No hearing, no form. He was delighted. Noted.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "Patch notes, day one. Knuckleton's fists: overtuned. The Collector's armor: overtuned. Coffee: not game-breaking.",
+          "speaker": "DDB-CHR-CORE-035"
+        },
+        {
+          "id": "b5",
+          "kind": "line",
+          "text": "I am having a wonderful time.",
+          "speaker": "DDB-CHR-CORE-035"
+        },
+        {
+          "id": "b6",
+          "kind": "caption",
+          "text": "Five minutes later he reached the bottom of his list. He stopped smiling.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b7",
+          "kind": "action",
+          "text": "The last name on the overtuned list: Some guy named Steve. One lucky win. Flagged: 'illegal ability'."
+        },
+        {
+          "id": "b8",
+          "kind": "line",
+          "text": "A copied rule says I can nerf a human being. That's not a rule.",
+          "speaker": "DDB-CHR-CORE-035"
+        },
+        {
+          "id": "b9",
+          "kind": "caption",
+          "text": "Ten a.m. Ronin Reroll lays his revocation slip on the mat. Grounds: 'one improbable result'. The hammer is already halfway raised.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-035-1.mid": {
+      "backdrop": "corporate-conference-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-035",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-029",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "You called my one lucky roll an exploit. Would you care to observe a second honest match?",
+          "speaker": "DDB-CHR-CORE-029"
+        }
+      ]
+    },
+    "ch-035-1.pre-boss": {
+      "backdrop": "corporate-conference-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-035",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-029",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Yes. Same rules, no tampered dice, no changes to either fighter until I've seen more than one outcome.",
+          "speaker": "DDB-CHR-CORE-035"
+        }
+      ]
+    },
+    "ch-035-1.vs": {
+      "backdrop": "corporate-conference-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-035",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-029",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Very good. Perhaps the hammer would benefit from evidence before it becomes a management style.",
+          "speaker": "DDB-CHR-CORE-029"
+        }
+      ]
+    },
+    "ch-035-1.won": {
+      "backdrop": "corporate-conference-room",
+      "legacyIds": [
+        "035-chapter-1:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-035",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-029",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Repeatable evidence. How irritatingly useful.",
+          "speaker": "DDB-CHR-CORE-035"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Hrm. By my beard, one win does not establish an exploit. I have written that sentence in ink too large to ignore.",
+          "speaker": "DDB-CHR-CORE-035"
+        },
+        {
+          "id": "b3",
+          "kind": "action",
+          "text": "Ronin turns his revocation slip over. A carbon on the back: 'Revoked rank, R. Reroll."
+        },
+        {
+          "id": "b4",
+          "kind": "action",
+          "text": "Transferred same day to Lot 14: revoked ranks, assorted.'"
+        },
+        {
+          "id": "b5",
+          "kind": "line",
+          "text": "Cut at nine, on sale by ten. Your hammer isn't a referee, friend. It's a till.",
+          "speaker": "DDB-CHR-CORE-029"
+        },
+        {
+          "id": "b6",
+          "kind": "line",
+          "text": "A nerf is a sale. I have been ringing up my own colleagues.",
+          "speaker": "DDB-CHR-CORE-035"
+        }
+      ]
+    },
+    "ch-035-1.lost": {
+      "backdrop": "corporate-conference-room",
+      "legacyIds": [
+        "035-chapter-1:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-035",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-029",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Fine. One loss is not a trend either.",
+          "speaker": "DDB-CHR-CORE-035"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Collect another sample, chief. Don't delete the one you disliked.",
+          "speaker": "DDB-CHR-CORE-029"
+        }
+      ]
+    }
+  }
+}

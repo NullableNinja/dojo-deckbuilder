@@ -1,0 +1,16 @@
+/* "Today" on Home (app/today/today-checklist.tsx): a checklist of what is still open. Tokens only, both themes. */
+@layer components {
+  .today-list .home-block-head { margin-bottom: 18px; }
+  .today-list ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+  .today-list button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); padding: 10px 14px; color: var(--pf-ink); background: var(--pf-surface-raised); box-shadow: 3px 4px 0 var(--pf-line-strong); text-align: left; cursor: pointer; }
+  .today-list button:hover { box-shadow: 5px 6px 0 var(--pf-action); }
+  .today-list button:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 3px; }
+  .today-list button > span:nth-child(2) { display: grid; flex: 1; gap: 2px; }
+  .today-list b { font-size: 16px; }
+  .today-list small { color: var(--pf-ink-soft); font-size: 13px; }
+  .today-list i { color: var(--pf-muted); font-style: normal; }
+  .today-check { display: grid; flex: none; place-items: center; width: 26px; height: 26px; border: 2px solid var(--pf-line-strong); border-radius: 50%; color: var(--pf-on-action); font-weight: 800; }
+  .today-list .is-done .today-check { border-color: var(--pf-action-deep); background: var(--pf-action-deep); }
+  .today-list .is-done b { color: var(--pf-ink-soft); }
+  .today-list .is-extra .today-check { border-style: dashed; color: var(--pf-muted); }
+}

@@ -1,0 +1,209 @@
+{
+  "scenes": {
+    "ch-033-3.open": {
+      "backdrop": "compliance-recording-studio",
+      "legacyIds": [
+        "033-chapter-3:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-033",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-001",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entry. The ledger has copied Mr. Steve's black belt onto the Recruit, certified this week as a white belt.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "Instructor credential, black belt, and an offer to teach executives.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b3",
+          "kind": "action",
+          "text": "The Recruit stands at the edge of the mat with a black belt they did not earn and an envelope they have not opened."
+        }
+      ]
+    },
+    "ch-033-3.mid": {
+      "backdrop": "compliance-recording-studio",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-033",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-001",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Oh no. It's contagious. I'm so sorry. I tapped 'coffee'. I want you to know I tapped 'coffee'.",
+          "speaker": "DDB-CHR-CORE-033"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "That belt was copied off yours, sweetheart, and now it's on them. Spar with me as what you are, a beginner, honestly, in front of it.",
+          "speaker": "DDB-CHR-CORE-001"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "Then you can both decide what you're wearing.",
+          "speaker": "DDB-CHR-CORE-001"
+        }
+      ]
+    },
+    "ch-033-3.pre-boss": {
+      "backdrop": "compliance-recording-studio",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-033",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-001",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "action",
+          "text": "Steve looks at the Recruit, then at his granola bar, then puts the granola bar down where nobody can copy it."
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "A beginner's bout? Okay. I can do beginner. It's the one thing I'm actually qualified for.",
+          "speaker": "DDB-CHR-CORE-033"
+        }
+      ]
+    },
+    "ch-033-3.vs": {
+      "backdrop": "compliance-recording-studio",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-033",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-001",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Exactly. I'm not going to do it for you. I may make a very supportive casserole afterward.",
+          "speaker": "DDB-CHR-CORE-001"
+        }
+      ]
+    },
+    "ch-033-3.won": {
+      "backdrop": "compliance-recording-studio",
+      "legacyIds": [
+        "033-chapter-3:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-033",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-001",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Okay. That was a beginner's bout. Honest. Nothing in it a black belt would sign.",
+          "speaker": "DDB-CHR-CORE-033"
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "The Recruit is already standing in the guard Steve showed them for the Department. Steve sees it, and does not correct a thing."
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "I'm Steve. I'm a beginner. I refuse the black belt and the executive class. Please write that down before I agree to something else.",
+          "speaker": "DDB-CHR-CORE-033"
+        },
+        {
+          "id": "b4",
+          "kind": "action",
+          "text": "The Recruit looks at the envelope, then at Steve."
+        },
+        {
+          "id": "b5",
+          "kind": "action",
+          "text": "They untie the black belt, fold it, tie the white one back on, and hand the envelope back unopened."
+        },
+        {
+          "id": "b6",
+          "kind": "caption",
+          "text": "Two refusals: Mr. Steve's and the Recruit's. The first on record.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b7",
+          "kind": "caption",
+          "text": "The Recruit's card still reads, line 1: 'Instructor credential (black belt), issued in error.' Refused. Not yet struck.",
+          "delivery": "night_book"
+        }
+      ]
+    },
+    "ch-033-3.lost": {
+      "backdrop": "compliance-recording-studio",
+      "legacyIds": [
+        "033-chapter-3:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-033",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-001",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Okay, you teach me again. I'll show the next person tomorrow.",
+          "speaker": "DDB-CHR-CORE-033"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Well done for trying, sweetheart. Again, slower. A beginner gets as many goes as he needs.",
+          "speaker": "DDB-CHR-CORE-001"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,205 @@
+{
+  "scenes": {
+    "ch-026-2.open": {
+      "backdrop": "rain-slick-service-corridor",
+      "legacyIds": [
+        "026-chapter-2:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-026",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-031",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Two p. m. Sentry Bobby presents two records fastened into one debt: an inventory tag and a student card. The fastening is Mr.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "Clip's own work. Mr. Clip is mortified.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-026-2.mid": {
+      "backdrop": "rain-slick-service-corridor",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-026",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-031",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "My inventory tag and my student card have been fastened to the same debt. Can you separate them without changing who I am?",
+          "speaker": "DDB-CHR-CORE-031"
+        }
+      ]
+    },
+    "ch-026-2.pre-boss": {
+      "backdrop": "rain-slick-service-corridor",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-026",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-031",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "I did this. The memo told me to, but the bend is mine. Let me take it back.",
+          "speaker": "DDB-CHR-CORE-026"
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "The two records are pinned flat to Bobby's base, where he can see them."
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "I have identified the terrible feature.",
+          "speaker": "DDB-CHR-CORE-026"
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "First let's test that you're still registered as my independent opponent; then we detach the records.",
+          "speaker": "DDB-CHR-CORE-026"
+        }
+      ]
+    },
+    "ch-026-2.vs": {
+      "backdrop": "rain-slick-service-corridor",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-026",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-031",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Fine. I can take a hit. Just don't let the computer file it as equipment depreciation.",
+          "speaker": "DDB-CHR-CORE-031"
+        }
+      ]
+    },
+    "ch-026-2.won": {
+      "backdrop": "rain-slick-service-corridor",
+      "legacyIds": [
+        "026-chapter-2:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-026",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-031",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Separated. Both records intact. No unauthorized debt.",
+          "speaker": "DDB-CHR-CORE-026"
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "Between the tag and the card is the page that held them: a copy of Clause 9, folded under to fit the clip."
+        },
+        {
+          "id": "b3",
+          "kind": "action",
+          "text": "Unfolded, its bottom edge is a footer."
+        },
+        {
+          "id": "b4",
+          "kind": "caption",
+          "text": "The footer gives the document's title: 'Roof & Shared Services Agreement (the Roof Rider)'. The header is torn off.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b5",
+          "kind": "caption",
+          "text": "The signature block is missing.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b6",
+          "kind": "line",
+          "text": "An agreement takes two signatures. Somebody agreed to this. Who signed it?",
+          "speaker": "DDB-CHR-CORE-031"
+        },
+        {
+          "id": "b7",
+          "kind": "line",
+          "text": "Saved as two separate files. No attachments. If anybody clicks 'merge all', I am going to become a very large office hazard.",
+          "speaker": "DDB-CHR-CORE-026"
+        }
+      ]
+    },
+    "ch-026-2.lost": {
+      "backdrop": "rain-slick-service-corridor",
+      "legacyIds": [
+        "026-chapter-2:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-026",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-031",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "You've made your point. I'll release the attachment before I leave.",
+          "speaker": "DDB-CHR-CORE-026"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "They're still separate, Clip. I'm not going anywhere while you try again.",
+          "speaker": "DDB-CHR-CORE-031"
+        }
+      ]
+    }
+  }
+}

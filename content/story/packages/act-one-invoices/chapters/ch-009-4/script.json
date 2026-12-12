@@ -1,0 +1,169 @@
+{
+  "scenes": {
+    "ch-009-4.open": {
+      "backdrop": "policy-reference-library",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-009",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-028",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entry. Thursday. Nine forty p. m. The hall was full.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "I counted thirty-eight dancers, one striking bag, and one sentry at the end of the line, who kept time by standing very still.",
+          "delivery": "night_book"
+        }
+      ]
+    },
+    "ch-009-4.mid": {
+      "backdrop": "policy-reference-library",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-009",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-028",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "That's a full dance floor, baby. Even the bag is moving.",
+          "speaker": "DDB-CHR-CORE-009"
+        }
+      ]
+    },
+    "ch-009-4.pre-boss": {
+      "backdrop": "policy-reference-library",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-009",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-028",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "action",
+          "text": "At closing Dan puts on one more record and does not announce it. He stands the sleeve of names against the turntable, open, facing the room."
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "Mr. Joe and Mr. Kwon lean on their mops until it ends."
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "This one's for the Last Dance crew. You don't have to dance. Just stay till it's over.",
+          "speaker": "DDB-CHR-CORE-009"
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "I don't need the biggest applause. I need the floor full. Saturday, whoever walks in, the floor holds.",
+          "speaker": "DDB-CHR-CORE-009"
+        }
+      ]
+    },
+    "ch-009-4.vs": {
+      "backdrop": "policy-reference-library",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-009",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-028",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Mrs. Gramma sent down sandwiches for the dancers. No mustard. She checked twice. Pen courtesy of Mr. Dan.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "It is shaped like a microphone, and it is not one. Quiet night.",
+          "delivery": "night_book"
+        }
+      ]
+    },
+    "ch-009-4.won": {
+      "backdrop": "policy-reference-library",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-009",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-028",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Memo from upstairs: 'An efficiency playlist is attached for all future events. One track, repeated. Dictated but not read. D.C.'",
+          "delivery": "narrator_caption"
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "Dan files it in a record sleeve labeled MUSIC TO QUIT TO."
+        }
+      ]
+    },
+    "ch-009-4.lost": {
+      "backdrop": "policy-reference-library",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-009",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-028",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Draft: Entry. Not tonight. The file stays open on the desk.",
+          "delivery": "night_book"
+        }
+      ]
+    }
+  }
+}

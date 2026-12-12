@@ -1,0 +1,160 @@
+{
+  "scenes": {
+    "ch-021-4.open": {
+      "backdrop": "permit-office-rooftop-garden",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-021",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-003",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entry. Late. The reading room stayed open until ten. Eleven people read things. Nobody was thrown into a shelving unit.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "The brochure is being used to level a table.",
+          "delivery": "night_book"
+        }
+      ]
+    },
+    "ch-021-4.mid": {
+      "backdrop": "permit-office-rooftop-garden",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-021",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-003",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Lin files Boo's borrower card under B, for belonging, and puts a particularly loud book trolley on a disciplinary warning.",
+          "delivery": "narrator_caption"
+        }
+      ]
+    },
+    "ch-021-4.pre-boss": {
+      "backdrop": "permit-office-rooftop-garden",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-021",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-003",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "The door stays open. If you want a dangerous book, ask me. I will say no in person, quietly, with reasons. That is a library.",
+          "speaker": "DDB-CHR-CORE-021"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "The other thing was a vault.",
+          "speaker": "DDB-CHR-CORE-021"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "Read the copies. Preserve the originals. And stop eating the corners.",
+          "speaker": "DDB-CHR-CORE-021"
+        }
+      ]
+    },
+    "ch-021-4.vs": {
+      "backdrop": "permit-office-rooftop-garden",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-021",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-003",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "She wrote one new card for the missing manual: WHEREABOUTS UNKNOWN. She does not like that card. Pen courtesy of Librarian Lin.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "It is a pencil. She says ink is for people who are sure. Quiet night.",
+          "delivery": "night_book"
+        }
+      ]
+    },
+    "ch-021-4.won": {
+      "backdrop": "permit-office-rooftop-garden",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-021",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-003",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "A book on boundaries comes back with a note from Clip: UNREQUESTED HELP. She adds it to the collection under autobiography.",
+          "delivery": "narrator_caption"
+        }
+      ]
+    },
+    "ch-021-4.lost": {
+      "backdrop": "permit-office-rooftop-garden",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-021",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-003",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Draft: Entry. Not tonight. The file stays open on the desk.",
+          "delivery": "night_book"
+        }
+      ]
+    }
+  }
+}

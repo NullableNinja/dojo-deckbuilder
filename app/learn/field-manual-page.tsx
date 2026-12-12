@@ -1,0 +1,181 @@
+// The Field Manual page (#manual/<tab>/<entry>; docs/design/pages/pages-plan.md M4-M6). One reference folder with one
+// search box and six tabs: Terms · House rules · Rulings · Rewards · On the mat · Modes. Each tab opens on its one
+// thing (an index of chips, a pay table, the Two-Minute Table Judge), and every entry opens as a sheet with its own
+// address, so Back closes it. Entries whose wording waits for the owner carry a "draft" stamp. Every word and number
+// comes from app/learn/field-manual.ts; nothing here is copy of its own beyond the page's labels.
+import { CoffeeLink } from "../platform/support-links";
+import { SUPPORT_URL } from "../platform/support";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { TABLE_JUDGE_STEPS } from "../cards/canonical-presentation";
+import { FileSheet, OpenTheFile } from "../ui/file-sheet";
+import { FACTS, isManualTab, levelCountRows, manualEntry, MANUAL_TABS, matchPayRows, searchManual, tabEntries, tabTopics, type ManualEntry, type ManualTab } from "./field-manual";
+import { PageTabs, type PageTab } from "../ui/page-tabs";
+import { usePaperToast } from "../ui/paper-toast-context";
+import { navigate, replaceRoute, serializeRoute } from "../shell/routing";
+import { PLACES, placeById, placeRoute } from "../shell/site-navigation";
+import { TermScope } from "../ui/term";
+import "./field-manual-page.css";
+
+const TABS: PageTab<ManualTab>[] = MANUAL_TABS.map((tab) => ({ id: tab.id, label: tab.label, hint: `${tabEntries(tab.id).length} entries` }));
+const tabLabel = (tab: ManualTab) => MANUAL_TABS.find((entry) => entry.id === tab)?.label ?? "";
+
+export default function FieldManualPage({ tab: routeTab, entry: routeEntry }: { tab?: string; entry?: string }) {
+  const named = manualEntry(routeEntry);
+  const tab: ManualTab = named?.tab ?? (isManualTab(routeTab) ? routeTab : "terms");
+  // An old link that named a search rather than an entry (#rulings/official/<words>) lands as that search.
+  const [query, setQuery] = useState(() => (routeEntry && !named ? routeEntry.replace(/-/g, " ") : ""));
+  const results = useMemo(() => searchManual(query), [query]);
+  // Opening an entry from the page pushes its address, so Back closes the sheet; one opened by a link replaces it.
+  const pushed = useRef(false);
+  const open = (entry: ManualEntry) => { pushed.current = true; navigate({ page: "manual", tab: entry.tab, entry: entry.id }); };
+  const close = () => {
+    if (pushed.current) { pushed.current = false; window.history.back(); return; }
+    replaceRoute({ page: "manual", tab });
+  };
+  useEffect(() => { if (!routeEntry) pushed.current = false; }, [routeEntry]);
+
+  return <main className="page-shell shell manual-page" aria-labelledby="manual-title">
+    <header className="manual-head">
+      <span className="eyebrow">Department reference</span>
+      <h1 id="manual-title">Field Manual</h1>
+      <p>Every word the game uses, filed in one folder.</p>
+      <label className="search-box manual-search"><span aria-hidden="true">⌕</span><input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search: Merit, Tempo, Guard…" aria-label="Search the Field Manual" />{query && <button type="button" onClick={() => setQuery("")} aria-label="Clear the search">×</button>}</label>
+    </header>
+    {query.trim() ? <SearchResults query={query} results={results} onOpen={open} />
+      : <PageTabs id="manual" label="Field Manual tabs" tabs={TABS} value={tab} onChange={() => undefined} route={(next) => ({ page: "manual", tab: next })} sticky className="manual-folder">
+        <TermScope>{tab === "terms" ? <TermsTab onOpen={open} />
+          : tab === "house" ? <HouseTab onOpen={open} />
+          : tab === "rulings" ? <RulingsTab onOpen={open} />
+          : tab === "rewards" ? <RewardsTab onOpen={open} />
+          : tab === "mat" ? <MatTab onOpen={open} />
+          : <ModesTab onOpen={open} />}</TermScope>
+      </PageTabs>}
+    {SUPPORT_URL && <aside className="manual-about" aria-labelledby="manual-about-title" id="support">
+      <h2 id="manual-about-title">About Paper-Fu</h2>
+      <p>Paper-Fu is free to play, with no ads and no tracking. If it made your day, you can buy the dojo a coffee.</p>
+      <CoffeeLink variant="manual" />
+    </aside>}
+    <EntrySheet entry={named} onOpen={(entry) => replaceRoute({ page: "manual", tab: entry.tab, entry: entry.id })} onClose={close} />
+  </main>;
+}
+
+type Opens = { onOpen: (entry: ManualEntry) => void };
+
+function SearchResults({ query, results, onOpen }: Opens & { query: string; results: ManualEntry[] }) {
+  return <section className="manual-results" aria-labelledby="manual-results-title">
+    <h2 id="manual-results-title" className="manual-section-label" role="status">{results.length ? `${results.length} ${results.length === 1 ? "entry" : "entries"} for “${query.trim()}”` : `Nothing filed under “${query.trim()}”`}</h2>
+    <div className="manual-rows">{results.slice(0, 30).map((entry) => <EntryRow key={entry.id} entry={entry} where onOpen={onOpen} />)}</div>
+  </section>;
+}
+
+/** An entry as a row: its name, the line that says what it is, and its tab when it comes from a search. */
+function EntryRow({ entry, where = false, line, onOpen }: Opens & { entry: ManualEntry; where?: boolean; line?: string }) {
+  return <button type="button" className="manual-row" onClick={() => onOpen(entry)} aria-haspopup="dialog">
+    <span><b>{entry.term}</b>{entry.draft && <i className="manual-draft-stamp">Draft</i>}<small>{where && `${tabLabel(entry.tab)} · `}{line ?? entry.gist}</small></span>
+    <i aria-hidden="true">›</i>
+  </button>;
+}
+
+/** A topic's entries as chips: the whole Terms index fits in about two screens. */
+function ChipIndex({ tab, onOpen }: Opens & { tab: ManualTab }) {
+  return <>{tabTopics(tab).map((group) => <section key={group.topic} className="manual-topic" aria-label={group.topic}>
+    <h2 className="manual-section-label">{group.topic} <small>{group.entries.length}</small></h2>
+    <div className="manual-chips">{group.entries.map((entry) => <button key={entry.id} type="button" className={`manual-chip${entry.draft ? " is-draft" : ""}`} onClick={() => onOpen(entry)} aria-haspopup="dialog">{entry.term}{entry.draft && <span className="sr-only"> (draft)</span>}</button>)}</div>
+  </section>)}</>;
+}
+
+function TermsTab({ onOpen }: Opens) {
+  return <>
+    <p className="manual-lede">The rules words, filed by topic. Tap one for its meaning. <span className="manual-key"><i className="manual-chip is-draft is-key" aria-hidden="true">Dashed</i> new entries waiting for approval.</span></p>
+    <ChipIndex tab="terms" onOpen={onOpen} />
+  </>;
+}
+
+function HouseTab({ onOpen }: Opens) {
+  const play = placeById("playtest");
+  return <>
+    <p className="manual-lede">Optional variants: off unless you pick them in Play, step 3. Printed cards and the official rules stay as they are.</p>
+    <div className="manual-rows">{tabEntries("house").map((entry) => <EntryRow key={entry.id} entry={entry} onOpen={onOpen} />)}</div>
+    {play && <OpenTheFile onOpen={() => navigate(placeRoute(play))} note="Step 3 lists the house rules a table can use">Pick house rules in Play</OpenTheFile>}
+  </>;
+}
+
+function RulingsTab({ onOpen }: Opens) {
+  const [topic, setTopic] = useState<string | null>(null);
+  const groups = tabTopics("rulings");
+  const shown = groups.find((group) => group.topic === topic);
+  return <>
+    <section className="manual-paper is-lead" aria-labelledby="manual-judge-title">
+      <h2 id="manual-judge-title">The Two-Minute Table Judge</h2>
+      <ol className="manual-judge">{TABLE_JUDGE_STEPS.map((step) => <li key={step}>{step}</li>)}</ol>
+    </section>
+    <h2 className="manual-section-label">Official rulings by topic <small>{tabEntries("rulings").length}</small></h2>
+    <div className="manual-rows">{groups.map((group) => <button key={group.topic} type="button" className="manual-row" onClick={() => setTopic(group.topic)} aria-haspopup="dialog">
+      <span><b>{group.topic}</b><small>{group.entries.length} {group.entries.length === 1 ? "ruling" : "rulings"}</small></span><i aria-hidden="true">›</i>
+    </button>)}</div>
+    <FileSheet open={Boolean(shown)} onClose={() => setTopic(null)} eyebrow="Field Manual · Rulings" title={shown?.topic ?? ""}>
+      {shown?.entries.map((entry) => <details key={entry.id} className="manual-ruling"><summary><b>{entry.term}</b><small>{entry.note}</small></summary><p>{entry.meaning}</p><button type="button" className="text-link" onClick={() => { setTopic(null); onOpen(entry); }}>Open the ruling <span aria-hidden="true">›</span></button></details>)}
+    </FileSheet>
+  </>;
+}
+
+function RewardsTab({ onOpen }: Opens) {
+  return <>
+    <section className="manual-paper is-lead" aria-labelledby="manual-pays-title">
+      <h2 id="manual-pays-title">What a match pays</h2>
+      <table className="manual-table"><tbody>{matchPayRows().map((row) => <tr key={row.when}><th scope="row">{row.when}</th><td>{row.pays}</td></tr>)}</tbody></table>
+      <p className="manual-chain"><b>Merit</b> › Clearance Level › Diploma · <b>{FACTS.stubsPerTicket} stubs</b> › a Booster Ticket › a booster</p>
+    </section>
+    <section className="manual-paper" aria-labelledby="manual-level-title">
+      <h2 id="manual-level-title">What counts toward your level</h2>
+      <table className="manual-table"><tbody>{levelCountRows().map((row) => <tr key={row.when}><th scope="row">{row.when}</th><td>{row.counts}</td></tr>)}</tbody></table>
+    </section>
+    <ChipIndex tab="rewards" onOpen={onOpen} />
+  </>;
+}
+
+function MatTab({ onOpen }: Opens) {
+  return <>
+    <p className="manual-lede">The words on the mat and the auto battle. The Auto styles are how the bot plays for you.</p>
+    {tabTopics("mat").map((group) => <section key={group.topic} className="manual-topic" aria-label={group.topic}>
+      <h2 className="manual-section-label">{group.topic}</h2>
+      <div className="manual-rows">{group.entries.map((entry) => <EntryRow key={entry.id} entry={entry} line={entry.source === "style" ? `Auto style · ${entry.gist}` : undefined} onOpen={onOpen} />)}</div>
+    </section>)}
+  </>;
+}
+
+function ModesTab({ onOpen }: Opens) {
+  return <>
+    <p className="manual-lede">Every way to play, and what it pays. <i className="manual-draft-stamp">Draft</i> <span className="sr-only">The pay lines are draft wording.</span></p>
+    {tabTopics("modes").map((group) => <section key={group.topic} className="manual-topic" aria-label={group.topic}>
+      <h2 className="manual-section-label">{group.topic}</h2>
+      <div className="manual-rows">{group.entries.map((entry) => <EntryRow key={entry.id} entry={entry} line={entry.note} onOpen={onOpen} />)}</div>
+    </section>)}
+  </>;
+}
+
+/** One entry, in a sheet: the meaning, its notes, where it shows up, what to read next, and a link to copy. */
+function EntrySheet({ entry, onOpen, onClose }: Opens & { entry: ManualEntry | null; onClose: () => void }) {
+  const toast = usePaperToast();
+  const related = (entry?.related ?? []).map((id) => manualEntry(id)).filter((item): item is ManualEntry => Boolean(item));
+  const seen = (entry?.seen ?? []).map((id) => placeById(id)).filter((place): place is NonNullable<ReturnType<typeof placeById>> => Boolean(place));
+  const modePlace = entry?.mode ? PLACES.find((place) => place.mode === entry.mode) ?? null : null;
+  const copy = async () => {
+    if (!entry) return;
+    const url = `${window.location.origin}${window.location.pathname}${serializeRoute({ page: "manual", tab: entry.tab, entry: entry.id })}`;
+    try { await navigator.clipboard.writeText(url); toast({ kind: "success", eyebrow: "Field Manual", title: "Link copied", message: entry.term, duration: 2400 }); }
+    catch { toast({ kind: "note", eyebrow: "Copy this link", title: entry.term, message: url, duration: 6000 }); }
+  };
+  return <FileSheet open={Boolean(entry)} onClose={onClose} eyebrow={entry ? `Field Manual · ${tabLabel(entry.tab)} · ${entry.topic}` : ""} title={entry?.term ?? ""}
+    stamp={entry?.draft ? <i className="manual-draft-stamp is-sheet" title="New wording, waiting for the owner's approval">Draft</i> : undefined}
+    foot={<>{modePlace && <button type="button" className="button primary" onClick={() => navigate(placeRoute(modePlace))}>Go to {modePlace.label}</button>}<button type="button" className="button ghost" onClick={() => void copy()}>Copy link</button></>}>
+    {entry && <TermScope>
+      <p className="manual-meaning">{entry.meaning}</p>
+      {entry.source === "mode" && entry.note && <p className="manual-note"><b>Pays</b> {entry.note}</p>}
+      {entry.source !== "mode" && entry.note && <p className="manual-note">{entry.note}</p>}
+      {entry.source === "house" && <p className="manual-note">A house rule: off unless picked in Play, step 3.</p>}
+      {seen.length > 0 && <div className="manual-links"><span>Where it shows up</span><div>{seen.map((place) => <button key={place.id} type="button" className="manual-chip" onClick={() => navigate(placeRoute(place))}>{place.label}</button>)}</div></div>}
+      {related.length > 0 && <div className="manual-links"><span>See also</span><div>{related.map((item) => <button key={item.id} type="button" className={`manual-chip${item.draft ? " is-draft" : ""}`} onClick={() => onOpen(item)}>{item.term}</button>)}</div></div>}
+    </TermScope>}
+  </FileSheet>;
+}

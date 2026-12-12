@@ -1,0 +1,223 @@
+{
+  "scenes": {
+    "ch-033-1.open": {
+      "backdrop": "compliance-recording-studio",
+      "legacyIds": [
+        "033-chapter-1:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-033",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-029",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entry. A man named Steve has been invited to teach executives karate. He was trying to redeem a coffee voucher.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "The invitation says 'synergy' four times.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "Apparently I'm teaching an advanced class. I learned the guard on Tuesday.",
+          "speaker": "DDB-CHR-CORE-033"
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "I tapped 'black coffee'. The printer gave me a black belt. I've been trying to return it for months.",
+          "speaker": "DDB-CHR-CORE-033"
+        },
+        {
+          "id": "b5",
+          "kind": "line",
+          "text": "Now it's been billed, upgraded and offered a salary.",
+          "speaker": "DDB-CHR-CORE-033"
+        },
+        {
+          "id": "b6",
+          "kind": "line",
+          "text": "I would like the paperwork fixed, my coffee warm and nobody's bones to be my responsibility. In that order. The coffee is already lukewarm.",
+          "speaker": "DDB-CHR-CORE-033"
+        },
+        {
+          "id": "b7",
+          "kind": "action",
+          "text": "Ronin rolls a die for Steve. It shows a two. Ronin does not pick it up again."
+        },
+        {
+          "id": "b8",
+          "kind": "line",
+          "text": "I rolled you a two. I propose we accept it and see how well you actually fight, without borrowing someone else's luck.",
+          "speaker": "DDB-CHR-CORE-029"
+        }
+      ]
+    },
+    "ch-033-1.mid": {
+      "backdrop": "compliance-recording-studio",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-033",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-029",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Okay. For the record, my guard is slightly better than my understanding of the dice.",
+          "speaker": "DDB-CHR-CORE-033"
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "Steve picks up the die, apologizes to it, and puts it back exactly as it was."
+        }
+      ]
+    },
+    "ch-033-1.pre-boss": {
+      "backdrop": "compliance-recording-studio",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-033",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-029",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "No wagers. One honest result. The dojo says you're lucky. The ledger says you're a master. I would like to know which one is lying.",
+          "speaker": "DDB-CHR-CORE-029"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Probably both? I'd like that on the record too.",
+          "speaker": "DDB-CHR-CORE-033"
+        }
+      ]
+    },
+    "ch-033-1.vs": {
+      "backdrop": "compliance-recording-studio",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-033",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-029",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "A practice bout, no stakes, logged at Mr. Steve's request. He asked me to spell his name 'Steve, just Steve'. Noted.",
+          "delivery": "night_book"
+        }
+      ]
+    },
+    "ch-033-1.won": {
+      "backdrop": "compliance-recording-studio",
+      "legacyIds": [
+        "033-chapter-1:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-033",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-029",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Hey, I did a thing without falling over. That's new.",
+          "speaker": "DDB-CHR-CORE-033"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "That was not luck. You kept your guard up. Practice, Steve. Small, boring and yours.",
+          "speaker": "DDB-CHR-CORE-029"
+        },
+        {
+          "id": "b3",
+          "kind": "action",
+          "text": "Ronin takes a folded contract from his pocket. INFINITE REROLLS, it says. He does not sign it. He does not throw it away either."
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "Someone is offering me every roll I ever wanted back. Odd, how much that costs.",
+          "speaker": "DDB-CHR-CORE-029"
+        },
+        {
+          "id": "b5",
+          "kind": "line",
+          "text": "I learned something and nobody asked me to pay the house. Is this what a hobby is supposed to feel like?",
+          "speaker": "DDB-CHR-CORE-033"
+        }
+      ]
+    },
+    "ch-033-1.lost": {
+      "backdrop": "compliance-recording-studio",
+      "legacyIds": [
+        "033-chapter-1:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-033",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-029",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "See? That's the normal amount of luck I have.",
+          "speaker": "DDB-CHR-CORE-033"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "The dice haven't changed, Steve. Try another guard instead of another miracle.",
+          "speaker": "DDB-CHR-CORE-029"
+        }
+      ]
+    }
+  }
+}

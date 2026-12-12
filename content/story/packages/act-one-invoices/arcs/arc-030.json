@@ -1,0 +1,55 @@
+{
+  "id": "arc-030",
+  "title": "The Fix That Stuck Too Long",
+  "protagonistId": "DDB-CHR-CORE-030",
+  "protagonistTags": [
+    "inspection"
+  ],
+  "act": "VI",
+  "cover": "covers/arc-030",
+  "tease": "The signature on the slip is still unexplained. Sensei has asked to see it.",
+  "opensAfter": {
+    "allOf": [
+      {
+        "arcComplete": "arc-021"
+      },
+      {
+        "arcComplete": "arc-004"
+      },
+      {
+        "arcComplete": "arc-003"
+      },
+      {
+        "arcComplete": "arc-016"
+      },
+      {
+        "arcComplete": "arc-010"
+      },
+      {
+        "arcComplete": "arc-038"
+      }
+    ]
+  },
+  "introducedIn": null,
+  "chapters": [
+    "ch-030-1",
+    "ch-030-2",
+    "ch-030-3",
+    "ch-030-4"
+  ],
+  "next": [],
+  "keepsake": {
+    "offer": 3
+  },
+  "rewards": {
+    "onComplete": [
+      {
+        "kind": "forgeMaterial",
+        "id": "gold-star",
+        "amount": 6,
+        "for": "protagonist"
+      }
+    ]
+  },
+  "path": "key"
+}

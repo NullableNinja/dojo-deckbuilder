@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "fighterId": "DDB-CHR-CORE-018",
+  "opening": [
+    { "kind": "narration", "delivery": "night_book", "text": "Entry. Sunday. Nine a.m. A junior license came out of the terminal for the student known as Karatesaurus. Category, ticked: UNAUTHORIZED EXOTIC ANIMAL. Below it: 'Costume may constitute misrepresentation.'" },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-018", "sourceDialogueId": "DDB-CHR-CORE-018-v3-090", "text": "They said I'm an unauthorized dinosaur! I am going to be EXTRA dinosaur!" },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-018", "sourceDialogueId": "DDB-CHR-CORE-018-v3-029", "text": "Hi! I'm a karate dinosaur! Well, a person inside one, but we're very good at pretending." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-018", "text": "I'm going to keep my costume AND do real karate. And win best costume. Every year. Forever. Nobody else is allowed to be a dinosaur." },
+    { "kind": "narration", "delivery": "night_book", "text": "The kid asked whether there is a form for 'extra dinosaur'. There is not. I have started one." }
+  ],
+  "chapters": {
+    "018-chapter-1": {
+      "scene": "The license says a costume cannot be graded. Gramma Uppercut disagrees, puts a small padded mat down and asks for the first skill every student learns: a safe fall. Can a dinosaur be graded?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Ten a.m. Junior grading. The license states that a costume cannot be graded. Gramma Uppercut puts a small padded mat down and asks for the first skill every student learns, black belts included: the safe fall." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-014", "text": "A dinosaur can't be graded? Nonsense, dear. Show me your safe fall. We'll do it as a slow bout, and the examiner can watch every bit of it." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-018", "sourceDialogueId": "DDB-CHR-CORE-018-v3-091", "text": "Okay! I'll tuck my chin and try the fall on the soft mat. Watch the tail!" },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-014", "text": "You don't have to land on the tail to impress me. Chin in, arms out, breathe. Then up again. Falling's like casting off, dear: do it neat and you can start again." },
+        { "kind": "narration", "delivery": "minutes", "text": "Entered under the Demonstration Clause: a grading bout in costume. Skill to be examined: the safe fall." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-018", "sourceDialogueId": "DDB-CHR-CORE-018-v3-094", "text": "I did it! The tail didn't even get in the way!" },
+        { "kind": "narration", "delivery": "minutes", "text": "Safe fall: passed. Examined in costume. The examiner notes that the costume made no difference to the fall." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-018", "text": "Gramma, who taught YOU to fall?" },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-014", "text": "Nobody, sweetheart. I learned it the hard way. My first class here was on the worst night of my life, and I taught everyone in the room to fall. They all got up again. That's the whole lesson." },
+        { "kind": "action", "text": "Gramma goes back to her knitting. She does not say which night, and the kid does not ask." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-014", "text": "Now. Again. And tuck that chin, my little champion." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-018", "sourceDialogueId": "DDB-CHR-CORE-018-v3-097", "text": "I got up by myself! That counts, right?" },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-014", "text": "Getting up counts double, dear. Again, on the soft mat." }
+      ]
+    },
+    "018-chapter-2": {
+      "scene": "The examiner wants proof that the costume does not change the kid's technique. Knuckleton the Brawler volunteers for a slow, playful spar, roars included, with the kid in charge of the stop signal. Does a dinosaur guard still count as a guard?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Two p.m. The examiner asks for proof that the costume does not alter the student's technique. Mr. Knuckleton volunteers." },
+        { "kind": "action", "text": "Knuckleton crouches to the kid's eye level and offers an extremely serious dinosaur roar." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-019", "text": "Rawr. Practice? Gentle." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-018", "sourceDialogueId": "DDB-CHR-CORE-018-v3-092", "text": "Yes! I'll show you the dino guard and you show me the big-person guard." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-019", "text": "Good. Tiny arms. Strong guard. Slow first. You say stop. We stop." },
+        { "kind": "narration", "delivery": "minutes", "text": "The junior tests the stop signal before the bout begins. It works. The junior says it works very well." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-018", "sourceDialogueId": "DDB-CHR-CORE-018-v3-095", "text": "We speak the same dinosaur language!" },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-019", "text": "Costume. Same kick. Good kick." },
+        { "kind": "narration", "delivery": "minutes", "text": "The 'exotic animal' box is traced. It is not on any Department form. It came off a copied form. Under the Department's youth rules, no ledger category may be placed on a junior. The box is struck." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-018", "text": "I taught a grown-up to roar! His roar needs work but his dinosaur feet are very good." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-018", "text": "Fun fact: stegosauruses bow sideways so their plates don't bonk anybody." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-018", "sourceDialogueId": "DDB-CHR-CORE-018-v3-098", "text": "You win. You're an honorary big dinosaur now." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-019", "text": "Again. Slow. Rawr." }
+      ]
+    },
+    "018-chapter-3": {
+      "scene": "A Wellness Retreat booked the parking lot and listed the junior class on its program, before its booking was cancelled. Now the lot is empty, and Steve has brought spare costume hoods for a junior exhibition. Karatesaurus is still the best dinosaur. Does that still matter?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Eleven a.m. The parking lot. A Wellness Retreat had booked it, and listed the junior class as 'disposable participants', before its booking was cancelled. The juniors have asked to use the lot instead." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-033", "text": "So the lot's free, and I thought, a costume exhibition? I brought spare hoods. And snacks. And a permit form I don't understand. It has a box for 'tail length'." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-018", "text": "Okay! But I'm still the best dinosaur. The other kids can be... smaller dinosaurs. Behind me." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-033", "text": "Sure. I mean, I'm not a judge. I'm barely a Steve. But the exhibition needs one costume bout to open it. Can we do a friendly one?" },
+        { "kind": "action", "text": "Steve pulls a spare hood over his head. It is a dinosaur with a coffee cup drawn on it in marker." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-018", "sourceDialogueId": "DDB-CHR-CORE-018-v3-093", "text": "Yeah! You can be Coffee-saurus. After our match the other kids can try their costumes too!" },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-033", "text": "Deal. I have absolutely no idea how a Coffee-saurus blocks, but I've been drinking coffee for years." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-018", "sourceDialogueId": "DDB-CHR-CORE-018-v3-096", "text": "Everybody gets a costume day! RAWR!" },
+        { "kind": "action", "text": "The whole junior class marches across the lot behind Karatesaurus: a stegosaurus, two dragons, a cardboard robot and one very determined fish." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-018", "text": "I don't have to be the best dinosaur. I want everybody to have one. Even the fish. ESPECIALLY the fish." },
+        { "kind": "narration", "delivery": "minutes", "text": "The junior exhibition is held on the lot the Retreat had booked. The juniors the Retreat had listed put on their own show. The Board records: pretending is not cheating." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-033", "text": "That was awesome. Do I get a dinosaur certificate too? I'd frame it. Next to my other certificate, which is wrong." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-018", "sourceDialogueId": "DDB-CHR-CORE-018-v3-099", "text": "You won, coffee-saurus! Let's invite all the other kids." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-033", "text": "We can go again. Nobody's costume gets taken away. That's, like, the one rule I'm sure of." }
+      ]
+    }
+  },
+  "ending": [
+    { "kind": "narration", "delivery": "night_book", "text": "Entry. Six p.m. Twelve chalk footprints on the parking lot, where the Retreat was meant to be. Pen courtesy of Mr. Steve. It says WORLD'S OKAYEST on the side." },
+    { "kind": "narration", "delivery": "narrator_caption", "text": "Custodian Kwon inspects the footprints. Karatesaurus insists they are authentic evidence of a very recent Jurassic period. Kwon puts his mop away." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-018", "sourceDialogueId": "DDB-CHR-CORE-018-v3-100", "text": "All the kids can wear cool uniforms now. Even a fish! Fish karate!" },
+    { "kind": "narration", "delivery": "night_book", "text": "Pretending is not cheating. Everybody gets a costume day. I have struck 'extra dinosaur' off my form. It turned out everybody qualified." }
+  ],
+  "postCredits": [
+    { "kind": "narration", "delivery": "narrator_caption", "text": "A second, even smaller fish joins the class. Karatesaurus draws a map to the underwater dojo and asks Steve how to spell underwater." }
+  ],
+  "storyMode": {
+    "tease": "A child in a dinosaur costume has been classified as an exotic animal. I have objected on behalf of dinosaurs.",
+    "bridge": "Twelve chalk footprints on the parking lot, where the Retreat was meant to be. Kwon has decided not to mop them."
+  }
+}

@@ -1,0 +1,212 @@
+{
+  "scenes": {
+    "ch-031-3.open": {
+      "backdrop": "canteen-tray-return-conveyor",
+      "legacyIds": [
+        "031-chapter-3:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-031",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-005",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Seven p. m. The Open Hearing. Coach Karen presents the statement of Sentry Bobby. A witness chair is set out.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "The witness has a practical objection to it.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-031-3.mid": {
+      "backdrop": "canteen-tray-return-conveyor",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-031",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-005",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "I am not asking you to sit in that chair or raise a hand. I said once that anyone who calls you furniture answers to me. I meant it.",
+          "speaker": "DDB-CHR-CORE-005"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "So: one question first.",
+          "speaker": "DDB-CHR-CORE-005"
+        }
+      ]
+    },
+    "ch-031-3.pre-boss": {
+      "backdrop": "canteen-tray-return-conveyor",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-031",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-005",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Bobby. When does this bout end?",
+          "speaker": "DDB-CHR-CORE-005"
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "Bobby does not answer at once. Twelve years of being hit, nine of them at this door, and nobody has asked him that."
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "I'll take a voluntary bout with you, Coach. When I say stop, the demonstration ends. That's the evidence I want on record.",
+          "speaker": "DDB-CHR-CORE-031"
+        }
+      ]
+    },
+    "ch-031-3.vs": {
+      "backdrop": "canteen-tray-return-conveyor",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-031",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-005",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Agreed. Secretary, write that down exactly.",
+          "speaker": "DDB-CHR-CORE-005"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "If this hearing calls him a piece of furniture after that, I'll have something very personal to say.",
+          "speaker": "DDB-CHR-CORE-005"
+        }
+      ]
+    },
+    "ch-031-3.won": {
+      "backdrop": "canteen-tray-return-conveyor",
+      "legacyIds": [
+        "031-chapter-3:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-031",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-005",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Stop.",
+          "speaker": "DDB-CHR-CORE-031"
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "Karen lowers her guard at once. The bout ends with the score unfinished."
+        },
+        {
+          "id": "b3",
+          "kind": "caption",
+          "text": "Seven nineteen p. m. The witness said stop. The bout stopped. The first bout on this record ended by the witness's own word.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b4",
+          "kind": "caption",
+          "text": "Kept on the record of these proceedings.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b5",
+          "kind": "line",
+          "text": "Statement accepted. My face is still unhappy. I am not.",
+          "speaker": "DDB-CHR-CORE-031"
+        },
+        {
+          "id": "b6",
+          "kind": "line",
+          "text": "Testimony admitted. Whoever billed you for receiving punches is getting a formal escalation. In triplicate. With a diagram.",
+          "speaker": "DDB-CHR-CORE-005"
+        },
+        {
+          "id": "b7",
+          "kind": "line",
+          "text": "Twelve years I've been standing up for myself. Literally. I just needed the paperwork to catch up.",
+          "speaker": "DDB-CHR-CORE-031"
+        }
+      ]
+    },
+    "ch-031-3.lost": {
+      "backdrop": "canteen-tray-return-conveyor",
+      "legacyIds": [
+        "031-chapter-3:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-031",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-005",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Enough. That is my word, not a manufacturer defect.",
+          "speaker": "DDB-CHR-CORE-031"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Noted, and obeyed. You're still a witness, Bobby. We go again when you say.",
+          "speaker": "DDB-CHR-CORE-005"
+        }
+      ]
+    }
+  }
+}

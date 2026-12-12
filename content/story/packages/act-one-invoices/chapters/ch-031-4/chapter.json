@@ -1,0 +1,123 @@
+{
+  "id": "ch-031-4",
+  "title": "Draft: I Am Not the Equipment, the ending",
+  "source": "classic",
+  "livingDojoNode": null,
+  "canonId": "031-ending",
+  "location": "canteen-tray-return-conveyor",
+  "titleCard": null,
+  "board": {
+    "topology": "ring-wings",
+    "file": "board.json"
+  },
+  "objective": {
+    "kind": "collect",
+    "count": 3,
+    "label": "Draft: take three witness statements",
+    "reward": [
+      {
+        "kind": "maxHp",
+        "amount": 3
+      },
+      {
+        "kind": "token.add",
+        "token": "reroll"
+      }
+    ]
+  },
+  "laps": {
+    "max": 3,
+    "gateOpens": {
+      "allOf": [
+        {
+          "storyStopsSeen": "all"
+        },
+        {
+          "lapsDone": 2
+        }
+      ]
+    },
+    "mutations": [
+      {
+        "onLap": 2,
+        "label": "Draft: the office fills up",
+        "effects": [
+          {
+            "kind": "board.plant",
+            "tileKind": "hazard",
+            "ahead": [
+              2,
+              7
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "storyStops": [
+    {
+      "scene": "ch-031-4.open",
+      "opensOnLap": 1
+    },
+    {
+      "scene": "ch-031-4.mid",
+      "opensOnLap": 1
+    },
+    {
+      "scene": "ch-031-4.pre-boss",
+      "opensOnLap": 2
+    }
+  ],
+  "bouts": {
+    "fights": {
+      "count": 2,
+      "opponents": [
+        "DDB-CHR-CORE-012",
+        "DDB-CHR-CORE-019"
+      ],
+      "difficulty": "student"
+    },
+    "elite": {
+      "opponentId": "DDB-CHR-CORE-018",
+      "difficultySteps": 1
+    },
+    "boss": {
+      "opponentId": "DDB-CHR-CORE-007",
+      "difficulty": "student",
+      "scene": "ch-031-4.vs",
+      "onWin": "ch-031-4.won",
+      "onLoss": "ch-031-4.lost"
+    },
+    "carbons": [
+      "DDB-CHR-CORE-012",
+      "DDB-CHR-CORE-019"
+    ]
+  },
+  "events": {
+    "act": "II",
+    "mix": {
+      "chapter": 0,
+      "act": 0.5,
+      "global": 0.5
+    }
+  },
+  "rewards": {
+    "firstClear": [
+      {
+        "kind": "forgeMaterial",
+        "id": "gold-star",
+        "amount": 2,
+        "for": "protagonist"
+      }
+    ]
+  },
+  "consolation": {
+    "tornPage": {
+      "id": "torn-ch-031-4",
+      "title": "Draft: I Am Not the Equipment, page 4",
+      "text": "Draft: a page torn from I Am Not the Equipment. The rest of it is still on file."
+    }
+  },
+  "worldChanges": [],
+  "retells": []
+}

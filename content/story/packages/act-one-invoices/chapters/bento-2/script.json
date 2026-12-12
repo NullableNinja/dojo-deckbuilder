@@ -1,0 +1,182 @@
+{
+  "scenes": {
+    "bento-2.open": {
+      "backdrop": "canteen-tray-return-conveyor",
+      "legacyIds": [
+        "023-chapter-2:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-023",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-012",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entry. A second notice. For a kitchen dispute the Department wants a hot meal, served under supervision. Mr. Bento has supervision.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "He needs heat.",
+          "delivery": "night_book"
+        }
+      ]
+    },
+    "bento-2.mid": {
+      "backdrop": "canteen-tray-return-conveyor",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-023",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-012",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Dude, I think I've finally learned how to heat something without summoning the fire brigade.",
+          "speaker": "DDB-CHR-CORE-012"
+        }
+      ]
+    },
+    "bento-2.pre-boss": {
+      "backdrop": "canteen-tray-return-conveyor",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-023",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-012",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "action",
+          "text": "Bento removes three flammable decorations from the room, then a fourth he had not noticed was flammable until Broski arrived."
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Show me the controlled setting. The dumplings stay in the kitchen until I have seen it with my own eyes.",
+          "speaker": "DDB-CHR-CORE-023"
+        }
+      ]
+    },
+    "bento-2.vs": {
+      "backdrop": "canteen-tray-return-conveyor",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-023",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-012",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Deal. Respectful dumpling mode activated. Also, some sponsor sent me an envelope. I'll open it after. It smells like a brochure.",
+          "speaker": "DDB-CHR-CORE-012"
+        }
+      ]
+    },
+    "bento-2.won": {
+      "backdrop": "canteen-tray-return-conveyor",
+      "legacyIds": [
+        "023-chapter-2:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-023",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-012",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Perfect. Not one eyebrow lost. We can serve this.",
+          "speaker": "DDB-CHR-CORE-023"
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "Broski opens the sponsor envelope. A glossy flyer: '20th Annual Family Wellness Retreat. Now recruiting disposable participants.'"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "Disposable participants. That's, like, paper cups, right? Dude. Right?",
+          "speaker": "DDB-CHR-CORE-012"
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "There was no twentieth. Everyone who was there knows why.",
+          "speaker": "DDB-CHR-CORE-023"
+        },
+        {
+          "id": "b5",
+          "kind": "line",
+          "text": "Do not answer it on an empty stomach. Nobody makes good decisions on an empty stomach. Eat. Then pin it to the board at the front desk.",
+          "speaker": "DDB-CHR-CORE-023"
+        }
+      ]
+    },
+    "bento-2.lost": {
+      "backdrop": "canteen-tray-return-conveyor",
+      "legacyIds": [
+        "023-chapter-2:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-023",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-012",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Turn the flame down. You don't need to impress the rice.",
+          "speaker": "DDB-CHR-CORE-023"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Okay. Too much heat. I'll cool it down and we'll try again.",
+          "speaker": "DDB-CHR-CORE-012"
+        }
+      ]
+    }
+  }
+}

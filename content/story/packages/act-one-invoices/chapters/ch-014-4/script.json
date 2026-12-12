@@ -1,0 +1,158 @@
+{
+  "scenes": {
+    "ch-014-4.open": {
+      "backdrop": "belt-testing-annex-room-4",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-014",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-017",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "action",
+          "text": "Parry leaves the room. She comes back with two plates, sets one in front of Gramma, and sits down without a word. Then with several."
+        }
+      ]
+    },
+    "ch-014-4.mid": {
+      "backdrop": "belt-testing-annex-room-4",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-014",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-017",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Eat. I am furious with you, I will be furious all week, and you are coming on Thursday. Bring the dish.",
+          "speaker": "DDB-CHR-CORE-001"
+        }
+      ]
+    },
+    "ch-014-4.pre-boss": {
+      "backdrop": "belt-testing-annex-room-4",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-014",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-017",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "action",
+          "text": "The night desk hands Gramma her knitting. The navy scarf comes out of the bag, and keeps coming. She finds her scissors."
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Cut the scarf into pieces, sweeties. You've each earned a bit of my terrible history.",
+          "speaker": "DDB-CHR-CORE-014"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "Parry, Lee, Kwon, Joe, Sensei, Bob. The little fossil, Doodle. And Carl, the night's supplier.",
+          "speaker": "DDB-CHR-CORE-014"
+        }
+      ]
+    },
+    "ch-014-4.vs": {
+      "backdrop": "belt-testing-annex-room-4",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-014",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-017",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entry. WX-19 goes to the Department as bad faith, for the Renewal. Her notice cites a false section: set aside. Safe Falls, as booked.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "Somebody tried the orange lid on the orange dish, then on Gramma's. It fits neither. Quiet night.",
+          "delivery": "night_book"
+        }
+      ]
+    },
+    "ch-014-4.won": {
+      "backdrop": "belt-testing-annex-room-4",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-014",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-017",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "She starts a new scarf with a single row. The label says ONE SIZE DOES NOT FIT ALL.",
+          "delivery": "narrator_caption"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "Pen courtesy of Gramma: the one with the pom-pom, back on loan. She says it has earned a row in the next scarf.",
+          "delivery": "night_book"
+        }
+      ]
+    },
+    "ch-014-4.lost": {
+      "backdrop": "belt-testing-annex-room-4",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-014",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-017",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Draft: Entry. Not tonight. The file stays open on the desk.",
+          "delivery": "night_book"
+        }
+      ]
+    }
+  }
+}

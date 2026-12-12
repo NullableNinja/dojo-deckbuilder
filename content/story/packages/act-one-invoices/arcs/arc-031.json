@@ -1,0 +1,49 @@
+{
+  "id": "arc-031",
+  "title": "I Am Not the Equipment",
+  "protagonistId": "DDB-CHR-CORE-031",
+  "protagonistTags": [
+    "lab"
+  ],
+  "act": "II",
+  "cover": "covers/arc-031",
+  "tease": "First witness of the week: the sentry at the door. He asks that nobody hang their coat on him.",
+  "opensAfter": {
+    "allOf": [
+      {
+        "arcComplete": "arc-parry"
+      },
+      {
+        "arcComplete": "arc-006"
+      },
+      {
+        "arcComplete": "arc-033"
+      },
+      {
+        "arcComplete": "arc-005"
+      }
+    ]
+  },
+  "introducedIn": null,
+  "chapters": [
+    "ch-031-1",
+    "ch-031-2",
+    "ch-031-3",
+    "ch-031-4"
+  ],
+  "next": [],
+  "keepsake": {
+    "offer": 3
+  },
+  "rewards": {
+    "onComplete": [
+      {
+        "kind": "forgeMaterial",
+        "id": "gold-star",
+        "amount": 4,
+        "for": "protagonist"
+      }
+    ]
+  },
+  "path": "side"
+}

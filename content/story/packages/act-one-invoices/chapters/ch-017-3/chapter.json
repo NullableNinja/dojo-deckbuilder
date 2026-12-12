@@ -1,0 +1,170 @@
+{
+  "id": "ch-017-3",
+  "title": "The Closed Building",
+  "source": "classic",
+  "livingDojoNode": "017-chapter-3",
+  "canonId": "ch-017-3",
+  "location": "canteen-tray-return-conveyor",
+  "titleCard": "campaigns/017/017-chapter-3",
+  "board": {
+    "topology": "two-loops",
+    "file": "board.json"
+  },
+  "objective": {
+    "kind": "collect",
+    "count": 3,
+    "label": "Draft: file three statements before closing",
+    "reward": [
+      {
+        "kind": "hp",
+        "amount": "full"
+      },
+      {
+        "kind": "deskItem.add",
+        "offer": 2
+      }
+    ]
+  },
+  "laps": {
+    "max": 3,
+    "gateOpens": {
+      "allOf": [
+        {
+          "storyStopsSeen": "all"
+        },
+        {
+          "lapsDone": 2
+        }
+      ]
+    },
+    "mutations": [
+      {
+        "onLap": 2,
+        "label": "Draft: closing time is called",
+        "effects": [
+          {
+            "kind": "board.plant",
+            "tileKind": "rest",
+            "ahead": [
+              2,
+              8
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "storyStops": [
+    {
+      "scene": "ch-017-3.open",
+      "opensOnLap": 1
+    },
+    {
+      "scene": "ch-017-3.mid",
+      "opensOnLap": 1
+    },
+    {
+      "scene": "ch-017-3.pre-boss",
+      "opensOnLap": 2
+    }
+  ],
+  "bouts": {
+    "fights": {
+      "count": 2,
+      "opponents": [
+        "DDB-CHR-CORE-014",
+        "DDB-CHR-CORE-030"
+      ],
+      "difficulty": "master"
+    },
+    "elite": {
+      "opponentId": "DDB-BPR-CORE-010",
+      "bossProfileId": "DDB-BPR-CORE-010",
+      "stage": "final-boss",
+      "encounter": {
+        "id": "story-vi-warranty-void",
+        "title": "The Warranty Void",
+        "phases": [
+          {
+            "id": "assembly",
+            "name": "Assembly Required",
+            "intents": [
+              {
+                "id": "press",
+                "name": "Pressing",
+                "telegraph": "Winds up."
+              }
+            ]
+          },
+          {
+            "id": "first-visit",
+            "name": "First Visit",
+            "at": {
+              "hpFractionAtMost": 0.6
+            },
+            "intents": [
+              {
+                "id": "press",
+                "name": "Pressing",
+                "telegraph": "Winds up."
+              }
+            ]
+          },
+          {
+            "id": "defect",
+            "name": "A Defect It Did Not Choose",
+            "at": {
+              "hpFractionAtMost": 0.3
+            },
+            "intents": [
+              {
+                "id": "press",
+                "name": "Pressing",
+                "telegraph": "Winds up."
+              }
+            ]
+          }
+        ]
+      },
+      "difficultySteps": 1
+    },
+    "boss": {
+      "opponentId": "DDB-CHR-CORE-039",
+      "difficulty": "certified",
+      "scene": "ch-017-3.vs",
+      "onWin": "ch-017-3.won",
+      "onLoss": "ch-017-3.lost"
+    },
+    "carbons": [
+      "DDB-CHR-CORE-014",
+      "DDB-CHR-CORE-030"
+    ]
+  },
+  "events": {
+    "act": "VI",
+    "mix": {
+      "chapter": 0,
+      "act": 0.5,
+      "global": 0.5
+    }
+  },
+  "rewards": {
+    "firstClear": [
+      {
+        "kind": "forgeMaterial",
+        "id": "gold-star",
+        "amount": 2,
+        "for": "protagonist"
+      }
+    ]
+  },
+  "consolation": {
+    "tornPage": {
+      "id": "torn-ch-017-3",
+      "title": "Draft: Clock Out or Die Trying, page 3",
+      "text": "Draft: a page torn from Clock Out or Die Trying. The rest of it is still on file."
+    }
+  },
+  "worldChanges": [],
+  "retells": []
+}

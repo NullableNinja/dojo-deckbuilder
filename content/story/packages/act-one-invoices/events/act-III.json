@@ -1,0 +1,233 @@
+[
+  {
+    "id": "act-iii-enc-three-playbills",
+    "title": "Three Playbills",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "act",
+      "invoices"
+    ],
+    "canonEvent": "EVT-20",
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "Choose one show; the other two refund."
+      }
+    ],
+    "options": [
+      {
+        "label": "The first show",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "The second show",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "The third show",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "act-iii-enc-adjusters-clipboard",
+    "title": "The Adjuster's Clipboard",
+    "rarity": "common",
+    "kind": "bout",
+    "tags": [
+      "act",
+      "invoices"
+    ],
+    "canonEvent": "EVT-09",
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "An exclusion form for something you did last week; contest it."
+      }
+    ],
+    "options": [
+      {
+        "label": "Contest the invoice",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "act-iii-enc-compulsory-interview",
+    "title": "Compulsory Interview",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "act",
+      "invoices"
+    ],
+    "canonEvent": "EVT-21",
+    "delivery": "minutes",
+    "text": [
+      {
+        "delivery": "minutes",
+        "text": "A microphone on a stand."
+      }
+    ],
+    "options": [
+      {
+        "label": "Decline",
+        "effects": []
+      },
+      {
+        "label": "Speak",
+        "effects": []
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "act-iii-enc-exclusive-booking",
+    "title": "Exclusive Booking",
+    "rarity": "common",
+    "kind": "bout",
+    "tags": [
+      "act",
+      "invoices"
+    ],
+    "canonEvent": "EVT-20",
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "A Carbon claims your space was sold to it."
+      }
+    ],
+    "options": [
+      {
+        "label": "Contest the invoice",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "act-iii-enc-deposit-withheld",
+    "title": "Deposit Withheld",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "act",
+      "invoices"
+    ],
+    "canonEvent": "EVT-20",
+    "delivery": "overheard",
+    "text": [
+      {
+        "delivery": "overheard",
+        "text": "The narrator finds the refunds routed upstairs."
+      }
+    ],
+    "options": [
+      {
+        "label": "Take a note",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 2
+          },
+          {
+            "kind": "board.reveal",
+            "ahead": 6
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "act-iii-enc-cleanup-not-included",
+    "title": "Cleanup Not Included",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "act",
+      "invoices"
+    ],
+    "canonEvent": "EVT-20",
+    "delivery": "minutes",
+    "text": [
+      {
+        "delivery": "minutes",
+        "text": "Help the unpaid crew, and the credits gain a name."
+      }
+    ],
+    "options": [
+      {
+        "label": "Help them",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 6
+          },
+          {
+            "kind": "xp",
+            "amount": 2
+          },
+          {
+            "kind": "flag.set",
+            "flag": "arc.witness-gratitude"
+          }
+        ]
+      },
+      {
+        "label": "Walk on",
+        "effects": []
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  }
+]

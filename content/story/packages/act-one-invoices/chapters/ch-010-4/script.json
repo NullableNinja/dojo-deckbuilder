@@ -1,0 +1,165 @@
+{
+  "scenes": {
+    "ch-010-4.open": {
+      "backdrop": "armor-inspection-turntable",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-010",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-027",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Nine p. m.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "Entered as evidence: the scorched first page of the 'Roof & Shared Services Agreement, between Lord Leasehold Commercial Properties",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b3",
+          "kind": "caption",
+          "text": "(Landlord), Foldwell Shared Services (Administrator) and the Licensee.'",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-010-4.mid": {
+      "backdrop": "armor-inspection-turntable",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-010",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-027",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "The zine goes to print: forty pages of rejected sketches, top billing for the eyebrow.",
+          "delivery": "narrator_caption"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "Doodle pins his first page, three fists and all, to the kitchen fridge, where Gramma says ugly drawings go.",
+          "delivery": "narrator_caption"
+        }
+      ]
+    },
+    "ch-010-4.pre-boss": {
+      "backdrop": "armor-inspection-turntable",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-010",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-027",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Print run complete! Forty pages of terrible art, and every one of us is still here.",
+          "speaker": "DDB-CHR-CORE-010"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Next issue, I draw the next thing. Not me. Something new. Somebody has to.",
+          "speaker": "DDB-CHR-CORE-010"
+        },
+        {
+          "id": "b3",
+          "kind": "action",
+          "text": "On his way out he looks at the margin of the Night Book for a long moment. Then he politely looks at something else."
+        }
+      ]
+    },
+    "ch-010-4.vs": {
+      "backdrop": "armor-inspection-turntable",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-010",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-027",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Pen courtesy of Doodle Bopper. It is his red crayon, worn down to the wrapper. Minutes in crayon are still Minutes. I checked. Quiet night.",
+          "delivery": "night_book"
+        }
+      ]
+    },
+    "ch-010-4.won": {
+      "backdrop": "armor-inspection-turntable",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-010",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-027",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Doodle inks a heroic panel of a completely ordinary bin. Panda calls it a portrait and asks for a signature.",
+          "delivery": "narrator_caption"
+        }
+      ]
+    },
+    "ch-010-4.lost": {
+      "backdrop": "armor-inspection-turntable",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-010",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-027",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Draft: Entry. Not tonight. The file stays open on the desk.",
+          "delivery": "night_book"
+        }
+      ]
+    }
+  }
+}

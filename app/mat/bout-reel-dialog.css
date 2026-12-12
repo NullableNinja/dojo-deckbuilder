@@ -1,0 +1,135 @@
+/* The bout reel pop-up (app/mat/bout-reel-dialog.tsx): two paper standees on a cut-paper stage. Tokens only, so light and
+   dark are both designed; every motion here is dropped with reduced motion (.is-still and the media query). */
+.bout-reel { width: min(760px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 0; overflow: auto; color: var(--pf-ink); background: var(--pf-surface-raised); border: 2px solid var(--pf-line-strong); border-radius: var(--pf-radius); box-shadow: 10px 12px 0 var(--pf-stage-edge), var(--pf-shadow-paper); }
+.bout-reel::backdrop { background: var(--pf-scrim); }
+.bout-reel__head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 2px 12px; padding: 14px 18px 10px; }
+.bout-reel__head .eyebrow { grid-column: 1 / -1; }
+.bout-reel__head:has(.bout-reel__close) { grid-template-columns: minmax(0, 1fr) auto 44px; }
+.bout-reel__head:has(.bout-reel__close) .eyebrow { grid-column: 1 / 3; }
+.bout-reel__close { grid-column: 3; grid-row: 1 / span 2; align-self: start; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; color: var(--pf-ink); background: var(--pf-surface); border: 1.5px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); font: 700 18px/1 var(--pf-sans); cursor: pointer; }
+.bout-reel__close:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+.bout-reel__head h2 { margin: 0; font: 400 clamp(20px, 3.2vw, 28px)/1.05 var(--pf-display); }
+.bout-reel__head h2 em { color: var(--pf-action-text); font-style: normal; }
+.bout-reel__round { padding: 4px 10px; color: #fffaf0; background: var(--pf-ink-panel); border-radius: 3px; font: 800 11px/1.3 var(--pf-mono); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
+
+/* The stage: an ink-blue spotlight over a paper floor. The fighters stand on the floor line. */
+.bout-reel__stage { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; min-height: clamp(250px, 46vw, 340px); padding: 12px 18px 0; overflow: hidden; background: radial-gradient(120% 90% at 50% 0%, var(--pf-stage-glow), var(--pf-stage) 62%, var(--pf-stage-deep)); isolation: isolate; }
+.bout-reel__stage::after { content: ""; position: absolute; inset: auto 0 0; z-index: -1; height: 22%; background: var(--pf-surface-dim); border-top: 3px solid var(--pf-line-strong); }
+.reel-fighter { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 8px; min-width: 0; }
+.reel-hp { position: relative; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 6px 10px 10px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); }
+.reel-hp b { min-width: 0; overflow: hidden; font: 400 15px/1.1 var(--pf-display); text-overflow: ellipsis; white-space: nowrap; }
+.reel-hp span { font: 800 13px/1 var(--pf-mono); }
+.reel-hp i { position: absolute; inset: auto auto 0 0; width: calc(var(--hp) * 100%); height: 5px; background: var(--pf-health-high); transition: width .35s ease, background-color .35s ease; }
+.reel-hp i.is-mid { background: var(--pf-health-warning); }
+.reel-hp i.is-low { background: var(--pf-health-critical); }
+.reel-fighter--right .reel-hp { flex-direction: row-reverse; }
+.reel-fighter--right .reel-hp i { inset: auto 0 0 auto; }
+
+.reel-standee { position: relative; display: grid; align-items: end; justify-items: center; min-height: 0; transition: transform .22s cubic-bezier(.3, .7, .3, 1.3); }
+.reel-standee img { width: min(100%, 260px); height: clamp(170px, 32vw, 250px); object-fit: contain; object-position: bottom; filter: var(--pf-cutout) drop-shadow(4px 5px 0 rgba(0, 0, 0, .28)); will-change: transform; user-select: none; }
+.reel-standee img.is-portrait { border-radius: 50% 50% 6px 6px; }
+.reel-fighter--right .reel-standee img { transform: scaleX(-1); }
+
+/* Motion: the attacker lunges toward the middle, the target recoils and shakes, guards brace. */
+.reel-fighter--left.is-attacking .reel-standee { transform: translateX(8%); }
+.reel-fighter--right.is-attacking .reel-standee { transform: translateX(-8%); }
+.reel-fighter--left.is-landing .reel-standee { transform: translateX(26%); }
+.reel-fighter--right.is-landing .reel-standee { transform: translateX(-26%); }
+.reel-fighter.is-struck .reel-standee { animation: reel-recoil .42s ease-out; }
+.reel-fighter--right.is-struck .reel-standee { --recoil: 1; }
+.reel-fighter.is-guarding .reel-standee { animation: reel-brace .3s ease-out; }
+@keyframes reel-recoil { 0% { transform: translateX(0); } 25% { transform: translateX(calc((var(--recoil, -1)) * 9%)) rotate(calc(var(--recoil, -1) * 4deg)); } 50% { transform: translateX(calc(var(--recoil, -1) * -3%)); } 75% { transform: translateX(calc(var(--recoil, -1) * 4%)); } 100% { transform: translateX(0); } }
+@keyframes reel-brace { 0%, 100% { transform: scale(1); } 40% { transform: scale(.96, 1.02); } }
+
+.reel-pop { position: absolute; top: 14%; left: 50%; z-index: 2; padding: 2px 10px; color: var(--pf-on-action); background: var(--pf-action); border: 2px solid var(--pf-action-deep); border-radius: 4px; font: 400 26px/1.1 var(--pf-display); white-space: nowrap; transform: translateX(-50%) rotate(-4deg); animation: reel-pop .9s ease-out both; pointer-events: none; }
+.reel-pop.is-heavy { font-size: 34px; }
+.reel-pop.is-block { color: var(--pf-ink); background: var(--pf-surface-raised); border-color: var(--pf-line-strong); font-size: 20px; }
+.reel-pop.is-belt { color: var(--pf-ink-panel); background: var(--pf-brass-on-ink); border-color: var(--pf-brass); font-size: 18px; }
+@keyframes reel-pop { 0% { opacity: 0; transform: translateX(-50%) translateY(10px) scale(.6) rotate(-4deg); } 20% { opacity: 1; transform: translateX(-50%) translateY(0) scale(1.08) rotate(-4deg); } 75% { opacity: 1; } 100% { opacity: 0; transform: translateX(-50%) translateY(-26px) rotate(-4deg); } }
+
+.bout-reel__stamp { position: absolute; top: 38%; left: 50%; z-index: 3; padding: 4px 18px; border: 4px solid currentColor; border-radius: 6px; background: var(--pf-surface-raised); font: 400 40px/1 var(--pf-display); letter-spacing: .08em; text-transform: uppercase; transform: translate(-50%, -50%) rotate(-6deg); animation: reel-stamp .35s cubic-bezier(.3, .7, .3, 1.4) both; }
+.bout-reel__stamp.is-won { color: var(--pf-brass-text); }
+.bout-reel__stamp.is-lost { color: var(--pf-danger); }
+@keyframes reel-stamp { from { opacity: 0; transform: translate(-50%, -50%) scale(1.9) rotate(-14deg); } to { opacity: 1; transform: translate(-50%, -50%) rotate(-6deg); } }
+
+.bout-reel__caption { min-height: 3em; margin: 0; padding: 12px 18px 6px; font: 600 16px/1.45 var(--pf-sans); }
+.bout-reel__progress { height: 4px; margin: 0 18px; overflow: hidden; background: var(--pf-surface-dim); border-radius: 2px; }
+.bout-reel__progress i { display: block; height: 100%; background: var(--pf-action); transition: width .3s ease; }
+.bout-reel__controls { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; padding: 12px 18px 16px; }
+/* A host's ticker (auto-continue's Watch view) between the stage and the controls. */
+.bout-reel__ticker { padding: 10px 18px 0; }
+@media (max-width: 560px) { .bout-reel__ticker { padding: 8px 10px 0; } }
+.bout-reel__controls .button { min-height: 44px; }
+.bout-reel :is(button, .button):focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 3px; }
+.bout-reel.is-fast .reel-standee { transition-duration: .12s; }
+.bout-reel.is-fast :is(.reel-pop, .reel-fighter.is-struck .reel-standee) { animation-duration: .45s; }
+
+/* Talk (Instant Replay): the fighters' speech balloons over their standees, and the announcers' press-box bubbles
+   across the top of the stage. Paper and ink tokens, so both themes are covered; they only fade in, and not at all
+   with reduced motion. */
+.reel-fighter { position: relative; }
+.reel-say { position: absolute; top: 46px; z-index: 3; max-width: 92%; padding: 7px 11px; border: 2px solid var(--pf-ink); border-radius: 14px; color: var(--pf-ink); background: var(--pf-surface-raised); box-shadow: 3px 3px 0 var(--pf-line-strong); font: 700 13px/1.3 var(--pf-sans); }
+.reel-say::after { content: ""; position: absolute; bottom: -9px; width: 14px; height: 10px; background: inherit; border-right: 2px solid var(--pf-ink); border-bottom: 2px solid var(--pf-ink); clip-path: polygon(0 0, 100% 0, 100% 100%); }
+.reel-say--left { left: 4%; }
+.reel-say--left::after { left: 26px; transform: skewX(-20deg); }
+.reel-say--right { right: 4%; }
+.reel-say--right::after { right: 26px; transform: scaleX(-1) skewX(-20deg); }
+.reel-calls { position: absolute; top: 56px; left: 50%; z-index: 4; display: grid; gap: 6px; width: min(440px, calc(100% - 36px)); transform: translateX(-50%); pointer-events: none; }
+.reel-call { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 8px; align-items: start; margin: 0; }
+.reel-call img { width: 30px; height: 30px; border: 2px solid var(--pf-ink); border-radius: 50%; object-fit: cover; background: var(--pf-surface); }
+.reel-call > span { display: grid; gap: 1px; padding: 6px 10px; border: 2px solid var(--pf-ink); border-radius: 12px 12px 12px 4px; color: var(--pf-ink); background: var(--pf-surface-raised); box-shadow: 3px 3px 0 var(--pf-ink); font: 600 13px/1.3 var(--pf-sans); }
+.reel-call b { color: var(--pf-brass-text); font: 700 9.5px/1.2 var(--pf-mono); letter-spacing: .08em; text-transform: uppercase; }
+:root[data-theme="dark"] .reel-call b { color: var(--pf-brass); }
+.reel-call--color { grid-template-columns: minmax(0, 1fr) 30px; }
+.reel-call--color img { order: 2; }
+.reel-call--color > span { border-radius: 12px 12px 4px 12px; font-style: italic; font-weight: 500; }
+@media (prefers-reduced-motion: no-preference) {
+  .bout-reel:not(.is-still) :is(.reel-say, .reel-call) { animation: reel-talk .25s ease-out both; }
+  .bout-reel:not(.is-still) .reel-call--color { animation-delay: .5s; }
+}
+@keyframes reel-talk { from { opacity: 0; transform: translateY(6px); } }
+/* While the fighters talk after the finish, the result stamp drops to the floor, clear of their balloons. */
+.bout-reel__stage:has(.reel-say) .bout-reel__stamp { top: 74%; }
+@media (max-width: 560px) { .reel-say { padding: 5px 8px; font-size: 11.5px; } }
+
+@media (max-width: 560px) {
+  .bout-reel__stage { padding: 10px 10px 0; gap: 6px; }
+  .reel-hp { padding: 5px 7px 9px; }
+  .reel-hp b { font-size: 13px; }
+  .reel-pop { font-size: 21px; }
+  .reel-pop.is-heavy { font-size: 26px; }
+  .bout-reel__stamp { font-size: 30px; }
+  .bout-reel__controls { justify-content: stretch; }
+  .bout-reel__controls .button { flex: 1 1 auto; }
+}
+
+.bout-reel.is-still :is(.reel-standee, .reel-pop, .bout-reel__stamp, .reel-hp i, .bout-reel__progress i) { animation: none !important; transition: none !important; }
+.bout-reel.is-still .reel-fighter:is(.is-attacking, .is-landing) .reel-standee { transform: none; }
+.bout-reel.is-still .reel-pop { transform: translateX(-50%) rotate(-4deg); }
+.bout-reel.is-still .bout-reel__stamp { transform: translate(-50%, -50%) rotate(-6deg); }
+@media (prefers-reduced-motion: reduce) {
+  .bout-reel :is(.reel-standee, .reel-pop, .bout-reel__stamp, .reel-hp i, .bout-reel__progress i) { animation: none !important; transition: none !important; }
+  .bout-reel .reel-fighter:is(.is-attacking, .is-landing) .reel-standee { transform: none; }
+}
+/* A knocked-out standee with no K.O. pose drawn staggers backwards and fades, like paper losing its stand. */
+.reel-fighter.is-fallen .reel-standee { transform-origin: 50% 100%; filter: grayscale(.7); opacity: .72; animation: reel-fall-left .5s cubic-bezier(.5, 0, .7, 1.2) both; }
+.reel-fighter--right.is-fallen .reel-standee { animation-name: reel-fall-right; }
+@keyframes reel-fall-left { to { transform: translateX(-10%) rotate(-16deg); } }
+@keyframes reel-fall-right { to { transform: translateX(10%) rotate(16deg); } }
+.bout-reel.is-still .reel-fighter--left.is-fallen .reel-standee { transform: translateX(-10%) rotate(-16deg); }
+.bout-reel.is-still .reel-fighter--right.is-fallen .reel-standee { transform: translateX(10%) rotate(16deg); }
+@media (prefers-reduced-motion: reduce) {
+  .bout-reel .reel-fighter--left.is-fallen .reel-standee { transform: translateX(-10%) rotate(-16deg); }
+  .bout-reel .reel-fighter--right.is-fallen .reel-standee { transform: translateX(10%) rotate(16deg); }
+}
+/* The watched bout's status strip (Story Mode's Ringside): six facts in an ink band under the stage. */
+.reel-status { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 2px 10px; margin: 0; padding: 8px 18px; color: #fffaf0; background: var(--pf-ink-panel); }
+.reel-status > div { min-width: 0; }
+.reel-status dt { color: var(--pf-brass-on-ink); font: 800 9px/1.3 var(--pf-label); letter-spacing: .1em; text-transform: uppercase; }
+.reel-status dd { margin: 0; font: 800 13px/1.3 var(--pf-mono); overflow-wrap: anywhere; }
+/* Ringside speeds (Story Mode, SM2-135): Step, 1×, 2×, 4× as one radio row; the chosen one inked. */
+.bout-reel__speeds { display: flex; gap: 4px; margin-right: auto; }
+.bout-reel__speeds .button { min-width: 44px; padding-inline: 10px; }
+.bout-reel__speeds .button[aria-checked="true"] { color: var(--pf-on-action); background: var(--pf-action); border-color: var(--pf-action); }
+/* Take over (Story Mode, SM2-133/139): the nudge at a big moment is a plain line beside the button, never a focus grab. */
+.bout-reel__nudge { flex: 1 1 100%; margin: 0; color: var(--pf-action-text); font-weight: 700; font-size: 14px; }

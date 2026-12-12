@@ -1,0 +1,1071 @@
+{
+  "$comment": "Second Printing Kata Problems (docs/second-printing-backlog.md, item 1): new puzzles built from Second Printing catalog IDs and dealt on the Second Printing engine. This is the only set the Kata page lists: the First Printing set was retired with its printing (cut-over M11); its solves still count on the reward ladder. The cards may still change (durability pricing, rewrites), so every problem names every line that wins (solution, plus alsoWins only when two lines are mirror images of one idea) and lines that must lose (nearMisses). tests/learn/kata-cards.test.mjs and tests/learn/kata-problems.test.mjs replay them with the solver: a card change that opens another answer, closes the intended one or moves the best damage fails a test instead of quietly changing the puzzle. Problems run from easy to hard (difficulty never drops). Use only cards that run (COVERAGE.md), and no Weapon or Armor prices or wear.",
+  "version": 1,
+  "edition": "second-printing",
+  "formSize": 6,
+  "opensAfter": 4,
+  "forms": [
+    {
+      "number": 1,
+      "title": "Orientation Packet",
+      "blurb": "Guards, Focus or Power, Katas that need their stage set, and your first statuses. Read the card, then read the table."
+    },
+    {
+      "number": 2,
+      "title": "Interoffice Memos",
+      "blurb": "Statuses as switches, Reversals, Crumpled, hand size and Attack counts. Each card asks for one slot."
+    },
+    {
+      "number": 3,
+      "title": "Audit Season",
+      "blurb": "Long turns where every rider, cap and condition counts at once. Fewer lines win, and the Guard fights back."
+    }
+  ],
+  "problems": [
+    {
+      "id": "sp-kata-01",
+      "number": 1,
+      "title": "Open-Door Policy",
+      "difficulty": 1,
+      "brief": "Steve is guarding High and Low, and he will use both Guards. He is on 6 HP. Two Attacks, one gap.",
+      "hint": "Revolving-Door Crescent can go in any zone, and it pays its +2 forward to the next Attack.",
+      "lesson": "A Guard only covers its own zone. An Any-zone Attack is a choice: aim it where the Guards are not.",
+      "fighters": [
+        "DDB-CHR-CORE-030",
+        "DDB-CHR-CORE-033"
+      ],
+      "seed": 101,
+      "position": {
+        "seats": [
+          {
+            "hand": [
+              "DDB-ATK-CORE-024",
+              "DDB-STA-CORE-002"
+            ],
+            "deckTop": [
+              "DDB-STA-CORE-001"
+            ]
+          },
+          {
+            "hp": 6,
+            "hand": [
+              "DDB-STA-CORE-009",
+              "DDB-STA-CORE-010"
+            ]
+          }
+        ]
+      },
+      "solution": [
+        "Attack Revolving-Door Crescent",
+        "choose Mid",
+        "Attack Basic Body Kick"
+      ],
+      "nearMisses": [
+        [
+          "Attack Revolving-Door Crescent",
+          "choose High",
+          "Attack Basic Body Kick"
+        ],
+        [
+          "Attack Basic Body Kick",
+          "Attack Revolving-Door Crescent",
+          "choose Mid"
+        ]
+      ]
+    },
+    {
+      "id": "sp-kata-02",
+      "number": 2,
+      "title": "Reply-All Decoy",
+      "difficulty": 1,
+      "brief": "Steve has one High Guard and 5 HP. Both of your Attacks are High, and one of them is a Receipt-Roll Jab.",
+      "hint": "Steve blocks the first High Attack he sees. Which of your Attacks would you rather lose?",
+      "lesson": "A Guard is spent on the first Attack it meets. Feed it the cheap one and save the big one for the open door.",
+      "fighters": [
+        "DDB-CHR-CORE-030",
+        "DDB-CHR-CORE-033"
+      ],
+      "seed": 102,
+      "position": {
+        "seats": [
+          {
+            "hand": [
+              "DDB-ATK-CORE-047",
+              "DDB-ATK-CORE-057"
+            ],
+            "deckTop": [
+              "DDB-STA-CORE-001"
+            ]
+          },
+          {
+            "hp": 5,
+            "hand": [
+              "DDB-STA-CORE-009",
+              "DDB-STA-CORE-001"
+            ]
+          }
+        ]
+      },
+      "solution": [
+        "Attack Receipt-Roll Jab",
+        "Attack Executive Fly-In"
+      ],
+      "nearMisses": [
+        [
+          "Attack Executive Fly-In",
+          "Attack Receipt-Roll Jab"
+        ]
+      ]
+    },
+    {
+      "id": "sp-kata-03",
+      "number": 3,
+      "title": "The Budget Meeting Can Wait",
+      "difficulty": 1,
+      "brief": "Overhead Allocation offers you 2 Focus or 2 Power. Steve is on 9 HP and holding nothing that blocks.",
+      "hint": "Focus buys cards at Ascend, after the fight. Upward Mobility Dropkick wants to be your second Attack.",
+      "lesson": "Focus is for next turn's shopping. When the knockout is on the table this Yell, take the Power.",
+      "fighters": [
+        "DDB-CHR-CORE-030",
+        "DDB-CHR-CORE-033"
+      ],
+      "seed": 103,
+      "position": {
+        "seats": [
+          {
+            "hand": [
+              "DDB-ATK-CORE-039",
+              "DDB-ATK-CORE-019"
+            ],
+            "deckTop": [
+              "DDB-STA-CORE-001"
+            ]
+          },
+          {
+            "hp": 9,
+            "hand": [
+              "DDB-STA-CORE-001",
+              "DDB-STA-CORE-001"
+            ]
+          }
+        ]
+      },
+      "solution": [
+        "Attack Overhead Allocation",
+        "choose this strike gets +2 Power",
+        "Attack Upward Mobility Dropkick"
+      ],
+      "nearMisses": [
+        [
+          "Attack Overhead Allocation",
+          "choose gain 2 Focus",
+          "Attack Upward Mobility Dropkick"
+        ],
+        [
+          "Attack Upward Mobility Dropkick",
+          "Attack Overhead Allocation",
+          "choose this strike gets +2 Power"
+        ]
+      ]
+    },
+    {
+      "id": "sp-kata-04",
+      "number": 4,
+      "title": "Inbox Zero",
+      "difficulty": 2,
+      "brief": "Last Customer Meditation only works when your hand is nearly empty. Priority Stamp hits harder with a Rush Order on file. Steve is on 7 HP.",
+      "hint": "Clear your desk before you meditate, and stamp straight after.",
+      "lesson": "A Kata sets up the next Attack, but some Katas need the stage set first. Read the condition, then play into it.",
+      "fighters": [
+        "DDB-CHR-CORE-030",
+        "DDB-CHR-CORE-033"
+      ],
+      "seed": 104,
+      "position": {
+        "seats": [
+          {
+            "hand": [
+              "DDB-KAT-CORE-011",
+              "DDB-ATK-CORE-001",
+              "DDB-STA-CORE-003"
+            ],
+            "deckTop": [
+              "DDB-STA-CORE-001"
+            ]
+          },
+          {
+            "hp": 7,
+            "hand": [
+              "DDB-STA-CORE-001",
+              "DDB-STA-CORE-001"
+            ]
+          }
+        ]
+      },
+      "solution": [
+        "Attack Basic Jab",
+        "Play Last Customer Meditation",
+        "Attack Priority Stamp"
+      ],
+      "nearMisses": [
+        [
+          "Play Last Customer Meditation",
+          "Attack Basic Jab",
+          "Attack Priority Stamp"
+        ],
+        [
+          "Attack Priority Stamp",
+          "Play Last Customer Meditation",
+          "Attack Basic Jab"
+        ]
+      ]
+    },
+    {
+      "id": "sp-kata-05",
+      "number": 5,
+      "title": "Caution: Wet Floor",
+      "difficulty": 2,
+      "brief": "Steve is holding a Low Guard and has 11 HP. Your Lanyard Hook Kick is Low, and it mops the floor as you play it.",
+      "hint": "Wet Floor goes on as the Kick is declared, Guard or no Guard. Inbox Blitz wants to be your third Attack.",
+      "lesson": "Wet Floor lowers the target's DEF for every strike after it, and switches on cards that check for it. Put it down first.",
+      "fighters": [
+        "DDB-CHR-CORE-030",
+        "DDB-CHR-CORE-033"
+      ],
+      "seed": 105,
+      "position": {
+        "seats": [
+          {
+            "hand": [
+              "DDB-ATK-CORE-056",
+              "DDB-ATK-CORE-071",
+              "DDB-ATK-CORE-061"
+            ],
+            "deckTop": [
+              "DDB-STA-CORE-001"
+            ]
+          },
+          {
+            "hp": 11,
+            "hand": [
+              "DDB-STA-CORE-010",
+              "DDB-STA-CORE-001"
+            ]
+          }
+        ]
+      },
+      "solution": [
+        "Attack Lanyard Hook Kick",
+        "Attack Caster-Wheel Kick",
+        "Attack Inbox Blitz"
+      ],
+      "nearMisses": [
+        [
+          "Attack Caster-Wheel Kick",
+          "Attack Lanyard Hook Kick",
+          "Attack Inbox Blitz"
+        ],
+        [
+          "Attack Lanyard Hook Kick",
+          "Attack Inbox Blitz",
+          "Attack Caster-Wheel Kick"
+        ]
+      ]
+    },
+    {
+      "id": "sp-kata-06",
+      "number": 6,
+      "title": "Don't Toast the Laminate",
+      "difficulty": 2,
+      "brief": "Folder-Tab Ridgehand laminates Steve. Laminate Ripper tears through it. Bellows in the Breakroom sets him on fire. Steve is on 8 HP.",
+      "hint": "Applying Scorch peels Laminate off with no tear bonus. Light the fire before the laminating, not after.",
+      "lesson": "Statuses talk to each other: Scorch strips Laminate. Order your status cards so one does not cancel the next.",
+      "fighters": [
+        "DDB-CHR-CORE-030",
+        "DDB-CHR-CORE-033"
+      ],
+      "seed": 106,
+      "position": {
+        "seats": [
+          {
+            "hand": [
+              "DDB-KAT-CORE-007",
+              "DDB-ATK-CORE-026",
+              "DDB-ATK-PPR-003"
+            ],
+            "deckTop": [
+              "DDB-STA-CORE-001"
+            ]
+          },
+          {
+            "hp": 8,
+            "hand": [
+              "DDB-STA-CORE-001",
+              "DDB-STA-CORE-001"
+            ]
+          }
+        ]
+      },
+      "solution": [
+        "Play Bellows in the Breakroom",
+        "Attack Folder-Tab Ridgehand",
+        "Attack Laminate Ripper"
+      ],
+      "nearMisses": [
+        [
+          "Attack Folder-Tab Ridgehand",
+          "Play Bellows in the Breakroom",
+          "Attack Laminate Ripper"
+        ],
+        [
+          "Attack Folder-Tab Ridgehand",
+          "Attack Laminate Ripper",
+          "Play Bellows in the Breakroom"
+        ]
+      ]
+    },
+    {
+      "id": "sp-kata-07",
+      "number": 7,
+      "title": "Signed in Ink",
+      "difficulty": 2,
+      "brief": "Herbal Carbon Tea fetches a Kata from your discard, but only if Steve is already inked. Second-Cup Centering is in your discard pile. Steve is on 7 HP.",
+      "hint": "Ink Blot ticks at Honor, too late for this Yell. Notarized Palm inks him now, and that is enough for the Tea.",
+      "lesson": "Ink Blot and Scorch hurt at Honor, after your Yell. Inside the Yell they are switches: they turn on cards that check for them.",
+      "fighters": [
+        "DDB-CHR-CORE-030",
+        "DDB-CHR-CORE-033"
+      ],
+      "seed": 107,
+      "position": {
+        "seats": [
+          {
+            "hand": [
+              "DDB-ATK-CORE-010",
+              "DDB-CON-CORE-026",
+              "DDB-STA-CORE-002"
+            ],
+            "deckTop": [
+              "DDB-STA-CORE-001"
+            ],
+            "discard": [
+              "DDB-KAT-CORE-052"
+            ]
+          },
+          {
+            "hp": 7,
+            "hand": [
+              "DDB-STA-CORE-001",
+              "DDB-STA-CORE-001"
+            ]
+          }
+        ]
+      },
+      "solution": [
+        "Attack Notarized Palm",
+        "Play Herbal Carbon Tea",
+        "choose Second-Cup Centering",
+        "Play Second-Cup Centering",
+        "Attack Basic Body Kick"
+      ],
+      "nearMisses": [
+        [
+          "Play Herbal Carbon Tea",
+          "Attack Notarized Palm",
+          "Attack Basic Body Kick"
+        ],
+        [
+          "Attack Basic Body Kick",
+          "Attack Notarized Palm",
+          "Play Herbal Carbon Tea",
+          "choose Second-Cup Centering",
+          "Play Second-Cup Centering"
+        ]
+      ]
+    },
+    {
+      "id": "sp-kata-08",
+      "number": 8,
+      "title": "No Returns Accepted",
+      "difficulty": 2,
+      "brief": "Same decoy, different Steve. He has a High Guard, a Basic Jab for a Reversal and 7 HP. You are on 2 HP.",
+      "hint": "A Reversal only follows a Block, and a Block means the strike did no damage at all. Make the Jab land something.",
+      "lesson": "A strike the Guard stops completely opens a Reversal. Push enough Power through that the Guard only softens it.",
+      "fighters": [
+        "DDB-CHR-CORE-030",
+        "DDB-CHR-CORE-033"
+      ],
+      "seed": 108,
+      "position": {
+        "seats": [
+          {
+            "hp": 2,
+            "hand": [
+              "DDB-STA-CORE-003",
+              "DDB-ATK-CORE-057",
+              "DDB-KAT-CORE-032"
+            ],
+            "deckTop": [
+              "DDB-STA-CORE-001"
+            ]
+          },
+          {
+            "hp": 7,
+            "hand": [
+              "DDB-STA-CORE-009",
+              "DDB-STA-CORE-003"
+            ]
+          }
+        ]
+      },
+      "solution": [
+        "Play Look Up, File Down",
+        "Attack Basic Jab",
+        "Attack Executive Fly-In"
+      ],
+      "nearMisses": [
+        [
+          "Attack Basic Jab",
+          "choose Take the hit"
+        ],
+        [
+          "Attack Executive Fly-In",
+          "Play Look Up, File Down",
+          "Attack Basic Jab"
+        ]
+      ]
+    },
+    {
+      "id": "sp-kata-09",
+      "number": 9,
+      "title": "Crumple, Then Shred",
+      "difficulty": 2,
+      "brief": "Crumple Zone gives Steve 2 Crumpled. Paper Shredder loves a crumpled target. Steve is on 10 HP.",
+      "hint": "Crumpled pays out on the next Hit, then it is gone. Paper Shredder checks for it too.",
+      "lesson": "Crumpled adds damage to one Hit and is used up. Spend it on the Attack that also gets a bonus for it.",
+      "fighters": [
+        "DDB-CHR-CORE-030",
+        "DDB-CHR-CORE-033"
+      ],
+      "seed": 109,
+      "position": {
+        "seats": [
+          {
+            "hand": [
+              "DDB-ATK-PPR-009",
+              "DDB-ATK-CORE-019",
+              "DDB-ATK-PPR-010"
+            ],
+            "deckTop": [
+              "DDB-STA-CORE-001"
+            ]
+          },
+          {
+            "hp": 10,
+            "hand": [
+              "DDB-STA-CORE-001",
+              "DDB-STA-CORE-001"
+            ]
+          }
+        ]
+      },
+      "solution": [
+        "Attack Crumple Zone",
+        "Attack Paper Shredder",
+        "Attack Upward Mobility Dropkick"
+      ],
+      "nearMisses": [
+        [
+          "Attack Crumple Zone",
+          "Attack Upward Mobility Dropkick",
+          "Attack Paper Shredder"
+        ],
+        [
+          "Attack Paper Shredder",
+          "Attack Crumple Zone",
+          "Attack Upward Mobility Dropkick"
+        ]
+      ]
+    },
+    {
+      "id": "sp-kata-10",
+      "number": 10,
+      "title": "Clean Desk Policy",
+      "difficulty": 2,
+      "brief": "Rubber-Band Snap Kick wants a full hand. Desk-Clearing Elbow wants an empty one. You also hold Bubble Wrap, a Bad Habit and a Callback Hook. Steve is on 11 HP with nothing to block with.",
+      "hint": "Snap while your hand is fat. Bubble Wrap can be used on your own Yell, and it shreds a card on the way in. The Elbow leaves Steve Crumpled, so something should hit him after it.",
+      "lesson": "Hand size is a timer: cash the big-hand card first, shrink the hand on purpose, then cash the small-hand card.",
+      "fighters": [
+        "DDB-CHR-CORE-030",
+        "DDB-CHR-CORE-033"
+      ],
+      "seed": 307,
+      "position": {
+        "seats": [
+          {
+            "hand": [
+              "DDB-ATK-CORE-053",
+              "DDB-ATK-CORE-031",
+              "DDB-CON-CORE-005",
+              "DDB-STA-CORE-001",
+              "DDB-ATK-CORE-030"
+            ],
+            "deckTop": [
+              "DDB-STA-CORE-001",
+              "DDB-STA-CORE-001"
+            ]
+          },
+          {
+            "hp": 11,
+            "hand": [
+              "DDB-STA-CORE-001",
+              "DDB-STA-CORE-001"
+            ]
+          }
+        ]
+      },
+      "solution": [
+        "Attack Rubber-Band Snap Kick",
+        "Play Bubble Wrap",
+        "choose Bad Habit",
+        "Attack Desk-Clearing Elbow",
+        "Attack Callback Hook"
+      ],
+      "nearMisses": [
+        [
+          "Play Bubble Wrap",
+          "choose Bad Habit",
+          "Attack Rubber-Band Snap Kick",
+          "Attack Desk-Clearing Elbow",
+          "Attack Callback Hook"
+        ],
+        [
+          "Attack Rubber-Band Snap Kick",
+          "Play Bubble Wrap",
+          "choose Bad Habit",
+          "Attack Callback Hook",
+          "Attack Desk-Clearing Elbow"
+        ],
+        [
+          "Attack Rubber-Band Snap Kick",
+          "Play Bubble Wrap",
+          "choose Desk-Clearing Elbow",
+          "Attack Callback Hook",
+          "choose Desk-Clearing Elbow",
+          "Attack Desk-Clearing Elbow"
+        ]
+      ]
+    },
+    {
+      "id": "sp-kata-11",
+      "number": 11,
+      "title": "Graduation Day",
+      "difficulty": 2,
+      "brief": "Three Attacks and Red-Stamp Graduation. An Executive Fly-In waits on top of your deck. Steve is on 18 HP with nothing to block with.",
+      "hint": "Red-Stamp Graduation only pays after three Attacks. Upward Mobility Dropkick wants to be at least your second Attack, Inbox Blitz at least your third.",
+      "lesson": "Cards that count your Attacks set the order for you: line them up by the number each one needs, and let the draw be the finisher.",
+      "fighters": [
+        "DDB-CHR-CORE-030",
+        "DDB-CHR-CORE-033"
+      ],
+      "seed": 313,
+      "position": {
+        "seats": [
+          {
+            "hand": [
+              "DDB-ATK-CORE-061",
+              "DDB-ATK-CORE-019",
+              "DDB-ATK-CORE-048",
+              "DDB-KAT-CORE-048"
+            ],
+            "deckTop": [
+              "DDB-ATK-CORE-057",
+              "DDB-STA-CORE-001"
+            ]
+          },
+          {
+            "hp": 18,
+            "hand": [
+              "DDB-STA-CORE-001",
+              "DDB-STA-CORE-001"
+            ]
+          }
+        ]
+      },
+      "solution": [
+        "Attack Refundable Elbow",
+        "Attack Upward Mobility Dropkick",
+        "Attack Inbox Blitz",
+        "Play Red-Stamp Graduation",
+        "Attack Executive Fly-In"
+      ],
+      "nearMisses": [
+        [
+          "Attack Upward Mobility Dropkick",
+          "Attack Refundable Elbow",
+          "Attack Inbox Blitz",
+          "Play Red-Stamp Graduation",
+          "Attack Executive Fly-In"
+        ],
+        [
+          "Attack Refundable Elbow",
+          "Attack Inbox Blitz",
+          "Attack Upward Mobility Dropkick",
+          "Play Red-Stamp Graduation",
+          "Attack Executive Fly-In"
+        ]
+      ]
+    },
+    {
+      "id": "sp-kata-12",
+      "number": 12,
+      "title": "Wet Paint, Fresh Laminate",
+      "difficulty": 2,
+      "brief": "A Swivel-Chair Side Kick, an Inbox Blitz, a Laminate Ripper and Laminating Press. Steve is on 13 HP with nothing to block with.",
+      "hint": "Mop first: Wet Floor lowers Steve's DEF for every Attack after it. Laminate tears on the next Hit, so press right before you rip. Inbox Blitz wants to be your third Attack.",
+      "lesson": "Some statuses last all turn and some last one Hit. Lay the long ones first and the short ones right before the card that cashes them.",
+      "fighters": [
+        "DDB-CHR-CORE-030",
+        "DDB-CHR-CORE-033"
+      ],
+      "seed": 390,
+      "position": {
+        "seats": [
+          {
+            "hand": [
+              "DDB-ATK-CORE-007",
+              "DDB-ATK-CORE-061",
+              "DDB-ATK-PPR-003",
+              "DDB-KAT-PPR-002"
+            ],
+            "deckTop": [
+              "DDB-STA-CORE-001",
+              "DDB-STA-CORE-001"
+            ]
+          },
+          {
+            "hp": 13,
+            "hand": [
+              "DDB-STA-CORE-001",
+              "DDB-STA-CORE-001"
+            ]
+          }
+        ]
+      },
+      "solution": [
+        "Attack Swivel-Chair Side Kick",
+        "Play Laminating Press",
+        "Attack Laminate Ripper",
+        "Attack Inbox Blitz"
+      ],
+      "nearMisses": [
+        [
+          "Play Laminating Press",
+          "Attack Swivel-Chair Side Kick",
+          "Attack Laminate Ripper",
+          "Attack Inbox Blitz"
+        ],
+        [
+          "Attack Swivel-Chair Side Kick",
+          "Attack Inbox Blitz",
+          "Play Laminating Press",
+          "Attack Laminate Ripper"
+        ],
+        [
+          "Attack Inbox Blitz",
+          "Attack Swivel-Chair Side Kick",
+          "Play Laminating Press",
+          "Attack Laminate Ripper"
+        ]
+      ]
+    },
+    {
+      "id": "sp-kata-13",
+      "number": 13,
+      "title": "Shred and Refile",
+      "difficulty": 2,
+      "brief": "Shadowboxing the Backlog must throw a card away, and you are holding no junk: just a Callback Hook, an Inbox Blitz and an Upward Mobility Dropkick. Steve is on 14 HP with nothing to block with.",
+      "hint": "Callback Hook brings an Attack back from your discard after it lands. So shred an Attack you can afford to see again, then let the Hook file it back.",
+      "lesson": "A discard is only a cost if the card stays discarded.",
+      "fighters": [
+        "DDB-CHR-CORE-030",
+        "DDB-CHR-CORE-033"
+      ],
+      "seed": 330,
+      "position": {
+        "seats": [
+          {
+            "hand": [
+              "DDB-KAT-CORE-055",
+              "DDB-ATK-CORE-030",
+              "DDB-ATK-CORE-061",
+              "DDB-ATK-CORE-019"
+            ],
+            "deckTop": [
+              "DDB-STA-CORE-001",
+              "DDB-STA-CORE-001"
+            ]
+          },
+          {
+            "hp": 14,
+            "hand": [
+              "DDB-STA-CORE-001",
+              "DDB-STA-CORE-001"
+            ]
+          }
+        ]
+      },
+      "solution": [
+        "Play Shadowboxing the Backlog",
+        "choose Inbox Blitz",
+        "Attack Callback Hook",
+        "choose Inbox Blitz",
+        "Attack Upward Mobility Dropkick",
+        "Attack Inbox Blitz"
+      ],
+      "alsoWins": [
+        [
+          "Play Shadowboxing the Backlog",
+          "choose Upward Mobility Dropkick",
+          "Attack Callback Hook",
+          "choose Upward Mobility Dropkick",
+          "Attack Upward Mobility Dropkick",
+          "Attack Inbox Blitz"
+        ]
+      ],
+      "nearMisses": [
+        [
+          "Play Shadowboxing the Backlog",
+          "choose Callback Hook",
+          "Attack Upward Mobility Dropkick",
+          "Attack Inbox Blitz"
+        ],
+        [
+          "Attack Callback Hook",
+          "Play Shadowboxing the Backlog",
+          "choose Inbox Blitz",
+          "Attack Upward Mobility Dropkick"
+        ]
+      ]
+    },
+    {
+      "id": "sp-kata-14",
+      "number": 14,
+      "title": "The Recycling Bin Is Full",
+      "difficulty": 3,
+      "brief": "Crumple Zone, Apology With Attachments, Desk-Clearing Elbow and Upward Mobility Dropkick. Steve is on 14 HP with nothing to block with. Crumpled stacks to 2 and the next Hit spends all of it.",
+      "hint": "Never let Crumpled pile past 2, and never leave any on Steve at the end. Apology goes first, so Crumple Zone spends it before refilling.",
+      "lesson": "A capped status is a bucket: empty it with a Hit before you pour more in.",
+      "fighters": [
+        "DDB-CHR-CORE-030",
+        "DDB-CHR-CORE-033"
+      ],
+      "seed": 320,
+      "position": {
+        "seats": [
+          {
+            "hand": [
+              "DDB-ATK-CORE-019",
+              "DDB-ATK-CORE-031",
+              "DDB-ATK-PPR-009",
+              "DDB-KAT-CORE-024"
+            ],
+            "deckTop": [
+              "DDB-STA-CORE-001",
+              "DDB-STA-CORE-001"
+            ]
+          },
+          {
+            "hp": 14,
+            "hand": [
+              "DDB-STA-CORE-001",
+              "DDB-STA-CORE-001"
+            ]
+          }
+        ]
+      },
+      "solution": [
+        "Play Apology With Attachments",
+        "Attack Crumple Zone",
+        "Attack Desk-Clearing Elbow",
+        "Attack Upward Mobility Dropkick"
+      ],
+      "nearMisses": [
+        [
+          "Attack Crumple Zone",
+          "Play Apology With Attachments",
+          "Attack Desk-Clearing Elbow",
+          "Attack Upward Mobility Dropkick"
+        ],
+        [
+          "Attack Crumple Zone",
+          "Attack Upward Mobility Dropkick",
+          "Play Apology With Attachments",
+          "Attack Desk-Clearing Elbow"
+        ]
+      ]
+    },
+    {
+      "id": "sp-kata-15",
+      "number": 15,
+      "title": "In Triplicate",
+      "difficulty": 3,
+      "brief": "Steve is on 10 HP and holding Triplicate Parry: it Blocks a High Attack, then gives him 2 Barrier. You have two High Attacks, a Pocket Yoyo and an Inbox Blitz.",
+      "hint": "Let the Parry have the Receipt-Roll Jab. The Barrier only shows up after the Parry, so the Yoyo comes second. Inbox Blitz wants to be your third Attack.",
+      "lesson": "Clear a Defense after it exists: bait it out first, then tidy up what it leaves behind.",
+      "fighters": [
+        "DDB-CHR-CORE-030",
+        "DDB-CHR-CORE-033"
+      ],
+      "seed": 363,
+      "position": {
+        "seats": [
+          {
+            "hand": [
+              "DDB-ATK-CORE-057",
+              "DDB-ATK-CORE-047",
+              "DDB-CON-CORE-062",
+              "DDB-ATK-CORE-061"
+            ],
+            "deckTop": [
+              "DDB-STA-CORE-001",
+              "DDB-STA-CORE-001"
+            ]
+          },
+          {
+            "hp": 10,
+            "hand": [
+              "DDB-DEF-CORE-001",
+              "DDB-STA-CORE-001"
+            ]
+          }
+        ]
+      },
+      "solution": [
+        "Attack Receipt-Roll Jab",
+        "Play Pocket Yoyo",
+        "Attack Executive Fly-In",
+        "Attack Inbox Blitz"
+      ],
+      "nearMisses": [
+        [
+          "Play Pocket Yoyo",
+          "Attack Receipt-Roll Jab",
+          "Attack Executive Fly-In",
+          "Attack Inbox Blitz"
+        ],
+        [
+          "Attack Executive Fly-In",
+          "Play Pocket Yoyo",
+          "Attack Receipt-Roll Jab",
+          "Attack Inbox Blitz"
+        ],
+        [
+          "Attack Receipt-Roll Jab",
+          "Attack Executive Fly-In",
+          "Play Pocket Yoyo",
+          "Attack Inbox Blitz"
+        ]
+      ]
+    },
+    {
+      "id": "sp-kata-16",
+      "number": 16,
+      "title": "Two-Factor Authentication",
+      "difficulty": 3,
+      "brief": "Two-Factor Punch wants you to have Rush Order and Steve to be Crumpled, both at once. You also hold an Air-Mail Front Kick, a Turnstile Side Kick and a Crumple Zone. Steve is on 14 HP with nothing to block with.",
+      "hint": "Air-Mail Front Kick gives you Rush Order once it lands. Turnstile Side Kick pays forward only if you already have it. Crumple Zone leaves Crumpled for the very next Hit.",
+      "lesson": "Two conditions mean two setups: put each one in place just before the card that checks it, and not so early that something else spends it.",
+      "fighters": [
+        "DDB-CHR-CORE-030",
+        "DDB-CHR-CORE-033"
+      ],
+      "seed": 371,
+      "position": {
+        "seats": [
+          {
+            "hand": [
+              "DDB-ATK-CORE-022",
+              "DDB-ATK-CORE-016",
+              "DDB-ATK-CORE-068",
+              "DDB-ATK-PPR-009"
+            ],
+            "deckTop": [
+              "DDB-STA-CORE-001",
+              "DDB-STA-CORE-001"
+            ]
+          },
+          {
+            "hp": 14,
+            "hand": [
+              "DDB-STA-CORE-001",
+              "DDB-STA-CORE-001"
+            ]
+          }
+        ]
+      },
+      "solution": [
+        "Attack Air-Mail Front Kick",
+        "Attack Turnstile Side Kick",
+        "Attack Crumple Zone",
+        "Attack Two-Factor Punch"
+      ],
+      "nearMisses": [
+        [
+          "Attack Air-Mail Front Kick",
+          "Attack Crumple Zone",
+          "Attack Two-Factor Punch",
+          "Attack Turnstile Side Kick"
+        ],
+        [
+          "Attack Crumple Zone",
+          "Attack Air-Mail Front Kick",
+          "Attack Turnstile Side Kick",
+          "Attack Two-Factor Punch"
+        ]
+      ]
+    },
+    {
+      "id": "sp-kata-17",
+      "number": 17,
+      "title": "Swipe Your Badge First",
+      "difficulty": 3,
+      "brief": "You wear a Municipal Lanyard of Authority and a Yellow Tape Measure. Steve is on 13 HP, and his Clipboard Cover will Block the first High Attack you throw.",
+      "hint": "The Lanyard only pays if your first Attack Hits, and the Tape Measure only on a Mid Hit. Revolving-Door Crescent can go Mid. Feed the Clipboard your smallest High Attack, just not first.",
+      "lesson": "Gear riders read the Attack that sets them off. A bait Attack that gets Blocked is a fine sacrifice, as long as it is not the one your Gear was counting on.",
+      "fighters": [
+        "DDB-CHR-CORE-030",
+        "DDB-CHR-CORE-033"
+      ],
+      "seed": 323,
+      "position": {
+        "seats": [
+          {
+            "hand": [
+              "DDB-ATK-CORE-002",
+              "DDB-ATK-CORE-024",
+              "DDB-ATK-CORE-047",
+              "DDB-ATK-CORE-057"
+            ],
+            "equipment": [
+              "DDB-GEA-CORE-013",
+              "DDB-GEA-CORE-024"
+            ],
+            "deckTop": [
+              "DDB-STA-CORE-001",
+              "DDB-STA-CORE-001"
+            ]
+          },
+          {
+            "hp": 13,
+            "hand": [
+              "DDB-DEF-CORE-009",
+              "DDB-STA-CORE-001"
+            ]
+          }
+        ]
+      },
+      "solution": [
+        "Attack Revolving-Door Crescent",
+        "choose Mid",
+        "Attack Margin Cutter",
+        "Attack Receipt-Roll Jab",
+        "Attack Executive Fly-In"
+      ],
+      "nearMisses": [
+        [
+          "Attack Receipt-Roll Jab",
+          "Attack Revolving-Door Crescent",
+          "choose Mid",
+          "Attack Executive Fly-In",
+          "Attack Margin Cutter"
+        ],
+        [
+          "Attack Revolving-Door Crescent",
+          "choose High",
+          "Attack Executive Fly-In",
+          "Attack Margin Cutter",
+          "Attack Receipt-Roll Jab"
+        ],
+        [
+          "Attack Revolving-Door Crescent",
+          "choose Mid",
+          "Attack Margin Cutter",
+          "Attack Executive Fly-In",
+          "Attack Receipt-Roll Jab"
+        ]
+      ]
+    },
+    {
+      "id": "sp-kata-18",
+      "number": 18,
+      "title": "Performance Review",
+      "difficulty": 3,
+      "brief": "You wear a Portable Belt-Exam Bell and hold five Attacks: Rubber-Band Snap Kick, Crumple Zone, Receipt-Roll Jab, Desk-Clearing Elbow and Executive Fly-In. Steve is on 18 HP, and his Clipboard Cover will Block the first High Attack you throw.",
+      "hint": "Snap while your hand is full. The Bell pays the Attack right after a first Hit, so do not waste it on the bait. The Jab is the bait, and throwing it also thins your hand for the Elbow. A Blocked Attack does not spend Crumpled.",
+      "lesson": "Every card has one right slot. Count hand size, Attack number, Crumpled and the Guard together, and the order writes itself.",
+      "fighters": [
+        "DDB-CHR-CORE-030",
+        "DDB-CHR-CORE-033"
+      ],
+      "seed": 401,
+      "position": {
+        "seats": [
+          {
+            "hand": [
+              "DDB-ATK-CORE-047",
+              "DDB-ATK-CORE-053",
+              "DDB-ATK-CORE-031",
+              "DDB-ATK-CORE-057",
+              "DDB-ATK-PPR-009"
+            ],
+            "equipment": [
+              "DDB-GEA-CORE-017"
+            ],
+            "deckTop": [
+              "DDB-STA-CORE-001",
+              "DDB-STA-CORE-001"
+            ]
+          },
+          {
+            "hp": 18,
+            "hand": [
+              "DDB-DEF-CORE-009",
+              "DDB-STA-CORE-001"
+            ]
+          }
+        ]
+      },
+      "solution": [
+        "Attack Rubber-Band Snap Kick",
+        "Attack Crumple Zone",
+        "Attack Receipt-Roll Jab",
+        "Attack Desk-Clearing Elbow",
+        "Attack Executive Fly-In"
+      ],
+      "nearMisses": [
+        [
+          "Attack Receipt-Roll Jab",
+          "Attack Rubber-Band Snap Kick",
+          "Attack Crumple Zone",
+          "Attack Desk-Clearing Elbow",
+          "Attack Executive Fly-In"
+        ],
+        [
+          "Attack Rubber-Band Snap Kick",
+          "Attack Receipt-Roll Jab",
+          "Attack Crumple Zone",
+          "Attack Desk-Clearing Elbow",
+          "Attack Executive Fly-In"
+        ],
+        [
+          "Attack Rubber-Band Snap Kick",
+          "Attack Crumple Zone",
+          "Attack Desk-Clearing Elbow",
+          "Attack Receipt-Roll Jab",
+          "Attack Executive Fly-In"
+        ]
+      ]
+    }
+  ]
+}

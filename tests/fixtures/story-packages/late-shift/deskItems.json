@@ -1,0 +1,25 @@
+[
+  {
+    "id": "ns-thermos",
+    "name": "Thermos",
+    "text": "+1 max HP.",
+    "effects": [
+      {
+        "kind": "maxHp",
+        "amount": 1
+      }
+    ]
+  },
+  {
+    "id": "ns-whistle",
+    "name": "Whistle",
+    "text": "+1 Focus in bouts.",
+    "effects": [
+      {
+        "kind": "modifier",
+        "stat": "boutFocus",
+        "amount": 1
+      }
+    ]
+  }
+]

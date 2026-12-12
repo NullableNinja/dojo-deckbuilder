@@ -1,0 +1,3046 @@
+[
+  {
+    "id": "g01-laminator-warm",
+    "title": "The Laminator Is Warm",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "office",
+      "deck"
+    ],
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "LAMINATOR IS ON. DO NOT LAMINATE YOUR LUNCH. (Again.)"
+      }
+    ],
+    "options": [
+      {
+        "label": "Laminate a card",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": -3
+          },
+          {
+            "kind": "card.copy"
+          }
+        ]
+      },
+      {
+        "label": "Laminate your badge",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": -2
+          },
+          {
+            "kind": "xp",
+            "amount": 4
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.laminator-jammed"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "next": [
+      {
+        "event": "g02-laminator-repairman",
+        "delay": {
+          "laps": 1
+        },
+        "if": {
+          "flag": "run.laminator-jammed"
+        }
+      }
+    ]
+  },
+  {
+    "id": "g02-laminator-repairman",
+    "title": "The Laminator Repairman",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "office"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "A man in a lanyard asks who jammed the laminator."
+      }
+    ],
+    "chainOnly": true,
+    "options": [
+      {
+        "label": "Confess",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": -2
+          },
+          {
+            "kind": "token.add",
+            "token": "nudge"
+          }
+        ]
+      },
+      {
+        "label": "Blame the printer",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          },
+          {
+            "kind": "iou",
+            "dueAt": "nextBout",
+            "label": "Repairman's grudge: 3 HP at the next bout",
+            "effects": [
+              {
+                "kind": "hp",
+                "amount": -3
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "g03-snack-fu-change",
+    "title": "Snack-Fu Gives Change",
+    "rarity": "common",
+    "kind": "board",
+    "tags": [
+      "office"
+    ],
+    "delivery": "overheard",
+    "text": [
+      {
+        "delivery": "overheard",
+        "text": "The vending machine dispensed change. It has never done this."
+      }
+    ],
+    "options": [
+      {
+        "label": "Take it",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 3
+          },
+          {
+            "kind": "board.state",
+            "nearest": "shop",
+            "state": "closed"
+          }
+        ]
+      },
+      {
+        "label": "Put it back",
+        "effects": [
+          {
+            "kind": "board.state",
+            "nearest": "shop",
+            "state": "restock"
+          },
+          {
+            "kind": "xp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "g04-unattended-stapler",
+    "title": "Unattended Stapler",
+    "rarity": "common",
+    "kind": "bout",
+    "tags": [
+      "office"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "A stapler sits alone on the corkboard ledge, loaded."
+      }
+    ],
+    "options": [
+      {
+        "label": "Take it",
+        "effects": [
+          {
+            "kind": "card.add",
+            "pool": "equipment",
+            "to": "equipment"
+          }
+        ]
+      },
+      {
+        "label": "Staple a note",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "g05-fire-drill",
+    "title": "Fire Drill (Probably)",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "office"
+    ],
+    "delivery": "bulletin",
+    "text": [
+      {
+        "delivery": "bulletin",
+        "text": "The alarm says drill. The smoke says otherwise."
+      }
+    ],
+    "options": [
+      {
+        "label": "Walk out calmly",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Run the stairs",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 5
+          },
+          {
+            "kind": "hp",
+            "amount": -2
+          }
+        ]
+      },
+      {
+        "label": "Report who skipped the drill",
+        "effects": [
+          {
+            "kind": "bout.next",
+            "seat": "opponent",
+            "hp": -2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "g06-wx19-blank",
+    "title": "Form WX-19, Blank",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "office",
+      "invoices"
+    ],
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "A blank WX-19 in the tray. Nobody signs a blank WX-19."
+      }
+    ],
+    "options": [
+      {
+        "label": "Sign it",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 6
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.wx19-signed"
+          }
+        ]
+      },
+      {
+        "label": "Shred it",
+        "effects": [
+          {
+            "kind": "card.remove"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "next": [
+      {
+        "event": "g07-wx19-due",
+        "delay": {
+          "laps": 1
+        },
+        "if": {
+          "flag": "run.wx19-signed"
+        }
+      }
+    ]
+  },
+  {
+    "id": "g07-wx19-due",
+    "title": "WX-19 Comes Due",
+    "rarity": "common",
+    "kind": "bout",
+    "tags": [
+      "office"
+    ],
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "The form you signed has been processed."
+      }
+    ],
+    "chainOnly": true,
+    "options": [
+      {
+        "label": "Pay",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": -5
+          }
+        ]
+      },
+      {
+        "label": "Contest it",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "g08-recording-secretary",
+    "title": "The Recording Secretary Asks for a Quote",
+    "rarity": "common",
+    "kind": "board",
+    "tags": [
+      "office"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "\"One sentence for the minutes, please. Make it a short one.\""
+      }
+    ],
+    "options": [
+      {
+        "label": "Something humble",
+        "effects": [
+          {
+            "kind": "board.plant",
+            "tileKind": "witness",
+            "ahead": [
+              4,
+              8
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Something quotable",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": -1
+          },
+          {
+            "kind": "bout.next",
+            "seat": "opponent",
+            "hp": -2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "g09-thursday-leftovers",
+    "title": "Thursday Leftovers",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "office"
+    ],
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "Someone labelled a container \"THURSDAY. NOT YOURS.\""
+      }
+    ],
+    "options": [
+      {
+        "label": "Eat it",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 6
+          },
+          {
+            "kind": "iou",
+            "dueAt": "lapStart",
+            "label": "Guilt: 2 HP at the next lap",
+            "effects": [
+              {
+                "kind": "hp",
+                "amount": -2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Leave a thank-you note",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Reheat it properly",
+        "requires": {
+          "protagonistTag": "domestic"
+        },
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 8
+          }
+        ]
+      },
+      {
+        "label": "Pack some for later",
+        "effects": [
+          {
+            "kind": "bout.next",
+            "seat": "you",
+            "hp": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "g10-lost-and-found",
+    "title": "The Lost and Found Box",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "office",
+      "deck"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "Three odd things, none claimed."
+      }
+    ],
+    "options": [
+      {
+        "label": "Look through it",
+        "effects": [
+          {
+            "kind": "card.add",
+            "pool": "market",
+            "offer": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "g11-specific-coupon",
+    "title": "A Very Specific Coupon",
+    "rarity": "common",
+    "kind": "board",
+    "tags": [
+      "office"
+    ],
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "VALID FOR ONE (1) ITEM. TUESDAYS. IF THE CLERK IS SAD."
+      }
+    ],
+    "options": [
+      {
+        "label": "Keep it",
+        "effects": [
+          {
+            "kind": "modifier",
+            "stat": "shopDiscount",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Trade it",
+        "effects": [
+          {
+            "kind": "board.swap",
+            "within": 6
+          }
+        ]
+      },
+      {
+        "label": "Use it twice",
+        "requires": {
+          "protagonistTag": "bargain-hunter"
+        },
+        "effects": [
+          {
+            "kind": "modifier",
+            "stat": "shopDiscount",
+            "amount": 2
+          },
+          {
+            "kind": "board.swap",
+            "within": 6
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "g12-ink-spill",
+    "title": "Ink Spill",
+    "rarity": "common",
+    "kind": "curse",
+    "tags": [
+      "office"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "The good pen exploded in the drawer."
+      }
+    ],
+    "options": [
+      {
+        "label": "Clean it",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": -1
+          },
+          {
+            "kind": "token.add",
+            "token": "nudge"
+          }
+        ]
+      },
+      {
+        "label": "Leave it",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 2
+          },
+          {
+            "kind": "curse.add",
+            "curse": "inky"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "g13-wobbly-chair",
+    "title": "The Wobbly Chair",
+    "rarity": "common",
+    "kind": "gamble",
+    "tags": [
+      "office"
+    ],
+    "delivery": "overheard",
+    "text": [
+      {
+        "delivery": "overheard",
+        "text": "The chair has a reputation."
+      }
+    ],
+    "options": [
+      {
+        "label": "Sit anyway (1 in 3: -3 HP)",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          }
+        ],
+        "gamble": [
+          {
+            "weight": 2,
+            "label": "It holds.",
+            "effects": []
+          },
+          {
+            "weight": 1,
+            "label": "It does not.",
+            "effects": [
+              {
+                "kind": "hp",
+                "amount": -3
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Fix it",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": -2
+          },
+          {
+            "kind": "maxHp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "g14-practice-dummy",
+    "title": "Practice Dummy Left Out",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "office"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "The dummy is in the hallway, looking motivated."
+      }
+    ],
+    "options": [
+      {
+        "label": "Spar",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 5
+          },
+          {
+            "kind": "hp",
+            "amount": -2
+          }
+        ]
+      },
+      {
+        "label": "Tidy it away",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Drill the opening",
+        "effects": [
+          {
+            "kind": "bout.next",
+            "seat": "you",
+            "focus": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "g15-elevator",
+    "title": "Elevator of Poor Decisions",
+    "rarity": "uncommon",
+    "kind": "board",
+    "tags": [
+      "office"
+    ],
+    "delivery": "overheard",
+    "text": [
+      {
+        "delivery": "overheard",
+        "text": "It offers floors that do not exist."
+      }
+    ],
+    "options": [
+      {
+        "label": "Ride it (move 1-6)",
+        "effects": [
+          {
+            "kind": "move",
+            "range": [
+              1,
+              6
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Press Close",
+        "effects": [
+          {
+            "kind": "token.add",
+            "token": "reroll"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "g16-overtime-slip",
+    "title": "Overtime Slip",
+    "rarity": "common",
+    "kind": "board",
+    "tags": [
+      "office"
+    ],
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "To: you. Re: hours. Please sign where it says \"voluntarily\"."
+      }
+    ],
+    "options": [
+      {
+        "label": "Sign",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 4
+          },
+          {
+            "kind": "board.plant",
+            "tileKind": "hazard",
+            "ahead": [
+              2,
+              6
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Decline",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 2
+          },
+          {
+            "kind": "board.plant",
+            "tileKind": "training",
+            "ahead": [
+              1,
+              3
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "g17-belt-inspection",
+    "title": "The Belt Inspection",
+    "rarity": "uncommon",
+    "kind": "gamble",
+    "tags": [
+      "office"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "A clipboard and a measuring tape."
+      }
+    ],
+    "options": [
+      {
+        "label": "Pass inspection",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": -2
+          },
+          {
+            "kind": "maxHp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Bluff (even odds)",
+        "effects": [],
+        "gamble": [
+          {
+            "weight": 1,
+            "label": "They believe you.",
+            "effects": [
+              {
+                "kind": "xp",
+                "amount": 6
+              }
+            ]
+          },
+          {
+            "weight": 1,
+            "label": "They do not.",
+            "effects": [
+              {
+                "kind": "hp",
+                "amount": -4
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "g18-coffee-unknown",
+    "title": "Coffee of Unknown Origin",
+    "rarity": "common",
+    "kind": "bout",
+    "tags": [
+      "office"
+    ],
+    "delivery": "overheard",
+    "text": [
+      {
+        "delivery": "overheard",
+        "text": "\"Nobody brewed it. It just... is.\""
+      }
+    ],
+    "options": [
+      {
+        "label": "Drink",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": -1
+          },
+          {
+            "kind": "card.fromDeck",
+            "to": "hand"
+          }
+        ]
+      },
+      {
+        "label": "Water the office plant with it",
+        "effects": [
+          {
+            "kind": "board.plant",
+            "tileKind": "rest",
+            "ahead": [
+              2,
+              6
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "g19-suggestion-box",
+    "title": "The Suggestion Box",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "office"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "The slot is taped shut from the inside."
+      }
+    ],
+    "options": [
+      {
+        "label": "Pry it open",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": -3
+          },
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Post a suggestion",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 2
+          },
+          {
+            "kind": "event.next",
+            "event": "g20-suggestion-adopted",
+            "delay": {
+              "laps": 1
+            }
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "g20-suggestion-adopted",
+    "title": "Your Suggestion Was Adopted",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "office"
+    ],
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "Memo: \"Effective immediately.\""
+      }
+    ],
+    "chainOnly": true,
+    "options": [
+      {
+        "label": "Read the memo",
+        "effects": [
+          {
+            "kind": "token.add",
+            "token": "nudge"
+          },
+          {
+            "kind": "receipts",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "g21-lanyard-swap",
+    "title": "Lanyard Swap",
+    "rarity": "common",
+    "kind": "board",
+    "tags": [
+      "office"
+    ],
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "RED = ALL ACCESS. BLUE = SNACKS. DO NOT SWAP."
+      }
+    ],
+    "options": [
+      {
+        "label": "Take the red one",
+        "effects": [
+          {
+            "kind": "board.door",
+            "state": "open"
+          },
+          {
+            "kind": "xp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Take the blue one",
+        "effects": [
+          {
+            "kind": "token.add",
+            "token": "pocket"
+          }
+        ]
+      },
+      {
+        "label": "Wear the visitor lanyard into the bout",
+        "effects": [
+          {
+            "kind": "bout.next",
+            "seat": "opponent",
+            "focus": -1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "g22-carbon-copier",
+    "title": "Carbon Copy in the Copier",
+    "rarity": "uncommon",
+    "kind": "bout",
+    "tags": [
+      "office"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "Someone left a fighter in the copier. A carbon walks out."
+      }
+    ],
+    "options": [
+      {
+        "label": "Fight it now",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Report it",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "g23-receipt-roll",
+    "title": "The Receipt Roll",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "office"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "A full roll of receipt paper, unguarded."
+      }
+    ],
+    "options": [
+      {
+        "label": "Take it",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 4
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.receipt-roll"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "next": [
+      {
+        "event": "g24-accounts-roll",
+        "delay": {
+          "laps": 1
+        },
+        "if": {
+          "flag": "run.receipt-roll"
+        }
+      }
+    ]
+  },
+  {
+    "id": "g24-accounts-roll",
+    "title": "Accounts Wants Its Roll Back",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "office"
+    ],
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "A note on your locker: \"We know.\""
+      }
+    ],
+    "chainOnly": true,
+    "options": [
+      {
+        "label": "Return it",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": -4
+          },
+          {
+            "kind": "xp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Keep it",
+        "effects": [
+          {
+            "kind": "iou",
+            "dueAt": "chapterEnd",
+            "label": "Accounts: 2 HP at the chapter's end",
+            "effects": [
+              {
+                "kind": "hp",
+                "amount": -2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "g25-wet-floor",
+    "title": "Wet Floor, Allegedly",
+    "rarity": "common",
+    "kind": "gamble",
+    "tags": [
+      "office"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "The sign says wet. The floor is dry. The sign is lying."
+      }
+    ],
+    "options": [
+      {
+        "label": "Walk around (1 less pip next move)",
+        "effects": [
+          {
+            "kind": "modifier",
+            "stat": "nextMovePips",
+            "amount": -1
+          },
+          {
+            "kind": "xp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk across (even odds)",
+        "effects": [],
+        "gamble": [
+          {
+            "weight": 1,
+            "label": "Dry after all.",
+            "effects": [
+              {
+                "kind": "xp",
+                "amount": 3
+              }
+            ]
+          },
+          {
+            "weight": 1,
+            "label": "Not dry.",
+            "effects": [
+              {
+                "kind": "hp",
+                "amount": -2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "g26-payroll-error",
+    "title": "Payroll Error (Your Favour)",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "office"
+    ],
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "Your stub shows one extra zero."
+      }
+    ],
+    "options": [
+      {
+        "label": "Report it",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 5
+          }
+        ]
+      },
+      {
+        "label": "Keep it",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 8
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.payroll-error"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "next": [
+      {
+        "event": "g27-payroll-corrects",
+        "delay": {
+          "laps": 1
+        },
+        "if": {
+          "flag": "run.payroll-error"
+        }
+      }
+    ]
+  },
+  {
+    "id": "g27-payroll-corrects",
+    "title": "Payroll Corrects the Error",
+    "rarity": "common",
+    "kind": "bout",
+    "tags": [
+      "office"
+    ],
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "They found the zero."
+      }
+    ],
+    "chainOnly": true,
+    "options": [
+      {
+        "label": "Pay it back",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": -6
+          }
+        ]
+      },
+      {
+        "label": "Argue",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "elite"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "g28-breakroom-microwave",
+    "title": "The Breakroom Microwave",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "office"
+    ],
+    "delivery": "overheard",
+    "text": [
+      {
+        "delivery": "overheard",
+        "text": "Four people waiting, one microwave, no timer."
+      }
+    ],
+    "options": [
+      {
+        "label": "Wait your turn",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 5
+          }
+        ]
+      },
+      {
+        "label": "Cut in",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 2
+          },
+          {
+            "kind": "curse.add",
+            "curse": "rude"
+          }
+        ]
+      },
+      {
+        "label": "Fix the microwave",
+        "requires": {
+          "protagonistTag": "kitchen"
+        },
+        "effects": [
+          {
+            "kind": "focus",
+            "amount": 1
+          },
+          {
+            "kind": "xp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Heat a hot lunch for the road",
+        "effects": [
+          {
+            "kind": "bout.next",
+            "seat": "you",
+            "hp": 2
+          },
+          {
+            "kind": "xp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "g29-night-exchange",
+    "title": "Night Exchange Under the Desk",
+    "rarity": "uncommon",
+    "kind": "trade",
+    "tags": [
+      "office"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "Something is traded under the desk at night. Today, it's your turn."
+      }
+    ],
+    "options": [
+      {
+        "label": "Trade a card",
+        "effects": [
+          {
+            "kind": "card.remove"
+          },
+          {
+            "kind": "card.add",
+            "pool": "market",
+            "offer": 3
+          }
+        ]
+      },
+      {
+        "label": "Trade 4 Receipts",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": -4
+          },
+          {
+            "kind": "deskItem.add"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "g30-senseis-mug",
+    "title": "The Sensei's Mug",
+    "rarity": "uncommon",
+    "kind": "curse",
+    "tags": [
+      "office"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "The mug says WORLD'S OKAYEST SENSEI. It is full."
+      }
+    ],
+    "options": [
+      {
+        "label": "Refill it",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": -2
+          },
+          {
+            "kind": "iou",
+            "dueAt": "bossGate",
+            "label": "The Sensei remembers: +1 Focus for the boss",
+            "effects": [
+              {
+                "kind": "focus",
+                "amount": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Drink it",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 6
+          },
+          {
+            "kind": "curse.add",
+            "curse": "caught"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "g31-floor-wax",
+    "title": "Floor Wax Fumes",
+    "rarity": "common",
+    "kind": "board",
+    "tags": [
+      "office"
+    ],
+    "delivery": "bulletin",
+    "text": [
+      {
+        "delivery": "bulletin",
+        "text": "Custodial waxed everything."
+      }
+    ],
+    "options": [
+      {
+        "label": "Hold your breath",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": -1
+          },
+          {
+            "kind": "xp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Skate (move 2)",
+        "effects": [
+          {
+            "kind": "move",
+            "steps": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "g32-locker-combination",
+    "title": "Locker Combination",
+    "rarity": "common",
+    "kind": "bout",
+    "tags": [
+      "office"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "Your locker opens on the third try. Not yours."
+      }
+    ],
+    "options": [
+      {
+        "label": "Close it",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Look inside",
+        "effects": [
+          {
+            "kind": "card.add",
+            "pool": "equipment",
+            "offer": 2,
+            "to": "equipment"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "g33-department-photo",
+    "title": "The Department Photo",
+    "rarity": "common",
+    "kind": "bout",
+    "tags": [
+      "office"
+    ],
+    "delivery": "bulletin",
+    "text": [
+      {
+        "delivery": "bulletin",
+        "text": "Staff photo at 3. Stances, please. Say \"liability\"."
+      }
+    ],
+    "options": [
+      {
+        "label": "Pose in your stance",
+        "effects": [
+          {
+            "kind": "bout.next",
+            "seat": "opponent",
+            "hp": -2
+          }
+        ]
+      },
+      {
+        "label": "Duck out",
+        "effects": [
+          {
+            "kind": "move",
+            "to": {
+              "nearest": "crossroads"
+            }
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "g34-shredder-hungry",
+    "title": "The Shredder Is Hungry",
+    "rarity": "uncommon",
+    "kind": "cleanse",
+    "tags": [
+      "office"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "The shredding bay hums. It wants paper."
+      }
+    ],
+    "options": [
+      {
+        "label": "Feed it a card",
+        "effects": [
+          {
+            "kind": "card.remove"
+          },
+          {
+            "kind": "receipts",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Feed it 3 Receipts",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": -3
+          },
+          {
+            "kind": "curse.clear"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "g35-party-spinner",
+    "title": "The Staff Party Spinner",
+    "rarity": "uncommon",
+    "kind": "gamble",
+    "tags": [
+      "office"
+    ],
+    "delivery": "overheard",
+    "text": [
+      {
+        "delivery": "overheard",
+        "text": "A prize spinner at the staff party. Odds printed on the side."
+      }
+    ],
+    "options": [
+      {
+        "label": "Spin (50% +6 Receipts, 30% +4 XP, 20% -3 HP)",
+        "effects": [],
+        "gamble": [
+          {
+            "weight": 5,
+            "label": "Receipts!",
+            "effects": [
+              {
+                "kind": "receipts",
+                "amount": 6
+              }
+            ]
+          },
+          {
+            "weight": 3,
+            "label": "A lesson.",
+            "effects": [
+              {
+                "kind": "xp",
+                "amount": 4
+              }
+            ]
+          },
+          {
+            "weight": 2,
+            "label": "Pinched finger.",
+            "effects": [
+              {
+                "kind": "hp",
+                "amount": -3
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "g36-raffle",
+    "title": "The Raffle",
+    "rarity": "common",
+    "kind": "gamble",
+    "tags": [
+      "office"
+    ],
+    "delivery": "bulletin",
+    "text": [
+      {
+        "delivery": "bulletin",
+        "text": "One ticket, one prize, ninety entrants."
+      }
+    ],
+    "options": [
+      {
+        "label": "Buy a ticket (1 in 10: a Desk Item)",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": -1
+          }
+        ],
+        "gamble": [
+          {
+            "weight": 9,
+            "label": "Not this time.",
+            "effects": []
+          },
+          {
+            "weight": 1,
+            "label": "Winner!",
+            "effects": [
+              {
+                "kind": "deskItem.add"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Sell your ticket",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "g37-witness-waves",
+    "title": "A Witness Waves",
+    "rarity": "common",
+    "kind": "cameo",
+    "tags": [
+      "office"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "Someone from the chapter's cast waves from across the hall."
+      }
+    ],
+    "options": [
+      {
+        "label": "Wave back",
+        "effects": [
+          {
+            "kind": "focus",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Go over",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          },
+          {
+            "kind": "modifier",
+            "stat": "nextMovePips",
+            "amount": -1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "g38-courier-invoice",
+    "title": "Courier With an Unpaid Invoice",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "office",
+      "invoices"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "\"Sign here, here, and here.\""
+      }
+    ],
+    "options": [
+      {
+        "label": "Sign",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 4
+          },
+          {
+            "kind": "flag.set",
+            "flag": "run.invoice-open"
+          }
+        ]
+      },
+      {
+        "label": "Refuse",
+        "effects": [
+          {
+            "kind": "bout.now",
+            "bout": "carbon"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "next": [
+      {
+        "event": "g39-courier-returns",
+        "delay": {
+          "laps": 1
+        },
+        "if": {
+          "flag": "run.invoice-open"
+        }
+      }
+    ]
+  },
+  {
+    "id": "g39-courier-returns",
+    "title": "The Courier Returns",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "office"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "Same courier, two invoices."
+      }
+    ],
+    "chainOnly": true,
+    "options": [
+      {
+        "label": "Pay both",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": -6
+          }
+        ]
+      },
+      {
+        "label": "Pay one",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": -3
+          },
+          {
+            "kind": "iou",
+            "dueAt": "bossGate",
+            "label": "The second invoice: 3 HP at the boss gate",
+            "effects": [
+              {
+                "kind": "hp",
+                "amount": -3
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "g40-spare-uniform",
+    "title": "Spare Uniform on a Hanger",
+    "rarity": "rare",
+    "kind": "choice",
+    "tags": [
+      "office"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "Pressed, labelled, your size."
+      }
+    ],
+    "options": [
+      {
+        "label": "Take it",
+        "effects": [
+          {
+            "kind": "token.add",
+            "token": "spareUniform"
+          }
+        ]
+      },
+      {
+        "label": "Donate it",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 6
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "g41-kata-whiteboard",
+    "title": "The Kata Problem on the Whiteboard",
+    "rarity": "uncommon",
+    "kind": "challenge",
+    "tags": [
+      "office"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "A half-solved Kata Problem in dry-erase."
+      }
+    ],
+    "options": [
+      {
+        "label": "Solve it",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 2
+          },
+          {
+            "kind": "card.add",
+            "pool": "market",
+            "offer": 3
+          }
+        ]
+      },
+      {
+        "label": "Erase it",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Copy the kata onto your palm",
+        "effects": [
+          {
+            "kind": "card.fromDeck",
+            "to": "hand"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "g42-budget-overflow",
+    "title": "Budget Hearing Overflow",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "office"
+    ],
+    "delivery": "minutes",
+    "text": [
+      {
+        "delivery": "minutes",
+        "text": "The hearing ran long. The room is free."
+      }
+    ],
+    "options": [
+      {
+        "label": "Practise there",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": -3
+          },
+          {
+            "kind": "card.copy"
+          }
+        ]
+      },
+      {
+        "label": "Nap there",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 8
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "g43-rooftop-garden",
+    "title": "The Rooftop Garden",
+    "rarity": "common",
+    "kind": "multi",
+    "tags": [
+      "office"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "Tomatoes, permits, and one bench."
+      }
+    ],
+    "options": [
+      {
+        "label": "Sit",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Water the plants",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 1
+          }
+        ],
+        "then": {
+          "title": "The tomatoes",
+          "text": [
+            {
+              "delivery": "night_book",
+              "text": "The tomatoes look grateful. The bench looks lonely."
+            }
+          ],
+          "options": [
+            {
+              "label": "Carry the bench downstairs",
+              "effects": [
+                {
+                  "kind": "board.plant",
+                  "tileKind": "rest",
+                  "ahead": [
+                    3,
+                    8
+                  ]
+                }
+              ]
+            },
+            {
+              "label": "Pick one now",
+              "effects": [
+                {
+                  "kind": "hp",
+                  "amount": 3
+                },
+                {
+                  "kind": "xp",
+                  "amount": 1
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "g44-sandbox-wellness",
+    "title": "Sandbox Wellness Session",
+    "rarity": "common",
+    "kind": "multi",
+    "tags": [
+      "office"
+    ],
+    "delivery": "overheard",
+    "text": [
+      {
+        "delivery": "overheard",
+        "text": "\"Find your centre. Or a coin. Either is fine.\""
+      }
+    ],
+    "options": [
+      {
+        "label": "Find your centre",
+        "effects": [
+          {
+            "kind": "maxHp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Bury a card in the sand",
+        "effects": [
+          {
+            "kind": "card.remove"
+          },
+          {
+            "kind": "iou",
+            "dueAt": "lapStart",
+            "label": "The sand gives something back: +3 XP",
+            "effects": [
+              {
+                "kind": "xp",
+                "amount": 3
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Stretch before the next bout",
+        "effects": [
+          {
+            "kind": "bout.next",
+            "seat": "you",
+            "focus": 1
+          },
+          {
+            "kind": "hp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "g45-tube-misdelivery",
+    "title": "Pneumatic Tube Misdelivery",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "office"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "A canister lands at your feet, addressed to someone else."
+      }
+    ],
+    "options": [
+      {
+        "label": "Open it",
+        "effects": [
+          {
+            "kind": "deskItem.add"
+          },
+          {
+            "kind": "iou",
+            "dueAt": "chapterEnd",
+            "label": "Postage due: 2 Receipts",
+            "effects": [
+              {
+                "kind": "receipts",
+                "amount": -2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Send it on",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "g46-equipment-cage",
+    "title": "The Equipment Cage Is Open",
+    "rarity": "uncommon",
+    "kind": "bout",
+    "tags": [
+      "office"
+    ],
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "The cage door is propped with a mop."
+      }
+    ],
+    "options": [
+      {
+        "label": "Borrow",
+        "effects": [
+          {
+            "kind": "card.add",
+            "pool": "equipment",
+            "to": "equipment"
+          }
+        ]
+      },
+      {
+        "label": "Close it",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "g47-server-room",
+    "title": "Server Room Hum",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "office"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "It is warm. It is loud. It is somehow peaceful."
+      }
+    ],
+    "options": [
+      {
+        "label": "Rest",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 5
+          }
+        ]
+      },
+      {
+        "label": "Unplug something",
+        "effects": [
+          {
+            "kind": "token.add",
+            "token": "nudge"
+          },
+          {
+            "kind": "board.state",
+            "nearest": "shop",
+            "state": "closed"
+          }
+        ]
+      },
+      {
+        "label": "Read tomorrow's fight card on the screens",
+        "effects": [
+          {
+            "kind": "bout.next",
+            "seat": "opponent",
+            "hp": -2
+          },
+          {
+            "kind": "curse.add",
+            "curse": "caught"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "g48-late-bell",
+    "title": "Late Bell",
+    "rarity": "common",
+    "kind": "bout",
+    "tags": [
+      "office"
+    ],
+    "delivery": "overheard",
+    "text": [
+      {
+        "delivery": "overheard",
+        "text": "\"Did the bell ring late?\" \"No.\" \"It did.\" \"It did not.\""
+      }
+    ],
+    "options": [
+      {
+        "label": "Pretend too",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 2
+          },
+          {
+            "kind": "flag.set",
+            "flag": "arc.late-bell"
+          }
+        ]
+      },
+      {
+        "label": "Point it out",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": -1
+          },
+          {
+            "kind": "bout.next",
+            "seat": "opponent",
+            "hp": -2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "g49-uniform-laundry",
+    "title": "The Uniform Laundry",
+    "rarity": "common",
+    "kind": "curse",
+    "tags": [
+      "office"
+    ],
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "Your gi comes back two sizes and one colour off."
+      }
+    ],
+    "options": [
+      {
+        "label": "Wear it",
+        "effects": [
+          {
+            "kind": "curse.add",
+            "curse": "itchy"
+          },
+          {
+            "kind": "receipts",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Return it (1 less pip next move)",
+        "effects": [
+          {
+            "kind": "modifier",
+            "stat": "nextMovePips",
+            "amount": -1
+          },
+          {
+            "kind": "xp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "g50-parking-validation",
+    "title": "Visitor Parking Validation",
+    "rarity": "common",
+    "kind": "board",
+    "tags": [
+      "office"
+    ],
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "THIS BOOTH VALIDATES ANYTHING. ASK NICELY."
+      }
+    ],
+    "options": [
+      {
+        "label": "Validate your Receipts",
+        "effects": [
+          {
+            "kind": "modifier",
+            "stat": "receiptBonus",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Validate the supply closet",
+        "effects": [
+          {
+            "kind": "board.plant",
+            "tileKind": "treasure",
+            "ahead": [
+              2,
+              6
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "g51-grand-reopening",
+    "title": "The Grand Reopening",
+    "rarity": "uncommon",
+    "kind": "shop",
+    "tags": [
+      "office"
+    ],
+    "delivery": "bulletin",
+    "text": [
+      {
+        "delivery": "bulletin",
+        "text": "Surplus Supply is reopening. Everything is on sale, including things that aren't."
+      }
+    ],
+    "options": [
+      {
+        "label": "Shop now",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": -2
+          },
+          {
+            "kind": "card.add",
+            "pool": "market",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "g52-archive-draft",
+    "title": "Archive Basement Draft",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "office"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "A cold draft from a door marked ARCHIVE."
+      }
+    ],
+    "options": [
+      {
+        "label": "Go down",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": -2
+          },
+          {
+            "kind": "card.add",
+            "pool": "market",
+            "offer": 3
+          }
+        ]
+      },
+      {
+        "label": "Close the door",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "g53-retirement-card",
+    "title": "The Retirement Card",
+    "rarity": "common",
+    "kind": "multi",
+    "tags": [
+      "office"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "Everyone has signed it except you. You do not know who is retiring."
+      }
+    ],
+    "options": [
+      {
+        "label": "Sign it",
+        "effects": [
+          {
+            "kind": "iou",
+            "dueAt": "bossGate",
+            "label": "The retiree turns up: +1 Focus for the boss",
+            "effects": [
+              {
+                "kind": "focus",
+                "amount": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Read it",
+        "effects": [
+          {
+            "kind": "board.reveal",
+            "ahead": 6
+          },
+          {
+            "kind": "xp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "g54-ramp-race",
+    "title": "Spiral Ramp Race",
+    "rarity": "uncommon",
+    "kind": "gamble",
+    "tags": [
+      "office"
+    ],
+    "delivery": "overheard",
+    "text": [
+      {
+        "delivery": "overheard",
+        "text": "Two interns bet you can't beat them down the ramp."
+      }
+    ],
+    "options": [
+      {
+        "label": "Race (60%: +5 Receipts, 40%: -3 HP)",
+        "effects": [],
+        "gamble": [
+          {
+            "weight": 3,
+            "label": "First down!",
+            "effects": [
+              {
+                "kind": "receipts",
+                "amount": 5
+              }
+            ]
+          },
+          {
+            "weight": 2,
+            "label": "Last down.",
+            "effects": [
+              {
+                "kind": "hp",
+                "amount": -3
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Referee",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "g55-lunch-line-cameo",
+    "title": "The Lunch Line",
+    "rarity": "uncommon",
+    "kind": "cameo",
+    "tags": [
+      "office"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "A fighter from another story is ahead of you in line."
+      }
+    ],
+    "options": [
+      {
+        "label": "Let them go first",
+        "effects": [
+          {
+            "kind": "focus",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Ask about their week",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          },
+          {
+            "kind": "flag.set",
+            "flag": "arc.cameo-lunch-line"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "g56-receptionist-looks-up",
+    "title": "The Night Receptionist Looks Up",
+    "rarity": "rare",
+    "kind": "cameo",
+    "tags": [
+      "office"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "She has never looked up before."
+      }
+    ],
+    "options": [
+      {
+        "label": "Say goodnight",
+        "effects": [
+          {
+            "kind": "maxHp",
+            "amount": 1
+          },
+          {
+            "kind": "hp",
+            "amount": 6
+          }
+        ]
+      },
+      {
+        "label": "Ask what she writes",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 8
+          },
+          {
+            "kind": "flag.set",
+            "flag": "arc.receptionist-answered"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "g57-lost-badge-photo",
+    "title": "Lost Badge Photo",
+    "rarity": "common",
+    "kind": "bout",
+    "tags": [
+      "office"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "It is you, from a year that hasn't happened."
+      }
+    ],
+    "options": [
+      {
+        "label": "Keep it",
+        "effects": [
+          {
+            "kind": "card.fromDeck",
+            "to": "deckTop"
+          }
+        ]
+      },
+      {
+        "label": "Hand it in",
+        "effects": [
+          {
+            "kind": "event.next",
+            "event": "g10-lost-and-found",
+            "delay": {
+              "rolls": 1
+            }
+          },
+          {
+            "kind": "xp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "g58-audit-notice",
+    "title": "The Audit Notice",
+    "rarity": "rare",
+    "kind": "bout",
+    "tags": [
+      "office"
+    ],
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "The Temp Auditor will see you now."
+      }
+    ],
+    "options": [
+      {
+        "label": "Comply",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": -4
+          },
+          {
+            "kind": "card.remove",
+            "count": 2
+          }
+        ]
+      },
+      {
+        "label": "Stall",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 8
+          },
+          {
+            "kind": "iou",
+            "dueAt": "bossGate",
+            "label": "The audit: a harder bout before the boss",
+            "effects": [
+              {
+                "kind": "bout.now",
+                "bout": "elite"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "g59-clipwell-memo",
+    "title": "A Clipwell Memo",
+    "rarity": "legendary",
+    "kind": "choice",
+    "tags": [
+      "office"
+    ],
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "A memo signed \"C.\" Three staples. Paper slightly too heavy."
+      }
+    ],
+    "options": [
+      {
+        "label": "Read it",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": -5
+          },
+          {
+            "kind": "xp",
+            "amount": 4
+          },
+          {
+            "kind": "deskItem.add",
+            "offer": 3
+          }
+        ]
+      },
+      {
+        "label": "File it unread",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 10
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "g60-founding-plaque",
+    "title": "The Department Founding Plaque",
+    "rarity": "legendary",
+    "kind": "choice",
+    "tags": [
+      "office"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "The plaque says \"Who signed this?\" It is not a question."
+      }
+    ],
+    "options": [
+      {
+        "label": "Sign it",
+        "effects": [
+          {
+            "kind": "maxHp",
+            "amount": 2
+          },
+          {
+            "kind": "deskItem.add"
+          }
+        ]
+      },
+      {
+        "label": "Polish it",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": "full"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  }
+]

@@ -1,0 +1,49 @@
+/* Momentum (Second Printing Learned Combos): a fighter's meter, filled by their own Hits and Blocks and spent to use a
+   Combo, and the "Use Combo" action. Shared by the table (app/mat/match-table.tsx) and the phone mat (app/mat/phone-mat.tsx).
+   Colours are the Paper-Fu tokens, so light and dark themes each get their own values; the track takes the text colour
+   of whatever strip it sits in. Ready is told by words ("COMBO READY") and a stamp edge, never by colour alone. */
+.mat-momentum { display: grid; grid-template-columns: auto minmax(48px, 1fr) auto; align-items: center; gap: 6px; margin: 4px 0 0; color: inherit; font: 800 10px/1 var(--pf-mono); letter-spacing: .08em; }
+.mat-momentum__label { opacity: .85; white-space: nowrap; }
+.mat-momentum__track { position: relative; display: block; height: 8px; overflow: hidden; background: color-mix(in srgb, currentColor 16%, transparent); border: 1px solid color-mix(in srgb, currentColor 45%, transparent); border-radius: 2px; clip-path: polygon(0 0, calc(100% - 4px) 0, 100% 4px, 100% 100%, 0 100%); }
+.mat-momentum__fill { position: absolute; inset: 0 auto 0 0; background: var(--pf-brass); transition: width .35s ease-out; }
+.mat-momentum__value { min-width: 3ch; text-align: right; font-size: 11px; letter-spacing: 0; }
+.mat-momentum.is-ready .mat-momentum__label { color: var(--pf-action-text); opacity: 1; }
+.mat-momentum.is-ready .mat-momentum__track { border-color: var(--pf-action); box-shadow: 0 0 0 1px var(--pf-action); }
+.mat-momentum.is-ready .mat-momentum__fill { background: var(--pf-action); animation: mat-momentum-ready 1.6s ease-in-out infinite; }
+.mat-momentum.is-compact { grid-template-columns: auto minmax(36px, 1fr) auto; gap: 4px; margin-top: 0; font-size: 9px; }
+.mat-momentum.is-compact .mat-momentum__track { height: 6px; }
+/* The table's score bar: the meter is the fighter's last row, under the life bar, on the dark stage in both themes
+   (its own element names, so the life bar's rules never reach it); "COMBO READY" in stage gold reads on that ink. */
+.battle-hud-fighter > .mat-momentum { grid-row: 4; grid-column: 1 / -1; margin: 2px 0 0; }
+.battle-hud-fighter > .mat-momentum.is-ready .mat-momentum__label { color: var(--stage-gold, var(--pf-brass)); }
+/* The phone strip: the meter is a line of its own under the stats row (which clips), so stats and statuses keep their room. */
+@keyframes mat-momentum-ready { 50% { filter: brightness(1.25); } }
+
+/* "Use Combo": ember (this is an action), with a solid left stamp so it is told from Equipment (dashed) and the scene
+   (double rule) by shape as well as colour. At least 44px tall. */
+.qd-action-pill-extras button.is-combo,
+.phone-mat .pm-chips button.is-combo { min-height: 44px; border-style: solid; border-color: var(--pf-action); border-left-width: 6px; }
+.qd-action-pill-extras button.is-combo span,
+.phone-mat .pm-chips button.is-combo span { color: var(--pf-action-text); }
+.qd-action-pill-extras button.is-combo:focus-visible,
+.phone-mat .pm-chips button.is-combo:focus-visible { outline: 3px solid var(--pf-brass); outline-offset: 2px; }
+
+/* The Combos chip: known Combos of the slots the rules allow, and Momentum of its cap ("Combos 1/2 · Momentum 50/100");
+   a tap opens Known Combos. Violet is the Combo family's accent (a narrow semantic, never the action colour), with a
+   solid left stamp; the two halves wrap apart on a narrow strip. At least 44px square. Tokens only, so the light and
+   dark themes each take their own values. */
+.mat-combo-chip { display: inline-flex; align-items: center; gap: 6px; min-width: 44px; min-height: 44px; padding: 4px 10px 4px 8px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 1.5px solid var(--pf-violet); border-left-width: 5px; border-radius: var(--pf-radius-small); box-shadow: 2px 3px 0 color-mix(in srgb, var(--pf-violet) 40%, transparent); font: 800 11px/1.25 var(--pf-mono); letter-spacing: .02em; text-align: left; cursor: pointer; }
+.mat-combo-chip__mark { flex: none; color: var(--pf-violet); font-size: 18px; line-height: 1; }
+.mat-combo-chip__text { display: flex; flex-wrap: wrap; min-width: 0; }
+.mat-combo-chip__text > span { white-space: pre; }
+.mat-combo-chip:hover { background: color-mix(in srgb, var(--pf-violet) 12%, var(--pf-surface-raised)); }
+.mat-combo-chip:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+.mat-combo-chip.is-ready { border-color: var(--pf-action); }
+.mat-combo-chip.is-ready .mat-combo-chip__mark { color: var(--pf-action-text); }
+@media (prefers-reduced-motion: no-preference) { .mat-combo-chip { transition: background-color .15s ease-out, border-color .15s ease-out; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .mat-momentum__fill { transition: none; }
+  .mat-momentum.is-ready .mat-momentum__fill { animation: none; }
+}
+.motion-off .mat-momentum__fill, .motion-reduced .mat-momentum__fill { transition: none; animation: none !important; }

@@ -1,0 +1,126 @@
+/* Two Faces card face (app/cards/card-face-two-faces.tsx): the study's recommended hybrid, an unlockable face. One spine,
+   two faces: under 210 px the compact face (for choosing: name, art, one-line effect), from 210 px the full face
+   (for reading). Sizes are fixed steps chosen by the face's own width, never one layout shrunk to fit. Floors: 10 px
+   labels, 11 px sentences. Type colours are the --pf-type-* tokens; state never touches them. */
+
+.pf-face[data-face="two-faces"] {
+  --ty: var(--pf-type-item); --ty-on: var(--pf-type-item-on);
+  container: pf-face / inline-size;
+}
+.pf-face[data-face="two-faces"][data-colour="attack"] { --ty: var(--pf-type-attack); --ty-on: var(--pf-type-attack-on); }
+.pf-face[data-face="two-faces"][data-colour="defense"] { --ty: var(--pf-type-defense); --ty-on: var(--pf-type-defense-on); }
+.pf-face[data-face="two-faces"][data-colour="kata"] { --ty: var(--pf-type-kata); --ty-on: var(--pf-type-kata-on); }
+.pf-face[data-face="two-faces"][data-colour="combo"] { --ty: var(--pf-type-belt); --ty-on: var(--pf-brass-on-ink); }
+.pf-face[data-face="two-faces"][data-colour="plain"] { --ty: var(--pf-type-plain); --ty-on: var(--pf-type-plain-on); }
+
+.tf-card {
+  /* S: the phone hand (about 100 px) */
+  --sp: 36px; --bw: 34px; --bh: 36px; --key: 22px; --label: 10px; --word: 12px; --name: 12px; --sum: 11px; --sum-lines: 3;
+  --gap: 3px; --pad: 4px; --clip: 10px;
+  position: absolute; inset: 0;
+  display: grid; grid-template-columns: var(--sp) minmax(0, 1fr);
+  overflow: hidden;
+  color: var(--pf-ink);
+  background: color-mix(in srgb, var(--ty) var(--pf-type-wash), var(--pf-surface-raised));
+  border: 1.5px solid color-mix(in srgb, var(--ty) 70%, var(--pf-line-strong));
+  border-radius: 3px;
+  /* Paper-Fu clipped corner, top right: the corner a fan always covers. */
+  clip-path: polygon(0 0, calc(100% - var(--clip)) 0, 100% var(--clip), 100% 100%, 0 100%);
+  font-family: var(--pf-sans);
+}
+@container pf-face (width < 96px) { .tf-card { --sp: 32px; --bw: 30px; --bh: 32px; --key: 20px; --word: 11px; --name: 11.5px; } }
+@container pf-face (width >= 120px) { .tf-card { --sp: 40px; --bw: 37px; --bh: 39px; --key: 24px; --word: 13px; --name: 13.5px; --sum: 11.5px; --sum-lines: 4; --pad: 5px; --clip: 12px; } }
+@container pf-face (width >= 150px) { .tf-card { --sp: 48px; --bw: 44px; --bh: 46px; --key: 30px; --label: 11px; --word: 15px; --name: 16px; --sum: 12.5px; --gap: 4px; --pad: 7px; --clip: 14px; } }
+@container pf-face (width >= 210px) { .tf-card { --sp: 44px; --bw: 41px; --bh: 43px; --key: 28px; --label: 11px; --word: 14px; --name: max(16px, 7cqw); --gap: 5px; --pad: 8px; --clip: 16px; } }
+@container pf-face (width >= 300px) { .tf-card { --sp: 54px; --bw: 50px; --bh: 52px; --key: 35px; --label: 12px; --word: 16px; --pad: 10px; --clip: 20px; } }
+
+.tf-spine {
+  position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: var(--gap); min-height: 0; padding: var(--pad) 1px;
+  color: var(--ty-on); background-color: var(--ty);
+  box-shadow: inset -1px 0 0 var(--pf-line-strong);
+}
+.pf-face[data-face="two-faces"][data-spine="slashes"] .tf-spine { background-image: repeating-linear-gradient(-62deg, color-mix(in srgb, var(--ty-on) 10%, transparent) 0 1px, transparent 1px 7px); }
+.pf-face[data-face="two-faces"][data-spine="double-rule"] .tf-spine { background-image: repeating-linear-gradient(0deg, color-mix(in srgb, var(--ty-on) 9%, transparent) 0 1px, transparent 1px 8px); }
+.pf-face[data-face="two-faces"][data-spine="dots"] .tf-spine { background-image: radial-gradient(circle, color-mix(in srgb, var(--ty-on) 14%, transparent) 0 1px, transparent 1.5px); background-size: 7px 7px; }
+.pf-face[data-face="two-faces"][data-spine="stitches"] .tf-spine { background-image: repeating-linear-gradient(88deg, color-mix(in srgb, var(--ty-on) 8%, transparent) 0 1px, transparent 1px 5px); }
+.pf-face[data-face="two-faces"][data-spine="belt-stripes"] .tf-spine { box-shadow: inset -2px 0 0 var(--pf-brass); }
+
+.tf-badge { position: relative; flex: none; display: grid; place-items: center; width: var(--bw); height: var(--bh); color: var(--ty); }
+.tf-badge-shape { position: absolute; inset: 0; background: var(--ty-on); mask: var(--tf-badge) center / 100% 100% no-repeat; }
+.tf-badge b { position: relative; font: 400 var(--key)/1 var(--pf-display); letter-spacing: -.02em; }
+.tf-icon { position: relative; width: 52%; aspect-ratio: 1; background: var(--ty); mask: var(--tf-icon) center / contain no-repeat; }
+.pf-face[data-face="two-faces"][data-badge="shield"] .tf-badge > :is(b, i) { margin-top: -10%; }
+.pf-face[data-face="two-faces"][data-badge="ribbon"] .tf-badge > :is(b, i) { margin-top: -14%; }
+.pf-face[data-face="two-faces"][data-badge="tag"] .tf-badge > :is(b, i) { margin-top: 18%; }
+.tf-label, .tf-zone { max-width: 100%; font-family: var(--pf-label); font-size: var(--label); font-weight: 700; letter-spacing: .04em; line-height: 1.05; text-align: center; text-transform: uppercase; overflow-wrap: anywhere; }
+.tf-word { margin-top: auto; font-family: var(--pf-label); font-size: var(--word); font-weight: 700; letter-spacing: .12em; line-height: 1; text-transform: uppercase; white-space: nowrap; writing-mode: vertical-rl; transform: rotate(180deg); }
+
+.tf-main { position: relative; display: flex; flex-direction: column; gap: var(--gap); min-width: 0; min-height: 0; padding: var(--pad); }
+.tf-kind { display: none; margin: 0 0 2px; color: var(--pf-ink-soft); font-family: var(--pf-label); font-size: var(--label); font-weight: 700; letter-spacing: .1em; line-height: 1.1; text-transform: uppercase; }
+.tf-name { margin: 0; font-family: var(--pf-label); font-size: var(--name); font-weight: 700; line-height: 1.04; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; hyphens: manual; }
+.tf-art { position: relative; flex: 1 1 0; min-height: 24px; overflow: hidden; background: color-mix(in srgb, var(--pf-surface-raised) 70%, transparent); border: 1px solid color-mix(in srgb, var(--ty) 40%, var(--pf-line)); border-radius: 2px; }
+.tf-art > img, .tf-art .pf-face-cast > img { position: absolute; inset: 2px; width: calc(100% - 4px); height: calc(100% - 4px); object-fit: contain; }
+.tf-art .pf-face-wip { right: 2px; bottom: 2px; padding: 1px 3px; font-size: 10px; border-width: 1.5px; }
+.tf-art .pf-face-stamp { left: auto; right: 3px; bottom: 3px; padding: 1px 4px; font-size: 10px; border-width: 2px; }
+.pf-face[data-face="two-faces"] .tf-art .pf-face-forged { left: auto; right: 3px; bottom: auto; top: 3px; padding: 1px 4px; font-size: 10px; }
+.tf-why { position: absolute; left: 0; bottom: 0; z-index: 2; padding: 2px 4px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong); border-radius: 2px; font: 700 10px/1 var(--pf-label); letter-spacing: .04em; text-transform: uppercase; }
+.tf-sum { margin: 0; font-size: var(--sum); font-weight: 600; line-height: 1.17; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--sum-lines); overflow: hidden; }
+.tf-sum b { font-family: var(--pf-label); font-size: 10px; letter-spacing: .06em; }
+.tf-focus { display: none; align-self: flex-end; align-items: baseline; gap: 3px; padding: 2px 6px; color: var(--pf-manila-ink); background: var(--pf-brass-soft); border: 1px solid var(--pf-brass); border-radius: 2px; font: 700 var(--label)/1 var(--pf-label); letter-spacing: .06em; text-transform: uppercase; }
+.tf-focus b { font: 400 calc(var(--label) * 1.3)/1 var(--pf-display); }
+:root[data-theme="dark"] .tf-focus, :root[data-theme="dark"] .tf-facts li.is-focus { color: var(--pf-brass); background: var(--pf-canvas-deep); }
+.tf-facts, .tf-rules, .tf-flavor, .tf-foot, .tf-art :is(.pf-face-stamp, .pf-face-forged, .pf-face-wip) { display: none; }
+@container pf-face (width >= 120px) {
+  .tf-focus { display: inline-flex; }
+  .tf-art .pf-face-wip { display: block; }
+}
+
+/* In a fan (.pf-fan) the foot of every card sits behind the next card or the dock, so the spine word, anchored to the
+   foot, lost its first letters. A numbered card's label already names the type ("POWER", "GUARD"), so its word gives
+   way; a card with no number reads its word from just under the badge. */
+@container pf-face (width < 150px) {
+  .pf-fan .tf-spine:has(.tf-label) .tf-word { display: none; }
+  .pf-fan .tf-word { margin-top: 6px; }
+}
+
+/* ---------- The full face ---------- */
+@container pf-face (width >= 210px) {
+  .tf-kind { display: block; }
+  .tf-name { font-family: var(--pf-display); font-weight: 400; -webkit-line-clamp: 2; }
+  .tf-art { min-height: 22%; }
+  .tf-focus, .tf-sum { display: none; }
+  .tf-art :is(.pf-face-stamp, .pf-face-forged) { display: block; }
+  .tf-facts { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 0; list-style: none; }
+  .tf-facts li { display: inline-flex; align-items: baseline; gap: 4px; padding: 3px 6px 2px; background: var(--pf-surface-raised); border: 1px solid color-mix(in srgb, var(--ty) 45%, var(--pf-line)); border-radius: 2px; font: 700 var(--label)/1 var(--pf-label); letter-spacing: .04em; text-transform: uppercase; }
+  .tf-facts li b { font: 400 calc(var(--label) * 1.3)/1 var(--pf-display); text-transform: none; }
+  .tf-facts li.is-focus { color: var(--pf-manila-ink); background: var(--pf-brass-soft); border-color: var(--pf-brass); }
+  .tf-rules { display: block; flex: 0 1 auto; min-height: 0; overflow: hidden; padding: 5px 7px 6px; background: var(--pf-surface-raised); border: 1px solid var(--pf-line); border-left: 3px solid var(--ty); border-radius: 2px; -webkit-mask-image: linear-gradient(#000 calc(100% - 10px), transparent); mask-image: linear-gradient(#000 calc(100% - 10px), transparent); }
+  .tf-rules h4 { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; margin: 0 0 3px; color: var(--pf-ink-soft); font: 700 max(10px, 3.2cqw)/1.1 var(--pf-label); letter-spacing: .08em; }
+  .tf-rules h4 small { color: var(--pf-muted); font-size: 1em; }
+  .tf-rules p { margin: 0; font-size: clamp(11.5px, 4.3cqw, 15px); line-height: 1.3; }
+  .tf-cost { position: absolute; top: 6px; right: 6px; z-index: 2; display: grid; place-items: center; min-width: 40px; padding: 3px 7px 4px; color: var(--pf-surface-raised); background: var(--pf-ink); border-radius: 2px 2px 8px 2px; box-shadow: 2px 2px 0 var(--pf-line-strong); font: 400 20px/1 var(--pf-display); transform: rotate(3deg); }
+  .tf-cost small { font: 700 10px/1 var(--pf-label); letter-spacing: .1em; text-transform: uppercase; }
+  .tf-head { padding-right: 46px; }
+}
+@container pf-face (width < 210px) {
+  .tf-cost { position: absolute; top: 2px; right: 2px; z-index: 2; display: inline-flex; align-items: baseline; gap: 3px; padding: 2px 6px; color: var(--pf-surface-raised); background: var(--pf-ink); border-radius: 2px 2px 6px 2px; font: 400 15px/1 var(--pf-display); }
+  .tf-cost small { font: 700 10px/1 var(--pf-label); letter-spacing: .06em; text-transform: uppercase; }
+  /* The cost tag sits over the head's right side: the name starts under it, so it is never covered. */
+  .pf-face[data-face="two-faces"][data-price] .tf-head { padding-top: 18px; }
+}
+@container pf-face (width >= 300px) {
+  .tf-flavor { display: block; margin: 0; color: var(--pf-ink-soft); font: italic max(11px, 3.6cqw)/1.3 Georgia, serif; }
+  .tf-foot { display: flex; justify-content: space-between; align-items: center; color: var(--pf-muted); font: 10.5px var(--pf-mono); }
+  .tf-stamp { padding: 2px 6px 1px; color: var(--pf-ink-soft); border: 2px solid currentColor; border-radius: 3px; font: 11px/1.1 var(--pf-impact); letter-spacing: .08em; transform: rotate(-4deg); }
+  .tf-rules { -webkit-mask-image: none; mask-image: none; }
+}
+/* Prints restyle only the full face's paper; the spine is common to all. */
+@container pf-face (width >= 210px) {
+  .pf-face[data-face="two-faces"][data-print="index"] .tf-main { background: repeating-linear-gradient(180deg, transparent 0 calc(6cqw - 1px), color-mix(in srgb, var(--pf-type-defense) 22%, transparent) calc(6cqw - 1px) 6cqw), var(--pf-surface-raised); }
+  .pf-face[data-face="two-faces"][data-print="index"] .tf-rules p { font-family: var(--pf-mono); font-size: clamp(11px, 3.6cqw, 13px); }
+  .pf-face[data-face="two-faces"][data-print="comic"] .tf-main { background: radial-gradient(color-mix(in srgb, var(--ty) 24%, transparent) 22%, transparent 25%) 0 0 / 2.6cqw 2.6cqw; }
+  .pf-face[data-face="two-faces"][data-print="comic"] .tf-rules { border: 2px solid var(--pf-type-edge); border-radius: 12px; }
+  .pf-face[data-face="two-faces"][data-print="poster"] .tf-main { background: var(--pf-stage); }
+  .pf-face[data-face="two-faces"][data-print="poster"] :is(.tf-name, .tf-kind) { color: var(--pf-brass-on-ink); }
+}
+.pf-face[data-face="two-faces"][data-finish="foil"] .tf-card { border-color: var(--pf-brass); box-shadow: inset 0 0 0 1px var(--pf-brass); }

@@ -1,0 +1,158 @@
+{
+  "scenes": {
+    "ch-041-4.open": {
+      "backdrop": "renovation-procurement-bay",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-041",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-028",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entry. Friday. Ms. Wynn returned the policy unsigned.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "Across the signature line she wrote 'Declined, with thanks', which is more thanks than it got from me.",
+          "delivery": "night_book"
+        }
+      ]
+    },
+    "ch-041-4.mid": {
+      "backdrop": "renovation-procurement-bay",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-041",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-028",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "action",
+          "text": "She opens the stage for the afternoon. The Baron lands inside the square. Davey rebounds on three. Dan keeps the count."
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "The lamps have been moved to a safe distance and are under witness protection."
+        }
+      ]
+    },
+    "ch-041-4.pre-boss": {
+      "backdrop": "renovation-procurement-bay",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-041",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-028",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Confession. I hate being dizzy. I've smiled through it for years so nobody would fix my landings for me.",
+          "speaker": "DDB-CHR-CORE-041"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Turns out I've been fixing everybody else's.",
+          "speaker": "DDB-CHR-CORE-041"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "Different movements, same stage. Somebody warn the lamps.",
+          "speaker": "DDB-CHR-CORE-041"
+        }
+      ]
+    },
+    "ch-041-4.vs": {
+      "backdrop": "renovation-procurement-bay",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-041",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-028",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Pen courtesy of Ms. Wynn. She checked its balance before she lent it. Quiet night.",
+          "delivery": "night_book"
+        }
+      ]
+    },
+    "ch-041-4.won": {
+      "backdrop": "renovation-procurement-bay",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-041",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-028",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "A fan asks her to spin for a camera. She points to the clear floor and asks if they want to learn the first step instead.",
+          "delivery": "narrator_caption"
+        }
+      ]
+    },
+    "ch-041-4.lost": {
+      "backdrop": "renovation-procurement-bay",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-041",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-028",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Draft: Entry. Not tonight. The file stays open on the desk.",
+          "delivery": "night_book"
+        }
+      ]
+    }
+  }
+}

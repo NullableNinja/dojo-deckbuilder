@@ -1,0 +1,49 @@
+{
+  "id": "arc-009",
+  "title": "The Last Dance, Again",
+  "protagonistId": "DDB-CHR-CORE-009",
+  "protagonistTags": [
+    "record"
+  ],
+  "act": "III",
+  "cover": "covers/arc-009",
+  "tease": "The dance floor has been sold three times. Mr. Dan would like a word with it.",
+  "opensAfter": {
+    "allOf": [
+      {
+        "arcComplete": "arc-040"
+      },
+      {
+        "arcComplete": "arc-007"
+      },
+      {
+        "arcComplete": "arc-036"
+      },
+      {
+        "arcComplete": "arc-026"
+      }
+    ]
+  },
+  "introducedIn": null,
+  "chapters": [
+    "ch-009-1",
+    "ch-009-2",
+    "ch-009-3",
+    "ch-009-4"
+  ],
+  "next": [],
+  "keepsake": {
+    "offer": 3
+  },
+  "rewards": {
+    "onComplete": [
+      {
+        "kind": "forgeMaterial",
+        "id": "gold-star",
+        "amount": 4,
+        "for": "protagonist"
+      }
+    ]
+  },
+  "path": "side"
+}

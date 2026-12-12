@@ -1,0 +1,183 @@
+{
+  "scenes": {
+    "ch-035-2.open": {
+      "backdrop": "corporate-conference-room",
+      "legacyIds": [
+        "035-chapter-2:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-035",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-010",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Two p. m. Doodle Bopper has been flagged: 'technique has no approved template'. Doodle draws the move in question.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "It looks like a dancing comma.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-035-2.mid": {
+      "backdrop": "corporate-conference-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-035",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-010",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "You said my elbow was unregistered. Want me to show you the actual move? Fwoosh!",
+          "speaker": "DDB-CHR-CORE-010"
+        }
+      ]
+    },
+    "ch-035-2.pre-boss": {
+      "backdrop": "corporate-conference-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-035",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-010",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Show me. I will judge its effect, not your outline.",
+          "speaker": "DDB-CHR-CORE-035"
+        }
+      ]
+    },
+    "ch-035-2.vs": {
+      "backdrop": "corporate-conference-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-035",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-010",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Great! If it breaks a rule, tell me which one. If it just looks funny, the elbow stays.",
+          "speaker": "DDB-CHR-CORE-010"
+        }
+      ]
+    },
+    "ch-035-2.won": {
+      "backdrop": "corporate-conference-room",
+      "legacyIds": [
+        "035-chapter-2:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-035",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-010",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "A new move is not necessarily a bug. Noted.",
+          "speaker": "DDB-CHR-CORE-035"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Finally! My elbow has been declared legal in three jurisdictions! The eyebrow is next.",
+          "speaker": "DDB-CHR-CORE-010"
+        },
+        {
+          "id": "b3",
+          "kind": "action",
+          "text": "The Nerfhammer holds his overtuned rule up to the window. It is a copy of a rulebook page. At the bottom, the line 'Approved by:' is blank."
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "It's a tracing! You can always tell. The lines are very confident and nobody signed it.",
+          "speaker": "DDB-CHR-CORE-010"
+        },
+        {
+          "id": "b5",
+          "kind": "caption",
+          "text": "Noted: the rule was copied without its approval. A copy skips the approval process. In the margin, Doodle draws the hammer a tiny hat.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b6",
+          "kind": "line",
+          "text": "Patch note: a rule nobody approved is a rumour with a hammer. Elbow retained. The hammer gets a tiny hat. Apparently.",
+          "speaker": "DDB-CHR-CORE-035"
+        }
+      ]
+    },
+    "ch-035-2.lost": {
+      "backdrop": "corporate-conference-room",
+      "legacyIds": [
+        "035-chapter-2:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-035",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-010",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Keep the sketchbook. I will strike out the citation.",
+          "speaker": "DDB-CHR-CORE-035"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "Don't erase the test. I'll draw another version and we can compare.",
+          "speaker": "DDB-CHR-CORE-010"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,211 @@
+#!/usr/bin/env node
+// The match result, measured (docs/design/result-page/plan.md M9). Serves the app with the Vite dev server, plays a
+// seeded match to its end in the page (the engine's own bot plays both seats; the player's seat stays the player's,
+// so it counts as played by hand), then opens the finished save on the mat the way "See the result" does, in every
+// mode the result knows: a Quick Duel won and lost by hand, one Auto played, Orientation Day, a Story Mode bout and a
+// Corporate Ladder bout. Each is shot and measured at 360, 390 and 430 phones, a tablet and a desktop, light and dark;
+// the K.O. beat is shot on a match whose last blow lands after the mat opens; the sheets are shot at 390.
+//
+//   node scripts/probes/measure-result.mjs [--out DIR] [--only win,loss] [--sizes 390,1440] [--tall 1]
+//
+// Checks per shot: exactly one primary (ember) button, the primary inside the viewport, no horizontal scroll, no
+// target under 44 px, no text under 12 px outside the card face, and the stamp clear of the result's text.
+// Nothing here changes the game: the seeds and bots are the engine's, and the page is the real app.
+import { spawn } from "node:child_process";
+import { createRequire } from "node:module";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
+const require = createRequire(import.meta.url);
+const { chromium } = require("playwright");
+const arg = (name, fallback) => { const at = process.argv.indexOf(`--${name}`); return at > 0 ? process.argv[at + 1] : fallback; };
+const OUT = arg("out", join(ROOT, "result-shots"));
+const ONLY = arg("only", "")?.split(",").filter(Boolean);
+const SIZES = [[360, 780], [375, 667], [390, 844], [430, 932], [820, 1180], [1440, 900]].filter(([width]) => !arg("sizes") || arg("sizes").split(",").includes(String(width)))
+  // --tall: a 2600 px tall window, to read a whole sheet in one shot (the fit checks then mean nothing).
+  .map(([width, height]) => [width, arg("tall") ? 2600 : height]);
+const THEMES = ["light", "dark"];
+const PORT = 5190 + Math.floor(Math.random() * 40);
+const BASE = `http://localhost:${PORT}/dojo-deckbuilder/`;
+
+const SCENARIOS = {
+  win: { want: "win" },
+  loss: { want: "loss" },
+  auto: { want: "any", auto: true },
+  orientation: { want: "any", orientation: true },
+  story: { want: "win", event: { kind: "saga", id: "measure" } },
+  ladder: { want: "win", event: { kind: "field-test", id: "measure" } },
+  case: { want: "win", event: { kind: "case", id: "refund-denial" } },
+  daily: { want: "win", event: { kind: "daily" } },
+  tag: { want: "any", start: { mode: "tag-team", team: ["DDB-CHR-CORE-014", "DDB-CHR-CORE-001", "DDB-CHR-CORE-006"], opponentTeam: ["DDB-CHR-CORE-031", "DDB-CHR-CORE-007", "DDB-CHR-CORE-002"] } },
+  ffa: { want: "any", start: { mode: "standard-clash", opponents: ["DDB-CHR-CORE-031", "DDB-CHR-CORE-007"] } },
+};
+
+async function serve() {
+  const child = spawn("npx", ["vite", "--port", String(PORT), "--strictPort"], { cwd: ROOT, stdio: ["ignore", "pipe", "pipe"] });
+  await new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error("vite did not start")), 60000);
+    child.stdout.on("data", (data) => { if (String(data).includes("Local")) { clearTimeout(timer); resolve(); } });
+  });
+  return child;
+}
+
+/** Plays a seeded match in the page and queues its finished save, then opens the mat on it. `trim` leaves the last
+ * decisions unplayed, so the K.O. lands after the mat opens. */
+async function openResult(page, scenario, { trim = 0 } = {}) {
+  await page.goto(`${BASE}#home`);
+  await page.waitForSelector(".shell-top, main", { timeout: 30000 });
+  const found = await page.evaluate(async ({ scenario, trim }) => {
+    const base = "/dojo-deckbuilder/app/";
+    const [{ newMatSession }, { queueLaunch }, controls, def, orientation] = await Promise.all([
+      import(`${base}mat-session.ts`), import(`${base}launch-queue.ts`), import(`${base}auto-battle-controls.ts`), import(`${base}data/game-definition.json`), import(`${base}orientation.ts`),
+    ]);
+    const rulesVersion = (def.default ?? def).rulesRevision;
+    for (let seed = 11; seed < 400; seed += 1) {
+      const start = scenario.orientation
+        ? { mode: "quick-duel", fighterId: orientation.ORIENTATION.fighterId, opponentId: orientation.ORIENTATION.opponentId, seed: orientation.ORIENTATION.seed, table: orientation.ORIENTATION.table, difficulty: orientation.ORIENTATION.difficulty, event: { kind: "orientation" }, ...orientation.orientationSetup() }
+        : { mode: "quick-duel", fighterId: "DDB-CHR-CORE-014", opponentId: "DDB-CHR-CORE-031", seed, table: {}, difficulty: "certified", ...(scenario.event ? { event: scenario.event } : {}), ...(scenario.start ?? {}) };
+      const session = newMatSession(start, { rulesVersion, table: {}, difficulty: "certified", player: "" });
+      if (scenario.auto) controls.handToAuto(session, 0, "balanced");
+      const opponent = session.controllerOf(1);
+      for (let guard = 0; guard < 4000 && !session.over; guard += 1) {
+        session.stepBots(200);
+        if (session.over) break;
+        if (session.personToAct()) session.botMove(session.waitingOn(), session.policyFor(opponent));
+      }
+      if (!session.over || (session.game.round < 3 && !scenario.orientation)) continue;
+      const won = session.game.winner === 0;
+      if (scenario.want === "win" && !won) continue;
+      if (scenario.want === "loss" && won) continue;
+      const saved = session.save();
+      if (trim) {
+        // The last blow must be the computer's, so the mat plays it by itself.
+        const last = saved.decisions.length - trim;
+        saved.decisions = saved.decisions.slice(0, last);
+      }
+      queueLaunch({ ...start, restore: saved });
+      return { seed, won, rounds: session.game.round };
+    }
+    return null;
+  }, { scenario, trim });
+  if (!found) throw new Error(`no seed gave a ${scenario.want}`);
+  await page.goto(`${BASE}#playtest`);
+  return found;
+}
+
+async function measure(page) {
+  return page.evaluate(() => {
+    const root = document.querySelector(".mr");
+    if (!root) return { error: "no result" };
+    const vw = document.documentElement.clientWidth, vh = window.innerHeight;
+    const primaries = [...document.querySelectorAll(".mr-btn-primary")];
+    const primary = primaries[0]?.getBoundingClientRect();
+    const small = [];
+    const targets = [];
+    for (const el of root.querySelectorAll("button, a, summary, [role=button]")) {
+      const box = el.getBoundingClientRect();
+      if (!box.width || el.closest(".pf-face")) continue;
+      const term = el.classList.contains("term-word");
+      if (!term && (box.height < 44 || box.width < 44)) targets.push(`${(el.textContent || "").trim().slice(0, 30)} ${Math.round(box.width)}x${Math.round(box.height)}`);
+    }
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      const el = node.parentElement;
+      if (!node.textContent.trim() || !el || el.closest(".pf-face, .sr-only") || !el.getClientRects().length) continue;
+      const size = parseFloat(getComputedStyle(el).fontSize);
+      if (size < 12) small.push(`${node.textContent.trim().slice(0, 24)} ${size}px`);
+    }
+    const stamp = document.querySelector(".mr-stamp")?.getBoundingClientRect();
+    const overlaps = [];
+    if (stamp) for (const el of root.querySelectorAll(".mr-hp dd, .mr-hp dt, .mr-vs, .mr-headline h1, .mr-sentence")) {
+      const box = el.getBoundingClientRect();
+      if (box.right > stamp.left + 6 && box.left < stamp.right - 6 && box.bottom > stamp.top + 6 && box.top < stamp.bottom - 6) overlaps.push((el.textContent || "").trim().slice(0, 24));
+    }
+    return {
+      primaries: primaries.length, primaryLabel: primaries[0]?.textContent?.trim(), primaryBottom: primary ? Math.round(primary.bottom) : null, primaryInView: primary ? primary.bottom <= vh && primary.top >= 0 : false,
+      hScroll: root.scrollWidth > vw + 1, height: root.scrollHeight, screens: +(root.scrollHeight / vh).toFixed(2),
+      smallTargets: targets, smallText: [...new Set(small)].slice(0, 8), stampOverlaps: overlaps,
+      h1: document.querySelector(".mr h1")?.textContent, focus: document.activeElement?.id || document.activeElement?.className,
+    };
+  });
+}
+
+const server = await serve();
+const browser = await chromium.launch();
+mkdirSync(OUT, { recursive: true });
+const report = {};
+const failures = [];
+try {
+  for (const [name, scenario] of Object.entries(SCENARIOS)) {
+    if (ONLY?.length && !ONLY.includes(name)) continue;
+    for (const theme of THEMES) for (const [width, height] of SIZES) {
+      const context = await browser.newContext({ viewport: { width, height }, colorScheme: theme, reducedMotion: "reduce", serviceWorkers: "block", ...(width < 900 ? { isMobile: true, hasTouch: true } : {}) });
+      const page = await context.newPage();
+      const errors = [];
+      page.on("pageerror", (error) => errors.push(String(error).slice(0, 200)));
+      try {
+        const seed = await openResult(page, scenario);
+        await page.waitForSelector(".mr-paper", { timeout: 20000 });
+        await page.waitForTimeout(900);
+        const key = `${name}-${width}-${theme}`;
+        const facts = { ...seed, ...(await measure(page)), errors: [...errors] };
+        report[key] = facts;
+        await page.screenshot({ path: join(OUT, `${key}.png`) });
+        if (width === 390) await page.screenshot({ path: join(OUT, `${key}-full.png`), fullPage: true });
+        if (facts.primaries !== 1) failures.push(`${key}: ${facts.primaries} primaries`);
+        if (!facts.primaryInView) failures.push(`${key}: primary out of view (${facts.primaryBottom})`);
+        if (facts.hScroll) failures.push(`${key}: horizontal scroll`);
+        if (facts.smallTargets.length) failures.push(`${key}: small targets ${facts.smallTargets.join("; ")}`);
+        if (facts.smallText.length) failures.push(`${key}: small text ${facts.smallText.join("; ")}`);
+        if (facts.stampOverlaps.length) failures.push(`${key}: stamp covers ${facts.stampOverlaps.join("; ")}`);
+        if (errors.length) failures.push(`${key}: page errors ${errors.join("; ")}`);
+        // The sheets, at 390 only: each opens, takes focus, and Escape returns to the result.
+        if (width === 390) for (const [sheet, opener] of [["pay", ".mr-receipt-more"], ["ir", ".mr-folder"], ["comic", ".mr-tile"]]) {
+          const button = page.locator(opener).first();
+          if (!(await button.count())) continue;
+          await button.click();
+          await page.waitForTimeout(500);
+          await page.screenshot({ path: join(OUT, `${key}-sheet-${sheet}.png`) });
+          await page.keyboard.press("Escape");
+          await page.waitForTimeout(300);
+          const back = await page.evaluate(() => Boolean(document.querySelector(".mr-paper")) && !document.querySelector(".mr-sheet, .ko-comic"));
+          if (!back) failures.push(`${key}: Escape left the ${sheet} sheet open`);
+        }
+        if (errors.length > facts.errors.length) failures.push(`${key}: page errors after the sheets ${errors.slice(facts.errors.length).join("; ")}`);
+      } catch (error) {
+        failures.push(`${name}-${width}-${theme}: ${String(error).slice(0, 160)}`);
+      }
+      await context.close();
+    }
+  }
+  // The K.O. beat, with motion on: the last blow lands after the mat opens.
+  if (!ONLY?.length || ONLY.includes("beat")) for (const theme of THEMES) for (const [width, height] of [[390, 844], [1440, 900]]) {
+    const context = await browser.newContext({ viewport: { width, height }, colorScheme: theme, serviceWorkers: "block" });
+    const page = await context.newPage();
+    try {
+      // Open the match a few decisions short of its end, then hand the seat to Auto and play it out on the mat.
+      await openResult(page, { want: "loss" }, { trim: 4 });
+      await page.waitForFunction(() => window.__ddbSession, null, { timeout: 30000 });
+      await page.evaluate(() => { const s = window.__ddbSession; s.setController(0, { kind: "auto", style: "balanced" }); s.runToEnd(); });
+      await page.getByRole("button", { name: /Fight log/ }).first().click({ timeout: 3000 }).catch(() => {});
+      await page.keyboard.press("Escape").catch(() => {});
+      await page.waitForSelector(".ko-beat", { timeout: 30000 });
+      await page.waitForTimeout(700);
+      await page.screenshot({ path: join(OUT, `beat-${width}-${theme}.png`) });
+      await page.waitForSelector(".mr-paper", { timeout: 4000 });
+      report[`beat-${width}-${theme}`] = { focus: await page.evaluate(() => document.activeElement?.id) };
+    } catch (error) {
+      failures.push(`beat-${width}-${theme}: ${String(error).slice(0, 160)}`);
+    }
+    await context.close();
+  }
+} finally {
+  await browser.close();
+  server.kill();
+}
+writeFileSync(join(OUT, "measure.json"), JSON.stringify({ report, failures }, null, 2));
+console.log(failures.length ? `FAIL\n${failures.join("\n")}` : `OK: ${Object.keys(report).length} states`);
+process.exit(failures.length ? 1 : 0);

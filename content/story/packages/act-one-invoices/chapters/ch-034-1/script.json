@@ -1,0 +1,251 @@
+{
+  "scenes": {
+    "ch-034-1.open": {
+      "backdrop": "concrete-stairwell-between-departments",
+      "legacyIds": [
+        "034-chapter-1:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-034",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-015",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entry.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "A trolley delivered a crate to the Belt Collector at the front desk, with a letter on Recoverable Assets letterhead: an exclusive offer on",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b3",
+          "kind": "caption",
+          "text": "every revoked belt in the city, by the lot. He signed for it at my desk. Noted.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b4",
+          "kind": "action",
+          "text": "Half the crate is belts. The other half is lot tickets for belts that are still around people's waists."
+        },
+        {
+          "id": "b5",
+          "kind": "line",
+          "text": "The office offered me a collection made of other people's losses.",
+          "speaker": "DDB-CHR-CORE-034"
+        },
+        {
+          "id": "b6",
+          "kind": "line",
+          "text": "Twenty-seven direct debits bought me Gold With Extra Gold.",
+          "speaker": "DDB-CHR-CORE-034"
+        },
+        {
+          "id": "b7",
+          "kind": "line",
+          "text": "When my academy closed overnight, I pulled its belts out of the dumpster and wore them, so somebody would remember it happened.",
+          "speaker": "DDB-CHR-CORE-034"
+        },
+        {
+          "id": "b8",
+          "kind": "line",
+          "text": "I keep the proof of what was sold to me. This offer wants me to be the one selling. And every belt is mint. That is the worst part.",
+          "speaker": "DDB-CHR-CORE-034"
+        },
+        {
+          "id": "b9",
+          "kind": "caption",
+          "text": "Ten a. m. The loading dock. Honorable Trash Panda presents a belt from the Collector's crate.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b10",
+          "kind": "caption",
+          "text": "The owner's name is still sewn on the underside.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-034-1.mid": {
+      "backdrop": "concrete-stairwell-between-departments",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-034",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-015",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "This belt has a name on the underside. You cannot claim it merely because a trolley brought it.",
+          "speaker": "DDB-CHR-CORE-015"
+        }
+      ]
+    },
+    "ch-034-1.pre-boss": {
+      "backdrop": "concrete-stairwell-between-departments",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-034",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-015",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Then a challenge for who returns it. I want to establish that I can handle a belt without turning it into an auction.",
+          "speaker": "DDB-CHR-CORE-034"
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "He unbuckles nothing. Every belt he owns stays exactly where it is."
+        }
+      ]
+    },
+    "ch-034-1.vs": {
+      "backdrop": "concrete-stairwell-between-departments",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-034",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-015",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Agreed. We settle the delivery, not the ownership. The owner's name remains attached either way.",
+          "speaker": "DDB-CHR-CORE-015"
+        }
+      ]
+    },
+    "ch-034-1.won": {
+      "backdrop": "concrete-stairwell-between-departments",
+      "legacyIds": [
+        "034-chapter-1:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-034",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-015",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Fine. Put it in the owner's hands, not mine.",
+          "speaker": "DDB-CHR-CORE-034"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "And that one, sir? Third layer, left side. It smells of a picnic that went to war.",
+          "speaker": "DDB-CHR-CORE-015"
+        },
+        {
+          "id": "b3",
+          "kind": "action",
+          "text": "Under a mustard stain, a name is stitched in navy thread: UPPERCUT. Sewn beside it, an instructor's tag: 'Safe Falls for Families, 20:00."
+        },
+        {
+          "id": "b4",
+          "kind": "action",
+          "text": "Wellness Exhibition.'"
+        },
+        {
+          "id": "b5",
+          "kind": "caption",
+          "text": "His provenance card: worn by its instructor to teach the eight p. m.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b6",
+          "kind": "caption",
+          "text": "class at the Exhibition; given by her to a struggling student; never given back; went with that student's academy when it closed; then a",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b7",
+          "kind": "caption",
+          "text": "dumpster; then him.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b8",
+          "kind": "action",
+          "text": "Gramma Uppercut, crossing the dock with empty hands, stops. She looks at the belt for a long time. Then she walks on."
+        },
+        {
+          "id": "b9",
+          "kind": "line",
+          "text": "Gramma, the mustard belt is authentic. I refuse to identify the condiment.",
+          "speaker": "DDB-CHR-CORE-034"
+        }
+      ]
+    },
+    "ch-034-1.lost": {
+      "backdrop": "concrete-stairwell-between-departments",
+      "legacyIds": [
+        "034-chapter-1:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-034",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-015",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "I heard you. I'll make a return shelf.",
+          "speaker": "DDB-CHR-CORE-034"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "The owner's claim is intact. We may duel again, but it cannot become yours by default.",
+          "speaker": "DDB-CHR-CORE-015"
+        }
+      ]
+    }
+  }
+}

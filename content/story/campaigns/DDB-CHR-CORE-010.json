@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "fighterId": "DDB-CHR-CORE-010",
+  "opening": [
+    { "kind": "narration", "delivery": "night_book", "text": "Entry. A proof sheet was left on my desk for Doodle Bopper. Doodle found it before I could warn him. He looked at it for a long time, which for Doodle is about four seconds." },
+    { "kind": "narration", "delivery": "narrator_caption", "text": "Brand standard, proof one: 'Doodle (approved).' No teeth, no wrinkles, licensed proportions, regulation elbows, and the charisma of a tax form." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-010", "text": "They want to redraw me with approved proportions. I'm gonna draw a mustache on their approval stamp. A big one. With opinions." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-010", "text": "Nobody drew me on purpose. Somebody was bored in a meeting. But I'm the one who got out of the notebook, and I'm keeping my elbow. And the sketches that didn't get out? Somebody should go back for them." },
+    { "kind": "narration", "delivery": "night_book", "text": "He made eleven jokes in four minutes. I counted. He did not finish the twelfth. Noted." }
+  ],
+  "chapters": {
+    "010-chapter-1": {
+      "scene": "Glitterpunch finds a disposal bin full of rejected sketches of Doodle, including one very angry eyebrow. They settle what goes on the rescue poster with a messy art spar. Who threw Doodle away?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Ten a.m. The craft closet. Glitterpunch opens a disposal bin. Inside: rejected sketches of Doodle Bopper. One is just a very angry eyebrow." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-013", "text": "Somebody binned your eyebrow, sweetie. Nobody bins an eyebrow on my watch. Want to make a poster so loud they regret owning eyes?" },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-010", "sourceDialogueId": "DDB-CHR-CORE-010-v3-091", "text": "Yes! Art spar. Whoever wins picks the headline picture, but BOTH sets of rejected drawings go in our show." },
+        { "kind": "action", "text": "Glitterpunch produces a jar of sealed glitter. The bin is moved, very gently, out of the splash zone." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-013", "text": "You got it! The losing artist gets creative control over the border. Winner does the sparkle. Everybody does the sparkle." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-010", "sourceDialogueId": "DDB-CHR-CORE-010-v3-094", "text": "Look at that! A whole audience for the rejected pages." },
+        { "kind": "action", "text": "Under the sketches, at the bottom of the bin, is the work order. Glitterpunch reads it with one perfect eyebrow raised." },
+        { "kind": "narration", "delivery": "narrator_caption", "text": "Work order: 'Redesign Doodle to brand standard. Dispose of unapproved versions. Ordered by: Foldwell Shared Services, brand desk. Dictated but not read. D.C.'" },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-013", "text": "Foldwell has a whole brand desk, and they spent it on you? Babe, that's the most flattering threat I've ever seen." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-010", "text": "We're giving the ugly drawings top billing. Forty pages of them. Anyone who complains gets drawn as a decorative turnip." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-010", "sourceDialogueId": "DDB-CHR-CORE-010-v3-097", "text": "Okay, yours is shinier. Mine has a punchable plot." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-013", "text": "Nobody's erasing anybody. We can redraw the plan and try again." }
+      ]
+    },
+    "010-chapter-2": {
+      "scene": "Ink Fist has been sent the approved proof of Doodle with an order to sign it final, and the original pencil sheet lies beside it. Doodle challenges him to tell an official correction from an overwrite before he stamps anything. Will the stamp come down?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Two p.m. The reading desk. Ink Fist has been sent the approved proof of Doodle Bopper, with an order to sign it final. The original pencil sheet lies beside it." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-016", "text": "The replacement proof is on the desk. I won't approve it without seeing what the original can do." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-010", "text": "If you sign that, does the real me get rubbed out? Ha ha. That's a joke. Is it a joke?" },
+        { "kind": "action", "text": "Ink Fist sets the stamp down, well out of reach of his own knuckles." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-010", "sourceDialogueId": "DDB-CHR-CORE-010-v3-092", "text": "Watch me fight before you stamp anything, Ink. I can fix a drawing without getting rid of the person in it." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-016", "text": "Very well. Your pencil remains yours. The stamp stays on this desk until the test is over." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-010", "sourceDialogueId": "DDB-CHR-CORE-010-v3-095", "text": "Stamp the rejection, not my forehead. We've got work to do." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-016", "text": "A correction is written beside the original. It does not replace it. Correction is not erasure. Your pencil stays." },
+        { "kind": "action", "text": "Ink Fist writes in the order's margin, in red: CORRECTION, NOT ERASURE. ORIGINAL PENCIL TO REMAIN. The proof goes back upstairs unsigned." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-010", "text": "Look! I changed the line and nobody's face got erased. That's called an editing tool, not a judicial system." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-010", "sourceDialogueId": "DDB-CHR-CORE-010-v3-098", "text": "Ouch. That was a permanent lesson. Please don't erase the draft." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-016", "text": "A bad draft is still a draft. Make another one." }
+      ]
+    },
+    "010-chapter-3": {
+      "scene": "The Nerfhammer holds the last clean copy of the brand standard, and a memo says unapproved versions of Doodle are to be destroyed wherever found. Doodle duels to keep his elbow, glancing all the while at a taped-up hatch behind the front desk. His first sketch never came out of the machine. Where is it now?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Six p.m. The front desk. The Nerfhammer holds the last clean copy of the brand standard. A second memo: 'Unapproved versions of the Doodle figure to be destroyed wherever found.'" },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-035", "text": "Patch review. The brand desk wants your elbow re-tested against its template. I passed it once already. Demonstrate it again, and I will cite myself. I assess moves, not eyebrows." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-010", "sourceDialogueId": "DDB-CHR-CORE-010-v3-093", "text": "I'll show you my weird elbow! If it works, the original drawing stays in the exhibit." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-035", "text": "Proceed. If it works twice, the patch note goes through the ordinary approval process. I have learned that lesson. Painfully." },
+        { "kind": "action", "text": "Behind the front desk, Doodle keeps glancing at an old metal hatch in the wall, taped shut. Sensei Ducktape sits beside it at the front desk, toolbox on his knees." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-010", "text": "My first sketch never came out of the machine. I did. It's still up there, and 'wherever found' includes up there. So: win first. Then a field trip." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-035", "text": "Patch note: being weird is now working as intended." },
+        { "kind": "action", "text": "Behind the front desk, the old copy chute, taped shut since the office upstairs moved in. Doodle is paper. He slips past the tape and climbs." },
+        { "kind": "narration", "delivery": "minutes", "text": "In the jammed feed path: his first notebook page, and the scorched first page of the Agreement Sensei signed. It opens: 'Whereas the insurer's report WX-19 found that assistance rendered on the premises constitutes instruction...'" },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-010", "text": "That's me. Three fists, terrible elbow. Somebody drew me anyway." },
+        { "kind": "narration", "delivery": "minutes", "text": "Entered: the Agreement stands on the insurer's report; that line turns help into a bill. Only ash reached the tray, so upstairs logged the original as burned. They hold copies. An original outranks a copy. That is why they fear originals." },
+        { "kind": "narration", "delivery": "minutes", "text": "Doodle climbs down, sooty, and hands Sensei the page. In the margin, by hand: 'Landlord to receive 15% of recoveries under cl. 9.' Every leak is a recovery; the landlord takes a cut. That is why the roof leaks. Sensei reads it twice." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-010", "sourceDialogueId": "DDB-CHR-CORE-010-v3-099", "text": "Fine, but I'm drawing myself in the margins of your next patch." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-035", "text": "I haven't deleted the page. Show me what it can do next round." }
+      ]
+    }
+  },
+  "ending": [
+    { "kind": "narration", "delivery": "minutes", "text": "Nine p.m. Entered as evidence: the scorched first page of the 'Roof & Shared Services Agreement, between Lord Leasehold Commercial Properties (Landlord), Foldwell Shared Services (Administrator) and the Licensee.'" },
+    { "kind": "narration", "delivery": "narrator_caption", "text": "The zine goes to print: forty pages of rejected sketches, top billing for the eyebrow. Doodle pins his first page, three fists and all, to the kitchen fridge, where Gramma says ugly drawings go." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-010", "sourceDialogueId": "DDB-CHR-CORE-010-v3-100", "text": "Print run complete! Forty pages of terrible art, and every one of us is still here." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-010", "text": "Next issue, I draw the next thing. Not me. Something new. Somebody has to." },
+    { "kind": "action", "text": "On his way out he looks at the margin of the Night Book for a long moment. Then he politely looks at something else." },
+    { "kind": "narration", "delivery": "night_book", "text": "Pen courtesy of Doodle Bopper. It is his red crayon, worn down to the wrapper. Minutes in crayon are still Minutes. I checked. Quiet night." }
+  ],
+  "postCredits": [
+    { "kind": "narration", "delivery": "narrator_caption", "text": "Doodle inks a heroic panel of a completely ordinary bin. Panda calls it a portrait and asks for a signature." }
+  ],
+  "storyMode": {
+    "tease": "Foldwell's brand desk would like a tidier Doodle.",
+    "bridge": "Fifteen per cent of every recovery to the landlord. That is why the roof leaks. Sensei read it twice."
+  }
+}

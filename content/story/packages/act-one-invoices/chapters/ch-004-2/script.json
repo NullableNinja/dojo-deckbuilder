@@ -1,0 +1,200 @@
+{
+  "scenes": {
+    "ch-004-2.open": {
+      "backdrop": "night-shift-reception-kiosk",
+      "legacyIds": [
+        "004-chapter-2:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-004",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-025",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Four p.m. The stage. Miss Direction rolls in a séance table, a small bell and a sheet on a coat stand.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-004-2.mid": {
+      "backdrop": "night-shift-reception-kiosk",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-004",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-025",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Darling, the office has you on file as my special effect. 'One ghost, hired, returnable.'",
+          "speaker": "DDB-CHR-CORE-025"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "I've brought a fake one so the witnesses can see the difference.",
+          "speaker": "DDB-CHR-CORE-025"
+        }
+      ]
+    },
+    "ch-004-2.pre-boss": {
+      "backdrop": "night-shift-reception-kiosk",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-004",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-025",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "I'll fight in person. The sheet on the coat stand can handle the interview afterward.",
+          "speaker": "DDB-CHR-CORE-004"
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "The sheet on the coat stand sways in a draught. Boo-Fu glares at it."
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "Perfect. If the witnesses can't tell you from a laundry accessory after that, we're charging them for a second show.",
+          "speaker": "DDB-CHR-CORE-025"
+        }
+      ]
+    },
+    "ch-004-2.vs": {
+      "backdrop": "night-shift-reception-kiosk",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-004",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-025",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "No smoke, no wires, no rented moaning. If I'm haunting anyone tonight, I'm doing it under my own name.",
+          "speaker": "DDB-CHR-CORE-004"
+        }
+      ]
+    },
+    "ch-004-2.won": {
+      "backdrop": "night-shift-reception-kiosk",
+      "legacyIds": [
+        "004-chapter-2:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-004",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-025",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Ta-da. A real ghost who wants an actual lease.",
+          "speaker": "DDB-CHR-CORE-004"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "The audience is terrified of your lease, not my smoke machine. Hover a moment, darling. I owe you something, and it isn't a bow.",
+          "speaker": "DDB-CHR-CORE-025"
+        },
+        {
+          "id": "b3",
+          "kind": "caption",
+          "text": "For the residents' file, Miss Direction states it in one line: the waiver she was paid from upstairs to vanish was a prop.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b4",
+          "kind": "caption",
+          "text": "The original never left the room.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b5",
+          "kind": "line",
+          "text": "I took their money for your name, darling. I'm sorry I needed it to be a trick.",
+          "speaker": "DDB-CHR-CORE-025"
+        },
+        {
+          "id": "b6",
+          "kind": "line",
+          "text": "You saved my name and you're saying sorry? Nobody has ever said sorry to me. I'm going to have to lie down. Through the floor, probably.",
+          "speaker": "DDB-CHR-CORE-004"
+        },
+        {
+          "id": "b7",
+          "kind": "action",
+          "text": "Boo-Fu bows to the sheet on the coat stand. It does not bow back. It has less job security than he does."
+        }
+      ]
+    },
+    "ch-004-2.lost": {
+      "backdrop": "night-shift-reception-kiosk",
+      "legacyIds": [
+        "004-chapter-2:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-004",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-025",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Your fake ghost was much less needy. I understand the appeal.",
+          "speaker": "DDB-CHR-CORE-004"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "The fake ghost doesn't need a contract. You do. Let's get you another take.",
+          "speaker": "DDB-CHR-CORE-025"
+        }
+      ]
+    }
+  }
+}

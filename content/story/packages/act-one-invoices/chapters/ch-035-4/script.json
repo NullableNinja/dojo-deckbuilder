@@ -1,0 +1,140 @@
+{
+  "scenes": {
+    "ch-035-4.open": {
+      "backdrop": "corporate-conference-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-035",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-032",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "action",
+          "text": "The Nerfhammer hangs his hammer beside an actual approval form. He may hit things in a legal bout. He may not edit people with it."
+        }
+      ]
+    },
+    "ch-035-4.mid": {
+      "backdrop": "corporate-conference-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-035",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-032",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Patch notes, final. The hammer may alter rules only through the ordinary approval process. It may still hit things. Tested on myself first.",
+          "speaker": "DDB-CHR-CORE-035"
+        }
+      ]
+    },
+    "ch-035-4.pre-boss": {
+      "backdrop": "corporate-conference-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-035",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-032",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "action",
+          "text": "He opens his notebook marked THINGS THAT ARE NOT GAME-BREAKING. First entry: coffee. Second: Steve. He adds a third: beginners."
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "I have submitted a patch for myself. The hammer stays.",
+          "speaker": "DDB-CHR-CORE-035"
+        }
+      ]
+    },
+    "ch-035-4.vs": {
+      "backdrop": "corporate-conference-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-035",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-032",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Pen courtesy of the Nerfhammer. It writes thinner than it did this morning. He says that is a balance change. Quiet night.",
+          "delivery": "night_book"
+        }
+      ]
+    },
+    "ch-035-4.won": {
+      "backdrop": "corporate-conference-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-035",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-032",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "A complaint alleges the hammer is too loud. He asks C-07 for a sample size, then puts a felt pad under it.",
+          "delivery": "narrator_caption"
+        }
+      ]
+    },
+    "ch-035-4.lost": {
+      "backdrop": "corporate-conference-room",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-035",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-032",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Draft: Entry. Not tonight. The file stays open on the desk.",
+          "delivery": "night_book"
+        }
+      ]
+    }
+  }
+}

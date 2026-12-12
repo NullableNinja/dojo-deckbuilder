@@ -1,0 +1,49 @@
+{
+  "id": "arc-007",
+  "title": "Test Subject Has Left the Vehicle",
+  "protagonistId": "DDB-CHR-CORE-007",
+  "protagonistTags": [
+    "lab"
+  ],
+  "act": "II",
+  "cover": "covers/arc-007",
+  "tease": "A salvage trolley was seen in the car park.",
+  "opensAfter": {
+    "allOf": [
+      {
+        "arcComplete": "arc-parry"
+      },
+      {
+        "arcComplete": "arc-006"
+      },
+      {
+        "arcComplete": "arc-033"
+      },
+      {
+        "arcComplete": "arc-005"
+      }
+    ]
+  },
+  "introducedIn": null,
+  "chapters": [
+    "ch-007-1",
+    "ch-007-2",
+    "ch-007-3",
+    "ch-007-4"
+  ],
+  "next": [],
+  "keepsake": {
+    "offer": 3
+  },
+  "rewards": {
+    "onComplete": [
+      {
+        "kind": "forgeMaterial",
+        "id": "gold-star",
+        "amount": 6,
+        "for": "protagonist"
+      }
+    ]
+  },
+  "path": "key"
+}

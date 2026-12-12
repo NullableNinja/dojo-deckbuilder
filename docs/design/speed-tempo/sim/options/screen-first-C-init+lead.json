@@ -1,0 +1,29 @@
+{
+ "printing": "first",
+ "rule": "C-init+lead",
+ "label": "Initiative holds Tempo, +2 at lead 2",
+ "reprice": false,
+ "tiers": {
+  "SPD4vs3": {
+   "n": 308,
+   "winRate": 0.538961038961039,
+   "se": 0.028403518476205904
+  },
+  "SPD2vs3": {
+   "n": 112,
+   "winRate": 0.5178571428571429,
+   "se": 0.04721541841550918
+  }
+ },
+ "paired": {
+  "spd": {
+   "n": 200,
+   "base": 0.49,
+   "variant": 0.73,
+   "change": 0.24,
+   "margin95": 0.07889092527314064,
+   "flippedToWin": 62,
+   "flippedToLoss": 14
+  }
+ }
+}

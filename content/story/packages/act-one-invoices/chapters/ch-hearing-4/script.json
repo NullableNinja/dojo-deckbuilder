@@ -1,0 +1,185 @@
+{
+  "scenes": {
+    "ch-hearing-4.open": {
+      "backdrop": "municipal-budget-hearing-mat",
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-030",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-014",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "k0-1",
+          "kind": "caption",
+          "delivery": "night_book",
+          "text": "Roofers on the roof, paid by the people who should have paid ten years ago. The bucket in the hall has retired."
+        }
+      ]
+    },
+    "ch-hearing-4.mid": {
+      "backdrop": "municipal-budget-hearing-mat",
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-030",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-014",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "k0-1",
+          "kind": "caption",
+          "delivery": "night_book",
+          "text": "Sensei took the tarp down and folded it into a square. He kept the tape."
+        }
+      ]
+    },
+    "ch-hearing-4.pre-boss": {
+      "backdrop": "municipal-budget-hearing-mat",
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-030",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-014",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "k0-1",
+          "kind": "caption",
+          "delivery": "night_book",
+          "text": "Mrs. Parry keeps a chair for anyone who hasn't yet found their way home. I sat in it. Nobody asked me to move."
+        },
+        {
+          "id": "k1-1",
+          "kind": "caption",
+          "delivery": "night_book",
+          "text": "Mustard on the side. Not as a warning, this time. As a hope."
+        }
+      ]
+    },
+    "ch-hearing-4.vs": {
+      "backdrop": "municipal-budget-hearing-mat",
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-030",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-014",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "v1",
+          "kind": "caption",
+          "delivery": "minutes",
+          "text": "The Board calls a witness."
+        }
+      ]
+    },
+    "ch-hearing-4.won": {
+      "backdrop": "municipal-budget-hearing-mat",
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-030",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-014",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "w1",
+          "kind": "action",
+          "text": "The insurer's cheque with the adjuster's initials."
+        },
+        {
+          "id": "w2",
+          "kind": "action",
+          "text": "Gramma's yarn."
+        },
+        {
+          "id": "w3",
+          "kind": "action",
+          "text": "Kwon delivering the crews' envelopes."
+        },
+        {
+          "id": "w4",
+          "kind": "action",
+          "text": "The Baron's \"royal dividend\" spent on Dan's drink tickets, in lemonade."
+        },
+        {
+          "id": "w5",
+          "kind": "action",
+          "text": "The lid tried on the orange dish. It fits neither."
+        },
+        {
+          "id": "w6",
+          "kind": "action",
+          "text": "Chairman Foldwell reading the Minutes."
+        },
+        {
+          "id": "w7",
+          "kind": "action",
+          "text": "\"The lease is still mine.\""
+        },
+        {
+          "id": "w8",
+          "kind": "action",
+          "text": "The copier's last hum."
+        },
+        {
+          "id": "w9",
+          "kind": "action",
+          "text": "A recall notice."
+        },
+        {
+          "id": "w10",
+          "kind": "action",
+          "text": "A league poster."
+        },
+        {
+          "id": "w11",
+          "kind": "action",
+          "text": "A missing manual."
+        }
+      ]
+    },
+    "ch-hearing-4.lost": {
+      "backdrop": "municipal-budget-hearing-mat",
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-030",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-014",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "l1",
+          "kind": "caption",
+          "delivery": "minutes",
+          "text": "The Board adjourns. The hearing will sit again."
+        }
+      ]
+    }
+  }
+}

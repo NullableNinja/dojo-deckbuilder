@@ -1,0 +1,149 @@
+// The Card Forge's home (#forge): what the Forge is for, in one line, then each job in its own place. Making a card
+// leads ("Start my first card" for a new player; "+ New card", My cards and the draft to continue for a returning
+// one), then the recipes, the Forge Five slots (the cards that are in the player's matches) and the Gold Stars with
+// their two doors, Improve a card and Upgrade a fighter. Phones stack them in that order; wider screens put the
+// Forge Five and the Gold Stars in a second column.
+import { useRef, type ReactNode } from "react";
+import { CardFace } from "../cards/card-face";
+import { costOf, faceFor, type ForgeDesign } from "./card-forge";
+import { FORGE_STEPS, STEP_TITLES, type ForgeRecipe, type ForgeStep } from "./forge-flow";
+import { fiveEntries, type Binder } from "./forge-binder";
+import type { ForgeSlots } from "./forge-five";
+import { FiveMatches, ForgeTerm } from "./forge-words";
+import { goldStars, nextStampLine, useGoldStars } from "./forge-gold-stars";
+import { BrassStamp } from "./workshop-stamp";
+import { stampLevels } from "./workshop";
+import { useLandFocus } from "../ui/focus-landing";
+
+/** The draft the home offers to continue: its design and the step it stopped at. */
+export type DraftOffer = { design: ForgeDesign; step: ForgeStep };
+
+type HomeProps = {
+  binder: Binder;
+  slots: ForgeSlots;
+  pictures: Record<string, string>;
+  draft: DraftOffer | null;
+  recipes: readonly ForgeRecipe[];
+  /** How many recipes the home lists before "All recipes". */
+  recipesShown: number;
+  /** The tour's launcher, once a Forge tour ships (content/tours); null until then. */
+  showMeHow: ReactNode;
+  onNew: () => void;
+  onContinue: () => void;
+  onRecipe: (recipe: ForgeRecipe) => void;
+  onAllRecipes: () => void;
+  onCards: () => void;
+  onCard: (uid: string) => void;
+  onImprove: () => void;
+  onFighter: () => void;
+};
+
+/** A returning player has a card or a draft: the home then says "+ New card" in place of "Start my first card". */
+export const isReturning = (binder: Binder, draft: DraftOffer | null) => binder.designs.length > 0 || draft !== null;
+/** The home's button that starts a card. */
+export const startLabel = (returning: boolean) => (returning ? "+ New card" : "Start my first card");
+
+/** One recipe as a row: its card, name, one line and price. Tapping it starts the builder at Finish. */
+export function RecipeRow({ recipe, pictures, onPick }: { recipe: ForgeRecipe; pictures: Record<string, string>; onPick: (recipe: ForgeRecipe) => void }) {
+  const { design } = recipe;
+  return <li>
+    <button type="button" className="forge-recipe" data-tour="forge-recipe" data-tour-value={recipe.id} onClick={() => onPick(recipe)}>
+      <span className="forge-recipe-face" aria-hidden="true"><CardFace card={faceFor(design, pictures)} size="sm" /></span>
+      <span className="forge-recipe-copy"><b>{design.name}</b><span>{recipe.pitch}</span></span>
+      <span className="forge-recipe-price"><small>Buy</small><b>{costOf(design)}</b><small>{design.kind}</small></span>
+    </button>
+  </li>;
+}
+
+/** The draft to continue: its card, name and where it stopped. */
+function DraftRow({ draft, pictures, onContinue }: { draft: DraftOffer; pictures: Record<string, string>; onContinue: () => void }) {
+  return <div className="forge-draft-row">
+    <span className="forge-draft-face" aria-hidden="true"><CardFace card={faceFor(draft.design, pictures)} size="sm" /></span>
+    <p><b>{draft.design.name}</b><span>Unsaved draft · stopped at {STEP_TITLES[draft.step]}</span></p>
+    <button type="button" className="button ghost" onClick={onContinue}>Continue<span className="sr-only">: {draft.design.name}</span></button>
+  </div>;
+}
+
+/** The Forge Five as a row of slots: filled (the card's name), open, or the Clearance Level that opens it. */
+function FiveSlotsStrip({ binder, slots, onCard }: Pick<HomeProps, "binder" | "slots" | "onCard">) {
+  const five = fiveEntries(binder, slots.open);
+  return <ol className="forge-five-strip" aria-label={`Forge Five: ${five.length} of ${slots.open} open slots filled`}>
+    {slots.levels.map((level, index) => {
+      const entry = five[index];
+      if (index >= slots.open) return <li key={index} className="is-locked"><span aria-hidden="true" className="forge-lock" /><small aria-hidden="true">Level {level}</small><span className="sr-only">Slot {index + 1} opens at Clearance Level {level}</span></li>;
+      if (!entry) return <li key={index} className="is-open"><small aria-hidden="true">Open slot</small><span className="sr-only">Slot {index + 1} is open</span></li>;
+      return <li key={entry.uid} className="is-filled"><button type="button" onClick={() => onCard(entry.uid)}><span aria-hidden="true">★</span><small>{entry.design.name}</small></button></li>;
+    })}
+  </ol>;
+}
+
+function GoldStarsPanel({ onImprove, onFighter }: Pick<HomeProps, "onImprove" | "onFighter">) {
+  const { wallet, level } = useGoldStars();
+  const started = wallet.earned > 0 || wallet.spent > 0;
+  return <section className="forge-panel forge-gold-panel" aria-labelledby="forge-gold-title">
+    <span className="eyebrow">{started ? "Gold Stars" : "Later"}</span>
+    <div className="forge-gold-head">
+      <BrassStamp label={`${goldStars(wallet.balance)} to spend`}><b>{wallet.balance}</b></BrassStamp>
+      <div>
+        <h2 id="forge-gold-title"><ForgeTerm word="Gold Stars" /></h2>
+        <p>{started ? `${goldStars(wallet.balance)} to spend. ${nextStampLine(level)}` : `Your first one comes at Clearance Level ${stampLevels()[0]}. It improves a card you own or upgrades a fighter.`}</p>
+      </div>
+    </div>
+    {started && <div className="forge-doors">
+      <button type="button" className="forge-door" onClick={onImprove}><b>Improve a card</b><span>+1 Attack Power or Guard on a card you own</span></button>
+      <button type="button" className="forge-door" onClick={onFighter}><b>Upgrade a fighter</b><span>One Field Commendation for any fighter</span></button>
+    </div>}
+  </section>;
+}
+
+export function ForgeHome(props: HomeProps) {
+  const { binder, slots, pictures, draft, recipes, recipesShown, showMeHow, onNew, onContinue, onRecipe, onAllRecipes, onCards, onCard } = props;
+  const returning = isReturning(binder, draft);
+  const filled = fiveEntries(binder, slots.open).length;
+  const title = useRef<HTMLHeadingElement>(null);
+  // Closing the builder or leaving a Gold Star screen took the focused control away: the page's title gets it.
+  useLandFocus(title);
+  return <div className="forge-home">
+    <header className="forge-hero">
+      <span className="forge-hero-stamp" aria-hidden="true">After hours</span>
+      <span className="eyebrow">Department of Creative Requisitions</span>
+      <h1 id="forge-title" ref={title} tabIndex={-1}>Card Forge</h1>
+      <p>Make your own card. Put it in your <ForgeTerm word="Market" /> and it shows up in your matches.</p>
+    </header>
+    <div className="forge-home-grid">
+      <div className="forge-home-main">
+        <section className="forge-panel forge-start paper-stack" aria-labelledby="forge-start-title">
+          <span className="tape-strip forge-tape" aria-hidden="true" />
+          <span className="eyebrow">{returning ? "Make a card" : "Your first card"}</span>
+          <h2 id="forge-start-title">{returning ? "New card" : "Make a card that plays in your matches"}</h2>
+          <p>{returning ? "Five steps. Start blank or from a recipe below." : "Five short steps, one choice each. The Forge keeps the price fair and writes the rules for you."}</p>
+          {!returning && <ol className="forge-step-chips" aria-label="The five steps">{FORGE_STEPS.map((step, index) => <li key={step}><b>{index + 1}</b>{STEP_TITLES[step]}</li>)}</ol>}
+          <div className="forge-start-actions">
+            <button type="button" className="button primary forge-start-button" data-tour="forge-start" onClick={onNew}>{startLabel(returning)}</button>
+            {returning && <button type="button" className="button ghost" onClick={onCards}>My cards ({binder.designs.length})</button>}
+          </div>
+          {draft && <DraftRow draft={draft} pictures={pictures} onContinue={onContinue} />}
+          {showMeHow}
+          {!returning && <p className="forge-note">About 2 minutes. Stop any time: your draft is kept on this device.</p>}
+        </section>
+        <section className="forge-panel paper-stack" aria-labelledby="forge-recipes-title">
+          <span className="eyebrow">Or start from a recipe</span>
+          <h2 id="forge-recipes-title">Ready-made cards</h2>
+          <p>Each one is a finished, fairly priced card. Change anything before you save.</p>
+          <ul className="forge-recipes" data-pager-ignore="">{recipes.slice(0, recipesShown).map((recipe) => <RecipeRow key={recipe.id} recipe={recipe} pictures={pictures} onPick={onRecipe} />)}</ul>
+          {recipes.length > recipesShown && <button type="button" className="text-link forge-more-link" onClick={onAllRecipes}>All {recipes.length} recipes <span aria-hidden="true">›</span></button>}
+        </section>
+      </div>
+      <div className="forge-home-side">
+        <section className="forge-panel paper-stack" aria-labelledby="forge-five-home-title">
+          <span className="eyebrow">Your cards in matches</span>
+          <h2 id="forge-five-home-title"><ForgeTerm word="Forge Five" /> · {filled} of {slots.open}</h2>
+          <p>Cards in these slots show up in the <ForgeTerm word="Market" /> of your own matches. {slots.open === 1 ? "You have one slot now; Clearance Levels open the rest." : `You have ${slots.open} slots open${slots.next ? `; Clearance Level ${slots.next.level} opens the next` : ""}.`}</p>
+          <FiveSlotsStrip binder={binder} slots={slots} onCard={onCard} />
+          <FiveMatches />
+        </section>
+        <GoldStarsPanel {...props} />
+      </div>
+    </div>
+  </div>;
+}

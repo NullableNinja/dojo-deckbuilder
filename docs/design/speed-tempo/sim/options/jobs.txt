@@ -1,0 +1,26 @@
+second baseline 300
+second A-lead 300
+second A-focus 300
+second A-evade 300
+second A-lead+evade 300
+second A-focus+evade 300
+second A-lead+focus 300
+second B-nospeed 300
+second C-init 300
+second C-init+lead 300
+second C-init+focus 300
+second B-nospeed 300 1
+second baseline 300 1
+first baseline 300
+first A-lead 300
+first A-focus 300
+first A-evade 300
+first A-lead+evade 300
+first A-focus+evade 300
+first A-lead+focus 300
+first B-nospeed 300
+first C-init 300
+first C-init+lead 300
+first C-init+focus 300
+first B-nospeed 300 1
+first baseline 300 1

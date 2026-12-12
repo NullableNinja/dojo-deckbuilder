@@ -1,0 +1,38 @@
+/* The deck riffle (app/mat/deck-shuffle.tsx, docs/deck-shuffle.md): a few paper card backs split into two half-stacks above
+   the draw pile and riffle back together, then a brass "Shuffled" stamp. Owned by the pile it sits in (absolutely
+   placed inside that box), never catches a tap, tokens only so light and dark come from the theme. With reduced motion
+   (the media query and the site's own setting) the cards stay away and only the stamp shows, without moving. */
+@layer components {
+  .deck-riffle { --riffle-card-w: 22px; --riffle-card-h: 30px; --riffle-split: 15px; position: absolute; left: 50%; bottom: calc(100% + 4px); z-index: 4; display: grid; justify-items: center; width: calc(var(--riffle-card-w) * 3); height: calc(var(--riffle-card-h) + 18px); transform: translateX(-50%); pointer-events: none; }
+  /* An opponent's riffle hangs just below their pile (their hand of card backs would hide it), small, on their side. */
+  .deck-riffle--small { --riffle-card-w: 14px; --riffle-card-h: 19px; --riffle-split: 9px; top: calc(100% + 6px); bottom: auto; }
+  .deck-riffle-cards { position: relative; width: var(--riffle-card-w); height: var(--riffle-card-h); margin-top: 2px; }
+  /* A card back: paper with an ink-blue panel and a crisp edge, the same primitives as the card faces. */
+  .deck-riffle-cards i { position: absolute; inset: 0; background: linear-gradient(var(--pf-blue), var(--pf-blue)) 50% 50% / calc(100% - 6px) calc(100% - 6px) no-repeat, var(--pf-surface-raised); border: 1px solid var(--pf-ink); border-radius: 2px; box-shadow: 1px 1px 0 var(--pf-line-strong); transform-origin: 50% 100%; animation: deck-riffle var(--riffle-ms, 640ms) cubic-bezier(.3, .7, .3, 1) both; animation-delay: calc(var(--i) * 18ms); }
+  .deck-riffle--small .deck-riffle-cards i { background-size: calc(100% - 4px) calc(100% - 4px), auto; }
+  /* Split (each half leans out to its side), hold, then the halves fall back in turn, interleaved, and square up. */
+  @keyframes deck-riffle {
+    0% { transform: translate(0, 0) rotate(0); }
+    28%, 42% { transform: translate(calc(var(--side) * var(--riffle-split)), calc(var(--i) * -1.5px)) rotate(calc(var(--side) * 12deg)); }
+    74% { transform: translate(calc(var(--side) * 2px), calc(var(--i) * -1px)) rotate(calc(var(--side) * 3deg)); }
+    100% { transform: translate(0, calc(var(--i) * -0.5px)) rotate(0); }
+  }
+  .deck-riffle-stamp { position: absolute; bottom: 0; padding: 1px 6px; color: var(--pf-brass-text); background: var(--pf-surface-raised); border: 2px solid currentColor; border-radius: 3px; font: 800 10px/1.4 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; transform: rotate(-6deg); animation: deck-riffle-stamp var(--riffle-ms, 640ms) ease-out both; animation-delay: calc(var(--riffle-ms, 640ms) * .55); }
+  .deck-riffle--small .deck-riffle-stamp { padding: 0 4px; border-width: 1.5px; font-size: 8.5px; }
+  @keyframes deck-riffle-stamp { 0% { opacity: 0; transform: rotate(-6deg) scale(1.5); } 40% { opacity: 1; transform: rotate(-6deg) scale(.96); } 100% { opacity: 1; transform: rotate(-6deg) scale(1); } }
+  /* Reduced motion: no cards, the stamp simply appears (and leaves when the component does). */
+  .deck-riffle.is-still { height: auto; }
+  .deck-riffle--full.is-still { bottom: calc(100% + 2px); }
+  .deck-riffle.is-still .deck-riffle-stamp { position: static; animation: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .deck-riffle-cards { display: none; }
+    .deck-riffle .deck-riffle-stamp { animation: none; }
+  }
+  :root[data-motion="reduced"] .deck-riffle-cards { display: none; }
+  :root[data-motion="reduced"] .deck-riffle .deck-riffle-stamp { animation: none; }
+  /* The piles that host a riffle. */
+  .pm-piles > span, .pm-their-hand, .qd-hand-counters > div:first-child { position: relative; }
+  /* The desktop table shows no opponent pile: their riffle hangs from the score bar, under their HUD. */
+  .battle-hud-deck { position: absolute; z-index: 4; top: calc(100% + 78px); width: 64px; height: 0; pointer-events: none; }
+  .battle-hud-deck--ai { right: 64px; }
+}

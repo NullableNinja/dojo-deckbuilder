@@ -1,0 +1,123 @@
+{
+  "id": "ch-003-4",
+  "title": "Draft: The Man Who Missed His Own Hearing, the ending",
+  "source": "classic",
+  "livingDojoNode": null,
+  "canonId": "003-ending",
+  "location": "municipal-budget-hearing-mat",
+  "titleCard": null,
+  "board": {
+    "topology": "ring-wings",
+    "file": "board.json"
+  },
+  "objective": {
+    "kind": "collect",
+    "count": 3,
+    "label": "Draft: take three witness statements",
+    "reward": [
+      {
+        "kind": "maxHp",
+        "amount": 3
+      },
+      {
+        "kind": "token.add",
+        "token": "reroll"
+      }
+    ]
+  },
+  "laps": {
+    "max": 3,
+    "gateOpens": {
+      "allOf": [
+        {
+          "storyStopsSeen": "all"
+        },
+        {
+          "lapsDone": 2
+        }
+      ]
+    },
+    "mutations": [
+      {
+        "onLap": 2,
+        "label": "Draft: the office fills up",
+        "effects": [
+          {
+            "kind": "board.plant",
+            "tileKind": "hazard",
+            "ahead": [
+              2,
+              7
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "storyStops": [
+    {
+      "scene": "ch-003-4.open",
+      "opensOnLap": 1
+    },
+    {
+      "scene": "ch-003-4.mid",
+      "opensOnLap": 1
+    },
+    {
+      "scene": "ch-003-4.pre-boss",
+      "opensOnLap": 2
+    }
+  ],
+  "bouts": {
+    "fights": {
+      "count": 2,
+      "opponents": [
+        "DDB-CHR-CORE-022",
+        "DDB-CHR-CORE-010"
+      ],
+      "difficulty": "master"
+    },
+    "elite": {
+      "opponentId": "DDB-CHR-CORE-038",
+      "difficultySteps": 1
+    },
+    "boss": {
+      "opponentId": "DDB-CHR-CORE-027",
+      "difficulty": "certified",
+      "scene": "ch-003-4.vs",
+      "onWin": "ch-003-4.won",
+      "onLoss": "ch-003-4.lost"
+    },
+    "carbons": [
+      "DDB-CHR-CORE-022",
+      "DDB-CHR-CORE-010"
+    ]
+  },
+  "events": {
+    "act": "V",
+    "mix": {
+      "chapter": 0,
+      "act": 0.5,
+      "global": 0.5
+    }
+  },
+  "rewards": {
+    "firstClear": [
+      {
+        "kind": "forgeMaterial",
+        "id": "gold-star",
+        "amount": 2,
+        "for": "protagonist"
+      }
+    ]
+  },
+  "consolation": {
+    "tornPage": {
+      "id": "torn-ch-003-4",
+      "title": "Draft: The Man Who Missed His Own Hearing, page 4",
+      "text": "Draft: a page torn from The Man Who Missed His Own Hearing. The rest of it is still on file."
+    }
+  },
+  "worldChanges": [],
+  "retells": []
+}

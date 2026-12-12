@@ -1,0 +1,171 @@
+{
+  "scenes": {
+    "parry-4.open": {
+      "backdrop": "night-shift-reception-kiosk",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-001",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-014",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entry. Thursday. Mrs. Parry's dinner. She has set one more chair than there are guests.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "She says it is for anyone who hasn't yet found their way home.",
+          "delivery": "night_book"
+        }
+      ]
+    },
+    "parry-4.mid": {
+      "backdrop": "night-shift-reception-kiosk",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-001",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-014",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "Steve, put that rescue invoice in the bin. You earned your own lunch.",
+          "speaker": "DDB-CHR-CORE-001"
+        }
+      ]
+    },
+    "parry-4.pre-boss": {
+      "backdrop": "night-shift-reception-kiosk",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-001",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-014",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "action",
+          "text": "Steve does. Under his plate, where the invoice sat, Parry has put a small handwritten recipe card."
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "No invoice has printed in the falling class since Mrs. Parry stopped catching. Noted.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "I'm not catching you anymore, sweetheart. I'm feeding you. It turns out those are two different things.",
+          "speaker": "DDB-CHR-CORE-001"
+        }
+      ]
+    },
+    "parry-4.vs": {
+      "backdrop": "night-shift-reception-kiosk",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-001",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-014",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "The empty chair stayed empty. Mrs. Parry kept a plate warm for it anyway.",
+          "delivery": "night_book"
+        }
+      ]
+    },
+    "parry-4.won": {
+      "backdrop": "night-shift-reception-kiosk",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-001",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-014",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Twelve-oh-two a. m. The lid Mrs. Gramma returned fits a different dish. Mrs.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "Parry has labelled it NOT A CRISIS and asked to use the desk phone.",
+          "delivery": "night_book"
+        },
+        {
+          "id": "b3",
+          "kind": "line",
+          "text": "Gramma. It's me. W X nineteen. You went quiet. Where did they get section 4?",
+          "speaker": "DDB-CHR-CORE-001"
+        },
+        {
+          "id": "b4",
+          "kind": "line",
+          "text": "Does the scarf want another stripe, dear? I think it wants another stripe. Goodnight, Parry.",
+          "speaker": "DDB-CHR-CORE-014"
+        }
+      ]
+    },
+    "parry-4.lost": {
+      "backdrop": "night-shift-reception-kiosk",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-001",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-014",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Entry. Mrs. Gramma kept the lid another night. Mrs. Parry set the extra chair anyway.",
+          "delivery": "night_book"
+        }
+      ]
+    }
+  }
+}

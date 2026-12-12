@@ -1,0 +1,3841 @@
+{
+  "schemaVersion": 1,
+  "revision": 7,
+  "changes": [
+    {
+      "id": "001-chapter-1-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "I put mustard in it this time. That's not a threat. The threat is separate.",
+      "after": "I borrowed the dish, put mustard in it, and now you've followed me onto a martial arts mat. Is this about the dish or the boy?"
+    },
+    {
+      "id": "001-chapter-1-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "You stole my dish and my parenting philosophy. Pick which one you're giving back.",
+      "after": "Both. Steve can't learn to block if I'm always blocking for him. Show me how you taught your beginners, and if I manage it, the dish comes home."
+    },
+    {
+      "id": "DDB-CHR-CORE-001-v3-091",
+      "kind": "linked_base_dialogue",
+      "before": "You stole my dish and my parenting philosophy. Pick which one you're giving back.",
+      "after": "Both. Steve can't learn to block if I'm always blocking for him. Show me how you taught your beginners, and if I manage it, the dish comes home."
+    },
+    {
+      "id": "001-chapter-1-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "A bruise heals. Being raised by a woman who won't let you touch the toaster lasts forever.",
+      "after": "Deal. I'll show you what a lesson looks like when the student gets to make a mistake. And I'm keeping the mustard."
+    },
+    {
+      "id": "001-chapter-2-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "Today's special is a meal with absolutely no financial side effects. The auditor seems allergic.",
+      "after": "The auditor says we can't feed the lunch queue unless the meal is included in a paid training package."
+    },
+    {
+      "id": "001-chapter-2-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "If I win, we feed them. If you win, we feed them. Get your spoon.",
+      "after": "Then let's give him a proper demonstration. You and I spar, and every spectator gets a free meal whether we win or lose."
+    },
+    {
+      "id": "DDB-CHR-CORE-001-v3-092",
+      "kind": "linked_base_dialogue",
+      "before": "If I win, we feed them. If you win, we feed them. Get your spoon.",
+      "after": "Then let's give him a proper demonstration. You and I spar, and every spectator gets a free meal whether we win or lose."
+    },
+    {
+      "id": "001-chapter-2-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "The auditor brought a calculator. I brought two wooden spoons. One of these things can stir soup.",
+      "after": "Agreed. The winning chef serves first. The auditor can watch his precious payment terminal gather dust."
+    },
+    {
+      "id": "001-chapter-3-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "If I get this wrong, do I still get to eat? Because I skipped breakfast to be nervous.",
+      "after": "You said I have to teach someone a guard. What if I get it wrong?"
+    },
+    {
+      "id": "001-chapter-3-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "No peeking at my hands, Steve. Show me what you've got in that enormous head.",
+      "after": "Show me what you've learned in a practice bout, sweetheart. I'll attack; you make your own decisions. Then you show our visitor the guard."
+    },
+    {
+      "id": "DDB-CHR-CORE-001-v3-093",
+      "kind": "linked_base_dialogue",
+      "before": "No peeking at my hands, Steve. Show me what you've got in that enormous head.",
+      "after": "Show me what you've learned in a practice bout, sweetheart. I'll attack; you make your own decisions. Then you show our visitor the guard."
+    },
+    {
+      "id": "001-chapter-3-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "Wait, am I supposed to be the grown-up in this scenario? That feels like a clerical error.",
+      "after": "Okay. Nobody tell me where to put my hands during the test. Unless I'm holding the granola bar upside down."
+    },
+    {
+      "id": "002-chapter-1-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "You sold the audience three finales, baby. I only brought one pair of hips.",
+      "after": "Baby, you sold the same finale to three audiences. We need a running order before we need a new chandelier."
+    },
+    {
+      "id": "002-chapter-1-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "Play something suitably imperial, Dan. The audience has been promised three of me.",
+      "after": "Very well, a dance-fight to settle the closing number. The victor closes the show; the other gets a perfectly respectable spotlight."
+    },
+    {
+      "id": "DDB-CHR-CORE-002-v3-091",
+      "kind": "linked_base_dialogue",
+      "before": "Play something suitably imperial, Dan. The audience has been promised three of me.",
+      "after": "Very well, a dance-fight to settle the closing number. The victor closes the show; the other gets a perfectly respectable spotlight."
+    },
+    {
+      "id": "002-chapter-1-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "And if you land in the drum kit again, I'm playing the rest of the evening with your cufflinks.",
+      "after": "Deal. And a collision with the drum kit counts as a percussion solo, not a victory."
+    },
+    {
+      "id": "002-chapter-2-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "That's your landing zone, not the founding of a new sovereign nation.",
+      "after": "Your landing square is here. Your last landing was in the refreshments. Spar with me without sending the furniture airborne."
+    },
+    {
+      "id": "002-chapter-2-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "One square? My dear, that is a very small kingdom.",
+      "after": "One square? My dear, you have reduced my kingdom to a bathmat."
+    },
+    {
+      "id": "DDB-CHR-CORE-002-v3-092",
+      "kind": "linked_base_dialogue",
+      "before": "One square? My dear, that is a very small kingdom.",
+      "after": "One square? My dear, you have reduced my kingdom to a bathmat."
+    },
+    {
+      "id": "002-chapter-2-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "The floor doesn't owe you an apology. You owe the floor a twenty-dollar repair kit.",
+      "after": "Then defend your bathmat, Your Majesty. I want to see you finish on your feet."
+    },
+    {
+      "id": "002-chapter-3-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "If you steal my solo, I'm replacing your entrance music with a toilet flushing.",
+      "after": "We practiced the cues. Now let's do the finale as a proper duet, fight and all. No stealing my solo."
+    },
+    {
+      "id": "002-chapter-3-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "No surprise solo. If I go up, you cue the lights. If I stay down, lie beautifully.",
+      "after": "One entrance, one bow apiece. If I miss my cue, you have permission to play something humiliating."
+    },
+    {
+      "id": "DDB-CHR-CORE-002-v3-093",
+      "kind": "linked_base_dialogue",
+      "before": "No surprise solo. If I go up, you cue the lights. If I stay down, lie beautifully.",
+      "after": "One entrance, one bow apiece. If I miss my cue, you have permission to play something humiliating."
+    },
+    {
+      "id": "002-chapter-3-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "You get one entrance. Not three and an emergency appearance from the ceiling tiles.",
+      "after": "Baby, I already have the toilet-flush record cued. Don't make me use it."
+    },
+    {
+      "id": "003-chapter-1-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "Darling, if you're going to steal my vanishing act, at least steal the invoice as well.",
+      "after": "I marked one spot for your entrance. There are three of you standing on it. Which one am I supposed to fight?"
+    },
+    {
+      "id": "003-chapter-1-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "You have put an exit where I was planning to be. How intrusive.",
+      "after": "The one who answers. Let's see whether I can stay inside your marked space until the bell."
+    },
+    {
+      "id": "DDB-CHR-CORE-003-v3-091",
+      "kind": "linked_base_dialogue",
+      "before": "You have put an exit where I was planning to be. How intrusive.",
+      "after": "The one who answers. Let's see whether I can stay inside your marked space until the bell."
+    },
+    {
+      "id": "003-chapter-1-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "If that second silhouette takes a bow, I am sending it a separate invoice.",
+      "after": "Excellent. If your spare selves take a bow, I'll be charging them separately."
+    },
+    {
+      "id": "003-chapter-2-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "You have three library accounts. Two of them owe me money. Neither has your good manners.",
+      "after": "There are three accounts in the register. Two have outstanding fines. I need to establish which of you actually borrows books."
+    },
+    {
+      "id": "003-chapter-2-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "Please keep the book open. I will be on this page.",
+      "after": "A single test, a single name. Watch me closely while we spar; the other silhouettes are not borrowers."
+    },
+    {
+      "id": "DDB-CHR-CORE-003-v3-092",
+      "kind": "linked_base_dialogue",
+      "before": "Please keep the book open. I will be on this page.",
+      "after": "A single test, a single name. Watch me closely while we spar; the other silhouettes are not borrowers."
+    },
+    {
+      "id": "003-chapter-2-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "There is a receipt for a book you returned tomorrow. I am going to pretend I didn't see it.",
+      "after": "I'll witness the test. Then I'll close the extra accounts before they start requesting interlibrary loans."
+    },
+    {
+      "id": "003-chapter-3-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "You can vanish after the hearing. Preferably after the refreshments.",
+      "after": "The hearing starts after the demonstration. Stay where the witnesses can see you, even if I try to distract you."
+    },
+    {
+      "id": "003-chapter-3-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "No doubles. No exits. I owe you an actual opponent.",
+      "after": "No borrowed echoes. No disappearing from the result. I will give you an actual opponent."
+    },
+    {
+      "id": "DDB-CHR-CORE-003-v3-093",
+      "kind": "linked_base_dialogue",
+      "before": "No doubles. No exits. I owe you an actual opponent.",
+      "after": "No borrowed echoes. No disappearing from the result. I will give you an actual opponent."
+    },
+    {
+      "id": "003-chapter-3-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "You have one job. Sit. I have trained a rabbit to do this.",
+      "after": "Good. I've trained a rabbit to stay in view, but the rabbit didn't have your administrative problems."
+    },
+    {
+      "id": "004-chapter-1-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "I put your file under B. I am a librarian, not a coroner.",
+      "after": "Your original waiver is intact. The copy says you've expired again, which seems redundant."
+    },
+    {
+      "id": "004-chapter-1-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "Lin, tell me you didn't shelve my afterlife under administrative errors.",
+      "after": "Let me demonstrate that I'm the same ghost named on the original. If I can finish a bout, surely I qualify as an active borrower."
+    },
+    {
+      "id": "DDB-CHR-CORE-004-v3-091",
+      "kind": "linked_base_dialogue",
+      "before": "Lin, tell me you didn't shelve my afterlife under administrative errors.",
+      "after": "Let me demonstrate that I'm the same ghost named on the original. If I can finish a bout, surely I qualify as an active borrower."
+    },
+    {
+      "id": "004-chapter-1-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "If I find your death certificate in the self-help section one more time, I am relocating the entire shelf.",
+      "after": "A supervised test, then. You may haunt me during the bout, but the original document stays under glass."
+    },
+    {
+      "id": "004-chapter-2-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "I can produce a ghost for half your fee. Yours seems to have tenant's rights.",
+      "after": "The landlord thinks you're my rented special effect. I've brought a fake ghost so we can show the difference."
+    },
+    {
+      "id": "004-chapter-2-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "You can have the smoke machine. The existential horror is mine.",
+      "after": "I'll fight in person. The sheet on the coat stand can handle the interview afterward."
+    },
+    {
+      "id": "DDB-CHR-CORE-004-v3-092",
+      "kind": "linked_base_dialogue",
+      "before": "You can have the smoke machine. The existential horror is mine.",
+      "after": "I'll fight in person. The sheet on the coat stand can handle the interview afterward."
+    },
+    {
+      "id": "004-chapter-2-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "If anybody in the audience asks if you're a projection, I am giving them your landlord's number.",
+      "after": "Perfect. If the witnesses can't distinguish you from a laundry accessory after that, we're charging them for a second show."
+    },
+    {
+      "id": "004-chapter-3-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "You're not on the census, but you ARE on my list of people who clean the kettle.",
+      "after": "The hearing wants evidence you can participate independently. The form also asks whether you're breathing. I've crossed that out."
+    },
+    {
+      "id": "004-chapter-3-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "I have no birth certificate, no pulse and six years of unpaid volunteer work. Fight me.",
+      "after": "I've got a voice, a name and a very cold bathroom. Let me demonstrate the first two in the ring."
+    },
+    {
+      "id": "DDB-CHR-CORE-004-v3-093",
+      "kind": "linked_base_dialogue",
+      "before": "I have no birth certificate, no pulse and six years of unpaid volunteer work. Fight me.",
+      "after": "I've got a voice, a name and a very cold bathroom. Let me demonstrate the first two in the ring."
+    },
+    {
+      "id": "004-chapter-3-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "The form asks for a next of kin. I have written 'the entire building' and attached an objection.",
+      "after": "Fine. The bout is evidence, not an eviction notice. And if anybody asks you to breathe into a tube, send them to me."
+    },
+    {
+      "id": "005-chapter-1-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "I have been standing here for nine years. I think I can manage five minutes of testimony.",
+      "after": "They want to know whether the equipment at the entrance saw the fee scam. I saw it. I am the equipment."
+    },
+    {
+      "id": "005-chapter-1-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "You have no arms, Bobby, but I know you saw what happened.",
+      "after": "Then we need to demonstrate you're a person who can give testimony. Will you join me in a voluntary spar?"
+    },
+    {
+      "id": "DDB-CHR-CORE-005-v3-091",
+      "kind": "linked_base_dialogue",
+      "before": "You have no arms, Bobby, but I know you saw what happened.",
+      "after": "Then we need to demonstrate you're a person who can give testimony. Will you join me in a voluntary spar?"
+    },
+    {
+      "id": "005-chapter-1-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "I would like my testimony read into the record, not rented out by the hour.",
+      "after": "I will. Put 'voluntary' on the record. I've been an involuntary sparring partner for twelve years."
+    },
+    {
+      "id": "005-chapter-2-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "The fee cancels itself if you dispute it in the correct box. They hid the box under the total.",
+      "after": "The fee cancels itself if you dispute it in the correct box. I found the cancellation clause."
+    },
+    {
+      "id": "005-chapter-2-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "If this coupon says one complaint per customer, I am about to become three customers.",
+      "after": "You've been selling these coupons for years. Prove you can defend your terms, and I'll use the original clause in my appeal."
+    },
+    {
+      "id": "DDB-CHR-CORE-005-v3-092",
+      "kind": "linked_base_dialogue",
+      "before": "If this coupon says one complaint per customer, I am about to become three customers.",
+      "after": "You've been selling these coupons for years. Prove you can defend your terms, and I'll use the original clause in my appeal."
+    },
+    {
+      "id": "005-chapter-2-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "Page six is where they hide the fee for disagreeing with page five. I brought a magnifying glass.",
+      "after": "A challenge, then. If you win, I'll show you page six, where they charge you for disagreeing with page five."
+    },
+    {
+      "id": "005-chapter-3-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "Pick either one and the other declares you a criminal. Efficient, isn't it?",
+      "after": "This notice says I'm two instructors. The other says you're two complaint officers. It's an impressively expensive misunderstanding."
+    },
+    {
+      "id": "005-chapter-3-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "We are NOT filling out a third form, Margo.",
+      "after": "We're settling which form stands in a practice bout. Then we submit one appeal together, not two competing complaints."
+    },
+    {
+      "id": "DDB-CHR-CORE-005-v3-093",
+      "kind": "linked_base_dialogue",
+      "before": "We are NOT filling out a third form, Margo.",
+      "after": "We're settling which form stands in a practice bout. Then we submit one appeal together, not two competing complaints."
+    },
+    {
+      "id": "005-chapter-3-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "The two forms list you as two different complaint officers. Shall I give one of you a break?",
+      "after": "Agreed. I will not open a third file, even if you defeat both of my theoretical selves."
+    },
+    {
+      "id": "006-chapter-1-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "This coupon has terms so small I need a telescope and a priest.",
+      "after": "I've impounded your coupon book. Your discount scheme appears to have duplicated people's membership fees."
+    },
+    {
+      "id": "006-chapter-1-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "Ma'am, we're about to void your blood pressure surcharge.",
+      "after": "Let me fight for the original. The actual terms cancel the copied fees; I'll show you the clause as soon as we're done."
+    },
+    {
+      "id": "DDB-CHR-CORE-006-v3-091",
+      "kind": "linked_base_dialogue",
+      "before": "Ma'am, we're about to void your blood pressure surcharge.",
+      "after": "Let me fight for the original. The actual terms cancel the copied fees; I'll show you the clause as soon as we're done."
+    },
+    {
+      "id": "006-chapter-1-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "If that receipt reaches the fire exit, I am adding a second complaint.",
+      "after": "Fine. Winner examines the book first. If you're hiding another surcharge in it, the book is going where books fear to go."
+    },
+    {
+      "id": "006-chapter-2-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "It's a granola bar, Carl. Not an investment vehicle.",
+      "after": "Here's a granola bar. I got two. You don't owe me anything."
+    },
+    {
+      "id": "006-chapter-2-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "You didn't scan that granola bar. How do I know it's mine?",
+      "after": "That can't be the entire transaction. I'll trade you a friendly spar for it, at least."
+    },
+    {
+      "id": "DDB-CHR-CORE-006-v3-092",
+      "kind": "linked_base_dialogue",
+      "before": "You didn't scan that granola bar. How do I know it's mine?",
+      "after": "That can't be the entire transaction. I'll trade you a friendly spar for it, at least."
+    },
+    {
+      "id": "006-chapter-2-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "It's a granola bar, Carl. I got two. That's the whole business model.",
+      "after": "We can spar if you want, but the bar's free regardless. Look, I'll put it beside your bag so you can't invoice me for it."
+    },
+    {
+      "id": "006-chapter-3-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "Sweetheart, it's four cents. You have spent more than that crying over it.",
+      "after": "That receipt is worth four cents and you're clutching it like a dying relative. Submit it to the hearing and let it go."
+    },
+    {
+      "id": "006-chapter-3-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "This receipt is my life's work. Your lunch table is a better use for it.",
+      "after": "It's the last original! How about a bout, Auntie? If I win, I'll have the courage to hand it over myself."
+    },
+    {
+      "id": "DDB-CHR-CORE-006-v3-093",
+      "kind": "linked_base_dialogue",
+      "before": "This receipt is my life's work. Your lunch table is a better use for it.",
+      "after": "It's the last original! How about a bout, Auntie? If I win, I'll have the courage to hand it over myself."
+    },
+    {
+      "id": "006-chapter-3-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "If you try to put a loyalty number on my casserole, I will put your glasses in the casserole.",
+      "after": "Fine, sweetheart. And if I win, I won't take it. This isn't a lesson about stealing receipts."
+    },
+    {
+      "id": "007-chapter-1-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "Bro, they said maximum heat. I said maximum vibes. We are negotiating the difference.",
+      "after": "Bro, the sponsor wants me to set you on fire. I would rather do a normal spar with a very modest amount of ambiance."
+    },
+    {
+      "id": "007-chapter-1-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "Bro, no accelerants. No surprise flames. No interesting smell.",
+      "after": "Agreed. No accelerants, no surprise combustion. If I give the stop signal, the experiment ends."
+    },
+    {
+      "id": "DDB-CHR-CORE-007-v3-091",
+      "kind": "linked_base_dialogue",
+      "before": "Bro, no accelerants. No surprise flames. No interesting smell.",
+      "after": "Agreed. No accelerants, no surprise combustion. If I give the stop signal, the experiment ends."
+    },
+    {
+      "id": "007-chapter-1-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "Bro, I can keep the flames in the safe zone. The safe zone is NOT your chest.",
+      "after": "Deal, dude. Let's show them two consenting fighters look better than one melted crash-test dummy."
+    },
+    {
+      "id": "007-chapter-2-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "I've seen worse knees on a perfectly serviceable folding chair.",
+      "after": "Your knee joint's cracked. I can replace it, but I won't touch it until you say yes."
+    },
+    {
+      "id": "007-chapter-2-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "Please don't replace the parts with the memories in them.",
+      "after": "I need to see how it behaves under a light spar first. Inspect the joint, not the rest of me."
+    },
+    {
+      "id": "DDB-CHR-CORE-007-v3-092",
+      "kind": "linked_base_dialogue",
+      "before": "Please don't replace the parts with the memories in them.",
+      "after": "I need to see how it behaves under a light spar first. Inspect the joint, not the rest of me."
+    },
+    {
+      "id": "007-chapter-2-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "You've got one cracked joint and a perfectly good personality. I can work with the joint.",
+      "after": "Fair. We'll stop as soon as you ask. Your terrible opinions are still under their original warranty."
+    },
+    {
+      "id": "007-chapter-3-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "Warning: the lab's consent button has no matching withdrawal function. That's a bug, not a personality.",
+      "after": "The lab's software starts a test automatically and won't let the subject cancel it. I've added a stop button."
+    },
+    {
+      "id": "007-chapter-3-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "Read the contract aloud. Then help me make the stop button work.",
+      "after": "Let's test it with a voluntary bout. I'll tell you when to end the test; it must obey even if the score is unfinished."
+    },
+    {
+      "id": "DDB-CHR-CORE-007-v3-093",
+      "kind": "linked_base_dialogue",
+      "before": "Read the contract aloud. Then help me make the stop button work.",
+      "after": "Let's test it with a voluntary bout. I'll tell you when to end the test; it must obey even if the score is unfinished."
+    },
+    {
+      "id": "007-chapter-3-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "I have a termination button for the experiment. It is not connected to your power switch.",
+      "after": "Confirmed. The button ends the experiment, not your life. I cannot believe that required clarification."
+    },
+    {
+      "id": "008-chapter-1-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "I mopped it twice. It's reproducing. I'm not paid to be a father.",
+      "after": "I cleaned the same spill twice and it came back. It's reproducing. I'm not paid to be a father."
+    },
+    {
+      "id": "008-chapter-1-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "Joe, you have used the wrong solution. Again. The stain is laughing.",
+      "after": "The copied checklist is creating the mess, Joe. Let's settle our cleaning methods on the mat, then retrieve the original."
+    },
+    {
+      "id": "DDB-CHR-CORE-008-v3-091",
+      "kind": "linked_base_dialogue",
+      "before": "Joe, you have used the wrong solution. Again. The stain is laughing.",
+      "after": "The copied checklist is creating the mess, Joe. Let's settle our cleaning methods on the mat, then retrieve the original."
+    },
+    {
+      "id": "008-chapter-1-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "The list says the spill's finished. The spill says otherwise. One of us has a better union rep.",
+      "after": "Fine. Winner gets the proper checklist. Loser does not get any extra unpaid work. We're both too old for that crap."
+    },
+    {
+      "id": "008-chapter-2-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "The cup is a relic. The mold is a separate, much less honorable civilization.",
+      "after": "This mug has a name on it. You cannot condemn the entire crate because one yogurt has founded a civilization."
+    },
+    {
+      "id": "008-chapter-2-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "That is not garbage if it belongs to you. Except the mold. We fight the mold.",
+      "after": "We'll inspect it together. A short bout settles who supervises the salvage. The mold goes regardless."
+    },
+    {
+      "id": "DDB-CHR-CORE-008-v3-092",
+      "kind": "linked_base_dialogue",
+      "before": "That is not garbage if it belongs to you. Except the mold. We fight the mold.",
+      "after": "We'll inspect it together. A short bout settles who supervises the salvage. The mold goes regardless."
+    },
+    {
+      "id": "008-chapter-2-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "I have rescued twelve things from the condemned crate. Only one has tried to bite me.",
+      "after": "An honorable contest! The named mug shall be spared. The yogurt may appeal to its own government."
+    },
+    {
+      "id": "008-chapter-3-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "I brought containment glitter! It's like normal glitter but it has boundaries! Allegedly!",
+      "after": "I brought a sealed tray. I want a sparkle demonstration, not a second glitter apocalypse."
+    },
+    {
+      "id": "008-chapter-3-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "I will allow precisely this much sparkle. Do not make me regret quantifying it.",
+      "after": "One marked square, one spar. If a single star gets into the ventilation system, we're stopping immediately."
+    },
+    {
+      "id": "DDB-CHR-CORE-008-v3-093",
+      "kind": "linked_base_dialogue",
+      "before": "I will allow precisely this much sparkle. Do not make me regret quantifying it.",
+      "after": "One marked square, one spar. If a single star gets into the ventilation system, we're stopping immediately."
+    },
+    {
+      "id": "008-chapter-3-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "I brought an actual sealed glitter tray! Please admire how deeply inconvenient this was for me.",
+      "after": "Deal! I'll dazzle you without giving your grandchildren a cleanup assignment."
+    },
+    {
+      "id": "009-chapter-1-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "My dear, the music is merely the runway for my greatness.",
+      "after": "My dear, I have sold three dramatic finales and have only one evening in which to perform them."
+    },
+    {
+      "id": "009-chapter-1-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "Your Excellency, you owe me three shows and one damn drink.",
+      "after": "Let's settle the running order on the beat, Your Excellency. Winner gets the closer; we refund the impossible third show."
+    },
+    {
+      "id": "DDB-CHR-CORE-009-v3-091",
+      "kind": "linked_base_dialogue",
+      "before": "Your Excellency, you owe me three shows and one damn drink.",
+      "after": "Let's settle the running order on the beat, Your Excellency. Winner gets the closer; we refund the impossible third show."
+    },
+    {
+      "id": "009-chapter-1-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "Daniel, I require a royal entrance in seven-eight time. I have already sold the signature rights.",
+      "after": "A royal dance-fight! I shall accept second billing only if my name is printed substantially larger."
+    },
+    {
+      "id": "009-chapter-2-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "I can do six rotations in eight counts. That doesn't mean the audience should need six knees.",
+      "after": "I can fit six rotations into eight counts. I suspect the rest of the class cannot."
+    },
+    {
+      "id": "009-chapter-2-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "Wynn, if you spin any faster the disco ball is gonna file a harassment claim.",
+      "after": "Dance-fight with me at a pace a beginner can follow. No solo speed runs, no airborne audience members."
+    },
+    {
+      "id": "DDB-CHR-CORE-009-v3-092",
+      "kind": "linked_base_dialogue",
+      "before": "Wynn, if you spin any faster the disco ball is gonna file a harassment claim.",
+      "after": "Dance-fight with me at a pace a beginner can follow. No solo speed runs, no airborne audience members."
+    },
+    {
+      "id": "009-chapter-2-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "I could fit three spins into that count. I'm deliberately only using one. You're welcome.",
+      "after": "Fine. I'll demonstrate that a turn can still look good without creating a local weather emergency."
+    },
+    {
+      "id": "009-chapter-3-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "[thump-thump] I would tap my feet if procurement had supplied any.",
+      "after": "[thump] I can keep time. I cannot make a grand entrance because I was already here."
+    },
+    {
+      "id": "009-chapter-3-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "No legs, all hips. You're an inspiration, big orange fella.",
+      "after": "Baby, you're my final dance partner. Let's do a rhythm bout using your own signals and my eight-count."
+    },
+    {
+      "id": "DDB-CHR-CORE-009-v3-093",
+      "kind": "linked_base_dialogue",
+      "before": "No legs, all hips. You're an inspiration, big orange fella.",
+      "after": "Baby, you're my final dance partner. Let's do a rhythm bout using your own signals and my eight-count."
+    },
+    {
+      "id": "009-chapter-3-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "[thump] I am ready. Please do not introduce me as an instrument with a warranty.",
+      "after": "[boing] Agreed. Please introduce me by name, not by the manufacturer's percussion warranty."
+    },
+    {
+      "id": "010-chapter-1-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "They rejected the pink one because it was emotionally fluorescent. I took that personally!",
+      "after": "They rejected my pink samples for being too bright. Want to design a poster that makes them regret owning eyes?"
+    },
+    {
+      "id": "010-chapter-1-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "Glitter, I need maximum sparkle. We're making a terrible decision in full color.",
+      "after": "Yes! Art spar. Whoever wins picks the headline picture, but BOTH sets of rejected drawings go in our show."
+    },
+    {
+      "id": "DDB-CHR-CORE-010-v3-091",
+      "kind": "linked_base_dialogue",
+      "before": "Glitter, I need maximum sparkle. We're making a terrible decision in full color.",
+      "after": "Yes! Art spar. Whoever wins picks the headline picture, but BOTH sets of rejected drawings go in our show."
+    },
+    {
+      "id": "010-chapter-1-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "Okay, sweetie, I brought sparkle with a containment lid. I hate that we live like this now.",
+      "after": "You got it! The losing artist gets creative control over the border. I'm bringing sealed glitter."
+    },
+    {
+      "id": "010-chapter-2-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "They want my mark on a replacement, not a correction. There is a difference.",
+      "after": "The replacement proof is on the desk. I won't approve it without seeing what the original can do."
+    },
+    {
+      "id": "010-chapter-2-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "Don't make me permanent if I'm not done being me.",
+      "after": "Watch me fight before you stamp anything, Ink. I can fix a drawing without getting rid of the person in it."
+    },
+    {
+      "id": "DDB-CHR-CORE-010-v3-092",
+      "kind": "linked_base_dialogue",
+      "before": "Don't make me permanent if I'm not done being me.",
+      "after": "Watch me fight before you stamp anything, Ink. I can fix a drawing without getting rid of the person in it."
+    },
+    {
+      "id": "010-chapter-2-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "A pencil mark can be revised. The shame of a bad permanent signature cannot.",
+      "after": "Very well. Your pencil remains yours. The stamp stays on this desk until the test is over."
+    },
+    {
+      "id": "010-chapter-3-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "Unregistered eyebrow angle. Unlicensed smile. Hm. These regulations are becoming embarrassing.",
+      "after": "The sponsor says that elbow angle is outside the approved drawing template. Demonstrate it for me."
+    },
+    {
+      "id": "010-chapter-3-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "Nerf me and you have to explain why a paperclip has a medical plan.",
+      "after": "I'll show you my weird elbow! If it works, the original drawing stays in the exhibit."
+    },
+    {
+      "id": "DDB-CHR-CORE-010-v3-093",
+      "kind": "linked_base_dialogue",
+      "before": "Nerf me and you have to explain why a paperclip has a medical plan.",
+      "after": "I'll show you my weird elbow! If it works, the original drawing stays in the exhibit."
+    },
+    {
+      "id": "010-chapter-3-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "Patch note: existing proportions will be retained unless the proportions themselves request a change.",
+      "after": "Proceed. I will assess the move, not the number of pixels in your eyebrow."
+    },
+    {
+      "id": "011-chapter-1-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "A face belongs to its bearer, even when that face is poultry-themed.",
+      "after": "A helmet belongs to the warrior who wears it. Thy employer has confused a costume with a crown deed."
+    },
+    {
+      "id": "011-chapter-1-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "Knight! You understand that a helmet is not a company logo.",
+      "after": "Knight, witness my mask in a real match. Let the spectators see who performs under it, not whose logo used to be on it."
+    },
+    {
+      "id": "DDB-CHR-CORE-011-v3-091",
+      "kind": "linked_base_dialogue",
+      "before": "Knight! You understand that a helmet is not a company logo.",
+      "after": "Knight, witness my mask in a real match. Let the spectators see who performs under it, not whose logo used to be on it."
+    },
+    {
+      "id": "011-chapter-1-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "By the crown, a mask is a shield of identity! Mine also doubles as a soup bowl.",
+      "after": "A ceremonial challenge! Win or lose, thy face remains thine. Now guard thy glorious beak."
+    },
+    {
+      "id": "011-chapter-2-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "I rescued these honorable visages. The fox smells of nachos and regret.",
+      "after": "Behold, three abandoned mascot heads! Their owners may yet be alive, so I have not claimed them."
+    },
+    {
+      "id": "011-chapter-2-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "Panda, that crate contains three careers and an inflatable hot dog.",
+      "after": "Those costumes belong to their performers, amigo. Let's spar for the honor of returning the crate."
+    },
+    {
+      "id": "DDB-CHR-CORE-011-v3-092",
+      "kind": "linked_base_dialogue",
+      "before": "Panda, that crate contains three careers and an inflatable hot dog.",
+      "after": "Those costumes belong to their performers, amigo. Let's spar for the honor of returning the crate."
+    },
+    {
+      "id": "011-chapter-2-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "This crate is full of retired mascot heads. The foam smells of sadness and industrial nachos.",
+      "after": "A noble contest. I will surrender the carrying rights, but not the half sandwich I found beneath the fox."
+    },
+    {
+      "id": "011-chapter-3-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "By my boots, no corporation owns a warrior's cluck.",
+      "after": "The new league's oath is ready. No corporation owns a warrior's cluck or a knight's boot."
+    },
+    {
+      "id": "011-chapter-3-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "One more bell, knight. This time the company isn't collecting admission.",
+      "after": "One last match to christen the league. No admission royalty, no company mascot, just you and me."
+    },
+    {
+      "id": "DDB-CHR-CORE-011-v3-093",
+      "kind": "linked_base_dialogue",
+      "before": "One more bell, knight. This time the company isn't collecting admission.",
+      "after": "One last match to christen the league. No admission royalty, no company mascot, just you and me."
+    },
+    {
+      "id": "011-chapter-3-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "The new league has no employer-issued beaks. Thou may crow of thine own accord.",
+      "after": "Then let our duel be the first entry in an independent record. Guard thy beak, brave rooster!"
+    },
+    {
+      "id": "012-chapter-1-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "Thermal test protocol: no one gets cooked without a prior agreement. Preferably no one gets cooked.",
+      "after": "I have a visible stop card and a sponsor who wants maximum heat. That combination worries me."
+    },
+    {
+      "id": "012-chapter-1-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "No surprise combustion, buddy. You say stop, we stop.",
+      "after": "Normal spar, buddy. You set the heat limit. If you call stop, we stop."
+    },
+    {
+      "id": "DDB-CHR-CORE-012-v3-091",
+      "kind": "linked_base_dialogue",
+      "before": "No surprise combustion, buddy. You say stop, we stop.",
+      "after": "Normal spar, buddy. You set the heat limit. If you call stop, we stop."
+    },
+    {
+      "id": "012-chapter-1-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "Please keep the flame below the level at which my warranty becomes a eulogy.",
+      "after": "Acceptable. I would like the warranty to remain a document and not become my eulogy."
+    },
+    {
+      "id": "012-chapter-2-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "I asked for steamed. Not cremated with a side of incense.",
+      "after": "I asked you to steam the dumpling. The last one required a coroner."
+    },
+    {
+      "id": "012-chapter-2-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "Dude, I'm gonna warm this dumpling like it has a soul.",
+      "after": "Bro, let's do a controlled heat practice bout. Afterward I'll warm the lunch using the setting I can actually control."
+    },
+    {
+      "id": "DDB-CHR-CORE-012-v3-092",
+      "kind": "linked_base_dialogue",
+      "before": "Dude, I'm gonna warm this dumpling like it has a soul.",
+      "after": "Bro, let's do a controlled heat practice bout. Afterward I'll warm the lunch using the setting I can actually control."
+    },
+    {
+      "id": "012-chapter-2-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "If you scorch one grain of rice, you are eating the experimental batch. With a spoon. Slowly.",
+      "after": "Fine. Keep your heat away from the food during the bout. The dumpling will not be providing consent forms."
+    },
+    {
+      "id": "012-chapter-3-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "Consent is not a decorative checkbox, Broski. Please demonstrate your new setting.",
+      "after": "The new sponsorship offer still calls me a consumable. I'd prefer one more test of the safe setting."
+    },
+    {
+      "id": "012-chapter-3-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "This one's for us, buddy. Not for the brand.",
+      "after": "One final bout, dude. Your stop signal outranks the sponsor, the score and any absolutely sick bonus."
+    },
+    {
+      "id": "DDB-CHR-CORE-012-v3-093",
+      "kind": "linked_base_dialogue",
+      "before": "This one's for us, buddy. Not for the brand.",
+      "after": "One final bout, dude. Your stop signal outranks the sponsor, the score and any absolutely sick bonus."
+    },
+    {
+      "id": "012-chapter-3-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "The sponsor has submitted a replacement consent form. It still calls me a consumable.",
+      "after": "Confirmed. I will record the safe result and tell them where to file the replacement consent form."
+    },
+    {
+      "id": "013-chapter-1-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "They said my colors weren't brand safe. So I drew the brand getting hit by a bus.",
+      "after": "Let's make the poster together! The sponsor says I can't draw a square butt on its logo."
+    },
+    {
+      "id": "013-chapter-1-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "Doodle, draw a corporate logo crying. I'll make it shiny.",
+      "after": "Friendly art bout first. Winner picks the centerpiece; we BOTH get credit and nobody sells their own face."
+    },
+    {
+      "id": "DDB-CHR-CORE-013-v3-091",
+      "kind": "linked_base_dialogue",
+      "before": "Doodle, draw a corporate logo crying. I'll make it shiny.",
+      "after": "Friendly art bout first. Winner picks the centerpiece; we BOTH get credit and nobody sells their own face."
+    },
+    {
+      "id": "013-chapter-1-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "Can I draw an evil executive with an enormous square butt? It's for the art budget.",
+      "after": "Deal! I drew a very square trophy for the winner. It has an unfortunate resemblance to the executive."
+    },
+    {
+      "id": "013-chapter-2-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "I have removed less persistent substances from a haunted drain.",
+      "after": "I found glitter in a sealed light switch. You have two minutes to prove that new tray contains the stuff."
+    },
+    {
+      "id": "013-chapter-2-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "I promise to keep the sparkle in the marked square. No, I can't promise the square won't be beautiful.",
+      "after": "Let's spar inside the marked area. If sparkle gets out, I help you clean it up on paid time."
+    },
+    {
+      "id": "DDB-CHR-CORE-013-v3-092",
+      "kind": "linked_base_dialogue",
+      "before": "I promise to keep the sparkle in the marked square. No, I can't promise the square won't be beautiful.",
+      "after": "Let's spar inside the marked area. If sparkle gets out, I help you clean it up on paid time."
+    },
+    {
+      "id": "013-chapter-2-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "I have quarantined the particles. One of them was in my retirement paperwork.",
+      "after": "An acceptable test. I will have a vacuum on standby and a long, private conversation with my therapist afterward."
+    },
+    {
+      "id": "013-chapter-3-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "Baby, I need this room to shine without being declared a mine.",
+      "after": "Baby, the stage is ready and the crew's paid. Can your new light show survive an actual dance-fight?"
+    },
+    {
+      "id": "013-chapter-3-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "Dan, hit the lights. I want the sponsor to see what they're missing.",
+      "after": "Hit the lights! Let's christen the floor with a bout that makes the old sponsor's demo look like a funeral."
+    },
+    {
+      "id": "DDB-CHR-CORE-013-v3-093",
+      "kind": "linked_base_dialogue",
+      "before": "Dan, hit the lights. I want the sponsor to see what they're missing.",
+      "after": "Hit the lights! Let's christen the floor with a bout that makes the old sponsor's demo look like a funeral."
+    },
+    {
+      "id": "013-chapter-3-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "I brought the record. Nobody from the sponsorship department gets to choose the next track.",
+      "after": "One condition, darling. The audience gets a show, and Kwon does not get another geological deposit."
+    },
+    {
+      "id": "014-chapter-1-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "I brought you a cup of tea, not a coffin. Stop looking at me like that.",
+      "after": "You're still teaching as far as I'm concerned, but I want to see whether you're comfortable with the full class routine."
+    },
+    {
+      "id": "014-chapter-1-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "Parry, don't you dare wrap me in bubble wrap. I know where the mustard is.",
+      "after": "Then take a practice round with me instead of wrapping me in bubble wrap. I'll tell you if I need a break."
+    },
+    {
+      "id": "DDB-CHR-CORE-014-v3-091",
+      "kind": "linked_base_dialogue",
+      "before": "Parry, don't you dare wrap me in bubble wrap. I know where the mustard is.",
+      "after": "Then take a practice round with me instead of wrapping me in bubble wrap. I'll tell you if I need a break."
+    },
+    {
+      "id": "014-chapter-1-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "Don't give me that look. I know you hid my dish in the good knitting basket.",
+      "after": "Deal, Gramma. Win or lose, I won't let a form decide when you're done. I still want my dish back."
+    },
+    {
+      "id": "014-chapter-2-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "Rawr! Fossils can teach me stuff, right? Gramma, watch my safe landing!",
+      "after": "Gramma! Watch my dinosaur fall! Can we do a practice match so I can try it myself?"
+    },
+    {
+      "id": "014-chapter-2-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "All right, little fossil. Show Gramma what happens after the meteor.",
+      "after": "Of course, little fossil. We'll go slowly, and I'll let you choose when to demonstrate the fall."
+    },
+    {
+      "id": "DDB-CHR-CORE-014-v3-092",
+      "kind": "linked_base_dialogue",
+      "before": "All right, little fossil. Show Gramma what happens after the meteor.",
+      "after": "Of course, little fossil. We'll go slowly, and I'll let you choose when to demonstrate the fall."
+    },
+    {
+      "id": "014-chapter-2-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "I practiced falling on a pillow! The pillow gave up before I did.",
+      "after": "Yay! I practiced on a pillow. It was a very brave pillow."
+    },
+    {
+      "id": "014-chapter-3-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "I ran out of paper before you ran out of scarf. That's a continuity problem.",
+      "after": "I drew your whole career in a comic! There's a blank panel for what you teach me next."
+    },
+    {
+      "id": "014-chapter-3-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "Draw the wrinkles correctly, kid. I paid for those in decades.",
+      "after": "Then let's have one gentle practice round, love. Draw the lesson afterward, not some picture of me retiring."
+    },
+    {
+      "id": "DDB-CHR-CORE-014-v3-093",
+      "kind": "linked_base_dialogue",
+      "before": "Draw the wrinkles correctly, kid. I paid for those in decades.",
+      "after": "Then let's have one gentle practice round, love. Draw the lesson afterward, not some picture of me retiring."
+    },
+    {
+      "id": "014-chapter-3-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "I drew you punching a mountain. Then the mountain asked for a hug.",
+      "after": "Okay! You show me the move and I'll draw the next page. Can the mountain have boxing gloves?"
+    },
+    {
+      "id": "015-chapter-1-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "That yogurt cup has expired. Whatever is inside it is developing a government.",
+      "after": "The crate is condemned, but the mug is named. We'll need to separate the hazards from the belongings."
+    },
+    {
+      "id": "015-chapter-1-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "Kwon, the crate contains treasure AND a terrible smell. We can sort it.",
+      "after": "A trial of salvage judgment, noble custodian! Let us contest who supervises the sorting, and obey the return labels."
+    },
+    {
+      "id": "DDB-CHR-CORE-015-v3-091",
+      "kind": "linked_base_dialogue",
+      "before": "Kwon, the crate contains treasure AND a terrible smell. We can sort it.",
+      "after": "A trial of salvage judgment, noble custodian! Let us contest who supervises the sorting, and obey the return labels."
+    },
+    {
+      "id": "015-chapter-1-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "The crate contains a leaking container, a moldy towel and a mug with somebody's name on it.",
+      "after": "Fine. After the bout, the mug stays safe and the yogurt civilization goes out. No appeals from the yogurt."
+    },
+    {
+      "id": "015-chapter-2-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "It has a return label. I prefer the phrase investment opportunity.",
+      "after": "I found that belt in a bin. It has excellent provenance and an even better resale price."
+    },
+    {
+      "id": "015-chapter-2-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "That belt isn't abandoned, villain. Your conscience might be.",
+      "after": "Its owner is alive and its name is sewn underneath. Fight me for the privilege of personally returning it, not owning it."
+    },
+    {
+      "id": "DDB-CHR-CORE-015-v3-092",
+      "kind": "linked_base_dialogue",
+      "before": "That belt isn't abandoned, villain. Your conscience might be.",
+      "after": "Its owner is alive and its name is sewn underneath. Fight me for the privilege of personally returning it, not owning it."
+    },
+    {
+      "id": "015-chapter-2-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "It's a rare orange belt! Do you have any idea what that could be worth?",
+      "after": "Very well. The named belts stay locked away until we're finished. I suppose I can afford one honorable decision."
+    },
+    {
+      "id": "015-chapter-3-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "The Grail hath been returned. Its owners offer it freely, and it smells faintly of tea.",
+      "after": "The family hath returned the mug as a gift. I bring it with their written permission."
+    },
+    {
+      "id": "015-chapter-3-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "Knight, I have found a thing I cannot claim by finding it.",
+      "after": "Then I challenge thee to a ceremonial bout of gratitude! I shall accept the cup after our duel, not as the prize of conquest."
+    },
+    {
+      "id": "DDB-CHR-CORE-015-v3-093",
+      "kind": "linked_base_dialogue",
+      "before": "Knight, I have found a thing I cannot claim by finding it.",
+      "after": "Then I challenge thee to a ceremonial bout of gratitude! I shall accept the cup after our duel, not as the prize of conquest."
+    },
+    {
+      "id": "015-chapter-3-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "The family doth freely return the mug to thee. I have checked. Twice. With a very official boot.",
+      "after": "A fine distinction, brave raccoon. The cup is thine regardless of the score. Prepare thy tiny paws!"
+    },
+    {
+      "id": "016-chapter-1-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "Your mark is authentic. The decision is not. Apparently ink can commit identity theft.",
+      "after": "I found the verdict with your signature and a date that precedes its creation. The original is right here."
+    },
+    {
+      "id": "016-chapter-1-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "Lin, open the sealed file. I will stand by what I did NOT sign.",
+      "after": "Let me demonstrate my actual mark under your observation. A live test is harder to counterfeit than a photocopy."
+    },
+    {
+      "id": "DDB-CHR-CORE-016-v3-091",
+      "kind": "linked_base_dialogue",
+      "before": "Lin, open the sealed file. I will stand by what I did NOT sign.",
+      "after": "Let me demonstrate my actual mark under your observation. A live test is harder to counterfeit than a photocopy."
+    },
+    {
+      "id": "016-chapter-1-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "You signed the original. The copied verdict is signed by your name, not your hand.",
+      "after": "Good. We'll record your technique and compare the marks afterward. Do not sign anything while you're being hit."
+    },
+    {
+      "id": "016-chapter-2-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "Don't stamp it yet! My pencil has an undo button that smells like rubber.",
+      "after": "I drew the forgery in pencil! The correction is here, and the evil rectangle is over there."
+    },
+    {
+      "id": "016-chapter-2-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "Draw the lie in pencil. I need to see where it changes.",
+      "after": "Let's use your working draft in a practice bout. I'll see whether I can correct my own form without stamping yours."
+    },
+    {
+      "id": "DDB-CHR-CORE-016-v3-092",
+      "kind": "linked_base_dialogue",
+      "before": "Draw the lie in pencil. I need to see where it changes.",
+      "after": "Let's use your working draft in a practice bout. I'll see whether I can correct my own form without stamping yours."
+    },
+    {
+      "id": "016-chapter-2-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "I drew you an eraser wearing a cape! It's the superhero this situation deserves.",
+      "after": "Yes! If you make a mistake, we can fix it. That's why the eraser is wearing a little cape."
+    },
+    {
+      "id": "016-chapter-3-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "The fold conceals a sentence, not a crime. Read it before you stain it.",
+      "after": "I have an appeal hidden in my crease. The copied verdict covers the original mark."
+    },
+    {
+      "id": "016-chapter-3-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "Crane, hold the crease. I will sign the truth beside it.",
+      "after": "Demonstrate the fold against my technique. After our bout I'll add the correction beside it, not across your words."
+    },
+    {
+      "id": "DDB-CHR-CORE-016-v3-093",
+      "kind": "linked_base_dialogue",
+      "before": "Crane, hold the crease. I will sign the truth beside it.",
+      "after": "Demonstrate the fold against my technique. After our bout I'll add the correction beside it, not across your words."
+    },
+    {
+      "id": "016-chapter-3-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "The crease is mine. The ink can speak without taking ownership of the sheet.",
+      "after": "Agreed. The sheet will remain folded unless I choose to open it. Now you may test the guard."
+    },
+    {
+      "id": "017-chapter-1-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "I cannot inspect a floor that has never been allowed to close.",
+      "after": "Your shift has no end time and my inspection cannot happen until the room closes."
+    },
+    {
+      "id": "017-chapter-1-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "Kwon, the floor isn't going to die if we go home.",
+      "after": "Then let's settle who does what, Kwon. A friendly bout decides first choice of the split shifts, and both of us clock out."
+    },
+    {
+      "id": "DDB-CHR-CORE-017-v3-091",
+      "kind": "linked_base_dialogue",
+      "before": "Kwon, the floor isn't going to die if we go home.",
+      "after": "Then let's settle who does what, Kwon. A friendly bout decides first choice of the split shifts, and both of us clock out."
+    },
+    {
+      "id": "017-chapter-1-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "The cleaning checklist says there are no spills. It has somehow become a fictional document.",
+      "after": "Agreed. I shall inspect your mop afterward, during my paid hours. It has been a professional concern for some time."
+    },
+    {
+      "id": "017-chapter-2-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "I ran so fast the bus driver thought I was the bus.",
+      "after": "Joe, the clock keeps moving the exit time. I've got a route from this mat to the door that might beat it."
+    },
+    {
+      "id": "017-chapter-2-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "Kid, you ain't missing another bus on my watch.",
+      "after": "Let's time a quick bout as a test. At the bell we both leave; no one goes back for another form."
+    },
+    {
+      "id": "DDB-CHR-CORE-017-v3-092",
+      "kind": "linked_base_dialogue",
+      "before": "Kid, you ain't missing another bus on my watch.",
+      "after": "Let's time a quick bout as a test. At the bell we both leave; no one goes back for another form."
+    },
+    {
+      "id": "017-chapter-2-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "I can ring the bell now, Joe, but the exit time keeps moving to a minute before I arrive.",
+      "after": "Deal. The bell's coming with us. If the clock wants a rematch it can catch the next bus."
+    },
+    {
+      "id": "017-chapter-3-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "This room is booked for nobody. Finally, a client I can stand.",
+      "after": "I've booked the room for nobody after this match. Maintenance gets paid and the doors close on the bell."
+    },
+    {
+      "id": "017-chapter-3-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "Val, we're closing on time. Put it on your big fancy map.",
+      "after": "Good. One final bout to prove the closing procedure works. Then you leave and I lock up."
+    },
+    {
+      "id": "DDB-CHR-CORE-017-v3-093",
+      "kind": "linked_base_dialogue",
+      "before": "Val, we're closing on time. Put it on your big fancy map.",
+      "after": "Good. One final bout to prove the closing procedure works. Then you leave and I lock up."
+    },
+    {
+      "id": "017-chapter-3-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "This is the first booking I've ever canceled on purpose. I am experiencing a strange feeling called relief.",
+      "after": "Agreed. I have finally found a client who won't request an extension: absolutely nobody."
+    },
+    {
+      "id": "018-chapter-1-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "Come on, little fossil. Show me how to land without becoming a pancake.",
+      "after": "Show me your safe dinosaur fall, sweetheart. We'll practice in a slow bout first."
+    },
+    {
+      "id": "018-chapter-1-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "Gramma! Watch! I can fall without squishing Kevin!",
+      "after": "Okay! I'll tuck my chin and try the fall on the soft mat. Watch the tail!"
+    },
+    {
+      "id": "DDB-CHR-CORE-018-v3-091",
+      "kind": "linked_base_dialogue",
+      "before": "Gramma! Watch! I can fall without squishing Kevin!",
+      "after": "Okay! I'll tuck my chin and try the fall on the soft mat. Watch the tail!"
+    },
+    {
+      "id": "018-chapter-1-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "That's it, little fossil. Let the mat catch you. No need to impress the meteor.",
+      "after": "Lovely. You don't have to land on the tail to impress me. Let's see what you've learned."
+    },
+    {
+      "id": "018-chapter-2-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "Rawr. Good?",
+      "after": "Rawr. Practice? Gentle."
+    },
+    {
+      "id": "018-chapter-2-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "Big guy, you say RAWR, I say HIYAH!",
+      "after": "Yes! I'll show you the dino guard and you show me the big-person guard."
+    },
+    {
+      "id": "DDB-CHR-CORE-018-v3-092",
+      "kind": "linked_base_dialogue",
+      "before": "Big guy, you say RAWR, I say HIYAH!",
+      "after": "Yes! I'll show you the dino guard and you show me the big-person guard."
+    },
+    {
+      "id": "018-chapter-2-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "Tiny arms. Good kick. Big roar. Ready?",
+      "after": "Good. Tiny arms. Strong guard. Slow first."
+    },
+    {
+      "id": "018-chapter-3-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "I asked for one dinosaur. Apparently I have booked a whole geological period.",
+      "after": "The exhibition needs one more costume demonstration. Can we do a friendly bout? I brought spare hoods and snacks."
+    },
+    {
+      "id": "018-chapter-3-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "Steve, you can be a coffee-saurus! It has a cup!",
+      "after": "Yeah! You can be Coffee-saurus. After our match the other kids can try their costumes too!"
+    },
+    {
+      "id": "DDB-CHR-CORE-018-v3-093",
+      "kind": "linked_base_dialogue",
+      "before": "Steve, you can be a coffee-saurus! It has a cup!",
+      "after": "Yeah! You can be Coffee-saurus. After our match the other kids can try their costumes too!"
+    },
+    {
+      "id": "018-chapter-3-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "I brought an extra snack, in case dinosaurs need to recover between demonstrations.",
+      "after": "Deal. I have absolutely no idea how a Coffee-saurus blocks, but I've been drinking coffee for years."
+    },
+    {
+      "id": "019-chapter-1-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "Rawr! Can we practice the gentle punch? The one that doesn't knock the volcano over?",
+      "after": "RAWR! Can we do the gentle practice punch, the one that doesn't knock over the volcano?"
+    },
+    {
+      "id": "019-chapter-1-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "Kid. You choose the rules.",
+      "after": "Kid sets rules. Kid says stop. We stop."
+    },
+    {
+      "id": "DDB-CHR-CORE-019-v3-091",
+      "kind": "linked_base_dialogue",
+      "before": "Kid. You choose the rules.",
+      "after": "Kid sets rules. Kid says stop. We stop."
+    },
+    {
+      "id": "019-chapter-1-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "I am the dinosaur. You're the dinosaur's friend. Do not forget to make dinosaur noises.",
+      "after": "Okay! We practice like dinosaur friends, and nobody gets eaten. Especially the volcano."
+    },
+    {
+      "id": "019-chapter-2-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "You can challenge the contract here, here, or here. You don't have to punch the person holding it.",
+      "after": "There are three ways to reject the promoter's contract. You don't have to punch the person holding it."
+    },
+    {
+      "id": "019-chapter-2-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "No more options. I say no.",
+      "after": "Show me. We spar. I choose route without breaking door."
+    },
+    {
+      "id": "DDB-CHR-CORE-019-v3-092",
+      "kind": "linked_base_dialogue",
+      "before": "No more options. I say no.",
+      "after": "Show me. We spar. I choose route without breaking door."
+    },
+    {
+      "id": "019-chapter-2-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "You can stop at either gate. Nobody is paying you to kick it down anymore.",
+      "after": "Good. Three routes, no forced moves. Your answer can be one word when we're done."
+    },
+    {
+      "id": "019-chapter-3-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "Test question: can a large fighter stop a perfectly good punch because somebody asked?",
+      "after": "Test proposal: you stop a strike when I ask, no matter how good the strike would have been."
+    },
+    {
+      "id": "019-chapter-3-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "No one owns us. You say stop, I listen.",
+      "after": "Agreed. My fists. Your stop word. Begin."
+    },
+    {
+      "id": "DDB-CHR-CORE-019-v3-093",
+      "kind": "linked_base_dialogue",
+      "before": "No one owns us. You say stop, I listen.",
+      "after": "Agreed. My fists. Your stop word. Begin."
+    },
+    {
+      "id": "019-chapter-3-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "I am starting the timer only if you want me to. No sponsor is observing this one.",
+      "after": "Trial authorized. No sponsor, no stunt. We are testing the ability to stop, not the ability to break me."
+    },
+    {
+      "id": "020-chapter-1-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "Lee, if Tuesday has two Tuesdays, I am not paying rent twice.",
+      "after": "Two notices claim this same booking occurred on two different Tuesdays. I need one reliable timestamp."
+    },
+    {
+      "id": "020-chapter-1-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "Val, I promise I'm only late in one of these timelines.",
+      "after": "Let's do a timed bout against the working clock. We can use the bell to establish which appointment is actually now."
+    },
+    {
+      "id": "DDB-CHR-CORE-020-v3-091",
+      "kind": "linked_base_dialogue",
+      "before": "Val, I promise I'm only late in one of these timelines.",
+      "after": "Let's do a timed bout against the working clock. We can use the bell to establish which appointment is actually now."
+    },
+    {
+      "id": "020-chapter-1-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "If you ring a bell for yesterday again, I am booking the past as a separate venue.",
+      "after": "Fine. And no ringing yesterday's bell; I refuse to pay rent for a second Tuesday."
+    },
+    {
+      "id": "020-chapter-2-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "I can't leave until the closing bell. Apparently the bell is on salary.",
+      "after": "The closing bell is supposed to free me, kid. The damned clock keeps changing the time."
+    },
+    {
+      "id": "020-chapter-2-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "Joe, I'm not fetching another form after closing. You want coffee on the bus?",
+      "after": "Let's test the route from mat to bus. One short bout, then I'll ring the actual closing bell and we'll both leave."
+    },
+    {
+      "id": "DDB-CHR-CORE-020-v3-092",
+      "kind": "linked_base_dialogue",
+      "before": "Joe, I'm not fetching another form after closing. You want coffee on the bus?",
+      "after": "Let's test the route from mat to bus. One short bout, then I'll ring the actual closing bell and we'll both leave."
+    },
+    {
+      "id": "020-chapter-2-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "Lee, the floor's clean. The door's open. Run toward the one that isn't metaphorical.",
+      "after": "You got it. And if you win by running into the broom cupboard, I'm not clocking back in to get you."
+    },
+    {
+      "id": "020-chapter-3-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "You are not booked for the next two minutes. I checked every version of the universe.",
+      "after": "I found a real two-minute gap after your exhibition. Want to test that the next appointment doesn't erase it?"
+    },
+    {
+      "id": "020-chapter-3-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "Val, if that clock runs backward, I'm putting it in the bin.",
+      "after": "One final practice bout, Val. We stop at the actual bell, and I run to the bus with those minutes intact."
+    },
+    {
+      "id": "DDB-CHR-CORE-020-v3-093",
+      "kind": "linked_base_dialogue",
+      "before": "Val, if that clock runs backward, I'm putting it in the bin.",
+      "after": "One final practice bout, Val. We stop at the actual bell, and I run to the bus with those minutes intact."
+    },
+    {
+      "id": "020-chapter-3-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "I have found the fake event. Let's check the final time stamp before I cross it out with immense personal satisfaction.",
+      "after": "Deal. If you're early, don't apologize to the driver for that. It would confuse everyone."
+    },
+    {
+      "id": "021-chapter-1-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "If you burn the waiver, do I get a second afterlife? I haven't even furnished this one.",
+      "after": "My waiver says expired, but I am quite clearly still here. Well, mostly clearly."
+    },
+    {
+      "id": "021-chapter-1-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "Boo, stand near the book. No, don't stand inside it.",
+      "after": "The original is intact. Take part in a supervised bout so I can record you as an active witness."
+    },
+    {
+      "id": "DDB-CHR-CORE-021-v3-091",
+      "kind": "linked_base_dialogue",
+      "before": "Boo, stand near the book. No, don't stand inside it.",
+      "after": "The original is intact. Take part in a supervised bout so I can record you as an active witness."
+    },
+    {
+      "id": "021-chapter-1-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "I died, I think, and the paperwork still followed me here. What sort of subscription is this?",
+      "after": "Gladly. If my elbow goes through you, please don't send me a fine for improper shelving."
+    },
+    {
+      "id": "021-chapter-2-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "The ink is mine. The decision is somebody else's. I find that offensive.",
+      "after": "Someone copied my signature onto a verdict. The mark is real; the date isn't."
+    },
+    {
+      "id": "021-chapter-2-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "Ink, show me where the signature begins and the lie ends.",
+      "after": "Demonstrate your original mark while we spar. I'll keep the documents safe until we can compare the live result."
+    },
+    {
+      "id": "DDB-CHR-CORE-021-v3-092",
+      "kind": "linked_base_dialogue",
+      "before": "Ink, show me where the signature begins and the lie ends.",
+      "after": "Demonstrate your original mark while we spar. I'll keep the documents safe until we can compare the live result."
+    },
+    {
+      "id": "021-chapter-2-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "My signature is real. That is exactly why the fake verdict is so damn convincing.",
+      "after": "Agreed. I will sign a correction afterward, not the forged verdict."
+    },
+    {
+      "id": "021-chapter-3-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "I drew the forbidden technique as a stick figure. It's still got better posture than management.",
+      "after": "I drew the forbidden guard in a comic! Can I show you how the picture works?"
+    },
+    {
+      "id": "021-chapter-3-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "Doodle, please do not draw the forbidden move on the cover.",
+      "after": "Yes. A supervised practice round will establish whether the instructions make sense. No dangerous moves, and no eating the page."
+    },
+    {
+      "id": "DDB-CHR-CORE-021-v3-093",
+      "kind": "linked_base_dialogue",
+      "before": "Doodle, please do not draw the forbidden move on the cover.",
+      "after": "Yes. A supervised practice round will establish whether the instructions make sense. No dangerous moves, and no eating the page."
+    },
+    {
+      "id": "021-chapter-3-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "I drew the technique in little boxes! I also drew your face on the book that says NO CHEWING.",
+      "after": "Okay! If it needs another panel, I can draw it instead of pretending the first picture was perfect."
+    },
+    {
+      "id": "022-chapter-1-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "Choose a gate. You can have a philosophical crisis when you're through it.",
+      "after": "You are comparing six permutations when you only need to choose a gate. Want to test that on the mat?"
+    },
+    {
+      "id": "022-chapter-1-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "Tia, if you say there's another gate, I'm going to scream.",
+      "after": "One bout. I'll pick a form when I need it, without consulting the other form first."
+    },
+    {
+      "id": "DDB-CHR-CORE-022-v3-091",
+      "kind": "linked_base_dialogue",
+      "before": "Tia, if you say there's another gate, I'm going to scream.",
+      "after": "One bout. I'll pick a form when I need it, without consulting the other form first."
+    },
+    {
+      "id": "022-chapter-1-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "You don't need a third school. You need to choose the door before the meeting about the door begins.",
+      "after": "Good. Changing your mind afterward is allowed. We are practicing decisions, not taking out a mortgage on one."
+    },
+    {
+      "id": "022-chapter-2-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "I have two documents calling each other liars. I usually need a committee to achieve that.",
+      "after": "These notices say you need two enrollments. I think the copier invented another person."
+    },
+    {
+      "id": "022-chapter-2-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "Both are mine, Karen. Read the signatures, not the colors.",
+      "after": "Let me demonstrate both techniques in one bout. Then you can file the signatures under one name."
+    },
+    {
+      "id": "DDB-CHR-CORE-022-v3-092",
+      "kind": "linked_base_dialogue",
+      "before": "Both are mine, Karen. Read the signatures, not the colors.",
+      "after": "Let me demonstrate both techniques in one bout. Then you can file the signatures under one name."
+    },
+    {
+      "id": "022-chapter-2-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "The form asks for your dominant side. I have written 'yes' and I am willing to fight about it.",
+      "after": "Agreed. If they demand a second fee after that, they'll meet both of my theoretical complaint officers."
+    },
+    {
+      "id": "022-chapter-3-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "The crease joins two faces. It does not make either face false.",
+      "after": "Two seals fit on a single sheet. The fold doesn't cancel either one."
+    },
+    {
+      "id": "022-chapter-3-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "One sheet, two techniques. No cutting down the middle.",
+      "after": "Then let's test my combined form against your fold. One fighter, two techniques, no cutting me down the middle."
+    },
+    {
+      "id": "DDB-CHR-CORE-022-v3-093",
+      "kind": "linked_base_dialogue",
+      "before": "One sheet, two techniques. No cutting down the middle.",
+      "after": "Then let's test my combined form against your fold. One fighter, two techniques, no cutting me down the middle."
+    },
+    {
+      "id": "022-chapter-3-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "A crease does not divide the paper into two people. It merely makes room for the other shape.",
+      "after": "Precisely. The original sheet stays whole, whether we win or lose."
+    },
+    {
+      "id": "023-chapter-1-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "If feeding people is cheating, sweetheart, every grandmother is a criminal mastermind.",
+      "after": "The auditor wants us to charge for lunch. The queue doesn't have money for a second fee."
+    },
+    {
+      "id": "023-chapter-1-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "Parry, I counted the portions. Stop hiding extra ones under the table.",
+      "after": "We'll put on a friendly chefs' bout and feed the spectators for free. Winner serves first; everybody eats."
+    },
+    {
+      "id": "DDB-CHR-CORE-023-v3-091",
+      "kind": "linked_base_dialogue",
+      "before": "Parry, I counted the portions. Stop hiding extra ones under the table.",
+      "after": "We'll put on a friendly chefs' bout and feed the spectators for free. Winner serves first; everybody eats."
+    },
+    {
+      "id": "023-chapter-1-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "If they put a payment terminal next to my serving table, dear, I will serve the payment terminal.",
+      "after": "That's a deal, sweetheart. If he asks for a receipt, I'll serve him one with gravy."
+    },
+    {
+      "id": "023-chapter-2-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "Bro, I've turned my flame down to 'respectful dumpling.' I deserve a medal.",
+      "after": "Dude, I think I've finally learned how to heat something without summoning the fire brigade."
+    },
+    {
+      "id": "023-chapter-2-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "Broski, the dumpling is not a sacrificial offering.",
+      "after": "Show me the controlled setting in a practice bout. The dumplings stay safely in the kitchen until we're finished."
+    },
+    {
+      "id": "DDB-CHR-CORE-023-v3-092",
+      "kind": "linked_base_dialogue",
+      "before": "Broski, the dumpling is not a sacrificial offering.",
+      "after": "Show me the controlled setting in a practice bout. The dumplings stay safely in the kitchen until we're finished."
+    },
+    {
+      "id": "023-chapter-2-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "Bro, I have set my inner furnace to 'grandmother who warms up leftovers.'",
+      "after": "Deal. Respectful dumpling mode activated. I would like to keep all four eyebrows between us."
+    },
+    {
+      "id": "023-chapter-3-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "Nobody has to demonstrate financial ruin for a second helping. Now get that spoon ready.",
+      "after": "The serving hatch is open. We need a final demonstration that a match and a meal are separate things."
+    },
+    {
+      "id": "023-chapter-3-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "Parry, put the ladle down. We both have enough.",
+      "after": "Then one friendly round, Parry. Both of us serve when the bell rings, regardless of the result."
+    },
+    {
+      "id": "DDB-CHR-CORE-023-v3-093",
+      "kind": "linked_base_dialogue",
+      "before": "Parry, put the ladle down. We both have enough.",
+      "after": "Then one friendly round, Parry. Both of us serve when the bell rings, regardless of the result."
+    },
+    {
+      "id": "023-chapter-3-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "The new rule is simple. You eat first. If you're still hungry, you eat again. Nobody checks your belt.",
+      "after": "Exactly, dear. Nobody shows me their belt before asking for seconds. Especially that miserable auditor."
+    },
+    {
+      "id": "024-chapter-1-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "I can fill five minutes of dead air. The question is whether I should. The answer is probably no.",
+      "after": "They want me to interview you after this match. I'm pretty sure you don't want me speaking for you."
+    },
+    {
+      "id": "024-chapter-1-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "(mimes giving Pete a microphone, then gently lowering it)",
+      "after": "(holds a card reading I WILL ANSWER FOR MYSELF, then points to the mat and offers a bow)"
+    },
+    {
+      "id": "DDB-CHR-CORE-024-v3-091",
+      "kind": "linked_base_dialogue",
+      "before": "(mimes giving Pete a microphone, then gently lowering it)",
+      "after": "(holds a card reading I WILL ANSWER FOR MYSELF, then points to the mat and offers a bow)"
+    },
+    {
+      "id": "024-chapter-1-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "I promise not to interpret your gestures. That's a difficult promise for a man who narrates his own breakfast.",
+      "after": "Deal. First the bout, then your statement. I'll keep the microphone on its stand, where it can't hurt anybody."
+    },
+    {
+      "id": "024-chapter-2-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "One original, one copy. The trick was hiding the original, not signing the copy.",
+      "after": "I found our original contract in the prop cabinet. Want to rehearse the act without the compulsory interview clause?"
+    },
+    {
+      "id": "024-chapter-2-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "(mimes unpacking their old shared prop box, offers a bow)",
+      "after": "[Mimes lifting a curtain, offers a bow and gestures toward the practice mat.]"
+    },
+    {
+      "id": "DDB-CHR-CORE-024-v3-092",
+      "kind": "linked_base_dialogue",
+      "before": "(mimes unpacking their old shared prop box, offers a bow)",
+      "after": "[Mimes lifting a curtain, offers a bow and gestures toward the practice mat.]"
+    },
+    {
+      "id": "024-chapter-2-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "I found the old contract in a cabinet marked MAGIC EQUIPMENT. They confused unpaid performers with furniture.",
+      "after": "Perfect. The rehearsal will show we can perform without surrendering our own voices. I'll wait for your cue."
+    },
+    {
+      "id": "024-chapter-3-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "Ladies and gentlemen, this next performer has requested that I do the hardest thing in show business: nothing.",
+      "after": "Sponsor wants another interview. I've told them you'll present your statement yourself after our match."
+    },
+    {
+      "id": "024-chapter-3-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "(places the written testimony on a stand, mimes a judge reading it)",
+      "after": "(holds up a written statement, then a sign reading PLEASE WAIT FOR MY SIGNAL)"
+    },
+    {
+      "id": "DDB-CHR-CORE-024-v3-093",
+      "kind": "linked_base_dialogue",
+      "before": "(places the written testimony on a stand, mimes a judge reading it)",
+      "after": "(holds up a written statement, then a sign reading PLEASE WAIT FOR MY SIGNAL)"
+    },
+    {
+      "id": "024-chapter-3-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "The sponsor says we need an interview. I think the sponsor needs a very long period of quiet reflection.",
+      "after": "Understood. I can provide the introduction, but the testimony is yours. My mouth is going on a very overdue break."
+    },
+    {
+      "id": "025-chapter-1-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "Your trapdoor is where I was. Not where I am. This seems unnecessarily complicated.",
+      "after": "Your trapdoor is where I was, not where I am."
+    },
+    {
+      "id": "025-chapter-1-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "Monk, I spent three hours marking your position. Pick one of them.",
+      "after": "Then help me test the illusion in a spar. You stay on my mark until I give the cue; no borrowed silhouettes."
+    },
+    {
+      "id": "DDB-CHR-CORE-025-v3-091",
+      "kind": "linked_base_dialogue",
+      "before": "Monk, I spent three hours marking your position. Pick one of them.",
+      "after": "Then help me test the illusion in a spar. You stay on my mark until I give the cue; no borrowed silhouettes."
+    },
+    {
+      "id": "025-chapter-1-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "You placed an exit where I had already been. This is a surprisingly complicated form of lateness.",
+      "after": "Agreed. You make the exit, I choose whether to use it. The afterimages will not be eligible for overtime."
+    },
+    {
+      "id": "025-chapter-2-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "[Mimes pulling a second envelope from a false bottom; points to the original, then to the audience.]",
+      "after": "[Mimes opening a real trunk, points to the original contract, then gestures toward the mat for a rehearsal.]"
+    },
+    {
+      "id": "025-chapter-2-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "One last act, old friend. No disappearing without a signal.",
+      "after": "One last rehearsal, old friend. We show them the act works without the compulsory interview."
+    },
+    {
+      "id": "DDB-CHR-CORE-025-v3-092",
+      "kind": "linked_base_dialogue",
+      "before": "One last act, old friend. No disappearing without a signal.",
+      "after": "One last rehearsal, old friend. We show them the act works without the compulsory interview."
+    },
+    {
+      "id": "025-chapter-2-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "(pulls an imaginary contract out of an imaginary hat, points at an imaginary signature and gives a very real frown)",
+      "after": "(holds a sign reading READY WHEN YOU ARE, then bows)"
+    },
+    {
+      "id": "025-chapter-3-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "I'm not your special effect. I'm a very real housing problem with excellent floating skills.",
+      "after": "I'm a genuine ghost, not a theatrical rental. I'd like that established before anyone asks for the fog machine."
+    },
+    {
+      "id": "025-chapter-3-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "Boo, no haunting the evidence. You're the witness, not the effect.",
+      "after": "Then take part in the demonstration. You fight me as yourself, and afterward we reveal the genuine residency file."
+    },
+    {
+      "id": "DDB-CHR-CORE-025-v3-093",
+      "kind": "linked_base_dialogue",
+      "before": "Boo, no haunting the evidence. You're the witness, not the effect.",
+      "after": "Then take part in the demonstration. You fight me as yourself, and afterward we reveal the genuine residency file."
+    },
+    {
+      "id": "025-chapter-3-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "I'm a genuine ghost, not a theatrical rental. I would like that in the credits, preferably before the caterer.",
+      "after": "Wonderful. If they still think I'm a special effect, they can explain it to my landlord."
+    },
+    {
+      "id": "026-chapter-1-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "Your help was not requested. My folds have not filed a support ticket.",
+      "after": "My folds hold without your clasp. You are not required to keep me in one piece."
+    },
+    {
+      "id": "026-chapter-1-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "Crane, I can't believe I'm saying this. Keep your own damn pages together.",
+      "after": "Fine. A bout to test your form without my assistance. If it holds, the unsolicited tutorial stays disabled."
+    },
+    {
+      "id": "DDB-CHR-CORE-026-v3-091",
+      "kind": "linked_base_dialogue",
+      "before": "Crane, I can't believe I'm saying this. Keep your own damn pages together.",
+      "after": "Fine. A bout to test your form without my assistance. If it holds, the unsolicited tutorial stays disabled."
+    },
+    {
+      "id": "026-chapter-1-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "I am an independent sheet. I do not require the help desk to approve my shape.",
+      "after": "Agreed. You may be my opponent, but not my attachment."
+    },
+    {
+      "id": "026-chapter-2-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "You can attach my invoice to my face if you like. I still won't grow arms to pay it.",
+      "after": "My inventory tag and my student card have been stapled to the same debt. Can you separate them without changing who I am?"
+    },
+    {
+      "id": "026-chapter-2-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "Bobby, these aren't one claim. Don't let them attach the student to the bag.",
+      "after": "I have identified the terrible feature. First let's test that you're still registered as my independent opponent; then we detach the records."
+    },
+    {
+      "id": "DDB-CHR-CORE-026-v3-092",
+      "kind": "linked_base_dialogue",
+      "before": "Bobby, these aren't one claim. Don't let them attach the student to the bag.",
+      "after": "I have identified the terrible feature. First let's test that you're still registered as my independent opponent; then we detach the records."
+    },
+    {
+      "id": "026-chapter-2-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "My inventory tag is not my birth certificate. I am the serial number's least satisfied customer.",
+      "after": "Fine. I can withstand a hit. Just don't let the computer classify it as equipment depreciation."
+    },
+    {
+      "id": "026-chapter-3-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "A loose page is not a system failure. It may simply be free.",
+      "after": "The last page of the appeal is loose. It does not need your clasp to make it valid."
+    },
+    {
+      "id": "026-chapter-3-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "No staples. No coerced attachments. One final demonstration.",
+      "after": "Then one last demonstration: I'll fight without attaching it or you. No helpful pop-ups. No compulsory merging."
+    },
+    {
+      "id": "DDB-CHR-CORE-026-v3-093",
+      "kind": "linked_base_dialogue",
+      "before": "No staples. No coerced attachments. One final demonstration.",
+      "after": "Then one last demonstration: I'll fight without attaching it or you. No helpful pop-ups. No compulsory merging."
+    },
+    {
+      "id": "026-chapter-3-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "You may leave the last page loose. I will not interpret that as a failure of your construction.",
+      "after": "Very good. I will leave the page beside the mat and judge what you do, not what you bind together."
+    },
+    {
+      "id": "027-chapter-1-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "Would you like help becoming a legally recognizable bird? No? Excellent, I'm still learning.",
+      "after": "It appears you're trying to submit an unsupported document. Would you like help?"
+    },
+    {
+      "id": "027-chapter-1-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "Clip, my wings hold without your loop. Let me demonstrate.",
+      "after": "No. Spar with me without the clasp. If my form survives, leave my application loose."
+    },
+    {
+      "id": "DDB-CHR-CORE-027-v3-091",
+      "kind": "linked_base_dialogue",
+      "before": "Clip, my wings hold without your loop. Let me demonstrate.",
+      "after": "No. Spar with me without the clasp. If my form survives, leave my application loose."
+    },
+    {
+      "id": "027-chapter-1-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "It appears you are trying to remain unattached. I will resist the urge to issue three unsolicited tutorials.",
+      "after": "Challenge accepted. I shall attempt not to offer assistance even if your technique makes my support documentation cry."
+    },
+    {
+      "id": "027-chapter-2-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "I can read the signature without flattening the witness. Hold the fold there.",
+      "after": "The signature is folded into your wing. I can read it without flattening you."
+    },
+    {
+      "id": "027-chapter-2-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "Ink, mark the margin. Do not mark the person.",
+      "after": "Let's demonstrate that the fold is part of my guard. After the bout, sign beside my appeal, not over it."
+    },
+    {
+      "id": "DDB-CHR-CORE-027-v3-092",
+      "kind": "linked_base_dialogue",
+      "before": "Ink, mark the margin. Do not mark the person.",
+      "after": "Let's demonstrate that the fold is part of my guard. After the bout, sign beside my appeal, not over it."
+    },
+    {
+      "id": "027-chapter-2-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "The signature is genuine, but it belongs beside the appeal. Not over the appeal.",
+      "after": "Agreed. I will leave the ink bottle here. No unnecessary stains."
+    },
+    {
+      "id": "027-chapter-3-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "Two valid forms on one sheet. I can see why the office finds this spiritually upsetting.",
+      "after": "Both schools' seals fit on one sheet. The office keeps trying to invoice each side separately."
+    },
+    {
+      "id": "027-chapter-3-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "Margo, a seam and a crease are not defects.",
+      "after": "Then demonstrate your two forms against my folds. One opponent each, one record each."
+    },
+    {
+      "id": "DDB-CHR-CORE-027-v3-093",
+      "kind": "linked_base_dialogue",
+      "before": "Margo, a seam and a crease are not defects.",
+      "after": "Then demonstrate your two forms against my folds. One opponent each, one record each."
+    },
+    {
+      "id": "027-chapter-3-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "Both schools signed the same original. The office will not have a third chance to pretend there are two of me.",
+      "after": "Excellent. Both signatures remain visible. Neither of us is going into the office laminator."
+    },
+    {
+      "id": "028-chapter-1-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "[Mimes zipping Pete's mouth shut, then taps the empty stool with an expectant look.]",
+      "after": "[Mimes setting the microphone on a stand, points to a note reading LET ME ANSWER, then offers a practice bow.]"
+    },
+    {
+      "id": "028-chapter-1-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "Mimen, no interpretation this time. You take the stage, I'll shut up. Horrifying concept.",
+      "after": "Okay, partner. We spar first, and afterward you get the stage. I won't translate your gestures into a joke."
+    },
+    {
+      "id": "DDB-CHR-CORE-028-v3-091",
+      "kind": "linked_base_dialogue",
+      "before": "Mimen, no interpretation this time. You take the stage, I'll shut up. Horrifying concept.",
+      "after": "Okay, partner. We spar first, and afterward you get the stage. I won't translate your gestures into a joke."
+    },
+    {
+      "id": "028-chapter-1-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "(mimes placing a tiny award on Pete's tongue, then carefully closes the imaginary award cabinet)",
+      "after": "(holds a sign reading GOOD, then mimes locking an imaginary microphone in a box)"
+    },
+    {
+      "id": "028-chapter-2-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "Baby, the beat is not a waiting room for your next sentence.",
+      "after": "Baby, the music needs a whole chorus without you interrupting. Want to rehearse the fight to the actual record?"
+    },
+    {
+      "id": "028-chapter-2-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "Dan, cue the music AFTER my joke. Actually, before it. I'll wait.",
+      "after": "I'll wait for your count, Dan. One bout with no joke jammed in where the beat should be."
+    },
+    {
+      "id": "DDB-CHR-CORE-028-v3-092",
+      "kind": "linked_base_dialogue",
+      "before": "Dan, cue the music AFTER my joke. Actually, before it. I'll wait.",
+      "after": "I'll wait for your count, Dan. One bout with no joke jammed in where the beat should be."
+    },
+    {
+      "id": "028-chapter-2-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "You have eight counts, baby. Not every count needs a joke. In fact, most counts have requested a restraining order.",
+      "after": "Beautiful. If the bass player hears another pun before the chorus, he's charging you for therapy."
+    },
+    {
+      "id": "028-chapter-3-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "[Mimes throwing an invisible sponsor script into a bin; points to the real statement.]",
+      "after": "[Mimes tossing an imaginary sponsor script away, points to the real written statement and takes a ready stance.]"
+    },
+    {
+      "id": "028-chapter-3-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "One last act, partner. The joke is on the contract, not you.",
+      "after": "Last rehearsal, partner. We finish the match, then you read your own statement. No laugh track."
+    },
+    {
+      "id": "DDB-CHR-CORE-028-v3-093",
+      "kind": "linked_base_dialogue",
+      "before": "One last act, partner. The joke is on the contract, not you.",
+      "after": "Last rehearsal, partner. We finish the match, then you read your own statement. No laugh track."
+    },
+    {
+      "id": "028-chapter-3-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "(holds up a note: NO LAUGH TRACK, points toward the actual audience and folds his arms)",
+      "after": "(holds a card reading DEAL, then points to the audience and bows)"
+    },
+    {
+      "id": "029-chapter-1-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "I got a two. Is that bad? I don't have a second two in my pocket.",
+      "after": "I rolled a two. Do I need a better number to start this fight?"
+    },
+    {
+      "id": "029-chapter-1-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "Steve, your ignorance is a statistical anomaly with a snack pouch.",
+      "after": "No, Steve. We'll take one roll as our starting result and fight without changing it."
+    },
+    {
+      "id": "DDB-CHR-CORE-029-v3-091",
+      "kind": "linked_base_dialogue",
+      "before": "Steve, your ignorance is a statistical anomaly with a snack pouch.",
+      "after": "No, Steve. We'll take one roll as our starting result and fight without changing it."
+    },
+    {
+      "id": "029-chapter-1-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "I don't know if this roll is good. I do know that I promised not to roll it again.",
+      "after": "Okay. If I lose, that's the result. I'm not going back to the dice shop with a complaint."
+    },
+    {
+      "id": "029-chapter-2-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "Your luck is overperforming because somebody else's luck is being held underwater.",
+      "after": "Your contract transfers bad outcomes to people who did not agree to play. I need to observe a match without that feature."
+    },
+    {
+      "id": "029-chapter-2-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "Hammer, don't nerf the dice. Nerf the bastard charging the losses to strangers.",
+      "after": "One bout with the contract disabled. No shifting the outcome, no rerolling another person's miserable day."
+    },
+    {
+      "id": "DDB-CHR-CORE-029-v3-092",
+      "kind": "linked_base_dialogue",
+      "before": "Hammer, don't nerf the dice. Nerf the bastard charging the losses to strangers.",
+      "after": "One bout with the contract disabled. No shifting the outcome, no rerolling another person's miserable day."
+    },
+    {
+      "id": "029-chapter-2-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "I have reviewed your outcomes. Somebody else's terrible day is not an acceptable replacement for yours.",
+      "after": "Accepted. We will compare the actual result against the rejected-outcome ledger. One honest data point."
+    },
+    {
+      "id": "029-chapter-3-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "Whatever happens, can we go get lunch after? I don't want my sandwich rerolled.",
+      "after": "I brought one die. After the bout can we get lunch even if it comes up bad?"
+    },
+    {
+      "id": "029-chapter-3-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "One roll, Steve. No second bite at the universe.",
+      "after": "One roll, one match, no replacement outcome. I want to prove I can live with the result."
+    },
+    {
+      "id": "DDB-CHR-CORE-029-v3-093",
+      "kind": "linked_base_dialogue",
+      "before": "One roll, Steve. No second bite at the universe.",
+      "after": "One roll, one match, no replacement outcome. I want to prove I can live with the result."
+    },
+    {
+      "id": "029-chapter-3-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "If the dice roll badly, we can still get coffee. I think that's legal.",
+      "after": "Works for me. And if lunch is terrible, we can order something else tomorrow without rewriting today."
+    },
+    {
+      "id": "030-chapter-1-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "Estimated repair time: ten minutes. Actual elapsed time: six years and an existential incident.",
+      "after": "The service log says you taped the machine's warning light shut six years ago. It is still warning you."
+    },
+    {
+      "id": "030-chapter-1-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "Robot, I know I taped the service hatch shut. Show me the rest of the damage.",
+      "after": "Right. A controlled test on the mat, then we inspect the machine instead of pretending the tape fixed the fault."
+    },
+    {
+      "id": "DDB-CHR-CORE-030-v3-091",
+      "kind": "linked_base_dialogue",
+      "before": "Robot, I know I taped the service hatch shut. Show me the rest of the damage.",
+      "after": "Right. A controlled test on the mat, then we inspect the machine instead of pretending the tape fixed the fault."
+    },
+    {
+      "id": "030-chapter-1-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "Fault report: adhesive found in a location specifically marked DO NOT APPLY ADHESIVE. Again.",
+      "after": "Agreed. If I demonstrate a failure, you will record it. Do not put adhesive over the error report."
+    },
+    {
+      "id": "030-chapter-2-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "I am not asking you to replace my personality with a newer model.",
+      "after": "I have one bad joint. I need help with that joint, not an unsolicited upgrade to my entire personality."
+    },
+    {
+      "id": "030-chapter-2-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "C-07, tell me which part needs repair. I won't decide for you.",
+      "after": "Let's test the movement in a light practice round. You tell me when it hurts, and I'll only fix what you ask me to."
+    },
+    {
+      "id": "DDB-CHR-CORE-030-v3-092",
+      "kind": "linked_base_dialogue",
+      "before": "C-07, tell me which part needs repair. I won't decide for you.",
+      "after": "Let's test the movement in a light practice round. You tell me when it hurts, and I'll only fix what you ask me to."
+    },
+    {
+      "id": "030-chapter-2-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "Please identify the broken component. If the answer is my personality, I decline the repair.",
+      "after": "Confirmed. I retain my original terrible opinions. You may service the hinge if I approve the repair."
+    },
+    {
+      "id": "030-chapter-3-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "Recommended action: retire the cursed agreement. Adhesive is not a governance model.",
+      "after": "The terminal is disconnected from the ledger. A full replacement can now be tested without erasing people."
+    },
+    {
+      "id": "030-chapter-3-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "One last patch? No. This time we take the whole rotten thing out.",
+      "after": "One final systems check on the mat, then we retire the cursed contract instead of putting tape on it."
+    },
+    {
+      "id": "DDB-CHR-CORE-030-v3-093",
+      "kind": "linked_base_dialogue",
+      "before": "One last patch? No. This time we take the whole rotten thing out.",
+      "after": "One final systems check on the mat, then we retire the cursed contract instead of putting tape on it."
+    },
+    {
+      "id": "030-chapter-3-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "New equipment installed. Existing friendships detected. No factory reset required.",
+      "after": "Understood. No involuntary resets. No new duct tape on the power switch. I have made that the first acceptance criterion."
+    },
+    {
+      "id": "031-chapter-1-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "Chairnut: We are one athlete! Minutes: For accounting purposes. Bottom: Please stop standing on me.",
+      "after": "Chairnut: One athlete! Minutes: Three signatures. Bottom: Can somebody please count me before my neck gives out?"
+    },
+    {
+      "id": "031-chapter-1-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "Three squirrels, one gi. One torso, no limbs. Which of us is breaking the rules here?",
+      "after": "Let's test your team entry in a bout. Then testify that a nonstandard body can be a fighter, not a rental item."
+    },
+    {
+      "id": "DDB-CHR-CORE-031-v3-091",
+      "kind": "linked_base_dialogue",
+      "before": "Three squirrels, one gi. One torso, no limbs. Which of us is breaking the rules here?",
+      "after": "Let's test your team entry in a bout. Then testify that a nonstandard body can be a fighter, not a rental item."
+    },
+    {
+      "id": "031-chapter-1-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "Minutes: Our uniform has a single registration. Bottom: Our health insurance would like to disagree.",
+      "after": "Minutes: Agreed. Chairnut: One registered team. Bottom: Three individuals. Finally, arithmetic I can sit behind."
+    },
+    {
+      "id": "031-chapter-2-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "It looks like somebody tried to attach a human right to an inventory expense. Disgusting. Even for me.",
+      "after": "I've found the original inventory tag and your student record. Someone has connected both to a rental debt."
+    },
+    {
+      "id": "031-chapter-2-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "Clip, detach the inventory tag. Do NOT straighten me out. I have no joints.",
+      "after": "Let's demonstrate that I can fight under my own name before you disconnect the records. And don't try to shake my hand."
+    },
+    {
+      "id": "DDB-CHR-CORE-031-v3-092",
+      "kind": "linked_base_dialogue",
+      "before": "Clip, detach the inventory tag. Do NOT straighten me out. I have no joints.",
+      "after": "Let's demonstrate that I can fight under my own name before you disconnect the records. And don't try to shake my hand."
+    },
+    {
+      "id": "031-chapter-2-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "I have found the item description. The field for employee rights was never implemented. Typical legacy software.",
+      "after": "Fine. I will remove the unauthorized link after the bout. The molded arms feature is still unavailable."
+    },
+    {
+      "id": "031-chapter-3-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "I will not ask you to raise your right hand. I have reviewed the available equipment.",
+      "after": "The hearing needs an independent demonstration. I am not going to ask you to raise a hand or sit in the witness chair."
+    },
+    {
+      "id": "031-chapter-3-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "Coach, I would raise my right hand to swear the oath. We have a slight problem.",
+      "after": "I'll take a voluntary bout with you, Coach. When I say stop, the demonstration ends. That's the evidence I want on record."
+    },
+    {
+      "id": "DDB-CHR-CORE-031-v3-093",
+      "kind": "linked_base_dialogue",
+      "before": "Coach, I would raise my right hand to swear the oath. We have a slight problem.",
+      "after": "I'll take a voluntary bout with you, Coach. When I say stop, the demonstration ends. That's the evidence I want on record."
+    },
+    {
+      "id": "031-chapter-3-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "You have a voice, a name and the most reliable attendance record in the building. I am not asking you to stand for the verdict.",
+      "after": "Agreed. If the hearing tries to call you a piece of furniture after that, I'll have something very personal to say."
+    },
+    {
+      "id": "032-chapter-1-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "Bawk. Translation: this helmet is not on a corporate lease.",
+      "after": "My mask is not a corporate lease! Bawk. That was a declaration, not an endorsement."
+    },
+    {
+      "id": "032-chapter-1-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "Red Rooster, thy helm belongs to thee, not thy former employer.",
+      "after": "Then fight beneath thy chosen crest in a ceremonial bout. I shall witness the warrior, not the employer's logo."
+    },
+    {
+      "id": "DDB-CHR-CORE-032-v3-091",
+      "kind": "linked_base_dialogue",
+      "before": "Red Rooster, thy helm belongs to thee, not thy former employer.",
+      "after": "Then fight beneath thy chosen crest in a ceremonial bout. I shall witness the warrior, not the employer's logo."
+    },
+    {
+      "id": "032-chapter-1-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "The mask is not a corporate asset! Bawk is a roar of independence, not a meal deal.",
+      "after": "Gladly, knight. If the company asks for my face back, tell it I am out of stock."
+    },
+    {
+      "id": "032-chapter-2-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "The belt has a living owner. The mug has a disputed past. Neither is a crown jewel yet.",
+      "after": "The mug and these belts bear the names of their owners. What would thy code say of such treasure?"
+    },
+    {
+      "id": "032-chapter-2-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "Little knight, a treasure is not a treasure if somebody else is crying over it.",
+      "after": "The owner has a claim greater than the finder. Come, a ceremonial challenge to establish our salvage code."
+    },
+    {
+      "id": "DDB-CHR-CORE-032-v3-092",
+      "kind": "linked_base_dialogue",
+      "before": "Little knight, a treasure is not a treasure if somebody else is crying over it.",
+      "after": "The owner has a claim greater than the finder. Come, a ceremonial challenge to establish our salvage code."
+    },
+    {
+      "id": "032-chapter-2-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "The mug is chipped, the belt is worn and the spoon has a very questionable background. They are not yours to sell.",
+      "after": "An honorable trial. The treasures remain safe with their names attached, whichever of us prevails."
+    },
+    {
+      "id": "032-chapter-3-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "No logo. No royalties. No eggs surrendered at the door.",
+      "after": "The league oath is ready. No royalties, no branded beak, no eggs surrendered at the door."
+    },
+    {
+      "id": "032-chapter-3-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "One last joust, rooster. No franchise owns our honor.",
+      "after": "Then our final joust shall be the first independent match. No crown shall own the victor."
+    },
+    {
+      "id": "DDB-CHR-CORE-032-v3-093",
+      "kind": "linked_base_dialogue",
+      "before": "One last joust, rooster. No franchise owns our honor.",
+      "after": "Then our final joust shall be the first independent match. No crown shall own the victor."
+    },
+    {
+      "id": "032-chapter-3-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "One league, no mascot rental agreement. You keep the helmet; I keep the beak.",
+      "after": "Deal, amigo. The winner can choose the opening music, but nobody is licensing my cluck."
+    },
+    {
+      "id": "033-chapter-1-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "Your luck is astonishing. Your stance is considerably less so.",
+      "after": "You rolled a two. I propose we accept it and see how well you actually fight, without borrowing someone else's luck."
+    },
+    {
+      "id": "033-chapter-1-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "Can we roll for a smaller fight?",
+      "after": "Okay. Can we do a practice round? I think my guard is slightly better than my understanding of the dice."
+    },
+    {
+      "id": "DDB-CHR-CORE-033-v3-091",
+      "kind": "linked_base_dialogue",
+      "before": "Can we roll for a smaller fight?",
+      "after": "Okay. Can we do a practice round? I think my guard is slightly better than my understanding of the dice."
+    },
+    {
+      "id": "033-chapter-1-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "One roll. No wagers. If you lose, nothing changes except your opinion of the floor.",
+      "after": "Excellent. One roll, one result. Even your impressive ignorance cannot change that rule."
+    },
+    {
+      "id": "033-chapter-2-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "You didn't earn a black belt with a latte. You activated a loyalty program from hell.",
+      "after": "The coffee voucher accidentally enrolled you in a premium black belt subscription. You've been billed for a qualification you don't have."
+    },
+    {
+      "id": "033-chapter-2-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "I don't want a refund for my personality, Carl. Just the coffee.",
+      "after": "Can you show me what an honest beginner's match is supposed to look like? Then let's get my real rank back."
+    },
+    {
+      "id": "DDB-CHR-CORE-033-v3-092",
+      "kind": "linked_base_dialogue",
+      "before": "I don't want a refund for my personality, Carl. Just the coffee.",
+      "after": "Can you show me what an honest beginner's match is supposed to look like? Then let's get my real rank back."
+    },
+    {
+      "id": "033-chapter-2-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "The coffee was free. The copied voucher says you're entitled to a premium combat identity for six monthly payments.",
+      "after": "One practice bout, followed by a cancellation. You don't need to return the coffee; you do need to stop being a recurring charge."
+    },
+    {
+      "id": "033-chapter-3-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "Sweetheart, you know one guard. Teach that one. Don't make up the other seven.",
+      "after": "You know one guard, sweetheart. I want you to demonstrate it to me, then teach that one to the new student."
+    },
+    {
+      "id": "033-chapter-3-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "I'm not a master, kid. I can show you where your hands go.",
+      "after": "A practice bout first? Okay. I'll do the guard myself and then show it to them, without pretending I know the rest."
+    },
+    {
+      "id": "DDB-CHR-CORE-033-v3-093",
+      "kind": "linked_base_dialogue",
+      "before": "I'm not a master, kid. I can show you where your hands go.",
+      "after": "A practice bout first? Okay. I'll do the guard myself and then show it to them, without pretending I know the rest."
+    },
+    {
+      "id": "033-chapter-3-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "Sweetheart, you don't have to be the expert. You only have to show the next kid the thing you actually know.",
+      "after": "Exactly. I'm not going to do it for you. I may make a very supportive casserole afterward."
+    },
+    {
+      "id": "034-chapter-1-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "A treasure returned is still a treasure. It is simply not yours, my excessively wrapped friend.",
+      "after": "This belt has a name on the underside. You cannot claim it merely because I found it in the bin."
+    },
+    {
+      "id": "034-chapter-1-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "It was in a bin. That's not a deed of ownership, is it?",
+      "after": "Then a challenge for who returns it. I want to establish that I can handle a belt without turning it into an auction."
+    },
+    {
+      "id": "DDB-CHR-CORE-034-v3-091",
+      "kind": "linked_base_dialogue",
+      "before": "It was in a bin. That's not a deed of ownership, is it?",
+      "after": "Then a challenge for who returns it. I want to establish that I can handle a belt without turning it into an auction."
+    },
+    {
+      "id": "034-chapter-1-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "I found this belt in a bin, with the owner's name sewn into the underside. It is not a commodity, sir.",
+      "after": "Agreed. We settle the delivery, not the ownership. The owner's name remains attached either way."
+    },
+    {
+      "id": "034-chapter-2-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "You are wearing the consequences of a patch that should never have shipped.",
+      "after": "These revoked ranks were immediately sold to collectors. You're wearing evidence of a patch that became a business model."
+    },
+    {
+      "id": "034-chapter-2-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "Hit the scam, not the cloth!",
+      "after": "Test your hammer against me, not the belts. Afterward I'll show you the ledger that proves which ranks were stolen."
+    },
+    {
+      "id": "DDB-CHR-CORE-034-v3-092",
+      "kind": "linked_base_dialogue",
+      "before": "Hit the scam, not the cloth!",
+      "after": "Test your hammer against me, not the belts. Afterward I'll show you the ledger that proves which ranks were stolen."
+    },
+    {
+      "id": "034-chapter-2-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "Patch notes: revoking a rank to sell it again is not a balance adjustment. It is a remarkably elaborate scam.",
+      "after": "Accepted. The sale stays suspended. If the policy is the exploit, I will patch the policy rather than your trousers."
+    },
+    {
+      "id": "034-chapter-3-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "I made you an award! Its market value is exactly one hug and a used pencil.",
+      "after": "I made an award for returning things. Want to do a practice bout at the exhibit before I give it to you?"
+    },
+    {
+      "id": "034-chapter-3-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "That certificate has crayon on it. I love it. Damn you.",
+      "after": "A certificate with no appraisal value? Fine. Show me what you've learned and I'll give you back the last disputed belts."
+    },
+    {
+      "id": "DDB-CHR-CORE-034-v3-093",
+      "kind": "linked_base_dialogue",
+      "before": "That certificate has crayon on it. I love it. Damn you.",
+      "after": "A certificate with no appraisal value? Fine. Show me what you've learned and I'll give you back the last disputed belts."
+    },
+    {
+      "id": "034-chapter-3-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "I made you an award for returning something. It is worth zero dollars. I used the bad crayons on purpose.",
+      "after": "Deal! The certificate is a gift, not a prize. I used the terrible crayons so nobody can resell it."
+    },
+    {
+      "id": "035-chapter-1-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "One roll is not proof of divine intervention. If it were, I'd own a temple.",
+      "after": "You called my one lucky roll an exploit. Would you care to observe a second honest match?"
+    },
+    {
+      "id": "035-chapter-1-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "I require data, not whatever that hat is doing.",
+      "after": "Yes. Same rules, no tampered dice, no changes to either fighter until I've seen more than one outcome."
+    },
+    {
+      "id": "DDB-CHR-CORE-035-v3-091",
+      "kind": "linked_base_dialogue",
+      "before": "I require data, not whatever that hat is doing.",
+      "after": "Yes. Same rules, no tampered dice, no changes to either fighter until I've seen more than one outcome."
+    },
+    {
+      "id": "035-chapter-1-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "If you decide I'm cheating because of one die, we should probably put your hammer on the same sample size.",
+      "after": "Very good. Perhaps the hammer would benefit from evidence before it becomes a management style."
+    },
+    {
+      "id": "035-chapter-2-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "I didn't break the rules. I broke the outline. The outline had it coming.",
+      "after": "You said my elbow was unregistered. Want me to show you the actual move?"
+    },
+    {
+      "id": "035-chapter-2-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "I have no category for that elbow. Proceed.",
+      "after": "Demonstrate it in a practice bout. I will judge its effect, not your outline."
+    },
+    {
+      "id": "DDB-CHR-CORE-035-v3-092",
+      "kind": "linked_base_dialogue",
+      "before": "I have no category for that elbow. Proceed.",
+      "after": "Demonstrate it in a practice bout. I will judge its effect, not your outline."
+    },
+    {
+      "id": "035-chapter-2-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "You want me to have the same elbow as the other drawings? That sounds like a really bad character creator.",
+      "after": "Great! If it breaks a rule, tell me which one. If it just looks funny, the elbow stays."
+    },
+    {
+      "id": "035-chapter-3-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "I bought the belts legally. That is not the same as buying them decently.",
+      "after": "I brought the sale register. Every rank they revoked became a belt someone could buy."
+    },
+    {
+      "id": "035-chapter-3-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "I am going to nerf a policy. Stand clear of the paperwork.",
+      "after": "Let's do a final baseline bout without the disputed clause, then compare the result to the sale ledger."
+    },
+    {
+      "id": "DDB-CHR-CORE-035-v3-093",
+      "kind": "linked_base_dialogue",
+      "before": "I am going to nerf a policy. Stand clear of the paperwork.",
+      "after": "Let's do a final baseline bout without the disputed clause, then compare the result to the sale ledger."
+    },
+    {
+      "id": "035-chapter-3-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "These are the originals and these are the copied ranks. The price of the copied ones went up when the originals were revoked.",
+      "after": "Deal. I'll return anything with a living owner. It turns out the actual exploit was the auction, not the belts."
+    },
+    {
+      "id": "036-chapter-1-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "Please do not optimize away the reason I stopped going to the lab.",
+      "after": "Please preserve my test log before you do anything to my old diagnostic system."
+    },
+    {
+      "id": "036-chapter-1-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "Your injuries are not temporary files. Let's make a copy.",
+      "after": "A verified backup, then a controlled practice bout. No original records will be overwritten during the test."
+    },
+    {
+      "id": "DDB-CHR-CORE-036-v3-091",
+      "kind": "linked_base_dialogue",
+      "before": "Your injuries are not temporary files. Let's make a copy.",
+      "after": "A verified backup, then a controlled practice bout. No original records will be overwritten during the test."
+    },
+    {
+      "id": "036-chapter-1-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "Back up the unedited test log, please. I would like to remain a person who remembers being a person.",
+      "after": "Agreed. I would like to remember why I stopped working for the lab. Even the inconvenient parts."
+    },
+    {
+      "id": "036-chapter-2-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "We isolate the machine, not every damned person the machine has annoyed.",
+      "after": "We isolate the terminal, not every damned person it's annoyed. I have marked the safe boundary."
+    },
+    {
+      "id": "036-chapter-2-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "Please do not tape the power switch in the ON position.",
+      "after": "A test bout outside that boundary will verify that our registrations still work. Do not tape the power switch."
+    },
+    {
+      "id": "DDB-CHR-CORE-036-v3-092",
+      "kind": "linked_base_dialogue",
+      "before": "Please do not tape the power switch in the ON position.",
+      "after": "A test bout outside that boundary will verify that our registrations still work. Do not tape the power switch."
+    },
+    {
+      "id": "036-chapter-2-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "The fault is in the terminal, not in the fifty people using the terminal. I know that now.",
+      "after": "Understood. We'll check the fault after the bell instead of trying to fix it while somebody's using it."
+    },
+    {
+      "id": "036-chapter-3-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "That is exactly what they said before the uninstall. Do not click the big cheerful button.",
+      "after": "That update says 'retire legacy experience.' That's what they called it before they tried to delete me."
+    },
+    {
+      "id": "036-chapter-3-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "I have disabled the automatic retirement prompt. Shall we test it?",
+      "after": "I have disabled the compulsory installation. Let's test our normal fighter registrations before we restart the terminal."
+    },
+    {
+      "id": "DDB-CHR-CORE-036-v3-093",
+      "kind": "linked_base_dialogue",
+      "before": "I have disabled the automatic retirement prompt. Shall we test it?",
+      "after": "I have disabled the compulsory installation. Let's test our normal fighter registrations before we restart the terminal."
+    },
+    {
+      "id": "036-chapter-3-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "That update sounds exactly like the one that discontinued me. I would prefer not to be nostalgic about it.",
+      "after": "Fine. You can reboot the terminal. If I see a cheerful uninstall button, I'm rebooting your warranty status."
+    },
+    {
+      "id": "037-chapter-1-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "Three heads. One membership. No, I cannot raise a hand to vote.",
+      "after": "Three heads, three tails, one gi. How many people am I supposed to put on the attendance sheet?"
+    },
+    {
+      "id": "037-chapter-1-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "Chairnut: Count our votes, not our billable legs!",
+      "after": "Chairnut: One team! Minutes: Three individuals. Bottom: Let's demonstrate it in a bout without billing us as separate equipment."
+    },
+    {
+      "id": "DDB-CHR-CORE-037-v3-091",
+      "kind": "linked_base_dialogue",
+      "before": "Chairnut: Count our votes, not our billable legs!",
+      "after": "Chairnut: One team! Minutes: Three individuals. Bottom: Let's demonstrate it in a bout without billing us as separate equipment."
+    },
+    {
+      "id": "037-chapter-1-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "One gi. Three tails. I am not accepting a claim that the third tail is a decorative accessory.",
+      "after": "Agreed. I'll record all three of you, and you can show me a registration doesn't have to describe a conventional body."
+    },
+    {
+      "id": "037-chapter-2-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "The sign was abandoned. Your limbs were not. I shall accept three acorns and a bow.",
+      "after": "I recovered the original notice from recycling. I request three acorns for the salvage work, not ownership of the notice."
+    },
+    {
+      "id": "037-chapter-2-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "Minutes: We can pay in acorns, not limbs.",
+      "after": "Minutes: A fair fee. Chairnut: Let us do a ceremonial bout before the exchange. Bottom: No selling any body parts this time."
+    },
+    {
+      "id": "DDB-CHR-CORE-037-v3-092",
+      "kind": "linked_base_dialogue",
+      "before": "Minutes: We can pay in acorns, not limbs.",
+      "after": "Minutes: A fair fee. Chairnut: Let us do a ceremonial bout before the exchange. Bottom: No selling any body parts this time."
+    },
+    {
+      "id": "037-chapter-2-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "I accept acorns. I do not accept a vote to sell somebody else's kidneys. Your parliament is very strange.",
+      "after": "An honorable bargain. The document is yours to present afterward, and my acorn payment has no surprise amendments."
+    },
+    {
+      "id": "037-chapter-3-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "Three chairs. One team entry. No additional seating surcharge for having a spine.",
+      "after": "I've booked three chairs for your team. Before the hearing, I want to see that any of you can veto a dangerous move."
+    },
+    {
+      "id": "037-chapter-3-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "Bottom: My vote counts even down here.",
+      "after": "Bottom: We can test that in a bout! Chairnut: Motion to demonstrate. Minutes: Three affirmative votes."
+    },
+    {
+      "id": "DDB-CHR-CORE-037-v3-093",
+      "kind": "linked_base_dialogue",
+      "before": "Bottom: My vote counts even down here.",
+      "after": "Bottom: We can test that in a bout! Chairnut: Motion to demonstrate. Minutes: Three affirmative votes."
+    },
+    {
+      "id": "037-chapter-3-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "I have booked three chairs, not one chair with two additional passengers on the headrest.",
+      "after": "Excellent. I'll stop the demonstration if any one of you asks. The chairs remain yours regardless of the score."
+    },
+    {
+      "id": "038-chapter-1-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "Form A charges the left foot. Form B charges the right. Shall we crawl in?",
+      "after": "Form A charges for my left foot. Form B charges for my right. Apparently the only free entrance is a cartwheel."
+    },
+    {
+      "id": "038-chapter-1-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "Margo, show me the other form. I want to see where the fee gets in.",
+      "after": "Let's test the ordinary entrance in a bout using both your forms. Nobody pays twice for a single route."
+    },
+    {
+      "id": "DDB-CHR-CORE-038-v3-091",
+      "kind": "linked_base_dialogue",
+      "before": "Margo, show me the other form. I want to see where the fee gets in.",
+      "after": "Let's test the ordinary entrance in a bout using both your forms. Nobody pays twice for a single route."
+    },
+    {
+      "id": "038-chapter-1-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "If the left door charges for my right foot, shall I hop diagonally and invoice the building?",
+      "after": "Deal. Afterward we find the copied premium clause and remove it before somebody invoices my socks."
+    },
+    {
+      "id": "038-chapter-2-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "Door easy. People not door.",
+      "after": "Door heavy. Can open. Small people can't."
+    },
+    {
+      "id": "038-chapter-2-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "Big guy, you could break a door. They shouldn't have to.",
+      "after": "Show me a practice route that doesn't require knocking the door down. We'll spar with the other exits open."
+    },
+    {
+      "id": "DDB-CHR-CORE-038-v3-092",
+      "kind": "linked_base_dialogue",
+      "before": "Big guy, you could break a door. They shouldn't have to.",
+      "after": "Show me a practice route that doesn't require knocking the door down. We'll spar with the other exits open."
+    },
+    {
+      "id": "038-chapter-2-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "Can open. Not everyone can. That bad.",
+      "after": "Good. No breaking door. Everyone gets in."
+    },
+    {
+      "id": "038-chapter-3-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "I have one post and zero pockets. This seems an excellent place for a shared key.",
+      "after": "I have one post, zero pockets and a key that needs to be accessible to everyone."
+    },
+    {
+      "id": "038-chapter-3-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "No private shortcut, Bobby. This key belongs at the desk.",
+      "after": "Let's demonstrate that you can guard the public entrance without restricting everybody to one gate. Then the key stays at the desk."
+    },
+    {
+      "id": "DDB-CHR-CORE-038-v3-093",
+      "kind": "linked_base_dialogue",
+      "before": "No private shortcut, Bobby. This key belongs at the desk.",
+      "after": "Let's demonstrate that you can guard the public entrance without restricting everybody to one gate. Then the key stays at the desk."
+    },
+    {
+      "id": "038-chapter-3-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "I am guarding the key until we have a public handoff. I have no pockets to conceal it, which makes the handoff refreshingly simple.",
+      "after": "Agreed. One stationary sentry, three open routes. Please do not put 'foot patrol' anywhere on the form."
+    },
+    {
+      "id": "039-chapter-1-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "I've been late to Tuesday twice. I'm starting to think Tuesday is the problem.",
+      "after": "I have two reminders for the same event. One says I'm late, the other says I'm early."
+    },
+    {
+      "id": "039-chapter-1-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "Lee, ring the actual bell, not the one on the reminder.",
+      "after": "We'll time one match on the working clock and cancel the copied booking afterward."
+    },
+    {
+      "id": "DDB-CHR-CORE-039-v3-091",
+      "kind": "linked_base_dialogue",
+      "before": "Lee, ring the actual bell, not the one on the reminder.",
+      "after": "We'll time one match on the working clock and cancel the copied booking afterward."
+    },
+    {
+      "id": "039-chapter-1-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "I received a notice yesterday for an event tomorrow that apparently happened last Tuesday. Should I bring snacks?",
+      "after": "Deal. If the extra Tuesday tries to sneak into the schedule, I'm giving you the bell and running."
+    },
+    {
+      "id": "039-chapter-2-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "I have one mop, two knees and absolutely no ambition to become a miracle.",
+      "after": "I can't mop the room while three different parties are trying to use it. I need an actual closing period."
+    },
+    {
+      "id": "039-chapter-2-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "You get paid for every damn minute, Joe. Let's show them why.",
+      "after": "One demonstration bout to establish the turnaround time. After the bell, the room closes and you get paid for every minute."
+    },
+    {
+      "id": "DDB-CHR-CORE-039-v3-092",
+      "kind": "linked_base_dialogue",
+      "before": "You get paid for every damn minute, Joe. Let's show them why.",
+      "after": "One demonstration bout to establish the turnaround time. After the bell, the room closes and you get paid for every minute."
+    },
+    {
+      "id": "039-chapter-2-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "I'll prepare one room, after one break, at the normal rate. Miracles are not in the contract.",
+      "after": "Fine. I have one mop and two knees. Neither is capable of being in three parties simultaneously."
+    },
+    {
+      "id": "039-chapter-3-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "Minutes: Capacity should include the lower squirrel. Bottom: THANK YOU.",
+      "after": "Minutes: Three occupants. Bottom: The booking deleted me. Chairnut: We request the missing chair."
+    },
+    {
+      "id": "039-chapter-3-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "The small gray one gets a chair. That is not a premium upgrade.",
+      "after": "You have three chairs. Let's test one team event with all three of you counted, and no surcharge for the small one."
+    },
+    {
+      "id": "DDB-CHR-CORE-039-v3-093",
+      "kind": "linked_base_dialogue",
+      "before": "The small gray one gets a chair. That is not a premium upgrade.",
+      "after": "You have three chairs. Let's test one team event with all three of you counted, and no surcharge for the small one."
+    },
+    {
+      "id": "039-chapter-3-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "Bottom: You mean I can sit in a chair without somebody wearing me as trousers? Minutes: That's in writing.",
+      "after": "Minutes: Accepted. Bottom: If I get to sit down afterward, this is the greatest event in history."
+    },
+    {
+      "id": "040-chapter-1-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "Baby, that is a beat. Somebody get this bag a microphone it doesn't need.",
+      "after": "Baby, those thumps are in time. Would you like a rhythm bout where you choose when the beat starts and stops?"
+    },
+    {
+      "id": "040-chapter-1-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "[thump] Count it in, Dan. I have something to say.",
+      "after": "[thump] Yes. My signal means ready. My next stop signal means stop."
+    },
+    {
+      "id": "DDB-CHR-CORE-040-v3-091",
+      "kind": "linked_base_dialogue",
+      "before": "[thump] Count it in, Dan. I have something to say.",
+      "after": "[thump] Yes. My signal means ready. My next stop signal means stop."
+    },
+    {
+      "id": "040-chapter-1-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "That thump is in time, baby. The next one is your choice. Nobody else is conducting the bag.",
+      "after": "Understood. You set the beat, darling. Nobody is renting you as a drum during the match."
+    },
+    {
+      "id": "040-chapter-2-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "I have no arms to sign the motion. Fortunately, I have a voice and no intention of shutting up.",
+      "after": "The hearing wants us to demonstrate the stop signal. Neither of us can walk out, so it's especially important."
+    },
+    {
+      "id": "040-chapter-2-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "[thump] My base, your base. Nobody else's property rights.",
+      "after": "[thump] One voluntary bout. Either of us can stop it. Nobody owns the spring or the weighted base."
+    },
+    {
+      "id": "DDB-CHR-CORE-040-v3-092",
+      "kind": "linked_base_dialogue",
+      "before": "[thump] My base, your base. Nobody else's property rights.",
+      "after": "[thump] One voluntary bout. Either of us can stop it. Nobody owns the spring or the weighted base."
+    },
+    {
+      "id": "040-chapter-2-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "I would say we should take this standing up, Davey, but we're already doing the only thing we can physically do.",
+      "after": "Agreed. I would shake on it, but we should probably not reopen that particular anatomical discussion."
+    },
+    {
+      "id": "040-chapter-3-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "You don't need feet to have balance. You do need room to bend.",
+      "after": "Your spring is unlocked and the circle is clear. Let's demonstrate that a controlled rebound can be safe."
+    },
+    {
+      "id": "040-chapter-3-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "[squeak] Ready when you are, spin cycle.",
+      "after": "[squeak] Ready, spin cycle. Please leave enough space for the return swing."
+    },
+    {
+      "id": "DDB-CHR-CORE-040-v3-093",
+      "kind": "linked_base_dialogue",
+      "before": "[squeak] Ready when you are, spin cycle.",
+      "after": "[squeak] Ready, spin cycle. Please leave enough space for the return swing."
+    },
+    {
+      "id": "040-chapter-3-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "Keep that spring unlocked. I have no intention of teaching a bag to do a pirouette with borrowed feet.",
+      "after": "Of course. I won't ask you to do a pirouette. The insurance company can learn the difference between a spring and a leg."
+    },
+    {
+      "id": "041-chapter-1-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "My dear, the floor has always been jealous of my altitude.",
+      "after": "My dear, you have marked a landing square that is scarcely large enough for my magnificent cape."
+    },
+    {
+      "id": "041-chapter-1-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "Darling, a landing isn't the floor's fault.",
+      "after": "Practice bout inside the square, Your Excellency. You may keep the flourish if you finish on your feet."
+    },
+    {
+      "id": "DDB-CHR-CORE-041-v3-091",
+      "kind": "linked_base_dialogue",
+      "before": "Darling, a landing isn't the floor's fault.",
+      "after": "Practice bout inside the square, Your Excellency. You may keep the flourish if you finish on your feet."
+    },
+    {
+      "id": "041-chapter-1-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "My dear, that square is positively feudal. I shall negotiate an expansion with the concept of flooring.",
+      "after": "A challenge accepted. I shall make restraint look so regal that the floor itself will applaud."
+    },
+    {
+      "id": "041-chapter-2-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "Eight counts, baby. Don't spend all eight before the drummer wakes up.",
+      "after": "Eight counts, baby. I want the room to dance with us, not file a missing-person report for the first three beats."
+    },
+    {
+      "id": "041-chapter-2-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "Eight counts, Dan. No solo tricks until the second chorus.",
+      "after": "Let's do the slower rhythm bout, Dan. One spin per count, enough room for everybody else."
+    },
+    {
+      "id": "DDB-CHR-CORE-041-v3-092",
+      "kind": "linked_base_dialogue",
+      "before": "Eight counts, Dan. No solo tricks until the second chorus.",
+      "after": "Let's do the slower rhythm bout, Dan. One spin per count, enough room for everybody else."
+    },
+    {
+      "id": "041-chapter-2-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "Leave some air for the bass line. The floor is not an audition for a ceiling fan.",
+      "after": "Beautiful. The bass line finally gets some air, and the floor isn't an audition for a ceiling fan."
+    },
+    {
+      "id": "041-chapter-3-opponent-intro",
+      "kind": "campaign_pre_match",
+      "before": "[thump] No legs, one spring, approximately infinite dignity.",
+      "after": "[thump] Insurance says my spring is an uncontrolled hazard. I was designed to have a spring."
+    },
+    {
+      "id": "041-chapter-3-hero-intro",
+      "kind": "campaign_pre_match",
+      "before": "No feet? No problem. Your balance is yours.",
+      "after": "We'll demonstrate your controlled rebound in the marked circle. I'll give you the same space I'd give any fighter."
+    },
+    {
+      "id": "DDB-CHR-CORE-041-v3-093",
+      "kind": "linked_base_dialogue",
+      "before": "No feet? No problem. Your balance is yours.",
+      "after": "We'll demonstrate your controlled rebound in the marked circle. I'll give you the same space I'd give any fighter."
+    },
+    {
+      "id": "041-chapter-3-opponent-followup",
+      "kind": "campaign_pre_match",
+      "before": "[thump] I have been classified as a risk because the manufacturer installed a spring on purpose.",
+      "after": "[boing] Accepted. Please record the actual movement, not a complaint about my lack of feet."
+    },
+    {
+      "id": "001-chapter-1-hero-victory",
+      "kind": "campaign_outcome_or_setup",
+      "before": "Fine. We'll let the kid fall once. You are NOT getting that dish.",
+      "after": "All right, the boy gets to try before I interfere. Now hand over my dish."
+    },
+    {
+      "id": "DDB-CHR-CORE-001-v3-094",
+      "kind": "linked_base_dialogue",
+      "before": "Fine. We'll let the kid fall once. You are NOT getting that dish.",
+      "after": "All right, the boy gets to try before I interfere. Now hand over my dish."
+    },
+    {
+      "id": "001-chapter-1-opponent-victory",
+      "kind": "campaign_outcome_or_setup",
+      "before": "I'll return the dish when you stop treating grown men like unattended toddlers.",
+      "after": "Deal, dear. I'll return it after supper. You can stop hovering over the oven and the students."
+    },
+    {
+      "id": "001-chapter-1-hero-payoff",
+      "kind": "campaign_outcome_or_setup",
+      "before": "Fine, but I'm putting a mat under the mat. Don't tell her.",
+      "after": "Fine. I'm putting a mat under the mat, though. A woman has to have SOME vices."
+    },
+    {
+      "id": "001-chapter-3-hero-victory",
+      "kind": "campaign_outcome_or_setup",
+      "before": "Look at you. Now go teach the next one. I'll be right over here, NOT interfering.",
+      "after": "You kept your guard without my help. Now show that beginner what you did. I'll stay here."
+    },
+    {
+      "id": "DDB-CHR-CORE-001-v3-096",
+      "kind": "linked_base_dialogue",
+      "before": "Look at you. Now go teach the next one. I'll be right over here, NOT interfering.",
+      "after": "You kept your guard without my help. Now show that beginner what you did. I'll stay here."
+    },
+    {
+      "id": "002-chapter-1-hero-victory",
+      "kind": "campaign_outcome_or_setup",
+      "before": "Fine. You get the closer. I shall be magnificent in the dark.",
+      "after": "I won the closing number, my dear. You may have the opening, the middle, and the entire insurance deductible."
+    },
+    {
+      "id": "DDB-CHR-CORE-002-v3-094",
+      "kind": "linked_base_dialogue",
+      "before": "Fine. You get the closer. I shall be magnificent in the dark.",
+      "after": "I won the closing number, my dear. You may have the opening, the middle, and the entire insurance deductible."
+    },
+    {
+      "id": "002-chapter-1-opponent-victory",
+      "kind": "campaign_outcome_or_setup",
+      "before": "I'll save you a spotlight. A small, medically approved one.",
+      "after": "Fair. You close, I open, and we refund the third show. Nobody's performing in the parking lot."
+    },
+    {
+      "id": "003-chapter-3-hero-victory",
+      "kind": "campaign_outcome_or_setup",
+      "before": "There. I stayed. The bell can ring whenever it wishes.",
+      "after": "The bell rang. I stayed until the end. Even the witnesses look surprised."
+    },
+    {
+      "id": "DDB-CHR-CORE-003-v3-096",
+      "kind": "linked_base_dialogue",
+      "before": "There. I stayed. The bell can ring whenever it wishes.",
+      "after": "The bell rang. I stayed until the end. Even the witnesses look surprised."
+    },
+    {
+      "id": "005-chapter-1-opponent-defeat",
+      "kind": "campaign_outcome_or_setup",
+      "before": "I would help you up, Karen. We both know why that isn't happening.",
+      "after": "Your loss doesn't erase my testimony. Write it down and ask me for another practice round when you're ready."
+    },
+    {
+      "id": "006-chapter-1-hero-payoff",
+      "kind": "campaign_outcome_or_setup",
+      "before": "Don't be ridiculous, Karen. The second complaint is free with the first.",
+      "after": "Here it is. The cancellation clause. I can't believe I'm giving away a refund that nobody had to ask for twice."
+    },
+    {
+      "id": "006-chapter-3-hero-defeat",
+      "kind": "campaign_outcome_or_setup",
+      "before": "You've got me, Auntie. Take the original. Feed the kids.",
+      "after": "I lost. I thought I'd be ready to let it go by now. Give me a minute, Auntie."
+    },
+    {
+      "id": "DDB-CHR-CORE-006-v3-099",
+      "kind": "linked_base_dialogue",
+      "before": "You've got me, Auntie. Take the original. Feed the kids.",
+      "after": "I lost. I thought I'd be ready to let it go by now. Give me a minute, Auntie."
+    },
+    {
+      "id": "008-chapter-1-hero-victory",
+      "kind": "campaign_outcome_or_setup",
+      "before": "Fine. We are ignoring the duplicate checklist. Write that down once.",
+      "after": "We use the original checklist. One spill, one cleanup, and one signature. No more magical photocopies."
+    },
+    {
+      "id": "DDB-CHR-CORE-008-v3-094",
+      "kind": "linked_base_dialogue",
+      "before": "Fine. We are ignoring the duplicate checklist. Write that down once.",
+      "after": "We use the original checklist. One spill, one cleanup, and one signature. No more magical photocopies."
+    },
+    {
+      "id": "009-chapter-3-hero-victory",
+      "kind": "campaign_outcome_or_setup",
+      "before": "The floor belongs to everybody. Even that ridiculous thing.",
+      "after": "Baby, the floor belongs to everyone. Even the fellow who brought his own floor in the form of a weighted base."
+    },
+    {
+      "id": "DDB-CHR-CORE-009-v3-096",
+      "kind": "linked_base_dialogue",
+      "before": "The floor belongs to everybody. Even that ridiculous thing.",
+      "after": "Baby, the floor belongs to everyone. Even the fellow who brought his own floor in the form of a weighted base."
+    },
+    {
+      "id": "009-chapter-3-hero-defeat",
+      "kind": "campaign_outcome_or_setup",
+      "before": "I just got outdanced by furniture. Put that on my tombstone.",
+      "after": "Outdanced by a man with no feet. Baby, I may have to revise my definition of dancing."
+    },
+    {
+      "id": "DDB-CHR-CORE-009-v3-099",
+      "kind": "linked_base_dialogue",
+      "before": "I just got outdanced by furniture. Put that on my tombstone.",
+      "after": "Outdanced by a man with no feet. Baby, I may have to revise my definition of dancing."
+    },
+    {
+      "id": "011-chapter-2-hero-payoff",
+      "kind": "campaign_outcome_or_setup",
+      "before": "Every head gets a retirement plan. The inflatable taco gets a tiny plaque and a very long vacation.",
+      "after": "Every retired mascot gets its head back. Except the one with nacho cheese inside it. That one's getting a very long bath."
+    },
+    {
+      "id": "012-chapter-2-hero-defeat",
+      "kind": "campaign_outcome_or_setup",
+      "before": "It's edible, Sensei. I count that as a personal record.",
+      "after": "Okay, dude. I lost the practice round. I'll turn down the heat before I go anywhere near the dumpling."
+    },
+    {
+      "id": "DDB-CHR-CORE-012-v3-098",
+      "kind": "linked_base_dialogue",
+      "before": "It's edible, Sensei. I count that as a personal record.",
+      "after": "Okay, dude. I lost the practice round. I'll turn down the heat before I go anywhere near the dumpling."
+    },
+    {
+      "id": "015-chapter-3-hero-victory",
+      "kind": "campaign_outcome_or_setup",
+      "before": "The family gave it to me. No loopholes! I feel oddly rich.",
+      "after": "The duel is done! And the mug is mine because it was freely given. I have discovered an alarming new way to acquire treasure."
+    },
+    {
+      "id": "DDB-CHR-CORE-015-v3-096",
+      "kind": "linked_base_dialogue",
+      "before": "The family gave it to me. No loopholes! I feel oddly rich.",
+      "after": "The duel is done! And the mug is mine because it was freely given. I have discovered an alarming new way to acquire treasure."
+    },
+    {
+      "id": "017-chapter-2-hero-payoff",
+      "kind": "campaign_outcome_or_setup",
+      "before": "Then we don't chase the damn clock. We make the clock wait for us for once.",
+      "after": "We made it. From now on that clock waits for the closing bell, not the other damn way around."
+    },
+    {
+      "id": "019-chapter-1-hero-payoff",
+      "kind": "campaign_outcome_or_setup",
+      "before": "Good roar. Good friend.",
+      "after": "Dino friend. Not bully. Good."
+    },
+    {
+      "id": "020-chapter-3-hero-defeat",
+      "kind": "campaign_outcome_or_setup",
+      "before": "Good fight. I'm still catching that bus.",
+      "after": "I missed the test window. At least I know where the real clock is now."
+    },
+    {
+      "id": "DDB-CHR-CORE-020-v3-099",
+      "kind": "linked_base_dialogue",
+      "before": "Good fight. I'm still catching that bus.",
+      "after": "I missed the test window. At least I know where the real clock is now."
+    },
+    {
+      "id": "020-chapter-3-opponent-defeat",
+      "kind": "campaign_outcome_or_setup",
+      "before": "We can repeat tomorrow. Right now the buffer is still yours.",
+      "after": "Try the practice route again. The real two-minute buffer remains on tomorrow's schedule."
+    },
+    {
+      "id": "021-chapter-3-hero-defeat",
+      "kind": "campaign_outcome_or_setup",
+      "before": "Fine. The fridge will get a copy too.",
+      "after": "The guard wasn't clear enough in the comic. Let's look at the panel where I missed it."
+    },
+    {
+      "id": "DDB-CHR-CORE-021-v3-099",
+      "kind": "linked_base_dialogue",
+      "before": "Fine. The fridge will get a copy too.",
+      "after": "The guard wasn't clear enough in the comic. Let's look at the panel where I missed it."
+    },
+    {
+      "id": "021-chapter-3-opponent-defeat",
+      "kind": "campaign_outcome_or_setup",
+      "before": "I'll correct the illustration, not erase the lesson. Another round?",
+      "after": "I'll draw another arrow! Can we try the new version after I finish it?"
+    },
+    {
+      "id": "024-chapter-3-hero-payoff",
+      "kind": "campaign_outcome_or_setup",
+      "before": "(sets the imaginary microphone on a chair, gives the audience a small bow and lets the applause finish)",
+      "after": "(holds up a card reading THANK YOU FOR WAITING, then offers the audience a silent bow)"
+    },
+    {
+      "id": "025-chapter-3-hero-payoff",
+      "kind": "campaign_outcome_or_setup",
+      "before": "Ladies and gentlemen, the ghost was real, the contract was fake, and the exit was always where Tia said it was.",
+      "after": "Ladies and gentlemen, the ghost was real, the copied contract was fake, and the missing original was in front of you the whole time."
+    },
+    {
+      "id": "026-chapter-1-hero-payoff",
+      "kind": "campaign_outcome_or_setup",
+      "before": "For the record, I am offering zero assistance and an unusually high level of professional irritation.",
+      "after": "Assistance disabled. Results valid. I hate it when the user solves the problem without me."
+    },
+    {
+      "id": "026-chapter-2-hero-payoff",
+      "kind": "campaign_outcome_or_setup",
+      "before": "Saved separately. And if anyone clicks 'merge all,' I'm going to become a very large office hazard.",
+      "after": "Saved as two separate files. No attachments. If anybody clicks 'merge all,' I am going to become a very large office hazard."
+    },
+    {
+      "id": "028-chapter-1-hero-defeat",
+      "kind": "campaign_outcome_or_setup",
+      "before": "You beat the microphone out of my hand. Fair criticism.",
+      "after": "You won the fight without a word. I think the microphone can survive a few minutes of unemployment."
+    },
+    {
+      "id": "DDB-CHR-CORE-028-v3-097",
+      "kind": "linked_base_dialogue",
+      "before": "You beat the microphone out of my hand. Fair criticism.",
+      "after": "You won the fight without a word. I think the microphone can survive a few minutes of unemployment."
+    },
+    {
+      "id": "029-chapter-1-opponent-victory",
+      "kind": "campaign_outcome_or_setup",
+      "before": "Cool, I lost fairly! Or won fairly. I think the important part is the fairly.",
+      "after": "Yep. You won the match and I rolled a two. We don't have to pretend either thing happened differently."
+    },
+    {
+      "id": "029-chapter-1-hero-defeat",
+      "kind": "campaign_outcome_or_setup",
+      "before": "You won and didn't even calculate the odds. Unbelievable.",
+      "after": "You beat me on an honest roll, Steve. I can't argue with that, which is deeply inconvenient."
+    },
+    {
+      "id": "DDB-CHR-CORE-029-v3-097",
+      "kind": "linked_base_dialogue",
+      "before": "You won and didn't even calculate the odds. Unbelievable.",
+      "after": "You beat me on an honest roll, Steve. I can't argue with that, which is deeply inconvenient."
+    },
+    {
+      "id": "029-chapter-1-opponent-defeat",
+      "kind": "campaign_outcome_or_setup",
+      "before": "You can try again, but don't change what the dice said last time.",
+      "after": "We can practice again. But we don't erase this result, right?"
+    },
+    {
+      "id": "029-chapter-3-hero-victory",
+      "kind": "campaign_outcome_or_setup",
+      "before": "I got a good result. It feels better when it's the only one.",
+      "after": "I won the bout and I didn't need to change the roll. The house is going to hate the new me."
+    },
+    {
+      "id": "DDB-CHR-CORE-029-v3-096",
+      "kind": "linked_base_dialogue",
+      "before": "I got a good result. It feels better when it's the only one.",
+      "after": "I won the bout and I didn't need to change the roll. The house is going to hate the new me."
+    },
+    {
+      "id": "030-chapter-3-hero-victory",
+      "kind": "campaign_outcome_or_setup",
+      "before": "New machine. Old dojo. People first.",
+      "after": "The test worked. Now we can replace the damn machine without replacing anybody using it."
+    },
+    {
+      "id": "DDB-CHR-CORE-030-v3-096",
+      "kind": "linked_base_dialogue",
+      "before": "New machine. Old dojo. People first.",
+      "after": "The test worked. Now we can replace the damn machine without replacing anybody using it."
+    },
+    {
+      "id": "030-chapter-3-opponent-victory",
+      "kind": "campaign_outcome_or_setup",
+      "before": "New system operational. No souls listed under consumables.",
+      "after": "Replacement approved. Existing students retained. No souls listed under consumables."
+    },
+    {
+      "id": "031-chapter-1-hero-victory",
+      "kind": "campaign_outcome_or_setup",
+      "before": "One fighter record for you. One for me. Nobody gets counted as spare equipment.",
+      "after": "One entry for your team. One entry for me. Each person gets a name; nobody gets rented out as spare parts."
+    },
+    {
+      "id": "DDB-CHR-CORE-031-v3-094",
+      "kind": "linked_base_dialogue",
+      "before": "One fighter record for you. One for me. Nobody gets counted as spare equipment.",
+      "after": "One entry for your team. One entry for me. Each person gets a name; nobody gets rented out as spare parts."
+    },
+    {
+      "id": "031-chapter-2-hero-payoff",
+      "kind": "campaign_outcome_or_setup",
+      "before": "Please detach the inventory tag without detaching any of the rubber. I am emotionally attached to it.",
+      "after": "The tag records what I was made for. It doesn't get to decide what I do tomorrow."
+    },
+    {
+      "id": "031-chapter-2-opponent-defeat",
+      "kind": "campaign_outcome_or_setup",
+      "before": "The tag is safe. Your arms remain unavailable. Let's repeat the challenge.",
+      "after": "Both files remain intact. We can repeat the bout before I disconnect the debt."
+    },
+    {
+      "id": "033-chapter-2-hero-victory",
+      "kind": "campaign_outcome_or_setup",
+      "before": "Wait, am I legally a beginner now?",
+      "after": "So I'm a beginner again? Great. Being an executive black belt was exhausting and I hadn't even started."
+    },
+    {
+      "id": "DDB-CHR-CORE-033-v3-095",
+      "kind": "linked_base_dialogue",
+      "before": "Wait, am I legally a beginner now?",
+      "after": "So I'm a beginner again? Great. Being an executive black belt was exhausting and I hadn't even started."
+    },
+    {
+      "id": "033-chapter-3-hero-victory",
+      "kind": "campaign_outcome_or_setup",
+      "before": "We both learned one thing. That's enough for today.",
+      "after": "Okay. I can show the new student that guard now. One thing I actually know. That's enough for today."
+    },
+    {
+      "id": "DDB-CHR-CORE-033-v3-096",
+      "kind": "linked_base_dialogue",
+      "before": "We both learned one thing. That's enough for today.",
+      "after": "Okay. I can show the new student that guard now. One thing I actually know. That's enough for today."
+    },
+    {
+      "id": "034-chapter-1-hero-payoff",
+      "kind": "campaign_outcome_or_setup",
+      "before": "Fine. This one goes home. I'm keeping the story, which is considerably harder to sell on the secondary market.",
+      "after": "It could be worth an apology to its owner. That's the first appraisal I've made that doesn't involve a price tag."
+    },
+    {
+      "id": "034-chapter-3-hero-defeat",
+      "kind": "campaign_outcome_or_setup",
+      "before": "Fine. Draw a second one. For the people who lost theirs.",
+      "after": "The belts still go back. I haven't earned the exhibition round yet, but I'm not holding anybody's rank hostage."
+    },
+    {
+      "id": "DDB-CHR-CORE-034-v3-099",
+      "kind": "linked_base_dialogue",
+      "before": "Fine. Draw a second one. For the people who lost theirs.",
+      "after": "The belts still go back. I haven't earned the exhibition round yet, but I'm not holding anybody's rank hostage."
+    },
+    {
+      "id": "036-chapter-1-opponent-victory",
+      "kind": "campaign_outcome_or_setup",
+      "before": "Backup verified. The unpleasant parts are still there. Thank you.",
+      "after": "All the original logs are intact. Even the crash that made me cry. Thank you."
+    },
+    {
+      "id": "037-chapter-3-hero-defeat",
+      "kind": "campaign_outcome_or_setup",
+      "before": "Chairnut: We lost. Bottom: And nobody had to get hurt for the vote.",
+      "after": "Chairnut: We lost. Bottom: And I got to call stop. Minutes: That result is going in the record."
+    },
+    {
+      "id": "DDB-CHR-CORE-037-v3-099",
+      "kind": "linked_base_dialogue",
+      "before": "Chairnut: We lost. Bottom: And nobody had to get hurt for the vote.",
+      "after": "Chairnut: We lost. Bottom: And I got to call stop. Minutes: That result is going in the record."
+    },
+    {
+      "id": "040-chapter-2-hero-victory",
+      "kind": "campaign_outcome_or_setup",
+      "before": "[boing] We stopped when asked. Put that in the minutes.",
+      "after": "[boing] We stopped when asked. The score doesn't own the stop signal. Put that in the minutes."
+    },
+    {
+      "id": "DDB-CHR-CORE-040-v3-095",
+      "kind": "linked_base_dialogue",
+      "before": "[boing] We stopped when asked. Put that in the minutes.",
+      "after": "[boing] We stopped when asked. The score doesn't own the stop signal. Put that in the minutes."
+    },
+    {
+      "id": "040-chapter-2-hero-defeat",
+      "kind": "campaign_outcome_or_setup",
+      "before": "[creak] We're still colleagues. Please help me get upright.",
+      "after": "[creak] We're still colleagues. Somebody check the spring before I try another round."
+    },
+    {
+      "id": "DDB-CHR-CORE-040-v3-098",
+      "kind": "linked_base_dialogue",
+      "before": "[creak] We're still colleagues. Please help me get upright.",
+      "after": "[creak] We're still colleagues. Somebody check the spring before I try another round."
+    },
+    {
+      "id": "041-chapter-3-hero-victory",
+      "kind": "campaign_outcome_or_setup",
+      "before": "Good recoil. The policy can go spin itself.",
+      "after": "The rebound stayed in its circle. I saw it, the witnesses saw it, and the insurance company can go spin itself."
+    },
+    {
+      "id": "DDB-CHR-CORE-041-v3-096",
+      "kind": "linked_base_dialogue",
+      "before": "Good recoil. The policy can go spin itself.",
+      "after": "The rebound stayed in its circle. I saw it, the witnesses saw it, and the insurance company can go spin itself."
+    },
+    {
+      "id": "001-chapter-1-advance",
+      "kind": "campaign_outcome_or_setup",
+      "before": "Parry sets aside the invoice for a novice and agrees to let him try first.",
+      "after": "Gramma agrees to return the dish; Parry agrees to let Steve attempt his guard without interference."
+    },
+    {
+      "id": "006-chapter-3-advance",
+      "kind": "campaign_outcome_or_setup",
+      "before": "He submits the original, then keeps the harmless shredded remains as a souvenir.",
+      "after": "Carl submits the original as evidence; once the copy is certified, he keeps the shredded receipt fragments as a souvenir."
+    },
+    {
+      "id": "002-chapter-1-advance",
+      "kind": "campaign_outcome_or_setup",
+      "before": "The performers divide the running order; the Baron is assigned the lighting cues with extravagant reluctance.",
+      "after": "They settle the running order, refund the impossible third reservation and agree to share the stage."
+    },
+    {
+      "id": "011-chapter-2-setup",
+      "kind": "campaign_outcome_or_setup",
+      "before": "Panda emerges from a storage crate wearing three retired mascot heads like trophies.",
+      "after": "Panda emerges from a storage crate holding three retired mascot heads. One smells suspiciously of nachos."
+    },
+    {
+      "id": "014-chapter-1-setup",
+      "kind": "campaign_outcome_or_setup",
+      "before": "Parry pours tea for the retirement conversation. Gramma moves the teapot off the mat.",
+      "after": "Parry pours tea before a practice round. Gramma moves the teapot off the mat herself."
+    },
+    {
+      "id": "026-chapter-3-setup",
+      "kind": "campaign_outcome_or_setup",
+      "before": "Crane carries the executive order into the tribunal. Clip has an opportunity to bind every file in the room. He declines.",
+      "after": "Crane brings the executive order into the tribunal. Clip notices that one page remains loose."
+    },
+    {
+      "id": "034-chapter-3-advance",
+      "kind": "campaign_outcome_or_setup",
+      "before": "The Collector returns the disputed belts and accepts the paper award.",
+      "after": "The Collector returns the disputed belts to their owners and accepts Doodle's paper award as a gift."
+    },
+    {
+      "id": "030-chapter-3-setup",
+      "kind": "campaign_outcome_or_setup",
+      "before": "Rebooter separates the machine from the ledger. Ducktape looks at the tape roll, then puts it down.",
+      "after": "Rebooter disconnects the old terminal from the ledger. The replacement waits, unpowered, beside the mat."
+    },
+    {
+      "id": "001-chapter-3-setup",
+      "kind": "campaign_outcome_or_setup",
+      "before": "Steve arrives with a granola bar and an expression that suggests he has accidentally joined another committee.",
+      "after": "Steve arrives with a granola bar. Parry introduces the nervous beginner who will watch the practice round."
+    },
+    {
+      "id": "rel-001-014-banter-01-turn-01",
+      "kind": "authored_banter",
+      "before": "Your scarf is in my casserole dish.",
+      "after": "Your scarf is in my casserole dish. Again."
+    },
+    {
+      "id": "rel-001-014-banter-01-turn-02",
+      "kind": "authored_banter",
+      "before": "It's a lining. The dish needed personality.",
+      "after": "It's a lining, dear. The mustard was eating through the glaze."
+    },
+    {
+      "id": "rel-001-014-banter-01-turn-03",
+      "kind": "authored_banter",
+      "before": "It had personality before you put mustard in it, you ancient criminal.",
+      "after": "You have invented a casserole that requires a building permit."
+    },
+    {
+      "id": "rel-001-033-banter-01-turn-02",
+      "kind": "authored_banter",
+      "before": "The sign said personal belongings. I panicked.",
+      "after": "The sign said no drinks on the mat. The shoe rack was the nearest thing that wasn't the mat."
+    },
+    {
+      "id": "rel-001-033-banter-01-turn-03",
+      "kind": "authored_banter",
+      "before": "Oh, bless your heart. The coffee is more qualified than you.",
+      "after": "Fair enough, sweetheart. But the blue belt's going to wonder why his trainers smell like hazelnut."
+    },
+    {
+      "id": "rel-003-034-banter-01-turn-01",
+      "kind": "authored_banter",
+      "before": "You cannot display an afterimage.",
+      "after": "You cannot display an afterimage. It is already gone."
+    },
+    {
+      "id": "rel-003-034-banter-01-turn-02",
+      "kind": "authored_banter",
+      "before": "An original image with exceptional provenance!",
+      "after": "Then I'll sell the empty frame as an extremely rare disappearing original."
+    },
+    {
+      "id": "rel-003-034-banter-01-turn-03",
+      "kind": "authored_banter",
+      "before": "It has already left the frame.",
+      "after": "At least the buyer will receive exactly what you promised."
+    },
+    {
+      "id": "rel-005-031-banter-02-turn-01",
+      "kind": "authored_banter",
+      "before": "I was promised a seated interview.",
+      "after": "The invitation says seated interview. I suspect they haven't met me."
+    },
+    {
+      "id": "rel-005-031-banter-02-turn-02",
+      "kind": "authored_banter",
+      "before": "I can arrange a chair.",
+      "after": "I'll have the chair removed and bring the microphone to you."
+    },
+    {
+      "id": "rel-005-031-banter-02-turn-03",
+      "kind": "authored_banter",
+      "before": "I appreciate the gesture. I cannot use the chair.",
+      "after": "First accommodation in twelve years. Usually they just wheel me somewhere else."
+    },
+    {
+      "id": "rel-006-029-banter-02-turn-02",
+      "kind": "authored_banter",
+      "before": "I have a competitor price match for that.",
+      "after": "Can you prove it? The fine print promises a refund if their dice are defective."
+    },
+    {
+      "id": "rel-006-029-banter-02-turn-03",
+      "kind": "authored_banter",
+      "before": "And now the house has a new problem.",
+      "after": "Finally, a man who can bankrupt the casino without rolling a single die."
+    },
+    {
+      "id": "rel-007-031-banter-01-turn-02",
+      "kind": "authored_banter",
+      "before": "I was lunch-hour equipment for twenty years.",
+      "after": "I was the lunch-hour equipment for twelve years."
+    },
+    {
+      "id": "rel-007-031-banter-01-turn-03",
+      "kind": "authored_banter",
+      "before": "We should request different performance metrics.",
+      "after": "We should request performance reviews that don't involve being hit in the head."
+    },
+    {
+      "id": "rel-008-013-banter-01-turn-02",
+      "kind": "authored_banter",
+      "before": "That's my penetration into new markets!",
+      "after": "That's impossible! I only threw it near the switch."
+    },
+    {
+      "id": "rel-008-013-banter-01-turn-03",
+      "kind": "authored_banter",
+      "before": "That is my penetration into another unpaid shift.",
+      "after": "Then it has achieved independent travel. I'm going to need hazard pay."
+    },
+    {
+      "id": "rel-008-030-banter-01-turn-03",
+      "kind": "authored_banter",
+      "before": "It makes it a sieve with a handle.",
+      "after": "It makes it a sieve with a handle, and you are buying me a new one."
+    },
+    {
+      "id": "rel-009-028-banter-02-turn-02",
+      "kind": "authored_banter",
+      "before": "Don't tell me, baby.",
+      "after": "Baby, if you say to get to the other slide, you're walking home."
+    },
+    {
+      "id": "rel-009-028-banter-02-turn-03",
+      "kind": "authored_banter",
+      "before": "To avoid getting dropped from the lineup. I'll go.",
+      "after": "To get away from my jokes. Apparently the ball's already heard this one."
+    },
+    {
+      "id": "rel-010-014-banter-01-turn-01",
+      "kind": "authored_banter",
+      "before": "I drew you a picture with giant fists!",
+      "after": "I drew you with giant fists, Gramma!"
+    },
+    {
+      "id": "rel-010-014-banter-01-turn-02",
+      "kind": "authored_banter",
+      "before": "That's lovely, dear. Put my glasses back on.",
+      "after": "Lovely, dear. Why do my glasses have boxing gloves?"
+    },
+    {
+      "id": "rel-010-014-banter-01-turn-03",
+      "kind": "authored_banter",
+      "before": "I used them as boxing gloves.",
+      "after": "So you can knock somebody out just by giving them a LOOK!"
+    },
+    {
+      "id": "rel-010-027-banter-01-turn-01",
+      "kind": "authored_banter",
+      "before": "I added knees to my sketch of you.",
+      "after": "I drew a picture of you with knees!"
+    },
+    {
+      "id": "rel-010-027-banter-01-turn-03",
+      "kind": "authored_banter",
+      "before": "Well, now the knees have a backstory.",
+      "after": "Oh! I can turn the knees into a tiny folded chair instead."
+    },
+    {
+      "id": "rel-010-027-banter-02-turn-01",
+      "kind": "authored_banter",
+      "before": "A blank page is not an unfinished person.",
+      "after": "You have left the next page blank. Is it finished?"
+    },
+    {
+      "id": "rel-010-027-banter-02-turn-02",
+      "kind": "authored_banter",
+      "before": "It can be a really good dinosaur, though.",
+      "after": "Not yet! Want to help me draw another dinosaur?"
+    },
+    {
+      "id": "rel-010-027-banter-02-turn-03",
+      "kind": "authored_banter",
+      "before": "If the page chooses.",
+      "after": "Certainly. Leave the wings foldable."
+    },
+    {
+      "id": "rel-011-015-banter-01-turn-01",
+      "kind": "authored_banter",
+      "before": "Thy rescue of my mask shall be celebrated!",
+      "after": "Amigo, you found my spare mask! What do I owe you?"
+    },
+    {
+      "id": "rel-011-015-banter-01-turn-02",
+      "kind": "authored_banter",
+      "before": "The sacred auction bin demanded nothing but patience.",
+      "after": "Nothing but patience, noble rooster. I retrieved it from the auction bin."
+    },
+    {
+      "id": "rel-011-015-banter-01-turn-03",
+      "kind": "authored_banter",
+      "before": "And apparently a half-eaten sandwich.",
+      "after": "Then accept this sandwich. It is the only sponsorship I still endorse."
+    },
+    {
+      "id": "rel-011-032-banter-02-turn-02",
+      "kind": "authored_banter",
+      "before": "Then my mask shall join thy noble order.",
+      "after": "Excellent, knight! Can a rooster join without submitting his beak for licensing?"
+    },
+    {
+      "id": "rel-011-032-banter-02-turn-03",
+      "kind": "authored_banter",
+      "before": "The official license may remain in the gift shop.",
+      "after": "Thy beak remains thine. The paperwork may remain in the gift shop."
+    },
+    {
+      "id": "rel-015-032-banter-01-turn-03",
+      "kind": "authored_banter",
+      "before": "Please do not knight the yogurt. It is still edible.",
+      "after": "Wait until I finish the yogurt. It is difficult to bow and eat at the same time."
+    },
+    {
+      "id": "rel-016-027-banter-01-turn-01",
+      "kind": "authored_banter",
+      "before": "A crease does not invalidate the words.",
+      "after": "Someone wants me to flatten your folds so I can stamp your form."
+    },
+    {
+      "id": "rel-016-027-banter-01-turn-02",
+      "kind": "authored_banter",
+      "before": "Nor does ink create their truth.",
+      "after": "The crease is part of my shape. Sign beside it."
+    },
+    {
+      "id": "rel-016-027-banter-01-turn-03",
+      "kind": "authored_banter",
+      "before": "Then we preserve both.",
+      "after": "Very well. If the office insists, I'll stamp their flattening order REJECTED."
+    },
+    {
+      "id": "rel-019-038-banter-01-turn-01",
+      "kind": "authored_banter",
+      "before": "Door open?",
+      "after": "Door locked. Punch?"
+    },
+    {
+      "id": "rel-019-038-banter-01-turn-02",
+      "kind": "authored_banter",
+      "before": "Three routes, big guy. Pick one.",
+      "after": "There are three other ways in. Which one do you want?"
+    },
+    {
+      "id": "rel-019-038-banter-01-turn-03",
+      "kind": "authored_banter",
+      "before": "That one.",
+      "after": "Open one. No punch."
+    },
+    {
+      "id": "rel-021-024-banter-02-turn-01",
+      "kind": "authored_banter",
+      "before": "(holds a sign reading RETURNED ON TIME, presents an invisible book)",
+      "after": "(presents an invisible book and a sign reading RETURNED ON TIME)"
+    },
+    {
+      "id": "rel-021-024-banter-02-turn-02",
+      "kind": "authored_banter",
+      "before": "I have no record of that title.",
+      "after": "I have no record of that title. Was it borrowed from the imaginary shelf?"
+    },
+    {
+      "id": "rel-021-024-banter-02-turn-03",
+      "kind": "authored_banter",
+      "before": "(mimes an entire library shelf falling over, catches it silently)",
+      "after": "(nods, mimes shelving the book, then presents a perfectly blank library card)"
+    },
+    {
+      "id": "rel-022-038-banter-02-turn-01",
+      "kind": "authored_banter",
+      "before": "The premium entrance wants an extra tag.",
+      "after": "They want a premium entry tag for the side gate."
+    },
+    {
+      "id": "rel-022-038-banter-02-turn-02",
+      "kind": "authored_banter",
+      "before": "My uniform already has both sides covered.",
+      "after": "The two enrollment forms I already paid for supposedly cover all entrances."
+    },
+    {
+      "id": "rel-022-038-banter-02-turn-03",
+      "kind": "authored_banter",
+      "before": "Then let's use the ordinary door.",
+      "after": "Then we'll use the ordinary entrance. They can charge the premium fee to themselves."
+    },
+    {
+      "id": "rel-024-025-banter-02-turn-01",
+      "kind": "authored_banter",
+      "before": "The volunteer thinks the box is empty.",
+      "after": "The volunteer thinks the box is empty. Is there room for one more?"
+    },
+    {
+      "id": "rel-024-025-banter-02-turn-02",
+      "kind": "authored_banter",
+      "before": "(mimes squeezing into the box, then points to a very visible chair)",
+      "after": "(mimes entering the box, then points to an actual empty chair outside it)"
+    },
+    {
+      "id": "rel-024-025-banter-02-turn-03",
+      "kind": "authored_banter",
+      "before": "Good. We'll make the paperwork disappear, not the volunteer.",
+      "after": "Ah, so the volunteer stays safely onstage. We'll make the paperwork disappear instead."
+    },
+    {
+      "id": "rel-025-038-banter-02-turn-01",
+      "kind": "authored_banter",
+      "before": "Your map has three false arrows.",
+      "after": "Your map has three false arrows. I need to know which one is the actual exit."
+    },
+    {
+      "id": "rel-025-038-banter-02-turn-02",
+      "kind": "authored_banter",
+      "before": "Three clues for the audience.",
+      "after": "The green one. The rest are clues for the audience."
+    },
+    {
+      "id": "rel-025-038-banter-02-turn-03",
+      "kind": "authored_banter",
+      "before": "And one real arrow stays visible to everyone.",
+      "after": "Good. I'm leaving the green arrow in plain sight. The fire marshal isn't here for a magic show."
+    },
+    {
+      "id": "rel-029-035-banter-02-turn-01",
+      "kind": "authored_banter",
+      "before": "I have adjusted my prediction.",
+      "after": "I have adjusted my prediction after your last roll."
+    },
+    {
+      "id": "rel-029-035-banter-02-turn-02",
+      "kind": "authored_banter",
+      "before": "Based on how many rolls?",
+      "after": "How many rolls did you use in the calculation?"
+    },
+    {
+      "id": "rel-029-035-banter-02-turn-03",
+      "kind": "authored_banter",
+      "before": "I would prefer to discuss my beard.",
+      "after": "One. I am beginning to understand why you dislike my methodology."
+    },
+    {
+      "id": "rel-031-039-banter-02-turn-02",
+      "kind": "authored_banter",
+      "before": "I would like a name badge with no pin.",
+      "after": "I would like a name badge. As for the seat, I have no legs and the base is rather comfortable."
+    },
+    {
+      "id": "rel-031-039-banter-02-turn-03",
+      "kind": "authored_banter",
+      "before": "I will source an adhesive option and ask first.",
+      "after": "Standing reservation, adhesive badge. Finally, a booking that makes sense."
+    },
+    {
+      "id": "rel-040-041-banter-01-turn-01",
+      "kind": "authored_banter",
+      "before": "[boing] I don't have to turn my feet.",
+      "after": "[boing] How do you stop after a spin?"
+    },
+    {
+      "id": "rel-040-041-banter-01-turn-02",
+      "kind": "authored_banter",
+      "before": "I do. I also have to stop myself from hitting a lamp.",
+      "after": "I plant my feet before I hit the lamp."
+    },
+    {
+      "id": "rel-040-041-banter-01-turn-03",
+      "kind": "authored_banter",
+      "before": "[thump] The lamp has filed a favorable report about me.",
+      "after": "[thump] I stop when my spring settles. The lamp and I have never had to exchange insurance information."
+    },
+    {
+      "id": "DDB-CHR-CORE-001-v3-038",
+      "kind": "standalone_dialogue",
+      "before": "Steve, you left your lunch in your other emotional support pants.",
+      "after": "Steve, you left your lunch in your other pair of trousers. How many pairs do you bring to karate?"
+    },
+    {
+      "id": "DDB-CHR-CORE-001-v3-042",
+      "kind": "standalone_dialogue",
+      "before": "You got twelve chickens for the price of a stamp. I have questions.",
+      "after": "Carl, you got twelve tins of soup for the price of a stamp. I have questions."
+    },
+    {
+      "id": "DDB-CHR-CORE-007-v3-038",
+      "kind": "standalone_dialogue",
+      "before": "If I lose a sensor, do not reset the sensor's memory.",
+      "after": "Rebooter, if I lose a sensor, don't erase the test log attached to it."
+    },
+    {
+      "id": "DDB-CHR-CORE-009-v3-048",
+      "kind": "standalone_dialogue",
+      "before": "Hit me with a beat, not that spring, baby.",
+      "after": "Davey, give me a beat on four. Try not to rebound into the turntable, baby."
+    },
+    {
+      "id": "DDB-CHR-CORE-031-v3-044",
+      "kind": "standalone_dialogue",
+      "before": "You got to unbuckle yourself. I am still negotiating for a dolly.",
+      "after": "You have a buckle you can release. I have a weighted base and a serious shortage of coworkers with dollies."
+    },
+    {
+      "id": "DDB-CHR-CORE-033-v3-032",
+      "kind": "standalone_dialogue",
+      "before": "Ronin, I have no idea what natural twenty means. My coffee was a three.",
+      "after": "Ronin, I don't know what a natural twenty is. I can count to twenty, but that's about it."
+    },
+    {
+      "id": "DDB-CHR-CORE-033-v3-041",
+      "kind": "standalone_dialogue",
+      "before": "Hey, dinosaur buddy. Did you know my car has heated seats?",
+      "after": "Hey, dinosaur buddy. Is that tail as hard to wash as it looks?"
+    },
+    {
+      "id": "DDB-CHR-CORE-040-v3-034",
+      "kind": "standalone_dialogue",
+      "before": "[boing] Your landing is impressive. My landing is bolted down.",
+      "after": "[boing] Nice landing, Wynn. My weighted base has been landing in the same spot for years."
+    }
+  ],
+  "counts": {
+    "campaign_pre_match": 369,
+    "linked_base_dialogue": 147,
+    "campaign_outcome_or_setup": 54,
+    "authored_banter": 60,
+    "standalone_dialogue": 8
+  }
+}

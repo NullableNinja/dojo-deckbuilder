@@ -1,0 +1,27 @@
+/* Search desk: recent and suggested searches as paper tabs, and highlighted matches. */
+
+@layer components {
+  .search-chip-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 18px; }
+  .search-chip-row > span { min-width: 112px; color: var(--pf-muted); font-family: var(--pf-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
+  .search-chip { min-height: 44px; border: 1px solid var(--pf-line-strong); border-bottom: 3px solid var(--pf-line-strong); border-radius: 6px 6px 2px 2px; padding: 0 14px; color: var(--pf-ink); background: var(--pf-surface); font: 700 14px/1 var(--pf-label); letter-spacing: .05em; text-transform: uppercase; cursor: pointer; transition: transform .15s ease, border-color .15s ease; }
+  .search-chip:hover { border-color: var(--pf-action); transform: translateY(-2px); }
+  .search-chip.is-recent { border-bottom-color: var(--pf-brass); }
+  .search-chip-clear { min-height: 44px; border: 0; padding: 0 6px; color: var(--pf-muted); background: none; font-size: 12px; text-decoration: underline; cursor: pointer; }
+  .search-group-more { justify-self: start; min-height: 44px; margin-top: 10px; padding: 0 16px; border: 1.5px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); color: var(--pf-ink); background: var(--pf-surface); font: 800 13px/1 var(--pf-label); letter-spacing: .04em; text-transform: uppercase; cursor: pointer; }
+  .search-group-more:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+  .search-result-card mark { border-radius: 2px; padding: 0 2px; color: var(--pf-ink); background: color-mix(in srgb, var(--pf-brass) 42%, transparent); }
+}
+
+@layer responsive {
+  @media (max-width: 600px) {
+    .search-chip-row > span { min-width: 100%; }
+    /* The search box first (mobile audit shell-2): no poster art, a one-line title, and once there is a query only
+       the box, so the first results are on the first screen even with the keyboard up. */
+    .search-page-hero { gap: 10px; }
+    .search-page-hero .search-page-paper-art, .search-page-hero .search-page-heading p { display: none; }
+    .search-page-hero .search-page-heading h1 { font-size: clamp(24px, 7vw, 30px); }
+    .search-page-hero.is-searching .search-page-heading { display: none; }
+    .search-page .search-dashboard-total, .search-page .search-result-group > header p { display: none; }
+    .search-page .search-results-heading h2 { font-size: 24px; }
+  }
+}

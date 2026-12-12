@@ -1,0 +1,188 @@
+{
+  "scenes": {
+    "ch-003-2.open": {
+      "backdrop": "municipal-budget-hearing-mat",
+      "legacyIds": [
+        "003-chapter-2:preMatch"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-003",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-021",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "caption",
+          "text": "Two p. m. The Archive. Librarian Lin turns the copied attendance register toward the Monk.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b2",
+          "kind": "caption",
+          "text": "Beside it lies the original slip from the locked shelf, face down.",
+          "delivery": "minutes"
+        }
+      ]
+    },
+    "ch-003-2.mid": {
+      "backdrop": "municipal-budget-hearing-mat",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-003",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-021",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "There are three accounts in the register. Two have outstanding fines. I need to establish which of you actually borrows books.",
+          "speaker": "DDB-CHR-CORE-021"
+        }
+      ]
+    },
+    "ch-003-2.pre-boss": {
+      "backdrop": "municipal-budget-hearing-mat",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-003",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-021",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "A single test, a single name. Watch me closely while we spar; the other silhouettes are not borrowers.",
+          "speaker": "DDB-CHR-CORE-003"
+        },
+        {
+          "id": "b2",
+          "kind": "action",
+          "text": "Lin sets a single cushion inside a chalk square. The original slip stays face down. She does not read the name on it aloud. She never has."
+        }
+      ]
+    },
+    "ch-003-2.vs": {
+      "backdrop": "municipal-budget-hearing-mat",
+      "legacyIds": [],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-003",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-021",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "I'll witness the test. Then I'll close the extra accounts before they start requesting interlibrary loans.",
+          "speaker": "DDB-CHR-CORE-021"
+        }
+      ]
+    },
+    "ch-003-2.won": {
+      "backdrop": "municipal-budget-hearing-mat",
+      "legacyIds": [
+        "003-chapter-2:victory"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-003",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-021",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "One name is sufficient. I have no intention of borrowing another.",
+          "speaker": "DDB-CHR-CORE-003"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "One name, one person. Duplicate registrations of one person are void.",
+          "speaker": "DDB-CHR-CORE-021"
+        },
+        {
+          "id": "b3",
+          "kind": "action",
+          "text": "Lin runs a finger down the copied register for other doubles. Near the bottom she stops. The Recruit is on it twice: Form A and Form B."
+        },
+        {
+          "id": "b4",
+          "kind": "caption",
+          "text": "A fifth line appears on the Recruit's record, in the ledger's type: 'Duplicate enrollment: the Recruit (Form A), the Recruit (Form B).'",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b5",
+          "kind": "caption",
+          "text": "Held for the Board's ruling.",
+          "delivery": "minutes"
+        },
+        {
+          "id": "b6",
+          "kind": "line",
+          "text": "Welcome. Do not answer to both. It is less restful than it sounds.",
+          "speaker": "DDB-CHR-CORE-003"
+        }
+      ]
+    },
+    "ch-003-2.lost": {
+      "backdrop": "municipal-budget-hearing-mat",
+      "legacyIds": [
+        "003-chapter-2:defeat"
+      ],
+      "cast": [
+        {
+          "id": "DDB-CHR-CORE-003",
+          "side": "right"
+        },
+        {
+          "id": "DDB-CHR-CORE-021",
+          "side": "left"
+        }
+      ],
+      "beats": [
+        {
+          "id": "b1",
+          "kind": "line",
+          "text": "The record is correct. I would prefer to be elsewhere.",
+          "speaker": "DDB-CHR-CORE-003"
+        },
+        {
+          "id": "b2",
+          "kind": "line",
+          "text": "The book is still open. So is your opportunity to try again.",
+          "speaker": "DDB-CHR-CORE-021"
+        }
+      ]
+    }
+  }
+}

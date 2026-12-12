@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "fighterId": "DDB-CHR-CORE-034",
+  "opening": [
+    { "kind": "narration", "delivery": "night_book", "text": "Entry. A trolley delivered a crate to the Belt Collector at the front desk, with a letter on Recoverable Assets letterhead: an exclusive offer on every revoked belt in the city, by the lot. He signed for it at my desk. Noted." },
+    { "kind": "action", "text": "Half the crate is belts. The other half is lot tickets for belts that are still around people's waists." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-034", "sourceDialogueId": "DDB-CHR-CORE-034-v3-090", "text": "The office offered me a collection made of other people's losses." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-034", "text": "Twenty-seven direct debits bought me Gold With Extra Gold. When my academy closed overnight, I pulled its belts out of the dumpster and wore them, so somebody would remember it happened." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-034", "text": "I keep the proof of what was sold to me. This offer wants me to be the one selling. And every belt is mint. That is the worst part." }
+  ],
+  "chapters": {
+    "034-chapter-1": {
+      "scene": "Honorable Trash Panda brings back a belt from the Collector's crate with its owner's name still sewn in, and asks him to settle who carries it home. The Collector agrees to a bout over the delivery, not the ownership. Can a collector hand back a belt without pricing it?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Ten a.m. The loading dock. Honorable Trash Panda presents a belt from the Collector's crate. The owner's name is still sewn on the underside." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-015", "text": "This belt has a name on the underside. You cannot claim it merely because a trolley brought it." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-034", "sourceDialogueId": "DDB-CHR-CORE-034-v3-091", "text": "Then a challenge for who returns it. I want to establish that I can handle a belt without turning it into an auction." },
+        { "kind": "action", "text": "He unbuckles nothing. Every belt he owns stays exactly where it is." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-015", "text": "Agreed. We settle the delivery, not the ownership. The owner's name remains attached either way." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-034", "sourceDialogueId": "DDB-CHR-CORE-034-v3-094", "text": "Fine. Put it in the owner's hands, not mine." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-015", "text": "And that one, sir? Third layer, left side. It smells of a picnic that went to war." },
+        { "kind": "action", "text": "Under a mustard stain, a name is stitched in navy thread: UPPERCUT. Sewn beside it, an instructor's tag: 'Safe Falls for Families, 20:00. Wellness Exhibition.'" },
+        { "kind": "narration", "delivery": "minutes", "text": "His provenance card: worn by its instructor to teach the eight p.m. class at the Exhibition; given by her to a struggling student; never given back; went with that student's academy when it closed; then a dumpster; then him." },
+        { "kind": "action", "text": "Gramma Uppercut, crossing the dock with empty hands, stops. She looks at the belt for a long time. Then she walks on." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-034", "sourceDialogueId": "DDB-CHR-CORE-034-v3-044", "text": "Gramma, the mustard belt is authentic. I refuse to identify the condiment." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-034", "sourceDialogueId": "DDB-CHR-CORE-034-v3-097", "text": "I heard you. I'll make a return shelf." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-015", "text": "The owner's claim is intact. We may duel again, but it cannot become yours by default." }
+      ]
+    },
+    "034-chapter-2": {
+      "scene": "The Nerfhammer has traced revoked ranks straight to collectors and wants a full audit of the Collector's purchases. The Collector, who always keeps the paperwork, agrees to open his folder after one bout, whoever wins. Who has been selling him the belts?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Two p.m. The Nerfhammer, the rules office's permanent balance official (no job description), opens his rank-revocation file at the Collector's feet. One column is headed 'profitable failures'." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-035", "text": "These revoked ranks were sold to collectors the same day. You're wearing evidence of a patch that became a business model." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-034", "text": "I bought them from a respectable division with a lovely letterhead. After my first order they sent their whole register, so I could see what else I might enjoy." },
+        { "kind": "action", "text": "The Collector pats a folder tucked under his third layer of belts. He does not open it yet." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-034", "sourceDialogueId": "DDB-CHR-CORE-034-v3-092", "text": "Test your hammer against me, not the belts. Afterward I'll show you the ledger that proves which ranks were stolen." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-035", "text": "Accepted. The sale stays suspended. If the policy is the exploit, I will patch the policy rather than your trousers." }
+      ],
+      "victory": [
+        { "kind": "narration", "delivery": "minutes", "text": "The full sale register: Steve's referral, C-07's salvage, the performers' hazard ratings, and others: a fighter's mask, a brawler's contract." },
+        { "kind": "action", "text": "On the Corkboard, four letterheads slide together and stop on one account number: -0606, registered at Room 6." },
+        { "kind": "narration", "delivery": "minutes", "text": "Read line by line against the Rebooter's log, every sale matches. Seller of record: Foldwell Shared Services. Administrator: D. Clipwell." },
+        { "kind": "narration", "delivery": "night_book", "text": "D. Clipwell. D.C. Not a department code." },
+        { "kind": "narration", "delivery": "night_book", "text": "Item forty, a chicken mask. Item forty-one, a man's ability to say no. I work for these people." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-034", "text": "I collect proof of what people sold me. It seems I've been holding the receipt for the whole building." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-034", "sourceDialogueId": "DDB-CHR-CORE-034-v3-098", "text": "Okay. The rule is rotten, not the people wearing belts." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-035", "text": "The sale stays frozen. Try the challenge again, minus the auctioneer." }
+      ]
+    },
+    "034-chapter-3": {
+      "scene": "Doodle Bopper has drawn the Collector an award for returning things, in the worst crayons available, so nobody can ever resell it. They spar at the open exhibit of the whole shipment, laid out by owner. Will the Collector give the last disputed belts back?",
+      "preMatch": [
+        { "kind": "narration", "delivery": "minutes", "text": "Six p.m. The hall. The Collector has laid the whole shipment out on trestle tables, labelled by owner. Doodle Bopper arrives with a certificate in an envelope." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-010", "text": "I made an award for returning things! Want to do a practice bout at the exhibit before I give it to you? Boing!" },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-034", "sourceDialogueId": "DDB-CHR-CORE-034-v3-093", "text": "A certificate with no appraisal value? Fine. Show me what you've learned and I'll give you back the last disputed belts." },
+        { "kind": "action", "text": "He means the owners. Doodle nods as if that were obvious." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-010", "text": "Deal! The certificate is a gift, not a prize. I used the terrible crayons so nobody can resell it." }
+      ],
+      "victory": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-034", "sourceDialogueId": "DDB-CHR-CORE-034-v3-096", "text": "Not for sale. That's the first label I've liked." },
+        { "kind": "action", "text": "He tears the ticket for Lot 22, 'one white belt (revocable)', and hands the pieces to the Recruit. The belt stays where it has always been: around the Recruit's waist." },
+        { "kind": "action", "text": "Then the rest, one belt at a time, to the name sewn underneath. Honorable Trash Panda carries the ones whose owners are out." },
+        { "kind": "dialogue", "speakerId": "STORY-BOARD", "text": "Finding. Where an owner is named, the owner comes before the finder. Lot twenty-two is withdrawn." },
+        { "kind": "action", "text": "One belt stays folded on the table, apart from the others: the mustard one. Its new tag, in his neat hand, says 'To be returned in person.'" },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-010", "text": "Congratulations! You now own something that doesn't require somebody else's humiliation." }
+      ],
+      "defeat": [
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-034", "sourceDialogueId": "DDB-CHR-CORE-034-v3-099", "text": "The belts still go back. I haven't earned the exhibition round yet, but I'm not holding anybody's rank hostage." },
+        { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-010", "text": "I'll draw another certificate for the next attempt. It still won't be rare. Squeak!" }
+      ]
+    }
+  },
+  "ending": [
+    { "kind": "narration", "delivery": "night_book", "text": "Entry. Late. The Board wants the Rebooter's log as an exhibit. The drawer is going to look bigger without it." },
+    { "kind": "action", "text": "The Collector folds the worthless belt from his first academy beside Doodle's certificate. The black belt is still his blanket." },
+    { "kind": "dialogue", "speakerId": "DDB-CHR-CORE-034", "sourceDialogueId": "DDB-CHR-CORE-034-v3-100", "text": "I'm keeping my belts. Everyone else can keep theirs." },
+    { "kind": "narration", "delivery": "night_book", "text": "He asked me which belt in the building was the most valuable. I said the one on the Recruit. He wrote that down. Pen courtesy of the Belt Collector. It is mint. He wants it back with a provenance note." },
+    { "kind": "narration", "delivery": "night_book", "text": "One belt is still on the table, folded, with a tag in his neat hand. Nobody has identified the condiment. Quiet night." }
+  ],
+  "postCredits": [
+    { "kind": "narration", "delivery": "narrator_caption", "text": "A buyer offers a fortune for the most ordinary belt. He declines, then makes sure he did not accidentally bid on his own auction." }
+  ],
+  "storyMode": {
+    "tease": "The Collector has been offered every revoked belt in the city. One of them is ours.",
+    "bridge": "D.C. is a man. I have his name. He has my pay slip."
+  }
+}

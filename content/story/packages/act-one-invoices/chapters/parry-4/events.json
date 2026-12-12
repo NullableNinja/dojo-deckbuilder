@@ -1,0 +1,835 @@
+[
+  {
+    "id": "parry-4-e01-one-more-chair",
+    "title": "One More Chair",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "parry-4"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "Entry. Mrs. Parry has set one more chair than there are guests."
+      }
+    ],
+    "options": [
+      {
+        "label": "Find someone to sit in it",
+        "effects": [
+          {
+            "kind": "focus",
+            "amount": 1
+          },
+          {
+            "kind": "xp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Sit in it yourself",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 5
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "parry-4-e02-rescue-invoice-jar",
+    "title": "The Jar for Rescue Invoices",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "parry-4"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "\"Steve, put that rescue invoice in the jar. The jar is for invoices now.\""
+      }
+    ],
+    "options": [
+      {
+        "label": "Add yours to the jar",
+        "effects": [
+          {
+            "kind": "card.remove"
+          },
+          {
+            "kind": "xp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Count the jar",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "parry-4-e03-dinner-guest",
+    "title": "An Unexpected Dinner Guest",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "parry-4"
+    ],
+    "delivery": "overheard",
+    "text": [
+      {
+        "delivery": "overheard",
+        "text": "\"Is there room for one more?\" \"There is always one more chair.\""
+      }
+    ],
+    "options": [
+      {
+        "label": "Pull out the chair",
+        "effects": [
+          {
+            "kind": "deskItem.add",
+            "offer": 2
+          }
+        ]
+      },
+      {
+        "label": "Pass the mustard",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          },
+          {
+            "kind": "bout.next",
+            "seat": "opponent",
+            "hp": -2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "parry-4-e04-phone-call",
+    "title": "The Desk Phone at Midnight",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "parry-4"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "Entry. Twelve-oh-two a.m. Mrs. Parry has asked to use the desk phone."
+      }
+    ],
+    "options": [
+      {
+        "label": "Lend her the phone",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 5
+          },
+          {
+            "kind": "flag.set",
+            "flag": "arc.parry-phoned"
+          }
+        ]
+      },
+      {
+        "label": "Write down the number",
+        "effects": [
+          {
+            "kind": "board.reveal",
+            "ahead": 6
+          },
+          {
+            "kind": "xp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "parry-4-e05-lid-fits",
+    "title": "The Lid Fits a Different Dish",
+    "rarity": "common",
+    "kind": "board",
+    "tags": [
+      "parry-4"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "Entry. The lid Mrs. Gramma returned fits a different dish. It is labelled NOT A CRISIS."
+      }
+    ],
+    "replayOnly": true,
+    "options": [
+      {
+        "label": "Swap the dishes",
+        "effects": [
+          {
+            "kind": "board.swap",
+            "within": 6
+          }
+        ]
+      },
+      {
+        "label": "Leave it labelled",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "parry-4-e06-washing-up",
+    "title": "The Washing-Up",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "parry-4"
+    ],
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "WASHING UP ROTA: EVERYONE. YES, YOU."
+      }
+    ],
+    "replayOnly": true,
+    "options": [
+      {
+        "label": "Wash",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": -1
+          },
+          {
+            "kind": "xp",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "label": "Dry",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "parry-4-e07-mustard-warning",
+    "title": "Mustard on the Side",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "tags": [
+      "parry-4"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "\"Mustard on the side. As a warning.\""
+      }
+    ],
+    "replayOnly": true,
+    "options": [
+      {
+        "label": "Heed the warning",
+        "effects": [
+          {
+            "kind": "maxHp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Ignore it",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 5
+          },
+          {
+            "kind": "iou",
+            "dueAt": "nextBout",
+            "label": "Too much mustard: 2 HP",
+            "effects": [
+              {
+                "kind": "hp",
+                "amount": -2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "parry-4-e08-leftover-pie",
+    "title": "Leftover Pie",
+    "rarity": "rare",
+    "kind": "choice",
+    "tags": [
+      "parry-4"
+    ],
+    "delivery": "night_book",
+    "text": [
+      {
+        "delivery": "night_book",
+        "text": "Entry. There is pie left over. This has never happened at a Parry dinner."
+      }
+    ],
+    "replayOnly": true,
+    "options": [
+      {
+        "label": "Take it to the front desk",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": "full"
+          }
+        ]
+      },
+      {
+        "label": "Save it for the walk home",
+        "effects": [
+          {
+            "kind": "token.add",
+            "token": "spareUniform"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "parry-4-e09-grocery-receipt",
+    "title": "The Grocery Receipt",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "parry-4"
+    ],
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "RECEIPT. Potatoes, 2 kg. Mustard, 1 jar. Chair, folding, 1. Total: you know what you did."
+      }
+    ],
+    "options": [
+      {
+        "label": "Pay it and set a place",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": -3
+          },
+          {
+            "kind": "objective.progress",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Put the chair back",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "parry-4-e10-sign-in-memo",
+    "title": "Guests Must Sign In",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "parry-4"
+    ],
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "Memo: Dinner guests must sign in at the front desk. The front desk is the dinner table."
+      }
+    ],
+    "options": [
+      {
+        "label": "Sign everyone in",
+        "effects": [
+          {
+            "kind": "objective.progress",
+            "amount": 1
+          },
+          {
+            "kind": "xp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Sign in as 'One More'",
+        "effects": [
+          {
+            "kind": "flag.set",
+            "flag": "arc.one-more-signed"
+          },
+          {
+            "kind": "focus",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "parry-4-e11-gramma-sets-table",
+    "title": "Gramma Sets the Table",
+    "rarity": "uncommon",
+    "kind": "bout",
+    "tags": [
+      "parry-4"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "\"Forks on the left. Knives on the right. Invoices in the jar.\""
+      }
+    ],
+    "options": [
+      {
+        "label": "Help her",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 4
+          },
+          {
+            "kind": "maxHp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Race her to finish",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 4
+          },
+          {
+            "kind": "bout.next",
+            "seat": "opponent",
+            "hp": -2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "parry-4-e12-dinner-or-hearing",
+    "title": "Dinner or Hearing",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "parry-4"
+    ],
+    "delivery": "overheard",
+    "text": [
+      {
+        "delivery": "overheard",
+        "text": "\"Is it a dinner or a hearing?\" \"With Parry, it's both.\""
+      }
+    ],
+    "options": [
+      {
+        "label": "Prepare a statement",
+        "effects": [
+          {
+            "kind": "card.fromDeck",
+            "to": "hand"
+          }
+        ]
+      },
+      {
+        "label": "Prepare a pudding",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 5
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "parry-4-e13-chairs-wanted",
+    "title": "Spare Chairs Wanted",
+    "rarity": "common",
+    "kind": "board",
+    "tags": [
+      "parry-4"
+    ],
+    "delivery": "bulletin",
+    "text": [
+      {
+        "delivery": "bulletin",
+        "text": "Bulletin: spare chairs wanted. Any chair. A chair-shaped box will do."
+      }
+    ],
+    "options": [
+      {
+        "label": "Fetch the dojo's folding chairs",
+        "effects": [
+          {
+            "kind": "board.plant",
+            "tileKind": "rest",
+            "ahead": [
+              2,
+              6
+            ]
+          },
+          {
+            "kind": "xp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Bring the crash mat",
+        "effects": [
+          {
+            "kind": "maxHp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "parry-4-e14-kettle-note",
+    "title": "The Kettle Note",
+    "rarity": "common",
+    "kind": "cleanse",
+    "tags": [
+      "parry-4"
+    ],
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "KETTLE IS FOR TEA. NOT FOR INVOICES. (STEAMING THEM OPEN COUNTS.)"
+      }
+    ],
+    "options": [
+      {
+        "label": "Steam one open anyway",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 4
+          },
+          {
+            "kind": "curse.add",
+            "curse": "caught"
+          }
+        ]
+      },
+      {
+        "label": "Make tea",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 4
+          },
+          {
+            "kind": "curse.clear"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "parry-4-e15-chair-for-the-chair",
+    "title": "A Chair for the Chair",
+    "rarity": "common",
+    "kind": "choice",
+    "tags": [
+      "parry-4"
+    ],
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "\"I brought a chair. I also brought a chair for the chair. In case.\""
+      }
+    ],
+    "options": [
+      {
+        "label": "Seat Steve",
+        "effects": [
+          {
+            "kind": "objective.progress",
+            "amount": 1
+          },
+          {
+            "kind": "flag.set",
+            "flag": "arc.steve-seated"
+          }
+        ]
+      },
+      {
+        "label": "Seat the chair",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 3
+          },
+          {
+            "kind": "token.add",
+            "token": "nudge",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "parry-4-e16-item-three-deferred",
+    "title": "Item Three, Deferred",
+    "rarity": "uncommon",
+    "kind": "bout",
+    "tags": [
+      "parry-4"
+    ],
+    "delivery": "minutes",
+    "text": [
+      {
+        "delivery": "minutes",
+        "text": "Minutes: Item one, dinner. Item two, more dinner. Item three, the lid. Item three deferred."
+      }
+    ],
+    "options": [
+      {
+        "label": "Defer it again",
+        "effects": [
+          {
+            "kind": "xp",
+            "amount": 2
+          },
+          {
+            "kind": "iou",
+            "dueAt": "bossGate",
+            "label": "The lid, deferred: +2 Focus at the boss",
+            "effects": [
+              {
+                "kind": "focus",
+                "amount": 2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Raise item three now",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": -2
+          },
+          {
+            "kind": "bout.next",
+            "seat": "opponent",
+            "hp": -3
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ]
+  },
+  {
+    "id": "parry-4-e17-last-bus",
+    "title": "The Last Bus",
+    "rarity": "uncommon",
+    "kind": "board",
+    "tags": [
+      "parry-4"
+    ],
+    "delivery": "overheard",
+    "text": [
+      {
+        "delivery": "overheard",
+        "text": "\"That's the last bus.\" \"Then stay for pudding.\""
+      }
+    ],
+    "options": [
+      {
+        "label": "Stay",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": 8
+          }
+        ]
+      },
+      {
+        "label": "Run for it",
+        "effects": [
+          {
+            "kind": "move",
+            "steps": 3
+          },
+          {
+            "kind": "xp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  },
+  {
+    "id": "parry-4-e18-jar-emptied",
+    "title": "The Jar, Emptied",
+    "rarity": "rare",
+    "kind": "choice",
+    "tags": [
+      "parry-4"
+    ],
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "JAR CONTENTS: forty-one invoices, one lid receipt, one IOU in Gramma's hand: 'one dinner, owed.'"
+      }
+    ],
+    "options": [
+      {
+        "label": "Honour the IOU",
+        "effects": [
+          {
+            "kind": "maxHp",
+            "amount": 4
+          },
+          {
+            "kind": "flag.set",
+            "flag": "arc.dinner-owed"
+          }
+        ]
+      },
+      {
+        "label": "Tip it out",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": 6
+          },
+          {
+            "kind": "card.remove"
+          }
+        ]
+      },
+      {
+        "label": "Walk away",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true
+  }
+]

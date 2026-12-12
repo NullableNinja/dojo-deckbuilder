@@ -1,0 +1,49 @@
+{
+  "id": "arc-037",
+  "title": "Motion Carried, Bottom Carried Harder",
+  "protagonistId": "DDB-CHR-CORE-037",
+  "protagonistTags": [
+    "minutes"
+  ],
+  "act": "II",
+  "cover": "covers/arc-037",
+  "tease": "Three squirrels have requested three chairs and one veto each.",
+  "opensAfter": {
+    "allOf": [
+      {
+        "arcComplete": "arc-parry"
+      },
+      {
+        "arcComplete": "arc-006"
+      },
+      {
+        "arcComplete": "arc-033"
+      },
+      {
+        "arcComplete": "arc-005"
+      }
+    ]
+  },
+  "introducedIn": null,
+  "chapters": [
+    "ch-037-1",
+    "ch-037-2",
+    "ch-037-3",
+    "ch-037-4"
+  ],
+  "next": [],
+  "keepsake": {
+    "offer": 3
+  },
+  "rewards": {
+    "onComplete": [
+      {
+        "kind": "forgeMaterial",
+        "id": "gold-star",
+        "amount": 4,
+        "for": "protagonist"
+      }
+    ]
+  },
+  "path": "side"
+}

@@ -1,0 +1,123 @@
+{
+  "id": "ch-008-1",
+  "title": "The Mop Wars: Overtime Edition",
+  "source": "classic",
+  "livingDojoNode": "008-chapter-1",
+  "canonId": "ch-008-1",
+  "location": "pneumatic-records-transfer-room",
+  "titleCard": "campaigns/008/008-chapter-1",
+  "board": {
+    "topology": "ring-wings",
+    "file": "board.json"
+  },
+  "objective": {
+    "kind": "collect",
+    "count": 3,
+    "label": "Draft: take three witness statements",
+    "reward": [
+      {
+        "kind": "maxHp",
+        "amount": 3
+      },
+      {
+        "kind": "token.add",
+        "token": "reroll"
+      }
+    ]
+  },
+  "laps": {
+    "max": 3,
+    "gateOpens": {
+      "allOf": [
+        {
+          "storyStopsSeen": "all"
+        },
+        {
+          "lapsDone": 2
+        }
+      ]
+    },
+    "mutations": [
+      {
+        "onLap": 2,
+        "label": "Draft: the office fills up",
+        "effects": [
+          {
+            "kind": "board.plant",
+            "tileKind": "hazard",
+            "ahead": [
+              2,
+              7
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "storyStops": [
+    {
+      "scene": "ch-008-1.open",
+      "opensOnLap": 1
+    },
+    {
+      "scene": "ch-008-1.mid",
+      "opensOnLap": 1
+    },
+    {
+      "scene": "ch-008-1.pre-boss",
+      "opensOnLap": 2
+    }
+  ],
+  "bouts": {
+    "fights": {
+      "count": 2,
+      "opponents": [
+        "DDB-CHR-CORE-020",
+        "DDB-CHR-CORE-014"
+      ],
+      "difficulty": "master"
+    },
+    "elite": {
+      "opponentId": "DDB-CHR-CORE-030",
+      "difficultySteps": 1
+    },
+    "boss": {
+      "opponentId": "DDB-CHR-CORE-017",
+      "difficulty": "certified",
+      "scene": "ch-008-1.vs",
+      "onWin": "ch-008-1.won",
+      "onLoss": "ch-008-1.lost"
+    },
+    "carbons": [
+      "DDB-CHR-CORE-020",
+      "DDB-CHR-CORE-014"
+    ]
+  },
+  "events": {
+    "act": "VI",
+    "mix": {
+      "chapter": 0,
+      "act": 0.5,
+      "global": 0.5
+    }
+  },
+  "rewards": {
+    "firstClear": [
+      {
+        "kind": "forgeMaterial",
+        "id": "gold-star",
+        "amount": 2,
+        "for": "protagonist"
+      }
+    ]
+  },
+  "consolation": {
+    "tornPage": {
+      "id": "torn-ch-008-1",
+      "title": "Draft: The Floor Is Not Your Mother, page 1",
+      "text": "Draft: a page torn from The Floor Is Not Your Mother. The rest of it is still on file."
+    }
+  },
+  "worldChanges": [],
+  "retells": []
+}
