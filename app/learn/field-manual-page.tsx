@@ -148,11 +148,9 @@ function ModesTab({ onOpen }: Opens) {
   return <>
     <section className="manual-paper is-lead" aria-labelledby="manual-jobs-title">
       <h2 id="manual-jobs-title">Four jobs</h2>
-      <p className="manual-lede">Each way to play has one job. Story and the Ladder never share their words.</p>
       <ol className="manual-jobs">{MODE_JOBS.map((job) => <li key={job.id} className="manual-job">
         <h3>{job.label}</h3>
         <p>{job.line}</p>
-        <div className="manual-job-modes">{job.entries.map((entry) => <button key={entry.id} type="button" className="manual-chip" onClick={() => onOpen(entry)} aria-haspopup="dialog">{entry.term}</button>)}</div>
       </li>)}</ol>
     </section>
     <p className="manual-lede">Every way to play, and what it pays. <i className="manual-draft-stamp">Draft</i> <span className="sr-only">The pay lines are draft wording.</span></p>
