@@ -373,7 +373,6 @@
           "properties": {
             "summary": { "type": "string" },
             "fees": { "type": "object", "additionalProperties": { "type": "object", "additionalProperties": false, "properties": { "merit": { "type": "integer", "minimum": 0 }, "booster-ticket": { "type": "integer", "minimum": 0 }, "ticket-stub": { "type": "integer", "minimum": 0 } } } },
-            "dispatchShare": { "type": "number", "minimum": 0, "maximum": 1 },
             "punchCard": { "type": "object", "additionalProperties": false, "properties": { "label": { "type": "string" }, "merit": { "type": "integer", "minimum": 0 }, "booster-ticket": { "type": "integer", "minimum": 0 }, "ticket-stub": { "type": "integer", "minimum": 0 } } }
           }
         },

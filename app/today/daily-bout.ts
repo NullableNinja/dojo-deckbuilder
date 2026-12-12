@@ -1,4 +1,4 @@
-// The Daily Bout: one seeded fight per UTC day, the same for everyone. Same two fighters, same shuffle, same
+// The Daily Bout: one seeded fight per local calendar day (app/today/local-day.ts), the same for everyone on that date. Same two fighters, same shuffle, same
 // Market, same opening Location, the full catalog and the default table. Only the decisions differ. Pure and
 // framework-free: the page, the mat and the tests share it.
 

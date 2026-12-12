@@ -1,5 +1,4 @@
 import { boardFor, completedOn } from "../today/job-board";
-import { awayFighters, backIn } from "../today/job-dispatch";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { lazyWithRetry } from "../shell/lazy-with-retry";
 import { MODE_META, type ModeMeta } from "./mode-card";
@@ -117,11 +116,7 @@ function SetupView({ selectedId, setSelectedId, settings, setSettings, begin, mo
   const career = useCareer();
   const cleared = playableCharacters(career);
   const unlocked = cleared ? characters.filter((character) => cleared.has(character.catalogId)) : characters;
-  // Fighters out on a Job Board dispatch sit this one out (unless that would leave nobody to pick).
-  const away = awayFighters();
-  const available = unlocked.filter((character) => !away.has(character.catalogId));
-  const roster = available.length ? available : unlocked;
-  const awayNames = unlocked.filter((character) => away.has(character.catalogId)).map((character) => `${character.name.split(",")[0]} (${backIn(away.get(character.catalogId)!)})`);
+  const roster = unlocked;
   const clearedBosses = playableBosses(career);
   const selected = roster.find((character) => character.id === selectedId) ?? roster[0] ?? characters[0];
   const filteredCharacters = roster.filter((character) => `${character.name} ${character.rulesText ?? ""} ${Object.values(character.stats).join(" ")}`.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
@@ -146,11 +141,11 @@ function SetupView({ selectedId, setSelectedId, settings, setSettings, begin, mo
   const randomTeam = () => { const pool = shuffle(roster.map((character) => character.id)).slice(0, 3); setTeam(pool); setSelectedId(pool[0]); };
   // A locked fighter (the default pick, or one chosen in Open Dojo) never starts a My Collection match.
   useEffect(() => {
-    if (!cleared && !away.size) return;
+    if (!cleared) return;
     const allowed = new Set(roster.map((character) => character.id));
     if (!allowed.has(selectedId)) setSelectedId(roster[0].id);
     setTeam((current) => current.some((id) => !allowed.has(id)) ? current.filter((id) => allowed.has(id)) : current);
-  }, [career, [...away.keys()].join()]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [career]); // eslint-disable-line react-hooks/exhaustive-deps
   const makeStarter = (id: string) => setTeam((current) => [id, ...current.filter((entry) => entry !== id)]);
   // Switching to a team format keeps the fighter you had as the team's first pick, rather than starting from nobody.
   const chooseMode = (id: string) => {
@@ -228,7 +223,6 @@ function SetupView({ selectedId, setSelectedId, settings, setSettings, begin, mo
         </div>
         {tagMode && <SavedTeams team={team} fighterById={(id) => cardFor(id) as never} available={(id) => allowed.has(id)} onLoad={(fighters) => { setTeam(fighters); setSelectedId(fighters[0]); }} />}
         <div className="play-roster__grid" role="group" aria-label={tagMode ? "Fighters: pick three" : "Fighters: pick one"}>{filteredCharacters.map((character) => <FighterTile key={character.id} fighter={character as never} picked={isPicked(character.id)} order={tagMode ? team.indexOf(character.id) + 1 : undefined} onPick={() => chooseCharacter(character.id)} />)}{mystery.map(({ character, hint }) => <MysteryTile key={character.id} fighter={character as never} hint={hint} onReveal={(text) => setMysteryNote(`${text}. Finish matches to earn Merit; the Collection shows the whole track.`)} />)}</div>
-        {awayNames.length > 0 && <p className="play-roster__mystery-note" role="note"><b>On a job:</b> {awayNames.join(", ")}. <button type="button" className="text-link" onClick={() => navigate({ page: "jobs" })}>Open the Job Board →</button></p>}
         {mysteryNote && <p className="play-roster__mystery-note" role="status"><b>Mystery fighter.</b> {mysteryNote} <button type="button" className="text-link" onClick={() => { window.location.hash = "#collection"; }}>Open the Collection →</button></p>}
         {!filteredCharacters.length && <p className="play-roster__empty">No fighter matches “{query}”. <button type="button" className="text-link" onClick={() => setQuery("")}>Clear the search</button></p>}
       </div>
@@ -300,7 +294,7 @@ function SetupView({ selectedId, setSelectedId, settings, setSettings, begin, mo
     fighters={filteredCharacters as never} roster={roster as never} mysteryCount={mystery.length} selected={selected as never} tagMode={tagMode} team={team} isPicked={isPicked} onPick={chooseCharacter} onRoll={roll} onStarter={makeStarter}
     fighterById={(id) => cardFor(id) as never} query={query} onQuery={setQuery}
     savedTeams={tagMode ? <SavedTeams team={team} fighterById={(id) => cardFor(id) as never} available={(id) => allowed.has(id)} onLoad={(fighters) => { setTeam(fighters); setSelectedId(fighters[0]); }} /> : null}
-    notes={<>{awayNames.length > 0 && <p className="play-roster__mystery-note" role="note"><b>On a job:</b> {awayNames.join(", ")}. <button type="button" className="text-link" onClick={() => navigate({ page: "jobs" })}>Open the Job Board →</button></p>}</>}
+    notes={null}
     rulesChanged={changed} difficulty={bossMode ? null : DIFFICULTIES[settings.difficulty].label}
     settingsPanel={settingsPanel} launchLabel={launchLabel} disabled={tagMode && team.length !== 3} onLaunch={launch} onReplays={() => navigate({ page: "replay" })} motion={settings.motion}  /></>;
   return <main className="playtest-shell playtest-shell--setup shell play-desk play-desk--steps">

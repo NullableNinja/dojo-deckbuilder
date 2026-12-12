@@ -1,30 +1,19 @@
 // Under a Job Board bout's result: the client's verdict and, on a win, the contract fee (paid once per contract per
-// day). Filed once per result, even when the result screen renders more than once.
+// day). It only shows what the mat filed when the match ended (app/result/match-kind-filers.ts): that filer is the one
+// settle path, so a verdict never pays anything itself.
 import { jobCardName } from "./job-cards";
 import { PayrollReceipt } from "../career/career-payroll";
 import { parseContractEvent, tierOf } from "./job-board";
 import { PUNCHES_PER_CARD } from "./job-progress";
-import { settleContract, unsettled, type Settled } from "./job-settle";
+import { unsettled, type Settled } from "./job-settle";
 import { navigate } from "../shell/routing";
 import { FoldPay, LeadOn } from "../result/result-primary";
 
 const shortCardName = (id: string) => jobCardName(id).split(",")[0];
-const filedResults = new Map<string, Settled>();
-
-/** Filed once per result, even when the result screen renders more than once. */
-function fileResult(eventId: string, won: boolean, resultId: string, fighterId: string): Settled {
-  const known = filedResults.get(resultId);
-  if (known) return known;
+/** `filed`: what the mat filed when the match ended (app/result/match-kind-filers.ts); without it, nothing was paid. */
+export function JobVerdict({ eventId, won, filed }: { eventId: string; won: boolean; filed?: Settled }) {
   const parsed = parseContractEvent(eventId);
-  const filed = parsed && won ? settleContract(parsed.day, parsed.contract, [fighterId]) : unsettled();
-  filedResults.set(resultId, filed);
-  return filed;
-}
-
-/** `filed`: what the mat filed when the match ended (app/result/match-kind-filers.ts); without it, the verdict files once. */
-export function JobVerdict({ eventId, won, resultId, fighterId, filed }: { eventId: string; won: boolean; resultId: string; fighterId: string; filed?: Settled }) {
-  const parsed = parseContractEvent(eventId);
-  const { payroll, punch, punches, filledCard, trustedNow } = filed ?? fileResult(eventId, won, resultId, fighterId);
+  const { payroll, punch, punches, filledCard, trustedNow } = filed ?? unsettled();
   if (!parsed) return null;
   const { contract } = parsed;
   const client = shortCardName(contract.client);

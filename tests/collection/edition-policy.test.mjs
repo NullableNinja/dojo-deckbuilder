@@ -43,7 +43,7 @@ test("switch on: each activity follows its written rule", () => {
   const expected = {
     play: "second-printing", friend: "second-printing", personnel: "second-printing", story: "second-printing", "story-mode": "second-printing", case: "second-printing",
     daily: "second-printing", incident: "second-printing", orientation: "second-printing", exam: "second-printing",
-    weekly: "second-printing", kata: "second-printing", "field-test": "second-printing", contract: "second-printing", dispatch: "second-printing", forge: "second-printing", saga: "second-printing",
+    weekly: "second-printing", kata: "second-printing", "field-test": "second-printing", contract: "second-printing", forge: "second-printing", saga: "second-printing",
   };
   assert.deepEqual([...ACTIVITIES].sort(), Object.keys(expected).sort(), "every activity has an expected printing");
   for (const [activity, edition] of Object.entries(expected)) assert.equal(editionFor(activity, newcomer, ON), edition, activity);
@@ -79,7 +79,7 @@ test("every special match kind maps to a policy activity", () => {
 });
 
 test("pages ask the policy: no match-starting page names a printing itself", () => {
-  const pages = ["app/today/daily-launch.ts", "app/learn/orientation-launch.ts", "app/home/bulletin-board.tsx", "app/ladder/ladder-page.tsx", "app/today/job-board-page.tsx", "app/today/job-dispatch-panel.tsx", "app/today/quarterly-review-panel.tsx", "app/learn/fundamentals-page.tsx", "app/forge/card-forge-page.tsx", "app/career/personnel-page.tsx", "app/play/cases-page.tsx", "app/play/friends-page.tsx", "app/play/play-setup.tsx"];
+  const pages = ["app/today/daily-launch.ts", "app/learn/orientation-launch.ts", "app/home/bulletin-board.tsx", "app/ladder/ladder-page.tsx", "app/today/job-board-page.tsx", "app/today/quarterly-review-panel.tsx", "app/learn/fundamentals-page.tsx", "app/forge/card-forge-page.tsx", "app/career/personnel-page.tsx", "app/play/cases-page.tsx", "app/play/friends-page.tsx", "app/play/play-setup.tsx"];
   for (const page of pages) {
     const source = read(page);
     assert.doesNotMatch(source, /withEdition\([^)]*"(first|second)-printing"\)/, page);
