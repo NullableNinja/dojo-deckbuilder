@@ -1,5 +1,5 @@
 // The mat after the lane-07 split (docs/cleanup/lanes/lane-07.md): the moment clock (app/mat/use-mat-timers.ts), the
-// plug-in slot seam (app/mat/mat-slots.ts) tested by
+// plug-in slot seam (app/mat/mat-slots.ts) and the tablet team sheet's roster (app/mat/mat-team-sheet.tsx), tested by
 // behaviour rather than by reading their source.
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -83,4 +83,23 @@ test("the slot seam is an append-only registry: it starts empty and an area list
   const fake = [{ id: "a", area: "hud" }, { id: "b", area: "actions" }, { id: "c", area: "hud" }];
   assert.deepEqual(slotsIn("hud", fake).map((entry) => entry.id), ["a", "c"]);
   assert.deepEqual(slotsIn("actions", fake).map((entry) => entry.id), ["b"]);
+});
+
+test("the team sheet reads the roster once: the active fighter's HP is the seat's, the bench keeps its own, and tags match by index", async () => {
+  const { teamMembers, memberState } = await import("../../app/mat/mat-team-sheet.tsx");
+  const fighter = (name) => ({ catalogId: name, name });
+  const seat = { hp: 7, maxHp: 20, activeIndex: 1, roster: [
+    { character: fighter("A"), hp: 12, maxHp: 18 },
+    { character: fighter("B"), hp: 99, maxHp: 99 },
+    { character: fighter("C"), hp: 0, maxHp: 15, knockedOut: true },
+  ] };
+  const tag = { type: "tag", playerId: 0, fighterIndex: 0 };
+  const members = teamMembers(seat, [tag]);
+  assert.deepEqual(members.map((member) => [member.card.name, member.hp, member.maxHp, member.percent, member.active, member.knockedOut]), [
+    ["A", 12, 18, 67, false, false], ["B", 7, 20, 35, true, false], ["C", 0, 15, 0, false, true],
+  ]);
+  assert.equal(members[0].tag, tag);
+  assert.equal(members[1].tag, null);
+  assert.deepEqual(members.map(memberState), ["12/18 HP", "On the mat", "K.O."]);
+  assert.deepEqual(teamMembers({ hp: 1, maxHp: 1, activeIndex: 0 }, []), [], "a seat with no team has no rows");
 });

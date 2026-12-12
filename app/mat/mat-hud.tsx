@@ -3,8 +3,8 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import { artistUrl, facingProps, fighterIllustrationUrl } from "../cards/card-art";
 import { type EngineAction, type EngineGame, type EngineSeat } from "./engine-session.ts";
-import cardPlaceholderUrl from "../assets/art/card-placeholder-v2.webp";
 import { deliveryNote } from "./banter-runtime";
+import { memberState, portraitUrl, teamMembers, TeamSheet } from "./mat-team-sheet";
 import { MomentumMeter, useHpTrail, healthTier, healthTierWord, hpValueText, hpBand, hpMood, useSeats, type MatCard } from "./mat-parts";
 
 export function HudFighter({ game, seat, side, title, kicker }: { game: EngineGame; seat: EngineSeat; side: "player" | "ai"; title: string; kicker?: string }) {
@@ -37,28 +37,30 @@ export function HudFighter({ game, seat, side, title, kicker }: { game: EngineGa
   </div>;
 }
 
-/** Tag Team / Boss Blitz roster: who is active, who is benched, who is down, and the tag buttons. */
+/**
+ * Tag Team / Boss Blitz roster: who is active, who is benched, who is down, and the tag buttons. On a tablet the rail
+ * shows portraits and HP only (tablet-mat.css) and its "Team" button opens the full team sheet (app/mat/mat-team-sheet.tsx).
+ */
 export function EngineRosterRail({ seat, tags, onTag }: { seat: EngineSeat; tags: EngineAction[]; onTag?: (action: EngineAction) => void }) {
   const { me: HUMAN } = useSeats();
-  const roster = seat.roster ?? [];
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const members = teamMembers(seat, tags);
   const side = seat.id === HUMAN ? "player" : "ai";
   const owner = side === "player" ? "Your team" : "Their team";
-  const standing = roster.filter((entry) => !entry.knockedOut).length;
-  return <section className={`roster-rail roster-rail--${side}`} aria-label={`${owner}: ${standing} of ${roster.length} fighters standing`}>
-    <header><span>{owner}</span><b>{standing} / {roster.length} standing</b></header>
-    <ol>{roster.map((entry, index) => {
-      const active = index === seat.activeIndex;
-      const hp = active ? seat.hp : entry.hp ?? 0;
-      const maxHp = active ? seat.maxHp : entry.maxHp ?? seat.maxHp;
-      const percent = Math.max(0, Math.min(100, Math.round(hp / Math.max(1, maxHp) * 100)));
-      const tag = tags.find((action) => action.fighterIndex === index);
-      const card = entry.character as MatCard;
-      return <li key={`${card.catalogId}-${index}`} className={`roster-slot${active ? " is-active" : ""}${entry.knockedOut ? " is-ko" : ""}`}>
-        <span className="roster-portrait" aria-hidden="true"><img src={fighterIllustrationUrl(card) ?? artistUrl(card) ?? cardPlaceholderUrl} alt="" />{entry.knockedOut && <b>K.O.</b>}</span>
-        <span className="roster-copy"><b>{card.name}</b><span className="roster-hp" role="meter" aria-label={`${card.name} HP`} aria-valuemin={0} aria-valuemax={maxHp} aria-valuenow={hp}><i style={{ width: `${percent}%` }} /></span><small>{entry.knockedOut ? "K.O." : active ? "On the mat" : `${hp}/${maxHp} HP`}</small></span>
+  const standing = members.filter((member) => !member.knockedOut).length;
+  return <section className={`roster-rail roster-rail--${side}`} aria-label={`${owner}: ${standing} of ${members.length} fighters standing`}>
+    <header><span>{owner}</span><b>{standing} / {members.length} standing</b>
+      <button type="button" className="roster-sheet-open" aria-haspopup="dialog" onClick={() => setSheetOpen(true)} aria-label={`Open ${owner.toLowerCase()}: ${standing} of ${members.length} standing${members.some((member) => member.tag) ? ", a tag is ready" : ""}`}>Team</button>
+    </header>
+    <ol>{members.map((member) => {
+      const { card, tag } = member;
+      return <li key={`${card.catalogId}-${member.index}`} className={`roster-slot${member.active ? " is-active" : ""}${member.knockedOut ? " is-ko" : ""}`}>
+        <span className="roster-portrait" aria-hidden="true"><img src={portraitUrl(card)} alt="" />{member.knockedOut && <b>K.O.</b>}</span>
+        <span className="roster-copy"><b>{card.name}</b><span className="roster-hp" role="meter" aria-label={`${card.name} HP`} aria-valuemin={0} aria-valuemax={member.maxHp} aria-valuenow={member.hp}><i style={{ width: `${member.percent}%` }} /></span><small>{memberState(member)}</small></span>
         {tag && onTag && <button type="button" className="roster-action roster-action--tag" data-label="Tag in" onClick={() => onTag(tag)} aria-label={`Tag ${card.name} in`} />}
       </li>;
     })}</ol>
+    <TeamSheet open={sheetOpen} owner={owner} members={members} onTag={onTag} onClose={() => setSheetOpen(false)} />
   </section>;
 }
 
