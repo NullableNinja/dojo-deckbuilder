@@ -397,6 +397,37 @@
             "milestones": { "type": "array", "minItems": 1, "items": { "type": "object", "required": ["damage"], "additionalProperties": false, "properties": { "damage": { "type": "integer", "minimum": 1 }, "merit": { "type": "integer", "minimum": 0 }, "booster-ticket": { "type": "integer", "minimum": 0 }, "ticket-stub": { "type": "integer", "minimum": 0 } } } }
           }
         },
+        "ideas": {
+          "type": "object",
+          "description": "Every Idea Lab idea's pay rule, off until its idea ships (docs/cleanup/pages-combo-ideas.md F5). Read only by engine/economy/earn-rules.mjs, which also enforces the practice gate.",
+          "required": ["summary", "rules"],
+          "additionalProperties": false,
+          "properties": {
+            "summary": { "type": "string" },
+            "rules": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "required": ["id", "enabled", "summary"],
+                "additionalProperties": false,
+                "properties": {
+                  "id": { "$ref": "#/$defs/id" },
+                  "enabled": { "type": "boolean" },
+                  "summary": { "type": "string", "minLength": 1 },
+                  "grants": { "$ref": "#/$defs/grants" },
+                  "cost": { "$ref": "#/$defs/grants" },
+                  "fullPayPerDay": { "type": "integer", "minimum": 0 },
+                  "afterFullPayShare": { "type": "number", "minimum": 0, "maximum": 1 },
+                  "unitsPerDay": { "type": "integer", "minimum": 0 },
+                  "freeClaimsPerDay": { "type": "integer", "minimum": 0 },
+                  "stakeMultiplier": { "type": "number", "minimum": 1 },
+                  "stakeCapMerit": { "type": "integer", "minimum": 0 }
+                }
+              }
+            }
+          }
+        },
         "eventMeritMultipliers": { "type": "object", "description": "Special matches that pay more by event kind (the Field Test: HP carries between bouts). Never below 1.", "additionalProperties": { "type": "number", "minimum": 1 } },
         "storyReplay": {
           "type": "object", "description": "Replaying a finished story chapter: a chapter bout's Merit is paid at meritShares[the chapter's finishes so far], the last share beyond the list.",
