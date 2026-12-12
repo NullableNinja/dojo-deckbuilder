@@ -2,6 +2,8 @@
 // the public key, the save's shape and size are checked, and "Delete my account" only ever deletes the caller.
 // Migration 2 (step 2b, agent profiles): signed-in players read every handle, only the owner writes theirs, handles
 // stay unique, refused names never land, no e-mail anywhere, and the profile leaves with the account.
+// Migration 3 (step 2c, community): ghosts, pack pulls and rivalry rows are read without any user id, written only
+// through the capped file_* functions, never by the public key or an anonymous sign-in, and leave with the account.
 //
 // The static checks always run. The live checks run the setup SQL against a throwaway Postgres made to look like
 // Supabase (API roles, auth.users, auth.uid(), auth.jwt(); automatic grants on and off) and attack it, when
@@ -18,11 +20,14 @@ import { cloudSaveOf, mergeSaves } from "../../app/platform/cloud-sync.ts";
 import { listRecords, readStamps, runSaveMigrations } from "../../app/platform/save-store.ts";
 import { boundarySaves } from "../fixtures/cloud-database.mjs";
 import { memoryStorage, veteranStorageEntries } from "../fixtures/veteran-device.mjs";
+import { COMMUNITY_LIMITS, RIVALRY_SEASON_DAYS, RIVALRY_SEASON_START, rivalrySeasonOf } from "../../app/platform/cloud-community.ts";
 
 const doc = readFileSync(new URL("../../docs/supabase-setup.md", import.meta.url), "utf8");
 const SQL = doc.match(/```sql\n([\s\S]*?)```/)[1];
 const statements = (pattern) => SQL.split(";").filter((statement) => pattern.test(statement));
 const PROFILE_SQL = doc.match(/```sql\n(-- Migration 2 \(agent profiles\)[\s\S]*?)```/)[1];
+const COMMUNITY_SQL = doc.match(/```sql\n(-- Migration 3 \(community\)[\s\S]*?)```/)[1];
+const COMMUNITY_TABLES = ["ladder_ghosts", "pack_pull_cards", "rivalry_contributions"];
 
 test("the save table denies by default: row-level security on and forced, nothing for signed-out visitors", () => {
   assert.match(SQL, /alter table public\.player_saves enable row level security;/);
@@ -75,6 +80,73 @@ test("agent profiles: deny by default, everyone signed in reads, only the owner 
   assert.match(PROFILE_SQL, /revoke all on function public\.check_agent_profile\(\) from public, anon, authenticated;/);
 });
 
+test("community: deny by default on every table, nothing for anon, no direct writes, user_id never readable", () => {
+  const sql = COMMUNITY_SQL.split(";");
+  for (const table of COMMUNITY_TABLES) {
+    assert.match(COMMUNITY_SQL, new RegExp(`user_id\\s+uuid not null references auth\\.users \\(id\\) on delete cascade[\\s\\S]*?\\);`), table);
+    assert.match(COMMUNITY_SQL, new RegExp(`alter table public\\.${table} enable row level security;`), table);
+    assert.match(COMMUNITY_SQL, new RegExp(`alter table public\\.${table} force row level security;`), table);
+    assert.match(COMMUNITY_SQL, new RegExp(`revoke all on table public\\.${table} from public, anon, authenticated;`), table);
+  }
+  const grants = sql.filter((statement) => /^\s*grant\b/.test(statement));
+  assert.ok(grants.length > 0);
+  for (const grant of grants) {
+    assert.doesNotMatch(grant, /\banon\b|\bpublic\s*$/, grant);
+    assert.match(grant, /to authenticated\s*$/, grant);
+    assert.doesNotMatch(grant, /\b(insert|update|delete|truncate|all)\b/i, `players write only through the functions: ${grant}`);
+    assert.doesNotMatch(grant, /user_id/, `no user id for other players: ${grant}`);
+    if (/on table public\.(ladder_ghosts|pack_pull_cards|rivalry_contributions)\b/.test(grant)) assert.match(grant, /grant select \(/, `column grants only: ${grant}`);
+  }
+  assert.doesNotMatch(COMMUNITY_SQL, /email/i, "no e-mail anywhere");
+  assert.match(COMMUNITY_SQL, /create or replace view public\.pack_pulls with \(security_invoker = true\)/, "the view reads with the caller's rights");
+});
+
+test("community: policies name only signed-in players (reads) and the script's own role (the functions)", () => {
+  const policies = COMMUNITY_SQL.match(/create policy[\s\S]*?;/g);
+  assert.equal(policies.length, 7);
+  for (const policy of policies) {
+    if (/to current_user/.test(policy)) { assert.match(policy, /"community functions [a-z ]+"/, policy); continue; }
+    assert.match(policy, /for select to authenticated/, policy);
+    assert.match(policy, /is_anonymous|\(select auth\.uid\(\)\) = user_id/, policy);
+  }
+  assert.match(policies.find((policy) => /rivalry_contributions/.test(policy) && /authenticated/.test(policy)), /\(select auth\.uid\(\)\) = user_id/, "rivalry rows: only your own; others see totals");
+});
+
+test("community: every function pins its search path, takes no player id, checks the caller, and anon cannot run it", () => {
+  const functions = COMMUNITY_SQL.match(/create or replace function[\s\S]*?\$\$;/g);
+  assert.equal(functions.length, 5);
+  for (const fn of functions) {
+    const [, name, args] = fn.match(/function public\.(\w+)\(([^)]*)\)/);
+    assert.match(fn, /set search_path = ''/, name);
+    assert.doesNotMatch(args, /uuid/, `${name} cannot name a player`);
+    const signature = `public.${name}(${args.split(",").filter(Boolean).map((arg) => arg.trim().split(/\s+/).at(-1)).join(", ")})`;
+    assert.match(COMMUNITY_SQL, new RegExp(`revoke all on function ${signature.replace(/[.()[\]]/g, "\\$&")} from public, anon, authenticated;`), name);
+    if (/security definer/.test(fn)) {
+      assert.match(fn, /auth\.uid\(\)/, name);
+      assert.match(fn, /paper_fu_community_not_signed_in/, name);
+      assert.match(fn, /is_anonymous/, name);
+    }
+  }
+});
+
+test("community: the site's caps and season count are the database's", () => {
+  const filePulls = COMMUNITY_SQL.match(/function public\.file_pack_pulls[\s\S]*?end \$\$;/)[0];
+  const fileGhost = COMMUNITY_SQL.match(/function public\.file_ladder_ghost[\s\S]*?end \$\$;/)[0];
+  const fileKos = COMMUNITY_SQL.match(/function public\.file_rivalry_kos[\s\S]*?end \$\$;/)[0];
+  assert.match(fileGhost, new RegExp(`offset ${COMMUNITY_LIMITS.ghostsPerPlayer}\\)`));
+  assert.match(fileGhost, new RegExp(`interval '${COMMUNITY_LIMITS.ghostEverySeconds} seconds'`));
+  assert.match(filePulls, new RegExp(`cardinality\\(pulled\\) > ${COMMUNITY_LIMITS.pullsPerCall}\\b`));
+  assert.match(filePulls, new RegExp(`> ${COMMUNITY_LIMITS.pullsPerDay}\\b`));
+  assert.match(filePulls, new RegExp(`current_date - ${COMMUNITY_LIMITS.pullDaysKept}\\b`));
+  assert.match(COMMUNITY_SQL, new RegExp(`pulled_on > current_date - ${COMMUNITY_LIMITS.pullDaysShown}\\b`));
+  assert.match(fileKos, new RegExp(`least\\(filed_kos, ${COMMUNITY_LIMITS.rivalryKosPerDay} - mine\\.kos_today\\)`));
+  assert.match(COMMUNITY_SQL, new RegExp(`kos_today between 0 and ${COMMUNITY_LIMITS.rivalryKosPerDay}\\)`));
+  assert.match(COMMUNITY_SQL, new RegExp(`\\(on_day - date '${RIVALRY_SEASON_START}'\\) / ${RIVALRY_SEASON_DAYS}`));
+  assert.equal(rivalrySeasonOf(new Date(`${RIVALRY_SEASON_START}T00:00:00Z`)), 0);
+  assert.equal(rivalrySeasonOf(new Date("2026-01-18T23:59:59Z")), 0);
+  assert.equal(rivalrySeasonOf(new Date("2026-01-19T00:00:00Z")), 1);
+});
+
 // ---------- Live: the SQL against a Supabase-like Postgres ----------
 
 const target = process.env.PAPER_FU_TEST_POSTGRES;
@@ -99,7 +171,7 @@ function as(role, claims, sql) {
 }
 const player = (sub, sql) => as("authenticated", { sub }, sql);
 /** As the database owner, with triggers off: put a row's last write in the past so the next one is not rate limited. */
-const age = () => psql("set session_replication_role = replica; update public.player_saves set updated_at = now() - interval '1 minute'; update public.agent_profiles set updated_at = now() - interval '1 minute';");
+const age = () => psql("set session_replication_role = replica; update public.player_saves set updated_at = now() - interval '1 minute'; update public.agent_profiles set updated_at = now() - interval '1 minute'; update public.ladder_ghosts set created_at = created_at - interval '1 minute';");
 
 /**
  * A scratch database made to look like Supabase. `autoGrant`: new tables and functions are granted to the API roles
@@ -136,6 +208,7 @@ for (const scenario of SCENARIOS) test(`live (${scenario.name}): the setup SQL h
   for (let run = 0; run < 2; run += 1) {
     assert.equal(psql(SQL, { user: "policy_owner" }).error, null, `setup run ${run + 1} (it must be safe to run again)`);
     assert.equal(psql(PROFILE_SQL, { user: "policy_owner" }).error, null, `migration 2 run ${run + 1} (it must be safe to run again)`);
+    assert.equal(psql(COMMUNITY_SQL, { user: "policy_owner" }).error, null, `migration 3 run ${run + 1} (it must be safe to run again)`);
   }
 
   await t.test("players create their own rows", () => {
@@ -245,12 +318,101 @@ for (const scenario of SCENARIOS) test(`live (${scenario.name}): the setup SQL h
     assert.match(player(A, "update public.agent_profiles set display_name = 'Stapled Lotus'").error ?? "", /paper_fu_profile_rate_limited/);
   });
 
+  const FIGHTER = "DDB-CHR-CORE-001", CARD = "DDB-STA-CORE-001";
+  const fileGhost = (sub, { floor = 3, fighter = FIGHTER, deck = `array['${CARD}', '${CARD}']`, seed = 42 } = {}, claims = { sub }) =>
+    as("authenticated", claims, `select public.file_ladder_ghost(${floor}, ${quote(fighter)}, ${deck}, ${seed})`);
+  const filePulls = (sub, cards) => player(sub, `select public.file_pack_pulls(array[${cards.map(quote).join(", ")}]::text[])`);
+  const fileKos = (sub, side, kos) => player(sub, `select public.file_rivalry_kos(${quote(side)}, ${kos}) ->> 'counted'`);
+
+  await t.test("community: the public key reads, writes and runs nothing", () => {
+    for (const sql of [
+      ...COMMUNITY_TABLES.map((table) => `select count(*) from public.${table}`), "select count(*) from public.pack_pulls",
+      `select public.file_ladder_ghost(1, '${FIGHTER}', array[]::text[], 1)`, `select public.file_pack_pulls(array['${CARD}'])`,
+      "select public.file_rivalry_kos('day-shift', 1)", "select * from public.rivalry_standings()",
+      `insert into public.ladder_ghosts (user_id, floor, fighter, deck, run_seed) values ('${A}', 1, '${FIGHTER}', '{}', 1)`,
+    ]) assert.match(as("anon", null, sql).error ?? "", /permission denied/, sql);
+  });
+
+  await t.test("community ghosts: filed with the profile's nameplate, read by other players without any user id", () => {
+    assert.match(fileGhost(A).out, /^[0-9a-f-]{36}$/);
+    assert.equal(player(B, "select handle || '|' || floor || '|' || fighter || '|' || cardinality(deck) || '|' || run_seed from public.ladder_ghosts").out, `José Núñez|3|${FIGHTER}|2|42`, "the current profile name, word-list checked");
+    for (const sql of ["select user_id from public.ladder_ghosts", "select * from public.ladder_ghosts", "select count(*) from public.ladder_ghosts where user_id is not null"]) {
+      assert.match(player(B, sql).error ?? "", /permission denied/, sql);
+    }
+    assert.match(player(A, `insert into public.ladder_ghosts (user_id, floor, fighter, deck, run_seed) values ('${A}', 1, '${FIGHTER}', '{}', 1)`).error ?? "", /permission denied/);
+    assert.match(player(B, "update public.ladder_ghosts set handle = 'Defaced'").error ?? "", /permission denied/);
+    assert.match(player(B, "delete from public.ladder_ghosts").error ?? "", /permission denied/);
+  });
+
+  await t.test("community ghosts: one every 30 seconds, shape checked, anonymous sign-ins refused", () => {
+    assert.match(fileGhost(A).error ?? "", /paper_fu_ghost_rate_limited/);
+    const bad = { "floor 8": { floor: 8 }, "a lowercase fighter": { fighter: "ddb-chr" }, "41 cards": { deck: `array_fill('${CARD}'::text, array[41])` },
+      "a card outside the pattern": { deck: "array['<script>']" }, "a null card": { deck: `array['${CARD}', null]` }, "a 2-D deck": { deck: `array[array['${CARD}']]` }, "a negative seed": { seed: -1 } };
+    for (const [label, ghost] of Object.entries(bad)) { age(); assert.match(fileGhost(A, ghost).error ?? "", /violates check constraint|paper_fu/, label); }
+    assert.match(fileGhost(GHOST, {}, { sub: GHOST, is_anonymous: true }).error ?? "", /paper_fu_community_not_signed_in/);
+    assert.equal(as("authenticated", { sub: GHOST, is_anonymous: true }, "select count(*) from public.ladder_ghosts").out, "0", "anonymous sign-ins read nothing");
+  });
+
+  await t.test("community ghosts: at most 50 per player, oldest out, nobody else's touched", () => {
+    age();
+    assert.match(fileGhost(B, { floor: 5 }).out, /^[0-9a-f-]{36}$/);
+    psql(`insert into public.ladder_ghosts (user_id, floor, fighter, deck, run_seed, created_at) select '${A}', 2, '${FIGHTER}', '{}', n, now() - make_interval(days => n) from generate_series(1, 55) as n`);
+    age();
+    assert.equal(fileGhost(A, { seed: 777 }).error, null);
+    assert.equal(psql(`select count(*) from public.ladder_ghosts where user_id = '${A}'`).out, String(COMMUNITY_LIMITS.ghostsPerPlayer));
+    assert.equal(psql(`select count(*) from public.ladder_ghosts where user_id = '${A}' and run_seed = 777`).out, "1", "the newest stays");
+    assert.equal(psql(`select count(*) from public.ladder_ghosts where user_id = '${B}'`).out, "1");
+  });
+
+  await t.test("community pulls: counted per day and card through the view, capped per call and per day, no user id", () => {
+    assert.equal(filePulls(A, [CARD, CARD, FIGHTER]).out, "3");
+    assert.equal(player(B, `select pulls from public.pack_pulls where catalog_id = '${CARD}'`).out, "2");
+    assert.match(player(B, "select user_id from public.pack_pull_cards").error ?? "", /permission denied/);
+    assert.match(player(B, "select id from public.pack_pull_cards").error ?? "", /permission denied/);
+    assert.match(player(A, `insert into public.pack_pull_cards (user_id, catalog_id) values ('${A}', '${CARD}')`).error ?? "", /permission denied/);
+    assert.match(filePulls(A, Array(16).fill(CARD)).error ?? "", /paper_fu_pulls_invalid/);
+    assert.match(filePulls(A, ["not-a-card"]).error ?? "", /violates check constraint/);
+    assert.equal(filePulls(A, Array(15).fill(CARD)).out, "15");
+    assert.equal(filePulls(A, Array(15).fill(CARD)).out, "15");
+    assert.match(filePulls(A, Array(8).fill(CARD)).error ?? "", /paper_fu_pulls_daily_cap/, "3 + 15 + 15 + 8 > 40");
+    assert.equal(filePulls(A, Array(7).fill(CARD)).out, "7", "exactly 40 is allowed");
+    assert.match(as("authenticated", { sub: GHOST, is_anonymous: true }, `select public.file_pack_pulls(array['${CARD}'])`).error ?? "", /paper_fu_community_not_signed_in/);
+    psql(`insert into public.pack_pull_cards (user_id, pulled_on, catalog_id) values ('${B}', current_date - 40, '${CARD}'), ('${B}', current_date - 9, '${FIGHTER}')`);
+    assert.equal(player(A, `select count(*) from public.pack_pulls where pulled_on < current_date - 6`).out, "0", "the view shows seven days");
+    assert.equal(filePulls(B, [CARD]).out, "1");
+    assert.equal(psql(`select count(*) from public.pack_pull_cards where user_id = '${B}'`).out, "2", "rows older than 30 days go");
+  });
+
+  await t.test("community rivalry: one side a season, at most 10 K.O.s a day, others see totals only", () => {
+    assert.equal(fileKos(A, "day-shift", 3).out, "3");
+    assert.match(fileKos(A, "night-shift", 1).error ?? "", /paper_fu_rivalry_side_locked/);
+    assert.equal(fileKos(A, "day-shift", 20).out, "7", "the daily cap counts what fits");
+    assert.equal(fileKos(A, "day-shift", 5).out, "0");
+    assert.equal(fileKos(B, "night-shift", 2).out, "2");
+    for (const kos of [0, -3]) assert.match(fileKos(A, "day-shift", kos).error ?? "", /paper_fu_rivalry_invalid/, String(kos));
+    assert.match(fileKos(A, "Day Shift!", 1).error ?? "", /paper_fu_rivalry_invalid/);
+    assert.equal(player(B, "select string_agg(side || ':' || players || ':' || kos, ',' order by side) from public.rivalry_standings()").out, "day-shift:1:10,night-shift:1:2");
+    assert.equal(player(B, "select string_agg(side, ',') from public.rivalry_contributions").out, "night-shift", "a player reads only their own row");
+    assert.match(player(B, "select user_id from public.rivalry_contributions").error ?? "", /permission denied/);
+    assert.match(player(A, "update public.rivalry_contributions set kos = 9999").error ?? "", /permission denied/);
+    assert.match(player(A, "insert into public.rivalry_contributions (user_id, season, side, kos) values ('" + A + "', 0, 'day-shift', 9999)").error ?? "", /permission denied/);
+    assert.match(as("authenticated", { sub: GHOST, is_anonymous: true }, "select * from public.rivalry_standings()").error ?? "", /paper_fu_community_not_signed_in/);
+    psql(`update public.rivalry_contributions set day = current_date - 1 where user_id = '${A}'`);
+    assert.equal(fileKos(A, "day-shift", 4).out, "4", "a new day, a new allowance");
+    assert.equal(psql(`select kos || ':' || kos_today from public.rivalry_contributions where user_id = '${A}'`).out, "14:4");
+    assert.equal(psql(`select season from public.rivalry_contributions where user_id = '${A}'`).out, String(rivalrySeasonOf(new Date(psql("select current_date").out + "T12:00:00Z"))), "the site and the database count seasons alike");
+  });
+
   await t.test("delete_my_account deletes the caller's save and sign-in, and nobody else's", () => {
     assert.equal(player(A, "select public.delete_my_account()").error, null);
     assert.equal(psql("select string_agg(user_id::text, ',') from public.agent_profiles").out, B, "the profile leaves with the account");
     assert.equal(psql("select string_agg(user_id::text, ',') from public.player_saves").out, B);
     assert.equal(psql(`select count(*) from auth.users where id = '${A}'`).out, "0");
     assert.equal(psql(`select count(*) from auth.users where id = '${B}'`).out, "1");
+    for (const table of COMMUNITY_TABLES) {
+      assert.equal(psql(`select count(*) from public.${table} where user_id = '${A}'`).out, "0", `${table} leaves with the account`);
+      assert.notEqual(psql(`select count(*) from public.${table} where user_id = '${B}'`).out, "0", `${table}: nobody else's`);
+    }
     assert.match(as("authenticated", {}, "select public.delete_my_account()").error, /not signed in/, "a token without a player id deletes nothing");
   });
 });
