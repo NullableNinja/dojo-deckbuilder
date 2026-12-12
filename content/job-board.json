@@ -1,5 +1,5 @@
 {
-  "$comment": "The Job Board (owner idea, Dec 5): contracts posted on a board, a fresh set every local day. Each is a short story that ends in a Quick Duel against the opponent; the client posted it. Briefs are placeholder copy in the house voice for ChatGPT and Tommy to replace one at a time. A twist only uses engine positions (opponentHp, yourHp, yourFocus, opponentEquipment, yourEquipment); tiers set the opponent's difficulty and the fee (content/packs.json earnRules.jobBoard). Presentation and bookkeeping only. Dispatch (owner decision 162): a crew can be sent instead; it is away for the tier's dispatchMinutes (app/today/job-dispatch.ts).",
+  "$comment": "The Job Board (owner idea, Dec 5): contracts posted on a board, a fresh set every local day. Each is a short story that ends in a Quick Duel against the opponent; the client posted it. Briefs are placeholder copy in the house voice for ChatGPT and Tommy to replace one at a time. A twist only uses engine positions (opponentHp, yourHp, yourFocus, opponentEquipment, yourEquipment); tiers set the opponent's difficulty and the fee (content/packs.json earnRules.jobBoard). Presentation and bookkeeping only. Busy? Hand the bout to Auto on the mat: the fee follows the bout's control (content/packs.json earnRules.jobBoard).",
   "title": "The Job Board",
   "postedPerDay": {
     "min": 3,
@@ -8,18 +8,15 @@
   "tiers": {
     "routine": {
       "label": "Routine",
-      "difficulty": "student",
-      "dispatchMinutes": 15
+      "difficulty": "student"
     },
     "standard": {
       "label": "Standard",
-      "difficulty": "certified",
-      "dispatchMinutes": 30
+      "difficulty": "certified"
     },
     "hazardous": {
       "label": "Hazardous",
-      "difficulty": "master",
-      "dispatchMinutes": 60
+      "difficulty": "master"
     }
   },
   "contracts": [

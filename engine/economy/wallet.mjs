@@ -15,6 +15,10 @@ const LEGACY_PREFIX = "legacy:";
 
 export const sortedUnique = (values) => [...new Set(values)].sort();
 export const wholeMerit = (value) => Math.round(value);
+/** How much of each line was earned without the player watching, by a match's control shares. */
+export function unwatchedParts(lines, shares) {
+  return lines.map((line) => Math.min(line.merit, wholeMerit(line.merit * shares.unwatched)));
+}
 // ---- Rewards ------------------------------------------------------------------------------
 export function addWallet(wallet, currency, amount) {
   return { ...wallet, [currency]: Math.max(0, (wallet[currency] ?? 0) + amount) };
@@ -223,17 +227,17 @@ export function grantRewards(e, state, { receiptId, mode, rewards, at = null }) 
 }
 
 /**
- * The Job Board (packs.json earnRules.jobBoard): a contract won pays its tier's fee once per contract per day, as the
- * receipt `contract:<day>:<contractId>`; a dispatched contract pays `dispatchShare` of it. The bout itself is paid as
- * a match on top.
+ * Job Board (earnRules.jobBoard): a won contract's fee, once per day as `contract:<day>:<contractId>`, is a line of the
+ * bout's pay: its `control` sets Auto share, tickets and Clearance count (decision 268). `dispatched`: an old save's crew.
  */
-export function applyJobBoard(e, state, { day, contractId, tier, dispatched = false, at = null }) {
-  const { earn, grantOnce, noGrant } = e;
+export function applyJobBoard(e, state, { day, contractId, tier, control = null, dispatched = false, at = null }) {
+  const { autoPlayShare, controlShares, countLines, earn, grantOnce, noGrant } = e;
   const fee = earn.jobBoard?.fees?.[tier];
   if (!fee) return noGrant(state, "no-fee");
-  const share = dispatched ? earn.jobBoard.dispatchShare ?? 1 : 1;
-  const paid = { merit: Math.round((fee.merit ?? 0) * share), [TICKET]: dispatched ? 0 : fee[TICKET] ?? 0, [STUB]: Math.floor((fee[STUB] ?? 0) * share) };
-  return grantOnce(state, { receiptId: `contract:${day}:${contractId}`, mode: "job-board", line: grantLine("contract-fee", paid, { tier, ...(dispatched ? { dispatched } : {}) }), at });
+  const autoShare = autoPlayShare(control), shares = controlShares(autoShare), cut = (count) => (autoShare.ticketsPaid ? count ?? 0 : 0);
+  const line = grantLine("contract-fee", { merit: wholeMerit((fee.merit ?? 0) * autoShare.rate), [TICKET]: cut(fee[TICKET]), [STUB]: cut(fee[STUB]) }, { tier, ...(dispatched ? { dispatched } : {}) });
+  countLines([line], [line.merit], unwatchedParts([line], shares), shares, "unwatched");
+  return grantOnce(state, { receiptId: `contract:${day}:${contractId}`, mode: "job-board", line, at });
 }
 
 /** A filled Job Board punch card (packs.json earnRules.jobBoard.punchCard) pays once, as `punch-card:<number>`. */

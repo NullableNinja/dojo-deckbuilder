@@ -8,7 +8,8 @@ import { fileCaseResult } from "../play/case-files.ts";
 import { readFieldTest, recordBout, writeFieldTest } from "../ladder/ladder-run.ts";
 import { parseContractEvent } from "../today/job-board.ts";
 import { settleContract, unsettled, type Settled } from "../today/job-settle.ts";
-import { careerStore, type Payroll } from "../career/career.ts";
+import { careerStore, type MatchReceipt, type Payroll } from "../career/career.ts";
+type TurnControl = NonNullable<MatchReceipt["control"]>;
 import packsJson from "../../content/packs.json" with { type: "json" };
 
 /** What a kind's filer reads of a finished match. */
@@ -18,6 +19,8 @@ export type FinishedEvent = {
   opponentHpAfter?: number; fighterId: string; stagesCleared: number;
   /** The player fought it themselves (app/result/merit-split.ts foughtYourself); absent, they did (a verdict filing late). */
   foughtYourself?: boolean;
+  /** Who played the player's seat, as the match receipt carries it (absent when they played every turn). */
+  control?: TurnControl;
 };
 
 /** The Ladder bout's outcome for its verdict: won, lost the run, cleared the top floor, saved by a Spare Uniform, or not this run's. */
@@ -41,10 +44,13 @@ export function fileLadderBout({ id, won, hpAfter, opponentHpAfter, opponentId, 
 /** A Case File's attempt: closed on a win, its best stage kept either way. */
 const fileCaseBout = ({ id, won, stagesCleared }: FinishedEvent): CaseFiling => fileCaseResult(id, won, stagesCleared);
 
-/** A Job Board contract: on a win, the completion, the fee (once per contract per day) and any punch card it fills. */
-function fileContractBout({ id, won, fighterId }: FinishedEvent): ContractFiling {
+/**
+ * A Job Board contract: on a win, the completion, the fee (once per contract per day, at the bout's own Auto share and
+ * Clearance weights) and any punch card it fills.
+ */
+function fileContractBout({ id, won, fighterId, control }: FinishedEvent): ContractFiling {
   const parsed = parseContractEvent(id);
-  return parsed && won ? settleContract(parsed.day, parsed.contract, [fighterId]) : unsettled();
+  return parsed && won ? settleContract(parsed.day, parsed.contract, [fighterId], control) : unsettled();
 }
 
 type OrientationRule = { receiptId: string; welcomeMerit: number };

@@ -1,7 +1,8 @@
 // The Daily Bout's launch hand-off, kept light so other pages can import it without the Daily Bout page.
 import { FIGHTER_CARDS } from "../cards/card-index.ts";
 import { fighterIllustrationUrl } from "../mat/fighter-art";
-import { DAILY_DIFFICULTY, DAILY_TABLE, dailyBout, utcDay, type DailyBout } from "./daily-bout.ts";
+import { DAILY_DIFFICULTY, DAILY_TABLE, dailyBout, type DailyBout } from "./daily-bout.ts";
+import { localDayNumber } from "./local-day.ts";
 import { OFFERS_AUTO, queueLaunch } from "../play/launch-queue.ts";
 import { withMatchTable } from "../result/match-tables";
 import { navigate } from "../shell/routing";
@@ -12,7 +13,7 @@ export const fighterById = new Map(FIGHTERS.map((card) => [card.catalogId, card]
 
 /** The fighters the Daily Bout chooses from (every Character with stage art), in catalog order. */
 const DAILY_FIGHTER_IDS = FIGHTERS.map((card) => card.catalogId);
-export const todaysBout = (day = utcDay()) => dailyBout(day, DAILY_FIGHTER_IDS);
+export const todaysBout = (day = localDayNumber()) => dailyBout(day, DAILY_FIGHTER_IDS);
 export const fighterName = (catalogId: string) => fighterById.get(catalogId)?.name ?? "A fighter";
 
 /** Queue today's bout for #play and go there. */
