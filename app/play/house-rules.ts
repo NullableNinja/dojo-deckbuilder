@@ -1,8 +1,12 @@
+// The house rules Play offers: the canonical ones (content/rules.json, generated into app/data/rules.json) and, after
+// them, the HOUSE_RULE_REGISTRY below. The registry is APPEND-ONLY (docs/cleanup/plan.md): a lane that adds a house rule
+// adds ONE line to it, its own entry on its own line, and never edits another's; merge desks keep both sides of a
+// conflict. The rule's behaviour lives in the engine behind its table option; an entry here only offers it on Play.
 import rulesJson from "../data/rules.json" with { type: "json" };
 
 type QuickDuelSupportStatus = "supported" | "planned" | "not-applicable";
 
-type QuickDuelHouseRule = {
+export type QuickDuelHouseRule = {
   id: string;
   name: string;
   rule: string;
@@ -24,7 +28,13 @@ type QuickDuelHouseRule = {
 
 const canonicalHouseRules = (rulesJson as unknown as { houseRules: QuickDuelHouseRule[] }).houseRules;
 
-export const HOUSE_RULES = canonicalHouseRules;
+/** Append-only: one house rule per line, below the canonical ones. Never reorder, edit or remove another lane's line. */
+const HOUSE_RULE_REGISTRY: readonly QuickDuelHouseRule[] = [
+  ...canonicalHouseRules,
+];
+
+/** Every house rule, each id once: the first entry with an id wins, so the registry never shadows a canonical rule. */
+export const HOUSE_RULES = HOUSE_RULE_REGISTRY.filter((rule, index) => HOUSE_RULE_REGISTRY.findIndex((entry) => entry.id === rule.id) === index);
 export const QUICK_DUEL_HOUSE_RULES = HOUSE_RULES.filter((rule) => rule.quickDuel.status === "supported");
 const QUICK_DUEL_HOUSE_RULE_IDS = new Set(QUICK_DUEL_HOUSE_RULES.map((rule) => rule.id));
 
