@@ -3,7 +3,7 @@
  * game or its RNG, so a bout taken over and played exactly as Auto would have played it is the same bout, event for
  * event. Framework-free and deterministic.
  */
-import { PERSON, controllerAt, isPerson, sameController, turnSplit } from "../seat-control.mjs";
+import { COMPUTER, PERSON, controllerAt, isPerson, sameController, turnSplit } from "../seat-control.mjs";
 
 /** A save's watch record, kept only for decisions before `cut`. */
 function watchedBefore(watched, cut) {
@@ -17,14 +17,23 @@ function watchedBefore(watched, cut) {
 /**
  * Take over: the save cut at decision `cut`, with `seat` owned by its person and played by them from the cut on. The
  * real earlier controllers stay in the log (and in `setup.controllers`), so the ledger names who actually played each
- * decision before the cut.
+ * decision before the cut, and a hand back finds the controller that was interrupted:
+ * - a switch made exactly at the cut (Auto switched on at decision 0, then taken over on the reel's opening) is kept,
+ *   with the person's entry after it;
+ * - a seat nobody owned keeps its starting controller explicitly (the computer), so owning it from the cut on never
+ *   turns the computer's earlier decisions into the person's.
  */
 export function cutAt(saved, cut, seat) {
   const at = Math.max(0, Math.min(cut, saved.decisions.length));
-  const humanSeats = saved.setup.humanSeats.includes(seat) ? saved.setup.humanSeats : [...saved.setup.humanSeats, seat].sort((a, b) => a - b);
-  const control = [...(saved.control ?? []).filter((entry) => entry.at < at), { at, seat, controller: PERSON }];
+  const owned = saved.setup.humanSeats.includes(seat);
+  const humanSeats = owned ? saved.setup.humanSeats : [...saved.setup.humanSeats, seat].sort((a, b) => a - b);
+  const starts = saved.setup.controllers ?? null;
+  const pinStart = !owned && !starts?.[seat];
+  const controllers = pinStart ? Array.from({ length: Math.max(starts?.length ?? 0, seat + 1) }, (_, index) => (index === seat ? COMPUTER : starts?.[index] ?? null)) : starts;
+  const control = [...(saved.control ?? []).filter((entry) => entry.at <= at), { at, seat, controller: PERSON }];
   const watched = watchedBefore(saved.watched, at);
-  return { format: saved.format, setup: { ...saved.setup, humanSeats }, decisions: saved.decisions.slice(0, at), control, ...(watched ? { watched } : {}) };
+  const format = controllers ? 2 : saved.format;
+  return { format, setup: { ...saved.setup, humanSeats, ...(controllers ? { controllers } : {}) }, decisions: saved.decisions.slice(0, at), control, ...(watched ? { watched } : {}) };
 }
 
 /**

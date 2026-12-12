@@ -178,3 +178,32 @@ test("format-1 saves still restore and save as the same record; format 2 is writ
     }
   }
 });
+
+test("take over on the opening of a bout put on Auto at decision 0 still hands back to that Auto style", () => {
+  const session = new EngineSession(setupFor(12, { humanSeats: [0] }));
+  session.setController(0, autoController(AUTO_STYLES.default));
+  session.runToEnd();
+  const saved = session.save();
+  assert.equal(saved.format, 1);
+  const taken = EngineSession.restore(cutAt(saved, 0, 0));
+  assert.ok(taken, "the cut at the opening restores");
+  assert.deepEqual(taken.controllerOf(0), { kind: "person" });
+  assert.deepEqual(handBack(taken, 0), autoController(AUTO_STYLES.default), "the interrupted Auto style comes back");
+  taken.runToEnd();
+  assert.deepEqual(digest(taken), digest(session));
+});
+
+test("owning a seat nobody owned keeps the computer's earlier decisions the computer's", () => {
+  const session = new EngineSession(setupFor(19));
+  session.runToEnd();
+  const saved = session.save();
+  const cut = Math.floor(saved.decisions.length / 2);
+  const taken = EngineSession.restore(cutAt(saved, cut, 0));
+  assert.ok(taken);
+  const mine = taken.marks.map((mark, index) => [mark, index]).filter(([mark]) => mark.seat === 0);
+  assert.ok(mine.length > 0);
+  // Every decision before the cut was the computer's, so the ledger files those turns as not played by hand.
+  const split = controlSummary(taken, 0);
+  assert.equal(split.autoTurns, split.turns, "nothing before the cut is counted as hand-played");
+  assert.deepEqual(handBack(taken, 0), { kind: "computer" }, "hand back returns the seat to the computer");
+});
