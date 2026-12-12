@@ -15,7 +15,7 @@ const OWN_PORTALS = {
   "app/shell/top-layer.tsx": "the top layer itself",
   "app/ui/file-sheet.tsx": "a native modal dialog already",
   "app/ui/term.tsx": "a non-modal slip that portals into the open dialog it sits in",
-  "app/ui/paper-confetti.tsx": "decoration, aria-hidden and click-through",
+  "app/ui/paper-confetti.tsx": "decoration, aria-hidden and click-through; portals into the top modal dialog (topModalDialog) so a celebration's pop-up never hides it",
   "app/learn/tour/spotlight-overlay.tsx": "portals into the top modal dialog (topModalDialog)",
   "app/story/story-stopbar.tsx": "a non-modal bar that portals into the top modal dialog (topModalDialog) so Stop stays reachable",
   "app/labs/design-lab.tsx": "the internal Design Lab, never in production",
@@ -47,4 +47,12 @@ test("the two-printings explainer and the printing badge under every card are go
   for (const file of appFiles()) assert.doesNotMatch(read(file), /PrintingBanner|PrintingBadge|printing-badge|printing-banner/, file);
   assert.doesNotMatch(read("app/cards/card-library.css"), /printing-badge/);
   assert.doesNotMatch(read("app/cards/printing-page.css"), /printing-badge/);
+});
+
+test("celebration confetti draws above the pop-up that threw it (owner: the series-complete confetti was behind the pop-up)", () => {
+  const confetti = read("app/ui/paper-confetti.tsx");
+  assert.match(confetti, /setHost\(topModalDialog\(\) \?\? document\.body\)/, "the confetti portals into the topmost open modal dialog, else the body");
+  assert.doesNotMatch(confetti, /createPortal\([\s\S]*document\.body\);\s*\}\s*$/, "not straight into the body, under the top layer");
+  assert.match(read("app/ui/paper-confetti.css"), /dialog\.top-layer > \.paper-confetti \{ z-index: 2147483647; \}/, "the top of its layer, over the overlay beside it");
+  assert.match(read("app/ui/paper-confetti.css"), /@media \(prefers-reduced-motion: reduce\) \{ \.paper-confetti \{ display: none; \} \}/, "no confetti with reduced motion");
 });

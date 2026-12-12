@@ -2,6 +2,10 @@
    piece is two layers: the <i> flies the path (up, then down with a drift), the <b> tumbles in 3D so the paper flutters.
    Colours come from tokens (plus a little gold), so both themes are covered. Reduced motion: not drawn. */
 .paper-confetti { position: fixed; inset: 0; z-index: 14001; overflow: hidden; pointer-events: none; perspective: 700px; }
+/* Inside a celebration's top layer (app/ui/paper-confetti.tsx portals it into the topmost modal dialog) the confetti is
+   the top of that layer: the overlay beside it keeps its old page z-index (the series certificate's 14500, the
+   level-up's near-maximum), and the falling paper must draw over it. */
+dialog.top-layer > .paper-confetti { z-index: 2147483647; }
 .paper-confetti i { position: absolute; left: 50%; top: 46%; opacity: 0; will-change: transform, opacity; }
 .paper-confetti--poppers i.is-left { left: 3%; top: 102%; }
 .paper-confetti--poppers i.is-right { left: 97%; top: 102%; }

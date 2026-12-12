@@ -20,7 +20,6 @@
   .level-up-big li { padding: 8px 12px; border-left: 4px solid var(--pf-brass); border-radius: 3px; background: var(--pf-surface); font-weight: 700; }
   .level-up-rest { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); color: var(--pf-ink-soft); font-size: 14px; }
   .level-up-rest li::before { content: "+ "; color: var(--pf-brass-text); font-weight: 800; }
-  .level-up .paper-confetti { z-index: 3; }
   .level-up.is-still .level-up-paper, .level-up.is-still .level-up-seal { animation: none; }
   @media (prefers-reduced-motion: reduce) { .level-up-paper, .level-up-seal { animation: none; } }
   :root[data-motion="reduced"] :is(.level-up-paper, .level-up-seal) { animation: none; }
