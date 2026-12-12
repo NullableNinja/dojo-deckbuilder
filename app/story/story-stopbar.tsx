@@ -15,12 +15,13 @@ export function StopAutopilot({ on, busy, onStop }: { on: boolean; busy: boolean
   useEscapeWhile(on, stop);
   const host = useModalHost(on || stopping !== null);
   if (!on && !stopping) return null;
-  return hostInto(host, <div className="saga-stopbar">
+  // The hidden marker stays in the screen (the bar may portal into a dialog) so the screen reserves the bar's height.
+  return <><span className="saga-stopbar-space" hidden />{hostInto(host, <div className="saga-stopbar">
     {on
       ? <button type="button" className="saga-stopbar-button" onClick={stop}><span className="saga-stopbar-mark" aria-hidden="true">■</span>Stop autopilot</button>
       : <p className="saga-stopbar-note">{stopping === "after-roll" ? "Stopping after this roll…" : "Autopilot stopped. Your move."}</p>}
     <span className="sr-only" aria-live="polite">{stopping === "after-roll" ? "Stopping after this roll" : stopping === "stopped" ? "Autopilot stopped" : ""}</span>
-  </div>);
+  </div>)}</>;
 }
 
 /** Escape stops it too, unless a dialog of its own is open (a scene or a sheet closes first). */
