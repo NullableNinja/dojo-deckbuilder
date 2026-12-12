@@ -15,6 +15,7 @@ import type { Binder, BinderOrigin } from "./forge-binder.ts";
 import { isForgeStep, type ForgeStep } from "./forge-flow.ts";
 
 import { SAVE_PREFIX } from "../platform/save-manifest.ts";
+import { defineRecord, type SaveRecord } from "../platform/save-record.ts";
 const DRAFT_KEY = "paper-fu-forge-draft-v2";
 /** The draft of one visit (sessionStorage): opened again without asking when the player comes back to the Forge. */
 export const VISIT_KEY = "paper-fu-forge-desk-v2";
@@ -62,27 +63,31 @@ export function parseDraft(text: string | null): DraftRecord | null {
   } catch { return null; }
 }
 
+// One record per key: the device draft (DRAFT_KEY) and this visit's desk (VISIT_KEY) share the shape.
+const draftRecords = new Map<string, SaveRecord<DraftRecord | null>>();
+const draftRecordAt = (key: string) => {
+  let record = draftRecords.get(key);
+  if (!record) draftRecords.set(key, record = defineRecord<DraftRecord | null>({ key: STORAGE_PREFIX + key, version: 2, deserialize: (text) => text, parse: (text) => parseDraft(text as string), empty: () => null }));
+  return record;
+};
+const legacyVisitRecord = defineRecord<DraftRecord | null>({
+  key: STORAGE_PREFIX + LEGACY_VISIT_KEY,
+  version: 1,
+  parse: (raw) => { const desk = cleanDesk(raw as Partial<Desk> | null); return desk ? { v: 2, savedAt: "", desk, picture: false } : null; },
+  empty: () => null,
+});
+
 /** The draft on this device, or null. Never throws. */
-export function readDraftFrom(storage: StorageLike | null, key = DRAFT_KEY): DraftRecord | null {
-  try { return parseDraft(storage?.getItem(STORAGE_PREFIX + key) ?? null); } catch { /* storage blocked or the record unreadable: use the fallback */ return null; }
-}
+export const readDraftFrom = (storage: StorageLike | null, key = DRAFT_KEY): DraftRecord | null => draftRecordAt(key).read(storage);
 
 /** The earlier releases' visit draft (picture inline), as a record. Never throws. */
-export function readLegacyVisitFrom(storage: StorageLike | null): DraftRecord | null {
-  try {
-    const desk = cleanDesk(JSON.parse(storage?.getItem(STORAGE_PREFIX + LEGACY_VISIT_KEY) ?? "null"));
-    return desk ? { v: 2, savedAt: "", desk, picture: false } : null;
-  } catch { /* storage blocked or the record unreadable: use the fallback */ return null; }
-}
+export const readLegacyVisitFrom = (storage: StorageLike | null): DraftRecord | null => legacyVisitRecord.read(storage);
 
 /** Write a record; `ok: false` when the browser would not keep it (storage full or blocked, a private window). */
-export function writeDraftTo(storage: StorageLike | null, record: DraftRecord, key = DRAFT_KEY): { ok: boolean } {
-  try { if (!storage) return { ok: false }; storage.setItem(STORAGE_PREFIX + key, JSON.stringify(record)); return { ok: true }; }
-  catch { /* storage blocked or the record unreadable: use the fallback */ return { ok: false }; }
-}
+export const writeDraftTo = (storage: StorageLike | null, record: DraftRecord, key = DRAFT_KEY): { ok: boolean } => ({ ok: draftRecordAt(key).write(record, storage) });
 
 export function clearDraftFrom(storage: StorageLike | null, key = DRAFT_KEY): void {
-  try { storage?.removeItem(STORAGE_PREFIX + key); } catch { /* storage blocked: nothing was kept */ }
+  draftRecordAt(key).clear(storage); // false when storage is blocked: nothing was kept
 }
 
 const sameRules = (a: ForgeDesign, b: ForgeDesign) => JSON.stringify(withoutInline(cleanDesign(a))) === JSON.stringify(withoutInline(cleanDesign(b)));

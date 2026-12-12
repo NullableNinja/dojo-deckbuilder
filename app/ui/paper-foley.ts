@@ -3,25 +3,22 @@
 // tear, a desk bell, a register, a stapler, a filing drawer. Presentation only; nothing here decides a rule.
 import { useSyncExternalStore } from "react";
 import type { FoleyCue, FoleySound } from "../mat/foley-cues";
-import { saveStorage } from "../platform/save-store.ts";
-
+import { defineRecord } from "../platform/save-record.ts";
 import { saveKey } from "../platform/save-manifest.ts";
 type FoleySettings = { enabled: boolean; volume: number };
 
-const STORAGE_KEY = saveKey("paper-fu-sound-v1");
 const DEFAULT_SETTINGS: FoleySettings = { enabled: true, volume: 0.6 };
 const MAX_VOICES = 14;
 
-function readSettings(): FoleySettings {
-  try {
-    const parsed = JSON.parse(saveStorage.getItem(STORAGE_KEY) ?? "null") as Partial<FoleySettings> | null;
-    if (!parsed) return DEFAULT_SETTINGS;
-    const volume = typeof parsed.volume === "number" && Number.isFinite(parsed.volume) ? Math.min(1, Math.max(0, parsed.volume)) : DEFAULT_SETTINGS.volume;
-    return { enabled: typeof parsed.enabled === "boolean" ? parsed.enabled : DEFAULT_SETTINGS.enabled, volume };
-  } catch {
-    return DEFAULT_SETTINGS;
-  }
+function parseSettings(value: unknown): FoleySettings | null {
+  const parsed = value as Partial<FoleySettings> | null;
+  if (!parsed) return null;
+  const volume = typeof parsed.volume === "number" && Number.isFinite(parsed.volume) ? Math.min(1, Math.max(0, parsed.volume)) : DEFAULT_SETTINGS.volume;
+  return { enabled: typeof parsed.enabled === "boolean" ? parsed.enabled : DEFAULT_SETTINGS.enabled, volume };
 }
+
+export const soundRecord = defineRecord<FoleySettings>({ key: saveKey("paper-fu-sound-v1"), version: 1, parse: parseSettings, empty: () => DEFAULT_SETTINGS });
+const readSettings = () => soundRecord.read();
 
 let settings: FoleySettings = typeof window === "undefined" ? DEFAULT_SETTINGS : readSettings();
 const listeners = new Set<() => void>();
@@ -30,7 +27,7 @@ function foleySettings() { return settings; }
 
 export function setFoleySettings(update: Partial<FoleySettings>) {
   settings = { ...settings, ...update, volume: Math.min(1, Math.max(0, update.volume ?? settings.volume)) };
-  try { saveStorage.setItem(STORAGE_KEY, JSON.stringify(settings)); } catch { /* storage blocked: lasts this visit */ }
+  soundRecord.write(settings); // false when storage is blocked: the setting lasts this visit
   if (master && context) master.gain.setTargetAtTime(settings.volume, context.currentTime, 0.02);
   for (const listener of listeners) listener();
 }

@@ -9,6 +9,7 @@ import { marketRules } from "../../engine/custom-cards.mjs";
 import { careerStore, economy, type CareerState } from "../career/career.ts";
 import { playsSecondPrintingPack } from "../play/editions.ts";
 import { activeFive, fiveEntries, entrySpec, readBinderFrom, type Binder } from "./forge-binder.ts";
+import { saveStorage } from "../platform/save-store.ts";
 import type { ForgeDesign } from "./card-forge.ts";
 import { forgeReadiness } from "./forge-readiness.ts";
 
@@ -91,7 +92,7 @@ export function withForgeFiveOnMat<T extends object>(table: T, start: { event?: 
 
 /** The Forge Five on this device right now: the binder's open slots and the Play switch. Never throws. */
 export function currentForgeFive(): ForgeFiveHand {
-  try { return forgeFiveHand(readBinderFrom(window.localStorage), forgeSlots(careerStore.get().state)); }
+  try { return forgeFiveHand(readBinderFrom(saveStorage), forgeSlots(careerStore.get().state)); }
   catch { /* storage blocked or the record unreadable: use the fallback */ return NO_FORGE_FIVE; }
 }
 

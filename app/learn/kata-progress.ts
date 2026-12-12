@@ -1,16 +1,20 @@
 // Kata Problems progress on this device: attempts, the first solve, and whether it was a clean solve (first try,
 // no hint). Kept apart from the solver so the Wardrobe can read the tally without loading the engine.
-import { saveStorage } from "../platform/save-store.ts";
+import { defineRecord } from "../platform/save-record.ts";
 import { saveKey } from "../platform/save-manifest.ts";
-const KEY = saveKey("paper-fu-kata-v1");
 
 type KataEntry = { solvedAt: string; attempts: number; clean?: boolean };
 export type KataProgress = Record<string, KataEntry>;
 export type KataTally = { solved: number; clean: number };
 
-export function readKataProgress(): KataProgress {
-  try { const parsed = JSON.parse(saveStorage.getItem(KEY) ?? "{}"); return parsed && typeof parsed === "object" ? parsed : {}; } catch { /* storage blocked or the record unreadable: use the fallback */ return {}; }
-}
+export const kataRecord = defineRecord<KataProgress>({
+  key: saveKey("paper-fu-kata-v1"),
+  version: 1,
+  parse: (value) => value && typeof value === "object" ? value as KataProgress : null,
+  empty: () => ({}),
+});
+
+export const readKataProgress = (): KataProgress => kataRecord.read();
 
 /** Counts solves and clean solves. An entry from before clean solves were recorded counts if it took one attempt. */
 export function tallyKata(progress: KataProgress): KataTally {
@@ -33,6 +37,6 @@ export function nextKataProgress(progress: KataProgress, id: string, solved: boo
 
 export function recordAttempt(id: string, solved: boolean, hinted = false) {
   const next = nextKataProgress(readKataProgress(), id, solved, hinted, new Date().toISOString());
-  try { saveStorage.setItem(KEY, JSON.stringify(next)); } catch { /* storage blocked */ }
+  kataRecord.write(next); // false when storage is blocked
   return next;
 }

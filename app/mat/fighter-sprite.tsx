@@ -8,8 +8,8 @@
 // moment in progress snap on with a pop. With reduced motion poses simply change. Missing poses fall back as
 // app/mat/fighter-sprites.ts describes, so a fighter without sprites shows its portrait as before.
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { hasPoseDrawn, poseForMoment, poseSequence, resolveSprite, restingPose, type PoseId, type PoseMoment, type ResolvedSprite } from "./fighter-sprites";
-import { awaitsMatMoment, MIN_POSE_MS, poseChange, REST_SETTLE_MS } from "./pose-sequence.ts";
+import { hasPoseDrawn, poseForMoment, resolveSprite, restingPose, type PoseId, type PoseMoment, type ResolvedSprite } from "./fighter-sprites";
+import { awaitsMatMoment, MIN_POSE_MS, poseChange, poseSequence, REST_SETTLE_MS } from "./pose-sequence.ts";
 import { facingProps, type ArtCard } from "../cards/card-art";
 import "./fighter-sprite.css";
 

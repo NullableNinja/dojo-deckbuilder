@@ -6,7 +6,7 @@
 import reprintsJson from "../../content/editions/second-printing/reprints.json" with { type: "json" };
 import { CAREER_BEFORE_ONE_COLLECTION_KEY, economy, type CareerState } from "../career/career.ts";
 
-import { saveKey } from "../platform/save-manifest.ts";
+import { reprintsSeenRecord, type ReprintRecord } from "./reprinted-cards-gate.ts";
 /** The collection key prefix of the current cards: a catalog ID owned now is held as `SP:<catalogId>`. */
 export const CURRENT_KEY_PREFIX = "SP:";
 
@@ -29,22 +29,11 @@ export function reprintedAmong(owned: ReadonlySet<string>, renames: Readonly<Rec
 /** The renamed cards this career owns, sorted by new name. */
 export const reprintedOwned = (state: CareerState): ReprintedCard[] => reprintedAmong(economy.ownedCards(state));
 
-// The seen-state. A progress record (app/platform/save-manifest.ts), so it travels with saves and the cloud and never replays.
-export const REPRINTS_SEEN_RECORD = "paper-fu-reprints-seen-v1";
-export const REPRINTS_SEEN_KEY = saveKey(REPRINTS_SEEN_RECORD);
+// The seen-state record lives with the light gate (app/cards/reprinted-cards-gate.ts) that Home's shell imports.
+export { REPRINTS_SEEN_RECORD, reprintsSeenRecord, type ReprintRecord } from "./reprinted-cards-gate.ts";
+export const REPRINTS_SEEN_KEY = reprintsSeenRecord.key;
 
-/** `seen`: the note has been read (closed any way: Got it, the ✕, Escape, the scrim). */
-export type ReprintRecord = { seen: boolean };
-
-export function parseReprintRecord(text: string | null): ReprintRecord | null {
-  try {
-    const value = JSON.parse(text ?? "null") as Partial<ReprintRecord> | null;
-    if (!value || typeof value !== "object" || typeof value.seen !== "boolean") return null;
-    return { seen: value.seen };
-  } catch {
-    return null;
-  }
-}
+export const parseReprintRecord = (text: string | null): ReprintRecord | null => reprintsSeenRecord.fromText(text);
 
 /** The note has been read. */
 export const SEEN: ReprintRecord = { seen: true };

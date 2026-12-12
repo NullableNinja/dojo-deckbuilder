@@ -1,4 +1,5 @@
-import { AVATAR_OPTIONS } from "./avatar-catalog";
+import { AVATAR_OPTIONS, type AvatarKey } from "./avatar-catalog";
+export type { AvatarKey } from "./avatar-catalog";
 import { identityFromRecord, type AgentIdentity } from "./agent-identity.ts";
 import { newAgentSeed } from "./agent-name.ts";
 import { recordName } from "./save-manifest.ts";
@@ -10,7 +11,6 @@ import type { Theme } from "./theme-choice.ts";
 import { HAND_LAYOUTS, type HandLayout } from "../mat/hand-layouts.ts";
 import { saveKey } from "./save-manifest.ts";
 export type { Theme } from "./theme-choice.ts";
-export type AvatarKey = "baron-von-backflip" | "blurry-monk" | "boo-fu" | "century-bob" | "coach-karen" | "crash-test-dummy" | "disco-dojo-dan" | "doodle-bopper" | "dopplebopper" | "flaming-monk-dude-broski" | "glitterpunch" | "honorable-trash-panda" | "ink-fist" | "janitor-joe" | "karatesaurus" | "master-mimefu" | "miss-direction" | "paper-crain" | "punchline-pete" | "sleepy-chad" | "the-belt-collector" | "the-nerfhammer" | "the-rebooter" | "el-pollo-rojo" | "mr-bobby" | "sensei-ducktape" | "wavey-davey";
 export type PreferenceDensity = "roomy" | "tight";
 export type ToastDuration = "1800" | "4200" | "9000";
 export type EffectIntensity = "quiet" | "standard" | "high";

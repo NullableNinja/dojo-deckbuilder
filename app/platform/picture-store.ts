@@ -3,10 +3,11 @@
 // Written only when the player changes it, never on load. Validated on every read (app/platform/avatar-picture.ts).
 import { useSyncExternalStore } from "react";
 import { BUILT_IN, parsePicture, type AvatarPicture } from "./avatar-picture.ts";
-import { onSaveChange, saveKey, saveStorage, showLive } from "./save-store.ts";
+import { onSaveChange, saveKey, showLive } from "./save-store.ts";
+import { defineRecord } from "./save-record.ts";
 
 export const PICTURE_RECORD = "paper-fu-picture-v1";
-const KEY = saveKey(PICTURE_RECORD);
+export const pictureRecord = defineRecord<AvatarPicture>({ key: saveKey(PICTURE_RECORD), version: 1, parse: parsePicture, empty: () => BUILT_IN });
 
 /** The kept choice, without anything it no longer needs: only the field its own source uses survives. */
 export function cleanPicture(picture: AvatarPicture): AvatarPicture {
@@ -15,9 +16,7 @@ export function cleanPicture(picture: AvatarPicture): AvatarPicture {
   return { source: picture.source };
 }
 
-function read(): AvatarPicture {
-  try { return parsePicture(JSON.parse(saveStorage.getItem(KEY) ?? "null")); } catch { /* storage blocked or the record unreadable: use the fallback */ return BUILT_IN; }
-}
+const read = (): AvatarPicture => pictureRecord.read();
 
 let current: AvatarPicture | null = null;
 const listeners = new Set<() => void>();
@@ -30,7 +29,7 @@ export const pictureStore = {
     current = cleanPicture(parsePicture(next));
     // Back to the built-in avatar is stored like any other choice, never by removing the record: a sync never removes
     // a record, so a removal lost to the cloud's older picture on the next sync (decision 307).
-    try { saveStorage.setItem(KEY, JSON.stringify(current)); } catch { /* storage blocked: kept for this visit */ }
+    pictureRecord.write(current); // false when storage is blocked: kept for this visit
     announce();
   },
   subscribe(listener: () => void) { listeners.add(listener); return () => { listeners.delete(listener); }; },
