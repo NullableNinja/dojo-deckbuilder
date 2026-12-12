@@ -6,6 +6,8 @@ The owner picked the **shape language** direction of the card readability study 
 
 **Updated Dec 12 (round 2).** The frame is now built in code (`app/cards/card-frame.ts`) for **13 card families**: attack, defense, kata, weapon, armor, gear, consumable, reaction, junk, combo, location, fighter and boss. This list now covers the pieces the new families need (Reaction, Junk, Location, Fighter), names the code's badge for each file, and asks for all **twelve** existing card backs to be repainted (four were added since Dec 11).
 
+> **Where to drop it:** No drop-in folder: send the files under the names below (zipped as `card-frame/`); Claude converts and places them in `app/assets/card-frame/`. Then run `npm run content:check`. The full map is [docs/content/README.md](../content/README.md); the table in [PROMPT-round-2.md](PROMPT-round-2.md) §5 says what to send for each kind.
+
 ## Rules for every file
 
 - **Style.** Paper-Fu means printed paper and office supplies: rubber stamps, hang tags, ticket stubs, tape, ink rules. Use flat shapes with crisp edges and no gradients. No 3D, no glow and no drop shadows; the game draws the shadows itself.

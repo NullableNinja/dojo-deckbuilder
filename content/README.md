@@ -1,7 +1,17 @@
 # Dojo Deckbuilder canonical game source
 
-> **Adding content?** Drop files in their folders: the map is [docs/content/README.md](../docs/content/README.md)
-> (`content/additions/<kind>/`, Story packages, art), checked by `npm run content:check`.
+> **Adding content?** New cards, events, contracts, banter, voice lines, fighters, errata and art each have a drop-in
+> folder, and a file dropped there expands the game with no code change. The map of every folder, with what one file is
+> and when it goes live, is [docs/content/README.md](../docs/content/README.md):
+>
+> - `content/additions/<kind>/` (each kind has its own README): banter, cards, errata, fighters, job-board,
+>   kata-problems, ladder-events, statuses, voice-lines, and art notes in `art/`;
+> - `content/story/packages/<package>/`: Story packages. `act-one-invoices` is the one live package;
+> - `app/assets/...`: card art, fighters, location backdrops and Story art, found by file name.
+>
+> Run `npm run content:check` after dropping files in: it says file by file, in plain words, what is ready, what is
+> wrong and how to fix it, and what still needs a new engine rule. `npm run verify` runs it too. Briefs for ChatGPT name
+> the folder for each request under "Where to drop it" ([docs/for-chatgpt/](../docs/for-chatgpt/README.md)).
 
 The `content/` directory is the canonical authoring layer for Dojo Deckbuilder. It is intentionally split into focused source files rather than one giant multi-megabyte document:
 
@@ -47,7 +57,7 @@ The canonical-source checker verifies:
 - source-policy declarations for every canonical and generated data file;
 - absence of legacy authoritative data files.
 
-Because `npm test` begins with `npm run game:check` and also runs the structured Attack coverage regression, these invariants gate integration and GitHub Pages deployment.
+Because `npm run verify` runs `npm run game:check` (and then `npm run content:check` and the tests, including the structured Attack coverage regression), these invariants gate integration and GitHub Pages deployment.
 
 ## Migration plan
 
@@ -100,7 +110,7 @@ For canonical game-data changes:
 
 1. Edit the appropriate source under `content/`: `dojo-game.json`, `rules.json`, `cards.json`, and/or `card-effects.json`.
 2. Run `npm run game:generate`.
-3. Run `npm test`.
+3. Run `npm run content:check` and `npm test`.
 4. Commit canonical source changes and regenerated runtime artifacts.
 
 For card behavior changes, update the structured effect registry alongside printed rules text whenever the printed mechanic changes. Do not add new regex parsing rules as the long-term implementation for new card mechanics.
