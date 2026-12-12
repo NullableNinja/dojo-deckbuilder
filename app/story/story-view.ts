@@ -26,13 +26,20 @@ export type Names = { fighter: (id: string) => string; card: (id: string) => str
 /** Each space kind's printed name and the glyph id the board draws (app/story/story-board.tsx draws the glyphs). */
 const SPACE_WORDS: Record<string, { name: string; short: string }> = {
   start: { name: "Front Desk", short: "Start" }, bout: { name: "Fight", short: "Fight" }, elite: { name: "Elite fight", short: "Elite" },
-  "boss-gate": { name: "Boss Gate", short: "Boss" }, event: { name: "Event", short: "Event" }, shop: { name: "Shop", short: "Shop" },
+  "boss-gate": { name: "Boss Gate", short: "Boss" }, event: { name: "Event", short: "Event" }, shop: { name: "Bake Sale", short: "Stall" },
   rest: { name: "Rest stop", short: "Rest" }, training: { name: "Training", short: "Train" }, story: { name: "Story stop", short: "Story" },
-  treasure: { name: "Supply Closet", short: "Closet" }, hazard: { name: "Hazard", short: "Hazard" }, crossroads: { name: "Crossroads", short: "Cross" },
+  treasure: { name: "Lost Property", short: "Lost" }, hazard: { name: "Hazard", short: "Hazard" }, crossroads: { name: "Crossroads", short: "Cross" },
   shortcut: { name: "Shortcut tube", short: "Tube" }, witness: { name: "Witness", short: "Witness" }, door: { name: "Door", short: "Door" }, key: { name: "Key", short: "Key" },
   carbon: { name: "Carbon challenge", short: "Carbon" },
 };
 export const spaceName = (kind: string) => SPACE_WORDS[kind]?.name ?? kind.replace(/-/g, " ").replace(/^./, (letter) => letter.toUpperCase());
+
+/**
+ * Story's own words for the titles the engine gives two spaces (docs/cleanup/story-ladder-overlap.md §4): the Supply
+ * Closet is the Ladder's office word, and Story's shop is a board-game stall, not surplus stock. Presentation only.
+ */
+const STORY_TITLES: Record<string, string> = { "Supply Closet": spaceName("treasure"), "Surplus Supply": spaceName("shop") };
+export const choiceTitle = <T extends string | undefined>(title: T) => (title && STORY_TITLES[title]) || title;
 
 /** The board's spaces as the engine describes them, with a visited state the board draws: ahead, passed or landed. */
 export function boardSpaces(described: { spaces: any[]; peg: string }) {
@@ -55,7 +62,7 @@ const signed = (amount: number) => `${amount > 0 ? "+" : "−"}${Math.abs(amount
 const NUMERIC_NAMES: Record<string, string> = { xp: "XP", receipts: "Receipts", hp: "HP", maxHp: "max HP", focus: "Focus next bout" };
 
 /** A run modifier's stat in words (camelCase ids read as words when they have no entry). */
-const STAT_WORDS: Record<string, string> = { nextMovePips: "on your next move", opponentHp: "opponent HP in bouts", boutFocus: "Focus in every bout", xpBonus: "XP bonus", receiptBonus: "Receipts bonus", shopDiscount: "off in shops", lapBonus: "lap bonus" };
+const STAT_WORDS: Record<string, string> = { nextMovePips: "on your next move", opponentHp: "opponent HP in bouts", boutFocus: "Focus in every bout", xpBonus: "XP bonus", receiptBonus: "Receipts bonus", shopDiscount: "off at the Bake Sale", lapBonus: "lap bonus" };
 const STATE_WORDS: Record<string, string> = { closed: "Closes", open: "Opens", restock: "Restocks" };
 const statWords = (stat: string) => STAT_WORDS[stat] ?? stat.replace(/([A-Z])/g, " $1").toLowerCase();
 
@@ -143,7 +150,7 @@ function landingLines(land: any, names?: Names): string[] {
     case "pick": return [`Take one: a card, a Desk Item or ${listWords(land.effects, names).join(", ")}.`];
     case "choice": return [
       ...(land.spent ? ["No fights left on the docket: a training spar instead."] : []),
-      `${land.title}${land.exit ? " (to the far wing)" : ""}, pick one:`,
+      `${choiceTitle(land.title)}${land.exit ? " (to the far wing)" : ""}, pick one:`,
       ...(land.options ?? []).map((option: Option) => {
         const view = optionView(option, names);
         const terms = [...view.costs, ...view.gains].filter((term) => term !== view.label);
