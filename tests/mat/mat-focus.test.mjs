@@ -4,6 +4,7 @@ import "../helpers/tsx-hooks.mjs";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
+import { tableMatSource } from "../helpers/mat-source.mjs";
 
 const { sceneFocusTarget } = await import("../../app/story/scene-reveal.tsx");
 const { sheetTabTarget } = await import("../../app/mat/sheet-tab-trap.ts");
@@ -72,7 +73,7 @@ test("a dialog or tour note open above the sheet keeps its own Tab order", () =>
 });
 
 test("both mat decision sheets trap Tab: the engine's choices and the equip choice", () => {
-  const source = read("app/mat/match-table.tsx");
+  const source = tableMatSource();
   assert.match(source, /useSheetTabTrap\(sheetRef/);
   assert.match(source, /useSheetTabTrap\(equipSheet/);
   assert.match(source, /ref=\{equipSheet\}[^>]*role="dialog" aria-modal="true"/);

@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test, { beforeEach } from "node:test";
 import { domModalOpen, holdShell, isOverlayReason, resetShellBusyForTests, shellBusyReason, shellBusyVersion, shellHolds, shellOverlayHeld, shellQuiet, subscribeShellBusy } from "../../app/shell/shell-busy.ts";
+import { tableMatSource } from "../helpers/mat-source.mjs";
 
 beforeEach(() => resetShellBusyForTests());
 
@@ -108,7 +109,7 @@ test("modal surfaces and live mats adopt the registry", () => {
   assert.match(read("app/forge/forge-how-to.tsx"), /<SpotlightTour /, "the Forge how-to tour is a spotlight tour, so it holds too");
   // Every match on Play is the shared-engine mat (Quick Duel, Tag Team, Free-for-All, Boss, a friend's duel), so it holds;
   // Play's own setup is a page, not a match, and holds nothing.
-  assert.match(read("app/mat/match-table.tsx"), /<ShellHold reason="match" \/>/);
+  assert.match(tableMatSource(), /<ShellHold reason="match" \/>/);
   assert.doesNotMatch(read("app/play/play-setup.tsx"), /ShellHold/, "the setup is not a match");
 });
 
@@ -117,5 +118,5 @@ test("every spotlight tour holds the shell while it is under way, and the Forge 
   // One overlay draws the first match (either printing's tour file) and the Forge's how-to, so one hold covers all three.
   assert.match(read("app/learn/tour/spotlight-overlay.tsx"), /useShellHold\("tour", view\.status !== "ended"\)/);
   assert.match(read("app/forge/forge-how-to.tsx"), /<SpotlightTour /);
-  assert.match(read("app/mat/match-table.tsx"), /<SpotlightTour /);
+  assert.match(tableMatSource(), /<SpotlightTour /);
 });
