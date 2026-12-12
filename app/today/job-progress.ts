@@ -67,17 +67,19 @@ export const completedOnDay = (progress: JobProgress, day: string) => new Set(pr
 // ---------- Store ----------
 /** The record as stored, unparsed (null when there is none or storage is blocked). */
 export function readRawJobProgress(): unknown {
-  try { return JSON.parse(saveStorage.getItem(KEY) ?? "null"); } catch { /* storage blocked or the record unreadable */ return null; }
+  try { return JSON.parse(saveStorage.getItem(KEY) ?? "null"); } catch { /* storage blocked or the record unreadable: no record */ return null; }
+}
+function store(key: string, text: string) {
+  try { saveStorage.setItem(key, text); } catch { /* storage blocked: lasts this visit */ }
 }
 /** Keep a copy of the record as stored before a migration rewrites it (once: an existing backup is never replaced). */
 export function backUpJobProgress() {
-  try { const stored = saveStorage.getItem(KEY); if (stored !== null && saveStorage.getItem(JOB_BOARD_BACKUP_KEY) === null) saveStorage.setItem(JOB_BOARD_BACKUP_KEY, stored); } catch { /* storage blocked: nothing to back up */ }
+  const raw = readRawJobProgress();
+  if (raw !== null && saveStorage.getItem(JOB_BOARD_BACKUP_KEY) === null) store(JOB_BOARD_BACKUP_KEY, JSON.stringify(raw));
 }
-export function readJobProgress(clientOf?: (contractId: string) => string): JobProgress {
-  try { return parseJobProgress(JSON.parse(saveStorage.getItem(KEY) ?? "null"), clientOf); } catch { /* storage blocked or the record unreadable: use the fallback */ return emptyJobProgress(); }
-}
+export const readJobProgress = (clientOf?: (contractId: string) => string): JobProgress => parseJobProgress(readRawJobProgress(), clientOf);
 export function writeJobProgress(progress: JobProgress) {
-  try { saveStorage.setItem(KEY, JSON.stringify(progress)); } catch { /* storage blocked: lasts this visit */ }
+  store(KEY, JSON.stringify(progress));
   return progress;
 }
 export const jobTally = () => tallyJobs(readJobProgress());
