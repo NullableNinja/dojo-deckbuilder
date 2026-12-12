@@ -29,3 +29,34 @@ test("cases open in order and the finale waits for the rest", () => {
   assert.equal(caseOpen(CASE_FILES.length - 1, allButLast), true);
   assert.equal(caseOpen(CASE_FILES.length - 1, { [CASE_FILES[0].id]: { closed: true } }), false);
 });
+
+// M5: Case Files is Boss Blitz's Cases tab. #cases (and every navigate({ page: "cases" })) lands there; the address bar
+// is rewritten with replace, so Back does not bounce.
+test("#cases redirects to Boss Blitz's Cases tab", async () => {
+  const { parseRoute, readRoute, serializeRoute, topLevelRoute } = await import("../../app/shell/routing.ts");
+  const cases = { page: "playtest", format: "boss-blitz", tab: "cases" };
+  for (const hash of ["#cases", "#/cases", "#CASES", "#cases/"]) assert.deepEqual(parseRoute(hash), cases, hash);
+  assert.equal(serializeRoute(cases), "#play/boss-blitz/cases");
+  assert.deepEqual(parseRoute("#play/boss-blitz/cases"), cases);
+  assert.equal(serializeRoute({ page: "cases" }), "#play/boss-blitz/cases", "old callers link to the tab");
+  assert.deepEqual(topLevelRoute("cases"), cases);
+
+  const calls = [];
+  const location = { hash: "#cases" };
+  globalThis.window = { location, history: { state: { kept: 1 }, replaceState: (state, _title, hash) => { calls.push({ state, hash }); location.hash = hash; }, pushState: () => assert.fail("a redirect never pushes") } };
+  try {
+    assert.deepEqual(readRoute(), cases);
+    assert.deepEqual(calls, [{ state: { kept: 1 }, hash: "#play/boss-blitz/cases" }]);
+  } finally { delete globalThis.window; }
+});
+
+test("#play names its format, and only Boss Blitz has a Cases tab", async () => {
+  const { parseRoute, serializeRoute } = await import("../../app/shell/routing.ts");
+  for (const format of ["quick-duel", "tag-team", "standard-clash", "boss-blitz"]) {
+    assert.deepEqual(parseRoute(`#play/${format}`), { page: "playtest", format });
+    assert.equal(serializeRoute({ page: "playtest", format }), `#play/${format}`);
+  }
+  assert.deepEqual(parseRoute("#play/tag-team/cases"), { page: "playtest", format: "tag-team" });
+  assert.deepEqual(parseRoute("#play/not-a-format"), { page: "playtest" });
+  assert.equal(serializeRoute({ page: "playtest", format: "tag-team", tab: "cases" }), "#play/tag-team");
+});

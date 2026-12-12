@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { fighterPowers } from "../../app/mat/fighter-abilities.ts";
 import { addSavedTeam, removeSavedTeam, sanitizeSavedTeams, MAX_SAVED_TEAMS } from "../../app/play/saved-teams.ts";
 import catalog from "../../app/data/cards.json" with { type: "json" };
+import { readFileSync } from "node:fs";
 
 test("fighter powers split into White and Green abilities", () => {
   const powers = fighterPowers("White — Out of Focus: Once per round, lose 1 Speed. Green — Smudged Counterform: The first time each round, draw 1 card.");
@@ -33,4 +34,31 @@ test("saved teams: three distinct fighters, de-duplicated, newest first, capped"
   for (let index = 0; index < MAX_SAVED_TEAMS + 3; index += 1) many = addSavedTeam(many, [`x${index}`, `y${index}`, `z${index}`], `T${index}`, `id${index}`);
   assert.equal(many.length, MAX_SAVED_TEAMS);
   assert.deepEqual(sanitizeSavedTeams([{ id: "ok", name: "Ok", fighters: ["a", "b", "c"] }, { id: 3 }, null, "x"]).map((team) => team.id), ["ok"]);
+});
+
+// LP-6: the top bar names the format being set up, not the page's "Quick Duel".
+test("the top bar is titled by format", async () => {
+  const { formatTitle } = await import("../../app/play/play-formats.ts");
+  assert.equal(formatTitle("tag-team"), "Tag Team");
+  assert.equal(formatTitle("boss-blitz"), "Boss Blitz");
+  assert.equal(formatTitle("quick-duel"), "Quick Duel");
+  const top = readFileSync(new URL("../../app/shell/shell-top.tsx", import.meta.url), "utf8");
+  assert.match(top, /route\.page === "playtest" && route\.format \? formatTitle\(route\.format\)/);
+});
+
+// LP-6: in a team format the picked team comes first, then the search, then the grid; saved teams follow the grid.
+test("team formats show the picked slots first and the grid after the search", () => {
+  const step = readFileSync(new URL("../../app/play/play-setup-fighter-step.tsx", import.meta.url), "utf8");
+  const at = (needle) => { const index = step.indexOf(needle, step.indexOf("export function FighterStep")); assert.ok(index > 0, needle); return index; };
+  assert.ok(at("<TeamSlots") < at('className="play-search"'), "slots before the search");
+  assert.ok(at('className="play-search"') < at('className="play-roster__grid"'), "the grid after the search");
+  assert.ok(at('className="play-roster__grid"') < at("props.savedTeams"), "saved teams after the grid");
+});
+
+// The house rules are an append-only registry after the canonical ones, each id once.
+test("house rules: canonical first, ids unique", async () => {
+  const { HOUSE_RULES } = await import("../../app/play/house-rules.ts");
+  const rules = (await import("../../app/data/rules.json", { with: { type: "json" } })).default;
+  assert.deepEqual(HOUSE_RULES.slice(0, rules.houseRules.length).map((rule) => rule.id), rules.houseRules.map((rule) => rule.id));
+  assert.equal(new Set(HOUSE_RULES.map((rule) => rule.id)).size, HOUSE_RULES.length);
 });

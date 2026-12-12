@@ -1,0 +1,91 @@
+// Step 3 of the #play desk: rules & difficulty, as tabs (opponent, table, house rules, about) beside the fight card with
+// its payroll and the launch button. The phone puts the same panel in its Rules sheet. Presentation only: SetupView
+// (app/play/play-setup.tsx) owns the settings and starts the match.
+import type { ReactNode } from "react";
+import gameDefinitionJson from "../data/game-definition.json";
+import { navigate } from "../shell/routing";
+import { Term } from "../ui/term";
+import { SetupPayroll } from "../career/career-ui";
+import { ForgeFiveRow } from "../forge/forge-five-row";
+import { UpgradesRow } from "../forge/workshop-row";
+import { QUICK_DUEL_HOUSE_RULES, houseRuleFitsEdition, houseRulesForEdition } from "./house-rules";
+import { ChoiceCards, Segmented, SettingsTabs, Switch } from "./play-setup-parts";
+import { DIFFICULTIES, type Difficulty, type HouseSettings, type MotionMode } from "./play-setup-settings";
+import type { Edition } from "./editions";
+
+const tableOptions = (gameDefinitionJson as unknown as { tableOptions?: { id: string; description: string }[] }).tableOptions ?? [];
+const tableDescription = (id: string) => tableOptions.find((option) => option.id === id)?.description.replace(/ Off:.*$/, "") ?? "";
+
+export type RulesStepProps = {
+  mode: string;
+  /** The engine's name for the format (Boss Blitz deals as "dojo-drama"). */
+  sessionMode: string;
+  edition: Edition;
+  fighterId: string;
+  format: { title: string; players: string; win: string; fighters: string };
+  /** The format's brief on the About tab. */
+  about: ReactNode;
+  settings: HouseSettings;
+  onSettings: (settings: HouseSettings) => void;
+  onReset: () => void;
+  onRules: () => void;
+  /** The Free-for-All's opponent count; null for the other formats. */
+  opponents: { value: number; onChange: (count: number) => void } | null;
+  launchLabel: string;
+  launchDisabled: boolean;
+  onLaunch: () => void;
+};
+
+export function RulesStep({ mode, sessionMode, edition, fighterId, format: selectedMode, about, settings, onSettings, onReset, onRules, opponents, launchLabel, launchDisabled, onLaunch }: RulesStepProps) {
+  const bossMode = mode === "boss-blitz";
+  // A house rule of another printing stays chosen on this device but does not apply to this table, so it is not counted.
+  const activeHouseRuleIds = houseRulesForEdition(settings.houseRuleIds, edition);
+  const toggleHouseRule = (id: string) => onSettings({ ...settings, houseRuleIds: settings.houseRuleIds.includes(id) ? settings.houseRuleIds.filter((entry) => entry !== id) : [...settings.houseRuleIds, id] });
+  const onlyIn = (rule: { id: string }) => `This format's cards do not use this rule${settings.houseRuleIds.includes(rule.id) ? "; it stays switched on for the matches that do" : ""}.`;
+  return <>
+    <div className="play-step-settings">
+      <div className="play-step-settings__tabs">
+        <SettingsTabs key={mode} tabs={[
+        ...(!bossMode ? [{ id: "opponent", label: "Opponent", content: <>
+          <h3 className="play-panel-title">Who sits across the mat</h3>
+          <ChoiceCards label="Opponent difficulty" value={settings.difficulty} onChange={(value) => onSettings({ ...settings, difficulty: value as Difficulty })} options={(Object.entries(DIFFICULTIES) as [Difficulty, (typeof DIFFICULTIES)[Difficulty]][]).map(([id, option]) => ({ id, title: option.label, eyebrow: option.eyebrow, detail: option.detail, badge: id === "certified" ? "Default" : undefined }))} />
+          <p className="play-field-hint">Harder filings pay more Merit; the payroll on your fight card updates as you choose.</p>
+        </> }] : []),
+        { id: "table", label: "Table", content: <>
+          <h3 className="play-panel-title">Table rules</h3>
+          <div className="play-switch-list">
+            <Switch label="Tempo" description={tableDescription("tempo")} checked={settings.tempo} onChange={(value) => onSettings({ ...settings, tempo: value })} />
+            <Switch label="Locations" description={tableDescription("locations")} checked={settings.locations} onChange={(value) => onSettings({ ...settings, locations: value })} />
+            <Switch label="Balanced opening Market" description={tableDescription("balancedMarket")} checked={settings.balancedMarket} onChange={(value) => onSettings({ ...settings, balancedMarket: value })} />
+          </div>
+          <ForgeFiveRow edition={edition} mode={sessionMode} />
+          <UpgradesRow fighterId={fighterId} edition={edition} />
+          <h3 className="play-panel-title">Your experience</h3>
+          <div className="play-switch-list"><Switch label="Decision Coach" description="Explains each phase and suggests a sensible move while you learn." checked={settings.guided} onChange={(value) => onSettings({ ...settings, guided: value })} /></div>
+          <Segmented label="Combat motion" value={settings.motion} onChange={(value) => onSettings({ ...settings, motion: value as MotionMode })} options={[{ id: "full", label: "Full impact", hint: "Screen shake, impact words and card motion." }, { id: "reduced", label: "Reduced", hint: "Short cues without shake or travel." }, { id: "off", label: "Off", hint: "No combat animation at all." }]} />
+        </> },
+        { id: "house", label: "House rules", badge: activeHouseRuleIds.length, content: <>
+          <h3 className="play-panel-title">Optional house rules</h3>
+          <p className="play-field-hint">Only variants the engine can enforce for every fighter appear here. Each one in full, in the Field Manual: <Term id="durability">Durability</Term>, <Term id="care-package">Care Package</Term> or <button type="button" className="text-link" onClick={() => navigate({ page: "manual", tab: "house" })}>every house rule</button>.</p>
+          <div className="play-switch-list">{QUICK_DUEL_HOUSE_RULES.map((rule) => { const fits = houseRuleFitsEdition(rule, edition); const summary = rule.summary || rule.rule; return <Switch key={rule.id} label={rule.name} badge={rule.assist ? "Assist" : undefined} description={fits ? summary : `${summary} ${onlyIn(rule)}`} checked={fits && settings.houseRuleIds.includes(rule.id)} disabled={!fits} onChange={() => toggleHouseRule(rule.id)} />; })}</div>
+        </> },
+        { id: "about", label: "About", content: <>
+          <h3 className="play-panel-title">{selectedMode.title}</h3>
+          <p className="play-about">{about}</p>
+          <div className="play-format__facts"><span>{selectedMode.players}</span><span>{selectedMode.fighters}</span><span>{selectedMode.win}</span></div>
+          <button type="button" className="text-link" onClick={onRules}>Read the full rules →</button>
+        </> },
+      ]} />
+      </div>
+      <aside className="play-step-settings__card" aria-label="Your fight card">
+        <div className="play-format">
+          <div className="play-format__facts"><span><b>{selectedMode.title}</b></span><span>{selectedMode.players}</span><span>{selectedMode.win}</span></div>
+          {opponents && <label className="play-inline-select"><span>Opponents</span><select value={opponents.value} onChange={(event) => opponents.onChange(Number(event.target.value))}>{[2, 3, 4, 5].map((count) => <option value={count} key={count}>{count} opponents · {count + 1} fighters</option>)}</select></label>}
+        </div>
+        <SetupPayroll mode={mode} difficulty={settings.difficulty} />
+        <button type="button" className="button ghost" onClick={onReset}>Reset to defaults</button>
+        <button type="button" className="button primary field-test-launch play-launch" disabled={launchDisabled} onClick={onLaunch}>{launchLabel} <span aria-hidden="true">→</span></button>
+      </aside>
+    </div>
+  </>;
+}

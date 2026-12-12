@@ -1,0 +1,34 @@
+/* The #play desk's step 2 (app/play/play-setup-fighter-step.tsx) and Boss Blitz's series tabs
+   (app/play/play-setup-series.tsx). Tokens only; light and dark read the same tokens. */
+@layer components {
+  /* LP-6: in a team format the picked team leads the roster, its three slots side by side. */
+  .play-slots--lead { margin-bottom: 12px; }
+  .play-slots--lead ol { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .play-roster > .play-teams { margin-top: 12px; margin-bottom: 0; }
+
+  .boss-series { display: grid; gap: 14px; min-width: 0; }
+  .boss-series__tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; max-width: 560px; border: 1.5px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); background: var(--pf-surface); }
+  .boss-series__tabs button { display: grid; gap: 2px; min-height: 48px; padding: 8px 12px; border: 0; border-radius: 0; color: var(--pf-ink-soft); background: transparent; text-align: left; cursor: pointer; }
+  .boss-series__tabs button + button { border-left: 1.5px solid var(--pf-line-strong); }
+  .boss-series__tabs b { font: 800 14px/1.1 var(--pf-label); text-transform: uppercase; }
+  .boss-series__tabs small { color: var(--pf-muted); font-size: 11px; }
+  .boss-series__tabs button[aria-selected="true"] { color: var(--pf-on-action); background: var(--pf-action); box-shadow: inset 0 -3px 0 var(--pf-action-deep); }
+  .boss-series__tabs button[aria-selected="true"] small { color: inherit; }
+  .boss-series__tabs button:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: -3px; }
+  .boss-series__loading { margin: 0; color: var(--pf-muted); }
+  /* On phones the tabs head the page, above the match ticket or the cabinet, in the page's own gutter. */
+  .boss-series--phone { gap: 0; }
+  .boss-series--phone .boss-series__tabs { width: calc(100% - 32px); max-width: none; margin: 12px auto 0; }
+  .boss-series--phone .cases-panel { width: calc(100% - 32px); margin: 12px auto 0; padding-bottom: 36px; }
+
+  @media (max-width: 960px) {
+    /* The roster flattens into the step (play-setup.css): the team first, the search, the grid, then saved teams. */
+    .play-desk__grid.is-team .play-slots--lead { order: 0; margin: 0; }
+    .play-desk__grid.is-team .play-teams { order: 5; }
+    .play-desk__grid.is-team .play-roster__mystery-note { order: 5; }
+    .play-desk__grid.is-team .play-ticket { order: 6; }
+  }
+  @media (max-width: 560px) {
+    .play-slots--lead ol { grid-template-columns: 1fr; }
+  }
+}

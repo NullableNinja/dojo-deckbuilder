@@ -1,8 +1,8 @@
-// Department Case Files (#cases): four Boss Blitz ladders with chosen Bosses, a briefing, a twist and a
-// suggested task force of three. Cases open in order; the finale is the cabinet from the Backstory. One case per page
-// (app/ui/page-tabs.tsx): the tabs say which cases are closed, open or sealed; swipe, the trackpad or the arrow keys
-// move between them.
-import { useState, type CSSProperties } from "react";
+// Department Case Files, Boss Blitz's Cases tab (#play/boss-blitz/cases; the old #cases lands there): four Boss Blitz
+// ladders with chosen Bosses, a briefing, a twist and a suggested task force of three. Cases open in order; the finale is
+// the cabinet from the Backstory. One case per page (app/ui/page-tabs.tsx): the tabs say which cases are closed, open or
+// sealed; swipe, the trackpad or the arrow keys move between them. Play's setup lazy-loads this panel.
+import { useEffect, useState, type CSSProperties } from "react";
 import cardsJson from "../data/cards.json";
 import secondPrinting from "../../content/editions/second-printing/runtime.json";
 import { artistUrl, fighterIllustrationUrl, type ArtCard } from "../cards/card-art";
@@ -13,8 +13,9 @@ import { newSeed } from "../mat/engine-session.ts";
 import { navigate } from "../shell/routing";
 import { PageTabs, type PageTab } from "../ui/page-tabs";
 import "./cases.css";
-import { HeroIntro } from "../home/hero-intro";
 import { useMediaQuery } from "../ui/use-media-query";
+import { careerStore } from "../career/career";
+import { useModeAccess } from "./mode-gate";
 import vendingArt from "../assets/locations/backdrops/vending-machine-meditation-nook.webp";
 import trafficArt from "../assets/locations/backdrops/visitor-parking-validation-booth.webp";
 import seatingArt from "../assets/locations/backdrops/assembly-chair-storage-room.webp";
@@ -55,12 +56,12 @@ function BossLineup({ file, compact }: { file: CaseFile; compact: boolean }) {
   const scene = CASE_ART[file.id];
   return <section className="case-preview" aria-label="Boss lineup">
     <div className="case-preview-art" style={{ "--case-art": scene ? `url(${scene})` : "none" } as CSSProperties} aria-hidden="true">{art && <img src={art} alt="" />}</div>
-    <div className="case-preview-label" aria-live="polite"><h3>{shortName(boss?.name)}</h3><span>{STAGES[stage]}</span></div>
+    <div className="case-preview-label" aria-live="polite"><h4>{shortName(boss?.name)}</h4><span>{STAGES[stage]}</span></div>
     <div className="case-preview-stages" role="group" aria-label="Preview a stage">
       {STAGES.map((name, index) => <button type="button" key={name} aria-pressed={stage === index} onClick={() => setStage(index)}>{name}</button>)}
     </div>
     {rule && <section className="case-preview-rule" aria-label="Boss profile rule">
-      <h4>Boss profile</h4>
+      <h5>Boss profile</h5>
       <p>{rule}</p>
     </section>}
   </section>;
@@ -72,7 +73,7 @@ function Briefing({ file, record, compact }: { file: CaseFile; record: CaseRecor
   return <section className={`case-briefing${record?.closed ? " is-closed" : ""}`} aria-labelledby="case-briefing-title">
     <span className="case-stamp" aria-hidden="true">{record?.closed ? "CLOSED" : `CASE ${file.number}`}</span>
     <span className="eyebrow">Case {file.number} · {caseStatus(true, record)}</span>
-    <h2 id="case-briefing-title">{file.title}</h2>
+    <h3 id="case-briefing-title" className="case-title">{file.title}</h3>
     {!compact && <p>{file.briefing}</p>}
     <BossLineup file={file} compact={compact} />
     {compact ? <>
@@ -88,7 +89,7 @@ function SealedCase({ file, finale }: { file: CaseFile; finale: boolean }) {
   return <section className="case-briefing is-sealed" aria-labelledby="case-briefing-title">
     <span className="case-stamp" aria-hidden="true">SEALED</span>
     <span className="eyebrow">Case {file.number} · Sealed</span>
-    <h2 id="case-briefing-title">{file.title}</h2>
+    <h3 id="case-briefing-title" className="case-title">{file.title}</h3>
     <p>{finale ? "This file stays in the cabinet until every other case is closed." : "This file opens when the case before it is closed."}</p>
   </section>;
 }
@@ -96,18 +97,36 @@ function SealedCase({ file, finale }: { file: CaseFile; finale: boolean }) {
 /** The case to open on: the first open case not yet closed, else the first. */
 const startingCase = (progress: CaseProgress) => CASE_FILES[Math.max(0, CASE_FILES.findIndex((file, index) => caseOpen(index, progress) && !progress[file.id]?.closed))].id;
 
-export default function CasesPage() {
+/** Case Files still sealed by Clearance Level: what opens them, instead of the cabinet. */
+function SealedSeries({ level }: { level: number }) {
+  return <section className="case-briefing is-sealed" aria-labelledby="cases-sealed-title">
+    <span className="case-stamp" aria-hidden="true">SEALED</span>
+    <span className="eyebrow">Boss Blitz · Cases</span>
+    <h3 id="cases-sealed-title" className="case-title">The cabinet is locked</h3>
+    <p>The Case Files open at Clearance Level {level}. Until then, pick a team and climb a Boss ladder of your own.</p>
+  </section>;
+}
+
+/** Boss Blitz's Cases tab: the tally, then one case per page. */
+export default function CasesPanel() {
   const compact = useMediaQuery("(max-width: 860px)");
+  const access = useModeAccess().forMode("case-files");
+  const playable = access?.open && access.reason !== "everything" && access.reason !== "played";
+  // Opening the tab counts as playing the mode (as the page gate did for #cases), so it stays open for good.
+  useEffect(() => { if (playable) careerStore.noteModesUsed(["case-files"]); }, [playable]);
   const [progress] = useState(readCaseProgress);
   const [chosen, setChosen] = useState(() => startingCase(progress));
   const closed = CASE_FILES.filter((file) => progress[file.id]?.closed).length;
   const tabs: PageTab<string>[] = CASE_FILES.map((file, index) => ({ id: file.id, label: `Case ${file.number}`, hint: caseStatus(caseOpen(index, progress), progress[file.id]) }));
   const at = Math.max(0, CASE_FILES.findIndex((file) => file.id === chosen));
   const file = CASE_FILES[at];
-  return <main className="page-shell shell cases-page" aria-labelledby="cases-title">
-    <header className="page-hero"><div><span className="eyebrow">Boss Fight series · three Bosses per case</span><h1 id="cases-title">Department Case Files</h1><HeroIntro>Four cases, every Boss on file. Pick a task force of three and take each ladder from Rival to Final Boss. Close the first three and the original case reopens.</HeroIntro></div><div className="page-hero-tally"><b>{closed}</b><span>of {CASE_FILES.length} closed</span></div></header>
-    <PageTabs id="cases" label="Case files" className="case-file-tabs" tabs={tabs} value={file.id} onChange={setChosen}>
+  return <section className="cases-panel" aria-labelledby="cases-title">
+    <header className="cases-panel__head">
+      <div><span className="eyebrow">Boss Blitz series · three Bosses per case</span><h2 id="cases-title">Department Case Files</h2>{!compact && <p>Four cases, every Boss on file. Pick a task force of three and take each ladder from Rival to Final Boss. Close the first three and the original case reopens.</p>}</div>
+      <p className="cases-panel__tally"><b>{closed}</b><span>of {CASE_FILES.length} closed</span></p>
+    </header>
+    {access && !access.open ? <SealedSeries level={access.level} /> : <PageTabs id="cases" label="Case files" className="case-file-tabs" tabs={tabs} value={file.id} onChange={setChosen}>
       {caseOpen(at, progress) ? <Briefing key={file.id} file={file} record={progress[file.id]} compact={compact} /> : <SealedCase file={file} finale={at === CASE_FILES.length - 1} />}
-    </PageTabs>
-  </main>;
+    </PageTabs>}
+  </section>;
 }

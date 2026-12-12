@@ -169,7 +169,7 @@ test("term slips sit where the plan puts them, never on the mat", () => {
     "app/collection/collection-page.tsx": "clearance-level",
     "app/career/level-meter.tsx": "merit", // Collection, the ID card and the Desk
     "app/home/bulletin-board.tsx": "tempo-advantage", // Home's Bulletin, with the Field setting filed apart
-    "app/play/play-setup.tsx": "care-package", // Play, step 3 (house rules)
+    "app/play/play-setup-rules-step.tsx": "care-package", // Play, step 3 (house rules)
   };
   for (const [file, id] of Object.entries(uses)) {
     assert.match(read(file), new RegExp(`<Term id="${id}">`), `${file} carries the ${id} slip`);

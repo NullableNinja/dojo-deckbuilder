@@ -6,6 +6,7 @@ import { serializeRoute, type SiteRoute } from "./routing";
 import { DESK_ID, routeClick } from "./shell-bar";
 import { ShellIcon } from "./shell-icons";
 import { backRoute, isTabRoot, ownerOfPage, pageLabel, type PlaceOwner } from "./site-navigation";
+import { formatTitle } from "../play/play-formats";
 
 const OWNER_NAME: Record<PlaceOwner, string> = { home: "Home", story: "Story", play: "Play", cards: "Cards", desk: "Desk", agent: "Field Agent" };
 
@@ -27,7 +28,8 @@ export function ShellTop({ route, match, deskOpen, brand, badge, onNavigate, onD
   const owner = ownerOfPage(route.page);
   const root = isTabRoot(route);
   const back = backRoute(route);
-  const title = pageLabel(route.page);
+  // Play is titled by the format being set up (#play/tag-team reads "Tag Team", not the page's "Quick Duel").
+  const title = route.page === "playtest" && route.format ? formatTitle(route.format) : pageLabel(route.page);
   return <header className="shell-top">
     {root
       ? <a className="shell-brand" href={serializeRoute({ page: "home" })} aria-label="Dojo Deckbuilder, Home" onClick={(event) => routeClick(event, () => onNavigate({ page: "home" }))}>{brand}</a>
