@@ -109,19 +109,16 @@ test("trust opens a fighter's confidential record, never the highly classified o
   assert.equal(recordOpen({ classification: "confidential", unlock: { kind: "campaign_completed", fighterId: "G" } }, "G", facts), false);
 });
 
-test("dispatched contracts pay half the Merit; a filled punch card pays once", () => {
+test("a filled punch card pays once", () => {
   const packs = read("content/packs.json");
   const economy = loadEconomy({ packs, stamps: null });
   const state = economy.newCareer({ profileId: "jobs", createdAt: "2026-12-05T09:00:00Z", rngSeed: 3 });
-  const sent = economy.applyJobBoard(state, { day: "2026-12-05", contractId: "job-03", tier: "standard", dispatched: true });
-  assert.equal(sent.payroll.merit, Math.round(packs.earnRules.jobBoard.fees.standard.merit * packs.earnRules.jobBoard.dispatchShare));
   const punch = economy.applyPunchCard(state, { card: 1 });
   assert.equal(punch.payroll.eligible, true);
   assert.equal(punch.state.wallet["booster-ticket"] ?? 0, (state.wallet["booster-ticket"] ?? 0) + packs.earnRules.jobBoard.punchCard["booster-ticket"]);
   assert.equal(economy.applyPunchCard(punch.state, { card: 1 }).payroll.eligible, false);
 });
 
-import { awayFighters, backIn, fieldKits, planDispatch, synergyOf, teamFor } from "../../app/today/job-dispatch.ts";
 import { EngineSession } from "../../app/mat/engine-session.ts";
 import { withEdition } from "../../app/play/editions.ts";
 import { jobCardName } from "../../app/today/job-cards.ts";
@@ -141,55 +138,28 @@ test("every contract deals the Second Printing: its twist's Equipment is dealt, 
   }
 });
 
-test("dispatch: a crew of two brings the client; allies add Focus, rivals cost HP", () => {
-  const contract = board.contracts.find((entry) => entry.id === "job-01");
-  assert.deepEqual(teamFor(contract, ["A", "B"]), ["A", "B", contract.client]);
-  assert.deepEqual(teamFor(contract, ["A"]), ["A"]);
-  const synergy = synergyOf(["A", "B", "C"], [{ a: "A", b: "B", type: "ally" }, { a: "B", b: "A", type: "ally" }, { a: "A", b: "C", type: "professional_rival" }, { a: "A", b: "Z", type: "mentor" }]);
-  assert.equal(synergy.friends.length, 1, "a tie recorded on both sides counts once; ties outside the crew don't count");
-  assert.equal(synergy.focus, 1);
-  assert.equal(synergy.hpPenalty, 2);
+test("Dispatch is retired: no crew code, data or copy is left behind", () => {
+  const packs = read("content/packs.json");
+  assert.equal(packs.earnRules.jobBoard.dispatchShare, undefined);
+  assert.equal(read("content/packs.schema.json").properties?.earnRules ? JSON.stringify(read("content/packs.schema.json")).includes("dispatchShare") : false, false);
+  for (const tier of Object.values(board.tiers)) assert.equal(tier.dispatchMinutes, undefined);
+  assert.equal(read("content/edition-policy.json").activities?.dispatch, undefined);
+  const source = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
+  for (const path of ["app/play/play-setup.tsx", "app/today/today-checklist.tsx", "app/today/job-board-page.tsx", "app/today/job-cards.ts"]) assert.doesNotMatch(source(path), /job-dispatch|awayFighters|KIT_SERIES/, path);
+  assert.match(source("app/today/job-board-page.tsx"), /Busy\? Hand the bout to Auto on the mat\./);
 });
 
-test("dispatch: field kits are three seeded cards per fighter from one booster series", () => {
-  const kits = fieldKits("2026-12-05/job-01", ["DDB-CHR-CORE-001", "DDB-CHR-CORE-002"]);
-  assert.deepEqual(kits, fieldKits("2026-12-05/job-01", ["DDB-CHR-CORE-001", "DDB-CHR-CORE-002"]));
-  for (const ids of Object.values(kits.kits)) { assert.equal(ids.length, 3); for (const id of ids) assert.ok(SP_RUNS.has(id), `${id} is a Second Printing card that runs`); }
+test("one settle path: the verdict shows what the mat filed and never pays itself", () => {
+  const verdict = readFileSync(new URL("../../app/today/job-verdict.tsx", import.meta.url), "utf8");
+  assert.doesNotMatch(verdict, /settleContract/);
 });
 
-test("dispatch: a planned crew plays out to a winner on the engine, solo and as a Tag Team", () => {
-  const contract = board.contracts.find((entry) => entry.tier === "hazardous");
-  for (const crew of [["DDB-CHR-CORE-020"], ["DDB-CHR-CORE-020", "DDB-CHR-CORE-021"], ["DDB-CHR-CORE-020", "DDB-CHR-CORE-021", "DDB-CHR-CORE-022"]]) {
-    const plan = planDispatch("2026-12-05", contract, crew, [{ a: "DDB-CHR-CORE-020", b: "DDB-CHR-CORE-021", type: "ally" }]);
-    const session = new EngineSession({ ...plan.setup, humanSeats: [], rulesVersion: "test", table: withEdition({ tempo: true, locations: false, balancedMarket: true, houseRules: [] }, "second-printing") });
-    assert.equal(session.game.constructor.name, "SecondPrintingGame", "a dispatch plays the Second Printing");
-    for (let guard = 0; guard < 3000 && session.game.winner === null; guard += 1) session.stepBots(200);
-    assert.notEqual(session.game.winner, null, `crew of ${crew.length} finishes`);
-    assert.equal(plan.setup.mode, crew.length === 1 ? "quick-duel" : "tag-team");
-    if (crew.length > 1) assert.equal(new Set([...plan.team, ...plan.opponents]).size, 6, "six different fighters");
-  }
-});
-
-test("dispatch: fighters are away until their crew is back", () => {
-  const progress = { version: 2, completions: [], dispatches: [{ id: "d/1", crew: ["X"], readyAt: "2026-12-05T10:30:00Z" }, { id: "d/2", crew: ["Y"], readyAt: "2026-12-05T09:00:00Z" }] };
-  const away = awayFighters(Date.parse("2026-12-05T10:00:00Z"), progress);
-  assert.deepEqual([...away.keys()], ["X"]);
-  assert.equal(backIn("2026-12-05T10:30:00Z", Date.parse("2026-12-05T10:00:00Z")), "back in 30 min");
-  assert.equal(backIn("2026-12-05T11:05:00Z", Date.parse("2026-12-05T10:00:00Z")), "back in 1 h 5 min");
-});
-
-test("progress keeps dispatches and drops malformed ones", () => {
-  const progress = parseJobProgress({ version: 2, completions: [], dispatches: [{ id: "d/1", crew: ["X"], readyAt: "2026-12-05T10:30:00Z" }, { id: 3 }] });
-  assert.equal(progress.dispatches.length, 1);
-});
-
-import { dispatchFor } from "../../app/today/job-dispatch.ts";
-import { earlierDispatches } from "../../app/today/job-dispatch-earlier.ts";
-test("dispatch: a crew sent on an earlier day can still be found and collected on a later day", () => {
-  const sent = { id: "2026-12-11/job-34", day: "2026-12-11", contractId: "job-34", crew: ["X"], readyAt: "2026-12-12T00:20:00Z", collected: false };
-  const filed = { id: "2026-12-10/job-03", day: "2026-12-10", contractId: "job-03", crew: ["Y"], readyAt: "2026-12-10T09:00:00Z", collected: true };
-  const today = { id: "2026-12-12/job-01", day: "2026-12-12", contractId: "job-01", crew: ["Z"], readyAt: "2026-12-12T09:00:00Z", collected: false };
-  const progress = { version: 2, completions: [], dispatches: [sent, filed, today] };
-  assert.deepEqual(earlierDispatches("2026-12-12", progress).map((entry) => entry.id), [sent.id], "only uncollected crews from earlier days");
-  assert.equal(dispatchFor(sent.day, sent.contractId, progress), sent, "found by its own day, so the report can be read");
+import { localDay, localDayNumber, untilLocalMidnight } from "../../app/today/local-day.ts";
+import { boardDay } from "../../app/today/job-board.ts";
+test("one today for every daily: the Job Board and the Daily Bout share the player's local day", () => {
+  const evening = new Date(2026, 11, 5, 23, 30);
+  assert.equal(boardDay(evening), "2026-12-05");
+  assert.equal(localDay(evening), "2026-12-05");
+  assert.equal(localDayNumber(evening.getTime()), Math.round(Date.UTC(2026, 11, 5) / 86_400_000), "the Daily Bout's day number is the same calendar date");
+  assert.equal(untilLocalMidnight(evening.getTime()), 30 * 60_000);
 });

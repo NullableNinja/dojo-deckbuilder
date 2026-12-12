@@ -2,7 +2,8 @@
 // from app/today/daily-bout.ts and the engine's event log; nothing here decides a rule.
 import { useEffect, useMemo, useState } from "react";
 import { artistUrl, facingProps, fighterIllustrationUrl } from "../cards/card-art";
-import { dailyNumber, dailyResultOf, dayLabel, shareText, streaks, utcDay, DAY_MS, type DailyMark, type DailyResult } from "./daily-bout.ts";
+import { dailyNumber, dailyResultOf, dayLabel, shareText, streaks, type DailyMark, type DailyResult } from "./daily-bout.ts";
+import { localDayNumber, untilLocalMidnight } from "./local-day.ts";
 import { fileDailyResult, useDailyRecord } from "./daily-store.ts";
 import { fighterById as byId, fighterName, launchDailyBout, todaysBout } from "./daily-launch.ts";
 import { useMatchEdition } from "../result/match-edition";
@@ -74,7 +75,7 @@ export function DailyReceipt({ game, setup, assisted = false, official: filedOff
   const record = useDailyRecord();
   if (!result) return null;
   const filed = record.results[result.day] ?? result;
-  const streak = streaks(record, utcDay());
+  const streak = streaks(record, localDayNumber());
   return <section className="daily-receipt" aria-labelledby="daily-receipt-title">
     <header><span className="eyebrow">Paper-Fu Daily #{dailyNumber(result.day)} · {dayLabel(result.day)}</span><h3 id="daily-receipt-title">{official ? "Official result filed" : "Practice run"} <AssistedStamp result={official ? filed : result} /></h3>
       <p>{official ? "The first finished bout of the day is the one that counts. Everyone played this exact shuffle." : `Today's official result was already filed: ${filed.won ? `a win in ${filed.rounds} rounds` : `a loss in round ${filed.rounds}`}. Replays are practice.`}</p></header>
@@ -85,7 +86,7 @@ export function DailyReceipt({ game, setup, assisted = false, official: filedOff
 }
 
 function untilNextBout(now: number) {
-  const left = (utcDay(now) + 1) * DAY_MS - now;
+  const left = untilLocalMidnight(now);
   const hours = Math.floor(left / 3_600_000);
   const minutes = Math.floor((left % 3_600_000) / 60_000);
   return hours > 0 ? `${hours} h ${minutes} min` : `${minutes} min`;
@@ -122,7 +123,7 @@ function WeeklyReviewLink() {
 export default function DailyBoutPage() {
   const [now, setNow] = useState(Date.now());
   useEffect(() => { const timer = window.setInterval(() => setNow(Date.now()), 30_000); return () => window.clearInterval(timer); }, []);
-  const today = utcDay(now);
+  const today = localDayNumber(now);
   const bout = todaysBout(today);
   const talk = faceOff(bout.fighterId, bout.opponentId, bout.seed);
   const record = useDailyRecord();

@@ -378,7 +378,7 @@
       "bonus": 0.5
     },
     "jobBoard": {
-      "summary": "The Job Board: a contract you win pays its tier's fee once per contract per day; a dispatched contract pays dispatchShare of the Merit and Stubs and no tickets. Every ten contracts fill a punch card, which pays punchCard once. The bout itself is paid as a match on top.",
+      "summary": "The Job Board: a contract you win pays its tier's fee once per contract per day; Every ten contracts fill a punch card, which pays punchCard once. The bout itself is paid as a match on top.",
       "fees": {
         "routine": {
           "merit": 40
@@ -391,7 +391,6 @@
           "ticket-stub": 1
         }
       },
-      "dispatchShare": 0.5,
       "punchCard": {
         "booster-ticket": 5,
         "label": "A crate of five booster packs (placeholder prize, owner decision 162)"
