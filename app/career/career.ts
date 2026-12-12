@@ -102,7 +102,9 @@ export type Purchase = { id: string; item: string; kind: string; price: number; 
 /** Who played a match: its turns, those Auto played, and those Auto finished while nobody watched (Skip, away). */
 type TurnControl = { turns: number; autoTurns: number; unwatchedTurns?: number; watchedSpeeds?: Record<string, number> };
 /** Where unattended Merit came from (content/packs.json earnRules.timesheet.sources). */
-type TimesheetSource = "ladder-auto" | "auto-continue" | "offline" | "unwatched";
+export type TimesheetSource = "ladder-auto" | "auto-continue" | "offline" | "unwatched";
+/** Who earned a result: its player by hand, or (earned without them) the Timesheet source it is charged to. */
+export type ResultSource = "hand" | TimesheetSource;
 type TimesheetLedger = { day: string | null; used: number; carried: number; bySource: Partial<Record<TimesheetSource, number>> };
 /** A sheet of offline sparring reports to file (engine/economy/away.mjs): its id, and each report's result. */
 export type SparringSheetFiling = { sheetId: string; reports: { won: boolean }[]; difficulty?: string };
@@ -594,6 +596,22 @@ export function createCareerStore({ storage, now = () => new Date(), random = Ma
     return next;
   }
 
+  /** File a match receipt as it is (fileResult and the deprecated recordMatch both come here). */
+  function fileReceipt(receipt: Omit<MatchReceipt, "day" | "at">): Payroll {
+    const date = now();
+    const current = get();
+    if (current.status !== "career" || !current.state) return emptyPayroll(current.status === "everything" ? "unlock-everything" : "no-career");
+    // Off the clock (a Ladder grudge match): no Merit, never charged to the Timesheet, nothing filed.
+    if (eventOffClock(receipt.event)) return emptyPayroll("off-the-clock");
+    let payroll = emptyPayroll("no-career");
+    update((state) => {
+      const paid = economy.applyMatchResult(state, { ...receipt, day: localDay(date), at: date.toISOString() });
+      payroll = paid.payroll;
+      return paid.state;
+    });
+    return payroll;
+  }
+
   return {
     get,
     ledgerSource,
@@ -662,19 +680,19 @@ export function createCareerStore({ storage, now = () => new Date(), random = Ma
       });
       return result;
     },
+    /**
+     * The one reward door: every finished match's Merit is filed here, once per match id. It owns the "is this a
+     * career?" gate (no career, everything unlocked, or off the clock: nothing is filed and the payroll says why, see
+     * `filedInCareer`), the Timesheet/Paid Time Off split (`source`: a match played without its player is charged to that
+     * Timesheet source, and `unpaid`, "Keep going unpaid", files it for no Merit; one played by hand may draw Paid Time
+     * Off) and the Merit split (what counts toward the Clearance Level and what is Merit only, credited by the economy).
+     */
+    fileResult(receipt: Omit<MatchReceipt, "day" | "at">, source: ResultSource = "hand", { unpaid = false }: { unpaid?: boolean } = {}): Payroll {
+      return fileReceipt(source === "hand" ? receipt : { ...receipt, timesheet: { source, ...(unpaid ? { unpaid: true } : {}) } });
+    },
+    /** @deprecated The reward door is `fileResult`; this stays until lanes 16, 18 and 23 switch their callers. */
     recordMatch(receipt: Omit<MatchReceipt, "day" | "at">): Payroll {
-      const date = now();
-      const current = get();
-      if (current.status !== "career" || !current.state) return emptyPayroll(current.status === "everything" ? "unlock-everything" : "no-career");
-      // Off the clock (a Ladder grudge match): no Merit, never charged to the Timesheet, nothing filed.
-      if (eventOffClock(receipt.event)) return emptyPayroll("off-the-clock");
-      let payroll = emptyPayroll("no-career");
-      update((state) => {
-        const paid = economy.applyMatchResult(state, { ...receipt, day: localDay(date), at: date.toISOString() });
-        payroll = paid.payroll;
-        return paid.state;
-      });
-      return payroll;
+      return fileReceipt(receipt);
     },
     /** File a finished Field Test run's commendation once (packs.json earnRules.fieldTestRun). */
     recordFieldTestRun(run: FieldRunFiling): Payroll {
@@ -794,6 +812,9 @@ export function createCareerStore({ storage, now = () => new Date(), random = Ma
 }
 
 export type CareerStore = ReturnType<typeof createCareerStore>;
+
+/** Whether a payroll was filed in a career: false when there was none to file in (no career, or everything unlocked). */
+export const filedInCareer = (payroll: Payroll) => payroll.reason !== "no-career" && payroll.reason !== "unlock-everything";
 
 function emptyPayroll(reason: Payroll["reason"]): Payroll {
   return { eligible: false, reason, lines: [], merit: 0, tickets: 0, stubs: 0, levelBefore: 0, levelAfter: 0, levels: [], stubsExchanged: 0, ticketsConverted: 0, meritFromTickets: 0, unlocked: { characters: [], bosses: [] } };
