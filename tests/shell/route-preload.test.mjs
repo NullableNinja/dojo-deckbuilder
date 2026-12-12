@@ -5,13 +5,13 @@ import { existsSync, readFileSync } from "node:fs";
 import { compactMap, preloadScript, ROUTE_MODULES, routeKey, routePreloads, withRoutePreload } from "../../scripts/lib/route-preload.mjs";
 import { serializeRoute } from "../../app/shell/routing.ts";
 
-const shellSource = readFileSync(new URL("../../app/shell/companion-app.tsx", import.meta.url), "utf8");
+const routeTable = readFileSync(new URL("../../app/shell/routes.ts", import.meta.url), "utf8");
 
-test("every preloaded module exists and is one the shell loads lazily", () => {
+test("every preloaded module exists and is one the route table loads lazily", () => {
   for (const [key, module] of Object.entries(ROUTE_MODULES)) {
     assert.ok(existsSync(new URL(`../../${module}`, import.meta.url)), `${key}: ${module}`);
     const name = module.replace(/^app\/shell\//, "./").replace(/^app\//, "../").replace(/\.tsx?$/, "");
-    assert.ok(shellSource.includes(`import("${name}")`), `${key}: companion-app.tsx imports ${name} lazily`);
+    assert.ok(routeTable.includes(`import("${name}")`), `${key}: routes.ts imports ${name} lazily`);
   }
 });
 
