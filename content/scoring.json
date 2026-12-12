@@ -1,0 +1,18 @@
+{
+  "$schema": "./scoring.schema.json",
+  "$comment": "The shared scoring vocabulary (cleanup F2), read by engine/scoring.mjs. These starter rules and clauses are the examples the consumers build on (Hit Your Numbers, Rivalry, Office Pool, Job Board bonus clauses); each consumer adds or tunes its own entries here. Points are scoring, never pay: what a point is worth in Merit belongs to content/packs.json earnRules.",
+  "version": 1,
+  "quarterRounds": 2,
+  "rules": [
+    { "id": "clean-hit", "label": "Clean hit", "on": "attack", "where": { "minDamage": 1 }, "add": { "perEvent": 1 }, "cap": { "perQuarter": 4 } },
+    { "id": "heavy-damage", "label": "Damage dealt", "on": "attack", "where": { "minDamage": 3 }, "add": { "ofDamage": 0.5, "floor": true }, "cap": { "perQuarter": 6 } },
+    { "id": "full-block", "label": "Full block", "on": "block", "where": { "blocked": true }, "add": { "perEvent": 1 }, "cap": { "perQuarter": 3 } },
+    { "id": "closing-bell", "label": "Last strike of the round", "on": "attack", "where": { "lastOfRound": true, "minDamage": 1 }, "add": { "perEvent": 1 } },
+    { "id": "knockout-filed", "label": "K.O. filed", "on": "knockout", "add": { "perEvent": 1 }, "cap": { "perDay": 5 } }
+  ],
+  "clauses": [
+    { "id": "win-with-10-hp", "label": "Win with 10+ HP", "won": true, "minHp": 10 },
+    { "id": "win-within-6-rounds", "label": "Win within 6 rounds", "won": true, "maxRounds": 6 },
+    { "id": "no-market-buys", "label": "Win without buying from the Market", "won": true, "counts": [{ "on": "purchase", "max": 0 }] }
+  ]
+}
