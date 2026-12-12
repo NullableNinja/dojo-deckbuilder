@@ -109,6 +109,35 @@ test("trust opens a fighter's confidential record, never the highly classified o
   assert.equal(recordOpen({ classification: "confidential", unlock: { kind: "campaign_completed", fighterId: "G" } }, "G", facts), false);
 });
 
+test("the fee follows the bout's control: a mostly-Auto bout's fee counts only its hand-played share toward Clearance", () => {
+  const packs = read("content/packs.json");
+  const economy = loadEconomy({ packs, stamps: null });
+  const state = economy.newCareer({ profileId: "jobs", createdAt: "2026-12-05T09:00:00Z", rngSeed: 3 });
+  const fee = packs.earnRules.jobBoard.fees.hazardous;
+  const { allAutoMeritShare } = packs.earnRules.autoPlay;
+  const weights = packs.earnRules.clearance.weights;
+  const byHand = economy.applyJobBoard(state, { day: "2026-12-05", contractId: "job-10", tier: "hazardous" }).payroll;
+  assert.equal(byHand.merit, fee.merit);
+  assert.equal(byHand.counted, fee.merit, "a bout played by hand: the whole fee counts");
+  assert.equal(byHand.stubs, fee["ticket-stub"]);
+  // Nine of ten turns handed to Auto and finished unwatched.
+  const control = { turns: 10, autoTurns: 9, unwatchedTurns: 9 };
+  const auto = economy.applyJobBoard(state, { day: "2026-12-05", contractId: "job-10", tier: "hazardous", control }).payroll;
+  const rate = allAutoMeritShare + (1 - allAutoMeritShare) * 0.1;
+  assert.equal(auto.merit, Math.round(fee.merit * rate), "paid at the bout's Auto share");
+  assert.equal(auto.stubs, 0, "Stubs need ticketsNeedSelfShare of the turns played yourself");
+  // Fewer than handOffFullCreditShare of the turns by hand, finished unwatched: a hand-off, so it all counts as unwatched.
+  assert.equal(auto.counted, Math.round(auto.merit * weights.unwatched), `a hand-off counts at the unwatched weight (${auto.counted} of ${auto.merit})`);
+  // Half the turns by hand, the rest on Auto watched at 1x: the hand-played share counts in full, the watched share at its weight.
+  const half = economy.applyJobBoard(state, { day: "2026-12-05", contractId: "job-10", tier: "hazardous", control: { turns: 10, autoTurns: 5 } }).payroll;
+  const halfRate = allAutoMeritShare + (1 - allAutoMeritShare) * 0.5;
+  const handShare = 0.5 / halfRate, watchedShare = (allAutoMeritShare * 0.5) / halfRate;
+  assert.equal(half.merit, Math.round(fee.merit * halfRate));
+  assert.equal(half.counted, Math.round(half.merit * (handShare * weights.hand + watchedShare * packs.earnRules.clearance.watchedBySpeed["1"]) / (handShare + watchedShare)));
+  assert.ok(half.counted < half.merit);
+  assert.equal(auto.meritOnly, auto.merit - auto.counted, "the rest is the player's as Merit only");
+});
+
 test("a filled punch card pays once", () => {
   const packs = read("content/packs.json");
   const economy = loadEconomy({ packs, stamps: null });

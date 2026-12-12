@@ -378,7 +378,7 @@
       "bonus": 0.5
     },
     "jobBoard": {
-      "summary": "The Job Board: a contract you win pays its tier's fee once per contract per day; Every ten contracts fill a punch card, which pays punchCard once. The bout itself is paid as a match on top.",
+      "summary": "The Job Board: a contract you win pays its tier's fee once per contract per day, as one more line of the bout's own pay: the bout's autoPlay share, ticketsNeedSelfShare and Clearance weights apply to it (decision 268). Every ten contracts fill a punch card, which pays punchCard once. The bout itself is paid as a match on top.",
       "fees": {
         "routine": {
           "merit": 40

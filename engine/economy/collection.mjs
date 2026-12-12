@@ -1227,15 +1227,20 @@ export function createEconomy(packs, cards, stamps = null, { secondPrintingSerie
 
   /**
    * The Job Board (packs.json earnRules.jobBoard): a contract won pays its tier's fee once per contract per day, as the
-   * receipt `contract:<day>:<contractId>`; a dispatched contract pays `dispatchShare` of it. The bout itself is paid as
-   * a match on top.
+   * receipt `contract:<day>:<contractId>`. The fee is one more line of the bout's own pay: the bout's `control` split
+   * (as its match receipt carries it) sets the fee's Auto share, its tickets and what of it counts toward the Clearance
+   * Level, like any match line (decision 268). `dispatched` only marks a crew's fee settled from an old save. The bout
+   * itself is paid as a match on top.
    */
-  function applyJobBoard(state, { day, contractId, tier, dispatched = false, at = null }) {
+  function applyJobBoard(state, { day, contractId, tier, control = null, dispatched = false, at = null }) {
     const fee = earn.jobBoard?.fees?.[tier];
     if (!fee) return noGrant(state, "no-fee");
-    const share = dispatched ? earn.jobBoard.dispatchShare ?? 1 : 1;
-    const paid = { merit: Math.round((fee.merit ?? 0) * share), [TICKET]: dispatched ? 0 : fee[TICKET] ?? 0, [STUB]: Math.floor((fee[STUB] ?? 0) * share) };
-    return grantOnce(state, { receiptId: `contract:${day}:${contractId}`, mode: "job-board", line: grantLine("contract-fee", paid, { tier, ...(dispatched ? { dispatched } : {}) }), at });
+    const autoShare = autoPlayShare(control);
+    const paid = { merit: wholeMerit((fee.merit ?? 0) * autoShare.rate), [TICKET]: autoShare.ticketsPaid ? fee[TICKET] ?? 0 : 0, [STUB]: autoShare.ticketsPaid ? fee[STUB] ?? 0 : 0 };
+    const line = grantLine("contract-fee", paid, { tier, ...(dispatched ? { dispatched } : {}) });
+    const shares = controlShares(autoShare);
+    countLines([line], [line.merit], unwatchedParts([line], shares), shares, "unwatched");
+    return grantOnce(state, { receiptId: `contract:${day}:${contractId}`, mode: "job-board", line, at });
   }
 
   /** A filled Job Board punch card (packs.json earnRules.jobBoard.punchCard) pays once, as `punch-card:<number>`. */
