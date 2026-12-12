@@ -1,0 +1,11 @@
+/* The ghost Report button (app/platform/cloud-ghost-report.tsx): a quiet ruled control, never ember (it is not the
+   action of the screen) and never green. Tokens only, so light and dark hold alike; 44px tall at every width. */
+@layer components {
+  .ghost-report { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+  .ghost-report__button { min-height: 44px; min-width: 44px; padding: 0 14px; border-color: var(--pf-line-strong); color: var(--pf-ink-soft); }
+  .ghost-report__button:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+  .ghost-report__button[aria-pressed="true"] { border-style: dashed; color: var(--pf-muted); transform: none; box-shadow: none; }
+  .ghost-report__note { color: var(--pf-ink-soft); font-size: 13px; line-height: 1.35; }
+  .ghost-report__note:empty { display: none; }
+  @media (prefers-reduced-motion: reduce) { .ghost-report__button { transition: none; } .ghost-report__button:hover { transform: none; } }
+}

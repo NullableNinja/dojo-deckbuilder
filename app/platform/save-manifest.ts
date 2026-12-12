@@ -134,6 +134,9 @@ export const SAVE_RECORDS: readonly SaveRecordSpec[] = [
   // The pre-Dec-3 rescue's answer. The rescue was retired Dec 12; the name stays listed so a stale copy is never exported.
   ...local("internal", ["save-rescue-v1"]),
   ...local("private", ["cloud-session-v1", "cloud-pkce-v1"]),
+  // Ghosts this player reported (app/platform/cloud-community.ts): hidden for this visit; nothing is sent. Kept to the tab
+  // for now: a local record would change the save round-trip digest (tests/equivalence), a lane of its own.
+  ...visit(["cloud-hidden-ghosts-v1"]),
   ...visit([
     "paper-fu-launch-v1", "ddb-stale-build-retry-at", "ddb-ticket-toast", "fundamentals-file-seen",
     "paper-fu-quickstart-setup", "paper-fu-quickstart-step", "paper-fu-library-tab", "paper-fu-settings-tab",
