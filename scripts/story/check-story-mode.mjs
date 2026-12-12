@@ -8,6 +8,7 @@ import { checkPackage, topologyReport } from "../../engine/story/package-check.m
 import { checkScriptMds } from "./story-script.mjs";
 import { indexPackage } from "../../engine/story/package.mjs";
 import { SIM_FLOORS, bandFailures, diceReport, simulateMany } from "../../engine/story/sim.mjs";
+import { LADDER_ONLY, reservedWordProblemsIn } from "../lib/reserved-words.mjs";
 
 const plural = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
 let failed = false;
@@ -18,6 +19,14 @@ for (const line of v1.errors) console.log(`error ${line}`);
 for (const line of v1.warnings) console.log(`warning ${line}`);
 console.log(`Story Mode data: ${data.campaigns.length} campaigns, ${data.encounters.length} encounters, ${data.specialEvents.length} special events; ${plural(v1.errors.length, "error")}, ${plural(v1.warnings.length, "warning")}.`);
 failed ||= v1.errors.length > 0;
+
+// Reserved words: the Corporate Ladder's vocabulary stays out of every Story file (scripts/lib/reserved-words.mjs).
+const STORY_DATA = ["content/story/story-mode.json", "content/story/speakers.json", "content/story/campaigns", "content/story/packages"];
+const reserved = reservedWordProblemsIn(STORY_DATA, LADDER_ONLY, "Corporate Ladder");
+for (const line of reserved.errors) console.log(`error ${line}`);
+for (const line of reserved.warnings) console.log(`warning ${line}`);
+console.log(`Reserved words: ${plural(reserved.errors.length, "Ladder word")} in Story data, ${plural(reserved.warnings.length, "pending rename")}.`);
+failed ||= reserved.errors.length > 0;
 
 const refs = loadRefs(".");
 const simAt = process.argv.indexOf("--sim");

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "description": "The Corporate Ladder (code name: field test): a roguelite run on the real engine. Seven floors of stops, one bout or choice at a time; your deck, HP and perks carry between bouts. Stops: bouts, elite bouts (tougher, drop a Locker item), floor bosses, lucky finds, the Supply Closet, vending machines (cards that cost HP), Office Incidents (a story with choices) and the Infirmary. One Spare Uniform per run: the first knockout sends you back into that bout at half HP; the next one ends the run. Presentation and run bookkeeping only: every bout is a normal Quick Duel set up with an engine position.",
+  "description": "The Corporate Ladder (code name: field test): a roguelite run on the real engine. Seven floors of stops, one bout or choice at a time; your deck, HP and Equipment carry between bouts. Stops: bouts, elite bouts (tougher, drop a Locker item), floor bosses, lucky finds, the Supply Closet, vending machines (cards that cost HP), Office Incidents (a story with choices) and the Infirmary. One Spare Uniform per run: the first knockout sends you back into that bout at half HP; the next one ends the run. Presentation and run bookkeeping only: every bout is a normal Quick Duel set up with an engine position.",
   "floors": [
     {
       "id": "mailroom",

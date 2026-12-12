@@ -77,7 +77,7 @@ test("an option says where a move goes, what the next bout changes and what the 
   assert.deepEqual(gains([{ kind: "bout.next", seat: "opponent", hp: -2 }, { kind: "bout.next", seat: "you", focus: 1 }, { kind: "bout.next", seat: "you", hand: ["X"] }]),
     ["Next opponent: −2 HP", "Next bout: +1 Focus", "Changes your next bout"]);
   assert.deepEqual(gains([{ kind: "board.plant", tileKind: "rest", ahead: [2, 6] }, { kind: "board.state", nearest: "shop", state: "closed" }, { kind: "board.reveal", ahead: 6 }]),
-    ["Puts a Rest stop ahead", "Closes the nearest Shop", "Reveals 6 spaces ahead"]);
+    ["Puts a Rest stop ahead", "Closes the nearest Bake Sale", "Reveals 6 spaces ahead"]);
   assert.deepEqual(gains([{ kind: "modifier", stat: "healOnWin", amount: 0.25 }, { kind: "modifier", stat: "opponentHp", amount: -1 }]), ["+25% heal on win", "−1 opponent HP in bouts"]);
 });
 
