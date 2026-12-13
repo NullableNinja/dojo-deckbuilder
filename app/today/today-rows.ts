@@ -7,11 +7,13 @@
 // - `route`: where the row opens (its page's mode gate decides whether the row is shown at all);
 // - `status(now)`: read from the row's own store, never written; `shown` false hides it (a feature switched off).
 import type { SiteRoute } from "../shell/routing";
+import { lostAndFoundRow } from "../collection/lost-and-found-row.ts";
 
 export type TodayRowStatus = { shown: boolean; done: boolean; label: string; note: string };
 export type TodayRow = { id: string; route: SiteRoute; status: (now: Date) => TodayRowStatus };
 
 export const TODAY_ROWS: readonly TodayRow[] = [
+  lostAndFoundRow(),
 ];
 
 /** The rows to list today: shown by their own status and open to this player. */
