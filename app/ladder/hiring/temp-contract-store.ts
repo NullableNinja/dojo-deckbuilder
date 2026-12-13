@@ -1,0 +1,115 @@
+// The Temp contract, app side: the save, the launch onto the real shared mat, filing a bout the mat finished, and the
+// hire pay. Every rule (the draft, opponents and their drafts, the bout setup, the record, the pay arithmetic) lives in
+// engine/ladder/temp-contract.mjs; this file adds only what needs the browser (storage, the career, the #play route).
+import packsJson from "../../../content/packs.json" with { type: "json" };
+import { careerStore, type Payroll } from "../../career/career.ts";
+import { EngineSession } from "../../mat/engine-session.ts";
+import { OFFERS_AUTO, queueLaunch, type LaunchRequest } from "../../play/launch-queue.ts";
+import { saveStorage } from "../../platform/save-store.ts";
+import { defineRecord } from "../../platform/save-record.ts";
+import { saveKey } from "../../platform/save-manifest.ts";
+import { finishedBout } from "../../result/finished-bouts.ts";
+import { localDayNumber } from "../../today/local-day.ts";
+import { navigate } from "../../shell/routing.ts";
+import { newRunSeed } from "../run-seeds.ts";
+import { withEdition } from "../../play/editions.ts";
+import { EDITION_POLICY, editionFor } from "../../play/edition-policy.ts";
+import {
+  abandonTempContract, contractStatus, draftPick, EMPTY_TEMP_SAVE, fileTempBout, hireMerit, hireReceiptId, newTempContract,
+  readTempSave, signedOn, signsAtFullPay, HIRING_ROUND_RULE, TEMP_CONTRACT_EVENT_KIND, TEMP_CONTRACT_VERSION, tempBoutSetup, tempPayRule, withContract, withSigned,
+  type TempContract, type TempContractSave, type TempData,
+} from "../../../engine/ladder/temp-contract.mjs";
+
+export * from "../../../engine/ladder/temp-contract.mjs";
+
+/**
+ * The table every Temp contract bout is dealt on: the Ladder's table in the printing the policy deals the Ladder, with
+ * no Forge Five and no seat upgrades, because both decks are drafted (the same footing for both seats).
+ */
+export const TEMP_TABLE = withEdition({ tempo: true, locations: false, balancedMarket: true, houseRules: [] as string[] }, editionFor("field-test", undefined, EDITION_POLICY, "quick-duel"));
+
+/** The record's storage key (listed in app/platform/save-manifest.ts). Never renamed. */
+export const TEMP_CONTRACT_KEY = saveKey("paper-fu-temp-contract-v1");
+
+/** The Second Printing's engine data: the cards a temp is offered and the Market decks they come from. */
+export const tempData = (): TempData => EngineSession.secondPrintingData() as TempData;
+
+/** The hire pay rule: content/packs.json earnRules.ideas "hiring-round" (lane 21, F5), off while it is switched off. */
+export const TEMP_PAY = tempPayRule(packsJson.earnRules);
+
+type Store = Pick<Storage, "getItem" | "setItem">;
+
+/** The saved record: read safely (anything malformed falls back to the empty record), written whole. */
+const RECORD = defineRecord<TempContractSave>({ key: TEMP_CONTRACT_KEY, version: TEMP_CONTRACT_VERSION, parse: readTempSave, empty: () => EMPTY_TEMP_SAVE });
+
+/**
+ * The record held for this visit when storage refused it (blocked or full). The site is one page, so it lasts across
+ * the trip to the mat and back: the draft and the bout's filing are not lost, they just do not outlive the tab.
+ */
+let heldThisVisit: TempContractSave | null = null;
+
+export const readTempContracts = (store: Store = saveStorage): TempContractSave => heldThisVisit ?? RECORD.read(store);
+
+/** Writes the record, or holds it for the visit when storage refuses it, and hands it back. */
+function writeTempContracts(save: TempContractSave, store: Store = saveStorage): TempContractSave {
+  heldThisVisit = RECORD.write(save, store) ? null : save;
+  return save;
+}
+
+/** Signs a new contract for `fighterId`; its hires pay in full while today's full-pay cap has room. */
+export function signContract(fighterId: string, now = Date.now(), store: Store = saveStorage): TempContractSave {
+  const saved = readTempContracts(store);
+  const day = localDayNumber(now);
+  const seed = newRunSeed();
+  const contract = newTempContract(tempData(), { id: `tc-${seed.toString(36)}`, fighterId, seed, day, fullPay: signsAtFullPay(TEMP_PAY, signedOn(saved, day)) });
+  return writeTempContracts(withSigned(saved, contract), store);
+}
+
+/** Saves the open contract's next state (a pick, a filed bout, walking out). */
+export const saveContract = (next: TempContract | null, store: Store = saveStorage) => writeTempContracts(withContract(readTempContracts(store), next), store);
+
+export const takePick = (contract: TempContract, catalogId: string) => saveContract(draftPick(contract, tempData(), catalogId));
+export const walkOut = (contract: TempContract) => saveContract(abandonTempContract(contract));
+/** Clears a finished contract off the desk, keeping the record. */
+export const closeContract = () => saveContract(null);
+
+/** The Merit one hire pays on this contract (for the end card's words; the door below is what pays). */
+export const hirePay = (contract: TempContract) => hireMerit(packsJson.earnRules, contract);
+
+/**
+ * Pays one hire through the career's reward door for idea pay (careerStore.fileIdeaPay): the rule, its daily full-pay
+ * cap and the practice gate are applied there, once per hire (its receipt id).
+ */
+export const payHire = (contract: TempContract, at: number): Payroll =>
+  careerStore.fileIdeaPay(HIRING_ROUND_RULE, hireReceiptId(contract, at), { fullPaidToday: contract.fullPay ? 0 : Number.POSITIVE_INFINITY });
+
+/**
+ * Files the open bout if the mat finished it (app/result/finished-bouts.ts notes every special match the moment it
+ * ends): a win is a hire and is paid, a loss a warning slip. Returns the record, changed or not.
+ */
+export function fileFinishedBout(store: Store = saveStorage): TempContractSave {
+  const saved = readTempContracts(store);
+  const contract = saved.contract;
+  if (!contract || contractStatus(contract) !== "fighting") return saved;
+  const at = contract.bouts.length;
+  const bout = finishedBout(TEMP_CONTRACT_EVENT_KIND, `${contract.id}:${at}`);
+  if (!bout || bout.winner === null) return saved;
+  const won = bout.winner === bout.human;
+  const next = fileTempBout(contract, { at, won, opponentId: tempBoutSetup(contract, tempData()).opponentId });
+  if (won) payHire(next, at);
+  return writeTempContracts(withContract(saved, next), store);
+}
+
+/**
+ * The next bout as a mat launch: the real shared mat, both drafted decks as seat positions, Auto offered (the host's
+ * Auto and Take over) or, with `onAuto`, started on Auto in the player's style.
+ */
+export function boutLaunch(contract: TempContract, { onAuto = false } = {}): LaunchRequest {
+  const setup = tempBoutSetup(contract, tempData());
+  return { mode: "quick-duel", fighterId: setup.fighterId, opponentId: setup.opponentId, seed: setup.seed, table: TEMP_TABLE, difficulty: setup.difficulty, event: setup.event, position: setup.position, auto: onAuto ? { ...OFFERS_AUTO, start: {} } : OFFERS_AUTO };
+}
+
+export function fightBout(contract: TempContract, options: { onAuto?: boolean } = {}) {
+  queueLaunch(boutLaunch(contract, options));
+  navigate({ page: "playtest" });
+}

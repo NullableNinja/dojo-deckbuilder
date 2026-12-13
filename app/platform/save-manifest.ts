@@ -83,6 +83,8 @@ export const SAVE_RECORDS: readonly SaveRecordSpec[] = [
   ...local("progress", ["paper-fu-highlight-binder-v1"], { heavy: true }),
   // Time away (app/career/away.ts): the away clock, the drilled fighter, sparring reports waiting and the last sheet's slip.
   ...local("progress", ["paper-fu-away-v1"]),
+  // The Temp contract (app/ladder/hiring/temp-contract-store.ts): the open contract, contracts signed today, the record.
+  ...local("progress", ["paper-fu-temp-contract-v1"]),
   ...local("setting", [
     "paper-fu-theme", "paper-fu-sound-v1", "paper-fu-edition-v1", "ddb-experiments",
     "paper-fu-card-layout-v1", "paper-fu-card-face-v1", "paper-fu-commentary-v1", "paper-fu-field-test-watch", "ddb-field-settings",

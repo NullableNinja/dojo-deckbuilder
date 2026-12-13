@@ -16,6 +16,7 @@ import cardStamps from "../../content/card-stamps.json" with { type: "json" };
 import { CAREER_SCHEMA, createEconomy, economyCards } from "../../engine/economy/collection.mjs";
 import { readTimesheet } from "../../engine/economy/timesheet.mjs";
 import { readPaidTimeOff } from "../../engine/economy/paid-time-off.mjs";
+import { ideaPay } from "../../engine/economy/earn-rules.mjs";
 import { saveStorage } from "../platform/save-store.ts";
 import { softFailure } from "../platform/soft-failure.ts";
 import { canCompress, crc32, decodeCardSet, encodeCardSet, fromBase64Url, pipeBytes, toBase64Url } from "./career-codec.ts";
@@ -131,7 +132,7 @@ export type Payroll = {
   /** Card stamps reached in this match (content/card-stamps.json). */
   stamps?: StampEarned[];
   eligible: boolean;
-  reason: "unlock-everything" | "open-dojo" | "too-short" | "already-paid" | "no-career" | "forge" | "off-the-clock" | null;
+  reason: "unlock-everything" | "open-dojo" | "too-short" | "already-paid" | "no-career" | "forge" | "off-the-clock" | "rule-off" | null;
   lines: PayrollLine[];
   merit: number; tickets: number; stubs: number;
   /** Of `merit`, what counted toward the Clearance Level and what was filed as Merit only (absent: all of it counted). */
@@ -423,11 +424,17 @@ export type CareerSnapshot = {
   changedBy?: "import";
 };
 type StorageLike = Pick<Storage, "getItem" | "setItem" | "removeItem">;
-type StoreOptions = { storage: () => StorageLike | null; now?: () => Date; random?: () => number };
+type StoreOptions = { storage: () => StorageLike | null; now?: () => Date; random?: () => number; earnRules?: unknown };
+/**
+ * How much of an idea's pay rule one event uses (engine/economy/earn-rules.mjs ideaPay): `units` paid now, `unitsToday`
+ * already paid today (the rule's unitsPerDay cap), `fullPaidToday` full-pay events already today (fullPayPerDay), and
+ * `practice` (a Redo the Meeting bout: pays nothing).
+ */
+export type IdeaUsage = { units?: number; unitsToday?: number; fullPaidToday?: number; practice?: boolean };
 
 const localDay = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 
-export function createCareerStore({ storage, now = () => new Date(), random = Math.random }: StoreOptions) {
+export function createCareerStore({ storage, now = () => new Date(), random = Math.random, earnRules = packsJson.earnRules }: StoreOptions) {
   let snapshot: CareerSnapshot | null = null;
   const listeners = new Set<() => void>();
 
@@ -578,6 +585,19 @@ export function createCareerStore({ storage, now = () => new Date(), random = Ma
     return payroll;
   }
 
+
+  /** An event's rewards, paid once per receipt id: the one grant path behind grantRewards and fileIdeaPay. */
+  function grantEventRewards(grant: { receiptId: string; mode: string; rewards: Reward[] }): Payroll {
+    const current = get();
+    if (current.status !== "career" || !current.state) return emptyPayroll(current.status === "everything" ? "unlock-everything" : "no-career");
+    let payroll = emptyPayroll("no-career");
+    update((state) => {
+      const paid = economy.grantRewards(state, { ...grant, at: now().toISOString() });
+      payroll = paid.payroll;
+      return paid.state;
+    });
+    return payroll;
+  }
   return {
     get,
     ledgerSource,
@@ -618,16 +638,17 @@ export function createCareerStore({ storage, now = () => new Date(), random = Ma
       return result;
     },
     /** An event's rewards (Story Mode, the Ladder, ...), paid once per receipt id: Foil Sheets, tickets, Merit. */
-    grantRewards(grant: { receiptId: string; mode: string; rewards: Reward[] }): Payroll {
-      const current = get();
-      if (current.status !== "career" || !current.state) return emptyPayroll(current.status === "everything" ? "unlock-everything" : "no-career");
-      let payroll = emptyPayroll("no-career");
-      update((state) => {
-        const paid = economy.grantRewards(state, { ...grant, at: now().toISOString() });
-        payroll = paid.payroll;
-        return paid.state;
-      });
-      return payroll;
+    grantRewards: grantEventRewards,
+    /**
+     * The reward door for an idea's pay (content/packs.json earnRules.ideas, lane 21's F5): what the rule `ruleId` pays
+     * for `usage` is worked out here, by the one earn-rule reader, so no caller names an amount. A rule that is off, a
+     * practice bout or a used-up daily cap pays nothing ("rule-off"). Paid once per `receiptId` (one ledger entry, the
+     * same grant path as every event reward); a second filing of the same receipt is "already-paid".
+     */
+    fileIdeaPay(ruleId: string, receiptId: string, usage: IdeaUsage = {}): Payroll {
+      const grants = ideaPay(earnRules, ruleId, usage) as Record<string, number>;
+      const rewards = Object.entries(grants).map(([kind, count]) => ({ kind, count }));
+      return rewards.length ? grantEventRewards({ receiptId, mode: `idea:${ruleId}`, rewards }) : emptyPayroll("rule-off");
     },
     /** Note that the player has played a mode, so it stays open for them whatever the table says later. */
     noteModesUsed(modes: string[]) {

@@ -1,6 +1,6 @@
-// What the Job Board pays besides each contract's fee: the full-board bonus for clearing a day's three contracts and the
-// punch card's prize. Both are idea pay rules (content/packs.json earnRules.ideas, rules `job-board-full-board` and
-// `job-board-punch-card`), read through the one earn-rule reader (engine/economy/earn-rules.mjs). While the punch-card
+// What the Job Board pays besides each contract's fee: the full-board bonus for clearing a day's three contracts, a met
+// bonus clause and the punch card's prize. All are idea pay rules (content/packs.json earnRules.ideas, rules
+// `job-board-full-board`, `job-board-bonus-clause` and `job-board-punch-card`), read through the one earn-rule reader (engine/economy/earn-rules.mjs). While the punch-card
 // rule is off, the prize is the older earnRules.jobBoard.punchCard. Framework-free, so Node tests read it.
 import packs from "../../content/packs.json" with { type: "json" };
 import { ideaPay, ideaRule } from "../../engine/economy/earn-rules.mjs";
@@ -14,6 +14,7 @@ const EARN = packs.earnRules as Record<string, unknown>;
 const RULES = (EARN.jobBoard ?? {}) as JobBoardRules;
 export const FULL_BOARD_RULE = "job-board-full-board";
 export const PUNCH_CARD_RULE = "job-board-punch-card";
+export const BONUS_CLAUSE_RULE = "job-board-bonus-clause";
 const MERIT = packs.levelTrack.currency;
 const NAMES = new Map(packs.earnRules.currencies.map((currency) => [currency.id, currency]));
 
@@ -38,8 +39,11 @@ export function grantWords(grant: Grant, none = "nothing yet") {
 
 /** The full-board bonus: the idea rule's grants, empty while the rule is off. */
 export const FULL_BOARD_BONUS = grantOf(ideaPay(EARN, FULL_BOARD_RULE));
+/** What a met bonus clause pays: the idea rule's grants, empty while the rule is off. */
+export const BONUS_CLAUSE_PAY = grantOf(ideaPay(EARN, BONUS_CLAUSE_RULE));
 /** The punch card's prize: the idea rule's grants when it is on, else earnRules.jobBoard.punchCard. */
 export const PUNCH_PRIZE = grantOf(ideaRule(EARN, PUNCH_CARD_RULE) ? ideaPay(EARN, PUNCH_CARD_RULE) : RULES.punchCard ?? {});
-/** Receipt ids: a day's full board pays once, a punch card once (the id earlier punch cards were filed under). */
+/** Receipt ids: a day's full board pays once, a contract's bonus clause once per posted day, a punch card once (the id earlier punch cards were filed under). */
 export const fullBoardReceipt = (day: string) => `full-board:${day}`;
+export const bonusClauseReceipt = (day: string, contractId: string) => `job-bonus:${day}:${contractId}`;
 export const punchCardReceipt = (card: number) => `punch-card:${card}`;

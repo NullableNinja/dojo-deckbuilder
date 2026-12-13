@@ -5,6 +5,7 @@ import type { ComponentType } from "react";
 import type { FieldBest, FieldRun } from "./ladder-run";
 import { FighterPick } from "./ladder-fighter-pick";
 import { PayGradePick } from "./run-start-grade";
+import { TempContractPanel } from "./hiring/temp-contract-panel";
 
 /**
  * What every run-start panel is given: the Ladder's record, whether the page is on a phone, and `onStart`, which
@@ -19,4 +20,5 @@ export type RunStartKind = { id: string; Panel: ComponentType<RunStartProps> };
 export const RUN_STARTS: readonly RunStartKind[] = [
   { id: "fighter", Panel: FighterPick },
   { id: "pay-grade", Panel: PayGradePick },
+  { id: "temp-contract", Panel: TempContractPanel },
 ];
