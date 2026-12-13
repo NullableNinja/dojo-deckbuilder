@@ -3,6 +3,7 @@
 // wheel shows the draw; it never makes it. Under reduced motion it stops on the outcome at once.
 import { useEffect, useState } from "react";
 import { Sheet } from "./story-sheet";
+import { sagaStoryArt } from "./story-assets";
 
 export type WheelDraw = { label: string; index: number; shares: { label: string; share: number }[] };
 
@@ -29,6 +30,9 @@ export function GambleWheel({ draw, still, fast = false, onDone }: { draw: Wheel
     return () => window.cancelAnimationFrame(frame);
   }, [still]);
   const [settled, setSettled] = useState(still);
+  const rim = sagaStoryArt("pieces", "wheel-rim");
+  const hub = sagaStoryArt("pieces", "wheel-hub");
+  const pointer = sagaStoryArt("pieces", "wheel-pointer");
   useEffect(() => {
     if (still) return undefined;
     const timer = window.setTimeout(() => setSettled(true), spinMs);
@@ -40,9 +44,11 @@ export function GambleWheel({ draw, still, fast = false, onDone }: { draw: Wheel
       <svg viewBox="0 0 100 100" role="img" aria-label={`Wheel: ${draw.shares.map((entry) => `${entry.label} ${Math.round(entry.share * 100)}%`).join(", ")}`}>
         <g className="saga-wheel-disc" style={{ transform: `rotate(${spun ? rest : 0}deg)`, transitionDuration: still ? "0ms" : `${spinMs}ms` }}>
           {draw.shares.map((entry, index) => <path key={index} d={segment(starts[index], starts[index] + entry.share)} className={`saga-wheel-seg is-${index % 3}${settled && index === draw.index ? " is-drawn" : ""}`} />)}
+          {rim && <image href={rim} width="100" height="100" data-board-piece="wheel-rim" />}
         </g>
-        <circle cx="50" cy="50" r="6" className="saga-wheel-hub" />
-        <path d="M50 1 L45 -6 L55 -6 Z" transform="translate(0 8)" className="saga-wheel-pointer" />
+        {hub ? <image href={hub} x="41" y="41" width="18" height="18" data-board-piece="wheel-hub" /> : <circle cx="50" cy="50" r="6" className="saga-wheel-hub" />}
+        {pointer ? <image href={pointer} x="44" y="-8" width="12" height="18" data-board-piece="wheel-pointer" />
+          : <path d="M50 1 L45 -6 L55 -6 Z" transform="translate(0 8)" className="saga-wheel-pointer" />}
       </svg>
       <ol className="saga-wheel-key">{draw.shares.map((entry, index) => <li key={index} className={settled && index === draw.index ? "is-drawn" : undefined}><i className={`saga-wheel-swatch is-${index % 3}`} aria-hidden="true" />{entry.label} <b>{Math.round(entry.share * 100)}%</b></li>)}</ol>
     </div>
