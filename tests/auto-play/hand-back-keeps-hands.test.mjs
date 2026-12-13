@@ -5,7 +5,7 @@
 import "../equivalence/base-roster-pin.mjs"; // first: pins the roster before any app module copies it
 import assert from "node:assert/strict";
 import test from "node:test";
-import { handBackSession, playToEnd, sagaBoutSession, takeOverSave } from "../../app/story/story-bout-play.ts";
+import { handBackToRingside, playOnTape, sagaBoutSession, takeOverAtBeat } from "../../app/story/story-bout-play.ts";
 import { EngineSession } from "../../app/mat/engine-session.ts";
 import { withEdition } from "../../app/play/editions.ts";
 
@@ -19,9 +19,9 @@ const boutFor = (seed) => ({ protagonistId: "DDB-CHR-CORE-001", opponentId: "DDB
 /** Watched, taken over a third of the way in, two turns played by hand: the mat's session. */
 function playedOnMat(seed) {
   const { session, game } = sagaBoutSession(boutFor(seed), TABLE, EVENT);
-  playToEnd(session, game);
+  const tape = playOnTape(session, game);
   const at = game.events.findIndex((event, index) => event.type === "attack" && index > game.events.length / 3);
-  const onMat = EngineSession.restore(takeOverSave(session, at, { speed: 2, event: EVENT }));
+  const onMat = EngineSession.restore(takeOverAtBeat(session, tape, at, { speed: 2, event: EVENT }));
   for (let guard = 0; guard < 400 && !onMat.over && onMat.turnSplit(0).turns - onMat.turnSplit(0).autoTurns < 2; guard += 1) {
     if (!onMat.humanToAct()) { onMat.stepBots(1); continue; }
     const pending = onMat.game.pendingChoice;
@@ -38,17 +38,17 @@ test("hand back keeps the mat's control and watch log, and a second Take over ke
     const onMat = playedOnMat(seed);
     if (onMat.over) continue;
     const matSave = onMat.save();
-    const back = handBackSession(matSave);
+    const back = handBackToRingside(matSave);
     assert.ok(back, `seed ${seed}: handed back`);
     // The handed-back session still says who played what before the hand-back.
     assert.deepEqual(back.session.control.slice(0, matSave.control.length), matSave.control, `seed ${seed}: control log kept`);
     assert.deepEqual(back.session.marks.slice(0, matSave.decisions.length), onMat.marks, `seed ${seed}: marks kept`);
-    playToEnd(back.session, back.game);
+    const backTape = playOnTape(back.session, back.game);
     const handPlayed = byHand(onMat).filter((index) => index < matSave.decisions.length);
     assert.ok(handPlayed.length > 0, `seed ${seed}: something was played by hand`);
     // Take over again: on the resumed opening (-1), and a few beats later, without threading the hand-back record.
     for (const eventIndex of [-1, back.fromEvent + 2]) {
-      const again = takeOverSave(back.session, eventIndex, { speed: 1 });
+      const again = takeOverAtBeat(back.session, backTape, eventIndex, { speed: 1 });
       assert.ok(again, `seed ${seed} at ${eventIndex}: a save to resume`);
       assert.ok(again.decisions.length >= matSave.decisions.length, `seed ${seed} at ${eventIndex}: nothing played on the mat is undone`);
       const second = EngineSession.restore(again);

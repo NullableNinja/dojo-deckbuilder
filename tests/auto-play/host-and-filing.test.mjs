@@ -11,7 +11,7 @@ import { autoBoutReceipt } from "../../app/mat/auto-bout-filing.ts";
 import { matchReceipt } from "../../app/career/career-match.ts";
 import { autoBattle } from "../../app/ladder/ladder-bout.ts";
 import { newRun } from "../../app/ladder/ladder-run.ts";
-import { autoReceipt, playToEnd, sagaBoutSession } from "../../app/story/story-bout-play.ts";
+import { playToEnd, sagaBoutSession, storyReceipt } from "../../app/story/story-bout-play.ts";
 import { withEdition } from "../../app/play/editions.ts";
 import { recordTape } from "../../engine/bout/tape.mjs";
 import { autoController, computerController } from "../../engine/seat-control.mjs";
@@ -79,14 +79,21 @@ test("fileAutoBout's receipt equals the Ladder's one-tap receipt", () => {
   }
 });
 
-test("fileAutoBout's receipt equals Story's watched receipt, from the ledger summary", () => {
+test("Story's watched receipt is fileAutoBout's, from the ledger summary", () => {
   const event = { kind: "saga", id: "filing-test", chapter: "parry-1" };
   for (const seed of [1, 2, 3]) {
     const bout = { protagonistId: "DDB-CHR-CORE-001", opponentId: "DDB-CHR-CORE-006", difficulty: "student", seed, seats: [{ hp: 25, maxHp: 25 }, { hp: 14, maxHp: 14 }], kind: "fight", chapterId: "parry-1" };
     const { session, game } = sagaBoutSession(bout, TABLE, event);
     playToEnd(session, game);
     const watch = { speed: 2, skippedShare: 0.2 };
-    assert.deepEqual(plain(autoBoutReceipt(session, { source: "story", watch })), plain(autoReceipt(session, game, "watched", watch)), `seed ${seed}`);
+    const receipt = plain(storyReceipt(session, watch));
+    assert.deepEqual(plain(autoBoutReceipt(session, { source: "story", watch })), receipt, `seed ${seed}`);
+    // Every turn Auto's (the computer at its best played the protagonist), a fifth skipped, the rest watched at 2x.
+    const { turns } = session.turnSplit(0);
+    const unwatchedTurns = Math.round(turns * 0.2);
+    assert.deepEqual(receipt.control, { turns, autoTurns: turns, ...(unwatchedTurns ? { unwatchedTurns } : {}), watchedSpeeds: { 2: turns - unwatchedTurns } }, `seed ${seed}`);
+    assert.equal(receipt.event, "saga");
+    assert.equal(receipt.table, "vs-bots");
     assert.deepEqual(summaryOf(session, watch).turns, session.turnSplit(0).turns);
   }
 });

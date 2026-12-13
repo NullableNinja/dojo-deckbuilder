@@ -285,7 +285,10 @@ export class BoutSession {
     const { game } = this;
     const pending = game.pendingChoice;
     const seat = decision.kind === "choice" ? pending?.playerId ?? game.activePlayer : decision.action.playerId;
-    const auto = isAuto(this.controllerOf(seat));
+    // An Auto decision is one anyone but a person made on a seat a person owns (control.mjs controlSummary): an Auto
+    // style, or the computer judgement a watched seat was handed back to or taken over from.
+    const controller = this.controllerOf(seat);
+    const auto = isAuto(controller) || (isComputer(controller) && this.isHuman(seat));
     const unwatched = auto && (this.replaying ? this.replaying.unwatched : this.unwatched);
     const speed = auto && !unwatched ? (this.replaying ? this.replaying.speed : this.watchSpeed()) : 1;
     return { seat, own: !pending && game.activePlayer === seat, turn: game.turns ?? 0, window: pending?.kind ?? null, auto, ...(unwatched ? { unwatched: true } : {}), ...(speed > 1 ? { speed } : {}) };

@@ -8,6 +8,10 @@
 
 ## From lane 02 (Dec 12)
 - (f) A hand back in the middle of the player's own turn: Auto finishes that turn, so the ledger counts it as an Auto turn (any turn Auto decided in is Auto's), while Story's handBackReceipt counts it as hand-played. Every decision the player made stays theirs either way (fixed in lane 02); only the turn count for pay differs by at most one turn. Rules question: which count should the receipt use once Story files through fileAutoBout (lane 16)?
+  - Lane 16 (owner away): kept today's count, so Story pay is unchanged (digest story-hand-back identical):
+    `storyReceipt` credits the turn the player was in at the hand-back to them (app/story/story-bout-play.ts
+    `handedBackTurns`). Switching to the ledger's count is deleting that one adjustment; it pays at most one turn's
+    Auto rate less per hand-back. Owner call, asked in the lane 16 PR.
 
 ## From lane 17 (Ladder page split, Dec 12)
 - (e) follow-up, owner question: should a grudge match be skippable? Today nothing skips one: only the route choice at the fork avoids it, and the page never offers the Grudge sheet's "Skip it" button. Default taken: the copy follows the rule. The one line that still says "walk on" is the `before-rival` stop words in app/ladder/ladder-orders.ts (lane 03's file while it moves the run rules to engine/ladder/), so lane 17 leaves it to lane 03 / the merge desk: "It is off the clock: watch it, fight it yourself, or walk on." -> "It is off the clock: watch it or fight it yourself. Only the route you pick at the fork avoids one." If the owner wants grudge matches skippable instead, it is a rules change (a pass on a rival stop in the run rules) plus the Grudge sheet's existing `onSkip`.

@@ -10,7 +10,7 @@
     "filesInCycles": 0,
     "brokenImports": 0,
     "firstPrintingLeftovers": 428,
-    "meritGrants": 13
+    "meritGrants": 11
   },
   "cycles": [],
   "brokenImports": [],
@@ -81,7 +81,6 @@
     "app/learn/tour/spotlight-overlay.tsx": {"longFunctions":["SpotlightStep@172:162"]},
     "app/mat/auto-battle-controls.ts": {"silentCatches":5},
     "app/mat/auto-battle-ui.tsx": {"longFunctions":["useAutoSeat@103:137"],"silentCatches":1},
-    "app/mat/auto-bout-filing.ts": {"meritGrants":1},
     "app/mat/auto-continue.ts": {"meritGrants":1},
     "app/mat/auto-finished.ts": {"silentCatches":5},
     "app/mat/auto-runner.ts": {"silentCatches":2},
@@ -174,7 +173,6 @@
     "app/story/story-foley.ts": {"silentCatches":1},
     "app/story/story-home.tsx": {"longFunctions":["SagaHomeReady@164:141"],"silentCatches":3},
     "app/story/story-ledger.tsx": {"firstPrinting":1},
-    "app/story/story-pay.ts": {"meritGrants":1},
     "app/story/story-play.tsx": {"longFunctions":["SagaChapterPlay@70:146"]},
     "app/story/story-prefs.ts": {"silentCatches":2},
     "app/story/story-stage.tsx": {"longFunctions":["SagaStage@17:85"]},

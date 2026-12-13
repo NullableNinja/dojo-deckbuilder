@@ -121,12 +121,12 @@ test("the Story Mode v2 screens never read the player's collection (a save with 
     const text = readFileSync(`app/story/${name}`, "utf8");
     assert.doesNotMatch(text, /from "\.\/(collection|fighter-roster|personnel)[^"]*"|ownedFighters|readCollection/, `${name} reads the collection`);
     // A bout the board played (Watch, Quick-file) files its receipt in the career (owner, Dec 12: Story always pays its
-    // Merit): a write through recordMatch, never a read of what the player owns.
+    // Merit): a write through the reward door (fileResult), never a read of what the player owns.
     for (const [, names] of text.matchAll(/import (?:type )?\{([^}]*)\} from "\.\/career[^"]*"/g)) {
-      for (const imported of names.split(",").map((part) => part.trim().replace(/^type /, "")).filter(Boolean)) assert.ok(["careerStore", "Payroll", "MatchReceipt"].includes(imported), `${name} imports ${imported} from the career`);
+      for (const imported of names.split(",").map((part) => part.trim().replace(/^type /, "")).filter(Boolean)) assert.ok(["careerStore", "CareerStore", "Payroll", "MatchReceipt"].includes(imported), `${name} imports ${imported} from the career`);
     }
     assert.doesNotMatch(text, /import [^{]*from "\.\/career/, `${name} imports the whole career`);
-    for (const [call] of text.matchAll(/\b(?:store|careerStore)\.\w+\([^)]*\)(?:\.\w+)?/g)) assert.ok(/\.recordMatch\(|\.get\(\)\.status$/.test(call), `${name} uses the career for more than filing a receipt: ${call}`);
+    for (const [call] of text.matchAll(/\b(?:store|careerStore)\.\w+\([^)]*\)(?:\.\w+)?/g)) assert.ok(/\.fileResult\(|\.get\(\)\.status$/.test(call), `${name} uses the career for more than filing a receipt: ${call}`);
     // A won chapter files its Living Dojo chapter (SM2-146): a write, never a read of what the player owns.
     for (const [, names] of text.matchAll(/import \{([^}]*)\} from "\.\/living-dojo"/g)) assert.deepEqual(names.split(",").map((part) => part.trim()).filter(Boolean), ["recordChapterWin"], `${name} reads the Living Dojo`);
   }
