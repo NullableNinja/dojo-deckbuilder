@@ -88,7 +88,7 @@
       "kind": "event",
       "x": 50,
       "y": 9,
-      "label": "Queue noticeboard",
+      "label": "Serving queue noticeboard",
       "passing": [
         {
           "kind": "event.draw"
@@ -137,7 +137,7 @@
       "kind": "event",
       "x": 90.4,
       "y": 60.8,
-      "label": "Queue noticeboard",
+      "label": "Serving queue noticeboard",
       "passing": [
         {
           "kind": "event.draw"
@@ -232,11 +232,11 @@
   "wings": {
     "kitchen": {
       "theme": "kitchen",
-      "label": "The serving hatch"
+      "label": "Serving hatch"
     },
     "front-desk": {
       "theme": "front-desk",
-      "label": "The front desk queue"
+      "label": "Front Desk queue"
     }
   },
   "edges": [

@@ -11,7 +11,7 @@
     "text": [
       {
         "delivery": "night_book",
-        "text": "Entry. Forty-one invoices in an orange dish. Mrs. Parry is reading them aloud, one by one, to nobody."
+        "text": "Entry. Forty-one invoices in the orange dish. Mrs. Parry read all forty-one aloud. The dish was the only one still listening."
       }
     ],
     "options": [
@@ -55,7 +55,7 @@
     "text": [
       {
         "delivery": "cast",
-        "text": "Steve trips over the mat edge. Parry's hand is already out."
+        "text": "Steve's heel catches the edge of the mat. Parry's hand is out before he asks."
       }
     ],
     "options": [
@@ -77,7 +77,7 @@
         ]
       },
       {
-        "label": "Let the floor teach him",
+        "label": "Let him take the fall",
         "effects": [
           {
             "kind": "xp",
@@ -107,12 +107,12 @@
     "text": [
       {
         "delivery": "overheard",
-        "text": "\"The lid is in the knitting bag.\" \"I know where the lid is, Gramma.\""
+        "text": "“The lid is in my knitting bag.” “I know, Gramma. I was hoping you might say I could have it.”"
       }
     ],
     "options": [
       {
-        "label": "Peek in the bag",
+        "label": "Peek in the knitting bag",
         "effects": [
           {
             "kind": "receipts",
@@ -121,7 +121,7 @@
           {
             "kind": "iou",
             "dueAt": "nextBout",
-            "label": "Gramma noticed: 2 HP at the next bout",
+            "label": "Gramma noticed. Lose 2 HP at the next bout.",
             "effects": [
               {
                 "kind": "hp",
@@ -132,7 +132,7 @@
         ]
       },
       {
-        "label": "Ask nicely",
+        "label": "Ask for the lid",
         "effects": [
           {
             "kind": "xp",
@@ -158,7 +158,7 @@
     "text": [
       {
         "delivery": "sticky_note",
-        "text": "OVEN ON. DO NOT OPEN. (THIS MEANS YOU, STEVE.)"
+        "text": "OVEN ON. LEAVE THE DOOR SHUT. STEVE, A QUICK LOOK STILL COUNTS."
       }
     ],
     "options": [
@@ -207,13 +207,13 @@
     "text": [
       {
         "delivery": "memo",
-        "text": "Sign-up sheet: Falling Class, 7 p.m. Twelve names. One of them is Parry's, in Gramma's writing."
+        "text": "Falling Class, 7 p.m. Twelve names on the sheet. Gramma has pencilled Parry in as a beginner."
       }
     ],
     "replayOnly": true,
     "options": [
       {
-        "label": "Cross it out",
+        "label": "Cross out your name",
         "effects": [
           {
             "kind": "receipts",
@@ -230,7 +230,7 @@
         ]
       },
       {
-        "label": "Leave it",
+        "label": "Leave your name on the sheet",
         "effects": [
           {
             "kind": "board.plant",
@@ -264,7 +264,7 @@
     "text": [
       {
         "delivery": "overheard",
-        "text": "Somewhere upstairs, a printer starts printing. It does not stop."
+        "text": "“Hear that? The printer upstairs has started.” “I heard it start. I'm waiting to hear it stop.”"
       }
     ],
     "options": [
@@ -323,12 +323,12 @@
     "text": [
       {
         "delivery": "memo",
-        "text": "A second invoice: for reading the first invoice."
+        "text": "For reading the first invoice, please find enclosed a second invoice."
       }
     ],
     "options": [
       {
-        "label": "Pay it",
+        "label": "Pay 3 Receipts",
         "effects": [
           {
             "kind": "receipts",
@@ -341,7 +341,7 @@
         ]
       },
       {
-        "label": "Contest it",
+        "label": "Contest the reading fee",
         "effects": [
           {
             "kind": "bout.now",
@@ -368,7 +368,7 @@
     "text": [
       {
         "delivery": "night_book",
-        "text": "Entry. There is a spare chair at the edge of the mat. Nobody remembers bringing it."
+        "text": "Entry. One spare chair at the edge of the mat. I asked who brought it. Three people thanked me for bringing it."
       }
     ],
     "replayOnly": true,
@@ -383,7 +383,7 @@
         ]
       },
       {
-        "label": "Offer it to a student",
+        "label": "Offer the chair to a student",
         "effects": [
           {
             "kind": "xp",
@@ -413,7 +413,7 @@
     "text": [
       {
         "delivery": "night_book",
-        "text": "Entry. One jar of mustard, sold the morning of the Exhibition. Navy yarn stuck to the receipt."
+        "text": "Entry. One faded till receipt. The date is gone. The word mustard survived, along with a strand of navy yarn."
       }
     ],
     "replayOnly": true,
@@ -458,7 +458,7 @@
     "text": [
       {
         "delivery": "cast",
-        "text": "\"Sit. You hover. Hovering is bad for the knees.\""
+        "text": "“Sit, dear. I'll tell you when the boy actually needs a hand. There's tea in the meantime.”"
       }
     ],
     "replayOnly": true,
@@ -473,7 +473,7 @@
           {
             "kind": "iou",
             "dueAt": "nextBout",
-            "label": "Gramma's advice: +1 Focus",
+            "label": "Gramma's advice gives +1 Focus at the next bout.",
             "effects": [
               {
                 "kind": "focus",
@@ -510,7 +510,7 @@
     "text": [
       {
         "delivery": "overheard",
-        "text": "\"I heard the lid isn't even hers.\" \"Whose is it then?\""
+        "text": "“I heard that lid isn't even hers.” “Then why does she have a sign-out sheet for it?”"
       }
     ],
     "replayOnly": true,
@@ -553,7 +553,7 @@
     "text": [
       {
         "delivery": "bulletin",
-        "text": "Falling Class, group photo. Everyone is mid-fall except Parry."
+        "text": "Falling Class group photo. Eleven students are mid-fall. Parry is trying to catch eleven students."
       }
     ],
     "replayOnly": true,
@@ -572,7 +572,7 @@
         ]
       },
       {
-        "label": "Hold everyone up",
+        "label": "Try to catch the whole class",
         "effects": [
           {
             "kind": "bout.next",
@@ -603,7 +603,7 @@
     "text": [
       {
         "delivery": "receipt",
-        "text": "RECEIPT. Tea towel, one, used to dry the orange dish. Drying fee: 2 Receipts. Thank you for drying with us."
+        "text": "One tea towel, used to dry the orange dish. Drying fee 2 Receipts. The towel remains damp."
       }
     ],
     "options": [
@@ -649,7 +649,7 @@
     "text": [
       {
         "delivery": "sticky_note",
-        "text": "LID SIGNED OUT: GRAMMA. EXPECTED BACK: SOON. DEFINE SOON."
+        "text": "GRAMMA SIGNED THE LID OUT. DUE BACK SOON. THE NEXT BOX ASKS FOR A DATE."
       }
     ],
     "options": [
@@ -671,7 +671,7 @@
         ]
       },
       {
-        "label": "Go and ask a witness",
+        "label": "Ask a witness about the lid",
         "effects": [
           {
             "kind": "move",
@@ -699,7 +699,7 @@
     "text": [
       {
         "delivery": "cast",
-        "text": "\"Circle up. Gramma leads the stretches tonight, and Gramma does not count out loud.\""
+        "text": "“Circle up, dear. I count the stretches in my head. If you finish before I do, we all start again.”"
       }
     ],
     "options": [
@@ -737,7 +737,7 @@
   },
   {
     "id": "parry-1-e16-lost-lid-minutes",
-    "title": "Lost Property Minutes",
+    "title": "Minutes on the Missing Lid",
     "rarity": "uncommon",
     "kind": "bout",
     "tags": [
@@ -747,7 +747,7 @@
     "text": [
       {
         "delivery": "minutes",
-        "text": "Minutes: One orange lid reported lost. One orange lid reported found. Same lid. Motion to stop reporting it: carried."
+        "text": "One orange lid reported missing and then found. Same lid. Motion to stop reporting it carried."
       }
     ],
     "options": [
@@ -766,7 +766,7 @@
         ]
       },
       {
-        "label": "Object to the minutes",
+        "label": "Challenge the minutes",
         "effects": [
           {
             "kind": "bout.now",
@@ -792,7 +792,7 @@
     "text": [
       {
         "delivery": "overheard",
-        "text": "\"Whose turn is the sink?\" \"Parry's.\" \"It's always Parry's.\" \"That's why it's clean.\""
+        "text": "“Is it Parry's turn at the sink?” “She says yes.” “She said yes yesterday, too.”"
       }
     ],
     "options": [
@@ -813,7 +813,7 @@
         ]
       },
       {
-        "label": "Delegate",
+        "label": "Pass the washing-up to someone else",
         "effects": [
           {
             "kind": "receipts",
@@ -843,12 +843,12 @@
     "text": [
       {
         "delivery": "bulletin",
-        "text": "Bulletin: the mats will be inspected tonight. Anyone caught falling on an uninspected mat will be asked to fall again."
+        "text": "Mats will be inspected tonight. Falls on mats awaiting inspection must be repeated after inspection."
       }
     ],
     "options": [
       {
-        "label": "Inspect them yourself",
+        "label": "Inspect the mats yourself",
         "effects": [
           {
             "kind": "board.plant",
@@ -895,7 +895,7 @@
     "text": [
       {
         "delivery": "receipt",
-        "text": "RECEIPT. Deposit on one casserole dish, refundable on return of the dish. Dish: not returned. Lid: see Gramma."
+        "text": "Deposit refundable on return of the orange dish. Dish still out. Ask Gramma about the lid."
       }
     ],
     "options": [
@@ -913,7 +913,7 @@
         ]
       },
       {
-        "label": "Let the deposit ride",
+        "label": "Wait for the refund",
         "effects": [
           {
             "kind": "xp",
@@ -922,7 +922,7 @@
           {
             "kind": "iou",
             "dueAt": "bossGate",
-            "label": "The deposit comes back: heal 6 at the boss gate",
+            "label": "Refund heals 6 HP at the boss gate.",
             "effects": [
               {
                 "kind": "hp",

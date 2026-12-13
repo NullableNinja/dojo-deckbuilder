@@ -41,7 +41,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Safety section, in full: 'Participants are disposable. Heat is unlimited. No refunds.'",
+          "text": "The sponsor's safety section reads 'Participants are disposable. Heat is unlimited. No refunds.' It fits on one line.",
           "delivery": "narrator_caption"
         }
       ]
@@ -63,7 +63,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "The new offer still calls me a consumable. I'd prefer one more test of the safe setting. In public, this time.",
+          "text": "The offer still calls me a consumable. I'd like to test the safe setting again where the sponsor can see us stop.",
           "speaker": "DDB-CHR-CORE-007"
         },
         {
@@ -97,7 +97,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "The Board's stop-signal standard applies. The Retreat is to be inspected against it tonight.",
+          "text": "Tonight's inspection applies the Board's stop-signal standard to the Retreat. At C-07's request, the final test is public.",
           "delivery": "minutes"
         }
       ]

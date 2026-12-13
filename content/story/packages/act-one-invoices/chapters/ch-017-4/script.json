@@ -17,7 +17,7 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "Joe hangs every key he owns on the front-desk hook, one at a time. The Room 6 key goes last."
+          "text": "Joe adds his own ring to the front-desk hook. He hangs it high so it cannot be confused with the desk's issued keys."
         }
       ]
     },
@@ -38,7 +38,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Keys are on the hook. The building is closed. If it catches fire, call somebody else.",
+          "text": "That's my ring up there. The order stays with the Board, and tonight I get to take the coat.",
           "speaker": "DDB-CHR-CORE-017"
         }
       ]
@@ -60,25 +60,25 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Entry. Twelve ten a. m. Mr. Kwon made the coffee. Mr. Joe sat down before anyone could classify it as a work activity.",
+          "text": "Entry. Just after midnight. Kwon poured the coffee while Gramma asked for a short, friendly round on the practice mat.",
           "delivery": "night_book"
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "Dolores is in the corner, off duty.",
+          "text": "Dolores stayed off duty in the corner. I wrote “off duty” next to both names.",
           "delivery": "night_book"
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "Somebody else made this. Tastes like a day off.",
+          "text": "A round without the mop. That's a first. Pass me the coffee when we're done.",
           "speaker": "DDB-CHR-CORE-017"
         },
         {
           "id": "b4",
           "kind": "caption",
-          "text": "Thursday dinner went on without him. Mrs. Parry and Gramma sat at opposite ends. Nobody passed the mustard.",
+          "text": "Thursday dinner had gone on without him. Parry and Gramma had sat at opposite ends. Nobody passed the mustard.",
           "delivery": "night_book"
         }
       ]
@@ -100,13 +100,13 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "He was asleep at the table by one. Nobody woke him. Pen courtesy of Mr. Joe: a pencil from his top pocket, sharpened with a key.",
+          "text": "Entry. I borrowed Joe's pencil to write his clock-out time. He sharpened it with the key to his own front door.",
           "delivery": "night_book"
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "Quiet night.",
+          "text": "By one, the usual calls had stopped. I finished one cup without setting it down.",
           "delivery": "night_book"
         }
       ]
@@ -128,7 +128,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Joe is on the morning bus when his phone buzzes. He turns it off, takes a sip of coffee, and watches the world continue without him.",
+          "text": "Joe rides the morning bus with coffee somebody else made. He lets the phone buzz until it stops.",
           "delivery": "narrator_caption"
         }
       ]
@@ -150,7 +150,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Draft: Entry. Not tonight. The file stays open on the desk.",
+          "text": "Entry. He put his coat back on the chair and agreed to one more practice round. The rota stays closed.",
           "delivery": "night_book"
         }
       ]

@@ -17,7 +17,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Entry. Late. The reading room stayed open until ten. Eleven people read things. Nobody was thrown into a shelving unit.",
+          "text": "Entry. The reading room stayed open until ten. Eleven people read things. The shelving is still in its assigned places.",
           "delivery": "night_book"
         },
         {
@@ -45,7 +45,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Lin files Boo's borrower card under B, for belonging, and puts a particularly loud book trolley on a disciplinary warning.",
+          "text": "Lin checks Boo-Fu's borrower card into the open catalogue under B, for belonging. She brakes the squeaky trolley with one finger.",
           "delivery": "narrator_caption"
         }
       ]
@@ -67,13 +67,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "The door stays open. If you want a dangerous book, ask me. I will say no in person, quietly, with reasons. That is a library.",
+          "text": "The door stays open. For a dangerous book, ask me in person. I'll hear the question and give you a reason.",
           "speaker": "DDB-CHR-CORE-021"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "The other thing was a vault.",
+          "text": "Monk, would you try the new visitor's path with me? One supervised bout, then we'll see if the signs lead you back out.",
           "speaker": "DDB-CHR-CORE-021"
         },
         {
@@ -101,7 +101,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "She wrote one new card for the missing manual: WHEREABOUTS UNKNOWN. She does not like that card. Pen courtesy of Librarian Lin.",
+          "text": "The Monk pencilled in his name, then took the mat. Lin filed the missing manual as WHEREABOUTS UNKNOWN. Pen courtesy of Librarian Lin.",
           "delivery": "night_book"
         },
         {
@@ -129,7 +129,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "A book on boundaries comes back with a note from Clip: UNREQUESTED HELP. She adds it to the collection under autobiography.",
+          "text": "The Monk finds his way back to the reading room. A book comes back from Clip marked UNREQUESTED HELP. Lin files it under autobiography.",
           "delivery": "narrator_caption"
         }
       ]
@@ -151,7 +151,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Draft: Entry. Not tonight. The file stays open on the desk.",
+          "text": "Entry. Lin put the visitor's map back by the mat. The Monk will try the path again. The reading room stayed open.",
           "delivery": "night_book"
         }
       ]

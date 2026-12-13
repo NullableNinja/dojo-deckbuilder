@@ -17,7 +17,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Entry. Late. The Board wants the Rebooter's log as an exhibit. The drawer is going to look bigger without it.",
+          "text": "Entry. Late. The Board called for the Rebooter's log to compare with the sale register. I checked the drawer twice.",
           "delivery": "night_book"
         }
       ]
@@ -39,7 +39,7 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "The Collector folds the worthless belt from his first academy beside Doodle's certificate. The black belt is still his blanket."
+          "text": "The Collector folds his old academy's belt beside Doodle's certificate. On the return table, only Mrs. Gramma's mustard belt remains."
         }
       ]
     },
@@ -60,19 +60,19 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "I'm keeping my belts. Everyone else can keep theirs.",
+          "text": "Sir Hammer, shall we practice one more round? I can take the score on paper. Nobody needs to price the belts at the end.",
           "speaker": "DDB-CHR-CORE-034"
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "He asked me which belt in the building was the most valuable. I said the one on the Recruit. He wrote that down.",
+          "text": "He asked me which belt in the building was most valuable. I pointed to the one still around the Recruit's waist.",
           "delivery": "night_book"
         },
         {
           "id": "b3",
           "kind": "caption",
-          "text": "Pen courtesy of the Belt Collector. It is mint. He wants it back with a provenance note.",
+          "text": "Pen courtesy of the Collector. It is mint. He has asked for the name of the person who signs for it.",
           "delivery": "night_book"
         }
       ]
@@ -94,7 +94,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "One belt is still on the table, folded, with a tag in his neat hand. Nobody has identified the condiment. Quiet night.",
+          "text": "The Nerfhammer agreed to an exhibition on a plain score sheet. The mustard belt waited on the return table. Quiet night.",
           "delivery": "night_book"
         }
       ]
@@ -116,8 +116,19 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "A buyer offers a fortune for the most ordinary belt. He declines, then makes sure he did not accidentally bid on his own auction.",
+          "text": "The Collector hands back a buyer's offer for the white belt. He puts on his old academy's belt and walks home.",
           "delivery": "narrator_caption"
+        },
+        {
+          "id": "v03-the-house-offer",
+          "kind": "action",
+          "text": "A renewal offer arrives at the night desk. The retention bonus is on top. The confidentiality clause is under the fold."
+        },
+        {
+          "id": "v03-the-house-refusal",
+          "kind": "caption",
+          "delivery": "night_book",
+          "text": "I read the fold. I returned the offer unsigned and entered both books on the evidence list."
         }
       ]
     },
@@ -138,7 +149,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Draft: Entry. Not tonight. The file stays open on the desk.",
+          "text": "Entry. The exhibition went to the Nerfhammer. The Collector put the mustard belt back in its bag. He left the return tag attached.",
           "delivery": "night_book"
         }
       ]

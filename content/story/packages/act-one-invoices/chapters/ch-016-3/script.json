@@ -19,7 +19,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Seven p.m. The Open Hearing. Ink Fist asks to correct forty verdicts in public. Paper Crane brings the copies, folded.",
+          "text": "Seven p.m. Ink Fist asks the Open Hearing to correct forty verdicts. Paper Crane brings forty copies with their corners folded under.",
           "delivery": "minutes"
         }
       ]
@@ -41,7 +41,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Every copy was printed with its appeal box folded under. The machine copied the fold.",
+          "text": "Ink Fist, the appeal box is inside each fold. The machine reproduced the fold as well as the signature.",
           "speaker": "DDB-CHR-CORE-027"
         },
         {
@@ -69,7 +69,7 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "Crane opens one copy along its old crease. Inside, untouched, is a printed box marked APPEAL."
+          "text": "Crane opens the folded corner for the witnesses. The untouched appeal box is exactly where an applicant would look last."
         },
         {
           "id": "b2",
@@ -102,7 +102,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "After the demonstration the Board will hear the witness's method. It has an exhibit to test it on.",
+          "text": "The Board witnesses the agreed bout. Afterward, the same method may be used to examine the signature page already entered by Sensei.",
           "speaker": "STORY-BOARD"
         }
       ]
@@ -126,7 +126,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "There. Both records survive. Nobody gets erased.",
+          "text": "The correction can sit alongside the verdict. Keep both where everyone can see what happened.",
           "speaker": "DDB-CHR-CORE-016"
         },
         {
@@ -191,7 +191,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Keep the fold intact. I will sign after I admit my part.",
+          "text": "The appeal is still inside the fold. I will look again before I sign.",
           "speaker": "DDB-CHR-CORE-016"
         },
         {

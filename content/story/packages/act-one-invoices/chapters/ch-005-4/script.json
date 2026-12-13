@@ -17,7 +17,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Seven p. m. First sitting of the Open Hearing.",
+          "text": "Seven in the evening. The Licensing Board calls the Open Hearing to order.",
           "delivery": "minutes"
         },
         {
@@ -29,7 +29,7 @@
         {
           "id": "b3",
           "kind": "caption",
-          "text": "The recording secretary's chair is empty.",
+          "text": "The chair set out for the Department's recording secretary is empty.",
           "delivery": "minutes"
         }
       ]
@@ -51,7 +51,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "The Recruit will serve these proceedings as field clerk. Carry the docket. The petitioner may sit.",
+          "text": "The Recruit will serve this hearing as field clerk. Carry the docket to each demonstration. The petitioner may sit.",
           "speaker": "STORY-BOARD"
         }
       ]
@@ -73,12 +73,12 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "Karen replaces the fee schedule on the wall with a complaint box that actually opens. She immediately complains about its hinge."
+          "text": "Karen takes down the fee schedule. She hangs a complaint box where everyone can reach it and tests its reluctant hinge."
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "New rule: no fee for reporting danger. Also, I'm taking the big office chair.",
+          "text": "Use this box to report danger. No fee. Carl, take a practice round with me so the new clerk can try the docket.",
           "speaker": "DDB-CHR-CORE-005"
         }
       ]
@@ -100,7 +100,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "The secretary's booking slip is still in the hall ledger. Tuesday, seven p.m. No date. I have looked at it four times. Quiet night.",
+          "text": "Mr. Carl agreed to a practice bout for the new field clerk. The secretary's slip is still in the hall ledger. Tuesday, seven. No date.",
           "delivery": "night_book"
         }
       ]
@@ -122,7 +122,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "A satisfaction survey asks whether her complaint was resolved. She circles YES, then writes a complaint about the size of the YES box.",
+          "text": "Coach Karen ticked YES on her survey, then measured the box. A fresh page waited on the docket for the next sitting.",
           "delivery": "narrator_caption"
         }
       ]
@@ -144,7 +144,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Draft: Entry. Not tonight. The file stays open on the desk.",
+          "text": "Entry. The new complaint box is still open. Coach Karen left her survey blank and asked for another round with Mr. Carl.",
           "delivery": "night_book"
         }
       ]

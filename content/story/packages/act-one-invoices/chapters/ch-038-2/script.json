@@ -19,7 +19,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Two p.m. The side entrance. A heavy second door has been fitted behind the booth. Knuckleton the Brawler opens it with one hand.",
+          "text": "Two p.m. A second door stands behind the toll booth. Knuckleton opens it easily. The person behind him cannot.",
           "delivery": "minutes"
         }
       ]
@@ -41,7 +41,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Door heavy. I open. Small people can't.",
+          "text": "Door heavy. I open it. Person behind me can't. Same door. Bad door.",
           "speaker": "DDB-CHR-CORE-019"
         }
       ]
@@ -63,7 +63,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Show me a practice route that doesn't require knocking the door down. We'll spar with the other exits open.",
+          "text": "Knuckleton, we'll spar with the other exits open. Help me find a route that works for someone who can't lift this door.",
           "speaker": "DDB-CHR-CORE-038"
         },
         {
@@ -96,7 +96,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Not units. People. Fight now.",
+          "text": "People. Door stays whole. One bout.",
           "speaker": "DDB-CHR-CORE-019"
         }
       ]
@@ -120,7 +120,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "We found a route that doesn't require your biceps.",
+          "text": "That route worked without lifting the door. Let's put it on the map before somebody calls it a paid service.",
           "speaker": "DDB-CHR-CORE-038"
         },
         {
@@ -172,7 +172,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "You proved the point. Now help me keep the door open.",
+          "text": "You're strong. The route still has to work for everybody else. Can we try again with the exits open?",
           "speaker": "DDB-CHR-CORE-038"
         },
         {

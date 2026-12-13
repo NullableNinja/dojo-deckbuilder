@@ -19,7 +19,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Seven p. m. The Open Hearing. Mr. Knuckleton and C-07 contest the 'licensed brute' contract.",
+          "text": "Seven p.m. The Open Hearing. Knuckleton and C-07 bring the 'licensed brute' contract to the mat where the Board can read it.",
           "delivery": "minutes"
         },
         {
@@ -47,7 +47,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Test proposal: you stop a strike when I ask, no matter how good the strike would have been.",
+          "text": "Test proposal. I call stop before contact and you decide what your fist does next. Then the Board can file what it saw.",
           "speaker": "DDB-CHR-CORE-007"
         }
       ]
@@ -69,7 +69,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Agreed. My fists. Your stop word. Begin.",
+          "text": "My fists. Your stop word. Begin.",
           "speaker": "DDB-CHR-CORE-019"
         },
         {
@@ -97,7 +97,7 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "C-07 sets a stop marker at the center of the mat. Knuckleton tapes his fists. Neither looks at the promoter's empty chair."
+          "text": "C-07 sets the stop marker at the center of the mat. Knuckleton finishes taping his fists and looks to C-07 for permission to start."
         }
       ]
     },

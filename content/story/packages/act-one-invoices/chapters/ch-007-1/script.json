@@ -19,7 +19,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Entry. Wednesday. On Monday I declined to sign as witness to a salvage order, and my pens were taken as Foldwell property.",
+          "text": "Entry. Wednesday. I declined to witness a salvage order on Monday. The office took my pens as Foldwell property.",
           "delivery": "night_book"
         },
         {
@@ -101,7 +101,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "The lab wants me back, and now the sponsor's bought a piece of me too. The claim calls my dents 'parts'. Left knee: part. Chest: part.",
+          "text": "The lab issued a recall. The sponsor bought a claim on my left knee and chest. The same page calls all my dents parts.",
           "speaker": "DDB-CHR-CORE-007"
         },
         {
@@ -135,7 +135,7 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "C-07's pen hovers over the box on the schedule marked SUBJECT. Then it puts the pen down."
+          "text": "C-07 studies the box marked SUBJECT on the proposed test schedule, then sets down the pen."
         },
         {
           "id": "b2",
@@ -174,7 +174,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Deal, dude. Two consenting fighters look better than one melted crash-test dummy. That's, like, ancient wisdom.",
+          "text": "Deal, dude. You call stop and the trial ends. The sponsor can take notes from outside the mat.",
           "speaker": "DDB-CHR-CORE-012"
         }
       ]

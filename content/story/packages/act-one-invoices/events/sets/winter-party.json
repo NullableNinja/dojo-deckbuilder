@@ -1,0 +1,630 @@
+{
+  "id": "winter-party",
+  "label": "The office holiday party",
+  "tease": "Someone has decorated the fire extinguisher and left the gift table bare.",
+  "enabled": true,
+  "window": {
+    "from": "12-01",
+    "to": "01-06"
+  },
+  "weight": 0.3,
+  "mode": "add",
+  "events": [
+    {
+      "id": "winter-party-e01-tinsel-extinguisher",
+      "title": "The Tinsel Extinguisher",
+      "rarity": "common",
+      "kind": "board",
+      "tags": [
+        "winter-party",
+        "office"
+      ],
+      "delivery": "bulletin",
+      "text": [
+        {
+          "delivery": "bulletin",
+          "text": "Please move the tinsel off the fire extinguisher. The gift table has applied for custody."
+        }
+      ],
+      "options": [
+        {
+          "label": "Clear the wing doorway",
+          "effects": [
+            {
+              "kind": "board.door",
+              "state": "open"
+            }
+          ]
+        },
+        {
+          "label": "Put the tinsel on the stall",
+          "effects": [
+            {
+              "kind": "board.state",
+              "nearest": "shop",
+              "state": "restock"
+            }
+          ]
+        },
+        {
+          "label": "Walk away",
+          "walkAway": true
+        }
+      ]
+    },
+    {
+      "id": "winter-party-e02-return-address",
+      "title": "The Unmarked Parcel",
+      "rarity": "uncommon",
+      "kind": "multi",
+      "tags": [
+        "winter-party",
+        "office"
+      ],
+      "delivery": "night_book",
+      "text": [
+        {
+          "delivery": "night_book",
+          "text": "One parcel has a return address in very large type. I checked both ends for a name."
+        }
+      ],
+      "options": [
+        {
+          "label": "Read the small print",
+          "effects": [],
+          "then": {
+            "title": "A Parcel Without a Name",
+            "text": [
+              {
+                "delivery": "night_book",
+                "text": "I found a second label under the tape. If unclaimed, the stall can open it for wrapping supplies."
+              }
+            ],
+            "options": [
+              {
+                "label": "Send the parcel to the stall",
+                "effects": [
+                  {
+                    "kind": "board.state",
+                    "nearest": "shop",
+                    "state": "restock"
+                  }
+                ]
+              },
+              {
+                "label": "Borrow the wrapping tools",
+                "effects": [
+                  {
+                    "kind": "card.add",
+                    "pool": "equipment",
+                    "to": "equipment"
+                  }
+                ]
+              },
+              {
+                "label": "Walk away",
+                "walkAway": true
+              }
+            ]
+          }
+        },
+        {
+          "label": "Keep the blank claim slip",
+          "effects": [
+            {
+              "kind": "token.add",
+              "token": "pocket"
+            }
+          ]
+        },
+        {
+          "label": "Walk away",
+          "walkAway": true
+        }
+      ]
+    },
+    {
+      "id": "winter-party-e03-rehearsal-card",
+      "title": "The Party Rehearsal",
+      "rarity": "rare",
+      "kind": "bout",
+      "tags": [
+        "winter-party",
+        "dojo"
+      ],
+      "delivery": "overheard",
+      "text": [
+        {
+          "delivery": "overheard",
+          "text": "“The programme says pudding after the last bout. The Carbon at the door just brought us an invoice marked REMATCH.”"
+        }
+      ],
+      "options": [
+        {
+          "label": "Contest the rematch",
+          "effects": [
+            {
+              "kind": "bout.now",
+              "bout": "carbon"
+            }
+          ]
+        },
+        {
+          "label": "Study an opening card",
+          "effects": [
+            {
+              "kind": "card.fromDeck",
+              "to": "deckTop"
+            }
+          ]
+        },
+        {
+          "label": "Walk away",
+          "walkAway": true
+        }
+      ]
+    },
+    {
+      "id": "winter-party-e04-seating-chart",
+      "title": "The Seating Chart",
+      "rarity": "common",
+      "kind": "board",
+      "tags": [
+        "winter-party",
+        "office"
+      ],
+      "delivery": "memo",
+      "text": [
+        {
+          "delivery": "memo",
+          "text": "Please leave ranks off the seating chart. The chair beside the radiator is already taking applications."
+        }
+      ],
+      "options": [
+        {
+          "label": "Check the tables ahead",
+          "effects": [
+            {
+              "kind": "board.reveal",
+              "ahead": 3
+            }
+          ]
+        },
+        {
+          "label": "Keep your place card",
+          "effects": [
+            {
+              "kind": "token.add",
+              "token": "nudge"
+            }
+          ]
+        },
+        {
+          "label": "Walk away",
+          "walkAway": true
+        }
+      ]
+    },
+    {
+      "id": "winter-party-e05-wrapping-table",
+      "title": "The Wrapping Table",
+      "rarity": "uncommon",
+      "kind": "trade",
+      "tags": [
+        "winter-party",
+        "deck"
+      ],
+      "delivery": "sticky_note",
+      "text": [
+        {
+          "delivery": "sticky_note",
+          "text": "PEEL OFF LAST YEAR'S APPROVAL BEFORE PUTTING THE LABEL ON THIS YEAR'S GIFT."
+        }
+      ],
+      "options": [
+        {
+          "label": "Copy a wrapping technique",
+          "effects": [
+            {
+              "kind": "card.copy"
+            }
+          ]
+        },
+        {
+          "label": "Trade a card for wrapping gear",
+          "effects": [
+            {
+              "kind": "card.remove"
+            },
+            {
+              "kind": "card.add",
+              "pool": "equipment",
+              "to": "equipment"
+            }
+          ]
+        },
+        {
+          "label": "Walk away",
+          "walkAway": true
+        }
+      ]
+    },
+    {
+      "id": "winter-party-e06-return-counter",
+      "title": "The Return Counter",
+      "rarity": "common",
+      "kind": "choice",
+      "tags": [
+        "winter-party",
+        "receipt"
+      ],
+      "delivery": "receipt",
+      "text": [
+        {
+          "delivery": "receipt",
+          "text": "One unopened parcel returned. Voucher issued for the same unopened parcel."
+        }
+      ],
+      "options": [
+        {
+          "label": "Swap the voucher for a Desk Item",
+          "effects": [
+            {
+              "kind": "deskItem.add"
+            }
+          ]
+        },
+        {
+          "label": "Get an all-clear stamp",
+          "effects": [
+            {
+              "kind": "curse.clear",
+              "curse": "caught"
+            }
+          ]
+        },
+        {
+          "label": "Walk away",
+          "walkAway": true
+        }
+      ]
+    },
+    {
+      "id": "winter-party-e07-name-cards",
+      "title": "The Name Cards",
+      "rarity": "common",
+      "kind": "choice",
+      "tags": [
+        "winter-party",
+        "office"
+      ],
+      "delivery": "cast",
+      "text": [
+        {
+          "delivery": "cast",
+          "text": "“I print the names. Management adds V.I.P. Ask me for a blank before they notice.”"
+        }
+      ],
+      "options": [
+        {
+          "label": "Take a plain place card",
+          "effects": [
+            {
+              "kind": "token.add",
+              "token": "reroll"
+            }
+          ]
+        },
+        {
+          "label": "Take a blank for later",
+          "effects": [
+            {
+              "kind": "token.add",
+              "token": "pocket"
+            }
+          ]
+        },
+        {
+          "label": "Walk away",
+          "walkAway": true
+        }
+      ]
+    },
+    {
+      "id": "winter-party-e08-pudding-voucher",
+      "title": "The Pudding Voucher",
+      "rarity": "common",
+      "kind": "choice",
+      "tags": [
+        "winter-party",
+        "domestic"
+      ],
+      "delivery": "receipt",
+      "text": [
+        {
+          "delivery": "receipt",
+          "text": "One pudding is owed to the bearer. It takes more time to validate this voucher than to eat the pudding."
+        }
+      ],
+      "options": [
+        {
+          "label": "Claim the pudding",
+          "effects": [
+            {
+              "kind": "hp",
+              "amount": 4
+            }
+          ]
+        },
+        {
+          "label": "Take the refund",
+          "effects": [
+            {
+              "kind": "receipts",
+              "amount": 2
+            }
+          ]
+        },
+        {
+          "label": "Walk away",
+          "walkAway": true
+        }
+      ]
+    },
+    {
+      "id": "winter-party-e09-organisers-mug",
+      "title": "The Organiser's Mug",
+      "rarity": "uncommon",
+      "kind": "rest",
+      "tags": [
+        "winter-party",
+        "domestic"
+      ],
+      "delivery": "night_book",
+      "text": [
+        {
+          "delivery": "night_book",
+          "text": "The last warm mug says FOR THE ORGANISER. The organiser is taking minutes by the kettle."
+        }
+      ],
+      "options": [
+        {
+          "label": "Wait for a fresh mug",
+          "effects": [
+            {
+              "kind": "hp",
+              "amount": 5
+            }
+          ]
+        },
+        {
+          "label": "Take the organiser a cup",
+          "effects": [
+            {
+              "kind": "focus",
+              "amount": 1
+            }
+          ]
+        },
+        {
+          "label": "Walk away",
+          "walkAway": true
+        }
+      ]
+    },
+    {
+      "id": "winter-party-e10-unwrapping-minute",
+      "title": "One Minute to Unwrap",
+      "rarity": "common",
+      "kind": "choice",
+      "tags": [
+        "winter-party",
+        "dojo"
+      ],
+      "delivery": "minutes",
+      "text": [
+        {
+          "delivery": "minutes",
+          "text": "Each guest was given one minute to unwrap a parcel. Approval to use scissors took one minute."
+        }
+      ],
+      "options": [
+        {
+          "label": "Practise a clean opening",
+          "effects": [
+            {
+              "kind": "bout.next",
+              "seat": "you",
+              "focus": 1
+            }
+          ]
+        },
+        {
+          "label": "Demonstrate a clean fold",
+          "effects": [
+            {
+              "kind": "xp",
+              "amount": 2
+            }
+          ]
+        },
+        {
+          "label": "Walk away",
+          "walkAway": true
+        }
+      ]
+    },
+    {
+      "id": "winter-party-e11-party-photo",
+      "title": "The Party Photograph",
+      "rarity": "uncommon",
+      "kind": "multi",
+      "tags": [
+        "winter-party",
+        "office"
+      ],
+      "delivery": "cast",
+      "text": [
+        {
+          "delivery": "cast",
+          "text": "“Hold the paper rosette higher, please. Good. Now somebody move the big receipt out of the frame.”"
+        }
+      ],
+      "options": [
+        {
+          "label": "Stay for the photo",
+          "effects": [
+            {
+              "kind": "xp",
+              "amount": 2
+            }
+          ],
+          "then": {
+            "title": "After the Photograph",
+            "text": [
+              {
+                "delivery": "cast",
+                "text": "“That's it. Anyone want to help put the table back before it gets booked for another meeting?”"
+              }
+            ],
+            "options": [
+              {
+                "label": "Help clear the stall",
+                "effects": [
+                  {
+                    "kind": "board.state",
+                    "nearest": "shop",
+                    "state": "restock"
+                  }
+                ]
+              },
+              {
+                "label": "Stretch before packing up",
+                "effects": [
+                  {
+                    "kind": "focus",
+                    "amount": 1
+                  }
+                ]
+              },
+              {
+                "label": "Walk away",
+                "walkAway": true
+              }
+            ]
+          }
+        },
+        {
+          "label": "Give your place to a guest",
+          "effects": [
+            {
+              "kind": "xp",
+              "amount": 1
+            }
+          ]
+        },
+        {
+          "label": "Walk away",
+          "walkAway": true
+        }
+      ]
+    },
+    {
+      "id": "winter-party-e12-closing-time",
+      "title": "The Empty Party Hall",
+      "rarity": "uncommon",
+      "kind": "rest",
+      "tags": [
+        "winter-party",
+        "domestic"
+      ],
+      "delivery": "night_book",
+      "text": [
+        {
+          "delivery": "night_book",
+          "text": "I counted chairs, mugs and envelopes. Nobody signed to be last. I put the kettle on."
+        }
+      ],
+      "options": [
+        {
+          "label": "Stack the chairs",
+          "effects": [
+            {
+              "kind": "token.add",
+              "token": "nudge"
+            }
+          ]
+        },
+        {
+          "label": "Stay for a cup",
+          "effects": [
+            {
+              "kind": "hp",
+              "amount": 5
+            }
+          ]
+        },
+        {
+          "label": "Walk away",
+          "walkAway": true
+        }
+      ]
+    }
+  ],
+  "perks": [
+    {
+      "id": "winter-party-perk-seating-plan",
+      "name": "Seating Plan",
+      "text": "Gain 1 nudge.",
+      "rarity": "common",
+      "tags": [
+        "dice"
+      ],
+      "effects": [
+        {
+          "kind": "token.add",
+          "token": "nudge"
+        }
+      ],
+      "board": true
+    },
+    {
+      "id": "winter-party-perk-last-pour",
+      "name": "Last Pour",
+      "text": "Heal 3 HP. Start your next bout with 1 more Focus.",
+      "rarity": "uncommon",
+      "tags": [
+        "focus"
+      ],
+      "effects": [
+        {
+          "kind": "hp",
+          "amount": 3
+        },
+        {
+          "kind": "focus",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "winter-party-perk-gift-receipt",
+      "name": "Gift Receipt",
+      "text": "Gain 1 Receipt. Copy a card from your deck to the top of your deck for the next bout.",
+      "rarity": "uncommon",
+      "tags": [
+        "deck"
+      ],
+      "effects": [
+        {
+          "kind": "receipts",
+          "amount": 1
+        },
+        {
+          "kind": "card.fromDeck",
+          "to": "deckTop"
+        }
+      ]
+    }
+  ]
+}

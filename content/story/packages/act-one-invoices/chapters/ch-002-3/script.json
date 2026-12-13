@@ -19,7 +19,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Saturday. Eight p.m. Three audiences, one hall. The car park is jammed solid. Two of the shows cannot go on. One can.",
+          "text": "Saturday. Eight p.m. Captain Cone has jammed the car park. Ms. Val keeps the exits open. One hall can take one of the three shows.",
           "delivery": "minutes"
         },
         {
@@ -47,7 +47,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "One entrance, one bow apiece. If I miss my cue, you have permission to play something humiliating.",
+          "text": "For our one duet, Dan: one entrance and one bow apiece. If I miss my cue, you have permission to play something humiliating.",
           "speaker": "DDB-CHR-CORE-002"
         },
         {
@@ -74,7 +74,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Two audiences go home with their money tonight, or I start charging the stage for my time. Dance. I'll count.",
+          "text": "I've got forms for the two audiences we can't seat. Dance your duet. I'll file their refund requests and count what's owed.",
           "speaker": "DDB-CHR-CORE-006"
         },
         {
@@ -101,7 +101,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Baby, I already have the toilet-flush record cued. Don't make me use it.",
+          "text": "The duet starts on the next count, baby. Miss your mark and I have an extremely dignified splash noise ready.",
           "speaker": "DDB-CHR-CORE-009"
         }
       ]

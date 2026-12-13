@@ -19,7 +19,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Entry. Two enrollment notices arrived for Ms. Margo Two-Forms: Form A and Form B. Each says the other is a forgery. Each bills her in full.",
+          "text": "Entry. Two bills for Ms. Margo Two-Forms. Form A calls Form B fake. Form B says the same back. Both expect full payment.",
           "delivery": "night_book"
         },
         {
@@ -89,7 +89,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "You are comparing six permutations when you only need to choose a gate. Want to test that on the mat?",
+          "text": "Margo, the mat has three gates and you only need one at a time. Want to try picking a gate before we've priced all six options?",
           "speaker": "DDB-CHR-CORE-038"
         }
       ]
@@ -111,7 +111,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "One bout. I'll pick a form when I need it, without consulting the other form first.",
+          "text": "One bout, Tia. I'll pick a form when a move calls for it. The other form can wait its turn without filing an objection.",
           "speaker": "DDB-CHR-CORE-022"
         },
         {
@@ -138,7 +138,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Good. Changing your mind afterward is allowed. We are practicing decisions, not taking out a mortgage on one.",
+          "text": "I accept. Pick a gate and test what happens. The other gates will still be there after the bell.",
           "speaker": "DDB-CHR-CORE-038"
         }
       ]
@@ -162,7 +162,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "One decision! That was terrifying. Somebody take away my comparison spreadsheet.",
+          "text": "I picked one route. The unused routes didn't send a notice. I may have misunderstood a number of forms.",
           "speaker": "DDB-CHR-CORE-022"
         },
         {
@@ -226,7 +226,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "You picked faster. Teach me that, please.",
+          "text": "I picked too late. Next time, point to a gate when you see me doing the sums.",
           "speaker": "DDB-CHR-CORE-022"
         },
         {

@@ -1,6 +1,6 @@
 {
   "id": "ch-028-4",
-  "title": "Draft: With Great Punch Comes No Responsibility Agreement, the ending",
+  "title": "The Deliberate Pause",
   "source": "classic",
   "livingDojoNode": null,
   "canonId": "028-ending",
@@ -13,7 +13,7 @@
   "objective": {
     "kind": "collect",
     "count": 3,
-    "label": "Draft: take three witness statements",
+    "label": "File three notes from the final exhibition",
     "reward": [
       {
         "kind": "maxHp",
@@ -40,7 +40,7 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "Draft: the office fills up",
+        "label": "The host leaves the stage quiet",
         "effects": [
           {
             "kind": "board.plant",
@@ -114,8 +114,8 @@
   "consolation": {
     "tornPage": {
       "id": "torn-ch-028-4",
-      "title": "Draft: With Great Punch Comes No Responsibility Agreement, page 4",
-      "text": "Draft: a page torn from With Great Punch Comes No Responsibility Agreement. The rest of it is still on file."
+      "title": "The Space Before the Bow",
+      "text": "Pete drew a line through the last cue. The ink ran out before he could write another."
     }
   },
   "worldChanges": [],

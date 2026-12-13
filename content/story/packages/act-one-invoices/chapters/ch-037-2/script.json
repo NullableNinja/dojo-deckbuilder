@@ -19,7 +19,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Noon.",
+          "text": "Noon. One damp corner of an old notice has been flattened out on the table.",
           "delivery": "minutes"
         },
         {
@@ -53,7 +53,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "I request three acorns for the salvage work. Not ownership of the notice. A knight is paid for the labor, never for the treasure.",
+          "text": "Three acorns for recovering the notice from the cage. I charge for the work. The notice belongs to the people named on it.",
           "speaker": "DDB-CHR-CORE-015"
         },
         {
@@ -81,7 +81,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Minutes: Article Four of our constitution is under a ketchup stain. We copied it off that notice the day we joined.",
+          "text": "Minutes: The ketchup stain hides Article Four. We copied it from this notice when we joined. I'd like the whole line now.",
           "speaker": "DDB-CHR-CORE-037"
         },
         {
@@ -120,7 +120,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "An honorable bargain. Win or lose, the notice is yours to present, and my acorns carry no surprise amendments.",
+          "text": "The old notice is yours to show the Board whichever way the bout goes. We can argue about the acorns separately.",
           "speaker": "DDB-CHR-CORE-015"
         }
       ]

@@ -17,7 +17,7 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "Kixalot puts the grease-stained paper crown into a keepsake box. He still salutes it before practice."
+          "text": "Kixalot takes a grease-stained paper crown out of the keepsake box. He gives it a salute and sets it beside the coat rack."
         }
       ]
     },
@@ -38,7 +38,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "The crown came with fries. The oath came with nothing. I prefer the oath. Do not tell the crown.",
+          "text": "The crown came with fries. The oath came with nothing. I have brought the oath to practice. Please don't tell the crown.",
           "speaker": "DDB-CHR-CORE-032"
         }
       ]
@@ -60,7 +60,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "The oath stands without a license. The paper crown remains gloriously greasy.",
+          "text": "Sir Hammer, a practice pass? I shall keep the oath whatever the score, and thou canst keep thy form unsigned until we finish.",
           "speaker": "DDB-CHR-CORE-032"
         }
       ]
@@ -82,7 +82,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Entry. This evening Sir Kixalot defended a trolley of returned belts from a light drizzle, for no fee. Quiet night.",
+          "text": "Entry. Sir Kixalot guarded the returns trolley from drizzle, for no fee. The Nerfhammer agreed to a practice bout on those terms.",
           "delivery": "night_book"
         }
       ]
@@ -104,7 +104,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "The Order receives an invitation to a banquet. It is a parking validation stub. He declares the realm fed.",
+          "text": "A parking validation stub arrives for the Order. Sir Kixalot calls it a dinner invitation, then makes sure he pays for everyone's soup.",
           "delivery": "narrator_caption"
         }
       ]
@@ -126,7 +126,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Draft: Entry. Not tonight. The file stays open on the desk.",
+          "text": "Entry. Sir Kixalot lost the practice pass and kept his oath. He put the crown away before carrying the returns trolley back inside.",
           "delivery": "night_book"
         }
       ]

@@ -1,6 +1,6 @@
 {
   "id": "ch-041-4",
-  "title": "Draft: Wind Advisory for Inflated Egos, the ending",
+  "title": "A Floor for Everybody",
   "source": "classic",
   "livingDojoNode": null,
   "canonId": "041-ending",
@@ -13,7 +13,7 @@
   "objective": {
     "kind": "collect",
     "count": 3,
-    "label": "Draft: take three witness statements",
+    "label": "File three notes from the open stage",
     "reward": [
       {
         "kind": "maxHp",
@@ -40,7 +40,7 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "Draft: the office fills up",
+        "label": "The stage opens to the full class",
         "effects": [
           {
             "kind": "board.plant",
@@ -114,8 +114,8 @@
   "consolation": {
     "tornPage": {
       "id": "torn-ch-041-4",
-      "title": "Draft: Wind Advisory for Inflated Egos, page 4",
-      "text": "Draft: a page torn from Wind Advisory for Inflated Egos. The rest of it is still on file."
+      "title": "The Blank Signature Line",
+      "text": "Ms. Wynn returned the form. The cover letter wanted one name. It went back with a polite refusal."
     }
   },
   "worldChanges": [],

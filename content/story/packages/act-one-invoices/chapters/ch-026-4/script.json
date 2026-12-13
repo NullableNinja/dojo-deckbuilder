@@ -17,7 +17,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Entry. Late. The hall emptied slowly. Mrs. Parry stayed until the end. She said 'store-bought' once, to nobody.",
+          "text": "Entry. Late. Mrs. Parry stayed until the hall emptied. She read the words 'store-bought' again, very quietly.",
           "delivery": "night_book"
         },
         {
@@ -45,7 +45,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "After the hall empties, Clip writes on the loose page in his own small hand: NOT EVERYTHING NEEDS ME. He leaves it where it is.",
+          "text": "With the hall empty, Clip writes NOT EVERYTHING NEEDS ME on the loose page. He leaves it open on the table.",
           "delivery": "narrator_caption"
         }
       ]
@@ -67,7 +67,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Leave that page loose. Not everything needs a clip. Oh, that felt good.",
+          "text": "I'd like that page left loose. I wrote a reminder. It felt good to put it where I can see it.",
           "speaker": "DDB-CHR-CORE-026"
         }
       ]
@@ -89,7 +89,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "He spent the rest of the evening not correcting it. Twice he reached for it. Twice he didn't.",
+          "text": "Twice he reaches for the loose page. Twice he lets it sit exactly where it is.",
           "delivery": "night_book"
         },
         {
@@ -139,7 +139,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Draft: Entry. Not tonight. The file stays open on the desk.",
+          "text": "Entry. Mr. Clip asked to leave the page loose overnight. I left room beside the filed copy for the missing original.",
           "delivery": "night_book"
         }
       ]

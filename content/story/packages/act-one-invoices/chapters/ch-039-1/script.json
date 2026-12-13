@@ -19,13 +19,13 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Entry. Ms. Val brought her ledger to my desk at closing. Three parties have paid for the small hall on Friday, each exclusively.",
+          "text": "Entry. A fresh set of exclusive bookings, this time for the small hall on Friday. Three parties have paid. There is room for one.",
           "delivery": "night_book"
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "There is also a Tuesday in it with no date. It has been there a year. She cannot cancel it.",
+          "text": "Beside Friday in the ledger is a separate problem: the Tuesday with no date. Ms. Val has been trying to cancel it for a year.",
           "delivery": "night_book"
         },
         {
@@ -101,7 +101,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "One is the recording secretary's hall booking, filed in Ms. Val's ledger on the Tuesday with no date.",
+          "text": "One of Lee's two papers is the recording secretary's booking, filed in Ms. Val's ledger on the Tuesday with no date.",
           "delivery": "minutes"
         },
         {
@@ -135,7 +135,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "I would love to. Which today? I have three of your schedules. I have missed all three.",
+          "text": "Today's date is a splendid idea. Which schedule gets it? I brought three, and I'm late to all of them.",
           "speaker": "DDB-CHR-CORE-020"
         },
         {
@@ -221,13 +221,13 @@
         {
           "id": "b6",
           "kind": "caption",
-          "text": "The Department's recording secretary reads the Minutes, every page since the first sitting, and declines to take the job back: 'You've been",
+          "text": "The Department's recording secretary reads the Minutes, every page since the first sitting. She leaves the book on the night desk.",
           "delivery": "minutes"
         },
         {
           "id": "b7",
           "kind": "caption",
-          "text": "awake for all of it.'",
+          "text": "‘You've been awake for all of it.’",
           "delivery": "minutes"
         }
       ]

@@ -13,7 +13,7 @@
   "objective": {
     "kind": "collect",
     "count": 3,
-    "label": "Draft: file three statements before closing",
+    "label": "File 3 witness statements about the deletion list",
     "reward": [
       {
         "kind": "hp",
@@ -40,7 +40,7 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "Draft: closing time is called",
+        "label": "A rest space opens beside the record desk",
         "effects": [
           {
             "kind": "board.plant",
@@ -114,8 +114,8 @@
   "consolation": {
     "tornPage": {
       "id": "torn-ch-036-3",
-      "title": "Draft: Your Memories Are Not Temporary Files, page 3",
-      "text": "Draft: a page torn from Your Memories Are Not Temporary Files. The rest of it is still on file."
+      "title": "The Farewell Survey",
+      "text": "Mr. Clip read the update form twice. He recalls a farewell cake and a survey. We filed his words in full."
     }
   },
   "worldChanges": [],

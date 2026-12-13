@@ -19,48 +19,48 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Entry. Thursday. Six p. m. Mr. Joe punched in. The time clock printed his start time and, where the end goes, an eight lying on its side.",
+          "text": "Entry. Joe's Thursday time sheet gives an hour for the start and an eight on its side for the end.",
           "delivery": "night_book"
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "He asked me if that was a number. I said technically.",
+          "text": "He asked what it meant. I had to give him the long answer.",
           "delivery": "night_book"
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "My schedule says I work until the end of time. I'm not even getting holiday pay.",
+          "text": "That's the third sheet this week that says infinity. I'd settle for a shift that fits on a line.",
           "speaker": "DDB-CHR-CORE-017"
         },
         {
           "id": "b4",
           "kind": "line",
-          "text": "I don't want a medal. I want paying, and one evening off.",
+          "text": "I want my hours paid. Then I want one evening to spend them on.",
           "speaker": "DDB-CHR-CORE-017"
         },
         {
           "id": "b5",
           "kind": "line",
-          "text": "Sit at a table, drink a coffee somebody else made, and not hear a single thing drip.",
+          "text": "Someone else making the coffee. Somewhere I can't hear a drain.",
           "speaker": "DDB-CHR-CORE-017"
         },
         {
           "id": "b6",
           "kind": "action",
-          "text": "On his way past the desk he tightens a hinge, unblocks a drain and changes a bulb, all on his break. Nobody asked. Nobody noticed."
+          "text": "On his break he tightens a hinge with a coin and changes the lobby bulb."
         },
         {
           "id": "b7",
           "kind": "caption",
-          "text": "He has done that every night for a year. I have counted. Three hundred and sixty-five bulbs. One a night. Noted.",
+          "text": "That's the three hundred and sixty-fifth bulb. I know because he brings the dead one back to my desk.",
           "delivery": "night_book"
         },
         {
           "id": "b8",
           "kind": "caption",
-          "text": "Thursday. Six fifteen p.m. Mr. Kwon arrives to inspect Mr. Joe's floor. He inspects Mr. Joe's rota instead, and goes very quiet.",
+          "text": "Kwon arrives to inspect the floor. Joe lays the sheet over the checklist.",
           "delivery": "minutes"
         }
       ]
@@ -82,7 +82,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Your shift has no end time and my inspection cannot happen until the room closes.",
+          "text": "I inspect after closing. Your registration won't let the building close. That is where we start.",
           "speaker": "DDB-CHR-CORE-008"
         }
       ]
@@ -104,13 +104,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Then let's settle who does what, Kwon. A friendly bout decides first choice of the split shifts, and both of us clock out.",
+          "text": "Put the work in two columns. One agreed round for first pick, then we sign our own hours this time.",
           "speaker": "DDB-CHR-CORE-017"
         },
         {
           "id": "b2",
           "kind": "action",
-          "text": "Joe leans Dolores the mop against the wall. Kwon looks at her the way a dentist looks at a smile."
+          "text": "Joe props Dolores against the wall. Kwon inspects the mop head with his eyes."
         }
       ]
     },
@@ -131,7 +131,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Agreed. I shall inspect your mop afterward, during my paid hours. It has been a professional concern for some time.",
+          "text": "Agreed. I will look at your mop on paid time, with your permission and a clean cloth.",
           "speaker": "DDB-CHR-CORE-008"
         }
       ]
@@ -155,48 +155,48 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Fine, we split the work. No extra polishing after midnight.",
+          "text": "We can split the floor. Let's see who wrote the bit about never going home.",
           "speaker": "DDB-CHR-CORE-017"
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "Mr. Kwon reads Mr. Joe's registration. One line Mr. Joe never signed: 'Premises to be attended at all hours.'",
+          "text": "Kwon opens Joe's registration. A pasted line reads “Premises to be attended at all hours.”",
           "delivery": "minutes"
         },
         {
           "id": "b3",
           "kind": "caption",
-          "text": "Copied from the Premises Closing Notice in the file upstairs.",
+          "text": "Joe never wrote it. The citation points to a duplicate of the file copy of the Premises Closing Notice.",
           "delivery": "minutes"
         },
         {
           "id": "b4",
           "kind": "line",
-          "text": "Citation. Run date: the night upstairs had its \"plumbing issue\". A copy of the file copy. The original hangs in the lobby.",
+          "text": "The duplicate's run date matches the night they called a plumbing issue. The original is still in the lobby.",
           "speaker": "DDB-CHR-CORE-008"
         },
         {
           "id": "b5",
           "kind": "line",
-          "text": "Closing, ten-thirty p. m. It has been there the whole time.",
+          "text": "That frame says half ten. I carried it in myself when the old license was renewed.",
           "speaker": "DDB-CHR-CORE-008"
         },
         {
           "id": "b6",
           "kind": "line",
-          "text": "Lee says it wins now. He's coming for it at half ten.",
+          "text": "Lee says the original wins now. He's bringing it to the bell tonight.",
           "speaker": "DDB-CHR-CORE-017"
         },
         {
           "id": "b7",
           "kind": "action",
-          "text": "Kwon signs the split rota and hands Joe the pen. Joe signs under him. It is the first schedule Joe has ever signed."
+          "text": "Kwon signs the split rota. Joe reads the end time, takes the pen, and signs beneath him."
         },
         {
           "id": "b8",
           "kind": "line",
-          "text": "I shall also submit your hours, Joe. All of them, since last year. Someone will have to pay for infinity.",
+          "text": "Now give me the old sheets. We will file every hour you worked. Every one.",
           "speaker": "DDB-CHR-CORE-008"
         }
       ]
@@ -220,13 +220,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "All right. We'll do it your way during your paid hours.",
+          "text": "Fine. We can keep your schedule if it has a time for leaving.",
           "speaker": "DDB-CHR-CORE-017"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "Fine, we can argue about the mop tomorrow. After you have slept.",
+          "text": "Have another go when you're ready. I will still be here to split the work.",
           "speaker": "DDB-CHR-CORE-008"
         }
       ]

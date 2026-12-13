@@ -17,13 +17,13 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Entry. The copier is gone. The room upstairs is very quiet.",
+          "text": "Entry. The copier is gone. The room upstairs is quiet enough to hear the rain.",
           "delivery": "night_book"
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "Sensei sat at my desk for an hour with his toolbox open, and nothing in it needed fixing.",
+          "text": "Sensei sat at my desk with his toolbox. He took the lid off the tin where he keeps old parts.",
           "delivery": "night_book"
         }
       ]
@@ -45,7 +45,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "I fixed the symptoms for years. The disease had a desk upstairs, and my one signature let it in twice.",
+          "text": "I have work to do tomorrow. Tonight I'm making a list of what has to be handed over, and who's agreed to take it.",
           "speaker": "DDB-CHR-CORE-030"
         }
       ]
@@ -67,23 +67,23 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "He drops the strip of tape from the copier's warning light into the tin of things he never managed to repair, beside the old copier part,"
+          "text": "He puts the tape from the warning light in the tin beside the old copier part."
         },
         {
           "id": "b2",
           "kind": "action",
-          "text": "and closes the lid. The patches on his gi stay."
+          "text": "He closes the tin and leaves the tape on his patched gi."
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "Knowing when to replace a thing is part of knowing how to repair it.",
+          "text": "Joe, one agreed round before we close? I want to practice stopping with a job still undone.",
           "speaker": "DDB-CHR-CORE-030"
         },
         {
           "id": "b4",
           "kind": "line",
-          "text": "Whatever the Board says, somebody buy a proper copier.",
+          "text": "Tomorrow somebody else can take the first turn reading the manual. Tonight I'll read the parts we signed.",
           "speaker": "DDB-CHR-CORE-030"
         }
       ]
@@ -105,13 +105,13 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "At dinner Mrs. Parry and Gramma sat side by side. Nobody mentioned the mustard. Noted. The roof dripped into the bucket all evening.",
+          "text": "Entry. There was one bucket under the leak at dinner. Gramma slid her plate nearer Parry's.",
           "delivery": "night_book"
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "For once he did not reach for the tape. Quiet night.",
+          "text": "Sensei left the bucket where it was and took his turn drying the dishes. Quiet night.",
           "delivery": "night_book"
         }
       ]
@@ -133,13 +133,13 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "The replacement copier arrives.",
+          "text": "The replacement copier arrives with a manual still in its sleeve.",
           "delivery": "narrator_caption"
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "Ducktape puts the unopened tape roll away, reads the manual, all of it, and mutters that the manual is far too long.",
+          "text": "Sensei puts down the unopened tape, opens the manual at page one, and reads.",
           "delivery": "narrator_caption"
         }
       ]
@@ -161,7 +161,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Draft: Entry. Not tonight. The file stays open on the desk.",
+          "text": "Entry. He closed the toolbox and asked Joe for another practice round. The manual stayed open at the first page.",
           "delivery": "night_book"
         }
       ]

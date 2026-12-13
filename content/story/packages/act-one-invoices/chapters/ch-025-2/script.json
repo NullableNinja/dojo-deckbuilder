@@ -53,7 +53,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "(holds up their old contract and taps the line VOLUNTARY PERFORMANCE, then holds up a card: WE BUILD THE DOUBLE)",
+          "text": "(Mimen taps VOLUNTARY PERFORMANCE on their old contract, points to the loose paper, then holds a card reading WE BUILD THE DOUBLE.)",
           "speaker": "DDB-CHR-CORE-024"
         }
       ]
@@ -75,7 +75,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "One rehearsal, old friend, to our old cues. If the switch gets past you, it gets past anyone.",
+          "text": "One rehearsal of the document switch, old friend. If the second sheet passes your inspection, I can use it at the hearing.",
           "speaker": "DDB-CHR-CORE-025"
         },
         {
@@ -126,7 +126,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Beautiful. Not a word, not a lie.",
+          "text": "The two sheets pass for the same document. Thank you for checking both.",
           "speaker": "DDB-CHR-CORE-025"
         },
         {
@@ -144,25 +144,25 @@
         {
           "id": "b4",
           "kind": "line",
-          "text": "And every bill upstairs is a copy.",
+          "text": "The bills upstairs are copies. That still doesn't tell us why they sent me.",
           "speaker": "DDB-CHR-CORE-025"
         },
         {
           "id": "b5",
           "kind": "caption",
-          "text": "Cassette transcript, clipped to the job sheet: '... the original only, please. The copies are perfectly good, full stop.",
+          "text": "Cassette transcript clipped to the job sheet: ‘The original only, please. The copies are perfectly good, full stop.’",
           "delivery": "narrator_caption"
         },
         {
           "id": "b6",
           "kind": "caption",
-          "text": "Thank you for your discretion, which is included in the fee.'",
+          "text": "‘Thank you for your discretion, which is included in the fee.’",
           "delivery": "narrator_caption"
         },
         {
           "id": "b7",
           "kind": "caption",
-          "text": "Noted: the front office has moved from billing to destroying evidence. Why it is so afraid of originals is not yet clear.",
+          "text": "Noted. The instruction names the original waiver. The Board will need the instruction and the paper it names.",
           "delivery": "minutes"
         },
         {

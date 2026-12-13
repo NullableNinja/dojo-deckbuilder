@@ -19,7 +19,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Eleven a. m. The parking lot.",
+          "text": "Eleven a.m. The parking-lot booking board has a free slot where the Retreat used to be.",
           "delivery": "minutes"
         },
         {
@@ -65,7 +65,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Okay! But I'm still the best dinosaur. The other kids can be... smaller dinosaurs. Behind me.",
+          "text": "The other kids can bring their own dinosaurs. I'm calling first roar!",
           "speaker": "DDB-CHR-CORE-018"
         },
         {
@@ -93,7 +93,7 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "Steve pulls a spare hood over his head. It is a dinosaur with a coffee cup drawn on it in marker."
+          "text": "Steve pulls on a spare costume hood. A coffee cup has been drawn between its dinosaur eyes."
         },
         {
           "id": "b2",
@@ -120,7 +120,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Deal. I have absolutely no idea how a Coffee-saurus blocks, but I've been drinking coffee for years.",
+          "text": "Coffee-saurus is ready. I don't know how a Coffee-saurus blocks, but I have a lot of experience with the coffee part.",
           "speaker": "DDB-CHR-CORE-033"
         }
       ]
@@ -150,12 +150,12 @@
         {
           "id": "b2",
           "kind": "action",
-          "text": "The whole junior class marches across the lot behind Karatesaurus: a stegosaurus, two dragons, a cardboard robot and one very determined"
+          "text": "The junior class marches across the lot. Karatesaurus leads a stegosaurus, two dragons and a cardboard robot."
         },
         {
           "id": "b3",
           "kind": "action",
-          "text": "fish."
+          "text": "A very determined fish brings up the rear."
         },
         {
           "id": "b4",

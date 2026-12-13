@@ -670,10 +670,10 @@
     {
       "id": "world-falling-class-audit",
       "title": "The Register Audit",
-      "text": "Draft: an auditor wants to know who signed the Falling Class register. She has a clipboard and time.",
+      "text": "An auditor hands you the Falling Class register. Your name is already on it. The signature box is at the bottom of a very low clipboard.",
       "choices": [
         {
-          "label": "Sign it again",
+          "label": "Sign the register again",
           "effects": {
             "hp": -2,
             "focus": 1

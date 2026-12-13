@@ -9,14 +9,7 @@
   "cover": "covers/arc-016",
   "tease": "Ink Fist's signature is on forty verdicts he never signed.",
   "opensAfter": {
-    "allOf": [
-      {
-        "arcComplete": "arc-015"
-      },
-      {
-        "arcComplete": "arc-034"
-      }
-    ]
+    "arcComplete": "arc-003"
   },
   "introducedIn": null,
   "chapters": [

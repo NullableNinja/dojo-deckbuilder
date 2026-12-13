@@ -19,7 +19,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Entry. Monday. Eleven p. m. Three posters went up in the hall today. Same Saturday, same hall, same name across the top: THE LAST DANCE.",
+          "text": "Entry. Monday, eleven at night. Three posters went up for Saturday. One hall. One title across all three: THE LAST DANCE.",
           "delivery": "night_book"
         },
         {
@@ -31,12 +31,12 @@
         {
           "id": "b3",
           "kind": "action",
-          "text": "Under the posters, a booking sheet for Thursday, Dan's floor night: 'Seminar: Reduced Happiness for Improved Efficiency."
+          "text": "A separate Thursday booking hangs below: the floor night is reserved for a seminar, Reduced Happiness for Improved Efficiency."
         },
         {
           "id": "b4",
           "kind": "action",
-          "text": "Best sound system reserved.'"
+          "text": "The seminar has reserved the best sound system."
         },
         {
           "id": "b5",
@@ -47,12 +47,12 @@
         {
           "id": "b6",
           "kind": "action",
-          "text": "He takes a record sleeve out of his bag. It is full of handwritten names: the old crew of the Last Dance. Some retired. Some moved away."
+          "text": "Dan takes out a record sleeve full of handwritten names. The Last Dance crew. Some had retired when the club closed. Some moved away."
         },
         {
           "id": "b7",
           "kind": "action",
-          "text": "Some are gone."
+          "text": "He kept every name."
         },
         {
           "id": "b8",
@@ -97,7 +97,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "My dear, I have promised three dramatic finales and have only one evening in which to perform them. Naturally I shall open.",
+          "text": "Dan, all three Last Dance posters promise me a finale. We have one evening to fit them in. Naturally I shall open.",
           "speaker": "DDB-CHR-CORE-002"
         },
         {
@@ -164,7 +164,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "A royal dance-fight! I shall accept second billing only if my name is printed substantially larger.",
+          "text": "Very well, Dan. Eight counts for Saturday's opening slot. If I come second, I expect my name in substantially larger type.",
           "speaker": "DDB-CHR-CORE-002"
         }
       ]

@@ -36,7 +36,7 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "The mats are rolled out again",
+        "label": "The practice mats are back out",
         "effects": [
           {
             "kind": "board.plant",
@@ -110,8 +110,8 @@
   "consolation": {
     "tornPage": {
       "id": "torn-parry-3-register",
-      "title": "The Register's Corner",
-      "text": "One corner of the Falling Class register: twelve names, eleven ticks. Beside Parry's, in pencil: 'caught everyone.'"
+      "title": "The Register’s Corner",
+      "text": "Twelve names. Eleven ticks. Beside Mrs. Parry’s name, in pencil: caught everyone."
     }
   },
   "worldChanges": [
@@ -119,8 +119,8 @@
       "id": "wc-falling-class-audit",
       "when": "win",
       "bulletin": {
-        "headline": "Falling Class is now audited.",
-        "body": "Draft: someone has asked who signed the Falling Class register. The Corporate Ladder has a new stop about it."
+        "headline": "Falling Class register called for audit",
+        "body": "Falling Class filed an unassisted demonstration. An auditor has asked to see who signed the register."
       },
       "effects": [
         {

@@ -17,72 +17,78 @@
       ],
       "beats": [
         {
+          "id": "v03-act-open",
+          "kind": "caption",
+          "delivery": "night_book",
+          "text": "I can still hear the bell from the front desk. I have left a space in the Night Book for the time it stops."
+        },
+        {
           "id": "b1",
           "kind": "caption",
-          "text": "Entry. Monday. Mr. Lee rang closing at ten-thirty last night, as he has every night for a year. Nothing closed.",
+          "text": "Entry. Monday. Lee rang the bell at closing last night. The doors kept opening as if he hadn't.",
           "delivery": "night_book"
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "He apologized to the bell, then to me, then to the door.",
+          "text": "He apologized to the bell. Then he apologized to the door.",
           "delivery": "night_book"
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "One job. Ring the bell, the building closes, everybody goes home.",
+          "text": "One real close. Joe catches a bus, and I stop waking the front desk at half ten.",
           "speaker": "DDB-CHR-CORE-020"
         },
         {
           "id": "b4",
           "kind": "line",
-          "text": "For a year I ring it and the building just stands there, like it didn't hear me. Which it did. I was very loud.",
+          "text": "I've rung it every night for a year. The building keeps acting like it's waiting for somebody to say it in writing.",
           "speaker": "DDB-CHR-CORE-020"
         },
         {
           "id": "b5",
           "kind": "line",
-          "text": "I'd like one real closing. Joe on his bus. Everyone home. That's the whole list. It's a short list. I keep being late for it.",
+          "text": "I could use one evening when everyone goes home. I mean that out loud, for once.",
           "speaker": "DDB-CHR-CORE-020"
         },
         {
           "id": "b6",
           "kind": "action",
-          "text": "He nods at the frame by the lobby door, beside the license certificate. PREMISES CLOSING NOTICE. Closing: 10:30 p. m."
+          "text": "Beside the framed license hangs the original Premises Closing Notice. Closing time: 10:30 p.m."
         },
         {
           "id": "b7",
           "kind": "action",
-          "text": "Timekeeper: the Dojo bell. It is in writing. It has not worked once all year."
+          "text": "Below the hour: “Timekeeper: the Dojo bell.”"
         },
         {
           "id": "b8",
           "kind": "action",
-          "text": "At six p.m. the bell on his belt rings by itself. Nobody has booked six p.m. Lee apologizes to it anyway."
+          "text": "At six, the bell at Lee's belt rings by itself. His list has no six o'clock booking."
         },
         {
           "id": "b9",
           "kind": "caption",
-          "text": "Pen courtesy of Mr. Lee. It has a tiny clock in the cap.",
+          "text": "Pen courtesy of Mr. Lee. The cap has a little clock.",
           "delivery": "night_book"
         },
         {
           "id": "b10",
           "kind": "caption",
-          "text": "The clock is wrong, but it is wrong consistently, which he says makes it the most reliable thing he owns.",
+          "text": "It loses three minutes every day. He likes a clock that keeps its promises.",
           "delivery": "night_book"
         },
         {
           "id": "b11",
           "kind": "caption",
-          "text": "Monday. Six fifty p. m. Ms. Val brings two booking slips for the small hall. Both read 'Monday, seven p. m.' Mr.",
+          "text": "Monday, 6:50 p.m. Val brings two slips for the small hall. Both say Monday at seven.",
           "delivery": "minutes"
         },
         {
           "id": "b12",
           "kind": "caption",
-          "text": "Lee is carrying a chair for Ms. Val and a bucket for Mr. Joe.",
+          "text": "Lee is carrying her chair in one hand and Joe's bucket in the other.",
           "delivery": "minutes"
         }
       ]
@@ -104,7 +110,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Two slips, one room, one seven o'clock. I need to know which one is real before somebody books the air.",
+          "text": "Two bookings, one room, same time. I'd like to file the right slip before I carry in a second chair.",
           "speaker": "DDB-CHR-CORE-039"
         }
       ]
@@ -126,18 +132,18 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "Seven p.m. Both slips ring the bell. Lee sets the chair down in one doorway and the bucket in the other, and stands between them."
+          "text": "At seven, both slips set off the bell. Lee sets down the chair and the bucket in different doorways."
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "Two slips, one written time, both ringing. Last time two slips rang like this, a woman walked out of a Tuesday with no date.",
+          "text": "Last time a slip rang like this, a woman stepped out of a Tuesday with no date.",
           "speaker": "DDB-CHR-CORE-020"
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "Let's do a timed bout against the working clock. We can use the bell to establish which appointment is actually now.",
+          "text": "Can we try one timed bout against the wall clock? I need to know what's ringing and when.",
           "speaker": "DDB-CHR-CORE-020"
         }
       ]
@@ -159,7 +165,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Fine. And no ringing yesterday's bell; I refuse to pay rent for a second Tuesday.",
+          "text": "Yes. One round. We'll give the room to the appointment that's actually on the clock.",
           "speaker": "DDB-CHR-CORE-039"
         }
       ]
@@ -183,36 +189,36 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "One route, one deadline. No more imaginary errands.",
+          "text": "The mat clock agrees with itself. I wish that were still the lowest standard in the building.",
           "speaker": "DDB-CHR-CORE-020"
         },
         {
           "id": "b2",
           "kind": "action",
-          "text": "Val turns both slips over. Same handwriting. Same time. Neither is the clock's. Lee stares at them for a long moment, then at his bell."
+          "text": "Val turns over the two slips. Same hand. Same written time. Lee looks at the bell."
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "It isn't late. It's never been late. The bell rings for whatever is written down.",
+          "text": "The bell rings for whatever is written down.",
           "speaker": "DDB-CHR-CORE-020"
         },
         {
           "id": "b4",
           "kind": "line",
-          "text": "So it's not unreliable, Lee. It's obedient. To anyone with a pen. Please do not tell the clients.",
+          "text": "Obedient, then. Anyone with a pen can set it going. So can the same pen twice.",
           "speaker": "DDB-CHR-CORE-039"
         },
         {
           "id": "b5",
           "kind": "caption",
-          "text": "That night Mr. Lee writes 'ten-thirty' in his own bell log. At ten-thirty the bell rings it, with no hand on it. The building stays open.",
+          "text": "That night Lee writes 10:30 in his log. The bell rings at 10:30 with nobody near it. The doors stay open.",
           "delivery": "minutes"
         },
         {
           "id": "b6",
           "kind": "line",
-          "text": "So it'll ring for my handwriting. It just won't close anything for it. That's my whole career in one sentence.",
+          "text": "The log can make it ring. To make us close, I need a paper that sets the hours.",
           "speaker": "DDB-CHR-CORE-020"
         }
       ]
@@ -236,13 +242,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "I'll take the later slot. I'm done apologizing for physics.",
+          "text": "The slips still need sorting. I'll stop carrying the furniture until we know where it goes.",
           "speaker": "DDB-CHR-CORE-020"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "Come back to the clock. The schedule can wait for you for once.",
+          "text": "Try the clock once more. I'm holding both bookings until you finish.",
           "speaker": "DDB-CHR-CORE-039"
         }
       ]

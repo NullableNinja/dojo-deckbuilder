@@ -19,7 +19,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Entry. Three attendance cards arrived for the Blurred Monk, each with his face at a slightly different offset.",
+          "text": "Entry. Three attendance cards arrived for the Blurred Monk. His face was slightly farther to the right on each one.",
           "delivery": "night_book"
         },
         {
@@ -83,7 +83,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "I marked one spot for your entrance. There are three of you standing on it. Which one am I supposed to fight?",
+          "text": "Monk, I've chalked one place for you to appear. Three silhouettes answered. Which one will meet me on the mat?",
           "speaker": "DDB-CHR-CORE-025"
         }
       ]
@@ -105,7 +105,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "The one who answers. Let's see whether I can stay inside your marked space until the bell.",
+          "text": "The one asking for his name back. Miss Direction, keep your chalk mark down. I will stay beside it until the bell.",
           "speaker": "DDB-CHR-CORE-003"
         },
         {
@@ -132,7 +132,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Excellent. If your spare selves take a bow, I'll be charging them separately.",
+          "text": "One bout, one chalk mark. I accept. The echoes can take a bow on their own time.",
           "speaker": "DDB-CHR-CORE-025"
         }
       ]
@@ -156,7 +156,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Your trick works when I choose to stay. Interesting.",
+          "text": "The chalk was useful. The witnesses saw which one of me chose to stay.",
           "speaker": "DDB-CHR-CORE-003"
         },
         {
@@ -204,7 +204,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "I have been successfully misdirected into the present.",
+          "text": "I've arrived in the present. It appears to want a rematch.",
           "speaker": "DDB-CHR-CORE-003"
         },
         {

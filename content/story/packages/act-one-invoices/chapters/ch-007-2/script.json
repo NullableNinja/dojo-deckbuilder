@@ -19,7 +19,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Your knee joint's cracked. The one with the logo melted in it. I can fix it, but I won't touch it until you say yes.",
+          "text": "The knee joint's cracked under that melted logo. I've got what I need to repair it. Say when you're ready for me to look.",
           "speaker": "DDB-CHR-CORE-030"
         },
         {
@@ -47,7 +47,7 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "Steadying C-07 for the inspection, the Recruit notices a lifting corner of the chest decal and points to it."
+          "text": "The Recruit steadies C-07 for the knee inspection. A corner of the chest decal has lifted. The Recruit points and waits."
         },
         {
           "id": "b2",
@@ -74,7 +74,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "The decal is peeled back.",
+          "text": "With C-07's permission, the Recruit lifts the loose decal.",
           "delivery": "minutes"
         },
         {
@@ -114,7 +114,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Sensei, tape is not a consent form.",
+          "text": "Sensei, the knee is ready for the agreed test. Keep the tape in the box until we know what the joint does.",
           "speaker": "DDB-CHR-CORE-007"
         }
       ]

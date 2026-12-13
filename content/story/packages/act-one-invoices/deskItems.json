@@ -2,7 +2,7 @@
   {
     "id": "desk-orange-lid",
     "name": "The orange lid",
-    "flavor": "Item logged: one orange lid, unclaimed.",
+    "flavor": "One orange lid, unclaimed. Each person who stops to check brings the wrong dish.",
     "tags": [
       "domestic"
     ],
@@ -15,8 +15,8 @@
   },
   {
     "id": "desk-leftovers-tub",
-    "name": "A Thursday Dinner leftovers tub",
-    "flavor": "Mustard on the side. As a hope.",
+    "name": "Thursday Dinner leftovers",
+    "flavor": "The label says MUSTARD ON THE SIDE. The lid has been checked.",
     "tags": [
       "domestic"
     ],
@@ -31,7 +31,7 @@
   {
     "id": "desk-backup-drive",
     "name": "The Rebooter's backup drive",
-    "flavor": "Kept in the drawer with the good pens.",
+    "flavor": "The Rebooter keeps it beside the good pens. It has a backup label in case the first one peels off.",
     "tags": [
       "office"
     ],
@@ -44,8 +44,8 @@
   },
   {
     "id": "desk-borrowed-pen",
-    "name": "A borrowed pen, courtesy of Mr. Kwon",
-    "flavor": "Pen courtesy of Mr. Kwon.",
+    "name": "A pen from Mr. Kwon",
+    "flavor": "Mr. Kwon wrote PLEASE RETURN on the cap. The capitals are exceptionally steady.",
     "tags": [
       "office"
     ],
@@ -60,7 +60,7 @@
   {
     "id": "desk-priceless-sleeve",
     "name": "Carl's PRICELESS sleeve",
-    "flavor": "Mr. Carl has left one receipt for safekeeping.",
+    "flavor": "Carl left one receipt for safekeeping. He'd like a receipt for that, too.",
     "tags": [
       "receipt"
     ],
@@ -80,7 +80,7 @@
   {
     "id": "desk-spare-side-key",
     "name": "The spare side key",
-    "flavor": "The spare side key goes on the hook.",
+    "flavor": "SIDE DOORS, says the tag. On the hook for the side doors. I checked.",
     "tags": [
       "office"
     ],
@@ -117,8 +117,8 @@
   },
   {
     "id": "desk-tea-towel",
-    "name": "The tea towel over the terminal",
-    "flavor": "What the terminal cannot see, it cannot bill.",
+    "name": "The terminal's tea towel",
+    "flavor": "If the terminal asks, nobody's doing anything billable under here.",
     "tags": [
       "domestic"
     ],
@@ -181,7 +181,7 @@
   {
     "id": "desk-rubber-stamp",
     "name": "An APPROVED stamp",
-    "flavor": "Nobody knows whose it is. Everyone uses it.",
+    "flavor": "Nobody knows whose it is. Approval is going very well.",
     "tags": [
       "office"
     ],
@@ -195,7 +195,7 @@
   },
   {
     "id": "desk-dice-cup",
-    "name": "A dice cup from the staff party",
+    "name": "Staff party dice cup",
     "flavor": "Still smells of punch.",
     "tags": [
       "office"
@@ -243,7 +243,7 @@
   {
     "id": "liability-sticky-drawer",
     "name": "A sticky drawer (Liability)",
-    "flavor": "Everything in it is useful. Getting it out is not.",
+    "flavor": "Plenty of room once the drawer agrees to open.",
     "liability": true,
     "tags": [
       "office"

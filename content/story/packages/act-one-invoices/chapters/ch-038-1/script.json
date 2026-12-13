@@ -19,7 +19,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Entry. A toll booth appeared on the side door overnight. Nobody delivered it. Nobody signed for it.",
+          "text": "Entry. A toll booth had appeared on the side door by morning. The delivery ledger had a very tidy space where its arrival should be.",
           "delivery": "night_book"
         },
         {
@@ -89,7 +89,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Form A charges for my left foot. Form B charges for my right. Apparently the only free entrance is a cartwheel.",
+          "text": "Tia, Form A charges my left foot. Form B charges my right. I checked for a third form before attempting the cartwheel.",
           "speaker": "DDB-CHR-CORE-022"
         }
       ]
@@ -111,7 +111,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Let's test the ordinary entrance in a bout using both your forms. Nobody pays twice for a single route.",
+          "text": "Margo, let's try one bout through the ordinary entrance with both your forms. One route and one fighter are all the clerk needs.",
           "speaker": "DDB-CHR-CORE-038"
         },
         {
@@ -143,7 +143,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Deal. Afterward we find where this clause came from and remove it before somebody invoices my socks.",
+          "text": "Agreed. One route for both feet. After the bout, show me where the booth got its rules.",
           "speaker": "DDB-CHR-CORE-022"
         }
       ]
@@ -167,7 +167,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Two forms, one public entrance.",
+          "text": "One fighter came through that entrance, Margo. Let's hold the two admission forms next to the rule that wrote them.",
           "speaker": "DDB-CHR-CORE-038"
         },
         {
@@ -225,7 +225,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Good. Now we know what to change.",
+          "text": "The booth stays out of the test. We'll try the ordinary route again and adjust what we control.",
           "speaker": "DDB-CHR-CORE-038"
         },
         {

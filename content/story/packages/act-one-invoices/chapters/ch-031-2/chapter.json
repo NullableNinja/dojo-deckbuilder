@@ -13,7 +13,7 @@
   "objective": {
     "kind": "key",
     "count": 3,
-    "label": "Draft: find the key, then two files behind its door",
+    "label": "Find the key and 2 files behind its door",
     "reward": [
       {
         "kind": "deskItem.add",
@@ -36,7 +36,7 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "Draft: the queue reaches the door",
+        "label": "A notice appears by the queue",
         "effects": [
           {
             "kind": "board.plant",
@@ -110,8 +110,8 @@
   "consolation": {
     "tornPage": {
       "id": "torn-ch-031-2",
-      "title": "Draft: I Am Not the Equipment, page 2",
-      "text": "Draft: a page torn from I Am Not the Equipment. The rest of it is still on file."
+      "title": "The Inventory String",
+      "text": "The student card and the tag were clipped together at the corner. Bobby asked whether anyone had read both sides."
     }
   },
   "worldChanges": [],

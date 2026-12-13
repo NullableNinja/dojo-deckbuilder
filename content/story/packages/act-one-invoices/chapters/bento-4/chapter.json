@@ -4,7 +4,7 @@
   "livingDojoNode": null,
   "canonId": "bento-ending",
   "location": "canteen-tray-return-conveyor",
-  "titleCard": null,
+  "titleCard": "campaigns/023/023-chapter-4",
   "board": {
     "topology": "two-loops",
     "file": "board.json"
@@ -12,7 +12,7 @@
   "objective": {
     "kind": "collect",
     "count": 3,
-    "label": "Draft: hire three staff before closing",
+    "label": "Check in all three staff before closing",
     "reward": [
       {
         "kind": "hp",
@@ -39,7 +39,7 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "Closing time is called",
+        "label": "Closing is called. The staff can take a rest.",
         "effects": [
           {
             "kind": "board.plant",
@@ -114,7 +114,7 @@
     "tornPage": {
       "id": "torn-bento-4-receipt",
       "title": "The First FREE Receipt",
-      "text": "Draft: a receipt marked FREE, the first of the night. Bento meant to frame it. This one is the spare."
+      "text": "The till printed FREE. Mr. Bento asked for a second copy for the wall. This is the spare."
     }
   },
   "worldChanges": [],

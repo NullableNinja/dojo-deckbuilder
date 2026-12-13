@@ -17,13 +17,13 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Entry. Late. At eight the hall the Retreat had booked was empty. Mr. Bento's hatch was not. Mr.",
+          "text": "Entry. Late. At eight the Retreat hall was empty. At Mr. Bento's hatch, there was a queue.",
           "delivery": "night_book"
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "Broski warmed twelve lunches and burned none of them. Pen courtesy of Mr. Bento. It has rice on it.",
+          "text": "Mr. Broski warmed twelve lunches and burned none of them. Pen courtesy of Mr. Bento. It has rice on it.",
           "delivery": "night_book"
         }
       ]
@@ -45,7 +45,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Broski lights one candle in his palm without scorching the wick, and takes a deeply unhumble photograph of it. Caption: HUMBLE.",
+          "text": "Broski lights one candle without scorching the wick. His photograph of this triumph is captioned HUMBLE.",
           "delivery": "narrator_caption"
         }
       ]
@@ -67,7 +67,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "One candle. No casualty reports. Humble, dude. Extremely, aggressively humble.",
+          "text": "One candle. Exact amount of flame requested. I can be humble at a very high level, dude.",
           "speaker": "DDB-CHR-CORE-012"
         }
       ]
@@ -133,7 +133,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Draft: Entry. Not tonight. The file stays open on the desk.",
+          "text": "Entry. Mr. Broski asked to call it a night. The hatch closed as usual. The candle went out cleanly.",
           "delivery": "night_book"
         }
       ]

@@ -17,7 +17,7 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "The Nerfhammer hangs his hammer beside an actual approval form. He may hit things in a legal bout. He may not edit people with it."
+          "text": "The Nerfhammer hangs his hammer beside the signed form. Sir Kixalot brings a practice score sheet. It has no rank box."
         }
       ]
     },
@@ -38,7 +38,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Patch notes, final. The hammer may alter rules only through the ordinary approval process. It may still hit things. Tested on myself first.",
+          "text": "A form, a signature, and a place to file the result we get. Patch tested on myself first. I found the wait surprisingly tolerable.",
           "speaker": "DDB-CHR-CORE-035"
         }
       ]
@@ -60,12 +60,12 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "He opens his notebook marked THINGS THAT ARE NOT GAME-BREAKING. First entry: coffee. Second: Steve. He adds a third: beginners."
+          "text": "He opens the notebook marked THINGS THAT ARE NOT GAME-BREAKING. Coffee. Steve. Beginners. Today he adds ‘disagreeing with the Nerfhammer’."
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "I have submitted a patch for myself. The hammer stays.",
+          "text": "Sir Kixalot, would you test the patch? We can end the bout with a judgment on the bout and nothing else.",
           "speaker": "DDB-CHR-CORE-035"
         }
       ]
@@ -87,7 +87,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Pen courtesy of the Nerfhammer. It writes thinner than it did this morning. He says that is a balance change. Quiet night.",
+          "text": "Pen courtesy of the Nerfhammer. It writes thinner than it did this morning. Kixalot asked him to leave the score line where it was.",
           "delivery": "night_book"
         }
       ]
@@ -109,7 +109,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "A complaint alleges the hammer is too loud. He asks C-07 for a sample size, then puts a felt pad under it.",
+          "text": "A complaint arrives about the hammer's noise. The Nerfhammer asks C-07 how often it happens, then puts a felt pad under the rack.",
           "delivery": "narrator_caption"
         }
       ]
@@ -131,7 +131,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Draft: Entry. Not tonight. The file stays open on the desk.",
+          "text": "Entry. The Nerfhammer lost the bout and filed the result without a correction. The signed approval stayed on the wall.",
           "delivery": "night_book"
         }
       ]

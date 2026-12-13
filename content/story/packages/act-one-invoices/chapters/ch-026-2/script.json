@@ -19,13 +19,13 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Two p. m. Sentry Bobby presents two records fastened into one debt: an inventory tag and a student card. The fastening is Mr.",
+          "text": "Two p.m. Sentry Bobby presents an inventory tag and a student card fastened into one debt.",
           "delivery": "minutes"
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "Clip's own work. Mr. Clip is mortified.",
+          "text": "Mr. Clip recognizes his own bend in the fastening.",
           "delivery": "minutes"
         }
       ]
@@ -47,7 +47,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "My inventory tag and my student card have been fastened to the same debt. Can you separate them without changing who I am?",
+          "text": "My student card and equipment tag are attached to one debt. Can you separate the records and leave me exactly as I am?",
           "speaker": "DDB-CHR-CORE-031"
         }
       ]
@@ -69,7 +69,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "I did this. The memo told me to, but the bend is mine. Let me take it back.",
+          "text": "The memo told me to fold the attachment over. I was the one who did it. May I undo that bend, Bobby?",
           "speaker": "DDB-CHR-CORE-026"
         },
         {
@@ -108,7 +108,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Fine. I can take a hit. Just don't let the computer file it as equipment depreciation.",
+          "text": "We can take the agreed bout. Keep the depreciation form in the drawer until you see what we're testing.",
           "speaker": "DDB-CHR-CORE-031"
         }
       ]

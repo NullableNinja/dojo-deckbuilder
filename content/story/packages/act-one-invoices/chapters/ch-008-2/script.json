@@ -19,19 +19,19 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Four p. m. The hall cupboard under the old serving table. A second crate, stencilled EXHIBITION, unopened in ten years. Mr.",
+          "text": "Four in the afternoon. Kwon sets out a covered crate from beneath the Exhibition serving table.",
           "delivery": "minutes"
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "Kwon has chalked a cross on it. The Honorable Trash Panda is sitting on it.",
+          "text": "He marks it for inspection. Trash Panda sits precisely over the mark.",
           "delivery": "minutes"
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "Again, custodian? Last time thou didst condemn a whole crate, and it held a lid still waiting for its dish.",
+          "text": "Careful with that chalk, good custodian. The last condemned crate held a lid with a family.",
           "speaker": "DDB-CHR-CORE-015"
         }
       ]
@@ -53,25 +53,25 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "The loading-dock crate was lost property. This one was only filed as lost property.",
+          "text": "That was lost property. This is Exhibition stock somebody filed under lost property.",
           "speaker": "DDB-CHR-CORE-008"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "Somebody packed up the Exhibition tables and never came back for it. Every object in it gives the slips something to cite.",
+          "text": "Every unexamined object gives these slips another hazard to complain about.",
           "speaker": "DDB-CHR-CORE-008"
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "Then thou wouldst empty the castle to sweep the hall. Behold: the original citation, rescued from the bin by mine own paws.",
+          "text": "And here is thy first citation. I have rescued it from its very own rubbish bin.",
           "speaker": "DDB-CHR-CORE-015"
         },
         {
           "id": "b4",
           "kind": "line",
-          "text": "The copies answer to this, not to the crate.",
+          "text": "Original citation. If it's wrong, sorting the crate won't fix what was written.",
           "speaker": "DDB-CHR-CORE-015"
         }
       ]
@@ -93,12 +93,12 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "Kwon looks at the crate. Then, briefly, at his own locker, where a small dirty toy truck has waited years for its owner."
+          "text": "Kwon finds himself looking at his locker. The toy truck inside has waited years for a claimant."
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "We'll inspect it together. A short bout settles who supervises the salvage. The mold goes regardless.",
+          "text": "One agreed round for who leads the sort. Either way we wear gloves and discard the mold.",
           "speaker": "DDB-CHR-CORE-008"
         }
       ]
@@ -120,7 +120,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "An honorable contest! The named mug shall be spared. The mold may appeal to its own government.",
+          "text": "Splendid. Let the mold keep its kingdom elsewhere. I shall ask the mugs their names.",
           "speaker": "DDB-CHR-CORE-015"
         }
       ]
@@ -144,41 +144,41 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Hazards out. Treasures stay. Sorted by hand, one at a time, the way it should have been.",
+          "text": "One table for hazards. One for things with a history. Other objects go to lost property.",
           "speaker": "DDB-CHR-CORE-008"
         },
         {
           "id": "b2",
           "kind": "action",
-          "text": "Under a folded tablecloth at the bottom of the crate: a gravy boat, without a chip."
+          "text": "A tablecloth lifts to reveal a gravy boat without a chip."
         },
         {
           "id": "b3",
           "kind": "action",
-          "text": "An insurance adjuster's evidence tag is still tied to its handle."
+          "text": "An old insurer's tag is still tied to the handle."
         },
         {
           "id": "b4",
           "kind": "caption",
-          "text": "The tag reads: 'Exhibit 3: outside vendor goods, 18:40.' At the Exhibition the food was not judged until seven forty-five p.m.",
+          "text": "The tag reads “Exhibit 3: outside vendor goods, 18:40.” Scheduled judging was at 19:45.",
           "delivery": "minutes"
         },
         {
           "id": "b5",
           "kind": "line",
-          "text": "That is the boat Parry caught. Not a drop spilled. I was holding the mop. The adjuster labelled it an hour before anyone tasted anything.",
+          "text": "Parry caught this. I had the mop. This tag calls the food vendor stock before anyone tasted it.",
           "speaker": "DDB-CHR-CORE-008"
         },
         {
           "id": "b6",
           "kind": "line",
-          "text": "Then it is a relic, and I shall not eat from it. Not even a little. Not even the bit on the rim.",
+          "text": "A vessel of record! Then I shall leave the rim strictly unlicked.",
           "speaker": "DDB-CHR-CORE-015"
         },
         {
           "id": "b7",
           "kind": "line",
-          "text": "The lid had no dish. This boat has a tag. Keep the tag on it, and file the original citation. The copies can cite the bins.",
+          "text": "Keep the tag on its handle. Let the Board match the times to its own evidence.",
           "speaker": "DDB-CHR-CORE-008"
         }
       ]
@@ -202,13 +202,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "You have the worse standards and the better judgment. Annoying.",
+          "text": "You sorted the cups correctly. Try again for the crate and the citation together.",
           "speaker": "DDB-CHR-CORE-008"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "I yield the hazardous crate. The mug has requested an appeal.",
+          "text": "I yield the sorting table. The blue mug has elected to stay with its counsel.",
           "speaker": "DDB-CHR-CORE-015"
         }
       ]

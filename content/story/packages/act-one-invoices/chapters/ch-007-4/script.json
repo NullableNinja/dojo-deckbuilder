@@ -17,7 +17,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Entry. C-07 has sent the lab a reply to its recall notice. One line: 'Subject withdrawn.' The salvage order is still on file with the Board.",
+          "text": "Entry. C-07 sent the lab a one-line reply to its recall notice. It reads SUBJECT WITHDRAWN. The salvage order remains with the Board.",
           "delivery": "night_book"
         },
         {
@@ -45,7 +45,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "C-07 places a miniature seat belt on its bedside table. This time it is not attached to anything.",
+          "text": "C-07 sets a miniature seat belt on the bedside table. There is nothing for it to hold in place.",
           "delivery": "narrator_caption"
         }
       ]
@@ -67,7 +67,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Test terminated by the subject. Results inconclusive. Life continues. Outstanding.",
+          "text": "Subject withdrawn. I'm available for a demonstration I choose. After that I have a trial scheduled called DO NOTHING.",
           "speaker": "DDB-CHR-CORE-007"
         }
       ]
@@ -133,7 +133,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Draft: Entry. Not tonight. The file stays open on the desk.",
+          "text": "Entry. C-07 stopped the test at its own request. The recall reply stays on file. No one has buckled the miniature seat belt.",
           "delivery": "night_book"
         }
       ]

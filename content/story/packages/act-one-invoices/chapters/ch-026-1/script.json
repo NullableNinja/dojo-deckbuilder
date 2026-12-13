@@ -19,7 +19,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Entry. A memo came down from upstairs for Mr. Clip. He read it at my desk, then read it again, which for Mr. Clip is a kind of shouting.",
+          "text": "Entry. Mr. Clip read the memo from upstairs at my desk. Then he read it again, which for Mr. Clip is a kind of shouting.",
           "delivery": "night_book"
         },
         {
@@ -83,7 +83,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "My folds hold without your clasp. You are not required to keep me in one piece.",
+          "text": "The memo says I need your clasp. My folds already hold this page together. Please leave it on the table and see.",
           "speaker": "DDB-CHR-CORE-027"
         }
       ]
@@ -105,7 +105,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "You fold. I hold. That is how this has always worked. If I'm not holding anything, what exactly am I?",
+          "text": "I hold the pages when you fold them. It's what I've always done. Let the form stand by itself on the mat before we begin.",
           "speaker": "DDB-CHR-CORE-026"
         },
         {
@@ -138,7 +138,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Fine. A bout to test your form without my assistance. If it holds, the unsolicited tutorial stays disabled.",
+          "text": "One bout to test the fold in its own right. I will leave the tutorial switched off.",
           "speaker": "DDB-CHR-CORE-026"
         }
       ]
@@ -173,13 +173,13 @@
         {
           "id": "b3",
           "kind": "line",
-          "text": "'The Administrator may recover any cost arising from the premises from any registered party, in any amount the Administrator deems",
+          "text": "'The Administrator may recover any cost arising from the premises from any registered party,",
           "speaker": "DDB-CHR-CORE-026"
         },
         {
           "id": "b4",
           "kind": "line",
-          "text": "instructional.'",
+          "text": "in any amount the Administrator deems instructional.'",
           "speaker": "DDB-CHR-CORE-026"
         },
         {

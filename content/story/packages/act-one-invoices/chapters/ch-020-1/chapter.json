@@ -13,7 +13,7 @@
   "objective": {
     "kind": "collect",
     "count": 3,
-    "label": "Draft: take three witness statements",
+    "label": "Collect three booking statements",
     "reward": [
       {
         "kind": "maxHp",
@@ -40,7 +40,7 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "Draft: the office fills up",
+        "label": "Duplicate bookings crowd the corridor",
         "effects": [
           {
             "kind": "board.plant",
@@ -114,8 +114,8 @@
   "consolation": {
     "tornPage": {
       "id": "torn-ch-020-1",
-      "title": "Draft: Better Late Than Eternally Employed, page 1",
-      "text": "Draft: a page torn from Better Late Than Eternally Employed. The rest of it is still on file."
+      "title": "Two slips, one room",
+      "text": "The two appointments carry one written time. Both make the Dojo bell ring."
     }
   },
   "worldChanges": [],

@@ -41,7 +41,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "I can't mop a room while three different parties are trying to use it. I need an actual closing period.",
+          "text": "Val, the next three groups want one door opened at once. Give me a real closing period so I can get one room clean.",
           "speaker": "DDB-CHR-CORE-017"
         }
       ]
@@ -91,7 +91,7 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "Val writes 'TURNAROUND: REAL' on her clipboard and underlines it twice."
+          "text": "Val underlines TURNAROUND: REAL twice. Joe sets the bucket down at the door for the duration of their timing bout."
         }
       ]
     },
@@ -126,7 +126,7 @@
         {
           "id": "b3",
           "kind": "action",
-          "text": "Val pulls his time sheet to pay him. It prints a start time. Where the end should be, there is nothing."
+          "text": "Val pulls Joe's time record so she can pay him. A start time prints. The end time is blank."
         },
         {
           "id": "b4",

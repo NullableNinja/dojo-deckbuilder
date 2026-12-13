@@ -333,6 +333,7 @@
 .saga-cover[aria-pressed="true"] { background: var(--pf-surface-raised); border: 2px solid var(--pf-action); box-shadow: 2px 3px 0 var(--pf-action-deep); }
 .saga-lead { display: grid; grid-template-columns: 112px minmax(0, 1fr); align-items: end; gap: 12px; padding: 12px; background: radial-gradient(ellipse at 30% 80%, var(--pf-stage-glow), var(--pf-stage) 70%); color: var(--saga-on-ink); border-radius: var(--pf-radius-small); }
 .saga-lead img, .saga-lead .saga-silhouette { width: 112px; height: 150px; object-fit: contain; object-position: 50% 100%; }
+.saga-lead .saga-arc-art { object-fit: cover; object-position: center; border-radius: var(--pf-radius-small); }
 .saga-lead h1 { margin: 0 0 4px; font: 400 24px/1.05 var(--pf-display); }
 .saga-lead p { margin: 0 0 6px; font-size: 14px; line-height: 1.35; }
 .saga-lead .saga-note { color: color-mix(in srgb, var(--saga-on-ink) 85%, transparent); }
@@ -350,6 +351,7 @@
 .saga-chapter.is-picked { background: var(--pf-surface-raised); border: 2px solid var(--pf-action); box-shadow: 3px 4px 0 var(--pf-action-deep); }
 .saga-sheet-actions.is-docked { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; padding: 10px var(--saga-gutter) calc(10px + env(safe-area-inset-bottom)); background: var(--pf-ink-panel); border-top: 3px solid var(--pf-action); }
 @media (min-width: 600px) { .saga-sheet-actions.is-docked { left: 50%; right: auto; width: 560px; translate: -50% 0; } }
+@media (min-width: 1100px) { .saga-sheet-actions.is-docked { position: static; width: auto; translate: none; } }
 
 /* ---------- Short phones ---------- */
 @media (max-height: 760px) {

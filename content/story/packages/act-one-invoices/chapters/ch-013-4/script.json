@@ -17,7 +17,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Entry. Sunday, late. A show went on in the hall, and its crew went home on time, paid. I have never written that sentence before.",
+          "text": "Entry. Late Sunday. The independent show went on. The crew went home on time, paid. A first for this book.",
           "delivery": "night_book"
         },
         {
@@ -45,7 +45,7 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "Glitterpunch presents Kwon with the credits in gold foil. He holds the paper at arm's length."
+          "text": "Glitterpunch brings Kwon the show's gold-foil credits. He holds the paper at arm's length until she tells him the foil is sealed."
         }
       ]
     },
@@ -78,7 +78,7 @@
         {
           "id": "b3",
           "kind": "line",
-          "text": "Sparkle in a tray. Who knew. I'm still terrifying, darling. I'm just terrifying on paid time now.",
+          "text": "Sparkle in a tray. Who knew. Wynn, one last practice round to check the edge. One rule: no encore for the vacuum.",
           "speaker": "DDB-CHR-CORE-013"
         }
       ]
@@ -100,7 +100,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Entry. Late. The hall is swept. Mr. Kwon says some of it will turn up in March. Quiet night.",
+          "text": "Ms. Wynn tests the clear lane along the edge of the tray. The hall is swept. Mr. Kwon gives the glitter until March. Quiet night.",
           "delivery": "night_book"
         }
       ]
@@ -144,7 +144,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Draft: Entry. Not tonight. The file stays open on the desk.",
+          "text": "Entry. The last test left a bright line outside the tray. Glitterpunch signed the cleanup sheet herself and booked a retest.",
           "delivery": "night_book"
         }
       ]

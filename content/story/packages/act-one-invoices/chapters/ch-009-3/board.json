@@ -54,7 +54,7 @@
       "kind": "event",
       "x": 8,
       "y": 63.1,
-      "label": "Draft: noticeboard",
+      "label": "Seminar Booking",
       "passing": [
         {
           "kind": "event.draw"
@@ -122,7 +122,7 @@
       "kind": "event",
       "x": 63.6,
       "y": 6,
-      "label": "Draft: noticeboard",
+      "label": "Thursday Floor Sign-Up",
       "passing": [
         {
           "kind": "event.draw"

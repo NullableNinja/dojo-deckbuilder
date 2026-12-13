@@ -14,6 +14,12 @@
       ],
       "beats": [
         {
+          "id": "v03-formal-record",
+          "kind": "caption",
+          "delivery": "minutes",
+          "text": "The exhibits will be entered in order. The clerk reads from the formal record."
+        },
+        {
           "id": "e1",
           "kind": "caption",
           "delivery": "minutes",
@@ -276,6 +282,11 @@
           "kind": "caption",
           "delivery": "minutes",
           "text": "\"Received from the witness's own hand.\""
+        },
+        {
+          "id": "v03-witness-clears-mat",
+          "kind": "action",
+          "text": "The Secretary fastens the admission slip to the packet. A clerk clears a space beside the witness stand."
         }
       ]
     },
@@ -314,6 +325,11 @@
       ],
       "beats": [
         {
+          "id": "v03-second-best-pen",
+          "kind": "action",
+          "text": "The Board waits while Coach Karen looks in the pocket where she puts things she means to return."
+        },
+        {
           "id": "w1",
           "kind": "action",
           "text": "The last line on the Recruit's record is struck; the ledger is closed; Clauses 9 and 12 are struck; the license is renewed."
@@ -337,7 +353,7 @@
         {
           "id": "w5",
           "kind": "line",
-          "speaker": "DDB-CHR-CORE-030",
+          "speaker": "NPC-NIGHT-RECEPTIONIST",
           "text": "My name is Ida Holloway. I was there. Every night."
         }
       ]

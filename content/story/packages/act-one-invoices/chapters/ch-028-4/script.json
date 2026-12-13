@@ -17,13 +17,13 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Entry. Mr. Pete hosted an hour and spoke for nobody. The sponsor's script went back upstairs unread, minus its last page.",
+          "text": "Entry. Mr. Pete hosted the hearing showcase and spoke for nobody. He returned the sponsor's script without its renewal-day press release.",
           "delivery": "night_book"
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "The Recruit has that.",
+          "text": "The Recruit kept that page for the Board.",
           "delivery": "night_book"
         }
       ]
@@ -45,7 +45,7 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "At the end of the show Pete stands at the microphone and lets one deliberate pause go by, with no punchline. The room applauds anyway."
+          "text": "Pete lets one deliberate pause pass at the microphone. The room applauds on its own."
         }
       ]
     },
@@ -66,7 +66,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Thank you for listening. No punchline. Okay, one: cape and able. I'll go.",
+          "text": "Wynn's agreed to one last exhibition, on her count. Thank you for listening. No punchline. Okay, one: cape and able. I'll go.",
           "speaker": "DDB-CHR-CORE-028"
         }
       ]
@@ -88,13 +88,13 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "I think he ruined it on purpose, so nobody would see what the pause cost him. Pen courtesy of Mr. Pete. It squirts water.",
+          "text": "Wynn gives the opening cue with one turn. Pete waits for it. Pen courtesy of Mr. Pete. It squirts water.",
           "delivery": "night_book"
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "I have found that out. Quiet night.",
+          "text": "I know that now. Quiet night.",
           "delivery": "night_book"
         }
       ]
@@ -138,7 +138,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Draft: Entry. Not tonight. The file stays open on the desk.",
+          "text": "Entry. Pete lost the last bout. He thanked Wynn for the cue and left a whole breath before taking the bow.",
           "delivery": "night_book"
         }
       ]

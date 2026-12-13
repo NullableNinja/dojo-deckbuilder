@@ -12,7 +12,7 @@
   "objective": {
     "kind": "key",
     "count": 3,
-    "label": "Draft: find the recipe box key, then two receipts behind its door",
+    "label": "Find the recipe box key, then collect two receipts inside",
     "reward": [
       {
         "kind": "deskItem.add",
@@ -109,8 +109,8 @@
   "consolation": {
     "tornPage": {
       "id": "torn-bento-3-recipe",
-      "title": "Recipe Card, Classified",
-      "text": "Draft: a recipe card stamped CLASSIFIED. Under the stamp: rice, water, patience, and 'feed whoever is in front of you.'"
+      "title": "A Card Outside the Box",
+      "text": "A scrap marked RICE is tucked under the recipe box clasp. The only instruction is to feed whoever is in front of you."
     }
   },
   "worldChanges": [],

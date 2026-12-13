@@ -521,7 +521,7 @@
       "tier": "routine",
       "client": "DDB-CHR-CORE-023",
       "opponent": "DDB-CHR-CORE-029",
-      "brief": "Draft: the canteen queue is holding WX-19s instead of trays. Refund the line, one invoice at a time.",
+      "brief": "The canteen queue has been billed for free lunches. Help Bento dispute the WX-19 charges and get the queue its refunds.",
       "requires": {
         "worldFlag": "world.wx19-everywhere"
       }

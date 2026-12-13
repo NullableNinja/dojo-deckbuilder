@@ -13,7 +13,7 @@
   "objective": {
     "kind": "collect",
     "count": 3,
-    "label": "Draft: take three witness statements",
+    "label": "Collect three statements on the copied memberships",
     "reward": [
       {
         "kind": "maxHp",
@@ -40,7 +40,7 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "Draft: the office fills up",
+        "label": "Renewal slips spill into the aisle",
         "effects": [
           {
             "kind": "board.plant",
@@ -114,8 +114,8 @@
   "consolation": {
     "tornPage": {
       "id": "torn-ch-006-1",
-      "title": "Draft: Buy One, Get Your Soul Back, page 1",
-      "text": "Draft: a page torn from Buy One, Get Your Soul Back. The rest of it is still on file."
+      "title": "A Second Lifetime",
+      "text": "The coupon offers one lifetime for four cents. A second lifetime has been printed across the cancellation box."
     }
   },
   "worldChanges": [],

@@ -13,7 +13,7 @@
   "objective": {
     "kind": "collect",
     "count": 3,
-    "label": "Draft: file three statements before closing",
+    "label": "File three accounts of Saturday before closing",
     "reward": [
       {
         "kind": "hp",
@@ -40,7 +40,7 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "Draft: closing time is called",
+        "label": "The audiences reach the hall",
         "effects": [
           {
             "kind": "board.plant",
@@ -147,8 +147,8 @@
   "consolation": {
     "tornPage": {
       "id": "torn-ch-002-3",
-      "title": "Draft: The Ceiling Shall Not Have Me, page 3",
-      "text": "Draft: a page torn from The Ceiling Shall Not Have Me. The rest of it is still on file."
+      "title": "Refund Form, Unfiled",
+      "text": "Carl ruled lines for a name, an amount and a date. Someone forgot to add room for an answer."
     }
   },
   "worldChanges": [],

@@ -13,7 +13,7 @@
   "objective": {
     "kind": "collect",
     "count": 3,
-    "label": "Draft: take three witness statements",
+    "label": "File three statements about the mask",
     "reward": [
       {
         "kind": "maxHp",
@@ -40,7 +40,7 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "Draft: the office fills up",
+        "label": "The claim letters crowd the dressing room",
         "effects": [
           {
             "kind": "board.plant",
@@ -114,8 +114,8 @@
   "consolation": {
     "tornPage": {
       "id": "torn-ch-011-1",
-      "title": "Draft: The Chicken Is Not Company Property, page 1",
-      "text": "Draft: a page torn from The Chicken Is Not Company Property. The rest of it is still on file."
+      "title": "No Return Address",
+      "text": "A witness form with room to describe the mask and no request for the wearer’s legal name."
     }
   },
   "worldChanges": [],

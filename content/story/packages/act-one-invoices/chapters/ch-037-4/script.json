@@ -17,7 +17,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Entry. Nine p. m. The squirrels adopted a new constitution on a fresh napkin. Article One: any squirrel may veto a dangerous move.",
+          "text": "Entry. Nine p.m. The new constitution is on a fresh napkin. Article One says any squirrel may veto a dangerous move.",
           "delivery": "night_book"
         },
         {
@@ -45,7 +45,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Three chairs are occupied by three individual squirrels. The shared gi hangs on a hook, having no vote of its own.",
+          "text": "Three chairs, three squirrels. The shared gi is on a hook. The third chair stays clear even when a vote is close.",
           "delivery": "narrator_caption"
         }
       ]
@@ -67,13 +67,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Bottom: I have a chair. I am sitting in it. Nobody is sitting on me. Chairnut: Point of order. Bottom: Vetoed. Minutes: Recorded.",
+          "text": "Bottom: I have my own chair and my own vote. Chairnut: Point of order. Bottom: Vetoed. Minutes: Recorded.",
           "speaker": "DDB-CHR-CORE-037"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "Beautifully.",
+          "text": "Minutes: In the good notebook.",
           "speaker": "DDB-CHR-CORE-037"
         },
         {
@@ -101,7 +101,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "ALL: One gi, three votes, nobody for sale.",
+          "text": "ALL: One gi, three people. We'll take the mat if each of us says yes.",
           "speaker": "DDB-CHR-CORE-037"
         }
       ]
@@ -145,7 +145,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Draft: Entry. Not tonight. The file stays open on the desk.",
+          "text": "Entry. I heard three votes. One said wait. The chairs can stay where they are.",
           "delivery": "night_book"
         }
       ]

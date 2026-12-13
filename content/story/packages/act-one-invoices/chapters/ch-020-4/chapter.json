@@ -1,6 +1,6 @@
 {
   "id": "ch-020-4",
-  "title": "Draft: Better Late Than Eternally Employed, the ending",
+  "title": "One More Errand",
   "source": "classic",
   "livingDojoNode": null,
   "canonId": "020-ending",
@@ -13,7 +13,7 @@
   "objective": {
     "kind": "collect",
     "count": 3,
-    "label": "Draft: take three witness statements",
+    "label": "Collect three notes on the closing route",
     "reward": [
       {
         "kind": "maxHp",
@@ -40,7 +40,7 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "Draft: the office fills up",
+        "label": "Last errands crowd the lobby",
         "effects": [
           {
             "kind": "board.plant",
@@ -114,8 +114,8 @@
   "consolation": {
     "tornPage": {
       "id": "torn-ch-020-4",
-      "title": "Draft: Better Late Than Eternally Employed, page 4",
-      "text": "Draft: a page torn from Better Late Than Eternally Employed. The rest of it is still on file."
+      "title": "The form at the desk",
+      "text": "Lee leaves an errand with the night desk. He takes the original closing notice to the bell."
     }
   },
   "worldChanges": [],

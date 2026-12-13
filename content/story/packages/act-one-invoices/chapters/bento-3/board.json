@@ -61,7 +61,7 @@
       "kind": "event",
       "x": 39.1,
       "y": 39.8,
-      "label": "Queue noticeboard",
+      "label": "Donation queue noticeboard",
       "passing": [
         {
           "kind": "event.draw"
@@ -169,7 +169,7 @@
       "kind": "event",
       "x": 82.8,
       "y": 88,
-      "label": "Queue noticeboard",
+      "label": "Donation queue noticeboard",
       "passing": [
         {
           "kind": "event.draw"
@@ -247,11 +247,11 @@
   "wings": {
     "archive": {
       "theme": "archive",
-      "label": "The recipe cupboard"
+      "label": "Recipe cupboard"
     },
     "front-desk": {
       "theme": "front-desk",
-      "label": "The donation jar line"
+      "label": "Donation jar line"
     }
   },
   "edges": [

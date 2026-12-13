@@ -1,0 +1,11 @@
+{
+  "id": "job-v03-belt-return",
+  "title": "Return a Claimed Belt",
+  "tier": "standard",
+  "client": "DDB-CHR-CORE-034",
+  "opponent": "DDB-CHR-CORE-015",
+  "brief": "One belt has a handwritten repair that matches the claimant’s description. Panda has volunteered to guard the table in a witnessed bout while it is checked.",
+  "requires": {
+    "worldFlag": "world.belt-return"
+  }
+}

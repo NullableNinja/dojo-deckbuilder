@@ -19,54 +19,54 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Entry. Sunday. Mr. Ronin has carried a folded contract for weeks. Tonight he unfolded it at my desk and asked for a pen.",
+          "text": "Entry. Sunday. Mr. Ronin took a contract out of his pocket. He has been using the fold to mark one particular line.",
           "delivery": "night_book"
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "I explained that I also borrow pens. He signed with his own. Noted.",
+          "text": "He asked for a pen. I said I borrow mine. He signed with one of his own.",
           "delivery": "night_book"
         },
         {
           "id": "b3",
           "kind": "action",
-          "text": "INFINITE REROLLS, it says. 'Any result may be rejected and rolled again, free to the holder. Issued by: the house.'"
+          "text": "INFINITE REROLLS. The house offers a replacement for any result, free to the holder."
         },
         {
           "id": "b4",
           "kind": "line",
-          "text": "An infinite reroll? Finally! Wait. Who pays for the outcomes I throw away?",
+          "text": "Free to me, specifically. That's an odd thing to put on the first page.",
           "speaker": "DDB-CHR-CORE-029"
         },
         {
           "id": "b5",
           "kind": "line",
-          "text": "Probably nobody. Probably it is a very generous house. I have rolled against worse odds than 'probably'.",
+          "text": "Perhaps the house is generous. I have taken worse odds on the quality of soup.",
           "speaker": "DDB-CHR-CORE-029"
         },
         {
           "id": "b6",
           "kind": "line",
-          "text": "Besides, there is one roll I would take back. Just one. You would too, if you carried my die.",
+          "text": "There is one roll I'd pay to take again. This paper says I won't have to pay. I would like to believe that.",
           "speaker": "DDB-CHR-CORE-029"
         },
         {
           "id": "b7",
           "kind": "caption",
-          "text": "Ten a. m. Mr. Steve rolls once to decide who starts. It shows a two.",
+          "text": "Ten a.m. Steve rolls a two to settle who starts and pushes the die aside.",
           "delivery": "minutes"
         },
         {
           "id": "b8",
           "kind": "caption",
-          "text": "He pushes the die away and asks whether he needs a better number to start this fight. Ronin looks as if he has witnessed a religious schism.",
+          "text": "Ronin holds out the contract. Steve says a two is enough to begin.",
           "delivery": "minutes"
         },
         {
           "id": "b9",
           "kind": "line",
-          "text": "Roll again, Steve. I have a contract now. I rerolled my lunch four times today. It is still soup, but it is better soup.",
+          "text": "Roll again, Steve. I used it on lunch four times today. The soup's getting better. I assume the kitchen is learning.",
           "speaker": "DDB-CHR-CORE-029"
         }
       ]
@@ -88,13 +88,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "When all this started, you told me to keep my two. I'd also worry about where the other soups went.",
+          "text": "You told me to keep my two last time. If you didn't keep the first soup, where did it go?",
           "speaker": "DDB-CHR-CORE-033"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "When all this started, I hadn't signed anything.",
+          "text": "I hadn't signed anything last time. I also hadn't asked about the soup.",
           "speaker": "DDB-CHR-CORE-029"
         }
       ]
@@ -116,12 +116,12 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "Ronin hears himself say it. He opens his mouth to argue, and finds he has no argument."
+          "text": "Ronin folds the contract along its original crease. Steve leaves the two where it landed."
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "No, Steve. We'll take one roll as our starting result and fight without changing it.",
+          "text": "One roll to start. Leave it showing until we're done. I want to see what happens if I don't reach for the paper.",
           "speaker": "DDB-CHR-CORE-029"
         }
       ]
@@ -143,7 +143,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Okay. If I lose, that's the result. I'm not going back to the dice shop with a complaint.",
+          "text": "Okay. Somebody gets a second practice bout later. Nobody gets a second first bout.",
           "speaker": "DDB-CHR-CORE-033"
         }
       ]
@@ -167,18 +167,18 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "You accepted the roll. I think I can do that too.",
+          "text": "You left the two where it landed. I managed a whole bout with it there.",
           "speaker": "DDB-CHR-CORE-029"
         },
         {
           "id": "b2",
           "kind": "action",
-          "text": "Steve reads the contract slowly, moving a finger along each line, which is how he reads everything."
+          "text": "Steve unfolds the contract and reads the transfer terms, following one line with a fingertip."
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "It says the rejected rolls go to 'any registered party, at random'. That's the same words as my invoices.",
+          "text": "It says the house sends every rejected roll to ‘any registered party, at random’. My invoices say the same thing.",
           "speaker": "DDB-CHR-CORE-033"
         },
         {
@@ -196,13 +196,13 @@
         {
           "id": "b6",
           "kind": "caption",
-          "text": "It treats every bad roll as a cost, and passes it on to someone else.",
+          "text": "Under Clause 9, the contract counts a bad roll as a cost and puts that cost on someone else's invoice.",
           "delivery": "minutes"
         },
         {
           "id": "b7",
           "kind": "line",
-          "text": "So every time I roll again, somebody here gets my two. You read the small print, Steve. You absolute menace to the gambling industry.",
+          "text": "I threw away the two. It landed at somebody's desk. You're a menace to an industry with a perfectly good small-print department, Steve.",
           "speaker": "DDB-CHR-CORE-029"
         }
       ]
@@ -226,13 +226,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "You beat me on an honest roll, Steve. I can't argue with that, which is deeply inconvenient.",
+          "text": "I lost on the first result. That's the one we agreed to keep. Hand me the slip.",
           "speaker": "DDB-CHR-CORE-029"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "We can practice again. But we don't erase this result, right?",
+          "text": "We can practice again. The first result stays where it is, okay?",
           "speaker": "DDB-CHR-CORE-033"
         }
       ]

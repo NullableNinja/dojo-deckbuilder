@@ -13,7 +13,7 @@
   "objective": {
     "kind": "collect",
     "count": 3,
-    "label": "Draft: file three statements before closing",
+    "label": "File three statements on the oath",
     "reward": [
       {
         "kind": "hp",
@@ -40,7 +40,7 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "Draft: closing time is called",
+        "label": "The second cushion frees a rest spot",
         "effects": [
           {
             "kind": "board.plant",
@@ -114,8 +114,8 @@
   "consolation": {
     "tornPage": {
       "id": "torn-ch-032-3",
-      "title": "Draft: The Order of the Steel-Toed Foot, page 3",
-      "text": "Draft: a page torn from The Order of the Steel-Toed Foot. The rest of it is still on file."
+      "title": "Oath in Two Lines",
+      "text": "No charge for defending anyone. The rest of the sheet was left clear for the stamp."
     }
   },
   "worldChanges": [],

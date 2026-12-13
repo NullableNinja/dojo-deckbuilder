@@ -1,0 +1,11 @@
+{
+  "id": "job-v03-salvage-witness",
+  "title": "Witness at the Cage",
+  "tier": "standard",
+  "client": "DDB-CHR-CORE-036",
+  "opponent": "DDB-CHR-CORE-031",
+  "brief": "The equipment register now has a witness table. Rebooter has the ledger. Bobby volunteered to run one witnessed drill while the entry is checked.",
+  "requires": {
+    "worldFlag": "world.salvage-witness"
+  }
+}

@@ -19,7 +19,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "One p.m. The kitchen. Master Bento Blitz sets a timer for one dumpling, to be steamed during a bout and served intact at the bell.",
+          "text": "One p.m. Master Bento Blitz starts the kitchen timer. A single dumpling has to make it from the steamer to the bell intact.",
           "delivery": "minutes"
         },
         {
@@ -47,7 +47,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "What if the finale was, like, a bigger dumpling? On fire? For the crowd?",
+          "text": "One dumpling for the finale. What if, just for the audience, it was a bigger dumpling? On fire?",
           "speaker": "DDB-CHR-CORE-012"
         },
         {
@@ -75,7 +75,7 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "Bento sets the dumpling in its basket, well back from the mat, and starts the timer."
+          "text": "Bento sets the dumpling in its basket at the back of the kitchen. He brings the running timer to the edge of the mat."
         },
         {
           "id": "b2",
@@ -102,7 +102,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Fine. Keep your heat away from the food during the bout. The dumpling will not be providing consent forms.",
+          "text": "Keep the heat by your end of the mat. When that timer goes, I want a dumpling I can serve.",
           "speaker": "DDB-CHR-CORE-023"
         }
       ]
@@ -126,7 +126,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Perfect temperature! Nothing called the fire department!",
+          "text": "Perfect temperature, bro. Dinner got the biggest reaction and all I did was keep it warm.",
           "speaker": "DDB-CHR-CORE-012"
         },
         {

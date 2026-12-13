@@ -19,7 +19,7 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "Steve takes a spare granola bar out of his belt pouch and holds it out. He does not scan it."
+          "text": "Steve unzips his belt pouch, takes out a second granola bar and offers it to Carl. Both ends of the wrapper are still sealed."
         }
       ]
     },
@@ -40,7 +40,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Here's a granola bar. I got two. You don't owe me anything.",
+          "text": "Carl, I got two granola bars. Here. You don't owe me anything. I've only got room for one in the pouch.",
           "speaker": "DDB-CHR-CORE-033"
         }
       ]
@@ -62,13 +62,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "That can't be the entire transaction. I'll trade you a friendly spar for it, at least.",
+          "text": "A free granola bar. There must be another line. Would you take a friendly spar for it?",
           "speaker": "DDB-CHR-CORE-006"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "We can spar if you want, but the bar's free regardless. Also, unrelated, my coffee order has a black belt attached to it now. Is that you?",
+          "text": "The bar's free either way. While you're here, my coffee receipt says black belt. Do you recognise these terms?",
           "speaker": "DDB-CHR-CORE-033"
         },
         {
@@ -95,7 +95,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Those are my terms on somebody else's voucher. Not me. Spar first. I think better when I'm being hit.",
+          "text": "Your coffee voucher has my terms. I never sold you a rank. We'll have that practice bout, then I'll find a box to cancel it.",
           "speaker": "DDB-CHR-CORE-006"
         }
       ]
@@ -119,7 +119,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "You were serious. A gift. Goodness. Let me buy you dinner. No, wait.",
+          "text": "My first thought was to buy you dinner for the granola bar. Let me try saying thank you first.",
           "speaker": "DDB-CHR-CORE-006"
         },
         {
@@ -136,13 +136,13 @@
         {
           "id": "b4",
           "kind": "line",
-          "text": "I'd like to be detached, please. Gently. I'm holding a coffee.",
+          "text": "Can you detach the rank and leave me holding the coffee? I would appreciate that.",
           "speaker": "DDB-CHR-CORE-033"
         },
         {
           "id": "b5",
           "kind": "action",
-          "text": "Carl eats the granola bar. He does not produce a receipt. He looks, briefly, like a man who has seen the ocean."
+          "text": "Carl opens the bar and takes a bite. His hand goes halfway to his receipt sleeve. He lets it fall."
         }
       ]
     },
@@ -171,7 +171,7 @@
         {
           "id": "b2",
           "kind": "line",
-          "text": "You can still have it. That's what free means, I think.",
+          "text": "I still brought two granola bars, Carl. One of them is yours if you want it.",
           "speaker": "DDB-CHR-CORE-033"
         }
       ]

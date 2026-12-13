@@ -61,7 +61,7 @@
       "kind": "event",
       "x": 39.1,
       "y": 39.8,
-      "label": "Draft: noticeboard",
+      "label": "Double Act Cues",
       "passing": [
         {
           "kind": "event.draw"
@@ -169,7 +169,7 @@
       "kind": "event",
       "x": 82.8,
       "y": 88,
-      "label": "Draft: noticeboard",
+      "label": "Backstage Practice Order",
       "passing": [
         {
           "kind": "event.draw"

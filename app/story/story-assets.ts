@@ -35,7 +35,7 @@ export const sagaNames: Names = {
   card: (id) => sagaCard(id)?.name ?? tidy(id),
 };
 function tidy(id: string) {
-  return id.replace(/^STORY-/, "").replace(/^DDB-[A-Z]+-[A-Z]+-/, "").toLowerCase().replace(/(^|[-_ ])(\w)/g, (_, gap: string, letter: string) => `${gap ? " " : ""}${letter.toUpperCase()}`);
+  return id.replace(/^(?:STORY|NPC)-/, "").replace(/^DDB-[A-Z]+-[A-Z]+-/, "").toLowerCase().replace(/(^|[-_ ])(\w)/g, (_, gap: string, letter: string) => `${gap ? " " : ""}${letter.toUpperCase()}`);
 }
 
 /** A fighter's sprite in a pose: the drawn pose, its stand-in, the portrait, or nothing (the screen draws a silhouette). */

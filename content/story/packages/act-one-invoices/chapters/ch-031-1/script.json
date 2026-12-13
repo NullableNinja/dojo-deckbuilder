@@ -19,7 +19,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Entry. Monday. Six a. m. A second invoice for Sentry Bobby, the training bag at the front door. The first is still taped to his base.",
+          "text": "Entry. Monday, six a.m. A second invoice arrived for Sentry Bobby. The first was still taped to his weighted base.",
           "delivery": "night_book"
         },
         {
@@ -112,7 +112,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Three signatures. One uniform. No renting out the legs.",
+          "text": "Three signatures for one gi. That's what I'll certify, if nobody tries renting out the legs.",
           "speaker": "DDB-CHR-CORE-031"
         },
         {
@@ -146,7 +146,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Entered under the Demonstration Clause: a headcount bout at the door. The sentry certifies the count.",
+          "text": "The attendance sheet is set out by the front door. The sentry will certify the headcount after a witnessed bout.",
           "delivery": "minutes"
         },
         {
@@ -174,7 +174,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Minutes: Agreed. Chairnut: One registered team. Bottom: Three individuals. Finally, arithmetic I can sit behind.",
+          "text": "Minutes: We consent to one bout. Chairnut: One team. Bottom: Three people. Please use both numbers.",
           "speaker": "DDB-CHR-CORE-037"
         }
       ]
@@ -257,7 +257,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Fine. I will accept your count if you accept my name.",
+          "text": "I'll accept your three signatures if somebody can read my name into the same record.",
           "speaker": "DDB-CHR-CORE-031"
         },
         {

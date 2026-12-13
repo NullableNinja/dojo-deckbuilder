@@ -63,12 +63,14 @@ export function classicArcs(story, { planned, titleOf, backdrops, titleCardFor }
     .map((elite) => [elite.placement.node, { bossProfileId: elite.bossProfileId, stage: elite.stage, encounter: elite.encounter }]));
   const byOrder = [...story.campaigns].sort((a, b) => acts.indexOf(a.act) - acts.indexOf(b.act) || a.order - b.order);
   const arcIdOf = (fighterId) => planned.get(fighterId) ?? `arc-${numberOf(fighterId)}`;
-  // An act's arcs open once every key arc of the act before is complete (the Classic boards opened an act once the act
-  // before it was filed); the first act's open once its first key arc is complete, so Act I keeps its on-ramp.
+  // Key testimonies build on one another in their act. Side testimonies open with the act and never block the key path.
   const keyArcs = (act) => byOrder.filter((campaign) => campaign.act === act && campaign.path === "key").map((campaign) => arcIdOf(campaign.id));
-  const opensAfter = (act) => {
-    const index = acts.indexOf(act);
-    const gate = index === 0 ? keyArcs(act).slice(0, 1) : keyArcs(acts[index - 1]);
+  const opensAfter = (campaign) => {
+    const keys = keyArcs(campaign.act);
+    const keyIndex = keys.indexOf(arcIdOf(campaign.id));
+    if (keyIndex > 0) return { arcComplete: keys[keyIndex - 1] };
+    const actIndex = acts.indexOf(campaign.act);
+    const gate = actIndex === 0 ? keys.slice(0, 1) : keyArcs(acts[actIndex - 1]);
     return gate.length === 1 ? { arcComplete: gate[0] } : { allOf: gate.map((arcId) => ({ arcComplete: arcId })) };
   };
   return byOrder.filter((campaign) => !planned.has(campaign.id)).map((campaign) => {
@@ -110,7 +112,7 @@ export function classicArcs(story, { planned, titleOf, backdrops, titleCardFor }
       id, act: campaign.act, difficulty: act.bouts.difficulty,
       file: {
         id, title: campaign.title, protagonistId: campaign.id, protagonistTags: campaign.pageStyle ? [campaign.pageStyle] : [], act: campaign.act,
-        cover: `covers/${id}`, tease: campaign.tease, opensAfter: opensAfter(campaign.act), introducedIn: null,
+        cover: `covers/${id}`, tease: campaign.tease, opensAfter: opensAfter(campaign), introducedIn: null,
         chapters: chapters.map((chapter) => chapter.id), next: [], keepsake: { offer: 3 }, rewards: { onComplete: GOLD_STARS(campaign.path === "key" ? 6 : 4) },
         path: campaign.path,
       },
@@ -214,7 +216,7 @@ export function hearingArc(story, { planned, backdrops, splitLine }) {
     }
     for (const stop of stops) scenes[`${id}.${stop}`] ??= scene(caption("s", "The hearing continues.", "minutes"), cast);
     scenes[`${id}.vs`] = scene(plan.finalBout ? beatsOf([{ text: finale.contest?.line ?? "The Board rises.", delivery: "spoken", speakerId: board }], "v", splitLine) : caption("v", "The Board calls a witness.", "minutes"), cast);
-    scenes[`${id}.won`] = scene(plan.finalBout ? beatsOf([...(finale.victory ?? []), ...(finale.signature ? [{ text: finale.signature, delivery: "spoken", speakerId: lead }] : [])], "w", splitLine)
+    scenes[`${id}.won`] = scene(plan.finalBout ? beatsOf([...(finale.victory ?? []), ...(finale.signature ? [{ text: finale.signature, delivery: "spoken", speakerId: finale.signatureSpeakerId }] : [])], "w", splitLine)
       : plan.coda ? beatsOf(finale.postCredits ?? [], "w", splitLine) : caption("w", "Noted in the Minutes.", "minutes"), cast);
     scenes[`${id}.lost`] = scene(caption("l", "The Board adjourns. The hearing will sit again.", "minutes"), cast);
     return {

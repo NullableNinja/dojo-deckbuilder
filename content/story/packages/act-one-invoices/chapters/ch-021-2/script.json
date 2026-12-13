@@ -19,7 +19,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Two p.m. The reading desk. Ink Fist sets down forty verdicts bearing his signature. Librarian Lin opens the original register.",
+          "text": "Two p.m. Ink Fist brings forty verdicts to the reading desk. Each carries his name. Lin opens the original register.",
           "delivery": "minutes"
         }
       ]
@@ -41,7 +41,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Someone copied my signature onto a verdict. Forty times. The mark is mine. The decisions are not.",
+          "text": "Lin, someone put my signature on forty verdicts. I can make that mark. I never made those decisions.",
           "speaker": "DDB-CHR-CORE-016"
         }
       ]
@@ -63,7 +63,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Then we need your real mark, made today, under observation. A copy cannot spar.",
+          "text": "Ink Fist, give me a fresh signature with a witness and today's date. We'll compare it with the forty marks you brought.",
           "speaker": "DDB-CHR-CORE-021"
         },
         {
@@ -96,7 +96,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Agreed. I will sign a correction afterward, not the forged verdict.",
+          "text": "I'll meet you on the mat, Lin. Afterward I'll sign a correction under your lamp. Let the forged verdict lie beside it.",
           "speaker": "DDB-CHR-CORE-016"
         }
       ]
@@ -120,7 +120,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Evidence verified. I will put the false copies beside the original.",
+          "text": "Your new mark gives us a comparison, Ink. Put the verdict under the lamp with it. Edge to edge, please.",
           "speaker": "DDB-CHR-CORE-021"
         },
         {
@@ -178,7 +178,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Your mark is strong. Our evidence will be stronger.",
+          "text": "The verdicts stay here, Ink. When you're ready to spar again, we'll still have the same forty exhibits.",
           "speaker": "DDB-CHR-CORE-021"
         },
         {

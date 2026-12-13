@@ -19,7 +19,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Entry. Mr. Carl showed me a coupon: one lifetime of karate, four cents. On the back, the lifetime renews every twelve minutes.",
+          "text": "Entry. Mr. Carl showed me a coupon. One lifetime of karate, four cents. The lifetime renews every twelve minutes.",
           "delivery": "night_book"
         },
         {
@@ -31,7 +31,7 @@
         {
           "id": "b3",
           "kind": "line",
-          "text": "Someone stole my terms and monetized the beginner class. That's MY loophole.",
+          "text": "My terms got beginners onto the mat. The copies are charging them rent on their own lessons.",
           "speaker": "DDB-CHR-CORE-006"
         },
         {
@@ -43,7 +43,7 @@
         {
           "id": "b5",
           "kind": "line",
-          "text": "Whoever's copying it is charging students rent on their own lessons.",
+          "text": "Twelve more minutes, and the ledger gives them another membership on top of the one they already have.",
           "speaker": "DDB-CHR-CORE-006"
         },
         {
@@ -54,7 +54,7 @@
         {
           "id": "b7",
           "kind": "line",
-          "text": "An original voids its copies. Everybody knows that. I am not giving up the original. Everybody knows that too.",
+          "text": "The cancellation clause is on the original. I keep the original in my sleeve. I'm willing to discuss the first part.",
           "speaker": "DDB-CHR-CORE-006"
         },
         {
@@ -82,7 +82,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Your coupon has renewed thirty-eight memberships since breakfast. Every copy renews every twelve minutes. I'm impounding it.",
+          "text": "The coupon in my binder renewed thirty-eight memberships since breakfast, Carl. Every twelve minutes. The book stays with me.",
           "speaker": "DDB-CHR-CORE-005"
         }
       ]
@@ -104,13 +104,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Let me fight for the original. The actual terms cancel the copied fees; I'll show you the clause as soon as we're done.",
+          "text": "Let me contest the copied fees in a demonstration. Once we've filed a result, you can see which terms they used.",
           "speaker": "DDB-CHR-CORE-006"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "Fine. Winner examines the book first. If you're hiding another surcharge in it, the book is going where books fear to go.",
+          "text": "Fine. Winner reads the book first. If I find a surcharge hiding in the back, the book stays impounded.",
           "speaker": "DDB-CHR-CORE-005"
         }
       ]
@@ -132,7 +132,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "A demonstration bout, filed at my desk. Two witnesses. The Department will decide by post.",
+          "text": "I filed Mr. Carl's challenge to the membership fees. Two witnesses. The Department will decide by post.",
           "delivery": "night_book"
         },
         {
@@ -162,7 +162,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "There's your refund. Don't enjoy agreeing with me too much.",
+          "text": "There's your refund case. Don't enjoy agreeing with me too much.",
           "speaker": "DDB-CHR-CORE-006"
         },
         {
@@ -185,7 +185,7 @@
         {
           "id": "b5",
           "kind": "line",
-          "text": "The original stays in the sleeve. For now. I have a feeling about the sleeve.",
+          "text": "The original stays in the sleeve. You can file the copies for now. I'll read the real one when I get home.",
           "speaker": "DDB-CHR-CORE-006"
         }
       ]
@@ -209,7 +209,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Read the bottom line, Karen. I promise it's not another promotion.",
+          "text": "The cancellation line still exists, Karen. Give me another round and I'll put it on record.",
           "speaker": "DDB-CHR-CORE-006"
         },
         {
