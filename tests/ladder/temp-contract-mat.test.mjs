@@ -70,3 +70,19 @@ test("Take over: the bout cut mid-way keeps its Temp contract event, so it files
   const resumed = EngineSession.restore(taken);
   assert.ok(resumed, "the cut save replays on the mat");
 });
+
+test("the Temp contract record is run progress: it travels in save files and the cloud, and holds no account ids", async () => {
+  const { recordSpec } = await import("../../app/platform/save-manifest.ts");
+  const spec = recordSpec("paper-fu-temp-contract-v1", "local");
+  assert.equal(spec?.policy, "progress", "a contract in progress moves with the save, like the Ladder run");
+  assert.ok(!spec.heavy, "small: it rides in the transfer code too");
+  // What travels is the contract (a seed-made id, Catalog IDs, results), the day count and the record: nothing that
+  // names the player, the device or an account.
+  const saved = JSON.parse(JSON.stringify(readTempContracts()));
+  assert.deepEqual(Object.keys(saved).sort(), ["contract", "record", "signed", "version"]);
+  if (saved.contract) {
+    assert.deepEqual(Object.keys(saved.contract).sort(), ["bouts", "day", "draft", "fighterId", "fullPay", "id", "seed", "version"]);
+    assert.match(saved.contract.id, /^tc-[0-9a-z]+$/);
+  }
+  assert.doesNotMatch(JSON.stringify(saved), /profile|account|user|email|token/i);
+});
