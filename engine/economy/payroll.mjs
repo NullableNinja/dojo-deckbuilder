@@ -5,6 +5,7 @@
 import { chargeTimesheet, readTimesheet, timesheetExempt, timesheetStatus } from "./timesheet.mjs";
 import { creditPaidTimeOff, readPaidTimeOff, spendPaidTimeOff } from "./paid-time-off.mjs";
 import { STUB, TICKET, addWallet, alreadyPaid, creditMerit, tally, unwatchedParts, wholeMerit } from "./wallet.mjs";
+import { ideaPay, ideaRule } from "./earn-rules.mjs";
 
 /** `total` split over `weights` in proportion, in whole numbers that add up to it (largest remainder, ties to the earlier). */
 export function shareOut(total, weights) {
@@ -19,6 +20,22 @@ export function shareOut(total, weights) {
 }
 
 // ---- Matches ------------------------------------------------------------------------------
+
+/**
+ * Hit Your Numbers (house rule Quota): a line paying earnRules.ideas "quota" per quarter met (`receipt.quota.met`), at
+ * most the rule's unitsPerDay across the local day (counted from the stored receipts' `quotaPaid`). Null when the rule
+ * is off, nothing was met or the day's quota pay is spent.
+ */
+export function quotaLine(earn, state, receipt) {
+  const met = Math.max(0, Math.floor(Number(receipt.quota?.met) || 0));
+  const rule = ideaRule(earn, "quota");
+  if (!met || !rule) return null;
+  const day = receipt.day ?? null;
+  const unitsToday = (state.receipts ?? []).filter((entry) => entry.quotaPaid && entry.day === day).reduce((sum, entry) => sum + entry.quotaPaid, 0);
+  const units = rule.unitsPerDay == null ? met : Math.max(0, Math.min(met, rule.unitsPerDay - unitsToday));
+  const merit = ideaPay(earn, "quota", { units: met, unitsToday }).merit ?? 0;
+  return units && merit ? { id: "quota", merit, tickets: 0, stubs: 0, times: units } : null;
+}
 export function tableRule(e, table) {
   const { earn } = e;
   return earn.tables.find((entry) => entry.id === table)?.rewards ?? "none";
@@ -285,6 +302,8 @@ export function applyMatchResult(e, state, receipt) {
   for (const { bonus, times } of extras ? qualifyingBonuses(state, receipt, streakCurrent) : []) {
     lines.push({ id: bonus.id, merit: (bonus.grants.merit ?? 0) * times, tickets: (bonus.grants[TICKET] ?? 0) * times, stubs: (bonus.grants[STUB] ?? 0) * times, times });
   }
+  const quota = extras ? quotaLine(earn, state, receipt) : null;
+  if (quota) lines.push(quota);
   const autoShare = autoPlayShare(receipt.control);
   const meritOnly = tableRewards === "merit-only" || !autoShare.ticketsPaid || Boolean(unattended);
   if (meritOnly) for (const line of lines) { line.tickets = 0; line.stubs = 0; }
@@ -326,7 +345,7 @@ export function applyMatchResult(e, state, receipt) {
     wallet: addWallet(addWallet(state.wallet, TICKET, tickets), STUB, stubs),
     streak: { current: streakCurrent, best: Math.max(state.streak.best, streakCurrent), lastWinDay: won ? receipt.day ?? state.streak.lastWinDay : state.streak.lastWinDay },
     stats: { wins: state.stats.wins + (won ? 1 : 0), losses: state.stats.losses + (won ? 0 : 1), byMode: { ...state.stats.byMode, [receipt.mode]: { wins: byMode.wins + (won ? 1 : 0), losses: byMode.losses + (won ? 0 : 1) } } },
-    receipts: [...state.receipts, { matchId: receipt.matchId, mode: receipt.mode, result: receipt.result, merit, tickets, stubs, at: receipt.at ?? null, ...(autoShare.line ? { control: receiptControl(autoShare.line) } : {}), ...(charged.line ? { source: charged.line.source } : {}) }].slice(-100),
+    receipts: [...state.receipts, { matchId: receipt.matchId, mode: receipt.mode, result: receipt.result, merit, tickets, stubs, at: receipt.at ?? null, ...(autoShare.line ? { control: receiptControl(autoShare.line) } : {}), ...(charged.line ? { source: charged.line.source } : {}), ...(quota ? { day: receipt.day ?? null, quotaPaid: quota.times } : {}) }].slice(-100),
     ...charged.fields,
     ...(pto ? { pto: pto.pto } : {}),
     ...(replay.key && won && receipt.finishes ? { storyFinishes: { ...(state.storyFinishes ?? {}), [replay.key]: replay.finishes + 1 } } : {}),
