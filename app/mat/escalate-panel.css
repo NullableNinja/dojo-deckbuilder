@@ -29,4 +29,10 @@
   .escalate-panel__note:empty { display: none; }
   .escalate-panel--phone .escalate-panel__memo { grid-column: 1 / -1; grid-row: 2; }
   .escalate-panel--phone .escalate-panel__button, .escalate-panel--phone .escalate-panel__hint { grid-column: 2; grid-row: 1; }
+  /* The desktop table holds the slip in its HUD band (app/mat/mat-slots.css): one row, the latest answer beside the stake. */
+  @media (min-width: 1101px), (min-width: 1024px) and (orientation: landscape) {
+    .escalate-panel--table { grid-template-columns: auto auto minmax(0, 1fr) auto; padding-block: 4px; }
+    .escalate-panel--table .escalate-panel__note { grid-column: 3; grid-row: 1; }
+    .escalate-panel--table .escalate-panel__button, .escalate-panel--table .escalate-panel__hint { grid-column: 4; grid-row: 1; }
+  }
 }
