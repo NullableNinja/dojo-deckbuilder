@@ -206,3 +206,18 @@ test("an encounter's hp replaces the Stage card's for revision 2 (co-op scales i
   assert.deepEqual([solo.boss.hp, solo.boss.maxHp], [encounter.hp, encounter.hp]);
   assert.match(validateEncounterV2({ ...encounter, hp: 5 }, { statusRules: solo.statusRules }).join(" "), /hp must be 10 to 200/);
 });
+
+test("every stage's log entry and boss-stage event carry the encounter's tuned HP (solo and co-op)", () => {
+  for (const players of [1, 2]) {
+    const game = createSecondPrintingModeGame(data, { seed: 9, mode: "dojo-drama", players, bossRevision: 2, bossProfiles: PILOT });
+    for (let index = 1; index < game.stages.length; index += 1) { game.boss.hp = 0; game.defeatBoss(); game.loadStage(index); }
+    const expected = game.stages.map((stage, index) => {
+      const encounter = BOSS_ENCOUNTERS.find((entry) => entry.profile === PILOT[index] && entry.stage === stage.id);
+      const rules = game.stageRuleList[index];
+      return players === 1 ? encounter.hp : encounter.coopHp ?? Math.round((encounter.hp * rules.coopHp) / rules.hp);
+    });
+    assert.deepEqual(game.stageLog.map((entry) => entry.hp), expected, `${players} player(s): the log`);
+    assert.deepEqual(game.events.filter((event) => event.type === "boss-stage").map((event) => event.hp), expected, `${players} player(s): the events`);
+    assert.equal(game.boss.maxHp, expected.at(-1));
+  }
+});
