@@ -40,7 +40,7 @@ test("a switched-on rule pays per unit, within its daily caps", () => {
   assert.deepEqual(ideaPay(switchedOn, "job-board-full-board"), { "ticket-stub": 1 });
   assert.deepEqual(ideaPay(switchedOn, "job-board-bonus-clause"), { "ticket-stub": 1 });
   assert.deepEqual(ideaPay(switchedOn, "job-board-punch-card"), { "foil-sheet": 1 });
-  assert.deepEqual(ideaPay(switchedOn, "quota", { units: 3 }), {}, "zero until measured");
+  assert.deepEqual(ideaPay(switchedOn, "quota", { units: 3 }), { merit: 60 }, "measured: 20 a quarter met (scripts/measure/quota-measure.mjs)");
   assert.equal(stakeBonus(switchedOn, "escalate", { baseMerit: 80 }), 80);
   assert.equal(stakeBonus(switchedOn, "escalate", { baseMerit: 250 }), 100, "capped at one win's Merit");
   assert.deepEqual(ideaCost(switchedOn, "lost-and-found"), { "ticket-stub": 1 });

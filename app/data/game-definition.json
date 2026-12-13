@@ -1015,6 +1015,9 @@
           "set": {
             "openingPack.enabled": true
           }
+        },
+        {
+          "id": "quota"
         }
       ]
     },
