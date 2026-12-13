@@ -4,6 +4,7 @@ import config from "../../content/field-test.json" with { type: "json" };
 import { saveStorage } from "../platform/save-store.ts";
 
 import { saveKey } from "../platform/save-manifest.ts";
+import { softFailure } from "../platform/soft-failure.ts";
 export const FIELD_TEST_KEY = saveKey("paper-fu-field-test-v1");
 type FieldTestStatus = { active: { fighterId: string; floor: number; floorName: string; hp: number; maxHp: number } | null; bestFloor: number; runsPassed: number; floors: number };
 
@@ -33,7 +34,8 @@ export function fieldTestStatus(): FieldTestStatus {
       runsPassed: Number(saved?.best?.runsWon) || 0,
       floors,
     };
-  } catch {
+  } catch (error) {
+    softFailure("ladder status unreadable", error);
     return { active: null, bestFloor: 0, runsPassed: 0, floors };
   }
 }

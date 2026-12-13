@@ -2,7 +2,7 @@
 // decisions, and each decision only needs its position among the moves that were legal at that moment.
 // "PFR1.<z|j>.<base64url>" holds { s: setup, i: indices } (deflate-raw when the browser can).
 import { currentSetup, EngineSession, type Decision, type EngineAction, type SavedSession, type SessionSetup } from "../mat/engine-session.ts";
-import { canCompress, decodeCardSet, encodeCardSet, fromBase64Url, pipeBytes, toBase64Url } from "../career/career.ts";
+import { canCompress, codeWithinLimit, decodeCardSet, encodeCardSet, fromBase64Url, pipeBytes, toBase64Url } from "../career/career.ts";
 import { isRetiredSetup } from "../play/retired-match.ts";
 
 export const REPLAY_PREFIX = "PFR1";
@@ -86,7 +86,9 @@ export async function encodeBlob(prefix: string, value: unknown) {
   return `${prefix}.${mode}.${toBase64Url(body)}`;
 }
 
+/** A blob from a link anyone can edit: null when it is too long, inflates past the limit or is not JSON (LIMITS). */
 export async function decodeBlob<T>(prefix: string, code: string): Promise<T | null> {
+  if (!codeWithinLimit(code)) return null;
   try {
     const [found, mode, body] = code.trim().split(".");
     if (found !== prefix || !body) return null;

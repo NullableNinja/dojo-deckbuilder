@@ -9,7 +9,7 @@ import { saveStorage } from "../../platform/save-store.ts";
 import { defineRecord } from "../../platform/save-record.ts";
 import { saveKey } from "../../platform/save-manifest.ts";
 import { finishedBout } from "../../result/finished-bouts.ts";
-import { localDayNumber } from "../../today/local-day.ts";
+import { filedNow, localDayNumber } from "../../today/local-day.ts";
 import { navigate } from "../../shell/routing.ts";
 import { newRunSeed } from "../run-seeds.ts";
 import { withEdition } from "../../play/editions.ts";
@@ -57,7 +57,7 @@ function writeTempContracts(save: TempContractSave, store: Store = saveStorage):
 }
 
 /** Signs a new contract for `fighterId`; its hires pay in full while today's full-pay cap has room. */
-export function signContract(fighterId: string, now = Date.now(), store: Store = saveStorage): TempContractSave {
+export function signContract(fighterId: string, now = filedNow(), store: Store = saveStorage): TempContractSave {
   const saved = readTempContracts(store);
   const day = localDayNumber(now);
   const seed = newRunSeed();

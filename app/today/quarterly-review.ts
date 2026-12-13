@@ -8,6 +8,8 @@ import { FIGHTER_CARDS, SECOND_PRINTING_RUNTIME_CARDS } from "../cards/card-inde
 import { Rng } from "../../engine/rng.mjs";
 import type { Edition } from "../play/editions.ts";
 import { asObject, defineRecord } from "../platform/save-record.ts";
+import { recordSaveOutcome } from "../career/career.ts";
+import { filedToday, localDay } from "./local-day.ts";
 import { saveKey } from "../platform/save-manifest.ts";
 /**
  * The Managers a week can draw: every fighter present that week. A fighter dropped in later (content/additions/fighters,
@@ -23,14 +25,15 @@ export const REVIEW = config;
 export const reviewCardName = (catalogId: string) => NAMES.get(catalogId) ?? null;
 
 /** The ISO week of a local date, as "2026-W49". */
-export function weekKey(date = new Date()) {
+export function weekKey(date = filedToday()) {
   const day = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
   const weekday = day.getUTCDay() || 7; // Monday 1 ... Sunday 7
   day.setUTCDate(day.getUTCDate() + 4 - weekday); // the week's Thursday decides its year
   const week = Math.ceil(((day.getTime() - Date.UTC(day.getUTCFullYear(), 0, 1)) / 86_400_000 + 1) / 7);
   return `${day.getUTCFullYear()}-W${String(week).padStart(2, "0")}`;
 }
-const dayKey = (date = new Date()) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+/** Today's attempts are counted on the filed day, so a clock set back never hands out a fresh day of attempts. */
+const dayKey = () => localDay();
 
 /** FNV-1a (app/ladder/run-seeds.ts): a stable seed from the week. */
 const seedOf = seedFromText;
@@ -77,20 +80,41 @@ export function readReview(week = weekKey()): ReviewRecord {
   if (typeof saved.week === "string") return { ...blank(week), lastWeek: { week: saved.week, best: saved.best as number } };
   return blank(week);
 }
-const writeReview = (record: ReviewRecord) => { reviewRecord.write(record); return record; }; // storage blocked: lasts this visit
+/**
+ * Store a week's best, merged into the record as it is stored at that moment: newer attempts are kept, a better score
+ * already filed wins, and a record that has moved on to a later week is left alone. False when storage refused it.
+ */
+function storeBest(week: string, damage: number, fighterId: string): boolean {
+  if ((readReview(week).lastWeek?.week ?? "") > week) return true;
+  const current = readReview(week);
+  return damage <= current.best || reviewRecord.write({ ...current, best: damage, bestFighter: fighterId });
+}
+/** Store a score; a refused write is shown with a retry, which merges again at retry time (app/platform/save-health.ts). */
+function writeBest(week: string, damage: number, fighterId: string) {
+  const retry = (): boolean => recordSaveOutcome(storeBest(week, damage, fighterId), { area: "quarterly-review", label: "Your Quarterly Review score", retry });
+  retry();
+}
 
 export const attemptsLeft = (record: ReviewRecord, today = dayKey()) => Math.max(0, config.attemptsPerDay - (record.attempts[today] ?? 0));
 
-/** Spend one of today's attempts (when the bout starts, so leaving it halfway still counts). */
+/**
+ * Spend one of today's attempts (when the bout starts, so leaving it halfway still counts). Null when none is left, or
+ * when the spend could not be stored (storage full or blocked): an attempt that is not on record never starts, so a
+ * refused write can never make attempts unlimited. `unsavedSpend` tells the two apart.
+ */
 export function spendAttempt(week = weekKey(), today = dayKey()) {
   const record = readReview(week);
   if (attemptsLeft(record, today) < 1) return null;
-  return writeReview({ ...record, attempts: { ...record.attempts, [today]: (record.attempts[today] ?? 0) + 1 } });
+  const spent = { ...record, attempts: { ...record.attempts, [today]: (record.attempts[today] ?? 0) + 1 } };
+  return reviewRecord.write(spent) ? spent : null;
 }
+/** Whether a refused spend (rather than a used-up day) is why spendAttempt returned null. */
+export const unsavedSpend = (week = weekKey(), today = dayKey()) => attemptsLeft(readReview(week), today) > 0;
 
 /** File an attempt's damage: it becomes the week's best when it beats it. */
 export function fileDamage(week: string, damage: number, fighterId: string) {
   const record = readReview(week);
   const improved = damage > record.best;
-  return { record: writeReview(improved ? { ...record, best: damage, bestFighter: fighterId } : record), improved, previous: record.best };
+  if (improved) writeBest(week, damage, fighterId);
+  return { record: improved ? { ...record, best: damage, bestFighter: fighterId } : record, improved, previous: record.best };
 }

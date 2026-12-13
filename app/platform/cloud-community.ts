@@ -13,10 +13,13 @@
 //   - The engine never trusts a ghost: every downloaded ghost is checked against the card pool (engine/run/ghosts.mjs)
 //     and dropped if it is not legal. Pulls of unknown cards and sides this build does not know are dropped too.
 //   - A Report hides a ghost on this device at once, for this visit (hiddenGhosts), and sends nothing.
+//   - A downloaded nameplate is checked again by this build's own name rules and word lists (app/platform/screen-name.ts):
+//     one that fails them (or a list updated since it was filed) shows as the fallback handle.
 import { useSyncExternalStore } from "react";
 import type { CloudConfig } from "./cloud-config.ts";
 import { saveKey, visitStorage } from "./save-store.ts";
 import { sortGhosts } from "../../engine/run/ghosts.mjs";
+import { validateScreenName } from "./screen-name.ts";
 
 /** The database's caps (docs/supabase-setup.md, step 2c). */
 export const COMMUNITY_LIMITS = Object.freeze({
@@ -57,13 +60,20 @@ export type CommunityGhost = Ghost & { cloudId: string };
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
 
+/** A cloud ghost's nameplate as this build shows it: the cleaned name when it passes the screen-name check, else the fallback. */
+export function ghostHandle(raw: unknown): string {
+  if (typeof raw !== "string") return FALLBACK_HANDLE;
+  const check = validateScreenName(raw);
+  return check.ok ? check.name : FALLBACK_HANDLE;
+}
+
 /** The cloud's ghost rows as legal ghosts: malformed, illegal and reported ones are dropped, never thrown. */
 export function ghostsFromCloud(rows: unknown, pool: GhostPool, hidden: ReadonlySet<string> = new Set()): CommunityGhost[] {
   const candidates = (Array.isArray(rows) ? rows : []).filter(isRecord)
     .filter((row) => typeof row.id === "string" && ID_PATTERN.test(row.id) && !hidden.has(row.id))
     .map((row) => ({
       cloudId: row.id as string,
-      ghost: { handle: typeof row.handle === "string" && row.handle.trim() ? row.handle : FALLBACK_HANDLE, fighter: row.fighter, deck: row.deck, floor: row.floor, seed: typeof row.run_seed === "string" ? Number(row.run_seed) : row.run_seed },
+      ghost: { handle: ghostHandle(row.handle), fighter: row.fighter, deck: row.deck, floor: row.floor, seed: typeof row.run_seed === "string" ? Number(row.run_seed) : row.run_seed },
     }));
   const { kept, dropped } = sortGhosts(candidates.map((candidate) => candidate.ghost), pool) as { kept: Ghost[]; dropped: { index: number }[] };
   const droppedAt = new Set(dropped.map((entry) => entry.index));

@@ -2,6 +2,7 @@
  * Migrations: moving a career saved under an earlier level track, moving it to one collection (cut-over M10), and
  * merging two copies of a career. Part of createEconomy (collection.mjs); every function here reads the economy context `e`.
  */
+import { mergePaidIds } from "./paid-ids.mjs";
 import { mergeUsage } from "./card-stamps.mjs";
 import { mergePaidTimeOff } from "./paid-time-off.mjs";
 import { mergeTimesheets } from "./timesheet.mjs";
@@ -78,6 +79,12 @@ export function mergePurchases(local = [], imported = []) {
   return [...byId.values()].sort((left, right) => String(left.at ?? "").localeCompare(String(right.at ?? "")) || String(left.id).localeCompare(String(right.id)));
 }
 
+/** `{ latestDay }`: the later "YYYY-MM-DD" day the two copies filed, or nothing when neither has one. */
+function latestDayOf(local, imported) {
+  const days = [local.latestDay, imported.latestDay].filter((day) => typeof day === "string" && /^\d{4}-\d{2}-\d{2}$/.test(day)).sort();
+  return days.length ? { latestDay: days.at(-1) } : {};
+}
+
 export function mergeCareers(e, localState, importedState, { source = localState.ledgerSource } = {}) {
   const { migrateCurve, migrateToOneCollection, settle } = e;
   // Both copies move to this track first, so Merit is compared on one curve, each with its wallet booked first.
@@ -124,6 +131,10 @@ export function mergeCareers(e, localState, importedState, { source = localState
     pto: mergePaidTimeOff(local.pto, imported.pto),
     // Story chapter finishes: the larger count per chapter (a replay on either device counts).
     storyFinishes: mergeCounts(local.storyFinishes, imported.storyFinishes),
+    // The latest day filed: the later of the two, so a merge never reopens a day either copy has filed.
+    ...latestDayOf(local, imported),
+    // Every receipt id either copy was paid for (engine/economy/paid-ids.mjs), so neither pays it again.
+    ...(local.paidIds === undefined && imported.paidIds === undefined ? {} : { paidIds: mergePaidIds(local.paidIds, imported.paidIds) }),
   };
   return settle(merged).state;
 }

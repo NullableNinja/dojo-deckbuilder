@@ -5,10 +5,12 @@
       "id": "archive-mini-boss",
       "profile": "DDB-BPR-CORE-001",
       "stage": "mini-boss",
+      "hp": 72,
       "phases": [
         {
           "id": "indexing",
           "name": "Indexing",
+          "attackBonus": 2,
           "turns": [
             [
               {
@@ -20,18 +22,30 @@
               {
                 "verb": "strike",
                 "zone": "Mid"
+              },
+              {
+                "verb": "strike",
+                "zone": "Low"
               }
             ],
             [
               {
                 "verb": "strike",
                 "zone": "High"
+              },
+              {
+                "verb": "strike",
+                "zone": "Mid"
               }
             ],
             [
               {
                 "verb": "strike",
                 "zone": "Low"
+              },
+              {
+                "verb": "strike",
+                "zone": "High"
               }
             ]
           ]
@@ -42,6 +56,7 @@
           "trigger": {
             "hpFractionAtMost": 0.5
           },
+          "attackBonus": 2,
           "turns": [
             [
               {
@@ -53,6 +68,10 @@
               {
                 "verb": "strike",
                 "zone": "Low"
+              },
+              {
+                "verb": "strike",
+                "zone": "High"
               }
             ],
             [
@@ -63,12 +82,20 @@
               {
                 "verb": "strike",
                 "zone": "Mid"
+              },
+              {
+                "verb": "strike",
+                "zone": "Low"
               }
             ],
             [
               {
                 "verb": "strike",
                 "zone": "High"
+              },
+              {
+                "verb": "strike",
+                "zone": "Mid"
               }
             ]
           ]
@@ -79,10 +106,12 @@
       "id": "archive-final-boss",
       "profile": "DDB-BPR-CORE-001",
       "stage": "final-boss",
+      "hp": 105,
       "phases": [
         {
           "id": "core-curriculum",
           "name": "Core Curriculum",
+          "attackBonus": 3,
           "turns": [
             [
               {
@@ -116,6 +145,7 @@
           "trigger": {
             "hpFractionAtMost": 0.6
           },
+          "attackBonus": 3,
           "turns": [
             [
               {
@@ -153,6 +183,7 @@
           "trigger": {
             "hpFractionAtMost": 0.3
           },
+          "attackBonus": 3,
           "turns": [
             [
               {
@@ -194,10 +225,12 @@
       "id": "captain-cone-rival",
       "profile": "DDB-BPR-CORE-002",
       "stage": "rival",
+      "hp": 45,
       "phases": [
         {
           "id": "reroute",
           "name": "Mandatory Reroute",
+          "attackBonus": 5,
           "turns": [
             [
               {
@@ -207,6 +240,10 @@
               {
                 "verb": "strike",
                 "zone": "High"
+              },
+              {
+                "verb": "strike",
+                "zone": "Mid"
               }
             ],
             [
@@ -217,6 +254,10 @@
               {
                 "verb": "strike",
                 "zone": "Mid"
+              },
+              {
+                "verb": "strike",
+                "zone": "Low"
               }
             ],
             [
@@ -227,6 +268,10 @@
               {
                 "verb": "strike",
                 "zone": "Low"
+              },
+              {
+                "verb": "strike",
+                "zone": "High"
               }
             ]
           ]
@@ -237,9 +282,23 @@
           "trigger": {
             "hpFractionAtMost": 0.5
           },
-          "attackBonus": 1,
+          "attackBonus": 6,
           "turns": [
             [
+              {
+                "verb": "strike",
+                "zone": "Low"
+              },
+              {
+                "verb": "strike",
+                "zone": "High"
+              }
+            ],
+            [
+              {
+                "verb": "strike",
+                "zone": "Mid"
+              },
               {
                 "verb": "strike",
                 "zone": "Low"
@@ -248,13 +307,11 @@
             [
               {
                 "verb": "strike",
-                "zone": "Mid"
-              }
-            ],
-            [
+                "zone": "High"
+              },
               {
                 "verb": "strike",
-                "zone": "High"
+                "zone": "Mid"
               }
             ]
           ]
@@ -265,10 +322,12 @@
       "id": "foldwell-final-boss",
       "profile": "DDB-BPR-CORE-003",
       "stage": "final-boss",
+      "hp": 90,
       "phases": [
         {
           "id": "seating-plan",
           "name": "Seating Plan",
+          "attackBonus": 3,
           "turns": [
             [
               {
@@ -308,6 +367,7 @@
           "trigger": {
             "hpFractionAtMost": 0.6
           },
+          "attackBonus": 3,
           "turns": [
             [
               {
@@ -343,6 +403,7 @@
           "trigger": {
             "hpFractionAtMost": 0.3
           },
+          "attackBonus": 3,
           "turns": [
             [
               {
@@ -390,15 +451,21 @@
       "id": "buffer-rival",
       "profile": "DDB-BPR-CORE-004",
       "stage": "rival",
+      "hp": 50,
       "phases": [
         {
           "id": "inspection",
           "name": "Wet Floor Inspection",
+          "attackBonus": 4,
           "turns": [
             [
               {
                 "verb": "strike",
                 "zone": "Low"
+              },
+              {
+                "verb": "strike",
+                "zone": "High"
               }
             ],
             [
@@ -411,12 +478,20 @@
               {
                 "verb": "strike",
                 "zone": "Mid"
+              },
+              {
+                "verb": "strike",
+                "zone": "Low"
               }
             ],
             [
               {
                 "verb": "strike",
                 "zone": "High"
+              },
+              {
+                "verb": "strike",
+                "zone": "Mid"
               }
             ]
           ]
@@ -427,15 +502,21 @@
       "id": "buffer-mini-boss",
       "profile": "DDB-BPR-CORE-004",
       "stage": "mini-boss",
+      "hp": 70,
       "phases": [
         {
           "id": "inspection",
           "name": "Wet Floor Inspection",
+          "attackBonus": 2,
           "turns": [
             [
               {
                 "verb": "strike",
                 "zone": "Low"
+              },
+              {
+                "verb": "strike",
+                "zone": "High"
               }
             ],
             [
@@ -448,12 +529,20 @@
               {
                 "verb": "strike",
                 "zone": "Mid"
+              },
+              {
+                "verb": "strike",
+                "zone": "Low"
               }
             ],
             [
               {
                 "verb": "strike",
                 "zone": "High"
+              },
+              {
+                "verb": "strike",
+                "zone": "Mid"
               }
             ]
           ]
@@ -464,6 +553,7 @@
           "trigger": {
             "hpFractionAtMost": 0.5
           },
+          "attackBonus": 2,
           "turns": [
             [
               {
@@ -475,6 +565,10 @@
               {
                 "verb": "strike",
                 "zone": "Low"
+              },
+              {
+                "verb": "strike",
+                "zone": "High"
               }
             ],
             [
@@ -485,12 +579,20 @@
               {
                 "verb": "strike",
                 "zone": "High"
+              },
+              {
+                "verb": "strike",
+                "zone": "Mid"
               }
             ],
             [
               {
                 "verb": "strike",
                 "zone": "Mid"
+              },
+              {
+                "verb": "strike",
+                "zone": "Low"
               }
             ]
           ]
@@ -501,10 +603,12 @@
       "id": "clipwell-rival",
       "profile": "DDB-BPR-CORE-005",
       "stage": "rival",
+      "hp": 60,
       "phases": [
         {
           "id": "filing-window",
           "name": "Filing Window",
+          "attackBonus": 5,
           "start": [
             {
               "verb": "deadline",
@@ -525,18 +629,30 @@
               {
                 "verb": "strike",
                 "zone": "Mid"
+              },
+              {
+                "verb": "strike",
+                "zone": "Low"
               }
             ],
             [
               {
                 "verb": "strike",
                 "zone": "High"
+              },
+              {
+                "verb": "strike",
+                "zone": "Mid"
               }
             ],
             [
               {
                 "verb": "strike",
                 "zone": "Low"
+              },
+              {
+                "verb": "strike",
+                "zone": "High"
               }
             ]
           ]
@@ -547,10 +663,12 @@
       "id": "clipwell-mini-boss",
       "profile": "DDB-BPR-CORE-005",
       "stage": "mini-boss",
+      "hp": 75,
       "phases": [
         {
           "id": "filing-window",
           "name": "Filing Window",
+          "attackBonus": 3,
           "start": [
             {
               "verb": "deadline",
@@ -571,18 +689,30 @@
               {
                 "verb": "strike",
                 "zone": "Mid"
+              },
+              {
+                "verb": "strike",
+                "zone": "Low"
               }
             ],
             [
               {
                 "verb": "strike",
                 "zone": "High"
+              },
+              {
+                "verb": "strike",
+                "zone": "Mid"
               }
             ],
             [
               {
                 "verb": "strike",
                 "zone": "Low"
+              },
+              {
+                "verb": "strike",
+                "zone": "High"
               }
             ]
           ]
@@ -593,6 +723,7 @@
           "trigger": {
             "deadlineFired": "filing"
           },
+          "attackBonus": 3,
           "turns": [
             [
               {
@@ -602,6 +733,10 @@
               {
                 "verb": "strike",
                 "zone": "Low"
+              },
+              {
+                "verb": "strike",
+                "zone": "High"
               }
             ],
             [
@@ -612,6 +747,10 @@
               {
                 "verb": "strike",
                 "zone": "High"
+              },
+              {
+                "verb": "strike",
+                "zone": "Mid"
               }
             ],
             [
@@ -622,6 +761,10 @@
               {
                 "verb": "strike",
                 "zone": "Mid"
+              },
+              {
+                "verb": "strike",
+                "zone": "Low"
               }
             ]
           ]
@@ -632,18 +775,18 @@
       "id": "leasehold-mini-boss",
       "profile": "DDB-BPR-CORE-006",
       "stage": "mini-boss",
+      "hp": 80,
       "phases": [
         {
           "id": "lease-terms",
           "name": "Lease Terms",
+          "attackBonus": 1,
           "turns": [
             [
               {
                 "verb": "strike",
                 "zone": "Mid"
-              }
-            ],
-            [
+              },
               {
                 "verb": "strike",
                 "zone": "Low"
@@ -652,7 +795,21 @@
             [
               {
                 "verb": "strike",
+                "zone": "Low"
+              },
+              {
+                "verb": "strike",
                 "zone": "High"
+              }
+            ],
+            [
+              {
+                "verb": "strike",
+                "zone": "High"
+              },
+              {
+                "verb": "strike",
+                "zone": "Mid"
               }
             ]
           ]
@@ -663,7 +820,7 @@
           "trigger": {
             "hpFractionAtMost": 0.5
           },
-          "attackBonus": 1,
+          "attackBonus": 2,
           "turns": [
             [
               {
@@ -673,12 +830,20 @@
               {
                 "verb": "strike",
                 "zone": "Low"
+              },
+              {
+                "verb": "strike",
+                "zone": "High"
               }
             ],
             [
               {
                 "verb": "strike",
                 "zone": "Mid"
+              },
+              {
+                "verb": "strike",
+                "zone": "Low"
               }
             ],
             [
@@ -689,6 +854,10 @@
               {
                 "verb": "strike",
                 "zone": "High"
+              },
+              {
+                "verb": "strike",
+                "zone": "Mid"
               }
             ]
           ]
@@ -699,10 +868,12 @@
       "id": "misdemeanor-final-boss",
       "profile": "DDB-BPR-CORE-007",
       "stage": "final-boss",
+      "hp": 120,
       "phases": [
         {
           "id": "trolley-rounds",
           "name": "Trolley Rounds",
+          "attackBonus": 3,
           "turns": [
             [
               {
@@ -730,6 +901,7 @@
           "trigger": {
             "hpFractionAtMost": 0.6
           },
+          "attackBonus": 3,
           "turns": [
             [
               {
@@ -765,6 +937,7 @@
           "trigger": {
             "hpFractionAtMost": 0.3
           },
+          "attackBonus": 3,
           "turns": [
             [
               {
@@ -800,12 +973,28 @@
       "id": "cinder-mini-boss",
       "profile": "DDB-BPR-CORE-008",
       "stage": "mini-boss",
+      "hp": 85,
       "phases": [
         {
           "id": "opening-statement",
           "name": "Opening Statement",
+          "attackBonus": 2,
           "turns": [
             [
+              {
+                "verb": "strike",
+                "zone": "Mid"
+              },
+              {
+                "verb": "strike",
+                "zone": "Low"
+              }
+            ],
+            [
+              {
+                "verb": "strike",
+                "zone": "High"
+              },
               {
                 "verb": "strike",
                 "zone": "Mid"
@@ -814,13 +1003,11 @@
             [
               {
                 "verb": "strike",
-                "zone": "High"
-              }
-            ],
-            [
+                "zone": "Low"
+              },
               {
                 "verb": "strike",
-                "zone": "Low"
+                "zone": "High"
               }
             ]
           ]
@@ -831,6 +1018,7 @@
           "trigger": {
             "hpFractionAtMost": 0.5
           },
+          "attackBonus": 2,
           "turns": [
             [
               {
@@ -842,12 +1030,20 @@
               {
                 "verb": "strike",
                 "zone": "Low"
+              },
+              {
+                "verb": "strike",
+                "zone": "High"
               }
             ],
             [
               {
                 "verb": "strike",
                 "zone": "Mid"
+              },
+              {
+                "verb": "strike",
+                "zone": "Low"
               }
             ],
             [
@@ -858,6 +1054,10 @@
               {
                 "verb": "strike",
                 "zone": "High"
+              },
+              {
+                "verb": "strike",
+                "zone": "Mid"
               }
             ]
           ]
@@ -868,10 +1068,12 @@
       "id": "snack-fu-rival",
       "profile": "DDB-BPR-CORE-009",
       "stage": "rival",
+      "hp": 62,
       "phases": [
         {
           "id": "refund-denied",
           "name": "Refund Denied",
+          "attackBonus": 6,
           "turns": [
             [
               {
@@ -881,6 +1083,10 @@
               {
                 "verb": "strike",
                 "zone": "High"
+              },
+              {
+                "verb": "strike",
+                "zone": "Mid"
               }
             ],
             [
@@ -891,6 +1097,10 @@
               {
                 "verb": "strike",
                 "zone": "Low"
+              },
+              {
+                "verb": "strike",
+                "zone": "High"
               }
             ],
             [
@@ -901,6 +1111,10 @@
               {
                 "verb": "strike",
                 "zone": "Mid"
+              },
+              {
+                "verb": "strike",
+                "zone": "Low"
               }
             ]
           ]
@@ -911,10 +1125,12 @@
       "id": "warranty-void-final",
       "profile": "DDB-BPR-CORE-010",
       "stage": "final-boss",
+      "hp": 110,
       "phases": [
         {
           "id": "assembly",
           "name": "Some Assembly Required",
+          "attackBonus": 1,
           "start": [
             {
               "verb": "armorPart",
@@ -950,6 +1166,7 @@
           "trigger": {
             "partBroken": "plating"
           },
+          "attackBonus": 1,
           "turns": [
             [
               {
@@ -989,6 +1206,7 @@
           "trigger": {
             "hpFractionAtMost": 0.5
           },
+          "attackBonus": 1,
           "turns": [
             [
               {

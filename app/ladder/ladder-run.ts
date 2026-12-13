@@ -8,6 +8,7 @@ import { fileFormerEmployees } from "./former-employees.ts";
 import { nextBest, readSavedRecord, savedForm, type FieldRun, type SavedLadder } from "../../engine/ladder/run.mjs";
 import { clearedGrade } from "../../engine/ladder/pay-grades.mjs";
 import { recordPayGrade } from "../career/personnel.ts";
+import { softFailure } from "../platform/soft-failure.ts";
 
 export * from "../../engine/ladder/run.mjs";
 export type { Boon, Offer } from "../../engine/ladder/kit.mjs";
@@ -17,7 +18,7 @@ export type { Boon, Offer } from "../../engine/ladder/kit.mjs";
 const KEY = FIELD_TEST_KEY;
 
 export function readFieldTest(): SavedLadder {
-  try { return readSavedRecord(JSON.parse(saveStorage.getItem(KEY) ?? "null")); } catch { /* unreadable: start clean */ }
+  try { return readSavedRecord(JSON.parse(saveStorage.getItem(KEY) ?? "null")); } catch (error) { softFailure("ladder save unreadable", error); /* start clean */ }
   return readSavedRecord(null);
 }
 
