@@ -1,0 +1,52 @@
+/* Office Memos (app/play/office-memos): the memo card and the builder sheet. Tokens only, so light and dark read the
+   same tokens and are designed together. Brass marks a memo (a certified notice, as on Today); ember stays the action
+   colour (the sheet's primary button); green is never used. Touch targets are 44px; no motion of its own. */
+@layer components {
+  .memo-card { display: grid; gap: 6px; padding: 12px 14px; border: 1px solid var(--pf-line-strong); border-left: 6px solid var(--pf-brass); border-radius: var(--pf-radius-small); background: var(--pf-surface-raised); box-shadow: 3px 4px 0 var(--pf-line-strong); color: var(--pf-ink); }
+  .memo-card .eyebrow { color: var(--pf-brass-text); }
+  .memo-card .memo-card-title { margin: 0; font: 400 clamp(19px, 4.6vw, 24px)/1.15 var(--pf-display); color: var(--pf-ink); overflow-wrap: anywhere; }
+  .memo-card-line { margin: 0; color: var(--pf-ink-soft); line-height: 1.4; overflow-wrap: anywhere; }
+  .memo-card-clauses { display: grid; gap: 4px; margin: 0; padding: 8px 0 0; border-top: 1px dashed var(--pf-line); list-style: none; font-size: 14px; }
+  .memo-card-clauses li { position: relative; padding-left: 16px; }
+  .memo-card-clauses li::before { content: "§"; position: absolute; left: 0; color: var(--pf-brass-text); }
+  .memo-card-goal { margin: 0; font-size: 14px; }
+  .memo-card-goal b { margin-right: 6px; font: 700 11px/1 var(--pf-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--pf-brass-text); }
+  .memo-card-goal small { color: var(--pf-muted); }
+  .memo-card-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .memo-card-actions .button { min-height: 44px; }
+
+  .memo-builder { display: grid; gap: 18px; }
+  .memo-builder h3 { margin: 0 0 6px; font: 700 12px/1.2 var(--pf-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--pf-ink-soft); }
+  .memo-builder ul { display: grid; gap: 6px; margin: 0 0 12px; padding: 0; list-style: none; }
+  .memo-pick { display: grid; gap: 2px; width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); background: var(--pf-surface); color: var(--pf-ink); font: inherit; text-align: left; cursor: pointer; }
+  .memo-pick small { color: var(--pf-muted); font-size: 13px; }
+  .memo-pick[aria-pressed="true"] { border-color: var(--pf-brass); box-shadow: inset 4px 0 0 var(--pf-brass); background: var(--pf-surface-raised); }
+  .memo-pick:focus-visible, .memo-toggle:focus-within, .memo-field :is(input, textarea, select):focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+  .memo-saved { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; align-items: stretch; }
+  .memo-remove { min-height: 44px; }
+
+  .memo-builder-compose { display: grid; gap: 12px; align-content: start; }
+  .memo-field { display: grid; gap: 4px; color: var(--pf-ink-soft); font-size: 14px; }
+  .memo-field :is(input, textarea, select) { min-height: 44px; padding: 8px 10px; border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); background: var(--pf-surface); color: var(--pf-ink); font: inherit; }
+  .memo-clauses { display: grid; gap: 4px; margin: 0; padding: 8px 12px; border: 1px solid var(--pf-line); border-radius: var(--pf-radius-small); }
+  .memo-clauses legend { padding: 0 4px; font: 700 12px/1.2 var(--pf-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--pf-ink-soft); }
+  .memo-toggle { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 8px; align-items: center; min-height: 44px; color: var(--pf-ink); cursor: pointer; }
+  .memo-toggle input { width: 20px; height: 20px; margin: 0; accent-color: var(--pf-action); }
+  .memo-toggle span { display: grid; }
+  .memo-toggle small { color: var(--pf-muted); font-size: 13px; }
+
+  .memo-builder-preview { display: grid; gap: 10px; align-content: start; }
+  .memo-builder-preview > .button { justify-self: start; min-height: 44px; }
+  .memo-status { min-height: 1.4em; margin: 0; color: var(--pf-ink-soft); font-size: 14px; }
+
+  .memo-builder-sheet .file-sheet-foot { flex-wrap: wrap; }
+
+  @media (min-width: 900px) {
+    .memo-builder { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr) minmax(0, 1fr); align-items: start; }
+    dialog.file-sheet.memo-builder-sheet { max-width: min(1180px, calc(100vw - 48px)); }
+  }
+
+  .today-memo-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .today-memo-actions .button { min-height: 44px; }
+  .friend-memo { margin-bottom: 14px; }
+}

@@ -7,6 +7,8 @@ import { LEGACY_EDITION, withEdition, type Edition } from "./editions.ts";
 import { decodeBlob, decodeMatchOutcome, encodeBlob, encodeMatch } from "../replay/replay-code.ts";
 import type { SavedSession } from "../mat/engine-session.ts";
 import { stripInvisible } from "../platform/screen-name.ts";
+import { tableWithMemo } from "../../engine/table-rules/memo.mjs";
+import { cleanMemo, type HouseMemo } from "./office-memos/memo-store.ts";
 
 export const INVITE_PREFIX = "PFI1";
 export const POSTCARD_PREFIX = "PFP1";
@@ -16,12 +18,14 @@ export const FRIEND_TABLE = { tempo: true, locations: true, balancedMarket: true
 /** The friendly table, with the Escalate to HR house rule (engine/table-rules/stakes.mjs) when the friends chose it. */
 export const ESCALATE_HOUSE_RULE = "escalate";
 export const friendTable = (escalate = false) => ({ ...FRIEND_TABLE, houseRules: escalate ? [ESCALATE_HOUSE_RULE] : [] });
+/** The friendly table under a house memo (app/play/office-memos): the memo's switches and house rules over the friendly ones. */
+export const memoFriendTable = (memo: HouseMemo) => tableWithMemo(FRIEND_TABLE, memo) as typeof FRIEND_TABLE;
 
 /** "auto": the Department answers my defense windows while I am away (best block). "ask": send me a postcard. */
 export type Orders = "auto" | "ask";
 export type FriendMeta = { kind: "hotseat" | "postcard"; id: string; names: [string, string]; orders: [Orders, Orders] };
 /** `escalate`: the host chose the Escalate to HR house rule (raised stakes), so both devices build the same table. */
-export type Invite = { id: string; seed: number; host: string; hostName: string; hostOrders: Orders; rulesVersion: string; edition?: Edition; escalate?: true };
+export type Invite = { id: string; seed: number; host: string; hostName: string; hostOrders: Orders; rulesVersion: string; edition?: Edition; escalate?: true; memo?: HouseMemo };
 export type Postcard = { saved: SavedSession; meta: FriendMeta; to: number };
 
 /** Windows a standing order may answer: answering an Attack, a Reaction, a Reversal. Never a turn of their own. */
@@ -36,9 +40,10 @@ export const cleanName = (name: unknown, fallback: string) => [...stripInvisible
  * invites). It is stamped with the current table revision: friend matches start from a hand-built save, and an unstamped
  * Second Printing save would be read as one from before Durability became a house rule (currentSetup).
  */
-export function friendSetup(input: { seed: number; fighters: [string, string]; rulesVersion: string; id: string; kind: FriendMeta["kind"]; edition?: Edition; escalate?: boolean }): SessionSetup {
+export function friendSetup(input: { seed: number; fighters: [string, string]; rulesVersion: string; id: string; kind: FriendMeta["kind"]; edition?: Edition; escalate?: boolean; memo?: HouseMemo | null }): SessionSetup {
   const edition = input.edition ?? LEGACY_EDITION;
-  return { mode: "quick-duel", seed: input.seed, fighters: input.fighters, humanSeats: [0, 1], rulesVersion: input.rulesVersion, table: withEdition(friendTable(input.escalate), edition), event: { kind: input.kind, id: input.id }, edition, tableRevision: TABLE_REVISION };
+  const table = input.memo ? memoFriendTable(input.memo) : friendTable(input.escalate);
+  return { mode: "quick-duel", seed: input.seed, fighters: input.fighters, humanSeats: [0, 1], rulesVersion: input.rulesVersion, table: withEdition(table, edition), event: { kind: input.kind, id: input.id }, edition, tableRevision: TABLE_REVISION };
 }
 
 /** The seat whose turn or decision it is, or null when the engine can move on its own (or the match is over). */
@@ -56,10 +61,13 @@ export function standingAnswer(pending: EnginePending, absentSeat: number, order
 }
 
 export const encodeInvite = (invite: Invite) => encodeBlob(INVITE_PREFIX, invite);
-/** A friend's invite. Their name arrives from a link anyone can edit, so it is cleaned like a typed one. */
+/** A friend's invite. Their name and house memo arrive from a link anyone can edit, so both are cleaned like typed ones. */
 export async function decodeInvite(code: string): Promise<Invite | null> {
   const invite = await decodeBlob<Invite>(INVITE_PREFIX, code);
-  return invite && { ...invite, hostName: cleanName(invite.hostName, "A field agent") };
+  if (!invite) return null;
+  const { memo, ...rest } = invite;
+  const clean = memo === undefined ? null : cleanMemo(memo);
+  return { ...rest, hostName: cleanName(invite.hostName, "A field agent"), ...(clean ? { memo: clean } : {}) };
 }
 /**
  * Whether an invite would deal a retired First Printing match (app/play/retired-match.ts): its printing travels with it, and
