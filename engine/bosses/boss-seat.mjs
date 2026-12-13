@@ -67,10 +67,8 @@ export function withBossSeat(Base, printing) {
 
     // ---- Setup --------------------------------------------------------------------------
     stageFits(profile, stage) { return stageFits(profile, stage); }
-    /** Whether these rules deal this Profile: one written for a later Boss rules revision (`bossRevision`) never here. */
-    dealsProfile(card) { return !card.bossRevision; }
-    /** The Boss rules revision these rules are (the original: 1). */
-    bossRulesRevision() { return 1; }
+    /** These rules are Boss rules revision 1: they never deal a Profile written for a later one (`bossRevision`). */
+    dealsProfile(card) { return !card.bossRevision; } bossRulesRevision() { return 1; }
 
     /** The planned stages: ids from the dojo-drama definition, in ladder order, non-empty, no repeats. Default: all. */
     planStages(plan = null) {

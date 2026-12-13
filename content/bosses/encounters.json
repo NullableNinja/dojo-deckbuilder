@@ -1251,7 +1251,7 @@
         {
           "id": "stamp-drawer",
           "name": "The Stamp Drawer",
-          "attackBonus": 4,
+          "attackBonus": 5,
           "turns": [
             [
               {
@@ -1303,7 +1303,7 @@
       "id": "backlog-mini-boss",
       "profile": "DDB-BPR-CORE-012",
       "stage": "mini-boss",
-      "hp": 80,
+      "hp": 75,
       "phases": [
         {
           "id": "now-serving",
@@ -1415,7 +1415,7 @@
       "id": "deputy-mini-boss",
       "profile": "DDB-BPR-CORE-013",
       "stage": "mini-boss",
-      "hp": 80,
+      "hp": 90,
       "phases": [
         {
           "id": "return-to-sender",
@@ -1510,12 +1510,12 @@
       "id": "acting-lock-final-boss",
       "profile": "DDB-BPR-CORE-014",
       "stage": "final-boss",
-      "hp": 115,
+      "hp": 95,
       "phases": [
         {
           "id": "locked",
           "name": "Locked Cabinet",
-          "attackBonus": 2,
+          "attackBonus": 3,
           "start": [
             {
               "verb": "armorPart",
@@ -1552,7 +1552,7 @@
           "trigger": {
             "partBroken": "lock"
           },
-          "attackBonus": 2,
+          "attackBonus": 3,
           "turns": [
             [
               {
@@ -1592,7 +1592,7 @@
           "trigger": {
             "hpFractionAtMost": 0.3
           },
-          "attackBonus": 2,
+          "attackBonus": 3,
           "turns": [
             [
               {

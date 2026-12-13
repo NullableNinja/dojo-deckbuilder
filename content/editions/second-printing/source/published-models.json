@@ -107078,7 +107078,7 @@
       "type": "Boss Profile",
       "cost": null,
       "focus": null,
-      "timing": "Boss Setup / first Boss Guard replacement each round",
+      "timing": "Boss Setup",
       "bossStats": {
         "atk": 2,
         "def": 3,
@@ -107088,7 +107088,7 @@
         ]
       },
       "bossRevision": 2,
-      "rules": "Stage Fit: Rival. The first time one face-up Boss Defense replaces another each round, the next Boss Attack before Honor gets +1 Power on its first strike. Placing the first Guard does not qualify.",
+      "rules": "Stage Fit: Rival. The first time a face-up Boss Defense is replaced each round, the next Boss Attack before Honor gets +1 Power on its first strike.",
       "triggerLabel": "GUARD REPLACED",
       "limitLabel": "ONCE / ROUND; NEXT ATTACK",
       "rail": [
@@ -107130,13 +107130,13 @@
         "Guard Management"
       ],
       "flavor": "Every stamp has its place. Mine has two drawers and a reserved parking spot.",
-      "decision": "Strike before the Guard lands, or switch to a zone the stamp leaves open; spending the current Guard first denies the bonus.",
-      "weakness": "The bonus is only +1 and only once per round, and the first Guard of the round never triggers it.",
-      "ruling": "Count only one face-up Boss Defense replacing another. The marker is consumed by the next Boss Attack declaration and expires at the next Honor.",
-      "example": "A Mid Guard is replaced by a High Guard. The Custodian marks +1, and its next strike this round gets +1 Power on its first strike.",
+      "decision": "Spend the current Guard first, or strike a zone the stamp leaves open.",
+      "weakness": "Only +1, once per round; the first Guard never triggers it.",
+      "ruling": "Count one face-up Boss Defense replacing another.",
+      "example": "A Mid Guard is replaced by High: the next strike gets +1.",
       "artMode": "boss-profile",
       "artCastIds": [],
-      "artBrief": "Owner portrait art-sources/overhaul-v2/bosses/portraits/the-stamp-custodian.png (assets/overhaul-v2).",
+      "artBrief": "Owner portrait from assets/overhaul-v2.",
       "parentReviewPending": false,
       "effectProgram": [
         {
@@ -107195,7 +107195,7 @@
       "detailsPending": false,
       "runtimeImplemented": false,
       "runtimeNotes": [
-        "Boss rules revision 2 Profile (docs/boss-encounter-v2.md): name, copy and portrait from the owner's Boss V2 package; stats, rule wording and program authored for Milestone B from the existing Profiles' patterns and ranges, pending owner review. Dealt only under Boss rules revision 2 (bossRevision)."
+        "Boss rules revision 2 only; stats and program authored for Milestone B from existing Profile patterns, pending owner review."
       ]
     },
     {
@@ -107208,7 +107208,7 @@
       "type": "Boss Profile",
       "cost": null,
       "focus": null,
-      "timing": "Boss Setup / first Boss Attack Blocked each round",
+      "timing": "Boss Setup",
       "bossStats": {
         "atk": 3,
         "def": 3,
@@ -107218,7 +107218,7 @@
         ]
       },
       "bossRevision": 2,
-      "rules": "Stage Fit: Mini-Boss. The first time a Boss Attack is Blocked each round, the next Boss Attack before Honor gets +1 Power on its first strike. The Blocked Attack gains nothing.",
+      "rules": "Stage Fit: Mini-Boss. The first time a Boss Attack is Blocked each round, the next Boss Attack before Honor gets +1 Power on its first strike.",
       "triggerLabel": "FIRST BLOCK",
       "limitLabel": "ONCE / ROUND; NEXT ATTACK",
       "rail": [
@@ -107259,13 +107259,13 @@
         "Tempo Pressure"
       ],
       "flavor": "Your queue number is 4. We are currently serving the concept of 3.",
-      "decision": "Choose which Boss Attack to Block first: the follow-up comes back one Power heavier.",
-      "weakness": "Only the first Block each round triggers it, and only for +1 on the next strike.",
-      "ruling": "Count the first Boss Attack Blocked this round. The marker is consumed by the next Boss Attack declaration and expires at the next Honor.",
-      "example": "You Block the Registrar's first strike. Its next strike before Honor gets +1 Power on its first strike.",
+      "decision": "Choose which Boss Attack to Block first.",
+      "weakness": "Only the first Block each round, only +1.",
+      "ruling": "Count the first Boss Attack Blocked this round.",
+      "example": "You Block its first strike: the next gets +1.",
       "artMode": "boss-profile",
       "artCastIds": [],
-      "artBrief": "Owner portrait art-sources/overhaul-v2/bosses/portraits/the-backlog-registrar.png (assets/overhaul-v2).",
+      "artBrief": "Owner portrait from assets/overhaul-v2.",
       "parentReviewPending": false,
       "effectProgram": [
         {
@@ -107324,7 +107324,7 @@
       "detailsPending": false,
       "runtimeImplemented": false,
       "runtimeNotes": [
-        "Boss rules revision 2 Profile (docs/boss-encounter-v2.md): name, copy and portrait from the owner's Boss V2 package; stats, rule wording and program authored for Milestone B from the existing Profiles' patterns and ranges, pending owner review. Dealt only under Boss rules revision 2 (bossRevision)."
+        "Boss rules revision 2 only; stats and program authored for Milestone B from existing Profile patterns, pending owner review."
       ]
     },
     {
@@ -107337,7 +107337,7 @@
       "type": "Boss Profile",
       "cost": null,
       "focus": null,
-      "timing": "Boss Setup / a player's second Attack against this Boss each round",
+      "timing": "Boss Setup",
       "bossStats": {
         "atk": 3,
         "def": 2,
@@ -107347,7 +107347,7 @@
         ]
       },
       "bossRevision": 2,
-      "rules": "Stage Fit: Mini-Boss. Once per player per round, after their second Attack card against this Boss resolves, if it was declared in the same zone as their first, apply 1 Paper Cut to that attacker (cap 2). It expires at their controller's next-turn Hide.",
+      "rules": "Stage Fit: Mini-Boss. Once per player per round, when their second Attack card against this Boss resolves in the same zone as their first, apply 1 Paper Cut (cap 2) to that attacker until their next Hide.",
       "triggerLabel": "SAME ZONE TWICE",
       "limitLabel": "ONCE / PLAYER / ROUND",
       "rail": [
@@ -107389,13 +107389,13 @@
         "Zone Discipline"
       ],
       "flavor": "A properly addressed form always comes back. Usually with a fee.",
-      "decision": "Vary your zones: a repeated second Attack sends Paper Cut back to you.",
-      "weakness": "Only the second Attack card each round counts, once per player, and Paper Cut is capped at 2.",
-      "ruling": "Compare the declared zones of the player's first and second Attack cards against this Boss this round. Apply after the second resolves, only to a conscious attacker.",
-      "example": "Your first Attack is High and your second is High. After it resolves, your fighter takes 1 Paper Cut.",
+      "decision": "Vary your zones each round.",
+      "weakness": "Only the second Attack card, once per player; Paper Cut caps at 2.",
+      "ruling": "Compare the first two Attack cards' declared zones this round.",
+      "example": "High, then High again: 1 Paper Cut.",
       "artMode": "boss-profile",
       "artCastIds": [],
-      "artBrief": "Owner portrait art-sources/overhaul-v2/bosses/portraits/deputy-return-address.png (assets/overhaul-v2).",
+      "artBrief": "Owner portrait from assets/overhaul-v2.",
       "parentReviewPending": false,
       "effectProgram": [
         {
@@ -107462,7 +107462,7 @@
       "detailsPending": false,
       "runtimeImplemented": false,
       "runtimeNotes": [
-        "Boss rules revision 2 Profile (docs/boss-encounter-v2.md): name, copy and portrait from the owner's Boss V2 package; stats, rule wording and program authored for Milestone B from the existing Profiles' patterns and ranges, pending owner review. Dealt only under Boss rules revision 2 (bossRevision)."
+        "Boss rules revision 2 only; stats and program authored for Milestone B from existing Profile patterns, pending owner review."
       ]
     },
     {
@@ -107475,7 +107475,7 @@
       "type": "Boss Profile",
       "cost": null,
       "focus": null,
-      "timing": "Boss Setup / after a heavy actual Hit",
+      "timing": "Boss Setup",
       "bossStats": {
         "atk": 4,
         "def": 3,
@@ -107485,7 +107485,7 @@
         ]
       },
       "bossRevision": 2,
-      "rules": "Stage Fit: Final Boss. Once per round, after one player strike deals at least 3 actual HP damage to this Boss, it discards its face-up Boss Guard, if any.",
+      "rules": "Stage Fit: Final Boss. Once per round, after one player strike deals 3 or more actual HP damage to this Boss, it discards its face-up Boss Guard.",
       "triggerLabel": "TAKES 3+ HP IN ONE STRIKE",
       "limitLabel": "ONCE / ROUND",
       "rail": [
@@ -107527,13 +107527,13 @@
         "Guard Break"
       ],
       "flavor": "I am Acting Lock until the permanent lock finishes its locking certification.",
-      "decision": "Land one real Hit of 3 or more to strip the Guard before the next strike in its zone.",
-      "weakness": "Small Hits never add up, and it triggers once per round.",
-      "ruling": "Check one strike's actual HP loss after caps, Boss Guard reduction and Barrier. Only one trigger per round.",
-      "example": "You land a 4-damage strike on the core. The face-up Guard is discarded.",
+      "decision": "Land one Hit of 3 or more to strip the Guard.",
+      "weakness": "Small Hits never add up; once per round.",
+      "ruling": "Check one strike's actual HP loss after all reduction.",
+      "example": "A 4-damage Hit discards the Guard.",
       "artMode": "boss-profile",
       "artCastIds": [],
-      "artBrief": "Owner portrait art-sources/overhaul-v2/bosses/portraits/the-cabinets-acting-lock.png (assets/overhaul-v2).",
+      "artBrief": "Owner portrait from assets/overhaul-v2.",
       "parentReviewPending": false,
       "effectProgram": [
         {
@@ -107589,7 +107589,7 @@
       "detailsPending": false,
       "runtimeImplemented": false,
       "runtimeNotes": [
-        "Boss rules revision 2 Profile (docs/boss-encounter-v2.md): name, copy and portrait from the owner's Boss V2 package; stats, rule wording and program authored for Milestone B from the existing Profiles' patterns and ranges, pending owner review. Dealt only under Boss rules revision 2 (bossRevision)."
+        "Boss rules revision 2 only; stats and program authored for Milestone B from existing Profile patterns, pending owner review."
       ]
     }
   ]
