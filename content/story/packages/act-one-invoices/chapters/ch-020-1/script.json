@@ -17,6 +17,11 @@
       ],
       "beats": [
         {
+          "id": "v03-field-agent",
+          "kind": "action",
+          "text": "You open Lee’s account of closing time. Start with the bell and check it against the Night Book."
+        },
+        {
           "id": "v03-act-open",
           "kind": "caption",
           "delivery": "night_book",

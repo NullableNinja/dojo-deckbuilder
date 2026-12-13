@@ -17,6 +17,11 @@
       ],
       "beats": [
         {
+          "id": "v03-field-agent",
+          "kind": "action",
+          "text": "You turn to Librarian Lin’s testimony. You have a copy in the file. The question is where to find the original."
+        },
+        {
           "id": "v03-act-open",
           "kind": "caption",
           "delivery": "night_book",

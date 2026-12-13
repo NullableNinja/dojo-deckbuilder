@@ -53,6 +53,11 @@
           "kind": "line",
           "text": "The Recruit will serve this hearing as field clerk. Carry the docket to each demonstration. The petitioner may sit.",
           "speaker": "STORY-BOARD"
+        },
+        {
+          "id": "v03-field-clerks-docket",
+          "kind": "action",
+          "text": "You take the docket. From this hearing on, you carry the record to every demonstration."
         }
       ]
     },
