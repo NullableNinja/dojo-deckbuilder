@@ -429,7 +429,7 @@
             "ladder-run": {
               "eligible": true,
               "merit": 350,
-              "payrollHash": "2ca5f7384e46102e"
+              "payrollHash": "a045ab3fbe410bcc"
             },
             "match-0": {
               "eligible": true,
@@ -521,7 +521,7 @@
             "ladder-run": {
               "eligible": true,
               "merit": 300,
-              "payrollHash": "70b1568b32b80417"
+              "payrollHash": "668302a4937e8814"
             },
             "match-0": {
               "eligible": true,
@@ -613,7 +613,7 @@
             "ladder-run": {
               "eligible": true,
               "merit": 300,
-              "payrollHash": "764bd733766131b6"
+              "payrollHash": "e373cd589e6d2bee"
             },
             "match-0": {
               "eligible": true,
@@ -755,7 +755,7 @@
             "quarterly-review": {
               "eligible": true,
               "merit": 100,
-              "payrollHash": "defef7e3fc26e511"
+              "payrollHash": "df88da7667a723a2"
             },
             "sparring-sheet": {
               "eligible": true,
@@ -847,7 +847,7 @@
             "quarterly-review": {
               "eligible": true,
               "merit": 430,
-              "payrollHash": "7a3a57013a897742"
+              "payrollHash": "752fecc3ab9fe118"
             },
             "sparring-sheet": {
               "eligible": true,
@@ -889,7 +889,7 @@
             "ladder-run": {
               "eligible": true,
               "merit": 50,
-              "payrollHash": "2fe61e59a72ae458"
+              "payrollHash": "2e4ab0b4268cd42d"
             },
             "match-0": {
               "eligible": true,
@@ -1755,8 +1755,8 @@
     "save-round-trip": {
       "cases": {
         "full": {
-          "bundleHash": "95bf32fd324a60ea",
-          "landedHash": "328a8d890448e826",
+          "bundleHash": "59dfc8a0ee829aa0",
+          "landedHash": "f06976f3cff8e28f",
           "landedKeys": [
             "paper-fu:auto-finished-v1",
             "paper-fu:auto-speed",
@@ -1810,8 +1810,10 @@
             "paper-fu:paper-fu-postcards-v1",
             "paper-fu:paper-fu-quarterly-review-v1",
             "paper-fu:paper-fu-recent-searches-v1",
+            "paper-fu:paper-fu-redos-v1",
             "paper-fu:paper-fu-replays-v1",
             "paper-fu:paper-fu-reprints-seen-v1",
+            "paper-fu:paper-fu-rivalry-v1",
             "paper-fu:paper-fu-rules-certified-v1",
             "paper-fu:paper-fu-sound-v1",
             "paper-fu:paper-fu-story-archive-v1",
@@ -1826,12 +1828,12 @@
             "paper-fu:save-stamps",
             "paper-fu:signin-reminder-v1"
           ],
-          "records": 66,
+          "records": 68,
           "transferIsLossless": true
         },
         "light": {
-          "bundleHash": "295972d4d58739be",
-          "landedHash": "fe92e5af1d6dbbbc",
+          "bundleHash": "35740e689f1d6e05",
+          "landedHash": "28f7f27f362779da",
           "landedKeys": [
             "paper-fu:auto-speed",
             "paper-fu:auto-style.c985fe8bbc61c3537c78a92e3be4d320",
@@ -1877,6 +1879,7 @@
             "paper-fu:paper-fu-quarterly-review-v1",
             "paper-fu:paper-fu-recent-searches-v1",
             "paper-fu:paper-fu-reprints-seen-v1",
+            "paper-fu:paper-fu-rivalry-v1",
             "paper-fu:paper-fu-rules-certified-v1",
             "paper-fu:paper-fu-sound-v1",
             "paper-fu:paper-fu-story-archive-v1",
@@ -1890,7 +1893,7 @@
             "paper-fu:paper-fu-user-profile-v1",
             "paper-fu:signin-reminder-v1"
           ],
-          "records": 56,
+          "records": 57,
           "transferIsLossless": true
         }
       },

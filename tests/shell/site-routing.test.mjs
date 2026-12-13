@@ -95,3 +95,32 @@ test("every Settings tab has its own address; #save stays the Your saves tab", (
   assert.equal(serializeRoute({ page: "settings" }), "#settings");
   assert.deepEqual(parseRoute("#save"), { page: "save" });
 });
+
+test("the menu (lane 38): every old hash lands on its new home, rewritten with replace", async () => {
+  const { readRoute } = await import("../../app/shell/routing.ts");
+  const homes = [
+    ["#daily", { page: "daily" }, "#today/daily"],
+    ["#jobs", { page: "jobs" }, "#today/jobs"],
+    ["#review", { page: "review" }, "#today/review"],
+    ["#cases", { page: "playtest", format: "boss-blitz", tab: "cases" }, "#play/boss-blitz/cases"],
+    ["#campaigns/story/classic", { page: "campaigns", story: { view: "board" } }, null],
+    ["#campaigns/story/hearing", { page: "campaigns", story: { view: "board" } }, null],
+    ["#campaigns/story/night-book", { page: "campaigns", story: { view: "board" } }, null],
+  ];
+  for (const [hash, route, written] of homes) {
+    const calls = [];
+    const location = { hash };
+    globalThis.window = { location, history: { state: null, replaceState: (_state, _title, next) => { calls.push(next); location.hash = next; }, pushState: () => assert.fail("a redirect never pushes") } };
+    try {
+      const landed = readRoute();
+      if (route.page === "campaigns") assert.equal(landed.page, "campaigns", hash);
+      else assert.deepEqual(landed, route, hash);
+      assert.equal(calls.length, 1, `${hash} is rewritten once`);
+      assert.equal(calls[0], written ?? serializeRoute(landed), hash);
+      assert.notEqual(calls[0], hash);
+    } finally { delete globalThis.window; }
+  }
+  for (const page of ["daily", "jobs", "review"]) assert.deepEqual(parseRoute(serializeRoute({ page })), { page }, `#today/${page} round-trips`);
+  assert.deepEqual(parseRoute("#today"), { page: "today" });
+  assert.deepEqual(parseRoute("#today/nonsense"), { page: "today" });
+});

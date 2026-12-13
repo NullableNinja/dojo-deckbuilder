@@ -11,13 +11,20 @@ import modesJson from "../../content/modes.json" with { type: "json" };
 import type { SiteRoute } from "../shell/routing.ts";
 
 type ModeEvidence = { records?: string[]; career?: string[] };
-export type ModeInfo = { id: string; name: string; pitch: string; pages: string[]; play: string[]; invite?: boolean; evidence: ModeEvidence };
+export type ModeInfo = { id: string; name: string; pitch: string; desk: string; pages: string[]; play: string[]; invite?: boolean; within?: string; absorbs?: string[]; evidence: ModeEvidence };
 export const MODES: readonly ModeInfo[] = (modesJson as { modes: ModeInfo[] }).modes;
 const BY_ID = new Map(MODES.map((mode) => [mode.id, mode]));
+/** A retired mode id (Daily Bout, Job Board, Quarterly Review, Case Files) -> the mode that absorbed it. */
+const ABSORBED_INTO = new Map(MODES.flatMap((mode) => (mode.absorbs ?? []).map((old) => [old, mode] as const)));
+/** The ids a mode answers to: its own and the retired ones it absorbed. */
+const idsOf = (mode: ModeInfo) => [mode.id, ...(mode.absorbs ?? [])];
+/** Whether an id names a retired mode that now lives inside another (its old unlock reward opens nothing new). */
+export const isAbsorbedMode = (id: string | undefined) => Boolean(id && ABSORBED_INTO.has(id));
 const BY_PAGE = new Map(MODES.flatMap((mode) => mode.pages.map((page) => [page, mode] as const)));
 const BY_PLAY = new Map(MODES.flatMap((mode) => mode.play.map((id) => [id, mode] as const)));
 
-export const modeById = (id: string) => BY_ID.get(id) ?? null;
+/** A mode by id; a retired id gives the mode that absorbed it (an old career's `modesUsed`, an old reward). */
+export const modeById = (id: string) => BY_ID.get(id) ?? ABSORBED_INTO.get(id) ?? null;
 /** The mode behind a card on the Play page (a format id such as "boss-blitz", or a special such as "daily"). */
 export const modeOfPlayCard = (id: string) => BY_PLAY.get(id) ?? null;
 
@@ -41,13 +48,19 @@ export type ModeAccess = {
 /** The facts access depends on: the player's level, the modes they have played, and whether everything is open. */
 type AccessFacts = { level: number; used: ReadonlySet<string>; everything: boolean; unlockLevel: (mode: string) => number | null };
 
-/** Pure: whether one mode is open for a player with these facts. */
+/** The Clearance Level a mode opens at: the earliest level-track reward for it or for a mode it absorbed (1: from the start). */
+export function modeOpensAt(mode: ModeInfo, unlockLevel: (mode: string) => number | null): number {
+  const levels = idsOf(mode).map(unlockLevel).filter((level): level is number => level !== null);
+  return levels.length ? Math.min(...levels) : 1;
+}
+
+/** Pure: whether one mode is open for a player with these facts. Played under a retired id counts as played. */
 export function modeAccess(mode: ModeInfo, facts: AccessFacts): ModeAccess {
-  const level = facts.unlockLevel(mode.id) ?? 1;
+  const level = modeOpensAt(mode, facts.unlockLevel);
   if (facts.everything) return { mode, open: true, level, reason: "everything" };
   if (level <= 1) return { mode, open: true, level, reason: "start" };
   if (facts.level >= level) return { mode, open: true, level, reason: "level" };
-  if (facts.used.has(mode.id)) return { mode, open: true, level, reason: "played" };
+  if (idsOf(mode).some((id) => facts.used.has(id))) return { mode, open: true, level, reason: "played" };
   return { mode, open: false, level, reason: "locked" };
 }
 

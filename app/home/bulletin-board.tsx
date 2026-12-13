@@ -1,5 +1,6 @@
 // The Department Bulletin on Home: a cork board with this week's notices pinned to it. The Incident launches
-// a match with that week's table; the other notices lead to a puzzle, a fighter's file and a rivalry.
+// a match with that week's table; the other notices lead to the Office Pool, the Department Rivalry season meter, a
+// puzzle, a fighter's file and a grievance on file.
 import { FIGHTER_CARDS } from "../cards/card-index.ts";
 import { fighterIllustrationUrl } from "../mat/fighter-art";
 import { bulletinFor } from "./bulletin.ts";
@@ -15,6 +16,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { markBulletinRead, pinnedBulletins } from "../story/world-state.ts";
 import { Term } from "../ui/term";
 import { OfficePoolNotice } from "./office-pool-notice";
+import { RivalryNotice } from "./rivalry-notice";
 
 const OfficePoolSheet = lazy(() => import("./office-pool-sheet"));
 
@@ -87,6 +89,7 @@ export function BulletinBoard({ inFolder = false }: { inFolder?: boolean }) {
         <button type="button" className="button primary" onClick={answer}>Answer the incident</button>
       </article>
       <OfficePoolNotice week={board.week} roster={POOL_ROSTER} open={poolOpen} onToggle={() => (poolOpen ? closePool() : setPoolOpen(true))} buttonRef={poolButton} />
+      <RivalryNotice />
       {problem && <article className="bulletin-notice bulletin-notice--kata">
         <i className="bulletin-pin" aria-hidden="true" />
         <span className="bulletin-kicker">Practice form of the week</span>

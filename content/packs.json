@@ -742,7 +742,7 @@
         "rewards": [
           {
             "kind": "unlock-mode",
-            "mode": "daily-bout"
+            "mode": "today"
           },
           {
             "kind": "unlock-booster",
@@ -1017,10 +1017,6 @@
         "level": 10,
         "meritTotal": 6000,
         "rewards": [
-          {
-            "kind": "unlock-mode",
-            "mode": "case-files"
-          },
           {
             "kind": "unlock-mode",
             "mode": "boss-blitz"

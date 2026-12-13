@@ -193,6 +193,6 @@ test("each job's modes pitch themselves in one sentence that leads with the job"
   const pitch = (id) => modes.modes.find((mode) => mode.id === id).pitch;
   assert.match(pitch("story-mode"), /^Live their story: /);
   assert.match(pitch("corporate-ladder"), /^Climb with your own fighter: /);
-  for (const id of ["daily-bout", "job-board", "quarterly-review", "fundamentals", "kata"]) assert.ok(pitch(id), id);
+  for (const id of ["today", "fundamentals", "kata"]) assert.ok(pitch(id), id);
   for (const mode of modes.modes) assert.ok(!/[.!?]\s/.test(mode.pitch.slice(0, -1)) && /\.$/.test(mode.pitch), `${mode.id}: one sentence`);
 });
