@@ -354,3 +354,14 @@ test("mobile-fix-23: the Fundamentals exam button is on the first screen on phon
   assert.match(css, /\.exhibit \{ grid-template-columns: 92px minmax\(0, 1fr\);[^}]*\}\n  \.exhibit > \.exhibit-body \{ display: contents; \}/, "the examiner's card stands beside the exhibit's name");
   assert.match(css, /\.exhibit-photo \{ grid-column: 1; grid-row: 1 \/ span 2;/);
 });
+
+test("UX-17: the phone mat's strip gives the name its own row, HP one value, and cosmetic news waits out a match", () => {
+  const css = read("app/mat/phone-mat.css");
+  assert.match(css, /grid-template-areas: "portrait name name" "portrait hp side" "row row row" "meter meter meter" "roster roster roster";/);
+  const mat = read("app/mat/phone-mat.tsx");
+  assert.match(mat, /<strong>\{seat\.hp\}\/\{seat\.maxHp\} HP<\/strong>/);
+  assert.match(mat, /<p className="pm-hud-name" title=\{title\}>[^\n]*\n\s*<div className="pm-hud-main">/, "the name sits outside the squeezed column");
+  const shell = read("app/shell/companion-app.tsx");
+  assert.match(shell, /\(match && Boolean\(toast\.cosmetic\)\)/);
+  assert.match(shell, /pushToast\(\{ kind: "note", cosmetic: true, eyebrow: "Card faces", title: "New card faces"/);
+});

@@ -191,13 +191,13 @@ function PaperToastItem({ toast, onDismiss }: { toast: PaperToast; onDismiss: (i
   </article>;
 }
 
-/** Toasts never cover an overlay (app/shell/shell-busy.ts): while one is open they wait their turn, except warnings. */
-const toastWaitsForOverlay = (toast: PaperToast) => toast.kind !== "warning" && toast.kind !== "critical";
-
+/** Toasts never cover an overlay (app/shell/shell-busy.ts): while one is open they wait their turn, except warnings. A
+    cosmetic notice also waits out a live match (UX-17) and shows, with its full time, on the next screen that is not one. */
+const toastWaits = (toast: PaperToast, overlay: boolean, match: boolean) => (overlay && toast.kind !== "warning" && toast.kind !== "critical") || (match && Boolean(toast.cosmetic));
 function PaperToastStack({ toasts, onDismiss }: { toasts: PaperToast[]; onDismiss: (id: number) => void }) {
-  const overlay = useShellOverlay();
-  const shown = overlay ? toasts.filter((toast) => !toastWaitsForOverlay(toast)) : toasts;
-  return <aside className="paper-toast-stack" aria-label="Dojo notifications" aria-live="polite" data-held={overlay && shown.length < toasts.length ? "true" : undefined}>{shown.map((toast) => <PaperToastItem key={toast.id} toast={toast} onDismiss={onDismiss} />)}</aside>;
+  const overlay = useShellOverlay(), match = useShellMatch();
+  const shown = toasts.filter((toast) => !toastWaits(toast, overlay, match));
+  return <aside className="paper-toast-stack" aria-label="Dojo notifications" aria-live="polite" data-held={shown.length < toasts.length ? "true" : undefined}>{shown.map((toast) => <PaperToastItem key={toast.id} toast={toast} onDismiss={onDismiss} />)}</aside>;
 }
 
 const fighterCutoutModules = import.meta.glob<string>(["../assets/fighters/*/portrait.webp", "../../content/additions/fighters/*/portrait.webp"], { eager: true, query: "?url", import: "default" });
@@ -436,7 +436,7 @@ export default function CompanionApp() {
     // The shape-language card face became standard (docs/card-faces-plan.md, 4.3): once, point players who had the
     // old face to it. Settings keeps the way back; the toast is never the only route.
     // card-style.ts carries the face rules and the stamp ladder: read the one-time notice once the page is up.
-    void import("../cards/card-style").then(({ takeCaseFileNotice }) => { if (takeCaseFileNotice()) pushToast({ kind: "note", eyebrow: "Card faces", title: "New card faces", message: "Prefer the old look? Settings → Card style → Case File.", action: { label: "Settings", onAct: () => navigate({ page: "settings" }) }, duration: 9000 }); }).catch((error) => softFailure("card-style-notice-load", error));
+    void import("../cards/card-style").then(({ takeCaseFileNotice }) => { if (takeCaseFileNotice()) pushToast({ kind: "note", cosmetic: true, eyebrow: "Card faces", title: "New card faces", message: "Prefer the old look? Settings → Card style → Case File.", action: { label: "Settings", onAct: () => navigate({ page: "settings" }) }, duration: 9000 }); }).catch((error) => softFailure("card-style-notice-load", error));
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const handlePaperFuToast = (event: Event) => {
