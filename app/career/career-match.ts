@@ -63,9 +63,10 @@ function autoControl(session: EngineSession): { turns: number; autoTurns: number
  * of the Merit and no tickets, and stamps no cards, since you did not play them. A match on the mat where the player
  * handed their seat to Auto for some turns files as usual with its `control` split (docs/auto-battle-plan.md §3.8).
  */
-export function matchReceipt(session: EngineSession, { auto = false }: { auto?: boolean } = {}): FiledMatchReceipt | null {
+/** `forfeit`: the player started the bout over before it ended; it files as a loss, so starting over never dodges one. */
+export function matchReceipt(session: EngineSession, { auto = false, forfeit = false }: { auto?: boolean; forfeit?: boolean } = {}): FiledMatchReceipt | null {
   const { game, setup } = session;
-  const result = matchOutcome(session, { auto });
+  const result = forfeit ? "loss" : matchOutcome(session, { auto });
   if (!result) return null;
   const humans = auto ? [0] : setup.humanSeats;
   const seats = game.players as unknown as SeatFacts[];

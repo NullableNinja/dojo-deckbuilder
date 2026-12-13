@@ -10,6 +10,8 @@ import { liveBout, type LiveOrigin, type ReleaseMode } from "./live-bout.ts";
 import { browserDeps, fileFinishedMatch } from "../result/match-filing";
 import { recordForgeMatch } from "../forge/forge-ledger-record";
 import { eventReturn } from "../result/match-events";
+import { isPractice } from "../result/redo.ts";
+import { matchReceipt } from "../career/career-match";
 import { navigate } from "../shell/routing";
 import { saveStorage } from "../platform/save-store.ts";
 import { usePaperToast } from "../ui/paper-toast-context";
@@ -132,12 +134,16 @@ export function useMatchSession(start: QuickDuelStart, options: SessionOptions, 
   }, [session]); // eslint-disable-line react-hooks/exhaustive-deps
   const restartBout = () => {
     if (!session) return;
-    const next = session.restart();
+    // Started over mid-match: the bout so far files as a forfeit (a loss, through the one reward door), and the new one
+    // is reshuffled from a seed derived from the old (engine-session.ts startOver).
+    const forfeit = session.game.winner === null && !isPractice(session.setup) ? matchReceipt(session, { forfeit: true }) : null;
+    if (forfeit) careerStore.fileResult(forfeit);
+    const next = session.startOver(restarts + 1);
     unattended.current = false;
     save(next);
     setSession(next);
     setRestarts((count) => count + 1);
-    toast({ kind: "note", eyebrow: "Take over", title: AUTO_WORDS.restarted, message: "Same fighters, same shuffle, same Market. You have the seat.", duration: 3600 });
+    toast({ kind: "note", eyebrow: "Take over", title: AUTO_WORDS.restarted, message: "Same fighters, a fresh shuffle. The bout you left counts as a forfeit. You have the seat.", duration: 3600 });
   };
   const markUnattendedNow = (flag: boolean) => { unattended.current = flag; if (session) save(session); };
   const leave = (fate: "hand-off" | "keep" | "abandon") => {
