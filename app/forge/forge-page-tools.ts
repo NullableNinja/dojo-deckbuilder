@@ -1,5 +1,5 @@
-// The Card Forge page's small tools (app/forge/card-forge-page.tsx): device storage for the draft and the layout
-// preference, uploaded pictures, downloads, toasts, and the hooks that load stored pictures and time the card's
+// The Card Forge page's small tools (app/forge/card-forge-page.tsx): device storage for the draft (the layout preference is
+// app/forge/forge-layout.ts), uploaded pictures, downloads, toasts, and the hooks that load stored pictures and time the card's
 // change feedback. Nothing here decides a rule; the page and its hooks wire them together.
 import { useEffect, useRef, useState } from "react";
 import type { ForgeDesign } from "./card-forge";
@@ -7,16 +7,11 @@ import { commitBinder, binderNow } from "./forge-binder-store";
 import { isPictureRef, pictureRef, setPicture, type Binder } from "./forge-binder";
 import { deleteDraftPicture, getPicture, putDraftPicture, putPicture } from "./forge-pictures";
 import { FORGE_STEPS, type ForgeStep } from "./forge-flow";
-import { saveKey, saveStorage, visitStorage } from "../platform/save-store.ts";
+import { saveStorage, visitStorage } from "../platform/save-store.ts";
 import type { ToastInput } from "../ui/paper-toast-context";
-
-/** The builder's layout preference: "page" (all five steps on one page) or "steps". A setting on this device. */
-const LAYOUT_KEY = saveKey("paper-fu-forge-layout-v1");
 
 /** The adapter's device or visit store (app/platform/save-store.ts), or null where browser storage is blocked. */
 export const storageOf = (kind: "local" | "session") => { const store = kind === "local" ? saveStorage : visitStorage; return store.available ? store : null; };
-export const readOnePage = () => { try { return saveStorage.getItem(LAYOUT_KEY) === "page"; } catch { /* storage blocked or the record unreadable: use the fallback */ return false; } };
-export const writeOnePage = (on: boolean) => { try { saveStorage.setItem(LAYOUT_KEY, on ? "page" : "steps"); } catch { /* storage blocked: the choice lasts this visit */ } };
 export const stepAt = (step: ForgeStep | undefined) => Math.max(0, FORGE_STEPS.indexOf(step ?? "type"));
 export const LAST_STEP = FORGE_STEPS.length - 1;
 

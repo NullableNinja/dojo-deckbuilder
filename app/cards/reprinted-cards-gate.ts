@@ -3,6 +3,7 @@
 // been read. Home's shell imports only this; the note's module and its data load when it can be owed.
 import { saveStorage } from "../platform/save-store.ts";
 import { defineRecord } from "../platform/save-record.ts";
+import { softFailure } from "../platform/soft-failure.ts";
 import { saveKey } from "../platform/save-manifest.ts";
 
 const BEFORE_ONE_COLLECTION_KEY = saveKey("paper-fu-career-v1-before-one-collection");
@@ -27,5 +28,5 @@ export function reprintNoteMayBeOwed(storage: Pick<Storage, "getItem"> | null = 
     if (!storage?.getItem(BEFORE_ONE_COLLECTION_KEY)) return false;
     const seen = reprintsSeenRecord.raw(storage);
     return !seen || !(JSON.parse(seen) as { seen?: boolean })?.seen;
-  } catch { return false; }
+  } catch (error) { softFailure("reprint note check: storage blocked or the seen-record unreadable", error); return false; }
 }

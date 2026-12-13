@@ -7,7 +7,6 @@
 .sp-two-prices summary:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
 .sp-two-prices > p { margin: 4px 0 0; }
 .sp-two-prices .wear-glyph { color: var(--pf-action-text); }
-.sp-head-links { margin-top: 14px; }
 .sp-filters { display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: end; margin-bottom: 10px; }
 .sp-search { display: grid; gap: 6px; min-width: min(320px, 100%); flex: 1 1 260px; font-size: 13px; font-weight: 700; }
 .sp-search input { min-height: 44px; padding: 0 12px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); font: inherit; font-weight: 400; }
@@ -47,41 +46,16 @@
 .sp-style-pick button:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
 .sp-style-progress { margin: 10px 0 0; font-size: 13px; line-height: 1.45; color: var(--pf-ink-soft); }
 
-/* Collecting the Second Printing (in the Card Library): the pack shelf and what you have not collected yet. Tokens
+/* Collecting the Second Printing (in the Card Library): what you have not collected yet. Tokens
    only, both themes. */
 .sp-page.is-embedded { width: 100%; max-width: none; min-width: 0; margin: 0; padding-top: 0; padding-inline: 0; }
-.sp-packs { margin: 0 0 22px; padding: 16px; background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius); box-shadow: var(--pf-stack-sheets); }
-.sp-packs > header { display: flex; align-items: end; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
-.sp-packs h2 { margin: 2px 0 0; font: 400 22px/1.1 var(--pf-display); }
-.sp-packs-tickets { padding: 6px 12px; color: var(--pf-ink-panel); background: var(--pf-brass-on-ink); border: 2px solid var(--pf-brass); border-radius: 999px; font: 400 20px/1 var(--pf-display); white-space: nowrap; }
-.sp-packs-tickets small { font: 800 10px/1 var(--pf-mono); letter-spacing: .08em; text-transform: uppercase; }
-.sp-packs ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
-.sp-packs li { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; align-items: center; gap: 6px 10px; padding: 10px 12px; background: var(--pf-surface); border: 1px solid var(--pf-line); border-left: 4px solid var(--pf-action); border-radius: var(--pf-radius-small); }
-.sp-packs li.is-locked { border-left-color: var(--pf-line-strong); }
-.sp-packs li.is-complete { border-left-color: var(--pf-brass); }
-.sp-pack-name { display: grid; min-width: 0; }
-.sp-pack-name b { overflow: hidden; font: 400 16px/1.15 var(--pf-display); text-overflow: ellipsis; white-space: nowrap; }
-.sp-pack-name small { color: var(--pf-muted); font-size: 12px; font-weight: 700; }
-.sp-packs li .button { grid-row: 1 / 3; grid-column: 2; min-height: 44px; }
-.sp-pack-meter { position: relative; height: 6px; overflow: hidden; background: var(--pf-surface-dim); border-radius: 3px; }
-.sp-pack-meter em { position: absolute; inset: 0 auto 0 0; background: var(--pf-brass); }
 .sp-tile { position: relative; }
 /* Notes about a tile sit under its card, never on it: a card face carries its badge, price tag and one-line effect
    at every corner and edge. The old "In … packs" note is now the Unfiled folder tab standing above the card
    (app/collection/ownership-look.css, docs/collection-packs-plan.md section 4). */
 /* A card the engine does not run yet: a rubber "pending" stamp under the card (tokens carry both themes). */
 .sp-tile-pending { display: block; width: fit-content; margin: 8px auto 0; padding: 2px 7px; color: var(--pf-brass-text); background: var(--pf-surface); border: 1.5px dashed var(--pf-brass); border-radius: var(--pf-radius-small); font: 800 10px/1.3 var(--pf-label); letter-spacing: .06em; text-transform: uppercase; rotate: -2deg; pointer-events: none; }
-.sp-packs li .sp-pack-state { grid-row: 1 / 3; grid-column: 2; padding: 6px 10px; color: var(--pf-muted); border: 1.5px dashed var(--pf-line-strong); border-radius: var(--pf-radius-small); font: 800 12px/1 var(--pf-label); letter-spacing: .06em; text-transform: uppercase; }
-.sp-packs li .sp-pack-state.is-complete { color: var(--pf-brass-text); border-style: solid; border-color: var(--pf-brass); }
 
-/* Phones: two compact pack cards per row, so the shelf costs one screen, not three. */
-@media (max-width: 560px) {
-  .sp-packs { padding: 12px; }
-  .sp-packs ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-  .sp-packs li { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; padding: 8px 10px; }
-  .sp-packs li .button, .sp-packs li .sp-pack-state { grid-row: auto; grid-column: 1; justify-self: stretch; text-align: center; }
-  .sp-pack-name b { white-space: normal; font-size: 15px; }
-}
 
 /* Phones (the Card Library's Browse tab): a short heading, the search and family chips stay under the site header
    while the cards scroll, and the family chips scroll sideways in one row. */
@@ -112,8 +86,6 @@
 .sp-dossier-notes dt { color: var(--pf-ink-soft); font: 700 11px/1.2 var(--pf-mono); letter-spacing: .08em; text-transform: uppercase; }
 .sp-dossier-notes dd { margin: 3px 0 0; color: var(--pf-ink); line-height: 1.5; }
 .universal-card-inspector .sp-detail-face { width: 100%; max-width: 360px; margin: 0 auto; }
-.sp-pack-meter.is-foil em { background: linear-gradient(90deg, var(--pf-brass), var(--pf-brass-soft) 50%, var(--pf-brass)); }
-.sp-packs li .sp-pack-state.is-gilded { color: var(--pf-brass-text); border-style: double; border-width: 3px; border-color: var(--pf-brass); }
 
 /* Narrow phones: three compact tiles per row (owner call LP-2, mobile audit collection-10). Each face picks its
    small "pip" version from its own width (app/cards/card-face-standard.css), and a tap still opens the card inspector. */

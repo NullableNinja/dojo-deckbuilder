@@ -314,6 +314,9 @@ test("the pack that completes an already-claimed series shows no wallet reward i
 });
 
 test("the ownership filter is one value for the visit: the Series tab and its open sheet never drift apart", async () => {
+  const { saveKey, setSaveBackend, resetSaveBackends } = await import("../../app/platform/save-store.ts");
+  const visit = new Map();
+  setSaveBackend("visit", () => ({ get length() { return visit.size; }, key: (index) => [...visit.keys()][index] ?? null, getItem: (key) => visit.get(key) ?? null, setItem: (key, value) => { visit.set(key, String(value)); }, removeItem: (key) => { visit.delete(key); } }));
   const filter = await import("../../app/collection/collection-filter.ts");
   assert.equal(typeof filter.subscribeOwnershipFilter, "function", "every view of the filter can follow a change made in another");
   const seen = [];
@@ -321,8 +324,10 @@ test("the ownership filter is one value for the visit: the Series tab and its op
   filter.chooseOwnershipFilter("foil");
   assert.deepEqual(seen, ["foil"], "the preview behind the sheet hears the sheet's choice");
   assert.equal(filter.currentOwnershipFilter(), "foil");
+  assert.equal(visit.get(saveKey("paper-fu-collection-filter")), "foil", "kept for the visit as the bare id, the same bytes as before");
   stop();
   filter.chooseOwnershipFilter("all");
   assert.deepEqual(seen, ["foil"]);
+  resetSaveBackends();
   assert.match(readFileSync(new URL("../../app/collection/collection-filter.ts", import.meta.url), "utf8"), /useSyncExternalStore\(subscribeOwnershipFilter, currentOwnershipFilter/);
 });

@@ -3,11 +3,12 @@
 import { useSyncExternalStore } from "react";
 import type { EngineEvent, SavedSession } from "../mat/engine-session.ts";
 import { forgedCardIds } from "../forge/forge-table-ids.ts";
-import { saveStorage } from "../platform/save-store.ts";
+import { defineRecord } from "../platform/save-record.ts";
 import { editionOf } from "../play/editions.ts";
 import { usageKey } from "../../engine/economy/card-stamps.mjs";
 
 import { saveKey } from "../platform/save-manifest.ts";
+import { careerStore, type CareerStore } from "./career.ts";
 /** `cards`: plays per card, keyed as card stamps are (engine/economy/card-stamps.mjs usageKey: "SP:<id>" for a Second Printing
  * match, which reuses First Printing catalog IDs for different cards). `payGrade`: the highest Pay Grade this fighter has
  * cleared on the Corporate Ladder (engine/ladder/pay-grades.mjs), 0 for none (added in version 2). */
@@ -89,16 +90,17 @@ const KEY = saveKey("paper-fu-personnel-v1");
 const listeners = new Set<() => void>();
 let cached: Personnel | null = null;
 
+const personnelRecord = defineRecord<Personnel>({ key: KEY, version: 2, parse: migratePersonnel, empty: emptyPersonnel });
+
 export function readPersonnel(): Personnel {
-  if (cached) return cached;
-  try { cached = migratePersonnel(JSON.parse(saveStorage.getItem(KEY) ?? "null")); } catch { /* storage blocked or the record unreadable: use the fallback */ cached = emptyPersonnel(); }
-  return cached!;
+  cached ??= personnelRecord.read();
+  return cached;
 }
 
 function writePersonnel(before: Personnel, next: Personnel) {
   if (next === before) return;
   cached = next;
-  try { saveStorage.setItem(KEY, JSON.stringify(next)); } catch { /* storage blocked */ }
+  personnelRecord.write(next);
   queueMicrotask(() => { for (const listener of listeners) listener(); });
 }
 
@@ -107,10 +109,28 @@ export function recordPersonnel(input: Parameters<typeof fileMatch>[1]) {
   writePersonnel(before, fileMatch(before, input));
 }
 
-/** Files the Pay Grade a finished Ladder run cleared (engine/ladder/pay-grades.mjs clearedGrade); nothing when it cleared none. */
-export function recordPayGrade(fighterId: string, grade: number) {
+/** The idea pay rule for a first clear (content/packs.json earnRules.ideas "pay-grades": Merit per grade unit). */
+export const PAY_GRADES_RULE = "pay-grades";
+/** One receipt per fighter and grade, so each grade's first clear is paid once, even if it is filed again. */
+export const payGradeReceiptId = (fighterId: string, grade: number) => `pay-grade:${fighterId}:${grade}`;
+
+/**
+ * Pays a fighter's first clear of `grade` through the reward door for idea pay (careerStore.fileIdeaPay): the rule's
+ * grants once per grade unit, so a higher grade pays more. Nothing while the rule is off.
+ */
+export function payFirstClear(fighterId: string, grade: number, door: Pick<CareerStore, "fileIdeaPay"> = careerStore) {
+  return door.fileIdeaPay(PAY_GRADES_RULE, payGradeReceiptId(fighterId, grade), { units: grade });
+}
+
+/**
+ * Files the Pay Grade a finished Ladder run cleared (engine/ladder/pay-grades.mjs clearedGrade); nothing when it cleared
+ * none. A grade higher than the fighter had cleared is a first clear, and is paid.
+ */
+export function recordPayGrade(fighterId: string, grade: number, door: Pick<CareerStore, "fileIdeaPay"> = careerStore) {
   const before = readPersonnel();
-  writePersonnel(before, filePayGrade(before, fighterId, grade));
+  const after = filePayGrade(before, fighterId, grade);
+  writePersonnel(before, after);
+  if (after !== before) payFirstClear(fighterId, after.fighters[fighterId].payGrade, door);
 }
 
 export function usePersonnel() {

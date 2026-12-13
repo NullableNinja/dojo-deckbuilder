@@ -11,6 +11,7 @@ import namesJson from "../../content/forge-names.json" with { type: "json" };
 import { buildCustomProgramCard, customCardCost } from "../../engine/custom-cards.mjs";
 import { cleanScene, sceneFromCast, type Scene } from "./forge-scene.ts";
 import type { ProgramStep } from "../cards/card-summary.ts";
+import { softFailure } from "../platform/soft-failure.ts";
 
 export type ForgeKind = "Attack" | "Defense" | "Kata";
 type ForgeEffect = { id: string; amount: number };
@@ -167,7 +168,7 @@ export function decodeDesign(code: string): ForgeDesign | null {
   try {
     const raw = JSON.parse(fromBase64Url(code.slice(3)));
     return raw && typeof raw === "object" && !Array.isArray(raw) ? cleanDesign(raw) : null;
-  } catch { return null; }
+  } catch (error) { softFailure("forge: design code", error); return null; }
 }
 
 // ---------- Test matches ----------

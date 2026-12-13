@@ -6,7 +6,7 @@ import { LevelUpCeremony } from "./level-up-ceremony";
 import { quarterWhere } from "./level-meter";
 import { modeIsOpen, packsLockedAt } from "../play/mode-gate";
 import { UnlockReveal, type Unlock } from "../shell/unlock-reveal";
-import { careerStore, economy, walletOf, type Payroll, type PayrollLine } from "./career";
+import { careerStore, economy, walletOf, type CareerState, type Payroll, type PayrollLine } from "./career";
 import { isTestBench, recordSessionResult } from "./career-match";
 import { forgeReceiptSentence } from "../forge/forge-ledger";
 import { recordForgeMatch, type ForgeMatchRecord } from "../forge/forge-ledger-record";
@@ -180,27 +180,8 @@ function FiledSlip({ payroll, motion, startDelay, ceremony }: { payroll: Payroll
   const headingRef = useRef<HTMLHeadingElement>(null);
   const merit = useTally(shown.totals.merit, still);
   const meterMerit = useTally(shown.merit, still, 900);
-  const stampBeat = beats.findIndex((beat) => beat.kind === "stamp");
-  useEffect(() => {
-    // Paper Foley: each beat of the slip has its own office sound (a stamp per line, a register for tickets).
-    const beat = beats[done - 1];
-    if (still || !beat) return;
-    if (beat.kind === "line") playFoley(beat.tickets ? "register" : "stamp", 0.55);
-    else if (beat.kind === "exchange" || beat.kind === "collection") playFoley("register");
-    else if (beat.kind === "level-up") playFoley("fanfare");
-    else if (beat.kind === "stamp") playFoley("stamp", 1.15);
-  }, [done]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => {
-    // One short pulse as the stamp lands; a bonus on top of the stamp, never the only signal.
-    if (!still && stampBeat >= 0 && done === stampBeat + 1 && typeof navigator.vibrate === "function") navigator.vibrate(levelled ? [14, 40, 14] : 10);
-  }, [done]); // eslint-disable-line react-hooks/exhaustive-deps
+  useSlipFoley(beats, done, still, levelled);
 
-  // Stub pips: the stubs held before, the new ones tearing in, then an exchange turning a full set into a ticket.
-  const rate = wallet.stubRate;
-  const heldBefore = Math.max(0, Math.min(rate, wallet.stubs - payroll.stubs + payroll.stubsExchanged * rate));
-  const held = shown.exchangeShown || finished ? wallet.stubs : Math.min(rate, heldBefore + shown.totals.stubs);
-  const pendingLineTickets = payroll.lines.slice(shown.linesShown).reduce((sum, line) => sum + (line.tickets ?? 0), 0);
-  const tickets = finished ? wallet.tickets : Math.max(0, wallet.tickets - pendingLineTickets - (shown.exchangeShown ? 0 : payroll.stubsExchanged));
   const meterNext = shown.meter.level === input.before.level ? economy.levelProgress(input.meritAfter - levelMeritOf(payroll)).next : economy.levelProgress(meritAfter).next;
   const headline = `+${payroll.merit} Merit${payroll.tickets ? ` · +${plural(payroll.tickets, "Booster Ticket")}` : ""}${payroll.stubs ? ` · +${plural(payroll.stubs, "Ticket Stub")}` : ""}`;
   const skipNow = () => { skip(); headingRef.current?.focus(); };
@@ -224,41 +205,98 @@ function FiledSlip({ payroll, motion, startDelay, ceremony }: { payroll: Payroll
       {payroll.stubsExchanged > 0 && <div className={shown.exchangeShown ? (finished ? "is-filed" : "is-landing") : "is-pending"}><dt>Stubs exchanged</dt><dd>{plural(payroll.stubsExchanged * wallet.stubRate, "stub")} → {plural(payroll.stubsExchanged, "ticket")}</dd></div>}
       {payroll.ticketsConverted > 0 && <div className={shown.collectionShown ? (finished ? "is-filed" : "is-landing") : "is-pending"}><dt>Collection complete</dt><dd>{plural(payroll.ticketsConverted, "ticket")} → +{payroll.meritFromTickets} Merit</dd></div>}
     </dl>
-    {split && <div className={`payroll-clearance${split.meritOnly ? " has-merit-only" : ""}${finished ? " is-filed" : " is-pending"}`}>
-      <b>{split.title}</b>
-      <span className="payroll-clearance-bar" aria-hidden="true"><i style={{ width: `${Math.round((split.counted / Math.max(1, payroll.merit)) * 100)}%` }} /></span>
-      <small>{split.detail}</small>
-    </div>}
-    {levelled && <div className={`payroll-level-up${shown.levelUpShown ? (finished ? " is-filed" : " is-burst") : " is-pending"}`} role="status">
-      <b>Clearance Level {payroll.levelAfter}</b>
-      {/* The modes this opened stay unnamed here: the unlock reveal on Home shows them (app/mode-reveal.tsx). */}
-      <ul>{levelUps.flatMap((entry) => surpriseLabels(entry.rewards).map((label, index) => <li key={`${entry.level}-${entry.bonus ?? 0}-${index}`} style={{ "--reward-index": index } as React.CSSProperties}>{label}</li>))}</ul>
-    </div>}
-    {quarters.length > 0 && <div className="payroll-milestones" role="status">
-      <b>Milestones</b>
-      <ul>{quarters.map((entry) => <li key={`${entry.level}-${entry.quarter}`}><span>{quarterWhere(entry.level, entry.quarter!)}</span><em>{entry.rewards.map(rewardLabel).join(", ")}</em></li>)}</ul>
-    </div>}
-    {(payroll.stamps?.length ?? 0) > 0 && <div className="payroll-stamps" role="status">
-      <b>Card stamps</b>
-      <ul>{payroll.stamps!.filter((entry) => entry.stamp !== "filed").slice(0, 6).map((entry) => <li key={`${entry.key}-${entry.stamp}`} className={`is-${entry.stamp}`}><span>{stampCardName(entry.key)}</span><em>{economy.stampLadder.find((rung) => rung.id === entry.stamp)?.name}{entry.unlocks === "foil" ? " · foil filed" : ""}</em></li>)}</ul>
-      {payroll.stamps!.some((entry) => entry.stamp === "filed") && <small>{payroll.stamps!.filter((entry) => entry.stamp === "filed").length} new {payroll.stamps!.filter((entry) => entry.stamp === "filed").length === 1 ? "card" : "cards"} filed by playing them.</small>}
-    </div>}
-    <div className="payroll-wallet">
-      <span className="payroll-holdings">
-        <b key={tickets} className="payroll-tickets">{plural(tickets, "Booster Ticket")}</b>
-        <span className="payroll-pips" role="img" aria-label={`${wallet.stubs} of ${rate} stubs`}>{Array.from({ length: rate }, (_, pip) => <i key={pip} className={pip < held ? (pip >= heldBefore && !finished ? "is-new" : "is-held") : ""} />)}</span>
-        <small aria-hidden="true">{held}/{rate} stubs</small>
-      </span>
-      <span className="payroll-level">Clearance Level {shown.meter.level}{meterNext !== null && <> · {meterMerit.toLocaleString()} / {meterNext.toLocaleString()} Merit</>}</span>
-      <span className="payroll-meter" aria-hidden="true"><i className={shown.meter.reset ? "is-reset" : ""} style={{ width: `${shown.meter.pct}%` }} />{marks.map((mark) => <span key={mark.quarter} className={`payroll-meter-mark${mark.claimed ? " is-paid" : ""}`} style={{ left: `${mark.quarter}%` }} />)}</span>
-    </div>
+    {split && <ClearanceSplit split={split} merit={payroll.merit} finished={finished} />}
+    {levelled && <SlipLevelUp level={payroll.levelAfter} levelUps={levelUps} state={shown.levelUpShown ? (finished ? " is-filed" : " is-burst") : " is-pending"} />}
+    {quarters.length > 0 && <SlipMilestones quarters={quarters} />}
+    {(payroll.stamps?.length ?? 0) > 0 && <SlipCardStamps stamps={payroll.stamps!} />}
+    <SlipWallet payroll={payroll} wallet={wallet} shown={shown} finished={finished} meterMerit={meterMerit} meterNext={meterNext} marks={marks} />
     {!finished && <button type="button" className="button ghost payroll-skip" onClick={(event) => { event.stopPropagation(); skipNow(); }}>Skip</button>}
     {ceremony && finished && levelled && !ceremonyDone && <LevelUpCeremony level={payroll.levelAfter} rewards={levelRewards} motion={motion} onDone={() => { setCeremonyDone(true); if (!unlocks.length) headingRef.current?.focus(); }} />}
     {ceremony && finished && (ceremonyDone || !levelled) && unlocks.length > 0 && !revealDone && <UnlockReveal unlocks={unlocks} level={payroll.levelAfter} motion={motion} onDone={() => { setRevealDone(true); headingRef.current?.focus(); }} />}
-    {/* Inside a match result nothing here leaves the match: the links wait for the slip shown elsewhere. */}
-    {finished && ceremony && <div className="payroll-links">
-      {wallet.tickets > 0 && packsLockedAt() === null && <button type="button" className="button ghost payroll-open" onClick={() => navigate({ page: "collection" })}>{ticketActionLabel(state, wallet.tickets)} at the Pack Counter <span aria-hidden="true">→</span></button>}
-      {modeIsOpen("collection") && <button type="button" className="button ghost payroll-open" onClick={() => navigate({ page: "collection" })}>See your Collection <span aria-hidden="true">→</span></button>}
-    </div>}
+    {finished && ceremony && <SlipLinks state={state} tickets={wallet.tickets} />}
   </section>;
+}
+
+/** Paper Foley: each beat of the slip has its own office sound, and one short pulse as the stamp lands. */
+function useSlipFoley(beats: ReturnType<typeof revealBeats>, done: number, still: boolean, levelled: boolean) {
+  const stampBeat = beats.findIndex((beat) => beat.kind === "stamp");
+  useEffect(() => {
+    // Paper Foley: each beat of the slip has its own office sound (a stamp per line, a register for tickets).
+    const beat = beats[done - 1];
+    if (still || !beat) return;
+    if (beat.kind === "line") playFoley(beat.tickets ? "register" : "stamp", 0.55);
+    else if (beat.kind === "exchange" || beat.kind === "collection") playFoley("register");
+    else if (beat.kind === "level-up") playFoley("fanfare");
+    else if (beat.kind === "stamp") playFoley("stamp", 1.15);
+  }, [done]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    // One short pulse as the stamp lands; a bonus on top of the stamp, never the only signal.
+    if (!still && stampBeat >= 0 && done === stampBeat + 1 && typeof navigator.vibrate === "function") navigator.vibrate(levelled ? [14, 40, 14] : 10);
+  }, [done]); // eslint-disable-line react-hooks/exhaustive-deps
+}
+
+type LevelEntry = Payroll["levels"][number];
+
+function ClearanceSplit({ split, merit, finished }: { split: NonNullable<ReturnType<typeof clearanceSplitWords>>; merit: number; finished: boolean }) {
+  return <div className={`payroll-clearance${split.meritOnly ? " has-merit-only" : ""}${finished ? " is-filed" : " is-pending"}`}>
+    <b>{split.title}</b>
+    <span className="payroll-clearance-bar" aria-hidden="true"><i style={{ width: `${Math.round((split.counted / Math.max(1, merit)) * 100)}%` }} /></span>
+    <small>{split.detail}</small>
+  </div>;
+}
+
+function SlipLevelUp({ level, levelUps, state }: { level: number; levelUps: LevelEntry[]; state: string }) {
+  return <div className={`payroll-level-up${state}`} role="status">
+    <b>Clearance Level {level}</b>
+    {/* The modes this opened stay unnamed here: the unlock reveal on Home shows them (app/mode-reveal.tsx). */}
+    <ul>{levelUps.flatMap((entry) => surpriseLabels(entry.rewards).map((label, index) => <li key={`${entry.level}-${entry.bonus ?? 0}-${index}`} style={{ "--reward-index": index } as React.CSSProperties}>{label}</li>))}</ul>
+  </div>;
+}
+
+function SlipMilestones({ quarters }: { quarters: LevelEntry[] }) {
+  return <div className="payroll-milestones" role="status">
+    <b>Milestones</b>
+    <ul>{quarters.map((entry) => <li key={`${entry.level}-${entry.quarter}`}><span>{quarterWhere(entry.level, entry.quarter!)}</span><em>{entry.rewards.map(rewardLabel).join(", ")}</em></li>)}</ul>
+  </div>;
+}
+
+function SlipCardStamps({ stamps }: { stamps: NonNullable<Payroll["stamps"]> }) {
+  const filed = stamps.filter((entry) => entry.stamp === "filed").length;
+  return <div className="payroll-stamps" role="status">
+    <b>Card stamps</b>
+    <ul>{stamps.filter((entry) => entry.stamp !== "filed").slice(0, 6).map((entry) => <li key={`${entry.key}-${entry.stamp}`} className={`is-${entry.stamp}`}><span>{stampCardName(entry.key)}</span><em>{economy.stampLadder.find((rung) => rung.id === entry.stamp)?.name}{entry.unlocks === "foil" ? " · foil filed" : ""}</em></li>)}</ul>
+    {filed > 0 && <small>{filed} new {filed === 1 ? "card" : "cards"} filed by playing them.</small>}
+  </div>;
+}
+
+/** Inside a match result nothing here leaves the match: the links wait for the slip shown elsewhere. */
+function SlipLinks({ state, tickets }: { state: CareerState | null; tickets: number }) {
+  return <div className="payroll-links">
+    {tickets > 0 && packsLockedAt() === null && <button type="button" className="button ghost payroll-open" onClick={() => navigate({ page: "collection" })}>{ticketActionLabel(state, tickets)} at the Pack Counter <span aria-hidden="true">→</span></button>}
+    {modeIsOpen("collection") && <button type="button" className="button ghost payroll-open" onClick={() => navigate({ page: "collection" })}>See your Collection <span aria-hidden="true">→</span></button>}
+  </div>;
+}
+
+type SlipWalletProps = {
+  payroll: Payroll; wallet: ReturnType<typeof walletOf>; shown: ReturnType<typeof revealState>; finished: boolean;
+  meterMerit: number; meterNext: number | null; marks: { quarter: number; claimed: boolean }[];
+};
+
+/** The wallet under the slip: tickets, stub pips and the Clearance meter, each catching up beat by beat. */
+function SlipWallet({ payroll, wallet, shown, finished, meterMerit, meterNext, marks }: SlipWalletProps) {
+  // Stub pips: the stubs held before, the new ones tearing in, then an exchange turning a full set into a ticket.
+  const rate = wallet.stubRate;
+  const heldBefore = Math.max(0, Math.min(rate, wallet.stubs - payroll.stubs + payroll.stubsExchanged * rate));
+  const held = shown.exchangeShown || finished ? wallet.stubs : Math.min(rate, heldBefore + shown.totals.stubs);
+  const pendingLineTickets = payroll.lines.slice(shown.linesShown).reduce((sum, line) => sum + (line.tickets ?? 0), 0);
+  const tickets = finished ? wallet.tickets : Math.max(0, wallet.tickets - pendingLineTickets - (shown.exchangeShown ? 0 : payroll.stubsExchanged));
+  return <div className="payroll-wallet">
+    <span className="payroll-holdings">
+      <b key={tickets} className="payroll-tickets">{plural(tickets, "Booster Ticket")}</b>
+      <span className="payroll-pips" role="img" aria-label={`${wallet.stubs} of ${rate} stubs`}>{Array.from({ length: rate }, (_, pip) => <i key={pip} className={pip < held ? (pip >= heldBefore && !finished ? "is-new" : "is-held") : ""} />)}</span>
+      <small aria-hidden="true">{held}/{rate} stubs</small>
+    </span>
+    <span className="payroll-level">Clearance Level {shown.meter.level}{meterNext !== null && <> · {meterMerit.toLocaleString()} / {meterNext.toLocaleString()} Merit</>}</span>
+    <span className="payroll-meter" aria-hidden="true"><i className={shown.meter.reset ? "is-reset" : ""} style={{ width: `${shown.meter.pct}%` }} />{marks.map((mark) => <span key={mark.quarter} className={`payroll-meter-mark${mark.claimed ? " is-paid" : ""}`} style={{ left: `${mark.quarter}%` }} />)}</span>
+  </div>;
 }

@@ -86,12 +86,14 @@ test("the Collection is one folder with the Pack Counter first, and how Merit is
   const page = read("app/collection/collection-page.tsx");
   assert.match(page, /const COLLECTION_TAB_IDS: CollectionTab\[\] = \["packs", "supply", "record", "unlocks", "cards", "wardrobe"\]/);
   // The Pack Counter is the first thing in the first tab (decision 255); the Supply Cabinet keeps its foil desk under it (257).
-  const packs = page.slice(page.indexOf('{tab === "packs" && <>'), page.indexOf('{tab === "supply" && <>'));
+  assert.match(page, /\{tab === "packs" && <PacksTab /, "the Packs tab is its own section");
+  const packs = page.slice(page.indexOf("function PacksTab("), page.indexOf("function SeriesTab("));
   assert.ok(packs.indexOf("<PackCounter") > 0 && packs.indexOf("<PackCounter") < packs.indexOf("<RecentCards"), "the Pack Counter leads the tab");
   assert.doesNotMatch(page, /StarterKit|TodaysFiling/, "no Starter Kit requisition and no second Card of the Day (Home has it)");
   assert.match(page, /\{tab === "supply" && <>\s*\{!summary\.readOnly && <SupplyCabinet state=\{state\} \/>\}\s*<FoilDrawDesk \/>/);
   // One tap from the page head: turn to the Dojo Record and unfold the table there.
-  assert.match(page, /className="text-link collection-earn-link" onClick=\{showEarning\}>How Merit is earned/);
+  assert.match(page, /className="text-link collection-earn-link" onClick=\{onShowEarning\}>How Merit is earned/);
+  assert.match(page, /<CollectionHeading [^>]*onShowEarning=\{showEarning\}/);
   assert.match(page, /const showEarning = \(\) => \{ chooseTab\("record"\); setEarnOpen\(true\);/);
   // The Dojo Record and Unlocks tabs are their own sections (app/collection/collection-record.tsx, collection-unlocks.tsx).
   const record = read("app/collection/collection-record.tsx");

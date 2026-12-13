@@ -10,6 +10,7 @@ import { proofStatus, type ReadTarget } from "./pack-reading";
 import { PERSONAL_STORAGE_KEYS, readStoredList, writeStoredList } from "../career/personal-record";
 import { dossierEntry, usePrograms, type ProofCard } from "../cards/card-dossier";
 import { PROGRAM_REVISION, PROGRAM_SOURCE, programEntry } from "../cards/program-entry";
+import { softFailure } from "../platform/soft-failure.ts";
 import "./foil.css";
 import "./pack-card-dossier.css";
 
@@ -40,7 +41,7 @@ function useProofCard(target: ReadTarget) {
     let live = true;
     import("../../content/editions/second-printing/cards.json").then((module) => {
       if (live) setProofs(new Map((module.default as unknown as { cards: ProofCard[] }).cards.map((card) => [card.catalogId, card])));
-    }).catch(() => { if (live) setFailed(true); });
+    }).catch((error: unknown) => { softFailure("pack dossier: proof cards", error); if (live) setFailed(true); });
     return () => { live = false; };
   }, [wanted, proofs, failed]);
   const proof = proofs?.get(target.catalogId) ?? null;

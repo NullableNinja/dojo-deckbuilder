@@ -32,6 +32,79 @@ const COLLECTION_TAB_IDS: CollectionTab[] = ["packs", "supply", "record", "unloc
 const COLLECTION_TAB_LABELS: Record<CollectionTab, string> = { packs: "Packs", supply: "Supply", record: "Record", unlocks: "Unlocks", cards: "Series", wardrobe: "Wardrobe" };
 const BLANK_TABS: PageTab<CollectionTab>[] = COLLECTION_TAB_IDS.map((id) => ({ id, label: COLLECTION_TAB_LABELS[id] }));
 
+type CareerSummary = NonNullable<ReturnType<typeof useCareerSummary>>;
+type CareerState = NonNullable<ReturnType<typeof useCareer>["state"]>;
+type SeriesEntry = ReturnType<typeof collectedSeries>[number];
+type SeriesCount = { filed: number; inSeries: number };
+type CollectionFaces = ReturnType<typeof useCollectionFaces>;
+
+/** Cards filed across the shown series, and how many the series hold. */
+const seriesCount = (series: SeriesEntry[]): SeriesCount => ({
+  filed: series.reduce((total, entry) => total + entry.owned, 0),
+  inSeries: series.reduce((total, entry) => total + entry.total, 0),
+});
+
+/** The note under each tab's label: where you stand. */
+function tabHints(summary: CareerSummary, state: CareerState, nextUnlock: { level: number | null } | undefined, { filed, inSeries }: SeriesCount): Record<CollectionTab, string> {
+  return {
+    packs: summary.tickets ? `${summary.tickets} ${summary.tickets === 1 ? "ticket" : "tickets"}` : "No tickets",
+    supply: summary.readOnly ? "Foil desk" : cashLabel(shop.balance(state).left),
+    record: `Level ${summary.level}`,
+    unlocks: nextUnlock ? `Next at Level ${nextUnlock.level}` : "All cleared",
+    cards: `${filed} of ${inSeries} filed`,
+    wardrobe: summary.diploma,
+  };
+}
+
+/** No career on this device (storage off) or an unlock-everything build: a note and the way to the cards. */
+function CollectionUnavailable() {
+  return <main className="page-shell shell collection-page" aria-labelledby="collection-title">
+    <header className="collection-heading"><h1 id="collection-title">Collection</h1></header>
+    <section className="collection-note" aria-label="Dojo record"><p>{economy.unlockEverything ? "Everything is unlocked in this build. Play any card, fighter or Boss." : "Turn on site storage to save your Dojo Record, Merit and Booster Tickets."}</p><button type="button" className="button ghost" onClick={() => navigate({ page: "cards" })}>Browse all cards <span aria-hidden="true">→</span></button></section>
+  </main>;
+}
+
+function CollectionHeading({ level, score, onShowEarning }: { level: number; score: number; onShowEarning: () => void }) {
+  return <header className="collection-heading">
+    <h1 id="collection-title">Collection</h1>
+    <span><Term id="clearance-level">Clearance Level</Term> {level} · <b className="collection-score" title="Your collection score: every card, foil, finished series and fighter adds to it">Collection {score.toLocaleString()}</b></span>
+    <div className="collection-head-links">
+      <button type="button" className="text-link collection-earn-link" onClick={onShowEarning}>How Merit is earned <span aria-hidden="true">›</span></button>
+      <ReprintedCardsLink className="collection-earn-link" />
+    </div>
+  </header>;
+}
+
+/** The Packs tab: the Open Dojo note, the Pack Counter and the cards filed lately (behind More on phones). */
+function PacksTab({ series, state, readOnly, phone, faces }: { series: SeriesEntry[]; state: CareerState; readOnly: boolean; phone: boolean; faces: CollectionFaces }) {
+  return <>
+    {state.openDojo && <aside className="collection-note" role="note"><p><b>Open Dojo is on.</b> The full catalog is on loan and matches pay nothing. Your record is safe.</p><button type="button" className="button ghost" onClick={() => careerStore.setOpenDojo(false)}>Back to My Collection</button></aside>}
+    <PackCounter series={series} state={state} readOnly={readOnly} />
+    {phone
+      ? <details className="collection-more"><summary>More <small>Recently filed</small></summary><RecentCards opened={state.opened} faces={faces} /></details>
+      : <RecentCards opened={state.opened} faces={faces} />}
+    <button type="button" className="button ghost collection-browse" onClick={() => navigate({ page: "cards" })}>Browse all cards <span aria-hidden="true">→</span></button>
+  </>;
+}
+
+/** The Series tab: one button per series, and the chosen series' binder page. */
+function SeriesTab({ series, chosen, tally, state, onChoose }: { series: SeriesEntry[]; chosen: SeriesEntry | undefined; tally: SeriesCount; state: CareerState; onChoose: (id: string) => void }) {
+  return <>
+    <section className="collection-block" aria-labelledby="series-title">
+      <header><span className="eyebrow">{tally.filed} of {tally.inSeries} series cards filed</span><h2 id="series-title">Card series</h2><p>Booster packs hold up to five cards you have not filed yet. Finishing a series pays every time: its rewards, and confetti. Choose a series to open its binder page.</p></header>
+      <div className="series-grid" data-pager-ignore="">
+        {series.map((entry) => <button type="button" key={entry.id} aria-pressed={entry.id === chosen?.id} onClick={() => onChoose(entry.id)} className={`series-card${entry.unlocked ? "" : " is-locked"}${entry.complete ? " is-complete" : ""}${entry.look ? " has-look" : ""}`} style={entry.look ? ({ "--series-tape": entry.look.tape } as CSSProperties) : undefined}>
+          <h3>{collectionSeriesName(entry.name)}</h3>
+          <div className="series-bar" role="img" aria-label={`${entry.owned} of ${entry.total} cards`}><i style={{ width: `${entry.total ? Math.round((entry.owned / entry.total) * 100) : 0}%` }} /></div>
+          <p><b>{entry.owned}/{entry.total}</b> {entry.complete ? "· complete" : entry.unlocked ? "· open" : `· opens at Clearance Level ${entry.unlockLevel}`}</p>
+          {entry.completionReward && <small>Complete: {rewardLabel(entry.completionReward)}</small>}
+        </button>)}
+      </div>
+    </section>
+    {chosen && <SeriesBinder key={chosen.id} series={chosen} state={state} preview />}
+  </>;
+}
+
 export default function CollectionPage({ routeTab }: { routeTab?: string }) {
   const career = useCareer();
   const summary = useCareerSummary();
@@ -54,46 +127,18 @@ export default function CollectionPage({ routeTab }: { routeTab?: string }) {
   const faces = useCollectionFaces();
   const score = useMemo(() => (state ? economy.collectionScore(state).total : 0), [state]);
 
-  if (!summary || !state) {
-    return <main className="page-shell shell collection-page" aria-labelledby="collection-title">
-      <header className="collection-heading"><h1 id="collection-title">Collection</h1></header>
-      <section className="collection-note" aria-label="Dojo record"><p>{economy.unlockEverything ? "Everything is unlocked in this build. Play any card, fighter or Boss." : "Turn on site storage to save your Dojo Record, Merit and Booster Tickets."}</p><button type="button" className="button ghost" onClick={() => navigate({ page: "cards" })}>Browse all cards <span aria-hidden="true">→</span></button></section>
-    </main>;
-  }
+  if (!summary || !state) return <CollectionUnavailable />;
 
-  const nextUnlock = unlocks.find((entry) => !entry.owned);
   const shownSeries = collectedSeries(series);
   const binderSeries = shownSeries.find((entry) => entry.id === binderId) ?? shownSeries.find((entry) => entry.unlocked && !entry.complete) ?? shownSeries[0];
-  const filed = shownSeries.reduce((total, entry) => total + entry.owned, 0);
-  const inSeries = shownSeries.reduce((total, entry) => total + entry.total, 0);
-  const hints: Record<CollectionTab, string> = {
-    packs: summary.tickets ? `${summary.tickets} ${summary.tickets === 1 ? "ticket" : "tickets"}` : "No tickets",
-    supply: summary.readOnly ? "Foil desk" : cashLabel(shop.balance(state).left),
-    record: `Level ${summary.level}`,
-    unlocks: nextUnlock ? `Next at Level ${nextUnlock.level}` : "All cleared",
-    cards: `${filed} of ${inSeries} filed`,
-    wardrobe: summary.diploma,
-  };
+  const tally = seriesCount(shownSeries);
+  const hints = tabHints(summary, state, unlocks.find((entry) => !entry.owned), tally);
   const tabs: PageTab<CollectionTab>[] = BLANK_TABS.map((entry) => ({ ...entry, hint: hints[entry.id] }));
 
   return <main className="page-shell shell collection-page" aria-labelledby="collection-title">
-    <header className="collection-heading">
-      <h1 id="collection-title">Collection</h1>
-      <span><Term id="clearance-level">Clearance Level</Term> {summary.level} · <b className="collection-score" title="Your collection score: every card, foil, finished series and fighter adds to it">Collection {score.toLocaleString()}</b></span>
-      <div className="collection-head-links">
-        <button type="button" className="text-link collection-earn-link" onClick={showEarning}>How Merit is earned <span aria-hidden="true">›</span></button>
-        <ReprintedCardsLink className="collection-earn-link" />
-      </div>
-    </header>
+    <CollectionHeading level={summary.level} score={score} onShowEarning={showEarning} />
     <PageTabs id="collection" label="Collection" tabs={tabs} value={tab} onChange={setTab} route={tabRoute} sticky className="collection-folder">
-      {tab === "packs" && <>
-        {state.openDojo && <aside className="collection-note" role="note"><p><b>Open Dojo is on.</b> The full catalog is on loan and matches pay nothing. Your record is safe.</p><button type="button" className="button ghost" onClick={() => careerStore.setOpenDojo(false)}>Back to My Collection</button></aside>}
-        <PackCounter series={shownSeries} state={state} readOnly={summary.readOnly} />
-        {phone
-          ? <details className="collection-more"><summary>More <small>Recently filed</small></summary><RecentCards opened={state.opened} faces={faces} /></details>
-          : <RecentCards opened={state.opened} faces={faces} />}
-        <button type="button" className="button ghost collection-browse" onClick={() => navigate({ page: "cards" })}>Browse all cards <span aria-hidden="true">→</span></button>
-      </>}
+      {tab === "packs" && <PacksTab series={shownSeries} state={state} readOnly={summary.readOnly} phone={phone} faces={faces} />}
       {tab === "supply" && <>
         {!summary.readOnly && <SupplyCabinet state={state} />}
         <FoilDrawDesk />
@@ -105,20 +150,7 @@ export default function CollectionPage({ routeTab }: { routeTab?: string }) {
       {tab === "unlocks" && <>
         <CollectionUnlocks unlocks={unlocks} showAllUnlocks={showAllUnlocks} onShowAll={setShowAllUnlocks} />
       </>}
-      {tab === "cards" && <>
-        <section className="collection-block" aria-labelledby="series-title">
-          <header><span className="eyebrow">{filed} of {inSeries} series cards filed</span><h2 id="series-title">Card series</h2><p>Booster packs hold up to five cards you have not filed yet. Finishing a series pays every time: its rewards, and confetti. Choose a series to open its binder page.</p></header>
-          <div className="series-grid" data-pager-ignore="">
-            {shownSeries.map((entry) => <button type="button" key={entry.id} aria-pressed={entry.id === binderSeries?.id} onClick={() => setBinderId(entry.id)} className={`series-card${entry.unlocked ? "" : " is-locked"}${entry.complete ? " is-complete" : ""}${entry.look ? " has-look" : ""}`} style={entry.look ? ({ "--series-tape": entry.look.tape } as CSSProperties) : undefined}>
-              <h3>{collectionSeriesName(entry.name)}</h3>
-              <div className="series-bar" role="img" aria-label={`${entry.owned} of ${entry.total} cards`}><i style={{ width: `${entry.total ? Math.round((entry.owned / entry.total) * 100) : 0}%` }} /></div>
-              <p><b>{entry.owned}/{entry.total}</b> {entry.complete ? "· complete" : entry.unlocked ? "· open" : `· opens at Clearance Level ${entry.unlockLevel}`}</p>
-              {entry.completionReward && <small>Complete: {rewardLabel(entry.completionReward)}</small>}
-            </button>)}
-          </div>
-        </section>
-        {binderSeries && <SeriesBinder key={binderSeries.id} series={binderSeries} state={state} preview />}
-      </>}
+      {tab === "cards" && <SeriesTab series={shownSeries} chosen={binderSeries} tally={tally} state={state} onChoose={setBinderId} />}
       {tab === "wardrobe" && <>
         <Wardrobe level={summary.position} />
         <DiplomaWall level={summary.level} inSheet />

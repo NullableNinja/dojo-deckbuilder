@@ -5,33 +5,20 @@ import { careerStore, economy, walletOf } from "./career";
 import type { ToastInput } from "../ui/paper-toast-context";
 import { navigate } from "../shell/routing";
 import { useCareer } from "./use-career";
+import { softFailure } from "../platform/soft-failure";
 
 const STATUS_COPY = {
   unavailable: "This browser is not keeping records (storage is blocked or private), so there is no career to show. The Card Library and every table use Open Dojo.",
   everything: "This build of Paper-Fu unlocks everything, so there are no levels, tickets or packs.",
 } as const;
 
-export function CareerRecord({ onToast }: { onToast: (toast: ToastInput) => void }) {
-  const career = useCareer();
+type Toaster = (toast: ToastInput) => void;
+
+/** The Dojo Record code: export (and copy) this career, or merge a pasted one. */
+function useRecordCode(onToast: Toaster) {
   const [code, setCode] = useState("");
   const [incoming, setIncoming] = useState("");
   const [busy, setBusy] = useState(false);
-  const exportId = useId();
-  const importId = useId();
-  const state = career.state;
-
-  if (!state || career.status === "unavailable" || career.status === "everything") {
-    return <section className="settings-section paper-stack career-record" aria-labelledby="career-record-title">
-      <div className="settings-section-heading"><div><span className="eyebrow">06 / Dojo Record</span><h2 id="career-record-title">Career on file</h2><p>{STATUS_COPY[career.status === "everything" ? "everything" : "unavailable"]}</p></div></div>
-    </section>;
-  }
-
-  const progress = economy.progressOf(state);
-  const diploma = economy.diplomaFor(progress.level);
-  const wallet = walletOf(state);
-  const owned = economy.ownedCards(state).size;
-  const percent = progress.span ? Math.round((progress.into / progress.span) * 100) : 100;
-  const readOnly = career.status === "read-only";
 
   const makeCode = async () => {
     setBusy(true);
@@ -39,7 +26,7 @@ export function CareerRecord({ onToast }: { onToast: (toast: ToastInput) => void
       const next = await careerStore.exportCode();
       setCode(next ?? "");
       try { await navigator.clipboard?.writeText(next ?? ""); onToast({ kind: "stamp", eyebrow: "Dojo Record", title: "Code copied", message: "Paste it into Settings on another browser to bring your career along.", duration: 3600 }); }
-      catch { onToast({ kind: "note", eyebrow: "Dojo Record", title: "Code ready", message: "Select the code and copy it.", duration: 3200 }); }
+      catch (error) { softFailure("career-record-clipboard", error); onToast({ kind: "note", eyebrow: "Dojo Record", title: "Code ready", message: "Select the code and copy it.", duration: 3200 }); }
     } finally { setBusy(false); }
   };
 
@@ -54,6 +41,45 @@ export function CareerRecord({ onToast }: { onToast: (toast: ToastInput) => void
       onToast({ kind: "warning", eyebrow: "Dojo Record", title: "Could not read that code", message: error instanceof Error ? error.message : "Copy it again in one piece.", duration: 4200 });
     } finally { setBusy(false); }
   };
+
+  return { code, incoming, setIncoming, busy, makeCode, mergeCode };
+}
+
+function RecordCodes({ onToast, readOnly }: { onToast: Toaster; readOnly: boolean }) {
+  const { code, incoming, setIncoming, busy, makeCode, mergeCode } = useRecordCode(onToast);
+  const exportId = useId();
+  const importId = useId();
+  return <div className="career-record-codes">
+    <div className="career-record-code">
+      <label htmlFor={exportId}>Export: your Dojo Record code</label>
+      <textarea id={exportId} readOnly value={code} placeholder="Press the button to file a code." rows={3} onFocus={(event) => event.currentTarget.select()} />
+      <button type="button" className="button primary" onClick={makeCode} disabled={busy}>Copy my Dojo Record code</button>
+    </div>
+    <div className="career-record-code">
+      <label htmlFor={importId}>Import: paste a code to merge</label>
+      <textarea id={importId} value={incoming} onChange={(event) => setIncoming(event.target.value)} placeholder="PFC1.…" rows={3} spellCheck={false} />
+      <button type="button" className="button ghost" onClick={mergeCode} disabled={busy || readOnly || !incoming.trim()}>Merge this record</button>
+      <small>Importing merges: cards and kits are combined and the higher Merit is kept. It never removes anything.</small>
+    </div>
+  </div>;
+}
+
+export function CareerRecord({ onToast }: { onToast: Toaster }) {
+  const career = useCareer();
+  const state = career.state;
+
+  if (!state || career.status === "unavailable" || career.status === "everything") {
+    return <section className="settings-section paper-stack career-record" aria-labelledby="career-record-title">
+      <div className="settings-section-heading"><div><span className="eyebrow">06 / Dojo Record</span><h2 id="career-record-title">Career on file</h2><p>{STATUS_COPY[career.status === "everything" ? "everything" : "unavailable"]}</p></div></div>
+    </section>;
+  }
+
+  const progress = economy.progressOf(state);
+  const diploma = economy.diplomaFor(progress.level);
+  const wallet = walletOf(state);
+  const owned = economy.ownedCards(state).size;
+  const percent = progress.span ? Math.round((progress.into / progress.span) * 100) : 100;
+  const readOnly = career.status === "read-only";
 
   return <section className="settings-section paper-stack career-record" aria-labelledby="career-record-title">
     <div className="settings-section-heading"><div><span className="eyebrow">06 / Dojo Record</span><h2 id="career-record-title">Career on file</h2><p>Merit from every match raises your Clearance Level, which opens booster series and clears new fighters and Bosses. It lives in this browser; copy the code below to keep a backup or move it.</p></div><div className="career-record-diploma" aria-hidden="true"><span>{diploma.name}</span><b>{progress.level}</b><small>Clearance</small></div></div>
@@ -70,18 +96,6 @@ export function CareerRecord({ onToast }: { onToast: (toast: ToastInput) => void
       <div><dt>{state.stats.wins}–{state.stats.losses}</dt><dd>wins–losses</dd></div>
     </dl>
     <div className="career-record-actions"><button type="button" className="button ghost" onClick={() => navigate({ page: "cards" })}>Open the Card Library <span aria-hidden="true">→</span></button><span>{state.openDojo ? "Open Dojo is on: matches use every card and earn nothing." : "My Collection is on: matches use your cards and pay Merit."}</span></div>
-    <div className="career-record-codes">
-      <div className="career-record-code">
-        <label htmlFor={exportId}>Export: your Dojo Record code</label>
-        <textarea id={exportId} readOnly value={code} placeholder="Press the button to file a code." rows={3} onFocus={(event) => event.currentTarget.select()} />
-        <button type="button" className="button primary" onClick={makeCode} disabled={busy}>Copy my Dojo Record code</button>
-      </div>
-      <div className="career-record-code">
-        <label htmlFor={importId}>Import: paste a code to merge</label>
-        <textarea id={importId} value={incoming} onChange={(event) => setIncoming(event.target.value)} placeholder="PFC1.…" rows={3} spellCheck={false} />
-        <button type="button" className="button ghost" onClick={mergeCode} disabled={busy || readOnly || !incoming.trim()}>Merge this record</button>
-        <small>Importing merges: cards and kits are combined and the higher Merit is kept. It never removes anything.</small>
-      </div>
-    </div>
+    <RecordCodes onToast={onToast} readOnly={readOnly} />
   </section>;
 }
