@@ -2,11 +2,14 @@
 // the mat's own save (`ddb-engine-duel`, written after every move), and Home leads with it as the match to resume.
 // Opening Play resumes it; "Forfeit" on the mat is the only way to throw it out. This module reads that save for Home:
 // pure, so Node tests can call it, with one storage read on top.
-import gameDefinition from "../data/game-definition.json" with { type: "json" };
+// The rules revision alone (a generated slice, scripts/lib/shell-slices.mjs): this module is in Home's first paint.
+import rulesRevisionSlice from "../data/rules-revision.json" with { type: "json" };
 import { eventLabel } from "../result/match-events.ts";
 import { isRetiredSave } from "../play/retired-match.ts";
 import { saveKey, saveStorage } from "../platform/save-store.ts";
 import { softFailure } from "../platform/soft-failure.ts";
+
+const RULES_REVISION = rulesRevisionSlice.rulesRevision;
 
 const SAVED_MATCH_RECORD = "ddb-engine-duel";
 
@@ -77,7 +80,7 @@ export function storedDuelToResume(): boolean {
 export function readSavedMatch(): SavedMatch | null {
   let raw: string | null = null;
   try { raw = saveStorage.getItem(saveKey(SAVED_MATCH_RECORD)); } catch { /* storage blocked: nothing was kept */ }
-  return savedMatchFrom(raw, gameDefinition.rulesRevision);
+  return savedMatchFrom(raw, RULES_REVISION);
 }
 
 /**
@@ -85,7 +88,7 @@ export function readSavedMatch(): SavedMatch | null {
  * same duel, whose next postcard only moves it on). A postcard link asks before it replaces a match in progress.
  */
 export function keptMatchOtherThan(duelId: string, raw: string | null = storedDuel()): SavedMatch | null {
-  const kept = savedMatchFrom(raw, gameDefinition.rulesRevision);
+  const kept = savedMatchFrom(raw, RULES_REVISION);
   if (!kept) return null;
   return (JSON.parse(raw!) as StoredSession).setup?.event?.id === duelId ? null : kept;
 }

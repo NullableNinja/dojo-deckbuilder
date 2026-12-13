@@ -3,6 +3,7 @@ import { catalogWithFighters } from "../../engine/content/fighter-import.mjs";
 import { fighterDrops } from "../drop-ins/fighter-drops.mjs";
 import { expectedCardEffectAggregate } from "../lib/card-effect-registry.mjs";
 import { loadSecondPrintingGameData } from "../../engine/rules-loader.mjs";
+import { expectedShellSlices } from "../lib/shell-slices.mjs";
 
 const root = new URL("../../", import.meta.url);
 const readText = (path) => readFile(new URL(path, root), "utf8");
@@ -46,6 +47,16 @@ if (!sameJson(generatedRules, canonicalRules)) fail("app/data/rules.json has dri
 if (!sameJson(generatedCards, canonicalCards)) fail("app/data/cards.json has drifted from content/cards.json; run npm run game:generate");
 if (effectArchitecture && !sameJson(canonicalCardEffects, effectArchitecture.aggregate)) fail("content/card-effects.json has drifted from the card-effect family sources; run npm run game:generate");
 if (!sameJson(generatedCardEffects, canonicalCardEffects)) fail("app/data/card-effects.json has drifted from content/card-effects.json; run npm run game:generate");
+
+// The shell slices (scripts/lib/shell-slices.mjs): small copies of what Home's first paint reads from big files.
+try {
+  for (const { path, value } of await expectedShellSlices(readJson)) {
+    const written = await readJson(path).catch(() => null);
+    if (!sameJson(written, value)) fail(`${path} has drifted from its source; run npm run game:generate`);
+  }
+} catch (error) {
+  fail(error instanceof Error ? error.message : String(error));
+}
 
 // Cross-file metadata must agree, but the validator does not dictate the current version/revision.
 if (!String(canonicalRules.version ?? "").startsWith(String(source.rulesVersion ?? ""))) fail("content/rules.json version does not match the canonical rulesVersion");
