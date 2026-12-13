@@ -245,12 +245,12 @@
   .field-pick .field-pick-search { display: grid; grid-template-columns: max-content minmax(0, 1fr); }
   .field-pick .field-pick-search input { width: 100%; min-width: 0; }
   .field-briefing-preview { -webkit-line-clamp: 1; line-clamp: 1; }
-  .field-run-status__track > ol { gap: 1px; }
-  .field-run-status__track li { width: 11px; }
-  .field-run-status__track li.is-half { width: 4px; }
 }
 
 @media (max-width: 440px) and (max-height: 660px) and (orientation: portrait), (max-width: 1099px) and (max-height: 500px) and (orientation: landscape) {
+  .field-run-status__track > ol { gap: 1px; }
+  .field-run-status__track li { width: 11px; }
+  .field-run-status__track li.is-half { width: 4px; }
   .field-page--run .field-bout { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0 8px; }
   .field-page--run .field-bout > :not(.field-versus, h2) { grid-column: 1 / -1; }
   .field-page--run .field-stage .field-versus { grid-area: 1 / 1; gap: 3px; margin: 0; }
@@ -266,12 +266,13 @@
 
 /* Short landscape places the floor beside the stop so both stay in view. */
 @media (max-width: 1099px) and (max-height: 500px) and (orientation: landscape) {
-  .field-page--run .field-board { grid-template-columns: minmax(155px, 36%) minmax(0, 1fr); grid-template-areas: "status stage" "track stage" "kit stage" "abandon stage"; align-items: start; }
+  .field-page--run .field-board { grid-template-columns: minmax(155px, 36%) minmax(0, 1fr); grid-template-rows: min-content min-content min-content 1fr; grid-template-areas: "status stage" "track stage" "kit stage" "abandon stage"; align-items: start; }
   .field-page--run .ladder-map { grid-template-columns: minmax(0, 1fr); grid-template-areas: "stops"; }
   .field-page--run .ladder-floor { display: contents; }
   .field-page--run .ladder-path { grid-area: stops; border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius); background-color: var(--pf-surface-dim); }
   .field-page--run .field-run-status__track { flex-wrap: wrap; }
   .field-page--run .field-run-status__track > p { flex-basis: 100%; }
+  .field-page--run .field-run-status h2 { font-size: clamp(14px, 2.5vw, 18px); }
   .field-page--run .field-stage { padding: 8px 12px; }
   .field-page--run .field-kit-fold > summary { padding: 8px; }
   /* Three offers side by side, art above the words. */
@@ -280,6 +281,10 @@
   .field-page--run .field-offer img, .field-page--run .field-offer-mark { grid-row: auto; height: 40px; }
   /* The fighter pick keeps its title and the Building Notice above the roster. */
   .field-page:not(.field-page--run, .field-page--ended) > .page-hero :is(.page-hero-intro, .page-hero-more) { display: none; }
+}
+
+@media (max-width: 1099px) and (max-height: 410px) and (orientation: landscape) {
+  .field-briefing-preview { -webkit-line-clamp: 1; line-clamp: 1; }
 }
 
 @media (prefers-reduced-motion: reduce) { .field-pick-roster { scroll-behavior: auto; } }
