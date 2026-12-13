@@ -102,7 +102,7 @@ test("modal surfaces and live mats adopt the registry", () => {
     "app/collection/pack-ceremony.tsx": "pack", "app/shell/unlock-reveal.tsx": "reveal", "app/story/scene-reveal.tsx": "reveal", "app/replay/ko-comic.tsx": "reveal",
     "app/mat/face-off.tsx": "reveal", "app/collection/series-celebration-host.tsx": "reveal", "app/ui/detail-modal.tsx": "modal", "app/mat/fight-log-dialog.tsx": "modal",
     "app/play/loadout-panel.tsx": "modal", "app/mat/combo-offer-sheet.tsx": "modal", "app/career/personnel-page.tsx": "modal",
-    "app/cards/card-inspector.tsx": "modal", "app/learn/tour/spotlight-overlay.tsx": "tour", "app/forge/forge-builder.tsx": "builder",
+    "app/cards/inspector-dialog.ts": "modal", "app/learn/tour/spotlight-overlay.tsx": "tour", "app/forge/forge-builder.tsx": "builder",
   };
   for (const [path, reason] of Object.entries(holders)) assert.match(read(path), new RegExp(`useShellHold\\("${reason}"`), path);
   assert.match(read("app/learn/tour/spotlight-overlay.tsx"), /useShellHold\("tour", view\.status !== "ended"\)/, "a finished tour lets go");

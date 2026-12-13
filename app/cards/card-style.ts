@@ -4,7 +4,7 @@
 // this module keeps them in the save and serves them to React. Presentation only.
 import { useSyncExternalStore } from "react";
 import { careerStore, economy, type StampRung } from "../career/career";
-import { nextStamp, stampOf, stampsOf } from "../../engine/economy/card-stamps.mjs";
+import { nextStamp, stampOf, stampsOf } from "../../engine/index.mjs";
 import { defineRecord } from "../platform/save-record.ts";
 import { CARD_PRINTS, faceUnlocked, migrateFaceRecord, parseFaceRecord, printOf, wornFace, type CardFaceStyle, type CardPrint, type FaceAccess, type FaceRecord } from "./card-style-rules.ts";
 
@@ -15,11 +15,11 @@ export { CARD_FACES, CARD_PRINTS, faceIdOf, faceRequirement, faceUnlocked, print
 const STORED: Record<CardPrint, string> = { plain: "proof", index: "index", comic: "comic", poster: "poster" };
 const asText = (text: string) => text;
 
-export const faceRecord = defineRecord<FaceRecord>({ key: saveKey("paper-fu-card-face-v1"), version: 1, deserialize: asText, parse: (text) => parseFaceRecord(text as string), empty: () => migrateFaceRecord(null, false) });
+const faceRecord = defineRecord<FaceRecord>({ key: saveKey("paper-fu-card-face-v1"), version: 1, deserialize: asText, parse: (text) => parseFaceRecord(text as string), empty: () => migrateFaceRecord(null, false) });
 /** Kept from the one-tier setting: it now holds the default print ("proof" stays the plain print, for older builds). */
-export const defaultPrintRecord = defineRecord<CardPrint>({ key: saveKey("paper-fu-card-layout-v1"), version: 1, deserialize: asText, serialize: (print) => STORED[print], parse: printOf, empty: () => "plain" });
+const defaultPrintRecord = defineRecord<CardPrint>({ key: saveKey("paper-fu-card-layout-v1"), version: 1, deserialize: asText, serialize: (print) => STORED[print], parse: printOf, empty: () => "plain" });
 /** Per-card picks, written in their stored spelling; unknown prints are dropped on read. */
-export const picksRecord = defineRecord<Record<string, CardPrint>>({
+const picksRecord = defineRecord<Record<string, CardPrint>>({
   key: saveKey("paper-fu-card-picks-v1"),
   version: 1,
   parse: (saved) => Object.fromEntries(Object.entries(saved as Record<string, unknown>).flatMap(([key, value]) => { const print = printOf(value); return print ? [[key, print]] : []; })),

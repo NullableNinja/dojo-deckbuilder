@@ -5,7 +5,7 @@ import type { Edition } from "../play/editions";
 import { FieldDataPanel } from "./field-data";
 import { fieldEntry } from "./field-data-files.ts";
 import { PageTabs, type PageTab } from "../ui/page-tabs";
-import { useShellHold } from "../shell/shell-busy-hooks";
+import { useInspectorDialog } from "./inspector-dialog.ts";
 import { LAYER, TopLayer } from "../shell/top-layer";
 
 type CardEntry = {
@@ -89,72 +89,6 @@ type CardInspectorProps = {
   /** The card's printing, written on the Dossier (data-edition) so a host can link it: catalog IDs repeat across printings. */
   edition?: Edition;
 };
-
-type InspectorPaging = { onPrevious?: () => void; onNext?: () => void; previousDisabled?: boolean; nextDisabled?: boolean };
-
-function useInspectorDialog(onClose: () => void, paging: InspectorPaging = {}) {
-  useShellHold("modal");
-  const dialogRef = useRef<HTMLElement>(null);
-  const onCloseRef = useRef(onClose);
-  const pagingRef = useRef(paging);
-  pagingRef.current = paging;
-  onCloseRef.current = onClose;
-
-  useEffect(() => {
-    const previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    const bodyOverflow = document.body.style.overflow;
-    const bodyPaddingRight = document.body.style.paddingRight;
-    const scrollbarGap = Math.max(0, window.innerWidth - document.documentElement.clientWidth);
-    document.body.style.overflow = "hidden";
-    if (scrollbarGap) {
-      const currentPadding = Number.parseFloat(window.getComputedStyle(document.body).paddingRight) || 0;
-      document.body.style.paddingRight = `${currentPadding + scrollbarGap}px`;
-    }
-    const firstControl = dialogRef.current?.querySelector<HTMLElement>("button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex='-1'])");
-    (firstControl ?? dialogRef.current)?.focus({ preventScroll: true });
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        onCloseRef.current();
-        return;
-      }
-      if ((event.key === "ArrowLeft" || event.key === "ArrowRight") && !event.altKey && !event.ctrlKey && !event.metaKey) {
-        if (event.defaultPrevented) return; // the section tabs already moved between sections
-        const target = event.target as HTMLElement | null;
-        if (target?.closest("input, textarea, select, [contenteditable='true']")) return;
-        const { onPrevious, onNext, previousDisabled, nextDisabled } = pagingRef.current;
-        const step = event.key === "ArrowLeft" ? (!previousDisabled ? onPrevious : undefined) : (!nextDisabled ? onNext : undefined);
-        if (step) {
-          event.preventDefault();
-          step();
-        }
-        return;
-      }
-      if (event.key !== "Tab") return;
-      const controls = Array.from(dialogRef.current?.querySelectorAll<HTMLElement>("button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex='-1'])") ?? [])
-        .filter((element) => element.getAttribute("aria-hidden") !== "true" && element.tabIndex >= 0); // not the unchosen section tabs
-      if (!controls.length) { event.preventDefault(); dialogRef.current?.focus(); return; }
-      const first = controls[0];
-      const last = controls[controls.length - 1];
-      // Wrap when no control lies further on in the direction of travel. Focus can rest on something outside the Tab
-      // order (the section page after a turn), so "is it the first or the last control" is not enough.
-      const active = document.activeElement;
-      const follows = (from: Node, to: Node) => Boolean(from.compareDocumentPosition(to) & Node.DOCUMENT_POSITION_FOLLOWING);
-      const wraps = !active || !dialogRef.current?.contains(active) || (event.shiftKey ? !follows(first, active) : !follows(active, last));
-      if (wraps) { event.preventDefault(); (event.shiftKey ? last : first).focus(); }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => {
-      window.removeEventListener("keydown", handleKeyDown);
-      document.body.style.overflow = bodyOverflow;
-      document.body.style.paddingRight = bodyPaddingRight;
-      if (previouslyFocused?.isConnected) previouslyFocused.focus({ preventScroll: true });
-    };
-  }, []);
-
-  return dialogRef;
-}
 
 const TRIGGER_LABELS: Record<string, string> = {
   passive: "Always active",
@@ -403,6 +337,42 @@ function useFiledStamp(cardId: string, saved: boolean) {
   return fresh;
 }
 
+type InspectorNavProps = Pick<CardInspectorProps, "previousName" | "nextName" | "onPrevious" | "onNext"> & { position: string; previousDisabled: boolean; nextDisabled: boolean };
+
+/** Previous and next card, with where this one sits between them. */
+function InspectorNav({ position, previousName, nextName, previousDisabled, nextDisabled, onPrevious, onNext }: InspectorNavProps) {
+  return <nav className="card-inspector-nav" aria-label="Browse cards">
+    <button type="button" onClick={onPrevious} disabled={previousDisabled} aria-label={previousDisabled ? "No previous card" : `Previous card: ${previousName}`}><span aria-hidden="true">←</span><span><small>Previous</small><b>{previousDisabled ? "First card" : previousName}</b></span></button>
+    <span>{position}</span>
+    <button type="button" onClick={onNext} disabled={nextDisabled} aria-label={nextDisabled ? "No next card" : `Next card: ${nextName}`}><span><small>Next</small><b>{nextDisabled ? "Last card" : nextName}</b></span><span aria-hidden="true">→</span></button>
+  </nav>;
+}
+
+/** The Rules section: costs and stats, the printed rules text, tags and build paths. */
+function RulesSection({ card }: { card: CardEntry }) {
+  const statPairs = Object.entries(card.stats ?? {});
+  const tags = Array.isArray(card.tags) ? card.tags : [];
+  const buildPaths = Array.isArray(card.buildPaths) ? card.buildPaths : [];
+  const primaryFacts = [
+    card.fpCost !== null && card.fpCost !== undefined ? ["Focus Cost", valueLabel(card.fpCost)] : null,
+    card.focusValue !== null && card.focusValue !== undefined ? ["Focus", valueLabel(card.focusValue)] : null,
+    card.chiCost !== null && card.chiCost !== undefined ? ["Chi", valueLabel(card.chiCost)] : null,
+    card.zone ? ["Zone", card.zone] : null,
+    card.timing ? ["Timing", card.timing] : null,
+  ].filter((entry): entry is string[] => Boolean(entry));
+  return <>
+    {(primaryFacts.length > 0 || statPairs.length > 0) && <section className="card-inspector-facts" aria-label="Card statistics">
+      {primaryFacts.map(([label, value]) => <div key={label}><span>{label}</span><strong>{value}</strong></div>)}
+      {statPairs.map(([label, value]) => <div key={label}><span>{sentenceCase(label)}</span><strong>{value}</strong></div>)}
+    </section>}
+    {card.rulesText && <aside className="card-inspector-rules"><span>Printed rules text</span><p>{card.rulesText}</p></aside>}
+    {(tags.length > 0 || buildPaths.length > 0) && <section className="card-inspector-taxonomy">
+      {tags.length > 0 && <div><span>Tags</span><p>{tags.map((tag) => <b key={tag}>{tag}</b>)}</p></div>}
+      {buildPaths.length > 0 && <div><span>Build paths</span><p>{buildPaths.map((path) => <b key={path}>{path}</b>)}</p></div>}
+    </section>}
+  </>;
+}
+
 function CardInspectorContent({
   card,
   imageUrl,
@@ -430,27 +400,13 @@ function CardInspectorContent({
   const dialogRef = useInspectorDialog(onClose, { onPrevious, onNext, previousDisabled, nextDisabled });
   const freshlyFiled = useFiledStamp(card.catalogId, saved);
   const section = useInspectorSection(fieldData && Boolean(fieldEntry(card.catalogId)));
-  const statPairs = Object.entries(card.stats ?? {});
-  const tags = Array.isArray(card.tags) ? card.tags : [];
-  const buildPaths = Array.isArray(card.buildPaths) ? card.buildPaths : [];
-  const primaryFacts = [
-    card.fpCost !== null && card.fpCost !== undefined ? ["Focus Cost", valueLabel(card.fpCost)] : null,
-    card.focusValue !== null && card.focusValue !== undefined ? ["Focus", valueLabel(card.focusValue)] : null,
-    card.chiCost !== null && card.chiCost !== undefined ? ["Chi", valueLabel(card.chiCost)] : null,
-    card.zone ? ["Zone", card.zone] : null,
-    card.timing ? ["Timing", card.timing] : null,
-  ].filter((entry): entry is string[] => Boolean(entry));
 
   const hint = <p>Use the star to {saved ? "remove this card from" : "save this card to"} your Dojo Binder.</p>;
   const star = <button type="button" className={`card-inspector-star${saved ? " is-saved" : ""}`} aria-pressed={saved} aria-label={saved ? `Remove ${card.name} from Dojo Binder` : `Add ${card.name} to Dojo Binder`} title={saved ? "Remove from Dojo Binder" : "Add to Dojo Binder"} onClick={onToggleSaved}>{saved ? "★" : "☆"}</button>;
   return <TopLayer rank={LAYER.sheet}><div className="universal-card-inspector-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
     <article ref={dialogRef} className="universal-card-inspector" role="dialog" aria-modal="true" aria-labelledby="universal-card-inspector-title" tabIndex={-1} data-edition={edition}>
       <button className="card-inspector-close" type="button" onClick={onClose} aria-label="Close card inspector">×</button>
-      <nav className="card-inspector-nav" aria-label="Browse cards">
-        <button type="button" onClick={onPrevious} disabled={previousDisabled} aria-label={previousDisabled ? "No previous card" : `Previous card: ${previousName}`}><span aria-hidden="true">←</span><span><small>Previous</small><b>{previousDisabled ? "First card" : previousName}</b></span></button>
-        <span>{positionLabel || card.catalogId}</span>
-        <button type="button" onClick={onNext} disabled={nextDisabled} aria-label={nextDisabled ? "No next card" : `Next card: ${nextName}`}><span><small>Next</small><b>{nextDisabled ? "Last card" : nextName}</b></span><span aria-hidden="true">→</span></button>
-      </nav>
+      <InspectorNav position={positionLabel || card.catalogId} {...{ previousName, nextName, previousDisabled, nextDisabled, onPrevious, onNext }} />
 
       <div className="card-inspector-layout">
         <section className="card-inspector-card-stage" aria-label={`${card.name} card image`}>
@@ -478,17 +434,7 @@ function CardInspectorContent({
           <RefinedNote card={card} />
 
           <PageTabs id="card-inspector-section" label={`${card.name}: sections`} className="card-inspector-pages" tabs={section.sections} value={section.shown} onChange={section.choose}>
-            {section.shown === "rules" && <>
-              {(primaryFacts.length > 0 || statPairs.length > 0) && <section className="card-inspector-facts" aria-label="Card statistics">
-                {primaryFacts.map(([label, value]) => <div key={label}><span>{label}</span><strong>{value}</strong></div>)}
-                {statPairs.map(([label, value]) => <div key={label}><span>{sentenceCase(label)}</span><strong>{value}</strong></div>)}
-              </section>}
-              {card.rulesText && <aside className="card-inspector-rules"><span>Printed rules text</span><p>{card.rulesText}</p></aside>}
-              {(tags.length > 0 || buildPaths.length > 0) && <section className="card-inspector-taxonomy">
-                {tags.length > 0 && <div><span>Tags</span><p>{tags.map((tag) => <b key={tag}>{tag}</b>)}</p></div>}
-                {buildPaths.length > 0 && <div><span>Build paths</span><p>{buildPaths.map((path) => <b key={path}>{path}</b>)}</p></div>}
-              </section>}
-            </>}
+            {section.shown === "rules" && <RulesSection card={card} />}
             {section.shown === "breakdown" && <StructuredEffectBreakdown entry={effectEntry} revision={effectRevision} source={effectSource} />}
             {section.shown === "field-data" && <FieldDataPanel catalogId={card.catalogId} />}
             {section.shown === "more" && <>
