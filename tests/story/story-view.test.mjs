@@ -3,13 +3,57 @@
 // its time budget, options show their costs first, and no app/saga-* file reads the rules (framework §7, SM2-256).
 import assert from "node:assert/strict";
 import test from "node:test";
-import { readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { demoEnv } from "../helpers/story-fixtures.mjs";
 import { createChapterRun, step } from "../../engine/story/chapter-run.mjs";
 import { autoAction, simBout } from "../../engine/story/sim.mjs";
 import { ROLL_MS, arcChapters, decisionOf, goldStarsOf, logNotes, optionView, receiptView, stageScene, travelOf, travelTimes } from "../../app/story/story-view.ts";
+import { actingCast } from "../../app/story/story-acting.ts";
+import acting from "../../content/story/stage-acting.json" with { type: "json" };
 
 const names = { fighter: (id) => `F:${id}`, card: (id) => `C:${id}` };
+
+test("an acting cue appears at its beat and an action can pose a silent cast member", () => {
+  const cast = [
+    { id: "DDB-CHR-CORE-001", side: "right" },
+    { id: "DDB-CHR-CORE-014", side: "left" },
+  ];
+  const images = (scene, beat) => actingCast(cast, scene, beat).map(({ art }) => art);
+  assert.deepEqual(images("parry-1.open", "v03-field-agent"), ["parry-listens", "gramma-listens"]);
+  assert.deepEqual(images("parry-1.open", "b3"), ["parry-reads-invoices", "gramma-listens"]);
+  assert.deepEqual(images("parry-1.open", "b3~2"), images("parry-1.open", "b3"));
+  assert.deepEqual(images("parry-1.won", "b5"), ["parry-listens", "gramma-stops-knitting"]);
+  assert.deepEqual(images("parry-1.won", "v05-parry-close"), ["parry-holds-lid", "gramma-listens"]);
+  assert.deepEqual(images("parry-1.won", "v05-parry-room"), ["parry-listens", "gramma-listens"]);
+  assert.equal("art" in cast[0], false);
+});
+
+test("each authored acting cue points to an actual scene, cast slot, beat, and image", () => {
+  const chapters = new URL("../../content/story/packages/act-one-invoices/chapters/", import.meta.url);
+  const scenes = new Map();
+  for (const chapter of readdirSync(chapters)) {
+    const script = JSON.parse(readFileSync(new URL(`${chapter}/script.json`, chapters), "utf8"));
+    for (const [id, scene] of Object.entries(script.scenes)) scenes.set(id, scene);
+  }
+  const image = (art) => new URL(`../../app/assets/story/acting/${art}.webp`, import.meta.url);
+  for (const art of Object.values(acting.resting)) assert.ok(existsSync(image(art)), `Missing ${art}`);
+  for (const [sceneId, cues] of Object.entries(acting.scenes)) {
+    const scene = scenes.get(sceneId);
+    assert.ok(scene, `Missing ${sceneId}`);
+    for (const [beatId, placements] of Object.entries(cues)) {
+      assert.ok(scene.beats.some(({ id }) => id === beatId), `Missing ${sceneId}/${beatId}`);
+      const occupied = new Set();
+      const staged = actingCast(scene.cast, sceneId, beatId);
+      for (const { actor, art, side } of placements) {
+        const slot = scene.cast.find((member) => side ? member.side === side : member.id === actor);
+        assert.ok(slot && !occupied.has(slot.side), `Invalid stage placement ${sceneId}/${beatId}/${actor}`);
+        occupied.add(slot.side);
+        assert.ok(existsSync(image(art)), `Missing ${art}`);
+        assert.ok(staged.some((member) => member.id === actor && member.art === art && member.side === slot.side));
+      }
+    }
+  }
+});
 
 function playChapter(seed, visit = () => {}) {
   const env = demoEnv();

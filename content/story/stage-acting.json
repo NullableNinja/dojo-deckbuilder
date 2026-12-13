@@ -1,0 +1,508 @@
+{
+  "resting": {
+    "DDB-CHR-CORE-001": "parry-listens",
+    "DDB-CHR-CORE-002": "baron-listens",
+    "DDB-CHR-CORE-003": "blurred-monk-listens",
+    "DDB-CHR-CORE-004": "boo-fu-listens",
+    "DDB-CHR-CORE-005": "coach-karen-listens",
+    "DDB-CHR-CORE-006": "coupon-carl-listens",
+    "DDB-CHR-CORE-007": "c07-listens",
+    "DDB-CHR-CORE-008": "kwon-listens",
+    "DDB-CHR-CORE-009": "dan-listens",
+    "DDB-CHR-CORE-010": "doodle-bopper-listens",
+    "DDB-CHR-CORE-011": "el-pollo-rojo-listens",
+    "DDB-CHR-CORE-012": "flaming-monk-dude-broski-listens",
+    "DDB-CHR-CORE-013": "glitterpunch-listens",
+    "DDB-CHR-CORE-014": "gramma-listens",
+    "DDB-CHR-CORE-015": "honorable-trash-panda-listens",
+    "DDB-CHR-CORE-016": "ink-fist-listens",
+    "DDB-CHR-CORE-017": "janitor-joe-listens",
+    "DDB-CHR-CORE-018": "karatesaurus-listens",
+    "DDB-CHR-CORE-019": "knuckleton-the-brawler-listens",
+    "DDB-CHR-CORE-020": "late-bell-lee-listens",
+    "DDB-CHR-CORE-021": "librarian-lin-listens",
+    "DDB-CHR-CORE-022": "margo-two-forms-listens",
+    "DDB-CHR-CORE-023": "master-bento-blitz-listens",
+    "DDB-CHR-CORE-024": "master-mimen-listens",
+    "DDB-CHR-CORE-025": "miss-direction-listens",
+    "DDB-CHR-CORE-026": "mr-clip-listens",
+    "DDB-CHR-CORE-027": "paper-crane-listens",
+    "DDB-CHR-CORE-028": "punchline-pete-listens",
+    "DDB-CHR-CORE-029": "ronin-reroll-listens",
+    "DDB-CHR-CORE-030": "sensei-ducktape-listens",
+    "DDB-CHR-CORE-031": "sentry-bobby-listens",
+    "DDB-CHR-CORE-032": "sir-kixalot-listens",
+    "DDB-CHR-CORE-033": "steve-listens",
+    "DDB-CHR-CORE-034": "belt-collector-listens",
+    "DDB-CHR-CORE-035": "nerfhammer-listens",
+    "DDB-CHR-CORE-036": "listen-rebooter",
+    "DDB-CHR-CORE-037": "listen-squirrels",
+    "DDB-CHR-CORE-038": "listen-tia",
+    "DDB-CHR-CORE-039": "listen-val",
+    "DDB-CHR-CORE-040": "wavey-davey-rest",
+    "DDB-CHR-CORE-041": "whirlwind-wynn-rest"
+  },
+  "scenes": {
+    "bento-3.won": {
+      "b6": [
+        {
+          "actor": "DDB-CHR-CORE-023",
+          "art": "story-hand-over-ladle"
+        }
+      ]
+    },
+    "ch-002-3.won": {
+      "b2": [
+        {
+          "actor": "DDB-CHR-CORE-002",
+          "art": "baron-yields-the-bow"
+        }
+      ]
+    },
+    "ch-005-3.won": {
+      "b1": [
+        {
+          "actor": "DDB-CHR-CORE-005",
+          "art": "coach-karen-keeps-one-complaint"
+        }
+      ]
+    },
+    "ch-005-4.mid": {
+      "b1": [
+        {
+          "actor": "STORY-BOARD",
+          "art": "board-assigns-docket",
+          "side": "left"
+        }
+      ],
+      "v03-field-clerks-docket": [
+        {
+          "actor": "STORY-BOARD",
+          "art": "board-assigns-docket",
+          "side": "left"
+        }
+      ]
+    },
+    "ch-006-3.open": {
+      "b1": [
+        {
+          "actor": "DDB-CHR-CORE-006",
+          "art": "coupon-carl-guards-the-receipt"
+        }
+      ]
+    },
+    "ch-007-2.mid": {
+      "b2": [
+        {
+          "actor": "DDB-CHR-CORE-007",
+          "art": "c07-permits-inspection"
+        }
+      ]
+    },
+    "ch-009-4.won": {
+      "b2": [
+        {
+          "actor": "DDB-CHR-CORE-009",
+          "art": "dan-files-the-office-memo"
+        }
+      ]
+    },
+    "ch-010-3.won": {
+      "b6": [
+        {
+          "actor": "DDB-CHR-CORE-010",
+          "art": "doodle-bopper-original-sketch"
+        }
+      ]
+    },
+    "ch-011-2.won": {
+      "b3": [
+        {
+          "actor": "DDB-CHR-CORE-011",
+          "art": "el-pollo-rojo-checks-taco-lining"
+        }
+      ]
+    },
+    "ch-012-1.won": {
+      "b7": [
+        {
+          "actor": "DDB-CHR-CORE-012",
+          "art": "broski-reads-fire-permit"
+        }
+      ]
+    },
+    "ch-013-2.won": {
+      "b8": [
+        {
+          "actor": "DDB-CHR-CORE-008",
+          "art": "kwon-reads-the-cleanup-invoice"
+        }
+      ]
+    },
+    "ch-013-3.mid": {
+      "b1": [
+        {
+          "actor": "DDB-CHR-CORE-013",
+          "art": "glitterpunch-counts-wage-envelopes"
+        }
+      ]
+    },
+    "ch-014-3.won": {
+      "b7": [
+        {
+          "actor": "DDB-CHR-CORE-014",
+          "art": "gramma-offers-old-tag"
+        }
+      ],
+      "b8": [
+        {
+          "actor": "DDB-CHR-CORE-014",
+          "art": "gramma-offers-old-tag"
+        }
+      ]
+    },
+    "ch-014-4.mid": {
+      "b1": [
+        {
+          "actor": "DDB-CHR-CORE-001",
+          "art": "parry-brings-two-plates",
+          "side": "left"
+        }
+      ]
+    },
+    "ch-014-4.open": {
+      "b1": [
+        {
+          "actor": "DDB-CHR-CORE-001",
+          "art": "parry-brings-two-plates",
+          "side": "left"
+        }
+      ]
+    },
+    "ch-015-3.pre-boss": {
+      "b1": [
+        {
+          "actor": "DDB-CHR-CORE-032",
+          "art": "sir-kixalot-presents-the-mug"
+        }
+      ]
+    },
+    "ch-015-4.open": {
+      "b1": [
+        {
+          "actor": "DDB-CHR-CORE-015",
+          "art": "trash-panda-polishes-mug"
+        }
+      ]
+    },
+    "ch-016-1.mid": {
+      "b1": [
+        {
+          "actor": "DDB-CHR-CORE-021",
+          "art": "story-original-register"
+        }
+      ]
+    },
+    "ch-016-3.won": {
+      "b5": [
+        {
+          "actor": "DDB-CHR-CORE-016",
+          "art": "ink-fist-tilts-signature"
+        }
+      ]
+    },
+    "ch-017-3.won": {
+      "b1": [
+        {
+          "actor": "DDB-CHR-CORE-017",
+          "art": "janitor-joe-holds-room-six-key"
+        }
+      ]
+    },
+    "ch-018-2.won": {
+      "b6": [
+        {
+          "actor": "DDB-CHR-CORE-018",
+          "art": "karatesaurus-bows-sideways"
+        }
+      ]
+    },
+    "ch-019-1.open": {
+      "b4": [
+        {
+          "actor": "DDB-CHR-CORE-019",
+          "art": "story-own-hands"
+        }
+      ]
+    },
+    "ch-019-2.open": {
+      "b1": [
+        {
+          "actor": "DDB-CHR-CORE-038",
+          "art": "talk-three-route-tags"
+        }
+      ]
+    },
+    "ch-020-2.pre-boss": {
+      "b1": [
+        {
+          "actor": "DDB-CHR-CORE-020",
+          "art": "story-close-by-hand"
+        }
+      ]
+    },
+    "ch-022-3.won": {
+      "b3": [
+        {
+          "actor": "DDB-CHR-CORE-022",
+          "art": "story-turn-application"
+        }
+      ]
+    },
+    "ch-024-2.won": {
+      "b1": [
+        {
+          "actor": "DDB-CHR-CORE-024",
+          "art": "story-tap-signature"
+        }
+      ]
+    },
+    "ch-025-1.open": {
+      "b4": [
+        {
+          "actor": "DDB-CHR-CORE-025",
+          "art": "story-open-pay-envelope"
+        }
+      ]
+    },
+    "ch-025-1.won": {
+      "b2": [
+        {
+          "actor": "DDB-CHR-CORE-003",
+          "art": "blurred-monk-indicates-the-envelope"
+        }
+      ]
+    },
+    "ch-025-3.won": {
+      "b8": [
+        {
+          "actor": "DDB-CHR-CORE-004",
+          "art": "boo-fu-acknowledges-the-waiver"
+        }
+      ]
+    },
+    "ch-026-2.pre-boss": {
+      "b1": [
+        {
+          "actor": "DDB-CHR-CORE-026",
+          "art": "story-undo-bend"
+        }
+      ]
+    },
+    "ch-027-2.won": {
+      "b1": [
+        {
+          "actor": "DDB-CHR-CORE-027",
+          "art": "paper-crane-opens-one-fold"
+        }
+      ]
+    },
+    "ch-028-2.won": {
+      "v05-iii-pete-cue-card": [
+        {
+          "actor": "DDB-CHR-CORE-028",
+          "art": "punchline-pete-crosses-out-cue"
+        }
+      ]
+    },
+    "ch-029-3.won": {
+      "b1": [
+        {
+          "actor": "DDB-CHR-CORE-029",
+          "art": "ronin-reroll-lifts-the-cup"
+        }
+      ]
+    },
+    "ch-030-4.won": {
+      "b2": [
+        {
+          "actor": "DDB-CHR-CORE-030",
+          "art": "sensei-ducktape-reads-page-one"
+        }
+      ]
+    },
+    "ch-033-3.won": {
+      "b3": [
+        {
+          "actor": "DDB-CHR-CORE-033",
+          "art": "steve-refuses-rank"
+        }
+      ]
+    },
+    "ch-034-3.won": {
+      "b2": [
+        {
+          "actor": "DDB-CHR-CORE-034",
+          "art": "belt-collector-tears-lot-22"
+        }
+      ]
+    },
+    "ch-035-2.won": {
+      "b3": [
+        {
+          "actor": "DDB-CHR-CORE-035",
+          "art": "nerfhammer-checks-unsigned-rule"
+        }
+      ]
+    },
+    "ch-036-3.won": {
+      "b4": [
+        {
+          "actor": "DDB-CHR-CORE-036",
+          "art": "talk-blank-spaces-backup"
+        }
+      ]
+    },
+    "ch-037-2.won": {
+      "b5": [
+        {
+          "actor": "DDB-CHR-CORE-037",
+          "art": "talk-one-gi-three-voices"
+        }
+      ]
+    },
+    "ch-038-3.mid": {
+      "b1": [
+        {
+          "actor": "DDB-CHR-CORE-031",
+          "art": "sentry-bobby-requires-a-hook"
+        }
+      ]
+    },
+    "ch-039-1.won": {
+      "b2": [
+        {
+          "actor": "DDB-CHR-CORE-039",
+          "art": "talk-date-the-counterfoil"
+        }
+      ],
+      "b4": [
+        {
+          "actor": "STORY-RECORDING-SECRETARY",
+          "art": "secretary-steps-out-with-notebook",
+          "side": "left"
+        }
+      ],
+      "b6": [
+        {
+          "actor": "STORY-RECORDING-SECRETARY",
+          "art": "secretary-steps-out-with-notebook",
+          "side": "left"
+        }
+      ],
+      "b7": [
+        {
+          "actor": "STORY-RECORDING-SECRETARY",
+          "art": "secretary-steps-out-with-notebook",
+          "side": "left"
+        }
+      ]
+    },
+    "ch-040-3.pre-boss": {
+      "b2": [
+        {
+          "actor": "DDB-CHR-CORE-040",
+          "art": "wavey-davey-controlled-thump"
+        }
+      ]
+    },
+    "ch-041-1.won": {
+      "b6": [
+        {
+          "actor": "DDB-CHR-CORE-041",
+          "art": "whirlwind-wynn-exclusion-policy"
+        }
+      ]
+    },
+    "ch-hearing-3.vs": {
+      "v05-hearing-agent-docket": [
+        {
+          "actor": "STORY-CLIPWELL",
+          "art": "clipwell-presents-clause-challenge",
+          "side": "left"
+        }
+      ]
+    },
+    "ch-hearing-3.won": {
+      "w3": [
+        {
+          "actor": "NPC-NIGHT-RECEPTIONIST",
+          "art": "ida-holloway-signs-the-minutes",
+          "side": "left"
+        }
+      ]
+    },
+    "parry-1.open": {
+      "b2": [
+        {
+          "actor": "DDB-CHR-CORE-001",
+          "art": "parry-reads-invoices"
+        }
+      ],
+      "b3": [
+        {
+          "actor": "DDB-CHR-CORE-001",
+          "art": "parry-reads-invoices"
+        }
+      ],
+      "b4": [
+        {
+          "actor": "DDB-CHR-CORE-001",
+          "art": "parry-reads-invoices"
+        }
+      ],
+      "b5": [
+        {
+          "actor": "DDB-CHR-CORE-001",
+          "art": "parry-reads-invoices"
+        }
+      ]
+    },
+    "parry-1.won": {
+      "b5": [
+        {
+          "actor": "DDB-CHR-CORE-014",
+          "art": "gramma-stops-knitting"
+        }
+      ],
+      "b6": [
+        {
+          "actor": "DDB-CHR-CORE-014",
+          "art": "gramma-stops-knitting"
+        }
+      ],
+      "v05-parry-close": [
+        {
+          "actor": "DDB-CHR-CORE-001",
+          "art": "parry-holds-lid"
+        }
+      ]
+    },
+    "parry-2.open": {
+      "b3": [
+        {
+          "actor": "NPC-TEMP-AUDITOR",
+          "art": "auditor-explains-lunch-fee",
+          "side": "left"
+        }
+      ],
+      "b4": [
+        {
+          "actor": "NPC-TEMP-AUDITOR",
+          "art": "auditor-explains-lunch-fee",
+          "side": "left"
+        }
+      ]
+    }
+  }
+}

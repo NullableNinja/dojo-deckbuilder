@@ -5,14 +5,25 @@
 // stage is paper and ink: a placeholder backdrop with the place's name, silhouettes with names.
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { useModalDialog } from "../ui/modal-dialog";
-import { sagaBackdrop, sagaNames, sagaPlaceName, sagaSprite } from "./story-assets";
+import { sagaBackdrop, sagaNames, sagaPlaceName, sagaSprite, sagaStoryArt } from "./story-assets";
 import { crossedPaths, laterLeads, stageScene, type RunEnv, type RunState, type StageBeat } from "./story-view.ts";
 import type { PoseId } from "../mat/fighter-sprites";
+import { actingCast, type StageActor } from "./story-acting";
 
 export type ScenePick = { scene: string; beat: string; option: number };
 
 const VOICE: Record<string, string> = { night_book: "Night Book", memo: "Memo", sticky_note: "Sticky note", overheard: "Overheard", minutes: "Minutes", bulletin: "Bulletin", narrator_caption: "Narrator", receipt: "Receipt" };
 const POSES = new Set(["ready-stance", "taunt", "thinking", "victory", "defeat", "yell-kiai", "entrance", "focus", "winded", "recovering", "belt-up-bow", "knockdown"]);
+
+function StageActorArt({ member, pose }: { member: StageActor; pose: PoseId }) {
+  const [unavailable, setUnavailable] = useState<string>();
+  const actingUrl = member.art ? sagaStoryArt("acting", member.art) : undefined;
+  if (actingUrl && unavailable !== actingUrl) {
+    return <img key={actingUrl} src={actingUrl} alt="" decoding="async" data-story-pose={member.art} onError={() => setUnavailable(actingUrl)} />;
+  }
+  const fallback = sagaSprite(member.id, pose);
+  return fallback.url ? <img key={fallback.url} src={fallback.url} alt="" decoding="async" className={fallback.source === "portrait" ? "is-portrait" : undefined} /> : <span className="saga-silhouette" />;
+}
 
 export function SagaStage({ env, state, sceneId, still, title, onDone }: { env: RunEnv; state: RunState; sceneId: string; still: boolean; title?: string; onDone: (picks: ScenePick[]) => void }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -55,12 +66,13 @@ export function SagaStage({ env, state, sceneId, still, title, onDone }: { env: 
     if (event.key === "ArrowRight" || event.key === "PageDown") { event.preventDefault(); advance(); }
   };
 
-  const cast = scene?.cast ?? [];
+  const cast = actingCast(scene?.cast ?? [], sceneAt, beat?.beat.id ?? "");
   // Perspective links (framework §1.2): this chapter's other side, and a character who leads a later arc.
   // The note shows on the first beat of the run's first scene only.
   const crossed = beatAt === 0 && sceneAt === script.first && !(state.seenScenes ?? []).length ? crossedPaths(env, state.chapterId) : [];
   const leadsLater = laterLeads(env, state.chapterId, sceneAt);
-  const speakerSide = beat?.speaker ? cast.find((entry: { id: string }) => entry.id === beat.speaker)?.side ?? "left" : null;
+  const speaker = cast.find((entry) => entry.id === beat?.speaker);
+  const speakerSide = speaker ? speaker.side ?? "left" : "off-stage";
   const backdrop = sagaBackdrop(scene?.backdrop);
   const voice = beat && !beat.speaker && beat.beat.kind === "caption" ? VOICE[beat.beat.delivery] ?? "Narrator" : null;
   return <dialog ref={ref} className={`saga-stage${still ? " is-still" : ""}`} aria-labelledby={titleId} onCancel={(event) => { event.preventDefault(); skip(); }} onKeyDown={onKey}>
@@ -71,13 +83,12 @@ export function SagaStage({ env, state, sceneId, still, title, onDone }: { env: 
         <button type="button" className="saga-skip" onClick={skip} disabled={Boolean(beat?.choice)}>Skip scene</button>
       </header>
       <div className="saga-cast" aria-hidden="true">
-        {cast.map((member: { id: string; side?: string; pose?: string }) => {
+        {cast.map((member) => {
           const speaking = beat?.speaker === member.id;
           const pose = (speaking && beat?.beat.pose && POSES.has(beat.beat.pose) ? beat.beat.pose : member.pose && POSES.has(member.pose) ? member.pose : "ready-stance") as PoseId;
-          const sprite = sagaSprite(member.id, pose);
-          return <figure key={member.id} className={`saga-actor is-${member.side ?? "left"}${speaking ? " is-speaking" : beat?.speaker ? " is-listening" : ""}`}>
-            {sprite.url ? <img src={sprite.url} alt="" decoding="async" className={sprite.source === "portrait" ? "is-portrait" : undefined} /> : <span className="saga-silhouette" />}
-            <figcaption>{sprite.name}</figcaption>
+          return <figure key={member.id} className={`saga-actor is-${member.side ?? "left"}${speaking ? " is-speaking" : beat?.speaker && !member.featured ? " is-listening" : ""}`}>
+            <StageActorArt member={member} pose={pose} />
+            <figcaption>{sagaNames.fighter(member.id)}</figcaption>
             {leadsLater.has(member.id) && <span className="saga-later-lead">Lead in a later arc</span>}
           </figure>;
         })}
