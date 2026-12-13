@@ -1,6 +1,6 @@
 // The Supply Cabinet bound to content/shop.json and the career economy (engine/economy/shop.mjs), and the one way pages buy.
 import shopJson from "../../content/shop.json" with { type: "json" };
-import { createShop } from "../../engine/index.mjs";
+import { createShop } from "../../engine/economy/shop.mjs";
 import { careerStore, economy, type CareerState } from "../career/career.ts";
 
 export type ShopItem = { id: string; kind: string; count: number; price: number; label: string; summary: string };

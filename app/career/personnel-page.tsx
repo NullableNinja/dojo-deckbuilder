@@ -15,7 +15,7 @@ import secondPrintingPack from "../../content/editions/second-printing/runtime.j
 import { artistUrl, fighterIllustrationUrl } from "../cards/card-art";
 import { CharacterCard } from "../cards/character-card";
 import { favouriteCards, sealsFor, sealTitle, usePersonnel, type FighterRecord, type Personnel, type Seal } from "./personnel.ts";
-import { TOP_GRADE, UNLOCK_SEAL } from "../../engine/index.mjs";
+import { TOP_GRADE, UNLOCK_SEAL } from "../../engine/ladder/pay-grades.mjs";
 
 /** The record sheet's Pay grade row: the highest grade cleared, Grade 1 waiting once the seal is earned, else what opens it. */
 const payGradeWords = (cleared: number, seals: Seal[]) => cleared ? `Grade ${cleared} of ${TOP_GRADE}` : seals.some((seal) => seal.id === UNLOCK_SEAL && seal.earned) ? "Grade 1 open on the Ladder" : "Opens with the Gold Seal";

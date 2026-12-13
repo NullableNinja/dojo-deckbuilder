@@ -5,7 +5,7 @@
 // slot 1 from the start and more as Clearance Level rewards (content/packs.json `forge-slot`). The binder may hold any
 // number of designs; only the open slots play. Pure, apart from `currentForgeFive`, which reads this device.
 import menuJson from "../../content/card-forge.json" with { type: "json" };
-import { marketRules } from "../../engine/index.mjs";
+import { marketRules } from "../../engine/custom-cards.mjs";
 import { careerStore, economy, type CareerState } from "../career/career.ts";
 import { playsSecondPrintingPack } from "../play/editions.ts";
 import { activeFive, fiveEntries, entrySpec, readBinderFrom, type Binder } from "./forge-binder.ts";

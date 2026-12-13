@@ -7,7 +7,8 @@
 // Whether it is on is data: the `lost-and-found` rule in content/packs.json earnRules.ideas (read through the one
 // earn-rule reader, engine/economy/earn-rules.mjs). Off (`enabled: false`) shows nothing; on, `freeClaimsPerDay` (1)
 // free blind picks a day. The rule's `cost` (a Ticket Stub for a further claim) is not offered yet: one pick a day.
-import { Rng, ideaRule } from "../../engine/index.mjs";
+import { ideaRule } from "../../engine/economy/earn-rules.mjs";
+import { Rng } from "../../engine/rng.mjs";
 import livingIndex from "../data/living-dojo/index.json" with { type: "json" };
 import { saveKey } from "../platform/save-manifest.ts";
 import { softFailure } from "../platform/soft-failure.ts";

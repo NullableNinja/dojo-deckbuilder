@@ -6,7 +6,7 @@
 // kept, before anything is shown. So a sheet the player ignores (closes, never opens, leaves the app) has still been
 // paid, and "Collect" only puts the slip away. Framework-free: every outside call comes in through `AwayDeps`.
 import awayJson from "../../content/away.json" with { type: "json" };
-import { accrueAway, collectSlip, fileSheet, markPresent, readAway, sheetReports, startSheet, validateAwayRules } from "../../engine/index.mjs";
+import { accrueAway, collectSlip, fileSheet, markPresent, readAway, sheetReports, startSheet, validateAwayRules } from "../../engine/economy/away.mjs";
 import type { ReportFacts, ReportSpec } from "./away-sim.ts";
 import type { PaidTimeOffStatus, Payroll, SparringSheetFiling, TimesheetStatus } from "./career.ts";
 

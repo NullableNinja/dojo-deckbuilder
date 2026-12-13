@@ -11,7 +11,7 @@
 //   - The binder records the menu it was last read under (`menuRevision`, app/forge/card-forge.ts) and each design's cost when
 //     it was filed (`filedCost`). When a menu update clamps or re-prices a saved design, reading the binder adds a
 //     `notice` to that entry ("Draw cards 3 → 2, Focus cost 4 → 3"); the binder card shows it until the design is opened.
-import { customCardProblems } from "../../engine/index.mjs";
+import { customCardProblems } from "../../engine/custom-cards.mjs";
 import { cleanDesign, costOf, effectsFor, FORGE_KINDS, FORGE_MENU, MENU_REVISION, specOf, type ForgeDesign, type ForgeKind } from "./card-forge.ts";
 
 import { SAVE_PREFIX } from "../platform/save-manifest.ts";

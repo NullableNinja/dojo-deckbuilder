@@ -5,7 +5,7 @@ import type { EngineEvent, SavedSession } from "../mat/engine-session.ts";
 import { forgedCardIds } from "../forge/forge-table-ids.ts";
 import { defineRecord } from "../platform/save-record.ts";
 import { editionOf } from "../play/editions.ts";
-import { usageKey } from "../../engine/index.mjs";
+import { usageKey } from "../../engine/economy/card-stamps.mjs";
 
 import { saveKey } from "../platform/save-manifest.ts";
 /** `cards`: plays per card, keyed as card stamps are (engine/economy/card-stamps.mjs usageKey: "SP:<id>" for a Second Printing

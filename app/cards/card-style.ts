@@ -4,7 +4,7 @@
 // this module keeps them in the save and serves them to React. Presentation only.
 import { useSyncExternalStore } from "react";
 import { careerStore, economy, type StampRung } from "../career/career";
-import { nextStamp, stampOf, stampsOf } from "../../engine/index.mjs";
+import { nextStamp, stampOf, stampsOf } from "../../engine/economy/card-stamps.mjs";
 import { defineRecord } from "../platform/save-record.ts";
 import { CARD_PRINTS, faceUnlocked, migrateFaceRecord, parseFaceRecord, printOf, wornFace, type CardFaceStyle, type CardPrint, type FaceAccess, type FaceRecord } from "./card-style-rules.ts";
 

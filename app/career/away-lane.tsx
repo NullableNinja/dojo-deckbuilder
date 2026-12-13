@@ -19,7 +19,7 @@ import { BEFORE_YOU_GO_EVENT } from "./away-events";
 import { careerStore, economy } from "./career";
 import { useCareer } from "./use-career";
 import { catalogCardName, fighterPortrait, fighterShortName, ownedFighters } from "../play/fighter-roster";
-import { reportSeed } from "../../engine/index.mjs";
+import { reportSeed } from "../../engine/economy/away.mjs";
 import { TimesheetGauge } from "./timesheet-meter";
 import { offlineShareWords, paidTimeOffWords } from "./timesheet-words";
 import { sourceShareWords } from "./clearance-words";
