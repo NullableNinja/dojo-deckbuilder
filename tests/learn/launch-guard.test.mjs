@@ -30,3 +30,16 @@ test("an unknown kind is refused, and a mode sealed at this level is refused at 
   assert.equal(launchRefusal({ seed: 1, event: { kind: "orientation" } }, newCareer), null);
   assert.equal(launchRefusal({ seed: 1, event: { kind: "hotseat", id: "d1" } }, open), null);
 });
+
+test("the mat starts a refused launch as an ordinary match: no paying event, no chosen seed", async () => {
+  const { checkedLaunch } = await import("../../app/mat/mat-session.ts");
+  const forged = { fighterId: "F1", opponentId: "F2", seed: daySeed(localDayNumber() - 5), event: { kind: "daily", day: localDayNumber() - 5 }, difficulty: "certified" };
+  const checked = checkedLaunch(forged);
+  assert.equal(checked.event, undefined);
+  assert.equal(checked.seed, undefined);
+  assert.equal(checked.fighterId, "F1");
+  const today = { ...forged, seed: daySeed(localDayNumber()), event: { kind: "daily", day: localDayNumber() } };
+  assert.equal(checkedLaunch(today), today, "today's bout starts as launched");
+  const plain = { fighterId: "F1", opponentId: "F2" };
+  assert.equal(checkedLaunch(plain), plain);
+});
