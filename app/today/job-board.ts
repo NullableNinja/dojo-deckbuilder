@@ -3,7 +3,10 @@
 // from its own seeded shuffle, so every contract of a tier is posted once before any repeats. An unfinished contract
 // stays on the board two more days ("Posted Tue"); one open contract a day can be rerolled for the next unposted one of
 // its tier. Each contract is a Quick Duel set up with an engine position; its fee is paid once per contract per posted
-// day (content/packs.json earnRules.jobBoard), and clearing a day's three pays the full-board bonus.
+// day (content/packs.json earnRules.jobBoard), and clearing a day's three pays the full-board bonus. Each contract may
+// carry a bonus clause (a clause from content/scoring.json, judged over the bout's event log), and a Story chapter can
+// post an epilogue contract through `requires.worldFlag`: it stays up until it is done once.
+import scoring from "../../content/scoring.json" with { type: "json" };
 import config from "../../content/job-board.json" with { type: "json" };
 import contractDropIns from "#drop-ins/job-board";
 import { mergeById } from "../../engine/content/drop-ins.mjs";
@@ -14,8 +17,13 @@ import { completedOnDay, completeContract, readJobProgress, rerollContract, writ
 
 type Tier = keyof typeof config.tiers;
 export type Twist = { opponentHp?: number; yourHp?: number; yourFocus?: number; opponentEquipment?: string[]; yourEquipment?: string[] };
-/** `requires: { worldFlag }`: a contract a Story Mode World Change posts (framework §1.3), off the shared rotation. */
-export type Contract = { id: string; title: string; tier: Tier; client: string; opponent: string; brief: string; twist?: Twist; requires?: { worldFlag?: string | string[] } };
+/**
+ * `requires: { worldFlag }`: a Story epilogue, posted by a Story Mode World Change (framework §1.3), off the shared
+ * rotation. `bonus`: the id of the contract's bonus clause in content/scoring.json; absent, its tier's; null, none.
+ */
+export type Contract = { id: string; title: string; tier: Tier; client: string; opponent: string; brief: string; twist?: Twist; requires?: { worldFlag?: string | string[] }; bonus?: string | null };
+/** A bonus clause (content/scoring.json clauses): an objective engine/scoring.mjs judgeClause tests over a finished bout. */
+export type BonusClause = { id: string; label: string } & Record<string, unknown>;
 export const BOARD = config;
 /** The board file's contracts plus every contract dropped in content/additions/job-board/. */
 const ALL_CONTRACTS = mergeById(config.contracts, contractDropIns) as Contract[];
@@ -30,6 +38,14 @@ const DAY_MS = 86_400_000;
 
 export const contractById = (id: string) => BY_ID.get(id);
 export const tierOf = (contract: Contract) => config.tiers[contract.tier];
+const CLAUSES = new Map((scoring.clauses as BonusClause[]).map((clause) => [clause.id, clause]));
+/** The contract's bonus clause: its own, else its tier's; null when it has none. */
+export function bonusClauseOf(contract: Contract): BonusClause | null {
+  const id = contract.bonus === undefined ? (tierOf(contract) as { bonus?: string }).bonus : contract.bonus;
+  return (id && CLAUSES.get(id)) || null;
+}
+/** A Story epilogue: a contract a World Change posts. */
+export const isEpilogue = (contract: Contract) => Boolean(contract.requires);
 
 /** The board's day: the player's local calendar date (app/today/local-day.ts), "2026-12-05". */
 export const boardDay = localDay;
@@ -97,14 +113,19 @@ export function dayBoard(day: string, rerolls: Rerolls = {}): Contract[] {
   return baseBoard(day).map((contract) => (contract.id === swapped && swapIn ? swapIn : contract));
 }
 
+/** Progress as the board reads it: the reroll of each day, and what was completed when. */
+type BoardProgress = Pick<JobProgress, "rerolls"> & { completions?: JobProgress["completions"] };
+/** An epilogue is done for good once it was completed on a day before `day` (it still shows, done, on its own day). */
+const epilogueFiled = (contract: Contract, day: string, progress: BoardProgress) => (progress.completions ?? []).some((entry) => entry.contractId === contract.id && entry.day < day);
+
 /**
- * The contracts posted on `day`, routine first: its three, plus every contract a World Change opened. `worldFlags` are
- * the World Changes the story has set (app/story/world-state.ts): a contract gated on them is posted too, every day they
- * hold. `rerolls` default to this device's.
+ * The contracts posted on `day`, routine first: its three, plus every Story epilogue a World Change opened that is not
+ * done yet. `worldFlags` are the World Changes the story has set (app/story/world-state.ts). `progress` defaults to this
+ * device's (its rerolls, and the epilogues already done).
  */
-export function boardFor(day = boardDay(), worldFlags: Set<string> = new Set(), rerolls: Rerolls = readJobs().rerolls ?? {}): Contract[] {
-  const posted = dayBoard(day, rerolls);
-  posted.push(...WORLD_CONTRACTS.filter((contract) => worldAllows(contract.requires, worldFlags)));
+export function boardFor(day = boardDay(), worldFlags: Set<string> = new Set(), progress: BoardProgress = readJobs()): Contract[] {
+  const posted = dayBoard(day, progress.rerolls ?? {});
+  posted.push(...WORLD_CONTRACTS.filter((contract) => worldAllows(contract.requires, worldFlags) && !epilogueFiled(contract, day, progress)));
   return posted.sort((a, b) => TIERS.indexOf(a.tier) - TIERS.indexOf(b.tier));
 }
 
@@ -117,7 +138,7 @@ export type Posting = { day: string; contract: Contract; done: boolean };
  */
 export function postings(today: string, progress: JobProgress, worldFlags: Set<string> = new Set()): Posting[] {
   const rerolls = progress.rerolls ?? {};
-  const fresh = boardFor(today, worldFlags, rerolls);
+  const fresh = boardFor(today, worldFlags, progress);
   const doneToday = completedOnDay(progress, today);
   const shown = new Set(fresh.map((contract) => contract.id));
   const posted: Posting[] = fresh.map((contract) => ({ day: today, contract, done: doneToday.has(contract.id) }));
