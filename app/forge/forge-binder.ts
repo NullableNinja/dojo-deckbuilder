@@ -11,11 +11,12 @@
 //   - The binder records the menu it was last read under (`menuRevision`, app/forge/card-forge.ts) and each design's cost when
 //     it was filed (`filedCost`). When a menu update clamps or re-prices a saved design, reading the binder adds a
 //     `notice` to that entry ("Draw cards 3 → 2, Focus cost 4 → 3"); the binder card shows it until the design is opened.
-import { customCardProblems } from "../../engine/custom-cards.mjs";
+import { customCardProblems } from "../../engine/index.mjs";
 import { cleanDesign, costOf, effectsFor, FORGE_KINDS, FORGE_MENU, MENU_REVISION, specOf, type ForgeDesign, type ForgeKind } from "./card-forge.ts";
 
 import { SAVE_PREFIX } from "../platform/save-manifest.ts";
 import { defineRecord } from "../platform/save-record.ts";
+import { softFailure } from "../platform/soft-failure.ts";
 export const BINDER_V1_KEY = "paper-fu-forge-v1";
 export const BINDER_KEY = "paper-fu-forge-v3";
 const STORAGE_PREFIX = SAVE_PREFIX;
@@ -167,7 +168,7 @@ export function parseBinder(text: string | null): Binder | null {
     const five = (Array.isArray(raw.five) ? raw.five : []).filter((uid: unknown, index: number, list: unknown[]) => typeof uid === "string" && uids.has(uid) && list.indexOf(uid) === index).slice(0, FIVE_MAX);
     const nextSerial = Math.max(Number(raw.nextSerial) || 1, ...designs.map((entry) => entry.serial + 1));
     return { v: 3, nextSerial, designs, five, fiveOn: raw.fiveOn !== false, menuRevision: MENU_REVISION };
-  } catch { return null; }
+  } catch (error) { softFailure("forge: binder record", error); return null; }
 }
 
 /** The binder with a design's "Updated by the Forge" notice read (the player opened it). */
@@ -194,7 +195,7 @@ export const writeBinderTo = (storage: StorageLike | null, binder: Binder): { ok
  */
 export function withBinderV3(keys: Record<string, string>): Record<string, string> {
   if (keys[BINDER_KEY] || !keys[BINDER_V1_KEY]) return keys;
-  try { return { ...keys, [BINDER_KEY]: JSON.stringify(migrateV1(JSON.parse(keys[BINDER_V1_KEY]))) }; } catch { return keys; }
+  try { return { ...keys, [BINDER_KEY]: JSON.stringify(migrateV1(JSON.parse(keys[BINDER_V1_KEY]))) }; } catch (error) { softFailure("forge: binder v1 migration", error); return keys; }
 }
 
 // ---------- Saving and removing ----------

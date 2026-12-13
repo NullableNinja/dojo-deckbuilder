@@ -8,6 +8,7 @@ import { pictureUrlOf, postcardKey, serialLabel, type BinderEntry } from "./forg
 import { drawPostcard } from "./forge-postcard";
 import type { ShareActions } from "./forge-card-screen";
 import type { ToastInput } from "../ui/paper-toast-context";
+import { softFailure } from "../platform/soft-failure.ts";
 
 type Notice = Omit<ToastInput, "eyebrow" | "group">;
 type Outlets = { toast: (input: Notice) => void; say: (message: string) => void; download: (name: string, contents: Blob) => void };
@@ -30,7 +31,7 @@ export function useForgeSharing(entry: BinderEntry | null, pictures: Record<stri
     try {
       const blob = await drawPostcard(card.design, { pictureUrl: pictureUrlOf(card.design.picture, pictures), serial: serialLabel(card.serial), link: url });
       return new File([blob], fileName(card.design.name), { type: "image/png" });
-    } catch { return null; }
+    } catch (error) { softFailure("forge: postcard", error); return null; }
   };
   // iOS Safari opens the share sheet only straight from a tap, with nothing awaited first, so the postcard is drawn
   // ahead while the card's screen is open and kept for the card it shows.
@@ -49,7 +50,7 @@ export function useForgeSharing(entry: BinderEntry | null, pictures: Record<stri
 
   const copyLink = async (url: string, notes: string) => {
     try { await navigator.clipboard.writeText(url); toast({ kind: "stamp", title: "Link copied", message: notes || "Anyone with the link sees this card and can keep it.", duration: 3200 }); }
-    catch { window.prompt("Copy this link", url); }
+    catch (error) { softFailure("forge: copy link", error); window.prompt("Copy this link", url); }
   };
   return {
     onCopyLink: () => { const { url, notes } = linkFor(entry.design); void copyLink(url, notes); },

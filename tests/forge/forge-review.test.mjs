@@ -59,7 +59,7 @@ test("a Gold Star spent shows a stamp; a refusal or a browser that would not kee
   assert.match(notKept.message, /nothing was spent/);
   // The page turns every notice into a toast (which also speaks it in the status region).
   const page = read("app/forge/card-forge-page.tsx");
-  assert.match(page, /const goldReport = \(notice: GoldNotice\) => toast\(/);
+  assert.match(page, /const goldReport = \(notice: GoldNotice\) => voice\.toast\(/);
   assert.match(page, /<ForgeImproveScreen report=\{goldReport\}/);
   assert.match(page, /<ForgeFighterScreen fighterId=\{route\.fighterId\} report=\{goldReport\}/);
 });

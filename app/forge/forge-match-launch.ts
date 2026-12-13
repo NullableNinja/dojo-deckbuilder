@@ -4,8 +4,7 @@ import cardsJson from "../data/cards.json";
 import { specOf, type ForgeDesign } from "./card-forge";
 import { matchTable } from "../result/match-edition";
 import { newSeed } from "../mat/engine-session";
-import { queueLaunch } from "../play/launch-queue";
-import { navigate } from "../shell/routing";
+import { launch } from "../play/launch";
 
 export const FIGHTERS = (cardsJson as unknown as { cards: { catalogId: string; name: string; cardType: string }[] }).cards.filter((card) => card.cardType === "Character");
 
@@ -17,7 +16,7 @@ export function launchForgeMatch(designs: ForgeDesign[], copies: number, fighter
   const specs = designs.map((design, index) => specOf(design, index + 1));
   const opponents = FIGHTERS.filter((card) => card.catalogId !== fighterId);
   const opponentId = opponents[Math.floor(Math.random() * opponents.length)].catalogId;
-  queueLaunch({
+  launch({
     mode: "quick-duel", fighterId, opponentId, seed: newSeed(), difficulty: "certified",
     // Dealt in the printing the edition policy names for the Forge (the Second Printing) with the forged cards on the
     // table, each played as its effect program (engine/custom-cards.mjs); they go into your deck and the opening hand is
@@ -26,5 +25,4 @@ export function launchForgeMatch(designs: ForgeDesign[], copies: number, fighter
     position: { seats: [{ deck: specs.flatMap((spec) => Array.from({ length: copies }, () => spec.catalogId)), redeal: true }] },
     event: { kind: "forge", id: "test" },
   });
-  navigate({ page: "playtest" });
 }

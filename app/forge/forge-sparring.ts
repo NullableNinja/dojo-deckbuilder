@@ -11,8 +11,7 @@
 import cardsJson from "../data/cards.json" with { type: "json" };
 import secondPrintingPack from "../../content/editions/second-printing/runtime.json" with { type: "json" };
 import { FIELD_DATA } from "../cards/field-data-files.ts";
-import { Rng } from "../../engine/rng.mjs";
-import { customCardCost } from "../../engine/custom-cards.mjs";
+import { Rng, customCardCost } from "../../engine/index.mjs";
 import { FORGE_MENU } from "./card-forge.ts";
 import { playOut } from "../mat/play-out.ts";
 import { withEdition } from "../play/editions.ts";

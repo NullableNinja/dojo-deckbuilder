@@ -2,7 +2,7 @@
 // Card Forge menu (engine/custom-cards.mjs customCardProblems); this is the one gate every app path that deals a
 // forged card goes through first (the Forge Five hand, the Forge's test bench and the Corporate Ladder's run copy), so
 // a design that is not ready sits out with its reason instead of reaching applyCustomCards and throwing.
-import { customCardProblems } from "../../engine/custom-cards.mjs";
+import { customCardProblems } from "../../engine/index.mjs";
 import { FORGE_MENU, specOf, type ForgeDesign } from "./card-forge.ts";
 
 type Readiness = { ready: true; reasons: [] } | { ready: false; reasons: string[] };

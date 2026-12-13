@@ -124,21 +124,13 @@ function BinderCard({ entry, open, inFive, pictures, ledger, onOpen, onToggleFiv
   </li>;
 }
 
-export function ForgeBinderPanel(props: BinderPanelProps) {
-  const { binder, slots, openUid, pictures, ledger, removal, focus, onFocused, storedBytes, onOpen, onRemove, onUndo, onToggleFive, onMoveFive, onPlay, empty, onExport, onImport } = props;
-  const [sort, setSort] = useState<BinderSort>("newest");
-  const [filter, setFilter] = useState<BinderFilter>("all");
-  const [shown, setShown] = useState(GRID_CHUNK);
-  const [reviewing, setReviewing] = useState<BinderEntry | null>(null);
-  const measures: BinderMeasures = {
-    cost: (entry) => costOf(entry.design),
-    played: (entry) => { const field = allEditions(ledger, entry.uid); return field ? field.plays.you + field.plays.them : 0; },
-    wins: (entry) => allEditions(ledger, entry.uid)?.playedWins ?? 0,
-  };
-  const designs = arrangeBinder(binder, filter, sort, measures, slots.open);
-  // A card is starred when it is in an open slot: the cards that play, as the slots above show them.
-  const starred = new Set(activeFive(binder, slots.open));
-  const count = binder.designs.length;
+type BinderFocusInput = Pick<BinderPanelProps, "removal" | "focus" | "onFocused" | "onRemove"> & { designs: BinderEntry[]; count: number; shown: number };
+
+/**
+ * Where focus goes in My cards: to the card asked for, and after a removal to the card now in its place. A removed
+ * design's Undo waits where it stood in the grid as shown, in view, where it was tapped.
+ */
+function useBinderFocus({ designs, count, shown, removal, focus, onFocused, onRemove }: BinderFocusInput) {
   const sectionRef = useRef<HTMLElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   // Where a removed design stood in the grid as shown: its Undo waits there, in view, where it was tapped.
@@ -167,6 +159,25 @@ export function ForgeBinderPanel(props: BinderPanelProps) {
     undoHadFocus.current = false;
     focusCard(designs[Math.min(gone?.at ?? 0, designs.length - 1)]?.uid ?? null);
   }, [removal]); // eslint-disable-line react-hooks/exhaustive-deps
+  return { sectionRef, headingRef, undoHere, undoHadFocus, remove };
+}
+
+export function ForgeBinderPanel(props: BinderPanelProps) {
+  const { binder, slots, openUid, pictures, ledger, removal, focus, onFocused, storedBytes, onOpen, onRemove, onUndo, onToggleFive, onMoveFive, onPlay, empty, onExport, onImport } = props;
+  const [sort, setSort] = useState<BinderSort>("newest");
+  const [filter, setFilter] = useState<BinderFilter>("all");
+  const [shown, setShown] = useState(GRID_CHUNK);
+  const [reviewing, setReviewing] = useState<BinderEntry | null>(null);
+  const measures: BinderMeasures = {
+    cost: (entry) => costOf(entry.design),
+    played: (entry) => { const field = allEditions(ledger, entry.uid); return field ? field.plays.you + field.plays.them : 0; },
+    wins: (entry) => allEditions(ledger, entry.uid)?.playedWins ?? 0,
+  };
+  const designs = arrangeBinder(binder, filter, sort, measures, slots.open);
+  // A card is starred when it is in an open slot: the cards that play, as the slots above show them.
+  const starred = new Set(activeFive(binder, slots.open));
+  const count = binder.designs.length;
+  const { sectionRef, headingRef, undoHere, undoHadFocus, remove } = useBinderFocus({ designs, count, shown, removal, focus, onFocused, onRemove });
   const undoStrip = (Tag: "p" | "li") => removal && <Tag className="forge-undo" key={`undo-${removal.entry.uid}`} onFocus={() => { undoHadFocus.current = true; }} onBlur={() => { undoHadFocus.current = false; }}>
     <span>Removed {removal.entry.design.name}.</span> <button type="button" className="button ghost" onClick={onUndo} aria-label={`Undo: put ${removal.entry.design.name} back`}>Undo</button>
   </Tag>;

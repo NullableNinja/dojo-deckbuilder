@@ -5,7 +5,7 @@
 // mode (for experts) stacks all five steps with Save at the bottom. Tapping the card opens it big, and tapping any part
 // of it (name, price, power, zone, picture, rules) jumps to the step that changes it. The keys 1 to 5 jump to a step
 // already reached. The step bodies are app/forge/forge-steps.tsx; the page (app/forge/card-forge-page.tsx) owns the draft.
-import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type MouseEvent, type ReactNode, type RefObject } from "react";
 import { CardFace } from "../cards/card-face";
 import { costOf, faceFor, FORGE_MENU, type ForgeDesign } from "./card-forge";
 import { DetailModal } from "../ui/detail-modal";
@@ -165,8 +165,41 @@ function Dock({ step, onePage, narrow, design, save, onStep, onOnePage, say }: P
 const ownsKeys = (event: KeyboardEvent) => event.ctrlKey || event.metaKey || event.altKey || event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement || event.target instanceof HTMLSelectElement
   || (event.target instanceof HTMLElement && event.target.isContentEditable) || Boolean(document.querySelector(".modal-backdrop"));
 
+/** The number keys 1–5 jump to a step already reached (not on the one-page layout, nor while a field has the keys). */
+function useStepKeys(props: BuilderProps) {
+  const latest = useRef(props);
+  latest.current = props;
+  useEffect(() => {
+    const keys = (event: KeyboardEvent) => {
+      if (ownsKeys(event) || !/^[1-5]$/.test(event.key)) return;
+      const target = FORGE_STEPS[Number(event.key) - 1];
+      if (FORGE_STEPS.indexOf(target) > latest.current.reached || latest.current.onePage) return;
+      event.preventDefault();
+      latest.current.onStep(target);
+    };
+    window.addEventListener("keydown", keys);
+    return () => window.removeEventListener("keydown", keys);
+  }, []);
+}
+
+/** The step on show (its question focused on arrival), or every step on one page. */
+function stepsBody({ design, step, onePage, steps }: BuilderProps, heading: RefObject<HTMLHeadingElement | null>) {
+  const copy = stepCopy(design, step);
+  return onePage
+    ? FORGE_STEPS.map((entry, index) => { const entryCopy = stepCopy(design, entry); return <section key={entry} className="forge-step" aria-labelledby={`forge-page-${entry}`}>
+      <h2 id={`forge-page-${entry}`} className="forge-page-step"><b>{index + 1}</b>{STEP_TITLES[entry]}</h2>
+      <p className="forge-step-question">{entryCopy.question}</p>
+      {steps[entry]}
+    </section>; })
+    : <section className="forge-step" aria-labelledby="forge-question">
+      <h2 id="forge-question" ref={heading} tabIndex={-1}>{copy.question}</h2>
+      {copy.lead && <p className="forge-step-lead">{copy.lead}</p>}
+      {steps[step]}
+    </section>;
+}
+
 export function ForgeBuilder(props: BuilderProps) {
-  const { design, pictures, step, reached, onePage, narrow, title, steps, pulse, fresh, onStep, onOnePage, onClose } = props;
+  const { design, pictures, step, reached, onePage, narrow, title, pulse, fresh, onStep, onOnePage, onClose } = props;
   // Making a card holds the shell (app/shell/shell-busy.ts): the sign-in reminder never drops in over a half-made card.
   useShellHold("builder");
   const [sheet, setSheet] = useState<"card" | "why" | null>(null);
@@ -181,32 +214,9 @@ export function ForgeBuilder(props: BuilderProps) {
     window.scrollTo({ top: 0, behavior: "instant" });
     heading.current?.focus({ preventScroll: true });
   }, [step, onePage]);
-  const latest = useRef(props);
-  latest.current = props;
-  useEffect(() => {
-    const keys = (event: KeyboardEvent) => {
-      if (ownsKeys(event) || !/^[1-5]$/.test(event.key)) return;
-      const target = FORGE_STEPS[Number(event.key) - 1];
-      if (FORGE_STEPS.indexOf(target) > latest.current.reached || latest.current.onePage) return;
-      event.preventDefault();
-      latest.current.onStep(target);
-    };
-    window.addEventListener("keydown", keys);
-    return () => window.removeEventListener("keydown", keys);
-  }, []);
+  useStepKeys(props);
 
-  const copy = stepCopy(design, step);
-  const body = onePage
-    ? FORGE_STEPS.map((entry, index) => { const entryCopy = stepCopy(design, entry); return <section key={entry} className="forge-step" aria-labelledby={`forge-page-${entry}`}>
-      <h2 id={`forge-page-${entry}`} className="forge-page-step"><b>{index + 1}</b>{STEP_TITLES[entry]}</h2>
-      <p className="forge-step-question">{entryCopy.question}</p>
-      {steps[entry]}
-    </section>; })
-    : <section className="forge-step" aria-labelledby="forge-question">
-      <h2 id="forge-question" ref={heading} tabIndex={-1}>{copy.question}</h2>
-      {copy.lead && <p className="forge-step-lead">{copy.lead}</p>}
-      {steps[step]}
-    </section>;
+  const body = stepsBody(props, heading);
   return <section className="forge-builder" data-mode={onePage ? "page" : "steps"} aria-labelledby="forge-builder-title">
     <header className="forge-builder-head">
       <button type="button" className="forge-close" onClick={onClose} aria-label="Close the builder. Your draft is kept.">×</button>

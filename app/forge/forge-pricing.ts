@@ -3,7 +3,7 @@
 // from the engine's one cost formula (engine/custom-cards.mjs), so the slip always adds up to the card's cost.
 import secondPrintingPack from "../../content/editions/second-printing/runtime.json" with { type: "json" };
 import statusJson from "../../content/experimental/status-effects.json" with { type: "json" };
-import { customCardCostParts, customEffectCost, nearestPrintedCards } from "../../engine/custom-cards.mjs";
+import { customCardCostParts, customEffectCost, nearestPrintedCards } from "../../engine/index.mjs";
 import { FORGE_MENU, specOf, type ForgeDesign, type ForgeKind, type MenuEffect } from "./card-forge.ts";
 
 export type CostPart = { label: string; value: number };

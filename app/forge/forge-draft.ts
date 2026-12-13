@@ -16,6 +16,7 @@ import { isForgeStep, type ForgeStep } from "./forge-flow.ts";
 
 import { SAVE_PREFIX } from "../platform/save-manifest.ts";
 import { defineRecord, type SaveRecord } from "../platform/save-record.ts";
+import { softFailure } from "../platform/soft-failure.ts";
 const DRAFT_KEY = "paper-fu-forge-draft-v2";
 /** The draft of one visit (sessionStorage): opened again without asking when the player comes back to the Forge. */
 export const VISIT_KEY = "paper-fu-forge-desk-v2";
@@ -60,7 +61,7 @@ export function parseDraft(text: string | null): DraftRecord | null {
     if (raw?.v !== 2) return null;
     const desk = cleanDesk(raw.desk);
     return desk ? { v: 2, savedAt: typeof raw.savedAt === "string" ? raw.savedAt : "", desk, picture: raw.picture === true } : null;
-  } catch { return null; }
+  } catch (error) { softFailure("forge: draft record", error); return null; }
 }
 
 // One record per key: the device draft (DRAFT_KEY) and this visit's desk (VISIT_KEY) share the shape.

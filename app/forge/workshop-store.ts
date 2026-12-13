@@ -10,6 +10,7 @@ import { cleanWorkshop, emptyWorkshop, forStorage, paidUpgrades, type Workshop }
 import { NO_UPGRADES, type UpgradeProfile } from "./workshop-table.ts";
 
 import { saveKey } from "../platform/save-manifest.ts";
+import { softFailure } from "../platform/soft-failure.ts";
 export const WORKSHOP_KEY = saveKey("paper-fu-forge-workshop-v1");
 /** This visit: a Gold Star spent during it can be returned until the page is left (app/forge/workshop.ts returnSpend). */
 export const WORKSHOP_VISIT = `visit-${Date.now().toString(36)}-${Math.floor(Math.random() * 1e9).toString(36)}`;
@@ -59,7 +60,7 @@ export function commitWorkshop(next: Workshop): { ok: boolean } {
 
 /** What the player's own matches carry on this device right now: the upgrades the career's Gold Stars paid for (app/forge/workshop-table.ts). Never throws. */
 export function currentUpgrades(): UpgradeProfile {
-  try { return paidUpgrades(workshopNow(), careerStore.get().state); } catch { return NO_UPGRADES; }
+  try { return paidUpgrades(workshopNow(), careerStore.get().state); } catch (error) { softFailure("forge: paid upgrades", error); return NO_UPGRADES; }
 }
 
 function subscribe(listener: () => void) {
