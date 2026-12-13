@@ -37,7 +37,7 @@ function useFocusOn(key: string) {
   return ref;
 }
 
-export function TempContractPanel({ compact }: RunStartProps) {
+export function TempContractPanel(_props: RunStartProps) {
   // The mat files nothing for a Temp contract: its finished bout is filed here, the first time the Ladder shows.
   const [saved, setSaved] = useState<TempContractSave>(() => fileFinishedBout());
   useEffect(() => watchRecord(TEMP_CONTRACT_KEY, () => setSaved(readTempContracts())), []);
@@ -50,7 +50,7 @@ export function TempContractPanel({ compact }: RunStartProps) {
       <p className="eyebrow">Or take a Temp contract</p>
       <h2 id="temp-contract-title" ref={heading} tabIndex={-1}>{!contract ? "The Hiring Round" : contractStatus(contract) === "drafting" ? `Résumé ${contract.draft.picks.length + 1} of ${contract.draft.rules.picks}` : contractOver(contract) ? (contractStatus(contract) === "won" ? "Contract cleared" : "Contract ended") : "The interviews"}</h2>
     </header>
-    {!contract && <SignContract saved={saved} compact={compact} onSign={(fighterId) => setSaved(signContract(fighterId))} />}
+    {!contract && <SignContract saved={saved} onSign={(fighterId) => setSaved(signContract(fighterId))} />}
     {contract && contractStatus(contract) === "drafting" && <Draft contract={contract} onPick={(id) => setSaved(takePick(contract, id))} onWalkOut={() => setSaved(walkOut(contract))} />}
     {contract && contractStatus(contract) === "fighting" && <Interviews contract={contract} onWalkOut={() => setSaved(walkOut(contract))} />}
     {contract && contractOver(contract) && <ContractEnd contract={contract} onClose={() => setSaved(closeContract())} />}
@@ -66,7 +66,7 @@ function payWords(saved: TempContractSave) {
   return `Each bout pays like any match, and each hire adds ${merit} Merit${full ? ` (${left} full-pay contract${left === 1 ? "" : "s"} left today)` : " (today's full-pay contracts are used up)"}.`;
 }
 
-function SignContract({ saved, compact, onSign }: { saved: TempContractSave; compact: boolean; onSign: (fighterId: string) => void }) {
+function SignContract({ saved, onSign }: { saved: TempContractSave; onSign: (fighterId: string) => void }) {
   // Three résumés on the desk, dealt by the day: no collection needed (that is the point of a temp).
   const resumes = useMemo(() => {
     const day = localDayNumber();
@@ -92,7 +92,7 @@ function SignContract({ saved, compact, onSign }: { saved: TempContractSave; com
       })}
     </ul>
     {record.contracts > 0 && <p className="temp-contract-note">Your record: {record.contracts} contract{record.contracts === 1 ? "" : "s"}, {record.cleared} cleared, {record.hires} hire{record.hires === 1 ? "" : "s"}.</p>}
-    <div className={`temp-contract-actions${chosen && compact ? " pf-pinned-cta" : ""}`}>
+    <div className={`temp-contract-actions${chosen ? " pf-pinned-cta" : ""}`}>
       <button type="button" className="button primary" disabled={!chosen} onClick={() => chosen && onSign(chosen)}>{chosen ? <>Sign {shortName(chosen)}'s temp contract <span aria-hidden="true">→</span></> : "Pick a résumé to sign"}</button>
     </div>
   </>;
@@ -134,10 +134,11 @@ function Draft({ contract, onPick, onWalkOut }: { contract: TempContract; onPick
         </button></li>;
       })}
     </ul>
-    <div className="temp-contract-actions">
+    {/* Pinned once a card is chosen, so the confirm stays on screen above the phone's bottom bar (as the Ladder's clock-in). */}
+    <div className={`temp-contract-actions${chosen ? " pf-pinned-cta" : ""}`}>
       <button type="button" className="button primary" disabled={!chosen} onClick={() => chosen && onPick(chosen)}>{chosen ? <>Hire {byId.get(chosen)?.name ?? "this card"} <span aria-hidden="true">→</span></> : "Pick a card to hire"}</button>
-      <WalkOut onWalkOut={onWalkOut} />
     </div>
+    <div className="temp-contract-actions"><WalkOut onWalkOut={onWalkOut} /></div>
     <TempDeck contract={contract} byId={byId} />
   </>;
 }
