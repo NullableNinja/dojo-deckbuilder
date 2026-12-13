@@ -19,3 +19,9 @@ export const autoStyleById = (id: string | undefined): AutoStyle => (id && autoS
  * keeps its HP and deck from bout to bout, so a style may buy differently there (data, never a style ID in code).
  */
 export const ladderHabitsOf = (style: AutoStyle): Record<string, unknown> => ({ ...style.habits, ...style.ladderHabits });
+
+/**
+ * Your agent's judgement wherever a bout plays itself for you (the Ladder, Story, the Quarterly Review; plan §2.4): the
+ * styles' base level on a game plan's habits, as blind to the opponent's hand as the mat's Auto styles. Never a peek.
+ */
+export const agentSpec = (habits: Record<string, unknown> = {}) => ({ level: AUTO_STYLES.base, habits, peeksAtHand: AUTO_STYLES.peeksAtHand });

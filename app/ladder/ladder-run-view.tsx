@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { careerStore, matchIdFor, type Payroll } from "../career/career";
 import { recordPersonnel } from "../career/personnel";
 import { recordForgeMatch, type ForgeMatchRecord } from "../forge/forge-ledger-record";
+import { readAutoStyle } from "../mat/auto-battle-controls";
 import type { AutoContinue } from "../mat/use-auto-continue";
 import { saveKey } from "../platform/save-manifest.ts";
 import { saveStorage } from "../platform/save-store.ts";
@@ -134,7 +135,8 @@ export function RunView({ run, best, compact, chain, save, freshRun }: {
     // Let the "battling" stamp paint before the engine runs the bout.
     window.setTimeout(() => {
       try {
-        const bout = autoBattle(run, { table: TABLE(run), names: shortName });
+        // Your agent is your own Auto style (the one the mat's Auto plays), on its Ladder habits.
+        const bout = autoBattle(run, { table: TABLE(run), style: readAutoStyle(careerStore.get().state?.profileId ?? "").id, names: shortName });
         // A grudge match plays as a reel by default ("Watch the reel"), whatever the Watch switch says.
         const watched = watch || stop.kind === "rival";
         setReelPlace(placeLine(run));

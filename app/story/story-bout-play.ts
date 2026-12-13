@@ -4,6 +4,7 @@
 // fixed seed set for the bout card's odds and Quick-file (app/mat/bout.worker.ts). No React, no storage: it runs in a
 // Web Worker. The same setup, seed and table always give the same result.
 import { computerController } from "../../engine/seat-control.mjs";
+import { AUTO_STYLES, agentSpec, autoStyleById } from "../mat/auto-styles.ts";
 import { recordTape } from "../../engine/bout/tape.mjs";
 import { controlSummary } from "../../engine/bout/control.mjs";
 import { handBackSaved, takeOverAt, type ControlSummary, type Tape, type WatchRecord } from "../mat/auto-bout-host.ts";
@@ -24,8 +25,8 @@ export type BoutOutcome = { won: boolean; hpAfter: number; opponentHpAfter: numb
 const STEP_GUARD = 3000;
 const BOT_STEPS = 200;
 
-/** Who plays a watched Story bout: the protagonist at its best, the opponent at the bout's difficulty. */
-const watchControllers = (difficulty: string) => [computerController({ level: "master" }), computerController({ level: difficulty })] as Controller[];
+/** Who plays a watched Story bout: the protagonist as your agent in the default Auto style, never peeking (plan §2.4), the opponent at the bout's difficulty. */
+const watchControllers = (difficulty: string) => [computerController(agentSpec(autoStyleById(AUTO_STYLES.default).habits)), computerController({ level: difficulty })] as Controller[];
 
 /** A bout ready to play: the session with the computer on both seats, and its game. */
 export function sagaBoutSession(bout: BoutToPlay, table: TableOptions, event?: { kind: string; id: string; chapter?: string; finishes?: boolean; finishedBefore?: number }) {

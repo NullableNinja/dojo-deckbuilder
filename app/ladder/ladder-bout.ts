@@ -1,13 +1,13 @@
 // One Corporate Ladder bout played wholly by the computer: the one-tap auto-battle and every bout auto-continue plays
-// on Standing Orders (app/ladder/ladder-orders.ts). Your seat plays in your Auto style (content/auto-styles.json) or, for the
-// one-tap auto-battle, at Master; the opponent plays at its floor's difficulty. The bout is told as a story and kept
+// on Standing Orders (app/ladder/ladder-orders.ts). Your seat is your agent: your Auto style (content/auto-styles.json) on
+// its Ladder habits, never peeking at the opponent's hand; the opponent plays at its floor's difficulty. The bout is told as a story and kept
 // as a reel of beats (app/mat/bout-reel.ts) for the Watch view. Framework-free and seeded: the same run, stop and table
 // always play the same bout, so a run on orders replays exactly. The page hands in the table and the fighters' names,
 // so this module never reads the browser.
 import { cutAt } from "../../engine/bout/control.mjs";
 import { cutForEvent, recordTape } from "../../engine/bout/tape.mjs";
 import { computerController } from "../../engine/seat-control.mjs";
-import { AUTO_STYLES, autoStyleById, ladderHabitsOf } from "../mat/auto-styles.ts";
+import { AUTO_STYLES, agentSpec, autoStyleById, ladderHabitsOf } from "../mat/auto-styles.ts";
 import { autoBoutReceipt } from "../mat/auto-bout-filing.ts";
 import type { MatchReceipt } from "../career/career.ts";
 import { EngineSession, type Controller, type PolicySpec, type SavedSession } from "../mat/engine-session.ts";
@@ -20,17 +20,14 @@ import { reelBeats, type HpSnapshot, type ReelBeat, type ReelEvent } from "../ma
 export type Reel = { beats: ReelBeat[]; start: [number, number]; maxHp: [number, number]; ids: [string, string]; place: string };
 export type SessionTable = ConstructorParameters<typeof EngineSession>[0]["table"];
 
-/** Your seat's judgement: an Auto style by id, on its Ladder habits (Standing Orders' "Fight on Auto in my style"), or Master when none. */
-function yourSpec(styleId: string | null): PolicySpec {
-  if (!styleId) return { level: "master" };
-  return { level: AUTO_STYLES.base, habits: ladderHabitsOf(autoStyleById(styleId)), peeksAtHand: AUTO_STYLES.peeksAtHand };
-}
+/** Your seat's judgement: your agent in an Auto style by id (the styles' default when none), on its Ladder habits. */
+const yourSpec = (styleId: string | null): PolicySpec => agentSpec(ladderHabitsOf(autoStyleById(styleId ?? AUTO_STYLES.default)));
 
 export type AutoBout = ReturnType<typeof autoBattle>;
 
 /**
- * Play the run's current bout on the engine with the computer on both seats. `style`: your seat's Auto style id, or
- * null for Master (the one-tap auto-battle). `names`: the fighters' short names, for the story.
+ * Play the run's current bout on the engine with the computer on both seats. `style`: your seat's Auto style id (the
+ * one-tap auto-battle passes the player's own; null: the styles' default). `names`: the fighters' short names, for the story.
  */
 export function autoBattle(run: FieldRun, { table, style = null, names }: { table: SessionTable; style?: string | null; names: (catalogId: string) => string }) {
   const setup = boutSetup(run);
@@ -54,7 +51,7 @@ export function autoBattle(run: FieldRun, { table, style = null, names }: { tabl
   const place = half ? `${half.name}, Floor ${half.number}` : `${FLOORS[floor].name}, Floor ${floor + 1}`;
   const story: BoutStory = boutStory({ events: game.events, ids, names: [names(ids[0]), names(ids[1])], cardName: nameOf, place, winner: game.winner, reason: game.reason, seed: setup.seed });
   const reel: Reel = { beats: reelBeats({ events: game.events, snapshots, start, winner: game.winner, reason: game.reason }), start, maxHp: [game.players[0].maxHp, game.players[1].maxHp], ids, place };
-  const agent = style ?? AUTO_STYLES.default;
+  const agent = autoStyleById(style ?? AUTO_STYLES.default).id;
   return { session, tape, agent, setup, won: game.winner === 0, hpAfter: game.players[0].hp, opponentHpAfter: Math.max(0, game.players[1].hp), rounds: game.round, story, reel, receipt: autoBoutReceipt(session, { source: "ladder" }) as Omit<MatchReceipt, "day" | "at"> | null };
 }
 
