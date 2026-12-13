@@ -21,6 +21,7 @@ import { saveStorage } from "../platform/save-store.ts";
 import { softFailure } from "../platform/soft-failure.ts";
 import { recordSaveOutcome } from "../platform/save-health.ts";
 import { filedDate, laterDay, localDay, setDayFloor } from "../today/local-day.ts";
+import { idWasPaid, readPaidIds, withPaidIds, writePaidIds } from "../../engine/economy/paid-ids.mjs";
 import { canCompress, codeWithinLimit, crc32, decodeCardSet, encodeCardSet, fromBase64Url, LIMITS, pipeBytes, toBase64Url } from "./career-codec.ts";
 import { SAVE_PREFIX } from "../platform/save-manifest.ts";
 import { modesEvidenced } from "../play/mode-unlocks.ts";
@@ -104,6 +105,8 @@ export type CareerState = {
   pto?: { bank: number };
   /** The latest local day anything was filed on ("YYYY-MM-DD"): it only moves forward, so a clock set back never reopens a day. */
   latestDay?: string;
+  /** Every receipt id paid, as compact hashes (engine/economy/paid-ids.mjs): one reward per id, long after `receipts` moves on. */
+  paidIds?: string;
 };
 export type Purchase = { id: string; item: string; kind: string; price: number; count: number; at: string | null };
 /** Who played a match: its turns, those Auto played, and those Auto finished while nobody watched (Skip, away). */
@@ -286,7 +289,7 @@ export async function exportCode(state: CareerState) {
     ...(state.collectionMigration ? { cm: state.collectionMigration } : {}),
     ...(state.ledger ? { lg: state.ledger } : {}), ...(state.claimedGrants?.length ? { cg: state.claimedGrants } : {}),
     ...(state.storyFinishes && Object.keys(state.storyFinishes).length ? { sf: state.storyFinishes } : {}), ...(state.timesheet ? { ts: state.timesheet } : {}), ...(state.pto ? { pt: state.pto } : {}),
-    ...(state.latestDay ? { ld: state.latestDay } : {}),
+    ...(state.latestDay ? { ld: state.latestDay } : {}), ...(state.paidIds ? { pi: state.paidIds } : {}),
   });
   const bytes = new TextEncoder().encode(payload);
   const [mode, body] = canCompress() ? ["z", await pipeBytes(bytes, new CompressionStream("deflate-raw"))] : ["j", bytes];
@@ -366,7 +369,7 @@ export async function parseCode(code: string): Promise<CareerState> {
     merit: data.m, meritOnly: data.mo, claimedLevels: data.l, bonusRewards: data.b, streak: data.st, stats: data.x, foils: data.f, usage: data.u,
     claimedSeries: data.cs, purchases: data.pu,
     claimedQuarters: data.q, curveRevision: data.cv, levelFloor: data.lf, keptRoster: data.kr, modesUsed: data.mu, collectionMigration: data.cm,
-    ledger: data.lg, claimedGrants: data.cg, storyFinishes: data.sf, timesheet: data.ts, pto: data.pt, latestDay: data.ld,
+    ledger: data.lg, claimedGrants: data.cg, storyFinishes: data.sf, timesheet: data.ts, pto: data.pt, latestDay: data.ld, paidIds: data.pi,
   });
 }
 
@@ -425,6 +428,7 @@ export function normalizeState(raw: Record<string, unknown>): CareerState {
     // The one-collection migration's stamp survives every reload, so it never runs twice (it would add stamps again).
     ...(collectionMigrationOf(raw.collectionMigration) ? { collectionMigration: collectionMigrationOf(raw.collectionMigration)! } : {}),
     ...(laterDay(raw.latestDay as string, null) ? { latestDay: raw.latestDay as string } : {}),
+    ...(raw.paidIds === undefined ? {} : { paidIds: writePaidIds(readPaidIds(raw.paidIds)) }),
   };
 }
 
@@ -601,8 +605,12 @@ export function createCareerStore({ storage, now = () => new Date(), random = Ma
     let payroll = emptyPayroll("no-career");
     update((state) => {
       const paid = apply(state, filedDay(state, date), date.toISOString());
+      // One reward per receipt id, for good: an id the lasting record already holds is never paid again.
+      const listed = new Set(state.receipts.map((entry) => entry.matchId));
+      const fresh = paid.state.receipts.map((entry) => entry.matchId).filter((id) => !listed.has(id));
+      if (fresh.some((id) => idWasPaid({ receipts: [], paidIds: state.paidIds }, id))) { payroll = emptyPayroll("already-paid"); return state; }
       payroll = paid.payroll;
-      return paid.state;
+      return fresh.length ? { ...paid.state, paidIds: withPaidIds(state, fresh) } : paid.state;
     });
     return snapshot?.unsaved && payroll.eligible ? { ...payroll, unsaved: true } : payroll;
   }

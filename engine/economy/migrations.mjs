@@ -2,6 +2,7 @@
  * Migrations: moving a career saved under an earlier level track, moving it to one collection (cut-over M10), and
  * merging two copies of a career. Part of createEconomy (collection.mjs); every function here reads the economy context `e`.
  */
+import { mergePaidIds } from "./paid-ids.mjs";
 import { mergeUsage } from "./card-stamps.mjs";
 import { mergePaidTimeOff } from "./paid-time-off.mjs";
 import { mergeTimesheets } from "./timesheet.mjs";
@@ -132,6 +133,8 @@ export function mergeCareers(e, localState, importedState, { source = localState
     storyFinishes: mergeCounts(local.storyFinishes, imported.storyFinishes),
     // The latest day filed: the later of the two, so a merge never reopens a day either copy has filed.
     ...latestDayOf(local, imported),
+    // Every receipt id either copy was paid for (engine/economy/paid-ids.mjs), so neither pays it again.
+    ...(local.paidIds === undefined && imported.paidIds === undefined ? {} : { paidIds: mergePaidIds(local.paidIds, imported.paidIds) }),
   };
   return settle(merged).state;
 }
