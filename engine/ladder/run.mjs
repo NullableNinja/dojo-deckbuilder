@@ -22,6 +22,7 @@ import { buildStops, dealLayouts, LAYOUT_STEP, nextStopIndex } from "../run/ladd
 import { applyTwist, bandOf, bossCaseFor, eliteTwistFor, reputationHp } from "../run/twists.mjs";
 import { MEMOS, memoOfTheDay } from "../run/memo.mjs";
 import { pickByWeight } from "../run/seeds.mjs";
+import { gradeDifficultySteps, gradeTwist } from "./pay-grades.mjs";
 export { cardName } from "./kit.mjs";
 // A World Change's event (requires.worldFlag) is never held back for pacing: the run began after the story set it,
 // and the change should show at once.
@@ -324,7 +325,7 @@ function boutTwist(run, stop) {
     const named = namedTwistAt(run, stop);
     const variant = stop.kind === "rival" ? rivalVariant(run, stop) : null;
     const edge = takeEdge(run, { boss: stop.kind === "boss" }).twist;
-    return [noticeTwist(run), named ?? {}, variant ? { them: variant.them } : {}, edge].reduce((sum, twist) => mergeTwists(sum, { you: twist.you, them: twist.them }), {});
+    return [noticeTwist(run), named ?? {}, variant ? { them: variant.them } : {}, edge, gradeTwist(run.payGrade)].reduce((sum, twist) => mergeTwists(sum, { you: twist.you, them: twist.them }), {});
 }
 /** The Quick Duel setup for this bout: the run's state as an engine position. */
 export function boutSetup(run) {
@@ -339,7 +340,8 @@ export function boutSetup(run) {
     const baseHp = floor.opponentHp + (boss || variant?.bossHp ? floor.bossHpBonus : 0) + (elite ? config.eliteHpBonus : 0) + reputation;
     const tries = run.bouts.filter((bout) => bout.stop === run.stop);
     // An elite plays one difficulty above its floor unless its twist says otherwise; a grudge match by its variant.
-    const step = elite ? named?.difficultyStep ?? 1 : rival ? variant?.difficultyStep ?? 1 : 0;
+    // A Pay Grade (engine/ladder/pay-grades.mjs) steps every bout up on top.
+    const step = (elite ? named?.difficultyStep ?? 1 : rival ? variant?.difficultyStep ?? 1 : 0) + gradeDifficultySteps(run.payGrade);
     const equipmentRng = rngFor(run, 20 + tries.length);
     const [you, them] = applyTwist([seatPosition(secondPrintingKit(run)), { maxHp: baseHp, hp: baseHp }], boutTwist(run, stop), { dealEquipment: () => equipmentRng.pick(RUN_EQUIPMENT).catalogId });
     return {

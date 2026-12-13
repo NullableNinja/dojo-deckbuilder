@@ -135,6 +135,8 @@ export type FieldRun = {
         on: boolean;
         unpaid?: boolean;
     };
+    /** The Pay Grade this run is climbed at (engine/ladder/pay-grades.mjs); absent or 0: no grade. */
+    payGrade?: number;
     /** Petty Cash: won fights pay it, the merchant spends it; it never leaves the run. */
     cash?: number;
     /** Errand flags set this run (engine/run/events.mjs duePayoff reads them). */

@@ -14,7 +14,11 @@ import cardsJson from "../data/cards.json";
 import secondPrintingPack from "../../content/editions/second-printing/runtime.json";
 import { artistUrl, fighterIllustrationUrl } from "../cards/card-art";
 import { CharacterCard } from "../cards/character-card";
-import { favouriteCards, sealsFor, sealTitle, usePersonnel, type FighterRecord, type Personnel } from "./personnel.ts";
+import { favouriteCards, sealsFor, sealTitle, usePersonnel, type FighterRecord, type Personnel, type Seal } from "./personnel.ts";
+import { TOP_GRADE, UNLOCK_SEAL } from "../../engine/ladder/pay-grades.mjs";
+
+/** The record sheet's Pay grade row: the highest grade cleared, Grade 1 waiting once the seal is earned, else what opens it. */
+const payGradeWords = (cleared: number, seals: Seal[]) => cleared ? `Grade ${cleared} of ${TOP_GRADE}` : seals.some((seal) => seal.id === UNLOCK_SEAL && seal.earned) ? "Grade 1 open on the Ladder" : "Opens with the Gold Seal";
 import { voiceLine } from "../mat/fighter-voices.ts";
 import { fighterPowers } from "../mat/fighter-abilities";
 import { clashCardByCatalogId } from "../mat/clash-engine.ts";
@@ -241,6 +245,7 @@ function FileDetail({ fighter, record, save, facts, onClose, onOpen, onOpenCase,
     ["Wins", record?.matches ? `${record.wins} · ${Math.round((record.wins / record.matches) * 100)}%` : "0"],
     ["Biggest hit", record?.biggest ? String(record.biggest) : "—"],
     ["Seals", `${seals.filter((seal) => seal.earned).length}/${seals.length}`],
+    ["Pay grade", payGradeWords(record?.payGrade ?? 0, seals)],
     ...(dossier?.campaign ? [["Chapters", campaignDone(save, fighter.catalogId) ? "Complete" : `${won}/${entry?.nodes ?? 3}`] as [string, string]] : []),
   ];
   // An open manila folder: the inside of the front cover on the left (the clipped photo, the seals, what you can do),
@@ -256,6 +261,7 @@ function FileDetail({ fighter, record, save, facts, onClose, onOpen, onOpenCase,
       <aside className="pf-open-left" aria-label={`${fighter.name}'s photo and actions`}>
         <figure className="pf-photo"><i className="pf-clip" aria-hidden="true" /><CharacterCard fighter={fighter} lazy={false} /><figcaption>{title ?? "No seal yet"}</figcaption></figure>
         <SealRow record={record} />
+        {record?.payGrade ? <p className="pf-pay-grade"><span className="pf-pay-grade-stamp">Pay Grade {record.payGrade}</span><span className="sr-only"> of {TOP_GRADE}, cleared on the Corporate Ladder</span></p> : null}
         <p className="pf-file-number"><span>File no.</span> {fighter.catalogId}</p>
         <div className="pf-open-actions">
           <button type="button" className="button primary" onClick={() => fightAs(fighter)}>Fight as {fighter.name.split(",")[0]} <span aria-hidden="true">→</span></button>

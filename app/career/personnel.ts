@@ -9,13 +9,36 @@ import { usageKey } from "../../engine/economy/card-stamps.mjs";
 
 import { saveKey } from "../platform/save-manifest.ts";
 /** `cards`: plays per card, keyed as card stamps are (engine/economy/card-stamps.mjs usageKey: "SP:<id>" for a Second Printing
- * match, which reuses First Printing catalog IDs for different cards). */
-export type FighterRecord = { matches: number; wins: number; damage: number; biggest: number; fastestWin: number | null; cards: Record<string, number>; lastPlayed: string };
-export type Personnel = { version: 1; fighters: Record<string, FighterRecord>; filed: string[] };
+ * match, which reuses First Printing catalog IDs for different cards). `payGrade`: the highest Pay Grade this fighter has
+ * cleared on the Corporate Ladder (engine/ladder/pay-grades.mjs), 0 for none (added in version 2). */
+export type FighterRecord = { matches: number; wins: number; damage: number; biggest: number; fastestWin: number | null; cards: Record<string, number>; lastPlayed: string; payGrade: number };
+export type Personnel = { version: 2; fighters: Record<string, FighterRecord>; filed: string[] };
 export type Seal = { id: "bronze" | "silver" | "gold"; name: string; need: string; earned: boolean; progress: number };
 
-export const emptyPersonnel = (): Personnel => ({ version: 1, fighters: {}, filed: [] });
-const blank = (): FighterRecord => ({ matches: 0, wins: 0, damage: 0, biggest: 0, fastestWin: null, cards: {}, lastPlayed: "" });
+export const emptyPersonnel = (): Personnel => ({ version: 2, fighters: {}, filed: [] });
+/** A stored grade read safely: a whole number, 0 when missing or unreadable. The grade rules themselves live in
+ * engine/ladder/pay-grades.mjs, kept out of this file because the shell loads it on first paint. */
+const gradeOf = (value: unknown) => Math.max(0, Math.floor(Number(value)) || 0);
+const blank = (): FighterRecord => ({ matches: 0, wins: 0, damage: 0, biggest: 0, fastestWin: null, cards: {}, lastPlayed: "", payGrade: 0 });
+
+/**
+ * A stored Personnel record in the current shape. Version 1 (before Pay Grades) gains `payGrade: 0` on every fighter and
+ * keeps everything else as it was; version 2 is read as is; anything else starts clean. The storage key never changes.
+ */
+export function migratePersonnel(raw: unknown): Personnel {
+  const stored = raw as { version?: unknown; fighters?: Record<string, Partial<FighterRecord>>; filed?: string[] } | null;
+  if (stored?.version !== 1 && stored?.version !== 2) return emptyPersonnel();
+  const fighters = Object.fromEntries(Object.entries(stored.fighters ?? {}).map(([id, record]) => [id, { ...blank(), ...record, payGrade: gradeOf(record.payGrade) }]));
+  return { version: 2, fighters, filed: [...(stored.filed ?? [])] };
+}
+
+/** Files a cleared Pay Grade: the fighter's record keeps the highest grade cleared. Unchanged when it is no higher. */
+export function filePayGrade(personnel: Personnel, fighterId: string, grade: number): Personnel {
+  const cleared = gradeOf(grade);
+  const record = personnel.fighters[fighterId];
+  if (!fighterId || cleared <= (record?.payGrade ?? 0)) return personnel;
+  return { ...personnel, fighters: { ...personnel.fighters, [fighterId]: { ...blank(), ...record, payGrade: cleared } } };
+}
 
 /** Adds one finished match (setup + decisions + its events) to the record of the seat's fighter. Files each match once. */
 export function fileMatch(personnel: Personnel, input: { id: string; saved: SavedSession; events: EngineEvent[]; winner: number | null; rounds: number; seat: number; at: string }): Personnel {
@@ -40,7 +63,7 @@ export function fileMatch(personnel: Personnel, input: { id: string; saved: Save
   record.damage += damage;
   record.biggest = Math.max(record.biggest, biggest);
   record.lastPlayed = input.at;
-  return { version: 1, fighters: { ...personnel.fighters, [fighter]: record }, filed: [...personnel.filed, input.id].slice(-400) };
+  return { version: 2, fighters: { ...personnel.fighters, [fighter]: record }, filed: [...personnel.filed, input.id].slice(-400) };
 }
 
 /** Bronze: play 3 matches. Silver: win 5. Gold: win 12 and win once inside 6 rounds. */
@@ -68,17 +91,26 @@ let cached: Personnel | null = null;
 
 export function readPersonnel(): Personnel {
   if (cached) return cached;
-  try { const parsed = JSON.parse(saveStorage.getItem(KEY) ?? "null"); cached = parsed?.version === 1 ? parsed : emptyPersonnel(); } catch { /* storage blocked or the record unreadable: use the fallback */ cached = emptyPersonnel(); }
+  try { cached = migratePersonnel(JSON.parse(saveStorage.getItem(KEY) ?? "null")); } catch { /* storage blocked or the record unreadable: use the fallback */ cached = emptyPersonnel(); }
   return cached!;
 }
 
-export function recordPersonnel(input: Parameters<typeof fileMatch>[1]) {
-  const before = readPersonnel();
-  const next = fileMatch(before, input);
+function writePersonnel(before: Personnel, next: Personnel) {
   if (next === before) return;
   cached = next;
   try { saveStorage.setItem(KEY, JSON.stringify(next)); } catch { /* storage blocked */ }
   queueMicrotask(() => { for (const listener of listeners) listener(); });
+}
+
+export function recordPersonnel(input: Parameters<typeof fileMatch>[1]) {
+  const before = readPersonnel();
+  writePersonnel(before, fileMatch(before, input));
+}
+
+/** Files the Pay Grade a finished Ladder run cleared (engine/ladder/pay-grades.mjs clearedGrade); nothing when it cleared none. */
+export function recordPayGrade(fighterId: string, grade: number) {
+  const before = readPersonnel();
+  writePersonnel(before, filePayGrade(before, fighterId, grade));
 }
 
 export function usePersonnel() {
