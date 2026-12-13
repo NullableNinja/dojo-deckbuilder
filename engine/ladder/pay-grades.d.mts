@@ -20,4 +20,4 @@ export declare function gradeTable<T extends { houseRules?: string[] }>(table: T
 export declare const gradeRunPatch: (grade: number) => Partial<FieldRun>;
 export declare const clearedGrade: (run: Pick<FieldRun, "status" | "payGrade"> | null | undefined) => number;
 export declare const openGrades: (highestCleared: number) => PayGrade[];
-export declare const gradeMerit: (earnRules: unknown, grade: number) => number;
+export declare const gradePay: (earnRules: unknown, grade: number, options?: { highestCleared?: number; practice?: boolean }) => Record<string, number>;

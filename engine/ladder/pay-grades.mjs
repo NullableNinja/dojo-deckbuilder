@@ -5,6 +5,7 @@
 // stay the same. Framework-free and deterministic; nothing here names a card, fighter or event.
 import data from "../../content/pay-grades.json" with { type: "json" };
 import { mergeTwists } from "../run/effects.mjs";
+import { ideaPay } from "../economy/earn-rules.mjs";
 
 /** Every grade in order (Grade 1 first). */
 export const PAY_GRADES = Object.freeze(data.grades.map((grade) => Object.freeze(grade)));
@@ -46,7 +47,9 @@ export const clearedGrade = (run) => (run?.status === "won" ? gradeOf(run.payGra
 export const openGrades = (highestCleared) => PAY_GRADES.slice(0, Math.min(TOP_GRADE, gradeOf(highestCleared) + 1));
 
 /**
- * The Merit bonus a cleared grade pays, from content/packs.json `earnRules.payGrades.meritPerGrade` (lane 21, F5): the
- * grade times that rate. `earnRules` is passed in so the engine never reads a store. Off (0) until the rule is set.
+ * What clearing `grade` for the first time pays this fighter: the `pay-grades` idea rule (content/packs.json
+ * earnRules.ideas, read only through engine/economy/earn-rules.mjs) once per grade unit, so a higher grade pays more.
+ * Nothing while the rule is off, for a practice run, or for a grade the fighter had already cleared.
  */
-export const gradeMerit = (earnRules, grade) => Math.max(0, Math.floor(Number(earnRules?.payGrades?.meritPerGrade) || 0)) * gradeOf(grade);
+export const gradePay = (earnRules, grade, { highestCleared = 0, practice = false } = {}) =>
+  gradeOf(grade) > gradeOf(highestCleared) ? ideaPay(earnRules, "pay-grades", { units: gradeOf(grade), practice }) : {};

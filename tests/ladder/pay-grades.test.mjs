@@ -4,7 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { boutSetup, newRun } from "../../app/ladder/ladder-run.ts";
-import { clearedGrade, gradeDifficultySteps, gradeMerit, gradeOf, gradeRunPatch, gradeTable, gradeTwist, openGrades, PAY_GRADES, TOP_GRADE } from "../../engine/ladder/pay-grades.mjs";
+import { clearedGrade, gradeDifficultySteps, gradePay, gradeOf, gradeRunPatch, gradeTable, gradeTwist, openGrades, PAY_GRADES, TOP_GRADE } from "../../engine/ladder/pay-grades.mjs";
 
 const FIGHTER = "DDB-CHR-CORE-001";
 const TABLE = { tempo: true, locations: false, balancedMarket: true, houseRules: [] };
@@ -71,9 +71,14 @@ test("grade numbers are clamped; only a won run clears its grade; the next grade
   assert.equal(openGrades(TOP_GRADE).length, TOP_GRADE);
 });
 
-test("pay: off until content/packs.json earnRules.payGrades sets a rate", () => {
-  assert.equal(gradeMerit({}, 5), 0);
-  assert.equal(gradeMerit(undefined, 5), 0);
-  assert.equal(gradeMerit({ payGrades: { meritPerGrade: 2 } }, 5), 10);
-  assert.equal(gradeMerit({ payGrades: { meritPerGrade: -1 } }, 5), 0);
+test("pay: the pay-grades idea rule, once per grade unit, first clears only, never for practice", () => {
+  const rules = (merit, enabled = true) => ({ ideas: { rules: [{ id: "pay-grades", enabled, grants: { merit } }] } });
+  assert.deepEqual(gradePay({}, 5), {});
+  assert.deepEqual(gradePay(rules(10, false), 5), {}, "off pays nothing");
+  assert.deepEqual(gradePay(rules(10), 5), { merit: 50 });
+  assert.deepEqual(gradePay(rules(10), 5, { highestCleared: 5 }), {}, "a grade already cleared pays nothing");
+  assert.deepEqual(gradePay(rules(10), 5, { highestCleared: 4 }), { merit: 50 });
+  assert.deepEqual(gradePay(rules(10), 5, { practice: true }), {});
+  const packs = JSON.parse(readFileSync(new URL("../../content/packs.json", import.meta.url), "utf8"));
+  assert.ok(packs.earnRules.ideas.rules.some((rule) => rule.id === "pay-grades"), "the rule this reads is in content/packs.json");
 });
