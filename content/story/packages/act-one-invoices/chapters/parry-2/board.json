@@ -247,11 +247,11 @@
   "wings": {
     "archive": {
       "theme": "archive",
-      "label": "The records room"
+      "label": "Invoice archive"
     },
     "canteen": {
       "theme": "canteen",
-      "label": "The service corridor"
+      "label": "Canteen service corridor"
     }
   },
   "edges": [

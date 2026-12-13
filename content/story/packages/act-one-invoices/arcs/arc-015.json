@@ -6,7 +6,7 @@
     "quest"
   ],
   "act": "IV",
-  "cover": "covers/arc-015",
+  "cover": "covers/act-iv",
   "tease": "Lost property is full of belts.",
   "opensAfter": {
     "allOf": [

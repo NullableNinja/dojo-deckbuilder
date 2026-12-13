@@ -19,7 +19,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Wednesday. Ten fifteen p.m. Mr. Joe stands at the exit with his mop. His time sheet has a start and no end. The last bus is at ten-forty.",
+          "text": "Wednesday, 10:15 p.m. Joe's rota lists a start and no end. He waits by the doors for the 10:40 bus.",
           "delivery": "minutes"
         }
       ]
@@ -41,7 +41,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Every night I watch the ten-forty go. Same driver. He waves now. I think he feels sorry for me.",
+          "text": "It's the same driver every night. We wave. I wouldn't mind saying hello from inside the bus.",
           "speaker": "DDB-CHR-CORE-017"
         }
       ]
@@ -63,13 +63,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Let's test the route from mat to bus. One short bout, then I'll ring the actual closing bell and we'll both leave.",
+          "text": "One short practice round, then I'll ring closing by hand. Let's see if the two of us can make that stop.",
           "speaker": "DDB-CHR-CORE-020"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "You got it. And if you win by running into the broom cupboard, I'm not clocking back in to get you.",
+          "text": "Agreed. My broom cupboard is out of bounds. It isn't even a shortcut.",
           "speaker": "DDB-CHR-CORE-017"
         }
       ]
@@ -91,7 +91,7 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "Lee puts a coffee on the bench for Joe, lid on. Joe leans Dolores the mop against the wall, where she can watch."
+          "text": "Lee puts a coffee on the bench, lid on. Joe leans Dolores the mop against the wall."
         }
       ]
     },
@@ -114,47 +114,47 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Ten thirty p.m. Mr. Lee rings closing. Nothing closes. Ten forty p.m. Wednesday's last bus leaves without them. The driver waves.",
+          "text": "Lee rings at 10:30. The doors stay open. At 10:40, Wednesday's last bus leaves. The driver waves.",
           "delivery": "minutes"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "Same as every night. Go home, kid. You could've made that one.",
+          "text": "You could have made it on your own, kid. Get home before somebody puts you on my rota.",
           "speaker": "DDB-CHR-CORE-017"
         },
         {
           "id": "b3",
           "kind": "action",
-          "text": "Later, at the front desk, Lee reads the Minutes of the ghost's hearing twice. Beside them, one of Monday's copied slips."
+          "text": "Back at the desk, Lee reads the Minutes of Boo-Fu's hearing beside one of Monday's booking slips."
         },
         {
           "id": "b4",
           "kind": "action",
-          "text": "Its footer: 'Premises to be attended at all hours.' He looks up at the frame on the lobby wall."
+          "text": "The slip's footer reads “Premises to be attended at all hours.” Lee looks at the lobby frame."
         },
         {
           "id": "b5",
           "kind": "line",
-          "text": "The copy says all hours. The one in the frame says ten-thirty. And since the ghost's hearing, the original wins.",
+          "text": "The copy says all hours. The one in the frame says ten-thirty. Since the ghost's hearing, the original wins.",
           "speaker": "DDB-CHR-CORE-020"
         },
         {
           "id": "b6",
           "kind": "line",
-          "text": "Tomorrow I'm taking it to the bell. Before it expires with the license.",
+          "text": "Tomorrow I'll bring that original to the bell. The notice expires with the license.",
           "speaker": "DDB-CHR-CORE-020"
         },
         {
           "id": "b7",
           "kind": "caption",
-          "text": "Then a question he cannot put down: if the bell rings for paper, what paper did it ring for on the night of the Wellness Exhibition?",
+          "text": "Lee stops at a new question: what paper called the bell on the night of the Wellness Exhibition?",
           "delivery": "minutes"
         },
         {
           "id": "b8",
           "kind": "caption",
-          "text": "He goes looking for his bell log from that night.",
+          "text": "He asks the night desk for the bell log from that year.",
           "delivery": "minutes"
         }
       ]
@@ -178,13 +178,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Fine, old man. I'm staying until you hand me the keys.",
+          "text": "I'm staying until we've checked why it won't let you go.",
           "speaker": "DDB-CHR-CORE-020"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "We'll try again, kid. No bus should be a boss fight.",
+          "text": "Take a breath, kid. The driver's got another Wednesday in him. Try the route again.",
           "speaker": "DDB-CHR-CORE-017"
         }
       ]

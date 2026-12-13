@@ -48,7 +48,7 @@
       "kind": "event",
       "x": 12,
       "y": 50,
-      "label": "Kitchen noticeboard",
+      "label": "Hot line noticeboard",
       "passing": [
         {
           "kind": "event.draw"
@@ -120,7 +120,7 @@
       "kind": "event",
       "x": 88,
       "y": 28,
-      "label": "Kitchen noticeboard",
+      "label": "Hot line noticeboard",
       "passing": [
         {
           "kind": "event.draw"
@@ -210,7 +210,7 @@
   "wings": {
     "kitchen": {
       "theme": "kitchen",
-      "label": "The hot line"
+      "label": "Hot line"
     }
   },
   "edges": [

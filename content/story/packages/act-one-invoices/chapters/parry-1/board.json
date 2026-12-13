@@ -48,7 +48,7 @@
       "kind": "event",
       "x": 12,
       "y": 50,
-      "label": "Sign-up sheet by the mats",
+      "label": "Falling Class sign-up",
       "passing": [
         {
           "kind": "event.draw"
@@ -120,7 +120,7 @@
       "kind": "event",
       "x": 88,
       "y": 23.7,
-      "label": "Sign-up sheet by the mats",
+      "label": "Falling Class sign-up",
       "passing": [
         {
           "kind": "event.draw"
@@ -210,7 +210,7 @@
   "wings": {
     "dojo": {
       "theme": "dojo",
-      "label": "The practice mats"
+      "label": "Falling Class mats"
     }
   },
   "edges": [

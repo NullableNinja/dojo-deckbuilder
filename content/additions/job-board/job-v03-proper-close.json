@@ -1,0 +1,11 @@
+{
+  "id": "job-v03-proper-close",
+  "title": "One Proper Close",
+  "tier": "standard",
+  "client": "DDB-CHR-CORE-020",
+  "opponent": "DDB-CHR-CORE-017",
+  "brief": "Lee and Joe want one more supervised closing drill. Bring the posted time and confirm the bell agrees before filing the round.",
+  "requires": {
+    "worldFlag": "world.proper-close"
+  }
+}

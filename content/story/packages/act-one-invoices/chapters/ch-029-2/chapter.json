@@ -13,7 +13,7 @@
   "objective": {
     "kind": "key",
     "count": 3,
-    "label": "Draft: find the key, then two files behind its door",
+    "label": "Find the file key and two reassignment records inside",
     "reward": [
       {
         "kind": "deskItem.add",
@@ -36,7 +36,7 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "Draft: the queue reaches the door",
+        "label": "The invoice clerk brings a fresh statement",
         "effects": [
           {
             "kind": "board.plant",
@@ -110,8 +110,8 @@
   "consolation": {
     "tornPage": {
       "id": "torn-ch-029-2",
-      "title": "Draft: Snake Eyes for the House, page 2",
-      "text": "Draft: a page torn from Snake Eyes for the House. The rest of it is still on file."
+      "title": "Rejected Outcome",
+      "text": "A charge has landed beside the name of a person who never rolled. Keep the original number on the slip."
     }
   },
   "worldChanges": [],

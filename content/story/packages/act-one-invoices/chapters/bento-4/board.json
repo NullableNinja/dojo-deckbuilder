@@ -281,11 +281,11 @@
   "wings": {
     "kitchen": {
       "theme": "kitchen",
-      "label": "The back kitchen"
+      "label": "Back kitchen"
     },
     "front-desk": {
       "theme": "front-desk",
-      "label": "The till"
+      "label": "Till counter"
     }
   },
   "edges": [

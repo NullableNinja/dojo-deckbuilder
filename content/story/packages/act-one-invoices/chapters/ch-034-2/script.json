@@ -19,19 +19,19 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Two p. m.",
+          "text": "Two p.m. At the rules office, the Nerfhammer sets a rank-revocation file beside the Collector's lot receipts.",
           "delivery": "minutes"
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "The Nerfhammer, the rules office's permanent balance official (no job description), opens his rank-revocation file at the Collector's feet.",
+          "text": "The book authorizes him to reduce a fighter's rank before any review. No duties are listed below his name.",
           "delivery": "minutes"
         },
         {
           "id": "b3",
           "kind": "caption",
-          "text": "One column is headed 'profitable failures'.",
+          "text": "The receipts have a column for ‘profitable failures’. The dates in that column are the dates in his book.",
           "delivery": "minutes"
         }
       ]
@@ -53,7 +53,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "These revoked ranks were sold to collectors the same day. You're wearing evidence of a patch that became a business model.",
+          "text": "I signed the cuts in the morning. By the afternoon your receipts show the ranks sold. Show me who took payment.",
           "speaker": "DDB-CHR-CORE-035"
         }
       ]
@@ -75,24 +75,24 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "I bought them from a respectable division with a lovely letterhead.",
+          "text": "I bought from a division with clean stationery. I took the stationery for proof.",
           "speaker": "DDB-CHR-CORE-034"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "After my first order they sent their whole register, so I could see what else I might enjoy.",
+          "text": "They mailed their full sale register after my first order. It was meant to encourage a second order.",
           "speaker": "DDB-CHR-CORE-034"
         },
         {
           "id": "b3",
           "kind": "action",
-          "text": "The Collector pats a folder tucked under his third layer of belts. He does not open it yet."
+          "text": "The Collector takes a packed folder from under his belts. The auction stays suspended while they settle the revocation challenge."
         },
         {
           "id": "b4",
           "kind": "line",
-          "text": "Test your hammer against me, not the belts. Afterward I'll show you the ledger that proves which ranks were stolen.",
+          "text": "Apply your test to me without the revoked belts in play. Then I will put that register next to your book.",
           "speaker": "DDB-CHR-CORE-034"
         }
       ]
@@ -114,7 +114,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Accepted. The sale stays suspended. If the policy is the exploit, I will patch the policy rather than your trousers.",
+          "text": "Accepted. No new revocations and no sales while we demonstrate the disputed rule. I will ask the Board to look at my signature too.",
           "speaker": "DDB-CHR-CORE-035"
         }
       ]
@@ -138,30 +138,30 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "The full sale register: Steve's referral, C-07's salvage, the performers' hazard ratings, and others: a fighter's mask, a brawler's",
+          "text": "The full sale register lists Steve's referral, C-07's salvage claim and the performers' hazard ratings.",
           "delivery": "minutes"
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "contract.",
+          "text": "It also lists a fighter's mask and a brawler's contract. Each has a lot number beside it.",
           "delivery": "minutes"
         },
         {
           "id": "b3",
           "kind": "action",
-          "text": "On the Corkboard, four letterheads slide together and stop on one account number: -0606, registered at Room 6."
+          "text": "On the Corkboard, four letterheads slide together. All four remit to account -0606, registered at Room 6."
         },
         {
           "id": "b4",
           "kind": "caption",
-          "text": "Read line by line against the Rebooter's log, every sale matches. Seller of record: Foldwell Shared Services. Administrator: D. Clipwell.",
+          "text": "The Rebooter's log matches every lot and payment. Seller of record: Foldwell Shared Services. Administrator: D. Clipwell.",
           "delivery": "minutes"
         },
         {
           "id": "b5",
           "kind": "caption",
-          "text": "D. Clipwell. D.C. Not a department code.",
+          "text": "D. Clipwell. D.C. I used to file those initials under office codes.",
           "delivery": "night_book"
         },
         {
@@ -173,8 +173,19 @@
         {
           "id": "b7",
           "kind": "line",
-          "text": "I collect proof of what people sold me. It seems I've been holding the receipt for the whole building.",
+          "text": "I kept every receipt for every belt they sold me. Put the whole building's receipts in the exhibit pile too.",
           "speaker": "DDB-CHR-CORE-034"
+        },
+        {
+          "id": "v03-assets-custody",
+          "kind": "action",
+          "text": "The Recruit lays the four letterheads beside the transaction log. The Board checks the account number against each sheet."
+        },
+        {
+          "id": "v03-assets-entered",
+          "kind": "caption",
+          "delivery": "minutes",
+          "text": "The unedited transaction log is taken into the Board’s custody. The witness keeps the date-stamped receipt."
         }
       ]
     },
@@ -197,13 +208,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Okay. The rule is rotten, not the people wearing belts.",
+          "text": "I'll leave the register sealed at the desk until the Board can hear us. The belts stay where they are.",
           "speaker": "DDB-CHR-CORE-034"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "The sale stays frozen. Try the challenge again, minus the auctioneer.",
+          "text": "The freeze holds. Next time we demonstrate it without anybody's rank on the table.",
           "speaker": "DDB-CHR-CORE-035"
         }
       ]

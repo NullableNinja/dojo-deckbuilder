@@ -13,7 +13,7 @@
   "objective": {
     "kind": "key",
     "count": 3,
-    "label": "Draft: find the key, then two files behind its door",
+    "label": "Find the prop key, then collect two rehearsal records behind its door",
     "reward": [
       {
         "kind": "deskItem.add",
@@ -36,7 +36,7 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "Draft: the queue reaches the door",
+        "label": "The old trunk comes out",
         "effects": [
           {
             "kind": "board.plant",
@@ -110,8 +110,8 @@
   "consolation": {
     "tornPage": {
       "id": "torn-ch-024-2",
-      "title": "Draft: The Quietest Riot in History, page 2",
-      "text": "Draft: a page torn from The Quietest Riot in History. The rest of it is still on file."
+      "title": "The Old Act's Cue",
+      "text": "A practice mark drawn on the back of a scarf receipt. They used it to find the same place in the dark."
     }
   },
   "worldChanges": [],

@@ -17,13 +17,13 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Entry. Late. Master Mimen asked a room for something tonight. I have known him a year and never seen him ask for anything. Not even a pen.",
+          "text": "Entry. Late. Master Mimen asked a room to pay the Saturday crew. I have known him a year and never seen him ask a room for anything.",
           "delivery": "night_book"
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "He mimes his own.",
+          "text": "He mimes his own pens. The request went into the Minutes.",
           "delivery": "night_book"
         }
       ]
@@ -45,7 +45,7 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "After the hearing he mimes dropping a microphone into the shredder. Then he bows, deeply, to the people who waited."
+          "text": "After the hearing, Mimen mimes dropping the interview microphone into a shredder and bows to the people who waited."
         }
       ]
     },
@@ -66,7 +66,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "(holds a sign reading YOU HEARD ME, gives a deep silent bow)",
+          "text": "(Master Mimen offers Wynn a final silent practice bow and holds up a sign reading BEGIN WHEN READY.)",
           "speaker": "DDB-CHR-CORE-024"
         }
       ]
@@ -88,7 +88,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Pen courtesy of Master Mimen. It was imaginary. I wrote this entry in pencil, borrowed from Mr. Kwon. Quiet night.",
+          "text": "Ms. Wynn waits for the silent signal. Pen courtesy of Master Mimen. It was imaginary. Pencil courtesy of Mr. Kwon. Quiet night.",
           "delivery": "night_book"
         }
       ]
@@ -132,7 +132,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Draft: Entry. Not tonight. The file stays open on the desk.",
+          "text": "Entry. Master Mimen held up a card reading ANOTHER TAKE. Ms. Wynn waited for his signal to leave the mat.",
           "delivery": "night_book"
         }
       ]

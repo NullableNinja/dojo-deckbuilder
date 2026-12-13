@@ -19,13 +19,13 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Two p. m. Doodle Bopper has been flagged: 'technique has no approved template'. Doodle draws the move in question.",
+          "text": "Two p.m. A flag on Doodle Bopper's file reads ‘technique has no approved template’.",
           "delivery": "minutes"
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "It looks like a dancing comma.",
+          "text": "Doodle draws the move. The acting recording secretary has seen commas that stood still less than this one.",
           "delivery": "minutes"
         }
       ]
@@ -47,7 +47,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "You said my elbow was unregistered. Want me to show you the actual move? Fwoosh!",
+          "text": "You flagged my elbow. The elbow has brought a drawing and would like to demonstrate. Fwoosh!",
           "speaker": "DDB-CHR-CORE-010"
         }
       ]
@@ -69,7 +69,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Show me. I will judge its effect, not your outline.",
+          "text": "Take it from the beginning. If I can point to what the move does, I can stop judging it by the margin it crosses.",
           "speaker": "DDB-CHR-CORE-035"
         }
       ]
@@ -91,7 +91,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Great! If it breaks a rule, tell me which one. If it just looks funny, the elbow stays.",
+          "text": "If I break a rule, point to the rule. If I break the outline, that's why I drew one in pencil.",
           "speaker": "DDB-CHR-CORE-010"
         }
       ]
@@ -115,7 +115,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "A new move is not necessarily a bug. Noted.",
+          "text": "The old form has nowhere to record a move it has never seen. That is a defect in the form.",
           "speaker": "DDB-CHR-CORE-035"
         },
         {
@@ -138,13 +138,13 @@
         {
           "id": "b5",
           "kind": "caption",
-          "text": "Noted: the rule was copied without its approval. A copy skips the approval process. In the margin, Doodle draws the hammer a tiny hat.",
+          "text": "The sheet omits the rule's approval. No approval was filed. A tiny drawing of a hat remains in the margin.",
           "delivery": "minutes"
         },
         {
           "id": "b6",
           "kind": "line",
-          "text": "Patch note: a rule nobody approved is a rumour with a hammer. Elbow retained. The hammer gets a tiny hat. Apparently.",
+          "text": "An unsigned instruction is a rumor with a hammer. Elbow retained. The hat can go through ordinary review.",
           "speaker": "DDB-CHR-CORE-035"
         }
       ]
@@ -168,13 +168,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Keep the sketchbook. I will strike out the citation.",
+          "text": "The citation goes back unsigned. Keep the sketch where we can find it.",
           "speaker": "DDB-CHR-CORE-035"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "Don't erase the test. I'll draw another version and we can compare.",
+          "text": "I'll make another drawing for the next bout. I can label them ‘before’ and ‘also before’.",
           "speaker": "DDB-CHR-CORE-010"
         }
       ]

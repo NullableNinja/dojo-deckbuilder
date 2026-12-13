@@ -48,7 +48,7 @@
       "kind": "event",
       "x": 12,
       "y": 50,
-      "label": "Draft: noticeboard",
+      "label": "Final Test Sign-Up",
       "passing": [
         {
           "kind": "event.draw"
@@ -120,7 +120,7 @@
       "kind": "event",
       "x": 88,
       "y": 28,
-      "label": "Draft: noticeboard",
+      "label": "Foil Handling Instructions",
       "passing": [
         {
           "kind": "event.draw"

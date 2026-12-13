@@ -17,13 +17,13 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Kwon posts the new rubric by the door. Under EVIDENCE OF LIFE, one entry: stain, hall, grandfathered.",
+          "text": "Kwon posts his finished rubric. One yellow hall stain gets an entry under evidence of life.",
           "delivery": "narrator_caption"
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "Then he cites a chair being used as a footrest.",
+          "text": "Gramma puts her feet down and examines the second column.",
           "delivery": "narrator_caption"
         }
       ]
@@ -45,7 +45,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "The stain is grandfathered in. Your feet are not.",
+          "text": "The stain can stay. The chair's for sitting, and those feet have their own floor.",
           "speaker": "DDB-CHR-CORE-008"
         }
       ]
@@ -67,7 +67,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "The floor is clean enough. That sentence hurt more than the fight.",
+          "text": "Gramma agreed to a practice round. We'll stop where the chalk ends, and inspect where our feet actually went.",
           "speaker": "DDB-CHR-CORE-008"
         }
       ]
@@ -89,7 +89,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Entry. Late. The grey rings still come. Mr. Kwon cites them. The real ones he leaves until people have finished their coffee. Quiet night.",
+          "text": "Entry. Mr. Kwon left my cup alone until I finished it. Gramma asked who would tidy the practice square. They both volunteered.",
           "delivery": "night_book"
         }
       ]
@@ -111,7 +111,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "A learner spills water, wipes it up, and asks if it passed. Kwon ticks the box that says LEARNED SOMETHING.",
+          "text": "A student wipes up the splash from their water bottle. Kwon marks the square safe and gives the bottle back.",
           "delivery": "narrator_caption"
         }
       ]
@@ -133,7 +133,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Draft: Entry. Not tonight. The file stays open on the desk.",
+          "text": "Entry. Kwon wrote “repeat demonstration” in pencil. He left a clean cloth out for whoever came back first.",
           "delivery": "night_book"
         }
       ]

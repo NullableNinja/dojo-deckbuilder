@@ -17,7 +17,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Entry. Thursday. Nine forty p. m. The hall was full.",
+          "text": "Entry. Thursday, nine forty at night. The floor night Dan defended was full.",
           "delivery": "night_book"
         },
         {
@@ -45,7 +45,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "That's a full dance floor, baby. Even the bag is moving.",
+          "text": "Thirty-eight dancers, baby. And two more keeping time with the room. That's a full floor.",
           "speaker": "DDB-CHR-CORE-009"
         }
       ]
@@ -67,7 +67,7 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "At closing Dan puts on one more record and does not announce it. He stands the sleeve of names against the turntable, open, facing the room."
+          "text": "At closing, Dan puts on one more record. He props up the sleeve so the room can see the names of the old Last Dance crew."
         },
         {
           "id": "b2",
@@ -105,13 +105,13 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Mrs. Gramma sent down sandwiches for the dancers. No mustard. She checked twice. Pen courtesy of Mr. Dan.",
+          "text": "Pete volunteers to mark the last count in a short practice bout. Mr. Dan asks him to leave the record playing all the way through.",
           "delivery": "night_book"
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "It is shaped like a microphone, and it is not one. Quiet night.",
+          "text": "Mrs. Gramma sent sandwiches, no mustard. Pen courtesy of Mr. Dan. It is shaped like a microphone. Quiet night.",
           "delivery": "night_book"
         }
       ]
@@ -160,7 +160,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Draft: Entry. Not tonight. The file stays open on the desk.",
+          "text": "Entry. Dan missed the last count. He let the record finish for the old crew and left it on the turntable for another try.",
           "delivery": "night_book"
         }
       ]

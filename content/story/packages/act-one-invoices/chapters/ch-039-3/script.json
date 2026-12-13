@@ -47,7 +47,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Minutes: Three occupants. Bottom: The booking deleted me. Chairnut: We request the missing chair, an apology, and the chair first.",
+          "text": "Minutes: We booked for three. Bottom: My name's gone from the booking. Chairnut: We want the third chair, then an apology.",
           "speaker": "DDB-CHR-CORE-037"
         }
       ]
@@ -74,7 +74,7 @@
         {
           "id": "b2",
           "kind": "line",
-          "text": "You have three chairs. One team event, all three of you counted, no surcharge for the small one. Begin when Minutes says so.",
+          "text": "Three chairs. One booking. All three of you counted. Begin the demonstration when Minutes says so.",
           "speaker": "DDB-CHR-CORE-039"
         }
       ]
@@ -137,13 +137,13 @@
         {
           "id": "b4",
           "kind": "caption",
-          "text": "Bottom was removed.",
+          "text": "The ledger removed only the entry. Bottom is in the third chair.",
           "delivery": "minutes"
         },
         {
           "id": "b5",
           "kind": "line",
-          "text": "It doesn't move a booking. It deletes a person. Whoever pays least stops existing on paper, so the room can be sold again.",
+          "text": "Then it resells the space as empty. Treating the lowest payment as a missing guest is the whole trick.",
           "speaker": "DDB-CHR-CORE-039"
         },
         {

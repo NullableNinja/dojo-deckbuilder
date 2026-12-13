@@ -19,7 +19,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Entry. Monday. Eight a. m. Another letter from Mr. Broski's sponsor, on fireproof paper. This one has an offer in it.",
+          "text": "Entry. Monday, eight a.m. Mr. Broski's sponsor sent another letter on fireproof paper. This one is an offer.",
           "delivery": "night_book"
         },
         {
@@ -99,7 +99,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Bro, they want the big flame. The crowd wants the big flame. I want... okay. I want the big flame. But I said I'd ask you first. So. Asking.",
+          "text": "The sponsor's offer says BIG FLAME. I want it too, bro. C-07, what would you actually be willing to try?",
           "speaker": "DDB-CHR-CORE-012"
         },
         {
@@ -133,7 +133,7 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "Broski takes the singed corner of C-07's old target decal out of his pocket and looks at it for a long moment."
+          "text": "Broski lays the singed corner of C-07's old decal by the mat, where C-07 can see it. He takes his hand off the contract."
         },
         {
           "id": "b2",
@@ -171,7 +171,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Acceptable. I would like the warranty to remain a document. Entering the heat limit now: warm, not interesting.",
+          "text": "The heat limit says warm. I agree to one test at that setting, with my stop signal in range.",
           "speaker": "DDB-CHR-CORE-007"
         }
       ]

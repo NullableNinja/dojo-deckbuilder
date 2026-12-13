@@ -13,7 +13,7 @@
   "objective": {
     "kind": "collect",
     "count": 3,
-    "label": "Draft: file three statements before closing",
+    "label": "File 3 witness statements about the stop signal",
     "reward": [
       {
         "kind": "hp",
@@ -40,7 +40,7 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "Draft: closing time is called",
+        "label": "A rest space opens near the stop marker",
         "effects": [
           {
             "kind": "board.plant",
@@ -114,8 +114,8 @@
   "consolation": {
     "tornPage": {
       "id": "torn-ch-019-3",
-      "title": "Draft: Fists Are Not for Hire, page 3",
-      "text": "Draft: a page torn from Fists Are Not for Hire. The rest of it is still on file."
+      "title": "The Stop Marker",
+      "text": "C-07 laid the stop marker on the mat. Mr. Knuckleton waited until the Board was ready to write down what it meant."
     }
   },
   "worldChanges": [],

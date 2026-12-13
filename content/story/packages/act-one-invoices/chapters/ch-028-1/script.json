@@ -19,7 +19,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Entry. A contract came for Mr. Pete: exclusive host of the Open Hearing's compulsory interviews.",
+          "text": "Entry. Before the interview rehearsals, a contract arrived for Mr. Pete. Exclusive host of the Open Hearing's compulsory interviews.",
           "delivery": "night_book"
         },
         {
@@ -89,7 +89,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "(sets the microphone back on its stand, holds up a card: I WILL ANSWER FOR MYSELF, then offers a practice bow)",
+          "text": "(Master Mimen puts the interview microphone back on its stand, holds a card reading I WILL ANSWER FOR MYSELF, and offers a practice bow)",
           "speaker": "DDB-CHR-CORE-024"
         }
       ]
@@ -111,13 +111,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "He won't sit, he won't talk, and I'm contracted to fill an hour. Folks, this is either a disaster or performance art. Possibly both.",
+          "text": "Mimen has left the microphone on its stand. I was offered an hour to fill. Folks, we might have just discovered an hour that can stay empty.",
           "speaker": "DDB-CHR-CORE-028"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "That's my whole career.",
+          "text": "That is a new format for me.",
           "speaker": "DDB-CHR-CORE-028"
         },
         {
@@ -174,7 +174,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "You had the whole room without saying a word. I needed that.",
+          "text": "Mimen, you held the whole room in that bout without saying a word. I needed to see that.",
           "speaker": "DDB-CHR-CORE-028"
         },
         {

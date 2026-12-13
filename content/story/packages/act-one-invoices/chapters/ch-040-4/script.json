@@ -17,7 +17,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Entry. Friday. The spring lock was to be fitted today. It was not. At nine a. m. Davey thumped twice, which I now know means start.",
+          "text": "Entry. Friday. The spring lock was due today. It was never fitted. At nine a.m. Davey thumped twice to start his own shift.",
           "delivery": "night_book"
         },
         {
@@ -45,7 +45,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "[thump] [thump] [thump] Please stop being a jerk.",
+          "text": "[thump] [thump] [thump] Ask before you hit me, please.",
           "speaker": "DDB-CHR-CORE-040"
         }
       ]
@@ -67,7 +67,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "His first officially approved message. The office prints it on a motivational poster and charges twelve dollars. Davey gets half.",
+          "text": "Davey lets the office put his caption on a poster. The price is twelve dollars. Six goes to the author.",
           "delivery": "narrator_caption"
         },
         {
@@ -95,7 +95,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "I asked Mr. Dan whether the caption was the full translation. He said the caption is the radio edit. Quiet night.",
+          "text": "Mr. Dan says the poster used the radio edit. I have filed the rest of the caption in the Minutes. Quiet night.",
           "delivery": "night_book"
         }
       ]
@@ -139,7 +139,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Draft: Entry. Not tonight. The file stays open on the desk.",
+          "text": "Entry. Davey signalled stop before closing. The spring is still unlocked. I marked tomorrow's space on the schedule.",
           "delivery": "night_book"
         }
       ]

@@ -293,7 +293,9 @@ export function sagaSpine(pkg, saga) {
   const facts = sagaFacts(saga);
   return (pkg.meta.saga?.arcs ?? [...pkg.arcs.keys()]).map((id) => pkg.arcs.get(id)).filter(Boolean).map((arc) => {
     const arcSave = saga.arcs[arc.id];
-    const open = conditionMet(arc.opensAfter, facts);
+    const continuing = (saga.run?.arcId === arc.id && !saga.run.night) || saga.parkedRun?.arcId === arc.id;
+    const started = continuing || arcSave?.complete || Object.keys(arcSave?.chapters ?? {}).length > 0;
+    const open = started || conditionMet(arc.opensAfter, facts);
     let previousWon = true;
     const chapters = arc.chapters.map((id) => {
       const won = Boolean(arcSave?.chapters?.[id]?.won);

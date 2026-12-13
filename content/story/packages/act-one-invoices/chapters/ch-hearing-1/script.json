@@ -17,6 +17,17 @@
       ],
       "beats": [
         {
+          "id": "v03-exhibit-table",
+          "kind": "action",
+          "text": "The Recruit takes the open seat by five exhibit sleeves. A separate clip holds the list of charges against the Dojo."
+        },
+        {
+          "id": "v03-hearing-open",
+          "kind": "caption",
+          "delivery": "minutes",
+          "text": "The Board will take one claim at a time. Present the paper that answers the claim on the table."
+        },
+        {
           "id": "c1",
           "kind": "line",
           "speaker": "STORY-CLIPWELL",
@@ -141,6 +152,12 @@
       ],
       "beats": [
         {
+          "id": "v03-rider-on-table",
+          "kind": "caption",
+          "delivery": "minutes",
+          "text": "A copy of the agreement is on the table. The first sheet in the packet tells the Board where it came from."
+        },
+        {
           "id": "c1",
           "kind": "line",
           "speaker": "STORY-CLIPWELL",
@@ -264,6 +281,11 @@
         "finale:claim:claim-valid-claims"
       ],
       "beats": [
+        {
+          "id": "v03-three-letterheads",
+          "kind": "action",
+          "text": "The Recruit opens the sale record. The clipped account numbers line up down the page."
+        },
         {
           "id": "c1",
           "kind": "line",

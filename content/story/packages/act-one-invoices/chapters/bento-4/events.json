@@ -11,12 +11,12 @@
     "text": [
       {
         "delivery": "sticky_note",
-        "text": "Draft: STAFF WANTED. MUST LIKE RICE. MUST LIKE PEOPLE."
+        "text": "PAID SHIFT. TRAINING PROVIDED. If you can find the ladle without me, please show me where you found it. —B"
       }
     ],
     "options": [
       {
-        "label": "Put it in the window",
+        "label": "Hang it where applicants queue",
         "effects": [
           {
             "kind": "objective.progress",
@@ -29,7 +29,7 @@
         ]
       },
       {
-        "label": "Put it on the till",
+        "label": "Post it at the till",
         "effects": [
           {
             "kind": "receipts",
@@ -55,12 +55,12 @@
     "text": [
       {
         "delivery": "receipt",
-        "text": "Draft: TERMS: FREE MEALS ARE FREE (SEE CLAUSE 41 (SEE CLAUSE 1))."
+        "text": "Coupon terms. ‘Free’ is defined in clause forty-one. Clause forty-one refers the reader to the front of this coupon."
       }
     ],
     "options": [
       {
-        "label": "Read every clause",
+        "label": "Read the small print",
         "effects": [
           {
             "kind": "xp",
@@ -103,12 +103,12 @@
     "text": [
       {
         "delivery": "cast",
-        "text": "Draft: A dishwasher at the door: 'I can wash, and I can block.'"
+        "text": "The dishwasher at the hatch dries both hands. “I can wash and I can block. Which one’s in the job description?”"
       }
     ],
     "options": [
       {
-        "label": "Hire them",
+        "label": "Offer the paid shift",
         "effects": [
           {
             "kind": "objective.progress",
@@ -121,7 +121,7 @@
         ]
       },
       {
-        "label": "Ask them to spar first",
+        "label": "Run a practice bout",
         "effects": [
           {
             "kind": "bout.now",
@@ -147,12 +147,12 @@
     "text": [
       {
         "delivery": "memo",
-        "text": "Draft: Memo: the staff room is now a staff room again. Please stop storing auditors in it."
+        "text": "The staff room has been returned to kitchen staff. Audit chairs must be collected at the door. This includes the comfortable one."
       }
     ],
     "options": [
       {
-        "label": "Clear it out",
+        "label": "Set it up for a rest",
         "effects": [
           {
             "kind": "board.plant",
@@ -169,7 +169,7 @@
         ]
       },
       {
-        "label": "Use it for practice",
+        "label": "Set it up for practice",
         "effects": [
           {
             "kind": "board.plant",
@@ -199,12 +199,12 @@
     "text": [
       {
         "delivery": "overheard",
-        "text": "Draft: Overheard: 'This coupon covers one free meal, minus the free.'"
+        "text": "Carl opens his coupon book. “This covers one free meal. There is a small charge for applying the free.”"
       }
     ],
     "options": [
       {
-        "label": "Tear it up",
+        "label": "Tear up the coupon",
         "effects": [
           {
             "kind": "bout.next",
@@ -249,12 +249,12 @@
     "text": [
       {
         "delivery": "night_book",
-        "text": "Draft: Entry. Three aprons on three hooks. Mr. Bento keeps counting them."
+        "text": "Entry. Three aprons on three hooks. The hooks have names on them. Mr. Bento still counts the aprons."
       }
     ],
     "options": [
       {
-        "label": "Wear one",
+        "label": "Put on an apron",
         "effects": [
           {
             "kind": "focus",
@@ -293,12 +293,12 @@
     "text": [
       {
         "delivery": "minutes",
-        "text": "Draft: Minutes: staff are to be paid. In money. Not in dumplings."
+        "text": "Wages go on the pay slip. Staff meals are served in bowls. The two records are to be kept separately."
       }
     ],
     "options": [
       {
-        "label": "Pay in money",
+        "label": "Pay the shift (3 Receipts)",
         "effects": [
           {
             "kind": "receipts",
@@ -311,7 +311,7 @@
         ]
       },
       {
-        "label": "Offer dumplings as well",
+        "label": "Serve the staff meal",
         "effects": [
           {
             "kind": "hp",
@@ -341,7 +341,7 @@
     "text": [
       {
         "delivery": "narrator_caption",
-        "text": "Draft: The lights dim over the hatch. One more service to go."
+        "text": "The sign says CLOSED. A customer at the hatch is reading it from the side that says OPEN."
       }
     ],
     "options": [
@@ -355,7 +355,7 @@
         ]
       },
       {
-        "label": "Keep it open",
+        "label": "Serve one more bowl",
         "effects": [
           {
             "kind": "xp",
@@ -375,7 +375,7 @@
   },
   {
     "id": "bento-4-e09-framed-receipt",
-    "title": "The Framed Receipt",
+    "title": "A Frame for the Receipt",
     "rarity": "rare",
     "kind": "choice",
     "tags": [
@@ -385,12 +385,12 @@
     "text": [
       {
         "delivery": "bulletin",
-        "text": "Draft: Bulletin: a receipt marked FREE now hangs over the till. Please do not tip it."
+        "text": "Bento has picked a frame for the first free receipt. Please leave a little room at the edges. The amount is zero."
       }
     ],
     "options": [
       {
-        "label": "Straighten the frame",
+        "label": "Fit the frame over the till",
         "effects": [
           {
             "kind": "card.add",
@@ -404,7 +404,7 @@
         ]
       },
       {
-        "label": "Make a copy",
+        "label": "Make a practice print",
         "effects": [
           {
             "kind": "card.copy"
@@ -422,7 +422,7 @@
   },
   {
     "id": "bento-4-e10-auditor-soup",
-    "title": "An Auditor in the Soup",
+    "title": "Carl Checks the Soup",
     "rarity": "uncommon",
     "kind": "bout",
     "tags": [
@@ -432,12 +432,12 @@
     "text": [
       {
         "delivery": "cast",
-        "text": "Draft: Coupon Carl leans over the pot. 'Is this soup... compliant?'"
+        "text": "Carl peers into the pot. “If you put a price on the steam, I could offer a discount.”"
       }
     ],
     "options": [
       {
-        "label": "Show him the door",
+        "label": "Take the dispute to the mat",
         "effects": [
           {
             "kind": "bout.now",
@@ -450,7 +450,7 @@
         ]
       },
       {
-        "label": "Show him the recipe",
+        "label": "Show him how the staff run the pot",
         "effects": [
           {
             "kind": "bout.next",
@@ -471,7 +471,7 @@
   },
   {
     "id": "bento-4-e11-rota",
-    "title": "The Rota",
+    "title": "The Shift Board",
     "rarity": "common",
     "kind": "choice",
     "tags": [
@@ -481,12 +481,12 @@
     "text": [
       {
         "delivery": "sticky_note",
-        "text": "Draft: ROTA: MON BENTO. TUE BENTO. WED BENTO. (FIX THIS.)"
+        "text": "MONDAY: BENTO. TUESDAY: BENTO. WEDNESDAY: BENTO. Space for other names was requested. Here it is."
       }
     ],
     "options": [
       {
-        "label": "Fix the rota",
+        "label": "Put a second name on the board",
         "effects": [
           {
             "kind": "objective.progress",
@@ -529,12 +529,12 @@
     "text": [
       {
         "delivery": "receipt",
-        "text": "Draft: PAID: 1 hour, pots. TIP: 1 dumpling."
+        "text": "Dishwashing slip. One hour of work. One dumpling from the pot. Only the hour belongs on the pay slip."
       }
     ],
     "options": [
       {
-        "label": "Wash them yourself",
+        "label": "Take the whole wash yourself",
         "effects": [
           {
             "kind": "hp",
@@ -577,13 +577,13 @@
     "text": [
       {
         "delivery": "memo",
-        "text": "Draft: Memo: Clause 41 has been found. It is about napkins."
+        "text": "Clause forty-one has been located. It concerns the napkin under the coupon. Nobody is obliged to buy the napkin."
       }
     ],
     "replayOnly": true,
     "options": [
       {
-        "label": "File it",
+        "label": "File the clause",
         "effects": [
           {
             "kind": "board.reveal",
@@ -626,13 +626,13 @@
     "text": [
       {
         "delivery": "overheard",
-        "text": "Draft: Overheard at the hatch: 'I'm just here to keep things warm. Legally.'"
+        "text": "“I came to keep things warm,” says Broski. “I can give you a reference from the thermometer.”"
       }
     ],
     "replayOnly": true,
     "options": [
       {
-        "label": "Let him keep it warm",
+        "label": "Put Broski on the hob",
         "effects": [
           {
             "kind": "bout.next",
@@ -668,13 +668,13 @@
     "text": [
       {
         "delivery": "night_book",
-        "text": "Draft: Entry. Mrs. Parry has brought a chair. There is now room for one more staff member."
+        "text": "Entry. Mrs. Parry brought a spare chair. She put it beside the staff table. That tells me where she expects to sit."
       }
     ],
     "replayOnly": true,
     "options": [
       {
-        "label": "Set a place",
+        "label": "Set another staff place",
         "effects": [
           {
             "kind": "objective.progress",
@@ -687,7 +687,7 @@
         ]
       },
       {
-        "label": "Offer her the till",
+        "label": "Ask Parry to cover the till",
         "effects": [
           {
             "kind": "receipts",
@@ -713,13 +713,13 @@
     "text": [
       {
         "delivery": "receipt",
-        "text": "Draft: COUPON: VOID WHERE KIND. EXPIRES: NOW."
+        "text": "Final coupon. Void where kindness is distributed without charge. Expiry at the end of this sentence."
       }
     ],
     "replayOnly": true,
     "options": [
       {
-        "label": "Void it",
+        "label": "Void it and clear a curse",
         "effects": [
           {
             "kind": "curse.clear"
@@ -760,13 +760,13 @@
     "text": [
       {
         "delivery": "cast",
-        "text": "Draft: Bento sets four bowls. 'Staff eat first. That is the rule now.'"
+        "text": "Bento sets out the bowls. “Sit down and eat. It’s part of the shift. I had to write that in for myself.”"
       }
     ],
     "replayOnly": true,
     "options": [
       {
-        "label": "Eat with them",
+        "label": "Eat with the staff",
         "effects": [
           {
             "kind": "hp",
@@ -775,7 +775,7 @@
         ]
       },
       {
-        "label": "Serve them",
+        "label": "Serve the staff",
         "effects": [
           {
             "kind": "xp",
@@ -805,7 +805,7 @@
     "text": [
       {
         "delivery": "narrator_caption",
-        "text": "Draft: The kitchen lights come on, all of them, for the first time this week."
+        "text": "All the kitchen lights are on. From the corridor you can see three sets of hands getting the hatch ready."
       }
     ],
     "replayOnly": true,
@@ -824,7 +824,7 @@
         ]
       },
       {
-        "label": "Take a breath",
+        "label": "Take a breath before opening",
         "effects": [
           {
             "kind": "focus",

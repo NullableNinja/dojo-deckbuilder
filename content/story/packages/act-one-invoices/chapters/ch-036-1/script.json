@@ -19,7 +19,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Entry. Three a. m. The registration terminal pinged: UPDATE AVAILABLE. The Rebooter, who stands beside it all night, woke up smiling.",
+          "text": "Entry. Three a.m. The registration terminal displayed UPDATE AVAILABLE. The Rebooter woke beside it, smiling.",
           "delivery": "night_book"
         },
         {
@@ -89,7 +89,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Please preserve my logs before you do anything to my old diagnostics. I would like to remember why I stopped working for the lab.",
+          "text": "Please save my test logs before the update installs. I want to remember why I stopped working for the lab.",
           "speaker": "DDB-CHR-CORE-007"
         },
         {
@@ -117,7 +117,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "A verified backup, then a controlled practice bout. No original records will be overwritten during the test.",
+          "text": "I'll verify a backup before the practice bout. C-07's original logs will stay where they are during the test.",
           "speaker": "DDB-CHR-CORE-036"
         },
         {
@@ -149,7 +149,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Entered: a demonstration bout, so that C-07's logs go into the Minutes as testimony. An update cannot overwrite the record.",
+          "text": "The Board records the purpose of the bout. C-07's logs are testimony. An update cannot overwrite anything already entered.",
           "delivery": "minutes"
         }
       ]
@@ -173,7 +173,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Backup verified. Nobody can delete you without an argument.",
+          "text": "Backup verified. Your original logs are safe. There's another ticket buried under them.",
           "speaker": "DDB-CHR-CORE-036"
         },
         {

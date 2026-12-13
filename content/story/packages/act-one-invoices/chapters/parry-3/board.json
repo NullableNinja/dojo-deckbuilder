@@ -54,7 +54,7 @@
       "kind": "event",
       "x": 8,
       "y": 63.1,
-      "label": "Class noticeboard",
+      "label": "Falling Class noticeboard",
       "passing": [
         {
           "kind": "event.draw"
@@ -121,7 +121,7 @@
       "kind": "event",
       "x": 63.6,
       "y": 6,
-      "label": "Class noticeboard",
+      "label": "Falling Class noticeboard",
       "passing": [
         {
           "kind": "event.draw"
@@ -279,11 +279,11 @@
   "wings": {
     "archive": {
       "theme": "archive",
-      "label": "The corridor"
+      "label": "Records corridor"
     },
     "dojo": {
       "theme": "dojo",
-      "label": "The practice mats"
+      "label": "Practice mats"
     }
   },
   "edges": [

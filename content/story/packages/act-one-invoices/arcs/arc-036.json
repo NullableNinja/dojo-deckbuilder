@@ -9,20 +9,7 @@
   "cover": "covers/arc-036",
   "tease": "The terminal pinged at three a.m.: UPDATE AVAILABLE.",
   "opensAfter": {
-    "allOf": [
-      {
-        "arcComplete": "arc-parry"
-      },
-      {
-        "arcComplete": "arc-006"
-      },
-      {
-        "arcComplete": "arc-033"
-      },
-      {
-        "arcComplete": "arc-005"
-      }
-    ]
+    "arcComplete": "arc-007"
   },
   "introducedIn": null,
   "chapters": [

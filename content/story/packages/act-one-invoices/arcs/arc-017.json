@@ -9,26 +9,7 @@
   "cover": "covers/arc-017",
   "tease": "Mr. Joe's time sheet says his shift ends at infinity.",
   "opensAfter": {
-    "allOf": [
-      {
-        "arcComplete": "arc-021"
-      },
-      {
-        "arcComplete": "arc-004"
-      },
-      {
-        "arcComplete": "arc-003"
-      },
-      {
-        "arcComplete": "arc-016"
-      },
-      {
-        "arcComplete": "arc-010"
-      },
-      {
-        "arcComplete": "arc-038"
-      }
-    ]
+    "arcComplete": "arc-020"
   },
   "introducedIn": null,
   "chapters": [

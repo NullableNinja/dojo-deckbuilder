@@ -13,7 +13,7 @@
   "objective": {
     "kind": "collect",
     "count": 3,
-    "label": "Draft: file three statements before closing",
+    "label": "File 3 witness statements about the stop button",
     "reward": [
       {
         "kind": "hp",
@@ -40,7 +40,7 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "Draft: closing time is called",
+        "label": "A rest space opens near the test mat",
         "effects": [
           {
             "kind": "board.plant",
@@ -147,8 +147,8 @@
   "consolation": {
     "tornPage": {
       "id": "torn-ch-007-3",
-      "title": "Draft: Test Subject Has Left the Vehicle, page 3",
-      "text": "Draft: a page torn from Test Subject Has Left the Vehicle. The rest of it is still on file."
+      "title": "The Smaller Button",
+      "text": "The word DECLINE fits in a much smaller box than ACCEPT. It is still legible from the test mat."
     }
   },
   "worldChanges": [],

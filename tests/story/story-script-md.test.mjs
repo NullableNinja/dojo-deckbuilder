@@ -92,7 +92,10 @@ test("story:check: a chapter's script.md must match its script.json, and a write
     const json = JSON.parse(readFileSync(join(chapter, "script.json"), "utf8"));
     writeFileSync(join(chapter, "script.md"), renderScriptMd(json, { nameOf: names.nameOf }));
     assert.deepEqual(checkScriptMds(dir).errors, [], "in step");
-    writeFileSync(join(chapter, "script.md"), readFileSync(join(chapter, "script.md"), "utf8").replace("NIGHT BOOK: Entry.", "NIGHT BOOK: Entry, rewritten."));
+    const rewritten = structuredClone(json);
+    const openingCaption = rewritten.scenes["parry-1.open"].beats.find((beat) => beat.kind === "caption");
+    openingCaption.text = "The writer has revised this opening caption.";
+    writeFileSync(join(chapter, "script.md"), renderScriptMd(rewritten, { nameOf: names.nameOf }));
     const { errors } = checkScriptMds(dir);
     assert.equal(errors.length, 1);
     assert.match(errors[0], /script\.json is out of date with script\.md/);

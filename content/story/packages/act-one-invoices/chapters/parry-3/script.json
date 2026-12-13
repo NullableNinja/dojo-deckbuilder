@@ -19,7 +19,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Entry. Seven p. m. A letter from the Department.",
+          "text": "Entry. Seven in the evening. A letter from the Department.",
           "delivery": "night_book"
         },
         {
@@ -31,13 +31,13 @@
         {
           "id": "b3",
           "kind": "caption",
-          "text": "The ledger is the billing book on the registration terminal. This week it started printing invoices nobody wrote. It has put Mr.",
+          "text": "This week the billing ledger on the terminal started printing invoices nobody had written.",
           "delivery": "night_book"
         },
         {
           "id": "b4",
           "kind": "caption",
-          "text": "Steve on the books as an instructor.",
+          "text": "It also put Mr. Steve on the books as an instructor.",
           "delivery": "night_book"
         }
       ]
@@ -59,7 +59,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "If anyone helps Mr. Steve, the ledger bills him for the help and the demonstration is void as assisted.",
+          "text": "For Mr. Steve's demonstration to count, it must be unassisted. Help him and the ledger sends him an invoice.",
           "delivery": "night_book"
         },
         {
@@ -87,7 +87,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Show me what you've learned in a practice bout, sweetheart. I'll attack; you make your own decisions. Then you show our visitor the guard.",
+          "text": "Let's try a practice bout, sweetheart. I'll attack. You choose what to do. Then show our visitor how you kept your guard.",
           "speaker": "DDB-CHR-CORE-001"
         },
         {
@@ -120,7 +120,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "And I won't lift a finger. Not one. Somebody hold my handbag so I can't.",
+          "text": "One practice bout, Steve. I won't step in. Somebody hold my handbag so I can't.",
           "speaker": "DDB-CHR-CORE-001"
         }
       ]

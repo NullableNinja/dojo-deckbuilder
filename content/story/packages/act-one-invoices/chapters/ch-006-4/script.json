@@ -17,13 +17,13 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Entry. The Department's reply came by post: copies void, original torn in half and returned. The copied memberships have stopped renewing.",
+          "text": "Entry. The Department's reply came by post. The copied memberships are void. The four-cent original came back in two pieces.",
           "delivery": "night_book"
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "I timed it. Twelve minutes. Nothing.",
+          "text": "I waited through a renewal. Twelve minutes. The terminal stayed quiet.",
           "delivery": "night_book"
         }
       ]
@@ -45,7 +45,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "No lifetime debt. No cancellation charge. The receipt is gone. The pickles remain legendary.",
+          "text": "The debt is gone. The cancellation charge is gone. I have both halves of the receipt, and the pickles are still legendary.",
           "speaker": "DDB-CHR-CORE-006"
         }
       ]
@@ -77,19 +77,19 @@
         {
           "id": "b3",
           "kind": "line",
-          "text": "Good. Leave that one with the desk, Carl. What I have to say about it, I'm saving.",
+          "text": "Leave the mustard receipt with the desk, Carl. I know what I have to say about it. I'm saving it.",
           "speaker": "DDB-CHR-CORE-001"
         },
         {
           "id": "b4",
           "kind": "line",
-          "text": "An original voids its copies. I gave up the best deal I ever got. Turns out that was the best deal in the room. Don't tell anyone.",
+          "text": "I kept that receipt for the deal. I put it on the record for the beginners. Best deal I ever made.",
           "speaker": "DDB-CHR-CORE-006"
         },
         {
           "id": "b5",
           "kind": "line",
-          "text": "It'll ruin the market.",
+          "text": "Come on, Steve. One practice bout. There will be absolutely no promotional terms.",
           "speaker": "DDB-CHR-CORE-006"
         }
       ]
@@ -111,7 +111,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Received for safekeeping: one envelope marked PRICELESS. It is in my drawer, under the spare stapler. I have not opened it. Quiet night.",
+          "text": "The sealed mustard receipt went in my drawer, under the spare stapler. At the mat Mr. Carl and Mr. Steve agreed to one practice bout.",
           "delivery": "night_book"
         }
       ]
@@ -133,7 +133,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Mrs. Parry offered Mr. Carl a free biscuit. He accepted it without asking the tax rate. Noted.",
+          "text": "Mrs. Parry offered Mr. Carl a free biscuit after the bout. He said thank you. I looked up. No question about the tax rate. Noted.",
           "delivery": "night_book"
         }
       ]
@@ -155,7 +155,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Draft: Entry. Not tonight. The file stays open on the desk.",
+          "text": "Entry. The mustard receipt is safe in my drawer. Mr. Carl asked for a rematch, and for a biscuit if there was one spare.",
           "delivery": "night_book"
         }
       ]

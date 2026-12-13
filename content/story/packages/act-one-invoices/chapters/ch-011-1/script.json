@@ -19,19 +19,19 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Entry. Saturday. A letter came for El Pollo Rojo from the fried-chicken chain he used to wrestle for.",
+          "text": "Entry. Saturday. El Pollo Rojo's former employer sent a letter to the dressing room.",
           "delivery": "night_book"
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "It claims his mask, his comb, his feathers, and every egg laid on company time. Noted.",
+          "text": "It claims his mask, his feathers and any egg laid on company time. I entered it under disputed property.",
           "delivery": "night_book"
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "They say I belong to the company. The company can kiss my glorious red feathers.",
+          "text": "They bought the booking, amigo. Look at the spaces between the letters. Do any of them look like a chicken?",
           "speaker": "DDB-CHR-CORE-011"
         },
         {
@@ -49,24 +49,24 @@
         {
           "id": "b6",
           "kind": "action",
-          "text": "Then he stops, and thinks of the mascots he used to work birthdays with: a fox, a taco, a very tired cupcake. Nobody has seen them in years."
+          "text": "Pollo thinks of three mascots from the birthday circuit: the Fox, Big Taco Tony and Muffin. Nobody has booked them in years."
         },
         {
           "id": "b7",
           "kind": "line",
-          "text": "And who fights for them? A retired mascot has nobody to read its small print. I will free the mask, then I will free the rest.",
+          "text": "If this letter can take my mask, what can it do to somebody whose costume is already in storage? I'll find out where they put the others.",
           "speaker": "DDB-CHR-CORE-011"
         },
         {
           "id": "b8",
           "kind": "caption",
-          "text": "Noon. The company's second letter has arrived. Sir Kixalot has witnessed the mask once already; the company did not notice.",
+          "text": "Noon. A second claim arrives. Sir Kixalot offers to witness who performs under the mask.",
           "delivery": "minutes"
         },
         {
           "id": "b9",
           "kind": "caption",
-          "text": "Pollo is drafting a declaration of war on a napkin. The knight has brought no cushion.",
+          "text": "Pollo draws a border around his declaration of war. Kixalot has brought a statement form and no cushion.",
           "delivery": "minutes"
         }
       ]
@@ -88,7 +88,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "A helmet belongs to the warrior who wears it. Thy employer has confused a costume with a crown deed. Put down the napkin.",
+          "text": "Thy employer bought a costume appearance. Thy face did not come with the booking. Let me put that on the statement.",
           "speaker": "DDB-CHR-CORE-032"
         }
       ]
@@ -110,7 +110,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Knight, witness my mask in a real match. Let the spectators see who performs under it, not whose logo used to be on it.",
+          "text": "Then witness a real match. Let the people who used to pay to see the mask see who keeps it on, and who gets to take it off.",
           "speaker": "DDB-CHR-CORE-011"
         }
       ]
@@ -132,7 +132,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "A ceremonial challenge! Win or lose, thy face remains thine. Now guard thy glorious beak.",
+          "text": "Agreed. The bout establishes the wearer. Neither of us lays a claim to the other's helmet.",
           "speaker": "DDB-CHR-CORE-032"
         }
       ]
@@ -156,7 +156,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "The mask is mine by right of extremely silly combat.",
+          "text": "There. That's the performer you just witnessed. The company can book its own stunt double.",
           "speaker": "DDB-CHR-CORE-011"
         },
         {
@@ -168,13 +168,13 @@
         {
           "id": "b3",
           "kind": "caption",
-          "text": "The company's claim is examined: bought from Sunnyfold Rights & Licensing, after the ledger copied Pollo's old mascot licensing record onto",
+          "text": "The former employer bought a copy of Pollo's mascot license from Sunnyfold Rights & Licensing.",
           "delivery": "minutes"
         },
         {
           "id": "b4",
           "kind": "caption",
-          "text": "his registration. The letterhead goes on the Corkboard, over the Sunnyfold page already there.",
+          "text": "The ledger attached that copied license to Pollo's registration. The letterhead is filed with the other Sunnyfold papers.",
           "delivery": "minutes"
         },
         {
@@ -186,7 +186,7 @@
         {
           "id": "b6",
           "kind": "line",
-          "text": "You may knight the mask. Do not knight the chicken restaurant that claimed it.",
+          "text": "You can salute the mask, amigo. Don't put the restaurant's name on the certificate.",
           "speaker": "DDB-CHR-CORE-011"
         }
       ]
@@ -210,13 +210,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Your oath still stands. I will wear mine into the appeal.",
+          "text": "File what you saw. The bout didn't change which side of the mask my face is on.",
           "speaker": "DDB-CHR-CORE-011"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "A knight can yield and still retain his helmet. Try again, noble bird.",
+          "text": "Gladly. Thy helmet stays with thee. We can take a second pass when ready.",
           "speaker": "DDB-CHR-CORE-032"
         }
       ]

@@ -19,19 +19,19 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Five p. m. The Open Hearing.",
+          "text": "Five p.m. At the Open Hearing, the Collector lays two records for one student side by side.",
           "delivery": "minutes"
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "The Belt Collector lays out two rank records for the same student: the original, signed by an instructor, and the copy, revoked under the",
+          "text": "The first carries the instructor's signature and the rank the student earned.",
           "delivery": "minutes"
         },
         {
           "id": "b3",
           "kind": "caption",
-          "text": "Nerfhammer's rule.",
+          "text": "The second records an automatic revocation under the Nerfhammer's form. It carries no approval from the Board.",
           "delivery": "minutes"
         }
       ]
@@ -53,7 +53,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Every rank your rule revoked became a belt someone could buy. I know. I was the someone.",
+          "text": "My purchases are on the back of those revocations. Here's the bill of sale for the rank on the left.",
           "speaker": "DDB-CHR-CORE-034"
         }
       ]
@@ -75,19 +75,19 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Let's do a final baseline bout without the disputed clause, then compare the result to the sale ledger.",
+          "text": "One demonstration without the disputed form. Put the result beside the sale ledger so the Board can see what the form added.",
           "speaker": "DDB-CHR-CORE-035"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "Deal. The belts already went home. Now the ranks do. It turns out the actual exploit was the auction, not the belts.",
+          "text": "Agreed. The student's rank belongs beside the signature. I brought the sale receipt so they can see where the copy went.",
           "speaker": "DDB-CHR-CORE-034"
         },
         {
           "id": "b3",
           "kind": "action",
-          "text": "The Nerfhammer sets his hammer down beside the two records, handle first."
+          "text": "The Nerfhammer places the hammer handle first beside the unapproved record."
         }
       ]
     },
@@ -108,7 +108,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "And if the data says I am the overtuned one, I accept the patch. Write that down, night desk.",
+          "text": "Record the result even if it goes against me. The review form has room for my name too.",
           "speaker": "DDB-CHR-CORE-035"
         }
       ]
@@ -132,19 +132,19 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "The fraudulent clause is gone. Your rank is yours.",
+          "text": "That's the result we got under the approved procedure. I withdraw my automatic cuts.",
           "speaker": "DDB-CHR-CORE-035"
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "Every automatic revocation under the copied rule is stopped. The revoked ranks go back to the records they came from.",
+          "text": "The hearing stops automatic revocations under the copied rule and restores the ranks to the original records.",
           "delivery": "minutes"
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "Proposed, for the Board: only the ordinary approval process may alter a record. That includes me. Especially me.",
+          "text": "Only the ordinary approval process may alter a record. Please start on mine if anybody needs practice.",
           "speaker": "DDB-CHR-CORE-035"
         },
         {
@@ -156,7 +156,7 @@
         {
           "id": "b5",
           "kind": "line",
-          "text": "Reversal approved. I am nerfing the only part of this system that was actually overperforming: greed.",
+          "text": "Put the hammer in the rack, please. It is very good at one thing, and that thing is not reading a record.",
           "speaker": "DDB-CHR-CORE-035"
         }
       ]
@@ -180,13 +180,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "I lost the bout. The copied clause still goes to review.",
+          "text": "I lost the demonstration. The copied rule still needs its approval checked.",
           "speaker": "DDB-CHR-CORE-035"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "We can settle another round. The belts remain frozen from sale.",
+          "text": "The sale stays frozen while they check. We can show them a second bout.",
           "speaker": "DDB-CHR-CORE-034"
         }
       ]

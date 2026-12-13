@@ -351,7 +351,7 @@
     "text": [
       {
         "delivery": "overheard",
-        "text": "Snack-Fu 5000 is humming a tune nobody taught it. Coins drop somewhere inside."
+        "text": "“Hear that humming? That's the Snack-Fu 5000.” “Then whose coins are rolling down the hall?”"
       }
     ],
     "options": [
@@ -369,7 +369,7 @@
         ]
       },
       {
-        "label": "Follow the coins down the corridor",
+        "label": "Follow the coins to Lost Property",
         "effects": [
           {
             "kind": "move",
@@ -399,7 +399,7 @@
     "text": [
       {
         "delivery": "receipt",
-        "text": "INVOICE 0041. One tray, returned. One lunch, never paid for. Amount due: you."
+        "text": "Invoice 0041. Tray returned. Lunch unpaid. Returning the tray has registered you as the diner."
       }
     ],
     "options": [
@@ -413,7 +413,7 @@
         ]
       },
       {
-        "label": "Pay it and keep the stub",
+        "label": "Pay 3 Receipts and keep the stub",
         "effects": [
           {
             "kind": "receipts",
@@ -446,7 +446,7 @@
     "text": [
       {
         "delivery": "bulletin",
-        "text": "NOTICE: lunch is now served from 11:40. Queue accordingly."
+        "text": "Lunch will be served from 11:40. Please stand in the same queue you were standing in at 11:39."
       }
     ],
     "options": [
@@ -464,7 +464,7 @@
         ]
       },
       {
-        "label": "Hold a place for someone",
+        "label": "Hold someone's place",
         "effects": [
           {
             "kind": "xp",
@@ -489,7 +489,7 @@
   {
     "id": "act-i-w04",
     "source": "writer",
-    "title": "Form WX-19, Again",
+    "title": "Reply to WX-19",
     "rarity": "common",
     "kind": "choice",
     "tags": [
@@ -500,12 +500,12 @@
     "text": [
       {
         "delivery": "memo",
-        "text": "Please complete Form WX-19 in triplicate. The carbon copies will be checked."
+        "text": "Please submit your reply to WX-19 in triplicate. Sign all copies. We will return the faintest one."
       }
     ],
     "options": [
       {
-        "label": "Fill it in properly",
+        "label": "Sign every copy",
         "effects": [
           {
             "kind": "xp",
@@ -514,7 +514,7 @@
           {
             "kind": "iou",
             "dueAt": "bossGate",
-            "label": "WX-19 is approved",
+            "label": "Reply accepted. Start the boss bout with +1 Focus.",
             "effects": [
               {
                 "kind": "bout.next",
@@ -535,7 +535,7 @@
           {
             "kind": "iou",
             "dueAt": "nextBout",
-            "label": "WX-19 bounces",
+            "label": "Reply returned. Your next opponent starts with +2 HP.",
             "effects": [
               {
                 "kind": "bout.next",
@@ -566,7 +566,7 @@
     "text": [
       {
         "delivery": "sticky_note",
-        "text": "'Your guard drops on the left. - a friend.' The handwriting is very neat."
+        "text": "YOUR GUARD DROPS ON THE LEFT. MINE DID TOO. —A FRIEND"
       }
     ],
     "options": [
@@ -602,7 +602,7 @@
   {
     "id": "act-i-w06",
     "source": "writer",
-    "title": "The Casserole Dish Is Seen",
+    "title": "A Sighting of the Casserole Dish",
     "rarity": "uncommon",
     "kind": "cameo",
     "tags": [
@@ -613,7 +613,7 @@
     "text": [
       {
         "delivery": "cast",
-        "text": "'That orange dish was on the canteen counter at noon,' says the dinner lady. 'Lid and all.'"
+        "text": "“At noon the orange dish was on this counter. Lid and all. I remember because the terminal wouldn't take it.”"
       }
     ],
     "options": [
@@ -630,7 +630,7 @@
         ]
       },
       {
-        "label": "Thank her with a coin",
+        "label": "Thank the witness with 1 Receipt",
         "effects": [
           {
             "kind": "receipts",
@@ -662,7 +662,7 @@
     "text": [
       {
         "delivery": "bulletin",
-        "text": "The canteen's refund wheel is out. Three slices: refund, voucher, 'see staff'."
+        "text": "The canteen refund wheel is open. It has a big refund slice, a voucher slice and a slice that says SEE STAFF."
       }
     ],
     "options": [
@@ -687,7 +687,7 @@
           },
           {
             "weight": 1,
-            "label": "Voucher",
+            "label": "Market voucher",
             "effects": [
               {
                 "kind": "card.add",
@@ -728,12 +728,12 @@
     "text": [
       {
         "delivery": "minutes",
-        "text": "Item 4: the terminal. Item 5: who keeps paying with dishes. Item 6: biscuits."
+        "text": "Item four, the terminal. Item five, acceptance of dishes as payment. Item six, biscuits for future meetings."
       }
     ],
     "options": [
       {
-        "label": "Read item 5 aloud",
+        "label": "Read item five aloud",
         "effects": [
           {
             "kind": "flag.set",
@@ -774,7 +774,7 @@
     "text": [
       {
         "delivery": "receipt",
-        "text": "PAYMENT DECLINED. REASON: CASSEROLE. PLEASE SEE STAFF."
+        "text": "PAYMENT DECLINED. ITEM OFFERED WAS A CASSEROLE. PLEASE SEE STAFF."
       }
     ],
     "options": [
@@ -788,7 +788,7 @@
         ]
       },
       {
-        "label": "Try the card again",
+        "label": "Retry payment for 1 Receipt",
         "effects": [
           {
             "kind": "receipts",
@@ -838,12 +838,12 @@
     "text": [
       {
         "delivery": "overheard",
-        "text": "'If she wants the lid back,' someone mutters, 'she can win it back. Properly.'"
+        "text": "“If she wants the lid back, she can win it back. Properly.” “Has anyone actually asked her what she wants?”"
       }
     ],
     "options": [
       {
-        "label": "Warm up for a proper bout",
+        "label": "Warm up for a bout",
         "effects": [
           {
             "kind": "bout.next",
@@ -879,7 +879,7 @@
   {
     "id": "act-i-w11",
     "source": "writer",
-    "title": "The Lost Property Box",
+    "title": "The Thursday Claim Slip",
     "rarity": "rare",
     "kind": "board",
     "tags": [
@@ -890,12 +890,12 @@
     "text": [
       {
         "delivery": "night_book",
-        "text": "Entry. Lost property, Thursday: one ladle, one belt, one receipt for a dumpling."
+        "text": "Entry. Three items at the Lost Property counter. A belt, a ladle and a receipt for one dumpling. Only the receipt had a name."
       }
     ],
     "options": [
       {
-        "label": "Take the ladle",
+        "label": "Ask for the ladle",
         "effects": [
           {
             "kind": "deskItem.add",
@@ -904,7 +904,7 @@
         ]
       },
       {
-        "label": "Take the receipt",
+        "label": "Take the receipt slip",
         "effects": [
           {
             "kind": "board.door",
@@ -936,7 +936,7 @@
     "text": [
       {
         "delivery": "memo",
-        "text": "Reminder: invoices issued after 17:00 will be dated tomorrow. Tomorrow is also busy."
+        "text": "Invoices issued after 17:00 will be dated tomorrow. If you are still at your desk tomorrow, the date will move again."
       }
     ],
     "options": [
@@ -959,7 +959,7 @@
           {
             "kind": "iou",
             "dueAt": "lapStart",
-            "label": "Tomorrow's invoices",
+            "label": "The invoices come due for 2 Receipts at the next lap.",
             "effects": [
               {
                 "kind": "receipts",

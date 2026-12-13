@@ -13,7 +13,7 @@
   "objective": {
     "kind": "collect",
     "count": 3,
-    "label": "Draft: file three statements before closing",
+    "label": "File three observations for the hearing",
     "reward": [
       {
         "kind": "hp",
@@ -40,7 +40,7 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "Draft: closing time is called",
+        "label": "A bench opens outside the hearing room",
         "effects": [
           {
             "kind": "board.plant",
@@ -114,8 +114,8 @@
   "consolation": {
     "tornPage": {
       "id": "torn-ch-035-3",
-      "title": "Draft: Working As Unintended, page 3",
-      "text": "Draft: a page torn from Working As Unintended. The rest of it is still on file."
+      "title": "Two Rank Records",
+      "text": "Original: signed by the instructor. Copy: automatic revocation. Staple only after they have been compared."
     }
   },
   "worldChanges": [],

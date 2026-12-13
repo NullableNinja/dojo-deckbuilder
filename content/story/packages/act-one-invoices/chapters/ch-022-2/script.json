@@ -19,7 +19,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Seven p. m. The Open Hearing. Coach Karen presents two rejections. Form A rejects Ms. Margo as a duplicate of Form B.",
+          "text": "Seven p.m. Coach Karen presents two rejections at the Open Hearing. Form A rejects Ms. Margo as a duplicate of Form B.",
           "delivery": "minutes"
         },
         {
@@ -59,7 +59,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "This Board has ruled that one name is one person. The office asks Ms. Margo to choose which half of her is the person.",
+          "text": "The Board has ruled that one name is one person. Ms. Margo, the office asks you to choose between the two forms bearing yours.",
           "speaker": "STORY-BOARD"
         },
         {
@@ -87,7 +87,7 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "Margo turns once on the spot. Red side, blue side. The seam down her back is stitched by hand, and neatly."
+          "text": "Margo turns so the witnesses see both sides of her gi. The red and blue meet at one careful seam."
         },
         {
           "id": "b2",
@@ -114,7 +114,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Agreed. And if anyone demands a second fee after that, they'll meet both of my theoretical complaint officers.",
+          "text": "Agreed. One bout with both forms. Let anyone demanding a second fee come to the hearing in person.",
           "speaker": "DDB-CHR-CORE-005"
         }
       ]
@@ -138,7 +138,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "One enrollment, two forms. Please file that once.",
+          "text": "You saw both forms. My name goes on one enrollment, in the same size as everybody else's.",
           "speaker": "DDB-CHR-CORE-022"
         },
         {
@@ -192,7 +192,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Fine. I will simplify the application, not myself.",
+          "text": "I'll simplify the presentation. My jacket can stay exactly as it is.",
           "speaker": "DDB-CHR-CORE-022"
         },
         {

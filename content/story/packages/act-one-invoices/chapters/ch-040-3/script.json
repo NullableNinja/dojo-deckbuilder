@@ -19,7 +19,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Six p.m. The Board hears the spring lock. The rider's ground: 'involuntary rebound constitutes an attack on paying customers.'",
+          "text": "Six p.m. The Board hears the spring lock. The rider says 'involuntary rebound constitutes an attack on paying customers.'",
           "delivery": "minutes"
         },
         {
@@ -47,7 +47,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "[squeak] Ready, spin cycle. Please leave enough space for the return swing.",
+          "text": "[squeak] Before the rebound test, could you clear the circle around my base? I need the space for the return swing.",
           "speaker": "DDB-CHR-CORE-040"
         },
         {
@@ -74,7 +74,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Circle's clear, spring's unlocked. I'll show them a spin, you show them a rebound, and they can try to find the attack.",
+          "text": "The circle's clear. I'll spin and you'll rebound. When you signal stop, we'll both show the Board what choice looks like.",
           "speaker": "DDB-CHR-CORE-041"
         },
         {
@@ -126,19 +126,19 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "[boing] The spring stays. Great hair, by the way.",
+          "text": "[boing] I stopped under my own steam. Wynn, your hair is still magnificent.",
           "speaker": "DDB-CHR-CORE-040"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "Finding, for the duration of these proceedings: items of equipment registered at these premises are persons, not property, and may decline a",
+          "text": "Finding, for the duration of these proceedings: items of equipment registered at these premises are persons, not property.",
           "speaker": "STORY-BOARD"
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "strike. The Board cites the statement of Sentry Bobby, on this record.",
+          "text": "They may decline a strike. The Board cites the statement of Sentry Bobby, on this record.",
           "speaker": "STORY-BOARD"
         },
         {

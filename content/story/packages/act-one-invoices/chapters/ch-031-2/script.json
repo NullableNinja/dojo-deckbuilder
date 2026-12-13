@@ -19,7 +19,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Two p. m. Mr. Clip lays two records on the front counter, fastened together: Sentry Bobby's student card and his original inventory tag.",
+          "text": "Two p.m. Mr. Clip sets Bobby's student card and original inventory tag on the front counter. They are fastened together.",
           "delivery": "minutes"
         },
         {
@@ -53,7 +53,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "So I'm a student you can bill and a bag you can rent. On one sheet. Very efficient. I'd applaud, but you know.",
+          "text": "Mr. Clip, that makes me a student on one side and a rental bag on the other. Which side gave anyone permission?",
           "speaker": "DDB-CHR-CORE-031"
         },
         {
@@ -81,7 +81,7 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "Clip pins both records flat to Bobby's base, where Bobby can see them."
+          "text": "Clip pins the student card and the inventory tag to Bobby's base. The same clip still holds the two accounts together."
         },
         {
           "id": "b2",
@@ -108,7 +108,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Fine. A bout first, then I unbend. Handshake function disabled on both sides.",
+          "text": "Agreed. A bout first, then I'll release the two papers. We can record your consent in words.",
           "speaker": "DDB-CHR-CORE-026"
         }
       ]

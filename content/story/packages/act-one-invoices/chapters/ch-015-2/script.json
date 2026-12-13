@@ -19,7 +19,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Ten p.m. The lost-property cabinet. The Belt Collector arrives in every belt he owns, carrying two pages of the salvage register.",
+          "text": "Ten p.m. At the lost-property cabinet, the Belt Collector presents a bill of sale and two register pages. He wears his references.",
           "delivery": "minutes"
         }
       ]
@@ -41,7 +41,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "An exclusive offer: every revoked belt in the city, by the lot. The lot in this cabinet is mine. Provenance excellent. Resale better.",
+          "text": "The division offered every revoked belt in the city. This cabinet is my first lot. Why are you pointing at the stitching?",
           "speaker": "DDB-CHR-CORE-034"
         }
       ]
@@ -63,7 +63,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "These hung on pegs in the changing room while their owners showered. Unattended is not abandoned. I have recently learned this. Painfully.",
+          "text": "They were hanging up while their owners showered. A peg isn't a declaration of abandonment. I've had occasion to learn that.",
           "speaker": "DDB-CHR-CORE-015"
         },
         {
@@ -74,7 +74,7 @@
         {
           "id": "b3",
           "kind": "line",
-          "text": "Its owner is alive and its name is sewn underneath. Fight me for the privilege of personally returning it, not owning it.",
+          "text": "Read the name. Then challenge me if you like. The bout decides who carries the belt home. The stitching says where home is.",
           "speaker": "DDB-CHR-CORE-015"
         }
       ]
@@ -96,7 +96,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "A formal duel, then. The named belts stay in the cabinet until we're finished. I suppose I can afford one honorable decision.",
+          "text": "Accepted. The belts wait here. Whoever takes the delivery has to read every name first.",
           "speaker": "DDB-CHR-CORE-034"
         }
       ]
@@ -126,29 +126,29 @@
         {
           "id": "b2",
           "kind": "action",
-          "text": "Panda reads the Collector's first page. Letterhead: 'Recoverable Assets Ltd. (a division)'. 'Lot 14: revoked ranks, assorted.'"
+          "text": "Panda opens the bill of sale. ‘Recoverable Assets Ltd. (a division)’. Under it: ‘Lot 14: revoked ranks, assorted’."
         },
         {
           "id": "b3",
           "kind": "action",
-          "text": "Remit to: account -0606."
+          "text": "At the foot of the page: ‘Remit to account -0606’."
         },
         {
           "id": "b4",
           "kind": "caption",
-          "text": "The Rebooter's log comes out of the front-desk drawer. Every transfer in it goes 'to account -0606'. Lot 14 is there.",
+          "text": "The acting recording secretary retrieves the Rebooter's log from the front-desk drawer. Lot 14 is listed against account -0606.",
           "delivery": "minutes"
         },
         {
           "id": "b5",
           "kind": "caption",
-          "text": "So is the lot on C-07's salvage order, from the Salvage Opportunities Bureau. Two sellers, one account.",
+          "text": "C-07's lot number is also in the log and goes to the same account. His order came on Salvage Opportunities Bureau paper.",
           "delivery": "minutes"
         },
         {
           "id": "b6",
           "kind": "action",
-          "text": "The next page lists Lot 22: 'one white belt (revocable). Holder: the Recruit.' The belt is for sale. The Recruit is wearing it."
+          "text": "The second page lists ‘Lot 22: one white belt (revocable). Holder: the Recruit’. The belt is already around the Recruit's waist."
         },
         {
           "id": "b7",
@@ -159,7 +159,7 @@
         {
           "id": "b8",
           "kind": "line",
-          "text": "Squire, they are selling the belt around your waist. I have never wanted to bite a page so much. I shall not. Knights do not bite evidence.",
+          "text": "They put a price on the belt you're wearing. Hold that page for the Board, squire. I am going to bite something considerably less important.",
           "speaker": "DDB-CHR-CORE-015"
         }
       ]
@@ -183,13 +183,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "You may win the bout. I am still returning those belts.",
+          "text": "You won the carrying rights. I read you the names. Take them with you.",
           "speaker": "DDB-CHR-CORE-015"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "The cabinet stays locked until we settle it properly. Try again.",
+          "text": "I've agreed to leave the cabinet locked until somebody signs for the return. Come back when you're ready.",
           "speaker": "DDB-CHR-CORE-034"
         }
       ]

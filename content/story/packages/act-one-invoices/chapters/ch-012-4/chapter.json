@@ -1,6 +1,6 @@
 {
   "id": "ch-012-4",
-  "title": "Draft: Namaste, Please Stop Burning, the ending",
+  "title": "One Candle",
   "source": "classic",
   "livingDojoNode": null,
   "canonId": "012-ending",
@@ -13,7 +13,7 @@
   "objective": {
     "kind": "collect",
     "count": 3,
-    "label": "Draft: take three witness statements",
+    "label": "Collect 3 witness statements at the hatch",
     "reward": [
       {
         "kind": "maxHp",
@@ -40,7 +40,7 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "Draft: the office fills up",
+        "label": "A hazard beside the serving queue",
         "effects": [
           {
             "kind": "board.plant",
@@ -114,8 +114,8 @@
   "consolation": {
     "tornPage": {
       "id": "torn-ch-012-4",
-      "title": "Draft: Namaste, Please Stop Burning, page 4",
-      "text": "Draft: a page torn from Namaste, Please Stop Burning. The rest of it is still on file."
+      "title": "The Candle Wick",
+      "text": "The wick was warm at closing. Mr. Broski waited until it cooled before he put it away."
     }
   },
   "worldChanges": [],

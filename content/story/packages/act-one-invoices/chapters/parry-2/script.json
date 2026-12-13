@@ -19,7 +19,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Entry. Six ten p. m. A cheerful man in a visitor badge installed a payment terminal at Mr. Bento's serving hatch, and another on my desk.",
+          "text": "Entry. Six ten in the evening. A cheerful man in a visitor badge installed one terminal at Mr. Bento's hatch and another on my desk.",
           "delivery": "night_book"
         },
         {
@@ -59,7 +59,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "So a dumpling is now a lesson. I would like to see the syllabus.",
+          "text": "The terminal calls my dumplings lessons. I would like to see the syllabus.",
           "speaker": "DDB-CHR-CORE-023"
         },
         {
@@ -87,13 +87,13 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Any registered party may contest a record in a witnessed bout. The Department decides by post. Mrs. Parry and Mr.",
+          "text": "Any registered party may contest a record in a witnessed bout. The Department decides by post.",
           "delivery": "night_book"
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "Bento filed a notice at the front desk. I stamped it with the date stamp. It is the only stamp I have.",
+          "text": "Mrs. Parry and Mr. Bento filed a notice at my desk. I stamped it with the date stamp. It is the only stamp I have.",
           "delivery": "night_book"
         },
         {
@@ -121,7 +121,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Agreed. The auditor may watch. He may not touch the rice.",
+          "text": "One witnessed bout, and everyone eats. The auditor may watch. He may not touch the rice.",
           "speaker": "DDB-CHR-CORE-023"
         }
       ]

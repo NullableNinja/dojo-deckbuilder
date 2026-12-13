@@ -19,13 +19,13 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Six p. m. The hall. The Collector has laid the whole shipment out on trestle tables, labelled by owner.",
+          "text": "Six p.m. The Collector lays the shipment out on trestle tables. Each named belt has a place on the return list.",
           "delivery": "minutes"
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "Doodle Bopper arrives with a certificate in an envelope.",
+          "text": "Doodle brings a certificate in an envelope and sets it beside the first empty space.",
           "delivery": "minutes"
         }
       ]
@@ -47,7 +47,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "I made an award for returning things! Want to do a practice bout at the exhibit before I give it to you? Boing!",
+          "text": "I made you an award for giving things back. Want to do a practice bout while the owners queue? The certificate is ready either way. Boing!",
           "speaker": "DDB-CHR-CORE-010"
         }
       ]
@@ -69,13 +69,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "A certificate with no appraisal value? Fine. Show me what you've learned and I'll give you back the last disputed belts.",
+          "text": "An exhibition, then. When they're ready, the people on this return list can collect the belts from either of us.",
           "speaker": "DDB-CHR-CORE-034"
         },
         {
           "id": "b2",
           "kind": "action",
-          "text": "He means the owners. Doodle nods as if that were obvious."
+          "text": "The Collector puts a clean delivery bag at his corner. Doodle sets the certificate down beside it."
         }
       ]
     },
@@ -96,7 +96,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Deal! The certificate is a gift, not a prize. I used the terrible crayons so nobody can resell it.",
+          "text": "Ready! I used my terrible crayons on purpose. Anybody who tries to appraise that certificate is in for a long afternoon.",
           "speaker": "DDB-CHR-CORE-010"
         }
       ]
@@ -120,7 +120,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Not for sale. That's the first label I've liked.",
+          "text": "‘Not for sale’. That's the first label I've wanted to put on a belt myself.",
           "speaker": "DDB-CHR-CORE-034"
         },
         {
@@ -141,7 +141,7 @@
         {
           "id": "b5",
           "kind": "line",
-          "text": "Finding. Where an owner is named, the owner comes before the finder. Lot twenty-two is withdrawn.",
+          "text": "Finding. A named owner comes before a finder. Lot 22 is withdrawn.",
           "speaker": "STORY-BOARD"
         },
         {
@@ -176,13 +176,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "The belts still go back. I haven't earned the exhibition round yet, but I'm not holding anybody's rank hostage.",
+          "text": "I haven't earned another round. They have already earned their ranks. Bring the return list over.",
           "speaker": "DDB-CHR-CORE-034"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "I'll draw another certificate for the next attempt. It still won't be rare. Squeak!",
+          "text": "I'll draw something for the second bout. I still refuse to number the edition.",
           "speaker": "DDB-CHR-CORE-010"
         }
       ]

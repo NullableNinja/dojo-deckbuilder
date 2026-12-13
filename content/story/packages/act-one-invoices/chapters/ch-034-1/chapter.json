@@ -13,7 +13,7 @@
   "objective": {
     "kind": "collect",
     "count": 3,
-    "label": "Draft: take three witness statements",
+    "label": "File three named-ownership statements",
     "reward": [
       {
         "kind": "maxHp",
@@ -40,7 +40,7 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "Draft: the office fills up",
+        "label": "The delivery trolley rolls into the dock",
         "effects": [
           {
             "kind": "board.plant",
@@ -114,8 +114,8 @@
   "consolation": {
     "tornPage": {
       "id": "torn-ch-034-1",
-      "title": "Draft: Mint Condition, Morally Damaged, page 1",
-      "text": "Draft: a page torn from Mint Condition, Morally Damaged. The rest of it is still on file."
+      "title": "Name Under the Tag",
+      "text": "The lot ticket is loose. The owner line is stitched into the cloth."
     }
   },
   "worldChanges": [],

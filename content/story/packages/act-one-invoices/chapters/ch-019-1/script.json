@@ -19,7 +19,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Entry. Thursday. Seven p. m. A contract came for Mr. Knuckleton in a very cheerful font. He read it standing at my desk.",
+          "text": "Entry. Thursday, seven p.m. A promoter sent Mr. Knuckleton a contract in a very cheerful font. He read it at my desk.",
           "delivery": "night_book"
         },
         {
@@ -88,7 +88,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Are you the scary one in the ad? You don't look scary. You look like a big dinosaur who hasn't had lunch yet.",
+          "text": "Are you in that cheerful ad? You look like a big dinosaur who needs a sandwich.",
           "speaker": "DDB-CHR-CORE-018"
         }
       ]
@@ -110,7 +110,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "What are your fists for?",
+          "text": "The advert says they're for hire. What are your fists for?",
           "speaker": "DDB-CHR-CORE-018"
         },
         {
@@ -149,7 +149,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Kid sets rules. Kid says stop. We stop.",
+          "text": "Your exhibition. You say stop. I stop.",
           "speaker": "DDB-CHR-CORE-019"
         }
       ]

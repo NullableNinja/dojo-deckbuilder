@@ -9,14 +9,7 @@
   "cover": "covers/arc-003",
   "tease": "The Blurred Monk has been invited to three meetings at once.",
   "opensAfter": {
-    "allOf": [
-      {
-        "arcComplete": "arc-015"
-      },
-      {
-        "arcComplete": "arc-034"
-      }
-    ]
+    "arcComplete": "arc-004"
   },
   "introducedIn": null,
   "chapters": [

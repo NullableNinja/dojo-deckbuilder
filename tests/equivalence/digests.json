@@ -1906,7 +1906,7 @@
           "actions": 65,
           "bouts": 4,
           "hp": 26,
-          "stateHash": "94f4abb2942c66f0",
+          "stateHash": "2601f10bb4671de9",
           "statsHash": "a05e95b449476b68",
           "status": "won"
         },
@@ -1915,7 +1915,7 @@
           "actions": 71,
           "bouts": 4,
           "hp": 11,
-          "stateHash": "d66a45061858a568",
+          "stateHash": "0579bd9dcf2863e2",
           "statsHash": "a1c67a2499ba0a04",
           "status": "won"
         },
@@ -1924,7 +1924,7 @@
           "actions": 57,
           "bouts": 3,
           "hp": 29,
-          "stateHash": "ad47d90f77219ffc",
+          "stateHash": "a3bd898f109f7ede",
           "statsHash": "ed6056aba862efe9",
           "status": "won"
         },
@@ -1933,7 +1933,7 @@
           "actions": 79,
           "bouts": 4,
           "hp": 21,
-          "stateHash": "4b332d52e15e1828",
+          "stateHash": "007ce647e7812f94",
           "statsHash": "ce02575277c36c96",
           "status": "lost"
         },
@@ -1942,7 +1942,7 @@
           "actions": 70,
           "bouts": 4,
           "hp": 11,
-          "stateHash": "bf2d0de1a996b695",
+          "stateHash": "db115f5176816230",
           "statsHash": "f841b4127b09a298",
           "status": "won"
         },
@@ -1951,7 +1951,7 @@
           "actions": 67,
           "bouts": 4,
           "hp": 20,
-          "stateHash": "479977c768753e92",
+          "stateHash": "1302f49dbc8c7ebf",
           "statsHash": "b47aca937d5950cc",
           "status": "won"
         }

@@ -1,0 +1,11 @@
+{
+  "id": "job-v03-crew-record",
+  "title": "Clear the Last Booking",
+  "tier": "standard",
+  "client": "DDB-CHR-CORE-039",
+  "opponent": "DDB-CHR-CORE-024",
+  "brief": "Val has the three disputed bookings, and the cleanup crew has a list of their hours. A volunteer bout will test which room the record points to.",
+  "requires": {
+    "worldFlag": "world.crew-record"
+  }
+}

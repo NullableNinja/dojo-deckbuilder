@@ -12,7 +12,7 @@
   "objective": {
     "kind": "key",
     "count": 3,
-    "label": "Find the archive key, then two invoices behind its door",
+    "label": "Find the archive key, then collect two invoices inside",
     "reward": [
       {
         "kind": "token.add",
@@ -39,7 +39,7 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "The canteen restocks",
+        "label": "The canteen stall restocks",
         "effects": [
           {
             "kind": "board.plant",
@@ -114,7 +114,7 @@
     "tornPage": {
       "id": "torn-parry-2-terminal",
       "title": "Purchase Not Found",
-      "text": "Half a terminal printout: 'MEAL RECEIVED. PURCHASE NOT FOUND. PLEASE SEE STAFF.' Someone has underlined 'staff' twice."
+      "text": "The terminal slip reads MEAL RECEIVED. PURCHASE NOT FOUND. Someone has underlined SEE STAFF twice."
     }
   },
   "worldChanges": [
@@ -122,8 +122,8 @@
       "id": "wc-invoices-everywhere",
       "when": "win",
       "bulletin": {
-        "headline": "WX-19 invoices are now issued Department-wide.",
-        "body": "Draft: after the terminal business, every desk has a stack of WX-19s. The cubicle maze is papered with them."
+        "headline": "WX-19 invoices reach Department desks",
+        "body": "The cubicle maze is papered with WX-19s. Bento has filed a contract to help the canteen queue get its money back."
       },
       "effects": [
         {

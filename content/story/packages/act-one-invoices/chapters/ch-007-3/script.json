@@ -19,7 +19,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Three p. m. The Rebooter opens C-07's old diagnostics. A lab renewal program is running. The accept button is enormous.",
+          "text": "Three p.m. C-07's old diagnostics have opened on the lab renewal screen. The accept button takes up nearly the whole display.",
           "delivery": "minutes"
         },
         {
@@ -47,7 +47,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "The lab's software starts a test automatically and won't let the subject cancel it. I've added a stop button. It is small.",
+          "text": "The lab starts a test as soon as I open it, and the subject can't cancel. I added a stop button where C-07 can reach it.",
           "speaker": "DDB-CHR-CORE-036"
         },
         {
@@ -75,7 +75,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Let's test it with a voluntary bout. I'll tell you when to end the test; it must obey even if the score is unfinished.",
+          "text": "Let's test my stop button in a bout I choose to enter. The trial must end when I ask, whatever the score says.",
           "speaker": "DDB-CHR-CORE-007"
         },
         {
@@ -103,7 +103,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Entered: a demonstration in which the subject ends the test. The score is to be recorded as it stands when the subject says stop.",
+          "text": "The Board records C-07's consent to the trial. The score will be entered at the moment C-07 calls stop.",
           "delivery": "minutes"
         }
       ]

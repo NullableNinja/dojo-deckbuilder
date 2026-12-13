@@ -13,7 +13,7 @@
   "objective": {
     "kind": "collect",
     "count": 3,
-    "label": "Draft: take three witness statements",
+    "label": "Collect 3 witness statements",
     "reward": [
       {
         "kind": "maxHp",
@@ -40,7 +40,7 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "Draft: the office fills up",
+        "label": "Extra name cards crowd the aisle",
         "effects": [
           {
             "kind": "board.plant",
@@ -114,8 +114,8 @@
   "consolation": {
     "tornPage": {
       "id": "torn-ch-003-1",
-      "title": "Draft: The Man Who Missed His Own Hearing, page 1",
-      "text": "Draft: a page torn from The Man Who Missed His Own Hearing. The rest of it is still on file."
+      "title": "Three Places to Be",
+      "text": "Three cards say the Monk should attend. He is choosing which one gets his answer."
     }
   },
   "worldChanges": [],

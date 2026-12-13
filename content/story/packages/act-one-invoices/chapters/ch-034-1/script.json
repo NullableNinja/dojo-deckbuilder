@@ -19,19 +19,19 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Entry.",
+          "text": "Entry. The trolley squeaked on its way out and made no sound at all coming in. The Belt Collector signed for its crate.",
           "delivery": "night_book"
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "A trolley delivered a crate to the Belt Collector at the front desk, with a letter on Recoverable Assets letterhead: an exclusive offer on",
+          "text": "The letter on top offered him every revoked belt in the city, by the lot. It was from Recoverable Assets.",
           "delivery": "night_book"
         },
         {
           "id": "b3",
           "kind": "caption",
-          "text": "every revoked belt in the city, by the lot. He signed for it at my desk. Noted.",
+          "text": "I set the cover sheet aside. Most of the things we receive at this desk come one at a time.",
           "delivery": "night_book"
         },
         {
@@ -42,7 +42,7 @@
         {
           "id": "b5",
           "kind": "line",
-          "text": "The office offered me a collection made of other people's losses.",
+          "text": "They're offering me a collection a person would have to lose something to start.",
           "speaker": "DDB-CHR-CORE-034"
         },
         {
@@ -60,19 +60,19 @@
         {
           "id": "b8",
           "kind": "line",
-          "text": "I keep the proof of what was sold to me. This offer wants me to be the one selling. And every belt is mint. That is the worst part.",
+          "text": "I wore the proof of what was sold to me. This offer puts me on the other side of the table. They even wrote ‘mint condition’.",
           "speaker": "DDB-CHR-CORE-034"
         },
         {
           "id": "b9",
           "kind": "caption",
-          "text": "Ten a. m. The loading dock. Honorable Trash Panda presents a belt from the Collector's crate.",
+          "text": "Ten a.m. At the loading dock, Honorable Trash Panda presents a belt from the Collector's crate.",
           "delivery": "minutes"
         },
         {
           "id": "b10",
           "kind": "caption",
-          "text": "The owner's name is still sewn on the underside.",
+          "text": "The lot ticket is tied through the loop. The owner's name is stitched into the cloth.",
           "delivery": "minutes"
         }
       ]
@@ -94,7 +94,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "This belt has a name on the underside. You cannot claim it merely because a trolley brought it.",
+          "text": "Turn the belt over, sir. A trolley can bring you a parcel. It can't unpick the owner's name.",
           "speaker": "DDB-CHR-CORE-015"
         }
       ]
@@ -116,13 +116,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Then a challenge for who returns it. I want to establish that I can handle a belt without turning it into an auction.",
+          "text": "A challenge for who returns it, then. I've been carrying belts all my life. I'd like to carry one to the right person.",
           "speaker": "DDB-CHR-CORE-034"
         },
         {
           "id": "b2",
           "kind": "action",
-          "text": "He unbuckles nothing. Every belt he owns stays exactly where it is."
+          "text": "The Collector sets the disputed belt on a clean towel. Everything he owns stays buckled."
         }
       ]
     },
@@ -143,7 +143,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Agreed. We settle the delivery, not the ownership. The owner's name remains attached either way.",
+          "text": "Agreed. Winner carries. The person named in the stitching keeps their belt.",
           "speaker": "DDB-CHR-CORE-015"
         }
       ]
@@ -179,29 +179,29 @@
         {
           "id": "b3",
           "kind": "action",
-          "text": "Under a mustard stain, a name is stitched in navy thread: UPPERCUT. Sewn beside it, an instructor's tag: 'Safe Falls for Families, 20:00."
+          "text": "Panda turns over a belt the Collector is wearing. Beneath the mustard stain, a name is stitched in navy: UPPERCUT."
         },
         {
           "id": "b4",
           "kind": "action",
-          "text": "Wellness Exhibition.'"
+          "text": "The instructor's tag reads: ‘Safe Falls for Families, 20:00. Wellness Exhibition’."
         },
         {
           "id": "b5",
           "kind": "caption",
-          "text": "His provenance card: worn by its instructor to teach the eight p. m.",
+          "text": "The Collector produces his provenance card for the belt. Its first entry records the eight p.m. class.",
           "delivery": "minutes"
         },
         {
           "id": "b6",
           "kind": "caption",
-          "text": "class at the Exhibition; given by her to a struggling student; never given back; went with that student's academy when it closed; then a",
+          "text": "Its instructor gave the belt to a struggling student. The student never returned it.",
           "delivery": "minutes"
         },
         {
           "id": "b7",
           "kind": "caption",
-          "text": "dumpster; then him.",
+          "text": "The student's academy closed. The next entries read ‘dumpster’, then ‘present holder’.",
           "delivery": "minutes"
         },
         {
@@ -212,7 +212,7 @@
         {
           "id": "b9",
           "kind": "line",
-          "text": "Gramma, the mustard belt is authentic. I refuse to identify the condiment.",
+          "text": "Gramma, I can account for every owner on that card. I am still taking questions about the mustard in writing.",
           "speaker": "DDB-CHR-CORE-034"
         }
       ]
@@ -236,13 +236,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "I heard you. I'll make a return shelf.",
+          "text": "I'll put it on a return shelf with the owner's name facing up.",
           "speaker": "DDB-CHR-CORE-034"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "The owner's claim is intact. We may duel again, but it cannot become yours by default.",
+          "text": "Good. We can settle the walk another time. The belt is already spoken for.",
           "speaker": "DDB-CHR-CORE-015"
         }
       ]

@@ -154,7 +154,7 @@ test("a fighter dropped in later never changes a past week's Manager, and can be
     assert.deepEqual(reviewFor(week, "second-printing", grown), reviewFor(week), `${week} keeps its Manager, Equipment and seed`);
   }
   assert.ok(fightersIn(added, grown).includes("DDB-CHR-CORE-099"), "present from its added week");
-  const later = Array.from({ length: 400 }, (_, index) => weekKey(new Date(Date.UTC(2027, 2, 8 + index * 7))));
+  const later = Array.from({ length: 400 }, (_, index) => weekKey(new Date(2027, 2, 8 + index * 7, 12)));
   assert.ok(later.every((week) => week >= added));
   assert.ok(later.some((week) => reviewFor(week, "second-printing", grown).bossId === "DDB-CHR-CORE-099"), "drawn in some week from then on");
 });

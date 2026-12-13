@@ -19,7 +19,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Four p.m. Mr. Dan sets a slow record on the turntable. Ms. Wynn starts counting rotations, and deliberately stops.",
+          "text": "Four p.m. A second rehearsal for Friday. Mr. Dan puts on a slow record. Ms. Wynn starts counting rotations, then stops.",
           "delivery": "minutes"
         }
       ]
@@ -41,7 +41,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Eight counts, baby. Room in the groove for a spin, a spring and a nobleman falling off something. Let's see if your policy can dance to it.",
+          "text": "Try eight counts, Wynn. Put a spin and a spring in one phrase. See how your exclusive policy keeps up.",
           "speaker": "DDB-CHR-CORE-009"
         }
       ]
@@ -63,7 +63,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Let's do the slower rhythm bout, Dan. One spin per count, enough room for everybody else.",
+          "text": "A slower rhythm bout, Dan. One spin per count. Leave enough room for everything else on the floor.",
           "speaker": "DDB-CHR-CORE-041"
         },
         {
@@ -144,13 +144,13 @@
         {
           "id": "b5",
           "kind": "caption",
-          "text": "An endorsement from the front office's events desk is stapled behind it: hall slots with the insured performer to be sold as 'exclusive', at",
+          "text": "Behind the policy, an endorsement from the events desk offers hall slots with the insured performer as exclusive bookings.",
           "delivery": "minutes"
         },
         {
           "id": "b6",
           "kind": "caption",
-          "text": "a premium.",
+          "text": "The price schedule carries a premium for the exclusive slots.",
           "delivery": "minutes"
         },
         {

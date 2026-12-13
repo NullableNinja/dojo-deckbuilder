@@ -19,13 +19,13 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Three p. m. Lost property. Honorable Trash Panda climbs out of a crate holding three mascot heads. One smells suspiciously of nachos.",
+          "text": "Three p.m. In Lost Property, Honorable Trash Panda opens a crate and finds three familiar mascot heads.",
           "delivery": "minutes"
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "Each has a lot number tied to its ear.",
+          "text": "Each has a lot number tied to it. Panda brings the packing list to El Pollo Rojo.",
           "delivery": "minutes"
         }
       ]
@@ -47,7 +47,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Behold, abandoned mascot heads! Their owners may yet be alive, so I have not claimed them. Also, they are watching me.",
+          "text": "The list calls them abandoned. It hasn't got a column for ‘somebody might be looking for this’. I thought we should check.",
           "speaker": "DDB-CHR-CORE-015"
         }
       ]
@@ -69,24 +69,24 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "Pollo lifts out a fox, then a taco, then a cupcake, and says each name out loud."
+          "text": "Pollo lifts out the Fox, a taco and a cupcake. He checks their names before he checks the tags."
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "That's the Fox from the car wash. That's Big Taco Tony. That's Muffin. These aren't costumes, amigo. These are my colleagues.",
+          "text": "It's the Fox from the car wash. Big Taco Tony. Muffin. I know where these people get their mail.",
           "speaker": "DDB-CHR-CORE-011"
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "Let's spar for the honor of carrying them home.",
+          "text": "Will you spar for the honor of carrying the crate? Whoever carries it asks each owner what they want back.",
           "speaker": "DDB-CHR-CORE-011"
         },
         {
           "id": "b4",
           "kind": "line",
-          "text": "A noble contest. I will surrender the carrying rights, but not the half sandwich I found beneath the fox.",
+          "text": "Agreed. The sandwich under the Fox was on a separate ticket. I made the ticket.",
           "speaker": "DDB-CHR-CORE-015"
         }
       ]
@@ -108,7 +108,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Last time my mask went to auction, you pulled it out and never looked under it. I trust you with theirs, amigo.",
+          "text": "If I lose, take the list. You returned my mask once without looking under it. That's the recommendation I'm giving the desk.",
           "speaker": "DDB-CHR-CORE-011"
         }
       ]
@@ -132,7 +132,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "We rescued the costumes. Nobody is forced to put them on.",
+          "text": "Let's deliver them one at a time. The people who answer the door can decide if they want the costumes back.",
           "speaker": "DDB-CHR-CORE-011"
         },
         {
@@ -143,12 +143,12 @@
         {
           "id": "b3",
           "kind": "action",
-          "text": "Inside, in marker, the performer's own name."
+          "text": "Pollo turns back the lining. Tony's name is written inside in marker."
         },
         {
           "id": "b4",
           "kind": "line",
-          "text": "Abandoned? Tony wore that through forty birthday parties and a hailstorm. Every head goes home on its own head. Not in a lot.",
+          "text": "The tag says abandoned. Tony patched this after a hailstorm so he could take another birthday booking. Put his name on the return slip.",
           "speaker": "DDB-CHR-CORE-011"
         },
         {
@@ -160,7 +160,7 @@
         {
           "id": "b6",
           "kind": "line",
-          "text": "Every retired mascot gets its head back. Except the nacho one. That one's getting a very long bath.",
+          "text": "The Fox goes home too. I make no promises about the smell of nachos.",
           "speaker": "DDB-CHR-CORE-011"
         }
       ]
@@ -184,13 +184,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Take the crate, amigo. I trust those little hands.",
+          "text": "You carry. I know the addresses. We'll knock and ask what they want.",
           "speaker": "DDB-CHR-CORE-011"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "The heads are safe. We can settle the carrying rights another round.",
+          "text": "The heads are safe. Another bout after the deliveries, with no hats at stake.",
           "speaker": "DDB-CHR-CORE-015"
         }
       ]

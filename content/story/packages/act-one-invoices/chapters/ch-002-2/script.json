@@ -19,7 +19,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Eleven a.m. Ms. Wynn tapes a square on the stage, one metre a side. The Baron attempts to negotiate its borders.",
+          "text": "Eleven a.m. Rehearsal before Saturday. Ms. Wynn tapes a square onstage, one metre a side. The Baron attempts to negotiate its borders.",
           "delivery": "minutes"
         }
       ]
@@ -41,7 +41,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Your bond has one discount: landings inside a marked square. Your last landing was in the refreshments.",
+          "text": "The ceiling bond allows a discount for landings inside this square. Your last landing was in the refreshments.",
           "speaker": "DDB-CHR-CORE-041"
         },
         {
@@ -69,7 +69,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "One square? My dear, you have reduced my kingdom to a bathmat.",
+          "text": "One landing square, Wynn? My dear, you have reduced my kingdom to a bathmat.",
           "speaker": "DDB-CHR-CORE-002"
         },
         {
@@ -102,7 +102,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "In the part where you get to do it again tomorrow. Defend your bathmat, Your Majesty. I want to see you finish on your feet.",
+          "text": "The drama is getting to do it again tomorrow. Defend your bathmat, Your Majesty. Finish on your feet.",
           "speaker": "DDB-CHR-CORE-041"
         }
       ]

@@ -1,0 +1,617 @@
+{
+  "id": "spring-clean",
+  "label": "The quarterly deep clean",
+  "tease": "The drill is on the schedule. The schedule is under a wet-floor sign.",
+  "enabled": true,
+  "window": {
+    "from": "03-01",
+    "to": "04-30"
+  },
+  "weight": 0.3,
+  "mode": "add",
+  "events": [
+    {
+      "id": "spring-clean-e01-before-photo",
+      "title": "The Before Photograph",
+      "rarity": "common",
+      "kind": "choice",
+      "tags": [
+        "spring-clean",
+        "deck"
+      ],
+      "delivery": "sticky_note",
+      "text": [
+        {
+          "delivery": "sticky_note",
+          "text": "TAKE A BEFORE PHOTO. IF YOU ALREADY CLEANED, PUT THE DUST BACK WHERE YOU FOUND IT."
+        }
+      ],
+      "options": [
+        {
+          "label": "Make a clean copy",
+          "effects": [
+            {
+              "kind": "card.copy"
+            }
+          ]
+        },
+        {
+          "label": "Shred the duplicate",
+          "effects": [
+            {
+              "kind": "card.remove"
+            }
+          ]
+        },
+        {
+          "label": "Walk away",
+          "walkAway": true
+        }
+      ]
+    },
+    {
+      "id": "spring-clean-e02-drill-signal",
+      "title": "The Drill Signal",
+      "rarity": "uncommon",
+      "kind": "board",
+      "tags": [
+        "spring-clean",
+        "office"
+      ],
+      "delivery": "bulletin",
+      "text": [
+        {
+          "delivery": "bulletin",
+          "text": "Use the alarm for the drill. A clipboard slapped against a door is just a clipboard slapped against a door."
+        }
+      ],
+      "options": [
+        {
+          "label": "Unlatch the side wing",
+          "effects": [
+            {
+              "kind": "board.door",
+              "state": "open"
+            }
+          ]
+        },
+        {
+          "label": "Straighten the route marker",
+          "effects": [
+            {
+              "kind": "token.add",
+              "token": "nudge"
+            }
+          ]
+        },
+        {
+          "label": "Walk away",
+          "walkAway": true
+        }
+      ]
+    },
+    {
+      "id": "spring-clean-e03-mop-return",
+      "title": "The Mop Return",
+      "rarity": "uncommon",
+      "kind": "multi",
+      "tags": [
+        "spring-clean",
+        "receipt"
+      ],
+      "delivery": "receipt",
+      "text": [
+        {
+          "delivery": "receipt",
+          "text": "One mop returned. Handle present. Condition of floor unknown."
+        }
+      ],
+      "options": [
+        {
+          "label": "Send the mop back to the stall",
+          "effects": [
+            {
+              "kind": "board.state",
+              "nearest": "shop",
+              "state": "restock"
+            }
+          ],
+          "then": {
+            "title": "The Mop on Display",
+            "text": [
+              {
+                "delivery": "receipt",
+                "text": "The mop has a fresh tag marked RECONDITIONED. It went on the shelf damp end first."
+              }
+            ],
+            "options": [
+              {
+                "label": "Borrow from the next rack",
+                "effects": [
+                  {
+                    "kind": "card.add",
+                    "pool": "equipment",
+                    "to": "equipment"
+                  }
+                ]
+              },
+              {
+                "label": "Shake the dust off your gi",
+                "effects": [
+                  {
+                    "kind": "curse.clear",
+                    "curse": "itchy"
+                  }
+                ]
+              },
+              {
+                "label": "Walk away",
+                "walkAway": true
+              }
+            ]
+          }
+        },
+        {
+          "label": "Sign for the dry handle",
+          "effects": [
+            {
+              "kind": "token.add",
+              "token": "pocket"
+            }
+          ]
+        },
+        {
+          "label": "Walk away",
+          "walkAway": true
+        }
+      ]
+    },
+    {
+      "id": "spring-clean-e04-drill-rehearsal",
+      "title": "The Practice Evacuation",
+      "rarity": "rare",
+      "kind": "bout",
+      "tags": [
+        "spring-clean",
+        "dojo"
+      ],
+      "delivery": "cast",
+      "text": [
+        {
+          "delivery": "cast",
+          "text": "“You're on the drill list. The Carbon isn't. It brought an invoice for a rematch anyway.”"
+        }
+      ],
+      "options": [
+        {
+          "label": "Contest the rematch",
+          "effects": [
+            {
+              "kind": "bout.now",
+              "bout": "carbon"
+            }
+          ]
+        },
+        {
+          "label": "Ask for a fresh circuit sheet",
+          "effects": [
+            {
+              "kind": "token.add",
+              "token": "reroll"
+            }
+          ]
+        },
+        {
+          "label": "Walk away",
+          "walkAway": true
+        }
+      ]
+    },
+    {
+      "id": "spring-clean-e05-under-the-mat",
+      "title": "Under the Mat",
+      "rarity": "common",
+      "kind": "cleanse",
+      "tags": [
+        "spring-clean",
+        "dojo"
+      ],
+      "delivery": "night_book",
+      "text": [
+        {
+          "delivery": "night_book",
+          "text": "I lifted the mat. It left a perfect rectangle in the dust. I wrote CLEAN AROUND IT on the inspection sheet."
+        }
+      ],
+      "options": [
+        {
+          "label": "Shake the dust out of your gi",
+          "effects": [
+            {
+              "kind": "curse.clear",
+              "curse": "itchy"
+            }
+          ]
+        },
+        {
+          "label": "Retire a worn-out training card",
+          "effects": [
+            {
+              "kind": "card.remove"
+            }
+          ]
+        },
+        {
+          "label": "Walk away",
+          "walkAway": true
+        }
+      ]
+    },
+    {
+      "id": "spring-clean-e06-brush-cabinet",
+      "title": "The Brush Cabinet",
+      "rarity": "common",
+      "kind": "board",
+      "tags": [
+        "spring-clean",
+        "office"
+      ],
+      "delivery": "overheard",
+      "text": [
+        {
+          "delivery": "overheard",
+          "text": "“The cabinet says CLEAN EQUIPMENT. I thought that meant they had done it already.”"
+        }
+      ],
+      "options": [
+        {
+          "label": "Borrow a clean tool",
+          "effects": [
+            {
+              "kind": "card.add",
+              "pool": "equipment",
+              "to": "equipment"
+            }
+          ]
+        },
+        {
+          "label": "Check the hall ahead",
+          "effects": [
+            {
+              "kind": "board.reveal",
+              "ahead": 3
+            }
+          ]
+        },
+        {
+          "label": "Walk away",
+          "walkAway": true
+        }
+      ]
+    },
+    {
+      "id": "spring-clean-e07-attendance-sheet",
+      "title": "The Second Head Count",
+      "rarity": "common",
+      "kind": "choice",
+      "tags": [
+        "spring-clean",
+        "office"
+      ],
+      "delivery": "memo",
+      "text": [
+        {
+          "delivery": "memo",
+          "text": "Attendance will be counted again. Please stand where you stood before the wet-floor signs came out."
+        }
+      ],
+      "options": [
+        {
+          "label": "Pocket the first count slip",
+          "effects": [
+            {
+              "kind": "token.add",
+              "token": "pocket"
+            }
+          ]
+        },
+        {
+          "label": "Put your rehearsal card on top",
+          "effects": [
+            {
+              "kind": "card.fromDeck",
+              "to": "deckTop"
+            }
+          ]
+        },
+        {
+          "label": "Walk away",
+          "walkAway": true
+        }
+      ]
+    },
+    {
+      "id": "spring-clean-e08-loan-cart",
+      "title": "The Loan Cart",
+      "rarity": "uncommon",
+      "kind": "trade",
+      "tags": [
+        "spring-clean",
+        "office"
+      ],
+      "delivery": "cast",
+      "text": [
+        {
+          "delivery": "cast",
+          "text": "“The cart is mine until noon. After noon it's a trolley, and you need a new form.”"
+        }
+      ],
+      "options": [
+        {
+          "label": "Buy a spare Desk Item",
+          "effects": [
+            {
+              "kind": "receipts",
+              "amount": -2
+            },
+            {
+              "kind": "deskItem.add"
+            }
+          ]
+        },
+        {
+          "label": "Check the route for the cart",
+          "effects": [
+            {
+              "kind": "board.reveal",
+              "ahead": 3
+            }
+          ]
+        },
+        {
+          "label": "Walk away",
+          "walkAway": true
+        }
+      ]
+    },
+    {
+      "id": "spring-clean-e09-chalk-stripe",
+      "title": "One Sweep to Go",
+      "rarity": "uncommon",
+      "kind": "gamble",
+      "tags": [
+        "spring-clean",
+        "dojo"
+      ],
+      "delivery": "overheard",
+      "text": [
+        {
+          "delivery": "overheard",
+          "text": "“One sweep before the inspection comes through. Do you want the long broom or the tidy corner?”"
+        }
+      ],
+      "options": [
+        {
+          "label": "Sweep the stripe (1 in 3 chance of losing 2 HP)",
+          "effects": [],
+          "gamble": [
+            {
+              "weight": 2,
+              "label": "The stripe comes clear.",
+              "effects": [
+                {
+                  "kind": "xp",
+                  "amount": 3
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "label": "The dust kicks back.",
+              "effects": [
+                {
+                  "kind": "hp",
+                  "amount": -2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Brush one corner",
+          "effects": [
+            {
+              "kind": "xp",
+              "amount": 1
+            }
+          ]
+        },
+        {
+          "label": "Walk away",
+          "walkAway": true
+        }
+      ]
+    },
+    {
+      "id": "spring-clean-e10-drill-finished",
+      "title": "The Drill Was Completed",
+      "rarity": "common",
+      "kind": "board",
+      "tags": [
+        "spring-clean",
+        "office"
+      ],
+      "delivery": "minutes",
+      "text": [
+        {
+          "delivery": "minutes",
+          "text": "The drill ended in good order. It was filed under PENDING until someone could find the form marked FINISHED."
+        }
+      ],
+      "options": [
+        {
+          "label": "Set out a rest stop",
+          "effects": [
+            {
+              "kind": "board.plant",
+              "tileKind": "rest",
+              "ahead": [
+                2,
+                5
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Run one last practice turn",
+          "effects": [
+            {
+              "kind": "focus",
+              "amount": 1
+            }
+          ]
+        },
+        {
+          "label": "Walk away",
+          "walkAway": true
+        }
+      ]
+    },
+    {
+      "id": "spring-clean-e11-quiet-hinge",
+      "title": "The Quiet Hinge",
+      "rarity": "common",
+      "kind": "board",
+      "tags": [
+        "spring-clean",
+        "office"
+      ],
+      "delivery": "sticky_note",
+      "text": [
+        {
+          "delivery": "sticky_note",
+          "text": "IF THE HINGE STOPS SQUEAKING, PLEASE STOP REPORTING THE HINGE'S IMPROVEMENT TO THE FRONT DESK."
+        }
+      ],
+      "options": [
+        {
+          "label": "Open a wing door",
+          "effects": [
+            {
+              "kind": "board.door",
+              "state": "open"
+            }
+          ]
+        },
+        {
+          "label": "Wait for the corridor to clear",
+          "effects": [
+            {
+              "kind": "hp",
+              "amount": 3
+            }
+          ]
+        },
+        {
+          "label": "Walk away",
+          "walkAway": true
+        }
+      ]
+    },
+    {
+      "id": "spring-clean-e12-after-photo",
+      "title": "The After Photograph",
+      "rarity": "common",
+      "kind": "choice",
+      "tags": [
+        "spring-clean",
+        "office"
+      ],
+      "delivery": "night_book",
+      "text": [
+        {
+          "delivery": "night_book",
+          "text": "The floor is clean. The photograph is clear. The finger in the top corner is mine."
+        }
+      ],
+      "options": [
+        {
+          "label": "Retake the photograph",
+          "effects": [
+            {
+              "kind": "token.add",
+              "token": "reroll"
+            }
+          ]
+        },
+        {
+          "label": "Write down what changed",
+          "effects": [
+            {
+              "kind": "xp",
+              "amount": 3
+            }
+          ]
+        },
+        {
+          "label": "Walk away",
+          "walkAway": true
+        }
+      ]
+    }
+  ],
+  "perks": [
+    {
+      "id": "spring-clean-perk-signed-checklist",
+      "name": "Signed Checklist",
+      "text": "Gain 1 reroll for your dice.",
+      "rarity": "common",
+      "tags": [
+        "dice"
+      ],
+      "effects": [
+        {
+          "kind": "token.add",
+          "token": "reroll"
+        }
+      ],
+      "board": true
+    },
+    {
+      "id": "spring-clean-perk-clean-mat",
+      "name": "Clean Mat",
+      "text": "Heal 4 HP now.",
+      "rarity": "uncommon",
+      "tags": [
+        "guard"
+      ],
+      "effects": [
+        {
+          "kind": "hp",
+          "amount": 4
+        }
+      ]
+    },
+    {
+      "id": "spring-clean-perk-marked-exit",
+      "name": "Marked Exit",
+      "text": "Open all wing doors. Gain 1 slot to save an unused die for a later turn.",
+      "rarity": "uncommon",
+      "tags": [
+        "dice"
+      ],
+      "effects": [
+        {
+          "kind": "board.door",
+          "state": "open",
+          "all": true
+        },
+        {
+          "kind": "token.add",
+          "token": "pocket"
+        }
+      ],
+      "board": true
+    }
+  ]
+}

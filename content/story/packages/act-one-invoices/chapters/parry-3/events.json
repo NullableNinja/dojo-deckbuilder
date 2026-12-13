@@ -11,7 +11,7 @@
     "text": [
       {
         "delivery": "cast",
-        "text": "\"Chin in. Arm out. Let the floor have you.\""
+        "text": "“Tuck your chin, dear. Trust the mat. If you keep reaching for me, we're both going down.”"
       }
     ],
     "options": [
@@ -29,7 +29,7 @@
         ]
       },
       {
-        "label": "Watch someone else fall",
+        "label": "Watch the next demonstration",
         "effects": [
           {
             "kind": "xp",
@@ -59,12 +59,12 @@
     "text": [
       {
         "delivery": "night_book",
-        "text": "Entry. An invoice in Steve's name, for being caught. He has paid it. He did not have to."
+        "text": "Entry. Mr. Steve paid an invoice for being caught. He brought it in to ask what he'd bought."
       }
     ],
     "options": [
       {
-        "label": "Refund him from your purse",
+        "label": "Give Steve a 3-Receipt refund",
         "effects": [
           {
             "kind": "receipts",
@@ -106,7 +106,7 @@
     "text": [
       {
         "delivery": "sticky_note",
-        "text": "FIRST AID KIT RESTOCKED. PLEASE STOP USING THE PLASTERS AS NAME TAGS."
+        "text": "FIRST AID KIT RESTOCKED. IF YOUR NAME IS ON A PLASTER, PLEASE PUT YOUR NAME BACK."
       }
     ],
     "options": [
@@ -150,7 +150,7 @@
     "text": [
       {
         "delivery": "overheard",
-        "text": "\"Why is there a crash mat in the hallway?\" \"For the hallway.\""
+        "text": "“Why is the crash mat in the hallway?” “The hallway sees more falls than the class.”"
       }
     ],
     "options": [
@@ -168,7 +168,7 @@
         ]
       },
       {
-        "label": "Drag it to the class",
+        "label": "Bring it into the classroom",
         "effects": [
           {
             "kind": "board.plant",
@@ -198,13 +198,13 @@
     "text": [
       {
         "delivery": "memo",
-        "text": "Certificate of completion: Falling Class. Awarded to: S. Guy. Signed: Admin."
+        "text": "Falling Class certificate, awarded to S. Guy. Name copied exactly from the register. Please direct corrections to the register."
       }
     ],
     "replayOnly": true,
     "options": [
       {
-        "label": "Correct it",
+        "label": "Correct Steve's name",
         "effects": [
           {
             "kind": "xp",
@@ -226,7 +226,7 @@
           {
             "kind": "iou",
             "dueAt": "bossGate",
-            "label": "Steve sees the frame: +1 Focus",
+            "label": "Steve sees the frame. Gain 1 Focus at the boss gate.",
             "effects": [
               {
                 "kind": "focus",
@@ -254,7 +254,7 @@
     "text": [
       {
         "delivery": "night_book",
-        "text": "Entry. Mrs. Parry has hovered over the same student for twenty minutes. He has not fallen once."
+        "text": "Entry. Mrs. Parry has stood at the edge of the mat for twenty minutes. The student moved. She moved with him."
       }
     ],
     "replayOnly": true,
@@ -299,7 +299,7 @@
     "text": [
       {
         "delivery": "overheard",
-        "text": "\"It's not a burn, it's a lesson.\""
+        "text": "“That's a mat burn.” “Good. I thought I'd have to take the whole lesson again.”"
       }
     ],
     "replayOnly": true,
@@ -343,7 +343,7 @@
     "text": [
       {
         "delivery": "bulletin",
-        "text": "Bulletin: the whole Falling Class fell at once. Nobody was caught. Nobody was hurt."
+        "text": "The whole class fell on the count of three. Everyone got back up on their own."
       }
     ],
     "replayOnly": true,
@@ -362,7 +362,7 @@
         ]
       },
       {
-        "label": "Fall with them",
+        "label": "Join the next drill",
         "effects": [
           {
             "kind": "maxHp",
@@ -392,12 +392,12 @@
     "text": [
       {
         "delivery": "receipt",
-        "text": "RECEIPT. Bruise, minor, left shin. Treatment: frozen peas. Peas: 2 Receipts."
+        "text": "Treatment for one bruised shin, one bag of frozen peas. Charge 2 Receipts. Please return the bag to the freezer."
       }
     ],
     "options": [
       {
-        "label": "Pay for the peas",
+        "label": "Pay 2 Receipts for the peas",
         "effects": [
           {
             "kind": "receipts",
@@ -440,12 +440,12 @@
     "text": [
       {
         "delivery": "cast",
-        "text": "\"Mrs. Parry, could you not catch me this time? I want to see what happens.\""
+        "text": "“Mrs. Parry, let me try it on my own this time. I'll ask if I need a hand.”"
       }
     ],
     "options": [
       {
-        "label": "Promise not to",
+        "label": "Give Steve room to try",
         "effects": [
           {
             "kind": "flag.set",
@@ -496,7 +496,7 @@
     "text": [
       {
         "delivery": "memo",
-        "text": "Memo: Practise the recovery position on a partner. Not on the instructor. Not on the vending machine."
+        "text": "Practise the recovery position with a partner. The vending machine has withdrawn consent for further demonstrations."
       }
     ],
     "options": [
@@ -544,7 +544,7 @@
     "text": [
       {
         "delivery": "sticky_note",
-        "text": "SLINGS: TAKE ONE. TRIANGLE BANDAGES ARE NOT CAPES."
+        "text": "TAKE ONE TRIANGLE BANDAGE. RETURN THE CAPES TO WHOEVER MADE THEM."
       }
     ],
     "options": [
@@ -591,7 +591,7 @@
     "text": [
       {
         "delivery": "overheard",
-        "text": "\"She caught him before he even tripped.\" \"Is that allowed?\" \"It's on the syllabus now.\""
+        "text": "“She caught him before he tripped.” “Does the syllabus cover that?” “Only if you keep the receipt.”"
       }
     ],
     "options": [
@@ -629,7 +629,7 @@
   },
   {
     "id": "parry-3-e14-one-fall-missing",
-    "title": "One Fall Unaccounted For",
+    "title": "One Fall Without a Catch",
     "rarity": "uncommon",
     "kind": "board",
     "tags": [
@@ -639,12 +639,12 @@
     "text": [
       {
         "delivery": "minutes",
-        "text": "Minutes: Attendance twelve. Falls forty. Catches thirty-nine. One fall unaccounted for."
+        "text": "Attendance twelve. Falls forty. Catches thirty-nine. The missing catch may be the point of the class."
       }
     ],
     "options": [
       {
-        "label": "Account for it",
+        "label": "Ask a witness about the last fall",
         "effects": [
           {
             "kind": "move",
@@ -685,12 +685,12 @@
     "text": [
       {
         "delivery": "night_book",
-        "text": "Entry. A lanyard on the classroom floor. The badge says VISITOR. The photo is of a crash mat."
+        "text": "Entry. I found a visitor badge on the classroom floor. The photo is a crash mat. It has full access to this room."
       }
     ],
     "options": [
       {
-        "label": "Pocket it",
+        "label": "Keep the lanyard",
         "effects": [
           {
             "kind": "objective.progress",
@@ -729,12 +729,12 @@
     "text": [
       {
         "delivery": "bulletin",
-        "text": "Bulletin: the defibrillator demonstration is cancelled. The dummy has asked for a rest day."
+        "text": "The dummy has requested the day off. Use the practice mats if class goes ahead."
       }
     ],
     "options": [
       {
-        "label": "Set up the practice mats instead",
+        "label": "Set out the practice mats",
         "effects": [
           {
             "kind": "board.plant",
@@ -773,7 +773,7 @@
     "text": [
       {
         "delivery": "memo",
-        "text": "Memo: Advanced Falling is now open to students who have mastered Falling. Nobody has mastered Falling."
+        "text": "Advanced Falling is open to anyone who has mastered Falling. Applications are still blank."
       }
     ],
     "options": [
@@ -825,12 +825,12 @@
     "text": [
       {
         "delivery": "sticky_note",
-        "text": "THANK YOU FOR CATCHING ME (EVERY TIME). - S."
+        "text": "THANK YOU FOR CATCHING ME EVERY TIME. I THINK I'M READY TO TRY ONCE. —S."
       }
     ],
     "options": [
       {
-        "label": "Pin it up",
+        "label": "Pin up Steve's card",
         "effects": [
           {
             "kind": "flag.set",

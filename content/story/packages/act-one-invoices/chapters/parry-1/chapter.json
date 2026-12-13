@@ -12,7 +12,7 @@
   "objective": {
     "kind": "collect",
     "count": 3,
-    "label": "Take three witness statements",
+    "label": "Collect three witness statements",
     "reward": [
       {
         "kind": "deskItem.add",
@@ -35,7 +35,7 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "A spare table appears by the hatch",
+        "label": "A spare table opens by the hatch",
         "effects": [
           {
             "kind": "board.plant",
@@ -49,7 +49,7 @@
       },
       {
         "onLap": 3,
-        "label": "Someone has put the kettle on",
+        "label": "The kettle is on",
         "effects": [
           {
             "kind": "board.plant",
@@ -125,7 +125,7 @@
     "tornPage": {
       "id": "torn-parry-1-dish",
       "title": "The Dish, Itemized",
-      "text": "A page torn from a ledger: 'One casserole dish, orange, with lid. Lid: on loan.' The loan has no end date."
+      "text": "Ledger copy. One orange casserole dish, returned. One orange lid, on loan. The line for the return date is blank."
     }
   },
   "worldChanges": [],

@@ -25,7 +25,7 @@
         {
           "id": "b2",
           "kind": "caption",
-          "text": "Instructor credential, black belt, and an offer to teach executives.",
+          "text": "The copy comes with a black-belt instructor credential and an offer to teach executives.",
           "delivery": "night_book"
         },
         {
@@ -52,19 +52,19 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Oh no. It's contagious. I'm so sorry. I tapped 'coffee'. I want you to know I tapped 'coffee'.",
+          "text": "That's the belt on my coffee receipt. I'm sorry it got onto your record too. I only asked the terminal for coffee.",
           "speaker": "DDB-CHR-CORE-033"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "That belt was copied off yours, sweetheart, and now it's on them. Spar with me as what you are, a beginner, honestly, in front of it.",
+          "text": "Steve, show the Recruit an honest beginner's bout. We'll spar, they'll watch, and you'll make your own decisions.",
           "speaker": "DDB-CHR-CORE-001"
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "Then you can both decide what you're wearing.",
+          "text": "Then each of you can decide which belt you're going home in.",
           "speaker": "DDB-CHR-CORE-001"
         }
       ]
@@ -86,12 +86,12 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "Steve looks at the Recruit, then at his granola bar, then puts the granola bar down where nobody can copy it."
+          "text": "Steve sets the granola bar beside the mat and looks back at the Recruit."
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "A beginner's bout? Okay. I can do beginner. It's the one thing I'm actually qualified for.",
+          "text": "Beginner's bout. Right. It's the one thing I'm actually qualified for. I can show up for that.",
           "speaker": "DDB-CHR-CORE-033"
         }
       ]
@@ -113,7 +113,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Exactly. I'm not going to do it for you. I may make a very supportive casserole afterward.",
+          "text": "We'll start when you're ready, sweetheart. You keep your own guard. I can make the casserole afterward.",
           "speaker": "DDB-CHR-CORE-001"
         }
       ]
@@ -137,7 +137,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Okay. That was a beginner's bout. Honest. Nothing in it a black belt would sign.",
+          "text": "That was a beginner's bout. I recognised everything I did, including the bit I have to practise again.",
           "speaker": "DDB-CHR-CORE-033"
         },
         {
@@ -148,7 +148,7 @@
         {
           "id": "b3",
           "kind": "line",
-          "text": "I'm Steve. I'm a beginner. I refuse the black belt and the executive class. Please write that down before I agree to something else.",
+          "text": "I'm Steve. I'm a beginner. I refuse the black belt and the executive class. There. Can you write exactly that?",
           "speaker": "DDB-CHR-CORE-033"
         },
         {
@@ -194,7 +194,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Okay, you teach me again. I'll show the next person tomorrow.",
+          "text": "Show me the beginner's guard again. I want to show the next person something I actually know.",
           "speaker": "DDB-CHR-CORE-033"
         },
         {

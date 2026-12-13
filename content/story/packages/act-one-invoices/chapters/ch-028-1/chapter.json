@@ -13,7 +13,7 @@
   "objective": {
     "kind": "collect",
     "count": 3,
-    "label": "Draft: take three witness statements",
+    "label": "File three witness notes from the interview rehearsal",
     "reward": [
       {
         "kind": "maxHp",
@@ -40,7 +40,7 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "Draft: the office fills up",
+        "label": "The guest stool goes onstage",
         "effects": [
           {
             "kind": "board.plant",
@@ -114,8 +114,8 @@
   "consolation": {
     "tornPage": {
       "id": "torn-ch-028-1",
-      "title": "Draft: With Great Punch Comes No Responsibility Agreement, page 1",
-      "text": "Draft: a page torn from With Great Punch Comes No Responsibility Agreement. The rest of it is still on file."
+      "title": "The Empty Guest Stool",
+      "text": "The first interview ticket reserves a stool and a microphone. No one asked the guest about either."
     }
   },
   "worldChanges": [],

@@ -13,7 +13,7 @@
   "objective": {
     "kind": "key",
     "count": 3,
-    "label": "Draft: find the key, then two files behind its door",
+    "label": "Find the key, then collect 2 files beyond the door",
     "reward": [
       {
         "kind": "deskItem.add",
@@ -36,7 +36,7 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "Draft: the queue reaches the door",
+        "label": "Visitors gather around the sketch",
         "effects": [
           {
             "kind": "board.plant",
@@ -110,8 +110,8 @@
   "consolation": {
     "tornPage": {
       "id": "torn-ch-016-2",
-      "title": "Draft: In Permanent Ink, Against Orders, page 2",
-      "text": "Draft: a page torn from In Permanent Ink, Against Orders. The rest of it is still on file."
+      "title": "Pencil Timeline",
+      "text": "A tiny eraser wears a cape at the edge of the timeline. Somebody expected a correction."
     }
   },
   "worldChanges": [],

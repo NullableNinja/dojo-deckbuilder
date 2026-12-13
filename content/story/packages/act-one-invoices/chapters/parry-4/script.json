@@ -45,7 +45,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Steve, put that rescue invoice in the bin. You earned your own lunch.",
+          "text": "Steve, that rescue invoice under your plate goes in the bin. I set you a place because I wanted you here.",
           "speaker": "DDB-CHR-CORE-001"
         }
       ]
@@ -67,7 +67,7 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "Steve does. Under his plate, where the invoice sat, Parry has put a small handwritten recipe card."
+          "text": "Steve drops the rescue invoice in the bin. Where it sat, under the edge of his plate, Parry has left a handwritten recipe card."
         },
         {
           "id": "b2",
@@ -100,7 +100,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "The empty chair stayed empty. Mrs. Parry kept a plate warm for it anyway.",
+          "text": "The extra chair stayed empty. Mrs. Parry kept its plate warm while she and Mrs. Gramma went back to the mat for one last practice bout.",
           "delivery": "night_book"
         }
       ]
@@ -122,13 +122,13 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Twelve-oh-two a. m. The lid Mrs. Gramma returned fits a different dish. Mrs.",
+          "text": "Twelve-oh-two in the morning. The lid Mrs. Gramma returned fits a different dish.",
           "delivery": "night_book"
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "Parry has labelled it NOT A CRISIS and asked to use the desk phone.",
+          "text": "Mrs. Parry has labelled it NOT A CRISIS. She asked to use the desk phone.",
           "delivery": "night_book"
         },
         {
@@ -162,7 +162,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Entry. Mrs. Gramma kept the lid another night. Mrs. Parry set the extra chair anyway.",
+          "text": "Entry. The bout went to Mrs. Gramma. Mrs. Parry set the extra chair anyway. The plate stayed warm.",
           "delivery": "night_book"
         }
       ]

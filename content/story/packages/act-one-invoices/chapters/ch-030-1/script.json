@@ -19,53 +19,53 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Entry. Room 6 is open. Sensei stood in its doorway this morning for a long time, looking at the copier.",
+          "text": "Entry. This morning Sensei stood at Room 6 with Joe's permission and asked the Board to look at the copier.",
           "delivery": "night_book"
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "Then he peeled the tape off its warning light. The light is still on.",
+          "text": "He peeled the tape off its warning light. It lit my whole hand.",
           "delivery": "night_book"
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "I fixed the symptoms for years. Turns out the disease had a desk upstairs.",
+          "text": "I taped over a warning and called it repair. Then I left the warning there for six years.",
           "speaker": "DDB-CHR-CORE-030"
         },
         {
           "id": "b4",
           "kind": "line",
-          "text": "The Renewal's tomorrow. I want this building standing and these people in it. That means fixing what's actually broken. No tape. For once.",
+          "text": "Renewal's tomorrow. I want these people in this building. I need to find out what I did to it.",
           "speaker": "DDB-CHR-CORE-030"
         },
         {
           "id": "b5",
           "kind": "action",
-          "text": "On the evidence table, the slip the Recruit lifted out of Room 6's in-tray. A signature on the deferral line that nobody can account for."
+          "text": "On the evidence table is the original service slip the Recruit took from the in-tray. The signature sits just off the deferral line."
         },
         {
           "id": "b6",
           "kind": "action",
-          "text": "Sensei asks to see it."
+          "text": "Sensei asks the Board to let him look. He leaves the slip where it is."
         },
         {
           "id": "b7",
           "kind": "caption",
-          "text": "He asked me to sit with him while he looks. Pen courtesy of Sensei: a ballpoint with tape round the middle. He says the tape is structural.",
+          "text": "Pen courtesy of Sensei. There's tape on the barrel. He says this tape holds the pen together.",
           "delivery": "night_book"
         },
         {
           "id": "b8",
           "kind": "caption",
-          "text": "Nine a. m. The Rebooter projects the copier's repair log on the hall wall. The oldest open ticket: 'Temporary fix: warning light taped.'",
+          "text": "At nine, the Rebooter projects the oldest ticket from the service log: “Temporary fix: warning light taped.”",
           "delivery": "minutes"
         },
         {
           "id": "b9",
           "kind": "caption",
-          "text": "Opened six years ago.",
+          "text": "It is dated six years ago. The ticket is still open.",
           "delivery": "minutes"
         }
       ]
@@ -87,7 +87,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "The service log says you taped the machine's warning light shut six years ago. It is still warning you.",
+          "text": "The log says the tape blocked the light. No service visit is recorded on that date.",
           "speaker": "DDB-CHR-CORE-036"
         }
       ]
@@ -109,24 +109,24 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Also queued: the signature on the Room 6 slip, by Ink Fist's method. A stroke presses down. A carbon presses through.",
+          "text": "Ink Fist's test separates a pen stroke from a transfer. We can use the same lamp to read the slip.",
           "speaker": "DDB-CHR-CORE-036"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "Estimated time to discomfort: one bout.",
+          "text": "One demonstration of the shutdown procedure. Then I can hold the lamp still, if asked.",
           "speaker": "DDB-CHR-CORE-036"
         },
         {
           "id": "b3",
           "kind": "action",
-          "text": "Sensei sets his toolbox on the bench and does not open it."
+          "text": "Sensei puts the toolbox on the bench. He leaves it shut."
         },
         {
           "id": "b4",
           "kind": "line",
-          "text": "Right. A controlled test on the mat, then we inspect the machine instead of pretending the tape fixed the fault.",
+          "text": "Agreed. We'll show them the check, then look at the machine as we found it.",
           "speaker": "DDB-CHR-CORE-030"
         }
       ]
@@ -148,7 +148,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Agreed. If I demonstrate a failure, you will record it. Do not put adhesive over the error report.",
+          "text": "Confirmed. If the test fails, leave the failure visible so I can enter it.",
           "speaker": "DDB-CHR-CORE-036"
         }
       ]
@@ -172,48 +172,48 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "I taped it. Six years ago. The light came on, servicing was 'the Administrator's side', and I had tape.",
+          "text": "I taped it six years ago. The lease made service the Administrator's job. I had a roll of tape and went back downstairs.",
           "speaker": "DDB-CHR-CORE-030"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "I remember the day it started smelling wrong.",
+          "text": "The first time it smelled hot, I should have come back with the service number.",
           "speaker": "DDB-CHR-CORE-030"
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "It came with the lease, as is. The Department's old Duplicator. It printed their first starter decks. I kept meaning to have it serviced.",
+          "text": "This was the Department Duplicator. It printed their first starter decks. It came with the room, as is.",
           "speaker": "DDB-CHR-CORE-030"
         },
         {
           "id": "b4",
           "kind": "caption",
-          "text": "The slip, under the Rebooter's lamp. The signature on 'Service deferral authorized by' is not a stroke.",
+          "text": "Under the Rebooter's lamp, the deferral signature has no pen groove.",
           "delivery": "minutes"
         },
         {
           "id": "b5",
           "kind": "caption",
-          "text": "It is a pressed-through carbon, offset, reversed in pressure: copied from another document.",
+          "text": "The mark is a carbon impression. It transferred through from a sheet above the slip.",
           "delivery": "minutes"
         },
         {
           "id": "b6",
           "kind": "line",
-          "text": "Diagnosis: nobody signed this slip. Somebody signed something on top of it. Shall I open a ticket?",
+          "text": "A document was signed on top of this one. The line on this slip was never signed directly.",
           "speaker": "DDB-CHR-CORE-036"
         },
         {
           "id": "b7",
           "kind": "action",
-          "text": "Sensei Ducktape goes pale. He sits down on a bench he once taped, and does not get up."
+          "text": "Sensei sits down on the bench he once taped. He takes his hand off the toolbox."
         },
         {
           "id": "b8",
           "kind": "line",
-          "text": "Leave it on the table. Ask the Board for my signature page. I need to see the back of it.",
+          "text": "Please ask the Board for my counterpart. The back of it may tell us which sheet was underneath.",
           "speaker": "DDB-CHR-CORE-030"
         }
       ]
@@ -237,13 +237,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Fine. Put my name on the incident report.",
+          "text": "Record that I skipped a check. Then let's put it back in the procedure.",
           "speaker": "DDB-CHR-CORE-030"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "The log remains unchanged. Try again without concealing the fault.",
+          "text": "Failure recorded. The slip stays on the evidence table for another test.",
           "speaker": "DDB-CHR-CORE-036"
         }
       ]

@@ -41,7 +41,7 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "Pete turns the script face down without opening it. His hand stays on it a moment longer than it needs to."
+          "text": "At the interview lectern, Pete turns the sponsor's script face down. His hand stays on it a moment longer than it needs to."
         }
       ]
     },
@@ -96,7 +96,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Wait for it.",
+          "text": "Watch Mimen for the cue, folks. The host can wait.",
           "speaker": "DDB-CHR-CORE-028"
         }
       ]
@@ -120,7 +120,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "The audience listened. I didn't even have to fill the silence.",
+          "text": "Mimen finished the bout and the audience stayed to listen. I didn't have to fill the silence.",
           "speaker": "DDB-CHR-CORE-028"
         },
         {

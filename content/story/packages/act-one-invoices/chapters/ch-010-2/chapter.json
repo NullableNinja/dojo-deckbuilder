@@ -13,7 +13,7 @@
   "objective": {
     "kind": "key",
     "count": 3,
-    "label": "Draft: find the key, then two files behind its door",
+    "label": "Find the key, then collect 2 files beyond the door",
     "reward": [
       {
         "kind": "deskItem.add",
@@ -36,7 +36,7 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "Draft: the queue reaches the door",
+        "label": "Craft volunteers arrive at the desk",
         "effects": [
           {
             "kind": "board.plant",
@@ -110,8 +110,8 @@
   "consolation": {
     "tornPage": {
       "id": "torn-ch-010-2",
-      "title": "Draft: Please Do Not Erase Me, page 2",
-      "text": "Draft: a page torn from Please Do Not Erase Me. The rest of it is still on file."
+      "title": "The Unstamped Proof",
+      "text": "A pencil sheet and a finished proof wait on the desk. Ink Fist has put the stamp to one side."
     }
   },
   "worldChanges": [],
