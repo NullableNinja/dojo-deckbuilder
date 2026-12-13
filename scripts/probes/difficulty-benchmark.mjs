@@ -7,7 +7,7 @@ import { loadSecondPrintingGameData } from "../../engine/rules-loader.mjs";
 import { Rng } from "../../engine/game-base.mjs";
 import { SecondPrintingGame } from "../../engine/game.mjs";
 import { DIFFICULTIES } from "../../engine/bots/difficulty.mjs";
-import { playOut } from "../../engine/bout/play-out.mjs";
+import { invariantChecked, playOut } from "../../engine/bout/play-out.mjs";
 import { computerController } from "../../engine/seat-control.mjs";
 
 const positional = process.argv.slice(2).filter((arg) => !arg.startsWith("--"));
@@ -32,7 +32,7 @@ function playMatchup(data, [left, right], count) {
     try {
       // Each seat plays its own level through the one headless runner (docs/auto-play.md §7).
       const controllers = seats.map((level) => computerController({ level }));
-      const { game } = playOut({ setup: { seed, humanSeats: [] }, controllers, createGame: () => new SecondPrintingGame(data, { seed, characters: fighters }) });
+      const { game } = playOut({ setup: { seed, humanSeats: [] }, controllers, createGame: () => invariantChecked(new SecondPrintingGame(data, { seed, characters: fighters })) });
       const result = game.result();
       if (result.invariantFailures.length) tally.failures += 1;
       tally.games += 1; tally.rounds += result.rounds;

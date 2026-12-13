@@ -4,7 +4,7 @@
 import { loadSecondPrintingGameData } from "../../engine/rules-loader.mjs";
 import { createSecondPrintingModeGame } from "../../engine/game-factory.mjs";
 import { baselinePolicy } from "../../engine/bots/policies.mjs";
-import { playOut } from "../../engine/bout/play-out.mjs";
+import { invariantChecked, playOut } from "../../engine/bout/play-out.mjs";
 import { STRATEGIES } from "../../engine/bots/bots.mjs";
 
 const games = Number(process.argv[2] ?? 200);
@@ -39,7 +39,7 @@ for (const config of configs) {
     const strategies = Array.from({ length: players }, (_, index) => STRATEGIES[(seed + index * 3) % STRATEGIES.length]);
     try {
       const size = data.definition.modes.find((mode) => mode.id === config.mode).roster.size;
-      const createGame = () => createSecondPrintingModeGame(data, { seed, strategies, mode: config.mode, players: config.players, teams: config.teams, rosters: rostersFor(seed, players, size) });
+      const createGame = () => invariantChecked(createSecondPrintingModeGame(data, { seed, strategies, mode: config.mode, players: config.players, teams: config.teams, rosters: rostersFor(seed, players, size) }));
       // Every seat is the computer on the baseline policy, played through the one headless runner (docs/auto-play.md §7).
       const result = playOut({ setup: { seed, humanSeats: [] }, createGame, computer: baselinePolicy, limit: 1000 }).game.result();
       tally.complete += result.winner !== null ? 1 : 0;
