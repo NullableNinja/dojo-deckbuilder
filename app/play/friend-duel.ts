@@ -65,7 +65,7 @@ const DUEL_ID = /^[0-9a-z]{1,16}$/;
 const PLAIN = /^[\w.:-]{1,64}$/;
 const ORDERS: ReadonlySet<unknown> = new Set<Orders>(["auto", "ask"]);
 const FRIEND_KINDS: ReadonlySet<unknown> = new Set<FriendMeta["kind"]>(["hotseat", "postcard"]);
-const EDITIONS: ReadonlySet<unknown> = new Set<Edition>(["first-printing", "second-printing"]);
+const EDITIONS: ReadonlySet<unknown> = new Set<Edition>([LEGACY_EDITION, "second-printing"]);
 const isDuelId = (value: unknown): value is string => typeof value === "string" && DUEL_ID.test(value);
 const isPlain = (value: unknown): value is string => typeof value === "string" && PLAIN.test(value);
 const isOrders = (value: unknown): value is [Orders, Orders] => Array.isArray(value) && value.length === 2 && value.every((entry) => ORDERS.has(entry));
