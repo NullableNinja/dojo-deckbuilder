@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-007-2.open": {
-      "backdrop": "permit-office-rooftop-garden",
+      "backdrop": "ergonomics-test-lab",
       "legacyIds": [
         "007-chapter-2:preMatch"
       ],
@@ -19,13 +19,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "The knee joint's cracked under that melted logo. I've got what I need to repair it. Say when you're ready for me to look.",
+          "text": "May I look at the knee? The hinge under that logo is making a sound I’d rather not hear twice.",
           "speaker": "DDB-CHR-CORE-030"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "I need to see how it behaves under a light spar first. Inspect the joint, not the rest of me.",
+          "text": "In a minute. Agent, put a mark where the hinge starts to catch. We’re testing the joint. The rest of me is doing fine.",
           "speaker": "DDB-CHR-CORE-007"
         }
       ]
@@ -120,7 +120,7 @@
       ]
     },
     "ch-007-2.won": {
-      "backdrop": "permit-office-rooftop-garden",
+      "backdrop": "ergonomics-test-lab",
       "legacyIds": [
         "007-chapter-2:victory"
       ],
@@ -138,32 +138,32 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Repair the knee. Leave the dents. Those are mine.",
+          "text": "Repair here. Leave the dents. I remember how I got all of them except the interesting one.",
           "speaker": "DDB-CHR-CORE-007"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "All right. We fix the joint, not the person attached to it.",
+          "text": "All right. You’ll tell me when it feels like your knee again.",
           "speaker": "DDB-CHR-CORE-030"
         },
         {
           "id": "b3",
-          "kind": "caption",
-          "text": "The salvage order is laid face up on the workbench. The Administrator's endorsement is a stamp: three staple holes, no name.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You slip the salvage order beside the wrench. The endorsement has three staple holes in a row and no printed name."
         },
         {
           "id": "b4",
-          "kind": "caption",
-          "text": "Sensei's thumb stops against his toolbox latch. He has seen that stamp once before, on a page inside.",
-          "delivery": "narrator_caption"
+          "kind": "action",
+          "text": "Ducktape sets the wrench down. His thumb stays over the latch of his own toolbox.",
+          "cue": {
+            "visual": "quiet"
+          }
         },
         {
           "id": "b5",
-          "kind": "caption",
-          "text": "He says nothing. He takes the toolbox home that night.",
-          "delivery": "narrator_caption"
+          "kind": "action",
+          "text": "He asks you to hold the hinge steady while he gets a smaller wrench. He closes the box before he takes it home."
         }
       ]
     },

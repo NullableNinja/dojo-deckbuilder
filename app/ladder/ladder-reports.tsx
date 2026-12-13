@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef } from "react";
 import config from "../../content/field-test.json";
 import { matchIdFor, type Payroll } from "../career/career";
 import { PayrollReceipt } from "../career/career-payroll";
+import { useCareer } from "../career/use-career";
 import { cardMotionDisabled } from "../cards/card-motion";
 import type { ForgeMatchRecord } from "../forge/forge-ledger-record";
 import type { EngineSession } from "../mat/engine-session";
@@ -11,11 +12,13 @@ import { koStory } from "../replay/ko-story.ts";
 import { MatchResult } from "../result/match-result";
 import { LeadOn } from "../result/result-primary";
 import { navigate } from "../shell/routing";
+import { CampaignCelebration } from "../ui/campaign-celebration";
 import { endingFor, errandOutcome, floorsCleared, FLOORS, halfFloorFor, stopsFor, twistFor, type FieldBest, type FieldRun } from "./ladder-run";
 import { GrudgeResult } from "./ladder-stops-ui";
 import { OrdersTally } from "./ladder-orders-ui";
 import { ReferencesNote } from "./ladder-references";
 import { shortName } from "./ladder-fighters";
+import { seedFromText } from "./run-seeds";
 
 /** An auto-battled bout, filed: its finished session (the result page reads the match from it), pay and what comes next.
  *  A grudge match (Ladder v2, off the clock) keeps its own short result: who won, the rounds and the HP left. */
@@ -102,12 +105,14 @@ function RunLines({ run }: { run: FieldRun }) {
 
 /** A finished run: its ending, what it achieved, the fighter's record, and the commendation it filed. */
 export function RunReport({ run, best, commendation, onNew, onRunItBack, compact }: { run: FieldRun; best: FieldBest; commendation: Payroll | null; onNew: () => void; onRunItBack: (() => void) | null; compact: boolean }) {
+  const career = useCareer();
   const won = run.status === "won";
   const wins = run.bouts.filter((bout) => bout.won).length;
   const record = best.byFighter[run.fighterId];
   const stops = stopsFor(run);
   const endedOn = halfFloorFor(run, Math.min(run.stop, stops.length - 1))?.name ?? FLOORS[stops[run.stop]?.floor ?? 0].name;
   return <div className={`field-end ${won ? "is-won" : "is-lost"}`}>
+    {won && <CampaignCelebration seed={seedFromText(run.id)} />}
     <span className="field-stamp">{won ? "Passed" : "Failed"}</span>
     <h2>{won ? "You made it to the top of the Corporate Ladder." : `The run ends on ${endedOn}.`}</h2>
     <p className="field-ending">{endingFor(run)}</p>
@@ -119,7 +124,9 @@ export function RunReport({ run, best, commendation, onNew, onRunItBack, compact
     </dl>
     <RunLines run={run} />
     <OrdersTally run={run} />
-    {commendation ? <PayrollReceipt payroll={commendation} startDelay={300} /> : run.commended ? <p className="field-pay-note">This run's commendation is filed.</p> : null}
+    {commendation ? <PayrollReceipt payroll={commendation} startDelay={300} /> : run.commended && <p className="field-pay-note">
+      {career.status === "career" ? "This run's commendation is filed." : "Guest result saved on this device. Career Merit requires a Field Agent profile."}
+    </p>}
     <ReferencesNote best={best} compact={compact} />
     <div className="field-actions">
       <button type="button" className="button primary" onClick={onNew}>{won ? "Start a new run" : "Try again"}</button>

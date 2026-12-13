@@ -18,56 +18,54 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Entry. A toll booth had appeared on the side door by morning. The delivery ledger had a very tidy space where its arrival should be.",
-          "delivery": "night_book"
+          "kind": "action",
+          "text": "You hold the side door for a beginner. A toll booth has arrived while you were holding it."
         },
         {
           "id": "b2",
-          "kind": "caption",
-          "text": "It has a card reader and a sign: PREMIUM ROUTE.",
-          "delivery": "night_book"
+          "kind": "action",
+          "text": "A green light reads the key card before the person."
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "Somebody just put a toll booth in my favorite training route.",
+          "text": "This is the way I teach new people to come in. You can see the mat without crossing it.",
           "speaker": "DDB-CHR-CORE-038"
         },
         {
           "id": "b4",
           "kind": "line",
-          "text": "Three ways into this building, six to the snack table. The side door is the one beginners use when the front is jammed. Now it costs extra.",
+          "text": "Six ways to the snack table. This was the only easy one from the street.",
           "speaker": "DDB-CHR-CORE-038"
         },
         {
           "id": "b5",
           "kind": "line",
-          "text": "Not on my map.",
+          "text": "I’m drawing the way through this thing before it charges me for the pencil.",
           "speaker": "DDB-CHR-CORE-038"
         },
         {
           "id": "b6",
           "kind": "caption",
-          "text": "Taped to the booth, an envelope addressed to Tia: one exclusive key, 'complimentary, for valued members'. It opens the side door.",
+          "text": "You untape an envelope with Tia’s name on it. One complimentary key, all tiers.",
           "delivery": "narrator_caption"
         },
         {
           "id": "b7",
           "kind": "caption",
-          "text": "Only for her.",
+          "text": "It opens the door for one person.",
           "delivery": "narrator_caption"
         },
         {
           "id": "b8",
           "kind": "line",
-          "text": "A free key to a route nobody else can take. That's... honestly very tempting. Which is how I know it's a trap.",
+          "text": "I want that key. I want them to stop selling that want to everybody else.",
           "speaker": "DDB-CHR-CORE-038"
         },
         {
           "id": "b9",
           "kind": "caption",
-          "text": "Ten a.m. The side entrance. Margo Two-Forms lays two admission forms on the mat. Each charges for a different side of the same doorway.",
+          "text": "Margo lays out two forms at the threshold. Together they charge twice for one step.",
           "delivery": "minutes"
         }
       ]

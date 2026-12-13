@@ -1,0 +1,160 @@
+[
+  {
+    "id": "overhaul-ch-030-1-open-ticket",
+    "title": "One Open Ticket, Six Birthdays",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "The copier's ticket has an anniversary field. Six years of laps have passed with no visit. Somebody added a candle to the note."
+      }
+    ],
+    "options": [
+      {
+        "label": "Find the clerk who still remembers the call",
+        "effects": [
+          {
+            "kind": "objective.progress"
+          },
+          {
+            "kind": "board.reveal",
+            "ahead": 5
+          }
+        ]
+      },
+      {
+        "label": "Close the lane while the light is exposed",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": -2
+          },
+          {
+            "kind": "board.plant",
+            "tileKind": "rest",
+            "ahead": [
+              2,
+              5
+            ]
+          },
+          {
+            "kind": "focus",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Keep the ticket open",
+        "walkAway": true
+      }
+    ],
+    "tags": [
+      "ch-030-1"
+    ]
+  },
+  {
+    "id": "overhaul-ch-030-1-repair-receipt",
+    "title": "Paid to Hold",
+    "rarity": "common",
+    "kind": "choice",
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "The paid repair slip lists one strip of tape. Lamp testing, inspection and somebody returning a call all carry blank prices."
+      }
+    ],
+    "options": [
+      {
+        "label": "Pay to get a verified copy into the file",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": -2
+          },
+          {
+            "kind": "objective.progress"
+          }
+        ]
+      },
+      {
+        "label": "Trace the route of the returned invoice",
+        "effects": [
+          {
+            "kind": "board.reveal",
+            "ahead": 5
+          },
+          {
+            "kind": "token.add",
+            "token": "nudge"
+          }
+        ]
+      },
+      {
+        "label": "Keep the receipt with the service log",
+        "walkAway": true
+      }
+    ],
+    "tags": [
+      "ch-030-1"
+    ]
+  },
+  {
+    "id": "overhaul-ch-030-1-mark-warning",
+    "title": "See the Light From the Hall",
+    "rarity": "common",
+    "kind": "choice",
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "Kwon stands by the doorway and asks whether the next person can see the warning from here. Sensei walks back to find out."
+      }
+    ],
+    "options": [
+      {
+        "label": "Check the approach with him",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": -1
+          },
+          {
+            "kind": "board.reveal",
+            "ahead": 5
+          },
+          {
+            "kind": "xp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Put a pause marker by the doorway",
+        "effects": [
+          {
+            "kind": "board.plant",
+            "tileKind": "rest",
+            "ahead": [
+              2,
+              5
+            ]
+          },
+          {
+            "kind": "token.add",
+            "token": "nudge"
+          }
+        ]
+      },
+      {
+        "label": "Leave the light uncovered",
+        "walkAway": true
+      }
+    ],
+    "tags": [
+      "ch-030-1"
+    ]
+  }
+]

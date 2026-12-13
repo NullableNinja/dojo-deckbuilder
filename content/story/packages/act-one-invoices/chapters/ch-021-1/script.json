@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-021-1.open": {
-      "backdrop": "permit-office-rooftop-garden",
+      "backdrop": "archive-basement",
       "legacyIds": [
         "021-chapter-1:preMatch"
       ],
@@ -19,72 +19,70 @@
         {
           "id": "v03-field-agent",
           "kind": "action",
-          "text": "You turn to Librarian Lin’s testimony. You have a copy in the file. The question is where to find the original."
+          "text": "You bring a copy of the sale log to the cabinet marked TAX RECEIPTS. Lin holds the door so the hinge won’t wake whoever is in there."
         },
         {
           "id": "v03-act-open",
           "kind": "caption",
           "delivery": "night_book",
-          "text": "I knocked at the Archive with a clean copy. Lin asked if I had brought the paper somebody actually signed."
+          "text": "The Archive meant one rusty cabinet when I started. I wish I had asked who would come looking for it."
         },
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Entry. Nine fifteen p.m. A destruction order arrived for the Archive's restricted cabinet. I checked that the address was ours.",
+          "text": "A destruction order arrived for the oldest papers we have. The address was right. I checked twice.",
           "delivery": "night_book"
         },
         {
           "id": "b2",
-          "kind": "caption",
-          "text": "It arrived with a box of matches and a cassette. I signed for the cassette. I did not sign for the matches.",
-          "delivery": "night_book"
+          "kind": "action",
+          "text": "In the packet, a cassette transcript and a box of matches. You tuck the matches away and read the transcript."
         },
         {
           "id": "b3",
           "kind": "caption",
-          "text": "Cassette transcript: ... the restricted cabinet is a fire risk, so we'll be removing the risk with fire, full stop.",
-          "delivery": "narrator_caption"
+          "text": "Dictated by the Front Office. All materials susceptible to fire will be removed by incineration.",
+          "delivery": "memo"
         },
         {
           "id": "b4",
           "kind": "caption",
-          "text": "A brochure will replace the Archive. Do thank the librarian for her years of service. Dictated but not read.",
-          "delivery": "narrator_caption"
+          "text": "A brochure will summarize whatever was important. Please thank the librarian for her years of service.",
+          "delivery": "memo"
         },
         {
           "id": "b5",
           "kind": "line",
-          "text": "They are offering to replace the archive with a brochure. I am about to be very loud.",
+          "text": "Did he put that sentence where the fire instructions usually go?",
           "speaker": "DDB-CHR-CORE-021"
         },
         {
           "id": "b6",
           "kind": "line",
-          "text": "I have kept the dangerous books locked for years. I have kept everything else locked too. I told myself that was protection.",
+          "text": "I kept the cabinet locked so no one could get hurt. I didn’t ask who needed the records on the other side.",
           "speaker": "DDB-CHR-CORE-021"
         },
         {
           "id": "b7",
           "kind": "line",
-          "text": "An archive nobody can enter is a mausoleum with better shelving.",
+          "text": "Agent, put my key on the table. The dangerous thing in this room is the order.",
           "speaker": "DDB-CHR-CORE-021"
         },
         {
           "id": "b8",
           "kind": "caption",
-          "text": "She said 'very loud' at the volume of a page turning. Three people left the reading room anyway. Noted.",
+          "text": "I waited for the click of the key. Lin asked whether I would witness what was inside.",
           "delivery": "night_book"
         },
         {
           "id": "b9",
-          "kind": "caption",
-          "text": "Ten a.m. The Archive. The restricted cabinet is tagged for destruction. Inside it, under glass, is Boo-Fu's original waiver.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "Under glass, the oldest original waiver in the building. You spot a word the destruction order left out: RESIDENT."
         },
         {
           "id": "b10",
           "kind": "line",
-          "text": "My waiver is on the list for burning. I've been dead for years and this is the first time I've felt genuinely threatened.",
+          "text": "I was always rather proud of being hard to get rid of. That’s the first paper that’s made me wonder.",
           "speaker": "DDB-CHR-CORE-004"
         }
       ]
@@ -185,36 +183,39 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Boo-Fu, the bout proves you use this Archive. Your name and your waiver stay together.",
+          "text": "Boo-Fu was in the demonstration. His use of this room goes in the register alongside his waiver.",
           "speaker": "DDB-CHR-CORE-021"
         },
         {
           "id": "b2",
           "kind": "action",
-          "text": "Boo-Fu drifts into the destruction order and reads its routing slip from the inside. Originating office: Room 6."
+          "text": "Boo-Fu puts a finger through the order and points to the routing slip from inside the page. ROOM 6.",
+          "cue": {
+            "visual": "reveal"
+          }
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "It came from upstairs. The office that bills everybody wants to burn the oldest paper we have. That's either tidiness or panic.",
+          "text": "Agent, add that number to the sale log. The same office is trying to buy our claims and burn our witnesses.",
           "speaker": "DDB-CHR-CORE-004"
         },
         {
           "id": "b4",
           "kind": "line",
-          "text": "The Archive was founded the day a cabinet marked TAX RECEIPTS fell over, and its first rule was this: the original outranks the copy.",
+          "text": "The Archive started with a fallen-over cabinet. We had two receipts and one rule. Keep the one it was written on.",
           "speaker": "DDB-CHR-CORE-021"
         },
         {
           "id": "b5",
           "kind": "line",
-          "text": "Every bill upstairs is a copy. Every original I keep is an argument.",
+          "text": "Open the cabinet with me. Supervise the originals. Put a good copy where someone can reach it.",
           "speaker": "DDB-CHR-CORE-021"
         },
         {
           "id": "b6",
           "kind": "caption",
-          "text": "The waiver is entered as the record of an active witness and withdrawn from the destruction order. The rest of the cabinet is still tagged.",
+          "text": "Boo-Fu’s waiver is withdrawn from the burn list. Entry witnessed in person.",
           "delivery": "minutes"
         }
       ]

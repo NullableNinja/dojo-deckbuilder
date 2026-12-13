@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-002-4.open": {
-      "backdrop": "mail-canal-sorting-dock",
+      "backdrop": "projection-training-suite",
       "legacyIds": [],
       "cast": [
         {
@@ -16,14 +16,13 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Entry. Late Saturday. One show went on. Two audiences took refund forms. The deposits stayed with the events desk.",
-          "delivery": "night_book"
+          "kind": "action",
+          "text": "You walk the empty hall with the usher. The comp ticket beside the mop bucket still says ALL CHARGES INCLUDED."
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "The Baron landed every move inside a square of tape. Noted.",
+          "text": "The Baron asked if he could keep the strip of tape from the rehearsal square. I told him the cleaner could decide.",
           "delivery": "night_book"
         }
       ]
@@ -112,7 +111,7 @@
       ]
     },
     "ch-002-4.won": {
-      "backdrop": "mail-canal-sorting-dock",
+      "backdrop": "projection-training-suite",
       "legacyIds": [],
       "cast": [
         {
@@ -128,8 +127,13 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "A ceiling repair estimate arrives addressed to His Airborne Excellency. He hands it to his lawyer's empty chair and takes a very low bow.",
+          "text": "The Baron puts a repair bill on his lawyer’s empty chair. He uses his cape to dust off a seat for the usher.",
           "delivery": "narrator_caption"
+        },
+        {
+          "id": "director-after-1",
+          "kind": "action",
+          "text": "You put one retained ticket and the usher’s empty pay envelope into different sleeves. The guests and the crew are owed different money."
         }
       ]
     },

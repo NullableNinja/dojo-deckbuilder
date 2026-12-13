@@ -21,6 +21,11 @@ export function readFieldTest(): SavedLadder {
   return readSavedRecord(null);
 }
 
+/** A scheduled choice or bout may write only while the run it started from is still current. */
+export function fieldRunIsCurrent(run: FieldRun) {
+  return !saveStorage.available || savedForm(readFieldTest().run) === savedForm(run);
+}
+
 /**
  * Save `run`. `base` is the run the page last read or wrote: when the save no longer holds it (another tab played on,
  * or a cloud restore landed), nothing is written and the saved record comes back, so a page that fell behind can never

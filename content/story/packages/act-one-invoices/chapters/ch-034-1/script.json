@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-034-1.open": {
-      "backdrop": "concrete-stairwell-between-departments",
+      "backdrop": "no-parking-loading-dock",
       "legacyIds": [
         "034-chapter-1:preMatch"
       ],
@@ -19,66 +19,64 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Entry. The trolley squeaked on its way out and made no sound at all coming in. The Belt Collector signed for its crate.",
+          "text": "I signed nothing for the trolley. The man who brought it said the Collector had given him an account.",
           "delivery": "night_book"
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "The letter on top offered him every revoked belt in the city, by the lot. It was from Recoverable Assets.",
+          "text": "Recoverable Assets. “All revoked belts. Each subject to availability.” I filed the letter outside the crate.",
           "delivery": "night_book"
         },
         {
           "id": "b3",
           "kind": "caption",
-          "text": "I set the cover sheet aside. Most of the things we receive at this desk come one at a time.",
+          "text": "The return address was a box number. The Buyer line had room for a whole name.",
           "delivery": "night_book"
         },
         {
           "id": "b4",
           "kind": "action",
-          "text": "Half the crate is belts. The other half is lot tickets for belts that are still around people's waists."
+          "text": "You count a real belt for every ticket the trolley carries for a belt still tied around somebody’s waist."
         },
         {
           "id": "b5",
           "kind": "line",
-          "text": "They're offering me a collection a person would have to lose something to start.",
+          "text": "They said it was a collection. What does the person at the other end have left when a lot is sold?",
           "speaker": "DDB-CHR-CORE-034"
         },
         {
           "id": "b6",
           "kind": "line",
-          "text": "Twenty-seven direct debits bought me Gold With Extra Gold.",
+          "text": "I spent twenty-seven payments getting Gold With Extra Gold. I remember the envelope the charge came in better than I remember the class.",
           "speaker": "DDB-CHR-CORE-034"
         },
         {
           "id": "b7",
           "kind": "line",
-          "text": "When my academy closed overnight, I pulled its belts out of the dumpster and wore them, so somebody would remember it happened.",
+          "text": "The academy closed. I found its belts behind a bin. I wore them so the next student would know something was still here.",
           "speaker": "DDB-CHR-CORE-034"
         },
         {
           "id": "b8",
           "kind": "line",
-          "text": "I wore the proof of what was sold to me. This offer puts me on the other side of the table. They even wrote ‘mint condition’.",
+          "text": "Now somebody else’s name is in a crate on my account. They wrote “mint” on it.",
           "speaker": "DDB-CHR-CORE-034"
         },
         {
           "id": "b9",
-          "kind": "caption",
-          "text": "Ten a.m. At the loading dock, Honorable Trash Panda presents a belt from the Collector's crate.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "Panda puts a belt in your hand, folded so the outside shows the lot ticket."
         },
         {
           "id": "b10",
-          "kind": "caption",
-          "text": "The lot ticket is tied through the loop. The owner's name is stitched into the cloth.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You turn it halfway. The inside shows its owner."
         }
       ]
     },
     "ch-034-1.mid": {
-      "backdrop": "concrete-stairwell-between-departments",
+      "backdrop": "no-parking-loading-dock",
       "legacyIds": [],
       "cast": [
         {
@@ -94,13 +92,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Turn the belt over, sir. A trolley can bring you a parcel. It can't unpick the owner's name.",
+          "text": "That’s a fine lot ticket, sir. It has no corner I could lift to find somebody’s name.",
           "speaker": "DDB-CHR-CORE-015"
         }
       ]
     },
     "ch-034-1.pre-boss": {
-      "backdrop": "concrete-stairwell-between-departments",
+      "backdrop": "no-parking-loading-dock",
       "legacyIds": [],
       "cast": [
         {
@@ -116,13 +114,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "A challenge for who returns it, then. I've been carrying belts all my life. I'd like to carry one to the right person.",
+          "text": "A round for who carries it back, then. I’ve spent years wearing other people’s losses. I’d like to try carrying one the other way.",
           "speaker": "DDB-CHR-CORE-034"
         },
         {
           "id": "b2",
           "kind": "action",
-          "text": "The Collector sets the disputed belt on a clean towel. Everything he owns stays buckled."
+          "text": "You set a clean towel by the mat. With his belt still on his waist, the Collector lays the disputed one on it."
         }
       ]
     },
@@ -149,7 +147,7 @@
       ]
     },
     "ch-034-1.won": {
-      "backdrop": "concrete-stairwell-between-departments",
+      "backdrop": "no-parking-loading-dock",
       "legacyIds": [
         "034-chapter-1:victory"
       ],
@@ -167,58 +165,61 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Fine. Put it in the owner's hands, not mine.",
+          "text": "Bring them that towel too. I’d like to give them something I didn’t price.",
           "speaker": "DDB-CHR-CORE-034"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "And that one, sir? Third layer, left side. It smells of a picnic that went to war.",
+          "text": "What about the one under your elbow, sir? The one that smells of a picnic that regrets something?",
           "speaker": "DDB-CHR-CORE-015"
         },
         {
           "id": "b3",
           "kind": "action",
-          "text": "Panda turns over a belt the Collector is wearing. Beneath the mustard stain, a name is stitched in navy: UPPERCUT."
+          "text": "You turn one corner up at his request. UPPERCUT, stitched in navy under a mustard stain.",
+          "cue": {
+            "visual": "reveal"
+          }
         },
         {
           "id": "b4",
           "kind": "action",
-          "text": "The instructor's tag reads: ‘Safe Falls for Families, 20:00. Wellness Exhibition’."
+          "text": "The attached tag reads “Safe Falls for Families. 20:00. Wellness Exhibition.”"
         },
         {
           "id": "b5",
           "kind": "caption",
-          "text": "The Collector produces his provenance card for the belt. Its first entry records the eight p.m. class.",
+          "text": "The provenance card starts with the class that night.",
           "delivery": "minutes"
         },
         {
           "id": "b6",
           "kind": "caption",
-          "text": "Its instructor gave the belt to a struggling student. The student never returned it.",
+          "text": "The instructor gave her belt to a student who needed it. The student took it and moved on.",
           "delivery": "minutes"
         },
         {
           "id": "b7",
           "kind": "caption",
-          "text": "The student's academy closed. The next entries read ‘dumpster’, then ‘present holder’.",
+          "text": "The next entries came after the academy closed. “Dumpster.” Then his own name.",
           "delivery": "minutes"
         },
         {
           "id": "b8",
           "kind": "action",
-          "text": "Gramma Uppercut, crossing the dock with empty hands, stops. She looks at the belt for a long time. Then she walks on."
+          "text": "Gramma stops at the edge of the dock. The Collector has begun to undo the belt for her. She puts up a palm, then goes past."
         },
         {
           "id": "b9",
           "kind": "line",
-          "text": "Gramma, I can account for every owner on that card. I am still taking questions about the mustard in writing.",
+          "text": "I can put it aside. I don’t need you to claim it in front of everyone.",
           "speaker": "DDB-CHR-CORE-034"
         }
       ]
     },
     "ch-034-1.lost": {
-      "backdrop": "concrete-stairwell-between-departments",
+      "backdrop": "no-parking-loading-dock",
       "legacyIds": [
         "034-chapter-1:defeat"
       ],
@@ -236,13 +237,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "I'll put it on a return shelf with the owner's name facing up.",
+          "text": "We can leave the walk until later. Put the belt somewhere its owner can see their name.",
           "speaker": "DDB-CHR-CORE-034"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "Good. We can settle the walk another time. The belt is already spoken for.",
+          "text": "We’ll leave a towel for it, too.",
           "speaker": "DDB-CHR-CORE-015"
         }
       ]

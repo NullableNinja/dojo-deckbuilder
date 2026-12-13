@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-039-4.open": {
-      "backdrop": "equipment-locker-room",
+      "backdrop": "night-shift-reception-kiosk",
       "legacyIds": [],
       "cast": [
         {
@@ -16,14 +16,13 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Entry. Friday. Ms. Val refunded the three new fees for the small hall and invited all three parties to one event.",
-          "delivery": "night_book"
+          "kind": "action",
+          "text": "You take the Friday bookings back to the people who paid. Val’s new ledger has one shared event and three returned deposits."
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "The roof, she says, can wait for honest money.",
+          "text": "I left the roof bucket where it was. A repair bought with somebody else’s ticket will still drip.",
           "delivery": "night_book"
         }
       ]
@@ -106,7 +105,7 @@
       ]
     },
     "ch-039-4.won": {
-      "backdrop": "equipment-locker-room",
+      "backdrop": "night-shift-reception-kiosk",
       "legacyIds": [],
       "cast": [
         {
@@ -122,8 +121,13 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "A reservation comes in for zero attendees. She declines the upsell and puts the kettle on.",
+          "text": "A reservation arrives for zero guests. Val turns the form over, claims the unused half hour and puts the kettle on for both of you.",
           "delivery": "narrator_caption"
+        },
+        {
+          "id": "director-after-1",
+          "kind": "action",
+          "text": "You file the cleared calendar. Beside its last line is one address the events desk never book directly. Room 6."
         }
       ]
     },

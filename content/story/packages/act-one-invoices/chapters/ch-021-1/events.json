@@ -1,0 +1,185 @@
+[
+  {
+    "id": "overhaul-ch-021-1-borrower-return",
+    "title": "Outstanding Borrower",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "The returns slot printed a fine for an inactive borrower. Below the fine is a second slip asking Boo-Fu to return another book."
+      }
+    ],
+    "options": [
+      {
+        "label": "File both slips together",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": -1
+          },
+          {
+            "kind": "objective.progress"
+          },
+          {
+            "kind": "xp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Find a clerk who can read the machine date",
+        "effects": [
+          {
+            "kind": "board.reveal",
+            "ahead": 5
+          },
+          {
+            "kind": "token.add",
+            "token": "nudge"
+          }
+        ]
+      },
+      {
+        "label": "Let the return be processed",
+        "walkAway": true
+      }
+    ],
+    "tags": [
+      "ch-021-1"
+    ]
+  },
+  {
+    "id": "overhaul-ch-021-1-supervised-access",
+    "title": "Reading Room Hours",
+    "rarity": "common",
+    "kind": "multi",
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "The restricted cabinet is closed. The new sheet offers an appointment at a table beside it. Bring a reason and leave the matches outside."
+      }
+    ],
+    "options": [
+      {
+        "label": "Ask Lin to set the terms for an open hour",
+        "effects": [],
+        "then": {
+          "title": "The first reader",
+          "delivery": "cast",
+          "text": [
+            {
+              "delivery": "cast",
+              "text": "Lin opens one cupboard. “Put the chair where I can see it. When the first reader comes, I want them to see me sit.”"
+            }
+          ],
+          "options": [
+            {
+              "label": "Put out the chair",
+              "effects": [
+                {
+                  "kind": "board.plant",
+                  "tileKind": "rest",
+                  "ahead": [
+                    2,
+                    5
+                  ]
+                },
+                {
+                  "kind": "hp",
+                  "amount": 2
+                }
+              ]
+            },
+            {
+              "label": "Make a route for the reader through the carts",
+              "effects": [
+                {
+                  "kind": "board.reveal",
+                  "ahead": 5
+                },
+                {
+                  "kind": "objective.progress"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "label": "Keep the cabinet clear while Lin speaks",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": -2
+          },
+          {
+            "kind": "focus",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Leave the key with Lin",
+        "walkAway": true
+      }
+    ],
+    "tags": [
+      "ch-021-1"
+    ]
+  },
+  {
+    "id": "overhaul-ch-021-1-dry-tray",
+    "title": "One Copy, Kept Dry",
+    "rarity": "common",
+    "kind": "choice",
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "A cup mark has blurred the photocopy date. The original is clear. The librarian has taped a circle on an empty tray for the cup."
+      }
+    ],
+    "options": [
+      {
+        "label": "Move the tray to protect the original",
+        "effects": [
+          {
+            "kind": "board.plant",
+            "tileKind": "rest",
+            "ahead": [
+              2,
+              5
+            ]
+          },
+          {
+            "kind": "token.add",
+            "token": "nudge"
+          }
+        ]
+      },
+      {
+        "label": "Ask the person who signed to confirm it",
+        "effects": [
+          {
+            "kind": "board.reveal",
+            "ahead": 5
+          },
+          {
+            "kind": "xp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Leave the pages with Lin",
+        "walkAway": true
+      }
+    ],
+    "tags": [
+      "ch-021-1"
+    ]
+  }
+]

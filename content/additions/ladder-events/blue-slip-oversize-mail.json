@@ -1,0 +1,41 @@
+{
+  "id": "blue-slip-oversize-mail",
+  "deck": "office",
+  "places": [
+    "mailroom"
+  ],
+  "rarity": "C",
+  "heldBack": 0,
+  "title": "One Person, Oversize",
+  "text": "The sorter marked a courier TOO LARGE after weighing them with the cart. The appeal tray is the size of a postcard.",
+  "options": [
+    {
+      "label": "Reweigh the empty cart",
+      "effects": [
+        {
+          "kind": "hp",
+          "amount": -2
+        },
+        {
+          "kind": "shred",
+          "from": "starter"
+        }
+      ]
+    },
+    {
+      "label": "Take a quick handling lesson",
+      "effects": [
+        {
+          "kind": "bout.next",
+          "you": {
+            "focus": 1
+          }
+        }
+      ]
+    },
+    {
+      "label": "Walk away",
+      "effects": []
+    }
+  ]
+}

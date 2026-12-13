@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-040-1.open": {
-      "backdrop": "rain-slick-service-corridor",
+      "backdrop": "after-hours-equipment-cage",
       "legacyIds": [
         "040-chapter-1:preMatch"
       ],
@@ -19,70 +19,69 @@
         {
           "id": "v03-field-agent",
           "kind": "action",
-          "text": "You turn to Wavey Davey’s testimony. Start with the register that lists people under equipment."
+          "text": "You bring the docket to the cage. The register has your job under Equipment. Before you cross it out, something knocks twice."
         },
         {
           "id": "v03-act-open",
           "kind": "caption",
           "delivery": "night_book",
-          "text": "The register has a column for equipment. It also has a place for someone to sign. I copied both headings."
+          "text": "The Agent took the register. I gave them the date stamp and told them to leave room for a correction."
         },
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Entry. Monday, two ten a.m. The bag in the equipment cage thumped in four-four time. I stopped at the cage door to count.",
+          "text": "At two in the morning I heard two knocks. By the time I got to the cage, a bag was keeping perfect time.",
           "delivery": "night_book"
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "He stopped when I looked, which I thought was polite.",
+          "text": "I asked it to stop so I could hear myself think. It stopped.",
           "delivery": "night_book"
         },
         {
           "id": "b3",
           "kind": "action",
-          "text": "A notice is taped to the bag's stem: SPRING LOCK ORDER. Item: striking bag, three-segment."
+          "text": "You read the order on Davey’s stem. SPRING LOCK. FIT FRIDAY."
         },
         {
           "id": "b4",
           "kind": "action",
-          "text": "Stem to be fixed in the upright position, pending hazard review."
+          "text": "The diagram shows the spring upright. It leaves the face out."
         },
         {
           "id": "b5",
           "kind": "line",
-          "text": "[thump] They want to lock my spring. My spring would like to file an objection.",
+          "text": "[Two knocks] That was yes. One hard knock is stop. Don’t worry, I will repeat it as often as necessary.",
           "speaker": "DDB-CHR-CORE-040"
         },
         {
           "id": "b6",
           "kind": "line",
-          "text": "[creak] I'd like my spring, my own practice hours and a rebound with my name on it.",
+          "text": "[Creak] The spring is how I talk. I’d also like to pick the hour you punch me.",
           "speaker": "DDB-CHR-CORE-040"
         },
         {
           "id": "b7",
           "kind": "line",
-          "text": "[thump] First class, a student landed in the shoe rack. The clipboard put 'bad footwork' under his name.",
+          "text": "[Thump] The order says a student hit the shoe rack. Ask him whether I called him back for a second round.",
           "speaker": "DDB-CHR-CORE-040"
         },
         {
           "id": "b8",
           "kind": "line",
-          "text": "[squeak] Locked, I'm a post. Posts don't get practice hours. Posts get coats.",
+          "text": "[Squeak] If they put a lock on me, hang their coats on somebody else.",
           "speaker": "DDB-CHR-CORE-040"
         },
         {
           "id": "b9",
-          "kind": "caption",
-          "text": "Ten fifteen a.m. The Temporary Auditor inventories the equipment cage with a clipboard and a payment terminal.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "The Temporary Auditor arrives with a terminal. You put the register between its feet and Davey’s spring."
         },
         {
           "id": "b10",
           "kind": "line",
-          "text": "Have you been inventoried? It's very quick. You won't feel depreciated. Item nine: striking bag, three-segment, makes noises.",
+          "text": "Item nine. Three-segment bag. Makes noises. We can inventory you without interrupting the noise.",
           "speaker": "NPC-TEMP-AUDITOR"
         }
       ]
@@ -183,7 +182,7 @@
       ]
     },
     "ch-040-1.won": {
-      "backdrop": "rain-slick-service-corridor",
+      "backdrop": "after-hours-equipment-cage",
       "legacyIds": [
         "040-chapter-1:victory"
       ],
@@ -201,55 +200,57 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "[boing] That's my beat. Nobody else owns it.",
+          "text": "[Two knocks] There. I said yes to one bout, and the same spring said yes to a second.",
           "speaker": "DDB-CHR-CORE-040"
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "Item nine is amended to 'communicates by thump'.",
+          "text": "Item nine communicates by thump. You may invite him to demonstrate.",
           "delivery": "minutes"
         },
         {
           "id": "b3",
           "kind": "caption",
-          "text": "His registration is dated the night last year when the copier upstairs went strange (the front office called it plumbing).",
+          "text": "Davey registered on the night the upstairs office filed the copier fault as plumbing.",
           "delivery": "minutes"
         },
         {
           "id": "b4",
-          "kind": "caption",
-          "text": "The form is still wedged between his second and third pads.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You ease the dated card out of Davey’s pads. He waits for you to read it back."
         },
         {
           "id": "b5",
           "kind": "caption",
-          "text": "Two lines further down, the same inventory lists the Board's new field clerk: 'Equipment: field clerk, one unit.'",
-          "delivery": "minutes"
+          "text": "The next inventory entry is yours. Field clerk, one unit.",
+          "delivery": "minutes",
+          "cue": {
+            "visual": "reveal"
+          }
         },
         {
           "id": "b6",
           "kind": "caption",
-          "text": "Entered as the second line on the Recruit's record, and held for the Board's ruling.",
+          "text": "Second disputed entry filed with the Board. First entry, issued instructor credential, still unresolved.",
           "delivery": "minutes"
         },
         {
           "id": "b7",
           "kind": "line",
-          "text": "Well, baby. That's our field clerk they've shelved beside the spring oil.",
+          "text": "Baby, the spring oil has a better personnel file than you do.",
           "speaker": "DDB-CHR-CORE-009"
         },
         {
           "id": "b8",
           "kind": "line",
-          "text": "[thump] Welcome to the cage, field clerk. Rule one: nobody hits you without asking. Rule two: see rule one.",
+          "text": "[One hard knock] If anybody swings before you answer, use that one.",
           "speaker": "DDB-CHR-CORE-040"
         },
         {
           "id": "v05-ii-davey-clerk-card",
           "kind": "action",
-          "text": "You hold Davey's dated form against the register and put a finger beside 'field clerk'. Both entries are under Equipment."
+          "text": "You leave both lines visible and put your name under Witness. Davey pushes the edge of the register toward you with his pad."
         }
       ]
     },

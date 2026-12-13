@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-024-4.open": {
-      "backdrop": "projection-training-suite",
+      "backdrop": "night-shift-reception-kiosk",
       "legacyIds": [],
       "cast": [
         {
@@ -16,14 +16,13 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Entry. Late. Master Mimen asked a room to pay the Saturday crew. I have known him a year and never seen him ask a room for anything.",
-          "delivery": "night_book"
+          "kind": "action",
+          "text": "You bring Mimen the signed entry. He reads with you, pointing to the words he wrote himself."
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "He mimes his own pens. The request went into the Minutes.",
+          "text": "I noticed he went past the space where we used to put “read by host” without looking down.",
           "delivery": "night_book"
         }
       ]
@@ -94,7 +93,7 @@
       ]
     },
     "ch-024-4.won": {
-      "backdrop": "projection-training-suite",
+      "backdrop": "night-shift-reception-kiosk",
       "legacyIds": [],
       "cast": [
         {
@@ -110,7 +109,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "(mimes picking up a microphone, pauses, then uses it as a tiny imaginary flowerpot)",
+          "text": "(Turns the old microphone stand into a tiny flowerpot, then points out enough room next to it for the Agent’s plant.)",
           "speaker": "DDB-CHR-CORE-024"
         }
       ]

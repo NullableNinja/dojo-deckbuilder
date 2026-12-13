@@ -28,6 +28,7 @@ import { newAgentSeed } from "../platform/agent-name.ts";
 import { homeHero, type HomeHero } from "../home/home-hero";
 import { usePersonnel } from "../career/personnel";
 import { sagaRunLine, sagaStatus } from "../story/story-status";
+import { fieldTestStatus } from "../ladder/ladder-status";
 import { applyCosmetics, COSMETICS, equipped, useEquipped, worn } from "../collection/cosmetics";
 import { useEntitlements } from "../career/use-entitlements";
 import "../collection/cosmetics.css";
@@ -280,7 +281,7 @@ function HomeView({ goTo, displayName, avatar, pictureSrc }: { goTo: (view: View
   const careerSummary = useCareerSummary();
   const access = useModeAccess();
   const personnel = usePersonnel();
-  const compact = useMediaQuery("(max-width: 860px)");
+  const compact = useMediaQuery("(max-width: 860px), (max-width: 1099px) and (max-height: 500px) and (orientation: landscape)");
   const [oriented, setOriented] = useState(() => orientationStatus().completed);
   const liveBoutChanges = useLiveBoutChanges();
   const hero = useMemo(() => HOME_ROSTER.length ? homeHero(sagaStatus(), personnel.fighters, HOME_ROSTER, readSavedMatch()) : null, [personnel, liveBoutChanges]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -288,15 +289,15 @@ function HomeView({ goTo, displayName, avatar, pictureSrc }: { goTo: (view: View
   const copy = heroCopy(hero, goTo);
   const fighter = HOME_FIGHTER_BY_ID.get(hero.faceOff.fighterId)!;
   const opponent = hero.faceOff.opponentId ? HOME_FIGHTER_BY_ID.get(hero.faceOff.opponentId) : undefined;
-  // A brand-new player sees Orientation Day first, above the fold at every size, until it is done or skipped (mobile
-  // audit shell-5; the lead's call). A veteran's Home is unchanged.
+  const resumeFirst = compact && (hero.kind !== "play" || Boolean(fieldTestStatus().active));
+  // A first visit leads with Orientation. On a phone with saved play, the active game gets the first screen.
   const orientationBand = !oriented && <section className="shell orientation-band" aria-labelledby="orientation-band-title">
       <span className="orientation-band-stamp" aria-hidden="true">NEW<br />AGENT</span>
       <div><span className="eyebrow">First day at the Department?</span><h2 id="orientation-band-title">Orientation Day: learn by fighting.</h2><p>A guided first match against the Crash Test Dummy. A trainer from The Fundamentals (Alice, Bob, the Dummy or Formless) lights up what to press and explains each part of the round as you do it. About two minutes, and it pays Merit.</p></div>
       <div className="orientation-band-actions"><button type="button" className="button primary" onClick={launchOrientation}>Start Orientation Day</button><button type="button" className="button ghost" onClick={() => { setOriented(true); skipOrientation(); }}>I know the drill</button></div>
     </section>;
   return <main className="home-v3">
-    {orientationBand}
+    {!resumeFirst && orientationBand}
     {/* 1. The player's own game: two paper standees (or one) on a cut-paper stage, and one action. */}
     {compact ? <MobileDojoHome hero={hero} /> : <section className="bout" aria-labelledby="bout-title">
       <div className="bout-stage" aria-hidden="true"><span className="bout-burst" /><span className="bout-curtain bout-curtain--left" /><span className="bout-curtain bout-curtain--right" /><span className="bout-floor" /></div>
@@ -313,6 +314,8 @@ function HomeView({ goTo, displayName, avatar, pictureSrc }: { goTo: (view: View
         <p className="bout-note">{copy.note}</p>
       </div>
     </section>}
+
+    {resumeFirst && orientationBand}
 
     {/* Phones: the Dojo Record said once as one line, then one small folder (docs/design/pages/pages-plan.md, M9). */}
     {compact ? <>
@@ -628,8 +631,7 @@ export default function CompanionApp() {
   const revealRecord = useRevealRecord();
   const hidden = useCallback((lock: ModeAccess | null) => Boolean(lock && (!lock.open || awaitingReveal(revealRecord, lock))), [revealRecord]);
   const sealOf = useCallback((place: Place) => { const lock = place.mode ? modeAccessNow.forMode(place.mode) : null; return lock && hidden(lock) ? { level: lock.level } : null; }, [modeAccessNow, hidden]);
-  const openWork = useShellOpenTasks(sealOf); // the notification dots (app/today/open-tasks.ts)
-  const deskLive = desk ? deskLiveStrip() : null;
+  const deskLive = desk ? deskLiveStrip() : null, openWork = useShellOpenTasks(sealOf); // openWork: the notification dots
   // The footer is drawn only beside the desktop rail. On phones and portrait tablets the Thumb Tabs bar is the page's
   // foot, and the Desk closes with the footer's lines (decision 271).
   const footer = useMediaQuery(SHELL_RAIL_QUERY);

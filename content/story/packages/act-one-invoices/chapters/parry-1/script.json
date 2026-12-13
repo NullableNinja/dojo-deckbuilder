@@ -1,7 +1,7 @@
 {
   "scenes": {
     "parry-1.open": {
-      "backdrop": "break-room-sink",
+      "backdrop": "night-desk-orange-dish",
       "legacyIds": [
         "001-chapter-1:preMatch"
       ],
@@ -19,80 +19,94 @@
         {
           "id": "v03-field-agent",
           "kind": "action",
-          "text": "You open your first case as a Field Agent. The Night Receptionist’s shift diary is filed beside Auntie Parry’s testimony."
+          "text": "You put a thumb on the reception bell. Before you can ring it, the printer under an orange casserole dish starts to rattle.",
+          "cue": {
+            "visual": "impact"
+          },
+          "onstage": []
         },
         {
           "id": "v03-act-open",
           "kind": "caption",
           "delivery": "night_book",
-          "text": "The bell rang once at the start of my shift. I opened the Night Book to a clean page."
+          "text": "Night Book, first shift with a Field Agent. I gave them a case sleeve. It was the only one without a coffee ring."
         },
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Entry. Mrs. Parry has come to collect her orange casserole dish. Mrs. Gramma left it at my desk this evening.",
-          "delivery": "night_book"
+          "text": "Mrs. Parry arrived to collect the dish Gramma left at my desk. The printer stopped when she picked it up.",
+          "delivery": "night_book",
+          "onstage": [
+            "DDB-CHR-CORE-001"
+          ]
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "It contains forty-one invoices and a note. It does not contain a lid.",
+          "text": "Forty-one bills and a note. No lid. I kept the machine out of the inventory until it stopped trying to add itself.",
           "delivery": "night_book"
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "Rescue of one Steve from a falling drill. Rescue of one Steve from a vending machine. Rescue of one Steve from both his shoelaces.",
-          "speaker": "DDB-CHR-CORE-001"
+          "text": "Rescue of one Steve from a falling drill. From a vending machine. From both his shoelaces.",
+          "speaker": "DDB-CHR-CORE-001",
+          "cue": {
+            "visual": "reveal"
+          }
         },
         {
           "id": "b4",
           "kind": "line",
-          "text": "All billed to Steve.",
+          "text": "Every one addressed to him. He’s already doing sums. He’ll skip supper if that’s what it takes to pay.",
           "speaker": "DDB-CHR-CORE-001"
         },
         {
           "id": "b5",
           "kind": "line",
-          "text": "Steve gets help and supper when he needs them. Whoever priced the help can bring one of these to dinner.",
+          "text": "I can afford an extra potato. He cannot afford forty-one of these.",
           "speaker": "DDB-CHR-CORE-001"
         },
         {
           "id": "b6",
           "kind": "action",
-          "text": "The note, in Gramma's hand: 'Dish returned. Lid held until you stop hovering over the boy. Class at seven. G.'"
+          "text": "You hold the note flat. “Lid at falling class. Bring the person who keeps catching Steve. G.”"
         },
         {
           "id": "b8",
           "kind": "line",
-          "text": "Then I get my lid back.",
+          "text": "Well. That could be anyone wearing my apron.",
           "speaker": "DDB-CHR-CORE-001"
         },
         {
           "id": "b9",
-          "kind": "caption",
-          "text": "Entry. Seven in the evening. Mrs. Parry reached falling class with the dish. Twelve students pretended not to watch.",
-          "delivery": "night_book"
+          "kind": "action",
+          "text": "You carry the dish to falling class. Gramma has marked a square of mat just wide enough for one person.",
+          "backdrop": "first-aid-certification-classroom",
+          "onstage": [
+            "DDB-CHR-CORE-001",
+            "DDB-CHR-CORE-014"
+          ]
         },
         {
           "id": "b11",
           "kind": "line",
-          "text": "Every time the boy trips in my class, you catch him before the floor can teach him anything.",
+          "text": "Stand in the square, dear. You can feel when somebody’s about to fall without doing anything about it.",
           "speaker": "DDB-CHR-CORE-014"
         },
         {
           "id": "b12",
           "kind": "line",
-          "text": "And every time, one of those prints out with his name on it. Is this about the lid or the boy?",
+          "text": "Steve asked to learn the fall. The machine thinks he asked for a rescue. You and I can ask him which.",
           "speaker": "DDB-CHR-CORE-014"
         },
         {
           "id": "c1",
           "kind": "choice",
-          "prompt": "What does Parry tell Gramma?",
+          "prompt": "Where do you set the witness mark for Parry?",
           "options": [
             {
-              "label": "Promise to give Steve room",
+              "label": "At the edge. Let Steve try first.",
               "effects": [
                 {
                   "kind": "flag.set",
@@ -105,7 +119,7 @@
               ]
             },
             {
-              "label": "Stay close and make no promise",
+              "label": "Close by. Ask Steve before stepping in.",
               "effects": [
                 {
                   "kind": "flag.set",
@@ -122,7 +136,7 @@
       ]
     },
     "parry-1.mid": {
-      "backdrop": "break-room-sink",
+      "backdrop": "first-aid-certification-classroom",
       "legacyIds": [],
       "cast": [
         {
@@ -138,25 +152,25 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "I've seen you teach the drill, Gramma. Let me stand where Steve stands. I want to see how the floor helps.",
+          "text": "All right, Agent. Move my mark to where Steve stands. I ought to feel the fall before I tell him how it ends.",
           "speaker": "DDB-CHR-CORE-001"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "You tell me when it's my turn, and I'll see what my hands do.",
+          "text": "If I reach for your hand out of habit, keep yours at your sides.",
           "speaker": "DDB-CHR-CORE-001"
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "We'll see, dear. And stop reading those invoices out in my class. I don't read other people's post.",
+          "text": "Chin in, dear. The floor’s very good at its job. It has never asked for my endorsement.",
           "speaker": "DDB-CHR-CORE-014"
         }
       ]
     },
     "parry-1.pre-boss": {
-      "backdrop": "break-room-sink",
+      "backdrop": "first-aid-certification-classroom",
       "legacyIds": [],
       "cast": [
         {
@@ -172,18 +186,18 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "The orange lid peeks out of Gramma's bag. She tucks it under the knitting before she looks at Steve's invoice."
+          "text": "You move Gramma’s bag out of the landing square. Orange plastic shows through the knitting."
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "You put mustard in my potato salad, dear. I can still see the yellow streak across the good platter.",
+          "text": "That lid was under your elbow the night you put mustard in my potato salad.",
           "speaker": "DDB-CHR-CORE-001"
         }
       ]
     },
     "parry-1.vs": {
-      "backdrop": "break-room-sink",
+      "backdrop": "first-aid-certification-classroom",
       "legacyIds": [],
       "cast": [
         {
@@ -199,19 +213,19 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Ten years since the mustard, dear. If you want to watch a beginner fall, stand where the beginners stand. Hands up.",
+          "text": "Give me one clean fall, dear. The Agent can mark where your feet began.",
           "speaker": "DDB-CHR-CORE-014"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "Fall properly once and the lid comes home.",
+          "text": "And ask for a hand when you want it. I will stand right here.",
           "speaker": "DDB-CHR-CORE-014"
         }
       ]
     },
     "parry-1.won": {
-      "backdrop": "break-room-sink",
+      "backdrop": "first-aid-certification-classroom",
       "legacyIds": [
         "001-chapter-1:victory"
       ],
@@ -229,31 +243,37 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "The nineteenth Family Wellness Exhibition. Our reopening. I remember the judge's spoon in my potato salad.",
+          "text": "I hit the mat. The mat sent no bill. Agent, read me the small print on the first one.",
           "speaker": "DDB-CHR-CORE-001"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "Then a gravy boat, then a chair through the roof. You called the mustard innovation.",
+          "text": "Family Wellness Exhibition. Nineteenth. The night a folding chair went through our roof.",
           "speaker": "DDB-CHR-CORE-001"
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "And now this. 'Instructional, per Incident Report WX-19, section 4 (Family Wellness Exhibition).'",
-          "speaker": "DDB-CHR-CORE-001"
+          "text": "“Instructional, per Incident Report WX-19, section 4.” That is where they learned to charge Steve.",
+          "speaker": "DDB-CHR-CORE-001",
+          "cue": {
+            "visual": "reveal"
+          }
         },
         {
           "id": "b4",
           "kind": "line",
-          "text": "They're billing help under the insurance report from that night.",
+          "text": "That report was about damage. How does helping somebody onto their feet turn into roof damage?",
           "speaker": "DDB-CHR-CORE-001"
         },
         {
           "id": "b5",
           "kind": "action",
-          "text": "Gramma goes quiet at 'WX-19'. Her needles stop."
+          "text": "At WX-19, Gramma’s needles stop. The orange lid hangs between her hands.",
+          "cue": {
+            "visual": "quiet"
+          }
         },
         {
           "id": "b6",
@@ -264,14 +284,14 @@
         {
           "id": "b7",
           "kind": "caption",
-          "text": "Mrs. Parry set the invoice beside the dish. Mrs. Gramma held out the lid. Mrs. Parry took it by the edge.",
+          "text": "Class signed off. The mat passed. The lid was surrendered without a receipt.",
           "delivery": "night_book"
         },
         {
           "id": "v05-parry-room",
           "kind": "caption",
           "delivery": "night_book",
-          "text": "Mrs. Parry set the lid on the dish. She said she'd let Steve try his guard, then ask if he wanted a hand.",
+          "text": "Parry waited at the edge of the chalk. Steve tried the fall twice. On the third, he asked if she would watch his elbow.",
           "when": {
             "allOf": [
               {
@@ -287,7 +307,7 @@
           "id": "v05-parry-close",
           "kind": "caption",
           "delivery": "night_book",
-          "text": "Mrs. Parry held the lid against her chest. She still couldn't say what she'd do if she saw Steve falling.",
+          "text": "Parry stood within reach. When Steve went down, she asked from there if he wanted a hand. He did. Then he tried again.",
           "when": {
             "allOf": [
               {
@@ -303,7 +323,7 @@
           "id": "v05-parry-undecided",
           "kind": "caption",
           "delivery": "night_book",
-          "text": "I noted that the lid was returned. What Mrs. Parry would do the next time Steve fell was still unwritten.",
+          "text": "Steve asked for one turn alone. Parry waited for the answer before she took a step.",
           "when": {
             "anyOf": [
               {
@@ -332,12 +352,12 @@
         {
           "id": "v05-i-parry-file-wx19",
           "kind": "action",
-          "text": "You steady the invoice with the casserole dish while you copy WX-19 into your file."
+          "text": "You hold the first invoice flat with the dish and copy WX-19 onto the empty sleeve. The paper will go wherever you go."
         }
       ]
     },
     "parry-1.lost": {
-      "backdrop": "break-room-sink",
+      "backdrop": "first-aid-certification-classroom",
       "legacyIds": [
         "001-chapter-1:defeat"
       ],
@@ -355,13 +375,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Oh, you old menace. You made your point with your fist.",
+          "text": "Oh, you old menace. I thought you were going to catch me.",
           "speaker": "DDB-CHR-CORE-001"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "Up you get. You fell beautifully, dear. Again?",
+          "text": "You did most of it yourself. Would you like a hand up, dear?",
           "speaker": "DDB-CHR-CORE-014"
         }
       ]

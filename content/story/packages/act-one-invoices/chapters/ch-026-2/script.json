@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-026-2.open": {
-      "backdrop": "rain-slick-service-corridor",
+      "backdrop": "fastener-supply-counter",
       "legacyIds": [
         "026-chapter-2:preMatch"
       ],
@@ -18,15 +18,13 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Two p.m. Sentry Bobby presents an inventory tag and a student card fastened into one debt.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "Bobby waits at the desk with his student card clipped to an equipment tag. One line underneath names him as the owner of his own debt."
         },
         {
           "id": "b2",
-          "kind": "caption",
-          "text": "Mr. Clip recognizes his own bend in the fastening.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You slide the joined record toward Clip. He recognizes the bend and asks you to let him take it apart."
         }
       ]
     },
@@ -114,7 +112,7 @@
       ]
     },
     "ch-026-2.won": {
-      "backdrop": "rain-slick-service-corridor",
+      "backdrop": "fastener-supply-counter",
       "legacyIds": [
         "026-chapter-2:victory"
       ],
@@ -132,41 +130,44 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Separated. Both records intact. No unauthorized debt.",
+          "text": "Here’s your student card. The tag belongs in their evidence, if you agree. Neither goes back under Debt.",
           "speaker": "DDB-CHR-CORE-026"
         },
         {
           "id": "b2",
           "kind": "action",
-          "text": "Between the tag and the card is the page that held them: a copy of Clause 9, folded under to fit the clip."
+          "text": "You lift the fold that held the papers together. Clause 9 is printed under the crease."
         },
         {
           "id": "b3",
           "kind": "action",
-          "text": "Unfolded, its bottom edge is a footer."
+          "text": "At the foot the cut leaves just enough for the file title."
         },
         {
           "id": "b4",
           "kind": "caption",
-          "text": "The footer gives the document's title: 'Roof & Shared Services Agreement (the Roof Rider)'. The header is torn off.",
-          "delivery": "minutes"
+          "text": "Roof & Shared Services Agreement. The Roof Rider.",
+          "delivery": "minutes",
+          "cue": {
+            "visual": "reveal"
+          }
         },
         {
           "id": "b5",
           "kind": "caption",
-          "text": "The signature block is missing.",
+          "text": "Signature block missing. No original supplied.",
           "delivery": "minutes"
         },
         {
           "id": "b6",
           "kind": "line",
-          "text": "An agreement takes two signatures. Somebody agreed to this. Who signed it?",
+          "text": "Somebody signed for a roof. Why am I getting the bill for it?",
           "speaker": "DDB-CHR-CORE-031"
         },
         {
           "id": "b7",
           "kind": "line",
-          "text": "Saved as two separate files. No attachments. If anybody clicks 'merge all', I am going to become a very large office hazard.",
+          "text": "Take two separate sleeves, Agent. I can clip the empty ones together if you ask.",
           "speaker": "DDB-CHR-CORE-026"
         }
       ]

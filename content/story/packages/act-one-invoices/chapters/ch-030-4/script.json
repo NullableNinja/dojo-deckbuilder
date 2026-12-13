@@ -132,15 +132,13 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "The replacement copier arrives with a manual still in its sleeve.",
-          "delivery": "narrator_caption"
+          "kind": "action",
+          "text": "The replacement comes with a manual in a paper sleeve. You watch him reach for it before he reaches for the tape."
         },
         {
           "id": "b2",
-          "kind": "caption",
-          "text": "Sensei sets the unopened tape beside the manual. He puts a finger on the first line and reads.",
-          "delivery": "narrator_caption"
+          "kind": "action",
+          "text": "He lays the roll down. “Page one,” he reads aloud, and starts again when he skips a word."
         }
       ]
     },

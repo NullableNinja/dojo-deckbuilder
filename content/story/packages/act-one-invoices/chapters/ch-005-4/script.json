@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-005-4.open": {
-      "backdrop": "no-parking-loading-dock",
+      "backdrop": "municipal-budget-hearing-mat",
       "legacyIds": [],
       "cast": [
         {
@@ -17,25 +17,25 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Seven in the evening. The Licensing Board calls the Open Hearing to order.",
+          "text": "The Licensing Board calls the Open Hearing to order. Agent, put the petition on the table where the witnesses can see it.",
           "delivery": "minutes"
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "The demonstration bouts logged since the invoices began are entered into the Minutes from the Night Book.",
-          "delivery": "minutes"
+          "text": "I opened the Minutes to the cases in my Night Book. The first one had a crease shaped like a casserole lid.",
+          "delivery": "night_book"
         },
         {
           "id": "b3",
           "kind": "caption",
-          "text": "The chair set out for the Department's recording secretary is empty.",
+          "text": "The recording secretary’s chair remains empty. At the start of the hearing, a visitor asks whether her seat has been claimed.",
           "delivery": "minutes"
         }
       ]
     },
     "ch-005-4.mid": {
-      "backdrop": "no-parking-loading-dock",
+      "backdrop": "municipal-budget-hearing-mat",
       "legacyIds": [],
       "cast": [
         {
@@ -51,13 +51,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "The Recruit will serve this hearing as field clerk. Carry the docket to each demonstration. The petitioner may sit.",
+          "text": "Agent, serve as the field clerk for this hearing. Carry the docket to every demonstration. Ask the speaker to check the record.",
           "speaker": "STORY-BOARD"
         },
         {
           "id": "v03-field-clerks-docket",
           "kind": "action",
-          "text": "You take the docket. From this hearing on, you carry the record to every demonstration."
+          "text": "You take the docket with both hands. There’s a place to put on the record when the person speaking wants a pause."
         }
       ]
     },
@@ -78,18 +78,18 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "Karen takes down the fee schedule. She hangs a complaint box where everyone can reach it and tests its reluctant hinge."
+          "text": "You hold the box while Karen lowers it a notch. A person seated beside you tries the hinge and can open it unaided."
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "Use this box to report danger. No fee. Carl, take a practice round with me so the new clerk can try the docket.",
+          "text": "Use it for danger, first of all. It’s free. Carl, want to give the Agent one short round to record?",
           "speaker": "DDB-CHR-CORE-005"
         }
       ]
     },
     "ch-005-4.vs": {
-      "backdrop": "no-parking-loading-dock",
+      "backdrop": "municipal-budget-hearing-mat",
       "legacyIds": [],
       "cast": [
         {
@@ -105,13 +105,13 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Mr. Carl agreed to a practice bout for the new field clerk. The secretary's slip is still in the hall ledger. Tuesday, seven. No date.",
-          "delivery": "night_book"
+          "text": "One practice round by agreement. The record is open. The charge for giving a statement stands at zero.",
+          "delivery": "minutes"
         }
       ]
     },
     "ch-005-4.won": {
-      "backdrop": "no-parking-loading-dock",
+      "backdrop": "municipal-budget-hearing-mat",
       "legacyIds": [],
       "cast": [
         {
@@ -127,13 +127,24 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Coach Karen ticked YES on her survey, then measured the box. A fresh page waited on the docket for the next sitting.",
+          "text": "The box is open. Karen takes a complaint about its hinge and this time gets the screwdriver before she gets her pen.",
           "delivery": "narrator_caption"
+        },
+        {
+          "id": "director-after-1",
+          "kind": "action",
+          "text": "You sort the next case. It’s a hazard order for a spring. The equipment description fills the sheet. The person who objected has one line."
+        },
+        {
+          "id": "director-after-2",
+          "kind": "line",
+          "text": "Give them the whole sheet. Ask them how they’d like to answer. I’ll be here when you come back.",
+          "speaker": "DDB-CHR-CORE-005"
         }
       ]
     },
     "ch-005-4.lost": {
-      "backdrop": "no-parking-loading-dock",
+      "backdrop": "municipal-budget-hearing-mat",
       "legacyIds": [],
       "cast": [
         {
@@ -149,7 +160,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Entry. The new complaint box is still open. Coach Karen left her survey blank and asked for another round with Mr. Carl.",
+          "text": "The box stayed open. I left a space in the minutes to write what the Agent changed before the next round.",
           "delivery": "night_book"
         }
       ]

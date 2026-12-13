@@ -147,7 +147,7 @@ test("an option says where a move goes, what the next bout changes and what the 
     ["Next opponent: −2 HP", "Next bout: +1 Focus", "Changes your next bout"]);
   assert.deepEqual(gains([{ kind: "board.plant", tileKind: "rest", ahead: [2, 6] }, { kind: "board.state", nearest: "shop", state: "closed" }, { kind: "board.reveal", ahead: 6 }]),
     ["Puts a Rest stop ahead", "Closes the nearest Bake Sale", "Reveals 6 spaces ahead"]);
-  assert.deepEqual(gains([{ kind: "modifier", stat: "healOnWin", amount: 0.25 }, { kind: "modifier", stat: "opponentHp", amount: -1 }]), ["+25% heal on win", "−1 opponent HP in bouts"]);
+  assert.deepEqual(gains([{ kind: "modifier", stat: "healOnWin", amount: 0.25 }, { kind: "modifier", stat: "opponentHp", amount: -1 }, { kind: "modifier", stat: "opponentHp", amount: 1 }]), ["+25% of damage healed after a win", "+1 opponent HP in bouts", "−1 opponent HP in bouts"]);
 });
 
 test("the receipt files the goal against its count and prints a short case number", () => {
@@ -180,6 +180,7 @@ test("the receipt says Gold Stars on a win, and the chapter list reads the data"
 
 test("the ticker names what the engine logged", () => {
   assert.deepEqual(logNotes([{ kind: "xp", amount: 3 }, { kind: "levelUp", level: 2 }, { kind: "lap", lapsDone: 1 }, { kind: "hop", to: "t01" }]), ["+3 XP", "Level 2!", "Lap 2 begins"]);
+  assert.deepEqual(logNotes([{ kind: "reveal", tiles: [{ id: "t01", kind: "rest" }, { id: "t02", kind: "witness" }] }]), ["Default route ahead: Rest stop, Witness"]);
 });
 
 test("no app/saga-* file reads the rules or branches on a story id", () => {

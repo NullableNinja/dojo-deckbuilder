@@ -19,81 +19,76 @@
         {
           "id": "v03-field-agent",
           "kind": "action",
-          "text": "You open Lee’s account of closing time. Start with the bell and check it against the Night Book."
+          "text": "You press a pencil to the bell log. The line for closing is filled in. Someone is still coming through the door."
         },
         {
           "id": "v03-act-open",
           "kind": "caption",
           "delivery": "night_book",
-          "text": "I can still hear the bell from the front desk. I have left a space in the Night Book for the time it stops."
+          "text": "Mr. Lee had both hands off the bell. I put that in this book before I thought about whether it belonged in a report."
         },
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Entry. Monday. Lee rang the bell at closing last night. The doors kept opening as if he hadn't.",
-          "delivery": "night_book"
-        },
-        {
-          "id": "b2",
-          "kind": "caption",
-          "text": "He apologized to the bell. Then he apologized to the door.",
+          "text": "Last night the door took a booking after closing. It took Joe’s evening with it.",
           "delivery": "night_book"
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "One real close. Joe catches a bus, and I stop waking the front desk at half ten.",
+          "text": "I want Joe to get a bus before the driver starts saying good morning.",
           "speaker": "DDB-CHR-CORE-020"
         },
         {
           "id": "b4",
           "kind": "line",
-          "text": "I've rung it every night for a year. The building keeps acting like it's waiting for somebody to say it in writing.",
+          "text": "One real closing time. I thought the bell had it covered. I may have been the only person listening.",
           "speaker": "DDB-CHR-CORE-020"
         },
         {
           "id": "b5",
           "kind": "line",
-          "text": "I could use one evening when everyone goes home. I mean that out loud, for once.",
+          "text": "I want to go home too. Would you write that down while I can still say it?",
           "speaker": "DDB-CHR-CORE-020"
         },
         {
           "id": "b6",
           "kind": "action",
-          "text": "Beside the framed license hangs the original Premises Closing Notice. Closing time: 10:30 p.m."
+          "text": "You hold the old notice to the light. Its paper still has the tack holes from the old wall. Closing time, 10:30 p.m."
         },
         {
           "id": "b7",
           "kind": "action",
-          "text": "Below the hour: “Timekeeper: the Dojo bell.”"
+          "text": "Timekeeper, the Dojo bell. The frame has a worn spot where Lee picks it up to dust it.",
+          "delivery": "memo"
         },
         {
           "id": "b8",
           "kind": "action",
-          "text": "At six, the bell at Lee's belt rings by itself. His list has no six o'clock booking."
+          "text": "At six the bell rings untouched. You put a mark beside what Lee’s hands were doing."
         },
         {
           "id": "b9",
           "kind": "caption",
-          "text": "Pen courtesy of Mr. Lee. The cap has a little clock.",
+          "text": "Mr. Lee lends me a pen with a tiny clock on it. It loses three minutes by dinner.",
           "delivery": "night_book"
         },
         {
           "id": "b10",
           "kind": "caption",
-          "text": "It loses three minutes every day. He likes a clock that keeps its promises.",
+          "text": "He told me the clock had at least picked a rate and stuck to it.",
           "delivery": "night_book"
         },
         {
           "id": "b11",
           "kind": "caption",
-          "text": "Monday, 6:50 p.m. Val brings two slips for the small hall. Both say Monday at seven.",
+          "text": "Val sets two seven o’clock bookings on the lectern. The hall can only hold one.",
           "delivery": "minutes"
         },
         {
           "id": "b12",
           "kind": "caption",
-          "text": "Lee is carrying her chair in one hand and Joe's bucket in the other.",
+          "text": "Lee has Joe’s bucket in one hand and Val’s chair in the other. The bell rings again.",
           "delivery": "minutes"
         }
       ]
@@ -194,36 +189,36 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "The mat clock agrees with itself. I wish that were still the lowest standard in the building.",
+          "text": "We heard both rings. Agent, match them to the two slips before we set the clock back.",
           "speaker": "DDB-CHR-CORE-020"
         },
         {
           "id": "b2",
           "kind": "action",
-          "text": "Val turns over the two slips. Same hand. Same written time. Lee looks at the bell."
+          "text": "You put Val’s two slips side by side. Written in the same hand, for the same hour."
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "The bell rings for whatever is written down.",
+          "text": "The bell rings for a written time. My arm is entirely ornamental.",
           "speaker": "DDB-CHR-CORE-020"
         },
         {
           "id": "b4",
           "kind": "line",
-          "text": "Obedient, then. Anyone with a pen can set it going. So can the same pen twice.",
+          "text": "Anybody who can write can ring it. Only one paper is supposed to decide when we close.",
           "speaker": "DDB-CHR-CORE-039"
         },
         {
           "id": "b5",
           "kind": "caption",
-          "text": "That night Lee writes 10:30 in his log. The bell rings at 10:30 with nobody near it. The doors stay open.",
+          "text": "At 10:30 the bell rings on the desk. The door unlocks for a new booking.",
           "delivery": "minutes"
         },
         {
           "id": "b6",
           "kind": "line",
-          "text": "The log can make it ring. To make us close, I need a paper that sets the hours.",
+          "text": "The log tells it when to ring. Bring me the notice that tells the building what a ring means.",
           "speaker": "DDB-CHR-CORE-020"
         }
       ]

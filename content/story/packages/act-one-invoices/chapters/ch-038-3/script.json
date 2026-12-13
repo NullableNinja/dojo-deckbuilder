@@ -120,41 +120,44 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Leave all three gates open. Look at those corners behind the booth's rate notice. Can you lift that paper?",
+          "text": "Leave three routes open. Agent, lift the rule poster. There’s a different floor plan behind it.",
           "speaker": "DDB-CHR-CORE-038"
         },
         {
           "id": "b2",
           "kind": "action",
-          "text": "Behind the toll booth's posted clause: a floor plan. 'Foldwell Dojo Express, Unit 6. Premises reverting per cl. 12.'"
+          "text": "You lift Plan 2. Foldwell Dojo Express, Unit 6. A carbon of Clause 12 is stapled behind it.",
+          "cue": {
+            "visual": "reveal"
+          }
         },
         {
           "id": "b3",
           "kind": "action",
-          "text": "It is approved by the landlord, Lord Leasehold, with a claw print."
+          "text": "Below it, one claw print under APPROVED. Lord Leasehold."
         },
         {
           "id": "b4",
           "kind": "caption",
-          "text": "The carbon of Clause 12 transfers the lease to Foldwell if the license lapses.",
+          "text": "You bring the carbon to the mat. If renewal fails, Foldwell takes the premises on the landlord’s authority.",
           "delivery": "minutes"
         },
         {
           "id": "b5",
           "kind": "caption",
-          "text": "Every registration on the Dojo's books transfers too. The Board's rulings lapse with the license.",
+          "text": "Every registration goes with the lease. The Board’s protections expire when the license does.",
           "delivery": "minutes"
         },
         {
           "id": "b6",
           "kind": "caption",
-          "text": "Still persons, the Board says. Persons with accounts. The press release from Mr. Pete's script finally makes sense.",
-          "delivery": "night_book"
+          "text": "The clerk reads the footer to you. A registered member becomes an assigned account.",
+          "delivery": "minutes"
         },
         {
           "id": "b7",
           "kind": "action",
-          "text": "Your record gains a line, ‘Registered party, assignable under cl. 12.’ Tia hangs the spare side key on the front-desk hook."
+          "text": "You find that line on your own file. Tia puts the side key on the public hook before she looks at hers."
         }
       ]
     },

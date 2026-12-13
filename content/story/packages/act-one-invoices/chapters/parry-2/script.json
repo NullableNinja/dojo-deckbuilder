@@ -18,26 +18,25 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Entry. Six ten in the evening. A cheerful man in a visitor badge installed one terminal at Mr. Bento's hatch and another on my desk.",
-          "delivery": "night_book"
+          "kind": "action",
+          "text": "You arrive at the hatch just in time to catch a lunch bill before it lands in the soup."
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "I did not order one. It faces away from me.",
+          "text": "The terminal on my desk has the same pink paper. I turned mine toward the wall. It got louder.",
           "delivery": "night_book"
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "Just reconciling! I'm from the office upstairs. Any meal that helps a student win counts as paid instruction now.",
+          "text": "Just reconciling! A dumpling that helps a pupil win qualifies as instruction. I can put the bill on the pupil’s tray.",
           "speaker": "NPC-TEMP-AUDITOR"
         },
         {
           "id": "b4",
           "kind": "line",
-          "text": "It's a fee, not a judgement.",
+          "text": "The tray is company property. There’s a separate charge if they want to keep it.",
           "speaker": "NPC-TEMP-AUDITOR"
         }
       ]
@@ -59,13 +58,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "The terminal calls my dumplings lessons. I would like to see the syllabus.",
+          "text": "Do they come with a certificate? I can put it under a dumpling and see which the trainee eats first.",
           "speaker": "DDB-CHR-CORE-023"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "Same rule that's billing my rescues. Somebody has decided a kindness is a lesson, and lessons cost.",
+          "text": "Let the Agent match one of these slips to Steve’s. Follow the number in the bottom corner.",
           "speaker": "DDB-CHR-CORE-001"
         }
       ]
@@ -87,19 +86,18 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Any registered party may contest a record in a witnessed bout. The Department decides by post.",
-          "delivery": "night_book"
+          "text": "A witnessed bout can put a disputed record before the Department. Send a paper copy. Do not send the soup.",
+          "delivery": "memo"
         },
         {
           "id": "b2",
-          "kind": "caption",
-          "text": "Mrs. Parry and Mr. Bento filed a notice at my desk. I stamped it with the date stamp. It is the only stamp I have.",
-          "delivery": "night_book"
+          "kind": "action",
+          "text": "You cross out “paying customers” on the notice and write “everyone in line.” The auditor signs beside your edit."
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "Then let's give him a proper demonstration. You and I spar, and every spectator gets a free meal whether we win or lose.",
+          "text": "Ready, Bento? They eat before the verdict either way.",
           "speaker": "DDB-CHR-CORE-001"
         }
       ]
@@ -145,47 +143,49 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "I read the fee line back for the notice: 'in any amount the Administrator deems instructional.'",
-          "delivery": "night_book"
+          "text": "Notice entered. The charge may be any amount the Administrator deems instructional.",
+          "delivery": "memo"
         },
         {
           "id": "b2",
-          "kind": "caption",
-          "text": "Behind me, Sensei put his mug down very carefully.",
-          "delivery": "night_book"
+          "kind": "action",
+          "text": "Beside you, Sensei puts a full mug down without taking a sip."
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "Every office has an administrator, Bento. Eat your lunch.",
+          "text": "Every office has an administrator, Bento. Are there any without a lunch break?",
           "speaker": "DDB-CHR-CORE-030"
         },
         {
           "id": "b4",
           "kind": "action",
-          "text": "Bento turns the new terminal around. The casing says FOLDWELL SHARED SERVICES. Nobody knows the name."
+          "text": "You turn the terminal so the auditor can read it. FOLDWELL SHARED SERVICES is stamped into the case.",
+          "cue": {
+            "visual": "reveal"
+          }
         },
         {
           "id": "b5",
           "kind": "action",
-          "text": "Sensei shrugs and goes back to his tea."
+          "text": "Sensei can see the stamp from where he’s standing. He takes his tea into the hall."
         },
         {
           "id": "b6",
           "kind": "caption",
-          "text": "I know that logo. It is on my pay slip. I did not know it was upstairs.",
+          "text": "That stamp is on my pay slip. If the Agent asks, I can show them which part is mine.",
           "delivery": "night_book"
         },
         {
           "id": "b7",
           "kind": "line",
-          "text": "Excellent. Put the auditor's receipt underneath the hot dish.",
+          "text": "First we feed the queue. Agent, give me the tray with the training invoices on it.",
           "speaker": "DDB-CHR-CORE-001"
         },
         {
           "id": "b8",
           "kind": "caption",
-          "text": "Everyone ate, win or lose, as filed. I have logged the bout in this book. Nobody else is writing it down.",
+          "text": "Every person in line ate. I kept one slip to compare with my pay statement.",
           "delivery": "night_book"
         }
       ]

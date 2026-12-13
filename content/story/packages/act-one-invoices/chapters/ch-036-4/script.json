@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-036-4.open": {
-      "backdrop": "department-lobby-during-a-fire-drill",
+      "backdrop": "night-shift-reception-kiosk",
       "legacyIds": [],
       "cast": [
         {
@@ -17,7 +17,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "New procedure at the registration desk. Restart the terminal and leave the people attached to it as they are.",
+          "text": "Agent, I’d like to try this restart with both of us in the room. We keep the people. We repair the thing.",
           "speaker": "DDB-CHR-CORE-036"
         }
       ]
@@ -106,7 +106,7 @@
       ]
     },
     "ch-036-4.won": {
-      "backdrop": "department-lobby-during-a-fire-drill",
+      "backdrop": "night-shift-reception-kiosk",
       "legacyIds": [],
       "cast": [
         {
@@ -122,8 +122,13 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "A new ticket says FRIEND NOT RESPONDING. He waits patiently, then makes tea for the friend.",
+          "text": "The Rebooter takes “FRIEND NOT RESPONDING” off the repair queue. He puts a cup beside Davey and waits long enough to hear an answer.",
           "delivery": "narrator_caption"
+        },
+        {
+          "id": "director-after-1",
+          "kind": "action",
+          "text": "The terminal comes back up. Your name is still there. For once the printer stays quiet."
         }
       ]
     },

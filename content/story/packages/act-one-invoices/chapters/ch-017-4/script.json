@@ -128,8 +128,13 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Joe gets the window seat on the morning bus. He holds somebody else's coffee in both hands while his phone buzzes itself quiet.",
+          "text": "From the lobby you can see Joe on the morning bus, two hands around a coffee somebody else made. His phone rings itself quiet.",
           "delivery": "narrator_caption"
+        },
+        {
+          "id": "director-after-1",
+          "kind": "action",
+          "text": "You leave the empty square on his rota empty."
         }
       ]
     },

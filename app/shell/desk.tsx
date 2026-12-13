@@ -147,8 +147,7 @@ export function Desk({ route, focusSearch, live, summary, sealOf, onNavigate, on
       <span className="desk-tile-paper" aria-hidden="true" />
       {here && <span className="desk-tile-tag" aria-hidden="true">You are here</span>}
       {art && <span className="desk-tile-art" aria-hidden="true"><img src={art} alt="" loading="lazy" /></span>}
-      <span className="desk-tile-copy">{lead && <small className="desk-tile-go"><ShellIcon name="play" size={14} /> Play now</small>}<b>{place.label}</b><small>{place.note}</small></span>
-      <TaskDot tasks={dots(place.id)} />
+      <span className="desk-tile-copy">{lead && <small className="desk-tile-go"><ShellIcon name="play" size={14} /> Play now</small>}<b>{place.label}</b><small>{place.note}</small></span><TaskDot tasks={dots(place.id)} />
     </a>;
   };
   const drawerBody = (id: DeskDrawer) => {

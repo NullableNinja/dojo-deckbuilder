@@ -18,49 +18,48 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Entry. Joe's Thursday time sheet gives an hour for the start and an eight on its side for the end.",
-          "delivery": "night_book"
+          "kind": "action",
+          "text": "You find Joe’s latest time sheet under a dead bulb. At the end of the shift is a figure eight on its side."
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "He asked what it meant. I had to give him the long answer.",
+          "text": "He asked what it meant. I told him what it meant on paper. He asked what it meant for dinner.",
           "delivery": "night_book"
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "That's the third sheet this week that says infinity. I'd settle for a shift that fits on a line.",
+          "text": "Third infinity this week. If they’re going to steal my evening, they can at least put the hour down.",
           "speaker": "DDB-CHR-CORE-017"
         },
         {
           "id": "b4",
           "kind": "line",
-          "text": "I want my hours paid. Then I want one evening to spend them on.",
+          "text": "I want the pay for the work. Then I want time to spend it.",
           "speaker": "DDB-CHR-CORE-017"
         },
         {
           "id": "b5",
           "kind": "line",
-          "text": "Someone else making the coffee. Somewhere I can't hear a drain.",
+          "text": "A coffee in a cup I don’t have to wash. Fifteen minutes. I’ve been saving up the idea.",
           "speaker": "DDB-CHR-CORE-017"
         },
         {
           "id": "b6",
           "kind": "action",
-          "text": "On his break he tightens a hinge with a coin and changes the lobby bulb."
+          "text": "Joe tightens the swing-door hinge with the coin he was going to spend at the vending machine."
         },
         {
           "id": "b7",
           "kind": "caption",
-          "text": "That's the three hundred and sixty-fifth bulb. I know because he brings the dead one back to my desk.",
+          "text": "He brings the dead one to the desk every time. Three hundred and sixty-five bulbs in my log. No entry for a night off.",
           "delivery": "night_book"
         },
         {
           "id": "b8",
           "kind": "caption",
-          "text": "Kwon arrives to inspect the floor. Joe lays the sheet over the checklist.",
+          "text": "Kwon arrives with the inspection checklist. Joe lays his time sheet across the first page.",
           "delivery": "minutes"
         }
       ]

@@ -1,0 +1,62 @@
+{
+  "id": "blue-slip-kettle-time",
+  "deck": "office",
+  "places": [
+    "break-room"
+  ],
+  "rarity": "C",
+  "heldBack": 0,
+  "title": "A Kettle Takes Three Minutes",
+  "text": "Nessa fills the kettle. The timer labels the first two minutes PREPARATION and wants to deduct them from lunch.",
+  "options": [
+    {
+      "label": "Wait until it boils",
+      "then": {
+        "text": "The kettle clicks. Nessa takes down two cups. One matches the chip in the shelf where it always sits.",
+        "options": [
+          {
+            "label": "Share an uninterrupted cup",
+            "effects": [
+              {
+                "kind": "hp",
+                "amount": 6
+              }
+            ]
+          },
+          {
+            "label": "Take a cup to the timer marshal",
+            "effects": [
+              {
+                "kind": "cash",
+                "amount": 1
+              },
+              {
+                "kind": "bout.boss",
+                "them": {
+                  "focus": -1
+                }
+              }
+            ]
+          },
+          {
+            "label": "Walk away",
+            "effects": []
+          }
+        ]
+      }
+    },
+    {
+      "label": "Put the extra cup by the sign-in",
+      "effects": [
+        {
+          "kind": "hp",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "label": "Walk away",
+      "effects": []
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-006-4.open": {
-      "backdrop": "office-cubicle-maze",
+      "backdrop": "night-shift-reception-kiosk",
       "legacyIds": [],
       "cast": [
         {
@@ -17,13 +17,13 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Entry. The Department's reply came by post. The copied memberships are void. The four-cent original came back in two pieces.",
-          "delivery": "night_book"
+          "text": "Result by post. The copied memberships are void and fees paid under them must be returned. The original is enclosed.",
+          "delivery": "memo"
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "I waited through a renewal. Twelve minutes. The terminal stayed quiet.",
+          "text": "The receipt came back in two pieces. I counted twelve minutes at the hatch. That was the whole quietest part of my week.",
           "delivery": "night_book"
         }
       ]
@@ -45,13 +45,18 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "The debt is gone. The cancellation charge is gone. I have both halves of the receipt, and the pickles are still legendary.",
+          "text": "Can you help me hand back the actual coins, Agent? I know who walked three stops to save the fare.",
           "speaker": "DDB-CHR-CORE-006"
+        },
+        {
+          "id": "director-after-1",
+          "kind": "action",
+          "text": "You count four cents into a trainee’s palm. They put one coin straight into the gap where the latch on their bag used to be."
         }
       ]
     },
     "ch-006-4.pre-boss": {
-      "backdrop": "office-cubicle-maze",
+      "backdrop": "night-shift-reception-kiosk",
       "legacyIds": [],
       "cast": [
         {
@@ -67,35 +72,35 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "Carl puts the two halves of the four-cent receipt back in the sleeve marked PRICELESS."
+          "text": "Carl puts the two receipt halves in the sleeve. He turns it around so you can read both from the same side."
         },
         {
           "id": "b2",
           "kind": "action",
-          "text": "He leaves the mustard receipt at the front desk for safekeeping, in an envelope he has also marked PRICELESS."
+          "text": "You seal the mustard receipt in a case envelope. Carl adds PRICELESS to the flap and agrees to leave it at the night desk."
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "Leave the mustard receipt with the desk, Carl. I know what I have to say about it. I'm saving it.",
+          "text": "I’ll tell you what I know when it’s time. Let me keep that much of it for myself tonight.",
           "speaker": "DDB-CHR-CORE-001"
         },
         {
           "id": "b4",
           "kind": "line",
-          "text": "I kept that receipt for the deal. I put it on the record for the beginners. Best deal I ever made.",
+          "text": "Right. Agent, give Coach Karen a copy of how the charge was returned. It’ll save the next person counting the same coins.",
           "speaker": "DDB-CHR-CORE-006"
         },
         {
           "id": "b5",
           "kind": "line",
-          "text": "Come on, Steve. One practice bout. There will be absolutely no promotional terms.",
+          "text": "Steve, one practice round? You can say yes to the bout without agreeing to a loyalty program.",
           "speaker": "DDB-CHR-CORE-006"
         }
       ]
     },
     "ch-006-4.vs": {
-      "backdrop": "office-cubicle-maze",
+      "backdrop": "municipal-budget-hearing-mat",
       "legacyIds": [],
       "cast": [
         {
@@ -111,13 +116,13 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "The sealed mustard receipt went in my drawer, under the spare stapler. At the mat Mr. Carl and Mr. Steve agreed to one practice bout.",
-          "delivery": "night_book"
+          "text": "One round, both agree. Agent to keep the refund case open until the last student has been told.",
+          "delivery": "minutes"
         }
       ]
     },
     "ch-006-4.won": {
-      "backdrop": "office-cubicle-maze",
+      "backdrop": "night-shift-reception-kiosk",
       "legacyIds": [],
       "cast": [
         {
@@ -133,13 +138,18 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Mrs. Parry offered Mr. Carl a free biscuit after the bout. He said thank you. I looked up. No question about the tax rate. Noted.",
+          "text": "Mrs. Parry offered Carl a biscuit. He said thank you and gave her the plate back. I’d already reached for the calculator.",
           "delivery": "night_book"
+        },
+        {
+          "id": "director-after-1",
+          "kind": "action",
+          "text": "You give Steve the copied placement slip. He taps the address where it says to report and asks if you could walk there with him."
         }
       ]
     },
     "ch-006-4.lost": {
-      "backdrop": "office-cubicle-maze",
+      "backdrop": "night-shift-reception-kiosk",
       "legacyIds": [],
       "cast": [
         {
@@ -155,7 +165,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Entry. The mustard receipt is safe in my drawer. Mr. Carl asked for a rematch, and for a biscuit if there was one spare.",
+          "text": "The refunds stand. Mr. Carl asked for a rematch and a biscuit. He was prepared for a different answer to each.",
           "delivery": "night_book"
         }
       ]

@@ -1,0 +1,40 @@
+{
+  "id": "blue-slip-job-held",
+  "deck": "office",
+  "places": [
+    "executive"
+  ],
+  "rarity": "U",
+  "heldBack": 0,
+  "title": "No Break Recorded Yet",
+  "text": "The held server job has reached the board. The missing check mark is the first accurate update anyone has seen all day.",
+  "options": [
+    {
+      "label": "Show the board its empty column",
+      "effects": [
+        {
+          "kind": "bout.boss",
+          "them": {
+            "focus": -1
+          }
+        }
+      ]
+    },
+    {
+      "label": "Give the printout to the shift steward",
+      "effects": [
+        {
+          "kind": "hp",
+          "amount": 5
+        }
+      ]
+    },
+    {
+      "label": "Walk away",
+      "effects": []
+    }
+  ],
+  "requires": {
+    "flag": "blue-slip-queue"
+  }
+}

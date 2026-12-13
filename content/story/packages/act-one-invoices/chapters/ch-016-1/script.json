@@ -18,51 +18,42 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Entry. The forty verdicts I watched Lin prove were carbons came back down the stairs. All forty were stamped FILE AS ISSUED.",
-          "delivery": "night_book"
+          "kind": "action",
+          "text": "Forty verdicts came down marked FILE AS ISSUED. You know the test that failed on every one."
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "Every one is signed by Ink Fist. He read the top one and went very still.",
+          "text": "Ink Fist sees his name at the top and puts both hands behind his back.",
           "delivery": "night_book"
-        },
-        {
-          "id": "b3",
-          "kind": "caption",
-          "text": "Forty tournament verdicts. Forty results. One signature, in permanent ink, on every page. Ink Fist signed none of them.",
-          "delivery": "narrator_caption"
         },
         {
           "id": "b4",
           "kind": "line",
-          "text": "My signature is on forty lies. I will add one truth that they cannot shred.",
+          "text": "My name is on forty lies. Give me a clean space to describe one of them.",
           "speaker": "DDB-CHR-CORE-016"
         },
         {
           "id": "b5",
           "kind": "line",
-          "text": "Once, I refused to sign a false verdict. The ink took my hands for it. I kept the hands. I thought I had kept the name.",
+          "text": "I stopped signing orders the day they asked me to write a verdict I had watched go the other way.",
           "speaker": "DDB-CHR-CORE-016"
         },
         {
           "id": "b6",
-          "kind": "caption",
-          "text": "He would not touch the pile. He said anything his hands touch, they sign. I moved it for him. Noted.",
-          "delivery": "night_book"
+          "kind": "action",
+          "text": "You turn the stack so he can read from it without touching it."
         },
         {
           "id": "b7",
           "kind": "caption",
-          "text": "Ten a. m. The Archive. The forty copies are back, stamped FILE AS ISSUED.",
+          "text": "At the Archive, Lin opens the register at the first old class on the list.",
           "delivery": "minutes"
         },
         {
           "id": "b8",
-          "kind": "caption",
-          "text": "Librarian Lin lays Ink Fist's original verdict register beside them, open at the dates.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You make two columns for dates. The copied ones fit in one short line."
         }
       ]
     },

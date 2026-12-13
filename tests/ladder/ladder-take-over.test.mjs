@@ -10,6 +10,7 @@ import { EngineSession } from "../../app/mat/engine-session.ts";
 import { matchReceipt } from "../../app/career/career-match.ts";
 import { policyFor } from "../../engine/bout/policy.mjs";
 import { pinRoster } from "../fixtures/base-roster.mjs";
+import { CAMPAIGN_REEL_RULES, restoreCampaignReelRevision } from "../../app/mat/campaign-reel-save.ts";
 
 // The fixture roster (the base 41), as the other Ladder tests pin it.
 pinRoster(RUN_FIGHTERS);
@@ -31,6 +32,7 @@ test("Take over on the Ladder reel cuts at the beat on screen and keeps the earl
     const beat = bout.reel.beats.filter((candidate) => "at" in candidate)[2];
     const saved = takeOverSave(bout, beat.at);
     assert.deepEqual(saved.setup.event, bout.setup.event, "the result files into the run under the bout's own event");
+    assert.equal(saved.setup.rulesVersion, CAMPAIGN_REEL_RULES, "the kept match can resume on the current mat");
     assert.deepEqual(saved.setup.humanSeats, [0]);
     const session = EngineSession.restore(saved);
     assert.ok(session && !session.over, "the cut save restores mid-bout");
@@ -42,6 +44,19 @@ test("Take over on the Ladder reel cuts at the beat on screen and keeps the earl
     assert.equal(receipt.event, "field-test");
     assert.ok(receipt.control && receipt.control.autoTurns > 0 && receipt.control.autoTurns < receipt.control.turns, "the mat pays it pro rata");
   }
+});
+
+test("legacy campaign reel saves recover the exact tape under their original engine revision", () => {
+  const decisions = [{ kind: "action" }];
+  for (const [kind, rulesVersion] of [["saga", "saga-bout"], ["field-test", "field-test"], ["ladder-grudge", "field-test"]]) {
+    const saved = { setup: { event: { kind }, rulesVersion }, decisions };
+    const restored = restoreCampaignReelRevision(saved, "v2.3-r5");
+    assert.equal(restored.setup.rulesVersion, "v2.3-r5");
+    assert.equal(restored.decisions, decisions);
+    assert.equal(restoreCampaignReelRevision(saved, "later-rules"), saved);
+  }
+  const unrelated = { setup: { event: { kind: "daily" }, rulesVersion: "field-test" }, decisions };
+  assert.equal(restoreCampaignReelRevision(unrelated, "v2.3-r5"), unrelated);
 });
 
 test("recording the tape leaves the bout unchanged", () => {

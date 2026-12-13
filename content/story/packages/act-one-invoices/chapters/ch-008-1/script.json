@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-008-1.open": {
-      "backdrop": "pneumatic-records-transfer-room",
+      "backdrop": "night-shift-reception-kiosk",
       "legacyIds": [
         "008-chapter-1:preMatch"
       ],
@@ -18,45 +18,43 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Entry. Nine days to Renewal. At eleven, I watched Mr. Kwon wipe one coffee ring off my desk.",
-          "delivery": "night_book"
+          "kind": "action",
+          "text": "You report a coffee ring at the front desk. Kwon comes with one rag. Within a minute he could use three."
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "A slip slid down the stairs. Two grey rings appeared where there had been one. No cups. Noted.",
+          "text": "Two copies fell out of the in-tray. Two new rings showed up where the cups had never been.",
           "delivery": "night_book"
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "The first ring was somebody's coffee. The other two are citations. Now I have to clean the citations.",
+          "text": "The coffee was ordinary. There’s no smell from the other two. They’re marks on the inspection form.",
           "speaker": "DDB-CHR-CORE-008"
         },
         {
           "id": "b4",
           "kind": "line",
-          "text": "An empty building would be easier to inspect. I've put that sentence in pencil.",
+          "text": "I could keep the room immaculate if no one used it. I wrote that in pencil, so there is still time.",
           "speaker": "DDB-CHR-CORE-008"
         },
         {
           "id": "b5",
           "kind": "caption",
-          "text": "Then he swept around Mr. Joe and Dolores. He let both of them sleep.",
+          "text": "He swept around Joe and Dolores while they slept. Neither mark on the floor moved.",
           "delivery": "night_book"
         },
         {
           "id": "b6",
           "kind": "caption",
-          "text": "By midnight the rings were back. I put the cups down on them. Quiet night.",
+          "text": "I put my cup on the first ring. The others had enough work to do.",
           "delivery": "night_book"
         },
         {
           "id": "b7",
-          "kind": "caption",
-          "text": "The next evening, at ten, Mr. Joe brings a bucket to the corridor. Eleven stains. Yesterday there were six.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "The next night you help Joe set two buckets down. Eleven stains on the corridor tally. Neither of you touched the cups."
         }
       ]
     },
@@ -99,18 +97,18 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "No smell. No track from a shoe. When the paper calls it dirt, the dirt appears.",
+          "text": "Look at that one. No smell, no shoe tracks. The only thing the copy adds is a job for me.",
           "speaker": "DDB-CHR-CORE-008"
         },
         {
           "id": "b2",
           "kind": "action",
-          "text": "Kwon reads “coffee ring, front desk.” A grey ring forms beside the real one."
+          "text": "You put the checklist next to the clean floor. A new ring appears on the line where Kwon was about to sign."
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "A friendly bout for which checklist we use. I want the one that can't make more work.",
+          "text": "One demonstration for which checklist we try. When we’re done, a floor should have fewer marks than before.",
           "speaker": "DDB-CHR-CORE-008"
         }
       ]
@@ -156,13 +154,16 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Original checklist. We clean the spill once, then mark it once. Leave the duplicates to me.",
+          "text": "Keep the first checklist, Agent. One spill, one clean. The duplicate column can stay empty.",
           "speaker": "DDB-CHR-CORE-008"
         },
         {
           "id": "b2",
           "kind": "action",
-          "text": "Every copy bears the same routing line: premises file, Room 6."
+          "text": "You look at the routing line. Same premises file on each copy. Room 6.",
+          "cue": {
+            "visual": "reveal"
+          }
         },
         {
           "id": "b3",
@@ -173,25 +174,25 @@
         {
           "id": "b4",
           "kind": "caption",
-          "text": "There is no corresponding inspection request on file.",
+          "text": "No inspection was requested for the marked tiles.",
           "delivery": "minutes"
         },
         {
           "id": "b5",
           "kind": "line",
-          "text": "I filed to inspect Room 6. Leased space, they wrote back. I haven't been inside since they took it.",
+          "text": "I put in a request for Room 6. They put it under leased space before they returned it.",
           "speaker": "DDB-CHR-CORE-008"
         },
         {
           "id": "b6",
           "kind": "line",
-          "text": "Neither have I. The key makes a nice noise on my ring. That's all it's done.",
+          "text": "I have a key. I’m waiting for the authority to put it in the door.",
           "speaker": "DDB-CHR-CORE-017"
         },
         {
           "id": "b7",
           "kind": "line",
-          "text": "Two signatures on the request, then. The mops may remain separate.",
+          "text": "Two names on this request, then. You can still use your own mop.",
           "speaker": "DDB-CHR-CORE-008"
         }
       ]

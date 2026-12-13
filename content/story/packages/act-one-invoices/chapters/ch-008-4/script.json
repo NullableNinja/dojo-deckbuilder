@@ -16,15 +16,13 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Kwon posts his finished rubric. One yellow hall stain gets an entry under evidence of life.",
-          "delivery": "narrator_caption"
+          "kind": "action",
+          "text": "You put the new rubric at child height. Gramma can point out both sides of it without moving her feet."
         },
         {
           "id": "b2",
-          "kind": "caption",
-          "text": "Gramma puts her feet down and examines the second column.",
-          "delivery": "narrator_caption"
+          "kind": "action",
+          "text": "She reads the entry for the stain twice. Then she asks for a little chalk of her own."
         }
       ]
     },
@@ -111,7 +109,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "A student wipes up the splash from their water bottle. Kwon marks the square safe and gives the bottle back.",
+          "text": "A student wipes up a splash. Kwon marks it safe, hands the bottle back and makes a new place on the rack for cups.",
           "delivery": "narrator_caption"
         }
       ]

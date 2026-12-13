@@ -1,0 +1,37 @@
+{
+  "id": "blue-slip-take-a-seat",
+  "deck": "landing",
+  "places": [
+    "exec-lobby"
+  ],
+  "rarity": "C",
+  "heldBack": 0,
+  "title": "The Visitor's Seat",
+  "text": "The lift clerk taps the seat usually kept for visitors. ‘Sit. You can have a right to a thing and still need somebody to offer it.’",
+  "options": [
+    {
+      "label": "Sit until the doors open",
+      "effects": [
+        {
+          "kind": "hp",
+          "amount": 5
+        }
+      ]
+    },
+    {
+      "label": "Leave it for the night cleaner",
+      "effects": [
+        {
+          "kind": "bout.next",
+          "you": {
+            "focus": 1
+          }
+        }
+      ]
+    },
+    {
+      "label": "Walk away",
+      "effects": []
+    }
+  ]
+}

@@ -18,50 +18,49 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Entry. Two bills for Ms. Margo Two-Forms. Form A calls Form B fake. Form B says the same back. Both expect full payment.",
-          "delivery": "night_book"
+          "kind": "action",
+          "text": "You put two enrollment invoices in one sleeve. Margo asks which name the office thinks it can find twice."
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "She read both twice: once formally, once not.",
+          "text": "Form A rejects Form B. B rejects A. I took both bills and tried to make one pile.",
           "delivery": "night_book"
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "Just reconciling! Two enrollments, two of everything. Please don't take it personally. You're an asset class. Twice!",
+          "text": "Just reconciling! I put each enrollment in its own file. It’s much harder to see what they have in common that way.",
           "speaker": "NPC-TEMP-AUDITOR"
         },
         {
           "id": "b4",
           "kind": "line",
-          "text": "They have rejected both of my perfectly valid forms. Time for the third option: spite.",
+          "text": "Well, that’s the first useful thing you’ve said. Agent, keep the envelopes for me.",
           "speaker": "DDB-CHR-CORE-022"
         },
         {
           "id": "b5",
           "kind": "line",
-          "text": "I'm one person with two styles. I'd like both recognized, as one. I will choose how to prove it as soon as I've compared every option.",
+          "text": "I want one enrollment that can describe both of my forms. I can show you how they come out of the same pair of shoes.",
           "speaker": "DDB-CHR-CORE-022"
         },
         {
           "id": "b6",
           "kind": "line",
-          "text": "Twice.",
+          "text": "Two different shoes, if we’re counting.",
           "speaker": "DDB-CHR-CORE-022"
         },
         {
           "id": "b7",
           "kind": "caption",
-          "text": "She keeps two calendars, two sets of notes and, she says, one very tired kitchen table. She asked me which notice was the real her.",
+          "text": "She pressed both bills flat. They had put both of her names inside one envelope and charged her twice to send it.",
           "delivery": "night_book"
         },
         {
           "id": "b8",
           "kind": "caption",
-          "text": "I said I only sign for deliveries. Noted.",
+          "text": "I asked which line was hers. She pointed to the same spot on both.",
           "delivery": "night_book"
         },
         {
@@ -111,13 +110,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "One bout, Tia. I'll pick a form when a move calls for it. The other form can wait its turn without filing an objection.",
+          "text": "Tia, one bout. I’ll choose a form when I need the move. Agent, keep room on the page for the one I switch to.",
           "speaker": "DDB-CHR-CORE-022"
         },
         {
           "id": "b2",
           "kind": "action",
-          "text": "Margo tucks both enrollment bills under her left shoe, the red one, so she cannot read them during the bout."
+          "text": "She puts both bills under the corner of the mat where nobody has to look at them while they stand."
         }
       ]
     },
@@ -162,7 +161,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "I picked one route. The unused routes didn't send a notice. I may have misunderstood a number of forms.",
+          "text": "I picked a route. The route I didn’t pick is still there. Is there a department for learning what a decision does?",
           "speaker": "DDB-CHR-CORE-022"
         },
         {
@@ -174,35 +173,35 @@
         {
           "id": "b3",
           "kind": "action",
-          "text": "Tia slides the two bills out from under the red shoe and lays them side by side. Two mat fees. Two locker rents. Two lunch surcharges."
+          "text": "You lay the two bills side by side. The times, locker numbers and lunch charges line up."
         },
         {
           "id": "b4",
           "kind": "action",
-          "text": "Same day, same hour, same body."
+          "text": "Both have the same signature. One hand, same hour."
         },
         {
           "id": "b5",
           "kind": "caption",
-          "text": "Both bills cite 'the Agreement, cl. 9': any cost, from any registered party.",
+          "text": "Both bills cite Clause 9. The ledger has treated two forms as two people.",
           "delivery": "minutes"
         },
         {
           "id": "b6",
           "kind": "caption",
-          "text": "Two enrollments make two registered parties, and two of every cost.",
+          "text": "Both fees charge the same mat, locker and lunch twice.",
           "delivery": "minutes"
         },
         {
           "id": "b7",
           "kind": "line",
-          "text": "They didn't split you, Margo. They doubled the bill. Two of you are worth twice as much to them as one.",
+          "text": "One fighter took one route. One person is going to pay once when we’re done.",
           "speaker": "DDB-CHR-CORE-038"
         },
         {
           "id": "b8",
           "kind": "line",
-          "text": "So I'm not a contradiction. I'm a revenue stream. That's almost flattering. Almost.",
+          "text": "Would you mark both colors on the same page? I’m tired of opening two letters to work out what I did.",
           "speaker": "DDB-CHR-CORE-022"
         }
       ]

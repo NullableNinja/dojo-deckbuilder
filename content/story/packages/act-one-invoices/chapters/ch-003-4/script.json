@@ -17,7 +17,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "The Blurred Monk takes the one chair left for him. The clerk glances at it, then strikes the other two from the room plan.",
+          "text": "You leave the one chair he asked for. Two spare chairs go back to the people who need one.",
           "delivery": "narrator_caption"
         }
       ]
@@ -117,7 +117,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "A photocopy of his signed attendance sheet arrives empty. The Monk puts the signed original beside it and pours exactly one cup.",
+          "text": "A photocopy of his attendance arrives empty. He leaves the signed original under your cup while you pour his.",
           "delivery": "narrator_caption"
         }
       ]

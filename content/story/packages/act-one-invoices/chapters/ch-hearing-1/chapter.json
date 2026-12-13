@@ -102,6 +102,12 @@
       "chapter": 0,
       "act": 0.5,
       "global": 0.5
+    },
+    "file": "events.json",
+    "newRunMix": {
+      "chapter": 0.25,
+      "act": 0.35,
+      "global": 0.4
     }
   },
   "rewards": {

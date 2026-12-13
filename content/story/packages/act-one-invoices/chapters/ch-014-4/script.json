@@ -38,7 +38,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Eat while it's warm. I'm still furious, love. Thursday at mine. I want you there, and I want you to bring the dish.",
+          "text": "I’m still cross. Thursday at mine. I want you there, and I still make too much dinner.",
           "speaker": "DDB-CHR-CORE-001"
         }
       ]
@@ -121,14 +121,19 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Gramma casts on a new scarf. She leaves a generous length of yarn for a row from the next person.",
+          "text": "Gramma leaves a row of the new scarf loose enough for somebody else’s hands.",
           "delivery": "narrator_caption"
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "Pen courtesy of Gramma, the one with the pom-pom. She has promised it a row.",
+          "text": "I brought back her pen. Nobody makes you fill the next line before you know what it’s for.",
           "delivery": "night_book"
+        },
+        {
+          "id": "director-after-1",
+          "kind": "action",
+          "text": "You put the notice in the case and leave the orange lid beside the next empty chair."
         }
       ]
     },

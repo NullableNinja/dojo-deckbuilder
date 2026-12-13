@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-013-2.open": {
-      "backdrop": "basement-lost-property-office",
+      "backdrop": "assembly-chair-storage-room",
       "legacyIds": [
         "013-chapter-2:preMatch"
       ],
@@ -18,14 +18,13 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Three p.m. Custodian Kwon confiscates one sample jar. It is now two sample jars. He seals both.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You hold a dry black cloth under Kwon’s tray. He sets two jars down one inch apart and gives you time to count them."
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "I found glitter in a sealed light switch. You have two minutes to prove that new tray contains the stuff.",
+          "text": "I want the same count when we’re done. Also a light switch I can turn off with one swipe.",
           "speaker": "DDB-CHR-CORE-008"
         }
       ]
@@ -108,7 +107,7 @@
       ]
     },
     "ch-013-2.won": {
-      "backdrop": "basement-lost-property-office",
+      "backdrop": "assembly-chair-storage-room",
       "legacyIds": [
         "013-chapter-2:victory"
       ],
@@ -138,24 +137,24 @@
         {
           "id": "b3",
           "kind": "line",
-          "text": "One of Saturday's three bookings was mine. The show never went on. My crew still went to work.",
+          "text": "Saturday was my show. When we couldn’t go on, the people who’d been paid to stay away were the first to go home.",
           "speaker": "DDB-CHR-CORE-013"
         },
         {
           "id": "b4",
           "kind": "line",
-          "text": "My crew still swept until two in the morning, and nobody has paid them.",
+          "text": "The usher with the stitched cuffs mopped until two. I watched her check the envelope. As far as the office is concerned, she hasn’t.",
           "speaker": "DDB-CHR-CORE-013"
         },
         {
           "id": "b5",
           "kind": "action",
-          "text": "She takes an invoice out of her glove and lays it flat. It has been folded very small."
+          "text": "You flatten the cleanup invoice out of her glove with an unused paper towel. It names the event, the fee, and nobody from the crew."
         },
         {
           "id": "b6",
           "kind": "caption",
-          "text": "Read into the Minutes: the events desk took a cleanup charge with every booking. Wages paid to the crew: none.",
+          "text": "Fee collected for cleaning. No wages issued to the workers.",
           "delivery": "minutes"
         },
         {
@@ -167,7 +166,7 @@
         {
           "id": "b8",
           "kind": "line",
-          "text": "They charged for the cleaning and kept the money. Unacceptable.",
+          "text": "Keep it under Last Dance, Agent. They owe wages whether the room saw the show or not.",
           "speaker": "DDB-CHR-CORE-008"
         }
       ]

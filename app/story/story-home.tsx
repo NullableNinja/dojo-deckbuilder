@@ -22,7 +22,7 @@ import { usePaperToast } from "../ui/paper-toast-context";
 import { SagaChapterPlay, type BoutResult } from "./story-play";
 import { boutContext, boutOnMat, launchSagaBout, takeOverSagaBout, resumeSagaBout, sagaBoutResult, type SagaBout } from "./story-launch";
 import {
-  absorbV1, boutKey, fileChapterWin, commitSaga, fileBoutResult, finishRun, forgeMaterialIn, holdsLog, pickKeepsake, readSaga, reconcileSaga, runState, sagaProgress,
+  absorbV1, atRunStep, boutKey, fileChapterWin, commitSaga, fileBoutResult, finishRun, forgeMaterialIn, holdsLog, pickKeepsake, readSaga, reconcileSaga, runState, sagaProgress, withSceneCheckpoint,
   chapterInPlay, playChapter, startHandoff, withActions, withBoutOut, type Saga, type SagaRun, type WorldBulletin as WorldBulletinRecord,
 } from "./story-store";
 import type { RunAction, RunEnv, RunState } from "./story-view.ts";
@@ -65,8 +65,14 @@ function finishIfOver(env: RunEnv, saga: Saga, state: RunState | null = saga.run
   const run = saga.run;
   if (!run || !state || state.status === "active") return { saga, finished: null };
   let result: ReturnType<typeof finishRun> = { saga, grants: [], arcCompleted: false, worldChanges: [] };
-  const next = commitSaga((stored) => { result = finishRun(env, stored, state); return result.saga; });
+  let accepted = false;
+  const next = commitSaga((stored) => {
+    result = finishRun(env, stored, state);
+    accepted = result.saga !== stored;
+    return result.saga;
+  });
   if (!next) result = finishRun(env, saga, state);
+  else if (!accepted) return { saga: next, finished: null };
   const won = state.status === "won";
   // A Night Shift files only into its archive: no Living Dojo node, no foil.
   const foil = won && !run.night ? fileLivingDojo(env, run) : null;
@@ -200,16 +206,17 @@ function SagaHomeReady({ board, ledger = false, env, ensure }: { board: boolean;
   const onBout = (bout: SagaBout, how: "hand" | "watched" | "handback", file: (result: BoutResult) => void) => {
     if (!saga.run) return;
     const key = boutKey(saga.run);
+    if (saveStorage.available && !atRunStep(readSaga(), key)) { void takeStored(); return; }
     if (how === "watched") { setWatching({ bout, key, file }); return; }
     // Hand back: the bout taken over and left on the mat finishes in Ringside from where it stands; the mat lets it go.
     if (how === "handback") {
-      const from = matSave();
+      const from = boutOnMat(key) ? matSave() : null;
       if (!from) { setWatching({ bout, key, file }); return; }
       setWatching({ bout, key, from, file: (result) => { clearMatSave(); file(result); } });
       return;
     }
     const state = runState(env, saga.run);
-    commitSaga((stored) => withBoutOut(stored, "hand"));
+    commitSaga((stored) => withBoutOut(stored, "hand", key));
     if (state) launchSagaBout(bout, key, boutContext(env, state, bout));
   };
 
@@ -218,8 +225,9 @@ function SagaHomeReady({ board, ledger = false, env, ensure }: { board: boolean;
     const state = saga.run ? runState(env, saga.run) : null;
     setWatching(null);
     if (!state) return;
+    if (saveStorage.available && !atRunStep(readSaga(), watched.key)) { void takeStored(); return; }
     sagaHaptic(still, [10, 40, 10]);
-    commitSaga((stored) => withBoutOut(stored, "hand"));
+    commitSaga((stored) => withBoutOut(stored, "hand", watched.key));
     takeOverSagaBout(watched.bout, watched.key, boutContext(env, state, watched.bout), save);
   };
 
@@ -249,6 +257,12 @@ function SagaHomeReady({ board, ledger = false, env, ensure }: { board: boolean;
     return <div className="saga-page is-board">
       <SagaChapterPlay key={`${run.chapterId}:${run.seed}:${synced}`} env={env} arcId={run.arcId} chapterId={run.chapterId} seed={run.seed} actions={run.actions} carry={run.carry}
         still={still} granted={finished ? finished.granted : null} shardFiled={finished ? finished.shardFiled : null} onChange={onChange} onBout={onBout} onExit={toChapters}
+        canFileBout={(count) => {
+          if (!saveStorage.available || count === run.actions.length && atRunStep(readSaga(), key)) return true;
+          void takeStored();
+          return false;
+        }}
+        sceneCheckpoint={run.scene} onSceneCheckpoint={(checkpoint) => commitSaga((stored) => withSceneCheckpoint(stored, key, checkpoint))}
         stamp={run.carry?.introScene ? chapterStamp(saga, run.chapterId) : null} receiptExtra={<><FoilNote foil={finished?.foil} /><WorldBulletins bulletins={finished?.worldChanges ?? []} />{keepsake}{finished && <DocketNote env={env} saga={saga} />}</>}
         nextLabel={arcComplete ? "Arc complete" : after?.label} onNext={arcComplete ? () => setCelebrating(arcComplete) : after ? () => play(after.arcId, after.chapterId) : undefined}
         boutOnMat={Boolean(saga.run?.bout && boutOnMat(key))} onResumeBout={resumeSagaBout}

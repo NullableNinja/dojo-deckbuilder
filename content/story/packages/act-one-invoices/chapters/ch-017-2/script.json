@@ -119,43 +119,42 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "Lee lifts the original out of the frame and holds it up to the Dojo bell."
+          "text": "You hold the clock where both witnesses can see it. Lee lifts the original closing notice to the bell."
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "At 10:30 p.m. the bell rings. The building closes for the first time in a year.",
+          "text": "At 10:30 the bell rings. A new booking slips out of the slot face down and comes to rest on the floor.",
           "delivery": "minutes"
         },
         {
           "id": "b3",
           "kind": "caption",
-          "text": "Entered: the doors have stopped taking bookings. Joe's shift now has an end time.",
+          "text": "Entered, building closed. Joe’s shift ends at 10:30. All prior unpaid hours remain on the claim.",
           "delivery": "minutes"
         },
         {
           "id": "b4",
           "kind": "line",
-          "text": "Get your bus, Lee. I've got one thing left to do.",
+          "text": "Catch the bus, Lee. I’ve got the key in my hand already.",
           "speaker": "DDB-CHR-CORE-017"
         },
         {
           "id": "b5",
           "kind": "line",
-          "text": "You can leave too. It really did shut this time.",
+          "text": "Tomorrow you get a seat. Ask me how the coffee tastes where the bus stops.",
           "speaker": "DDB-CHR-CORE-020"
         },
         {
           "id": "b6",
           "kind": "line",
-          "text": "I know. Somebody's got to lock it. Then I get to leave, same as you.",
+          "text": "I will. Tonight I get to use a key once and be done.",
           "speaker": "DDB-CHR-CORE-017"
         },
         {
           "id": "b7",
-          "kind": "caption",
-          "text": "At 10:38 Lee boards the last bus, two minutes early. Joe stays to lock the doors.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "At 10:38 Lee boards the last bus. You hear Joe turn the lock from the inside."
         }
       ]
     },

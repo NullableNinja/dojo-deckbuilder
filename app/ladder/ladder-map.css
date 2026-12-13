@@ -87,3 +87,49 @@
   /* The route cards below carry every chip; the map's narrow lanes keep just the stops. */
   .ladder-half .lstop-path__lane .lstop-chip { display: none; }
 }
+
+.ladder-map [data-place="mailroom"] { --ladder-scene: url(../assets/ladder/floors/mailroom.webp); }
+.ladder-map [data-place="copy-room"] { --ladder-scene: url(../assets/ladder/floors/copy-room.webp); }
+.ladder-map [data-place="open-plan"] { --ladder-scene: url(../assets/ladder/floors/open-plan.webp); }
+.ladder-map [data-place="break-room"] { --ladder-scene: url(../assets/ladder/floors/break-room.webp); }
+.ladder-map [data-place="human-resources"] { --ladder-scene: url(../assets/ladder/floors/human-resources.webp); }
+.ladder-map [data-place="server-room"] { --ladder-scene: url(../assets/ladder/floors/server-room.webp); }
+.ladder-map [data-place="executive"] { --ladder-scene: url(../assets/ladder/floors/executive.webp); }
+.ladder-map [data-place="loading-dock"] { --ladder-scene: url(../assets/ladder/floors/loading-dock.webp); }
+.ladder-map [data-place="toner-annex"] { --ladder-scene: url(../assets/ladder/floors/toner-annex.webp); }
+.ladder-map [data-place="water-cooler"] { --ladder-scene: url(../assets/ladder/floors/water-cooler.webp); }
+.ladder-map [data-place="facilities"] { --ladder-scene: url(../assets/ladder/floors/facilities.webp); }
+.ladder-map [data-place="records"] { --ladder-scene: url(../assets/ladder/floors/records.webp); }
+.ladder-map [data-place="exec-lobby"] { --ladder-scene: url(../assets/ladder/floors/exec-lobby.webp); }
+
+.ladder-path[data-place], .ladder-floor .ladder-half[data-place] .lstop-path {
+  --ladder-scene-wash: color-mix(in srgb, var(--pf-surface) 28%, transparent);
+  --ladder-scene-base: color-mix(in srgb, var(--pf-surface) 92%, transparent);
+  background: linear-gradient(var(--ladder-scene-wash), var(--ladder-scene-base) 84%), var(--ladder-scene, none) center 45% / cover no-repeat var(--pf-surface-dim);
+  border-radius: var(--pf-radius-small);
+}
+.ladder-path[data-place] { margin-top: 6px; }
+.ladder-floor .ladder-half[data-place] .lstop-path {
+  padding: 10px;
+  border: 1px solid var(--pf-line-strong);
+  background-image: linear-gradient(var(--ladder-scene-base), var(--ladder-scene-wash), var(--ladder-scene-base)), var(--ladder-scene, none);
+}
+.ladder-half .lstop-path__label { justify-self: start; padding: 2px 5px; border-radius: 2px; background: var(--pf-surface-raised); }
+.ladder-half .ladder-half-token { position: absolute; z-index: 2; inset: -10px auto auto -5px; width: 26px; height: 26px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="reduced"], [data-effect-intensity="quiet"]) .ladder-stop.is-here .ladder-node::after {
+    content: "";
+    position: absolute;
+    inset: 1px;
+    border: 2px solid var(--pf-on-action);
+    border-radius: 50%;
+    pointer-events: none;
+    animation: ladder-landing-mark .44s ease-out both;
+  }
+}
+
+@keyframes ladder-landing-mark {
+  from { transform: scale(.85); opacity: .65; }
+  to { transform: scale(1.22); opacity: 0; }
+}

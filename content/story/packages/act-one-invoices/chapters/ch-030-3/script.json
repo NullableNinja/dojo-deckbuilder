@@ -114,36 +114,40 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "The test worked. The people on the list are all still here.",
+          "text": "Read any name on the new register. Then find them in the room. We don’t switch on until they agree.",
           "speaker": "DDB-CHR-CORE-030"
         },
         {
           "id": "b2",
           "kind": "action",
-          "text": "You steady the trolley at the side door. The old Duplicator reaches the Scrap Pile with its warning light still visible from here."
+          "text": "You steady the trolley. The room gets quiet as the old Duplicator clears the threshold.",
+          "cue": {
+            "visual": "impact"
+          }
         },
         {
           "id": "b4",
           "kind": "line",
-          "text": "Replacement cleared for installation. No witnessed registration has changed.",
-          "speaker": "DDB-CHR-CORE-036"
+          "text": "Replacement cleared. Every witnessed registration carries through.",
+          "speaker": "DDB-CHR-CORE-036",
+          "delivery": "minutes"
         },
         {
           "id": "b5",
           "kind": "caption",
-          "text": "Corkboard exhibits one to three: the insurer's original WX-19, the surviving Roof Rider papers and the Room 6 slip.",
-          "delivery": "minutes"
+          "text": "Three sleeves on the case lid. WX-19, the surviving Rider, and the slip from Joe’s hand.",
+          "delivery": "memo"
         },
         {
           "id": "b6",
           "kind": "caption",
-          "text": "Four and five: the private Night Book and the Rebooter's unedited log, held by the Board since Act IV.",
-          "delivery": "minutes"
+          "text": "Two sleeves with the Board. The transaction log and the private Night Book, provisionally held.",
+          "delivery": "memo"
         },
         {
           "id": "b7",
           "kind": "line",
-          "text": "Get the edges of all five sleeves in the photo. That way the clerk can check what we're bringing tomorrow.",
+          "text": "Agent, get all five labels in the picture. Somebody will ask where the papers came from.",
           "speaker": "DDB-CHR-CORE-030"
         }
       ]

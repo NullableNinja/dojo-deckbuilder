@@ -10,6 +10,7 @@ import { controlSummary } from "../../engine/bout/control.mjs";
 import { handBackSaved, takeOverAt, type ControlSummary, type Tape, type WatchRecord } from "../mat/auto-bout-host.ts";
 import { autoBoutReceipt } from "../mat/auto-bout-filing.ts";
 import { EngineSession, type Controller, type EngineGame, type SavedSession, type TableOptions } from "../mat/engine-session.ts";
+import { CAMPAIGN_REEL_RULES } from "../mat/campaign-reel-save.ts";
 import type { ReelEvent } from "../mat/bout-reel";
 import { boutChapter } from "./story-chapter.ts";
 export { boutChapter };
@@ -32,7 +33,7 @@ const watchControllers = (difficulty: string) => [computerController(watcherSpec
 export function sagaBoutSession(bout: BoutToPlay, table: TableOptions, event?: { kind: string; id: string; chapter?: string; finishes?: boolean; finishedBefore?: number }) {
   const { position, ...seating } = boutSeating(bout);
   const session = new EngineSession({
-    ...seating, seed: bout.seed, humanSeats: [], controllers: watchControllers(bout.difficulty), rulesVersion: "saga-bout",
+    ...seating, seed: bout.seed, humanSeats: [], controllers: watchControllers(bout.difficulty), rulesVersion: CAMPAIGN_REEL_RULES,
     table, difficulty: bout.difficulty, position: position as never, ...(event ? { event } : {}),
   } as never);
   return { session, game: session.game as EngineGame & { reason: string; events: ReelEvent[] } };

@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-036-1.open": {
-      "backdrop": "department-lobby-during-a-fire-drill",
+      "backdrop": "night-shift-reception-kiosk",
       "legacyIds": [
         "036-chapter-1:preMatch"
       ],
@@ -19,56 +19,54 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Entry. Three a.m. The registration terminal displayed UPDATE AVAILABLE. The Rebooter woke beside it, smiling.",
+          "text": "At three the registration terminal woke everybody who was still asleep. UPDATE AVAILABLE.",
           "delivery": "night_book"
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "His screen only has the one face. Pen courtesy of the Rebooter. It is a stylus. I am pressing hard.",
+          "text": "The Rebooter lent me his stylus. It didn’t write in my book. At first I thought that was a feature.",
           "delivery": "night_book"
         },
         {
           "id": "b3",
           "kind": "caption",
-          "text": "Update notes, transcript: 'Mandatory. Restores all animated equipment to factory settings. Fewer errors. Installs Friday.'",
+          "text": "Mandatory Friday release. Returns animated equipment to factory settings.",
           "delivery": "narrator_caption"
         },
         {
           "id": "b4",
-          "kind": "caption",
-          "text": "Below that, a deletion list.",
-          "delivery": "narrator_caption"
+          "kind": "action",
+          "text": "You scroll past the explanation to the list of things the factory settings would remove."
         },
         {
           "id": "b5",
           "kind": "line",
-          "text": "Update available. Release notes: remove everything that makes us interesting.",
+          "text": "I’ve been waiting for this. A clean version, fewer errors, and enough free space to keep everything useful.",
           "speaker": "DDB-CHR-CORE-036"
         },
         {
           "id": "b6",
           "kind": "line",
-          "text": "I was tempted. Fewer errors. I like fewer errors. I was built to push a power button, and a restart has fixed everything I have ever met.",
+          "text": "I made a shortlist of what I might miss. Mostly the people who bring me problems.",
           "speaker": "DDB-CHR-CORE-036"
         },
         {
           "id": "b7",
           "kind": "line",
-          "text": "Then I read the deletion list.",
+          "text": "Then I recognized the names under Errors.",
           "speaker": "DDB-CHR-CORE-036"
         },
         {
           "id": "b8",
           "kind": "line",
-          "text": "C-07. Davey. Bobby. Mr. Clip. Me. Error: the people I fix things for are listed as the errors.",
+          "text": "C-07. Davey. Bobby. Clip. Me. It’s everybody who tells the machines when they’re wrong.",
           "speaker": "DDB-CHR-CORE-036"
         },
         {
           "id": "b9",
-          "kind": "caption",
-          "text": "Nine p.m. C-07 asks that its test logs be preserved, unedited, before the update installs.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You put C-07’s original log beside the release. Check that every minute is still there before the update can touch it."
         }
       ]
     },
@@ -155,7 +153,7 @@
       ]
     },
     "ch-036-1.won": {
-      "backdrop": "department-lobby-during-a-fire-drill",
+      "backdrop": "night-shift-reception-kiosk",
       "legacyIds": [
         "036-chapter-1:victory"
       ],
@@ -173,43 +171,46 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Backup verified. Your original logs are safe. There's another ticket buried under them.",
+          "text": "Backup matches. There’s a ticket stuck to the log, dated before either of us met.",
           "speaker": "DDB-CHR-CORE-036"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "Also found: the oldest open ticket in the building. The copier. 'Temporary fix: warning light taped.' Opened six years ago. Never closed.",
-          "speaker": "DDB-CHR-CORE-036"
+          "text": "Copier warning light: taped over. File opened six years ago. Status, still waiting.",
+          "speaker": "DDB-CHR-CORE-036",
+          "cue": {
+            "visual": "reveal"
+          }
         },
         {
           "id": "b3",
           "kind": "caption",
-          "text": "Under that ticket, sixty service visits, one a month.",
+          "text": "Sixty service visits are listed under it. One every month.",
           "delivery": "minutes"
         },
         {
           "id": "b4",
           "kind": "caption",
-          "text": "Each reads: 'Deferred per authorization on file: maintenance slip, Room 6, signature on file.' Nobody present has seen the slip.",
+          "text": "Every visit was deferred by a signature on a maintenance slip in Room 6. None of the copies includes the slip itself.",
           "delivery": "minutes"
         },
         {
           "id": "b5",
           "kind": "line",
-          "text": "And look at the deletion list again. Every name on it is registered to testify. This is not maintenance.",
+          "text": "The deletions have one thing in common. Every one of us is registered to testify.",
           "speaker": "DDB-CHR-CORE-036"
         },
         {
           "id": "b6",
           "kind": "line",
-          "text": "It is a cover-up with a progress bar.",
+          "text": "There is a progress bar for getting rid of the witnesses. I’d like someone to pause it.",
           "speaker": "DDB-CHR-CORE-036"
         },
         {
           "id": "b7",
           "kind": "line",
-          "text": "All my original logs are intact. Even the crash that made me cry. Thank you.",
+          "text": "You saved the entries I would’ve been tempted to remove. The crash I cried over is still there. Good.",
           "speaker": "DDB-CHR-CORE-007"
         }
       ]

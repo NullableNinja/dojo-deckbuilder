@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-028-1.open": {
-      "backdrop": "server-room",
+      "backdrop": "compliance-recording-studio",
       "legacyIds": [
         "028-chapter-1:preMatch"
       ],
@@ -18,57 +18,58 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Entry. Before the interview rehearsals, a contract arrived for Mr. Pete. Exclusive host of the Open Hearing's compulsory interviews.",
-          "delivery": "night_book"
+          "kind": "action",
+          "text": "You find your new interview appointment printed on the Hearing’s poster. It was booked before anybody asked whether you’d attend."
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "He read it at my desk and laughed in all the right places. There were a lot of places.",
+          "text": "Mr. Pete signed for the poster tube. He spent the delivery looking for his own face.",
           "delivery": "night_book"
         },
         {
           "id": "b3",
           "kind": "caption",
-          "text": "It offers a cape allowance, a theme tune, and his face on every poster for the hearing. Guest one: Master Mimen. Format: spoken interview.",
+          "text": "Caped host. Theme tune. Famous guests. First interview, Master Mimen, two minutes spoken.",
           "delivery": "narrator_caption"
         },
         {
           "id": "b4",
           "kind": "caption",
-          "text": "Attendance: compulsory.",
+          "text": "Attendance compulsory. Guest participation billable.",
           "delivery": "narrator_caption"
         },
         {
           "id": "b5",
           "kind": "line",
-          "text": "Exclusive host! My face on a poster! Somebody finally wants the hero, and not the guy who does balloon animals at the hero's party.",
+          "text": "They printed my cape so large the headshot looks like an emergency exit pulling a fire alarm.",
           "speaker": "DDB-CHR-CORE-028"
         },
         {
           "id": "b6",
           "kind": "line",
-          "text": "I've been a sponsored joke in a cape my whole career. Just once I'd like to be an actual hero. This could be how. Probably. Possibly.",
+          "text": "I’ve spent my life announcing somebody else. I thought for once this was the room they wanted me to walk into.",
           "speaker": "DDB-CHR-CORE-028"
         },
         {
           "id": "b7",
           "kind": "line",
-          "text": "Don't quote me, I'm contractually exclusive.",
+          "text": "Agent, do you suppose I could be good at this before anybody pays me to say I’m good?",
           "speaker": "DDB-CHR-CORE-028"
         },
         {
           "id": "b8",
           "kind": "caption",
-          "text": "He signed nothing yet. He did take the theme tune home to practise. I heard it twice through the wall. Noted.",
+          "text": "He had not signed. He had nevertheless rehearsed the theme twice through my wall.",
           "delivery": "night_book"
         },
         {
           "id": "b9",
-          "kind": "caption",
-          "text": "Two p.m. The interview stage. Master Mimen stands beside the guest stool and does not sit on it. The refusal is very clear.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You give Mimen a space beside the stool. He stays standing. Pete waits for the first time all afternoon.",
+          "cue": {
+            "visual": "quiet"
+          }
         }
       ]
     },
@@ -156,7 +157,7 @@
       ]
     },
     "ch-028-1.won": {
-      "backdrop": "server-room",
+      "backdrop": "compliance-recording-studio",
       "legacyIds": [
         "028-chapter-1:victory"
       ],
@@ -174,48 +175,51 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Mimen, you held the whole room in that bout without saying a word. I needed to see that.",
+          "text": "That was easier to follow than anything I’ve said into this microphone.",
           "speaker": "DDB-CHR-CORE-028"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "Lovely show! Just reconciling the schedule. The front office commissioned the whole series.",
+          "text": "Lovely show. We commissioned the interviews so we can hear what people say before they say it.",
           "speaker": "NPC-TEMP-AUDITOR"
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "A little publicity before the renewal, so everyone feels the right way about the hearing. Nothing personal!",
+          "text": "Just reconciling the tone. It’s important that a compulsory guest sounds like they wanted to come.",
           "speaker": "NPC-TEMP-AUDITOR"
         },
         {
           "id": "b4",
           "kind": "action",
-          "text": "Pete reads the guest list. Master Mimen. Three squirrels (one interview, three fees). Last line: 'The Board's field clerk (the Recruit).'"
+          "text": "You lift the cue card off your stool. Mimen, optional pause. Three Squirrels, three fees. Field clerk, one billable hour.",
+          "cue": {
+            "visual": "reveal"
+          }
         },
         {
           "id": "b5",
           "kind": "caption",
-          "text": "Entered as the third line on the Recruit's record, in the ledger's type: 'Compulsory interview: one hour, billable.'",
+          "text": "Third disputed entry. The officer set to file the testimony is listed as a compulsory guest.",
           "delivery": "minutes"
         },
         {
           "id": "b6",
           "kind": "caption",
-          "text": "Held for the Board's ruling.",
+          "text": "Hold the charge for the Board. Retain the guest’s unsigned call sheet.",
           "delivery": "minutes"
         },
         {
           "id": "b7",
           "kind": "line",
-          "text": "They booked the Board's own clerk? Before the renewal? That's not a talk show. That's an advert with a cape in it. And I'm the cape.",
+          "text": "I thought they wanted my face. They wanted me to put it over yours.",
           "speaker": "DDB-CHR-CORE-028"
         },
         {
           "id": "b8",
           "kind": "line",
-          "text": "(applauds a short silence, then offers Pete the stool)",
+          "text": "(Moves the microphone to one side and makes room on the bench.)",
           "speaker": "DDB-CHR-CORE-024"
         }
       ]

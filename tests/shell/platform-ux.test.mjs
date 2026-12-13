@@ -51,7 +51,8 @@ test("Play never opens the mat on a record that is not a mat save (the M11 smoke
   assert.equal(duelSaveToResume(JSON.stringify({ format: 1, setup: null })), false);
   assert.equal(duelSaveToResume("null"), false);
   const mat = tableMatSource();
-  assert.match(mat, /if \(!saved\?\.setup \|\| saved\.setup\.rulesVersion !== options\.rulesVersion\)/, "the mat's own resume guards a save with no setup");
+  assert.match(mat, /const raw = readSaved\(\);\s*if \(!raw\?\.setup\) return \{ session: null, finishedAway: false \};\s*const saved = restoreCampaignReelRevision\(raw, options\.rulesVersion\);/, "the mat's own resume checks for a setup before handling a legacy reel save");
+  assert.match(mat, /if \(saved\.setup\.rulesVersion !== options\.rulesVersion\) return \{ session: null, finishedAway: false \};/, "the mat rejects a save with a rules revision it cannot play");
 });
 
 const ROSTER = ["F1", "F2", "F3"];

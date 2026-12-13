@@ -1,0 +1,39 @@
+{
+  "id": "blue-slip-toner-margins",
+  "deck": "landing",
+  "places": [
+    "toner-annex"
+  ],
+  "rarity": "C",
+  "heldBack": 0,
+  "title": "Clean Margins",
+  "text": "Someone put a finger along the margin of a fresh sheet to check for toner. The clean bit is wide enough for an actual note.",
+  "options": [
+    {
+      "label": "Help clean the rollers",
+      "effects": [
+        {
+          "kind": "hp",
+          "amount": -2
+        },
+        {
+          "kind": "shred",
+          "from": "starter"
+        }
+      ]
+    },
+    {
+      "label": "Take a clean copy to the landing",
+      "effects": [
+        {
+          "kind": "hp",
+          "amount": 3
+        }
+      ]
+    },
+    {
+      "label": "Walk away",
+      "effects": []
+    }
+  ]
+}

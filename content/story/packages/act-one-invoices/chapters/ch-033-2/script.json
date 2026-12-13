@@ -120,46 +120,49 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "If the Department agrees, I'm a beginner again. Being an executive black belt was tiring and I'd never taught a minute of it.",
+          "text": "Put “beginner” in the request. I know how much of that word I’ve actually earned.",
           "speaker": "DDB-CHR-CORE-033"
         },
         {
           "id": "b2",
           "kind": "action",
-          "text": "The voucher's last page: 'Placed: Executive Development Program, Foldwell headquarters tower.'"
+          "text": "You turn up the last sheet. Foldwell Headquarters, Executive Development Program."
         },
         {
           "id": "b3",
           "kind": "action",
-          "text": "The tower everyone calls the Corporate Ladder."
+          "text": "The Corporate Ladder. Steve looks up as if the whole tower could see him from the hatch."
         },
         {
           "id": "b4",
           "kind": "caption",
-          "text": "Foldwell again. The name on my pay slip. Noted.",
-          "delivery": "night_book"
+          "text": "That name was already on my pay slip when I started keeping this book.",
+          "delivery": "night_book",
+          "cue": {
+            "visual": "reveal"
+          }
         },
         {
           "id": "b5",
           "kind": "action",
-          "text": "In the corner, a referral stamp: PLACEMENT DESK NINE. No address. No telephone number."
+          "text": "The placement stamp says DESK NINE. The building directory in your case ends at eight."
         },
         {
           "id": "b6",
           "kind": "line",
-          "text": "I've traced vouchers through four bankruptcies and a merger. I can't trace this one.",
+          "text": "I can follow a voucher through a dead company. There’s somebody here who’s keeping the last step off the map.",
           "speaker": "DDB-CHR-CORE-006"
         },
         {
           "id": "b7",
           "kind": "caption",
-          "text": "Mr. Carl tore off the stamped corner and gave it to me. No charge. I have pinned it to the corkboard behind my desk.",
+          "text": "Carl gave me the stamped corner. I put it under the clip with the terminal notice.",
           "delivery": "night_book"
         },
         {
           "id": "b8",
           "kind": "caption",
-          "text": "There is no Desk Nine here. There is one desk. It is mine.",
+          "text": "I left space for a name. The Agent will need a name.",
           "delivery": "night_book"
         }
       ]

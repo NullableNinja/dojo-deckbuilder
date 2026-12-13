@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-034-2.open": {
-      "backdrop": "concrete-stairwell-between-departments",
+      "backdrop": "corporate-conference-room",
       "legacyIds": [
         "034-chapter-2:preMatch"
       ],
@@ -18,26 +18,24 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Two p.m. At the rules office, the Nerfhammer sets a rank-revocation file beside the Collector's lot receipts.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You put the receipts next to the Nerfhammer’s revocation book. He opens it to the first signature that is his."
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "The book authorizes him to reduce a fighter's rank before any review. No duties are listed below his name.",
+          "text": "The form can remove a rank the day he signs. It has no space to record when anybody reviewed the change.",
           "delivery": "minutes"
         },
         {
           "id": "b3",
-          "kind": "caption",
-          "text": "The sale receipts put the cut ranks in a column headed ‘profitable failures.’ Its dates match the entries in his book.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You follow the dates across. Under “profitable failures” the sale register collects a charge before the owners can appeal."
         }
       ]
     },
     "ch-034-2.mid": {
-      "backdrop": "concrete-stairwell-between-departments",
+      "backdrop": "corporate-conference-room",
       "legacyIds": [],
       "cast": [
         {
@@ -53,13 +51,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "I signed the cuts in the morning. By the afternoon your receipts show the ranks sold. Show me who took payment.",
+          "text": "My name is next to the cuts. Who earned money from the space I made?",
           "speaker": "DDB-CHR-CORE-035"
         }
       ]
     },
     "ch-034-2.pre-boss": {
-      "backdrop": "concrete-stairwell-between-departments",
+      "backdrop": "corporate-conference-room",
       "legacyIds": [],
       "cast": [
         {
@@ -75,30 +73,30 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Clean stationery. I checked the letterhead for smudges. I ought to have checked who was underneath it.",
+          "text": "I checked each letterhead for watermarks. I did not call a single person whose belt was listed.",
           "speaker": "DDB-CHR-CORE-034"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "After my first order they mailed the full register. They were making it very easy to ask for somebody else's belt.",
+          "text": "After I paid for the first one they sent every lot. The last page was already filled out.",
           "speaker": "DDB-CHR-CORE-034"
         },
         {
           "id": "b3",
           "kind": "action",
-          "text": "The Collector takes a packed folder from under his belts. The auction stays suspended while they settle the revocation challenge."
+          "text": "The Collector puts the packed folder between his feet. You clip the suspension to the sale register where the room can see it."
         },
         {
           "id": "b4",
           "kind": "line",
-          "text": "Apply your test to me without the revoked belts in play. Then I will put that register next to your book.",
+          "text": "Test the rules on my own rank. When we sit back down, I want you to see what I paid for.",
           "speaker": "DDB-CHR-CORE-034"
         }
       ]
     },
     "ch-034-2.vs": {
-      "backdrop": "concrete-stairwell-between-departments",
+      "backdrop": "corporate-conference-room",
       "legacyIds": [],
       "cast": [
         {
@@ -114,13 +112,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Accepted. No new revocations and no sales while we demonstrate the disputed rule. I will ask the Board to look at my signature too.",
+          "text": "Agreed. Nothing is sold today. Please put my signature down as an exhibit as well.",
           "speaker": "DDB-CHR-CORE-035"
         }
       ]
     },
     "ch-034-2.won": {
-      "backdrop": "concrete-stairwell-between-departments",
+      "backdrop": "corporate-conference-room",
       "legacyIds": [
         "034-chapter-2:victory"
       ],
@@ -137,55 +135,59 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "The full sale register lists Steve's referral, C-07's salvage claim and the performers' hazard ratings.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You pick out three familiar lots. Steve’s referral, C-07’s claim and the performers’ hazard ratings."
         },
         {
           "id": "b2",
-          "kind": "caption",
-          "text": "It also lists a fighter's mask and a brawler's contract. Each has a lot number beside it.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "Further down, people have become a mask and the right to send a brawler to work."
         },
         {
           "id": "b3",
           "kind": "action",
-          "text": "You line up four letterheads on the Corkboard. All four remit to account -0606, registered at Room 6."
+          "text": "You lift the sides of four different letterheads. Each asks for payment into 0606. Each gives the same registered office. Room 6."
         },
         {
           "id": "b4",
           "kind": "caption",
-          "text": "The Rebooter's log matches every lot and payment. Seller of record: Foldwell Shared Services. Administrator: D. Clipwell.",
-          "delivery": "minutes"
+          "text": "Seller of record: Foldwell Shared Services. Administrator: D. Clipwell. All four payment routes match the Rebooter’s log.",
+          "delivery": "minutes",
+          "cue": {
+            "visual": "reveal"
+          }
         },
         {
           "id": "b5",
           "kind": "caption",
-          "text": "D.C. I used to file those memos under Correspondence. There was a person on the other end of the stamp.",
+          "text": "D.C. I used to stack those memos with the order form on top. I was glad somebody remembered I worked nights.",
           "delivery": "night_book"
         },
         {
           "id": "b6",
           "kind": "caption",
-          "text": "Item forty, a chicken mask. Item forty-one, a man's ability to say no. I work for these people.",
-          "delivery": "night_book"
+          "text": "The next entry turns a person’s right to say no into something a buyer can use. I still had my staff badge on.",
+          "delivery": "night_book",
+          "cue": {
+            "visual": "quiet"
+          }
         },
         {
           "id": "b7",
           "kind": "line",
-          "text": "I kept the receipts to prove what I owned. Put them with the exhibits. They can prove what was sold.",
+          "text": "I kept the receipts because I had paid. Agent, put them where they can show you what that bought.",
           "speaker": "DDB-CHR-CORE-034"
         },
         {
           "id": "v03-assets-entered",
           "kind": "caption",
           "delivery": "minutes",
-          "text": "The unedited transaction log is taken into the Board’s custody. The witness keeps the date-stamped receipt."
+          "text": "The Board takes custody of the unedited log. You give the date-stamped receipt to the night desk."
         }
       ]
     },
     "ch-034-2.lost": {
-      "backdrop": "concrete-stairwell-between-departments",
+      "backdrop": "corporate-conference-room",
       "legacyIds": [
         "034-chapter-2:defeat"
       ],
@@ -203,13 +205,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "I'll leave the register sealed at the desk until the Board can hear us. The belts stay where they are.",
+          "text": "I’ll seal the register at your desk. It can wait for the Board. No one’s belt should have to.",
           "speaker": "DDB-CHR-CORE-034"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "The freeze holds. Next time we demonstrate it without anybody's rank on the table.",
+          "text": "The freeze stands. I brought the blank form if you want another go.",
           "speaker": "DDB-CHR-CORE-035"
         }
       ]

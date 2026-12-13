@@ -18,15 +18,14 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Entry. A second notice. For a kitchen dispute the Department wants a hot meal, served under supervision. Mr. Bento has supervision.",
-          "delivery": "night_book"
+          "kind": "action",
+          "text": "An official is coming to witness a hot meal. You hold your hand over the stove and feel exactly room temperature."
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "He needs heat.",
-          "delivery": "night_book"
+          "text": "The kitchen has supervision. It needs one small, trustworthy flame.",
+          "delivery": "memo"
         }
       ]
     },
@@ -120,30 +119,33 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Perfect. Not one eyebrow lost. We can serve this.",
+          "text": "Still got my eyebrows. Agent, you can sign the heat check.",
           "speaker": "DDB-CHR-CORE-023"
         },
         {
           "id": "b2",
           "kind": "action",
-          "text": "Broski opens the sponsor envelope. A glossy flyer: '20th Annual Family Wellness Retreat. Now recruiting disposable participants.'"
+          "text": "Broski slides his sponsor’s flyer off the warm counter. “Twentieth Family Wellness Retreat. Disposable participants welcome.”",
+          "cue": {
+            "visual": "reveal"
+          }
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "Disposable participants. That's, like, paper cups, right? Dude. Right?",
+          "text": "I thought that meant they’d bring cups, dude. I liked that they put my name at the top.",
           "speaker": "DDB-CHR-CORE-012"
         },
         {
           "id": "b4",
           "kind": "line",
-          "text": "There was no twentieth. Everyone who was there knows why.",
+          "text": "There was never a twentieth. I helped clear the nineteenth with Parry. We were still sweeping when the letters came.",
           "speaker": "DDB-CHR-CORE-023"
         },
         {
           "id": "b5",
           "kind": "line",
-          "text": "Do not answer it on an empty stomach. Nobody makes good decisions on an empty stomach. Eat. Then pin it to the board at the front desk.",
+          "text": "You eat before you answer this. Agent, put it where we can all read it.",
           "speaker": "DDB-CHR-CORE-023"
         }
       ]

@@ -1,0 +1,41 @@
+{
+  "id": "blue-slip-break-cover",
+  "deck": "office",
+  "places": [
+    "open-plan"
+  ],
+  "rarity": "C",
+  "heldBack": 0,
+  "title": "The Empty Coverage Column",
+  "text": "Floor captain Wren has drawn a coverage column next to the shift times. Filling it in means admitting some people have been doing two jobs.",
+  "options": [
+    {
+      "label": "Take the next cover slot",
+      "effects": [
+        {
+          "kind": "hp",
+          "amount": -2
+        },
+        {
+          "kind": "bout.next",
+          "you": {
+            "focus": 2
+          }
+        }
+      ]
+    },
+    {
+      "label": "Trade the extra task",
+      "effects": [
+        {
+          "kind": "shred",
+          "from": "starter"
+        }
+      ]
+    },
+    {
+      "label": "Walk away",
+      "effects": []
+    }
+  ]
+}

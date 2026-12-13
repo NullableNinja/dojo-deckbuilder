@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-037-3.open": {
-      "backdrop": "elevator-of-poor-decisions",
+      "backdrop": "municipal-budget-hearing-mat",
       "legacyIds": [
         "037-chapter-3:preMatch"
       ],
@@ -18,9 +18,8 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Six p.m. The Open Hearing. Venue Val has set three chairs at the edge of the mat, with place cards.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You set down three place cards at the mat. Val waits for each squirrel to point to their own name."
         },
         {
           "id": "b2",
@@ -120,7 +119,7 @@
       ]
     },
     "ch-037-3.won": {
-      "backdrop": "elevator-of-poor-decisions",
+      "backdrop": "municipal-budget-hearing-mat",
       "legacyIds": [
         "037-chapter-3:victory"
       ],
@@ -138,13 +137,16 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Chairnut: Tower stack! Bottom: No. Minutes: Veto recorded. The stack does not happen.",
+          "text": "Chairnut: Tower stack? Bottom: I’m staying in the chair. Minutes: Agent, the veto belongs to Bottom.",
           "speaker": "DDB-CHR-CORE-037"
         },
         {
           "id": "b2",
           "kind": "action",
-          "text": "Val stops the demonstration."
+          "text": "You turn Bottom’s card to face the board. Val blows the whistle. Everyone stays where they chose to stand.",
+          "cue": {
+            "visual": "quiet"
+          }
         },
         {
           "id": "b3",
@@ -161,13 +163,13 @@
         {
           "id": "b5",
           "kind": "caption",
-          "text": "There is no fourth squirrel.",
+          "text": "Count reconciled. Three squirrels and one gi. The gi has declined to answer.",
           "delivery": "minutes"
         },
         {
           "id": "b6",
           "kind": "line",
-          "text": "Finding. Three members, each with a vote. The gi has no vote.",
+          "text": "Finding. Each of the three members may stop a move. Keep the team registration on one line.",
           "speaker": "STORY-BOARD"
         },
         {

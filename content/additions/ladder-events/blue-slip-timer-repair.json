@@ -1,0 +1,41 @@
+{
+  "id": "blue-slip-timer-repair",
+  "deck": "landing",
+  "places": [
+    "facilities"
+  ],
+  "rarity": "C",
+  "heldBack": 0,
+  "title": "The Second Hand",
+  "text": "A facilities apprentice has fixed the break timer. It needs a second hand and one timer that tells the truth.",
+  "options": [
+    {
+      "label": "Pay for the spare part",
+      "effects": [
+        {
+          "kind": "cash",
+          "amount": -1
+        },
+        {
+          "kind": "maxHp",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "label": "Help test the new hand",
+      "effects": [
+        {
+          "kind": "bout.next",
+          "you": {
+            "focus": 1
+          }
+        }
+      ]
+    },
+    {
+      "label": "Walk away",
+      "effects": []
+    }
+  ]
+}

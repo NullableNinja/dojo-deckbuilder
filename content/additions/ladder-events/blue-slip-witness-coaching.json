@@ -1,0 +1,41 @@
+{
+  "id": "blue-slip-witness-coaching",
+  "deck": "office",
+  "places": [
+    "human-resources"
+  ],
+  "rarity": "C",
+  "heldBack": 0,
+  "title": "Witness Practice",
+  "text": "The instructor says that a good witness describes what they saw. The test scenario involves a broken chair and six unrelated witnesses to its former beauty.",
+  "options": [
+    {
+      "label": "Record only what you saw",
+      "effects": [
+        {
+          "kind": "bout.next",
+          "you": {
+            "focus": 2
+          }
+        }
+      ]
+    },
+    {
+      "label": "Run the drill with a partner",
+      "effects": [
+        {
+          "kind": "hp",
+          "amount": -2
+        },
+        {
+          "kind": "card",
+          "from": "market"
+        }
+      ]
+    },
+    {
+      "label": "Walk away",
+      "effects": []
+    }
+  ]
+}

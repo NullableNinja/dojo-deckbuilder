@@ -17,13 +17,13 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Entry. The Board read Clause 12 twice. If renewal fails, the lease and every name go to Foldwell. Silence, for one whole minute.",
+          "text": "The Board reads Clause 12. You can hear the side door move through the whole minute that follows.",
           "delivery": "night_book"
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "I counted.",
+          "text": "I wrote down how long it took somebody to ask if their name was on the list.",
           "delivery": "night_book"
         }
       ]
@@ -129,8 +129,13 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "The practice bout ends. Tia turns the premium sign into a public arrow. A visitor uses the door before she can finish explaining it.",
+          "text": "Tia turns the premium sign into a public arrow. The first person through doesn’t know who to thank.",
           "delivery": "narrator_caption"
+        },
+        {
+          "id": "director-after-1",
+          "kind": "action",
+          "text": "You write JOE beside the locked Room 6 on your map. Below that: ask what time he wants to go home."
         }
       ]
     },

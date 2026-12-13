@@ -18,9 +18,8 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Ten a.m. In the reading room, Crane creases one sheet to show both seals. One is the Dojo's. One is the Department's.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You set one sheet on the reading desk. Crane shows where the two seals meet without covering each other."
         }
       ]
     },
@@ -120,30 +119,30 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "One knot, two colors. I picked a lead and the other color survived. That seems like enough proof.",
+          "text": "I use the same knot however much blue you can see from where you stand.",
           "speaker": "DDB-CHR-CORE-022"
         },
         {
           "id": "b2",
           "kind": "action",
-          "text": "Margo turns the sheet so the Dojo's seal leads and the Department's sits behind it. She does not apologize."
+          "text": "You turn the sheet when Margo asks. The Dojo’s seal sits on top. The Department’s can be read from the fold."
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "The Dojo's seal goes on the front. It's my school. The Department's goes on the back. It isn't offended. It's a seal.",
+          "text": "The Dojo goes on the front because that’s where I train. The other seal will cope.",
           "speaker": "DDB-CHR-CORE-022"
         },
         {
           "id": "b4",
           "kind": "line",
-          "text": "An excellent fold. Both approvals remain legible. And dry, which is the only review I truly fear.",
+          "text": "Both approvals fit. If it rains, Agent, please carry them together.",
           "speaker": "DDB-CHR-CORE-027"
         },
         {
           "id": "b5",
           "kind": "line",
-          "text": "Look, one application. No need to split the fee like a restaurant bill after a disastrous date.",
+          "text": "One name pays for one application. I have a perfectly good pocket to carry it in.",
           "speaker": "DDB-CHR-CORE-022"
         }
       ]

@@ -17,7 +17,7 @@ import { useEffect, useRef, useState } from "react";
 import { FIELD_TEST_KEY } from "./ladder-status";
 import { watchRecord } from "../result/watched-record";
 import { currentForgeFive } from "../forge/forge-five";
-import { newRun, readFieldTest, references, writeFieldTest, type FieldRun } from "./ladder-run";
+import { careerFacts, fieldRunIsCurrent, newRun, readFieldTest, references, writeFieldTest, type FieldRun } from "./ladder-run";
 import { newRunSeed } from "./run-seeds";
 import { withStaff } from "./former-employees.ts";
 import "./ladder.css";
@@ -32,7 +32,7 @@ import { RunStartPanel } from "./ladder-run-start";
 import { RunView } from "./ladder-run-view";
 
 export function FieldTestPage() {
-  const compact = useMediaQuery("(max-width: 860px)");
+  const compact = useMediaQuery("(max-width: 860px), (max-width: 1099px) and (max-height: 500px) and (orientation: landscape)");
   const title = useRef<HTMLHeadingElement>(null);
   const [saved, setSaved] = useState(readFieldTest);
   const run = saved.run as FieldRun | null;
@@ -40,17 +40,17 @@ export function FieldTestPage() {
   const save = (next: FieldRun | null) => setSaved(writeFieldTest(next, run));
   // Another tab, or a cloud restore, changed the run: show what is saved now.
   useEffect(() => watchRecord(FIELD_TEST_KEY, () => setSaved(readFieldTest())), []);
-  const chain: AutoContinue = useAutoContinue({ run, best: saved.best, save, table: TABLE, names: shortName });
+  const chain: AutoContinue = useAutoContinue({ run, best: saved.best, save, table: TABLE, names: shortName, isCurrent: fieldRunIsCurrent });
 
   // A new run takes a copy of the Forge Five (cut-over M7: a Second Printing table plays each as its effect program,
   // app/forge/forge-five.ts).
   // Former Employees: a new run's plain bouts may be staffed by a ghost (your own past runs, then the Temp Agency).
-  const freshRun = (fighterId: string) => withStaff(newRun(fighterId, newRunSeed(), undefined, references(saved.best).bonusHp, currentForgeFive(), [...currentWorldFlags()]));
+  const freshRun = (fighterId: string) => withStaff(newRun(fighterId, newRunSeed(), undefined, references(saved.best).bonusHp, currentForgeFive(), [...currentWorldFlags()], careerFacts(saved.best)));
   const start = (fighterId: string, patch?: Partial<FieldRun>) => {
     const fresh = freshRun(fighterId);
     save(patch ? { ...fresh, ...patch } : fresh);
     if (compact) requestAnimationFrame(() => {
-      title.current?.scrollIntoView({ block: "start", behavior: "instant" });
+      window.scrollTo({ top: 0, behavior: "instant" });
       title.current?.focus({ preventScroll: true });
     });
   };
@@ -64,12 +64,13 @@ export function FieldTestPage() {
       <div>
         <span className="eyebrow">Department of Competitive Safety · probation exercise</span>
         <h1 ref={title} id="field-title" tabIndex={-1}>The Corporate Ladder</h1>
-        {heroParts && <HeroIntro>Climb seven floors of office trouble, one stop at a time: fight or auto-battle each bout, pick finds between them, and beat each floor's boss. Your HP and deck carry; one Spare Uniform buys a second chance. Every run pays a commendation.</HeroIntro>}
+        {heroParts && <HeroIntro>Climb seven floors of office trouble. Fight or send your agent, upgrade your kit, and decide how much risk to take on the half floors. Your HP and deck carry between bouts. Clear floors to earn a commendation.</HeroIntro>}
       </div>
-      {heroParts && <TimesheetPanel best={saved.best} />}
+      {!compact && <TimesheetPanel best={saved.best} />}
     </header>
 
     {!run && <RunStartPanel best={saved.best} onStart={start} compact={compact} />}
+    {!run && compact && <details className="field-record-fold"><summary>Timesheet and run records</summary><TimesheetPanel best={saved.best} /></details>}
     {run && <RunView run={run} best={saved.best} compact={compact} chain={chain} save={save} freshRun={freshRun} />}
     <OrdersSheet open={chain.sheetOpen} orders={chain.orders} view={chain.view} fighterName={run ? shortName(run.fighterId) : "Your fighter"} handFloor={chain.handFloor} onStart={chain.startWith} onClose={chain.closeSheet} />
   </main>;

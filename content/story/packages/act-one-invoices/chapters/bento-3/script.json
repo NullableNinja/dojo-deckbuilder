@@ -18,15 +18,14 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Entry. Last notice of the week. Donations in a jar by the door; the queue does not pass the jar.",
-          "delivery": "night_book"
+          "kind": "action",
+          "text": "You move the donation jar to a table nobody has to pass. In the dish rack there are more bowls than the staff can carry."
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "The kitchen goes back to its staff if the free meal is older than the fee.",
-          "delivery": "night_book"
+          "text": "To clear the charge, show the Board a dated record of a free meal from before the first bill.",
+          "delivery": "memo"
         }
       ]
     },
@@ -126,34 +125,34 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "The recipe box, opened: years of dated cards."
+          "text": "Bento opens the box toward you. The oldest card has a crease from the apron he wore when the program began."
         },
         {
           "id": "b2",
           "kind": "action",
-          "text": "Among them, the potato-salad card Parry lent the free-lunch program, long before anyone billed a meal."
+          "text": "The card is for potato salad. Parry’s name is on the back. The date is a year before the first meal charge."
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "We were giving it away before they thought to sell it. Both of us. That is the evidence.",
+          "text": "That is a plate of food. That is a date. I can live with those being the two things I’m expert at.",
           "speaker": "DDB-CHR-CORE-023"
         },
         {
           "id": "b4",
           "kind": "action",
-          "text": "In the margin of the potato-salad card, in somebody else's hand: 'needs nerve'."
+          "text": "“Needs nerve,” somebody has written in the margin. Parry covers it with her thumb before she passes the card to you."
         },
         {
           "id": "b5",
           "kind": "caption",
-          "text": "Mrs. Parry looked at the margin for a very long time. Then she said, 'Somebody has opinions.' Whose recipe it is remains her business.",
+          "text": "She said I could copy the date and the word FREE. The rest was still the cook’s business.",
           "delivery": "night_book"
         },
         {
           "id": "b6",
           "kind": "line",
-          "text": "Parry, take the ladle. Broski, the heat, low. I will do the rice. Only the rice.",
+          "text": "Parry, you have the ladle. Broski, low flame. I can make rice while somebody else knows what the soup needs.",
           "speaker": "DDB-CHR-CORE-023"
         }
       ]

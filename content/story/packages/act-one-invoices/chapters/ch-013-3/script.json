@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-013-3.open": {
-      "backdrop": "basement-lost-property-office",
+      "backdrop": "projection-training-suite",
       "legacyIds": [
         "013-chapter-3:preMatch"
       ],
@@ -18,20 +18,19 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Eight p.m. Mr. Dan lowers the mirror ball into its sealed sparkle enclosure. The art sale paid for this independent show.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You read the new show’s names off the pay envelopes. Dan waits for you to leave the last one beside the person who earned it."
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "No sponsor's name appears anywhere.",
+          "text": "The mirror ball was bought with the proceeds of the art sale. Its only label is a handwritten arrow that points up.",
           "delivery": "minutes"
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "Baby, the stage is ready and the crew's paid. Can your new light show survive an actual dance-fight?",
+          "text": "Bills are paid, baby. Can we afford the special effect where everybody goes home on time?",
           "speaker": "DDB-CHR-CORE-009"
         }
       ]
@@ -114,7 +113,7 @@
       ]
     },
     "ch-013-3.won": {
-      "backdrop": "basement-lost-property-office",
+      "backdrop": "projection-training-suite",
       "legacyIds": [
         "013-chapter-3:victory"
       ],
@@ -132,7 +131,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "No corporate logo, all sparkle. Pay the cleaners first.",
+          "text": "Room approved, cleanup paid. Agent, can you move the crew credit up where the people in the back can read it?",
           "speaker": "DDB-CHR-CORE-013"
         },
         {
@@ -144,23 +143,23 @@
         {
           "id": "b3",
           "kind": "action",
-          "text": "The credits roll on a bedsheet. The crew come first, as featured contributors, in gold foil. The vacuum gets a little star next to its name."
+          "text": "The credits roll on a bedsheet. The vacuum has a star, but the usher who pushed it gets her own line."
         },
         {
           "id": "b4",
           "kind": "caption",
-          "text": "The floor reopens on Dojo terms. This show's crew was paid in advance. The back wages for Saturday's three shows are still owed.",
+          "text": "Independent show payroll complete. Saturday Last Dance wages are still outstanding.",
           "delivery": "minutes"
         },
         {
           "id": "b5",
           "kind": "action",
-          "text": "Glitterpunch folds the old invoice small again and puts it back in her glove."
+          "text": "You hand the small folded invoice back to Glitterpunch. She puts it in the glove she’ll wear to the hearing."
         },
         {
           "id": "b6",
           "kind": "line",
-          "text": "This crew's paid. Saturday's crew isn't. I'm keeping this until somebody pays it, and I am very patient, in a sparkly way.",
+          "text": "We paid for what happened tonight. They still owe the people who took care of Saturday.",
           "speaker": "DDB-CHR-CORE-013"
         }
       ]

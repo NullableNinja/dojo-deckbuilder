@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-028-4.open": {
-      "backdrop": "server-room",
+      "backdrop": "night-shift-reception-kiosk",
       "legacyIds": [],
       "cast": [
         {
@@ -17,14 +17,13 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Entry. Mr. Pete hosted the hearing showcase and spoke for nobody. He returned the sponsor's script without its renewal-day press release.",
+          "text": "Mr. Pete returned the script after he finished the show. His corrections made it a very skinny script.",
           "delivery": "night_book"
         },
         {
           "id": "b2",
-          "kind": "caption",
-          "text": "The Recruit kept that page for the Board.",
-          "delivery": "night_book"
+          "kind": "action",
+          "text": "You kept the preprinted release in your docket. It needs a signature the office did not expect to have to wait for."
         }
       ]
     },
@@ -100,7 +99,7 @@
       ]
     },
     "ch-028-4.won": {
-      "backdrop": "server-room",
+      "backdrop": "night-shift-reception-kiosk",
       "legacyIds": [],
       "cast": [
         {
@@ -116,31 +115,34 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Pete bows to the guest stool and puts the microphone away. The light at the night desk is still on.",
+          "text": "Pete puts the microphone in its case while the light at the night desk is still on.",
           "delivery": "narrator_caption"
         },
         {
           "id": "v05-iii-night-desk-memo",
           "kind": "action",
-          "text": "The night desk receives a memo telling the Receptionist to stop editorializing. A cassette is clipped to it."
+          "text": "The office’s memo lands under the night desk’s lamp. You can see “editorializing” from across the desk. A cassette hangs from one edge.",
+          "cue": {
+            "visual": "quiet"
+          }
         },
         {
           "id": "v05-iii-night-desk-transcript",
           "kind": "caption",
           "delivery": "narrator_caption",
-          "text": "Cassette transcript. '…and thank the night desk for her enthusiasm, full stop. Dictated but not read.'"
+          "text": "Cassette transcript. “We thank the night desk for her enthusiasm, full stop. Dictated but not read.”"
         },
         {
           "id": "v05-iii-night-desk-recopy",
           "kind": "caption",
           "delivery": "night_book",
-          "text": "After my shift I opened a notebook I'd bought myself. I started writing out each entry by hand. I called it the second copy."
+          "text": "After my shift I tried the first entry from memory, with my own notebook and shorthand. My handwriting looked the same."
         },
         {
           "id": "v05-iii-night-desk-originals",
           "kind": "caption",
           "delivery": "night_book",
-          "text": "I moved the original memos into my notebook. The book with the coffee ring stayed on the desk."
+          "text": "I moved the original memos into my book. I left the one with the coffee ring right where the office would look for it."
         }
       ]
     },
