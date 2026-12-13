@@ -13,7 +13,7 @@
 // authenticator and policy_owner: never point it at a real project.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
+import { execFile, execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { cloudSaveBytes, cloudSaveProblem } from "../../app/platform/cloud-save-rules.ts";
 import { cloudSaveOf, mergeSaves } from "../../app/platform/cloud-sync.ts";
@@ -149,6 +149,14 @@ test("community: the site's caps and season count are the database's", () => {
   assert.equal(rivalrySeasonOf(new Date("2026-01-19T00:00:00Z")), 1);
 });
 
+test("community: every column the site asks for is one the database grants", () => {
+  const client = readFileSync(new URL("../../app/platform/cloud-community.ts", import.meta.url), "utf8");
+  const granted = (table) => new Set((COMMUNITY_SQL.match(new RegExp(`grant select \\(([^)]*)\\) on table public\\.${table} to authenticated`)) ?? [, ""])[1].split(",").map((name) => name.trim()));
+  const ghostRead = client.match(/\/rest\/v1\/ladder_ghosts\?select=([a-z_,]+)&[^`]*order=([a-z_]+)\./);
+  for (const column of [...ghostRead[1].split(","), ghostRead[2]]) assert.ok(granted("ladder_ghosts").has(column), `ladder_ghosts.${column}`);
+  assert.doesNotMatch(client, /agent_profiles|user_id=|select=\*/, "the site never reads profiles, filters by account id or asks for every column");
+});
+
 // ---------- Live: the SQL against a Supabase-like Postgres ----------
 
 const target = process.env.PAPER_FU_TEST_POSTGRES;
@@ -166,6 +174,15 @@ function psql(sql, { database = DB, user } = {}) {
   }
 }
 const quote = (text) => `'${text.replace(/'/g, "''")}'`;
+/** Like `player`, but asynchronous, so many requests from one player really run at the same time. */
+function playerAsync(sub, sql) {
+  const set = `set local "request.jwt.claims" = ${quote(JSON.stringify({ role: "authenticated", sub }))};`;
+  const input = `begin; set local role authenticated; ${set} ${sql}; commit;\n`;
+  return new Promise((resolve) => {
+    const child = execFile("psql", [`${target} dbname=${DB} user=authenticator`, "-qAtX", "-v", "ON_ERROR_STOP=1"], { encoding: "utf8" }, (error, stdout, stderr) => resolve({ out: stdout.trim(), error: error ? String(stderr || error.message) : null }));
+    child.stdin.end(input);
+  });
+}
 /** Run `sql` the way the Data API does for a request: as the role, with the token's claims set for the transaction. */
 function as(role, claims, sql) {
   const set = claims ? `set local "request.jwt.claims" = ${quote(JSON.stringify({ role, ...claims }))};` : "";
@@ -226,6 +243,7 @@ const COMMUNITY_CHECKS = [
   ["community ghosts: filed with the profile's nameplate, read by other players without any user id", () => {
     assert.match(fileGhost(A).out, /^[0-9a-f-]{36}$/);
     assert.equal(player(B, "select handle || '|' || floor || '|' || fighter || '|' || cardinality(deck) || '|' || run_seed from public.ladder_ghosts").out, `José Núñez|3|${FIGHTER}|2|42`, "the current profile name, word-list checked");
+    assert.equal(player(B, "select count(*) from (select id, handle, floor, fighter, deck, run_seed from public.ladder_ghosts where floor = 3 order by created_at desc limit 20) as page").out, "1", "the site's own read (app/platform/cloud-community.ts) works");
     for (const sql of ["select user_id from public.ladder_ghosts", "select * from public.ladder_ghosts", "select count(*) from public.ladder_ghosts where user_id is not null"]) {
       assert.match(player(B, sql).error ?? "", /permission denied/, sql);
     }
@@ -304,6 +322,18 @@ const COMMUNITY_CHECKS = [
     assert.equal(psql(`select kos_today || ':' || (day = ${UTC_TODAY}) from public.rivalry_contributions where user_id = '${B}'`).out, "10:true", "ten a UTC day, whatever the zone");
     assert.equal(pulled(), before + 30, "two packs of 15, then the daily cap (40) refuses the rest");
     assert.equal(psql(`select count(*) from public.pack_pull_cards where user_id = '${B}' and pulled_on > ${UTC_TODAY}`).out, "0", "no row filed under a later day");
+  }],
+  ["community caps: parallel requests from one player cannot slip past a cap (one call at a time per player)", async () => {
+    const C = GHOST; // a normal (non-anonymous) sign-in here, with no rows yet
+    const pulls = await Promise.all(Array.from({ length: 20 }, () => playerAsync(C, `select public.file_pack_pulls(array_fill('${CARD}'::text, array[15]))`)));
+    assert.equal(pulls.filter((answer) => answer.error === null).length, 2, "15 + 15 fit; a third would pass 40");
+    assert.equal(psql(`select count(*) from public.pack_pull_cards where user_id = '${C}'`).out, "30");
+    const ghosts = await Promise.all(Array.from({ length: 10 }, () => playerAsync(C, `select public.file_ladder_ghost(2, '${FIGHTER}', array['${CARD}'], 5)`)));
+    assert.equal(ghosts.filter((answer) => answer.error === null).length, 1, "one ghost every 30 seconds, even all at once");
+    assert.equal(psql(`select count(*) from public.ladder_ghosts where user_id = '${C}'`).out, "1");
+    const kos = await Promise.all(Array.from({ length: 10 }, () => playerAsync(C, "select public.file_rivalry_kos('day-shift', 3) ->> 'counted'")));
+    assert.ok(kos.every((answer) => answer.error === null));
+    assert.equal(psql(`select kos_today from public.rivalry_contributions where user_id = '${C}'`).out, "10", "ten a day, even all at once");
   }],
 ];
 
