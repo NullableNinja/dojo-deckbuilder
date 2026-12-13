@@ -11,6 +11,7 @@ import { ACCOUNT_ONLY_RECORDS, recordName } from "./save-manifest.ts";
 import { applyRecords, listRecords, noticeOutsideWrites, onSaveChange, readStamps, saveKey, saveStorage, visitStorage, watchAccountSwitches } from "./save-store.ts";
 import { noticeArrival } from "./sync-notice.ts";
 import type { ToastInput } from "../ui/paper-toast-context.ts";
+import { createSyncSchedule } from "./sync-schedule.ts";
 import { entitlements, KNOWN_ENTITLEMENTS, safePhotoUrl, type Entitlement } from "./account-identity.ts";
 
 export type CloudState = "off" | "signed-out" | "working" | "synced" | "offline" | "attention";
@@ -25,6 +26,8 @@ const OFFER_WAITING = "Choose whether this device's progress joins your account.
 const SLOTS_FULL = "This browser's storage is too full to keep this account's save apart from the one in use, so nothing was synced. Free some space (a save file keeps a copy) and try again.";
 const AFTER_CHANGE_MS = 20_000;
 const ON_RETURN_MS = 60_000;
+/** However many saves keep arriving, a waiting sync runs no later than this after the first of them. */
+const MAX_WAIT_MS = 90_000;
 
 // ---------- Status, as a tiny external store for the account panel ----------
 
@@ -127,11 +130,11 @@ export function syncNow(): Promise<SyncResult | null> {
   return running;
 }
 
-let timer: number | null = null;
-function schedule(delay: number) {
-  if (timer !== null) window.clearTimeout(timer);
-  timer = window.setTimeout(() => { timer = null; void syncNow().then(announce); }, delay);
-}
+const syncSchedule = createSyncSchedule(() => void syncNow().then(announce), { wait: AFTER_CHANGE_MS, maxWait: MAX_WAIT_MS },
+  { now: () => Date.now(), setTimer: (run, ms) => window.setTimeout(run, ms), clearTimer: (handle) => window.clearTimeout(handle as number) });
+const schedule = (delay: number) => syncSchedule.schedule(delay);
+/** Sync now if a change is waiting (the page is hidden or closing, or a long auto-continue chain stopped). */
+export function flushCloudSync() { if (hasSession()) syncSchedule.flush(); }
 
 /** Make `account`'s records the ones in use (app/platform/account-slots.ts). A switch leaves the page holding another player's
     records in memory: the career store reads again at once, and the page reloads at the next reload point. */
@@ -174,7 +177,9 @@ export function startCloud(onToast: (input: ToastInput) => void) {
   onSaveChange(({ name }) => { if (hasSession() && travelsToCloud(name)) schedule(AFTER_CHANGE_MS); });
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible" && hasSession() && Date.now() - lastRun > ON_RETURN_MS) void syncNow().then(announce);
+    if (document.visibilityState === "hidden") flushCloudSync();
   });
+  window.addEventListener("pagehide", flushCloudSync);
   if (returningFromSignIn()) void finishSignIn();
   else if (hasSession()) void syncNow().then(announce);
 }
@@ -260,7 +265,7 @@ export async function emailSignInLink(email: string) { await (await cloud()).ema
  */
 export function forgetAccountHere(message: string | null = null, account: string | null = lastAccountHere()) {
   sessionEpoch += 1;
-  if (timer !== null) { window.clearTimeout(timer); timer = null; }
+  syncSchedule.cancel();
   try {
     saveStorage.removeItem(SYNC_RECORD);
     // Only the note of whose records these were stays (app/platform/account-slots.ts): never offered to the next account as a guest's.
