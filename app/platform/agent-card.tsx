@@ -23,6 +23,7 @@ import { useModalDialog } from "../ui/modal-dialog";
 import { ShellIcon } from "../shell/shell-icons";
 import type { ThemeChoice } from "./user-preferences";
 import type { RivalryStamp } from "../home/rivalry";
+import { useWonSeasons } from "./use-won-seasons.ts";
 import "./agent-card.css";
 
 type AgentCardProps = {
@@ -57,8 +58,6 @@ type AgentCardProps = {
   onClose: () => void;
   /** The change-name form (app/platform/agent-name-form.tsx): roll a new handle or file your own. */
   nameForm?: ReactNode;
-  /** Department Rivalry seasons your side won (app/home/rivalry.ts), stamped on the card; display only. */
-  wonSeasons?: readonly RivalryStamp[];
   /** More of the Field Agent's own things: the Timesheet, Before you go, While you were out (decision 263). */
   extras?: ReactNode;
   /** Which face is up, and the back's content (the Badge Office) with the word stamped on its mini photo. */
@@ -72,6 +71,7 @@ export function AgentCard(props: AgentCardProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   useModalDialog(ref, props.open);
+  const wonSeasons = useWonSeasons(props.open);
   // The card opens on its title, so a screen reader hears whose card it is and Tab moves through it from the top.
   useEffect(() => { if (props.open && props.face === "front") window.requestAnimationFrame(() => titleRef.current?.focus({ preventScroll: true })); }, [props.open, props.face]);
   const Front = FRONTS[props.variant] ?? FRONTS.c;
@@ -81,7 +81,7 @@ export function AgentCard(props: AgentCardProps) {
       <span className="agent-card-clip" aria-hidden="true" />
       <button type="button" className="agent-card-close" onClick={props.onClose} aria-label="Close your ID card"><ShellIcon name="close" size={18} /></button>
       {props.face === "front"
-        ? <section key="front" className="agent-card-face is-front"><Front {...props} titleRef={titleRef} /></section>
+        ? <section key="front" className="agent-card-face is-front"><Front {...props} titleRef={titleRef} wonSeasons={wonSeasons} /></section>
         : <section key="back" className="agent-card-face is-back" aria-labelledby="office-title">
           <div className="agent-card-band" aria-hidden="true"><span>Back of badge · Badge Office</span></div>
           <div className="agent-card-backhead">
@@ -94,7 +94,7 @@ export function AgentCard(props: AgentCardProps) {
   </dialog>;
 }
 
-type FrontProps = AgentCardProps & { titleRef: React.RefObject<HTMLHeadingElement | null> };
+type FrontProps = AgentCardProps & { titleRef: React.RefObject<HTMLHeadingElement | null>; wonSeasons: readonly RivalryStamp[] };
 
 /** C: Thumb Tabs' face (the stamp on the photo, the next unlock) on Case File's object (clip slot, number, barcode). */
 function FrontC(props: FrontProps) {
@@ -118,7 +118,7 @@ function FrontC(props: FrontProps) {
           {/* The simple meter: "265 / 450 Merit to Level 3", the bar, the next reward. Merit only is in the Merit slip. */}
           {props.career && <LevelMeter state={props.career} simple />}
         </>}
-        <WonSeasonStamp won={props.wonSeasons ?? []} />
+        <WonSeasonStamp won={props.wonSeasons} />
       </div>
     </div>
     {props.nameForm && <details className="agent-card-rename"><summary>Change your name</summary>{props.nameForm}</details>}
