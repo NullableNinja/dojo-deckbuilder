@@ -6,6 +6,7 @@ import { careerStore, type Payroll } from "../../career/career.ts";
 import { EngineSession } from "../../mat/engine-session.ts";
 import { OFFERS_AUTO, queueLaunch, type LaunchRequest } from "../../play/launch-queue.ts";
 import { saveStorage } from "../../platform/save-store.ts";
+import { defineRecord } from "../../platform/save-record.ts";
 import { saveKey } from "../../platform/save-manifest.ts";
 import { finishedBout } from "../../result/finished-bouts.ts";
 import { localDayNumber } from "../../today/local-day.ts";
@@ -15,7 +16,7 @@ import { withEdition } from "../../play/editions.ts";
 import { EDITION_POLICY, editionFor } from "../../play/edition-policy.ts";
 import {
   abandonTempContract, contractStatus, draftPick, EMPTY_TEMP_SAVE, fileTempBout, hireMerit, hireReceiptId, newTempContract,
-  readTempSave, signedOn, signsAtFullPay, TEMP_CONTRACT_EVENT_KIND, tempBoutSetup, tempPayRule, withContract, withSigned,
+  readTempSave, signedOn, signsAtFullPay, TEMP_CONTRACT_EVENT_KIND, TEMP_CONTRACT_VERSION, tempBoutSetup, tempPayRule, withContract, withSigned,
   type TempContract, type TempContractSave, type TempData,
 } from "../../../engine/ladder/temp-contract.mjs";
 
@@ -38,12 +39,14 @@ export const TEMP_PAY = tempPayRule(packsJson.earnRules);
 
 type Store = Pick<Storage, "getItem" | "setItem">;
 
-export function readTempContracts(store: Store = saveStorage): TempContractSave {
-  try { return readTempSave(JSON.parse(store.getItem(TEMP_CONTRACT_KEY) ?? "null")); } catch { /* unreadable: start clean */ return EMPTY_TEMP_SAVE; }
-}
+/** The saved record: read safely (anything malformed falls back to the empty record), written whole. */
+const RECORD = defineRecord<TempContractSave>({ key: TEMP_CONTRACT_KEY, version: TEMP_CONTRACT_VERSION, parse: readTempSave, empty: () => EMPTY_TEMP_SAVE });
 
+export const readTempContracts = (store: Store = saveStorage): TempContractSave => RECORD.read(store);
+
+/** Writes the record (without storage the contract lasts this visit) and hands it back. */
 function writeTempContracts(save: TempContractSave, store: Store = saveStorage): TempContractSave {
-  try { store.setItem(TEMP_CONTRACT_KEY, JSON.stringify(save)); } catch { /* storage blocked: the contract lasts this visit */ }
+  RECORD.write(save, store);
   return save;
 }
 
