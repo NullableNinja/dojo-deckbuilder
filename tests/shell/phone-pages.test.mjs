@@ -394,3 +394,12 @@ test("UX-20: a phone's Forge Type step keeps Type and Aim above the dock and nam
   assert.match(builder, /`\$\{design\.kind\} · \$\{design\.zone\}`/);
   assert.match(builder, />Next <small>\{pick \?\? STEP_TITLES\[next\]\}<\/small>/);
 });
+
+test("UX-05: the phone Play ticket shows a two-line power with a 44px info control, and the difficulty on its own line", () => {
+  const css = read("app/play/play-phone.css");
+  assert.match(css, /\.play-ticket-phone__power \{[^}]*-webkit-line-clamp: 2;/);
+  assert.match(css, /\.play-ticket-phone__info \{[^}]*width: 44px; height: 44px;/);
+  const phone = read("app/play/play-phone.tsx");
+  assert.match(phone, /className="play-ticket-phone__info" aria-expanded=\{powerOpen\} aria-controls="play-phone-power"/);
+  assert.match(phone, /<small className="play-phone-row__extra">\{props\.difficulty\} opponent<\/small>/);
+});
