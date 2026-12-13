@@ -100,4 +100,4 @@
 /* Take over at a coaching call (lane 18): a quiet row under the plans, the button kept at a 44px target. */
 .qr-call-takeover { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 12px 0 0; }
 .qr-call-takeover .button { min-height: 44px; }
-.qr-call-takeover span { flex: 1 1 18ch; color: var(--pf-ink-soft); font-size: 14px; }
+.qr-call-takeover span { flex: 1 1 26ch; color: var(--pf-ink-soft); font-size: 14px; }
