@@ -11,7 +11,7 @@
 import { Component, lazy, Suspense, useCallback, useEffect, useId, useMemo, useRef, useState, type ReactElement, type ReactNode, type RefObject } from "react";
 import { closeModal, openModal } from "../ui/modal-dialog";
 import { accrueNow, collectAwaySlip, drilledFighter, fileSheetReports, markHere, readAwayRecord, setDrill, sheetToPlay, AWAY_RULES, type AwaySlip } from "./away.ts";
-import { browserAwayDeps, awayActive } from "./away-browser";
+import { awayClock, browserAwayDeps, awayActive } from "./away-browser";
 import { summariseSheet } from "./away-summary.ts";
 import type { ReportFacts, ReportSpec } from "./away-sim.ts";
 import type { SavedSession } from "../mat/engine-session.ts";
@@ -222,7 +222,7 @@ function useAwayClock(back: () => void, openDrill: () => void, playing: RefObjec
     const handle = idle ? window.requestIdleCallback(back, { timeout: 1500 }) : window.setTimeout(back, 200);
     // Time on screen is never time away, whatever the career is doing (Open Dojo included), so switching back to My
     // Collection never turns hours spent here into reports.
-    const here = () => markHere({ storage: saveStorage, now: () => Date.now() });
+    const here = () => markHere({ storage: saveStorage, now: awayClock });
     const onVisibility = () => (document.visibilityState === "visible" ? back() : here());
     const timer = window.setInterval(() => { if (document.visibilityState === "visible") here(); }, PRESENT_EVERY_MS);
     document.addEventListener("visibilitychange", onVisibility);

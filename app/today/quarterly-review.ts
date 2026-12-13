@@ -8,6 +8,7 @@ import { FIGHTER_CARDS, SECOND_PRINTING_RUNTIME_CARDS } from "../cards/card-inde
 import { Rng } from "../../engine/rng.mjs";
 import type { Edition } from "../play/editions.ts";
 import { saveStorage } from "../platform/save-store.ts";
+import { filedToday, localDay } from "./local-day.ts";
 import { recordSaveOutcome } from "../platform/save-health.ts";
 import { softFailure } from "../platform/soft-failure.ts";
 
@@ -26,14 +27,15 @@ export const REVIEW = config;
 export const reviewCardName = (catalogId: string) => NAMES.get(catalogId) ?? null;
 
 /** The ISO week of a local date, as "2026-W49". */
-export function weekKey(date = new Date()) {
+export function weekKey(date = filedToday()) {
   const day = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
   const weekday = day.getUTCDay() || 7; // Monday 1 ... Sunday 7
   day.setUTCDate(day.getUTCDate() + 4 - weekday); // the week's Thursday decides its year
   const week = Math.ceil(((day.getTime() - Date.UTC(day.getUTCFullYear(), 0, 1)) / 86_400_000 + 1) / 7);
   return `${day.getUTCFullYear()}-W${String(week).padStart(2, "0")}`;
 }
-const dayKey = (date = new Date()) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+/** Today's attempts are counted on the filed day, so a clock set back never hands out a fresh day of attempts. */
+const dayKey = () => localDay();
 
 /** FNV-1a (app/ladder/run-seeds.ts): a stable seed from the week. */
 const seedOf = seedFromText;

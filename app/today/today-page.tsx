@@ -18,7 +18,7 @@ import { useDailyRecord } from "./daily-store.ts";
 import { fighterById, fighterName, launchDailyBout, todaysBout } from "./daily-launch.ts";
 import { BOARD, boardFor, completedOn, tierOf } from "./job-board";
 import { attemptsLeft, readReview, REVIEW } from "./quarterly-review";
-import { localDayNumber } from "./local-day.ts";
+import { filedNow, localDayNumber } from "./local-day.ts";
 import { contractOfTheDay } from "./today-day.ts";
 import { todayRows } from "./today-rows.ts";
 import { useOpenTasks } from "./use-open-tasks";
@@ -111,8 +111,8 @@ function Weekly() {
 }
 
 export default function TodayPage() {
-  const [now, setNow] = useState(Date.now());
-  useEffect(() => { const timer = window.setInterval(() => setNow(Date.now()), 30_000); return () => window.clearInterval(timer); }, []);
+  const [now, setNow] = useState(filedNow);
+  useEffect(() => { const timer = window.setInterval(() => setNow(filedNow()), 30_000); return () => window.clearInterval(timer); }, []);
   const access = useModeAccess();
   const open = (page: string) => access.forPage(page)?.open !== false;
   const today = localDayNumber(now);
