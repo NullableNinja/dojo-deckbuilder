@@ -39,7 +39,7 @@ export function bossTelegraph(game: unknown): BossTelegraph | null {
 // ---- Boss rules revision 2: the Boss header and the Intent memo ---------------------------------------------------
 
 export type MemoVerb = "strike" | "guardUp" | "status" | "deadline" | "armorPart";
-type PlannedStep = { verb: "strike" | "guardUp" | "status"; cardId?: string; cardName?: string; rulesText?: string | null; zone?: string; power?: number; bonus?: number; due?: number; reduction?: number; targetId?: number | null; status?: string; stacks?: number; cap?: number; duration?: string };
+type PlannedStep = { verb: "strike" | "guardUp" | "status"; cardId?: string; cardName?: string; rulesText?: string | null; zone?: string; power?: number; bonus?: number; due?: number; reduction?: number; targetId?: number | null; status?: string; stacks?: number; cap?: number; duration?: string; conditional?: boolean };
 type Part = { id: string; hp: number; maxHp: number; reduction: number; broken: boolean };
 type Clock = { id: string; left: number; turns: number; damage: number; postponeDamage: number; postponesLeft: number; duePower: number; fired: number; done: boolean };
 type V2View = { encounter: string; profile: string; stage: string; hp: number; maxHp: number; defeated: boolean; phase: { index: number; count: number; id: string; name: string }; parts: Part[]; clocks: Clock[]; plan: { turn: number; cursor: number; steps: PlannedStep[] } | null };
@@ -67,6 +67,10 @@ export function ruleThenJoke(text: string): { rule: string; joke: string | null 
   if (sentences.length < 2) return { rule: text.trim(), joke: null };
   return { rule: sentences.slice(0, -1).join(" "), joke: sentences.at(-1) ?? null };
 }
+
+/** A planned status the Boss applies whatever the players do: no advice to avoid it (the copy's `status` template is
+ * written for a Profile's conditional trigger, so it is used only for a step marked `conditional`). */
+const UNCONDITIONAL_STATUS = "{boss} gives {target} {stacks} {status} on its turn ({duration}). It lands whatever you do: plan around it.";
 
 /** The generic rule for a verb a Profile's copy has no template for (no joke: the rule always shows). */
 const GENERIC: Record<MemoVerb, string> = {
@@ -100,7 +104,10 @@ function stepLine(game: V2Game, copy: ProfileCopy | undefined, step: PlannedStep
 function stepRule(game: V2Game, copy: ProfileCopy | undefined, step: PlannedStep): MemoLine {
   if (step.verb === "strike") return memoLine(copy, "strike", { zone: step.zone ?? "Any", power: step.power ?? 0, target: targetName(game, step.targetId) }, step.zone ?? null);
   if (step.verb === "guardUp") return memoLine(copy, "guardUp", { zone: step.zone ?? "Any", power: step.reduction ?? 0, condition: step.zone ? `on the next Attack in the ${step.zone} zone` : "on the next Attack in its zone" }, step.zone ?? null);
-  return memoLine(copy, "status", { target: targetName(game, step.targetId), stacks: step.stacks ?? 1, status: step.status ?? "", duration: step.duration ?? "", condition: "its next turn comes" });
+  const onBoss = step.targetId !== null && step.targetId !== undefined && Boolean(game.players?.[step.targetId]?.isBoss);
+  const fields = { boss: shortName(copy?.name ?? "The Boss"), target: onBoss && !step.conditional ? "itself" : targetName(game, step.targetId), stacks: step.stacks ?? 1, status: step.status ?? "", duration: step.duration ?? "", condition: "its next turn comes" };
+  if (step.conditional) return memoLine(copy, "status", fields);
+  return { verb: "status", rule: fill(UNCONDITIONAL_STATUS, fields), joke: null, hint: null, zone: null };
 }
 
 const partState = (part: Part): PartView["state"] => (part.broken ? "broken" : part.hp * 2 <= part.maxHp ? "cracked" : "intact");
