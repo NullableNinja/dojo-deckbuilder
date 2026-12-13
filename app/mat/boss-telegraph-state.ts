@@ -39,7 +39,7 @@ export function bossTelegraph(game: unknown): BossTelegraph | null {
 // ---- Boss rules revision 2: the Boss header and the Intent memo ---------------------------------------------------
 
 export type MemoVerb = "strike" | "guardUp" | "status" | "deadline" | "armorPart";
-type PlannedStep = { verb: "strike" | "guardUp" | "status"; cardId?: string; zone?: string; power?: number; bonus?: number; due?: number; reduction?: number; targetId?: number | null; status?: string; stacks?: number; cap?: number; duration?: string };
+type PlannedStep = { verb: "strike" | "guardUp" | "status"; cardId?: string; cardName?: string; rulesText?: string | null; zone?: string; power?: number; bonus?: number; due?: number; reduction?: number; targetId?: number | null; status?: string; stacks?: number; cap?: number; duration?: string };
 type Part = { id: string; hp: number; maxHp: number; reduction: number; broken: boolean };
 type Clock = { id: string; left: number; turns: number; damage: number; postponeDamage: number; postponesLeft: number; duePower: number; fired: number; done: boolean };
 type V2View = { encounter: string; profile: string; stage: string; hp: number; maxHp: number; defeated: boolean; phase: { index: number; count: number; id: string; name: string }; parts: Part[]; clocks: Clock[]; plan: { turn: number; cursor: number; steps: PlannedStep[] } | null };
@@ -48,7 +48,8 @@ type ProfileCopy = { name: string; stages?: Record<string, { stageIntro?: string
 const COPY = bossCopy as unknown as Record<string, ProfileCopy>;
 
 /** One line of the Intent memo: the rule (what happens, what to do), then the joke. */
-export type MemoLine = { verb: MemoVerb; rule: string; joke: string | null; hint: string | null; zone: string | null; done?: boolean };
+/** `card`: the reserved Arsenal card a strike or Guard plays, with its printed rules (its riders apply as it is played). */
+export type MemoLine = { verb: MemoVerb; rule: string; joke: string | null; hint: string | null; zone: string | null; done?: boolean; card?: { id: string; name: string; rules: string | null } };
 export type PartView = Part & { name: string; state: "intact" | "cracked" | "broken" };
 export type ClockView = { id: string; name: string; left: number; duePower: number; postponesLeft: number; damageToPostpone: number };
 export type BossV2Header = {
@@ -92,6 +93,11 @@ function targetName(game: V2Game, targetId: number | null | undefined) {
 }
 
 function stepLine(game: V2Game, copy: ProfileCopy | undefined, step: PlannedStep): MemoLine {
+  const line = stepRule(game, copy, step);
+  return step.cardId ? { ...line, card: { id: step.cardId, name: step.cardName ?? step.cardId, rules: step.rulesText ?? null } } : line;
+}
+
+function stepRule(game: V2Game, copy: ProfileCopy | undefined, step: PlannedStep): MemoLine {
   if (step.verb === "strike") return memoLine(copy, "strike", { zone: step.zone ?? "Any", power: step.power ?? 0, target: targetName(game, step.targetId) }, step.zone ?? null);
   if (step.verb === "guardUp") return memoLine(copy, "guardUp", { zone: step.zone ?? "Any", power: step.reduction ?? 0, condition: step.zone ? `on the next Attack in the ${step.zone} zone` : "on the next Attack in its zone" }, step.zone ?? null);
   return memoLine(copy, "status", { target: targetName(game, step.targetId), stacks: step.stacks ?? 1, status: step.status ?? "", duration: step.duration ?? "", condition: "the Boss turn comes" });

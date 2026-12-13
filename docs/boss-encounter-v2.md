@@ -2,7 +2,10 @@
 
 The whole Boss Turn is readable. At stage start and after each Boss Turn (an *announcement boundary*) the Boss builds
 **one stored plan** for its next turn, with the game's seeded RNG only. The Intent memo on the mat and the Boss Turn
-that follows both read that plan, so what is shown is exactly what happens. A strike that a defender answers (its
+that follows both read that plan, so what is shown is exactly what happens: the same cards, zones, targets and order.
+A strike's announced Power is the Boss's base (printed + ATK + announced bonuses); the reserved card is named on the
+memo with its printed rules, because its own riders ("+2 if the target holds 6 cards") and the defender's answers
+(Reactions, Character abilities) are decided as it is played. A strike that a defender answers (its
 Reaction Window) pauses the plan; the Boss Turn resumes at the next step. Reading the plan never touches the RNG.
 
 This is opt-in. Only a session stamped `bossRevision: 2` deals it (`SecondPrintingBossV2Game`,

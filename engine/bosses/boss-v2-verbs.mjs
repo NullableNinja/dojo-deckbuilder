@@ -78,7 +78,9 @@ const strike = {
     // A deadline's due Power rides on the first strike announced after it fired.
     const due = struck.length ? 0 : game.takeDuePower();
     const bonus = (step.power ?? 0) + due;
-    return { verb: "strike", card, cardId: card.catalogId, zone: card.zone, bonus, due, power: attackPower(card) + game.boss.atk + bonus, targetId: target?.id ?? null };
+    // `power` is the Boss's base for this strike (printed + ATK + announced bonuses). The card's own riders ("+2 if the
+    // target holds 6 cards") and the defender's answers are decided as it is played, so the memo shows the card's rules.
+    return { verb: "strike", card, cardId: card.catalogId, cardName: card.name, rulesText: card.rulesText ?? null, zone: card.zone, bonus, due, power: attackPower(card) + game.boss.atk + bonus, targetId: target?.id ?? null };
   },
   execute(game, entry) {
     const boss = game.boss;
@@ -105,7 +107,7 @@ const guardUp = {
     const card = reserveCard(game, "Boss Defense", step.zone) ?? reserveCard(game, "Boss Defense", null);
     if (!card) return null;
     const rule = game.guardRule(card);
-    return { verb: "guardUp", card, cardId: card.catalogId, zone: rule?.zone ?? card.zone, reduction: rule?.reduction ?? 0 };
+    return { verb: "guardUp", card, cardId: card.catalogId, cardName: card.name, rulesText: card.rulesText ?? null, zone: rule?.zone ?? card.zone, reduction: rule?.reduction ?? 0 };
   },
   execute(game, entry) { game.replaceGuard(entry.card); return false; },
 };

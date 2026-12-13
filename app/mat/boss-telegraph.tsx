@@ -84,7 +84,8 @@ export function BossTelegraphStrip({ game, tick, still }: { game: unknown; tick:
 
 const Memo = ({ line }: { line: MemoLine }) => <li className={`boss-memo-line is-${line.verb}${line.done ? " is-done" : ""}`}>
   <img src={ICONS[line.verb]} alt="" width={32} height={32} />
-  <p><b>{line.done && <span className="boss-memo-done">Done · </span>}{line.rule}</b>{line.joke && <small>{line.joke}</small>}</p>
+  <p><b>{line.done && <span className="boss-memo-done">Done · </span>}{line.rule}</b>{line.joke && <small>{line.joke}</small>}
+    {line.card && <span className="boss-memo-card"><i>{line.card.name}</i>{line.card.rules ? ` ${line.card.rules}` : ""}</span>}</p>
 </li>;
 
 function BossHeader({ header, still, aim, onAim, card }: { header: BossV2Header; still: boolean; card: PhaseCard | null } & AimProps) {
@@ -112,7 +113,7 @@ function BossHeader({ header, still, aim, onAim, card }: { header: BossV2Header;
       </div>)}
     </header>
     <div className="boss-v2-memo" role="status" aria-live="polite">
-      <h3>Intent memo · next Boss turn</h3>
+      <h3>Intent memo · next Boss turn <span>Power is the Boss's base: the card's own riders and your answers apply as it is played</span></h3>
       <ol>{header.memo.map((line, index) => <Memo key={`${index}:${line.verb}:${line.rule}`} line={line} />)}</ol>
       {header.standing.length > 0 && <ol className="boss-v2-standing">{header.standing.map((line) => <Memo key={`${line.verb}:${line.rule}`} line={line} />)}</ol>}
     </div>

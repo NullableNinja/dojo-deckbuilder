@@ -33,6 +33,9 @@ test("the Boss header and Intent memo show exactly the stored plan, in the owner
   const line = header.memo.find((entry) => entry.verb === "strike");
   assert.ok(line.rule.startsWith(`${strike.zone} strike, ${strike.power} Power, at `), line.rule);
   assert.equal(line.joke, "The lane is now officially in use.");
+  // The reserved card is named with its printed rules, so its riders can be read before the Boss turn.
+  const card = session.game.data.byId.get(strike.cardId);
+  assert.deepEqual(line.card, { id: strike.cardId, name: card.name, rules: card.rulesText ?? null });
   assert.equal(bossTelegraph(session.game), null, "no revision 1 strip on a revision 2 fight");
 });
 
