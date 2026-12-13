@@ -151,7 +151,9 @@
   .desk-head h2 { margin: 0; font: 400 30px/1 var(--pf-display); text-transform: uppercase; }
   .desk-head h2:focus { outline: none; }
   .desk-head h2:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 4px; }
-  .desk-close { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border: 1.5px solid var(--pf-line-strong); border-radius: 50%; color: var(--pf-ink); background: var(--pf-surface-raised); cursor: pointer; }
+  /* UX-07: on phones and tablets the head is read, not seen, so its close button leaves the tab order with it: the
+     Desk tab (aria-expanded) and Escape close the sheet there. The rail layout below shows the head and its button. */
+  .desk-close { flex: none; width: 44px; height: 44px; display: none; place-items: center; border: 1.5px solid var(--pf-line-strong); border-radius: 50%; color: var(--pf-ink); background: var(--pf-surface-raised); cursor: pointer; }
   .desk-close:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
   .desk-top { display: grid; gap: 12px; }
   .desk-search { position: relative; display: flex; align-items: center; min-height: 50px; border: 1.5px solid var(--pf-ink); background: var(--pf-surface-raised); box-shadow: 3px 4px 0 var(--pf-desk-offset); }
@@ -403,6 +405,7 @@
     .shell-title b { font-size: 26px; }
     .desk-in { padding: 18px 28px 28px; gap: 16px; }
     .desk-head { position: static; width: auto; height: auto; overflow: visible; clip-path: none; white-space: normal; display: flex; justify-content: space-between; align-items: end; }
+    .desk-close { display: grid; }
     .desk-search { min-height: 60px; }
     .desk-search kbd { display: inline-block; }
     .desk-cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; align-items: start; }

@@ -110,6 +110,8 @@
   .replay-viewer { display: grid; gap: 14px; }
   .replay-viewer:focus-within { outline: none; }
   .replay-stage { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 1.1fr) minmax(0, 1fr); align-items: center; gap: 14px; padding: 18px; border: 3px solid var(--pf-stage-edge); border-radius: 6px; color: #fffaf0; background: radial-gradient(circle at 50% 45%, var(--pf-stage-glow), transparent 65%), var(--pf-stage); box-shadow: 6px 7px 0 var(--pf-action); }
+  /* The stage takes focus for its playback keys (UX-21): a visible ring on stage paper in both themes. */
+  .replay-stage:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 3px; }
   .replay-seat { display: grid; justify-items: center; gap: 8px; text-align: center; opacity: .82; }
   .replay-seat.is-active { opacity: 1; }
   .replay-portrait { width: min(150px, 100%); aspect-ratio: 3 / 4; display: grid; place-items: end center; }

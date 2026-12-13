@@ -1,17 +1,21 @@
-// Boss Blitz's two tabs on the #play desk (decision M5): "Your ladder" (pick a team of three; random Bosses) and "Cases"
+// Boss Blitz's tabs on the #play desk (decision M5): "Your ladder" (pick a team of three; random Bosses) and "Cases"
 // (Department Case Files, a series of set ladders; app/play/cases-page.tsx, loaded on first open). The Cases tab has its
-// own address, #play/boss-blitz/cases, and the old #cases lands on it.
+// own address, #play/boss-blitz/cases, and the old #cases lands on it. "Preview" (Try the new Bosses) opens the Boss
+// rules revision 2 pilot ladder (app/play/boss-preview-panel.tsx).
 import { Suspense, useRef, type KeyboardEvent, type ReactNode } from "react";
 import { lazyWithRetry } from "../shell/lazy-with-retry";
 import type { PlaySeriesTab } from "./play-formats";
 import "./play-setup-steps.css";
 
 const CasesPanel = lazyWithRetry(() => import("./cases-page"));
+const BossPreviewPanel = lazyWithRetry(() => import("./boss-preview-panel"));
 
-export type BossTab = "ladder" | PlaySeriesTab;
+/** "preview": Boss rules revision 2's pilot ladder (app/play/boss-preview-panel.tsx), a tab without an address of its own. */
+export type BossTab = "ladder" | PlaySeriesTab | "preview";
 const TABS: { id: BossTab; label: string; hint: string }[] = [
   { id: "ladder", label: "Your ladder", hint: "Pick a team; random Bosses" },
   { id: "cases", label: "Cases", hint: "Four set ladders to close" },
+  { id: "preview", label: "Preview", hint: "Try the new Bosses" },
 ];
 
 /** The two tabs over their panel. `phone`: the tabs sit above the phone's match ticket (app/play/play-phone.tsx). */
@@ -33,7 +37,8 @@ export function BossSeriesTabs({ tab, onTab, children, phone = false }: { tab: B
       </button>)}
     </div>
     <div className="boss-series__panel" role="tabpanel" id={`boss-panel-${tab}`} aria-labelledby={`boss-tab-${tab}`}>
-      {tab === "cases" ? <Suspense fallback={<p className="boss-series__loading" aria-live="polite">Opening the cabinet…</p>}><CasesPanel /></Suspense> : children}
+      {tab === "cases" ? <Suspense fallback={<p className="boss-series__loading" aria-live="polite">Opening the cabinet…</p>}><CasesPanel /></Suspense>
+        : tab === "preview" ? <Suspense fallback={<p className="boss-series__loading" aria-live="polite">Fetching the memo…</p>}><BossPreviewPanel /></Suspense> : children}
     </div>
   </div>;
 }

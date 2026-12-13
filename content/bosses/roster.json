@@ -1,0 +1,11 @@
+{
+  "revision": 2,
+  "roster": [
+    { "profile": "DDB-BPR-CORE-002", "stageFit": ["rival"], "encounters": { "rival": "captain-cone-rival" } },
+    { "profile": "DDB-BPR-CORE-005", "stageFit": ["rival", "mini-boss"], "encounters": { "mini-boss": "clipwell-mini-boss" } },
+    { "profile": "DDB-BPR-CORE-010", "stageFit": ["final-boss"], "encounters": { "final-boss": "warranty-void-final" } }
+  ],
+  "ladders": [
+    { "id": "v2-pilot", "title": "V2 pilot", "profiles": ["DDB-BPR-CORE-002", "DDB-BPR-CORE-005", "DDB-BPR-CORE-010"] }
+  ]
+}
