@@ -11,7 +11,7 @@ import { navigate } from "../../shell/routing";
 import { QUICK_DUEL_HOUSE_RULES } from "../house-rules";
 import { DEFAULT_SETTINGS } from "../play-setup-settings";
 import { MemoCard } from "./memo-card";
-import { applyMemoToQuickDuel, cleanMemo, memoBookRecord, newMemoId, setFriendMemo, withMemoRemoved, withMemoSaved, type HouseMemo, type MemoBook, type MemoTable } from "./memo-store";
+import { applyMemoToQuickDuel, cleanMemo, fileMemoBook, memoBookRecord, newMemoId, QUICK_DUEL_ROUTE, setFriendMemo, withMemoRemoved, withMemoSaved, type HouseMemo, type MemoBook, type MemoTable } from "./memo-store";
 import "./office-memos.css";
 
 type Switch = { id: "tempo" | "locations" | "balancedMarket"; label: string };
@@ -109,22 +109,27 @@ export function MemoBuilder({ open, onClose, tables = { quickDuel: true, friends
   const [book, setBook] = useState<MemoBook>(() => memoBookRecord.read());
   const [draft, setDraft] = useState<HouseMemo>(() => presets[0]);
   const [status, setStatus] = useState("");
-  const keep = (next: MemoBook) => { memoBookRecord.write(next); setBook(next); };
+  /** File the book; false (and nothing changes) when this browser is not keeping it. */
+  const keep = (next: MemoBook) => {
+    if (!fileMemoBook(next).stored) { setStatus("This browser is not keeping saved memos (storage is blocked or full), so nothing was saved."); return false; }
+    setBook(next);
+    return true;
+  };
   const pick = (memo: HouseMemo) => { setDraft(editable(memo)); setStatus(`${memo.title} loaded. Change any clause, then save or apply it.`); };
   const edit: Edit = (change) => setDraft((current) => ({ ...current, ...change, daily: undefined }));
   const saved = book.memos.some((memo) => memo.id === draft.id);
   const isPreset = presets.some((preset) => preset.id === draft.id);
   const save = () => {
     const memo = { ...draft, id: saved ? draft.id : newMemoId(book), daily: undefined };
-    keep(withMemoSaved(book, memo));
+    if (!keep(withMemoSaved(book, memo))) return;
     setDraft(editable(memo));
     setStatus(`${draft.title} saved on this device.`);
   };
-  const remove = (memo: HouseMemo) => { keep(withMemoRemoved(book, memo.id)); setStatus(`${memo.title} removed.`); };
+  const remove = (memo: HouseMemo) => { if (keep(withMemoRemoved(book, memo.id))) setStatus(`${memo.title} removed.`); };
   const useForQuickDuel = () => {
     if (!applyMemoToQuickDuel(draft)) { setStatus("This browser is not keeping settings, so the memo could not be filed. Set the switches on Play instead."); return; }
     onClose();
-    navigate({ page: "playtest" });
+    navigate(QUICK_DUEL_ROUTE);
   };
   const useForFriends = () => { setFriendMemo(draft); onClose(); navigate({ page: "duel" }); };
 

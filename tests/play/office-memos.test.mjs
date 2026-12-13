@@ -7,9 +7,10 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import memosJson from "../../content/memos.json" with { type: "json" };
 import { memoryStorage } from "../equivalence/harness.mjs";
-import { applyMemoToQuickDuel, cleanMemo, memoBookRecord, newMemoId, settingsWithMemo, withMemoRemoved, withMemoSaved, MEMO_BOOK_LIMIT } from "../../app/play/office-memos/memo-store.ts";
+import { applyMemoToQuickDuel, cleanMemo, fileMemoBook, memoBookRecord, QUICK_DUEL_ROUTE, newMemoId, settingsWithMemo, withMemoRemoved, withMemoSaved, MEMO_BOOK_LIMIT } from "../../app/play/office-memos/memo-store.ts";
 import { DEFAULT_SETTINGS } from "../../app/play/play-setup-settings.ts";
 import { saveKey } from "../../app/platform/save-manifest.ts";
+import { parseRoute, serializeRoute } from "../../app/shell/routing.ts";
 import { decodeInvite, encodeInvite, FRIEND_TABLE, friendSetup } from "../../app/play/friend-duel.ts";
 import { EngineSession } from "../../app/mat/engine-session.ts";
 
@@ -67,4 +68,20 @@ test("a memo on an invite link is cleaned when it is opened", async () => {
   assert.deepEqual(opened.memo, { id: "x", title: "Totally Fair", line: "", table: { houseRules: ["quota"] } });
   const plain = await decodeInvite(await encodeInvite({ ...invite, memo: undefined }));
   assert.equal("memo" in plain, false);
+});
+
+test("a memo book that storage refuses is reported as not stored, and nothing is kept", () => {
+  const full = { ...memoryStorage(), setItem: () => { throw new Error("QuotaExceededError"); } };
+  const book = withMemoSaved({ memos: [], friendMemo: null }, { id: "m1", title: "Kept?", line: "", table: {} });
+  assert.equal(fileMemoBook(book, full).stored, false);
+  assert.equal(fileMemoBook(book, null).stored, false);
+  const store = memoryStorage();
+  assert.equal(fileMemoBook(book, store).stored, true);
+  assert.deepEqual(memoBookRecord.read(store).memos.map((memo) => memo.id), ["m1"]);
+});
+
+test("\"Use for a Quick Duel\" opens Quick Duel itself, not the format Play remembered", () => {
+  assert.deepEqual(QUICK_DUEL_ROUTE, { page: "playtest", format: "quick-duel" });
+  assert.equal(serializeRoute(QUICK_DUEL_ROUTE), "#play/quick-duel");
+  assert.deepEqual(parseRoute("#play/quick-duel"), QUICK_DUEL_ROUTE);
 });

@@ -140,7 +140,17 @@ function PostcardDuels({ duels, retired }: { duels: ReturnType<typeof useDuelEnt
   </section>;
 }
 
-function Desk() {
+/** The house memo the next friendly plays under (app/play/office-memos), shown above the desk with a way back to the standard table. */
+function MemoDesk() {
+  const [memo, setMemo] = useState<HouseMemo | null>(() => friendMemo());
+  const clearMemo = () => { setFriendMemo(null); setMemo(null); };
+  return <>
+    {memo && <MemoCard memo={memo} eyebrow="House memo for your friendlies" className="friend-memo" action={<button type="button" className="button ghost" onClick={clearMemo}>Use the standard table</button>} />}
+    <Desk memo={memo} />
+  </>;
+}
+
+function Desk({ memo }: { memo: HouseMemo | null }) {
   const agent = readUserPreferences().displayName;
   const [p1, setP1] = useState(() => randomFighter());
   const [p2, setP2] = useState(() => randomFighter(p1));
@@ -150,8 +160,6 @@ function Desk() {
   const [orders, setOrders] = useState<Orders>("auto");
   const [escalateHere, setEscalateHere] = useState(false);
   const [escalateByLink, setEscalateByLink] = useState(false);
-  const [memo, setMemo] = useState<HouseMemo | null>(() => friendMemo());
-  const clearMemo = () => { setFriendMemo(null); setMemo(null); };
   const [invite, setInvite] = useState<{ id: string; code: string } | null>(null);
   const [status, setStatus] = useState("");
   const [paste, setPaste] = useState("");
@@ -176,7 +184,6 @@ function Desk() {
   const [way, setWay] = useState<FriendWay>("table");
   const shows = (id: FriendWay) => !phone || way === id;
   return <>
-    {memo && <MemoCard memo={memo} eyebrow="House memo for your friendlies" className="friend-memo" action={<button type="button" className="button ghost" onClick={clearMemo}>Use the standard table</button>} />}
     {phone && <FriendWays value={way} onChange={setWay} />}
     <div className="friend-columns">
       {shows("table") && <section className="friend-panel" aria-labelledby="hotseat-title" {...wayPanel(phone, "table")}>
@@ -286,6 +293,6 @@ export default function FriendsPage({ code }: { code?: string }) {
     {state?.kind === "bad" && <p className="replay-error">That link could not be opened. It may be cut short, or from a different version of the rules.</p>}
     {state?.kind === "retired" && <RetiredPostcard code={code!} />}
     {state?.kind === "invite" && <Challenge invite={state.invite} code={code!} />}
-    {!code && <Desk />}
+    {!code && <MemoDesk />}
   </main>;
 }

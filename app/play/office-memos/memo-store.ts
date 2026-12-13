@@ -62,6 +62,17 @@ export function withMemoSaved(book: MemoBook, memo: HouseMemo): MemoBook {
 
 export const withMemoRemoved = (book: MemoBook, id: string): MemoBook => ({ ...book, memos: book.memos.filter((memo) => memo.id !== id) });
 
+/**
+ * File a changed book. `stored` is false when storage is blocked or full: the caller keeps the book it had and says the
+ * memo was not saved, because a book that only lives in this visit would be lost when the sheet closes.
+ */
+export function fileMemoBook(next: MemoBook, store: RecordStore | null = saveStorage) {
+  return { book: next, stored: memoBookRecord.write(next, store) };
+}
+
+/** Where "Use for a Quick Duel" goes: Quick Duel itself, never the format Play last remembered. */
+export const QUICK_DUEL_ROUTE = { page: "playtest", format: "quick-duel" } as const;
+
 /** Play's settings under a memo: the memo's switches and house rules, every other switch at Quick Duel's default. */
 export function settingsWithMemo(settings: HouseSettings, memo: HouseMemo): HouseSettings {
   const { table } = memo;
