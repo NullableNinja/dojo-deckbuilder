@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "storyFirstVisit": {
+    "title": "The Night Book",
+    "body": "A casserole dish arrives at the Dojo full of invoices. Open the first chapter and see what the Night Receptionist puts on record.",
+    "button": "Begin: The Dish"
+  },
+  "ladderFirstVisit": {
+    "title": "Corporate Ladder",
+    "body": "You're a TEMPORARY hire on probation. Pick a fighter and climb from the Mailroom to the Executive Floor.",
+    "button": "Clock in as {fighter}"
+  },
+  "mapLegendTooltips": [
+    {
+      "id": "fight",
+      "label": "Bout",
+      "tooltip": "Play a bout. Open the stop for the opponent and opening terms."
+    },
+    {
+      "id": "elite",
+      "label": "Elite",
+      "tooltip": "A tougher bout with a special rule and a better prize. Check both before you enter."
+    },
+    {
+      "id": "rest",
+      "label": "Rest",
+      "tooltip": "See the recovery options and how much HP each can restore."
+    },
+    {
+      "id": "boss",
+      "label": "Boss",
+      "tooltip": "The last bout of this floor or chapter. Review the boss details before you start."
+    }
+  ]
+}

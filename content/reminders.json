@@ -1,0 +1,245 @@
+{
+  "version": 1,
+  "reminders": [
+    {
+      "id": "daily-bout",
+      "title": "Today's Daily Bout",
+      "body": "A new opponent is on the mat. Take the bout whenever it suits you."
+    },
+    {
+      "id": "daily-bout",
+      "title": "The mat is ready",
+      "body": "See today's matchup and choose your fighter when you feel like a bout."
+    },
+    {
+      "id": "daily-bout",
+      "title": "A fresh matchup",
+      "body": "Today's shared bout is posted. The Department has provisionally approved the bell."
+    },
+    {
+      "id": "daily-bout",
+      "title": "One bout, your call",
+      "body": "The Daily Bout is open. Take a look at the matchup before you step onto the mat."
+    },
+    {
+      "id": "job-board",
+      "title": "Work on the board",
+      "body": "The Job Board has open contracts. See the terms before you pick one."
+    },
+    {
+      "id": "job-board",
+      "title": "A new stack of contracts",
+      "body": "Browse the board for a contract that suits your fighter."
+    },
+    {
+      "id": "job-board",
+      "title": "Take a look at the terms",
+      "body": "The Job Board is open. The small print is unusually legible today."
+    },
+    {
+      "id": "job-board",
+      "title": "An optional assignment",
+      "body": "Pick a contract if one catches your eye. The rest can stay on the board."
+    },
+    {
+      "id": "quarterly-review",
+      "title": "Your Quarterly Review",
+      "body": "This week's Regional Manager is ready. Watch, coach, or take over."
+    },
+    {
+      "id": "quarterly-review",
+      "title": "A seat at the review",
+      "body": "See the Manager and your weekly best before you choose an attempt."
+    },
+    {
+      "id": "quarterly-review",
+      "title": "The Manager is in",
+      "body": "The review is open if you feel like coaching a bout from the corner."
+    },
+    {
+      "id": "quarterly-review",
+      "title": "A plan for the Manager",
+      "body": "Try a new coaching plan in the Quarterly Review, or play the rest yourself."
+    },
+    {
+      "id": "night-shift",
+      "title": "Tonight's Night Shift",
+      "body": "A fresh Night Shift entry is ready at the front desk whenever you'd like to open it."
+    },
+    {
+      "id": "night-shift",
+      "title": "A page from the Night Book",
+      "body": "Take a look at tonight's entry and its twist. A lamp is on at the desk."
+    },
+    {
+      "id": "night-shift",
+      "title": "The night desk is open",
+      "body": "The Night Receptionist has put tonight's entry beside the pen."
+    },
+    {
+      "id": "night-shift",
+      "title": "An evening at the Dojo",
+      "body": "The Night Shift has a new entry. Read it whenever the desk is a good place to be."
+    },
+    {
+      "id": "building-notice",
+      "title": "Today's Building Notice",
+      "body": "See the rule for today's shared Daily Climb before you clock in."
+    },
+    {
+      "id": "building-notice",
+      "title": "A new slip on the lift",
+      "body": "Today's notice is up. Check what changes on the Corporate Ladder."
+    },
+    {
+      "id": "building-notice",
+      "title": "Same notice for every temp",
+      "body": "The Daily Climb is open. Everyone starts with the same Building Notice."
+    },
+    {
+      "id": "building-notice",
+      "title": "The noticeboard has changed",
+      "body": "Read today's notice and choose a fighter if you'd like to try the climb."
+    },
+    {
+      "id": "story-lucky-die",
+      "title": "A Lucky Die for your board",
+      "body": "Open a Story board today to pick up a Lucky Die for a roll you make by hand."
+    },
+    {
+      "id": "story-lucky-die",
+      "title": "The desk has a Lucky Die",
+      "body": "Your first Story board today comes with a Lucky Die. Keep it for a roll you choose."
+    },
+    {
+      "id": "story-lucky-die",
+      "title": "A little luck on file",
+      "body": "A Lucky Die is available on your first Story board today. Roll it yourself when ready."
+    },
+    {
+      "id": "story-lucky-die",
+      "title": "A Lucky Die is available",
+      "body": "The first Story board you open today has a Lucky Die tucked beside the tray."
+    },
+    {
+      "id": "parked-story-run",
+      "title": "Your Story board is saved",
+      "body": "Continue from the stop where you parked whenever you want to return."
+    },
+    {
+      "id": "parked-story-run",
+      "title": "Your place in the Night Book",
+      "body": "The Night Receptionist kept your place. Your saved Story run is ready to reopen."
+    },
+    {
+      "id": "parked-story-run",
+      "title": "Open your saved chapter",
+      "body": "Your Story board is parked at your last stop. Pick it up whenever it suits you."
+    },
+    {
+      "id": "parked-story-run",
+      "title": "The board is where you left it",
+      "body": "Your saved Story run is ready to continue from its last stop."
+    },
+    {
+      "id": "parked-ladder-run",
+      "title": "Your climb is parked",
+      "body": "Your Corporate Ladder run is saved. Clock back in on the floor where you stopped."
+    },
+    {
+      "id": "parked-ladder-run",
+      "title": "A saved place on the Ladder",
+      "body": "Your last stop is on file. Continue from there when you feel like climbing."
+    },
+    {
+      "id": "parked-ladder-run",
+      "title": "Back to your floor",
+      "body": "Pick up your saved climb with the fighter you clocked in as."
+    },
+    {
+      "id": "parked-ladder-run",
+      "title": "Your shift can resume",
+      "body": "Your Corporate Ladder run is ready to reopen. The lift remembers your floor."
+    },
+    {
+      "id": "pto-banked",
+      "title": "You have PTO banked",
+      "body": "See your Paid Time Off balance when you next open the attendance card."
+    },
+    {
+      "id": "pto-banked",
+      "title": "Time Off on file",
+      "body": "A Paid Time Off day is in the bank. Your attendance card shows your balance."
+    },
+    {
+      "id": "pto-banked",
+      "title": "Your PTO balance",
+      "body": "You have Paid Time Off saved. Open the attendance card to see what's available."
+    },
+    {
+      "id": "pto-banked",
+      "title": "A saved day off",
+      "body": "Paid Time Off has been banked for you. The attendance card has the details."
+    },
+    {
+      "id": "boss-blitz",
+      "title": "Boss Blitz is open",
+      "body": "Pick three fighters and take on the Rival, Mini-Boss, and Final Boss."
+    },
+    {
+      "id": "boss-blitz",
+      "title": "Your team, three stages",
+      "body": "Bring a team of three to Boss Blitz. The Department will furnish the paperwork."
+    },
+    {
+      "id": "boss-blitz",
+      "title": "A round of Boss Blitz",
+      "body": "Choose your team and look for the Boss's next move before you commit."
+    },
+    {
+      "id": "boss-blitz",
+      "title": "The Boss ladder is ready",
+      "body": "The three-stage ladder is open whenever you want to test a team."
+    },
+    {
+      "id": "case-file",
+      "title": "A Case File is ready",
+      "body": "Read the briefing and see who your team will face before you take the case."
+    },
+    {
+      "id": "case-file",
+      "title": "Open the case folder",
+      "body": "A Department Case File is ready to review. The tabs are in the right order this time."
+    },
+    {
+      "id": "case-file",
+      "title": "A case for your task force",
+      "body": "Pick a team when you'd like to investigate a Department Case File."
+    },
+    {
+      "id": "case-file",
+      "title": "A briefing on the desk",
+      "body": "Open the Case Files to see the next assignment and its three opponents."
+    },
+    {
+      "id": "generic",
+      "title": "See what's on Today",
+      "body": "Browse the open activities and choose whatever fits your visit."
+    },
+    {
+      "id": "generic",
+      "title": "Something on the noticeboard",
+      "body": "The Today desk has an update. Take a look whenever it suits you."
+    },
+    {
+      "id": "generic",
+      "title": "Your Today desk",
+      "body": "See the latest notices and any saved runs you can pick up."
+    },
+    {
+      "id": "generic",
+      "title": "A visit to Paper-Fu",
+      "body": "The desk is open when you feel like a bout, a case, or a climb."
+    }
+  ]
+}
