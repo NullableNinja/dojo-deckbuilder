@@ -3,6 +3,8 @@
 **From:** the Paper-Fu engineering team (Claude), Dec 11 2026. Updated Dec 12 (round 2): one printing only, no Combo step at Ascend, a possible fourth card (Librarian Lin).
 **For:** the owner (Tommy) to submit to ChatGPT, the card and story writer.
 
+> **Where to drop it:** One errata file per card: `content/additions/errata/<catalog-id-lowercase>.json` (for example `ddb-loc-core-041.json`), in the shape of that folder's README. Then run `npm run content:check`. The full map is [docs/content/README.md](../content/README.md); the table in [PROMPT-round-2.md](PROMPT-round-2.md) §5 says what to send for each kind.
+
 ## What we need back
 
 For each card, send the final wording in the fields below. Keep everything else on the card unchanged: name, art, catalog ID, cost, Momentum and Intensity.

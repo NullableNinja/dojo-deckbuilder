@@ -7,6 +7,8 @@ cause we'll probably want seasonal as well events and whatnot."
 [story-round-2.md](story-round-2.md), which has today's counts, the batches and the exact delivery format. Do part 1
 there. Part 2 (the four seasonal sets) stays here.
 
+> **Where to drop it:** Each seasonal set is one file: `content/story/packages/act-one-invoices/events/sets/<set id>.json`. Then run `npm run content:check`. The full map is [docs/content/README.md](../content/README.md); the table in [PROMPT-round-2.md](PROMPT-round-2.md) §5 says what to send for each kind.
+
 ## What exists
 
 Story Mode v2 (decision rows for Story Mode v2 in `docs/owner-decisions.md`) deals lots of events on its board. The
