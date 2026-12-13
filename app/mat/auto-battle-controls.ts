@@ -8,6 +8,7 @@
 import { autoStyleById, autoStyles, AUTO_STYLES, type AutoStyle } from "./auto-styles.ts";
 import { controllerPolicies } from "../../engine/seat-control.mjs";
 import { cloneGame } from "../../engine/game-clone.mjs";
+import { handBack } from "../../engine/bout/control.mjs";
 import type { EngineAction, EngineEvent, EngineGame, EnginePending } from "./engine-session.ts";
 import type { FightLogEntry } from "./mat-view.ts";
 import type { TurnSplit } from "../result/merit-split.ts";
@@ -36,6 +37,7 @@ export type AutoCapableSession = {
   canAuto?(seat: number): boolean;
   personToAct?(): boolean;
   runToEnd?(limit?: number): boolean;
+  steer?(seat: number, controller: AutoController): boolean;
   turnSplit?(seat?: number): TurnSplit;
   readonly control?: readonly { at: number; seat: number; controller: AutoController }[];
 };
@@ -52,8 +54,14 @@ export function autoStyleOf(session: AutoCapableSession, seat: number): AutoStyl
   return isAutoController(controller) ? autoStyleById(controller.style) : null;
 }
 
-/** Hand the seat to Auto in a style. Returns whether Auto now has it. */
-export function handToAuto(session: AutoCapableSession, seat: number, styleId: string) {
+/**
+ * Hand the seat over: the one call behind the mat's Auto button and every Hand back (docs/auto-play.md §4). With a
+ * style, Auto plays the seat in it. With none, the seat goes back to the judgement it had before its person took it over
+ * (Story's "Hand back to Ringside": the computer it was watched with, or the Auto style it was handed to). Returns
+ * whether the seat is now out of its person's hands.
+ */
+export function handToAuto(session: AutoCapableSession, seat: number, styleId?: string) {
+  if (styleId === undefined) return Boolean(session.steer && !session.over && handBack(session, seat));
   if (!autoAllowed(session, seat)) return false;
   return Boolean(session.setController!(seat, { kind: "auto", style: autoStyleById(styleId).id }));
 }

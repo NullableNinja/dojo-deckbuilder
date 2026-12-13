@@ -35,6 +35,7 @@ async function printingTable(printing) {
   };
   // Dealt the way a player's new Quick Duel is: through the session, at the current table.
   const { EngineSession } = await import("../../app/mat/engine-session.ts");
+  const { playOut } = await import("../../app/mat/play-out.ts");
   const { withEdition } = await import("../../app/play/editions.ts");
   const table = { ...withEdition({ tempo: true, locations: true, balancedMarket: true, houseRules: [] }, printing), cardPool: null };
   const data = EngineSession.secondPrintingData();
@@ -42,8 +43,8 @@ async function printingTable(printing) {
     data, rulesVersion: `${base.definition.rulesVersion} second-printing`,
     deal(seed) {
       const fighters = pick(seed).map((card) => card.catalogId);
-      const session = new EngineSession({ mode: "quick-duel", seed, fighters, humanSeats: [], rulesVersion: "field-data", difficulty: "certified", table, career: false });
-      return { ...session.game.run({ policy, maxSteps: 60000 }), fighters };
+      const session = playOut({ mode: "quick-duel", seed, fighters, humanSeats: [], rulesVersion: "field-data", difficulty: "certified", table, career: false }, { computer: policy });
+      return { ...session.game.result(), fighters };
     },
   };
 }

@@ -3,7 +3,8 @@
 // (AutoBoutHost, app/mat/live-bout.ts) holding the same session (engine/bout/session.mjs). A mode plugs in a BoutMode:
 // what the bout is called, where it files, whether Take over and Hand back are offered, and how it is shown.
 // Framework-free: no React, no storage.
-import { controlSummary, cutAt, handBack } from "../../engine/bout/control.mjs";
+import { controlSummary, cutAt } from "../../engine/bout/control.mjs";
+import { handToAuto } from "./auto-battle-controls.ts";
 import { cutForEvent } from "../../engine/bout/tape.mjs";
 import { EngineSession, type Controller, type SavedSession, type SessionSetup } from "./engine-session.ts";
 import type { FiledMatch } from "../result/match-filing.ts";
@@ -61,7 +62,6 @@ export function takeOverAt(session: EngineSession, { tape = null, eventIndex = -
  */
 export function handBackSaved(saved: SavedSession, seat = saved.setup.humanSeats[0] ?? 0): { session: EngineSession; controller: Controller } | null {
   const session = EngineSession.restore(saved);
-  if (!session || session.over) return null;
-  const controller = handBack(session, seat) as Controller | null;
-  return controller ? { session, controller } : null;
+  if (!session || !handToAuto(session, seat)) return null;
+  return { session, controller: session.controllerOf(seat) };
 }

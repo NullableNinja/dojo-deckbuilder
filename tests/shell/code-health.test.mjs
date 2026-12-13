@@ -87,3 +87,17 @@ test("Merit grants outside the reward door are counted in app code, never in the
   assert.equal(meritGrants("app/career/career.ts", code), 0, "the reward door itself may call the payers");
   assert.equal(meritGrants("engine/economy/wallet.mjs", code), 0, "the engine is not app code");
 });
+
+test("play-on loops outside engine/bout/ are counted in app and script code, never at the runtime's doors", async () => {
+  const { playOnLoops } = await import("../../scripts/check/code-health.mjs");
+  const runs = blankNonCode("session.runToEnd(3000);\n// session.runToEnd()\n");
+  const stepped = blankNonCode("while (!game.winner) { game.advanceAutomaticEvents(); game.applyAction(game.defaultAction(legal)); }\n");
+  const reading = blankNonCode("game.advanceAutomaticEvents();\nconst legal = game.getLegalActions();\n");
+  assert.equal(playOnLoops("scripts/measure/new-measure.mjs", runs), 1);
+  assert.equal(playOnLoops("app/today/new-page.tsx", stepped), 1, "a hand-written play loop");
+  assert.equal(playOnLoops("app/replay/new-reader.ts", reading), 0, "settling the table to read it is not a loop");
+  assert.equal(playOnLoops("app/mat/play-out.ts", runs), 0, "the app's headless runner is a door");
+  assert.equal(playOnLoops("app/mat/auto-battle-controls.ts", runs), 0, "the mat's Skip to result is a door");
+  assert.equal(playOnLoops("engine/bout/play-out.mjs", runs), 0, "the runtime itself");
+  assert.equal(playOnLoops("tests/engine/new.test.mjs", stepped), 0, "tests drive the engine on purpose");
+});

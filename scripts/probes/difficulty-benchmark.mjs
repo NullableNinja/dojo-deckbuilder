@@ -7,7 +7,8 @@ import { loadSecondPrintingGameData } from "../../engine/rules-loader.mjs";
 import { Rng } from "../../engine/game-base.mjs";
 import { SecondPrintingGame } from "../../engine/game.mjs";
 import { DIFFICULTIES } from "../../engine/bots/difficulty.mjs";
-import { policyFor, seatedPolicy } from "../../engine/bout/policy.mjs";
+import { invariantChecked, playOut } from "../../engine/bout/play-out.mjs";
+import { computerController } from "../../engine/seat-control.mjs";
 
 const positional = process.argv.slice(2).filter((arg) => !arg.startsWith("--"));
 const option = (name, fallback) => process.argv.find((arg) => arg.startsWith(`--${name}=`))?.slice(name.length + 3) ?? fallback;
@@ -24,14 +25,15 @@ function fightersFor(data, seed) {
 
 function playMatchup(data, [left, right], count) {
   const tally = { games: 0, wins: { [left]: 0, [right]: 0 }, failures: 0, rounds: 0, roundLimit: 0 };
-  const policies = { [left]: policyFor(left), [right]: policyFor(right) };
   for (let index = 0; index < count; index += 1) {
     const seed = seedStart + Math.floor(index / 2);
     const seats = index % 2 === 0 ? [left, right] : [right, left];
     const fighters = fightersFor(data, seed);
     try {
-      const game = new SecondPrintingGame(data, { seed, characters: fighters });
-      const result = game.run({ policy: seatedPolicy((seat) => policies[seats[seat]]) });
+      // Each seat plays its own level through the one headless runner (docs/auto-play.md §7).
+      const controllers = seats.map((level) => computerController({ level }));
+      const { game } = playOut({ setup: { seed, humanSeats: [] }, controllers, createGame: () => invariantChecked(new SecondPrintingGame(data, { seed, characters: fighters })) });
+      const result = game.result();
       if (result.invariantFailures.length) tally.failures += 1;
       tally.games += 1; tally.rounds += result.rounds;
       if (result.reason === "round-limit") tally.roundLimit += 1;
