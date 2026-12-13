@@ -64,7 +64,7 @@ export function useAutoContinue({ run, best, save, table, names }: {
       timesheetFull: () => careerStore.timesheet()?.full ?? false,
       fight: (bout, { style, unpaid }) => {
         const played = autoBattle(bout, { table: table(bout), style, names });
-        const merit = fileChainBout(played, unpaid, { recordMatch: (receipt) => (careerStore.get().status === "career" ? careerStore.recordMatch(receipt) : null), recordPersonnel }, new Date().toISOString());
+        const merit = fileChainBout(played, unpaid, { fileResult: (receipt, source, options) => (careerStore.get().status === "career" ? careerStore.fileResult(receipt, source, options) : null), recordPersonnel }, new Date().toISOString());
         if (!unpaid) recordForgeMatch(played.session, { auto: true });
         shown = played.reel;
         const opponent = names(played.setup.opponentId);

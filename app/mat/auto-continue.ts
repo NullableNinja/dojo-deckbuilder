@@ -83,7 +83,8 @@ export function chainTally(run: FieldRun) {
 
 /** Where a bout played on orders is filed: the career's payroll and the fighter's Personnel File. */
 type BoutFilers = {
-  recordMatch(receipt: Omit<MatchReceipt, "day" | "at">): { merit: number; eligible?: boolean } | null;
+  /** The career's one reward door (careerStore.fileResult): the receipt, its Timesheet source, and Keep going unpaid. */
+  fileResult(receipt: Omit<MatchReceipt, "day" | "at">, source: "auto-continue", options: { unpaid: boolean }): { merit: number; eligible?: boolean } | null;
   recordPersonnel(entry: { id: string; saved: ReturnType<AutoBout["session"]["save"]>; events: AutoBout["session"]["game"]["events"]; winner: number | null; rounds: number; seat: number; at: string }): void;
 };
 
@@ -95,7 +96,7 @@ type BoutFilers = {
 export function fileChainBout(bout: Pick<AutoBout, "receipt" | "session">, unpaid: boolean, filers: BoutFilers, at: string): number | null {
   // A grudge match is off the clock: it pays 0 Merit and is never charged to the Timesheet.
   if (offTheClock({ kind: bout.receipt?.event })) return 0;
-  const payroll = bout.receipt ? filers.recordMatch({ ...bout.receipt, timesheet: { source: "auto-continue", ...(unpaid ? { unpaid: true } : {}) } }) : null;
+  const payroll = bout.receipt ? filers.fileResult(bout.receipt, "auto-continue", { unpaid }) : null;
   if (!unpaid) {
     const saved = bout.session.save();
     const game = bout.session.game;

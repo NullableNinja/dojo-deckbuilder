@@ -140,7 +140,7 @@ export function RunView({ run, best, compact, chain, save, freshRun }: {
         const finished = bout.session.save();
         const game = bout.session.game;
         recordPersonnel({ id: `${matchIdFor(bout.session.setup)}:${finished.decisions.length}`, saved: finished, events: game.events, winner: game.winner, rounds: game.round, seat: 0, at: new Date().toISOString() });
-        const payroll = !rival && bout.receipt && careerStore.get().status === "career" ? careerStore.recordMatch(bout.receipt) : null;
+        const payroll = !rival && bout.receipt && careerStore.get().status === "career" ? careerStore.fileResult(bout.receipt, "ladder-auto") : null;
         // Your agent's use of the Forge Five counts in the Forge's ledger, as auto-battles.
         const forge: ForgeMatchRecord = rival ? { lines: [], awarded: [] } : recordForgeMatch(bout.session, { auto: true });
         save(next);
