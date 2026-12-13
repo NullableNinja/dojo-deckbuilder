@@ -10,6 +10,7 @@ import { playFoley } from "../ui/paper-foley";
 import { revealAnnouncement, revealHome } from "./mode-reveal";
 import { modeById, type ModeAccess } from "./mode-unlocks";
 import "./mode-reveal.css";
+import { haptic } from "../ui/haptics.ts";
 
 /** The stages of one reveal, and how long each lasts with motion on (ms). */
 type Stage = "drop" | "shake" | "tear" | "ready" | "fly";
@@ -20,13 +21,7 @@ const artOf = (id: string) => {
   return art ? fighterPortraitUrl(art) : null;
 };
 
-const vibrate = (pattern: number[]) => {
-  try {
-    if (typeof navigator.vibrate === "function") navigator.vibrate(pattern);
-  } catch (error) {
-    softFailure("reveal-vibrate", error);
-  }
-};
+const vibrate = (pattern: number[]) => { haptic(pattern); };
 
 type StageProps = { queue: ModeAccess[]; onFile: (ids: string[]) => void; onGo: (id: string) => void; onDone: () => void };
 
