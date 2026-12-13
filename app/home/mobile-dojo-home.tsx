@@ -102,10 +102,13 @@ function Today({ storyUrl, storyFighterId }: { storyUrl: string; storyFighterId:
   const shown = (page: string) => access.forPage(page)?.open !== false;
   const reachable = useCallback((placeId: string) => { const page = placeById(placeId)?.page; return Boolean(page) && access.forPage(page!)?.open !== false; }, [access]);
   const work = useOpenTasks(reachable);
+  // UX-06: below the level the day's work opens at, the Today link carries a brass stamp naming that level.
+  const dailyAccess = access.forPage("daily");
+  const opensAt = dailyAccess && !dailyAccess.open ? dailyAccess.level : null;
   const dot = (...places: string[]) => <TaskDot tasks={work.tasks.filter((task) => places.includes(task.place))} />;
 
   return <section className="mobile-dojo-today" aria-labelledby="mobile-dojo-today-title">
-    <h2 id="mobile-dojo-today-title"><a href={serializeRoute({ page: "today" })}>Today <span aria-hidden="true">→</span></a></h2>
+    <h2 id="mobile-dojo-today-title"><a href={serializeRoute({ page: "today" })}>Today <span aria-hidden="true">→</span></a>{opensAt && <small className="mobile-dojo-opens">Opens at L{opensAt}</small>}</h2>
     <div className="mobile-dojo-today-grid">
       {shown("daily") && <a className="mobile-dojo-today-card" href={serializeRoute({ page: "daily" })}>
         <div className="mobile-dojo-today-art mobile-dojo-today-art--duel" aria-hidden="true">

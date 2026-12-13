@@ -438,3 +438,12 @@ test("UX-12: sign-in puts the e-mail field and its 48px button under the title, 
   assert.ok(office.indexOf('<ul className="office-onfile">') > syncs, "the pills sit under What syncs");
   assert.match(read("app/platform/agent-card.css"), /@media \(orientation: landscape\) and \(max-height: 500px\) \{[^}]*\.agent-card \{/);
 });
+
+test("UX-06: Today's named tabs fit a phone, the shift action sits under the Night Shift title, Home stamps the opening level", () => {
+  assert.match(read("app/today/today-page.css"), /@media \(max-width: 430px\) \{\n\s*\.today-tabs \.page-tabs button \{ flex: 1 1 0; min-width: 0;/);
+  assert.match(read("app/today/today-night-shift.tsx"), /<h2 id="today-night-title">[^\n]*\n\s*\{filed\.has\(today\)[^\n]*"Work tonight's shift", true\)\}\n\s*<p className="today-note">/);
+  const home = read("app/home/mobile-dojo-home.tsx");
+  assert.match(home, /const opensAt = dailyAccess && !dailyAccess\.open \? dailyAccess\.level : null;/);
+  assert.match(home, /<small className="mobile-dojo-opens">Opens at L\{opensAt\}<\/small>/);
+  assert.match(read("app/home/mobile-dojo-home.css"), /\.mobile-dojo-opens \{[^}]*color: var\(--pf-brass-text\);/);
+});
