@@ -32,13 +32,15 @@ const MAX_WAIT_MS = 90_000;
 // ---------- Status, as a tiny external store for the account panel ----------
 
 const lastSyncedOnDevice = () => { try { return (JSON.parse(saveStorage.getItem(SYNC_RECORD) ?? "null") as { at?: string } | null)?.at ?? null; } catch { /* storage blocked or the record unreadable: use the fallback */ return null; } };
-/** The kept session's photo and entitlements, read once at start so the Founder frame and the photo show at once. */
+/**
+ * The kept session's photo, read once at start so it shows at once. Entitlements are never read from the kept record
+ * (the player can edit it): the Founder frame waits for the service's own answer this visit (syncNow, below).
+ */
 function storedIdentity(): { photo: string | null; entitlements: Entitlement[] } {
   if (!cloudConfig) return { photo: null, entitlements: [] };
   try {
-    const kept = JSON.parse(saveStorage.getItem(saveKey("cloud-session-v1")) ?? "null") as { photo?: unknown; entitlements?: unknown } | null;
-    const listed = Array.isArray(kept?.entitlements) ? kept.entitlements : [];
-    return { photo: safePhotoUrl(kept?.photo), entitlements: KNOWN_ENTITLEMENTS.filter((name) => listed.includes(name)) };
+    const kept = JSON.parse(saveStorage.getItem(saveKey("cloud-session-v1")) ?? "null") as { photo?: unknown } | null;
+    return { photo: safePhotoUrl(kept?.photo), entitlements: [] };
   } catch { return { photo: null, entitlements: [] }; }
 }
 const kept = storedIdentity();
@@ -94,7 +96,8 @@ export function syncNow(): Promise<SyncResult | null> {
     try {
       const api = await cloud();
       // The first sync of a visit reads the account fresh (photo, entitlements); later ones use the kept session.
-      const session = identityRead ? await api.session() : await api.identity();
+      const freshRead = !identityRead;
+      const session = freshRead ? await api.identity() : await api.session();
       identityRead = true;
       if (epoch !== sessionEpoch) return null;
       if (!session) { await letGo("signed-out", null); return null; }
@@ -104,7 +107,8 @@ export function syncNow(): Promise<SyncResult | null> {
       if (epoch !== sessionEpoch) return null;
       if (entry === "offer") { setStatus({ state: "attention", email: session.email, provider: session.provider, message: OFFER_WAITING, offerWaiting: true }); if (signingIn) arrive("offer"); return null; }
       // Checked again here, whatever the session says: only known entitlements, only a photo on the named hosts.
-      entitlements.set(KNOWN_ENTITLEMENTS.filter((name) => (session.entitlements ?? []).includes(name)));
+      // Only from the service's fresh answer (identity()), never the kept record a later sync reads.
+      if (freshRead) entitlements.set(session.verified ? KNOWN_ENTITLEMENTS.filter((name) => (session.entitlements ?? []).includes(name)) : []);
       setStatus({ email: session.email, provider: session.provider, photo: safePhotoUrl(session.photo) });
       const result = await syncOnce(api.backend, device);
       if (epoch !== sessionEpoch) return null;

@@ -19,7 +19,8 @@ import { KNOWN_ENTITLEMENTS, entitlementsFromUser, photoFromUser, safePhotoUrl, 
 
 export type Provider = "google" | "discord";
 /** `photo`: the sign-in photo (https, a known host); `entitlements`: from app_metadata, which only SQL can write. */
-type CloudSession = { accessToken: string; refreshToken: string; expiresAt: number; userId: string; email: string | null; provider: string | null; photo?: string | null; entitlements?: Entitlement[] };
+/** `verified`: in memory only, true when `entitlements` were read fresh from the service this visit (never from the kept record). */
+type CloudSession = { accessToken: string; refreshToken: string; expiresAt: number; userId: string; email: string | null; provider: string | null; photo?: string | null; entitlements?: Entitlement[]; verified?: boolean };
 type Pkce = { verifier: string; createdAt: number; returnHash: string };
 
 type Deps = {
@@ -182,9 +183,10 @@ export function createSupabaseCloud(config: CloudConfig, deps: Deps = browserDep
   async function identity(): Promise<CloudSession | null> {
     const current = await session();
     if (!current) return null;
+    // The kept record is the player's to edit, so its entitlements are never trusted: only a fresh answer grants one.
     const kept = (why: string) => {
       (deps.warn ?? console.warn)(`Paper-Fu: kept the saved sign-in details; the account could not be read fresh (${why}). Entitlements and the sign-in photo update on a later load.`);
-      return current;
+      return { ...current, entitlements: [], verified: false };
     };
     let response: Response;
     try { response = await call("/auth/v1/user", { token: current.accessToken }); } catch { return kept("no connection"); }
@@ -194,7 +196,7 @@ export function createSupabaseCloud(config: CloudConfig, deps: Deps = browserDep
     if (user.id !== current.userId) return kept("the answer was for another account");
     const next: CloudSession = { ...current, photo: photoFromUser(user), entitlements: entitlementsFromUser(user) };
     writeSession(next);
-    return next;
+    return { ...next, verified: true };
   }
 
   return {
