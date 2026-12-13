@@ -79,7 +79,7 @@
   font: 800 10px/1.15 var(--pf-label); text-align: center; text-wrap: balance;
 }
 .saga-spaces { margin: 0; padding: 0; list-style: none; }
-.saga-space { position: absolute; left: var(--x); top: var(--y); width: var(--saga-space); height: var(--saga-space); translate: -50% -50%; }
+.saga-space { position: absolute; left: var(--x); top: var(--y); width: var(--saga-space); height: var(--saga-space); translate: calc(-50% + var(--dx, 0px)) calc(-50% + var(--dy, 0px)); }
 .saga-space button {
   position: relative; display: grid; place-items: center; width: var(--saga-space); height: var(--saga-space); padding: 0;
   background: none; border: 0; border-radius: 50%;
@@ -182,6 +182,8 @@
 .saga-autopilot-mode.is-on { color: var(--pf-on-action); background: var(--pf-action); }
 .saga-autopilot-mode:has(input:focus-visible) { outline: 3px solid var(--pf-focus-on-stage); outline-offset: -3px; }
 .saga-autopilot-note { grid-column: 1 / -1; margin: 0; color: color-mix(in srgb, var(--saga-on-ink) 80%, transparent); font-size: 12px; line-height: 1.3; }
+/* UX-14: what the two automatic modes hand over, on screen at every width. */
+.saga-autopilot-cue { grid-column: 1 / -1; margin: 0; color: var(--saga-on-ink); font-size: 12px; font-weight: 600; line-height: 1.3; }
 .saga-dice-auto { display: grid; place-items: center; min-height: 52px; margin: 0; color: var(--saga-on-ink); font: 800 13px/1.2 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; }
 .saga-check { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 13px; font-weight: 700; }
 .saga-check input { width: 22px; height: 22px; accent-color: var(--pf-action); }
@@ -364,8 +366,6 @@
 /* ---------- Arcs and chapters ---------- */
 .saga-arcs { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; max-width: 560px; min-height: 100dvh; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 14px) var(--saga-gutter) calc(env(safe-area-inset-bottom) + 96px); color: var(--pf-ink); background: var(--pf-canvas); }
 .saga-covers { display: flex; gap: 8px; margin-top: 8px; overflow-x: auto; scrollbar-width: none; }
-/* The act a run of covers belongs to: a stamp before its first arc, so 41 arcs read as six acts. */
-.saga-covers-act { display: grid; flex: 0 0 auto; place-items: center; width: 28px; color: var(--pf-ink-soft); font: 800 11px/1 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; writing-mode: vertical-rl; transform: rotate(180deg); border-inline-start: 2px solid var(--pf-line-strong); }
 .saga-cover { display: grid; flex: 0 0 auto; justify-items: center; gap: 4px; width: 92px; min-height: 44px; padding: 6px; color: var(--pf-ink); background: var(--pf-surface); border: 1.5px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); }
 .saga-cover img, .saga-cover .saga-silhouette { width: 64px; height: 64px; object-fit: cover; object-position: 50% 15%; border-radius: 4px; background: var(--pf-stage); }
 .saga-cover b { font: 800 11px/1.2 var(--pf-label); letter-spacing: .04em; text-align: center; text-transform: uppercase; }
@@ -518,6 +518,18 @@
 .saga-cover.is-locked { border-style: dashed; }
 .saga-cover.is-locked b { color: var(--pf-muted); }
 .saga-cover.is-complete small { color: var(--pf-brass-text); }
+/* UX-13: later arcs are filed one disclosure an act under the strip; each opens to its covers, wrapping, not sideways. */
+.saga-acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.saga-act-fold { flex: 1 1 auto; min-width: 0; }
+.saga-act-fold > summary { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; color: var(--pf-ink); background: var(--pf-surface); border: 1.5px dashed var(--pf-line-strong); border-radius: var(--pf-radius-small); font: 800 12px/1.2 var(--pf-label); letter-spacing: .06em; text-transform: uppercase; cursor: pointer; }
+.saga-act-fold > summary small { color: var(--pf-muted); font: 700 12px/1.2 var(--pf-mono); letter-spacing: 0; text-transform: none; }
+.saga-act-fold > summary { list-style: none; }
+.saga-act-fold > summary::-webkit-details-marker { display: none; }
+.saga-act-fold > summary::after { content: "+"; margin-left: auto; color: var(--pf-ink-soft); font: 700 18px/1 var(--pf-mono); }
+.saga-act-fold[open] > summary::after { content: "−"; }
+.saga-act-fold > summary:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+.saga-act-fold[open] { flex-basis: 100%; }
+.saga-covers.is-filed { flex-wrap: wrap; overflow: visible; }
 .saga-lead.is-locked { background: var(--pf-surface); color: var(--pf-ink); border: 1.5px dashed var(--pf-line-strong); }
 .saga-lead.is-locked .saga-note { color: var(--pf-ink-soft); }
 .saga-kept { margin-top: 4px; }
@@ -741,7 +753,12 @@ details.saga-ledger-act { border-bottom: 2px solid var(--pf-line-strong); paddin
 @media (max-width: 860px) and (max-height: 560px) and (orientation: landscape), (max-width: 1099px) and (max-height: 500px) and (orientation: landscape) {
   .saga-page.is-board .saga-screen:not(.is-receipt):has(> .saga-stopbar-space) { padding-top: 0; }
   .saga-page.is-board .saga-screen:not(.is-receipt):has(> .saga-stopbar-space) > .saga-board-wrap { padding-top: var(--saga-stopbar-reserve); }
-  .saga-page.is-board .saga-screen:not(.is-receipt) > .saga-dock { align-content: start; overflow-y: auto; overscroll-behavior: contain; padding-top: 8px; }
+  .saga-page.is-board .saga-screen:not(.is-receipt) > .saga-dock { align-content: start; overflow-y: auto; overscroll-behavior: contain; padding-top: 2px; gap: 2px; }
+  /* UX-14: Roll dice leads the dock here, then Autopilot and its cue, tight enough to stay in view at 740x360. */
+  .saga-page.is-board .saga-screen:not(.is-receipt) > .saga-dock > .saga-dice { order: -1; }
+  .saga-page.is-board .saga-screen:not(.is-receipt) > .saga-dock .saga-roll { min-height: 44px; }
+  .saga-page.is-board .saga-screen:not(.is-receipt) > .saga-dock .saga-autopilot { row-gap: 2px; }
+  .saga-page.is-board .saga-screen:not(.is-receipt) > .saga-dock .saga-autopilot-cue { font-size: 11px; line-height: 1.2; }
   /* The Autopilot's status line stays for screen readers; the dice tray already says on screen that it is rolling. */
   .saga-page.is-board .saga-screen:not(.is-receipt) > .saga-dock .saga-autopilot-note { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   /* As on a short upright phone: the dice hint (the same every roll) gives its line to the Roll button. */

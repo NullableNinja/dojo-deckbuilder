@@ -3,7 +3,7 @@
 // with the Story loan badge, the Keepsake and kept card the next chapter starts with, and its chapters: won, now, open,
 // locked (the chapter before is not won yet) or planned, each with its boss and the Gold Stars a first clear pays.
 // What is open is the engine's (engine/story/saga.mjs sagaSpine); won and current come from the save.
-import { Fragment, useId, useState } from "react";
+import { useId, useState } from "react";
 import { sagaChapterArt, sagaNames, sagaPortrait, sagaSprite } from "./story-assets";
 import { arcChapters, arcStars, deckRows, starterDeckOf, type RunEnv } from "./story-view.ts";
 import { LeadFile } from "./story-card";
@@ -14,6 +14,43 @@ type SagaProgress = { won: string[]; current: string | null };
 export type SpineArc = { id: string; open: boolean; complete: boolean; won: number; chapters: { id: string; won: boolean; playable: boolean; open: boolean }[] };
 /** What the arc screen reads from the Saga: the spine, each arc's Keepsake and kept card, and hand-off stamps by chapter. */
 export type SagaShelf = { spine: SpineArc[]; keepsake: (arcId: string) => { deskItem: string | null; card: string | null }; stamp: (chapterId: string) => string | null; world?: Bulletin[]; replay?: (chapterId: string) => string | null };
+
+type Pick = (arcId: string) => void;
+
+/**
+ * The arc strip (UX-13): the open arcs and the next arc to open sit in the strip; every later arc is filed under its
+ * act's disclosure, so a new player's Tab goes from the lit arc to its chapters, not through 40 covers. Each cover's
+ * spoken name is unique (act and arc number). A locked cover still opens its arc's own "Opens when ..." note, and stays
+ * where it was tapped (its act opens with it).
+ */
+function ArcStrip({ env, spine, arcId, lit, onPick }: { env: RunEnv; spine: SpineArc[]; arcId: string; lit?: string; onPick: Pick }) {
+  const counts = new Map<string, number>();
+  const lastOpen = spine.map((entry) => entry.open).lastIndexOf(true);
+  const covers = spine.map((entry, index) => {
+    const cover = env.pkg.arcs.get(entry.id), act: string = cover?.act ?? "";
+    const number = (counts.get(act) ?? 0) + 1;
+    counts.set(act, number);
+    const portrait = entry.open ? sagaPortrait(cover?.protagonistId) : undefined;
+    const name = entry.open ? sagaNames.fighter(cover?.protagonistId) : "Locked", stars = `${entry.won}/${entry.chapters.length} ★`;
+    return { act, shown: entry.open || entry.id === lit || index === lastOpen + 1, id: entry.id, button: <button key={entry.id} type="button" aria-pressed={entry.id === arcId} className={`saga-cover${entry.open ? "" : " is-locked"}${entry.complete ? " is-complete" : ""}`} onClick={() => onPick(entry.id)}
+      aria-label={`${act ? `Act ${act}, arc` : "Arc"} ${number}: ${entry.open ? name : `locked, ${cover?.title ?? "arc"}`}, ${stars}${entry.complete ? ", complete" : ""}`}>
+      {portrait ? <img src={portrait} alt="" decoding="async" /> : <span className="saga-silhouette" aria-hidden="true" />}
+      <b>{name}</b>{" "}<small>{stars}</small>
+    </button> };
+  });
+  const shown = covers.filter((cover) => cover.shown), filed = covers.filter((cover) => !cover.shown);
+  return <>
+    <div className="saga-covers" role="group" aria-label="Arcs open now">
+      {shown.map((cover) => cover.button)}
+    </div>
+    {filed.length > 0 && <div className="saga-acts">{[...new Set(filed.map((cover) => cover.act))].map((act) => {
+      const inAct = filed.filter((cover) => cover.act === act);
+      return <details key={act} className="saga-act-fold" open={inAct.some((cover) => cover.id === arcId)}><summary>Act {act} <small>{inAct.length} ahead</small></summary>
+        <div className="saga-covers is-filed">{inAct.map((cover) => cover.button)}</div>
+      </details>;
+    })}</div>}
+  </>;
+}
 
 type ChapterState = "won" | "now" | "open" | "locked" | "planned";
 const STATE_WORDS: Record<ChapterState, string> = { won: "Won", now: "Now", open: "Open", locked: "Locked", planned: "Planned" };
@@ -49,21 +86,7 @@ export function SagaArcPicker({ env, progress, shelf, onPlay, initialArc }: { en
   return <section className="saga-arcs" aria-labelledby={`${listId}-title`}>
     <header className="saga-arcs-head">
       <span className="saga-eyebrow">Your case file{arc.act ? ` · Act ${arc.act}` : ""}</span>
-      <div className="saga-covers" role="group" aria-label="Arcs">
-        {spine.map((entry, index) => {
-          const cover = env.pkg.arcs.get(entry.id);
-          const portrait = entry.open ? sagaPortrait(cover?.protagonistId) : undefined;
-          const act = cover?.act;
-          const name = entry.open ? sagaNames.fighter(cover?.protagonistId) : "Locked";
-          const progressLabel = `${entry.won}/${entry.chapters.length} ★`;
-          const actStart = act && act !== env.pkg.arcs.get(spine[index - 1]?.id ?? "")?.act;
-          return <Fragment key={entry.id}>{actStart && <span className="saga-covers-act" aria-hidden="true">Act {act}</span>}<button type="button" aria-pressed={entry.id === arc.id} className={`saga-cover${entry.open ? "" : " is-locked"}${entry.complete ? " is-complete" : ""}`} onClick={() => { setArcId(entry.id); setPicked(null); }}
-            aria-label={`${name} ${progressLabel}${entry.open ? "" : `, ${cover?.title ?? "arc"}`}${act ? `, Act ${act}` : ""}${entry.complete ? ", complete" : ""}`}>
-            {portrait ? <img src={portrait} alt="" decoding="async" /> : <span className="saga-silhouette" aria-hidden="true" />}
-            <b>{name}</b>{" "}<small>{progressLabel}</small>
-          </button></Fragment>;
-        })}
-      </div>
+      <ArcStrip env={env} spine={spine} arcId={arc.id} lit={lit} onPick={(id) => { setArcId(id); setPicked(null); }} />
     </header>
     <div className={`saga-lead${locked ? " is-locked" : ""}`}>
       {arcArt ? <img className="saga-arc-art" src={arcArt} alt="" decoding="async" />
