@@ -1,8 +1,10 @@
 /* The Temp contract run start (app/ladder/hiring/temp-contract-panel.tsx). Paper surfaces, ink structure, ember
    action, brass for a hire and the danger tone for a warning slip; every colour is a theme token, so light and dark
    are drawn together. The tape belongs to the panel and moves with it. */
-.temp-contract { position: relative; margin: 28px 0 8px; padding: 22px clamp(14px, 3vw, 26px) 20px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius); box-shadow: var(--pf-shadow-paper); clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 0 100%); }
+.temp-contract { position: relative; margin: 24px 0 8px; padding: 20px clamp(14px, 3vw, 26px) 20px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius); box-shadow: var(--pf-shadow-paper); clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 0 100%); }
 .temp-contract-head { position: relative; }
+.temp-contract-teaser { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+.temp-contract-teaser .temp-contract-lede { flex: 1 1 28ch; margin: 0; }
 .temp-contract-tape { position: absolute; top: -32px; left: 18px; width: 92px; height: 20px; background: color-mix(in srgb, var(--pf-brass-soft) 78%, transparent); border: 1px solid color-mix(in srgb, var(--pf-brass) 45%, transparent); transform: rotate(-3deg); }
 .temp-contract .eyebrow { margin: 0 0 4px; }
 .temp-contract h2 { margin: 0 0 10px; font: 400 clamp(22px, 2.6vw, 30px)/1.05 var(--pf-display); text-transform: uppercase; }
@@ -52,6 +54,14 @@
 .temp-deck[open] summary::before { transform: rotate(90deg); }
 .temp-deck summary:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
 .temp-deck ul { columns: 2; margin: 4px 0 0; padding-left: 18px; font-size: 14px; }
+
+@media (max-width: 860px) {
+  /* Folded on a phone: the heading and its one button, so the Ladder's own run start keeps the screen. */
+  .temp-contract.is-folded { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; justify-content: space-between; margin: 8px 0 0; padding: 8px 12px; }
+  .temp-contract.is-folded .temp-contract-tape { display: none; }
+  .temp-contract.is-folded .eyebrow, .temp-contract.is-folded .temp-contract-teaser .temp-contract-lede { display: none; }
+  .temp-contract.is-folded h2 { margin: 0; font-size: 20px; }
+}
 
 @media (max-width: 560px) {
   /* Three résumés side by side would shrink the fighter cards past reading: a sideways row instead, scrolled inside the panel. */

@@ -44,13 +44,15 @@ export function TempContractPanel(_props: RunStartProps) {
   const contract = saved.contract;
   const step = contract ? `${contract.id}:${contractStatus(contract)}:${contract.draft.picks.length}:${contract.bouts.length}` : "none";
   const heading = useFocusOn(step);
-  return <section className="temp-contract" aria-labelledby="temp-contract-title">
+  const [unfolded, setUnfolded] = useState(false);
+  const folded = !contract && !unfolded;
+  return <section className={`temp-contract${folded ? " is-folded" : ""}`} aria-labelledby="temp-contract-title">
     <header className="temp-contract-head">
       <span className="temp-contract-tape" aria-hidden="true" />
       <p className="eyebrow">Or take a Temp contract</p>
       <h2 id="temp-contract-title" ref={heading} tabIndex={-1}>{!contract ? "The Hiring Round" : contractStatus(contract) === "drafting" ? `Résumé ${contract.draft.picks.length + 1} of ${contract.draft.rules.picks}` : contractOver(contract) ? (contractStatus(contract) === "won" ? "Contract cleared" : "Contract ended") : "The interviews"}</h2>
     </header>
-    {!contract && <SignContract saved={saved} onSign={(fighterId) => setSaved(signContract(fighterId))} />}
+    {!contract && <SignContract saved={saved} open={unfolded} onOpen={() => setUnfolded(true)} onSign={(fighterId) => setSaved(signContract(fighterId))} />}
     {contract && contractStatus(contract) === "drafting" && <Draft contract={contract} onPick={(id) => setSaved(takePick(contract, id))} onWalkOut={() => setSaved(walkOut(contract))} />}
     {contract && contractStatus(contract) === "fighting" && <Interviews contract={contract} onWalkOut={() => setSaved(walkOut(contract))} />}
     {contract && contractOver(contract) && <ContractEnd contract={contract} onClose={() => setSaved(closeContract())} />}
@@ -66,7 +68,7 @@ function payWords(saved: TempContractSave) {
   return `Each bout pays like any match, and each hire adds ${merit} Merit${full ? ` (${left} full-pay contract${left === 1 ? "" : "s"} left today)` : " (today's full-pay contracts are used up)"}.`;
 }
 
-function SignContract({ saved, onSign }: { saved: TempContractSave; onSign: (fighterId: string) => void }) {
+function SignContract({ saved, open, onOpen, onSign }: { saved: TempContractSave; open: boolean; onOpen: () => void; onSign: (fighterId: string) => void }) {
   // Three résumés on the desk, dealt by the day: no collection needed (that is the point of a temp).
   const resumes = useMemo(() => {
     const day = localDayNumber();
@@ -76,15 +78,22 @@ function SignContract({ saved, onSign }: { saved: TempContractSave; onSign: (fig
     return Array.from({ length: Math.min(RESUMES, deck.length) }, () => deck.splice(Math.floor(rng.next() * deck.length), 1)[0]);
   }, [saved.signed.day, saved.signed.count]);
   const [chosen, setChosen] = useState<string | null>(null);
+  // Folded until asked for, so the Ladder's own run start stays the first thing on a phone (the phone screen budget).
+  const firstResume = useRef<HTMLButtonElement>(null);
+  useEffect(() => { if (open) firstResume.current?.focus(); }, [open]);
   const { record } = saved;
+  if (!open) return <div className="temp-contract-teaser">
+    <p className="temp-contract-lede">Draft a temp deck, then fight until three hires or two warning slips. No collection needed.</p>
+    <button type="button" className="button" aria-expanded="false" aria-controls="temp-contract-resumes" onClick={onOpen}>See today's résumés</button>
+  </div>;
   return <>
     <p className="temp-contract-lede">Draft a temp deck: eight picks, one of three at a time. Then fight on the mat until three hires or two warning slips. Your opponents draft too.</p>
     <p className="temp-contract-note" id="temp-contract-pay">{payWords(saved)} Walking out counts as a warning slip.</p>
-    <ul className="temp-resumes" aria-label="Résumés on the desk">
-      {resumes.map((id) => {
+    <ul className="temp-resumes" id="temp-contract-resumes" aria-label="Résumés on the desk">
+      {resumes.map((id, index) => {
         const fighter = FIGHTER_BY_ID.get(id)!;
         const isChosen = chosen === id;
-        return <li key={id}><button type="button" aria-pressed={isChosen} aria-describedby="temp-contract-pay" className={isChosen ? "is-chosen" : undefined} onClick={() => setChosen(id)}
+        return <li key={id}><button type="button" ref={index === 0 ? firstResume : undefined} aria-pressed={isChosen} aria-describedby="temp-contract-pay" className={isChosen ? "is-chosen" : undefined} onClick={() => setChosen(id)}
           aria-label={`${fighter.name}: ${fighter.stats?.ATK ?? "?"} ATK, ${fighter.stats?.DEF ?? "?"} DEF, ${fighter.stats?.Speed ?? "?"} Speed`}>
           <CharacterCard fighter={fighter as never} decorative />
           <span className="temp-resume-name">{isChosen && <b aria-hidden="true">✓ </b>}{shortName(id)}</span>
