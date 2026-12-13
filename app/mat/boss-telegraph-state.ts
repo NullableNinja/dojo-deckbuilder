@@ -93,7 +93,7 @@ function targetName(game: V2Game, targetId: number | null | undefined) {
 
 function stepLine(game: V2Game, copy: ProfileCopy | undefined, step: PlannedStep): MemoLine {
   if (step.verb === "strike") return memoLine(copy, "strike", { zone: step.zone ?? "Any", power: step.power ?? 0, target: targetName(game, step.targetId) }, step.zone ?? null);
-  if (step.verb === "guardUp") return memoLine(copy, "guardUp", { zone: step.zone ?? "Any", power: step.reduction ?? 0, condition: `on the next Attack in ${step.zone ?? "its"} zone` }, step.zone ?? null);
+  if (step.verb === "guardUp") return memoLine(copy, "guardUp", { zone: step.zone ?? "Any", power: step.reduction ?? 0, condition: step.zone ? `on the next Attack in the ${step.zone} zone` : "on the next Attack in its zone" }, step.zone ?? null);
   return memoLine(copy, "status", { target: targetName(game, step.targetId), stacks: step.stacks ?? 1, status: step.status ?? "", duration: step.duration ?? "", condition: "the Boss turn comes" });
 }
 
