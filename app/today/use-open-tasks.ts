@@ -14,7 +14,8 @@ export function placeKeys(placeId: string): string[] {
   return [...(parent ? [parent.id] : []), `tab:${place.owner}`, ...(drawer ? [`drawer:${drawer}`] : [])];
 }
 
-export type OpenTaskView = { tasks: OpenTask[]; at: (key: string) => OpenTask[] };
+/** `ready` once the facts are read, so an empty list means "nothing open" rather than "not read yet". */
+export type OpenTaskView = { tasks: OpenTask[]; ready: boolean; at: (key: string) => OpenTask[] };
 
 /** Open tasks for this player; `reachable(placeId)` hides work in places that are still sealed. */
 export function useOpenTasks(reachable: (placeId: string) => boolean): OpenTaskView {
@@ -33,12 +34,20 @@ export function useOpenTasks(reachable: (placeId: string) => boolean): OpenTaskV
   return useMemo(() => {
     const tasks = facts ? openTasks(facts, reachable) : [];
     const byKey = tasksByKey(tasks, placeKeys);
-    return { tasks, at: (key: string) => byKey.get(key) ?? [] };
+    return { tasks, ready: facts !== null, at: (key: string) => byKey.get(key) ?? [] };
   }, [facts, reachable]);
 }
 
-/** The shell's dots: work in places the shell does not seal (`sealOf`, app/shell/companion-app.tsx). */
+/**
+ * The shell's dots: work in places the shell does not seal (`sealOf`, app/shell/companion-app.tsx). The same count
+ * drives the app badge and the opt-in daily reminder (app/today/app-reminders.ts, loaded once the facts are read).
+ */
 export function useShellOpenTasks(sealOf: (place: Place) => unknown): OpenTaskView {
   const reachable = useCallback((placeId: string) => { const place = placeById(placeId); return Boolean(place && !sealOf(place)); }, [sealOf]);
-  return useOpenTasks(reachable);
+  const view = useOpenTasks(reachable);
+  const { tasks, ready } = view;
+  useEffect(() => {
+    if (ready) import("./app-reminders").then(({ applyReminders }) => applyReminders(tasks)).catch((error) => softFailure("app-reminders", error));
+  }, [tasks, ready]);
+  return view;
 }

@@ -1,0 +1,121 @@
+[
+  {
+    "floor": 1,
+    "name": "The Mailroom",
+    "briefing": "HP carries between stops. Your Spare Uniform retries your first knockout at half HP. A new floor normally refills HP. The badge says TEMPORARY. Make it past Sorting.",
+    "bossTitle": "Head of Sorting",
+    "bossDossier": "The Head of Sorting runs the last bout on the Mailroom floor. Check the posted bout details and use the Infirmary if you need HP. The sorting scale has a separate setting for ambition.",
+    "clearedLine": "Mail sorted. One letter addressed to Permanent Staff went upstairs with you.",
+    "tileNames": {
+      "fight": "Sorting Bench Bout",
+      "elite": "Elite Sorting Desk",
+      "event": "Mailroom Incident",
+      "rest": "Infirmary",
+      "shop": "Supply Closet",
+      "boss": "Head of Sorting",
+      "corridor": "The Loading Dock Stairwell"
+    }
+  },
+  {
+    "floor": 2,
+    "name": "The Copy Room",
+    "briefing": "Page 47 has held up the entire floor. Work through the copy queue and leave yourself enough HP to face the only person authorized to open Tray Two.",
+    "bossTitle": "The Key Operator",
+    "bossDossier": "The Key Operator runs the final bout by the copier. Review the boss details before you leave the Infirmary. Page 47 is being held as a material witness.",
+    "clearedLine": "Copy Room cleared. Page 47 has been released without further conditions.",
+    "tileNames": {
+      "fight": "Copy Queue Bout",
+      "elite": "Elite Collating Desk",
+      "event": "Copy Room Incident",
+      "rest": "Infirmary",
+      "shop": "Vending Machine",
+      "boss": "The Key Operator",
+      "corridor": "The Toner Annex"
+    }
+  },
+  {
+    "floor": 3,
+    "name": "The Open-Plan Office",
+    "briefing": "The desks have no walls. The seating chart has six levels of appeal. Make it across the shared office to the name in the largest box.",
+    "bossTitle": "The Seating-Chart Czar",
+    "bossDossier": "The Seating-Chart Czar controls the last stop on this floor. Read the assigned Case and its prize before picking an Infirmary option. Objections must fit inside a single desk square.",
+    "clearedLine": "Open-Plan Office cleared. The seating chart now has a box marked Upstairs.",
+    "tileNames": {
+      "fight": "Hot Desk Bout",
+      "elite": "Elite Corner Desk",
+      "event": "Office Incident",
+      "rest": "Infirmary",
+      "shop": "Supply Closet",
+      "boss": "The Seating-Chart Czar",
+      "corridor": "The Water Cooler Landing"
+    }
+  },
+  {
+    "floor": 4,
+    "name": "The Break Room",
+    "briefing": "The vending machine takes HP. The Infirmary gives it back. Nobody here has decided which appliance should be running the floor.",
+    "bossTitle": "The Fridge Monitor",
+    "bossDossier": "The Fridge Monitor has set the last bout beside the cold shelf. Read the Case and prize at the Infirmary. The label on the top shelf says DO NOT SHARE. That includes jurisdiction.",
+    "clearedLine": "Break Room cleared. The fridge has agreed to use dates instead of threats.",
+    "tileNames": {
+      "fight": "Kettle-Side Bout",
+      "elite": "Elite Fridge Shelf",
+      "event": "Break Room Incident",
+      "rest": "Infirmary",
+      "shop": "Vending Machine",
+      "boss": "The Fridge Monitor",
+      "corridor": "The Facilities Corridor"
+    }
+  },
+  {
+    "floor": 5,
+    "name": "Human Resources",
+    "briefing": "The office has assigned your complaint a chair and a bottle of water. Before anyone calls that a resolution, make your way to the Grievance Officer.",
+    "bossTitle": "The Grievance Officer",
+    "bossDossier": "The Grievance Officer hears the last bout in person. Read the Case and what it changes before spending your Infirmary stop. The welcome form has a box for appeals to the welcome form.",
+    "clearedLine": "Human Resources cleared. Your right to proceed is filed under Resolved.",
+    "tileNames": {
+      "fight": "Review Room Bout",
+      "elite": "Elite Case Desk",
+      "event": "Grievance Incident",
+      "rest": "Infirmary",
+      "shop": "Supply Closet",
+      "boss": "The Grievance Officer",
+      "corridor": "The Records Archive"
+    }
+  },
+  {
+    "floor": 6,
+    "name": "The Server Room",
+    "briefing": "The racks have a backup plan for everything except the temp. Follow the marked aisle and check your HP before the last rack.",
+    "bossTitle": "The Sysadmin on Call",
+    "bossDossier": "The Sysadmin on Call holds the final aisle. Read the boss Case and its prize before you leave the Infirmary. The error message was escalated to the same person who wrote it.",
+    "clearedLine": "Server Room cleared. The lift button works without an administrator.",
+    "tileNames": {
+      "fight": "Rack Aisle Bout",
+      "elite": "Elite Access Desk",
+      "event": "Server Room Incident",
+      "rest": "Infirmary",
+      "shop": "Vending Machine",
+      "boss": "The Sysadmin on Call",
+      "corridor": "The Executive Elevator Lobby"
+    }
+  },
+  {
+    "floor": 7,
+    "name": "The Executive Floor",
+    "briefing": "Seven floors of probation end at the board table. Go over your deck at the Infirmary before the Chair asks whether you brought enough copies.",
+    "bossTitle": "The Chair of the Board",
+    "bossDossier": "The Chair of the Board conducts the last bout of probation. Read the Case, its changes, and its prize at the Infirmary. The board bought an extra chair to avoid offering you a seat.",
+    "clearedLine": "Executive Floor cleared. Probation passed. Someone has to print a real badge.",
+    "tileNames": {
+      "fight": "Boardroom Bout",
+      "elite": "Elite Corner Office",
+      "event": "Executive Incident",
+      "rest": "Infirmary",
+      "shop": "Supply Closet",
+      "boss": "The Chair of the Board",
+      "corridor": "Exit"
+    }
+  }
+]

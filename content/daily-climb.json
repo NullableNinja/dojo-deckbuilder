@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "name": "Daily Climb",
+  "description": "Start with today's shared route setup and Building Notice. Complete the posted objective for a Ticket Stub once a day. Compare your best floor with yesterday's.",
+  "weekdayFlavour": {
+    "monday": "The week opens with a fresh route slip. The staple is already leaning uphill.",
+    "tuesday": "The lift has returned from a meeting about lift availability.",
+    "wednesday": "Midweek inventory confirms that every floor is still above the Mailroom.",
+    "thursday": "The building has reserved one clipboard for progress and two for discussing it.",
+    "friday": "The building has approved casual posture on the stairs.",
+    "saturday": "Weekend staffing consists of a bell, a route slip, and a very committed stapler.",
+    "sunday": "The Sunday notice was filed under Quiet. The bell remains available."
+  },
+  "buildingNoticeHeadlines": [
+    {
+      "id": "fire-drill-notice",
+      "headline": "Fire Drill"
+    },
+    {
+      "id": "casual-friday",
+      "headline": "Casual Friday"
+    },
+    {
+      "id": "all-hands",
+      "headline": "All-Hands Meeting"
+    },
+    {
+      "id": "wellness-week",
+      "headline": "Wellness Week"
+    },
+    {
+      "id": "quiet-floor",
+      "headline": "Quiet Floor"
+    },
+    {
+      "id": "first-bell-trial",
+      "headline": "First Bell Trial"
+    },
+    {
+      "id": "stairwell-inspection",
+      "headline": "Stairwell Inspection"
+    },
+    {
+      "id": "clipboard-inventory",
+      "headline": "Clipboard Inventory"
+    },
+    {
+      "id": "surplus-tray-count",
+      "headline": "Surplus Tray Count"
+    },
+    {
+      "id": "early-delivery-window",
+      "headline": "Early Delivery Window"
+    },
+    {
+      "id": "visitor-badge-audit",
+      "headline": "Visitor Badge Audit"
+    },
+    {
+      "id": "lift-test",
+      "headline": "Lift Test Under Observation"
+    }
+  ]
+}
