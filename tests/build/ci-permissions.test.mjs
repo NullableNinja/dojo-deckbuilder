@@ -1,0 +1,35 @@
+// The CI workflow runs with least privilege: every job reads by default, only the deploy job (on main) may write to
+// Pages and mint an OIDC token, and every third-party action is pinned to a full commit SHA with its tag beside it.
+import assert from "node:assert/strict";
+import { readdirSync, readFileSync } from "node:fs";
+import test from "node:test";
+
+const DIR = new URL("../../.github/workflows/", import.meta.url);
+const workflows = readdirSync(DIR).filter((name) => /\.ya?ml$/.test(name)).map((name) => ({ name, text: readFileSync(new URL(name, DIR), "utf8") }));
+/** A job's block: from its "  <id>:" line to the next job (or the end). */
+const jobBlock = (text, id) => { const start = text.indexOf(`\n  ${id}:\n`); assert.ok(start >= 0, `job ${id}`); const rest = text.slice(start + 1); const next = rest.slice(1).search(/\n  [\w-]+:\n/); return next < 0 ? rest : rest.slice(0, next + 1); };
+
+test("every action is pinned to a commit SHA, with its tag in a comment", () => {
+  for (const { name, text } of workflows) {
+    for (const [, ref, comment] of text.matchAll(/uses:\s*\S+@(\S+)(.*)/g)) {
+      assert.match(ref, /^[0-9a-f]{40}$/, `${name}: ${ref}`);
+      assert.match(comment, /#\s*v\d+/, `${name}: the tag beside ${ref}`);
+    }
+  }
+});
+
+test("Pages and OIDC writes belong to the deploy job alone, on main", () => {
+  const { text } = workflows.find(({ name }) => name === "deploy-pages.yml");
+  const header = text.slice(0, text.indexOf("\njobs:"));
+  assert.match(header, /permissions:\n  contents: read\n/);
+  assert.doesNotMatch(header, /:\s*write/);
+  const verify = jobBlock(text, "verify");
+  assert.match(verify, /permissions:\n      contents: read\n      pages: read\n/);
+  assert.doesNotMatch(verify, /:\s*write/);
+  const deploy = jobBlock(text, "deploy");
+  assert.match(deploy, /if: github\.event_name == 'push' && github\.ref == 'refs\/heads\/main'/);
+  assert.match(deploy, /pages: write/);
+  assert.match(deploy, /id-token: write/);
+  const elsewhere = text.replace(deploy, "");
+  assert.doesNotMatch(elsewhere, /pages: write|id-token: write/);
+});

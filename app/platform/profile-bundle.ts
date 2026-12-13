@@ -6,7 +6,7 @@
 // binder travels as text (store v3; an older bundle's v1 binder is migrated as it loads). Pictures uploaded to forged
 // cards stay on the device they were made on (IndexedDB), so a loaded binder shows their scenes instead.
 // No account and no server: cloud sync can later upload exactly this package.
-import { CAREER_BACKUP_KEY, CAREER_KEY, careerLevel, careerRecordText, careerStore, crc32, parseStoredRecord, type CareerState } from "../career/career.ts";
+import { CAREER_BACKUP_KEY, CAREER_KEY, careerLevel, careerRecordText, careerStore, crc32, parseStoredRecord, pipeBytes, type CareerState } from "../career/career.ts";
 import { exportableRecords, saveStorage } from "./save-store.ts";
 import { autoStyleRecord, isExported, legacyAutoStyleRecord, SAVE_PREFIX } from "./save-manifest.ts";
 import { isNewerCareer } from "./cloud-sync.ts";
@@ -82,31 +82,13 @@ export function bundleFromFile(text: string): ProfileBundle {
 // ---------- Transfer code: PFP1.<z|j>.<base64url>.<crc32> ----------
 
 const canCompress = () => typeof CompressionStream === "function" && typeof DecompressionStream === "function";
-/** Run bytes through a (de)compression stream, refusing output past `limit` bytes (a code that inflates without end). */
-async function pipe(bytes: Uint8Array, stream: CompressionStream | DecompressionStream, limit = Infinity) {
-  const output = new Blob([bytes as BlobPart]).stream().pipeThrough(stream as unknown as ReadableWritablePair<Uint8Array, Uint8Array>);
-  const reader = output.getReader();
-  const chunks: Uint8Array[] = [];
-  let size = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    size += value.length;
-    if (size > limit) { await reader.cancel(); throw new Error("too large"); }
-    chunks.push(value);
-  }
-  const joined = new Uint8Array(size);
-  let at = 0;
-  for (const chunk of chunks) { joined.set(chunk, at); at += chunk.length; }
-  return joined;
-}
 const toBase64Url = (bytes: Uint8Array) => { let text = ""; for (const byte of bytes) text += String.fromCharCode(byte); return btoa(text).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
 const fromBase64Url = (code: string) => Uint8Array.from(atob(code.replace(/-/g, "+").replace(/_/g, "/")), (char) => char.charCodeAt(0));
 
 export async function encodeTransfer(bundle: ProfileBundle) {
   const payload = JSON.stringify(bundle);
   const bytes = new TextEncoder().encode(payload);
-  const [mode, body] = canCompress() ? ["z", await pipe(bytes, new CompressionStream("deflate-raw"))] : ["j", bytes];
+  const [mode, body] = canCompress() ? ["z", await pipeBytes(bytes, new CompressionStream("deflate-raw"), Infinity)] : ["j", bytes];
   return `PFP1.${mode}.${toBase64Url(body)}.${crc32(payload)}`;
 }
 export async function decodeTransfer(code: string): Promise<ProfileBundle> {
@@ -114,7 +96,7 @@ export async function decodeTransfer(code: string): Promise<ProfileBundle> {
   const [prefix, mode, body, checksum] = code.trim().replace(/\s+/g, "").split(".");
   if (prefix !== "PFP1" || !body || !checksum || !["z", "j"].includes(mode)) throw new Error("That is not a Paper-Fu transfer code.");
   let payload: string;
-  try { const bytes = fromBase64Url(body); payload = new TextDecoder().decode(mode === "z" ? await pipe(bytes, new DecompressionStream("deflate-raw"), LIMITS.payloadBytes) : bytes); }
+  try { const bytes = fromBase64Url(body); payload = new TextDecoder().decode(mode === "z" ? await pipeBytes(bytes, new DecompressionStream("deflate-raw"), LIMITS.payloadBytes) : bytes); }
   catch { throw new Error("The code is damaged. Copy it again in one piece."); }
   if (crc32(payload) !== checksum) throw new Error("The code failed its checksum. Copy it again in one piece.");
   return bundleFromFile(payload);

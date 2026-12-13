@@ -4,10 +4,11 @@
 import { matchEdition } from "../result/match-edition";
 import { friendMemo, setFriendMemo, type HouseMemo } from "./office-memos/memo-store";
 import { MemoCard } from "./office-memos/memo-card";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import cardsJson from "../data/cards.json";
 import { artistUrl, fighterIllustrationUrl } from "../cards/card-art";
-import { cleanName, decodeInvite, decodePostcardOutcome, encodeInvite, inviteRetired, friendSetup, newDuelId, INVITE_PREFIX, POSTCARD_PREFIX, type FriendMeta, type Invite, type Orders } from "./friend-duel.ts";
+import { cleanName, decodeInvite, decodePostcardOutcome, encodeInvite, inviteRetired, friendSetup, newDuelId, INVITE_PREFIX, POSTCARD_PREFIX, type FriendMeta, type Invite, type Orders, type Postcard } from "./friend-duel.ts";
+import { keptMatchOtherThan, type SavedMatch } from "../mat/saved-match.ts";
 import { duelLabel, fileDuel, markInviteSent, removeDuel, useDuelEntries } from "./friend-store.ts";
 import { RetiredMatchNotice } from "./retired-match-notice";
 import { useRetiredCodes } from "../collection/use-retired-codes.ts";
@@ -259,8 +260,24 @@ function RetiredPostcard({ code }: { code: string }) {
   return <RetiredMatchNotice action={listed.length ? { label: "Remove", onClick: remove, ariaLabel: "Remove this duel from this device" } : undefined} />;
 }
 
+/** A postcard link would replace the match kept on the mat: ask first. Keeping it resumes that match; the postcard stays
+ * on the Friends desk for later. */
+function ReplaceKeptMatch({ kept, onOpen }: { kept: SavedMatch; onOpen: () => void }) {
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => { heading.current?.focus(); }, []);
+  return <section className="friend-panel friend-replace" aria-labelledby="replace-title">
+    <span className="eyebrow">A postcard has arrived</span>
+    <h2 id="replace-title" ref={heading} tabIndex={-1}>Replace your match in progress?</h2>
+    <p>Your {kept.label} ({kept.moves} {kept.moves === 1 ? "move" : "moves"} in) is still on the mat. Opening this postcard puts the friendly in its place, and that match is lost. The postcard stays on your Friends desk either way.</p>
+    <div className="friend-replace-actions">
+      <button type="button" className="button primary" onClick={onOpen}>Open the postcard</button>
+      <button type="button" className="button ghost" onClick={() => navigate({ page: "playtest" })}>Keep my match</button>
+    </div>
+  </section>;
+}
+
 export default function FriendsPage({ code }: { code?: string }) {
-  const [state, setState] = useState<{ kind: "invite"; invite: Invite } | { kind: "bad" } | { kind: "retired" } | { kind: "loading" } | null>(code ? { kind: "loading" } : null);
+  const [state, setState] = useState<{ kind: "invite"; invite: Invite } | { kind: "replace"; card: Postcard; seat: number; kept: SavedMatch } | { kind: "bad" } | { kind: "retired" } | { kind: "loading" } | null>(code ? { kind: "loading" } : null);
   const duels = useDuelEntries();
   useEffect(() => {
     if (!code) { setState(null); return; }
@@ -283,7 +300,8 @@ export default function FriendsPage({ code }: { code?: string }) {
       const known = duels.find((duel) => duel.id === card.meta.id);
       const seat = known && known.status !== "invited" ? known.mySeat : card.to;
       fileDuel({ id: card.meta.id, names: card.meta.names, fighters: card.saved.setup.fighters as [string, string], mySeat: seat, code, status: seat === card.to ? "your-move" : "their-move", winner: null, updatedAt: new Date().toISOString() });
-      launchFriends(card.saved, card.meta, seat);
+      const kept = keptMatchOtherThan(card.meta.id);
+      if (kept) setState({ kind: "replace", card, seat, kept }); else launchFriends(card.saved, card.meta, seat);
     })();
     return () => { live = false; };
   }, [code]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -291,7 +309,8 @@ export default function FriendsPage({ code }: { code?: string }) {
   return <main className="page-shell shell friends-page" aria-labelledby="friends-title">
     <header className="page-hero"><div><span className="eyebrow">Friendly bouts · no payroll, all glory</span><h1 id="friends-title">Fight a friend</h1><HeroIntro>{intro}</HeroIntro></div>{code && <button type="button" className="button ghost" onClick={() => navigate({ page: "duel" })}>Friends desk</button>}</header>
     {state?.kind === "loading" && <p className="replay-quiet">Opening the envelope…</p>}
-    {state?.kind === "bad" && <p className="replay-error">That link could not be opened. It may be cut short, or from a different version of the rules.</p>}
+    {state?.kind === "bad" && <p className="replay-error" role="alert">This postcard can't be opened. The link may be cut short or changed, or come from a different version of the rules.</p>}
+    {state?.kind === "replace" && <ReplaceKeptMatch kept={state.kept} onOpen={() => launchFriends(state.card.saved, state.card.meta, state.seat)} />}
     {state?.kind === "retired" && <RetiredPostcard code={code!} />}
     {state?.kind === "invite" && <Challenge invite={state.invite} code={code!} />}
     {!code && <MemoDesk />}

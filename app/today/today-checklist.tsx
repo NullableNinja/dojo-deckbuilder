@@ -4,7 +4,7 @@
 // and streak, never a to-do) and the Corporate Ladder. Reads the local stores only (Story Mode's small status record,
 // small status reader, never its data); every row links to its page.
 import { dailyNumber, streaks } from "./daily-bout";
-import { localDayNumber } from "./local-day";
+import { filedNow, localDayNumber } from "./local-day";
 import { readDailyRecord } from "./daily-store";
 import { fieldTestStatus } from "../ladder/ladder-status";
 import { boardFor, completedOn } from "./job-board";
@@ -37,7 +37,7 @@ function dailyRow(now: number): Row {
   return { id: "daily", label: `Daily Bout #${dailyNumber(today)}`, detail, done: filed, extra: true, go: () => navigate({ page: "daily" }) };
 }
 
-function rows(now = Date.now()): Row[] {
+function rows(now = filedNow()): Row[] {
   const board = boardFor(undefined, currentWorldFlags());
   const done = completedOn();
   const open = board.filter((contract) => !done.has(contract.id)).length;

@@ -119,7 +119,8 @@ const MatLoading = () => <div className="mat-loading" role="status"><b>Unfolding
 const PageLoading = () => <div className="mat-loading" role="status"><b>Pulling the file…</b><span>The clerk is checking the cabinet.</span></div>;
 /** The Card Forge's own words while its page loads (the mat's would promise a match). */
 const ForgeLoading = () => <div className="mat-loading" role="status"><b>Opening the Forge…</b><span>Laying out the requisition forms.</span></div>;
-
+/** The "not saved" notices (app/platform/save-trouble.tsx): loaded after first paint, shown only when a save is refused. */
+const SaveTroubleNotices = lazy(() => import("../platform/save-trouble").then((module) => ({ default: module.SaveTroubleNotices })));
 type ViewId = Exclude<SitePage, "search">;
 type Theme = "light" | "dark";
 export type { ToastKind, ToastInput };
@@ -197,7 +198,7 @@ const toastWaits = (toast: PaperToast, overlay: boolean, match: boolean) => (ove
 function PaperToastStack({ toasts, onDismiss }: { toasts: PaperToast[]; onDismiss: (id: number) => void }) {
   const overlay = useShellOverlay(), match = useShellMatch();
   const shown = toasts.filter((toast) => !toastWaits(toast, overlay, match));
-  return <aside className="paper-toast-stack" aria-label="Dojo notifications" aria-live="polite" data-held={shown.length < toasts.length ? "true" : undefined}>{shown.map((toast) => <PaperToastItem key={toast.id} toast={toast} onDismiss={onDismiss} />)}</aside>;
+  return <aside className="paper-toast-stack" aria-label="Dojo notifications" aria-live="polite" data-held={shown.length < toasts.length ? "true" : undefined}><Suspense fallback={null}><SaveTroubleNotices /></Suspense>{shown.map((toast) => <PaperToastItem key={toast.id} toast={toast} onDismiss={onDismiss} />)}</aside>;
 }
 
 const fighterCutoutModules = import.meta.glob<string>(["../assets/fighters/*/portrait.webp", "../../content/additions/fighters/*/portrait.webp"], { eager: true, query: "?url", import: "default" });
