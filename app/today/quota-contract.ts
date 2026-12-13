@@ -53,5 +53,6 @@ const WEEKDAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "
 /** "Wednesday": this week's Quota day, in words, or null while the format is off. */
 export const quotaWeekdayName = (day: number) => { const weekday = quotaWeekday(day); return weekday === null ? null : WEEKDAY_NAMES[weekday]; };
 
-/** One line on how a Quota table plays, for a contract's terms and the Contract of the Day. */
-export const QUOTA_TERMS = "Every two rounds is a quarter: hit your numbers each quarter and pick a Perk between them. Win to finish the job.";
+/** One line on how a Quota table plays, for the Contract of the Day; a contract's terms add QUOTA_JOB. */
+export const QUOTA_TERMS = "Every two rounds is a quarter: hit your numbers each quarter and pick a Perk between them.";
+export const QUOTA_JOB = `${QUOTA_TERMS} Win to finish the job.`;

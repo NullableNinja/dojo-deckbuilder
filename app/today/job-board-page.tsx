@@ -17,7 +17,7 @@ import { PUNCHES_PER_CARD, tallyJobs, TRUST_JOBS } from "./job-progress";
 import { COSMETICS, requirementLabel } from "../collection/cosmetics";
 import { OFFERS_AUTO, queueLaunch } from "../play/launch-queue";
 import { jobCardName } from "./job-cards";
-import { isQuotaContract, QUOTA_LABEL, QUOTA_TERMS } from "./quota-contract";
+import { isQuotaContract, QUOTA_JOB, QUOTA_LABEL } from "./quota-contract";
 import { settleRetiredDispatches } from "./job-settle";
 import { navigate } from "../shell/routing";
 import "./job-board.css";
@@ -103,7 +103,7 @@ function ContractRow({ posting, today, fighterId, reroll }: RowProps) {
         <div className="job-target"><Portrait id={contract.opponent} className="job-face job-face--target" /><span><small>The job</small>Beat {shortName(contract.opponent)}</span></div>
         <ul className="job-terms">
           <li>{tier.label} · {tier.difficulty} opponent</li>
-          {isQuotaContract(contract) && <li>{QUOTA_LABEL}: {QUOTA_TERMS}</li>}
+          {isQuotaContract(contract) && <li>{QUOTA_LABEL}: {QUOTA_JOB}</li>}
           {twists.map((line) => <li key={line}>{line}</li>)}
           <li>Fee: {feeLabel(contract.tier)}{done ? " (paid)" : ""}</li>
           {bonus && <li>{bonus}</li>}
