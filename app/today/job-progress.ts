@@ -3,7 +3,7 @@
 // Kept apart from the board so the Wardrobe and the Personnel Files can read it without loading the contracts.
 // The reducer is pure; the store is localStorage (inside the game's prefix, so save files carry it).
 
-import { saveStorage } from "../platform/save-store.ts";
+import { defineRecord } from "../platform/save-record.ts";
 import { saveKey } from "../platform/save-manifest.ts";
 /** One completed contract. `dispatched`: done by a crew before Dispatch was retired (history only; never written now). */
 type Completion = { day: string; contractId: string; client: string; fighters: string[]; dispatched?: boolean; at: string };
@@ -88,21 +88,21 @@ export const trusts = (progress: JobProgress, fighterId: string) => jobsForClien
 export const completedOnDay = (progress: JobProgress, day: string) => new Set(progress.completions.filter((entry) => entry.day === day).map((entry) => entry.contractId));
 
 // ---------- Store ----------
-/** The record as stored, unparsed (null when there is none or storage is blocked). */
-export function readRawJobProgress(): unknown {
-  try { return JSON.parse(saveStorage.getItem(KEY) ?? "null"); } catch { /* storage blocked or the record unreadable: no record */ return null; }
-}
-function store(key: string, text: string) {
-  try { saveStorage.setItem(key, text); } catch { /* storage blocked: lasts this visit */ }
-}
+/** The record as stored, JSON-parsed but not yet checked: the migration below reads older shapes from it. */
+const storedRecord = (key: string) => defineRecord<unknown>({ key, version: 3, parse: (value) => value, empty: () => null });
+const progressRecord = storedRecord(KEY);
+const backupRecord = storedRecord(JOB_BOARD_BACKUP_KEY);
+
+/** The record as stored, unparsed (null when there is none, it is unreadable or storage is blocked). */
+export const readRawJobProgress = (): unknown => progressRecord.peek();
 /** Keep a copy of the record as stored before a migration rewrites it (once: an existing backup is never replaced). */
 export function backUpJobProgress() {
   const raw = readRawJobProgress();
-  if (raw !== null && saveStorage.getItem(JOB_BOARD_BACKUP_KEY) === null) store(JOB_BOARD_BACKUP_KEY, JSON.stringify(raw));
+  if (raw !== null && backupRecord.raw() === null) backupRecord.write(raw); // storage blocked: no backup this visit
 }
 export const readJobProgress = (clientOf?: (contractId: string) => string): JobProgress => parseJobProgress(readRawJobProgress(), clientOf);
 export function writeJobProgress(progress: JobProgress) {
-  store(KEY, JSON.stringify(progress));
+  progressRecord.write(progress); // storage blocked: lasts this visit
   return progress;
 }
 export const jobTally = () => tallyJobs(readJobProgress());
