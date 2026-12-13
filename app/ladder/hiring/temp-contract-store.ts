@@ -3,19 +3,20 @@
 // engine/ladder/temp-contract.mjs; this file adds only what needs the browser (storage, the career, the #play route).
 import packsJson from "../../../content/packs.json" with { type: "json" };
 import { careerStore, type Payroll } from "../../career/career.ts";
+import { filedWin } from "../../career/filed-match.ts";
 import { EngineSession } from "../../mat/engine-session.ts";
 import { OFFERS_AUTO, queueLaunch, type LaunchRequest } from "../../play/launch-queue.ts";
 import { saveStorage } from "../../platform/save-store.ts";
 import { defineRecord } from "../../platform/save-record.ts";
 import { saveKey } from "../../platform/save-manifest.ts";
 import { finishedBout } from "../../result/finished-bouts.ts";
-import { filedNow, localDayNumber } from "../../today/local-day.ts";
+import { filedNow, localDay, localDayNumber } from "../../today/local-day.ts";
 import { navigate } from "../../shell/routing.ts";
 import { newRunSeed } from "../run-seeds.ts";
 import { withEdition } from "../../play/editions.ts";
 import { EDITION_POLICY, editionFor } from "../../play/edition-policy.ts";
 import {
-  abandonTempContract, contractStatus, draftPick, EMPTY_TEMP_SAVE, fileTempBout, hireMerit, hireReceiptId, newTempContract,
+  abandonTempContract, contractStatus, draftPick, EMPTY_TEMP_SAVE, fileTempBout, fullPaidContractsToday, hireMerit, hireReceiptId, newTempContract,
   readTempSave, signedOn, signsAtFullPay, HIRING_ROUND_RULE, TEMP_CONTRACT_EVENT_KIND, TEMP_CONTRACT_VERSION, tempBoutSetup, tempPayRule, withContract, withSigned,
   type TempContract, type TempContractSave, type TempData,
 } from "../../../engine/ladder/temp-contract.mjs";
@@ -80,8 +81,12 @@ export const hirePay = (contract: TempContract) => hireMerit(packsJson.earnRules
  * Pays one hire through the career's reward door for idea pay (careerStore.fileIdeaPay): the rule, its daily full-pay
  * cap and the practice gate are applied there, once per hire (its receipt id).
  */
-export const payHire = (contract: TempContract, at: number): Payroll =>
-  careerStore.fileIdeaPay(HIRING_ROUND_RULE, hireReceiptId(contract, at), { fullPaidToday: contract.fullPay ? 0 : Number.POSITIVE_INFINITY });
+export function payHire(contract: TempContract, at: number): Payroll {
+  // The daily full-pay cap counts the career's filed hires today, not the contract record's own flag or counts.
+  const receipts = careerStore.get().state?.receipts ?? [];
+  const fullPaidToday = fullPaidContractsToday(receipts, contract.id, localDay(), (time: string | null) => (time ? localDay(new Date(time)) : null));
+  return careerStore.fileIdeaPay(HIRING_ROUND_RULE, hireReceiptId(contract, at), { fullPaidToday });
+}
 
 /**
  * Files the open bout if the mat finished it (app/result/finished-bouts.ts notes every special match the moment it
@@ -95,8 +100,10 @@ export function fileFinishedBout(store: Store = saveStorage): TempContractSave {
   const bout = finishedBout(TEMP_CONTRACT_EVENT_KIND, `${contract.id}:${at}`);
   if (!bout || bout.winner === null) return saved;
   const won = bout.winner === bout.human;
-  const next = fileTempBout(contract, { at, won, opponentId: tempBoutSetup(contract, tempData()).opponentId });
-  if (won) payHire(next, at);
+  const setup = tempBoutSetup(contract, tempData());
+  const next = fileTempBout(contract, { at, won, opponentId: setup.opponentId });
+  // A hire pays only when the career filed the bout as won (its receipt), not on the finished-bouts note alone.
+  if (won && filedWin({ mode: "quick-duel", seed: setup.seed, fighters: [setup.fighterId, setup.opponentId] })) payHire(next, at);
   return writeTempContracts(withContract(saved, next), store);
 }
 
