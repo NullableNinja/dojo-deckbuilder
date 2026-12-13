@@ -2,6 +2,7 @@
 // session's stored plan (rule first, joke after), the aim picker's action, and a stamped session that saves and replays
 // exactly, while an unstamped Boss Blitz session is the original game.
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import { EngineSession } from "../../app/mat/engine-session.ts";
 import { clashData } from "../../app/mat/clash-engine.ts";
@@ -25,7 +26,8 @@ test("the Boss header and Intent memo show exactly the stored plan, in the owner
   const header = bossV2Header(session.game);
   const plan = session.game.bossV2View().plan;
   assert.equal(header.name, "Captain Cone");
-  assert.deepEqual([header.hp, header.maxHp, header.phase.index, header.phase.count], [30, 30, 0, 2]);
+  const encounterHp = JSON.parse(readFileSync(new URL("../../content/bosses/encounters.json", import.meta.url), "utf8")).encounters.find((entry) => entry.id === "captain-cone-rival").hp;
+  assert.deepEqual([header.hp, header.maxHp, header.phase.index, header.phase.count], [encounterHp, encounterHp, 0, 2], "the encounter's own HP");
   assert.equal(header.memo.length, plan.steps.length, "the whole plan, even mid-turn");
   // Captain Cone is faster: its Guard is placed and its strike waits on the player's answer, so the Guard is done.
   assert.deepEqual(header.memo.map((entry) => [entry.verb, Boolean(entry.done)]), plan.steps.map((step, index) => [step.verb, index < plan.cursor - 1]));

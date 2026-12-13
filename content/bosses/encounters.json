@@ -5,7 +5,7 @@
       "id": "archive-mini-boss",
       "profile": "DDB-BPR-CORE-001",
       "stage": "mini-boss",
-      "hp": 75,
+      "hp": 72,
       "phases": [
         {
           "id": "indexing",
@@ -225,7 +225,7 @@
       "id": "captain-cone-rival",
       "profile": "DDB-BPR-CORE-002",
       "stage": "rival",
-      "hp": 40,
+      "hp": 45,
       "phases": [
         {
           "id": "reroute",
@@ -1068,7 +1068,7 @@
       "id": "snack-fu-rival",
       "profile": "DDB-BPR-CORE-009",
       "stage": "rival",
-      "hp": 60,
+      "hp": 62,
       "phases": [
         {
           "id": "refund-denied",
