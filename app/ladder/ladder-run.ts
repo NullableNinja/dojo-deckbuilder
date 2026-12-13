@@ -4,10 +4,8 @@
 import { FIELD_TEST_KEY } from "./ladder-status.ts";
 import { saveStorage } from "../platform/save-store.ts";
 import { nextBest, readSavedRecord, savedForm, type FieldRun, type SavedLadder } from "../../engine/ladder/run.mjs";
-import { clearedGrade, gradePay } from "../../engine/ladder/pay-grades.mjs";
+import { clearedGrade } from "../../engine/ladder/pay-grades.mjs";
 import { recordPayGrade } from "../career/personnel.ts";
-import { careerStore } from "../career/career.ts";
-import packs from "../../content/packs.json" with { type: "json" };
 
 export * from "../../engine/ladder/run.mjs";
 export type { Boon, Offer } from "../../engine/ladder/kit.mjs";
@@ -32,17 +30,7 @@ export function writeFieldTest(run: FieldRun | null, base?: FieldRun | null): Sa
   const best = nextBest(saved.best, saved.run, run);
   try { saveStorage.setItem(KEY, JSON.stringify({ run, best })); } catch { /* storage blocked: the run lasts this visit */ }
   // A won graded run files its Pay Grade on the fighter's Personnel File (every way a run ends saves through here).
-  if (run && clearedGrade(run)) fileClearedGrade(run.fighterId, clearedGrade(run));
+  if (run && clearedGrade(run)) recordPayGrade(run.fighterId, clearedGrade(run));
   return { run, best };
 }
 
-/**
- * A cleared Pay Grade: stamped on the Personnel File, and its first clear per fighter paid through the career's one-time
- * grant (receipt `pay-grade:<fighter>:<grade>`, so it pays once however often the run is saved). The pay is the
- * `pay-grades` idea rule; while that rule is off it pays nothing.
- */
-function fileClearedGrade(fighterId: string, grade: number) {
-  recordPayGrade(fighterId, grade);
-  const merit = gradePay(packs.earnRules, grade).merit ?? 0;
-  if (merit > 0) careerStore.grantRewards({ receiptId: `pay-grade:${fighterId}:${grade}`, mode: "field-test", rewards: [{ kind: packs.levelTrack.currency, count: merit }] });
-}

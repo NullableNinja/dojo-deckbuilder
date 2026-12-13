@@ -5,8 +5,7 @@
 import { useMemo, useState } from "react";
 import { ownedFighters } from "../play/fighter-roster";
 import { sealsFor, usePersonnel } from "../career/personnel";
-import { gradePay, gradeRunPatch, openGrades, PAY_GRADES, TOP_GRADE, UNLOCK_SEAL } from "../../engine/ladder/pay-grades.mjs";
-import packs from "../../content/packs.json";
+import { gradeRunPatch, openGrades, PAY_GRADES, TOP_GRADE, UNLOCK_SEAL } from "../../engine/ladder/pay-grades.mjs";
 import { FIGHTERS, shortName } from "./ladder-fighters";
 import type { RunStartProps } from "./run-starts";
 import "./run-start-grade.css";
@@ -30,7 +29,6 @@ export function PayGradePick({ onStart }: RunStartProps) {
   if (!fighter) return null;
 
   const name = shortName(fighter.catalogId);
-  const merit = gradePay(packs.earnRules, grade, { highestCleared: cleared }).merit ?? 0;
   // The open grades and the next locked one; the rest are one line, so the list stays short on a phone.
   const shown = PAY_GRADES.slice(0, Math.min(TOP_GRADE, open.length + 1));
   const hidden = TOP_GRADE - shown.length;
@@ -61,7 +59,6 @@ export function PayGradePick({ onStart }: RunStartProps) {
       })}
     </ol>
     {hidden > 0 && <p className="grade-pick-more">{hidden === 1 ? "One more grade" : `${hidden} more grades`} after that, up to Grade {TOP_GRADE}.</p>}
-    {merit > 0 && <p className="grade-pick-pay">A first clear of Grade {grade} pays {merit} Merit on top of the run's commendation.</p>}
     {cleared >= TOP_GRADE && <p className="grade-pick-top">{name} has cleared every grade. Any grade can be climbed again.</p>}
     <div className="grade-pick-go">
       <button type="button" className="button primary" aria-describedby="grade-pick-hint" onClick={() => onStart(fighter.catalogId, gradeRunPatch(grade))}>Ask for a raise: {name} at Grade {grade} <span aria-hidden="true">→</span></button>
