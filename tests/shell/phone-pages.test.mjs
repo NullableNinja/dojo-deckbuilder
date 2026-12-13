@@ -429,3 +429,12 @@ test("UX-09: the phone Card Library filters open from a 44px counted Filters but
   assert.match(read("app/cards/printing-page.tsx"), /<p className="sp-empty">No cards match\. \{activeFilters\(filters\) > 0 && <button[^>]*onClick=\{\(\) => clearFilters\(filters\)\}>Clear filters<\/button>\}/);
   assert.match(read("app/cards/printing-page.css"), /\.sp-filters-open \{[^}]*min-height: 44px;/);
 });
+
+test("UX-12: sign-in puts the e-mail field and its 48px button under the title, and the sync pills under What syncs", () => {
+  const office = read("app/career/badge-office-view.tsx");
+  assert.match(office, /\{title\("Put your agent on file"\)\}\n\s*<p className="office-why"><b>Keep your progress safe on every device\.<\/b><\/p>/);
+  const form = office.indexOf('<form className="office-field"'), syncs = office.indexOf("<h4 id={`${fieldId}-syncs`}>What syncs</h4>");
+  assert.ok(form > 0 && syncs > form, "the form comes before What syncs");
+  assert.ok(office.indexOf('<ul className="office-onfile">') > syncs, "the pills sit under What syncs");
+  assert.match(read("app/platform/agent-card.css"), /@media \(orientation: landscape\) and \(max-height: 500px\) \{[^}]*\.agent-card \{/);
+});
