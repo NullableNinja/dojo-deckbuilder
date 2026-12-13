@@ -1,9 +1,9 @@
 {
-  "description": "The Quarterly Review: the weekly boss. Each ISO week one fighter becomes the Regional Manager, with far more HP than anyone can take away, at Master difficulty and carrying one piece of Equipment. The review is an auto-battle you watch (owner decision 185): your agent fights on its own and, every few rounds, your corner makes a coaching call that changes how it fights for the next stretch (a game plan: engine/bots/difficulty.mjs coachedPolicy). Your score is the damage dealt before you go down; your best attempt of the week counts. The week's seed fixes the matchup, the Equipment and the shuffle, the same for everyone that week, so the same calls always give the same bout. Damage milestones pay once a week (content/packs.json earnRules.weeklyBoss). Presentation and bookkeeping only.",
+  "description": "The Quarterly Review: the weekly boss. Each ISO week one fighter becomes the Regional Manager, with far more HP than anyone can take away, at Certified difficulty (your agent plays blind to hands, so Master was retired here) and carrying one piece of Equipment. The review is an auto-battle you watch (owner decision 185): your agent fights on its own and, every few rounds, your corner makes a coaching call that changes how it fights for the next stretch (a game plan: engine/bots/difficulty.mjs coachedPolicy). Your score is the damage dealt before you go down; your best attempt of the week counts. The week's seed fixes the matchup, the Equipment and the shuffle, the same for everyone that week, so the same calls always give the same bout. Damage milestones pay once a week (content/packs.json earnRules.weeklyBoss). Presentation and bookkeeping only.",
   "title": "The Quarterly Review",
   "bossTitle": "Regional Manager",
   "bossHp": 250,
-  "difficulty": "master",
+  "difficulty": "certified",
   "bossEquipment": {
     "$comment": "The Regional Manager's Equipment: one card drawn by the week's seed from the cards of these subtypes that the review's printing deals (the First Printing catalog, or the Second Printing cards that run), in that printing's catalog order. No hand-picked IDs, so it follows the printing and any redesign.",
     "subtypes": ["Weapon", "Gear", "Defense Equipment"]
