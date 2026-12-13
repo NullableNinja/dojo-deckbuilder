@@ -1982,39 +1982,39 @@
           "winner": 0
         },
         "seed-13": {
-          "decisionHash": "fb79f468535cd100",
-          "decisions": 140,
+          "decisionHash": "d72a273dd627a3c2",
+          "decisions": 166,
           "eligible": true,
           "finalHp": [
-            24,
+            21,
             0
           ],
-          "fromEvent": 174,
+          "fromEvent": 213,
           "handTurns": 2,
-          "merit": 116,
-          "payrollHash": "81c4868cb57bb40f",
+          "merit": 124,
+          "payrollHash": "3ec3ef15c2579009",
           "reason": "knockout",
-          "receiptHash": "48b9721cb035f4f5",
-          "rounds": 5,
+          "receiptHash": "f590885180933096",
+          "rounds": 6,
           "stubs": 0,
           "tickets": 0,
           "winner": 0
         },
         "seed-2": {
-          "decisionHash": "f1b68ea8b5cb0f14",
-          "decisions": 190,
+          "decisionHash": "bd4e753a6097688d",
+          "decisions": 204,
           "eligible": true,
           "finalHp": [
             0,
-            4
+            3
           ],
-          "fromEvent": 228,
+          "fromEvent": 219,
           "handTurns": 2,
-          "merit": 38,
-          "payrollHash": "12cbe8aa0b678289",
+          "merit": 42,
+          "payrollHash": "62753b68e74fcf21",
           "reason": "knockout",
-          "receiptHash": "85c88f24aecd6ea5",
-          "rounds": 6,
+          "receiptHash": "bd6087989c1c0f44",
+          "rounds": 7,
           "stubs": 0,
           "tickets": 0,
           "winner": 1
@@ -2039,26 +2039,19 @@
           "winner": 0
         },
         "seed-5": {
-          "decisionHash": "5499cde80b2c3e71",
-          "decisions": 125,
-          "eligible": true,
+          "decisionHash": "a1a4f7e017e7b6f2",
+          "decisions": 84,
           "finalHp": [
-            22,
+            24,
             0
           ],
-          "fromEvent": 175,
-          "handTurns": 2,
-          "merit": 120,
-          "payrollHash": "0c9e83e4639a854f",
+          "handBack": null,
           "reason": "knockout",
-          "receiptHash": "11be496648ed695d",
-          "rounds": 5,
-          "stubs": 0,
-          "tickets": 0,
+          "rounds": 3,
           "winner": 0
         },
         "seed-8": {
-          "decisionHash": "447ccbcbb3dadf27",
+          "decisionHash": "045828dc18a9d5c0",
           "decisions": 143,
           "eligible": true,
           "finalHp": [
@@ -2083,7 +2076,7 @@
       "cases": {
         "seed-1": {
           "eligible": true,
-          "hpAfter": 24,
+          "hpAfter": 25,
           "merit": 102,
           "opponentHpAfter": 0,
           "payrollHash": "0795c22f72a772e2",
@@ -2094,11 +2087,11 @@
         },
         "seed-13": {
           "eligible": true,
-          "hpAfter": 23,
-          "merit": 102,
+          "hpAfter": 22,
+          "merit": 109,
           "opponentHpAfter": 0,
-          "payrollHash": "3bd0f7aaca2f9a6f",
-          "receiptHash": "a212f9d081061125",
+          "payrollHash": "ad3f8bf2f555e225",
+          "receiptHash": "d1129e2800b86c9a",
           "stubs": 0,
           "tickets": 0,
           "won": true
@@ -2107,9 +2100,9 @@
           "eligible": true,
           "hpAfter": 0,
           "merit": 38,
-          "opponentHpAfter": 3,
-          "payrollHash": "452e87e4000f1b9c",
-          "receiptHash": "4ba0a021fa0116cc",
+          "opponentHpAfter": 2,
+          "payrollHash": "5238895f4ce0bad9",
+          "receiptHash": "627f7b13dd43f217",
           "stubs": 0,
           "tickets": 0,
           "won": false
@@ -2127,18 +2120,18 @@
         },
         "seed-5": {
           "eligible": true,
-          "hpAfter": 22,
-          "merit": 105,
+          "hpAfter": 24,
+          "merit": 102,
           "opponentHpAfter": 0,
-          "payrollHash": "aafd0e01ff34524e",
-          "receiptHash": "eacde400e300bb81",
+          "payrollHash": "0795c22f72a772e2",
+          "receiptHash": "f78051260e42f2c0",
           "stubs": 0,
           "tickets": 0,
           "won": true
         },
         "seed-8": {
           "eligible": true,
-          "hpAfter": 17,
+          "hpAfter": 13,
           "merit": 102,
           "opponentHpAfter": 0,
           "payrollHash": "6051167be29c9427",
@@ -2159,25 +2152,25 @@
             9
           ],
           "round": 2,
-          "saveHash": "ed5628e79fa00df1"
+          "saveHash": "cbef8470eb540bc2"
         },
         "seed-13": {
-          "decisions": 79,
+          "decisions": 108,
           "hp": [
-            25,
+            21,
             8
           ],
-          "round": 3,
-          "saveHash": "f7aa5bcc68ffc764"
+          "round": 4,
+          "saveHash": "d61cc3790b31ef22"
         },
         "seed-2": {
-          "decisions": 112,
+          "decisions": 111,
           "hp": [
-            14,
-            7
+            16,
+            8
           ],
           "round": 4,
-          "saveHash": "339898e071420523"
+          "saveHash": "64e998c6fedb4f40"
         },
         "seed-3": {
           "decisions": 70,
@@ -2186,16 +2179,16 @@
             8
           ],
           "round": 3,
-          "saveHash": "9f9952ba8ebb9080"
+          "saveHash": "87fcd121ac1eab7f"
         },
         "seed-5": {
-          "decisions": 67,
+          "decisions": 50,
           "hp": [
             24,
-            8
+            9
           ],
-          "round": 3,
-          "saveHash": "681af8d42ebb0a96"
+          "round": 2,
+          "saveHash": "375a4969be244858"
         },
         "seed-8": {
           "decisions": 69,
@@ -2204,7 +2197,7 @@
             12
           ],
           "round": 3,
-          "saveHash": "556fb50469af5473"
+          "saveHash": "5b5dc2727dbafa5d"
         }
       },
       "description": "a watched Story bout taken over at its middle strike: the save the mat resumes"
@@ -2212,11 +2205,11 @@
     "story-watch": {
       "cases": {
         "seed-1": {
-          "decisionHash": "cdf4b629d77a869b",
-          "decisions": 98,
+          "decisionHash": "3efed4aba5663868",
+          "decisions": 92,
           "eligible": true,
           "finalHp": [
-            24,
+            25,
             0
           ],
           "merit": 102,
@@ -2229,34 +2222,34 @@
           "winner": 0
         },
         "seed-13": {
-          "decisionHash": "99a44b32e830349c",
-          "decisions": 143,
+          "decisionHash": "87441a6aa9f8e8c5",
+          "decisions": 168,
           "eligible": true,
           "finalHp": [
-            23,
+            22,
             0
           ],
-          "merit": 102,
-          "payrollHash": "a06a8a931f4cbab3",
+          "merit": 109,
+          "payrollHash": "000577f7bedd84d0",
           "reason": "knockout",
-          "receiptHash": "50b9674f77f40f57",
-          "rounds": 5,
+          "receiptHash": "504649111c4b9dc1",
+          "rounds": 6,
           "stubs": 0,
           "tickets": 0,
           "winner": 0
         },
         "seed-2": {
-          "decisionHash": "884c9cc4b569995b",
-          "decisions": 215,
+          "decisionHash": "f3f01dba072b16c2",
+          "decisions": 201,
           "eligible": true,
           "finalHp": [
             0,
-            3
+            2
           ],
           "merit": 38,
-          "payrollHash": "a9c6b0acd6049aad",
+          "payrollHash": "f6a029254414f4bc",
           "reason": "knockout",
-          "receiptHash": "df9fd8207f099be0",
+          "receiptHash": "c491b8bc96b3764f",
           "rounds": 7,
           "stubs": 0,
           "tickets": 0,
@@ -2280,28 +2273,28 @@
           "winner": 0
         },
         "seed-5": {
-          "decisionHash": "1ba52ecd8dbda79f",
-          "decisions": 129,
+          "decisionHash": "8b361c2947ec8797",
+          "decisions": 87,
           "eligible": true,
           "finalHp": [
-            22,
+            24,
             0
           ],
-          "merit": 105,
-          "payrollHash": "366ef161ac6dd0ce",
+          "merit": 102,
+          "payrollHash": "543ef426019deb4b",
           "reason": "knockout",
-          "receiptHash": "4b172b745d5a0819",
-          "rounds": 5,
+          "receiptHash": "b615e80ea536ee5e",
+          "rounds": 3,
           "stubs": 0,
           "tickets": 0,
           "winner": 0
         },
         "seed-8": {
-          "decisionHash": "69d386673a2c950d",
-          "decisions": 129,
+          "decisionHash": "e334426df6518b66",
+          "decisions": 131,
           "eligible": true,
           "finalHp": [
-            17,
+            13,
             0
           ],
           "merit": 102,

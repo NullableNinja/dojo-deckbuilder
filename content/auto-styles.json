@@ -3,6 +3,10 @@
   "base": "master",
   "peeksAtHand": false,
   "default": "balanced",
+  "watchers": {
+    "$comment": "Your agent (app/mat/auto-styles.ts agentSpec: the base level on a style's or plan's habits, peeksAtHand above) plays every bout that plays itself for you. A mode listed here keeps its own watcher judgement instead (a policy spec, engine/bout/policy.mjs). Story keeps Master, which peeks, until a Story lane retunes it for your agent (lane 23: the blind agent costs Story about 10 points at Certified, and the data-only retune breaks the board's perk-pool band). Delete the entry to move the mode onto your agent.",
+    "story": { "level": "master" }
+  },
   "styles": [
     { "id": "balanced", "name": "Balanced", "line": "The best play on offer, every time.", "gauges": {"attack": 2, "guard": 2, "focus": 2},
       "habits": {} },

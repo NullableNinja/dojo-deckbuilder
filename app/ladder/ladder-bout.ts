@@ -7,7 +7,7 @@
 import { cutAt } from "../../engine/bout/control.mjs";
 import { cutForEvent, recordTape } from "../../engine/bout/tape.mjs";
 import { computerController } from "../../engine/seat-control.mjs";
-import { AUTO_STYLES, agentSpec, autoStyleById, ladderHabitsOf } from "../mat/auto-styles.ts";
+import { AUTO_STYLES, autoStyleById, ladderHabitsOf, watcherSpec } from "../mat/auto-styles.ts";
 import { autoBoutReceipt } from "../mat/auto-bout-filing.ts";
 import type { MatchReceipt } from "../career/career.ts";
 import { EngineSession, type Controller, type PolicySpec, type SavedSession } from "../mat/engine-session.ts";
@@ -21,7 +21,7 @@ export type Reel = { beats: ReelBeat[]; start: [number, number]; maxHp: [number,
 export type SessionTable = ConstructorParameters<typeof EngineSession>[0]["table"];
 
 /** Your seat's judgement: your agent in an Auto style by id (the styles' default when none), on its Ladder habits. */
-const yourSpec = (styleId: string | null): PolicySpec => agentSpec(ladderHabitsOf(autoStyleById(styleId ?? AUTO_STYLES.default)));
+const yourSpec = (styleId: string | null): PolicySpec => watcherSpec("ladder", ladderHabitsOf(autoStyleById(styleId ?? AUTO_STYLES.default)));
 
 export type AutoBout = ReturnType<typeof autoBattle>;
 

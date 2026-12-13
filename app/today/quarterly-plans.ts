@@ -3,7 +3,7 @@
 // plan through `coachingPlanSpec`, so a saved review replays from its save alone. Pure data: no React, no storage, no
 // session (app/mat/engine-session.ts imports this, so it must not import the session back).
 import config from "../../content/quarterly-review.json" with { type: "json" };
-import { agentSpec } from "../mat/auto-styles.ts";
+import { watcherSpec } from "../mat/auto-styles.ts";
 
 export type GamePlan = { id: string; name: string; call: string; habits: Record<string, unknown> };
 export const COACHING = config.coaching;
@@ -12,4 +12,4 @@ export const PLANS = COACHING.plans as GamePlan[];
 export const planById = (id: string) => PLANS.find((plan) => plan.id === id) ?? PLANS[0];
 
 /** The policy spec of a coaching plan (engine/bout/policy.mjs): your agent on the plan's habits, never peeking (plan §2.4). */
-export const coachingPlanSpec = (id: string) => agentSpec(planById(id).habits);
+export const coachingPlanSpec = (id: string) => watcherSpec("quarterly", planById(id).habits);

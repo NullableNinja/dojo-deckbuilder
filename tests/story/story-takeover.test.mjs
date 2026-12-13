@@ -10,10 +10,6 @@ import { withEdition } from "../../app/play/editions.ts";
 import { EngineSession } from "../../app/mat/engine-session.ts";
 import { economy } from "../../app/career/career.ts";
 import { matchReceipt } from "../../app/career/career-match.ts";
-import { AUTO_STYLES, agentSpec, autoStyleById } from "../../app/mat/auto-styles.ts";
-
-/** The watcher: your agent in the default Auto style, never peeking (plan §2.4). */
-const WATCHER = { kind: "computer", spec: agentSpec(autoStyleById(AUTO_STYLES.default).habits) };
 
 const TABLE = withEdition({ tempo: true, locations: false, balancedMarket: true, houseRules: [] }, "second-printing");
 const BOUT = { protagonistId: "DDB-CHR-CORE-001", opponentId: "DDB-CHR-CORE-006", difficulty: "student", seed: 9, seats: [{ hp: 25, maxHp: 25 }, { hp: 14, maxHp: 14 }], kind: "fight", chapterId: "parry-1" };
@@ -50,8 +46,8 @@ test("the save resumes at exactly the beat on screen: the fewest decisions after
   // The state is the watched bout's own at that point: the same events in the same order.
   assert.deepEqual(resumed.game.events.map((event) => event.type), game.events.slice(0, resumed.game.events.length).map((event) => event.type));
   assert.deepEqual(resumed.setup.humanSeats, [0], "the player has the protagonist's seat");
-  // The ledger names the real watcher: your agent played the seat until the cut, the player from there.
-  assert.deepEqual(resumed.setup.controllers[0], WATCHER);
+  // The ledger names the real watcher: the computer at its best played the seat until the cut, the player from there.
+  assert.deepEqual(resumed.setup.controllers[0], { kind: "computer", spec: { level: "master" } });
   assert.deepEqual(save.control.map((entry) => [entry.at, entry.controller.kind]), [[save.decisions.length, "person"]]);
   const split = resumed.turnSplit(0);
   assert.equal(split.autoTurns, split.turns, "every turn so far was Auto's");
@@ -80,7 +76,7 @@ test("handing back plays it to the end under the watcher, and the payroll pays i
   const { session, tape, mid } = watched();
   const save = takeOverAtBeat(session, tape, mid);
   const back = handBackToRingside(save);
-  assert.deepEqual(back.session.controllerOf(0), WATCHER, "back to the judgement it was watched with");
+  assert.deepEqual(back.session.controllerOf(0), { kind: "computer", spec: { level: "master" } }, "back to the judgement it was watched with");
   playOnTape(back.session, back.game);
   assert.notEqual(back.game.winner, null);
   const receipt = storyReceipt(back.session);
