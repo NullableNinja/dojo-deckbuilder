@@ -7,8 +7,7 @@ import { seedFromText } from "../ladder/run-seeds.ts";
 import { FIGHTER_CARDS, SECOND_PRINTING_RUNTIME_CARDS } from "../cards/card-index.ts";
 import { Rng } from "../../engine/rng.mjs";
 import type { Edition } from "../play/editions.ts";
-import { saveStorage } from "../platform/save-store.ts";
-
+import { asObject, defineRecord } from "../platform/save-record.ts";
 import { saveKey } from "../platform/save-manifest.ts";
 /**
  * The Managers a week can draw: every fighter present that week. A fighter dropped in later (content/additions/fighters,
@@ -63,19 +62,22 @@ export function reviewSetup(week: string, fighterId: string, edition: Edition = 
 
 // ---------- Store ----------
 type ReviewRecord = { week: string; best: number; bestFighter: string | null; attempts: Record<string, number>; lastWeek: { week: string; best: number } | null };
-const KEY = saveKey("paper-fu-quarterly-review-v1");
 const blank = (week: string): ReviewRecord => ({ week, best: 0, bestFighter: null, attempts: {}, lastWeek: null });
+const reviewRecord = defineRecord<Partial<ReviewRecord>>({
+  key: saveKey("paper-fu-quarterly-review-v1"),
+  version: 1,
+  parse: asObject,
+  empty: () => ({}),
+});
 
 /** The record for `week`: a new week starts fresh and keeps the previous week's best as last week's. */
 export function readReview(week = weekKey()): ReviewRecord {
-  try {
-    const saved = JSON.parse(saveStorage.getItem(KEY) ?? "null") as ReviewRecord | null;
-    if (saved && saved.week === week) return { ...blank(week), ...saved };
-    if (saved && typeof saved.week === "string") return { ...blank(week), lastWeek: { week: saved.week, best: saved.best } };
-  } catch { /* unreadable: start the week fresh */ }
+  const saved = reviewRecord.read(); // unreadable: start the week fresh
+  if (saved.week === week) return { ...blank(week), ...saved };
+  if (typeof saved.week === "string") return { ...blank(week), lastWeek: { week: saved.week, best: saved.best as number } };
   return blank(week);
 }
-const writeReview = (record: ReviewRecord) => { try { saveStorage.setItem(KEY, JSON.stringify(record)); } catch { /* storage blocked: lasts this visit */ } return record; };
+const writeReview = (record: ReviewRecord) => { reviewRecord.write(record); return record; }; // storage blocked: lasts this visit
 
 export const attemptsLeft = (record: ReviewRecord, today = dayKey()) => Math.max(0, config.attemptsPerDay - (record.attempts[today] ?? 0));
 

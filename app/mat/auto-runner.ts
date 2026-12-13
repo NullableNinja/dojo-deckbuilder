@@ -5,6 +5,7 @@
 import { eventReturn } from "../result/match-events.ts";
 import { EngineSession, type SavedSession } from "./engine-session.ts";
 import { fileFinishedMatch, type FiledMatch } from "../result/match-filing.ts";
+import { skipToResult } from "./auto-battle-controls.ts";
 import { DUEL_SAVE_KEY, finishedFacts, keepFinishedAway, type FinishedAway } from "./auto-finished.ts";
 import definition from "../data/game-definition.json" with { type: "json" };
 import { saveStorage } from "../platform/save-store.ts";
@@ -41,7 +42,7 @@ export function finishedAwayOf(session: EngineSession, filed: FiledMatch | null)
 
 /** Play on to the end; an engine fault is a match that cannot finish, never a crash at launch or on return. */
 export function playsToEnd(session: EngineSession) {
-  try { return session.runToEnd(); } catch (error) { softFailure("auto-run-to-end", error); return false; }
+  try { return skipToResult(session); } catch (error) { softFailure("auto-run-to-end", error); return false; }
 }
 
 /** The device's save store (app/platform/save-store.ts): every record goes through the adapter and is listed in app/platform/save-manifest.ts. */

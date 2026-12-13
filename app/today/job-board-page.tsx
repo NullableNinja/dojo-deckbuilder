@@ -15,11 +15,11 @@ import { BOARD, boardDay, bonusClauseOf, canReroll, contractSetup, IN_TRAY_DAYS,
 import { BONUS_CLAUSE_PAY, FULL_BOARD_BONUS, grantWords, PUNCH_PRIZE } from "./job-pay";
 import { PUNCHES_PER_CARD, tallyJobs, TRUST_JOBS } from "./job-progress";
 import { COSMETICS, requirementLabel } from "../collection/cosmetics";
-import { OFFERS_AUTO, queueLaunch } from "../play/launch-queue";
+import { OFFERS_AUTO } from "../play/launch-queue";
+import { launch } from "../play/launch";
 import { jobCardName } from "./job-cards";
 import { isQuotaContract, QUOTA_JOB, QUOTA_LABEL } from "./quota-contract";
 import { settleRetiredDispatches } from "./job-settle";
-import { navigate } from "../shell/routing";
 import "./job-board.css";
 import { HeroIntro } from "../home/hero-intro";
 import { currentWorldFlags } from "../story/world-state.ts";
@@ -58,7 +58,8 @@ function bonusTerm(posting: Posting) {
   return `Bonus clause: ${clause.label}${pay}`;
 }
 
-/** One contract as a row: client, title, tier, fee and Take; "Brief and terms" opens the rest. */
+/** One contract as a row: client, title, who you fight, tier, fee and Take; "Read brief" opens the rest, with Start bout
+    beside the terms (UX-11). */
 function ContractRow({ posting, today, fighterId, reroll }: RowProps) {
   const { day, contract, done } = posting;
   const tier = tierOf(contract);
@@ -67,8 +68,7 @@ function ContractRow({ posting, today, fighterId, reroll }: RowProps) {
   const carried = day !== today;
   const take = () => {
     const setup = contractSetup(day, contract, fighterId);
-    queueLaunch({ mode: "quick-duel", fighterId: setup.fighterId, opponentId: setup.opponentId, seed: setup.seed, table: TABLE(setup.houseRules), difficulty: setup.difficulty, event: setup.event, position: setup.position, auto: OFFERS_AUTO });
-    navigate({ page: "playtest" });
+    launch({ mode: "quick-duel", fighterId: setup.fighterId, opponentId: setup.opponentId, seed: setup.seed, table: TABLE(setup.houseRules), difficulty: setup.difficulty, event: setup.event, position: setup.position, auto: OFFERS_AUTO });
   };
   const titleId = titleIdOf(posting);
   const swapIn = reroll ? rerollFor(today, contract.id) : undefined;
@@ -81,6 +81,7 @@ function ContractRow({ posting, today, fighterId, reroll }: RowProps) {
       <div className="job-row-text">
         <h2 id={titleId} tabIndex={-1}>{contract.title}</h2>
         <p className="job-row-meta">
+          <span className="job-vs">vs {shortName(contract.opponent)}</span>
           <span className="job-tier">{tier.label}</span>
           <span className="job-fee">{feeLabel(contract.tier)}</span>
           {isQuotaContract(contract) && <span className="job-posted">{QUOTA_LABEL}</span>}
@@ -88,20 +89,20 @@ function ContractRow({ posting, today, fighterId, reroll }: RowProps) {
           {carried && <span className="job-posted">Posted {weekdayOf(day)}</span>}
           {done && <span className="job-paid">Paid</span>}
         </p>
+        <button type="button" className="job-more" aria-expanded={open} aria-controls={bodyId} onClick={() => setOpen(!open)}>
+          {open ? "Hide brief" : "Read brief"}<span className="sr-only">: {contract.title}</span>
+        </button>
       </div>
       <button type="button" className={`button job-take ${done ? "ghost" : "primary"}`} onClick={take} disabled={!fighterId || againstSelf}
         aria-label={againstSelf ? `${contract.title}: you can't take a job against yourself` : `${done ? "Fight again" : "Take"}: ${contract.title}`}>
         {againstSelf ? "Not you" : done ? "Again" : "Take"}
-      </button>
-      <button type="button" className="job-more" aria-expanded={open} aria-controls={bodyId} onClick={() => setOpen(!open)}>
-        <span className="sr-only">Brief and terms: {contract.title}</span><span aria-hidden="true">{open ? "−" : "+"}</span>
       </button>
     </div>
     {open && <div className="job-row-body" id={bodyId}>
         <p className="job-client-line"><small>Posted by</small> {shortName(contract.client)}{carried ? ` on ${weekdayOf(day)}` : ""}</p>
         <p className="job-brief">{contract.brief}</p>
         <div className="job-target"><Portrait id={contract.opponent} className="job-face job-face--target" /><span><small>The job</small>Beat {shortName(contract.opponent)}</span></div>
-        <ul className="job-terms">
+        <div className="job-terms-row"><ul className="job-terms">
           <li>{tier.label} · {tier.difficulty} opponent</li>
           {isQuotaContract(contract) && <li>{QUOTA_LABEL}: {QUOTA_JOB}</li>}
           {twists.map((line) => <li key={line}>{line}</li>)}
@@ -109,6 +110,7 @@ function ContractRow({ posting, today, fighterId, reroll }: RowProps) {
           {bonus && <li>{bonus}</li>}
           {isEpilogue(contract) && <li>A Story follow-up: it stays on the board until you finish it once</li>}
         </ul>
+        <button type="button" className="button primary job-start" onClick={take} disabled={!fighterId || againstSelf}>{againstSelf ? "Not against yourself" : "Start bout"}</button></div>
         {reroll && swapIn && <button type="button" className="button ghost job-reroll" onClick={reroll}>Swap for another {tier.label} job <small>(one swap a day)</small></button>}
       </div>}
   </article>;

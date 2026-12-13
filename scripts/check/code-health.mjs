@@ -11,7 +11,8 @@
 //   - broken imports: relative imports of a module that no longer exists (a deleted or renamed file);
 //   - First Printing leftovers: mentions of "first printing" / FIRST_PRINTING in code and canonical content;
 //   - Merit grants outside fileResult: app code that pays Merit by calling the career store's or the economy's payers
-//     directly instead of the one reward door, careerStore.fileResult (app/career/career.ts). New ones fail.
+//     directly instead of the one reward door, careerStore.fileResult (app/career/career.ts). New ones fail;
+//   - play-on loops outside engine/bout/ (scripts/check/door-rules.mjs, docs/auto-play.md §7). New ones fail.
 //
 // The gate compares totals, not per-file numbers, so moving or renaming a folder never fails it; the per-file table
 // is printed to show where a regression came from.
@@ -33,10 +34,8 @@ const RESOLVE_EXTENSIONS = ["", ".ts", ".tsx", ".mjs", ".js", ".cjs", ".json", "
 export const FILE_LINE_LIMIT = 500;
 export const FUNCTION_LINE_LIMIT = 60;
 const FIRST_PRINTING_PATTERN = /first[-_ ]?printing/gi;
-/** Calls that pay Merit without the reward door (careerStore.fileResult); only the career module itself may make them. */
-const MERIT_GRANT_PATTERN = /\.(?:recordMatch|recordFieldTestRun|recordSparringSheet|recordWeeklyBoss|recordContract|recordPunchCard|grantRewards|applyMatchResult|applyFieldTestRun|applySparringSheet|applyWeeklyBoss|applyJobBoard|applyPunchCard)\s*\(/g;
-const MERIT_GRANT_ROOTS = ["app/", "src/"];
-const REWARD_DOOR = "app/career/career.ts";
+import { meritGrants, playOnLoops } from "./door-rules.mjs";
+export { meritGrants, playOnLoops };
 const CONTROL_KEYWORDS = new Set(["if", "for", "while", "switch", "catch", "with", "return", "typeof", "await", "yield", "in", "of", "new", "delete", "void"]);
 const METRIC_LABELS = {
   bigFiles: `files over ${FILE_LINE_LIMIT} lines`,
@@ -49,6 +48,7 @@ const METRIC_LABELS = {
   brokenImports: "imports of missing modules",
   firstPrintingLeftovers: "First Printing leftovers",
   meritGrants: "Merit grants outside fileResult",
+  playOnLoops: "play-on loops outside engine/bout/",
 };
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -335,11 +335,6 @@ const toRepoPath = (path) => relative(ROOT, path).split(sep).join("/");
 const isCode = (name) => CODE_EXTENSIONS.has(extname(name)) && !name.endsWith(".d.ts");
 
 /** Direct Merit payers called from app code outside the reward door (MERIT_GRANT_PATTERN). */
-export function meritGrants(repoPath, code) {
-  if (repoPath === REWARD_DOOR || !MERIT_GRANT_ROOTS.some((root) => repoPath.startsWith(root))) return 0;
-  return (code.match(MERIT_GRANT_PATTERN) ?? []).length;
-}
-
 function measureFile(path) {
   const source = readFileSync(path, "utf8");
   const code = blankNonCode(source);
@@ -353,6 +348,7 @@ function measureFile(path) {
     imports: relativeImports(source, code),
     firstPrinting: (source.match(FIRST_PRINTING_PATTERN) ?? []).length,
     meritGrants: meritGrants(toRepoPath(path), code),
+    playOnLoops: playOnLoops(toRepoPath(path), code),
   };
 }
 
@@ -382,9 +378,10 @@ export function measure() {
   return { totals: totalsOf(files, cycles, brokenImports), files: pruneEmpty(files), cycles, brokenImports };
 }
 
-function summarizeFile({ lines, longFunctions: long, silentCatches: silent, firstPrinting, meritGrants: grants }) {
+function summarizeFile({ lines, longFunctions: long, silentCatches: silent, firstPrinting, meritGrants: grants, playOnLoops: loops }) {
   return {
     meritGrants: grants,
+    playOnLoops: loops,
     lines,
     longFunctions: long.map(({ name, line, lines: length }) => `${name}@${line}:${length}`),
     silentCatches: silent.map(({ line, kind }) => `${kind}@${line}`),
@@ -407,6 +404,7 @@ function totalsOf(files, cycles, brokenImports) {
     brokenImports: brokenImports.length,
     firstPrintingLeftovers: all.reduce((sum, file) => sum + (file.firstPrinting ?? 0), 0),
     meritGrants: all.reduce((sum, file) => sum + (file.meritGrants ?? 0), 0),
+    playOnLoops: all.reduce((sum, file) => sum + (file.playOnLoops ?? 0), 0),
   };
 }
 
@@ -420,6 +418,7 @@ function pruneEmpty(files) {
     if (file.silentCatches?.length) entry.silentCatches = file.silentCatches.length;
     if (file.firstPrinting) entry.firstPrinting = file.firstPrinting;
     if (file.meritGrants) entry.meritGrants = file.meritGrants;
+    if (file.playOnLoops) entry.playOnLoops = file.playOnLoops;
     if (Object.keys(entry).length) kept[path] = entry;
   }
   return kept;
@@ -442,6 +441,7 @@ function fileScore(entry = {}) {
     silentCatches: entry.silentCatches ?? 0,
     firstPrinting: entry.firstPrinting ?? 0,
     meritGrants: entry.meritGrants ?? 0,
+    playOnLoops: entry.playOnLoops ?? 0,
   };
 }
 

@@ -9,7 +9,8 @@ import { DailyClaim } from "../today/daily-claim";
 import { useModeAccess } from "../play/mode-gate";
 import { dayNumber, pickBySeed } from "../today/daily-card";
 import { navigate } from "../shell/routing";
-import { saveKey, saveStorage } from "../platform/save-store.ts";
+import { saveKey } from "../platform/save-store.ts";
+import { asObject, defineRecord } from "../platform/save-record.ts";
 import type { CardEntry } from "../shell/search";
 import { softFailure } from "../platform/soft-failure.ts";
 
@@ -19,19 +20,15 @@ const featurable = (card: DailyCard) => card.designType !== "Fighter" && card.de
 const claimKey = (card: DailyCard) => `SP:${card.catalogId}`;
 
 /** Today's card, kept on this device so Home can show it before the large file arrives. */
-const COTD_CACHE_KEY = "paper-fu-cotd-v1";
 type CachedCard = { day: number; card: DailyCard };
+const cachedCardRecord = defineRecord<Partial<CachedCard>>({ key: saveKey("paper-fu-cotd-v1"), version: 1, parse: asObject, empty: () => ({}) });
 
 function readCachedCard(day: number): DailyCard | null {
-  try {
-    const cached = JSON.parse(saveStorage.getItem(saveKey(COTD_CACHE_KEY)) ?? "null") as CachedCard | null;
-    return cached?.day === day && cached.card?.catalogId ? cached.card : null;
-  } catch { return null; }
+  const cached = cachedCardRecord.read();
+  return cached.day === day && cached.card?.catalogId ? cached.card : null;
 }
 
-function writeCachedCard(day: number, card: DailyCard) {
-  try { saveStorage.setItem(saveKey(COTD_CACHE_KEY), JSON.stringify({ day, card } satisfies CachedCard)); } catch { /* storage full or blocked: no cache */ }
-}
+const writeCachedCard = (day: number, card: DailyCard) => { cachedCardRecord.write({ day, card }); }; // storage full or blocked: no cache
 
 type Load = { cards: DailyCard[] | null; failed: boolean; retry: () => void };
 

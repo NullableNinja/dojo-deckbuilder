@@ -10,76 +10,27 @@
 // data and seeded from the run's own seed, so a run replays exactly. Nothing here names an event, card, fighter or
 // layout. The run's kit (finds, rerolls, the Spare Uniform, the engine position) is shared with Story Mode through
 // engine/ladder/kit.mjs. The save lives in the app adapter, app/ladder/ladder-run.ts.
+// The walk and shared effect plumbing are engine/ladder/walk.mjs, the choice stops (events, forks, the merchant, the
+// Infirmary) engine/ladder/stop-choices.mjs and the career record engine/ladder/career-record.mjs; this file re-exports
+// them, so every caller keeps importing engine/ladder/run.mjs.
 import config from "../../content/field-test.json" with { type: "json" };
-import ladderEvents from "../../content/ladder-events.json" with { type: "json" };
-import ladderEventDropIns from "#drop-ins/ladder-events";
-import { mergeById } from "../content/drop-ins.mjs";
 import { opponentSeat } from "../run/spare-uniform.mjs";
-import { FIGHTERS, RUN_EQUIPMENT, RUN_MARKET, afterBout, canAfford as kitCanAfford, cardName, dealCardOffers, dealFinds, grantReroll as kitGrantReroll, offerRng, pickWeighted, rerollsAt, rerollsLeft as kitRerollsLeft, seatPosition, secondPrintingKit, shreddable as kitShreddable, spendReroll, stepRng, stepUp, takeOfferInto } from "./kit.mjs";
-import { applyRunEffects, cashCost, dealRunEffects, describeEffects as describeRunEffects, mergeTwists, settleGamble as settleRunGamble, takeEdge } from "../run/effects.mjs";
-import { dealEvent, duePayoff, secondBeat } from "../run/events.mjs";
-import { buildStops, dealLayouts, LAYOUT_STEP, nextStopIndex } from "../run/ladder-path.mjs";
-import { applyTwist, bandOf, bossCaseFor, eliteTwistFor, reputationHp } from "../run/twists.mjs";
+import { FIGHTERS, RUN_EQUIPMENT, afterBout, canAfford as kitCanAfford, cardName, dealCardOffers, dealFinds, grantReroll as kitGrantReroll, offerRng, rerollsAt, rerollsLeft as kitRerollsLeft, seatPosition, secondPrintingKit, shreddable as kitShreddable, spendReroll, stepRng, stepUp, takeOfferInto } from "./kit.mjs";
+import { mergeTwists, settleGamble as settleRunGamble, takeEdge } from "../run/effects.mjs";
+import { applyTwist, bossCaseFor, eliteTwistFor, reputationHp } from "../run/twists.mjs";
 import { MEMOS, memoOfTheDay } from "../run/memo.mjs";
 import { pickByWeight } from "../run/seeds.mjs";
 import { gradeDifficultySteps, gradeTwist } from "./pay-grades.mjs";
 import { staffFloor } from "./floor-staffing.mjs";
+import { advance, applyPlain, BOONS, currentStop, dealFor, dealsOffers, effectWords, EVENTS, FLOOR_STOP_COUNT, FLOORS, HALF_FLOORS, isFight, layoutsFor, rngAt, rngFor, sentence, stopsFor } from "./walk.mjs";
+import { chooseInfirmary, incidentFor } from "./stop-choices.mjs";
 export { cardName } from "./kit.mjs";
-// A World Change's event (requires.worldFlag) is never held back for pacing: the run began after the story set it,
-// and the change should show at once.
-// The deck file plus every event dropped in content/additions/ladder-events/.
-const EVENTS = mergeById(ladderEvents.events, ladderEventDropIns).map((event) => (event.requires?.worldFlag && event.heldBack === undefined ? { ...event, heldBack: 0 } : event));
-const LAYOUTS = config.halfFloorShape.layouts;
-const HALF_FLOORS = config.halfFloors;
-const SHOPS = config.shops;
+export { BOONS, currentStop, effectWords, FLOORS, floorReached, isFight, outcomesOf, pettyCash, resolverOf, spendsCash, STOPS, stopsFor } from "./walk.mjs";
+export { afterBuying, buyOffer, chooseIncident, chooseInfirmary, chooseLane, errandOutcome, forkFor, incidentFor, infirmaryFor, leaveShop, shopFor } from "./stop-choices.mjs";
+export { handFloorOf, handShare, nextBest, readSavedRecord, references, savedForm } from "./career-record.mjs";
 const RIVAL = config.rival;
-const INFIRMARY = config.infirmary;
-const STOP_KINDS = config.stopKinds;
 const PETTY_CASH = config.pettyCash;
-const INCIDENT_DECK = config.incidentDeck;
 const NOTICE_DECK = config.buildingNotice.deck;
-/** The deck a floor's event stop deals from. */
-const FLOOR_EVENT_DECK = "office";
-/** Stops fought as a bout (a grudge match too). */
-export const isFight = (kind) => kind === "bout" || kind === "elite" || kind === "boss" || kind === "rival";
-/** Stops that deal three offers (and can be rerolled). */
-const dealsOffers = (kind) => kind === "boon" || kind === "supply" || kind === "vending";
-/** The resolver a stop kind uses (content/field-test.json stopKinds): fight, offers, route, choice or incident. */
-export const resolverOf = (kind) => STOP_KINDS[kind ?? ""]?.resolver ?? (isFight(kind) ? "fight" : dealsOffers(kind) ? "offers" : "pass");
-/** Whether a stop spends Petty Cash (the merchant). */
-export const spendsCash = (kind) => STOP_KINDS[kind ?? ""]?.currency === "cash";
-export const BOONS = config.boons;
-export const FLOORS = config.floors;
-// ---------- The walk ----------
-/** Floor stops keep their plan-2 numbers as draw keys; half-floor stops draw from their own range. */
-const HALF_STEP = 5000;
-const FLOOR_STOP_COUNT = FLOORS.reduce((sum, floor) => sum + floor.stops.length, 0);
-function keyed(stops) {
-    let floorStep = 0;
-    return stops.map((stop) => ({ ...stop, step: stop.segment === "half" ? HALF_STEP + 32 * (stop.half ?? 0) + (stop.slot ?? 0) : floorStep++ }));
-}
-const layoutById = new Map(LAYOUTS.map((layout) => [layout.id, layout]));
-const walks = new Map();
-function walkFor(layoutIds) {
-    const key = layoutIds.join("|");
-    if (!walks.has(key))
-        walks.set(key, keyed(buildStops(config, layoutIds.map((id) => layoutById.get(id)))));
-    return walks.get(key);
-}
-/** The fork layouts dealt for a run seed: never the same trade twice in a row (engine/run/ladder-path.mjs). */
-const layoutsFor = (seed) => dealLayouts(config, (half) => stepRng(seed, LAYOUT_STEP + half)).map((layout) => layout.id);
-/**
- * The skeleton every plan-3 run shares: the same length and the same floor stops. Lane stops are shown with the first
- * layout; a run's own lanes come from stopsFor(run).
- */
-export const STOPS = walkFor(HALF_FLOORS.map(() => LAYOUTS[0].id));
-/** This run's stops, its lanes filled from the layouts it was dealt. */
-export const stopsFor = (run) => walkFor(run.layouts?.length === HALF_FLOORS.length ? run.layouts : layoutsFor(run.seed));
-/** The stop a run stands on, or null past the end. */
-export const currentStop = (run) => stopsFor(run)[run.stop] ?? null;
-/** A generator for one stop: the same run and stop always give the same offers and opponent. */
-const rngAt = (run, stop, salt = 0) => stepRng(run.seed, stop?.step ?? 0, salt);
-const rngFor = (run, salt = 0) => rngAt(run, currentStop(run), salt);
 // ---------- The day's Building Notice (the game-wide Memo of the Day, engine/run/memo.mjs) ----------
 /** Today's Building Notice: the Memo of the Day, the same for everyone on a local date. */
 export const todaysNotice = (date = new Date()) => memoOfTheDay(date);
@@ -110,8 +61,6 @@ export function newRun(fighterId, seed, now = new Date().toISOString(), bonusHp 
 export const runForgeFive = (run) => ({ specs: run.forge?.specs ?? [], on: Boolean(run.forge?.specs.length) });
 /** Floors fully cleared: all of them for a passed run, otherwise every floor before the one the run stands on. */
 export const floorsCleared = (run) => { const stops = stopsFor(run); return run.status === "won" ? FLOORS.length : stops[Math.min(run.stop, stops.length - 1)]?.floor ?? 0; };
-/** The floor a run reached (1-based), for records. A half floor counts as the floor above it. */
-export const floorReached = (run) => run.status === "won" ? FLOORS.length : (stopsFor(run)[run.stop]?.floor ?? FLOORS.length - 1) + 1;
 /** Where the run stands on its walk: its stop's number among the stops this run visits, and how many it visits in all. */
 export function walkPlace(run) {
     const stops = stopsFor(run);
@@ -142,8 +91,6 @@ export const flavorFor = (run) => { const stop = currentStop(run); if (!stop)
     return ""; const own = stop.segment === "half" ? undefined : FLOOR_FLAVOR[FLOORS[stop.floor]?.id ?? ""]?.[stop.kind]; const lines = own ?? config.flavor[stop.kind] ?? [""]; return rngFor(run, 99).pick(lines) ?? ""; };
 /** The floor boss's title (content/field-test.json floors[].boss.title). */
 export const bossTitle = (floorIndex) => FLOORS[floorIndex]?.boss?.title;
-/** Petty Cash on hand. */
-export const pettyCash = (run) => Math.max(0, run.cash ?? 0);
 /** The half floor a stop belongs to (the current stop by default), or null on a floor. */
 export function halfFloorFor(run, stopIndex = run.stop) {
     const stop = stopsFor(run)[stopIndex];
@@ -190,22 +137,6 @@ export function grantReroll(run) {
         return run;
     return kitGrantReroll(run, config.maxRerollsPerRun, config.rerollsPerRun);
 }
-/**
- * Move to the next stop, skipping the route not taken, with the after-stop `notice` (if any) filed on the stop it lands
- * on, so it shows there even when the route not taken lies between. Entering a new floor restores full HP
- * (content/field-test.json newFloorFullHeal): a half floor is the start of the floor above, so the heal comes on
- * entering it, and HP spent on the half floor carries into the floor.
- */
-const advance = (moved, notice) => {
-    const stops = stopsFor(moved);
-    const next = nextStopIndex(stops, moved.stop, moved.lanes ?? {});
-    const run = notice ? { ...moved, notice: { at: next, ...notice } } : moved;
-    const { beat: _beat, stall: _stall, ...rest } = run;
-    if (next >= stops.length)
-        return { ...rest, stop: next, status: "won" };
-    const newFloor = config.newFloorFullHeal && stops[next].floor !== stops[run.stop]?.floor;
-    return { ...rest, stop: next, hp: newFloor ? run.maxHp : run.hp };
-};
 /** Whether the run can pay for an offer (a vending machine never takes your last HP). */
 export const canAfford = (run, offer) => kitCanAfford(run, offer);
 /** Take one of the offers at this stop. */
@@ -232,36 +163,6 @@ export function passStop(run) {
         return chooseInfirmary(run, 0);
     return advance(run);
 }
-// ---------- Effects on the run (engine/run/effects.mjs) ----------
-const MARKET_IDS = RUN_MARKET.map((card) => card.catalogId);
-const EQUIPMENT_IDS = RUN_EQUIPMENT.map((card) => card.catalogId);
-/** The pools a run's effects deal cards from: the Market and Equipment, and its starter cards left. */
-const poolsFor = (run) => ({
-    market: MARKET_IDS,
-    equipment: EQUIPMENT_IDS,
-    starter: kitShreddable(run),
-});
-const dealFor = (run, effects, rng) => dealRunEffects(run, effects ?? [], rng, poolsFor(run));
-/** Dealt effects in words. */
-export const effectWords = (effects) => describeRunEffects(effects ?? [], cardName);
-/** A plain (settled) effect list filed into the run. */
-const applyPlain = (run, effects) => applyRunEffects(run, effects);
-/** Every outcome of a dealt effect list, with its chance: one for plain effects, a win and a loss for a gamble. */
-export function outcomesOf(run, effects) {
-    const gamble = effects.find((effect) => effect.kind === "gamble");
-    if (!gamble)
-        return [{ chance: 1, after: applyPlain(run, settleRunGamble(effects, false).effects) }];
-    const chance = gamble.chance ?? 0;
-    return [{ chance, after: applyPlain(run, settleRunGamble(effects, true).effects) }, { chance: 1 - chance, after: applyPlain(run, settleRunGamble(effects, false).effects) }];
-}
-/** Roll a dealt list's gamble from the run's seed (salt `salt`) and file it. Returns the run and the words for what happened. */
-function settleInto(run, effects, salt) {
-    const gamble = effects.find((effect) => effect.kind === "gamble");
-    const lucky = gamble ? rngFor(run, salt).next() < (gamble.chance ?? 0) : false;
-    const settled = settleRunGamble(effects, lucky, cardName);
-    return { run: applyPlain(run, settled.effects), outcome: gamble ? settled.outcome : effectWords(effects) };
-}
-const sentence = (text) => (text.endsWith(".") ? text : `${text}.`);
 // ---------- Bouts ----------
 /** What an elite drops when beaten: a Locker Key for a piece of Equipment, the same for the same run and stop. */
 export const eliteReward = (run) => rngFor(run, 6).pick(RUN_EQUIPMENT).catalogId;
@@ -410,220 +311,4 @@ export function recordBout(run, { stop, won, hpAfter, opponentId, auto, attempt:
     const { run: paid, words } = spoils(cleared(kit), here);
     const title = here.kind === "elite" ? "Elite reward" : here.kind === "rival" ? "Grudge match won" : here.kind === "boss" ? "Floor boss beaten" : "";
     return advance(paid, title && words.length ? { title, text: words.map(sentence).join(" ") } : undefined);
-}
-/** The event dealt at a stop: a due errand payoff first where the stop pays them off, else from the stop's deck. */
-function eventAt(run, stop) {
-    const seen = run.eventsSeen ?? [];
-    if (stop.payoffs) {
-        const due = duePayoff({ events: EVENTS, flags: run.flags ?? [], seen, at: stop.payoffs });
-        if (due)
-            return due;
-    }
-    const deck = stop.deck ?? FLOOR_EVENT_DECK;
-    const place = stop.segment === "half" ? HALF_FLOORS[stop.half ?? -1]?.id : FLOORS[stop.floor]?.id;
-    return dealEvent({
-        events: EVENTS, deck, band: bandOf(config, stop.floor), place, flags: run.flags ?? [], worldFlags: run.worldFlags ?? [], seen,
-        fresh: run.fresh ?? [], runsFinished: run.runsFinished ?? 0, rarityWeights: INCIDENT_DECK.rarityWeights, unseenWeight: INCIDENT_DECK.unseenWeight,
-        pacing: INCIDENT_DECK.pacedDecks.includes(deck) ? INCIDENT_DECK.pacing : null,
-    }, rngAt(run, stop, 4));
-}
-/** An event's options as choices, their cards dealt; a choice that costs more Petty Cash than the run holds is disabled. */
-function choicesOf(run, options, salt) {
-    const rng = rngFor(run, salt);
-    return options.map((option) => {
-        const effects = dealFor(run, option.effects, rng);
-        const words = effectWords(effects);
-        const summary = option.then ? (effects.length ? `${words} · There is more to it` : "There is more to it") : words;
-        return { label: option.label, summary, effects, ...(option.then ? { then: true } : {}), ...(cashCost(effects) > pettyCash(run) ? { disabled: true } : {}) };
-    });
-}
-/**
- * How the errand at an errand stop went, read from the run record only: `paid` (its payoff was dealt), `waiting` (taken,
- * payoff not yet due), `open` (taken, and the run ended before it paid), `declined`, or null (no errand met there).
- * Errands are matched to errand stops in walk order, the order the run met them.
- */
-export function errandOutcome(run, stopIndex) {
-    const stops = stopsFor(run);
-    const walked = (stop, at) => at < run.stop && stop.deck === "errand" && (!stop.lane || run.lanes?.[String(stop.half)] === stop.lane);
-    const order = stops.flatMap((stop, at) => (walked(stop, at) ? [at] : [])).indexOf(stopIndex);
-    const seen = run.eventsSeen ?? [];
-    const errand = seen.map((id) => EVENTS.find((event) => event.id === id)).filter((event) => event?.deck === "errand")[order];
-    if (order < 0 || !errand?.sets)
-        return null;
-    const paid = EVENTS.some((event) => event.deck === "payoff" && event.requires?.flag === errand.sets && seen.includes(event.id));
-    if (paid)
-        return "paid";
-    if (!(run.flags ?? []).includes(errand.sets))
-        return "declined";
-    return run.status === "active" ? "waiting" : "open";
-}
-/** The incident at this event stop (any deck), with its choices dealt: never one already met this run. A second beat in progress comes back as that beat. */
-export function incidentFor(run) {
-    const stop = currentStop(run);
-    if (!stop || stop.kind !== "event")
-        return null;
-    if (run.beat?.stop === run.stop) {
-        const event = EVENTS.find((entry) => entry.id === run.beat.event);
-        const then = event ? secondBeat(event, run.beat.option) : null;
-        if (event && then)
-            return { id: event.id, title: event.title, text: then.text, deck: event.deck, beat: 2, choices: choicesOf(run, then.options, 14) };
-    }
-    const event = eventAt(run, stop);
-    if (!event)
-        return null;
-    return { id: event.id, title: event.title, text: event.text, deck: event.deck, choices: choicesOf(run, event.options, 4) };
-}
-/**
- * Make a choice at an incident: its effects apply (a gamble rolls from the run's seed). A choice with a second beat
- * stays on the stop (run.beat), and incidentFor then deals that beat; otherwise the run moves on.
- */
-export function chooseIncident(run, index) {
-    const incident = incidentFor(run);
-    const choice = incident?.choices[index];
-    if (run.status !== "active" || !incident || !choice || choice.disabled)
-        return run;
-    const { run: next, outcome } = settleInto(run, choice.effects, incident.beat ? 15 : 7);
-    if (choice.then && !incident.beat)
-        return { ...next, beat: { stop: run.stop, event: incident.id, option: index } };
-    const seen = { ...next, eventsSeen: [...(run.eventsSeen ?? []), incident.id] };
-    return advance(seen, { title: `${incident.title}: ${choice.label}`, text: sentence(outcome) });
-}
-const DECK_WORDS = {
-    office: { label: "Office Incident", text: "A short story with a choice." },
-    landing: { label: "Landing", text: "A story on the stairs, with a choice." },
-    wager: { label: "Office Pool", text: "Stake Petty Cash or HP on the odds.", chip: "A bet" },
-    errand: { label: "Errand", text: "Take on a job that pays off at the door or on the next landing.", chip: "Pays off later" },
-    "coffee-break": { label: "Coffee Break", text: "Three things to do with fifteen minutes." },
-    door: { label: "The door", text: "Stairs or elevator, and any errand comes due." },
-};
-const KIND_WORDS = {
-    rival: { label: STOP_KINDS.rival?.label ?? "Grudge match", text: "An optional grudge match: no Merit, and a loss costs HP, not the run.", chip: "Off the clock" },
-    shop: { label: STOP_KINDS.shop?.label ?? "Merchant", text: "Spend Petty Cash on what the merchant has.", chip: "Petty Cash" },
-    boon: { label: "Lucky find", text: "Something left lying around. Pick one of three." },
-    infirmary: { label: STOP_KINDS.infirmary?.label ?? "Infirmary", text: "The nurse allows one: heal, Max HP or a shred." },
-};
-function routeStop(stop) {
-    const words = (stop.kind === "event" ? DECK_WORDS[stop.deck ?? FLOOR_EVENT_DECK] : KIND_WORDS[stop.kind]) ?? { label: stop.kind, text: "" };
-    const chip = stop.twist ? "Elite twist" : words.chip;
-    return { kind: stop.kind === "event" ? stop.deck ?? stop.kind : stop.kind, label: words.label, text: words.text, ...(chip ? { chip } : {}) };
-}
-const layoutAt = (run, stop) => (stop?.kind === "fork" && stop.layout ? layoutById.get(stop.layout) ?? null : null);
-/** The fork at this stop: its half floor, what it trades and both route cards. Null elsewhere. */
-export function forkFor(run) {
-    const stop = currentStop(run);
-    const layout = layoutAt(run, stop);
-    if (run.status !== "active" || !stop || !layout)
-        return null;
-    return { half: stop.half ?? 0, trade: layout.trade, lanes: layout.lanes.map((lane) => ({ id: lane.id, name: lane.name, stamp: lane.stamp, tags: [...lane.tags], prize: lane.prize, stops: lane.stops.map(routeStop) })) };
-}
-/** Take a route at the fork: the walk then skips the other one. */
-export function chooseLane(run, lane) {
-    const fork = forkFor(run);
-    if (!fork || !fork.lanes.some((entry) => entry.id === lane))
-        return run;
-    return advance({ ...run, lanes: { ...run.lanes, [fork.half]: lane } });
-}
-// ---------- The merchant ----------
-function stallFor(run) {
-    const stop = currentStop(run);
-    if (!stop || !spendsCash(stop.kind) || !SHOPS.length)
-        return null;
-    if (run.stall?.stop === run.stop)
-        return run.stall;
-    const rng = rngFor(run, 11);
-    const shop = Math.floor(rng.next() * SHOPS.length);
-    const stock = pickWeighted(rng, SHOPS[shop].stock, SHOPS[shop].offers);
-    return { stop: run.stop, shop, offers: stock.map((entry) => ({ label: entry.label, price: entry.price, effects: dealFor(run, entry.effects, rng) })), sold: [] };
-}
-/** The merchant at this stop: who keeps it, the Petty Cash on hand and the offers (sold or affordable). Null elsewhere. */
-export function shopFor(run) {
-    const stall = run.status === "active" ? stallFor(run) : null;
-    if (!stall)
-        return null;
-    const shop = SHOPS[stall.shop];
-    const cash = pettyCash(run);
-    return { name: shop.name, keeper: shop.keeper, text: shop.text, cash, offers: stall.offers.map((offer, index) => { const sold = stall.sold.includes(index); return { label: offer.label, text: effectWords(offer.effects), price: offer.price, sold, affordable: !sold && offer.price <= cash }; }) };
-}
-/** The run as if an offer at this merchant were bought (no checks): for valuing it. */
-export function afterBuying(run, index) {
-    const offer = stallFor(run)?.offers[index];
-    return offer ? applyPlain(run, settleRunGamble(offer.effects, false).effects) : null;
-}
-/** Buy an offer: its price in Petty Cash, its effects filed. The run stays at the merchant. */
-export function buyOffer(run, index) {
-    const stall = run.status === "active" ? stallFor(run) : null;
-    const offer = stall?.offers[index];
-    if (!stall || !offer || stall.sold.includes(index) || offer.price > pettyCash(run))
-        return run;
-    const bought = applyPlain({ ...run, cash: pettyCash(run) - offer.price }, settleRunGamble(offer.effects, false).effects);
-    return { ...bought, stall: { ...stall, sold: [...stall.sold, index] }, notice: { at: run.stop, title: `Bought: ${offer.label}`, text: sentence(effectWords(offer.effects)) } };
-}
-/** Leave the merchant and move on. */
-export function leaveShop(run) {
-    return run.status === "active" && spendsCash(currentStop(run)?.kind) ? advance(run) : run;
-}
-// ---------- The Infirmary ----------
-const infirmaryChoices = (run) => { const rng = rngFor(run, 16); return INFIRMARY.choices.map((choice) => ({ label: choice.label, effects: dealFor(run, choice.effects, rng) })); };
-/** The Infirmary's choices at this stop (Rest, Stretch, Tidy: content/field-test.json infirmary). Null elsewhere. */
-export function infirmaryFor(run) {
-    const stop = currentStop(run);
-    if (run.status !== "active" || stop?.kind !== "infirmary")
-        return null;
-    return { title: STOP_KINDS.infirmary?.label ?? "Infirmary", text: "The nurse allows one thing before you go back out.", choices: infirmaryChoices(run).map((choice) => ({ ...choice, summary: effectWords(choice.effects) })) };
-}
-/** Make the Infirmary's choice and move on. */
-export function chooseInfirmary(run, index) {
-    const choice = infirmaryFor(run)?.choices[index];
-    if (!choice)
-        return run;
-    return advance(applyPlain(run, settleRunGamble(choice.effects, false).effects), { title: `Infirmary: ${choice.label}`, text: sentence(choice.summary) });
-}
-// ---------- The career record (the save itself is app/ladder/ladder-run.ts) ----------
-const emptyBest = () => ({ floors: 0, wins: 0, runsWon: 0, byFighter: {} });
-const blankFighter = () => ({ runs: 0, bestFloor: 0, passed: 0, wins: 0, handFloor: 0 });
-/** Records from before auto-continue are grandfathered: every floor they reached counts as reached by hand. */
-const grandfathered = (byFighter) => Object.fromEntries(Object.entries(byFighter).map(([id, record]) => [id, record.handFloor === undefined ? { ...record, handFloor: Number(record.bestFloor) || 0 } : record]));
-/** The share of the run's bouts fought by hand (0 before the first bout). */
-export const handShare = (run) => run.bouts.length ? run.bouts.filter((bout) => !bout.auto).length / run.bouts.length : 0;
-/** The furthest floor this fighter has reached by hand: auto-continue climbs no higher (content/field-test.json autoContinue). */
-export const handFloorOf = (best, fighterId) => best.byFighter[fighterId]?.handFloor ?? 0;
-/**
- * The Ladder record as storage held it (`saved`, already parsed; null or anything else when there is none), read back
- * as a run and a career record. Pure; the app's save reads storage and calls it.
- */
-export function readSavedRecord(saved) {
-    // A run still in progress on an older floor plan cannot continue: its stops no longer line up.
-    const kept = saved?.run?.version === 1 && (saved.run.status !== "active" || saved.run.plan === config.plan) ? saved.run : null;
-    // A run started on the First Printing continues on the Second: its kit keeps the cards the Second Printing deals.
-    const current = kept && secondPrintingKit(kept);
-    if (saved && typeof saved === "object")
-        return { run: current, best: { ...emptyBest(), ...saved.best, byFighter: grandfathered({ ...(saved.best?.byFighter ?? {}) }) } };
-    return { run: null, best: emptyBest() };
-}
-const countSeen = (counts, met) => {
-    const next = { ...counts };
-    for (const id of new Set(met))
-        next[id] = (next[id] ?? 0) + 1;
-    return next;
-};
-/** The records after this save of `run`: a run counts as finished once, when it turns won or lost. Pure. */
-export function nextBest(best, previous, run) {
-    if (!run)
-        return best;
-    const reached = floorReached(run);
-    const wins = run.bouts.filter((bout) => bout.won).length;
-    const finishedNow = run.status !== "active" && !(previous?.id === run.id && previous.status !== "active");
-    const fighter = { ...blankFighter(), ...best.byFighter[run.fighterId] };
-    const byHand = handShare(run) >= config.autoContinue.handShare;
-    const record = { runs: fighter.runs + (finishedNow ? 1 : 0), bestFloor: Math.max(fighter.bestFloor, reached), passed: fighter.passed + (finishedNow && run.status === "won" ? 1 : 0), wins: Math.max(fighter.wins, wins), handFloor: Math.max(fighter.handFloor ?? 0, byHand ? reached : 0) };
-    const career = finishedNow ? { runsFinished: (best.runsFinished ?? 0) + 1, eventsSeen: countSeen(best.eventsSeen ?? {}, run.eventsSeen ?? []) } : {};
-    return { ...best, floors: Math.max(best.floors, reached), wins: Math.max(best.wins, wins), runsWon: best.runsWon + (finishedNow && run.status === "won" ? 1 : 0), byFighter: { ...best.byFighter, [run.fighterId]: record }, ...career };
-}
-/** A run as the save reads it back, for comparing two copies. */
-export const savedForm = (run) => JSON.stringify(run && secondPrintingKit(run));
-/** Department references: fighters whose record reaches the references floor, and the Max HP they add to a new run. */
-export function references(best) {
-    const rules = config.references;
-    const vouching = Object.entries(best.byFighter).filter(([, record]) => record.bestFloor >= rules.floor).map(([id]) => id);
-    return { fighters: vouching, bonusHp: Math.min(rules.cap, vouching.length * rules.maxHpEach), floor: rules.floor, cap: rules.cap, each: rules.maxHpEach };
 }

@@ -23,6 +23,7 @@ This is opt-in. Only a session stamped `bossRevision: 2` deals it (`SecondPrinti
 | Boss copy (owner) | `content/bosses/boss-v2-copy.json` (from `docs/overhaul-v2/copy/boss-v2-copy.json` on `assets/overhaul-v2`) |
 | Mat UI | `app/mat/boss-telegraph.tsx`, `app/mat/boss-telegraph-state.ts`, `app/mat/boss-telegraph.css` |
 | The opt-in | Boss Blitz setup → **Preview** tab → "Try the new Bosses (preview)" (`app/play/boss-preview-panel.tsx`) |
+| "Your ladder" switch | `content/bosses/roster.json` `yourLadderV2` (default `false`), read by `app/play/boss-rules-flag.ts`: when `true`, a new Your ladder Boss Blitz is stamped revision 2 and draws its random ladder from the V2 roster. Saved matches keep their own stamp. |
 | Sim report | `node scripts/measure/boss-v2-sim.mjs [seeds]` |
 
 ## The five verbs

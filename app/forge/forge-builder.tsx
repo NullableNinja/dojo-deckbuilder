@@ -147,6 +147,8 @@ function DockPrice({ design }: { design: ForgeDesign }) {
 function Dock({ step, onePage, narrow, design, save, onStep, onOnePage, say }: Pick<BuilderProps, "step" | "onePage" | "narrow" | "design" | "save" | "onStep" | "onOnePage" | "say">) {
   const back = stepBeside(step, -1);
   const next = stepBeside(step, 1);
+  // UX-20: on a phone's Type step, Next says what is picked ("Attack · Mid"), since the choices scroll under the dock.
+  const pick = narrow && !onePage && step === "type" ? (FORGE_MENU.kinds[design.kind].zone ? `${design.kind} · ${design.zone}` : design.kind) : null;
   const saveButton = <button type="button" className="button primary forge-dock-main" data-tour="forge-save" aria-disabled={save.blocked ? true : undefined} aria-describedby={save.blocked ? "forge-save-blocked" : undefined}
     onClick={() => (save.blocked ? say(save.blocked) : save.onSave())}>{save.label}</button>;
   return <div className={`forge-dock${narrow ? " is-fixed" : ""}`} role="region" aria-label={onePage ? "Save" : "Back and next"}>
@@ -155,7 +157,7 @@ function Dock({ step, onePage, narrow, design, save, onStep, onOnePage, say }: P
         : <button type="button" className="button ghost" disabled={!back} onClick={() => back && onStep(back)}>Back</button>}
       {narrow && <DockPrice design={design} />}
       {onePage || !next ? saveButton
-        : <button type="button" className="button primary forge-dock-main" data-tour="forge-next" onClick={() => onStep(next)}>Next <small>{STEP_TITLES[next]}</small></button>}
+        : <button type="button" className="button primary forge-dock-main" data-tour="forge-next" onClick={() => onStep(next)} aria-label={pick ? `Next: ${STEP_TITLES[next]} (${pick})` : undefined}>Next <small>{pick ?? STEP_TITLES[next]}</small></button>}
     </div>
     {save.blocked && (onePage || !next) && <p className="forge-dock-why" id="forge-save-blocked">{save.blocked}</p>}
   </div>;

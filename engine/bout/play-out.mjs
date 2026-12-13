@@ -15,6 +15,24 @@ export function playOut({ setup, controllers, createGame, computer, styles = { b
   return session;
 }
 
+/**
+ * `game` with its invariants asserted after every decision, as `Game.run` asserts them: for diagnostic runners (the
+ * simulators and probes) that must catch a state that goes wrong mid-bout and comes right again. Throws on a breach.
+ */
+export function invariantChecked(game) {
+  let decisions = 0;
+  for (const method of ["applyAction", "resolveChoice"]) {
+    const decide = game[method].bind(game);
+    game[method] = (decision) => {
+      const applied = decide(decision);
+      decisions += 1;
+      game.assertInvariants(decisions);
+      return applied;
+    };
+  }
+  return game;
+}
+
 /** A playOut session's decisions in `Game.run`'s shape reduced to what both share: `{ kind, action }` or `{ kind, optionId }`. */
 export const sessionDecisions = (session) => session.decisions.map((decision) => (decision.kind === "choice" ? { kind: "choice", optionId: decision.optionId } : { kind: "action", action: decision.action }));
 

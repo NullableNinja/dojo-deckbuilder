@@ -46,13 +46,16 @@ function counterAction(state: CareerState, series: SeriesStatus, readOnly: boole
   if (!series.unlocked) return { kind: "none", label: `Opens at Level ${series.unlockLevel}`, note: "Keep playing to open this series" };
   // A finished series sells no more packs: foils come from Foil Sheets (app/collection/foil-draw.tsx), never from tickets.
   if (series.complete) return { kind: "none", label: "Filed", note: series.gilded ? "Every card filed, every foil too" : "Every card filed" };
-  if (tickets > 0) return { kind: "open", label: "Open pack", note: plural(tickets, "Booster Ticket") };
+  // UX-15: the button says it in one line, "Open pack · 1 ticket"; its accessible name keeps the full words.
+  if (tickets > 0) return { kind: "open", label: `Open pack · ${plural(tickets, "ticket")}`, note: plural(tickets, "Booster Ticket") };
   if (PACK_ITEM && !shop.buyBlocker(state, PACK_ITEM.id)) return { kind: "buy", label: `Buy a pack · ${cashLabel(PACK_ITEM.price)}`, note: "Opened straight away" };
   return { kind: "earn", label: "Earn a ticket", note: "Win a match for a Booster Ticket" };
 }
 
 /** The first reward a series pays, in a few words: "The Nerfhammer", "1 Gold Star". */
 const nextUnlock = (series: SeriesStatus) => (series.rewards[0] ? shortRewardLabel(series.rewards[0]) : null);
+/** What filing the whole series unlocks, said as the goal under the meter (UX-15): "File all 62 to unlock Mr. Clip". */
+const completionGoal = (series: SeriesStatus) => (series.completionReward && !series.complete ? `File all ${series.total} to unlock ${shortRewardLabel(series.completionReward)}` : null);
 
 function SegmentedBar({ owned, total, label }: { owned: number; total: number; label: string }) {
   const lit = total ? Math.round((owned / total) * SEGMENTS) : 0;
@@ -109,20 +112,20 @@ function usePackOpening() {
 
 /** The chosen series: its name, filed count, next unlock, the counter's one button and the paper-bag booster. */
 function CounterHero({ chosen, action, onAct }: { chosen: SeriesStatus; action: CounterAction; onAct: () => void }) {
-  const name = collectionSeriesName(chosen.name), unlock = nextUnlock(chosen);
+  const name = collectionSeriesName(chosen.name), unlock = nextUnlock(chosen), goal = completionGoal(chosen);
   return <div className="pack-counter-hero">
     <div className="pack-counter-copy">
       <span className="eyebrow">Pack Counter</span>
       <h2 id="pack-counter-title">{name}</h2>
       <p className="pack-counter-count"><b>{chosen.owned} / {chosen.total}</b> filed{chosen.foils ? ` · ${plural(chosen.foils, "foil")}` : ""}</p>
       <SegmentedBar owned={chosen.owned} total={chosen.total} label={`${name}: ${chosen.owned} of ${chosen.total} filed`} />
-      {unlock && <p className="pack-counter-next">{chosen.complete ? "Paid" : "Next unlock"} · <b>{unlock}</b></p>}
-      <button type="button" className="button primary pack-counter-open" onClick={onAct} disabled={action.kind === "none"}>
-        <span>{action.label} {action.kind !== "none" && <span aria-hidden="true">→</span>}</span>
-        <small>{action.note}</small>
-      </button>
+      {goal ? <p className="pack-counter-next pack-counter-goal">{goal}</p> : unlock && <p className="pack-counter-next">{chosen.complete ? "Paid" : "Next unlock"} · <b>{unlock}</b></p>}
     </div>
     <div className="pack-counter-bag"><PaperBag name={name} note={`${chosen.cardsPerPack} cards you do not own`} look={chosen.look} /></div>
+    <button type="button" className={`button primary pack-counter-open${action.kind === "open" ? " is-one-line" : ""}`} onClick={onAct} disabled={action.kind === "none"} aria-label={action.kind === "open" ? `Open pack: ${action.note}` : undefined}>
+      <span>{action.label} {action.kind !== "none" && <span aria-hidden="true">→</span>}</span>
+      {action.kind !== "open" && <small>{action.note}</small>}
+    </button>
   </div>;
 }
 

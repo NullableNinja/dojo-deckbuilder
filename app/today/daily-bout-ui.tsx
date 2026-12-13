@@ -15,6 +15,7 @@ import type { EngineGame, SessionSetup } from "../mat/engine-session.ts";
 import "./daily-bout.css";
 import { storedDuelToResume } from "../mat/saved-match.ts";
 import { LeadOn } from "../result/result-primary";
+import { softFailure } from "../platform/soft-failure.ts";
 
 export { dailyResultOf };
 
@@ -39,7 +40,7 @@ async function shareResult(result: DailyResult): Promise<"shared" | "copied" | "
     return "copied";
   } catch (error) {
     if ((error as Error)?.name === "AbortError") return "failed";
-    try { await navigator.clipboard.writeText(text); return "copied"; } catch { return "failed"; }
+    try { await navigator.clipboard.writeText(text); return "copied"; } catch (copyError) { softFailure("daily-share-copy", copyError); return "failed"; }
   }
 }
 

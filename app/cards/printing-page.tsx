@@ -2,15 +2,15 @@
 // with a family filter, a search and a detail view with rulings, and which ones you have filed (the filed/unfiled look of
 // docs/collection-packs-plan.md, section 4). Packs are opened at the Collection's Pack Counter. Collecting, not gating. Cards the Second Printing engine does not run yet are marked "Not in play yet"; the runtime pack
 // (content/editions/second-printing/runtime.json, written by the build) is the list of cards that run.
-import { Suspense, useEffect, useMemo, useState, type Dispatch, type SetStateAction } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import { lazyWithRetry } from "../shell/lazy-with-retry";
 import { CardFace, familyOf, hasFinishedArt } from "./card-face";
 import { economy } from "../career/career";
 import { useCareer } from "../career/use-career";
 import { FoilStatus } from "../collection/foil-draw";
 import { readCollection, type OwnershipLook } from "../collection/collection";
-import { passesFilter, useOwnershipFilter, type OwnershipFilter } from "../collection/collection-filter";
-import { OwnershipFilterChips } from "../collection/ownership-filter-chips";
+import { passesFilter, useOwnershipFilter } from "../collection/collection-filter";
+import { CatalogFilters, STARTER_FILTER, activeFilters, clearFilters } from "./library-filters";
 import { OwnershipMark, ownershipClass, ownershipLabel } from "../collection/ownership-mark";
 import { CARD_PRINTS, pickCardPrint, printOf, useCardLook, type CardPrint } from "./card-style";
 import { navigate, replaceRoute } from "../shell/routing";
@@ -27,10 +27,8 @@ export type Binder = { savedIds: Set<string>; toggle: (key: string) => void };
 // The same dossier as the First Printing (app/cards/card-inspector.tsx), loaded when a card is opened.
 const CardInspector = lazyWithRetry(() => import("./card-inspector").then((module) => ({ default: module.CardInspector })));
 
-const STARTER_FILTER = "starter";
 /** A card of the fixed starter deck: issued to every player on day one, never found in a pack (its printed rarity). */
 const isStarterCard = (card: { rarity?: string | null }) => card.rarity === "Starter";
-const FAMILIES: [string, string][] = [["all", "All"], [STARTER_FILTER, "Starter deck"], ["attack", "Attacks"], ["defense", "Defenses"], ["kata", "Katas"], ["consumable", "Consumables"], ["weapon", "Weapons"], ["armor", "Armor"], ["gear", "Gear"], ["reaction", "Reactions"], ["combo", "Combos"], ["location", "Locations"], ["boss", "Bosses"]];
 const PAGE = 24;
 
 function useProofs() {
@@ -129,27 +127,6 @@ function CatalogHead({ cards, running, collected, embedded }: CatalogHeadProps) 
   </header>;
 }
 
-type CatalogFiltersProps = {
-  query: string; setQuery: (query: string) => void;
-  family: string; setFamily: (family: string) => void;
-  playableOnly: boolean; setPlayableOnly: Dispatch<SetStateAction<boolean>>; canFilterPlayable: boolean;
-  ownershipFilter: OwnershipFilter; setOwnershipFilter: (filter: OwnershipFilter) => void;
-};
-
-/** Search, card family, "Playable in matches" and the ownership chips. */
-function CatalogFilters({ query, setQuery, family, setFamily, playableOnly, setPlayableOnly, canFilterPlayable, ownershipFilter, setOwnershipFilter }: CatalogFiltersProps) {
-  return <div className="sp-filters">
-    <label className="sp-search"><span>Search the cards</span><input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Name, rules or tag" /></label>
-    <div className="sp-filter-row">
-      <div className="sp-families" role="group" aria-label="Card family">
-        {FAMILIES.map(([id, label]) => <button key={id} type="button" className={family === id ? "is-active" : ""} aria-pressed={family === id} onClick={() => setFamily(id)}>{label}</button>)}
-      </div>
-      <button type="button" className={`sp-playable${playableOnly ? " is-active" : ""}`} aria-pressed={playableOnly} disabled={!canFilterPlayable} onClick={() => setPlayableOnly((value) => !value)}>Playable in matches</button>
-      <OwnershipFilterChips value={ownershipFilter} onChange={setOwnershipFilter} />
-    </div>
-  </div>;
-}
-
 type CatalogTileProps = { card: ProofCard; look: OwnershipLook; series: string | undefined; runs: boolean | null; foil: boolean; refined: RefinedCards; onOpen: (card: ProofCard) => void };
 
 /** One card on the catalog grid: its face as owned, its ownership mark and a "Not in play yet" stamp. */
@@ -190,15 +167,17 @@ function CardCatalogPage({ embedded = false, cardId, binder }: { embedded?: bool
   }, [cards, family, query, playableOnly, running, ownershipFilter, collection, foils]);
   useEffect(() => { setShown(PAGE); }, [family, query, playableOnly, ownershipFilter]);
   const collected = owned ? (cards ?? []).filter((card) => owned.has(KEY(card.catalogId))).length : null;
+  const filters = { query, setQuery, family, setFamily, playableOnly, setPlayableOnly, ownershipFilter, setOwnershipFilter, canFilterPlayable: Boolean(running) };
   return <section className={`sp-page${embedded ? " is-embedded" : ""}`} aria-labelledby="sp-title">
     <CatalogHead cards={cards} running={running} collected={collected} embedded={embedded} />
-    <CatalogFilters {...{ query, setQuery, family, setFamily, playableOnly, setPlayableOnly, ownershipFilter, setOwnershipFilter }} canFilterPlayable={Boolean(running)} />
+    <CatalogFilters {...filters} />
     {cards && <p className="sp-count" aria-live="polite">{filtered.length} {filtered.length === 1 ? "card" : "cards"}</p>}
     <ul className="sp-grid">
       {filtered.slice(0, shown).map((card) => <li key={card.catalogId}>
         <CatalogTile card={card} look={collection.look(KEY(card.catalogId))} series={seriesOf.get(KEY(card.catalogId))} runs={runs(card)} foil={Boolean(foils?.has(KEY(card.catalogId)))} refined={refined} onOpen={setOpen} />
       </li>)}
     </ul>
+    {cards && !filtered.length && <p className="sp-empty">No cards match. {activeFilters(filters) > 0 && <button type="button" className="button ghost" onClick={() => clearFilters(filters)}>Clear filters</button>} {query.trim() && <button type="button" className="button ghost" onClick={() => setQuery("")}>Clear the search</button>}</p>}
     {filtered.length > shown && <div className="sp-more"><button type="button" className="button ghost" onClick={() => setShown(shown + PAGE)}>Show {Math.min(PAGE, filtered.length - shown)} more</button></div>}
     {open && <Dossier card={open} cards={filtered.some((card) => card.catalogId === open.catalogId) ? filtered : cards ?? [open]} runs={runs(open)} series={seriesOf.get(KEY(open.catalogId))} starter={isStarterCard(open)}
       owned={owned ? owned.has(KEY(open.catalogId)) || collection.look(KEY(open.catalogId)) === "issued" : null} foil={Boolean(foils?.has(KEY(open.catalogId)))} refined={refined} binder={binder} onOpen={setOpen} onClose={() => setOpen(null)} />}
