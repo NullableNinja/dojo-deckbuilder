@@ -1,9 +1,9 @@
-// The Job Board: a seeded, rotating board of 3-5 contracts a day, contracts that only use engine positions, and a fee
-// paid once per contract per day.
+// The Job Board: a seeded board of three contracts a day, one per tier, an in-tray of two more days, one reroll a day,
+// contracts that only use engine positions, a fee paid once per contract per posted day and a full-board bonus.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { boardFor, contractSetup, parseContractEvent } from "../../app/today/job-board.ts";
+import { boardFor, canReroll, contractSetup, dayBoard, fullBoardDone, IN_TRAY_DAYS, parseContractEvent, postings, rerollFor, shiftDay, TIERS } from "../../app/today/job-board.ts";
 import { loadEconomy } from "../../scripts/lib/economy-inputs.mjs";
 
 const read = (path) => JSON.parse(readFileSync(new URL(`../../${path}`, import.meta.url), "utf8"));
@@ -28,29 +28,69 @@ test("every contract names real fighters and cards, and a known tier", () => {
   }
 });
 
-test("each day posts 3 to 5 distinct contracts, the same for everyone", () => {
+test("each day posts three contracts, one per tier, the same for everyone", () => {
   for (let offset = 0; offset < 200; offset += 1) {
-    const posted = boardFor(day(offset));
-    assert.ok(posted.length >= 3 && posted.length <= 5, `${day(offset)}: ${posted.length}`);
-    assert.equal(new Set(posted.map((contract) => contract.id)).size, posted.length);
-    assert.deepEqual(boardFor(day(offset)).map((contract) => contract.id), posted.map((contract) => contract.id));
+    const posted = boardFor(day(offset), new Set(), {});
+    assert.deepEqual(posted.map((contract) => contract.tier), TIERS, `${day(offset)}: one per tier, routine first`);
+    assert.deepEqual(boardFor(day(offset), new Set(), {}).map((contract) => contract.id), posted.map((contract) => contract.id));
   }
 });
 
-test("every contract is posted before any repeats, and none two days running", () => {
-  const firstSeen = new Map();
-  let previous = new Set();
-  let day0 = 0;
-  // The daily rotation: every contract but those a Story Mode World Change posts (requires.worldFlag), which are
-  // posted for that player only and never enter the shared shuffle (tests/story/story-world.test.mjs).
+test("each tier posts every contract before any repeats, and none while it could still be in the tray", () => {
   const rotation = board.contracts.filter((contract) => !contract.requires);
-  for (let offset = 0; firstSeen.size < rotation.length && offset < 400; offset += 1) {
-    const posted = boardFor(day(offset)).map((contract) => contract.id);
-    for (const id of posted) { assert.ok(!previous.has(id), `${id} two days running`); if (!firstSeen.has(id)) firstSeen.set(id, offset); }
-    previous = new Set(posted);
-    day0 = offset;
+  for (const tier of TIERS) {
+    const pool = rotation.filter((contract) => contract.tier === tier).length;
+    const seen = [];
+    const fromEpoch = (offset) => new Date(Date.UTC(2026, 0, 1) + offset * 86_400_000).toISOString().slice(0, 10);
+    for (let offset = 0; offset < pool * 4; offset += 1) seen.push(dayBoard(fromEpoch(offset)).find((contract) => contract.tier === tier).id);
+    assert.equal(new Set(seen.slice(0, pool)).size, pool, `${tier}: the rotation's first ${pool} days post all ${pool}`);
+    for (let index = IN_TRAY_DAYS; index < seen.length; index += 1) {
+      const window = seen.slice(index - IN_TRAY_DAYS, index + 1);
+      assert.equal(new Set(window).size, window.length, `${tier}: ${window} on the board at once`);
+    }
   }
-  assert.ok(day0 < 20, `all 50 posted within ${day0 + 1} days`);
+});
+
+test("unfinished contracts stay two more days, tagged with their posting day; a fourth day drops them", () => {
+  const today = "2026-12-10";
+  const progress = { version: 3, completions: [] };
+  const posted = postings(today, progress);
+  assert.equal(posted.length, 3 * (IN_TRAY_DAYS + 1));
+  assert.deepEqual([...new Set(posted.map((entry) => entry.day))], [today, shiftDay(today, -1), shiftDay(today, -2)]);
+  assert.equal(new Set(posted.map((entry) => entry.contract.id)).size, posted.length, "no contract twice");
+  // Yesterday's Routine done: it leaves the tray, and today's three stay whether done or not.
+  const yesterday = shiftDay(today, -1);
+  const routine = dayBoard(yesterday)[0];
+  const done = { version: 3, completions: [{ day: yesterday, contractId: routine.id, client: routine.client, fighters: [], at: "" }] };
+  assert.ok(!postings(today, done).some((entry) => entry.day === yesterday && entry.contract.id === routine.id));
+  assert.ok(!postings(today, progress).some((entry) => entry.day === shiftDay(today, -3)), "a fourth day drops the oldest");
+});
+
+test("one reroll a day swaps an open contract for the next unposted one of its tier, kept in progress", () => {
+  const today = "2026-12-10";
+  const [routine] = dayBoard(today);
+  const swapIn = rerollFor(today, routine.id);
+  assert.equal(swapIn.tier, routine.tier);
+  const near = [-2, -1, 0, 1, 2].map((offset) => dayBoard(shiftDay(today, offset))[0].id);
+  assert.ok(!near.includes(swapIn.id), "never one posted nearby");
+  const empty = { version: 3, completions: [] };
+  assert.equal(canReroll(today, empty, routine.id), true);
+  const rerolled = { ...empty, rerolls: { [today]: routine.id } };
+  assert.deepEqual(dayBoard(today, rerolled.rerolls).map((contract) => contract.id), [swapIn.id, ...dayBoard(today).slice(1).map((contract) => contract.id)]);
+  assert.equal(canReroll(today, rerolled, dayBoard(today)[1].id), false, "one a day");
+  const doneProgress = { ...empty, completions: [{ day: today, contractId: routine.id, client: routine.client, fighters: [], at: "" }] };
+  assert.equal(canReroll(today, doneProgress, routine.id), false, "only an open contract");
+  assert.equal(canReroll(today, empty, dayBoard(shiftDay(today, -1))[0].id), false, "only today's");
+});
+
+test("the full board is the day's three, after its reroll", () => {
+  const today = "2026-12-10";
+  const rerolls = { [today]: dayBoard(today)[2].id };
+  const three = dayBoard(today, rerolls);
+  const completions = three.map((contract) => ({ day: today, contractId: contract.id, client: contract.client, fighters: [], at: "" }));
+  assert.equal(fullBoardDone(today, { version: 3, completions: completions.slice(0, 2), rerolls }), false);
+  assert.equal(fullBoardDone(today, { version: 3, completions, rerolls }), true);
+  assert.equal(fullBoardDone(today, { version: 3, completions }), false, "the swapped-out contract is not the board");
 });
 
 test("a contract's bout is a seeded Quick Duel with its twist as an engine position", () => {
@@ -191,4 +231,50 @@ test("one today for every daily: the Job Board and the Daily Bout share the play
   assert.equal(localDay(evening), "2026-12-05");
   assert.equal(localDayNumber(evening.getTime()), Math.round(Date.UTC(2026, 11, 5) / 86_400_000), "the Daily Bout's day number is the same calendar date");
   assert.equal(untilLocalMidnight(evening.getTime()), 30 * 60_000);
+});
+
+import { rerollContract } from "../../app/today/job-progress.ts";
+import { FULL_BOARD_BONUS, grantOf, grantWords, PUNCH_PRIZE } from "../../app/today/job-pay.ts";
+
+test("save: a version 3 record from before rerolls loads unchanged; rerolls are kept, checked and pruned", () => {
+  const completions = [{ day: "2026-12-05", contractId: "job-01", client: "DDB-CHR-CORE-001", fighters: ["DDB-CHR-CORE-020"], at: "2026-12-05T10:00:00Z" }];
+  assert.deepEqual(parseJobProgress({ version: 3, completions }), { version: 3, completions }, "no rerolls key added");
+  const stored = { version: 3, completions, rerolls: { "2026-12-05": "job-07", "not-a-day": "job-01", "2026-12-06": 4 } };
+  assert.deepEqual(parseJobProgress(stored).rerolls, { "2026-12-05": "job-07" });
+  let progress = parseJobProgress(stored);
+  progress = rerollContract(progress, "2026-12-08", "job-02", "2026-12-06");
+  assert.deepEqual(progress.rerolls, { "2026-12-08": "job-02" }, "only days still on the board keep theirs");
+  assert.equal(rerollContract(progress, "2026-12-08", "job-03"), progress, "one a day");
+  assert.deepEqual(progress.completions, completions, "completions untouched");
+});
+
+test("pay: the full-board bonus and the punch prize are read from the idea pay rules (earn-rules.mjs)", () => {
+  const earn = read("content/packs.json").earnRules;
+  const rule = (id) => earn.ideas.rules.find((entry) => entry.id === id);
+  const full = rule("job-board-full-board");
+  assert.deepEqual(FULL_BOARD_BONUS, full.enabled ? full.grants : {});
+  const punch = rule("job-board-punch-card");
+  assert.deepEqual(PUNCH_PRIZE, grantOf(punch.enabled ? punch.grants : earn.jobBoard.punchCard));
+  assert.deepEqual(grantOf(0), {});
+  assert.deepEqual(grantOf(40), { merit: 40 });
+  assert.deepEqual(grantOf({ "foil-sheet": 1, label: "x" }), { "foil-sheet": 1 });
+  assert.equal(grantWords({ "foil-sheet": 1 }), "a Foil Sheet");
+  assert.equal(grantWords({ merit: 40 }), "40 Merit");
+  assert.ok(Object.keys(PUNCH_PRIZE).length, "the punch card pays something");
+  // A Foil Sheet granted as event rewards reaches the wallet, once.
+  const economy = loadEconomy({ packs: read("content/packs.json"), stamps: null });
+  const state = economy.newCareer({ profileId: "jobs", createdAt: "2026-12-05T09:00:00Z", rngSeed: 3 });
+  const paid = economy.grantRewards(state, { receiptId: "punch-card:1", mode: "job-board", rewards: [{ kind: "foil-sheet", count: 1 }] });
+  assert.equal(paid.state.wallet["foil-sheet"] ?? 0, (state.wallet["foil-sheet"] ?? 0) + 1);
+  assert.equal(economy.grantRewards(paid.state, { receiptId: "punch-card:1", mode: "job-board", rewards: [{ kind: "foil-sheet", count: 1 }] }).payroll.eligible, false);
+});
+
+import { simulateBoard } from "../../scripts/measure/job-board-measure.mjs";
+
+test("sim: the Job Board's pay is seeded, and the full-board bonus adds only a little to it", () => {
+  const economy = loadEconomy({ packs: read("content/packs.json"), stamps: null });
+  const off = simulateBoard(economy, { bonus: 0, seed: 7, days: 20 });
+  assert.deepEqual(simulateBoard(economy, { bonus: 0, seed: 7, days: 20 }), off, "same seed, same pay");
+  const routine = simulateBoard(economy, { bonus: read("content/packs.json").earnRules.ideas.rules.find((entry) => entry.id === "job-board-full-board").grants.merit, seed: 7, days: 20 });
+  assert.ok(routine.perHour > off.perHour && routine.perHour < off.perHour * 1.1, `a Routine-fee bonus: ${Math.round(off.perHour)} -> ${Math.round(routine.perHour)} an hour`);
 });

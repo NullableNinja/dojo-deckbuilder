@@ -1,9 +1,10 @@
 {
-  "$comment": "The Job Board (owner idea, Dec 5): contracts posted on a board, a fresh set every local day. Each is a short story that ends in a Quick Duel against the opponent; the client posted it. Briefs are placeholder copy in the house voice for ChatGPT and Tommy to replace one at a time. A twist only uses engine positions (opponentHp, yourHp, yourFocus, opponentEquipment, yourEquipment); tiers set the opponent's difficulty and the fee (content/packs.json earnRules.jobBoard). Presentation and bookkeeping only. Busy? Hand the bout to Auto on the mat: the fee follows the bout's control (content/packs.json earnRules.jobBoard).",
+  "$comment": "The Job Board (owner idea, Dec 5): contracts posted on a board, three a day, one per tier, every local day. Each is a short story that ends in a Quick Duel against the opponent; the client posted it. Briefs are placeholder copy in the house voice for ChatGPT and Tommy to replace one at a time. A twist only uses engine positions (opponentHp, yourHp, yourFocus, opponentEquipment, yourEquipment); tiers set the opponent's difficulty and the fee (content/packs.json earnRules.jobBoard). Presentation and bookkeeping only. Busy? Hand the bout to Auto on the mat: the fee follows the bout's control (content/packs.json earnRules.jobBoard).",
   "title": "The Job Board",
-  "postedPerDay": {
-    "min": 3,
-    "max": 5
+  "board": {
+    "$comment": "Job Board Phase 2 (docs/cleanup/plan.md 2.5): one contract a day per tier, each tier in its own seeded rotation. An unfinished contract stays inTrayDays more days, labelled with the day it was posted; rerollsPerDay swaps an open contract for the next unposted one in its tier.",
+    "inTrayDays": 2,
+    "rerollsPerDay": 1
   },
   "tiers": {
     "routine": {

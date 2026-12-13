@@ -1,0 +1,45 @@
+// What the Job Board pays besides each contract's fee: the full-board bonus for clearing a day's three contracts and the
+// punch card's prize. Both are idea pay rules (content/packs.json earnRules.ideas, rules `job-board-full-board` and
+// `job-board-punch-card`), read through the one earn-rule reader (engine/economy/earn-rules.mjs). While the punch-card
+// rule is off, the prize is the older earnRules.jobBoard.punchCard. Framework-free, so Node tests read it.
+import packs from "../../content/packs.json" with { type: "json" };
+import { ideaPay, ideaRule } from "../../engine/economy/earn-rules.mjs";
+
+/** A grant as packs.json writes it: a count per wallet currency ({ "merit": 40 }, { "foil-sheet": 1 }). */
+export type Grant = Record<string, number>;
+export type GrantReward = { kind: string; count: number };
+type JobBoardRules = { punchCard?: Grant & { label?: string } };
+
+const EARN = packs.earnRules as Record<string, unknown>;
+const RULES = (EARN.jobBoard ?? {}) as JobBoardRules;
+export const FULL_BOARD_RULE = "job-board-full-board";
+export const PUNCH_CARD_RULE = "job-board-punch-card";
+const MERIT = packs.levelTrack.currency;
+const NAMES = new Map(packs.earnRules.currencies.map((currency) => [currency.id, currency]));
+
+/** A grant's counts, dropping labels and zeros. A bare number is Merit. */
+export function grantOf(value: unknown): Grant {
+  if (typeof value === "number") return value > 0 ? { [MERIT]: value } : {};
+  if (!value || typeof value !== "object") return {};
+  return Object.fromEntries(Object.entries(value).filter(([, count]) => typeof count === "number" && count > 0)) as Grant;
+}
+export const rewardsOf = (grant: Grant): GrantReward[] => Object.entries(grant).map(([kind, count]) => ({ kind, count }));
+
+/** A grant in words: "40 Merit", "a Foil Sheet", "5 Booster Tickets + 1 Ticket Stub". */
+export function grantWords(grant: Grant, none = "nothing yet") {
+  const words = Object.entries(grant).map(([kind, count]) => {
+    const currency = NAMES.get(kind) as { name?: string; plural?: string } | undefined;
+    const name = currency?.name ?? kind;
+    if (kind === MERIT) return `${count} ${name}`;
+    return count === 1 ? `a ${name}` : `${count} ${currency?.plural ?? `${name}s`}`;
+  });
+  return words.join(" + ") || none;
+}
+
+/** The full-board bonus: the idea rule's grants, empty while the rule is off. */
+export const FULL_BOARD_BONUS = grantOf(ideaPay(EARN, FULL_BOARD_RULE));
+/** The punch card's prize: the idea rule's grants when it is on, else earnRules.jobBoard.punchCard. */
+export const PUNCH_PRIZE = grantOf(ideaRule(EARN, PUNCH_CARD_RULE) ? ideaPay(EARN, PUNCH_CARD_RULE) : RULES.punchCard ?? {});
+/** Receipt ids: a day's full board pays once, a punch card once (the id earlier punch cards were filed under). */
+export const fullBoardReceipt = (day: string) => `full-board:${day}`;
+export const punchCardReceipt = (card: number) => `punch-card:${card}`;
