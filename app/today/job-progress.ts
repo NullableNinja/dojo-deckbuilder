@@ -14,7 +14,7 @@ type Completion = { day: string; contractId: string; client: string; fighters: s
 export type JobProgress = { version: 3; completions: Completion[]; rerolls?: Rerolls };
 export type Rerolls = Record<string, string>;
 /** A crew sent under version 2 whose win was never paid: settled once by app/today/job-settle.ts settleRetiredDispatches. */
-export type UnpaidDispatch = { day: string; contractId: string; crew: string[] };
+type UnpaidDispatch = { day: string; contractId: string; crew: string[] };
 export type JobTally = { won: number; punches: number; cardsFilled: number; ledger: number };
 
 /** Punches on a card, and jobs done for one client before they trust you with an annex. */

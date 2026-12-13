@@ -6,7 +6,7 @@ import { openTasks, tasksByKey, type OpenTask, type TaskFacts } from "./open-tas
 import { softFailure } from "../platform/soft-failure.ts";
 
 /** The keys a place's tasks also count under: its parent place, its Thumb Tab (`tab:<owner>`) and its Desk drawer. */
-export function placeKeys(placeId: string): string[] {
+function placeKeys(placeId: string): string[] {
   const place = placeById(placeId);
   if (!place) return [];
   const parent = place.parent ? placeById(place.parent) : null;
@@ -15,7 +15,7 @@ export function placeKeys(placeId: string): string[] {
 }
 
 /** `ready` once the facts are read, so an empty list means "nothing open" rather than "not read yet". */
-export type OpenTaskView = { tasks: OpenTask[]; ready: boolean; at: (key: string) => OpenTask[] };
+type OpenTaskView = { tasks: OpenTask[]; ready: boolean; at: (key: string) => OpenTask[] };
 
 /** Open tasks for this player; `reachable(placeId)` hides work in places that are still sealed. */
 export function useOpenTasks(reachable: (placeId: string) => boolean): OpenTaskView {

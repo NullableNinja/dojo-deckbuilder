@@ -7,13 +7,13 @@ import { ideaPay, ideaRule } from "../../engine/economy/earn-rules.mjs";
 
 /** A grant as packs.json writes it: a count per wallet currency ({ "merit": 40 }, { "foil-sheet": 1 }). */
 export type Grant = Record<string, number>;
-export type GrantReward = { kind: string; count: number };
+type GrantReward = { kind: string; count: number };
 type JobBoardRules = { punchCard?: Grant & { label?: string } };
 
 const EARN = packs.earnRules as Record<string, unknown>;
 const RULES = (EARN.jobBoard ?? {}) as JobBoardRules;
-export const FULL_BOARD_RULE = "job-board-full-board";
-export const PUNCH_CARD_RULE = "job-board-punch-card";
+const FULL_BOARD_RULE = "job-board-full-board";
+const PUNCH_CARD_RULE = "job-board-punch-card";
 export const BONUS_CLAUSE_RULE = "job-board-bonus-clause";
 const MERIT = packs.levelTrack.currency;
 const NAMES = new Map(packs.earnRules.currencies.map((currency) => [currency.id, currency]));
