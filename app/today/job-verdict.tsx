@@ -9,6 +9,7 @@ import { PUNCHES_PER_CARD } from "./job-progress";
 import { unsettled, type BonusFiling, type Settled } from "./job-settle";
 import { navigate } from "../shell/routing";
 import { FoldPay, LeadOn } from "../result/result-primary";
+import { VerdictPanel } from "../ui/verdict-panel";
 
 const shortCardName = (id: string) => jobCardName(id).split(",")[0];
 
@@ -26,8 +27,7 @@ export function JobVerdict({ eventId, won, filed }: { eventId: string; won: bool
   if (!parsed) return null;
   const { contract } = parsed;
   const client = shortCardName(contract.client);
-  return <section className="qr-verdict" aria-label="The Job Board">
-    <span className="eyebrow">The Job Board · {tierOf(contract).label}</span>
+  return <VerdictPanel label="The Job Board" eyebrow={`The Job Board · ${tierOf(contract).label}`} onward={<LeadOn label="Back to the Job Board" onPress={() => navigate({ page: "jobs" })} />}>
     <p><b>{contract.title}</b>: {won
       ? `${client} signs off on the job.${payroll?.eligible ? "" : payroll?.reason === "already-paid" ? " The fee for this contract was already paid today." : ""}`
       : `${client} is disappointed, but the contract stays on the board for ${IN_TRAY_DAYS} more days.`}</p>
@@ -37,6 +37,5 @@ export function JobVerdict({ eventId, won, filed }: { eventId: string; won: bool
     <FoldPay id="bonus-clause" label="Job Board bonus clause" payroll={bonus?.pay ?? null}>{bonus?.pay?.eligible ? <PayrollReceipt payroll={bonus.pay} startDelay={250} /> : null}</FoldPay>
     <FoldPay id="full-board" label="Job Board full-board bonus" payroll={fullBoard}>{fullBoard?.eligible ? <PayrollReceipt payroll={fullBoard} startDelay={300} /> : null}</FoldPay>
     <FoldPay id="punch-card" label="Job Board punch card" payroll={punch}>{punch?.eligible ? <PayrollReceipt payroll={punch} startDelay={400} /> : null}</FoldPay>
-    <LeadOn label="Back to the Job Board" onPress={() => navigate({ page: "jobs" })} />
-  </section>;
+  </VerdictPanel>;
 }

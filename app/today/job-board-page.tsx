@@ -15,11 +15,11 @@ import { BOARD, boardDay, bonusClauseOf, canReroll, contractSetup, IN_TRAY_DAYS,
 import { BONUS_CLAUSE_PAY, FULL_BOARD_BONUS, grantWords, PUNCH_PRIZE } from "./job-pay";
 import { PUNCHES_PER_CARD, tallyJobs, TRUST_JOBS } from "./job-progress";
 import { COSMETICS, requirementLabel } from "../collection/cosmetics";
-import { OFFERS_AUTO, queueLaunch } from "../play/launch-queue";
+import { OFFERS_AUTO } from "../play/launch-queue";
+import { launch } from "../play/launch";
 import { jobCardName } from "./job-cards";
 import { isQuotaContract, QUOTA_JOB, QUOTA_LABEL } from "./quota-contract";
 import { settleRetiredDispatches } from "./job-settle";
-import { navigate } from "../shell/routing";
 import "./job-board.css";
 import { HeroIntro } from "../home/hero-intro";
 import { currentWorldFlags } from "../story/world-state.ts";
@@ -67,8 +67,7 @@ function ContractRow({ posting, today, fighterId, reroll }: RowProps) {
   const carried = day !== today;
   const take = () => {
     const setup = contractSetup(day, contract, fighterId);
-    queueLaunch({ mode: "quick-duel", fighterId: setup.fighterId, opponentId: setup.opponentId, seed: setup.seed, table: TABLE(setup.houseRules), difficulty: setup.difficulty, event: setup.event, position: setup.position, auto: OFFERS_AUTO });
-    navigate({ page: "playtest" });
+    launch({ mode: "quick-duel", fighterId: setup.fighterId, opponentId: setup.opponentId, seed: setup.seed, table: TABLE(setup.houseRules), difficulty: setup.difficulty, event: setup.event, position: setup.position, auto: OFFERS_AUTO });
   };
   const titleId = titleIdOf(posting);
   const swapIn = reroll ? rerollFor(today, contract.id) : undefined;
