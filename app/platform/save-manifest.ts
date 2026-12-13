@@ -83,6 +83,8 @@ export const SAVE_RECORDS: readonly SaveRecordSpec[] = [
   ...local("progress", ["paper-fu-highlight-binder-v1"], { heavy: true }),
   // Time away (app/career/away.ts): the away clock, the drilled fighter, sparring reports waiting and the last sheet's slip.
   ...local("progress", ["paper-fu-away-v1"]),
+  // The Temp contract (app/ladder/hiring/temp-contract-store.ts): the open contract, contracts signed today, the record.
+  ...local("progress", ["paper-fu-temp-contract-v1"]),
   ...local("setting", [
     "paper-fu-theme", "paper-fu-sound-v1", "paper-fu-edition-v1", "ddb-experiments",
     "paper-fu-card-layout-v1", "paper-fu-card-face-v1", "paper-fu-commentary-v1", "paper-fu-field-test-watch", "ddb-field-settings",
@@ -125,6 +127,8 @@ export const SAVE_RECORDS: readonly SaveRecordSpec[] = [
   ...local("device", ["ddb-engine-duel", "ddb-field-match", "paper-fu-forge-draft-v2"], { heavy: true, player: true }),
   // A bout Auto finished while its player was away (its card waits), and the ledger that files each result once.
   ...local("device", ["auto-finished-v1", "filed-matches-v1"], { heavy: true, player: true }),
+  // Redo the Meeting (app/result/redo.ts): the moments the player took over again, listed under Kata Problems. Practice only.
+  ...local("device", ["paper-fu-redos-v1"], { heavy: true, player: true }),
   // The career as it was before the one-collection migration (cut-over M11): kept once, in the save file, to restore by hand.
   ...local("device", ["paper-fu-career-v1-before-one-collection"], { heavy: true, player: true }),
   // The Job Board record as it was before the version 3 migration retired Dispatch (app/today/job-settle.ts): kept once, likewise.

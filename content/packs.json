@@ -435,7 +435,7 @@
       "rules": [
         {
           "id": "hiring-round",
-          "enabled": false,
+          "enabled": true,
           "summary": "Hiring Round: Merit per hire on top of the bouts' own match pay (measured: lifts a run to the Corporate Ladder's Merit per minute). The first fullPayPerDay runs of a day pay in full, later runs at afterFullPayShare, so it never out-earns Story.",
           "grants": {
             "merit": 85
@@ -462,7 +462,7 @@
         },
         {
           "id": "escalate",
-          "enabled": false,
+          "enabled": true,
           "summary": "Escalate to HR: an accepted escalation multiplies the bout's Merit by stakeMultiplier, never adding more than stakeCapMerit (one win's Merit).",
           "stakeMultiplier": 2,
           "stakeCapMerit": 100

@@ -9,8 +9,10 @@
 // module must not import ./hooks.mjs (hooks.mjs imports this list; that would be an import cycle).
 
 import { quotaRule } from "./quota.mjs";
+import { stakesRule } from "./stakes.mjs";
 
 /** @type {import("./hooks.mjs").TableRule[]} Every table rule the engine knows, in the order their hooks run. */
 export const TABLE_RULES = [
   quotaRule,
+  stakesRule,
 ];

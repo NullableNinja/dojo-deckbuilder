@@ -53,6 +53,7 @@
     "perf:budget": "node scripts/check/check-bundle-budget.mjs dist --report",
     "perf:audit": "node scripts/measure/perf-audit.mjs",
     "ladder:measure": "node --experimental-strip-types --no-warnings scripts/measure/ladder-measure.mjs",
+    "temp:measure": "node --experimental-strip-types --no-warnings scripts/measure/temp-contract-measure.mjs",
     "ladder:check": "node scripts/check/ladder-check.mjs",
     "ladder:balance": "node --experimental-strip-types --no-warnings scripts/measure/ladder-balance.mjs",
     "check:story-budget": "node scripts/check/check-bundle-budget.mjs",

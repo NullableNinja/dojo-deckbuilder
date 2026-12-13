@@ -2,7 +2,7 @@
 // result. Nothing opens over the result by itself: the payroll, the Incident Report, the K.O. Comic and Sensei's Review
 // are sheets the player opens, one at a time, and closing one returns to the result. Pure, so node tests read it.
 
-export type ResultSheet = "pay" | "ir" | "comic" | "sensei";
+export type ResultSheet = "pay" | "ir" | "comic" | "sensei" | "redo";
 type ResultPhase = "playing" | "beat" | "result";
 type ResultFlow = { phase: ResultPhase; sheet: ResultSheet | null };
 

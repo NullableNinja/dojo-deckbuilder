@@ -31,6 +31,7 @@ export const slot = (id: string, area: MatSlotArea, load: () => Promise<{ defaul
 
 export const MAT_SLOTS: MatSlot[] = [
   slot("quota", "hud", () => import("./quota-hud")),
+  slot("escalate", "hud", () => import("./escalate-panel")),
 ];
 
 export const slotsIn = (area: MatSlotArea, slots: readonly MatSlot[] = MAT_SLOTS) => slots.filter((entry) => entry.area === area);

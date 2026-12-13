@@ -3,7 +3,8 @@
 // problems as short rows; a sealed Form is one card that says what opens it. The last tab is the reward ladder, which
 // counts every solve and pays card backs, a mat frame and titles from the Wardrobe. Each problem is a
 // position on the real engine with one goal, a difficulty and a stamp once solved on this device (CLEAN for a
-// first-try solve without the hint).
+// first-try solve without the hint). "Your redos" lists the moments taken over again from finished matches (Redo the
+// Meeting, app/result/redo.ts): practice, paying nothing.
 import { useState } from "react";
 import { formNumeral, formOpen, kataSet, type KataForm, type KataSet } from "./kata-catalog.ts";
 import { readKataProgress, tallyFor, tallyKata, type KataProgress } from "./kata-progress.ts";
@@ -16,6 +17,10 @@ import type { Edition } from "../play/editions.ts";
 import { PageTabs, usePageTab, type PageTab } from "../ui/page-tabs";
 import "./kata.css";
 import { HeroIntro } from "../home/hero-intro";
+import { readRedos, removeRedo, type RedoEntry } from "../result/redo.ts";
+import { launchRedoSave } from "../result/redo-launch.ts";
+import { FIGHTER_CARDS } from "../cards/card-index.ts";
+import "../result/redo.css";
 
 const stars = (count: number) => "★".repeat(count) + "☆".repeat(3 - count);
 
@@ -83,7 +88,29 @@ function FormPanel({ set, form, progress, onBack }: { set: KataSet; form: KataFo
   </section>;
 }
 
-type FolderTab = `form-${number}` | "rewards";
+/** Your redos: each moment taken over again, its latest try, and "Try again" (the same cut, practice). */
+function RedoShelf() {
+  const [redos, setRedos] = useState<RedoEntry[]>(() => readRedos());
+  const name = (id: string | undefined) => (id && FIGHTER_CARDS.find((card) => card.catalogId === id)?.name.split(",")[0]) || "A fighter";
+  const drop = (id: string) => { removeRedo(id); setRedos(readRedos()); };
+  return <section className="redo-shelf" aria-labelledby="kata-redos-title">
+    <header><span className="eyebrow">Redo the Meeting · practice</span><h2 id="kata-redos-title">Your redos</h2><p>Moments you took over again from a finished match: from the result, Sensei's Review or Instant Replay. Redos pay nothing and never change a record, stamp or run.</p></header>
+    {redos.length ? <ol>{redos.map((entry) => {
+      const you = name(entry.fighters[entry.seat]);
+      const them = entry.fighters.filter((_, seat) => seat !== entry.seat).map(name).join(", ");
+      return <li key={entry.id} className="redo-row">
+        <span className="redo-row-copy"><b>{you} vs {them}</b><small>{entry.from} · round {entry.round}, move {entry.at} · {entry.tries} {entry.tries === 1 ? "try" : "tries"}</small></span>
+        {entry.last && <span className={`redo-mark${entry.last.won ? " is-won" : ""}`}>{entry.last.won ? "Won it" : "Lost it"}</span>}
+        <span className="redo-row-actions">
+          <button type="button" className="button primary" onClick={() => launchRedoSave(entry.save, entry.round)} aria-label={`Try again: ${you} vs ${them}, round ${entry.round}`}>Try again <span aria-hidden="true">→</span></button>
+          <button type="button" className="button ghost" onClick={() => drop(entry.id)} aria-label={`Remove the redo ${you} vs ${them}, round ${entry.round}`}>Remove</button>
+        </span>
+      </li>;
+    })}</ol> : <p className="redo-note">No redos yet. After a match, open "Redo a moment" on the result to take over from any turn.</p>}
+  </section>;
+}
+
+type FolderTab = `form-${number}` | "rewards" | "redos";
 
 /** One printing's set as a folder: a tab per Form, then the reward ladder. Opens on the first Form with work left. */
 function SetFolder({ set, progress, routeTab }: { set: KataSet; progress: KataProgress; routeTab?: string }) {
@@ -97,13 +124,14 @@ function SetFolder({ set, progress, routeTab }: { set: KataSet; progress: KataPr
       return { id: `form-${form.number}` as const, label: `Form ${formNumeral(form.number)}`, hint: open ? `${done} of ${form.problems.length} solved` : "Sealed" };
     }),
     { id: "rewards", label: "Rewards", hint: next ? "Next unlock" : "All earned" },
+    { id: "redos", label: "Your redos", hint: "Practice" },
   ];
   const firstWithWork = set.forms.find((form) => formOpen(set, form, solved) && form.problems.some((problem) => !solved(problem.id))) ?? set.forms[0];
   const [tab, setTab] = usePageTab<FolderTab>(tabs, undefined, tabs.find((entry) => entry.id === routeTab)?.id ?? `form-${firstWithWork.number}`);
   const address = (next: FolderTab) => ({ page: "kata" as const, edition: set.edition, tab: next });
   const form = set.forms.find((entry) => `form-${entry.number}` === tab);
   return <PageTabs id={`kata-${set.edition}`} label="Kata Problems" tabs={tabs} value={tab} onChange={setTab} route={address} sticky className="kata-folder">
-    {form ? <FormPanel set={set} form={form} progress={progress} onBack={(number) => { setTab(`form-${number}`); replaceRoute(address(`form-${number}`)); }} /> : <RewardLadder progress={progress} />}
+    {form ? <FormPanel set={set} form={form} progress={progress} onBack={(number) => { setTab(`form-${number}`); replaceRoute(address(`form-${number}`)); }} /> : tab === "redos" ? <RedoShelf /> : <RewardLadder progress={progress} />}
   </PageTabs>;
 }
 

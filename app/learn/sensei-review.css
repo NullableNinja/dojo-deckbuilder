@@ -12,6 +12,7 @@
   .sensei-note b { font: 700 12px/1.2 var(--pf-label); letter-spacing: .06em; text-transform: uppercase; }
   .sensei-note span { line-height: 1.45; }
   .sensei-note .button { justify-self: start; min-height: 44px; margin-top: 4px; }
+  .sensei-note-actions { display: flex; flex-wrap: wrap; gap: 8px; }
   .sensei-note.is-praise { border: 2px solid var(--pf-brass); background: color-mix(in srgb, var(--pf-brass) 12%, var(--pf-surface)); }
   .sensei-note.is-praise b::before { content: "★ "; color: var(--pf-brass-text); }
   @media (max-width: 640px) { .sensei-review header { grid-template-columns: 1fr; } .sensei-review header img { display: none; } }

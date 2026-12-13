@@ -13,10 +13,15 @@ export const POSTCARD_PREFIX = "PFP1";
 /** Friendlies use the whole catalog and the default table, so neither friend's collection decides the match. */
 export const FRIEND_TABLE = { tempo: true, locations: true, balancedMarket: true, houseRules: [] as string[], cardPool: null };
 
+/** The friendly table, with the Escalate to HR house rule (engine/table-rules/stakes.mjs) when the friends chose it. */
+export const ESCALATE_HOUSE_RULE = "escalate";
+export const friendTable = (escalate = false) => ({ ...FRIEND_TABLE, houseRules: escalate ? [ESCALATE_HOUSE_RULE] : [] });
+
 /** "auto": the Department answers my defense windows while I am away (best block). "ask": send me a postcard. */
 export type Orders = "auto" | "ask";
 export type FriendMeta = { kind: "hotseat" | "postcard"; id: string; names: [string, string]; orders: [Orders, Orders] };
-export type Invite = { id: string; seed: number; host: string; hostName: string; hostOrders: Orders; rulesVersion: string; edition?: Edition };
+/** `escalate`: the host chose the Escalate to HR house rule (raised stakes), so both devices build the same table. */
+export type Invite = { id: string; seed: number; host: string; hostName: string; hostOrders: Orders; rulesVersion: string; edition?: Edition; escalate?: true };
 export type Postcard = { saved: SavedSession; meta: FriendMeta; to: number };
 
 /** Windows a standing order may answer: answering an Attack, a Reaction, a Reversal. Never a turn of their own. */
@@ -31,9 +36,9 @@ export const cleanName = (name: unknown, fallback: string) => [...stripInvisible
  * invites). It is stamped with the current table revision: friend matches start from a hand-built save, and an unstamped
  * Second Printing save would be read as one from before Durability became a house rule (currentSetup).
  */
-export function friendSetup(input: { seed: number; fighters: [string, string]; rulesVersion: string; id: string; kind: FriendMeta["kind"]; edition?: Edition }): SessionSetup {
+export function friendSetup(input: { seed: number; fighters: [string, string]; rulesVersion: string; id: string; kind: FriendMeta["kind"]; edition?: Edition; escalate?: boolean }): SessionSetup {
   const edition = input.edition ?? LEGACY_EDITION;
-  return { mode: "quick-duel", seed: input.seed, fighters: input.fighters, humanSeats: [0, 1], rulesVersion: input.rulesVersion, table: withEdition({ ...FRIEND_TABLE }, edition), event: { kind: input.kind, id: input.id }, edition, tableRevision: TABLE_REVISION };
+  return { mode: "quick-duel", seed: input.seed, fighters: input.fighters, humanSeats: [0, 1], rulesVersion: input.rulesVersion, table: withEdition(friendTable(input.escalate), edition), event: { kind: input.kind, id: input.id }, edition, tableRevision: TABLE_REVISION };
 }
 
 /** The seat whose turn or decision it is, or null when the engine can move on its own (or the match is over). */

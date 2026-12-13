@@ -7,6 +7,7 @@ import { eventPays } from "../result/match-events.ts";
 import { forgedCardIds, marketForged } from "../forge/forge-five.ts";
 import { CARE_PACKAGE, carePackageUsed, loanedInstanceIds } from "../play/care-package.ts";
 import { QUOTA_RULE_ID, quotaReceipt } from "../../engine/table-rules/quota.mjs";
+import { isPractice } from "../result/redo.ts";
 
 type SeatFacts = { id: number; team?: number | string; isBoss?: boolean };
 type BossFacts = { stageIndex?: number; stages?: { id: string }[]; bossRules?: { stages: { id: string }[] } };
@@ -94,7 +95,14 @@ export function matchReceipt(session: EngineSession, { auto = false }: { auto?: 
     promotions: game.events.filter((event) => event.type === "promotion" && humans.includes(Number(event.player))).length,
     opponents: seats.filter((seat) => !humans.includes(seat.id)).length,
     bossStage: (boss.stages ?? boss.bossRules?.stages)?.[boss.stageIndex ?? -1]?.id,
+    ...raisedStake(game),
   };
+}
+
+/** Escalate to HR (engine/table-rules/stakes.mjs): the stake the bout ended at, on the receipt only when it was raised. */
+function raisedStake(game: EngineSession["game"]): { stake?: number } {
+  const stake = (game as unknown as { stakes?: { stake?: number } }).stakes?.stake ?? 1;
+  return stake > 1 ? { stake } : {};
 }
 
 /**
@@ -118,6 +126,8 @@ const recorded = new Map<string, Payroll>();
  * if the result screen renders twice, and return its payroll. Null while the match is still running.
  */
 export function recordSessionResult(session: EngineSession, store: CareerStore = careerStore): Payroll | null {
+  // A practice redo (app/result/redo.ts) never reaches the reward door: the earn gate files nothing for it.
+  if (isPractice(session.setup)) return null;
   const receipt = matchReceipt(session);
   if (!receipt) return null;
   const known = recorded.get(receipt.matchId);

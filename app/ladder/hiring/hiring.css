@@ -1,0 +1,83 @@
+/* The Temp contract run start (app/ladder/hiring/temp-contract-panel.tsx). Paper surfaces, ink structure, ember
+   action, brass for a hire and the danger tone for a warning slip; every colour is a theme token, so light and dark
+   are drawn together. The tape belongs to the panel and moves with it. */
+.temp-contract { position: relative; margin: 24px 0 8px; padding: 20px clamp(14px, 3vw, 26px) 20px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius); box-shadow: var(--pf-shadow-paper); clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 0 100%); }
+.temp-contract-head { position: relative; }
+.temp-contract-teaser { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+.temp-contract-teaser .temp-contract-lede { flex: 1 1 28ch; margin: 0; }
+.temp-contract-tape { position: absolute; top: -32px; left: 18px; width: 92px; height: 20px; background: color-mix(in srgb, var(--pf-brass-soft) 78%, transparent); border: 1px solid color-mix(in srgb, var(--pf-brass) 45%, transparent); transform: rotate(-3deg); }
+.temp-contract .eyebrow { margin: 0 0 4px; }
+.temp-contract h2 { margin: 0 0 10px; font: 400 clamp(22px, 2.6vw, 30px)/1.05 var(--pf-display); text-transform: uppercase; }
+.temp-contract h2:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 4px; }
+.temp-contract-lede { max-width: 64ch; margin: 0 0 10px; }
+.temp-contract-note { max-width: 64ch; margin: 8px 0; color: var(--pf-ink-soft); font-size: 14px; }
+
+.temp-resumes, .temp-offer { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 12px 0; padding: 0; list-style: none; }
+.temp-resumes li > button, .temp-offer li > button { display: grid; gap: 6px; align-content: start; justify-items: center; width: 100%; height: 100%; min-height: 44px; padding: 10px; color: var(--pf-ink); background: var(--pf-surface); border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); box-shadow: var(--pf-shadow-paper); cursor: pointer; font: inherit; text-align: center; transition: transform .15s ease; }
+.temp-offer li > button { justify-items: start; text-align: left; border-top: 4px solid var(--pf-ink-soft); }
+.temp-resumes li > button > .pf-face { width: 100%; }
+.temp-resumes li > button:hover, .temp-offer li > button:hover { transform: translateY(-3px); }
+.temp-resumes li > button.is-chosen, .temp-offer li > button.is-chosen { border: 2px solid var(--pf-action); box-shadow: 0 0 0 3px color-mix(in srgb, var(--pf-action) 22%, transparent), var(--pf-shadow-paper); transform: translateY(-3px); }
+.temp-resumes li > button:focus-visible, .temp-offer li > button:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+.temp-resume-name { font: 800 13px/1.3 var(--pf-label); letter-spacing: .03em; text-transform: uppercase; }
+.temp-offer img { width: 100%; height: 110px; object-fit: contain; }
+.temp-offer-mark { display: grid; place-items: center; width: 100%; height: 110px; color: var(--pf-muted); font-size: 32px; }
+.temp-offer b { font-size: 15px; }
+.temp-offer-meta { color: var(--pf-muted); font: 800 11px/1.3 var(--pf-label); letter-spacing: .04em; text-transform: uppercase; }
+.temp-offer-text { color: var(--pf-ink-soft); font-size: 13px; line-height: 1.4; }
+
+.temp-contract-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 14px 0 6px; }
+.temp-contract-actions.pf-pinned-cta { padding: 8px 0; background: var(--pf-surface-raised); }
+.temp-walk-confirm { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 10px; border: 1px dashed var(--pf-danger); border-radius: var(--pf-radius-small); }
+.temp-walk-confirm p { flex-basis: 100%; margin: 0; font-size: 14px; }
+
+.temp-record { display: flex; flex-wrap: wrap; gap: 10px 22px; margin: 4px 0 12px; }
+.temp-tally { display: flex; gap: 8px; align-items: center; }
+.temp-tally dt { font: 800 12px/1 var(--pf-label); letter-spacing: .05em; text-transform: uppercase; color: var(--pf-ink-soft); }
+.temp-tally dd { display: flex; gap: 6px; align-items: center; margin: 0; font-weight: 800; }
+.temp-tally dd > span { display: inline-flex; gap: 4px; }
+.temp-tally i { display: inline-block; width: 16px; height: 16px; border: 2px solid var(--pf-line-strong); border-radius: 2px; }
+.temp-tally.is-hire i.is-on { background: var(--pf-brass); border-color: var(--pf-brass); }
+.temp-tally.is-slip i.is-on { background: var(--pf-danger); border-color: var(--pf-danger); }
+
+.temp-bouts { display: grid; gap: 6px; margin: 10px 0; padding: 0; list-style: none; }
+.temp-bouts li { display: flex; justify-content: space-between; gap: 10px; align-items: center; padding: 8px 10px; background: var(--pf-surface); border: 1px solid var(--pf-line); border-radius: var(--pf-radius-small); }
+.temp-stamp { display: inline-block; padding: 2px 8px; border: 2px solid currentColor; border-radius: 3px; font: 800 12px/1.3 var(--pf-label); letter-spacing: .06em; text-transform: uppercase; transform: rotate(-2deg); }
+.temp-stamp.is-hire { color: var(--pf-brass-text); }
+.temp-stamp.is-slip { color: var(--pf-ink); border-color: var(--pf-danger); }
+.temp-stamp--big { margin: 4px 0 12px; padding: 4px 14px; font-size: 20px; }
+
+.temp-deck { margin: 12px 0 0; }
+.temp-deck summary { min-height: 44px; display: flex; gap: 8px; align-items: center; cursor: pointer; font-weight: 800; list-style: none; }
+.temp-deck summary::-webkit-details-marker { display: none; }
+.temp-deck summary::before { content: "▸"; color: var(--pf-ink-soft); transition: transform .15s ease; }
+.temp-deck[open] summary::before { transform: rotate(90deg); }
+.temp-deck summary:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+.temp-deck ul { columns: 2; margin: 4px 0 0; padding-left: 18px; font-size: 14px; }
+
+@media (max-width: 860px) {
+  /* Folded on a phone: the heading and its one button, so the Ladder's own run start keeps the screen. */
+  .temp-contract.is-folded { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; justify-content: space-between; margin: 8px 0 0; padding: 8px 12px; }
+  .temp-contract.is-folded .temp-contract-tape { display: none; }
+  .temp-contract.is-folded .eyebrow, .temp-contract.is-folded .temp-contract-teaser .temp-contract-lede { display: none; }
+  .temp-contract.is-folded h2 { margin: 0; font-size: 20px; }
+}
+
+@media (max-width: 560px) {
+  /* Three résumés side by side would shrink the fighter cards past reading: a sideways row instead, scrolled inside the panel. */
+  .temp-resumes { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(150px, 46%); gap: 10px; overflow-x: auto; padding: 4px 2px 8px; scroll-snap-type: x mandatory; }
+  .temp-resumes li { scroll-snap-align: start; }
+  .temp-offer { grid-template-columns: 1fr; }
+  .temp-offer li > button { grid-template-columns: 64px 1fr; justify-items: start; column-gap: 10px; }
+  .temp-offer li > button > img, .temp-offer li > button > .temp-offer-mark { grid-row: span 3; width: 64px; height: 80px; }
+  .temp-contract-actions > .button { flex: 1 1 100%; }
+  .temp-deck ul { columns: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .temp-resumes li > button, .temp-offer li > button { transition: none; }
+  .temp-resumes li > button:hover, .temp-offer li > button:hover, .temp-resumes li > button.is-chosen, .temp-offer li > button.is-chosen { transform: none; }
+  .temp-stamp { transform: none; }
+  .temp-deck summary::before { transition: none; }
+  .temp-resumes { scroll-snap-type: none; }
+}
