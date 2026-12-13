@@ -83,12 +83,20 @@ export function readReview(week = weekKey()): ReviewRecord {
 function storeReview(record: ReviewRecord): boolean {
   try { saveStorage.setItem(KEY, JSON.stringify(record)); return true; } catch (error) { softFailure("quarterly-review-save", error); return false; }
 }
-/** Store a score; a refused write is shown to the player with a retry until one works (app/platform/save-health.ts). */
-const writeReview = (record: ReviewRecord) => {
-  const retry = (): boolean => recordSaveOutcome(storeReview(record), { area: "quarterly-review", label: "Your Quarterly Review score", retry });
+/**
+ * Store a week's best, merged into the record as it is stored at that moment: newer attempts are kept, a better score
+ * already filed wins, and a record that has moved on to a later week is left alone. False when storage refused it.
+ */
+function storeBest(week: string, damage: number, fighterId: string): boolean {
+  if ((readReview(week).lastWeek?.week ?? "") > week) return true;
+  const current = readReview(week);
+  return damage <= current.best || storeReview({ ...current, best: damage, bestFighter: fighterId });
+}
+/** Store a score; a refused write is shown with a retry, which merges again at retry time (app/platform/save-health.ts). */
+function writeBest(week: string, damage: number, fighterId: string) {
+  const retry = (): boolean => recordSaveOutcome(storeBest(week, damage, fighterId), { area: "quarterly-review", label: "Your Quarterly Review score", retry });
   retry();
-  return record;
-};
+}
 
 export const attemptsLeft = (record: ReviewRecord, today = dayKey()) => Math.max(0, config.attemptsPerDay - (record.attempts[today] ?? 0));
 
@@ -110,5 +118,6 @@ export const unsavedSpend = (week = weekKey(), today = dayKey()) => attemptsLeft
 export function fileDamage(week: string, damage: number, fighterId: string) {
   const record = readReview(week);
   const improved = damage > record.best;
-  return { record: writeReview(improved ? { ...record, best: damage, bestFighter: fighterId } : record), improved, previous: record.best };
+  if (improved) writeBest(week, damage, fighterId);
+  return { record: improved ? { ...record, best: damage, bestFighter: fighterId } : record, improved, previous: record.best };
 }

@@ -86,3 +86,30 @@ test("a Quarterly Review attempt that cannot be recorded never starts, so attemp
     assert.equal(unsavedSpend(week, today), false);
   } finally { resetSaveBackends(); }
 });
+
+test("retrying a refused score merges it into the record as stored then, never over newer attempts or a later week", async () => {
+  const { fileDamage } = await import("../../app/today/quarterly-review.ts");
+  const storage = flakyStorage();
+  setSaveBackend("local", () => storage);
+  try {
+    const [week, today] = ["2026-W50", "2026-12-12"];
+    assert.ok(spendAttempt(week, today));
+    storage.refuse = true;
+    fileDamage(week, 120, "F1");
+    assert.deepEqual(saveTroubles().map((trouble) => trouble.area), ["quarterly-review"]);
+    storage.refuse = false;
+    assert.ok(spendAttempt(week, today), "a second attempt is recorded meanwhile");
+    assert.equal(retryAllSaves(), true);
+    const stored = readReview(week);
+    assert.equal(stored.best, 120, "the score is filed");
+    assert.equal(stored.attempts[today], 2, "the newer attempt count is kept");
+
+    storage.refuse = true;
+    fileDamage(week, 300, "F2");
+    storage.refuse = false;
+    assert.ok(spendAttempt("2026-W51", "2026-12-14"), "the record moves on to next week");
+    assert.equal(retryAllSaves(), true);
+    assert.equal(readReview("2026-W51").attempts["2026-12-14"], 1, "next week's record is left alone");
+    assert.deepEqual(saveTroubles(), []);
+  } finally { resetSaveBackends(); }
+});
