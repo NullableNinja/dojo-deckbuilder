@@ -37,7 +37,7 @@ import { skipOrientation } from "../learn/orientation-launch.ts";
 import { EventVerdict } from "../result/match-verdicts";
 import { PROGRAM_REVISION, PROGRAM_SOURCE, sessionProgramEntry, type ProgramSource } from "../cards/program-entry.ts";
 import { RetiredMatchNotice } from "../play/retired-match-notice";
-import { DUEL_SAVE_KEY } from "./auto-runner";
+import { DUEL_SAVE_KEY, playsToEnd } from "./auto-runner";
 import { liveBout, type ReleaseMode } from "./live-bout.ts";
 import { OneBoutGate } from "./live-bout-gate";
 import { fileFinishedMatch, type FiledMatch } from "../result/match-filing";
@@ -309,7 +309,7 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
   // A save left to Auto opens here finished: Auto plays it to its end at once and the card waits (§3.7).
   useEffect(() => {
     if (!finishedAway || session.over) return;
-    try { session.runToEnd(); } catch (error) { softFailure("finished-away-run-to-end", error); /* an engine fault: the bout stays open on Auto, and the player can take over */ }
+    playsToEnd(session); // An engine fault leaves the bout open on Auto, and the player can take over.
     afterMove();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   // Take over from the start: once the first bell's face-off is over, focus goes to the mat's heading (§3.11).
