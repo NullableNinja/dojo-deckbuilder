@@ -23,6 +23,7 @@ import { attemptsLeft, fileDamage, readReview, REVIEW, reviewCardName, reviewFor
 import { navigate } from "../shell/routing";
 import "./quarterly-review.css";
 import { FoldPay, LeadOn } from "../result/result-primary";
+import { VerdictPanel } from "../ui/verdict-panel";
 
 type Card = { catalogId: string; name: string; cardType: string };
 const CARDS = (cardsJson as unknown as { cards: Card[] }).cards;
@@ -61,47 +62,7 @@ export function QuarterlyReview() {
   const [fighterId, setFighterId] = useState(() => record.bestFighter && roster.some((card) => card.catalogId === record.bestFighter) ? record.bestFighter : roster[0]?.catalogId ?? "");
   const left = attemptsLeft(record);
   const setup = fighterId ? reviewSetup(week, fighterId, edition) : null;
-  const [attempt, setAttempt] = useState<Attempt | null>(null);
-  const [report, setReport] = useState<Report | null>(null);
-  const start = () => {
-    if (!setup) return;
-    const spent = spendAttempt(week);
-    setRecord(readReview(week));
-    if (!spent) return;
-    setReport(null);
-    // The Equipment comes from the printing this table deals, whatever the page showed a render ago.
-    const table = TABLE();
-    const dealt = reviewSetup(week, setup.fighterId, editionOf({ mode: "quick-duel", table }));
-    const coached = startReview({ mode: "quick-duel", seed: dealt.seed, fighters: [dealt.fighterId, dealt.opponentId], table, difficulty: dealt.difficulty, event: dealt.event, position: dealt.position });
-    const game = coached.session.game as unknown as { players: { hp: number; maxHp: number }[] };
-    const opening: Attempt = { review: coached, fighterId: setup.fighterId, bossId: setup.opponentId, beats: [], start: [game.players[0].hp, game.players[1].hp], maxHp: [game.players[0].maxHp, game.players[1].maxHp], resultId: `${week}:${Date.now()}` };
-    setAttempt(play(opening));
-  };
-  /** Play the next stretch and add its beats, each numbered by the game's own event index (Take over cuts by it). */
-  const play = (current: Attempt): Attempt => {
-    const from = current.review.shown;
-    const stretch = playStretch(current.review);
-    const beats = stretch.beats.map((beat) => ("at" in beat ? { ...beat, at: beat.at + from } : beat));
-    return { ...current, beats: [...current.beats, ...beats] };
-  };
-  const call = (planId: string) => { if (!attempt) return; coach(attempt.review, planId); setAttempt(play(attempt)); };
-  // The attempt is filed once the reel has shown its end (so a take-over in the last stretch is never filed as Auto's),
-  // or when the page closes on a finished bout nobody took over.
-  const unfiled = useRef<Attempt | null>(null);
-  unfiled.current = attempt;
-  useEffect(() => () => { const left = unfiled.current; if (left && reviewDone(left.review)) fileAttempt(week, left); }, [week]);
-  const close = () => {
-    if (attempt && reviewDone(attempt.review)) { setReport(fileAttempt(week, attempt)); setRecord(readReview(week)); }
-    setAttempt(null);
-  };
-  /** Take over: the bout continues on the mat from the beat on screen (or the call's pause), hand-played from there. */
-  const takeOver = (eventIndex: number | null) => {
-    if (!attempt) return;
-    const saved = takeOverReview(attempt.review, eventIndex, week);
-    unfiled.current = null;
-    setAttempt(null);
-    launch({ mode: "quick-duel", fighterId: attempt.fighterId, opponentId: attempt.bossId, seed: saved.setup.seed, table: saved.setup.table as TableOptions, difficulty: saved.setup.difficulty ?? REVIEW.difficulty, event: { kind: "weekly", id: week }, restore: saved, auto: NEEDS_THE_PLAYER });
-  };
+  const { attempt, report, start, call, close, takeOver } = useReviewAttempt(week, setup, () => setRecord(readReview(week)));
   const boss = setup?.opponentId ?? review.bossId;
   const bossArt = portrait(boss);
   return <section className="qr-panel" aria-labelledby="qr-title">
@@ -147,7 +108,54 @@ export function QuarterlyReview() {
   </section>;
 }
 
+/** One coached attempt at a time: start it, play it stretch by stretch, file it when the reel ends, or hand it to the mat. */
+function useReviewAttempt(week: string, setup: ReviewSetup | null, refresh: () => void) {
+  const [attempt, setAttempt] = useState<Attempt | null>(null);
+  const [report, setReport] = useState<Report | null>(null);
+  const start = () => {
+    if (!setup) return;
+    const spent = spendAttempt(week);
+    refresh();
+    if (!spent) return;
+    setReport(null);
+    // The Equipment comes from the printing this table deals, whatever the page showed a render ago.
+    const table = TABLE();
+    const dealt = reviewSetup(week, setup.fighterId, editionOf({ mode: "quick-duel", table }));
+    const coached = startReview({ mode: "quick-duel", seed: dealt.seed, fighters: [dealt.fighterId, dealt.opponentId], table, difficulty: dealt.difficulty, event: dealt.event, position: dealt.position });
+    const game = coached.session.game as unknown as { players: { hp: number; maxHp: number }[] };
+    const opening: Attempt = { review: coached, fighterId: setup.fighterId, bossId: setup.opponentId, beats: [], start: [game.players[0].hp, game.players[1].hp], maxHp: [game.players[0].maxHp, game.players[1].maxHp], resultId: `${week}:${Date.now()}` };
+    setAttempt(play(opening));
+  };
+  /** Play the next stretch and add its beats, each numbered by the game's own event index (Take over cuts by it). */
+  const play = (current: Attempt): Attempt => {
+    const from = current.review.shown;
+    const stretch = playStretch(current.review);
+    const beats = stretch.beats.map((beat) => ("at" in beat ? { ...beat, at: beat.at + from } : beat));
+    return { ...current, beats: [...current.beats, ...beats] };
+  };
+  const call = (planId: string) => { if (!attempt) return; coach(attempt.review, planId); setAttempt(play(attempt)); };
+  // The attempt is filed once the reel has shown its end (so a take-over in the last stretch is never filed as Auto's),
+  // or when the page closes on a finished bout nobody took over.
+  const unfiled = useRef<Attempt | null>(null);
+  unfiled.current = attempt;
+  useEffect(() => () => { const left = unfiled.current; if (left && reviewDone(left.review)) fileAttempt(week, left); }, [week]);
+  const close = () => {
+    if (attempt && reviewDone(attempt.review)) { setReport(fileAttempt(week, attempt)); refresh(); }
+    setAttempt(null);
+  };
+  /** Take over: the bout continues on the mat from the beat on screen (or the call's pause), hand-played from there. */
+  const takeOver = (eventIndex: number | null) => {
+    if (!attempt) return;
+    const saved = takeOverReview(attempt.review, eventIndex, week);
+    unfiled.current = null;
+    setAttempt(null);
+    launch({ mode: "quick-duel", fighterId: attempt.fighterId, opponentId: attempt.bossId, seed: saved.setup.seed, table: saved.setup.table as TableOptions, difficulty: saved.setup.difficulty ?? REVIEW.difficulty, event: { kind: "weekly", id: week }, restore: saved, auto: NEEDS_THE_PLAYER });
+  };
+  return { attempt, report, start, call, close, takeOver };
+}
+
 /** An attempt in progress: the coached review and every beat played so far. */
+type ReviewSetup = ReturnType<typeof reviewSetup>;
 type Attempt = { review: CoachedReview; fighterId: string; bossId: string; beats: ReelBeat[]; start: [number, number]; maxHp: [number, number]; resultId: string };
 type Report = Filed & { damage: number; rounds: number; calls: string[]; matchPayroll: Payroll | null };
 
@@ -211,10 +219,8 @@ function fileResult(week: string, damage: number, fighterId: string, resultId: s
 
 export function QuarterlyVerdict({ week, damage, fighterId, resultId }: { week: string; damage: number; fighterId: string; resultId: string }) {
   const { improved, previous, best, payroll } = fileResult(week, damage, fighterId, resultId);
-  return <section className="qr-verdict" aria-label={REVIEW.title}>
-    <span className="eyebrow">{REVIEW.title}</span>
+  return <VerdictPanel label={REVIEW.title} eyebrow={REVIEW.title} onward={<LeadOn label="Back to the review" onPress={() => navigate({ page: "review" })} />}>
     <p><b>{damage} damage</b> to the {REVIEW.bossTitle}. {improved ? (previous ? `A new best this week (up from ${previous}).` : "Your first score this week.") : `Your best this week is still ${best}.`}</p>
     <FoldPay id="quarterly-milestone" label="Quarterly Review milestone" payroll={payroll}>{payroll?.eligible ? <PayrollReceipt payroll={payroll} startDelay={200} /> : null}</FoldPay>
-    <LeadOn label="Back to the review" onPress={() => navigate({ page: "review" })} />
-  </section>;
+  </VerdictPanel>;
 }
