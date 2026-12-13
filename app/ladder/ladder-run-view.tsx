@@ -123,6 +123,9 @@ export function RunView({ run, best, compact, chain, save, freshRun }: {
   const boutHeading = useRef<HTMLHeadingElement>(null);
   /** The bout in the reel, filed when the reel closes, or never if the player takes over from it. */
   const inReel = useRef<{ bout: AutoBout; file: () => void } | null>(null);
+  /** The reel closed and filed its bout: the hand-back waits for the page to show the filed run, because each save
+   * names the run on screen (a second save in the same tick would be refused as stale). */
+  const [handBackDue, setHandBackDue] = useState(false);
 
   // Run it back: after a run on orders, the same fighter straight onto orders again, while the Timesheet has room.
   const runItBack = run.status !== "active" && run.orderLog?.length && chain.handFloor >= 1 && !careerStore.timesheet()?.full
@@ -169,8 +172,13 @@ export function RunView({ run, best, compact, chain, save, freshRun }: {
     inReel.current = null;
     try { pending?.file(); } catch (error) { console.error("Corporate Ladder auto-battle", error); setAutoError(true); }
     setReel(null);
-    after.handBack();
+    setHandBackDue(true);
   };
+  useEffect(() => {
+    if (!handBackDue) return;
+    setHandBackDue(false);
+    after.handBack();
+  }, [handBackDue, run]); // eslint-disable-line react-hooks/exhaustive-deps
   /** Take over from the beat on screen: nothing is filed here; the mat files the bout into the run when it ends. */
   const takeOver = (eventIndex: number) => {
     const pending = inReel.current;
