@@ -48,8 +48,9 @@ export type AwayDeps = {
   /** Whether sparring's mode (AWAY_RULES.mode) is open for this player; left out, it is. Paid Time Off accrues either way. */
   sparringOpen?: () => boolean;
   /**
-   * The earliest the away clock may read (the start of the latest day filed, app/today/local-day.ts), or null for none. A
-   * clock edited back in the record is raised to it, so editing the record cannot refill Paid Time Off or reports.
+   * The earliest the away clock may read: the start of the latest day filed before this visit (app/today/local-day.ts),
+   * or null for none. A departure edited back before it is raised to it, so editing the record cannot refill Paid Time
+   * Off or reports; an honest departure (after the last filing) is never touched, and accrual stays capped by the rules.
    */
   floor?: () => number | null;
 };

@@ -3,7 +3,7 @@
 // engine/ladder/temp-contract.mjs; this file adds only what needs the browser (storage, the career, the #play route).
 import packsJson from "../../../content/packs.json" with { type: "json" };
 import { careerStore, type Payroll } from "../../career/career.ts";
-import { filedWin } from "../../career/filed-match.ts";
+import { boutWinFiled } from "../../career/filed-match.ts";
 import { EngineSession } from "../../mat/engine-session.ts";
 import { OFFERS_AUTO, queueLaunch, type LaunchRequest } from "../../play/launch-queue.ts";
 import { saveStorage } from "../../platform/save-store.ts";
@@ -101,9 +101,12 @@ export function fileFinishedBout(store: Store = saveStorage): TempContractSave {
   if (!bout || bout.winner === null) return saved;
   const won = bout.winner === bout.human;
   const setup = tempBoutSetup(contract, tempData());
+  // A win counts (and the hire pays) only when the career filed the bout as won, its receipt under the match the note
+  // names: a restarted bout's reshuffled seed included. An unverified win leaves the contract where it is.
+  const verified = !won || boutWinFiled(bout, { mode: "quick-duel", seed: setup.seed, fighters: [setup.fighterId, setup.opponentId] });
+  if (!verified) return saved;
   const next = fileTempBout(contract, { at, won, opponentId: setup.opponentId });
-  // A hire pays only when the career filed the bout as won (its receipt), not on the finished-bouts note alone.
-  if (won && filedWin({ mode: "quick-duel", seed: setup.seed, fighters: [setup.fighterId, setup.opponentId] })) payHire(next, at);
+  if (won) payHire(next, at);
   return writeTempContracts(withContract(saved, next), store);
 }
 

@@ -117,7 +117,7 @@ export function fileFinishedMatch(session: EngineSession, deps: FilingDeps = bro
   if (bout) {
     const pay = bout.kind === "saga" ? boutMerit(payroll) : undefined;
     const how = bout.kind === "saga" && !foughtYourself(session.turnSplit(seat)) ? "watched" : undefined;
-    noteFinishedBout({ ...bout, ...(pay ? { pay } : {}), ...(how ? { how } : {}) }, deps.storage);
+    noteFinishedBout({ ...bout, matchId: matchIdFor(session.setup), ...(pay ? { pay } : {}), ...(how ? { how } : {}) }, deps.storage);
   }
   if (!session.setup.position) deps.recordPersonnel(session, resultId);
   const daily = dailyResultOf(session.game, session.setup, seat, { assisted });

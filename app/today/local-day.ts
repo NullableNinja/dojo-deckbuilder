@@ -11,8 +11,11 @@ export { dayStart, filedDate, laterDay };
 
 let floorSource: () => string | null | undefined = () => null;
 let sessionFloor: string | null = null;
+let visitFloor: string | null = null;
 /** Where the latest day filed is kept (the browser's career store registers itself; app/career/career.ts). */
-export function setDayFloor(source: () => string | null | undefined) { floorSource = source; }
+export function setDayFloor(source: () => string | null | undefined) { floorSource = source; visitFloor = laterDay(source(), null); }
+/** The latest day filed as this visit found it, before anything this visit filed or read (the away clock's floor). */
+export const visitStartFloor = () => visitFloor;
 /** The latest day filed: the career's or this visit's, whichever is later. */
 export const dayFloor = () => laterDay(sessionFloor, floorSource());
 
