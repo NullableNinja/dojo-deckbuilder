@@ -1898,7 +1898,7 @@
   @media (max-width: 620px) {
     .bulletin-cork { display: flex; gap: 14px; padding: 16px 14px; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: thin; }
     .bulletin-notice { flex: 0 0 82%; scroll-snap-align: center; }
-    .bulletin .bulletin-steps { display: flex; justify-content: center; align-items: center; gap: 12px; margin-top: 8px; }
+    .bulletin .bulletin-steps { display: flex; justify-content: center; align-items: center; gap: 12px; margin-bottom: 8px; }
   }
   .bulletin-steps { display: none; }
   .bulletin-steps button { min-width: 44px; min-height: 44px; border: 1.5px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); color: var(--pf-ink); background: var(--pf-surface); font: 700 22px/1 var(--pf-sans); cursor: pointer; }

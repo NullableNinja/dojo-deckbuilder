@@ -365,3 +365,12 @@ test("UX-17: the phone mat's strip gives the name its own row, HP one value, and
   assert.match(shell, /\(match && Boolean\(toast\.cosmetic\)\)/);
   assert.match(shell, /pushToast\(\{ kind: "note", cosmetic: true, eyebrow: "Card faces", title: "New card faces"/);
 });
+
+test("UX-07: the Desk's close leaves the tab order where its head is only read; the Bulletin's steps come first", () => {
+  const shell = read("app/shell/shell.css");
+  assert.match(shell, /\.desk-close \{ flex: none; width: 44px; height: 44px; display: none;/);
+  assert.match(shell, /\.desk-head \{ position: static;[^}]*\}\n\s*\.desk-close \{ display: grid; \}/);
+  const bulletin = read("app/home/bulletin-board.tsx");
+  assert.match(bulletin, /<BulletinSteps cork=\{cork\} \/>\n\s*<div ref=\{cork\}/);
+  assert.match(bulletin, /strip\.addEventListener\("focusin", reveal\)/);
+});
