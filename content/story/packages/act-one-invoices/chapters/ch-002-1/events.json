@@ -1,0 +1,184 @@
+[
+  {
+    "id": "overhaul-ch-002-1-three-coats",
+    "title": "One Coat Check, Three Shows",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "The deposits desk printed three lists for the same Saturday. One coat was checked in three times and nobody wants to be first to return it."
+      }
+    ],
+    "options": [
+      {
+        "label": "Match the tickets to each attendee",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": -1
+          },
+          {
+            "kind": "objective.progress"
+          }
+        ]
+      },
+      {
+        "label": "Send a runner to the box office",
+        "effects": [
+          {
+            "kind": "board.reveal",
+            "ahead": 5
+          },
+          {
+            "kind": "token.add",
+            "token": "nudge"
+          }
+        ]
+      },
+      {
+        "label": "Leave the claim tickets posted",
+        "walkAway": true
+      }
+    ],
+    "tags": [
+      "ch-002-1"
+    ]
+  },
+  {
+    "id": "overhaul-ch-002-1-cape-catch",
+    "title": "The Cape Has a Claim",
+    "rarity": "common",
+    "kind": "choice",
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "A stagehand is lying under the counter holding the Baron's cape. The cape has its own rehearsal schedule. The stagehand doesn't."
+      }
+    ],
+    "options": [
+      {
+        "label": "Take a shift at the cape counter",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": -2
+          },
+          {
+            "kind": "objective.progress"
+          },
+          {
+            "kind": "focus",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Put a stand beside the stage door",
+        "effects": [
+          {
+            "kind": "board.plant",
+            "tileKind": "rest",
+            "ahead": [
+              2,
+              5
+            ]
+          },
+          {
+            "kind": "xp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Wait for the handoff",
+        "walkAway": true
+      }
+    ],
+    "tags": [
+      "ch-002-1"
+    ]
+  },
+  {
+    "id": "overhaul-ch-002-1-refund-line",
+    "title": "Refunds Before Flourishes",
+    "rarity": "common",
+    "kind": "multi",
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "One ticket says front row. Two say front row, exclusive. The cashier can refund only the one called original, and the numbers all match."
+      }
+    ],
+    "options": [
+      {
+        "label": "Ask which promise they actually paid for",
+        "effects": [],
+        "then": {
+          "title": "A promise the ledger missed",
+          "delivery": "overheard",
+          "text": [
+            {
+              "delivery": "overheard",
+              "text": "“I paid for a good last number,” says a customer. “My mother hasn't sat through a whole show since last winter.”"
+            }
+          ],
+          "options": [
+            {
+              "label": "Save them two safe seats",
+              "effects": [
+                {
+                  "kind": "receipts",
+                  "amount": -2
+                },
+                {
+                  "kind": "objective.progress"
+                }
+              ]
+            },
+            {
+              "label": "Ask where the exit needs a marker",
+              "effects": [
+                {
+                  "kind": "board.reveal",
+                  "ahead": 5
+                },
+                {
+                  "kind": "token.add",
+                  "token": "nudge"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "label": "Post the conflict at the box office",
+        "effects": [
+          {
+            "kind": "board.plant",
+            "tileKind": "rest",
+            "ahead": [
+              2,
+              5
+            ]
+          },
+          {
+            "kind": "xp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Give the cashier a minute",
+        "walkAway": true
+      }
+    ],
+    "tags": [
+      "ch-002-1"
+    ]
+  }
+]

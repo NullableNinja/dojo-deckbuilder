@@ -15,11 +15,12 @@ export function useChainAfter(begin: (run: FieldRun) => void, dropReport: () => 
   return {
     on,
     toggle() { live.current = !live.current; setOn(live.current); },
-    /** Remember the bout just filed; true when it hands straight on (no reel to wait for). */
-    filed(run: FieldRun, outcome: Outcome, watched: boolean) { bout.current = { run, outcome }; return !watched && this.handBack(); },
+    /** Remember what is safe to continue once the saved run has reached the page. */
+    filed(run: FieldRun, outcome: Outcome) { bout.current = { run, outcome }; },
     /** The hand-back point (the reel closed, or no reel): start the chain when the switch is on. */
     handBack() {
       const after = bout.current;
+      bout.current = null;
       if (!after || afterAutoBattle(after.run, live.current, after.outcome) !== "chain") return false;
       dropReport(); begin(after.run); return true;
     },

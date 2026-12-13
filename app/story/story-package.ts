@@ -32,11 +32,13 @@ type SagaArc = { id: string; title: string; protagonistId: string; act?: string;
 export type Reward = { kind: string; id?: string; amount?: number; for?: string };
 type SagaChapter = {
   id: string; title: string; titleCard?: string; location?: string; status?: string; board: { start: string; tiles: Map<string, Json> } | null; playable: boolean;
+  events?: { act?: string; newRunMix?: { chapter: number; act: number; global: number } };
   objective?: { label: string; count: number }; bouts?: { boss?: { opponentId?: string } }; rewards?: { firstClear?: Reward[] };
   script: { scenes?: Record<string, SagaScene> };
 };
-type SagaBeat = { id: string; kind: string; text?: string; speaker?: string; delivery?: string; pose?: string; prompt?: string; when?: unknown; options?: { label: string; goto?: string }[]; art?: string };
-type SagaScene = { backdrop?: string; cast?: { id: string; side?: "left" | "right"; pose?: string }[]; beats?: SagaBeat[]; variants?: unknown[] };
+type StageCue = { visual?: "impact" | "reveal" | "quiet" };
+type SagaBeat = { id: string; kind: string; text?: string; speaker?: string; delivery?: string; pose?: string; prompt?: string; when?: unknown; options?: { label: string; goto?: string }[]; art?: string; backdrop?: string; onstage?: string[]; cue?: StageCue };
+type SagaScene = { backdrop?: string; cast?: { id: string; side?: "left" | "right"; pose?: string }[]; beats?: SagaBeat[]; variants?: unknown[]; cue?: StageCue };
 
 const ROOT = "../../content/story/packages/";
 
@@ -108,7 +110,7 @@ export const sagaChapterReady = (chapterId: string, id = sagaPackageIds()[0]) =>
 export async function loadSagaChapters(chapterIds: readonly (string | null | undefined)[] | "all", id = sagaPackageIds()[0]): Promise<SagaEnv> {
   const outline = sagaEnv(id).pkg;
   const wanted = chapterIds === "all" ? chapterIdsOf(id) : [...new Set(chapterIds.filter((chapterId): chapterId is string => Boolean(chapterId && outline.chapters.has(chapterId))))];
-  const acts = new Set(wanted.map((chapterId) => (outline.chapters.get(chapterId) as { events?: { act?: string } })?.events?.act ?? outline.arcs.get((outline as unknown as { arcOfChapter: Map<string, string> }).arcOfChapter.get(chapterId) ?? "")?.act).filter(Boolean));
+  const acts = new Set(wanted.map((chapterId) => outline.chapters.get(chapterId)?.events?.act ?? outline.arcs.get((outline as unknown as { arcOfChapter: Map<string, string> }).arcOfChapter.get(chapterId) ?? "")?.act).filter(Boolean));
   const paths = [
     ...wanted.flatMap((chapterId) => ["script", "board", "events"].map((name) => `${ROOT}${id}/chapters/${chapterId}/${name}.json`)),
     ...[...acts].map((act) => `${ROOT}${id}/events/act-${act}.json`),

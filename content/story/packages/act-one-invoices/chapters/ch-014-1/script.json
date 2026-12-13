@@ -18,67 +18,42 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Entry. The office took the coffee-ring Night Book this morning. Agency property. I'm writing this in my own notebook.",
-          "delivery": "night_book"
+          "kind": "action",
+          "text": "Gramma’s retirement notice is sitting inside the orange dish. You can see where somebody folded it to make it fit."
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "A casserole dish arrived for Gramma. Inside, a retirement notice citing section 7 of WX-19: “elderly participant, unfit to continue.”",
+          "text": "I did not ask her how long she had been practising the walk from the mat to an empty bench.",
           "delivery": "night_book"
         },
         {
           "id": "b3",
           "kind": "action",
-          "text": "Gramma reads it twice. She opens and closes the hand they want to retire."
+          "text": "You set Carl’s receipt on the table. The mustard was bought by one guest, from one cashbox."
         },
         {
           "id": "b4",
           "kind": "line",
-          "text": "That paper can decide when it goes in the recycling. My hand decides when it goes home.",
+          "text": "Oh. Someone kept that little thing.",
           "speaker": "DDB-CHR-CORE-014"
         },
         {
           "id": "b5",
           "kind": "line",
-          "text": "Forty years I've taught people to fall safely and get back up. I've still got a class booked.",
+          "text": "I knew how much it cost. I didn’t know how long we were going to pay for it.",
           "speaker": "DDB-CHR-CORE-014"
-        },
-        {
-          "id": "b6",
-          "kind": "caption",
-          "text": "Parry brought Gramma's knitting back after Sensei gave evidence. It's been under my desk, dry ever since.",
-          "delivery": "night_book"
-        },
-        {
-          "id": "b7",
-          "kind": "caption",
-          "text": "“For when she asks.” She hasn't asked. I check the bag once a week.",
-          "delivery": "night_book"
-        },
-        {
-          "id": "b8",
-          "kind": "caption",
-          "text": "At six, Parry brings the notice and the receipt she signed out from the night desk. One jar of mustard.",
-          "delivery": "minutes"
-        },
-        {
-          "id": "b9",
-          "kind": "caption",
-          "text": "A strand of navy yarn is still caught in the crease.",
-          "delivery": "minutes"
         },
         {
           "id": "b10",
           "kind": "line",
-          "text": "The first invoices cited section 4. Now they've sent you section 7. You knew that number before either of us said it out loud.",
+          "text": "I came to ask about the spoon. I brought a clean plate in case that went badly.",
           "speaker": "DDB-CHR-CORE-001"
         },
         {
           "id": "b11",
           "kind": "line",
-          "text": "You said lots of people knit. I'd like to hear from the one who bought the mustard.",
+          "text": "You can tell me while we eat. You don’t have to make it funny.",
           "speaker": "DDB-CHR-CORE-001"
         }
       ]

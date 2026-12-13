@@ -16,14 +16,13 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Entry. Thursday. Mrs. Parry's dinner. She has set one more chair than there are guests.",
-          "delivery": "night_book"
+          "kind": "action",
+          "text": "You count the guests. Every place is taken except the one Parry set before she knew who was coming."
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "She says it is for anyone who hasn't yet found their way home.",
+          "text": "She told me that was where someone sits when they do not want to explain why they came.",
           "delivery": "night_book"
         }
       ]
@@ -121,27 +120,29 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Twelve-oh-two in the morning. The lid Mrs. Gramma returned fits a different dish.",
-          "delivery": "night_book"
+          "kind": "action",
+          "text": "At midnight you try the lid. It slips straight through the rim. Parry laughs so hard she wakes the printer."
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "Mrs. Parry has labelled it NOT A CRISIS. She asked to use the desk phone.",
+          "text": "I put the lid under my desk for the next time we need something shallow and nobody cares if it matches.",
           "delivery": "night_book"
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "Gramma. It's me. W X nineteen. You went quiet. Where did they get section 4?",
+          "text": "Gramma, it’s me. I keep getting to the part about the spoon. Tell me what came after.",
           "speaker": "DDB-CHR-CORE-001"
         },
         {
           "id": "b4",
           "kind": "line",
-          "text": "Does the scarf want another stripe, dear? I think it wants another stripe. Goodnight, Parry.",
-          "speaker": "DDB-CHR-CORE-014"
+          "text": "Leave me a row, dear. I don’t think I can say it all tonight.",
+          "speaker": "DDB-CHR-CORE-014",
+          "cue": {
+            "visual": "quiet"
+          }
         }
       ]
     },

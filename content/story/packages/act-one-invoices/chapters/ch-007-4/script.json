@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-007-4.open": {
-      "backdrop": "permit-office-rooftop-garden",
+      "backdrop": "ergonomics-test-lab",
       "legacyIds": [],
       "cast": [
         {
@@ -16,14 +16,13 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Entry. C-07 sent the lab a one-line reply to its recall notice. It reads SUBJECT WITHDRAWN. The salvage order remains with the Board.",
-          "delivery": "night_book"
+          "kind": "action",
+          "text": "You file C-07’s reply in the front-desk ledger. SUBJECT WITHDRAWN. The disputed salvage receipt stays with the Board."
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "C-07 is still here, with its own dents.",
+          "text": "There’s one new appointment on the lab calendar. C-07 asked me to keep it clear.",
           "delivery": "night_book"
         }
       ]
@@ -95,7 +94,7 @@
       ]
     },
     "ch-007-4.won": {
-      "backdrop": "permit-office-rooftop-garden",
+      "backdrop": "ergonomics-test-lab",
       "legacyIds": [],
       "cast": [
         {
@@ -111,8 +110,14 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "C-07 schedules an experiment called DO NOTHING. The result is twelve minutes of sitting pleasantly. The lab is not invited.",
+          "text": "C-07 studies an empty timer. It reaches twelve minutes and the experiment ends in a comfortable chair.",
           "delivery": "narrator_caption"
+        },
+        {
+          "id": "director-after-1",
+          "kind": "line",
+          "text": "Results repeatable. Agent, if you need the chair, I have another one.",
+          "speaker": "DDB-CHR-CORE-007"
         }
       ]
     },

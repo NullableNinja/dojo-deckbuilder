@@ -1,0 +1,199 @@
+[
+  {
+    "id": "overhaul-ch-030-2-scope-box",
+    "title": "A Smaller Toolbox",
+    "rarity": "uncommon",
+    "kind": "multi",
+    "delivery": "minutes",
+    "text": [
+      {
+        "delivery": "minutes",
+        "text": "C-07 approved an inspection of the hip hinge. On the table are a screwdriver and eleven tools nobody has been asked to use."
+      }
+    ],
+    "options": [
+      {
+        "label": "Ask C-07 to read the stop line aloud",
+        "effects": [],
+        "then": {
+          "title": "Tools down",
+          "delivery": "cast",
+          "text": [
+            {
+              "delivery": "cast",
+              "text": "C-07 taps STOP once. The screwdriver hits the table before the word is finished. A minute passes before C-07 asks them to begin again."
+            }
+          ],
+          "options": [
+            {
+              "label": "File the successful stop test",
+              "effects": [
+                {
+                  "kind": "objective.progress"
+                },
+                {
+                  "kind": "focus",
+                  "amount": 1
+                }
+              ]
+            },
+            {
+              "label": "Keep the tools down while everyone resets",
+              "effects": [
+                {
+                  "kind": "board.plant",
+                  "tileKind": "rest",
+                  "ahead": [
+                    2,
+                    5
+                  ]
+                },
+                {
+                  "kind": "hp",
+                  "amount": 3
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "label": "Clear room to test the movement safely",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": -2
+          },
+          {
+            "kind": "board.plant",
+            "tileKind": "training",
+            "ahead": [
+              2,
+              5
+            ]
+          },
+          {
+            "kind": "token.add",
+            "token": "nudge"
+          }
+        ]
+      },
+      {
+        "label": "Wait for C-07 to authorize anything else",
+        "walkAway": true
+      }
+    ],
+    "tags": [
+      "ch-030-2"
+    ]
+  },
+  {
+    "id": "overhaul-ch-030-2-return-appointment",
+    "title": "If You Want a Second Visit",
+    "rarity": "common",
+    "kind": "choice",
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "A blank appointment slip is sitting beside the repaired hinge. It says OPTIONAL in the Dojo's least threatening capitals."
+      }
+    ],
+    "options": [
+      {
+        "label": "Leave it at the agreed pickup point",
+        "effects": [
+          {
+            "kind": "board.reveal",
+            "ahead": 5
+          },
+          {
+            "kind": "token.add",
+            "token": "nudge"
+          }
+        ]
+      },
+      {
+        "label": "Hold the spot open through practice",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": -1
+          },
+          {
+            "kind": "board.plant",
+            "tileKind": "rest",
+            "ahead": [
+              2,
+              5
+            ]
+          },
+          {
+            "kind": "xp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Leave the choice with C-07",
+        "walkAway": true
+      }
+    ],
+    "tags": [
+      "ch-030-2"
+    ]
+  },
+  {
+    "id": "overhaul-ch-030-2-tape-sample",
+    "title": "An Honest Use for Tape",
+    "rarity": "common",
+    "kind": "choice",
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "A strip of fresh tape now holds the repair terms to the tool tray. The warning light remains exposed. Kwon checks it on his way past."
+      }
+    ],
+    "options": [
+      {
+        "label": "Set the terms beside the practice lane",
+        "effects": [
+          {
+            "kind": "board.plant",
+            "tileKind": "training",
+            "ahead": [
+              2,
+              5
+            ]
+          },
+          {
+            "kind": "focus",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Write down where the tool tray goes",
+        "effects": [
+          {
+            "kind": "board.reveal",
+            "ahead": 5
+          },
+          {
+            "kind": "receipts",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Leave the terms posted",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true,
+    "tags": [
+      "ch-030-2"
+    ]
+  }
+]

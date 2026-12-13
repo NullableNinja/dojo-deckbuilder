@@ -18,14 +18,13 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Two p.m. At the Archive, Lin circles three names in the copied attendance register. The Blurred Monk recognises all three.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You let the Monk read the duplicates before asking him to identify the true entry."
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "Beside it lies the original slip from the locked shelf, face down.",
+          "text": "The original slip is face down. Lin waits for him to ask for it.",
           "delivery": "minutes"
         }
       ]
@@ -120,36 +119,35 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "There was one of me in the bout. There can be one of me in the register. I should like it that way.",
+          "text": "One of me came on purpose. Would you leave that one in?",
           "speaker": "DDB-CHR-CORE-003"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "One name, one person. Duplicate registrations of one person are void.",
+          "text": "Finding. One person, one active registration. Cancel the duplicates.",
           "speaker": "DDB-CHR-CORE-021"
         },
         {
           "id": "b3",
           "kind": "action",
-          "text": "Lin runs a finger down the copied register for other doubles. Near the bottom she stops. The Recruit is on it twice: Form A and Form B."
+          "text": "Lin pauses at the next repeated name. You read your own, printed twice beside Form A and Form B."
         },
         {
           "id": "b4",
-          "kind": "caption",
-          "text": "A fifth line appears on the Recruit's record, in the ledger's type: 'Duplicate enrollment: the Recruit (Form A), the Recruit (Form B).'",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You draw a bracket around the two entries. You do not sign a second time."
         },
         {
           "id": "b5",
           "kind": "caption",
-          "text": "Held for the Board's ruling.",
+          "text": "Duplicate enrollment referred to Renewal. Holder present in person.",
           "delivery": "minutes"
         },
         {
           "id": "b6",
           "kind": "line",
-          "text": "Welcome. Do not answer to both. It is less restful than it sounds.",
+          "text": "You’re allowed to answer to the name you came in with. It took me a while to learn that.",
           "speaker": "DDB-CHR-CORE-003"
         }
       ]

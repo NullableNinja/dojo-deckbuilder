@@ -132,41 +132,44 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "I heard the bell. I was still the one standing in front of the witnesses. Let's put my name down once.",
+          "text": "You heard the bell. I stayed in the room. There, that’s my appearance.",
           "speaker": "DDB-CHR-CORE-003"
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "The Board records one voluntary appearance. His former name is entered under seal by Librarian Lin, and not read aloud.",
+          "text": "One voluntary appearance entered. His prior name goes under seal at his request.",
           "delivery": "minutes"
         },
         {
           "id": "b4",
           "kind": "caption",
-          "text": "One record the Monk lists: the framed Grand Reopening photograph in the lobby, timestamped 18:41. Three pale afterimages cross it.",
+          "text": "The Monk directs you to the 18:41 lobby photograph. Three afterimages cross it on the way out.",
           "delivery": "minutes"
         },
         {
           "id": "b5",
           "kind": "line",
-          "text": "I was at the reopening. I left before the food. Not entirely, apparently.",
+          "text": "I left before the food. I don’t remember who by the door was still taking notes.",
           "speaker": "DDB-CHR-CORE-003"
         },
         {
           "id": "b6",
           "kind": "action",
-          "text": "In the lobby, you tilt the photograph toward the lamp. At the door, a sleeve carries the badge of Fairly Reasonable Mutual."
+          "text": "You tip the glass. The cuff underneath the clipboard carries Fairly Reasonable Mutual’s badge.",
+          "cue": {
+            "visual": "reveal"
+          }
         },
         {
           "id": "b7",
           "kind": "action",
-          "text": "Past the sleeve, a shadow and a clipboard. Writing already fills half of it."
+          "text": "Three lines of writing on the page, long before the exhibition was called to order."
         },
         {
           "id": "b8",
           "kind": "caption",
-          "text": "Four hundred times past that photograph. Eighteen forty-one. This time I looked at what his hand was doing.",
+          "text": "I walked past that photograph for years. I wrote down what I could see when the Agent turned it.",
           "delivery": "night_book"
         }
       ]

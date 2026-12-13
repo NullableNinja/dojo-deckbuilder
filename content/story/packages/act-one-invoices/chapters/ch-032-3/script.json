@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-032-3.open": {
-      "backdrop": "certification-franchise-office",
+      "backdrop": "municipal-budget-hearing-mat",
       "legacyIds": [
         "032-chapter-3:preMatch"
       ],
@@ -18,14 +18,13 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Four p.m. At the Open Hearing, Sir Kixalot lays a two-line oath in front of the acting recording secretary.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You hold the oath away from the boiler’s drip. One page, two lines. He left room for another person to say yes."
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "Eleven other lines have been taken out. He asks whether the minutes may note that he brought them voluntarily.",
+          "text": "Sir Kixalot asked for a witness to a promise he was already keeping.",
           "delivery": "minutes"
         }
       ]
@@ -53,7 +52,7 @@
       ]
     },
     "ch-032-3.pre-boss": {
-      "backdrop": "certification-franchise-office",
+      "backdrop": "municipal-budget-hearing-mat",
       "legacyIds": [],
       "cast": [
         {
@@ -69,18 +68,18 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Two lines? Amigo, tell me which one has the trumpet.",
+          "text": "Two whole lines? Amigo, you better let me know which one does the trumpet.",
           "speaker": "DDB-CHR-CORE-011"
         },
         {
           "id": "b2",
           "kind": "action",
-          "text": "Kixalot takes the second cushion off the mat. There is no trumpet underneath."
+          "text": "You take the last cushion off the mat. Kixalot chooses to leave it empty."
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "Will you witness the oath in a joust, Sir Rojo? The winner gets a bow. I am leaving every other line blank.",
+          "text": "Will you witness the oath in a bout? At the end we can exchange a bow whether anybody wins or not.",
           "speaker": "DDB-CHR-CORE-032"
         }
       ]
@@ -108,7 +107,7 @@
       ]
     },
     "ch-032-3.won": {
-      "backdrop": "certification-franchise-office",
+      "backdrop": "municipal-budget-hearing-mat",
       "legacyIds": [
         "032-chapter-3:victory"
       ],
@@ -126,7 +125,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Arise, independent champion. Let the desk record the bow and no fee.",
+          "text": "Sir Rojo, a promise witnessed. If I send a bill, thou hast leave to post the bill at my own front gate.",
           "speaker": "DDB-CHR-CORE-032"
         },
         {
@@ -138,25 +137,24 @@
         {
           "id": "b3",
           "kind": "caption",
-          "text": "The invoice charges a cost for each person defended. The oath is service given freely. Voluntary service is not a cost.",
+          "text": "The invoice defines defending a person as an expense. The open oath requires no payment and authorizes no expense.",
           "delivery": "minutes"
         },
         {
           "id": "b4",
-          "kind": "caption",
-          "text": "The Board cannot find a heading for the oath. There is space in the annex.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You point to an empty line in the annex. The Board leaves the amount box blank."
         },
         {
           "id": "b5",
           "kind": "caption",
-          "text": "The acting recording secretary files it in the annex to the Board's ruling, under 'voluntary service is not a cost'.",
+          "text": "One voluntary service precedent filed under the two witnesses. No fee due.",
           "delivery": "minutes"
         },
         {
           "id": "b6",
           "kind": "line",
-          "text": "I was about to offer you a title, but that would come with another form. Would you take a friendship instead?",
+          "text": "I would like to make you a member of something, but would you just take a friendship instead?",
           "speaker": "DDB-CHR-CORE-032"
         }
       ]

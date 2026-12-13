@@ -17,14 +17,13 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Entry. The reading room stayed open until ten. Eleven people read things. The shelving is still in its assigned places.",
+          "text": "Eleven people stayed to read. At closing, Lin asks them which book she should put near the door tomorrow.",
           "delivery": "night_book"
         },
         {
           "id": "b2",
-          "kind": "caption",
-          "text": "The brochure is being used to level a table.",
-          "delivery": "night_book"
+          "kind": "action",
+          "text": "You wedge the Front Office’s glossy brochure under the short leg of a table."
         }
       ]
     },
@@ -129,8 +128,13 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "The Monk finds his way back to the reading room. A book comes back from Clip marked UNREQUESTED HELP. Lin files it under autobiography.",
+          "text": "Clip returns UNREQUESTED HELP. Lin notices a name pencilled in the back and files it where a person can find it.",
           "delivery": "narrator_caption"
+        },
+        {
+          "id": "director-after-1",
+          "kind": "action",
+          "text": "You copy the book’s return date onto your case. The private Night Book doesn’t have to travel with the official copy."
         }
       ]
     },

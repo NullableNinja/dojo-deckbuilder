@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-041-2.open": {
-      "backdrop": "renovation-procurement-bay",
+      "backdrop": "projection-training-suite",
       "legacyIds": [
         "041-chapter-2:preMatch"
       ],
@@ -18,9 +18,8 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Four p.m. A second rehearsal for Friday. Mr. Dan puts on a slow record. Ms. Wynn starts counting rotations, then stops.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You stand in for an excluded dancer on the edge of Dan’s circle. Wynn finds your count more useful than the insurer’s."
         }
       ]
     },
@@ -102,7 +101,7 @@
       ]
     },
     "ch-041-2.won": {
-      "backdrop": "renovation-procurement-bay",
+      "backdrop": "projection-training-suite",
       "legacyIds": [
         "041-chapter-2:victory"
       ],
@@ -120,7 +119,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "That rhythm belongs to everybody on the floor.",
+          "text": "There’s a whole part of the record you can’t hear if you spend it counting your own revolutions.",
           "speaker": "DDB-CHR-CORE-041"
         },
         {
@@ -131,14 +130,13 @@
         },
         {
           "id": "b3",
-          "kind": "caption",
-          "text": "Condition four: no springs, stunts or rebounds on the premises during an insured performance.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You underline the condition assigning the entire floor to the insured performance."
         },
         {
           "id": "b4",
           "kind": "caption",
-          "text": "It names Wavey Davey's spring and the Baron's stunts.",
+          "text": "The insurer names Davey’s spring and the Baron’s stunts as exclusions.",
           "delivery": "minutes"
         },
         {
@@ -149,14 +147,13 @@
         },
         {
           "id": "b6",
-          "kind": "caption",
-          "text": "The price schedule carries a premium for the exclusive slots.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You write the surcharge beside the time when Dan used to let new people onto the floor."
         },
         {
           "id": "b7",
           "kind": "line",
-          "text": "They're not keeping me safe. They're clearing the stage so they can sell it.",
+          "text": "They can only sell it as exclusive if I agree to make other people leave. Look how much they wanted to pay me for that.",
           "speaker": "DDB-CHR-CORE-041"
         },
         {

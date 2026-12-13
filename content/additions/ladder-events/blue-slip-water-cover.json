@@ -1,0 +1,41 @@
+{
+  "id": "blue-slip-water-cover",
+  "deck": "landing",
+  "places": [
+    "water-cooler"
+  ],
+  "rarity": "C",
+  "heldBack": 0,
+  "title": "Will You Cover the Cooler?",
+  "text": "Three people try to drink water at once. Each of them steps back to let somebody else go first.",
+  "options": [
+    {
+      "label": "Offer to cover for a minute",
+      "effects": [
+        {
+          "kind": "hp",
+          "amount": -1
+        },
+        {
+          "kind": "bout.next",
+          "you": {
+            "focus": 2
+          }
+        }
+      ]
+    },
+    {
+      "label": "Break the tie and take a drink",
+      "effects": [
+        {
+          "kind": "hp",
+          "amount": 4
+        }
+      ]
+    },
+    {
+      "label": "Walk away",
+      "effects": []
+    }
+  ]
+}

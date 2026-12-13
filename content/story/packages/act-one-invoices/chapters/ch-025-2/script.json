@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-025-2.open": {
-      "backdrop": "rail-archive-mezzanine",
+      "backdrop": "projection-training-suite",
       "legacyIds": [
         "025-chapter-2:preMatch"
       ],
@@ -18,20 +18,19 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Two p. m. Backstage. Master Mimen opens the old prop trunk.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "Mimen puts the prop trunk where you can see into it. He leaves the catch open."
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "On top, where Miss Direction left it after their last rehearsal: the stage contract they signed years ago.",
+          "text": "On top is the first contract he and Miss Direction signed. Two names, nothing between them.",
           "delivery": "minutes"
         },
         {
           "id": "b3",
           "kind": "caption",
-          "text": "Underneath: blank paper, an ink pad, a prop stamp.",
+          "text": "Underneath is the old stamp they used to make the audience think the papers were real.",
           "delivery": "minutes"
         }
       ]
@@ -108,7 +107,7 @@
       ]
     },
     "ch-025-2.won": {
-      "backdrop": "rail-archive-mezzanine",
+      "backdrop": "projection-training-suite",
       "legacyIds": [
         "025-chapter-2:victory"
       ],
@@ -126,49 +125,48 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "The two sheets pass for the same document. Thank you for checking both.",
+          "text": "Two sheets, one audience. Which one looks real all the way from your chair?",
           "speaker": "DDB-CHR-CORE-025"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "(holds up a card: OLDEST PAPER IN THE BUILDING, taps Boo's name on the job sheet, then points up the stairs)",
+          "text": "(Flips over the cue card. NOW DO THE SAME CHECK UP CLOSE.)",
           "speaker": "DDB-CHR-CORE-024"
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "Of course. Boo's waiver is older than anything on file. If a ghost's original outranks its copy, every original does.",
+          "text": "There’s a dent around the signature on Boo’s actual waiver. Up close even I can’t print that.",
           "speaker": "DDB-CHR-CORE-025"
         },
         {
           "id": "b4",
           "kind": "line",
-          "text": "The bills upstairs are copies. That still doesn't tell us why they sent me.",
+          "text": "If the Board keeps one original in sight, it can compare every newer copy somebody tries to slip in.",
           "speaker": "DDB-CHR-CORE-025"
         },
         {
           "id": "b5",
           "kind": "caption",
-          "text": "Cassette transcript clipped to the job sheet: ‘The original only, please. The copies are perfectly good, full stop.’",
+          "text": "Cassette transcript. “The original only, please. The copies are perfectly good, full stop.”",
           "delivery": "narrator_caption"
         },
         {
           "id": "b6",
           "kind": "caption",
-          "text": "‘Thank you for your discretion, which is included in the fee.’",
+          "text": "“Thank you for your discretion, which is included in the fee.”",
           "delivery": "narrator_caption"
         },
         {
           "id": "b7",
-          "kind": "caption",
-          "text": "Noted. The instruction names the original waiver. The Board will need the instruction and the paper it names.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You docket two different items. The order that asks her to do it and the paper it asks her to destroy."
         },
         {
           "id": "b8",
           "kind": "line",
-          "text": "I have lied for a living my whole life, darling. I know a cover story when I'm being paid to be one.",
+          "text": "I make people clap when they realize they didn’t see me move something. This one is going to end a little differently.",
           "speaker": "DDB-CHR-CORE-025"
         }
       ]

@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-009-1.open": {
-      "backdrop": "policy-reference-library",
+      "backdrop": "projection-training-suite",
       "legacyIds": [
         "009-chapter-1:preMatch"
       ],
@@ -18,30 +18,29 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Entry. Monday, eleven at night. Three posters went up for Saturday. One hall. One title across all three: THE LAST DANCE.",
-          "delivery": "night_book"
+          "kind": "action",
+          "text": "Two people approach you from opposite ends of the ticket queue. Each has bought the same place at the same show."
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "Each one says EXCLUSIVE. Mr. Dan stood in front of them for some time.",
+          "text": "Mr. Dan stared at their ticket design. He had kept the printing plate from the room they’d stolen it from.",
           "delivery": "night_book"
         },
         {
           "id": "b3",
           "kind": "action",
-          "text": "A separate Thursday booking hangs below: the floor night is reserved for a seminar, Reduced Happiness for Improved Efficiency."
+          "text": "Below the Saturday tickets hangs a Thursday booking. Reduced Happiness for Improved Efficiency."
         },
         {
           "id": "b4",
           "kind": "action",
-          "text": "The seminar has reserved the best sound system."
+          "text": "You check the signature on the sound-system reservation. It came from the same events desk."
         },
         {
           "id": "b5",
           "kind": "line",
-          "text": "They've booked the floor for a seminar on efficiency. I'm putting inefficiency on the turntable.",
+          "text": "They can have the seminar. The turntable knows what night it is, baby.",
           "speaker": "DDB-CHR-CORE-009"
         },
         {
@@ -52,12 +51,12 @@
         {
           "id": "b7",
           "kind": "action",
-          "text": "He kept every name."
+          "text": "You can still make out every member of the old crew by their handwriting."
         },
         {
           "id": "b8",
           "kind": "line",
-          "text": "That club closed nine years ago, baby, and somebody's selling its name by the ticket. Nobody defended that room when it mattered.",
+          "text": "Nine years ago I handed out flyers outside that club while the landlord showed the lot to a buyer.",
           "speaker": "DDB-CHR-CORE-009"
         },
         {
@@ -68,15 +67,13 @@
         },
         {
           "id": "b10",
-          "kind": "caption",
-          "text": "Four fifteen p. m. The hall. The Baron rehearses one entrance for three audiences.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "The Baron rehearses his entrance for you. It uses the whole stage before his other foot touches down."
         },
         {
           "id": "b11",
-          "kind": "caption",
-          "text": "Two of the three audiences have already written to ask which show they bought.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You mark a clear strip at the edge, big enough for the paying audience to get to the door."
         }
       ]
     },
@@ -170,7 +167,7 @@
       ]
     },
     "ch-009-1.won": {
-      "backdrop": "policy-reference-library",
+      "backdrop": "projection-training-suite",
       "legacyIds": [
         "009-chapter-1:victory"
       ],
@@ -188,18 +185,21 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "I open. The tempo starts where a beginner can find it, and you land on the downbeat, like old times. Mind the light fittings.",
+          "text": "I lead on the easy count. You can have the big end if there’s enough ceiling left to applaud afterward.",
           "speaker": "DDB-CHR-CORE-009"
         },
         {
           "id": "b2",
           "kind": "action",
-          "text": "Dan turns a poster over to write in the running order. The small print on the back: 'The Last Dance. Bookings: Events Desk, Front Office."
+          "text": "You turn over the poster to write the running order. The job ticket on its back names the front office."
         },
         {
           "id": "b3",
           "kind": "action",
-          "text": "Venue: premises of Lord Leasehold Commercial Properties.'"
+          "text": "Venue owner, Lord Leasehold Commercial Properties.",
+          "cue": {
+            "visual": "reveal"
+          }
         },
         {
           "id": "b4",
@@ -210,25 +210,25 @@
         {
           "id": "b5",
           "kind": "line",
-          "text": "Leasehold. That name was on the demolition notice on the Last Dance's door. He bought the lot and flattened it for a permits office.",
+          "text": "The owner of the permits office. The one they built over my dance floor.",
           "speaker": "DDB-CHR-CORE-009"
         },
         {
           "id": "b6",
           "kind": "line",
-          "text": "I kept the notice. It's in my sleeve, next to the names.",
+          "text": "Look inside the sleeve. My crew wrote their numbers on his demolition notice for me.",
           "speaker": "DDB-CHR-CORE-009"
         },
         {
           "id": "b7",
           "kind": "line",
-          "text": "Same landlord owns this strip mall, baby. He knocked down my club, and now somebody in his building is selling its name.",
+          "text": "I’d like to use our room’s name for one honest show before we hear it bought by somebody else again.",
           "speaker": "DDB-CHR-CORE-009"
         },
         {
           "id": "b8",
           "kind": "line",
-          "text": "Then we shall perform so magnificently on Saturday that the name is ashamed of itself.",
+          "text": "Then we shall work what we have, with as little risk to the ceiling as I can personally endure.",
           "speaker": "DDB-CHR-CORE-002"
         }
       ]

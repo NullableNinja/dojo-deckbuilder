@@ -1,0 +1,19 @@
+.field-pick-search {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  color: var(--pf-ink-soft);
+  font: 700 13px/1.2 var(--pf-label);
+}
+
+.field-pick-search input {
+  width: min(100%, 24rem);
+  min-height: 44px;
+  padding: 6px 10px;
+  color: var(--pf-ink);
+  background: var(--pf-surface);
+  border: 1px solid var(--pf-line-strong);
+  border-radius: var(--pf-radius-small);
+  font: 400 16px/1.25 var(--pf-sans);
+}

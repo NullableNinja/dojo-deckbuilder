@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-015-3.open": {
-      "backdrop": "break-room-sink",
+      "backdrop": "no-parking-loading-dock",
       "legacyIds": [
         "015-chapter-3:preMatch"
       ],
@@ -18,20 +18,19 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Six p.m. At the loading dock, Panda finds a lot tag on a cracked mug: ‘Recovery cost charged to holder’.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You hold out a salvage slip. Panda has put one paw through the handle of the mug tagged RECOVERY COST."
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "Panda carried it to the family of the student who used it to leave a little food by the door all winter.",
+          "text": "Panda carried the mug to the family himself. Their student had used it to leave food in the doorway all winter.",
           "delivery": "minutes"
         }
       ]
     },
     "ch-015-3.mid": {
-      "backdrop": "break-room-sink",
+      "backdrop": "no-parking-loading-dock",
       "legacyIds": [],
       "cast": [
         {
@@ -47,13 +46,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "They call her mug abandoned. She put it down every evening and came back the next. So did I.",
+          "text": "Every evening there was something different in it. I learned not to stay for Tuesdays. Tuesdays she made toast for herself.",
           "speaker": "DDB-CHR-CORE-015"
         }
       ]
     },
     "ch-015-3.pre-boss": {
-      "backdrop": "break-room-sink",
+      "backdrop": "no-parking-loading-dock",
       "legacyIds": [],
       "cast": [
         {
@@ -69,24 +68,24 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "Sir Kixalot comes down the loading ramp carrying the mug on a cushion. A folded note is tucked under the handle."
+          "text": "Kixalot comes down the ramp with the cracked mug on a cushion. You take the family’s note out from under its handle."
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "The family hath returned the mug as a gift. I bring it with their written permission, and a biscuit of uncertain lineage.",
+          "text": "They give it thee freely. I bring their permission and one biscuit, commendably intact.",
           "speaker": "DDB-CHR-CORE-032"
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "Then let me offer a bout in thanks. Keep the gift off the scorecard, please. I can't thank someone properly while I'm trying to win it.",
+          "text": "I’ll accept the gift before you ask me for anything else. Would you like a round to see what a thank-you looks like on the mat?",
           "speaker": "DDB-CHR-CORE-015"
         }
       ]
     },
     "ch-015-3.vs": {
-      "backdrop": "break-room-sink",
+      "backdrop": "no-parking-loading-dock",
       "legacyIds": [],
       "cast": [
         {
@@ -102,13 +101,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "The gift is thine either way. The bout gives us both something to do with our hands.",
+          "text": "A round, then. The mug sits off the mat where the victor’s hands cannot get to it.",
           "speaker": "DDB-CHR-CORE-032"
         }
       ]
     },
     "ch-015-3.won": {
-      "backdrop": "break-room-sink",
+      "backdrop": "no-parking-loading-dock",
       "legacyIds": [
         "015-chapter-3:victory"
       ],
@@ -126,42 +125,45 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "The duel is done! And the mug is mine because it was freely given. I have discovered an alarming new way to acquire treasure.",
+          "text": "I know where to put it. Close to the door. It kept her good company there.",
           "speaker": "DDB-CHR-CORE-015"
         },
         {
           "id": "b2",
           "kind": "action",
-          "text": "Kixalot unfolds the note: 'For the raccoon who waited at the door all winter. Given freely. Keep it.'"
+          "text": "You open the note. “For the raccoon who waited by the door. Given freely. Please use it.”",
+          "cue": {
+            "visual": "quiet"
+          }
         },
         {
           "id": "b3",
           "kind": "caption",
-          "text": "The salvage tag calls the mug a recovery cost. The family's note says they gave it freely.",
+          "text": "The salvage slip calls it a recovery cost. The note has no amount, due date or place for a charge.",
           "delivery": "minutes"
         },
         {
           "id": "b4",
           "kind": "caption",
-          "text": "Clause 9 recovers costs. An item given freely is not a cost. Entered for the Board.",
+          "text": "The gift changes hands without a debt. This counts against the claim, even if the whole company has a copy of it.",
           "delivery": "minutes"
         },
         {
           "id": "b5",
           "kind": "line",
-          "text": "Then the register hath met a door it cannot open. A gift fairly given, Sir Raccoon. Guard it well.",
+          "text": "One mug, a fair gift. Very good, Sir Raccoon. Wilt thou let me put the biscuit in it?",
           "speaker": "DDB-CHR-CORE-032"
         },
         {
           "id": "b6",
           "kind": "line",
-          "text": "I accept with thanks. Come to my bin any time. The lid sticks. Knock hard.",
+          "text": "Around the crack, if you would. Leave a little room for somebody else’s.",
           "speaker": "DDB-CHR-CORE-015"
         }
       ]
     },
     "ch-015-3.lost": {
-      "backdrop": "break-room-sink",
+      "backdrop": "no-parking-loading-dock",
       "legacyIds": [
         "015-chapter-3:defeat"
       ],
@@ -179,13 +181,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "I lost the duel. I seem to have kept both my honor and my mug. I'm going to need a bigger shelf.",
+          "text": "I lost the round and she still meant me to have it. I think I’m catching up.",
           "speaker": "DDB-CHR-CORE-015"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "Thou shalt have another pass when ready. The gift is already thine.",
+          "text": "The mug is thine. Keep the note dry if we go another round.",
           "speaker": "DDB-CHR-CORE-032"
         }
       ]

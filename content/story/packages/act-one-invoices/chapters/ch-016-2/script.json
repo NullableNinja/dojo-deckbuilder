@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-016-2.open": {
-      "backdrop": "bulk-records-pallet-bay",
+      "backdrop": "bamboo-partition-design-studio",
       "legacyIds": [
         "016-chapter-2:preMatch"
       ],
@@ -18,14 +18,13 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Two p.m. In the craft closet, Doodle Bopper puts all forty verdicts into a pencil timeline. The originals need more room.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You stretch Doodle’s timeline across the craft table. The original dates need another sheet."
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "The Temporary Auditor appears in the margin as a worried rectangle.",
+          "text": "The Temporary Auditor offers to hold the margin down with his mug.",
           "delivery": "minutes"
         }
       ]
@@ -126,35 +125,35 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "The sketch made forty perfectly neat lies visible. Leave the pencil marks. They're doing their job.",
+          "text": "Those smudges show how many times people tried to get the dates right. Keep them in.",
           "speaker": "DDB-CHR-CORE-016"
         },
         {
           "id": "b2",
           "kind": "action",
-          "text": "In Doodle's sequence the real verdicts wander across the years: crossed out, corrected, initialled. The forty copies sit in one tidy column."
+          "text": "You draw a ruler down the forty neat entries. The original verdicts are full of little corrections made by the witness."
         },
         {
           "id": "b3",
           "kind": "action",
-          "text": "Not one correction among them."
+          "text": "No one has put their second thoughts in the new column."
         },
         {
           "id": "b4",
           "kind": "line",
-          "text": "Real things have rubbings-out! Copies are too neat. Trust me. I'm an expert in not being neat.",
+          "text": "I rubbed out two elbows before I got the right one. Here are the rub marks. They come with the picture.",
           "speaker": "DDB-CHR-CORE-010"
         },
         {
           "id": "b5",
           "kind": "line",
-          "text": "A mistake can be corrected without erasing the person who made it. I did not believe that this morning.",
+          "text": "I thought I could only keep my name by making no mistakes. Let me add the first correction.",
           "speaker": "DDB-CHR-CORE-016"
         },
         {
           "id": "b6",
           "kind": "line",
-          "text": "See? We can fix the picture without wrecking the page.",
+          "text": "Use the margin. I left you room on purpose this time.",
           "speaker": "DDB-CHR-CORE-010"
         }
       ]

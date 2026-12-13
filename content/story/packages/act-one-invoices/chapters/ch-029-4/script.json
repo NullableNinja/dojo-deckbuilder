@@ -38,7 +38,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "There is a die in my hat I've never rolled. I kept it for one result I'd like to take back. It can stay there. Pass me the ordinary one.",
+          "text": "There’s a die in my hat I never rolled. I kept it in case I learned how to get yesterday back. Would you pass me the one on the table?",
           "speaker": "DDB-CHR-CORE-029"
         }
       ]
@@ -110,7 +110,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Steve flips a coin to pick lunch. Ronin accepts the result before the coin lands. Steve has written SOUP on both sides.",
+          "text": "Steve flips a coin for soup or sandwiches. Ronin accepts before it lands. Whichever side comes up, Steve has written “soup”.",
           "delivery": "narrator_caption"
         }
       ]

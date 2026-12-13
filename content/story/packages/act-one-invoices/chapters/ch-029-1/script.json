@@ -19,54 +19,54 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Entry. Sunday. Mr. Ronin took a contract out of his pocket. He has been using the fold to mark one particular line.",
+          "text": "Mr. Ronin brought a folded contract to the desk. The crease was exactly where he could open it without reading the next line.",
           "delivery": "night_book"
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "He asked for a pen. I said I borrow mine. He signed with one of his own.",
+          "text": "I offered the spare pen. He used his own.",
           "delivery": "night_book"
         },
         {
           "id": "b3",
           "kind": "action",
-          "text": "INFINITE REROLLS. The house offers a replacement for any result, free to the holder."
+          "text": "You straighten the slip. “Any result replaced. Free to the holder.”"
         },
         {
           "id": "b4",
           "kind": "line",
-          "text": "Free to me, specifically. That's an odd thing to put on the first page.",
+          "text": "It doesn’t say “free” without a condition. I know that word in the small print.",
           "speaker": "DDB-CHR-CORE-029"
         },
         {
           "id": "b5",
           "kind": "line",
-          "text": "Perhaps the house is generous. I have taken worse odds on the quality of soup.",
+          "text": "I paid for worse odds in the lunch queue yesterday. Today the soup might be perfect.",
           "speaker": "DDB-CHR-CORE-029"
         },
         {
           "id": "b6",
           "kind": "line",
-          "text": "There is one roll I'd pay to take again. This paper says I won't have to pay. I would like to believe that.",
+          "text": "There’s one result I’d pay to take again. I want to believe the offer can say what paying means for me.",
           "speaker": "DDB-CHR-CORE-029"
         },
         {
           "id": "b7",
           "kind": "caption",
-          "text": "Ten a.m. Steve rolls a two to settle who starts and pushes the die aside.",
+          "text": "Steve rolled a two. He pushed the die where nobody could accidentally pick it up.",
           "delivery": "minutes"
         },
         {
           "id": "b8",
           "kind": "caption",
-          "text": "Ronin holds out the contract. Steve says a two is enough to begin.",
+          "text": "The contract said roll again. He said he could start on two.",
           "delivery": "minutes"
         },
         {
           "id": "b9",
           "kind": "line",
-          "text": "Roll again, Steve. I used it on lunch four times today. The soup's getting better. I assume the kitchen is learning.",
+          "text": "I’ve replaced lunch four times already. I thought the kitchen was getting better at it.",
           "speaker": "DDB-CHR-CORE-029"
         }
       ]
@@ -88,13 +88,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "You told me to keep my two last time. If you didn't keep the first soup, where did it go?",
+          "text": "You taught me to leave a two once. When you replaced the soup, what happened to the person who ordered it?",
           "speaker": "DDB-CHR-CORE-033"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "I hadn't signed anything last time. I also hadn't asked about the soup.",
+          "text": "I didn’t ask. I liked that the receipt showed one bowl.",
           "speaker": "DDB-CHR-CORE-029"
         }
       ]
@@ -167,42 +167,45 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "You left the two where it landed. I managed a whole bout with it there.",
+          "text": "There’s the two. We finished a whole bout and it didn’t get any worse.",
           "speaker": "DDB-CHR-CORE-029"
         },
         {
           "id": "b2",
           "kind": "action",
-          "text": "Steve unfolds the contract and reads the transfer terms, following one line with a fingertip."
+          "text": "You hold the folded part of the contract flat. Steve reads the part tucked under his palm.",
+          "cue": {
+            "visual": "reveal"
+          }
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "It says the house sends every rejected roll to ‘any registered party, at random’. My invoices say the same thing.",
+          "text": "“Any registered party, at random.” My invoices say that about rescues.",
           "speaker": "DDB-CHR-CORE-033"
         },
         {
           "id": "b4",
           "kind": "line",
-          "text": "I know them because I've been reading them a lot.",
+          "text": "I used to put those in the bottom drawer until I could hear it close.",
           "speaker": "DDB-CHR-CORE-033"
         },
         {
           "id": "b5",
           "kind": "caption",
-          "text": "The contract cites 'the Agreement, cl. 9', the clause that recovers a cost from any registered party.",
+          "text": "The transfer cites Clause 9. The same authorization as the rescue invoices.",
           "delivery": "minutes"
         },
         {
           "id": "b6",
           "kind": "caption",
-          "text": "Under Clause 9, the contract counts a bad roll as a cost and puts that cost on someone else's invoice.",
+          "text": "The house sends each unwelcome outcome to someone who did not agree to roll.",
           "delivery": "minutes"
         },
         {
           "id": "b7",
           "kind": "line",
-          "text": "I threw away the two. It landed at somebody's desk. You're a menace to an industry with a perfectly good small-print department, Steve.",
+          "text": "Then the free soup has somebody else’s name under it. I can’t send it back again until I know whose.",
           "speaker": "DDB-CHR-CORE-029"
         }
       ]

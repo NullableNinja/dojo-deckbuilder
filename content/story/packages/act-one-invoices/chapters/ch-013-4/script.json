@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-013-4.open": {
-      "backdrop": "basement-lost-property-office",
+      "backdrop": "projection-training-suite",
       "legacyIds": [],
       "cast": [
         {
@@ -16,14 +16,13 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Entry. Late Sunday. The independent show went on. The crew went home on time, paid. A first for this book.",
-          "delivery": "night_book"
+          "kind": "action",
+          "text": "You check a clean floor against tonight’s payroll and tick both boxes. The last cleaner takes their envelope and turns out the hall light."
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "I wrote it twice to be sure.",
+          "text": "I had to remember to add “on time.” There hadn’t been a column for it.",
           "delivery": "night_book"
         }
       ]
@@ -106,7 +105,7 @@
       ]
     },
     "ch-013-4.won": {
-      "backdrop": "basement-lost-property-office",
+      "backdrop": "janitorial-hydrotherapy-room",
       "legacyIds": [],
       "cast": [
         {
@@ -122,7 +121,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Kwon receives a thank-you card in a sealed envelope. There is one star inside, drawn in ordinary pencil. He files it under IMPROVEMENTS.",
+          "text": "Kwon opens an envelope with a pencil star. You offer to file it. He puts it by the slop sink, where the other cleaners can see.",
           "delivery": "narrator_caption"
         }
       ]

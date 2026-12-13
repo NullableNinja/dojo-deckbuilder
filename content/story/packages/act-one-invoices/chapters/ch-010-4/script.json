@@ -16,20 +16,19 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Nine p.m. The Open Hearing received one scorched page from the old copy chute.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You place the scorched first page in the evidence cradle. Three names still fit on the paper."
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "Entered into evidence: the scorched first page of the Roof & Shared Services Agreement. The parties are listed on its face.",
+          "text": "Roof & Shared Services Agreement. Original fragment received from the copy chute.",
           "delivery": "minutes"
         },
         {
           "id": "b3",
           "kind": "caption",
-          "text": "Lord Leasehold Commercial Properties (Landlord), Foldwell Shared Services (Administrator), and the Licensee.",
+          "text": "Parties: Lord Leasehold, Foldwell Shared Services, and the Dojo as Licensee.",
           "delivery": "minutes"
         }
       ]

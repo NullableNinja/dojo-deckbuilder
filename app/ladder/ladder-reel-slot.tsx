@@ -2,7 +2,6 @@
 // player just auto-battled from its stop or a bout auto-continue played. The slot owns how a reel is shown; the run
 // view only says which reel is playing and what happens when it closes. Lane 23 (the reel) works here.
 import { BoutReelDialog } from "../mat/bout-reel-dialog";
-import { logBeforeReel } from "../mat/auto-continue";
 import type { AutoContinue } from "../mat/use-auto-continue";
 import type { Reel } from "./ladder-bout";
 import { ChainAfterSwitch, type useChainAfter } from "./ladder-chain-after";
@@ -14,8 +13,8 @@ import { reelFighter, shortName } from "./ladder-fighters";
 export function ChainReel({ run, chain }: { run: FieldRun; chain: AutoContinue }) {
   const reel = chain.reel;
   if (!reel) return null;
-  return <BoutReelDialog beats={reel.beats} start={reel.start} place={reel.place} cardName={cardName} fighters={[reelFighter(reel, 0), reelFighter(reel, 1)]} eyebrow={`Auto-continue · ${reel.place}`} finishLabel="Carry on" fastStart closeAfterMs={1400} onClose={chain.reelDone}
-    ticker={<ChainTicker compact entries={logBeforeReel(run.orderLog ?? [])} view={chain.view} handBack={chain.handBack} onStop={chain.stopNow} onHandBack={chain.toggleHandBack} />} />;
+  return <BoutReelDialog beats={reel.beats} start={reel.start} place={reel.place} cardName={cardName} fighters={[reelFighter(reel, 0), reelFighter(reel, 1)]} eyebrow={`Auto-continue · ${reel.place}`} finishLabel="Carry on" fastStart closeAfterMs={1400} onClose={chain.reelDone} onTakeOver={chain.takeOver}
+    ticker={<ChainTicker compact entries={run.orderLog ?? []} view={chain.view} handBack={chain.handBack} onStop={chain.stopNow} onHandBack={chain.toggleHandBack} />} />;
 }
 
 /** The bout the player auto-battled from its stop, told as a reel, with the switch that carries on into auto-continue and

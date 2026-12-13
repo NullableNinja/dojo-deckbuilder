@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-039-2.open": {
-      "backdrop": "equipment-locker-room",
+      "backdrop": "janitorial-hydrotherapy-room",
       "legacyIds": [
         "039-chapter-2:preMatch"
       ],
@@ -18,9 +18,8 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Wednesday. Ten p.m. Mr. Joe parks his mop bucket across the hall door. Three rooms are booked for turnaround by eleven.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You find Joe’s mop holding the doorway shut from the inside. He’s scheduled to be done with three rooms at the same minute."
         }
       ]
     },
@@ -96,7 +95,7 @@
       ]
     },
     "ch-039-2.won": {
-      "backdrop": "equipment-locker-room",
+      "backdrop": "janitorial-hydrotherapy-room",
       "legacyIds": [
         "039-chapter-2:victory"
       ],
@@ -114,41 +113,44 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "We are closing this room for maintenance. No exceptions.",
+          "text": "Cancel the next booking. I can hire somebody else tomorrow. I can’t create another ten minutes tonight.",
           "speaker": "DDB-CHR-CORE-039"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "Actual labor, actual pay. Somebody write down this historic discovery.",
+          "text": "Can the Agent write that down where the next person who hands me a bucket will have to see it?",
           "speaker": "DDB-CHR-CORE-017"
         },
         {
           "id": "b3",
           "kind": "action",
-          "text": "Val pulls Joe's time record so she can pay him. A start time prints. The end time is blank."
+          "text": "You put Joe’s time record next to the hire form. There’s a start time. The space for finishing is white.",
+          "cue": {
+            "visual": "reveal"
+          }
         },
         {
           "id": "b4",
           "kind": "action",
-          "text": "Under it, every copied booking has added its own turnaround."
+          "text": "There is a new turnaround under every copied booking. Each one starts before the old one ends."
         },
         {
           "id": "b5",
           "kind": "caption",
-          "text": "Nobody at the Dojo wrote Mr. Joe's schedule. Mr. Joe did not write it either. Where it came from is not known. It is entered as found.",
+          "text": "No named scheduler. Joe stayed to cover work he did not assign himself. Enter the schedule as found.",
           "delivery": "minutes"
         },
         {
           "id": "b6",
           "kind": "line",
-          "text": "Every key on this ring, I use. Except one. Room 6. Leased space, not my floor. Don't ask me twice.",
+          "text": "Room 6 is the only key I have never used. They say it’s not my floor, unless there’s something for me to clean.",
           "speaker": "DDB-CHR-CORE-017"
         },
         {
           "id": "b7",
           "kind": "line",
-          "text": "Then I pay you for this floor. Every minute, starting with the ones nobody wrote down.",
+          "text": "Joe, I can pay you for this floor. Tell us where the written hours stop and we’ll count the rest into tomorrow if we have to.",
           "speaker": "DDB-CHR-CORE-039"
         }
       ]

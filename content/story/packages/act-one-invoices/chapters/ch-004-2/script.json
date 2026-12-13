@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-004-2.open": {
-      "backdrop": "night-shift-reception-kiosk",
+      "backdrop": "projection-training-suite",
       "legacyIds": [
         "004-chapter-2:preMatch"
       ],
@@ -18,9 +18,8 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Four p.m. Miss Direction sets a séance table onstage. In the other corner stands a hired ghost. It is a sheet on a stand.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You pin the stage notice beside the séance table. One ghost volunteered. One coat stand has been hired."
         }
       ]
     },
@@ -126,43 +125,43 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "There. One real ghost, in person. Could the program please list someone who wants an actual lease?",
+          "text": "One real ghost. Agent, does that qualify me to request a room?",
           "speaker": "DDB-CHR-CORE-004"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "The audience is terrified of your lease, not my smoke machine. Hover a moment, darling. I owe you something, and it isn't a bow.",
+          "text": "It ought to. Before you ask, you need to hear what I took their money to do.",
           "speaker": "DDB-CHR-CORE-025"
         },
         {
           "id": "b3",
           "kind": "caption",
-          "text": "For the residents' file, Miss Direction states it in one line: the waiver she was paid from upstairs to vanish was a prop.",
+          "text": "The waiver Miss Direction vanished on assignment from upstairs was a prop. She supplies the order.",
           "delivery": "minutes"
         },
         {
           "id": "b4",
           "kind": "caption",
-          "text": "The original never left the room.",
+          "text": "The original never left the room. I can show the Agent where I hid my hands.",
           "delivery": "minutes"
         },
         {
           "id": "b5",
           "kind": "line",
-          "text": "I took their money for your name, darling. I'm sorry I needed it to be a trick.",
+          "text": "I used your name to make them look the other way. I’m sorry, darling.",
           "speaker": "DDB-CHR-CORE-025"
         },
         {
           "id": "b6",
           "kind": "line",
-          "text": "You saved my name and you're saying sorry? Nobody has ever said sorry to me. I'm going to have to lie down. Through the floor, probably.",
+          "text": "I had something ready for when you said it wasn’t your fault. I don’t know what to say to that.",
           "speaker": "DDB-CHR-CORE-004"
         },
         {
           "id": "b7",
           "kind": "action",
-          "text": "Boo-Fu bows to the sheet on the coat stand. It does not bow back. It has less job security than he does."
+          "text": "He bows to the hired ghost. Miss Direction leaves the stage light on until he can turn around."
         }
       ]
     },

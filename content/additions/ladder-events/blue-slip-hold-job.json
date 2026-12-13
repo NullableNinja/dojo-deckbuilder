@@ -1,0 +1,68 @@
+{
+  "id": "blue-slip-hold-job",
+  "deck": "office",
+  "places": [
+    "server-room"
+  ],
+  "rarity": "C",
+  "heldBack": 0,
+  "title": "Pause the Scheduled Job",
+  "text": "The time server is about to mark every scheduled break as complete. A technician has left a test queue open and a real queue one key away.",
+  "options": [
+    {
+      "label": "Step through the test queue",
+      "then": {
+        "text": "In the test, the server sends a completion notice before anyone can go. The technician holds up the live instruction, waiting for your call.",
+        "options": [
+          {
+            "label": "Hold the live job for review",
+            "effects": [
+              {
+                "kind": "cash",
+                "amount": -1
+              },
+              {
+                "kind": "flag.set",
+                "flag": "blue-slip-queue"
+              },
+              {
+                "kind": "bout.boss",
+                "them": {
+                  "hp": -3
+                }
+              }
+            ]
+          },
+          {
+            "label": "Print the test result",
+            "effects": [
+              {
+                "kind": "bout.next",
+                "you": {
+                  "focus": 2
+                }
+              }
+            ]
+          },
+          {
+            "label": "Walk away",
+            "effects": []
+          }
+        ]
+      }
+    },
+    {
+      "label": "Stay with the safe test queue",
+      "effects": [
+        {
+          "kind": "hp",
+          "amount": 4
+        }
+      ]
+    },
+    {
+      "label": "Walk away",
+      "effects": []
+    }
+  ]
+}

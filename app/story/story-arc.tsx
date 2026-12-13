@@ -26,7 +26,7 @@ export function SagaArcPicker({ env, progress, shelf, onPlay, initialArc }: { en
   const spineArc = spine.find((entry) => entry.id === arc?.id);
   const opens = new Map((spineArc?.chapters ?? []).map((chapter) => [chapter.id, chapter.open]));
   const chapters = arc ? arcChapters(env, arc.id, progress) : [];
-  const stateOf = (chapter: (typeof chapters)[number]): ChapterState => (chapter.won ? "won" : chapter.current ? "now" : !chapter.playable ? "planned" : opens.get(chapter.id) ? "open" : "locked");
+  const stateOf = (chapter: (typeof chapters)[number]): ChapterState => (chapter.current ? "now" : chapter.won ? "won" : !chapter.playable ? "planned" : opens.get(chapter.id) ? "open" : "locked");
   const playable = (chapter: (typeof chapters)[number]) => ["won", "now", "open"].includes(stateOf(chapter));
   const next = chapters.find((chapter) => stateOf(chapter) === "now") ?? chapters.find((chapter) => stateOf(chapter) === "open") ?? chapters.find(playable);
   const [picked, setPicked] = useState<string | null>(null);
@@ -38,6 +38,8 @@ export function SagaArcPicker({ env, progress, shelf, onPlay, initialArc }: { en
   const listId = useId();
   if (!arc) return <section className="saga-arcs"><p>No story package is installed.</p></section>;
   const locked = !spineArc?.open;
+  const savedArc = progress.current && !chosen?.current ? spine.find((entry) => entry.chapters.some((chapter) => chapter.id === progress.current)) : null;
+  const savedChapter = savedArc ? env.pkg.chapters.get(progress.current) : null;
   const arcArt = sagaChapterArt(arc.cover);
   // What opens a locked arc: one arc (the hand-off before it), or every key arc of the act before (an act's gate).
   const gate: string[] = locked ? [arc.opensAfter?.arcComplete, ...(arc.opensAfter?.allOf ?? []).map((entry: { arcComplete?: string }) => entry.arcComplete)].filter(Boolean) : [];
@@ -97,7 +99,8 @@ export function SagaArcPicker({ env, progress, shelf, onPlay, initialArc }: { en
     {stars > 0 && <p className="saga-note saga-arc-pays">{spineArc?.complete ? `Arc complete: ${stars} Gold Stars paid to ${lead?.name}.`
       : `${unwritten ? `${unwritten} of these chapters ${unwritten === 1 ? "is" : "are"} still being written. ` : ""}Finishing the arc pays ${stars} Gold Stars for ${lead?.name}, once.`}</p>}
     <div className="saga-sheet-actions is-docked">
-      <button type="button" className="saga-primary" disabled={!chosen || locked} onClick={() => chosen && onPlay(arc.id, chosen.id)}>{locked ? "Locked" : chosen ? `${chosen.current ? "Continue" : chosen.won ? "Replay" : "Play"} chapter ${chosen.number}` : "No chapter is playable yet"}</button>
+      {savedArc && savedChapter && <button type="button" className={locked ? "saga-primary" : "saga-ghost saga-return"} onClick={() => onPlay(savedArc.id, savedChapter.id)}>Resume saved chapter · {savedChapter.title}</button>}
+      {(!locked || !savedChapter) && <button type="button" className="saga-primary" disabled={!chosen || locked} onClick={() => chosen && onPlay(arc.id, chosen.id)}>{locked ? "Locked" : chosen ? `${chosen.current ? "Continue" : chosen.won ? "Replay" : "Play"} chapter ${chosen.number}` : "No chapter is playable yet"}</button>}
       {chosen && !locked && progress.current && !chosen.current && <p className="saga-note is-on-ink">This starts a new run and closes the one in progress.</p>}
     </div>
   </section>;

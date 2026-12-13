@@ -28,9 +28,9 @@ export const BRANCH_LOOK = 3;
  * longer deals it: a card kept in an older save), and `retry`: what a lost
  * try of this chapter left for the next one (an XP head start and extra Spare Uniforms, consolation.mjs). `introScene` is
  * a scene of this chapter that plays before the first roll: the perspective switch when an arc hands over to the next
- * lead (saga.mjs arcHandoff).
+ * lead (saga.mjs arcHandoff). `eventMix` snapshots a revised event mix for a new run without changing earlier logs.
  */
-export function createChapterRun(env, { arcId, chapterId, seed, replay = false, protagonistTags, carry = {} }) {
+export function createChapterRun(env, { arcId, chapterId, seed, protagonistTags, carry = {}, replay = carry.eventReplay === true }) {
   const { pkg } = env;
   const chapter = pkg.chapters.get(chapterId);
   const arc = pkg.arcs.get(arcId);
@@ -39,7 +39,7 @@ export function createChapterRun(env, { arcId, chapterId, seed, replay = false, 
   const { rules } = pkg;
   const state = {
     version: RUN_VERSION, packageId: pkg.id, packageVersion: pkg.version, arcId, chapterId, protagonistId: arc.protagonistId,
-    seed: seed >>> 0 || 1, replay: Boolean(replay), counters: {}, peg: chapter.board.start, lapsDone: 0, rolls: 0, actions: 0,
+    seed: seed >>> 0 || 1, replay: Boolean(replay), outcomeScenes: carry.outcomeScenes === true, counters: {}, peg: chapter.board.start, lapsDone: 0, rolls: 0, actions: 0,
     hp: rules.startingHp, maxHp: rules.startingHp, xp: 0, level: 0, levelUps: 0, receipts: rules.startingReceipts,
     tokens: { nudge: 0, reroll: rules.rerolls, pocket: rules.pocketSlots, spareUniform: rules.spareUniforms, offerRerolls: rules.offerRerolls },
     pocket: [], tray: [...rules.startingTray, ...(carry.dice ?? []).filter((id) => id === "d6" || pkg.dice.has(id))], deck: { added: carry.card && catalogDeals(env, carry.card) ? [carry.card] : [], removed: [] }, deskItems: [], perks: [], perksOffered: [],
@@ -47,6 +47,7 @@ export function createChapterRun(env, { arcId, chapterId, seed, replay = false, 
     flags: [...(carry.arcFlags ?? [])], worldFlags: [...(carry.worldFlags ?? [])], protagonistTags: [...(protagonistTags ?? arc.protagonistTags ?? [])],
     chaptersWon: [...(carry.chaptersWon ?? [])], arcsComplete: [...(carry.arcsComplete ?? [])], arcDrawn: [...(carry.arcDrawn ?? [])],
     seenScenes: [...(carry.seenScenes ?? [])], eventSets: [...(carry.eventSets ?? [])].filter((id) => pkg.eventSets?.has(id)), visited: { [chapter.board.start]: 1 }, passed: {}, tiles: {}, docket: { fights: 0, elites: 0 },
+    ...(carry.eventMix ? { eventMix: { ...carry.eventMix } } : {}),
     objective: { progress: 0, done: false }, eventsSeen: [], lapEvents: { drawn: 0, rareSeen: false }, scheduled: [], ious: [], curses: [],
     boutNext: emptyBoutNext(), bouts: [], choices: [], queue: [], move: null, thrown: null, status: "active", consolation: null, headStart: 0,
   };
@@ -168,6 +169,7 @@ const ACTIONS = {
   sceneDone(env, state, action, log) {
     const pending = state.queue.shift();
     finishScene(env, state, pending.scene, action.picks ?? [], log);
+    if (pending.finish) { endChapter(env, state, pending.finish === "won", log, settleIous); return; }
     if (pending.tile && !pending.vs) gainXp(env, state, env.pkg.rules.xp.storyStop, log);
   },
   choose(env, state, action, log) { const pending = state.queue.shift(); chooseOption(env, state, pending, action.option, log); },
@@ -215,7 +217,7 @@ export function describe(env, state) {
   const pending = state.queue[0] ?? null;
   return {
     status: state.status, chapterId: state.chapterId, arcId: state.arcId, protagonistId: state.protagonistId, seed: state.seed,
-    strip: { hp: state.hp, maxHp: state.maxHp, xp: state.xp, level: state.level, nextLevelAt: env.pkg.rules.levels[state.level] ?? null, receipts: state.receipts, lap: state.lapsDone + 1, lapsMax: { ...env.pkg.rules.laps, ...chapter.laps }.max, tokens: { ...state.tokens }, pocket: state.pocket.map((entry) => entry.steps), deskItems: [...state.deskItems], curses: [...state.curses], ious: state.ious.map((iou) => ({ label: iou.label, dueAt: iou.dueAt })) },
+    strip: { hp: state.hp, maxHp: state.maxHp, xp: state.xp, level: state.level, nextLevelAt: env.pkg.rules.levels[state.level] ?? null, receipts: state.receipts, lap: state.lapsDone + 1, lapsMax: { ...env.pkg.rules.laps, ...chapter.laps }.max, tokens: { ...state.tokens }, pocket: state.pocket.map((entry) => entry.steps), deskItems: [...state.deskItems], deskItemCap: env.pkg.rules.deskItemCap, curses: [...state.curses], ious: state.ious.map((iou) => ({ label: iou.label, dueAt: iou.dueAt })) },
     objective: chapter.objective ? { label: chapter.objective.label, progress: state.objective.progress, count: chapter.objective.count, done: state.objective.done } : null,
     gate: { open: gateOpen(env, state), text: gateText(env, state), at: chapter.board.bossGate },
     peg: state.peg,

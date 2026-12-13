@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-hearing-4.open": {
-      "backdrop": "municipal-budget-hearing-mat",
+      "backdrop": "dry-thursday-kitchen",
       "cast": [
         {
           "id": "DDB-CHR-CORE-030",
@@ -17,18 +17,18 @@
           "id": "v03-next-thursday",
           "kind": "caption",
           "delivery": "night_book",
-          "text": "Next Thursday. I heard rain on the new roof. The page stayed dry while I wrote that down."
+          "text": "Next Thursday, rain on the new roof. I waited for the second sound, the drip in the bucket. Nobody at the table knew why I stopped."
         },
         {
           "id": "k0-1",
           "kind": "caption",
           "delivery": "night_book",
-          "text": "Roofers on the roof, paid by the people who should have paid ten years ago. The bucket in the hall has retired."
+          "text": "You find the invoice marked PAID in the dish rack. The bucket is holding teaspoons."
         }
       ]
     },
     "ch-hearing-4.mid": {
-      "backdrop": "municipal-budget-hearing-mat",
+      "backdrop": "dry-thursday-kitchen",
       "cast": [
         {
           "id": "DDB-CHR-CORE-030",
@@ -42,14 +42,13 @@
       "beats": [
         {
           "id": "k0-1",
-          "kind": "caption",
-          "delivery": "night_book",
-          "text": "Sensei took the tarp down and folded it into a square. He kept the tape."
+          "kind": "action",
+          "text": "You bring Kwon the crew envelopes. Each one has a name on it. He says he knows every door."
         }
       ]
     },
     "ch-hearing-4.pre-boss": {
-      "backdrop": "municipal-budget-hearing-mat",
+      "backdrop": "dry-thursday-kitchen",
       "cast": [
         {
           "id": "DDB-CHR-CORE-030",
@@ -65,18 +64,18 @@
           "id": "k0-1",
           "kind": "caption",
           "delivery": "night_book",
-          "text": "Mrs. Parry keeps a chair for anyone who hasn't yet found their way home. I sat in it. Nobody asked me to move."
+          "text": "The chair at the end of the table was warm. Parry said she would get me a plate if I moved the lid. I sat there while she got it."
         },
         {
           "id": "k1-1",
           "kind": "caption",
           "delivery": "night_book",
-          "text": "Mustard on the side. Not as a warning, this time. As a hope."
+          "text": "Gramma put the mustard in a little bowl on the side. Parry turned its handle so they could both reach."
         }
       ]
     },
     "ch-hearing-4.vs": {
-      "backdrop": "municipal-budget-hearing-mat",
+      "backdrop": "first-aid-certification-classroom",
       "cast": [
         {
           "id": "DDB-CHR-CORE-030",
@@ -92,12 +91,12 @@
           "id": "v1",
           "kind": "caption",
           "delivery": "minutes",
-          "text": "Exhibition at Thursday dinner. Gramma Uppercut invites Sensei Ducktape onto the dry mat. He agrees."
+          "text": "On the dry mat, Ducktape asks Gramma if she wants a friendly round. After one bell, either way, they are washing the dishes."
         }
       ]
     },
     "ch-hearing-4.won": {
-      "backdrop": "municipal-budget-hearing-mat",
+      "backdrop": "dry-thursday-kitchen",
       "cast": [
         {
           "id": "DDB-CHR-CORE-030",
@@ -112,62 +111,65 @@
         {
           "id": "w1",
           "kind": "action",
-          "text": "The insurer's cheque with the adjuster's initials."
+          "text": "The paid roof invoice goes up beside the regular class times. Joe checks that the wet-weather shift still ends at half ten."
         },
         {
           "id": "w2",
           "kind": "action",
-          "text": "Gramma's yarn."
+          "text": "Gramma puts the scarf across two chairs while Parry works out where she left the next row."
         },
         {
           "id": "w3",
           "kind": "action",
-          "text": "Kwon delivering the crews' envelopes."
+          "text": "Kwon gives the last crew envelope to the person who used to collect the empty buckets."
         },
         {
           "id": "w4",
           "kind": "action",
-          "text": "The Baron's \"royal dividend\" spent on Dan's drink tickets, in lemonade."
+          "text": "Dan pours the Baron a lemonade. The Baron says he has never seen a dividend with ice in it."
         },
         {
           "id": "w5",
           "kind": "action",
-          "text": "The lid tried on the orange dish. It fits neither."
+          "text": "The lid still fits neither dish. You bring it over with the last of the mustard."
         },
         {
           "id": "w6",
           "kind": "action",
-          "text": "Chairman Foldwell reading the Minutes."
+          "text": "At headquarters a copy of the Minutes goes into the incoming tray. On top, in blue pencil: “Copy received. Original stays with the witness.”"
         },
         {
           "id": "w7",
           "kind": "action",
-          "text": "Lord Leasehold reads the ruling. \"The lease is still mine.\""
+          "text": "Leasehold pins the ruling above his desk, with all his own obligations on the part that shows."
         },
         {
           "id": "w8",
           "kind": "action",
-          "text": "The copier's last hum."
+          "text": "The replacement copier asks for paper. Sensei opens the manual before he touches it."
         },
         {
           "id": "w9",
           "kind": "action",
-          "text": "A recall notice."
+          "text": "Steve puts his thumb on the bell to stop it ringing. “Sorry. I’m asking for a second helping.”"
         },
         {
           "id": "w10",
           "kind": "action",
-          "text": "A league poster."
+          "text": "You slide your first case sleeve under the lid to keep the table dry."
         },
         {
           "id": "w11",
           "kind": "action",
-          "text": "A missing manual."
+          "text": "Ida lifts her plate so you can sit down.",
+          "cue": {
+            "visual": "quiet"
+          }
         }
       ]
     },
     "ch-hearing-4.lost": {
-      "backdrop": "municipal-budget-hearing-mat",
+      "backdrop": "dry-thursday-kitchen",
       "cast": [
         {
           "id": "DDB-CHR-CORE-030",
@@ -183,7 +185,7 @@
           "id": "l1",
           "kind": "caption",
           "delivery": "minutes",
-          "text": "Practice result entered. The renewed license stays on file. Dinner continues at the table."
+          "text": "It was a friendly round. You can try it again before dinner. The license is framed in the hall all the same."
         }
       ]
     }

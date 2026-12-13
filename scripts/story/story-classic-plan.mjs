@@ -43,19 +43,12 @@ const BOARDS = [
 
 /** The fighter's catalog number ("DDB-CHR-CORE-005" → "005"): the arc's and its chapters' ids, and its art folder. */
 const numberOf = (fighterId) => fighterId.split("-").at(-1);
-/** A stable pick from a list by a string (a backdrop for an arc): the same arc always gets the same one. */
-function pick(list, key) {
-  let hash = 0;
-  for (const char of key) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
-  return list[hash % list.length];
-}
-
 /**
  * The plan of every arc the Classic boards held whose lead `planned` does not already cover. `story` is
- * story-mode.json; `titleOf(fighterId, node)` is a chapter's title (the Living Dojo's); `backdrops` are the location ids there is art for; `titleCardFor(number, node)` is the chapter's title
+ * story-mode.json; `titleOf(fighterId, node)` is a chapter's title (the Living Dojo's); `locationOf(arcId)` selects its board location; `titleCardFor(number, node)` is the chapter's title
  * card path, or null when there is none.
  */
-export function classicArcs(story, { planned, titleOf, backdrops, titleCardFor }) {
+export function classicArcs(story, { planned, titleOf, locationOf, titleCardFor }) {
   const acts = story.acts.map((act) => act.id);
   // Each act's elites (a Boss profile on one stage, with its encounter), by the Classic chapter they stood before: that
   // chapter's elite bout is the Boss fight.
@@ -78,7 +71,7 @@ export function classicArcs(story, { planned, titleOf, backdrops, titleCardFor }
     const number = numberOf(campaign.id);
     const id = `arc-${number}`;
     const roster = byOrder.filter((other) => other.act === campaign.act && other.id !== campaign.id).map((other) => other.id);
-    const backdrop = pick(backdrops, id);
+    const backdrop = locationOf(id);
     // One chapter per Classic chapter (its Living Dojo node), then a closing chapter cut from the fighter's ending and
     // post-credits beat, as Parry's and Bento's arcs end (an arc has 4 to 6 chapters).
     const steps = [...campaign.chapters.map((node) => ({ node: node.nodeId, boss: node.opponentId })), { node: null, boss: null }];
@@ -142,7 +135,7 @@ function beatsOf(boxes, prefix, splitLine) {
  * every key arc of the finale's act is complete (the Classic boards called the hearing when that act was filed). Its
  * lead is the lead of that act's last key arc. Returns null when the data has no finale.
  */
-export function hearingArc(story, { planned, backdrops, splitLine }) {
+export function hearingArc(story, { planned, backdrop, splitLine }) {
   const finale = story.finale;
   if (!finale?.claims?.length || !finale.boss) return null;
   const keyCampaigns = story.campaigns.filter((campaign) => campaign.act === finale.act && campaign.path === "key").sort((a, b) => a.order - b.order);
@@ -151,7 +144,6 @@ export function hearingArc(story, { planned, backdrops, splitLine }) {
   const roster = story.campaigns.filter((campaign) => campaign.act === finale.act && campaign.id !== lead).map((campaign) => campaign.id);
   const exhibits = (story.corkboard ?? []).filter((item) => item.exhibit).sort((a, b) => a.exhibit - b.exhibit);
   const board = finale.speakerId;
-  const backdrop = backdrops.find((id) => id.includes("hearing")) ?? pick(backdrops, "arc-hearing");
   const caption = (id, text, delivery = "minutes") => splitLine(text).map((part, index) => ({ id: `${id}${index + 1}`, kind: "caption", delivery, text: part }));
 
   /** A claim's scenes: the claim, the exhibits to present, the ruling, and a second try after a wrong exhibit. */

@@ -120,6 +120,10 @@
 
   .mobile-dojo-today { display: grid; gap: 10px; }
 
+  .mobile-dojo-return { display: grid; gap: 8px; }
+  .mobile-dojo-return .button { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 10px; min-height: 44px; text-align: start; }
+  .mobile-dojo-return small { color: var(--pf-ink-soft); font-family: var(--pf-mono); }
+
   .mobile-dojo-today h2 {
     display: flex;
     align-items: center;
@@ -206,7 +210,10 @@
   .mobile-dojo-today-card:hover,
   .mobile-dojo-files a:hover { border-color: var(--pf-action); }
 
-  @media (orientation: landscape) and (max-height: 500px) {
-    .mobile-dojo-feature-art { height: 180px; }
+  @media (min-width: 520px) and (orientation: landscape) and (max-height: 500px) {
+    .mobile-dojo-feature { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+    .mobile-dojo-feature-art { height: 100%; min-height: 138px; border-block-end: 0; border-inline-end: 2px solid var(--pf-line-strong); border-radius: calc(var(--pf-radius) - 2px) 0 0 calc(var(--pf-radius) - 2px); }
+    .mobile-dojo-feature-copy { align-content: center; }
+    .mobile-dojo-feature-copy h1 { font-size: clamp(26px, 4.5vw, 38px); }
   }
 }

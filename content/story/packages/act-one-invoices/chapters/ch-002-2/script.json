@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-002-2.open": {
-      "backdrop": "mail-canal-sorting-dock",
+      "backdrop": "projection-training-suite",
       "legacyIds": [
         "002-chapter-2:preMatch"
       ],
@@ -18,9 +18,8 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Eleven a.m. Rehearsal before Saturday. Ms. Wynn tapes a square onstage, one metre a side. The Baron attempts to negotiate its borders.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "Wynn gives you the square’s measurements. You put tape down. The Baron steps in, then tries to negotiate an easement for his cape."
         }
       ]
     },
@@ -108,7 +107,7 @@
       ]
     },
     "ch-002-2.won": {
-      "backdrop": "mail-canal-sorting-dock",
+      "backdrop": "projection-training-suite",
       "legacyIds": [
         "002-chapter-2:victory"
       ],
@@ -126,47 +125,49 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "I landed! Nobody clap until the adjuster signs.",
+          "text": "Both feet! Agent, ask them to withhold applause until the little green light comes on.",
           "speaker": "DDB-CHR-CORE-002"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "Congratulations. You've discovered the bottom half of a backflip. Now read page two.",
+          "text": "The light is a hole in the ceiling, darling. Take a look at the rate sheet before you pull your cape out of it.",
           "speaker": "DDB-CHR-CORE-041"
         },
         {
           "id": "b3",
           "kind": "action",
-          "text": "Wynn turns the bond to its price schedule."
+          "text": "You hold page two flat. Wynn has marked where an ordinary dancer’s cost ends."
         },
         {
           "id": "b4",
           "kind": "action",
-          "text": "Every line is weighted by one reference: 'Prior damage to premises, per adjuster's file, Wellness Exhibition.'"
+          "text": "The line keeps going for airborne acts. Then there is a second fee for spinners, dancers and springs.",
+          "cue": {
+            "visual": "reveal"
+          }
         },
         {
           "id": "b5",
           "kind": "caption",
-          "text": "Airborne acts: twelve times the standard rate. Spinners, dancers and springs: hazard.",
+          "text": "Airborne acts charged twelve times standard. All increased rates cite the Wellness Exhibition report.",
           "delivery": "minutes"
         },
         {
           "id": "b6",
-          "kind": "caption",
-          "text": "The adjuster's ten-year-old file is being used to price performers out of the building.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You note that the price goes up even when the act stays within Wynn’s safety square."
         },
         {
           "id": "b7",
           "kind": "line",
-          "text": "They're not insuring the ceiling, Baron. They're renting out the hole in it.",
+          "text": "They’ve rented out the hole in the ceiling and put us under it.",
           "speaker": "DDB-CHR-CORE-041"
         },
         {
           "id": "b8",
           "kind": "line",
-          "text": "My dear, I have finally discovered restraint. It looks sensational in red.",
+          "text": "Then we can give them one splendid performance entirely below shoulder height.",
           "speaker": "DDB-CHR-CORE-002"
         }
       ]

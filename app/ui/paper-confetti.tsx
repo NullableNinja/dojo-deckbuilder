@@ -58,3 +58,14 @@ export function PaperConfetti({ seed, count, delay = 0, gold = false, mode = "bu
     "--t": `${piece.time}s`, "--wait": `${piece.wait}s`, "--c": piece.color, "--s": piece.size, "--tumble": `${piece.tumble}s`,
   } as CSSProperties}><b className={`is-${piece.shape}`} /></i>)}</div>, host);
 }
+
+/** Retire the confetti layer once its last strip has fallen, including the animated paper inside each strip. */
+export function CampaignConfetti({ seed }: { seed: number }) {
+  const [falling, setFalling] = useState(true);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setFalling(false), 3700);
+    return () => window.clearTimeout(timer);
+  }, []);
+  const count = document.documentElement.dataset.effectIntensity === "high" ? 28 : 18;
+  return falling ? <PaperConfetti seed={seed} count={count} mode="poppers" className="campaign-confetti" gold /> : null;
+}

@@ -18,26 +18,25 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Entry. Thursday. An invoice for an annual Chivalry License. The envelope names a kingdom the post office could not find.",
-          "delivery": "night_book"
+          "kind": "action",
+          "text": "You turn an invoice over at the practice hall. The sender claims it is for an annual Chivalry License."
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "The form charges Sir Kixalot for each person defended. He read that twice and put his helmet on.",
+          "text": "The envelope names a kingdom. I left the postcode blank so it had somewhere to return to.",
           "delivery": "night_book"
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "The crown demands a demonstration. I shall ask the office where the fee begins. With a bow, I assume.",
+          "text": "The crown is ready to explain itself. Agent, which way do I bow to the accounts department?",
           "speaker": "DDB-CHR-CORE-032"
         },
         {
           "id": "b4",
           "kind": "line",
-          "text": "I defended a cat from a sprinkler. Do I list the cat, or can the sprinkler enter as a separate kingdom?",
+          "text": "Yesterday I defended a cat from a sprinkler. Are they charging the cat, or is the sprinkler my liege now?",
           "speaker": "DDB-CHR-CORE-032"
         },
         {
@@ -59,14 +58,13 @@
         },
         {
           "id": "b8",
-          "kind": "caption",
-          "text": "Eleven a.m. In the practice hall, Sir Kixalot sets up a ceremonial bout to witness El Pollo Rojo's claim to his own crest.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You set a witness sheet by the mat. Pollo asks whether the witness has to see through the mask."
         },
         {
           "id": "b9",
           "kind": "caption",
-          "text": "He sets a proclamation on a red cushion and puts the cushion on a larger cushion. El Pollo Rojo looks for somewhere to stand.",
+          "text": "Kixalot tests the cushion. There is another cushion underneath it, doing the more important work.",
           "delivery": "minutes"
         }
       ]
@@ -110,7 +108,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Wear thy own crest in our ceremonial bout. The crown can witness who keeps the promise. It need not own thy face to do it.",
+          "text": "Wear thy crest and keep the mask on, if thou wishest. Agent, move the cushion out of the square. We mean to use the whole mat.",
           "speaker": "DDB-CHR-CORE-032"
         }
       ]
@@ -168,25 +166,23 @@
         {
           "id": "b3",
           "kind": "line",
-          "text": "I have been polishing the cushion when I could have been watching the person. Thank thee for standing still long enough to tell me.",
+          "text": "I should have spent less time polishing the cushion, and more time asking what happened to the person upon it.",
           "speaker": "DDB-CHR-CORE-032"
         },
         {
           "id": "b4",
-          "kind": "caption",
-          "text": "The chivalry invoice charges for each person Sir Kixalot defended. The record shows no payment from those people.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You match the fee to people he defended. None accepted a charge or paid him for the defense."
         },
         {
           "id": "b5",
-          "kind": "caption",
-          "text": "The letterhead goes on the Corkboard beside the other Sunnyfold Rights & Licensing documents.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "Sunnyfold Rights & Licensing. You file its invoice behind the other letterheads with that name."
         },
         {
           "id": "b6",
           "kind": "line",
-          "text": "No fee to defend someone. I won't pay the charge. And I won't put it on the person I helped.",
+          "text": "I will defend them again when they ask. I’ll tear up any fee the office tries to send them.",
           "speaker": "DDB-CHR-CORE-032"
         }
       ]

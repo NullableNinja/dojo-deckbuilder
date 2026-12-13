@@ -18,55 +18,50 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Entry. This morning Sensei stood at Room 6 with Joe's permission and asked the Board to look at the copier.",
-          "delivery": "night_book"
+          "kind": "action",
+          "text": "You follow Joe to Room 6. He waits until the Board’s permission is on the table before he unlocks the door."
         },
         {
           "id": "b2",
-          "kind": "caption",
-          "text": "He peeled the tape off its warning light. It lit my whole hand.",
-          "delivery": "night_book"
+          "kind": "action",
+          "text": "Sensei peels back the tape. Amber light cuts through the gap and falls across the tools in his hand.",
+          "cue": {
+            "visual": "reveal"
+          }
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "I taped over a warning and called it repair. Then I left the warning there for six years.",
+          "text": "I covered that light six years ago. I could hear class starting downstairs.",
           "speaker": "DDB-CHR-CORE-030"
         },
         {
           "id": "b4",
           "kind": "line",
-          "text": "Renewal's tomorrow. I want these people in this building. I need to find out what I did to it.",
+          "text": "Get the service call in the record. The one I meant to make and didn’t.",
           "speaker": "DDB-CHR-CORE-030"
         },
         {
           "id": "b5",
           "kind": "action",
-          "text": "On the evidence table is the original service slip the Recruit took from the in-tray. The signature sits just off the deferral line."
+          "text": "You put the signed slip in the clear sleeve. You can see the faint grid through the back."
         },
         {
           "id": "b6",
           "kind": "action",
-          "text": "Sensei asks the Board to let him look. He leaves the slip where it is."
-        },
-        {
-          "id": "b7",
-          "kind": "caption",
-          "text": "Pen courtesy of Sensei. There's tape on the barrel. He says this tape holds the pen together.",
-          "delivery": "night_book"
+          "text": "Sensei asks if he can come closer. He waits for you to turn it toward him."
         },
         {
           "id": "b8",
           "kind": "caption",
-          "text": "At nine, the Rebooter projects the oldest ticket from the service log: “Temporary fix: warning light taped.”",
-          "delivery": "minutes"
+          "text": "Service log. Warning taped. Temporary. Six years ago today.",
+          "delivery": "memo"
         },
         {
           "id": "b9",
           "kind": "caption",
-          "text": "It is dated six years ago. The ticket is still open.",
-          "delivery": "minutes"
+          "text": "No recorded service visit.",
+          "delivery": "memo"
         }
       ]
     },
@@ -172,48 +167,46 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "I taped it six years ago. The lease made service the Administrator's job. I had a roll of tape and went back downstairs.",
+          "text": "Maintenance belonged to the Administrator. I used that as permission to go downstairs.",
           "speaker": "DDB-CHR-CORE-030"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "The first time it smelled hot, I should have come back with the service number.",
+          "text": "Nobody asked me to leave it smoking. That part was mine.",
           "speaker": "DDB-CHR-CORE-030"
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "This was the Department Duplicator. It printed their first starter decks. It came with the room, as is.",
+          "text": "The Department printed the first starter decks on this machine. It came with the room, and a manual I could have opened.",
           "speaker": "DDB-CHR-CORE-030"
         },
         {
           "id": "b4",
-          "kind": "caption",
-          "text": "Under the Rebooter's lamp, the deferral signature has no pen groove.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "Under the Rebooter’s lamp, you look for a groove on the front of the service slip. There isn’t one."
         },
         {
           "id": "b5",
-          "kind": "caption",
-          "text": "The mark is a carbon impression. It transferred through from a sheet above the slip.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You tilt it. On the back, pressure. Beside the line, a shadow at the wrong angle."
         },
         {
           "id": "b6",
           "kind": "line",
-          "text": "A document was signed on top of this one. The line on this slip was never signed directly.",
+          "text": "He signed a sheet on top of this one. The signature got through. Consent didn’t.",
           "speaker": "DDB-CHR-CORE-036"
         },
         {
           "id": "b7",
           "kind": "action",
-          "text": "Sensei sits down on the bench he once taped. He takes his hand off the toolbox."
+          "text": "Sensei sits down. There are no tools on his knees."
         },
         {
           "id": "b8",
           "kind": "line",
-          "text": "Please ask the Board for my counterpart. The back of it may tell us which sheet was underneath.",
+          "text": "Ask the Board for the paper I meant to sign. Then put my statement about the warning next to both.",
           "speaker": "DDB-CHR-CORE-030"
         }
       ]

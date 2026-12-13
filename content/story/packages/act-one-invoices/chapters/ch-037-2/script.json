@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-037-2.open": {
-      "backdrop": "elevator-of-poor-decisions",
+      "backdrop": "basement-lost-property-office",
       "legacyIds": [
         "037-chapter-2:preMatch"
       ],
@@ -18,9 +18,8 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Noon. One damp corner of an old notice has been flattened out on the table.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You flatten an old notice with a clean blotter. A ketchup ring covers the place where someone wrote Article Four."
         },
         {
           "id": "b2",
@@ -31,7 +30,7 @@
         {
           "id": "b3",
           "kind": "caption",
-          "text": "Salvage fee requested: three acorns.",
+          "text": "Panda requests three acorns and a receipt. He has a tiny paw ready for either.",
           "delivery": "minutes"
         }
       ]
@@ -126,7 +125,7 @@
       ]
     },
     "ch-037-2.won": {
-      "backdrop": "elevator-of-poor-decisions",
+      "backdrop": "basement-lost-property-office",
       "legacyIds": [
         "037-chapter-2:victory"
       ],
@@ -150,7 +149,10 @@
         {
           "id": "b2",
           "kind": "action",
-          "text": "Minutes reads the notice aloud: 'Membership charged per uniform. The uniform is the member.'"
+          "text": "You tilt the old notice in the light. “Membership charged per uniform. The uniform is the member.”",
+          "cue": {
+            "visual": "reveal"
+          }
         },
         {
           "id": "b3",
@@ -161,19 +163,19 @@
         {
           "id": "b4",
           "kind": "caption",
-          "text": "On paper, the member was never the squirrels. It was the gi.",
+          "text": "The register copied the gi into the member count before it looked inside.",
           "delivery": "minutes"
         },
         {
           "id": "b5",
           "kind": "line",
-          "text": "Bottom: So the gi is the member, and we just live in it? Chairnut: I negotiated paying per uniform. I did not agree to BE the uniform.",
+          "text": "Bottom: My home is the member? Chairnut: It’s a very old agreement. I thought it only gave the sleeve a discount.",
           "speaker": "DDB-CHR-CORE-037"
         },
         {
           "id": "b6",
           "kind": "line",
-          "text": "Minutes: Article Four, restored.",
+          "text": "Minutes: Put Article Four back. The Agent can clip the notice on the outside where it can’t take up a vote.",
           "speaker": "DDB-CHR-CORE-037"
         },
         {

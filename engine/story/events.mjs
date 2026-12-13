@@ -19,7 +19,7 @@ const chapterOf = (env, state) => env.pkg.chapters.get(state.chapterId);
 /** The pools a chapter draws from, with their mix weights. */
 function poolsFor(env, state) {
   const chapter = chapterOf(env, state);
-  const mix = { ...env.pkg.rules.mix, ...chapter.events?.mix };
+  const mix = { ...env.pkg.rules.mix, ...chapter.events?.mix, ...state.eventMix };
   const act = chapter.events?.act ?? env.pkg.arcs.get(state.arcId)?.act;
   // The run's active event sets (seasonal or switched on in data) layer on top, at their own weights.
   return layerSets(env.pkg, [{ pool: `chapter:${chapter.id}`, weight: mix.chapter }, { pool: `act:${act}`, weight: mix.act }, { pool: "global", weight: mix.global }], state.eventSets ?? []);

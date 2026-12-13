@@ -7,7 +7,7 @@ import { recordSessionResult } from "../career/career-match.ts";
 import { dailyResultOf } from "../today/daily-bout.ts";
 import { fileDailyResult } from "../today/daily-store.ts";
 import type { EngineSession } from "../mat/engine-session.ts";
-import { finishedBoutOf, noteFinishedBout } from "./finished-bouts.ts";
+import { boutMerit, finishedBoutOf, noteFinishedBout } from "./finished-bouts.ts";
 import { FILED_WITHOUT_ID, KIND_FILERS, type FinishedEvent } from "./match-kind-filers.ts";
 import { foughtYourself } from "./merit-split.ts";
 import { recordPersonnel } from "../career/personnel.ts";
@@ -114,7 +114,11 @@ export function fileFinishedMatch(session: EngineSession, deps: FilingDeps = bro
   const payroll = pays ? deps.recordResult(session) : null;
   const forge = pays ? deps.recordForge(session) : undefined;
   const bout = finishedBoutOf(session.setup.event, session.game, seat);
-  if (bout) noteFinishedBout(bout, deps.storage);
+  if (bout) {
+    const pay = bout.kind === "saga" ? boutMerit(payroll) : undefined;
+    const how = bout.kind === "saga" && !foughtYourself(session.turnSplit(seat)) ? "watched" : undefined;
+    noteFinishedBout({ ...bout, ...(pay ? { pay } : {}), ...(how ? { how } : {}) }, deps.storage);
+  }
   if (!session.setup.position) deps.recordPersonnel(session, resultId);
   const daily = dailyResultOf(session.game, session.setup, seat, { assisted });
   const kind = session.setup.event?.kind;

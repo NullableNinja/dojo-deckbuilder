@@ -16,9 +16,8 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Entry. The kitchen has been returned to its staff. There are now three of them. Mr. Bento appears to have survived it.",
-          "delivery": "night_book"
+          "kind": "action",
+          "text": "You return the kitchen key to the three people whose names are now on the roster. Bento asks which one has the shift after his."
         }
       ]
     },
@@ -121,14 +120,19 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Mr. Bento has written a special on the board. NO MEAL DEAL.",
+          "text": "The special now reads NO MEAL DEAL. Beneath it the cook has added PAID SHIFT ENDS AT SIX.",
           "delivery": "night_book"
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "Mr. Pollo approved the picture that went with it and ordered the vegetarian dumplings.",
+          "text": "Pollo ordered the vegetarian dumplings. Mr. Bento turned the serving bell around so the next cook could reach it.",
           "delivery": "night_book"
+        },
+        {
+          "id": "director-after-1",
+          "kind": "action",
+          "text": "You keep the first FREE receipt in your case. The hands that served the meal still had to be paid."
         }
       ]
     },

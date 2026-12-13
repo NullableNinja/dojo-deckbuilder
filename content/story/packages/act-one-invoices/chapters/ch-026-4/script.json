@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-026-4.open": {
-      "backdrop": "rain-slick-service-corridor",
+      "backdrop": "night-shift-reception-kiosk",
       "legacyIds": [],
       "cast": [
         {
@@ -17,13 +17,13 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Entry. Late. Mrs. Parry stayed until the hall emptied. She read the words 'store-bought' again, very quietly.",
+          "text": "Parry asked to see the sheet that says “store-bought.” She was holding the pen Gramma lent me.",
           "delivery": "night_book"
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "She looked at Gramma's chair a long time, then took the knitting home to keep it dry.",
+          "text": "When she left she took the knitting. I left the page flat on the desk for the Agent.",
           "delivery": "night_book"
         }
       ]
@@ -101,7 +101,7 @@
       ]
     },
     "ch-026-4.won": {
-      "backdrop": "rain-slick-service-corridor",
+      "backdrop": "night-shift-reception-kiosk",
       "legacyIds": [],
       "cast": [
         {
@@ -117,8 +117,13 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "A help request appears: HOW TO REMOVE A PAPERCLIP. Clip types CAREFULLY, pauses, and adds ASK FIRST.",
+          "text": "A help request asks HOW TO REMOVE A PAPERCLIP. Clip types ASK FIRST. The cursor waits with him.",
           "delivery": "narrator_caption"
+        },
+        {
+          "id": "director-after-1",
+          "kind": "action",
+          "text": "You leave a place for the Roof Rider’s missing pages. A ticket to the Last Dance has been pushed under the open case."
         }
       ]
     },

@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-040-4.open": {
-      "backdrop": "rain-slick-service-corridor",
+      "backdrop": "after-hours-equipment-cage",
       "legacyIds": [],
       "cast": [
         {
@@ -16,14 +16,13 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Entry. Friday. The spring lock was due today. It was never fitted. At nine a.m. Davey thumped twice to start his own shift.",
-          "delivery": "night_book"
+          "kind": "action",
+          "text": "At nine you put a new practice card up. Davey puts two knocks under his preferred hours. The fitter’s old slot is empty."
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "At five he thumped once. He kept his own hours.",
+          "text": "At five he knocked once and the Agent put the “Closed” side out.",
           "delivery": "night_book"
         }
       ]
@@ -101,7 +100,7 @@
       ]
     },
     "ch-040-4.won": {
-      "backdrop": "rain-slick-service-corridor",
+      "backdrop": "after-hours-equipment-cage",
       "legacyIds": [],
       "cast": [
         {
@@ -117,8 +116,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "[boing] The room is quiet. [tiny squeak] That's my favorite number.",
+          "text": "[One soft squeak] Quiet’s lovely when it’s yours.",
           "speaker": "DDB-CHR-CORE-040"
+        },
+        {
+          "id": "director-after-1",
+          "kind": "action",
+          "text": "You turn out the cage light after Davey says yes. His practice card stays where he can reach it."
         }
       ]
     },

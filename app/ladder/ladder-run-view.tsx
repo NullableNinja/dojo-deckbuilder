@@ -8,9 +8,9 @@ import { saveKey } from "../platform/save-manifest.ts";
 import { saveStorage } from "../platform/save-store.ts";
 import { useAutoBattle } from "./ladder-auto-battle";
 import { useChainAfter } from "./ladder-chain-after";
-import { fightBoutByHand } from "./ladder-launch";
+import { fightBoutByHand, ladderBoutPaused, resumeLadderBout } from "./ladder-launch";
 import { liveLine, OrdersLog, StopCard, ChainTicker } from "./ladder-orders-ui";
-import { cardName, chooseLane, currentStop, floorsCleared, forkFor, pettyCash, rerollsLeft, type FieldBest, type FieldRun } from "./ladder-run";
+import { cardName, chooseLane, currentStop, floorsCleared, forkFor, isFight, pettyCash, rerollsLeft, type FieldBest, type FieldRun } from "./ladder-run";
 import { CashChip, RouteCards } from "./ladder-stops-ui";
 import { RunKitPanel } from "./run-kit-panel";
 import { BY_ID, portrait, TABLE } from "./ladder-fighters";
@@ -125,6 +125,7 @@ export function RunView({ run, best, compact, chain, save, freshRun }: {
   const controls: BoutControls = {
     chain, after, battling, autoError, watch, boutHeading,
     onWatch: (on) => { setWatch(on); writeWatch(on); }, onAuto: auto, onFightYourself: fightYourself,
+    onResume: isFight(stop?.kind) && ladderBoutPaused(run) ? resumeLadderBout : undefined,
     grudgeOpen: grudgeClosed !== grudgeKey, onGrudgeClosed: () => setGrudgeClosed(grudgeKey),
   };
   const halted = chain.stop && chain.stop !== "run-over" && run.status === "active" && !report;

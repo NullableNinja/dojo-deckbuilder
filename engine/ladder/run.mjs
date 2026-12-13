@@ -216,11 +216,15 @@ export function takeOffer(run, offer) {
 }
 /**
  * Skip a stop's offers, leave the merchant, rest at an Infirmary (its first choice) or walk past an event stop whose
- * deck has nothing left. A bout, a fork and a dealt incident need their own call.
+ * deck has nothing left. An off-the-clock grudge is optional. Other bouts, forks and dealt incidents need their own call.
  */
 export function passStop(run) {
     const stop = currentStop(run);
-    if (run.status !== "active" || !stop || isFight(stop.kind) || stop.kind === "fork")
+    if (run.status !== "active" || !stop || stop.kind === "fork")
+        return run;
+    if (stop.kind === "rival")
+        return advance(run, { title: "Grudge match skipped", text: "You walk on with your HP and kit as they were." });
+    if (isFight(stop.kind))
         return run;
     if (stop.kind === "event")
         return incidentFor(run) ? run : advance(run);

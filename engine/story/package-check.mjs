@@ -15,6 +15,7 @@ import { setProblems } from "./event-sets.mjs";
 
 export const LIMITS = Object.freeze({ passingShare: 0.15, shortcuts: 1, topologies: 4, line: 140, arcChapters: [4, 6], boardTiles: [24, 40], chapterEvents: 12, replayOnly: 6, deliveryShare: 0.4, nonNumericShare: 0.5, gambleHp: -6, gambleReceipts: -5, junctionLook: 12, perks: 40 });
 export const BEAT_KINDS = Object.freeze(["caption", "line", "action", "choice", "cut", "illustration"]);
+export const VISUAL_CUES = Object.freeze(["impact", "reveal", "quiet"]);
 const BEAT_DELIVERIES = Object.freeze(["night_book", "minutes", "narrator_caption", "memo", "sticky_note", "overheard"]);
 
 /** The closest of `options` to `word` (edit distance), for "Did you mean" suggestions. */
@@ -334,10 +335,13 @@ function checkScript(report, context, file, script, chapter) {
   const reached = new Set([...needed, ...(context.handoffScenes.get(chapter.id) ?? [])]);
   for (const [id, scene] of Object.entries(scenes)) {
     for (const variant of scene.variants ?? []) { reached.add(variant.scene); if (!scenes[variant.scene]) report.error(file, `scenes.${id}.variants`, `"${variant.scene}" is not a scene in this script.`); checkCondition(report, file, `scenes.${id}.variants.when`, variant.when); }
-    if (scene.backdrop && !context.refs.art.has(scene.backdrop)) report.warn(file, `scenes.${id}.backdrop`, `no art for "${scene.backdrop}" yet; the paper placeholder will show (asset request).`);
-    for (const [index, member] of (scene.cast ?? []).entries()) checkPose(report, file, `scenes.${id}.cast[${index}].pose`, member.pose, context);
+    checkStaging(report, context, file, `scenes.${id}`, scene);
+    const cast = scene.cast ?? [];
+    for (const [index, member] of cast.entries()) checkPose(report, file, `scenes.${id}.cast[${index}].pose`, member.pose, context);
     for (const [index, beat] of (scene.beats ?? []).entries()) {
       const at = `scenes.${id}.beats[${index}]`;
+      checkStaging(report, context, file, at, beat);
+      if (beat.onstage !== undefined) checkOnstage(report, file, `${at}.onstage`, beat.onstage, cast);
       if (!BEAT_KINDS.includes(beat.kind)) report.error(file, `${at}.kind`, suggest(beat.kind, BEAT_KINDS, "a beat kind"));
       if (beat.text && beat.text.length > LIMITS.line) report.warn(file, `${at}.text`, `the line is ${beat.text.length} characters; it plays as ${splitLine(beat.text, LIMITS.line).length} beats of at most ${LIMITS.line} (split it yourself at a sentence break to choose where).`);
       if (beat.delivery && !BEAT_DELIVERIES.includes(beat.delivery)) report.error(file, `${at}.delivery`, suggest(beat.delivery, BEAT_DELIVERIES, "a caption delivery"));
@@ -356,6 +360,17 @@ function checkScript(report, context, file, script, chapter) {
     }
   }
   for (const id of Object.keys(scenes)) if (!reached.has(id)) report.error(file, `scenes.${id}`, "this scene is never played: no story stop, bout or goto leads to it.");
+}
+
+function checkStaging(report, context, file, path, stage) {
+  if (stage.backdrop && !context.refs.art.has(stage.backdrop)) report.warn(file, `${path}.backdrop`, `no art for "${stage.backdrop}" yet; the paper placeholder will show (asset request).`);
+  if (stage.cue?.visual !== undefined && !VISUAL_CUES.includes(stage.cue.visual)) report.error(file, `${path}.cue.visual`, suggest(stage.cue.visual, VISUAL_CUES, "a visual cue"));
+}
+
+function checkOnstage(report, file, path, ids, cast) {
+  if (!Array.isArray(ids)) return report.error(file, path, "list the IDs of the scene's cast members who are physically present on this beat.");
+  if (new Set(ids).size !== ids.length) report.error(file, path, "list each onstage cast member once.");
+  for (const id of ids) if (!cast.some((member) => member.id === id)) report.error(file, path, `"${id}" is not in the scene's cast.`);
 }
 
 // ---------- Chapters, arcs, the package ----------

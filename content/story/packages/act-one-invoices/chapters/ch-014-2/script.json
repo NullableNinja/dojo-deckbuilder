@@ -120,42 +120,41 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "Karatesaurus calls ready, tucks, rolls and comes up roaring. Gramma's hands remain in her pockets."
+          "text": "You move the practice chart where the fossil can draw on it without getting up."
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "Lovely. You got all the way around without my hand on your tail.",
+          "text": "All the way around without my hand on your tail. You did the work.",
           "speaker": "DDB-CHR-CORE-014"
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "I taught this the night of the Exhibition. Chairs in the air. Salad on the floor.",
+          "text": "I taught this the night the chair went through the roof. I had a bad wrist and the students could hear my voice.",
           "speaker": "DDB-CHR-CORE-014"
         },
         {
           "id": "b4",
           "kind": "line",
-          "text": "I called the steps across the hall. Everybody knew which way to go down.",
+          "text": "My hand would not close. The instructions still worked.",
           "speaker": "DDB-CHR-CORE-014"
         },
         {
           "id": "b5",
           "kind": "caption",
-          "text": "Entered: Gramma taught Safe Falls at 8 p.m. that night with a sprained wrist. Nobody was badly hurt.",
+          "text": "Safe Falls taught at 20:00. Wrist injury visible. No serious injuries in the class.",
           "delivery": "minutes"
         },
         {
           "id": "b6",
-          "kind": "caption",
-          "text": "Her 8 p.m. instructor tag is still on the belt. She taught the lesson section 7 says she could not.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You copy 20:00 beside the tag from the belt. Section 7 says the lesson couldn’t have happened."
         },
         {
           "id": "b7",
           "kind": "line",
-          "text": "I'll draw a chair in the corner of my practice chart. It can watch.",
+          "text": "I’m drawing the chair by itself. It gets its own box.",
           "speaker": "DDB-CHR-CORE-018"
         }
       ]

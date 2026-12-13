@@ -1,0 +1,41 @@
+{
+  "id": "blue-slip-unloaded-cart",
+  "deck": "landing",
+  "places": [
+    "loading-dock"
+  ],
+  "rarity": "C",
+  "heldBack": 0,
+  "title": "Delivery Weight",
+  "text": "A driver has put the blue slip in a weighing tray. Luckily there is a second tray for things that count without being heavy.",
+  "options": [
+    {
+      "label": "Ask for a copy of the weigh ticket",
+      "effects": [
+        {
+          "kind": "cash",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "label": "Help clear the cart",
+      "effects": [
+        {
+          "kind": "hp",
+          "amount": -2
+        },
+        {
+          "kind": "bout.next",
+          "you": {
+            "focus": 2
+          }
+        }
+      ]
+    },
+    {
+      "label": "Walk away",
+      "effects": []
+    }
+  ]
+}
