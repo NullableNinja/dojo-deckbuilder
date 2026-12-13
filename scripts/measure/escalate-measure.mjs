@@ -14,6 +14,7 @@ import { loadGameData } from "../../engine/rules-loader.mjs";
 import { createSecondPrintingData } from "../../engine/game.mjs";
 import { createSecondPrintingModeGame } from "../../engine/game-factory.mjs";
 import { canEscalate } from "../../engine/table-rules/stakes.mjs";
+import { playOut } from "../../engine/bout/play-out.mjs";
 import { SESSION, modeRate } from "./progression-measure.mjs";
 import { loadEconomy, loadEconomyInputs } from "../lib/economy-inputs.mjs";
 
@@ -37,18 +38,19 @@ async function gameData() {
   return createSecondPrintingData(base, { cards: runtime.cards, programs: runtime.programs, statuses: readEdition("statuses.json"), learnedCombos: runtime.learnedCombos });
 }
 
+/** The engine's own moves for every seat, except that seat 0 escalates whenever it may and its habit says so. */
+const escalatingPolicy = (habit) => ({
+  chooseAction: (game, legal) => (canEscalate(game, 0) && habit(game, 0) ? { type: "escalate", playerId: 0 } : game.defaultAction(legal)),
+  chooseChoice: (game) => game.defaultChoice(),
+});
+
 /** One seeded bout at a stakes table: seat 0 plays with `habit`, both seats' moves are the engine's own. */
 export function playBout(data, seed, habit) {
   const fighters = data.cards.filter((card) => card.cardType === "Character");
   const characters = [fighters[(seed * 5) % fighters.length], fighters[(seed * 5 + 7) % fighters.length]];
-  const game = createSecondPrintingModeGame(data, { seed, mode: "quick-duel", players: 2, characters, strategies: ["balanced", "balanced"], table: { stakes: { doubling: true } } });
-  for (let steps = 0; game.winner === null && steps < 6000; steps += 1) {
-    game.advanceAutomaticEvents();
-    if (game.winner !== null) break;
-    if (game.pendingChoice) { game.resolveChoice(game.defaultChoice()); continue; }
-    if (canEscalate(game, 0) && habit(game, 0)) { game.applyAction({ type: "escalate", playerId: 0 }); continue; }
-    game.applyAction(game.defaultAction(game.getLegalActions()));
-  }
+  const createGame = () => createSecondPrintingModeGame(data, { seed, mode: "quick-duel", players: 2, characters, strategies: ["balanced", "balanced"], table: { stakes: { doubling: true } } });
+  // Played through the one headless runner (docs/auto-play.md §7): the engine's own moves, with seat 0 escalating by habit.
+  const { game } = playOut({ setup: { seed, humanSeats: [] }, createGame, computer: escalatingPolicy(habit), limit: 6000 });
   return { won: game.winner === 0, rounds: game.round, stake: game.stakes?.stake ?? 1, settled: game.reason === "settled", escalations: game.events.filter((event) => event.type === "escalate" && event.player === 0).length };
 }
 

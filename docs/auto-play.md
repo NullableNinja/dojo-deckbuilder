@@ -1,7 +1,8 @@
 # Auto play: one runtime
 
-First draft (lane 02 of the Great Cleanup). Lane 37 finishes it once every mode has moved on. The study behind it is
-`docs/cleanup/autoplay.md`; the plan's decisions are `docs/cleanup/plan.md` §2.4.
+Lane 02 of the Great Cleanup drafted this doc and lane 37 finished it once every mode had moved on. It is the one
+description of auto play. The old maps in `docs/auto-battle-plan.md` §2 and `docs/auto-battle-reel-plan.md` §2 are folded
+into §9 below. The study behind it is `docs/cleanup/autoplay.md`, and the plan's decisions are in `docs/cleanup/plan.md` §2.4.
 
 The owner's words: *"One shared auto-play system, with Take over everywhere"* and *"all auto play from the same code"*.
 
@@ -80,6 +81,11 @@ A spec is plain data:
     `event`, so the result files into the run, review or contract like a bout fought by hand.
 - **Hand back** = `handBack(session, seat)`: the seat goes back to the controller it had **before** the take-over (an
   Auto style, a coaching plan, the judgement it was watched with). App side: `handBackSaved(saved)`.
+- **The mat's Auto button and every Hand back are the same call:** `handToAuto(session, seat, style?)`
+  (`app/mat/auto-battle-controls.ts`). With a style, Auto plays the seat in that style. With none, the seat goes back to
+  its judgement from before the take-over (`handBack`). Story's "Hand back to Ringside" is `handBackSaved`, and
+  `handBackSaved` is `handToAuto` with no style. Both mats (`match-table`, `phone-mat`) reach it through lane 07's
+  `useAutoSeat` hook.
 - Taking over and handing straight back gives the same bout as watching to the end (tested).
 - A hand back keeps the mat's control and watch log on the session, and a second Take over never cuts before the hand
   back (gameplay-notes (a)): what was played by hand stays the player's.
@@ -126,11 +132,33 @@ type BoutMode = {
 the finished session. `Game.run` stays the raw loop for the simulators; a test pins that `playOut` and `Game.run` make
 the same decisions for the same judgement (200 Quick Duel seeds in the slow tier, 20 in the fast tier).
 
-In the browser, every unwatched bout runs in the one bout worker (`app/mat/bout.worker.ts`, M6): the sparring reports
-(`away`), the Card Forge's sparring study (`forge-sparring`) and the Story odds and Quick-file (`story-odds`,
-`story-play`). Each request names its job; the reports and Forge sparring play through the app's `playOut`
-(`app/mat/play-out.ts`). The Story jobs still call `playSagaBout` / `quickFileSagaBout`, which move onto `playOut` with
-Story Ringside (M3).
+In the browser, every unwatched bout runs in the one bout worker (`app/mat/bout.worker.ts`, M6). Each request names its
+job:
+- `away`: the sparring reports;
+- `forge-sparring`: the Card Forge's sparring study;
+- `story-odds` and `story-play`: the Story odds and Quick-file;
+- `escalation-odds`: the Escalate odds.
+
+The app plays through `playOut` (`app/mat/play-out.ts`). On the mat, Skip to result and a bout finished while its player
+was away go through the mat's one door, `skipToResult` (`playsToEnd` in `app/mat/auto-runner.ts` wraps it for a fault).
+
+The measuring scripts play on the same runner. Their output did not change in the move (byte-identical on a seeded sample):
+
+| Script | How it plays |
+|---|---|
+| `scripts/measure/simulate-modes.mjs` | engine `playOut`, every seat on `baselinePolicy` |
+| `scripts/measure/field-data.mjs` | app `playOut` (the player's Quick Duel table), Certified on both seats |
+| `scripts/measure/temp-contract-measure.mjs` | app `playOut` with `computer {level}` controllers |
+| `scripts/measure/escalate-measure.mjs` | engine `playOut`, the engine's own moves plus seat 0's Escalate habit as a policy |
+| `scripts/probes/difficulty-benchmark.mjs` | engine `playOut`, one `computer {level}` controller per seat |
+| `scripts/measure/ladder-measure.mjs` | `autoBattle` (`app/ladder/ladder-bout.ts`), the runtime the Ladder itself plays on |
+| `scripts/measure/auto-styles-report.mjs` | the app session stepped one decision at a time (`stepBots`): it reads the table between decisions (Focus left at each Ascend, Defense windows), which a played-out bout no longer shows |
+
+**The code-health rule.** `npm run health` counts *play-on loops outside `engine/bout/`*: a `runToEnd` call in app or
+script code, or an `advanceAutomaticEvents` call in a file that also applies moves by hand. Only the app's two doors onto
+the runtime may do it: `app/mat/play-out.ts` and the mat's `skipToResult` (`app/mat/auto-battle-controls.ts`). It is a
+ratchet, so a new loop fails. The ones left when lane 37 landed are listed under Follow-ups below. Tests are not counted,
+because they drive the engine on purpose.
 
 ## 8. Moving a mode onto the runtime (for lanes 16, 18, 19, 20, 23)
 
@@ -141,13 +169,38 @@ Story Ringside (M3).
 5. Prove it: the mode's equivalence digests stay byte-identical (tests/equivalence), or the change is a declared balance
    change with before/after numbers.
 
-## Still to do (other lanes)
+## 9. Where every auto bout plays (the map)
 
-- Story Ringside (M3, lane 16) is on the tape and the one contract: `playOnTape`, `takeOverAtBeat` (the cut is
-  `cutForEvent`; the log keeps the real watcher, `computer {level: "master"}`), `handBackToRingside` (`handBackSaved`) and
-  `storyReceipt` (`autoBoutReceipt`, source `story`), filed through `careerStore.fileResult`. Its reel still plays in
-  `BoutReelDialog`: the host has no `"dialog"` presentation yet.
-- The Ladder reel and auto-continue, the Quarterly Review: onto the host and the reward hook (M4–M5).
-  The Quarterly's coaching calls become `auto {style, plan}` entries there (today: `computer {spec}` steers).
-- Instant Replay, Incident Report, Sensei's Review and the K.O. poster read the tape (M7).
-- "Your agent" as the player's own Auto style everywhere (a measured balance change, plan §2.4).
+This replaces the "what exists today" maps of `docs/auto-battle-plan.md` §2 and `docs/auto-battle-reel-plan.md` §2. Every
+row below is the same `BoutSession` with different controllers.
+
+| Where | Plays through | Take over / Hand back | Files through |
+|---|---|---|---|
+| The mat's Auto (phone and desktop) | `useAutoSeat` paces `stepBots({ pace: "decision" })`; Skip is `skipToResult` | `takeSeatBack` / `handToAuto` | `fileFinishedMatch` |
+| Left to Auto (hidden tab, closed app) | `finishSavedDuel` → `playsToEnd` | the card's "Watch it back" | `fileFinishedMatch`, card in `auto-finished-v1` |
+| The shell pop-up | `AutoBoutHost` (`app/mat/live-bout.ts`) with `popUpMode` | `release("take-over")` back to the mat | `popUpMode.file` |
+| Story Ringside | `playOnTape` (the tape); odds and Quick-file in the worker | `takeOverAtBeat` / `handBackToRingside` | `storyReceipt` (`fileAutoBout`, source `story`) |
+| Corporate Ladder one-tap and auto-continue | `autoBattle` (`app/ladder/ladder-bout.ts`) | mid-bout Take over (`cutAt`) | the reward hook, source `ladder` |
+| Quarterly Review | coaching calls as controller entries (`app/today/quarterly-coaching.ts`) | Take over | source `quarterly` |
+| Sparring reports, Forge sparring | the bout worker, `playOut` | none (nobody is watching) | their own report records |
+| Instant Replay, Incident, Sensei, K.O. poster | read the tape (`app/replay/replay-tape.ts`) | Redo is `cutAt` with `pays: false` | nothing |
+
+The browser behaviour the old maps described still holds: the 900 ms Auto beat and 650 ms opponent floor divided by
+1×/2×/4×, the 3-second away grace (`AwayClock`), the `ddb-engine-duel` save, and filing once per result id
+(`filed-matches-v1`).
+
+## 10. What was deleted
+
+The copies listed in `docs/cleanup/autoplay.md` §3 are gone: the six seat-policy wrappers (M1), Story's binary-search
+take-over and its own hand-back and receipt (M3), `CoachedBout` (M5), the two extra workers (M6), the replay walks (M7),
+Job Board dispatch (M8), and in lane 37 the mat's inline `runToEnd`, the scripts' own play loops and the separate
+hand-back call. `finishedFacts` (`app/mat/auto-finished.ts`) is now the only place that words a finished bout's card.
+The Ideas Lab runners (`engine-bouts.ts`) never reached `main`.
+
+## Follow-ups
+
+- Two play-on loops are still in other lanes' files and are kept in the health baseline: `playOutSaga` in
+  `app/story/story-bout-play.ts` could call `playOut`, and `scripts/probes/measure-result.mjs` runs `runToEnd` inside a
+  browser page.
+- `<BoutReel>` has no `"dialog"` presentation on the host yet, so Story's reel still opens in `BoutReelDialog`.
+- "Your agent" as the player's own Auto style everywhere is a measured balance change (plan §2.4), not a cleanup.
