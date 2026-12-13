@@ -16,6 +16,7 @@ import { openingPackSeats, withAllowedAssists } from "../play/care-package.ts";
 import { assistHouseRules } from "../../engine/table-options.mjs";
 import { BoutSession, READABLE_FORMATS } from "../../engine/bout/session.mjs";
 import { AUTO_STYLES, autoStyleById } from "./auto-styles.ts";
+import { coachingPlanSpec } from "../today/quarterly-plans.ts";
 import { eventAllowsAuto } from "../result/match-events.ts";
 import { AUTO_SPEEDS, readAutoSpeed } from "./auto-battle-controls.ts";
 import { softFailure } from "../platform/soft-failure.ts";
@@ -366,6 +367,7 @@ export class EngineSession extends BoutSessionClass {
       },
       computer: policy ?? (requested.difficulty ? difficultyPolicy(requested.difficulty) as BotPolicy : undefined),
       styles: AUTO_STYLES,
+      plans: coachingPlanSpec,
       styleId: (id: string) => autoStyleById(id).id,
       autoAllowed: (normalised: SessionSetup) => autoAllowedFor(normalised),
       watchSpeed: () => readAutoSpeed(),
