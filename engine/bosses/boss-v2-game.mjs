@@ -54,10 +54,20 @@ export class SecondPrintingBossV2Game extends SecondPrintingBossGame {
   // ---- Announcement boundaries -------------------------------------------------------------------
   startV2Stage(index) {
     const boss = this.boss; const encounter = encounterById(this.v2Encounters[index]);
+    this.applyEncounterHp(encounter);
     this.v2 = { encounter: encounter.id, phase: -1, turns: 0, base: { atk: boss.atk, def: boss.def }, parts: [], clocks: [], brokenParts: [], firedDeadlines: [], duePower: 0, aim: null, plan: null, lastHp: boss.hp };
     this.emit({ type: "boss-encounter", encounter: encounter.id, revision: BOSS_RULES_REVISION });
     this.enterV2Phase(0);
     this.announce();
+  }
+
+  /** An encounter that names its HP replaces the Stage card's (co-op: its coopHp, else hp at the Stage card's ratio). */
+  applyEncounterHp(encounter) {
+    if (!encounter.hp) return;
+    const rules = this.stageRules();
+    const hp = this.coop ? encounter.coopHp ?? Math.round((encounter.hp * rules.coopHp) / rules.hp) : encounter.hp;
+    Object.assign(this.boss, { hp, maxHp: hp });
+    this.stageLog.at(-1).hp = hp;
   }
 
   enterV2Phase(index) {

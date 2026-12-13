@@ -198,3 +198,11 @@ test("every roster encounter plays its announced plan, in order (two seeds each)
     assert.ok(events.some((event) => event.type === "boss-step"), `${encounter.id} took a Boss turn`);
   }
 });
+
+test("an encounter's hp replaces the Stage card's for revision 2 (co-op scales it), and is validated", () => {
+  const encounter = BOSS_ENCOUNTERS.find((entry) => entry.hp);
+  if (!encounter) return; // nothing names its own HP
+  const solo = createSecondPrintingModeGame(data, { seed: 3, mode: "dojo-drama", bossRevision: 2, stagePlan: [encounter.stage], bossProfiles: [encounter.profile] });
+  assert.deepEqual([solo.boss.hp, solo.boss.maxHp], [encounter.hp, encounter.hp]);
+  assert.match(validateEncounterV2({ ...encounter, hp: 5 }, { statusRules: solo.statusRules }).join(" "), /hp must be 10 to 200/);
+});
