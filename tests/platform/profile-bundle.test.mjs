@@ -102,3 +102,13 @@ test("a loaded save can never plant sign-in tokens or bookkeeping on this device
   await loadBundle(bundle, target);
   assert.deepEqual([...target.data.keys()], [`${PREFIX}paper-fu-kata-v1`]);
 });
+
+test("the load confirmation's diff: what is here, what the save holds, and what loading replaces or adds", async () => {
+  const { bundleDiff } = await import("../../app/platform/profile-bundle.ts");
+  const bundle = (keys) => ({ format: "paper-fu-profile", version: 1, savedAt: "2026-12-12T00:00:00Z", keys });
+  const diff = bundleDiff(bundle({ "a-v1": "new", "b-v1": "same", "c-v1": "fresh" }), bundle({ "a-v1": "old", "b-v1": "same", "d-v1": "mine" }));
+  assert.equal(diff.replaced, 1, "only a record that differs is replaced");
+  assert.equal(diff.added, 1);
+  assert.equal(diff.current.items, 3);
+  assert.equal(diff.incoming.items, 3);
+});

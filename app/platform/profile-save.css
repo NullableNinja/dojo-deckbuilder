@@ -16,6 +16,11 @@
 .save-confirm { margin-top: 16px; padding: 16px 18px; background: color-mix(in srgb, var(--pf-brass) 14%, var(--pf-surface)); border-left: 5px solid var(--pf-action); border-radius: 0 var(--pf-radius-small) var(--pf-radius-small) 0; }
 .save-confirm h3 { margin: 0 0 6px; font-family: var(--pf-display); }
 .save-confirm p { margin: 0 0 12px; line-height: 1.5; }
+.save-diff { display: grid; gap: 6px; margin: 0 0 12px; }
+.save-diff > div { display: grid; grid-template-columns: minmax(0, 11em) minmax(0, 1fr); gap: 2px 12px; }
+.save-diff dt { color: var(--pf-muted); font-weight: 700; }
+.save-diff dd { margin: 0; color: var(--pf-ink); }
+@media (max-width: 520px) { .save-diff > div { grid-template-columns: minmax(0, 1fr); } }
 .profile-save :is(button, textarea):focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
 
 /* Your saves: the account card (app/platform/cloud-account.tsx). */

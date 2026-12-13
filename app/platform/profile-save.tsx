@@ -1,7 +1,7 @@
 // Personal settings: "Your save". Download or share a save file, copy a transfer code (with a QR when it fits), load
 // either one. Everything stays on the player's devices; nothing is uploaded.
 import { useEffect, useRef, useState } from "react";
-import { bundleFromFile, bundleToFile, collectBundle, decodeTransfer, describeBundle, encodeTransfer, loadBundle, saveFileName, type ProfileBundle } from "./profile-bundle";
+import { bundleDiff, bundleFromFile, bundleToFile, collectBundle, decodeTransfer, encodeTransfer, loadBundle, saveFileName, type ProfileBundle } from "./profile-bundle";
 import type { ToastInput } from "../ui/paper-toast-context";
 import { CloudAccount } from "./cloud-account";
 import { cloudEnabled, framedPage } from "./cloud-config";
@@ -88,7 +88,8 @@ export function ProfileSave({ onToast, initialCode }: { onToast: (toast: ToastIn
     try { await loadBundle(pending.bundle); window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}#settings`); window.location.reload(); }
     catch (error) { setBusy(false); fail(error); }
   };
-  const summary = pending ? describeBundle(pending.bundle) : null;
+  const diff = pending ? bundleDiff(pending.bundle, collectBundle(saveStorage)) : null;
+  const summary = diff?.incoming ?? null;
   const accountOnOffer = cloudEnabled && !framedPage();
   const withoutAccount = <>
       <SettingRow label="Save file" value="Download, share or load one" eyebrow="Your saves">
@@ -129,7 +130,20 @@ export function ProfileSave({ onToast, initialCode }: { onToast: (toast: ToastIn
     {pending && summary && <div ref={confirm} tabIndex={-1} className="save-confirm" role="alertdialog" aria-labelledby="save-confirm-title" aria-describedby="save-confirm-copy">
       <h3 id="save-confirm-title">Load this save?</h3>
       <p id="save-confirm-copy">From the {pending.source}, filed {when(summary.savedAt)}: {summary.items} records{summary.level !== null ? `, Clearance Level ${summary.level} (${summary.merit?.toLocaleString()} Merit, ${summary.wins} ${summary.wins === 1 ? "win" : "wins"})` : ""}. Your career is merged, so nothing in it is lost; everything else is replaced.</p>
+      {diff && <SaveDiff diff={diff} />}
       <div className="save-actions"><button type="button" className="button primary" onClick={confirmLoad} disabled={busy}>{busy ? "Loading…" : "Load it"}</button><button type="button" className="button ghost" onClick={cancel} disabled={busy}>Cancel</button></div>
     </div>}
   </section>;
+}
+
+type Described = ReturnType<typeof bundleDiff>["current"];
+const careerWords = (side: Described) => side.level !== null ? `Clearance Level ${side.level}, ${side.merit?.toLocaleString()} Merit, ${side.wins} ${side.wins === 1 ? "win" : "wins"}` : "no career";
+
+/** The confirmation's before-and-after: this device now, the save, and how many records loading replaces or adds. */
+function SaveDiff({ diff }: { diff: ReturnType<typeof bundleDiff> }) {
+  return <dl className="save-diff">
+    <div><dt>On this device now</dt><dd>{careerWords(diff.current)} · {diff.current.items} records</dd></div>
+    <div><dt>In this save</dt><dd>{careerWords(diff.incoming)} · {diff.incoming.items} records</dd></div>
+    <div><dt>Loading it</dt><dd>Replaces {diff.replaced} {diff.replaced === 1 ? "record" : "records"} with different ones, adds {diff.added}, and merges your career.</dd></div>
+  </dl>;
 }

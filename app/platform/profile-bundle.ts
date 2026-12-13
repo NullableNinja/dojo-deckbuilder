@@ -67,6 +67,18 @@ export function describeBundle(bundle: ProfileBundle) {
   return { savedAt: bundle.savedAt, items: Object.keys(bundle.keys).length, level: career ? careerLevel(career) : null, merit: career?.merit ?? null, wins: career?.stats.wins ?? null };
 }
 
+/**
+ * What loading `incoming` would change on this device (`current`, as collectBundle reads it): both sides' summaries, and
+ * how many of this device's records it would replace with different ones, and how many it would add. The career is
+ * merged, never replaced, so it is not counted as replaced.
+ */
+export function bundleDiff(incoming: ProfileBundle, current: ProfileBundle) {
+  const names = Object.keys(incoming.keys).filter((name) => name !== CAREER);
+  const replaced = names.filter((name) => name in current.keys && current.keys[name] !== incoming.keys[name]).length;
+  const added = names.filter((name) => !(name in current.keys)).length;
+  return { incoming: describeBundle(incoming), current: describeBundle(current), replaced, added };
+}
+
 // ---------- Save file ----------
 
 export const saveFileName = (now = new Date()) => `paper-fu-save-${now.toISOString().slice(0, 10)}.json`;
