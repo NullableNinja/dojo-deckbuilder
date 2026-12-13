@@ -7,8 +7,12 @@ import { saveStorage } from "../platform/save-store.ts";
 import { saveKey } from "../platform/save-manifest.ts";
 /** One completed contract. `dispatched`: done by a crew before Dispatch was retired (history only; never written now). */
 type Completion = { day: string; contractId: string; client: string; fighters: string[]; dispatched?: boolean; at: string };
-/** Version 3 (Job Board Phase 1): Dispatch retired, so the record holds completions only. */
-export type JobProgress = { version: 3; completions: Completion[] };
+/**
+ * Version 3 (Job Board Phase 1): Dispatch retired, so the record holds completions. Phase 2 adds `rerolls`, optional so
+ * every earlier version 3 record still reads: the contract swapped out on each day it was used (`{ "2026-12-05": "job-07" }`).
+ */
+export type JobProgress = { version: 3; completions: Completion[]; rerolls?: Rerolls };
+export type Rerolls = Record<string, string>;
 /** A crew sent under version 2 whose win was never paid: settled once by app/today/job-settle.ts settleRetiredDispatches. */
 export type UnpaidDispatch = { day: string; contractId: string; crew: string[] };
 export type JobTally = { won: number; punches: number; cardsFilled: number; ledger: number };
@@ -22,6 +26,14 @@ const KEY = saveKey("paper-fu-job-board-v1");
 export const JOB_BOARD_BACKUP_KEY = saveKey("paper-fu-job-board-v1-backup");
 export const emptyJobProgress = (): JobProgress => ({ version: 3, completions: [] });
 
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+/** The day -> contract map of rerolls, dropping anything that is not one. */
+function parseRerolls(raw: unknown): Rerolls {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
+  return Object.fromEntries(Object.entries(raw).filter(([day, id]) => DAY.test(day) && typeof id === "string"));
+}
+const withRerolls = (rerolls: Rerolls) => (Object.keys(rerolls).length ? { rerolls } : {});
+
 const isCompletion = (entry: unknown): entry is Completion => Boolean(entry && typeof (entry as Completion).day === "string" && typeof (entry as Completion).contractId === "string");
 
 /**
@@ -31,8 +43,8 @@ const isCompletion = (entry: unknown): entry is Completion => Boolean(entry && t
 export function parseJobProgress(raw: unknown, clientOf: (contractId: string) => string = () => ""): JobProgress {
   if (!raw || typeof raw !== "object") return emptyJobProgress();
   const value = raw as { version?: unknown; completions?: unknown } & Record<string, unknown>;
-  if ((value.version === 2 || value.version === 3) && Array.isArray(value.completions)) return { version: 3, completions: value.completions.filter(isCompletion) };
-  const days = Object.entries(value).filter(([day, ids]) => /^\d{4}-\d{2}-\d{2}$/.test(day) && Array.isArray(ids));
+  if ((value.version === 2 || value.version === 3) && Array.isArray(value.completions)) return { version: 3, completions: value.completions.filter(isCompletion), ...withRerolls(parseRerolls(value.rerolls)) };
+  const days = Object.entries(value).filter(([day, ids]) => DAY.test(day) && Array.isArray(ids));
   return { version: 3, completions: days.flatMap(([day, ids]) => (ids as string[]).map((contractId) => ({ day, contractId, client: clientOf(contractId), fighters: [], at: `${day}T00:00:00.000Z` }))) };
 }
 
@@ -51,6 +63,17 @@ export function unpaidDispatches(raw: unknown): UnpaidDispatch[] {
 export function completeContract(progress: JobProgress, entry: Completion): JobProgress {
   if (progress.completions.some((done) => done.day === entry.day && done.contractId === entry.contractId)) return progress;
   return { ...progress, completions: [...progress.completions, entry] };
+}
+
+/**
+ * Records `day`'s one reroll: `contractId` is the contract swapped out. Refused (the progress unchanged) when the day's
+ * reroll is spent. Rerolls older than `keepFrom` are dropped: only the days still on the board need theirs.
+ */
+export function rerollContract(progress: JobProgress, day: string, contractId: string, keepFrom = day): JobProgress {
+  const rerolls = progress.rerolls ?? {};
+  if (rerolls[day]) return progress;
+  const kept = Object.fromEntries(Object.entries(rerolls).filter(([posted]) => posted >= keepFrom));
+  return { ...progress, rerolls: { ...kept, [day]: contractId } };
 }
 
 export function tallyJobs(progress: JobProgress): JobTally {

@@ -12,10 +12,11 @@
 // change goes through the host. A choice the host cannot answer at once suspends the run as plain JSON (the
 // remaining operations), and resume() continues it later, so a pending choice survives saves and replays.
 
-export const PENDING = Object.freeze({ pending: true });
+export { PENDING };
 
 import { plainProgram } from "./effect-compositions.mjs";
-import { ACTUAL_FILTER_FIELDS, actualFilterReasons, boundOperationReasons, comboChoiceReasons, comboProgramReasons, equipmentOwnerName, formulaParts, grantsAnyZone, isBlockedAttackSelect, isCardSelect, isDefenseCommit, isOpposingEquipmentReturn, isOpposingEquipmentSelect, isReplay, isReversalPlay, isSnapshot, isStatusSelect, isTargetSelect, learnedComboReasons, matchesActualFilter, printedSpecificZones, selfRiderOperation, snapshotKind, snapshotSource } from "../combos/combo-programs.mjs";
+import { HALT, OP_HANDLERS, PENDING } from "./ops/index.mjs";
+import { ACTUAL_FILTER_FIELDS, actualFilterReasons, boundOperationReasons, comboChoiceReasons, comboProgramReasons, formulaParts, grantsAnyZone, isBlockedAttackSelect, isCardSelect, isDefenseCommit, isOpposingEquipmentSelect, isReplay, isReversalPlay, isSnapshot, isStatusSelect, isTargetSelect, learnedComboReasons, matchesActualFilter, printedSpecificZones, snapshotKind, snapshotSource } from "../combos/combo-programs.mjs";
 import { BOSS_PROCEDURES, hostCardMoveReasons } from "../bosses/boss-procedures.mjs";
 import { BOSS_CONDITION_FIELDS, bossConditionReasons, isBossCondition } from "../bosses/boss-conditions.mjs";
 import { fillsSlot, slotSelector, STRIKE_PROCEDURES } from "./strike-procedures.mjs";
@@ -2031,17 +2032,7 @@ const onPrintedStrike = (run, op) => !Array.isArray(op.options?.strikeOrdinals) 
 function step(run, task, queue) {
   if (task.t === "spend") { spendLimit(run, task.op); return null; }
   const op = task.op;
-  // "Draw after combat" with a condition or a limit: both are judged once the strike is over (Blocked? Hit?).
-  if (task.t === "op" && !task.checked && op.duration === "afterCombat" && ["draw", "gainFocus"].includes(op.action) && run.ctx.attackCard && (op.conditions?.length || op.limit)) {
-    run.host.afterStrike(run, () => {
-      const later = { ...run, ctx: { ...run.ctx, ...run.host.strikeOutcome() } };
-      if (!conditionsPass(later, op.conditions) || !limitOpen(later, op)) return;
-      executedOps.add(operationKey(run.catalogId, op));
-      if (op.action === "draw") run.host.draw(run.actorId, op.amount ?? 1); else run.host.gainFocus(run, op.amount, { printed: false });
-      spendLimit(later, op);
-    });
-    return null;
-  }
+  if (task.t === "op" && !task.checked && deferAfterCombat(run, op)) return null;
   if (task.t === "op" && !task.checked) {
     // A conditional's conditions pick its branch; on any other operation they decide whether it happens at all.
     if (op.action === "conditional") task.branchPass = conditionsPass(run, op.conditions);
@@ -2053,8 +2044,6 @@ function step(run, task, queue) {
     executedOps.add(operationKey(run.catalogId, op));
     if (op.action !== "conditional") run.performed = (run.performed ?? 0) + 1;
   }
-  const { host } = run;
-  const amount = op.amount ?? 1;
   const after = (tasks) => queue.unshift(...tasks);
   if (op.action !== "choice" && boundOperationReasons(op)) {
     runBoundOperation(run, op);
@@ -2062,655 +2051,31 @@ function step(run, task, queue) {
     if (task.t === "op" && op.limit) spendLimit(run, op);
     return null;
   }
-  switch (op.action) {
-    case "conditional": {
-      if (op.options?.procedure === "forgoNormalReversalFromThisBlock") { host.forgoBlockReversal(run); return null; }
-      // A host procedure (a strike procedure, or a Boss host's): the host performs it (one the Boss host's own loops
-      // already perform needs nothing more).
-      if (op.options?.procedure) { host.performProcedure?.(run, op.options); return null; }
-      const branch = [].concat((task.branchPass ?? true) ? op.then ?? [] : op.else ?? []);
-      after([...branch.map((child) => ({ t: "op", op: child })), ...(op.limit && branch.length ? [{ t: "spend", op }] : [])]);
-      return null;
-    }
-    case "choice": {
-      if (op.options?.operation === "returnSourceToSupply") { host.returnSourceToSupply(run); break; }
-      if (isTargetSelect(op.options)) { if (selectTarget(run, task, op, queue) === PENDING) return PENDING; break; }
-      // "Whose every strike was Blocked": no actual HP loss from it (decision 226), not only a Defense card's Block.
-      if (isBlockedAttackSelect(op.options)) { if (selectCards(run, task, op, replayableAmong(run, host.whollyBlockedAttacksThisTurn(run.actorId), op.options.bind, queue.filter((next) => next.t === "op").map((next) => next.op))) === PENDING) return PENDING; break; }
-      if (isCardSelect(op.options)) { if (selectOwnCards(run, task, op, queue) === PENDING) return PENDING; break; }
-      if (isOpposingEquipmentSelect(op.options)) { if (selectOpposingEquipment(run, task, op) === PENDING) return PENDING; break; }
-      if (isStatusSelect(op.options)) { if (selectOwnStatus(run, task, op) === PENDING) return PENDING; break; }
-      if (isSnapshot(op.options)) { snapshotCount(run, op.options); break; }
-      if (isOpposingEquipmentReturn(op.options)) { host.returnOpposingEquipment(run, run.bindings.fighters?.[equipmentOwnerName(op.options.from)], boundCards(run, op.options.bind)); break; }
-      if (op.options?.operation === "moveCards" && op.options.bind !== undefined) { host.moveBoundCards(run, boundCards(run, op.options.bind), op.options.to); break; }
-      if (isReplay(op.options)) { if (replayAttack(run, task, op) === PENDING) return PENDING; break; }
-      if (op.options?.operation === "playPhysicalAttack") { if (playPhysicalAttack(run, task, op) === PENDING) return PENDING; break; }
-      if (isDefenseCommit(op.options)) { if (commitDefense(run, task, op) === PENDING) return PENDING; break; }
-      // Riders on the Combo's own Attack that act on its side: no Weapon ATK of its own, one named Armor ignored.
-      if (selfRiderOperation(op) === "suppressOwnWeaponAttackBonus") { host.adjustStrike(run, { noOwnWeaponAttack: true }); break; }
-      if (selfRiderOperation(op) === "ignoreChosenArmor") { host.adjustStrike(run, { ignoreArmor: boundCards(run, op.options.armorBind) }); break; }
-      // "If that strike Hits, discard that same Armor if still equipped" (on the fighter that strike hit).
-      if (op.options?.operation === "discardChosenArmorOnFirstHit") { host.discardOpposingEquipment(run, run.bindings.fighters?.target ?? targetId(run, "opponent"), boundCards(run, op.options.armorBind)); break; }
-      // "The defender discards 1 of their equipped Armor covering that zone, of their choice": they choose, as themselves.
-      if (op.options?.operation === "defenderDiscardsEquipped") { host.actAsFighter(run, targetId(run, "opponent"), [{ trigger: op.trigger, action: "choice", target: "self", options: { operation: "discardOwnEquipped", filter: op.options.filter, amount: op.options.amount } }]); break; }
-      if (op.options?.operation === "discardOwnEquipped") { if (discardOwnEquipped(run, task, op) === PENDING) return PENDING; break; }
-      if (op.options?.operation === "procurementSwap") { host.procurementSwap(run, boundCards(run, op.options.oldBind)[0], boundCards(run, op.options.boughtBind)[0]); break; }
-      if (op.options?.operation === "revealAndReserve") { host.reserve(run, boundCards(run, op.options.bind)); break; }
-      if (op.options?.operation === "endAttacks") { host.restrictActions(run, { actions: ["playAttack"], expires: "thisTurnEnd" }); break; }
-      if (op.options?.kind === "revealHand") {
-        const hand = host.cards(run.actorId, "hand").filter((card) => card.instanceId !== run.sourceId);
-        run.bindings.snapshots = { ...(run.bindings.snapshots ?? {}), [op.options.bindSnapshot]: hand.map((card) => ({ catalogId: card.catalogId, designType: card.designType, subtype: card.subtype, cardType: card.cardType, tags: card.tags, stats: card.stats })) };
-        host.revealHand(run, hand.map((card) => card.instanceId));
-        break;
-      }
-      if (op.options?.operation === "chooseMode") {
-        // "Choose one", each mode a list of effects; what follows (op.then) runs after the chosen mode.
-        const modes = op.options.modes.map((mode, index) => ({ index, mode }));
-        const picked = ask(run, task, { kind: "option", actorId: run.actorId, prompt: "Choose one", options: modes.map(({ index, mode }) => ({ index, label: describeOps(mode.effects) })) });
-        if (picked === PENDING) return PENDING;
-        const chosen = modes.find(({ index }) => index === picked) ?? modes[0];
-        after([...chosen.mode.effects.map((child) => ({ t: "op", op: child })), ...[].concat(op.then ?? []).map((child) => ({ t: "op", op: child }))]);
-        break;
-      }
-      if (op.options?.operation === "returnDiscardToHand") {
-        const options = op.options;
-        // otherThanSource: never the card resolving; printedPower: an Attack printing exactly that numeric Power.
-        const candidates = returnCandidates(run, options);
-        const count = Math.min(options.amount, candidates.length);
-        if (!count) return null;
-        const least = options.optional ? 0 : Math.min(options.min ?? count, count);
-        const answer = ask(run, task, { kind: "cards", actorId: run.actorId, prompt: least === count ? `Return ${count} ${options.cardType} to your hand` : `Return up to ${count} ${options.cardType} to your hand`, min: least, max: count, cards: candidates.map((card) => card.instanceId), prefer: "max" });
-        if (answer === PENDING) return PENDING;
-        const picked = [].concat(answer).filter((id) => candidates.some((card) => card.instanceId === id)).slice(0, count);
-        if (!picked.length) return null;
-        host.returnToHand(run.actorId, picked);
-        break;
-      }
-      if (op.options?.operation === "moveHandCard") {
-        const candidates = host.cards(run.actorId, "hand").filter((card) => card.instanceId !== run.sourceId && !host.isReserved(card.instanceId));
-        // The card is picked once; a resumed run asking where it goes keeps that pick.
-        if (!task.picked) {
-          if (!candidates.length) return null;
-          const answer = candidates.length === 1 ? [candidates[0].instanceId] : ask(run, task, { kind: "cards", actorId: run.actorId, prompt: "Put 1 card from your hand on your deck", min: 1, max: 1, cards: candidates.map((card) => card.instanceId) });
-          if (answer === PENDING) return PENDING;
-          task.picked = [].concat(answer).filter((id) => candidates.some((card) => card.instanceId === id)).slice(0, 1);
-        }
-        const places = op.options.destinations;
-        const place = places.length === 1 ? 0 : ask(run, task, { kind: "option", actorId: run.actorId, prompt: "Where does it go?", options: places.map((where, index) => ({ index, label: where === "deckTop" ? "On top of your deck" : "On the bottom of your deck" })) });
-        if (place === PENDING) return PENDING;
-        if (task.picked.length) host.moveFromHand(run.actorId, task.picked, places[place] ?? places[0]);
-        break;
-      }
-      if (op.options?.operation === "optionalCost") {
-        // "You may pay X to Y": the cost is asked with "none" allowed, and Y follows only when it is paid.
-        const cost = op.options.cost;
-        after([{ t: "op", op: { ...cost, options: { ...cost.options, optional: true }, then: [...[].concat(cost.then ?? []), ...[].concat(op.then ?? [])] } }]);
-        break;
-      }
-      if (op.options?.operation === "nextKataBonus") { host.nextKataBonus(run, op.options.focus); break; }
-      // "Ignore up to N Character DEF for this strike" / "cap this strike's damage at N before Barrier".
-      if (op.options?.kind === "ignoreCharacterDefense") { if (!host.adjustStrike(run, { ignoreCharacterDefense: op.options.amount })) return null; break; }
-      if (op.options?.kind === "capStrikeDamage") { if (!host.adjustStrike(run, { cap: op.options.cap })) return null; break; }
-      // "Ignore up to 2 positive Weapon ATK from one attacking Weapon" / "up to 3 total Weapon ATK" for that strike.
-      if (op.options?.kind === "ignoreWeaponAtk") {
-        if (op.options.total !== undefined) { if (!host.adjustStrike(run, { ignoreWeaponTotal: op.options.total })) return null; break; }
-        const weapons = host.positiveWeapons(opponentId(run), run.actorId);
-        if (!weapons.length) return null;
-        const answer = weapons.length === 1 ? [weapons[0].instanceId] : ask(run, task, { kind: "cards", actorId: run.actorId, prompt: "Ignore which Weapon?", min: 1, max: 1, cards: weapons.map((card) => card.instanceId) });
-        if (answer === PENDING) return PENDING;
-        const picked = weapons.find((card) => [].concat(answer).includes(card.instanceId));
-        if (!picked || !host.adjustStrike(run, { ignoreWeapon: { id: picked.instanceId, amount: op.options.perWeapon } })) return null;
-        break;
-      }
-      // "Choose 1 contributing Weapon; it gives no ATK bonus against your fighter for the rest of this turn."
-      if (op.options?.kind === "suppressWeaponAgainstSelf") {
-        const given = host.strikeWeaponBonus(run);
-        if (!given.length) return null;
-        const answer = given.length === 1 ? [given[0]] : ask(run, task, { kind: "cards", actorId: run.actorId, prompt: "Which Weapon gives you no ATK this turn?", min: 1, max: 1, cards: given });
-        if (answer === PENDING) return PENDING;
-        const picked = given.find((id) => [].concat(answer).includes(id));
-        if (!picked) return null;
-        host.suppressWeapon(run, picked);
-        break;
-      }
-      // "Replace your Character ATK with the target's printed Character ATK (maximum N); your Weapons add nothing."
-      if (op.options?.kind === "borrowCharacterAttack") { if (!host.borrowCharacterAttack(run, op.options.cap)) return null; break; }
-      if (op.options?.operation === "takeDeckBottom") { if (!host.takeDeckBottom(run)) return null; break; }
-      // "Return that Punch / that Defense from play or discard": the card of the event this use answers.
-      if (op.options?.operation === "moveEventCard") {
-        const id = op.options.event === "resolved" ? run.ctx.resolvedCard?.instanceId ?? run.ctx.resolvedCardId : run.ctx.defenseCard?.instanceId ?? run.ctx.defenseCardId;
-        const card = id && ["played", "discard"].flatMap((zone) => host.cards(run.actorId, zone)).find((entry) => entry.instanceId === id && !host.equipment(run.actorId).includes(entry));
-        if (!card || (op.options.tag && !card.tags?.includes(op.options.tag))) return null;
-        host.moveOwnCard(run, card.instanceId, op.options.destination);
-        break;
-      }
-      // "After this strike, ...": the follow-up waits for the strike and reads its outcome (Hit? Blocked?).
-      if (op.options?.kind === "afterThisStrike") { host.runAfterStrike(run, [].concat(op.then ?? [])); break; }
-      if (op.options?.kind === "powerFromPriorZones") {
-        const zones = new Set(host.attackFacts(run.actorId).map((fact) => fact.zone)).size;
-        const bonus = Math.min(op.options.max, zones);
-        if (bonus > 0) host.modifyAttackPower(run, { target: "source" }, bonus, "strike");
-        break;
-      }
-      if (op.options?.kind === "powerFromPaidWeapon") {
-        const [weapon] = run.bindings?.paid?.[op.options.binding] ?? [];
-        const bonus = Math.min(op.options.cap, Math.max(0, weapon ? host.printedWeaponBonus(weapon.catalogId) : 0));
-        if (bonus > 0) host.modifyAttackPower(run, { target: "source" }, bonus, "strike");
-        break;
-      }
-      // A rider the player's next Attack this Yell takes as it is declared (consumed by that Attack whatever it is).
-      if (op.options?.operation === "nextAttackRider") {
-        const options = op.options;
-        host.addNextAttackRider(run, { power: options.power ?? 0, flow: Boolean(options.flow), unlessZone: options.unlessZone ?? null, exceptZone: options.anyZoneExceptThis ? run.ctx.zone ?? null : undefined,
-          requiredZone: options.requiredZone ?? null, requiredTag: options.requiredTag ?? null, alsoZone: options.alsoZone, changedZonePower: options.changedZonePower ?? 0, binding: options.binding ?? null, ...(options.comboRoot ? { comboRoot: true, catalogId: run.catalogId } : {}) });
-        break;
-      }
-      if (op.options?.operation === "nextDefenseRider") { host.addNextDefenseGuard(run, op.options.guard); break; }
-      if (op.options?.operation === "reserveBoundCards") { const reserved = boundCards(run, op.options.bind); if (!reserved.length) return null; host.reserveGroup(run, reserved, op.options.release, op.options.keep); break; }
-      if (op.options?.operation === "routeBoundCards") {
-        const routed = boundCards(run, op.options.bind);
-        if (!routed.length) return null;
-        const kept = routed.length === 1 ? routed : ask(run, task, { kind: "cards", actorId: run.actorId, prompt: "Keep which one until after your Hide draw? (the others go to the bottom of your deck)", min: 1, max: 1, cards: routed });
-        if (kept === PENDING) return PENDING;
-        const reserved = [].concat(kept).find((id) => routed.includes(id)) ?? routed[0];
-        host.setAside(run, reserved, op.options.release);
-        host.moveBoundCards(run, routed.filter((id) => id !== reserved), "deckBottom");
-        break;
-      }
-      if (op.options?.kind === "spendTempoForGuard") {
-        const extra = host.spendTempoForGuard(run, op.options.guard);
-        if (extra > 0) after([{ t: "op", op: { action: "modifyGuard", target: "source", amount: extra, options: { duration: "currentStrike" } } }]);
-        break;
-      }
-      if (op.options?.operation === "spendReversal") { host.spendReversal(run.actorId); break; }
-      if (op.options?.operation === "guardStamp") { if (!run.ctx.zone) return null; host.guardStamp(run, run.ctx.zone, op.options.guard); break; }
-      if (op.options?.kind === "inspectDestroyJunk") {
-        if (!task.looked) task.looked = host.lookAtTop(run.actorId, op.options.count);
-        const seen = task.looked;
-        const junk = seen.filter((card) => isType(card, "Junk"));
-        const answer = junk.length ? ask(run, task, { kind: "cards", actorId: run.actorId, prompt: "You may destroy 1 Junk", min: 0, max: 1, cards: junk.map((card) => card.instanceId), prefer: "max" }) : [];
-        if (answer === PENDING) return PENDING;
-        const picked = [].concat(answer).filter((id) => junk.some((card) => card.instanceId === id)).slice(0, 1);
-        // The rest go back on top in their original order; a destroyed Junk passes through the hand to be destroyed.
-        host.settleLook(run.actorId, seen.map((card) => card.instanceId), picked, "deckTop");
-        if (!picked.length) break;
-        host.destroyJunk(run.actorId, picked);
-        after([].concat(op.then ?? []).map((child) => ({ t: "op", op: child })));
-        break;
-      }
-      if (op.options?.operation === "moveSourceTo") { if (!host.moveSourceTo(run, op.options.destination)) return null; break; }
-      // The follow-up waits for the strike this answers (its Block, or its end); it runs with the strike's outcome then.
-      if (op.options?.kind === "deferToStrike") { if (!host.deferToStrike(run, op.options.event, [].concat(op.then ?? []))) return null; break; }
-      if (op.options?.kind === "directDamageFromAttackPower") {
-        const power = Number(run.ctx.attackCard?.stats?.["Attack Power"]);
-        if (Number.isFinite(power) && power > 0) host.loseHP(run, opponentId(run), Math.min(op.options.cap, power));
-        break;
-      }
-      if (op.options?.kind === "reflectStrikeLoss") {
-        const lost = Number(run.ctx.damage) || 0;
-        if (run.ctx.role === "defender" && op.options.values.includes(lost)) host.loseHP(run, opponentId(run), lost);
-        break;
-      }
-      if (op.options?.kind === "preventExactStrikeDamage") { host.preventExactStrikeDamage(run, op.options.exact); break; }
-      if (op.options?.kind === "revealTopCostForGuard") {
-        const [top] = host.lookAtTop(run.actorId, 1);
-        if (!top) break; // an empty deck reveals nothing and is not reshuffled
-        host.revealCards(run, [top.instanceId]);
-        const price = Number(top.fpCost), power = Number(run.ctx.attackCard?.stats?.["Attack Power"]);
-        host.settleLook(run.actorId, [top.instanceId], [], "deckBottom");
-        if (Number.isFinite(price) && Number.isFinite(power) && price >= power) after([{ t: "op", op: { action: "modifyGuard", target: "source", amount: op.options.guard, options: { duration: "currentStrike" } } }]);
-        break;
-      }
-      if (op.options?.kind === "resolveTopPrintedFocus") {
-        const [top] = host.lookAtTop(run.actorId, 1);
-        if (!top) break;
-        host.revealCards(run, [top.instanceId]);
-        const value = Number(top.focusValue);
-        if (Number.isFinite(value) && value === 0) { host.settleLook(run.actorId, [top.instanceId], [top.instanceId], "deckTop"); break; }
-        host.settleLook(run.actorId, [top.instanceId], [], "deckBottom");
-        const bonus = Math.min(2, Number.isFinite(value) ? value : 0);
-        if (bonus > 0) host.gainFocus(run, bonus, { printed: false });
-        break;
-      }
-      if (op.options?.operation === "setSourceAside") { if (!host.setAside(run, run.sourceId, op.options.release, 0, op.options.onReturn)) return null; break; }
-      if (op.options?.operation === "discardSource") { host.discardSource(run); break; }
-      if (op.options?.operation === "returnWeaponForGuard") {
-        const weapons = host.equipment(run.actorId).filter((card) => isType(card, "Weapon"));
-        if (!weapons.length) return null;
-        const answer = weapons.length === 1 ? [weapons[0].instanceId] : ask(run, task, { kind: "cards", actorId: run.actorId, prompt: "Take which Weapon back?", min: 1, max: 1, cards: weapons.map((card) => card.instanceId) });
-        if (answer === PENDING) return PENDING;
-        const weapon = weapons.find((card) => [].concat(answer).includes(card.instanceId));
-        if (!weapon) return null;
-        const hands = host.returnWeaponToHand(run, weapon.instanceId);
-        after([{ t: "op", op: { action: "modifyGuard", target: "source", amount: Math.min(op.options.cap, hands * op.options.guardPerHand), options: { duration: "currentStrike" } } }]);
-        break;
-      }
-      if (op.options?.operation === "topdeckFromDiscard") {
-        const candidates = host.cards(run.actorId, "discard").filter((card) => card.instanceId !== run.sourceId);
-        if (!candidates.length) return null;
-        const answer = ask(run, task, { kind: "cards", actorId: run.actorId, prompt: "Put which card on top of your deck?", min: 1, max: 1, cards: candidates.map((card) => card.instanceId) });
-        if (answer === PENDING) return PENDING;
-        const picked = candidates.find((card) => [].concat(answer).includes(card.instanceId));
-        if (!picked) return null;
-        host.moveCard(run, run.actorId, picked.instanceId, "discard", "deckTop");
-        if (Number(picked.focusValue) === op.options.drawIfPrintedFocus && Number.isFinite(Number(picked.focusValue))) host.draw(run.actorId, 1);
-        break;
-      }
-      if (op.options?.operation === "setHandCardAside") {
-        const candidates = host.cards(run.actorId, "hand").filter((card) => card.instanceId !== run.sourceId && !host.isReserved(card.instanceId) && (!op.options.type || isType(card, op.options.type)));
-        if (!candidates.length) return null;
-        const answer = candidates.length === 1 ? [candidates[0].instanceId] : ask(run, task, { kind: "cards", actorId: run.actorId, prompt: "Set aside which card?", min: 1, max: 1, cards: candidates.map((card) => card.instanceId) });
-        if (answer === PENDING) return PENDING;
-        const picked = candidates.find((card) => [].concat(answer).includes(card.instanceId));
-        if (!picked || !host.setAside(run, picked.instanceId, op.options.release, op.options.bonusFocus)) return null;
-        break;
-      }
-      if (op.options?.operation === "returnBlockedAttack") {
-        const excluded = new Set(op.options.excludeCatalogIds);
-        const candidates = host.blockedAttacksThisTurn(run.actorId).filter((card) => card.instanceId !== run.sourceId && !excluded.has(card.catalogId));
-        if (!candidates.length) return null;
-        const answer = ask(run, task, { kind: "cards", actorId: run.actorId, prompt: "Return a Blocked Attack to your hand", min: 0, max: 1, cards: candidates.map((card) => card.instanceId), prefer: "max" });
-        if (answer === PENDING) return PENDING;
-        const picked = [].concat(answer).filter((id) => candidates.some((card) => card.instanceId === id)).slice(0, 1);
-        if (!picked.length) return null;
-        host.returnPlayedToHand(run.actorId, picked);
-        break;
-      }
-      if (op.options?.operation === "destroyRecordedBlockingDefense") {
-        const candidates = recordedBlockers(run);
-        if (!candidates.length) return null;
-        const answer = candidates.length === 1 ? [candidates[0].instanceId] : ask(run, task, { kind: "cards", actorId: run.actorId, prompt: "Destroy which Defense?", min: 1, max: 1, cards: candidates.map((card) => card.instanceId) });
-        if (answer === PENDING) return PENDING;
-        const picked = [].concat(answer).filter((id) => candidates.some((card) => card.instanceId === id)).slice(0, 1);
-        if (!picked.length) return null;
-        host.destroyJunk(run.actorId, picked); // destroys the chosen card wherever it is (the helper is not Junk-specific)
-        after([].concat(op.then ?? []).map((child) => ({ t: "op", op: child })));
-        break;
-      }
-      if (op.options?.operation === "registerMarketDiscount") { host.registerDiscount(run, { amount: op.options.amount, equipmentAmount: op.options.equipmentAmount, floor: op.options.floor, notStacking: Boolean(op.options.notStacking), ...(op.options.topdeckOption ? { topdeckOption: true } : {}) }); break; }
-      if (op.options?.operation === "registerPurchaseDiscount") { host.registerDiscount(run, { amount: op.options.reduction, floor: op.options.minimumFinalCost, notStacking: false }); break; }
-      if (op.options?.operation === "readyChosenEquipment") {
-        const items = host.exhaustedItems(run.actorId, op.options.type);
-        if (!items.length) return null;
-        // "You may ready": the player may pick none.
-        const answer = items.length === 1 && !op.options.optional ? [items[0].instanceId] : ask(run, task, { kind: "cards", actorId: run.actorId, prompt: `Ready which ${op.options.type ?? "item"}?`, min: op.options.optional ? 0 : 1, max: 1, cards: items.map((card) => card.instanceId) });
-        if (answer === PENDING) return PENDING;
-        const picked = items.find((card) => [].concat(answer).includes(card.instanceId));
-        if (!picked) return null;
-        host.readyItem(run.actorId, picked.instanceId);
-        after([].concat(op.then ?? []).map((child) => ({ t: "op", op: child })));
-        break;
-      }
-      if (op.options?.operation === "returnEquipmentToHand") {
-        const items = host.equipment(run.actorId).filter((card) => isType(card, op.options.type));
-        if (!items.length) return null;
-        const mandatory = Boolean(op.options.mandatory);
-        const answer = mandatory && items.length === 1 ? [items[0].instanceId] : ask(run, task, { kind: "cards", actorId: run.actorId, prompt: mandatory ? `Return which equipped ${op.options.type} to your hand?` : `Return an equipped ${op.options.type} to your hand?`, min: mandatory ? 1 : 0, max: 1, cards: items.map((card) => card.instanceId) });
-        if (answer === PENDING) return PENDING;
-        const picked = items.find((card) => [].concat(answer).includes(card.instanceId));
-        if (!picked) return null;
-        host.returnEquipmentToHand(run, picked.instanceId);
-        // What follows an actual return ("Scene Change: after Gear returns this way").
-        after([].concat(op.then ?? []).map((child) => ({ t: "op", op: child })));
-        break;
-      }
-      if (op.options?.operation === "equipFromHand") { if (equipFromHand(run, task, op.options) === PENDING) return PENDING; break; }
-      if (op.options?.operation === "replaceMarketCard") {
-        const market = host.marketCards();
-        if (!market.length) return null;
-        const answer = ask(run, task, { kind: "cards", actorId: run.actorId, prompt: "Discard a face-up Market card and refill its slot?", min: 0, max: 1, cards: market.map((card) => card.instanceId) });
-        if (answer === PENDING) return PENDING;
-        const picked = market.find((card) => [].concat(answer).includes(card.instanceId));
-        if (picked) host.replaceMarketCard(run, picked.instanceId);
-        break;
-      }
-      if (op.options?.operation === "moveDiscardCard") {
-        const candidates = host.cards(run.actorId, "discard").filter((card) => isType(card, op.options.type));
-        if (!candidates.length) return null;
-        const answer = candidates.length === 1 ? [candidates[0].instanceId] : ask(run, task, { kind: "cards", actorId: run.actorId, prompt: `Move which ${op.options.type} from your discard pile to the ${op.options.to === "deckTop" ? "top" : "bottom"} of your deck?`, min: 1, max: 1, cards: candidates.map((card) => card.instanceId) });
-        if (answer === PENDING) return PENDING;
-        const picked = candidates.find((card) => [].concat(answer).includes(card.instanceId));
-        if (!picked) return null;
-        host.revealCards(run, [picked.instanceId]);
-        host.moveCard(run, run.actorId, picked.instanceId, "discard", op.options.to);
-        after([].concat(op.then ?? []).map((child) => ({ t: "op", op: child })));
-        break;
-      }
-      if (op.options?.operation === "discardChosenEquipmentAsCost") {
-        const items = host.readyItems(run.actorId, op.options.type);
-        if (!items.length) return null;
-        const answer = items.length === 1 ? [items[0].instanceId] : ask(run, task, { kind: "cards", actorId: run.actorId, prompt: `Discard which ${op.options.type}?`, min: 1, max: 1, cards: items.map((card) => card.instanceId) });
-        if (answer === PENDING) return PENDING;
-        const picked = items.find((card) => [].concat(answer).includes(card.instanceId));
-        if (!picked) return null;
-        host.discardEquipment(run, picked.instanceId);
-        after([].concat(op.then ?? []).map((child) => ({ t: "op", op: child })));
-        break;
-      }
-      if (op.options?.operation === "exhaustChosenEquipmentAsCost") {
-        // One item, or exactly the printed number of distinct items ("exhaust 2 ready one-Hand Weapons").
-        const count = op.amount ?? 1;
-        const items = host.readyItems(run.actorId, op.options.type, op.options.hands);
-        if (items.length < count) return null;
-        const answer = items.length === count ? items.map((card) => card.instanceId) : ask(run, task, { kind: "cards", actorId: run.actorId, prompt: count === 1 ? "Exhaust which item?" : `Exhaust which ${count} items?`, min: count, max: count, cards: items.map((card) => card.instanceId) });
-        if (answer === PENDING) return PENDING;
-        const picked = items.filter((card) => [].concat(answer).includes(card.instanceId)).slice(0, count);
-        if (picked.length < count || !picked.every((card) => host.exhaustItem(run, card.instanceId, op.options.naturalWear))) return null;
-        if (op.options.rememberAs) remember(run, op.options.rememberAs, picked);
-        after([].concat(op.then ?? []).map((child) => ({ t: "op", op: child })));
-        break;
-      }
-      if (op.options?.operation === "topDeckHandAttackAsCost") {
-        const candidates = handOfType(run, "Attack");
-        if (candidates.length < op.options.amount) return null;
-        const answer = candidates.length === 1 ? [candidates[0].instanceId] : ask(run, task, { kind: "cards", actorId: run.actorId, prompt: "Put an Attack from your hand on top of your deck", min: 1, max: 1, cards: candidates.map((card) => card.instanceId) });
-        if (answer === PENDING) return PENDING;
-        const picked = [].concat(answer).filter((id) => candidates.some((card) => card.instanceId === id)).slice(0, 1);
-        if (!picked.length) return null;
-        host.moveFromHand(run.actorId, picked, "deckTop");
-        after([].concat(op.then ?? []).map((child) => ({ t: "op", op: child })));
-        break;
-      }
-      if (op.options?.handler === "paperfu.optionalCostedUse" || op.options?.resolver === "v3.optionalCostedUse" || op.options?.kind === "optionalGearUse") {
-        const costs = op.options.costs ?? [];
-        // The window is judged when the use is offered; a resumed answer keeps that judgement (task.opened).
-        if (!task.opened && !optionalUseOpen(run, op)) return null;
-        task.opened = true;
-        if (!costs.every((cost) => payable(run, cost))) return null;
-        // An activation is already the decision; any other window asks first.
-        if (run.trigger !== "activate") {
-          const picked = ask(run, task, { kind: "option", actorId: run.actorId, prompt: "Use it?", options: [{ index: 0, label: "Use it" }, { index: 1, label: "Not now" }] });
-          if (picked === PENDING) return PENDING;
-          if (picked !== 0) return null;
-          // A use answered later (its question was queued behind another) is judged again: an earlier use may have
-          // spent the shared limit or what it needed to pay.
-          if (!limitOpen(run, op) || !costs.every((cost) => payable(run, cost))) return null;
-        }
-        // "If you had none before paying": what the actor held when the use was committed, before any cost.
-        run.bindings.beforePayment = { ...(run.bindings.beforePayment ?? {}), [run.actorId]: host.statusSnapshot(run.actorId), [opponentId(run)]: host.statusSnapshot(opponentId(run)) };
-        after([...costs.map((cost) => ({ t: "op", op: cost, checked: true, cost: true })), ...[].concat(op.then ?? []).map((child) => ({ t: "op", op: child })), ...(op.limit ? [{ t: "spend", op }] : [])]);
-        return null;
-      }
-      const kind = op.options?.kind;
-      if (kind === "restrictActions") { host.restrictActions(run, op.options); break; }
-      if (kind === "registerFiniteEffect") { host.registerFiniteEffect(run, op.options, [].concat(op.then ?? [])); break; }
-      if (kind === "atomicCost" && op.options.costs.every((cost) => cost.action === "discard")) {
-        const costs = op.options.costs.map((cost) => ({ ...cost, options: { ...cost.options, excludeSource: true } }));
-        if (!costs.every((cost) => payable(run, cost))) return null;
-        // Each discard runs the rest when it is paid: the last one carries the effects.
-        const chain = costs.reduceRight((rest, cost) => [{ ...cost, then: rest }], [].concat(op.then ?? []));
-        after(chain.map((child) => ({ t: "op", op: child, checked: true, cost: true })));
-        break;
-      }
-      if (kind === "atomicCost") {
-        if (!host.hasTempo(run.actorId)) return null;
-        host.spendTempo(run.actorId);
-        after([].concat(op.then ?? []).map((child) => ({ t: "op", op: child })));
-        break;
-      }
-      if (kind === "modes") {
-        const modes = op.options.modes.map((mode, index) => ({ index, mode })).filter(({ mode }) => !mode.requiresLivingOpponent || host.hp(opponentId(run)) > 0);
-        if (!modes.length) return null;
-        const picked = modes.length === 1 ? modes[0].index : ask(run, task, { kind: "option", actorId: run.actorId, prompt: "Choose one", options: modes.map(({ index, mode }) => ({ index, label: describeOps(mode.then) })) });
-        if (picked === PENDING) return PENDING;
-        const chosen = modes.find(({ index }) => index === picked) ?? modes[0];
-        after([].concat(chosen.mode.then ?? []).map((child) => ({ t: "op", op: child })));
-        break;
-      }
-      if (kind === "selectCards") {
-        const options = op.options;
-        const candidates = selectable(run, options);
-        const max = Math.min(options.max, candidates.length);
-        const min = Math.min(options.min ?? 0, max);
-        if (!max || candidates.length < (options.min ?? 0)) return null;
-        const answer = ask(run, task, { kind: "cards", actorId: run.actorId, prompt: { Destroyed: "Destroy", deckTop: "Put on top of your deck", deckBottom: "Put on the bottom of your deck", discard: "Discard" }[options.destination], min, max, cards: candidates.map((card) => card.instanceId) });
-        if (answer === PENDING) return PENDING;
-        const picked = [].concat(answer).filter((id) => candidates.some((card) => card.instanceId === id)).slice(0, max);
-        if (picked.length < Math.max(1, min)) return null;
-        host.moveFromHand(run.actorId, picked, options.destination);
-        after([].concat(op.then ?? []).map((child) => ({ t: "op", op: child })));
-        break;
-      }
-      if (op.options?.kind === "sceneCount") {
-        const amount = op.options.amountFrom === "eventJunkCount" ? Number(run.ctx.junkCount) || 0 : op.options.amount;
-        // A count of each player's own for their current turn is kept apart per player and turn.
-        const key = op.options.perPlayerTurn ? `${op.options.key}|${run.actorId}|${host.periodKey("turn")}` : op.options.key;
-        if (amount > 0) host.countSceneEvent(run, key, amount, op.options.threshold);
-        break;
-      }
-      if (op.options?.kind === "sceneChange") { host.requestSceneChange(run); break; }
-      if (SCENE_CHOICES[op.options?.kind]) {
-        const done = sceneChoiceStep(run, op, task);
-        if (done === PENDING) return PENDING;
-        if (done === null) return null; // nothing happened: its limit is not spent
-        if (done && op.then) after([].concat(op.then).map((child) => ({ t: "op", op: child })));
-        break;
-      }
-      if (op.options?.operation === "revealFromHand") {
-        const { candidates, groups, picks } = revealGroups(run, op.options);
-        if (picks < op.options.amount) return null;
-        const zones = op.options.onlyZones ? ` (${op.options.onlyZones.map((zone) => `${zone}-only`).join(" and ")})` : "";
-        const answer = candidates.length === op.options.amount ? candidates.map((card) => card.instanceId) : ask(run, task, { kind: "cards", actorId: run.actorId, prompt: `Reveal ${plural(op.options.amount, op.options.type)}${zones} (they stay in your hand)`, min: op.options.amount, max: op.options.amount, cards: candidates.map((card) => card.instanceId), ...(groups ? { groups } : {}) });
-        if (answer === PENDING) return PENDING;
-        const picked = distinctPicks([].concat(answer).filter((id) => candidates.some((card) => card.instanceId === id)), groups).slice(0, op.options.amount);
-        if (picked.length < op.options.amount) return null;
-        host.revealCards(run, picked);
-        break;
-      }
-      // The follow-up is run once for each player, each as its own actor (the host visits them in turn order).
-      if (op.options?.kind === "forEachPlayer") { host.forEachPlayer(run, [].concat(op.then ?? [])); return null; }
-      if (op.options?.operation === "moveCards") {
-        const { from, to } = op.options;
-        const card = from === "discardTop" ? host.cards(run.actorId, "discard").at(-1) : host.cards(run.actorId, "discard").find((entry) => entry.instanceId === (run.ctx.eventCard?.instanceId ?? run.ctx.eventCardId));
-        if (!card) return null;
-        host.moveCard(run, run.actorId, card.instanceId, "discard", to);
-        break;
-      }
-      const labelled = labelledOptions(op);
-      if (!labelled) { host.contribution(run, op); return null; }
-      if (op.options.actingController === ACTING_TARGET_CONTROLLER) { host.actAsFighter(run, targetId(run, "opponent"), [actedByThem(op, "actingController")]); break; }
-      // The options on offer are fixed when the choice is asked, so a resumed answer means the same option.
-      const available = task.offered ? task.offered.map((index) => ({ index, option: labelled[index] })) : choiceOptions(run, op);
-      task.offered = available.map(({ index }) => index);
-      if (!available.length) return null;
-      const picked = available.length === 1 ? 0 : ask(run, task, { kind: "option", actorId: run.actorId, prompt: "Choose one", options: available.map(({ index, option }) => ({ index, label: option.label })) });
-      if (picked === PENDING) return PENDING;
-      const chosen = available.find(({ index }) => index === picked) ?? available[picked] ?? available[0];
-      // Costs were judged payable when the option was offered; each effect judges its own conditions (a conditional
-      // among them picks its branch now).
-      const work = [...(chosen.option.costs ?? []).map((child) => ({ t: "op", op: child, checked: true, cost: true })), ...(chosen.option.effects ?? []).map((child) => ({ t: "op", op: child }))];
-      // "Spend the limit only on a paid exchange": a free option leaves the enclosing limit (queued after this
-      // choice by its conditional) unspent.
-      if (op.options?.spendLimitOnlyOnPaidExchange && !(chosen.option.costs ?? []).length) {
-        const spend = queue.findIndex((queued) => queued.t === "spend");
-        if (spend >= 0) queue.splice(spend, 1);
-      }
-      after([...work, ...(op.limit && work.length ? [{ t: "spend", op }] : [])]);
-      return null;
-    }
-    case "applyStatus": {
-      if (missesRecordedFighter(run, op)) return null;
-      if (op.options?.optional) {
-        const picked = ask(run, task, { kind: "option", actorId: run.actorId, prompt: `Apply ${op.status}?`, options: [{ index: 0, label: `Apply ${op.status}` }, { index: 1, label: "Not now" }] });
-        if (picked === PENDING) return PENDING;
-        if (picked !== 0) return null;
-      }
-      // "Recording the triggering strike's zone": the zone of the strike this runs in.
-      const named = op.options?.recordedZone;
-      const recorded = named === "eventStrikeZone" ? run.ctx.zone ?? null : ZONES.includes(named) ? named : run.bindings.zones?.[named] ?? null;
-      const zone = ZONES.includes(op.options?.zone) ? op.options.zone : recorded;
-      if (op.status === "Stapled" && !zone) return null; // no zone was recorded: nothing to staple
-      const apply = () => host.applyStatus(run, targetId(run, op.target), op.status, amount, { zone });
-      // "After this strike": during an Attack the status waits for the strike to resolve.
-      if (op.duration === "afterThisStrike" && run.ctx.attackCard) host.afterStrike(run, apply); else apply();
-      break;
-    }
-    case "removeStatus": {
-      if (missesRecordedFighter(run, op) || !wholeAttackOnce(run, op)) return null;
-      const subject = targetId(run, op.target);
-      run.bindings.removed = { ...(run.bindings.removed ?? {}), [subject]: { ...(run.bindings.removed?.[subject] ?? {}), [op.status]: host.statusStacks(subject, op.status) } };
-      const had = host.statusStacks(subject, op.status);
-      host.removeStatus(run, subject, op.status, op.amount ?? "all");
-      const bound = op.options?.bindRemovedCount ?? op.options?.bindActualRemoved;
-      if (bound) run.bindings.removedCounts = { ...(run.bindings.removedCounts ?? {}), [bound]: (run.bindings.removedCounts?.[bound] ?? 0) + had - host.statusStacks(subject, op.status) };
-      // "Remove X: Y" and "remove X, then Y": the follow-up needs something removed, unless it reads the bound count itself.
-      if (op.then && (had > 0 || bound)) after([].concat(op.then).map((child) => ({ t: "op", op: child })));
-      break;
-    }
-    case "shuffleDeck": host.shuffleDeck(targetId(run, op.target), { includeDiscard: op.options?.includeDiscard === true }); break;
-    case "draw": if (op.duration === "afterCombat" && run.ctx.attackCard) host.afterStrike(run, () => host.draw(run.actorId, amount)); else host.draw(run.actorId, amount); break;
-    case "gainFocus": if (amount > 0 && op.duration === "afterCombat" && run.ctx.attackCard) host.afterStrike(run, () => host.gainFocus(run, amount, { printed: false })); else if (amount < 0) { if (!host.spendFocus(run.actorId, -amount)) return null; } else host.gainFocus(run, amount, { printed: Boolean(op.options?.printed) }); break;
-    case "heal": {
-      // "Recover N HP on one conscious active or benched fighter you control": asked only when there is more than one.
-      if (op.options?.chooseFrom === "ownConsciousActiveOrBench") {
-        const fighters = host.ownConsciousFighters(run.actorId);
-        if (!fighters.length) return null;
-        const picked = fighters.length === 1 ? 0 : ask(run, task, { kind: "option", actorId: run.actorId, prompt: `Recover ${amount} HP on which fighter?`, options: fighters.map((fighter, index) => ({ index, label: fighter.name })) });
-        if (picked === PENDING) return PENDING;
-        host.healOwnFighter(run.actorId, (fighters[picked] ?? fighters[0]).key, amount);
-        break;
-      }
-      if (host.hp(run.actorId) > 0 || !(op.options?.cannotRevive || op.options?.revive === false || op.options?.consciousOriginalSourceOnly)) host.heal(run.actorId, amount);
-      break;
-    }
-    case "loseHP": {
-      if (missesRecordedFighter(run, op) || !wholeAttackOnce(run, op)) return null;
-      // Each opponent in turn; once a hit ends the match, the rest of the list is not touched.
-      for (const id of targetIds(run, op.target)) { if (host.isOver?.()) break; host.loseHP(run, id, amount, { noKoCredit: op.options?.koCredit === "none" }); }
-      break;
-    }
-    case "modifyAttackPower": {
-      // Held on the fighter until their next Attack, whichever turn it comes in: no strike needed now.
-      if (op.duration === "nextAttack") { host.holdNextAttackPower(run, targetId(run, op.target), amount); break; }
-      if (!onPrintedStrike(run, op)) break;
-      if (op.options?.amountFormula !== undefined) { host.modifyAttackPower(run, op, formulaAmount(run, op.options), "strike"); break; }
-      // "+1 per item exhausted this way, maximum +3": a count a Combo bound before playing the Attack.
-      if (op.options?.amountFrom !== undefined) { const bonus = Math.min(op.options.max, boundCount(run, op.options.amountFrom) * (op.options.per ?? 1)); if (bonus > 0) host.modifyAttackPower(run, op, bonus, "strike"); break; }
-      // "May use their summed printed Power (capped) instead of its own": the higher is used, so only a gain is added.
-      if (op.options?.replacePrintedPowerFrom !== undefined) {
-        const own = Number(run.ctx.attackCard?.stats?.["Attack Power"]) || 0;
-        const gain = Math.min(op.options.max, boundCount(run, op.options.replacePrintedPowerFrom)) - own;
-        if (gain > 0) host.modifyAttackPower(run, op, gain, "strike");
-        break;
-      }
-      if (op.options?.eventAttack) { host.modifyAttackPower(run, op, amount, "heardAttack"); break; }
-      if (op.duration === "nextAttackThisTurnFirstStrike") { host.modifyAttackPower(run, op, amount, "nextAttackThisTurn"); break; }
-      // A Reaction's change to the Attack it answers: nothing to change outside that Attack.
-      if (op.duration === "boundPendingAttackFirstStrike" && !run.ctx.attackCard) break;
-      host.modifyAttackPower(run, op, amount, STRIKE_SCOPES[op.options?.scope] ?? "strike");
-      break;
-    }
-    case "modifyGuard": host.modifyGuard(run, op, amount); break;
-    case "modifySpeed": host.modifySpeed(run, targetId(run, op.target), amount); break;
-    case "piercing": if (onPrintedStrike(run, op)) host.piercing(run, amount, STRIKE_SCOPES[op.options?.scope]); break;
-    // "Repeat its strike exactly once": the host reads the rider as the Attack is played (its strikes follow then).
-    case "repeatStrike": break;
-    case "grantFlow": host.grantFlow(run, op.options?.scope); break;
-    case "exhaustSource": if (!host.exhaustSource(run)) return null; break;
-    case "destroySource": host.destroySource(run); break;
-    case "discard": case "bottomDeck": {
-      if (op.action === "discard" && op.target === "source") { host.discardSource(run); break; }
-      if (op.options?.owner === ACTING_TARGET_CONTROLLER) { host.actAsFighter(run, targetId(run, "opponent"), [actedByThem(op, "owner")]); break; }
-      // A move from a host zone: what follows needs the card to have moved.
-      if (op.options?.sourceZone !== undefined) { if (!host.moveHostCard?.(run, op.options)) return null; after([].concat(op.then ?? []).map((child) => ({ t: "op", op: child }))); break; }
-      const candidates = handCandidates(run, op);
-      // The entire remaining hand: every card, and only when there are at least the printed minimum.
-      if (op.options?.entireHand) {
-        if (candidates.length < op.options.minimum) return null;
-        host.discard(run.actorId, candidates.map((card) => card.instanceId));
-        after([].concat(op.then ?? []).map((child) => ({ t: "op", op: child })));
-        break;
-      }
-      const count = Math.min(amount, candidates.length);
-      // An optional cost ("you may ... If you do") is asked with "none" allowed; its follow-up waits on it being paid.
-      const optional = op.options?.optional === true || op.options?.failure === "skipBranch";
-      if (!count) return null;
-      const request = { ...cardRequest(run, op, candidates, count, op.action === "discard" ? `Discard ${count}` : `Put ${count} on the bottom of your deck`), ...(optional ? { min: 0 } : {}) };
-      const chosen = count === candidates.length && !op.options?.controllerChooses && !optional ? candidates.map((card) => card.instanceId) : ask(run, task, request);
-      if (chosen === PENDING) return PENDING;
-      const picked = [].concat(chosen).filter((id) => candidates.some((card) => card.instanceId === id)).slice(0, count);
-      if (!picked.length) return null;
-      // "rememberAs": the cards paid, kept by name for what the card reads next ("if a discarded card was Junk").
-      if (op.options?.rememberAs) remember(run, op.options.rememberAs, candidates.filter((card) => picked.includes(card.instanceId)));
-      if (op.action === "discard") host.discard(run.actorId, picked); else host.bottomDeck(run.actorId, picked);
-      after([].concat(op.then ?? []).map((child) => ({ t: "op", op: child })));
-      break;
-    }
-    case "destroyJunk": {
-      const junk = junkCandidates(run, op);
-      if (!junk.length) return null;
-      // From one pile the Junk is the same card either way; from hand or discard, the player picks which.
-      const count = Math.min(amount, junk.length);
-      const piles = new Set(junk.map((card) => host.cards(run.actorId, "hand").includes(card) ? "hand" : "discard"));
-      const optional = op.options?.optional === true || op.options?.failure === "skipBranch";
-      const chosen = optional ? ask(run, task, { kind: "cards", actorId: run.actorId, prompt: `You may destroy ${count} Junk`, min: 0, max: count, cards: junk.map((card) => card.instanceId) })
-        : piles.size > 1 ? ask(run, task, { kind: "cards", actorId: run.actorId, prompt: `Destroy ${count} Junk`, min: count, max: count, cards: junk.map((card) => card.instanceId) }) : junk.slice(0, count).map((card) => card.instanceId);
-      if (chosen === PENDING) return PENDING;
-      const picked = [].concat(chosen).filter((id) => junk.some((card) => card.instanceId === id)).slice(0, count);
-      if (!picked.length) return null;
-      host.destroyJunk(run.actorId, picked);
-      after([].concat(op.then ?? []).map((child) => ({ t: "op", op: child })));
-      break;
-    }
-    case "inspect": {
-      if (op.options?.resolver === "searchTop") { after([{ t: "op", op: searchTopAsInspect(op), checked: true }]); return null; }
-      if (isCardResolver(op)) {
-        const moved = cardResolverStep(run, task, op);
-        if (moved === PENDING) return PENDING;
-        if (!moved) return null; // declined or nothing to take: the allowance is not used
-        break;
-      }
-      const options = op.options ?? {};
-      if (!task.looked) { task.looked = host.lookAtTop(run.actorId, amount); }
-      const seen = task.looked;
-      if (options.chooseTop) {
-        if (!seen.length) break;
-        const keep = options.chooseTop === 1 ? { min: 1, max: 1 } : options.chooseTop;
-        const top = seen.length === 1 && keep.min === 1 ? [seen[0].instanceId] : ask(run, task, { kind: "cards", actorId: run.actorId, prompt: keep.min ? "Put 1 back on top (the rest go to the bottom)" : "You may put 1 back on top (the rest go to the bottom)", min: keep.min, max: keep.max, cards: seen.map((card) => card.instanceId) });
-        if (top === PENDING) return PENDING;
-        host.settleLook(run.actorId, seen.map((card) => card.instanceId), [], { destination: "splitTopBottom", top: [].concat(top).slice(0, 1) });
-        break;
-      }
-      const choose = options.choose;
-      const eligible = choose ? seen.filter((card) => matchesFilter(card, choose.filter)) : [];
-      // The pick is asked once; a resumed run that already made it (a later question is pending) keeps it.
-      if (!task.taken) {
-        let picked = [];
-        if (eligible.length && choose.max > 0) {
-          // Taking into hand is the benefit, so an answer that cannot wait (mid-strike) takes as many as allowed.
-          const groups = choose.distinctBy ? Object.fromEntries(eligible.map((card) => [card.instanceId, actualCardType(card)])) : null;
-          const most = groups ? new Set(Object.values(groups)).size : eligible.length;
-          const answer = ask(run, task, { kind: "cards", actorId: run.actorId, prompt: groups ? `Take up to ${choose.max}, each of a different card type` : `Take up to ${choose.max}`, min: Math.min(options.chooseExactlyOneIfAvailable ? 1 : choose.min ?? 0, most), max: Math.min(choose.max, most), cards: eligible.map((card) => card.instanceId), prefer: "max", ...(groups ? { groups } : {}) });
-          if (answer === PENDING) return PENDING;
-          picked = distinctPicks([].concat(answer).filter((id) => eligible.some((card) => card.instanceId === id)), groups).slice(0, choose.max);
-        }
-        task.taken = picked;
-      }
-      const taken = task.taken;
-      const remainder = remainderOf(options.remainder);
-      if (remainder.destination !== "splitTopBottom") { host.settleLook(run.actorId, seen.map((card) => card.instanceId), taken, remainder.destination); break; }
-      // Split: the controller keeps any of the rest on top; the others go to the bottom (each pile in the order seen).
-      const rest = seen.filter((card) => !taken.includes(card.instanceId));
-      const top = rest.length ? ask(run, task, { kind: "cards", actorId: run.actorId, prompt: "Keep on top of your deck (the rest go to the bottom)", min: 0, max: rest.length, cards: rest.map((card) => card.instanceId) }) : [];
-      if (top === PENDING) return PENDING;
-      host.settleLook(run.actorId, seen.map((card) => card.instanceId), taken, { destination: "splitTopBottom", top: [].concat(top) });
-      break;
-    }
-    case "chooseZone": {
-      if (op.target === "source") break; // asked with the Attack's declaration
-      const zones = op.options.zones;
-      const picked = zones.length === 1 ? 0 : ask(run, task, { kind: "option", actorId: run.actorId, prompt: "Choose a zone", options: zones.map((zone, index) => ({ index, label: zone })) });
-      if (picked === PENDING) return PENDING;
-      run.bindings.zones = { ...(run.bindings.zones ?? {}), [op.options.bind]: zones[picked] ?? zones[0] };
-      break;
-    }
-    case "repair": { const before = host.repair(run, amount, op.options ?? {}); if (before !== undefined) run.bindings.repairedFrom = before; break; }
-    default: throw new Error(`Unsupported action ${op.action}`);
-  }
+  const perform = OP_HANDLERS[op.action];
+  if (!perform) throw new Error(`Unsupported action ${op.action}`);
+  const kit = Object.create(RUN_KIT);
+  kit.queue = queue;
+  kit.after = after;
+  const outcome = perform(run, task, op, kit);
+  if (outcome === PENDING) return PENDING;
+  if (outcome === HALT) return null;
   // "Do X, then Y" on a simple action: Y follows once X has happened (actions that pay or choose queue their own).
   if (FOLLOWS_THROUGH.has(op.action) && op.then) after([].concat(op.then).map((child) => ({ t: "op", op: child })));
   if (task.t === "op" && op.limit) spendLimit(run, op);
   return null;
+}
+
+/** "Draw after combat" with a condition or a limit: both are judged once the strike is over (Blocked? Hit?). */
+function deferAfterCombat(run, op) {
+  if (op.duration !== "afterCombat" || !["draw", "gainFocus"].includes(op.action) || !run.ctx.attackCard || !(op.conditions?.length || op.limit)) return false;
+  run.host.afterStrike(run, () => {
+    const later = { ...run, ctx: { ...run.ctx, ...run.host.strikeOutcome() } };
+    if (!conditionsPass(later, op.conditions) || !limitOpen(later, op)) return;
+    executedOps.add(operationKey(run.catalogId, op));
+    if (op.action === "draw") run.host.draw(run.actorId, op.amount ?? 1); else run.host.gainFocus(run, op.amount, { printed: false });
+    spendLimit(later, op);
+  });
+  return true;
 }
 
 /** The operation as the struck fighter's controller performs it (they are "self"), without the field that handed it to
@@ -2842,3 +2207,16 @@ function sceneChoiceStep(run, op, task) {
 
 /** Simple actions whose printed "then" runs right after them (the others queue their follow-ups as they resolve). */
 const FOLLOWS_THROUGH = new Set(["draw", "heal", "gainFocus", "applyStatus", "loseHP", "modifyAttackPower", "modifyGuard", "piercing", "grantFlow", "chooseZone", "repair", "exhaustSource", "destroySource"]);
+
+/** The interpreter helpers an op handler (engine/effects/ops/) may use; step() adds its queue and after(). Passed in,
+ * not imported, so the handler modules never import this file back (no import cycle). Defined last: every helper
+ * above is initialised by then. */
+const RUN_KIT = Object.freeze({
+  ACTING_TARGET_CONTROLLER, STRIKE_SCOPES, ZONES, SCENE_CHOICES, actedByThem, actualCardType, ask, boundCards,
+  boundCount, cardRequest, cardResolverStep, choiceOptions, commitDefense, describeOps, discardOwnEquipped,
+  distinctPicks, equipFromHand, formulaAmount, handCandidates, handOfType, isCardResolver, isType, junkCandidates,
+  labelledOptions, limitOpen, matchesFilter, missesRecordedFighter, onPrintedStrike, opponentId, optionalUseOpen,
+  payable, playPhysicalAttack, plural, recordedBlockers, remainderOf, remember, replayAttack, replayableAmong,
+  returnCandidates, revealGroups, sceneChoiceStep, searchTopAsInspect, selectCards, selectOpposingEquipment,
+  selectOwnCards, selectOwnStatus, selectTarget, selectable, snapshotCount, targetId, targetIds, wholeAttackOnce,
+});
