@@ -21,7 +21,7 @@ import { saveStorage } from "../platform/save-store.ts";
 import { softFailure } from "../platform/soft-failure.ts";
 import { recordSaveOutcome } from "../platform/save-health.ts";
 import { filedDate, laterDay, localDay, setDayFloor } from "../today/local-day.ts";
-import { canCompress, crc32, decodeCardSet, encodeCardSet, fromBase64Url, pipeBytes, toBase64Url } from "./career-codec.ts";
+import { canCompress, codeWithinLimit, crc32, decodeCardSet, encodeCardSet, fromBase64Url, LIMITS, pipeBytes, toBase64Url } from "./career-codec.ts";
 import { SAVE_PREFIX } from "../platform/save-manifest.ts";
 import { modesEvidenced } from "../play/mode-unlocks.ts";
 import { eventOffClock } from "../result/match-events.ts";
@@ -271,7 +271,7 @@ export const STUB = "ticket-stub";
 
 // ---- Checksums and codes --------------------------------------------------------------------
 
-export { canCompress, crc32, decodeCardSet, encodeCardSet, fromBase64Url, pipeBytes, toBase64Url };
+export { canCompress, codeWithinLimit, crc32, decodeCardSet, encodeCardSet, fromBase64Url, LIMITS, pipeBytes, toBase64Url };
 
 /** A copyable Dojo Record code: PFC1.<z|j>.<base64url payload>.<crc32>. */
 export async function exportCode(state: CareerState) {
@@ -347,6 +347,7 @@ export function parseStoredRecord(text: string | null | undefined): CareerState 
 
 /** Read a Dojo Record code. Throws with a player-readable message when the code is damaged. */
 export async function parseCode(code: string): Promise<CareerState> {
+  if (!codeWithinLimit(code)) throw new Error("That code is too long to be a Dojo Record code.");
   const [prefix, mode, body, checksum] = code.trim().replace(/\s+/g, "").split(".");
   if (prefix !== CODE_PREFIX || !body || !checksum || !["z", "j"].includes(mode)) throw new Error("That is not a Dojo Record code.");
   let payload: string;
