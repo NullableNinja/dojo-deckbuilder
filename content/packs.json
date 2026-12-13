@@ -429,6 +429,85 @@
           "booster-ticket": 1
         }
       ]
+    },
+    "ideas": {
+      "summary": "Every Idea Lab idea's pay rule, in one place (docs/cleanup/pages-combo-ideas.md F5), read only by engine/economy/earn-rules.mjs. Each rule is off (enabled: false) until its idea ships; a rule that is off pays nothing. A practice bout (practice: true, a Redo the Meeting cut) pays nothing under any rule and counts toward no stamps, records or runs. Numbers marked measured come from scripts/measure/earn-rules-measure.mjs (progression-measure's seeded simulation); the rest are zero until the idea's own lane sets them with a seeded sim.",
+      "rules": [
+        {
+          "id": "hiring-round",
+          "enabled": false,
+          "summary": "Hiring Round: Merit per hire on top of the bouts' own match pay (measured: lifts a run to the Corporate Ladder's Merit per minute). The first fullPayPerDay runs of a day pay in full, later runs at afterFullPayShare, so it never out-earns Story.",
+          "grants": {
+            "merit": 85
+          },
+          "fullPayPerDay": 3,
+          "afterFullPayShare": 0.5
+        },
+        {
+          "id": "quota",
+          "enabled": false,
+          "summary": "Hit Your Numbers (house rule Quota): pay per quota met, at most unitsPerDay a day. Zero until the idea's seeded sim sets it.",
+          "grants": {
+            "merit": 0
+          },
+          "unitsPerDay": 8
+        },
+        {
+          "id": "pay-grades",
+          "enabled": false,
+          "summary": "Pay Grades: pay for the first clear of each grade, per fighter. Zero until the idea's seeded sim sets it.",
+          "grants": {
+            "merit": 0
+          }
+        },
+        {
+          "id": "escalate",
+          "enabled": false,
+          "summary": "Escalate to HR: an accepted escalation multiplies the bout's Merit by stakeMultiplier, never adding more than stakeCapMerit (one win's Merit).",
+          "stakeMultiplier": 2,
+          "stakeCapMerit": 100
+        },
+        {
+          "id": "lost-and-found",
+          "enabled": false,
+          "summary": "Lost & Found: claiming the day's found pack costs `cost` (no new currency), or is free once a day after any filed match.",
+          "cost": {
+            "ticket-stub": 1
+          },
+          "freeClaimsPerDay": 1
+        },
+        {
+          "id": "office-pool",
+          "enabled": false,
+          "summary": "Office Pool: pay for a perfect weekly bracket. Zero until the idea's seeded sim sets it.",
+          "grants": {
+            "merit": 0
+          }
+        },
+        {
+          "id": "rivalry",
+          "enabled": false,
+          "summary": "Department Rivalry: K.O.s filed count toward your side, at most unitsPerDay a day; the winning side's stamp is cosmetic only, so it pays no currency.",
+          "grants": {},
+          "unitsPerDay": 5
+        },
+        {
+          "id": "job-board-full-board",
+          "enabled": false,
+          "summary": "Job Board: finishing all three of a day's contracts pays a small bonus once (measured: one Routine fee).",
+          "grants": {
+            "merit": 40
+          }
+        },
+        {
+          "id": "job-board-punch-card",
+          "enabled": false,
+          "summary": "Job Board punch card prize: a Foil Sheet (Gold Stars are Story's; booster tickets were the placeholder). Replaces jobBoard.punchCard when switched on.",
+          "grants": {
+            "foil-sheet": 1
+          }
+        }
+      ]
     }
   },
   "levelTrack": {

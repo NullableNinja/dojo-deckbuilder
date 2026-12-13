@@ -217,6 +217,43 @@ function checkEarnRules(ctx, fail) {
   for (const id of duplicates(earnRules.tables.map((table) => table.id))) fail(`duplicate table rule "${id}"`);
 }
 
+/** Every Idea Lab idea named in F5 (docs/cleanup/pages-combo-ideas.md) has its one pay rule in earnRules.ideas. */
+const IDEA_RULES = ["hiring-round", "quota", "pay-grades", "escalate", "lost-and-found", "office-pool", "rivalry", "job-board-full-board", "job-board-punch-card"];
+
+function checkIdeaRules(ctx, fail) {
+  const { earnRules } = ctx.packs;
+  const rules = earnRules.ideas?.rules;
+  if (!rules) return fail("earnRules.ideas is missing: every idea's pay rule lives there (F5)");
+  const currencyIds = new Set(earnRules.currencies.map((currency) => currency.id));
+  for (const id of duplicates(rules.map((rule) => rule.id))) fail(`duplicate idea rule "${id}"`);
+  for (const id of IDEA_RULES) if (!rules.some((rule) => rule.id === id)) fail(`idea "${id}" has no earn rule in earnRules.ideas`);
+  for (const rule of rules) {
+    const where = `idea rule "${rule.id}"`;
+    if (!IDEA_RULES.includes(rule.id)) fail(`${where} is not a known idea (${IDEA_RULES.join(", ")})`);
+    for (const [label, grants] of [["grants", rule.grants], ["cost", rule.cost]]) for (const id of Object.keys(grants ?? {})) if (!currencyIds.has(id)) fail(`${where} ${label} unknown currency "${id}"`);
+    if (("afterFullPayShare" in rule) && !("fullPayPerDay" in rule)) fail(`${where} has afterFullPayShare but no fullPayPerDay`);
+    if (("stakeCapMerit" in rule) !== ("stakeMultiplier" in rule)) fail(`${where} needs both stakeMultiplier and stakeCapMerit`);
+    if (!rule.grants && !rule.cost && !rule.stakeMultiplier) fail(`${where} pays, costs and stakes nothing: give it grants, cost or stakeMultiplier`);
+  }
+  checkMeasuredIdeaRules(ctx, rules, fail);
+}
+
+/** Guards on the measured numbers (scripts/measure/earn-rules-measure.mjs), so a later edit cannot drift the economy. */
+function checkMeasuredIdeaRules(ctx, rules, fail) {
+  const byId = new Map(rules.map((rule) => [rule.id, rule]));
+  const routine = ctx.packs.earnRules.jobBoard?.fees?.routine?.merit;
+  const fullBoard = byId.get("job-board-full-board")?.grants?.merit;
+  if (routine != null && fullBoard != null && (fullBoard < routine / 2 || fullBoard > routine * 1.5)) fail(`idea rule "job-board-full-board" pays ${fullBoard} Merit; it is about one Routine fee (${routine}), within half to one and a half`);
+  const punch = byId.get("job-board-punch-card");
+  const foil = ctx.packs.boosterRules.foil?.draw?.currency ?? "foil-sheet";
+  if (punch && Object.keys(punch.grants ?? {}).some((id) => id !== foil)) fail(`idea rule "job-board-punch-card" pays a Foil Sheet ("${foil}") only`);
+  const win = ctx.packs.earnRules.matchResults.win?.merit ?? 0;
+  const escalate = byId.get("escalate");
+  if (escalate && escalate.stakeCapMerit > win) fail(`idea rule "escalate" stakeCapMerit ${escalate.stakeCapMerit} is more than one win's Merit (${win})`);
+  const hiring = byId.get("hiring-round");
+  if (hiring && hiring.fullPayPerDay == null) fail('idea rule "hiring-round" needs a daily full-pay cap (fullPayPerDay)');
+}
+
 function checkLevelTrack(ctx, fail) {
   const { levelTrack, earnRules } = ctx.packs;
   const { levels, diplomas } = levelTrack;
@@ -395,7 +432,7 @@ export function checkPacks(inputs) {
   const ctx = context(inputs);
   const errors = [];
   const fail = (message) => errors.push(message);
-  for (const check of [checkUniqueIds, checkCollection, checkBoosterSizes, checkFoilOrders, checkMembership, checkPackFields, checkUnlockables, checkStarterPool, checkEarnRules, checkLevelTrack]) check(ctx, fail);
+  for (const check of [checkUniqueIds, checkCollection, checkBoosterSizes, checkFoilOrders, checkMembership, checkPackFields, checkUnlockables, checkStarterPool, checkEarnRules, checkIdeaRules, checkLevelTrack]) check(ctx, fail);
   return { errors, summary: summarize(ctx) };
 }
 
