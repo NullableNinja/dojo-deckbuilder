@@ -18,25 +18,23 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Entry. Six forty p. m. Mrs. Parry and Mr. Bento are filing a Demonstration Notice at my desk. A meal is not a purchase.",
-          "delivery": "night_book"
+          "kind": "action",
+          "text": "You come back to the hatch with the notice. The person at the front of the line asks whether watching the bout costs extra."
         },
         {
           "id": "b2",
-          "kind": "caption",
-          "text": "They intend to prove it by hitting each other.",
-          "delivery": "night_book"
+          "kind": "action",
+          "text": "Bento waits for the terminal to answer. Its little red light is enjoying itself."
         },
         {
           "id": "b3",
           "kind": "action",
-          "text": "A payment terminal, installed at ten past six by a cheerful man in a visitor badge, sits at the serving hatch and beeps at every dumpling."
+          "text": "The hatch bell and the terminal beep at the same time. Bento takes the bell down."
         },
         {
           "id": "b4",
           "kind": "action",
-          "text": "Bento puts a lid over it."
+          "text": "He lowers a lid over the terminal. The next beep is polite enough to ignore."
         }
       ]
     },
@@ -57,7 +55,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Rescue invoices for Steve, meal invoices for your queue. Same office, same paper.",
+          "text": "The invoices charge Steve for rescues and your queue for lunch. Same office. Same paper.",
           "speaker": "DDB-CHR-CORE-001"
         },
         {
@@ -69,7 +67,7 @@
         {
           "id": "b3",
           "kind": "line",
-          "text": "Your terms, then, with one amendment: we call it a friendly chefs' bout, and the winner serves first. Everybody eats.",
+          "text": "Your ladle in my pot, Parry? Fine. Winner serves first. Everybody in the queue gets lunch.",
           "speaker": "DDB-CHR-CORE-023"
         }
       ]
@@ -91,13 +89,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Everybody eats, and both of us serve. That's the demonstration. Win or lose, my ladle goes in your pot.",
+          "text": "We'll both take a turn at the hatch. Show me where you keep the bowls, sweetheart.",
           "speaker": "DDB-CHR-CORE-001"
         },
         {
           "id": "b2",
           "kind": "action",
-          "text": "Bento looks at his pot. He looks at her ladle. A long negotiation takes place without words."
+          "text": "Bento shifts his pot half a handspan to the left. Just enough room for a second ladle."
         }
       ]
     },
@@ -118,7 +116,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Fine. You may serve. You may not stir. You may not season. You may look at the dumplings if your hands stay where I can see them.",
+          "text": "Parry, you may serve. You may not stir or season. You may look at the dumplings if both hands stay where I can see them.",
           "speaker": "DDB-CHR-CORE-023"
         }
       ]
@@ -142,30 +140,30 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "The auditor can have lunch. No receipt required.",
+          "text": "That was a documented meal and a largely avoidable fight. Agent, please record them in that order.",
           "speaker": "DDB-CHR-CORE-023"
         },
         {
           "id": "b2",
           "kind": "action",
-          "text": "Parry serves the second ladle. Bento watches every grain of it, and does not stop her."
+          "text": "Parry turns the handle of the ladle toward him. Bento gives her the next bowl instead."
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "Just reconciling! Is the complimentary biscuit a benefit in kind? The second biscuit may change the answer.",
+          "text": "Just reconciling. I appear to have enjoyed the biscuit. Should I disclose that?",
           "speaker": "NPC-TEMP-AUDITOR"
         },
         {
           "id": "b4",
           "kind": "line",
-          "text": "A meal is not a purchase of victory, whatever the clause says. Eat your biscuit. Both of them.",
+          "text": "Have another one. Then you can disclose your favourite.",
           "speaker": "DDB-CHR-CORE-023"
         },
         {
           "id": "b5",
           "kind": "caption",
-          "text": "Everyone ate, win or lose, as filed. I have logged the bout in this book. Nobody else is writing it down.",
+          "text": "I signed as a witness. The young person at the front of the line came back to tell us the broth was too salty.",
           "delivery": "night_book"
         }
       ]
@@ -189,13 +187,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Fine. Your casserole wins. The kitchen stays open either way.",
+          "text": "You won the bout. The hatch stays open. I can be outcooked and still feed the queue.",
           "speaker": "DDB-CHR-CORE-023"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "Eat first. We can fight again after your blood sugar stops being a legal argument.",
+          "text": "Eat first, dear. We'll argue the case again once you've had lunch.",
           "speaker": "DDB-CHR-CORE-001"
         }
       ]
@@ -216,26 +214,25 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Crossed Paths. The same afternoon, the same canteen, the other side of the counter.",
-          "delivery": "narrator_caption"
+          "kind": "action",
+          "text": "The Agent files the canteen notice. Behind the hatch, you find the other half of the carbon still warm."
         },
         {
           "id": "b2",
           "kind": "action",
-          "text": "The terminal beeps. Master Bento Blitz looks up from a tray of dumplings."
+          "text": "Bento slides the last plate to a student who has started counting coins in their palm."
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "A customer is paying with a casserole dish. I will need a receipt for a dumpling.",
+          "text": "Put those away. I gave you lunch. Agent, ask the terminal what it thinks they bought.",
           "speaker": "DDB-CHR-CORE-023"
         },
         {
           "id": "b4",
           "kind": "caption",
-          "text": "Entry. Mrs. Parry's afternoon, filed. Master Bento's begins at the same minute.",
-          "delivery": "night_book"
+          "text": "Canteen record. One bowl served. Payment record. One instructional unit billed. Same minute.",
+          "delivery": "memo"
         }
       ],
       "stamp": "Crossed Paths"

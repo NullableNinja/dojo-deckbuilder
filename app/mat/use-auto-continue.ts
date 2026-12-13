@@ -5,10 +5,10 @@
 // the tab is hidden the loop waits.
 import { useEffect, useRef, useState } from "react";
 import { careerStore } from "../career/career";
-import { cardMotionDisabled } from "../cards/card-motion";
 import { recordForgeMatch } from "../forge/forge-ledger-record";
 import { handFloorOf, type FieldBest, type FieldRun } from "../ladder/ladder-run";
-import { autoBattle, type Reel, type SessionTable } from "../ladder/ladder-bout";
+import { autoBattle, takeOverSave, type AutoBout, type Reel, type SessionTable } from "../ladder/ladder-bout";
+import { takeOverOnMat } from "../ladder/ladder-launch";
 import { chainStep, fileChainBout, nextIsFight, startChain, stopChain } from "./auto-continue";
 import { afterHandBack, readOrdersPreference, writeOrdersPreference, ORDERS_KEY, type OrdersView, type StandingOrders, type StopReason } from "../ladder/ladder-orders";
 import { recordPersonnel } from "../career/personnel";
@@ -16,12 +16,15 @@ import { saveStorage } from "../platform/save-store.ts";
 
 /** Milliseconds between steps: Watch leaves time to follow the token; Brief just files. */
 const STEP_MS: Record<OrdersView, number> = { watch: 700, brief: 160 };
+type PreparedBout = { played: AutoBout; unpaid: boolean };
+type PreparedStep = { before: FieldRun; next: ReturnType<typeof chainStep>; bout: PreparedBout | null };
 
 export type AutoContinue = ReturnType<typeof useAutoContinue>;
 
-export function useAutoContinue({ run, best, save, table, names }: {
+export function useAutoContinue({ run, best, save, table, names, isCurrent = () => true }: {
   run: FieldRun | null; best: FieldBest; save: (next: FieldRun | null) => void;
-  table: (run: FieldRun) => SessionTable; names: (catalogId: string) => string;
+  table: (run: FieldRun) => NonNullable<SessionTable>; names: (catalogId: string) => string;
+  isCurrent?: (run: FieldRun) => boolean;
 }) {
   const [preference, setPreference] = useState(() => readOrdersPreference(saveStorage));
   const [hasOrders, setHasOrders] = useState(() => { try { return saveStorage.getItem(ORDERS_KEY) !== null; } catch { /* storage blocked or the record unreadable: use the fallback */ return false; } });
@@ -31,6 +34,9 @@ export function useAutoContinue({ run, best, save, table, names }: {
   const [handBack, setHandBack] = useState(false);
   const [failed, setFailed] = useState(false);
   const [visible, setVisible] = useState(() => typeof document === "undefined" || document.visibilityState !== "hidden");
+  const pendingStep = useRef<PreparedStep | null>(null);
+  const timer = useRef<number | undefined>(undefined);
+  const handBackWanted = useRef(false);
   const stopHeading = useRef<HTMLHeadingElement>(null);
   /** The page's ticker: focus lands here when a Watch reel closes on its own, so it is never dropped on the page body. */
   const ticker = useRef<HTMLDivElement>(null);
@@ -55,41 +61,64 @@ export function useAutoContinue({ run, best, save, table, names }: {
     return () => window.clearTimeout(timer);
   }, [stop]);
 
-  const halt = (current: FieldRun, reason: StopReason) => { handedBackAt.current = { id: current.id, stop: current.stop }; save(stopChain(current)); setStop(reason); setHandBack(false); setReel(null); };
+  const clearReel = () => { pendingStep.current = null; setReel(null); };
+  const resetHandBack = () => { handBackWanted.current = false; setHandBack(false); };
+  const halt = (current: FieldRun, reason: StopReason) => {
+    window.clearTimeout(timer.current);
+    handedBackAt.current = { id: current.id, stop: current.stop };
+    save(stopChain(current)); setStop(reason); resetHandBack(); clearReel();
+  };
+
+  function fileStep({ before, next, bout }: PreparedStep) {
+    if (!isCurrent(before)) { clearReel(); return; }
+    let finished = next.run;
+    if (bout) {
+      const { played, unpaid } = bout;
+      const merit = fileChainBout(played, unpaid, {
+        fileResult: (receipt, source, options) => (careerStore.get().status === "career" ? careerStore.fileResult(receipt, source, options) : null),
+        recordPersonnel,
+      }, new Date().toISOString());
+      if (!unpaid) recordForgeMatch(played.session, { auto: true });
+      if (next.entry) finished = { ...finished, orderLog: [...(finished.orderLog ?? []).slice(0, -1), { ...next.entry, merit }] };
+    }
+    if (next.step.kind !== "stop") ack.current = null;
+    if (next.stop) halt(finished, next.stop); else save(finished);
+  }
 
   function step(current: FieldRun) {
-    if (handBack && nextIsFight(current)) { halt(current, "you"); return; }
-    let shown: Reel | null = null;
-    const result = chainStep(current, { handFloor, unpaid: Boolean(current.autoContinue?.unpaid), ack: ack.current }, {
+    if (!isCurrent(current) || document.visibilityState === "hidden") return;
+    if (handBackWanted.current && nextIsFight(current)) { halt(current, "you"); return; }
+    let bout: PreparedBout | null = null;
+    const next = chainStep(current, { handFloor, unpaid: Boolean(current.autoContinue?.unpaid), ack: ack.current }, {
       timesheetFull: () => careerStore.timesheet()?.full ?? false,
-      fight: (bout, { style, unpaid }) => {
-        const played = autoBattle(bout, { table: table(bout), style, names });
-        const merit = fileChainBout(played, unpaid, { recordMatch: (receipt) => (careerStore.get().status === "career" ? careerStore.recordMatch(receipt) : null), recordPersonnel }, new Date().toISOString());
-        if (!unpaid) recordForgeMatch(played.session, { auto: true });
-        shown = played.reel;
+      fight: (battleRun, { style, unpaid }) => {
+        const played = autoBattle(battleRun, { table: table(battleRun), style, names });
+        bout = { played, unpaid };
         const opponent = names(played.setup.opponentId);
-        return { won: played.won, hpAfter: played.hpAfter, opponentHpAfter: played.opponentHpAfter, opponentId: played.setup.opponentId, merit, unpaid, text: played.won ? `Beat ${opponent} in ${played.rounds} rounds, ${played.hpAfter} HP left.` : `Lost to ${opponent} in round ${played.rounds}.` };
+        return { won: played.won, hpAfter: played.hpAfter, opponentHpAfter: played.opponentHpAfter, opponentId: played.setup.opponentId, merit: null, unpaid, text: played.won ? `Beat ${opponent} in ${played.rounds} rounds, ${played.hpAfter} HP left.` : `Lost to ${opponent} in round ${played.rounds}.` };
       },
     });
-    if (result.step.kind !== "stop") ack.current = null;
-    if (result.stop) halt(result.run, result.stop); else save(result.run);
-    if (shown && view === "watch" && !result.stop && !cardMotionDisabled()) setReel(shown);
+    const prepared: PreparedStep = { before: current, next, bout };
+    if (prepared.bout && view === "watch") {
+      pendingStep.current = prepared;
+      setReel(prepared.bout.played.reel);
+    } else fileStep(prepared);
   }
 
   // The loop: one step per tick while the chain runs, the tab is visible and no bout is playing in the reel. Toggling
   // "Fight the next bout myself" schedules the step again, so the step already pending reads the switch as it now is.
   useEffect(() => {
     if (!run || !running || reel || !visible || failed) return;
-    const timer = window.setTimeout(() => {
+    timer.current = window.setTimeout(() => {
       try { step(run); } catch (error) { console.error("Corporate Ladder auto-continue", error); setFailed(true); halt(run, "you"); }
     }, STEP_MS[view]);
-    return () => window.clearTimeout(timer);
+    return () => window.clearTimeout(timer.current);
   }, [run, running, reel, visible, failed, handBack]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const begin = (current: FieldRun, orders: StandingOrders, unpaid = false) => {
     ack.current = current.stop;
     handedBackAt.current = null;
-    setStop(null); setFailed(false); setHandBack(false);
+    setStop(null); setFailed(false); resetHandBack(); clearReel();
     save(startChain(current, orders, unpaid));
   };
 
@@ -123,14 +152,26 @@ export function useAutoContinue({ run, best, save, table, names }: {
     /** Carry this run on into the chain now, on the saved orders (the Auto-continue switch after a bout). */
     beginWith(current: FieldRun) { if (current.status === "active") begin(current, preference.orders); },
     stopNow() { if (run) halt(run, "you"); },
-    toggleHandBack() { setHandBack((value) => !value); },
+    toggleHandBack() { handBackWanted.current = !handBackWanted.current; setHandBack(handBackWanted.current); },
     resume() { if (run) begin(run, run.orders ?? preference.orders, Boolean(run.autoContinue?.unpaid)); },
     keepGoingUnpaid() { if (run) begin(run, run.orders ?? preference.orders, true); },
     dismiss() { setStop(null); setFailed(false); },
     /** A Watch reel closed: if focus fell to the page body with it, put it on the ticker. */
     reelDone() {
-      setReel(null);
+      const pending = pendingStep.current;
+      clearReel();
+      if (pending) {
+        try { fileStep(pending); } catch (error) { console.error("Corporate Ladder auto-continue", error); setFailed(true); halt(pending.before, "you"); }
+      }
       window.requestAnimationFrame(() => { if (!document.activeElement || document.activeElement === document.body) ticker.current?.focus({ preventScroll: true }); });
+    },
+    /** A watched bout is still provisional. Resume its exact board state on the mat and stop Standing Orders. */
+    takeOver(eventIndex: number) {
+      const pending = pendingStep.current;
+      if (!pending?.bout || !isCurrent(pending.before)) return;
+      const saved = takeOverSave(pending.bout.played, eventIndex);
+      halt(pending.before, "you");
+      takeOverOnMat(pending.before, saved, table(pending.before));
     },
   };
 }

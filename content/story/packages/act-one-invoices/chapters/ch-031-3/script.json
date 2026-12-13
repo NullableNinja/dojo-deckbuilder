@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-031-3.open": {
-      "backdrop": "canteen-tray-return-conveyor",
+      "backdrop": "municipal-budget-hearing-mat",
       "legacyIds": [
         "031-chapter-3:preMatch"
       ],
@@ -18,15 +18,13 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Seven p. m. The Open Hearing. Coach Karen presents the statement of Sentry Bobby. A witness chair is set out.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You set out a witness chair for Bobby. He asks if that’s where you plan to hang your coat."
         },
         {
           "id": "b2",
-          "kind": "caption",
-          "text": "The witness has a practical objection to it.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You move the chair out of the square. He can testify from the place he stands."
         }
       ]
     },
@@ -47,7 +45,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "I am not asking you to sit in that chair or raise a hand. I said once that anyone who calls you furniture answers to me. I meant it.",
+          "text": "Leave the witness chair where it is, Bobby. I'd like to hear your answer in your own words. The room can manage without a raised hand.",
           "speaker": "DDB-CHR-CORE-005"
         },
         {
@@ -75,7 +73,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Bobby. When does this bout end?",
+          "text": "Before we start, Bobby, tell me what will make this bout stop.",
           "speaker": "DDB-CHR-CORE-005"
         },
         {
@@ -108,7 +106,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Agreed. Secretary, write that down exactly.",
+          "text": "Secretary, you heard Bobby's word. Write it down before we start.",
           "speaker": "DDB-CHR-CORE-005"
         },
         {
@@ -120,7 +118,7 @@
       ]
     },
     "ch-031-3.won": {
-      "backdrop": "canteen-tray-return-conveyor",
+      "backdrop": "municipal-budget-hearing-mat",
       "legacyIds": [
         "031-chapter-3:victory"
       ],
@@ -144,12 +142,15 @@
         {
           "id": "b2",
           "kind": "action",
-          "text": "Karen lowers her guard at once. The bout ends with the score unfinished."
+          "text": "Karen lowers her guard. You stop the match clock and write the time before you record the score.",
+          "cue": {
+            "visual": "quiet"
+          }
         },
         {
           "id": "b3",
           "kind": "caption",
-          "text": "Seven nineteen p. m. The witness said stop. The bout stopped. The first bout on this record ended by the witness's own word.",
+          "text": "7:19 p.m. Bobby stopped a witnessed bout by his own request.",
           "delivery": "minutes"
         },
         {
@@ -161,19 +162,19 @@
         {
           "id": "b5",
           "kind": "line",
-          "text": "Statement accepted. My face is still unhappy. I am not.",
+          "text": "My face is still unhappy. Good. I’d hate to change it just when I’m getting used to it.",
           "speaker": "DDB-CHR-CORE-031"
         },
         {
           "id": "b6",
           "kind": "line",
-          "text": "Testimony admitted. Whoever billed you for receiving punches is getting a formal escalation. In triplicate. With a diagram.",
+          "text": "His statement goes in first. The invoice goes behind the diagram of the fist that didn’t land.",
           "speaker": "DDB-CHR-CORE-005"
         },
         {
           "id": "b7",
           "kind": "line",
-          "text": "Twelve years I've been standing up for myself. Literally. I just needed the paperwork to catch up.",
+          "text": "Agent, when you write it up, use the exact word. I practiced it.",
           "speaker": "DDB-CHR-CORE-031"
         }
       ]
@@ -197,7 +198,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Enough. That is my word, not a manufacturer defect.",
+          "text": "Enough. That's my word. Please file it under witness.",
           "speaker": "DDB-CHR-CORE-031"
         },
         {

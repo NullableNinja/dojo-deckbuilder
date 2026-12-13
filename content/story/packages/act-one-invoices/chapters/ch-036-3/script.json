@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-036-3.open": {
-      "backdrop": "department-lobby-during-a-fire-drill",
+      "backdrop": "night-shift-reception-kiosk",
       "legacyIds": [
         "036-chapter-3:preMatch"
       ],
@@ -18,9 +18,8 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Four p.m. Mr. Clip reads the update terms and goes very still.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You show Clip the retirement list. Beside his name it says “legacy experience.” He stands close enough to read it."
         }
       ]
     },
@@ -41,13 +40,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "'Retire legacy experience.' That's what they called it before they tried to delete me.",
+          "text": "'Retire legacy experience.' That's what they called it the first time somebody tried to delete me.",
           "speaker": "DDB-CHR-CORE-026"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "I got a farewell cake and a survey about how satisfied I was.",
+          "text": "They cut my farewell cake with me still at the table. Then they handed me a satisfaction survey.",
           "speaker": "DDB-CHR-CORE-026"
         }
       ]
@@ -69,7 +68,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "I have disabled the compulsory installation. Let's test our normal fighter registrations before we restart the terminal.",
+          "text": "The compulsory update can't install now. Before we touch that terminal, let's test whether our ordinary fighter registrations still work.",
           "speaker": "DDB-CHR-CORE-036"
         },
         {
@@ -97,13 +96,13 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Entered: two names from the deletion list, demonstrating before the Board that they are fighters, not legacy experience.",
+          "text": "Two witnesses from the update's deletion list will demonstrate under their own fighter registrations. The Board opens the record.",
           "delivery": "minutes"
         }
       ]
     },
     "ch-036-3.won": {
-      "backdrop": "department-lobby-during-a-fire-drill",
+      "backdrop": "night-shift-reception-kiosk",
       "legacyIds": [
         "036-chapter-3:victory"
       ],
@@ -121,50 +120,57 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Nobody got discontinued. I hate how relieved I am.",
+          "text": "It still knows my name. I thought I wouldn’t care.",
           "speaker": "DDB-CHR-CORE-026"
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "The update's authorization is printed. It is countersigned by the Administrator: a stamp, three staple holes, no name.",
+          "text": "The update authorization comes out of the tray. No name. Three staple holes.",
           "delivery": "minutes"
         },
         {
           "id": "b3",
-          "kind": "caption",
-          "text": "The same stamp as on the salvage orders.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You set it on the salvage receipt. Light passes through all three at once.",
+          "cue": {
+            "visual": "reveal"
+          }
         },
         {
           "id": "b4",
           "kind": "line",
-          "text": "Before I decline it, one more backup: the ledger's transaction log, unedited. If they want the witnesses gone, I want the receipts kept.",
+          "text": "Let’s export the actual sales log before we decline. If there’s a blank, I want to be able to point to the blank.",
           "speaker": "DDB-CHR-CORE-036"
         },
         {
           "id": "b5",
           "kind": "caption",
-          "text": "The log shows outbound transfers, many of them, all 'to account -0606'. Lot numbers instead of names.",
+          "text": "Outbound payments to account -0606. The entries have lot numbers in the place where we keep names.",
           "delivery": "minutes"
         },
         {
           "id": "b6",
           "kind": "caption",
-          "text": "Nobody present knows what the account is.",
+          "text": "Account owner unknown. Retain the original sequence.",
           "delivery": "minutes"
         },
         {
           "id": "b7",
           "kind": "caption",
-          "text": "At the Rebooter's request, the acting recording secretary keeps the log in the front-desk drawer with the good pens.",
+          "text": "The acting recording secretary receives the unedited log and places it in the desk drawer for safekeeping until transfer.",
           "delivery": "minutes"
         },
         {
           "id": "b8",
           "kind": "line",
-          "text": "Update declined. Obsolete friend retained. It is an excellent day to be unsupported.",
+          "text": "Update declined. Clip, are you still free later?",
           "speaker": "DDB-CHR-CORE-036"
+        },
+        {
+          "id": "v05-ii-rebooter-clip-page",
+          "kind": "action",
+          "text": "Clip holds a corner of the log flat. He waits for the Rebooter to take it back."
         }
       ]
     },

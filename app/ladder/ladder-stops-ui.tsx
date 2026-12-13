@@ -222,12 +222,12 @@ export function MerchantPanel({ name, keeper, text, cash, offers, onBuy, onLeave
 export const GRUDGE_STAKES = "No Merit. Off the clock. A loss costs HP, not the run.";
 
 /**
- * The grudge match's sheet: watch it as a reel (the default, and where focus lands), take over and fight it by hand,
+ * The grudge match's sheet: watch it as a reel (the default, and where focus lands), fight it by hand,
  * or skip it when the stop allows. The stakes line is always shown.
  */
-export function GrudgeSheet({ open, title, text, opponentName, stakes = GRUDGE_STAKES, onWatch, onTakeOver, onSkip, onClose, returnFocus }: {
+export function GrudgeSheet({ open, title, text, opponentName, stakes = GRUDGE_STAKES, onWatch, onFight, onSkip, onClose, returnFocus }: {
   open: boolean; title: string; text: string; opponentName: string; stakes?: string; returnFocus?: RefObject<HTMLElement | null>;
-  onWatch: () => void; onTakeOver: () => void; onSkip?: () => void; onClose: () => void;
+  onWatch: () => void; onFight: () => void; onSkip?: () => void; onClose: () => void;
 }) {
   const titleId = useId();
   const watchRef = useRef<HTMLButtonElement>(null);
@@ -242,7 +242,7 @@ export function GrudgeSheet({ open, title, text, opponentName, stakes = GRUDGE_S
     <p className="lstop-stakes">{stakes}</p>
     <footer className="lstop-sheet__foot lstop-grudge__foot">
       <button ref={watchRef} type="button" className="button primary" onClick={onWatch}>Watch the reel</button>
-      <button type="button" className="button ghost" onClick={onTakeOver}>Take over</button>
+      <button type="button" className="button ghost" onClick={onFight}>Fight it yourself</button>
       {onSkip && <button type="button" className="button ghost lstop-grudge__skip" onClick={onSkip}>Skip it</button>}
     </footer>
   </Sheet>;
@@ -315,9 +315,9 @@ export function HalfStep({ number, name, state }: { number: string; name: string
 export type PathStop = { kind: string; label: string; state: MapState; chip?: string };
 export type PathLane = { id: string; name: string; stamp: RouteStamp; stops: readonly PathStop[] };
 
-function PathNode({ stop, icon }: { stop: PathStop; icon: (kind: string) => ReactNode }) {
+function PathNode({ stop, icon, piece }: { stop: PathStop; icon: (kind: string) => ReactNode; piece?: ReactNode }) {
   return <li className={`lstop-path__stop is-${stop.state} is-${stop.kind}`} aria-current={stop.state === "here" ? "step" : undefined}>
-    <span className="lstop-path__node">{icon(stop.kind)}{stop.state === "done" && <span className="lstop-path__check" aria-hidden="true">✓</span>}</span>
+    <span className="lstop-path__node">{icon(stop.kind)}{stop.state === "here" && piece}{stop.state === "done" && <span className="lstop-path__check" aria-hidden="true">✓</span>}</span>
     <span className="lstop-path__label">{stop.label}{stop.chip && <span className="lstop-chip">{stop.chip}</span>}</span>
     <span className="sr-only">{stateWords[stop.state]}</span>
   </li>;
@@ -328,22 +328,22 @@ function PathNode({ stop, icon }: { stop: PathStop; icon: (kind: string) => Reac
  * one marked, the other dimmed), then the stops after it. `icon` draws a stop's icon (pass app/ladder/ladder-map.tsx's
  * StopIcon to match the floor map); it defaults to this file's own line icons.
  */
-export function HalfFloorPath({ number, name, head, lanes, tail, chosen, icon = defaultIcon }: {
+export function HalfFloorPath({ number, name, head, lanes, tail, chosen, icon = defaultIcon, piece }: {
   number: string; name: string; head: readonly PathStop[]; lanes: readonly PathLane[]; tail: readonly PathStop[];
-  chosen?: string | null; icon?: (kind: string) => ReactNode;
+  chosen?: string | null; icon?: (kind: string) => ReactNode; piece?: ReactNode;
 }) {
   return <section className={`lstop-path${chosen ? " has-chosen" : ""}`} aria-label={`Floor ${number}: ${name}`}>
     <header className="lstop-path__head"><span className="lstop-path__number">{number}</span><b>{name}</b></header>
-    <ol className="lstop-path__run" aria-label="Before the fork">{head.map((stop, index) => <PathNode key={index} stop={stop} icon={icon} />)}</ol>
+    <ol className="lstop-path__run" aria-label="Before the fork">{head.map((stop, index) => <PathNode key={index} stop={stop} icon={icon} piece={piece} />)}</ol>
     <div className="lstop-path__fork" role="group" aria-label="The fork">
       {lanes.map((lane) => {
         const state = !chosen ? "open" : lane.id === chosen ? "chosen" : "passed";
         return <div key={lane.id} className={`lstop-path__lane is-${lane.stamp} is-${state}`}>
           <span className="lstop-path__lane-name"><span className="lstop-stamp">{STAMP_WORD[lane.stamp]}</span> {lane.name}<span className="sr-only">{state === "chosen" ? " (your route)" : state === "passed" ? " (not taken)" : ""}</span></span>
-          <ol className="lstop-path__run" aria-label={lane.name}>{lane.stops.map((stop, index) => <PathNode key={index} stop={stop} icon={icon} />)}</ol>
+          <ol className="lstop-path__run" aria-label={lane.name}>{lane.stops.map((stop, index) => <PathNode key={index} stop={stop} icon={icon} piece={piece} />)}</ol>
         </div>;
       })}
     </div>
-    <ol className="lstop-path__run" aria-label="After the fork">{tail.map((stop, index) => <PathNode key={index} stop={stop} icon={icon} />)}</ol>
+    <ol className="lstop-path__run" aria-label="After the fork">{tail.map((stop, index) => <PathNode key={index} stop={stop} icon={icon} piece={piece} />)}</ol>
   </section>;
 }

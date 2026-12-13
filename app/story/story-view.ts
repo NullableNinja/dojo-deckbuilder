@@ -62,11 +62,12 @@ const signed = (amount: number) => `${amount > 0 ? "+" : "−"}${Math.abs(amount
 const NUMERIC_NAMES: Record<string, string> = { xp: "XP", receipts: "Receipts", hp: "HP", maxHp: "max HP", focus: "Focus next bout" };
 
 /** A run modifier's stat in words (camelCase ids read as words when they have no entry). */
-const STAT_WORDS: Record<string, string> = { nextMovePips: "on your next move", opponentHp: "opponent HP in bouts", boutFocus: "Focus in every bout", xpBonus: "XP bonus", receiptBonus: "Receipts bonus", shopDiscount: "off at the Bake Sale", lapBonus: "lap bonus" };
+const STAT_WORDS: Record<string, string> = { nextMovePips: "on your next move", opponentHp: "opponent HP in bouts", boutFocus: "Focus in every bout", xpBonus: "XP on gains", receiptBonus: "Receipts on gains", shopDiscount: "off at the Bake Sale", lapBonus: "HP and XP at a new lap", healOnWin: "of damage healed after a win" };
 const STATE_WORDS: Record<string, string> = { closed: "Closes", open: "Opens", restock: "Restocks" };
 const statWords = (stat: string) => STAT_WORDS[stat] ?? stat.replace(/([A-Z])/g, " $1").toLowerCase();
 
 function modifierWords(stat: string, amount: number): string {
+  if (stat === "opponentHp") return `${signed(-amount)} ${statWords(stat)}`;
   if (Math.abs(amount) < 1) return `${signed(Math.round(amount * 100))}% ${statWords(stat)}`;
   return `${signed(amount)} ${statWords(stat)}`;
 }
@@ -96,7 +97,11 @@ export function effectWords(effect: Effect, names?: Names): string | null {
   if (effect.kind === "hp" && amount === "full") return "Full heal";
   if (effect.kind in NUMERIC_NAMES && typeof amount === "number") return `${signed(amount)} ${NUMERIC_NAMES[effect.kind]}`;
   switch (effect.kind) {
-    case "card.add": return effect.cardId && names ? `Add ${names.card(String(effect.cardId))}` : effect.offer ? `Pick 1 of ${effect.offer} cards` : "Add a card";
+    case "card.add": {
+      const card = effect.cardId && names ? names.card(String(effect.cardId)) : null;
+      if (effect.to === "equipment") return `Equip ${card ?? "a random item"} for the next bout`;
+      return card ? `Add ${card}` : effect.offer ? `Pick 1 of ${effect.offer} cards` : "Add a card";
+    }
     case "card.remove": return "Shred a card";
     case "card.copy": return "Copy a card";
     case "card.fromDeck": return "Pick a card from your deck";
@@ -107,7 +112,7 @@ export function effectWords(effect: Effect, names?: Names): string | null {
     case "move": return moveWords(effect);
     case "board.plant": return effect.tileKind ? `Puts a ${spaceName(String(effect.tileKind))} ahead` : "Changes the board";
     case "board.swap": return "Shuffles spaces ahead";
-    case "board.door": return effect.state === "open" ? "Opens a door" : "Changes the board";
+    case "board.door": return effect.state === "open" ? (effect.all ? "Opens all doors" : "Opens a door") : "Changes the board";
     case "board.state": return effect.nearest && effect.state ? `${STATE_WORDS[String(effect.state)] ?? "Changes"} the nearest ${spaceName(String(effect.nearest))}` : "Changes the board";
     case "board.reveal": return typeof effect.ahead === "number" ? `Reveals ${effect.ahead} spaces ahead` : "Reveals spaces ahead";
     case "bout.next": return boutNextWords(effect);
@@ -129,6 +134,16 @@ export function optionView(option: Option, names?: Names) {
   const gamble = gambleShares(option.gamble ?? []).map((outcome: { label: string; share: number }) => `${outcome.label} ${Math.round(outcome.share * 100)}%`);
   const label = option.card && names && option.label === option.card ? names.card(option.card) : option.label;
   return { label, text: option.text ?? null, costs, gains, gamble, walkAway: Boolean(option.walkAway), nothing: !costs.length && !gains.length && !gamble.length };
+}
+
+/** The same printed Desk Item terms are used before picking one, on the board, and when carrying a Keepsake. */
+export function deskItemView(env: RunEnv, id: string, names?: Names) {
+  const item = env.pkg.deskItems.get(id);
+  const effects = ((item?.effects ?? []) as Effect[]).map((effect) => {
+    if (effect.kind === "dice.add" && effect.die) return `Add ${env.pkg.dice.get(effect.die)?.name ?? "a die"} to the tray`;
+    return effectWords(effect, names);
+  }).filter(Boolean) as string[];
+  return { name: item?.name ?? id, effects };
 }
 
 // ---------- A space's info sheet (the engine's spaceInfo, in words) ----------
@@ -190,14 +205,19 @@ export type Decision =
   /** `ahead`: the spaces down each branch (the engine shows three), by the branch's first space. */
   | { kind: "branch"; at: string; options: string[]; ahead: Record<string, { id: string; kind: string }[]> }
   /** `intro`: the perspective switch a hand-off opens the chapter with. */
-  | { kind: "scene"; scene: string; vs: boolean; halt: boolean; intro: boolean }
+  | { kind: "scene"; scene: string; vs: boolean; halt: boolean; intro: boolean; outcome?: "won" | "lost" }
   | { kind: "bout"; bout: any }
   /** `more`: level-ups queued behind this one (a big XP gain can cross two thresholds at once). */
   | { kind: "levelUp"; pending: any; options: { option: Option; index: number; legal: boolean }[]; more: number }
   | { kind: "choice"; pending: any; options: { option: Option; index: number; legal: boolean }[] };
 
 /** `faces`: a die whose face the player picks (a Loaded die, a wheel's "any 1-6"): each face with where it lands. */
-export type KeepChoice = { index: number; die: string; steps: number | null; label: string | null; action: RunAction; landing: Landing; faces: { steps: number; action: RunAction; landing: Landing }[] };
+export type KeepChoice = {
+  index: number; die: string; steps: number | null; label: string | null; action: RunAction; landing: Landing;
+  canPocket: boolean;
+  nudged: { amount: number; landing: Landing }[];
+  faces: { steps: number; action: RunAction; landing: Landing }[];
+};
 
 /** The decision waiting now, read from the engine's queue and legal actions. */
 export function decisionOf(env: RunEnv, state: RunState): Decision {
@@ -205,7 +225,7 @@ export function decisionOf(env: RunEnv, state: RunState): Decision {
   if (state.status !== "active" || !legal.length) return { kind: "over", status: state.status };
   const pending = state.queue[0];
   if (pending?.kind === "branch") return { kind: "branch", at: pending.at, options: [...pending.options], ahead: describe(env, state).pending?.ahead ?? {} };
-  if (pending?.kind === "scene") return { kind: "scene", scene: pending.scene, vs: Boolean(pending.vs), halt: Boolean(pending.halt), intro: Boolean(pending.intro) };
+  if (pending?.kind === "scene") return { kind: "scene", scene: pending.scene, vs: Boolean(pending.vs), halt: Boolean(pending.halt), intro: Boolean(pending.intro), ...(pending.outcome ? { outcome: pending.outcome } : {}) };
   if (pending?.kind === "bout") return { kind: "bout", bout: describe(env, state).bout };
   if (pending?.kind === "choice") {
     const legalIndex = new Set(legal.filter((action) => action.type === "choose").map((action) => action.option as number));
@@ -217,11 +237,13 @@ export function decisionOf(env: RunEnv, state: RunState): Decision {
   if (state.thrown) {
     const keeps = state.thrown.results.map((result: any, index: number) => {
       const action = { type: "keep", index, pocket: false, nudge: 0, ...(result.choose ? { steps: result.choose[0] } : {}) };
+      const legalKeeps = legal.filter((entry) => entry.type === "keep" && entry.index === index);
       const faces = result.choose ? Array.from({ length: result.choose[1] - result.choose[0] + 1 }, (_, at) => {
         const chosen = { ...action, steps: result.choose[0] + at };
         return { steps: chosen.steps, action: chosen, landing: landingOf(env, state, chosen) };
       }) : [];
-      return { index, die: result.die, steps: Number.isFinite(result.steps) ? result.steps : null, label: result.label ?? null, action, landing: landingOf(env, state, action), faces };
+      const nudged = legalKeeps.filter((entry) => !entry.pocket && entry.nudge).map((entry) => ({ amount: Number(entry.nudge), landing: landingOf(env, state, entry) }));
+      return { index, die: result.die, steps: Number.isFinite(result.steps) ? result.steps : null, label: result.label ?? null, action, landing: landingOf(env, state, action), canPocket: legalKeeps.some((entry) => entry.pocket), nudged, faces };
     });
     return { kind: "keep", keeps, reroll: legal.some((action) => action.type === "reroll"), nudges: state.tokens.nudge, pocketRoom: legal.some((action) => action.pocket) };
   }
@@ -280,7 +302,7 @@ export function stageScene(env: RunEnv, state: RunState, sceneId: string) {
   const facts = runFacts(env, state);
   const scenes = new Map(tree.map((entry) => [entry.id, entry.scene]));
   const beatsOf = (id: string): StageBeat[] => (scenes.get(id)?.beats ?? [])
-    .filter((beat: any) => beat.kind !== "choice" || conditionMet(beat.when, facts))
+    .filter((beat: any) => conditionMet(beat.when, facts))
     .map((beat: any) => ({ scene: id, beat, speaker: beat.speaker ? resolveSpeaker(env.pkg, beat.speaker) : null, choice: beat.kind === "choice" ? { prompt: beat.prompt ?? "", options: beat.options ?? [] } : null }));
   return { first: tree[0]?.id ?? null, scene: (id: string) => scenes.get(id) ?? null, beatsOf };
 }
@@ -340,6 +362,7 @@ export function receiptView(env: RunEnv, state: RunState, names: Names) {
   const chapter = env.pkg.chapters.get(state.chapterId);
   const quick = receipt.bouts.filter((bout: any) => bout.how === "quick").length;
   const watched = receipt.bouts.filter((bout: any) => bout.how && bout.how !== "hand" && bout.how !== "quick").length;
+  const payouts = receipt.bouts.flatMap((bout: any) => Number.isSafeInteger(bout.pay?.merit) ? [bout.pay.merit as number] : []) as number[];
   const ways = [`${receipt.bouts.length - watched - quick} by hand`, watched ? `${watched} watched` : "", quick ? `${quick} quick-filed` : ""].filter(Boolean).join(", ");
   return {
     ...receipt,
@@ -353,6 +376,7 @@ export function receiptView(env: RunEnv, state: RunState, names: Names) {
     /** The case number as printed: the seed only (the package and chapter are on the receipt already). */
     caseLabel: `No. ${String(receipt.caseNumber).split("/").at(-1)}`,
     boutsLine: `${receipt.bouts.length} bout${receipt.bouts.length === 1 ? "" : "s"}${receipt.bouts.length ? ` (${ways})` : ""}`,
+    meritTotal: payouts.length ? payouts.reduce((total, merit) => total + merit, 0) : null,
     perkNames: receipt.perks.map((id: string) => env.pkg.perks.get(id)?.name ?? id),
     deskItemNames: receipt.deskItems.map((id: string) => env.pkg.deskItems.get(id)?.name ?? id),
   };
@@ -361,7 +385,7 @@ export function receiptView(env: RunEnv, state: RunState, names: Names) {
 // ---------- What just happened (a short ticker under the board) ----------
 
 /** The few log entries worth a line after a move or a choice, newest last; numbers are the engine's. */
-export function logNotes(log: LogEntry[]): string[] {
+export function logNotes(log: LogEntry[], env?: RunEnv): string[] {
   const notes: string[] = [];
   for (const entry of log) {
     const amount = Number(entry.amount);
@@ -372,11 +396,13 @@ export function logNotes(log: LogEntry[]): string[] {
     else if (entry.kind === "levelUp") notes.push(`Level ${entry.level}!`);
     else if (entry.kind === "lap") notes.push(`Lap ${Number(entry.lapsDone) + 1} begins`);
     else if (entry.kind === "mutation") notes.push(String(entry.label));
+    else if (entry.kind === "reveal" && Array.isArray(entry.tiles) && entry.tiles.length) notes.push(`Default route ahead: ${entry.tiles.map((tile) => spaceName(tile.kind)).join(", ")}`);
     else if (entry.kind === "carbonLost") notes.push(`Carbon lost: down to ${entry.hp} HP`);
     else if (entry.kind === "objective") notes.push(`Goal ${entry.progress}/${entry.of}`);
     else if (entry.kind === "gamble") notes.push(`It came up: ${entry.label}`);
     else if (entry.kind === "iouDue") notes.push(`IOU due: ${entry.label}`);
     else if (entry.kind === "gateClosed") notes.push("The gate is still closed");
+    else if (entry.kind === "deskItem" && entry.action === "add" && env) notes.push(`${deskItemView(env, String(entry.id)).name} picked up`);
     else if (entry.kind === "spareUniform") notes.push(Number.isInteger(entry.opponentHp) ? `Spare Uniform: you're back up at half HP, and they're still hurt (${entry.opponentHp} HP)` : "Spare Uniform: back up at half HP");
     else if (entry.kind === "autoKeep") notes.push("Same number on both dice: kept");
     else if (entry.kind === "noRoute") notes.push("No way there from here: the peg stays put");

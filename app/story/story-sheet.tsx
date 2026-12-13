@@ -4,15 +4,21 @@
 // stays visible above the sheet. A sheet is a decision, so Escape does not dismiss it.
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useModalDialog } from "../ui/modal-dialog";
-import { sagaNames, sagaPortrait, sagaSprite } from "./story-assets";
-import { choiceTitle, deckRows, optionView, spaceName, spaceRows, type BoutPay, type Decision, type Option, type SpaceInfo } from "./story-view.ts";
+import { sagaNames, sagaPortrait, sagaSprite, sagaStoryArt } from "./story-assets";
+import { choiceTitle, deckRows, deskItemView, optionView, spaceName, spaceRows, type BoutPay, type Decision, type Option, type RunEnv, type SpaceInfo } from "./story-view.ts";
 import { useOddsList, type Odds } from "./story-odds";
 import { sagaTable } from "./story-launch";
 import { SpaceGlyph } from "./story-board";
 import { SagaCardInspect, SagaCardPages } from "./story-card";
+import { storyPayTerms } from "./story-pay";
 
 const DELIVERY: Record<string, string> = { night_book: "Night Book", memo: "Memo", sticky_note: "Sticky note", overheard: "Overheard", cast: "", minutes: "Minutes", bulletin: "Bulletin", narrator_caption: "Narrator", receipt: "Receipt" };
 const SOURCE: Record<string, string> = { event: "Event", space: "Space", offer: "Pick one", levelUp: "Level up" };
+
+function SpaceVignette({ kind }: { kind?: string }) {
+  const image = sagaStoryArt("vignettes", kind);
+  return image ? <img className="saga-space-vignette" data-board-piece="vignette" src={image} alt="" width={1080} height={720} /> : null;
+}
 
 /** The sheet itself: a native modal dialog at the bottom of the screen, its first control focused. Escape dismisses only
  * a sheet that is not a decision (`onDismiss`). */
@@ -32,14 +38,15 @@ function textOf(text: unknown): { delivery: string | null; text: string }[] {
 }
 
 /** One option as a button: what it is, what it costs (first) and what it gives. */
-function OptionButton({ option, legal, onPick, autoFocus }: { option: Option; legal: boolean; onPick: () => void; autoFocus?: boolean }) {
+function OptionButton({ option, legal, details = [], onPick, autoFocus }: { option: Option; legal: boolean; details?: string[]; onPick: () => void; autoFocus?: boolean }) {
   const view = optionView(option, sagaNames);
   return <button type="button" className={`saga-option${view.walkAway ? " is-quiet" : ""}`} disabled={!legal} onClick={onPick} data-autofocus={autoFocus ? "" : undefined}>
     <b>{view.label}</b>
     {view.text && <span className="saga-option-text">{view.text}</span>}
     <span className="saga-option-terms">
       {view.costs.map((cost) => <i key={cost} className="is-cost">{cost}</i>)}
-      {view.gains.filter((gain) => gain !== view.label).map((gain) => <i key={gain}>{gain}</i>)}
+      {view.gains.filter((gain) => gain !== view.label && !(details.length && gain === "A Desk Item")).map((gain) => <i key={gain}>{gain}</i>)}
+      {details.map((detail) => <i key={detail}>{detail}</i>)}
       {view.gamble.length > 0 && <i className="is-gamble">Could be: {view.gamble.join(" / ")}</i>}
       {view.nothing && <i className="is-none">Nothing</i>}
       {!legal && <i className="is-cost">Not enough Receipts</i>}
@@ -47,7 +54,7 @@ function OptionButton({ option, legal, onPick, autoFocus }: { option: Option; le
   </button>;
 }
 
-export function ChoiceSheet({ decision, onChoose }: { decision: Extract<Decision, { kind: "choice" }>; onChoose: (index: number) => void }) {
+export function ChoiceSheet({ decision, env, onChoose }: { decision: Extract<Decision, { kind: "choice" }>; env: RunEnv; onChoose: (index: number) => void }) {
   const { pending, options } = decision;
   const lines = textOf(pending.text);
   const voice = DELIVERY[pending.delivery ?? lines[0]?.delivery ?? ""] ?? "";
@@ -60,12 +67,13 @@ export function ChoiceSheet({ decision, onChoose }: { decision: Extract<Decision
       <span className="saga-eyebrow">{SOURCE[pending.source] ?? "Choice"}{pending.rarity && pending.rarity !== "common" ? ` · ${pending.rarity}` : ""}{voice ? ` · ${voice}` : ""}</span>
       <h2>{title ?? "Choose"}</h2>
     </header>
+    <SpaceVignette kind={pending.space} />
     {lines.map((line, index) => <p key={index} className={`saga-voice is-${line.delivery ?? pending.delivery ?? "plain"}`}>{line.text}</p>)}
     {cards.length > 0 && <SagaCardPages label="Cards on offer" autoFocus offers={cards.map(({ option, index, legal }) => {
       const view = optionView(option, sagaNames);
       return { key: index, cardId: option.card!, take: { label: view.costs.length ? "Buy" : "Take", terms: [...view.costs, ...view.gains.filter((gain) => !gain.startsWith("Add "))], disabled: legal ? null : "Not enough Receipts", onTake: () => onChoose(index) } };
     })} />}
-    <div className="saga-options">{rest.map(({ option, index, legal }, at) => <OptionButton key={index} option={option} legal={legal} autoFocus={!cards.length && at === 0} onPick={() => onChoose(index)} />)}</div>
+    <div className="saga-options">{rest.map(({ option, index, legal }, at) => <OptionButton key={index} option={option} legal={legal} details={option.deskItem ? deskItemView(env, option.deskItem, sagaNames).effects : []} autoFocus={!cards.length && at === 0} onPick={() => onChoose(index)} />)}</div>
   </Sheet>;
 }
 
@@ -175,6 +183,7 @@ export function BoutSheet({ decision, scene, pay, prizes = null, onFight, onWatc
   const yourSeat = bout.seats?.[0] ?? {};
   const { odds: [odds], failed } = useOddsList([bout], sagaTable());
   const blocked = quickFileBlock(bout, odds, failed);
+  const merit = storyPayTerms(bout.chapterId, Boolean(bout.chapterWon));
   const changed = (yourSeat.deck?.length ?? 0) + (yourSeat.remove?.length ?? 0) > 0;
   const deck = changed ? `run deck ${signedCount(yourSeat.deck?.length ?? 0)} / −${yourSeat.remove?.length ?? 0}` : "starter deck";
   return <Sheet label={`${BOUT_WORDS[bout.kind] ?? "Fight"}: ${you.name} against ${them.name}`} tone="bout">
@@ -195,6 +204,10 @@ export function BoutSheet({ decision, scene, pay, prizes = null, onFight, onWatc
     {prizes && <p className="saga-prize-line"><b>Win prize</b> pick one: {prizes}</p>}
     <BoutDecks decks={bout.decks} added={yourSeat.deck ?? []} you={you.name} them={them.name} />
     <p className="saga-odds-line" role="status">{odds ? <>Odds if your agent fights: <b>{pct(odds.win)}</b>{odds.win > 0 ? (odds.hpLost > 0 ? ` · about −${odds.hpLost} HP on a win` : " · no HP lost on a win") : ""}</> : failed ? "Odds unavailable in this browser." : "Measuring the odds…"}</p>
+    <details className="saga-decks">
+      <summary><b>Career Merit</b> <span>{merit.replay ?? "Paid per eligible bout"}</span></summary>
+      <p className="saga-note">Win or lose, a bout earns Merit after {merit.minRounds} completed rounds. Hand play earns the full rate. Watch and Quick-file use the {merit.autoPercent}% Auto rate. Take over to raise the rate for the turns you play. Story bouts are exempt from the Timesheet.</p>
+    </details>
     <div className="saga-sheet-actions is-ways">
       {onResume ? <button type="button" className="saga-primary" data-autofocus="" onClick={onResume}>Back to the bout</button>
         : <button type="button" className="saga-primary saga-way" data-autofocus="" disabled={quickBusy} onClick={onFight}><b>Fight it myself</b><small>{pay.fight}</small></button>}
@@ -245,10 +258,11 @@ function Fighter({ sprite, portrait, name, hp, side }: { sprite: string | undefi
  * The chapter menu (the strip's menu button): back to the board, or back to the chapters with the run kept. A short
  * reminder of how the board works sits under the buttons.
  */
-export function MenuSheet({ chapterTitle, onResume, onExit, fast = false, onFast }: { chapterTitle: string; onResume: () => void; onExit: () => void; fast?: boolean; onFast?: (fast: boolean) => void }) {
+export function MenuSheet({ chapterTitle, onResume, onExit, fast = false, onFast, inventory }: { chapterTitle: string; onResume: () => void; onExit: () => void; fast?: boolean; onFast?: (fast: boolean) => void; inventory?: ReactNode }) {
   return <Sheet label={`Chapter menu: ${chapterTitle}`} onDismiss={onResume}>
     <header className="saga-sheet-head"><span className="saga-eyebrow">Chapter menu</span><h2>{chapterTitle}</h2></header>
     {onFast && <label className="saga-check saga-menu-check"><input type="checkbox" checked={fast} onChange={(event) => onFast(event.target.checked)} /><span>Fast animations <small>(dice, hops and sheets at twice the speed)</small></span></label>}
+    {inventory}
     <div className="saga-sheet-actions">
       <button type="button" className="saga-primary" data-autofocus="" onClick={onResume}>Back to the board</button>
       <button type="button" className="saga-ghost" onClick={onExit}>Back to the chapters</button>
@@ -266,6 +280,7 @@ export function SpaceSheet({ info, wingLabel, onClose }: { info: SpaceInfo; wing
   const name = info.label ?? spaceName(info.kind);
   return <Sheet label={`${name}: what this space does`} onDismiss={onClose}>
     <header className="saga-sheet-head saga-space-head"><span className="saga-space-badge" aria-hidden="true"><SpaceGlyph kind={info.kind} /></span><span className="saga-eyebrow">{spaceName(info.kind)}</span><h2>{name}</h2></header>
+    <SpaceVignette kind={info.kind} />
     <dl className="saga-space-rows">{spaceRows(info, sagaNames, wingLabel).map((row) => <div key={row.heading}><dt>{row.heading}</dt>{row.lines.map((line) => <dd key={line}>{line}</dd>)}</div>)}</dl>
     <div className="saga-sheet-actions"><button type="button" className="saga-ghost" data-autofocus="" onClick={onClose}>Close</button></div>
   </Sheet>;

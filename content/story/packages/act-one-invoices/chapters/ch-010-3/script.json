@@ -19,7 +19,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Six p. m. The front desk. The Nerfhammer holds the last clean copy of the brand standard.",
+          "text": "Six p.m. At the front desk, the Nerfhammer has the clean brand proof. Doodle looks past it at the taped metal hatch.",
           "delivery": "minutes"
         },
         {
@@ -47,7 +47,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Patch review. The brand desk wants your elbow re-tested against its template. I passed it once already.",
+          "text": "Doodle, the brand desk asked me to retest your elbow. I already passed the move. I will enter a second test if you agree.",
           "speaker": "DDB-CHR-CORE-035"
         },
         {
@@ -75,13 +75,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "I'll show you my weird elbow! If it works, the original drawing stays in the exhibit.",
+          "text": "One witnessed elbow, Nerfhammer. If it works again, please put the original drawing in the exhibit.",
           "speaker": "DDB-CHR-CORE-010"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "Proceed. If it works twice, the patch note goes through the ordinary approval process. I have learned that lesson. Painfully.",
+          "text": "Same test, same move. I can put a second result through ordinary approval. The eyebrow can come along as it is.",
           "speaker": "DDB-CHR-CORE-035"
         },
         {
@@ -113,13 +113,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "My first sketch never came out of the machine. I did. It's still up there, and 'wherever found' includes up there. So: win first.",
-          "speaker": "DDB-CHR-CORE-010"
-        },
-        {
-          "id": "b2",
-          "kind": "line",
-          "text": "Then a field trip.",
+          "text": "The destruction order says ‘wherever found.’ I know where the drawing stalled. One elbow test, then up the old chute.",
           "speaker": "DDB-CHR-CORE-010"
         }
       ]
@@ -143,65 +137,68 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Patch note: being weird is now working as intended.",
+          "text": "The original move works. Leave room in the test record for the elbow that did it.",
           "speaker": "DDB-CHR-CORE-035"
         },
         {
           "id": "b2",
           "kind": "action",
-          "text": "Behind the front desk, the old copy chute, taped shut since the office upstairs moved in. Doodle is paper."
+          "text": "You pull the desk away from the taped copy chute. Doodle fits through the gap."
         },
         {
           "id": "b3",
           "kind": "action",
-          "text": "He slips past the tape and climbs."
+          "text": "He makes it halfway up, stops, and asks you for a light."
         },
         {
           "id": "b4",
           "kind": "caption",
-          "text": "In the jammed feed path: his first notebook page, and the scorched first page of the Agreement Sensei signed.",
-          "delivery": "minutes"
+          "text": "Doodle calls down. Two pages are stuck under a roller, one pencilled and one scorched at the edge.",
+          "delivery": "minutes",
+          "cue": {
+            "visual": "reveal"
+          }
         },
         {
           "id": "b5",
           "kind": "caption",
-          "text": "It opens: 'Whereas the insurer's report WX-19 found that assistance rendered on the premises constitutes instruction...'",
+          "text": "“Whereas the insurer’s report WX-19 found that assistance rendered on the premises constitutes instruction...”",
           "delivery": "minutes"
         },
         {
           "id": "b6",
           "kind": "line",
-          "text": "That's me. Three fists, terrible elbow. Somebody drew me anyway.",
+          "text": "That’s my elbow. That’s somebody’s signature. They almost made both into ash.",
           "speaker": "DDB-CHR-CORE-010"
         },
         {
           "id": "b7",
           "kind": "caption",
-          "text": "Entered: the Agreement stands on the insurer's report; that line turns help into a bill.",
+          "text": "The Agreement relies on WX-19. The Agent reads the recovered original into the record.",
           "delivery": "minutes"
         },
         {
           "id": "b8",
           "kind": "caption",
-          "text": "Only ash reached the tray, so upstairs logged the original as burned. They hold copies. An original outranks a copy.",
+          "text": "Only ash reached the tray. Somebody upstairs checked DESTROYED and kept billing from the copy.",
           "delivery": "minutes"
         },
         {
           "id": "b9",
           "kind": "caption",
-          "text": "That is why they fear originals.",
+          "text": "Recovered from the feed path. Room 6 remains sealed.",
           "delivery": "minutes"
         },
         {
           "id": "b10",
           "kind": "caption",
-          "text": "Doodle climbs down, sooty, and hands Sensei the page. In the margin, by hand: 'Landlord to receive 15% of recoveries under cl. 9.'",
+          "text": "Doodle passes you the scorched Rider. In the margin: “Landlord to receive 15% of recoveries under Clause 9.”",
           "delivery": "minutes"
         },
         {
           "id": "b11",
           "kind": "caption",
-          "text": "Every leak is a recovery; the landlord takes a cut. That is why the roof leaks. Sensei reads it twice.",
+          "text": "You hold the edge while Sensei reads it again. The owner collected part of every bill the leak made possible.",
           "delivery": "minutes"
         }
       ]
@@ -225,7 +222,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Fine, but I'm drawing myself in the margins of your next patch.",
+          "text": "Keep the first sketch on the list while I try again. I'm redrawing the elbow panel, not the elbow.",
           "speaker": "DDB-CHR-CORE-010"
         },
         {

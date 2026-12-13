@@ -13,7 +13,7 @@
   "objective": {
     "kind": "collect",
     "count": 3,
-    "label": "Draft: file three statements before closing",
+    "label": "Collect 3 witness statements",
     "reward": [
       {
         "kind": "hp",
@@ -40,7 +40,7 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "Draft: closing time is called",
+        "label": "The Hearing calls a recess",
         "effects": [
           {
             "kind": "board.plant",
@@ -114,8 +114,8 @@
   "consolation": {
     "tornPage": {
       "id": "torn-ch-016-3",
-      "title": "Draft: In Permanent Ink, Against Orders, page 3",
-      "text": "Draft: a page torn from In Permanent Ink, Against Orders. The rest of it is still on file."
+      "title": "The Hidden Margin",
+      "text": "An appeal box lies under a crease. Crane has chosen to open exactly one fold."
     }
   },
   "worldChanges": [],

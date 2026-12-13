@@ -9,20 +9,7 @@
   "cover": "covers/arc-039",
   "tease": "Ms. Val has three bookings for one room, and a Tuesday with no date.",
   "opensAfter": {
-    "allOf": [
-      {
-        "arcComplete": "arc-040"
-      },
-      {
-        "arcComplete": "arc-007"
-      },
-      {
-        "arcComplete": "arc-036"
-      },
-      {
-        "arcComplete": "arc-026"
-      }
-    ]
+    "arcComplete": "arc-028"
   },
   "introducedIn": null,
   "chapters": [

@@ -29,7 +29,7 @@ export function SagaStrip({ chapterLabel, strip, objective, gate, loan, onMenu }
       <div><dt>Nudges</dt><dd>{strip.tokens.nudge ?? 0}</dd></div>
     </dl>
     <p className={`saga-goal${gate.open ? " is-open" : ""}`}>
-      {objective && <span className={objective.done ? "is-done" : undefined}><b>Goal</b> {objective.label} {objective.progress}/{objective.count}</span>}
+      {objective && <span className={objective.done ? "is-done" : undefined}><b>Board bonus</b> {objective.label} {objective.progress}/{objective.count}</span>}
       <span><b>Gate</b> {gate.text}</span>
     </p>
     {(strip.ious.length > 0 || strip.curses.length > 0) && <p className="saga-slips">

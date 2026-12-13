@@ -1,0 +1,16 @@
+.saga-nudges > button {
+  min-width: 0;
+  padding: 4px;
+}
+
+.saga-nudges > button > small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 600 11px/1.2 var(--pf-sans);
+}
+
+.saga-dice-limit {
+  padding-inline: 4px;
+}

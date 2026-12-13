@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-036-4.open": {
-      "backdrop": "department-lobby-during-a-fire-drill",
+      "backdrop": "night-shift-reception-kiosk",
       "legacyIds": [],
       "cast": [
         {
@@ -17,7 +17,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "New procedure. Restart the terminal, not the people attached to it.",
+          "text": "Agent, I’d like to try this restart with both of us in the room. We keep the people. We repair the thing.",
           "speaker": "DDB-CHR-CORE-036"
         }
       ]
@@ -39,7 +39,7 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "The Rebooter restarts the terminal, and only the terminal. The queued update is gone, and the deletion list with it."
+          "text": "The Rebooter restarts the terminal by itself. It comes back with the queued update and its deletion list gone."
         }
       ]
     },
@@ -60,7 +60,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "The ledger is still running. It is wired to something upstairs, and a restart down here does not reach it.",
+          "text": "The ledger is still running. The cable goes upstairs, and the restart at the front desk did nothing to interrupt it.",
           "delivery": "narrator_caption"
         },
         {
@@ -94,7 +94,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Entry. The Rebooter has found a backup of his own karaoke and classified it as essential historical evidence. I have not heard it.",
+          "text": "Entry. The Rebooter has saved his karaoke as essential historical evidence. I have left that file for a later hearing.",
           "delivery": "night_book"
         },
         {
@@ -106,7 +106,7 @@
       ]
     },
     "ch-036-4.won": {
-      "backdrop": "department-lobby-during-a-fire-drill",
+      "backdrop": "night-shift-reception-kiosk",
       "legacyIds": [],
       "cast": [
         {
@@ -122,8 +122,13 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "A new ticket says FRIEND NOT RESPONDING. He waits patiently, then makes tea for the friend.",
+          "text": "The Rebooter takes “FRIEND NOT RESPONDING” off the repair queue. He puts a cup beside Davey and waits long enough to hear an answer.",
           "delivery": "narrator_caption"
+        },
+        {
+          "id": "director-after-1",
+          "kind": "action",
+          "text": "The terminal comes back up. Your name is still there. For once the printer stays quiet."
         }
       ]
     },
@@ -144,7 +149,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Draft: Entry. Not tonight. The file stays open on the desk.",
+          "text": "Entry. The terminal has restarted. Friends are still here. The next ticket can wait until morning.",
           "delivery": "night_book"
         }
       ]

@@ -4,7 +4,8 @@ import data from "../../content/auto-styles.json" with { type: "json" };
 import { autoStyle, validateAutoStyles } from "../../engine/seat-control.mjs";
 
 export type AutoStyle = { id: string; name: string; line: string; gauges: { attack: number; guard: number; focus: number }; habits: Record<string, unknown>; ladderHabits?: Record<string, unknown> };
-type AutoStyles = { base: string; peeksAtHand: boolean; default: string; styles: AutoStyle[] };
+type AutoStyles = { base: string; peeksAtHand: boolean; default: string; watchers?: Record<string, unknown>; styles: AutoStyle[] };
+type PolicySpec = { level: string; habits?: Record<string, unknown>; peeksAtHand?: boolean };
 
 export const AUTO_STYLES = data as unknown as AutoStyles;
 const errors = validateAutoStyles(AUTO_STYLES);
@@ -19,3 +20,19 @@ export const autoStyleById = (id: string | undefined): AutoStyle => (id && autoS
  * keeps its HP and deck from bout to bout, so a style may buy differently there (data, never a style ID in code).
  */
 export const ladderHabitsOf = (style: AutoStyle): Record<string, unknown> => ({ ...style.habits, ...style.ladderHabits });
+
+/**
+ * Your agent's judgement wherever a bout plays itself for you (plan §2.4): the styles' base level on a game plan's
+ * habits, as blind to the opponent's hand as the mat's Auto styles. Never a peek.
+ */
+export const agentSpec = (habits: Record<string, unknown> = {}): PolicySpec => ({ level: AUTO_STYLES.base, habits, peeksAtHand: AUTO_STYLES.peeksAtHand });
+
+const isSpec = (value: unknown): value is PolicySpec => Boolean(value) && typeof value === "object" && typeof (value as PolicySpec).level === "string";
+/**
+ * Who plays a mode's self-playing bouts for you: the mode's own watcher when content/auto-styles.json `watchers` still
+ * lists one (data, so moving a mode onto your agent is deleting its entry), else your agent on `habits`.
+ */
+export function watcherSpec(mode: string, habits: Record<string, unknown> = {}): PolicySpec {
+  const own = AUTO_STYLES.watchers?.[mode];
+  return isSpec(own) ? own : agentSpec(habits);
+}

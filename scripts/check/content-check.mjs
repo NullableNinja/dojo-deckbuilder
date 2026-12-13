@@ -69,7 +69,7 @@ export const ART_FOLDERS = Object.freeze([
   // Story art (docs/story-mode-asset-requests.md): found by path by app/story/story-assets.ts (sagaChapterArt, sagaStoryArt).
   { dir: "app/assets/story/campaigns", what: "chapter illustration", formats: ["webp"], min: [1280, 720], ratio: [1.6, 1.9], name: /^[0-9]{3}-chapter-[0-9]+\.webp$/, nameHint: "NNN/NNN-chapter-K.webp" },
   { dir: "app/assets/story/covers", what: "arc cover", formats: ["webp"], min: [720, 1080], ratio: [0.6, 0.72], name: SLUG_WEBP, nameHint: "the arc id: arc-parry.webp" },
-  { dir: "app/assets/story/boards", what: "board sheet", formats: ["webp"], min: [1080, 1920], ratio: [0.5, 0.62], name: SLUG_WEBP, nameHint: "the board or chapter id: bento-1.webp" },
+  { dir: "app/assets/story/boards", what: "board sheet", formats: ["webp"], min: [1080, 1920], compact: [540, 960], maxBytes: 120_000, ratio: [0.5, 0.62], name: SLUG_WEBP, nameHint: "the board or chapter id: bento-1.webp, or its compact sheet bento-1-540.webp" },
   { dir: "app/assets/story/backdrops", what: "Story backdrop", formats: ["webp"], min: [1080, 1920], ratio: [0.5, 0.62], name: /^[a-z0-9]+(-[a-z0-9]+)*(--[a-z0-9-]+)?\.webp$/, nameHint: "the location slug: front-desk.webp, a variant front-desk--invoices-taped.webp" },
   { dir: "app/assets/story/events", what: "event art", formats: ["webp"], min: [1080, 720], ratio: [1.4, 1.6], name: SLUG_WEBP, nameHint: "the event id: g01-laminator-warm.webp" },
   { dir: "app/assets/story/vignettes", what: "space vignette", formats: ["webp"], min: [1080, 720], ratio: [1.4, 1.6], name: SLUG_WEBP, nameHint: "the space kind: treasure.webp" },
@@ -104,11 +104,19 @@ function checkArt(root, report, refs) {
       if (!folder.formats.includes(info.format)) { say("error", `is ${info.format}; ${folder.what} must be ${folder.formats.join(" or ")}.`, `Convert it to ${folder.formats[0]}.`); continue; }
       if (!name.toLowerCase().endsWith(`.${info.format}`)) say("error", `is a ${info.format} file named .${name.split(".").pop()}.`, `Rename it to end in .${info.format}.`);
       if (!folder.name.test(name)) say("error", `"${name}" is not a ${folder.what} file name.`, `Name it ${folder.nameHint}.`);
-      if (folder.exact && (info.width !== folder.exact[0] || info.height !== folder.exact[1])) say("error", `is ${info.width}x${info.height}; ${folder.what} must be exactly ${folder.exact[0]}x${folder.exact[1]}.`, `Resize it to ${folder.exact[0]}x${folder.exact[1]}.`);
-      if (folder.min && (info.width < folder.min[0] || info.height < folder.min[1])) say("error", `is ${info.width}x${info.height}; ${folder.what} must be at least ${folder.min[0]}x${folder.min[1]}.`, `Export it larger.`);
+      const compact = folder.compact && name.endsWith("-540.webp") ? folder.compact : null;
+      const exact = compact ?? folder.exact;
+      if (compact && !existsSync(path.replace(/-540\.webp$/, ".webp"))) say("error", "has no full-size board sheet.", "Add the matching WebP without the -540 suffix.");
+      if (exact && (info.width !== exact[0] || info.height !== exact[1])) say("error", `is ${info.width}x${info.height}; ${folder.what} must be exactly ${exact[0]}x${exact[1]}.`, `Resize it to ${exact[0]}x${exact[1]}.`);
+      if (!compact && folder.min && (info.width < folder.min[0] || info.height < folder.min[1])) say("error", `is ${info.width}x${info.height}; ${folder.what} must be at least ${folder.min[0]}x${folder.min[1]}.`, `Export it larger.`);
       if (folder.max && (info.width > folder.max[0] || info.height > folder.max[1])) say("error", `is ${info.width}x${info.height}; ${folder.what} may be at most ${folder.max[0]}x${folder.max[1]}.`, `Export it smaller.`);
       if (folder.ratio && (info.width / info.height < folder.ratio[0] || info.width / info.height > folder.ratio[1])) say("error", `is ${info.width}x${info.height}; a ${folder.what} is ${folder.ratio[0] >= 1 ? "a wide" : "an upright"} picture (width ÷ height ${folder.ratio[0]} to ${folder.ratio[1]}).`, `Crop it to that shape (see docs/story-mode-asset-requests.md).`);
-      if (statSync(path).size > MAX_IMAGE_BYTES) say("error", `is ${(statSync(path).size / 1e6).toFixed(1)} MB; the limit is ${MAX_IMAGE_BYTES / 1e6} MB.`, `Compress it (webp quality 82 is the house setting).`);
+      const ceiling = folder.maxBytes ?? MAX_IMAGE_BYTES;
+      const bytes = statSync(path).size;
+      if (bytes > ceiling) {
+        if (folder.maxBytes) say("error", `is ${Math.ceil(bytes / 1000)} KB; the limit is ${ceiling / 1000} KB.`, `Compress the WebP.`);
+        else say("error", `is ${(bytes / 1e6).toFixed(1)} MB; the limit is ${MAX_IMAGE_BYTES / 1e6} MB.`, `Compress it (webp quality 82 is the house setting).`);
+      }
       if (folder.exact && folder.name.test(name) && !refs.cardIds.has(basename(name, ".webp").toUpperCase())) say("error", `names no card: no card has the ID ${basename(name, ".webp").toUpperCase()}.`, `Name it after an existing catalog ID (lowercase).`);
       const pose = name.match(/^[0-9]{2}-([a-z0-9-]+)\.(webp|png)$/)?.[1];
       if (pose && rel.includes("/sprites/") && !refs.poses.has(pose)) say("error", `uses the pose "${pose}", which the sprite packs do not know.`, `Use one of: ${[...refs.poses].join(", ")}.`);

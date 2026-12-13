@@ -11,12 +11,12 @@
     "text": [
       {
         "delivery": "night_book",
-        "text": "Entry. Mrs. Parry has set one more chair than there are guests."
+        "text": "Entry. I counted the guests, then the chairs. Mrs. Parry counted the chairs first."
       }
     ],
     "options": [
       {
-        "label": "Find someone to sit in it",
+        "label": "Look for one more guest",
         "effects": [
           {
             "kind": "focus",
@@ -55,7 +55,7 @@
     "text": [
       {
         "delivery": "cast",
-        "text": "\"Steve, put that rescue invoice in the jar. The jar is for invoices now.\""
+        "text": "“Put that invoice in the jar, Steve. I'll pass the dishes. You can pass the jar.”"
       }
     ],
     "options": [
@@ -72,7 +72,7 @@
         ]
       },
       {
-        "label": "Count the jar",
+        "label": "Count the invoices",
         "effects": [
           {
             "kind": "receipts",
@@ -98,7 +98,7 @@
     "text": [
       {
         "delivery": "overheard",
-        "text": "\"Is there room for one more?\" \"There is always one more chair.\""
+        "text": "“Is there room for one more?” “There's always one more chair. Pull that handle and it'll fold out.”"
       }
     ],
     "options": [
@@ -143,7 +143,7 @@
     "text": [
       {
         "delivery": "night_book",
-        "text": "Entry. Twelve-oh-two a.m. Mrs. Parry has asked to use the desk phone."
+        "text": "Entry. Twelve-oh-two a.m. Mrs. Parry asked to use the desk phone. She already had the number on a scrap of paper."
       }
     ],
     "options": [
@@ -161,7 +161,7 @@
         ]
       },
       {
-        "label": "Write down the number",
+        "label": "Copy the number down",
         "effects": [
           {
             "kind": "board.reveal",
@@ -181,7 +181,7 @@
   },
   {
     "id": "parry-4-e05-lid-fits",
-    "title": "The Lid Fits a Different Dish",
+    "title": "The Lid, Tried Again",
     "rarity": "common",
     "kind": "board",
     "tags": [
@@ -191,13 +191,13 @@
     "text": [
       {
         "delivery": "night_book",
-        "text": "Entry. The lid Mrs. Gramma returned fits a different dish. It is labelled NOT A CRISIS."
+        "text": "Entry. Mrs. Gramma's lid has been tried on a second dish. Mrs. Parry labelled the lid NOT A CRISIS."
       }
     ],
     "replayOnly": true,
     "options": [
       {
-        "label": "Swap the dishes",
+        "label": "Switch the dishes round",
         "effects": [
           {
             "kind": "board.swap",
@@ -232,13 +232,13 @@
     "text": [
       {
         "delivery": "sticky_note",
-        "text": "WASHING UP ROTA: EVERYONE. YES, YOU."
+        "text": "WASHING-UP ROTA. ONE JOB PER GUEST. SITTING DOWN AGAIN COUNTS AFTER YOU FINISH."
       }
     ],
     "replayOnly": true,
     "options": [
       {
-        "label": "Wash",
+        "label": "Wash the dishes",
         "effects": [
           {
             "kind": "hp",
@@ -251,7 +251,7 @@
         ]
       },
       {
-        "label": "Dry",
+        "label": "Dry the dishes",
         "effects": [
           {
             "kind": "hp",
@@ -277,13 +277,13 @@
     "text": [
       {
         "delivery": "cast",
-        "text": "\"Mustard on the side. As a warning.\""
+        "text": "“Mustard stays on the side. Anyone who wants it can be responsible for their own teaspoon.”"
       }
     ],
     "replayOnly": true,
     "options": [
       {
-        "label": "Heed the warning",
+        "label": "Leave the mustard on the side",
         "effects": [
           {
             "kind": "maxHp",
@@ -292,7 +292,7 @@
         ]
       },
       {
-        "label": "Ignore it",
+        "label": "Try it anyway",
         "effects": [
           {
             "kind": "xp",
@@ -301,7 +301,7 @@
           {
             "kind": "iou",
             "dueAt": "nextBout",
-            "label": "Too much mustard: 2 HP",
+            "label": "Too much mustard costs 2 HP at the next bout.",
             "effects": [
               {
                 "kind": "hp",
@@ -329,13 +329,13 @@
     "text": [
       {
         "delivery": "night_book",
-        "text": "Entry. There is pie left over. This has never happened at a Parry dinner."
+        "text": "Entry. One slice of pie left over. Mrs. Parry asked me to count again. Still one slice."
       }
     ],
     "replayOnly": true,
     "options": [
       {
-        "label": "Take it to the front desk",
+        "label": "Bring it to the front desk",
         "effects": [
           {
             "kind": "hp",
@@ -370,12 +370,12 @@
     "text": [
       {
         "delivery": "receipt",
-        "text": "RECEIPT. Potatoes, 2 kg. Mustard, 1 jar. Chair, folding, 1. Total: you know what you did."
+        "text": "Potatoes, 2 kg. Mustard, 1 jar. One folding chair. Amount to settle for the chair, 3 Receipts."
       }
     ],
     "options": [
       {
-        "label": "Pay it and set a place",
+        "label": "Pay 3 Receipts and set a place",
         "effects": [
           {
             "kind": "receipts",
@@ -414,7 +414,7 @@
     "text": [
       {
         "delivery": "memo",
-        "text": "Memo: Dinner guests must sign in at the front desk. The front desk is the dinner table."
+        "text": "Dinner guests should sign in at the front desk. Tonight, look for a desk with a tablecloth."
       }
     ],
     "options": [
@@ -462,7 +462,7 @@
     "text": [
       {
         "delivery": "cast",
-        "text": "\"Forks on the left. Knives on the right. Invoices in the jar.\""
+        "text": "“Spoons on the left. Knives on the right. Invoices in the jar. The jar is within everyone's reach.”"
       }
     ],
     "options": [
@@ -511,7 +511,7 @@
     "text": [
       {
         "delivery": "overheard",
-        "text": "\"Is it a dinner or a hearing?\" \"With Parry, it's both.\""
+        "text": "“Should I bring a statement or a pudding?” “Both. Put the pudding on top so it arrives first.”"
       }
     ],
     "options": [
@@ -551,7 +551,7 @@
     "text": [
       {
         "delivery": "bulletin",
-        "text": "Bulletin: spare chairs wanted. Any chair. A chair-shaped box will do."
+        "text": "Spare chairs wanted for Thursday dinner. If all you have is a sturdy box, please turn it label side down."
       }
     ],
     "options": [
@@ -599,12 +599,12 @@
     "text": [
       {
         "delivery": "sticky_note",
-        "text": "KETTLE IS FOR TEA. NOT FOR INVOICES. (STEAMING THEM OPEN COUNTS.)"
+        "text": "KETTLE FOR TEA. ANYONE STEAMING AN INVOICE OPEN CAN DO THE WASHING-UP."
       }
     ],
     "options": [
       {
-        "label": "Steam one open anyway",
+        "label": "Steam an invoice open",
         "effects": [
           {
             "kind": "receipts",
@@ -636,7 +636,7 @@
   },
   {
     "id": "parry-4-e15-chair-for-the-chair",
-    "title": "A Chair for the Chair",
+    "title": "The Spare Chair's Spare",
     "rarity": "common",
     "kind": "choice",
     "tags": [
@@ -646,7 +646,7 @@
     "text": [
       {
         "delivery": "cast",
-        "text": "\"I brought a chair. I also brought a chair for the chair. In case.\""
+        "text": "“I brought a chair. There's another one outside in case the person who lent me this one turns up.”"
       }
     ],
     "options": [
@@ -664,7 +664,7 @@
         ]
       },
       {
-        "label": "Seat the chair",
+        "label": "Set the spare chair out",
         "effects": [
           {
             "kind": "xp",
@@ -695,7 +695,7 @@
     "text": [
       {
         "delivery": "minutes",
-        "text": "Minutes: Item one, dinner. Item two, more dinner. Item three, the lid. Item three deferred."
+        "text": "Item one, dinner. Item two, more dinner. Item three, the lid. Item three will wait until everyone's eaten."
       }
     ],
     "options": [
@@ -709,7 +709,7 @@
           {
             "kind": "iou",
             "dueAt": "bossGate",
-            "label": "The lid, deferred: +2 Focus at the boss",
+            "label": "The lid can wait. Gain 2 Focus at the boss gate.",
             "effects": [
               {
                 "kind": "focus",
@@ -751,12 +751,12 @@
     "text": [
       {
         "delivery": "overheard",
-        "text": "\"That's the last bus.\" \"Then stay for pudding.\""
+        "text": "“That's the last bus.” “Pudding's ready now. Your call.”"
       }
     ],
     "options": [
       {
-        "label": "Stay",
+        "label": "Stay for pudding",
         "effects": [
           {
             "kind": "hp",
@@ -765,7 +765,7 @@
         ]
       },
       {
-        "label": "Run for it",
+        "label": "Run for the bus",
         "effects": [
           {
             "kind": "move",
@@ -796,12 +796,12 @@
     "text": [
       {
         "delivery": "receipt",
-        "text": "JAR CONTENTS: forty-one invoices, one lid receipt, one IOU in Gramma's hand: 'one dinner, owed.'"
+        "text": "Forty-one invoices, one lid receipt, and a slip in Gramma's hand. One dinner owed, payable at the table."
       }
     ],
     "options": [
       {
-        "label": "Honour the IOU",
+        "label": "Honour the dinner IOU",
         "effects": [
           {
             "kind": "maxHp",
@@ -814,7 +814,7 @@
         ]
       },
       {
-        "label": "Tip it out",
+        "label": "Empty the jar",
         "effects": [
           {
             "kind": "receipts",

@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-036-2.open": {
-      "backdrop": "department-lobby-during-a-fire-drill",
+      "backdrop": "night-shift-reception-kiosk",
       "legacyIds": [
         "036-chapter-2:preMatch"
       ],
@@ -18,15 +18,13 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Eleven a. m. Sensei Ducktape and the Rebooter disagree about the terminal, at length. Sensei has brought his toolbox to the mat.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "The Rebooter and Ducktape meet you at the registration desk. One has a prepared restart, one has scissors, neither has traced the cable."
         },
         {
           "id": "b2",
-          "kind": "caption",
-          "text": "He does not open it.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You put your palm over the restart key until they agree to see where it goes."
         }
       ]
     },
@@ -47,7 +45,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "We isolate the terminal, not every person it's annoyed. I've marked the safe boundary.",
+          "text": "See the line on the mat? The terminal stays inside it. Everybody it has upset can stay outside it.",
           "speaker": "DDB-CHR-CORE-030"
         }
       ]
@@ -69,7 +67,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Counter-proposal: a clean restart. It fixes everything. It is my entire job description. Have you tried turning your sensei off and on?",
+          "text": "Counter-proposal for the terminal. Restart it cleanly. That's usually my entire job description. Have you tried restarting a sensei?",
           "speaker": "DDB-CHR-CORE-036"
         },
         {
@@ -102,13 +100,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "A test bout outside that boundary will verify that our registrations still work. Do not tape the power switch.",
+          "text": "The test bout is outside your tape line. If our fighter registrations still work here, we can keep the terminal isolated.",
           "speaker": "DDB-CHR-CORE-036"
         }
       ]
     },
     "ch-036-2.won": {
-      "backdrop": "department-lobby-during-a-fire-drill",
+      "backdrop": "concrete-stairwell-between-departments",
       "legacyIds": [
         "036-chapter-2:victory"
       ],
@@ -126,35 +124,37 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Terminal isolated. Sensei still operational, regrettably.",
+          "text": "Terminal isolated. Sensei still running, insofar as you can call that running.",
           "speaker": "DDB-CHR-CORE-036"
         },
         {
           "id": "b2",
           "kind": "action",
-          "text": "They follow the terminal's cable behind the front desk, along the skirting board and up the stairs."
+          "text": "You lift the terminal cable and follow its label along the skirting and up the stair."
         },
         {
           "id": "b3",
           "kind": "action",
-          "text": "It goes under the door marked ADMINISTRATOR. Nobody opens the door."
+          "text": "It disappears beneath the Administrator’s door. There is a keyhole and no key in it."
         },
         {
           "id": "b4",
           "kind": "line",
-          "text": "That's the copier. Room 6. Nobody runs a cable that long by accident.",
+          "text": "Room 6. The copier’s in there. I know the sound it makes when it goes quiet between jobs.",
           "speaker": "DDB-CHR-CORE-030"
         },
         {
           "id": "b5",
-          "kind": "caption",
-          "text": "Noted: the registration terminal is wired straight to the copier in Room 6. The ledger and the copier are one system.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You draw a single line between the terminal and copier on the floor plan. Two devices, the same jobs.",
+          "cue": {
+            "visual": "reveal"
+          }
         },
         {
           "id": "b6",
           "kind": "line",
-          "text": "So a restart down here changes nothing up there. I hate it when tape is right.",
+          "text": "I can restart the part we’re allowed to touch. I wish that were impressive.",
           "speaker": "DDB-CHR-CORE-036"
         }
       ]

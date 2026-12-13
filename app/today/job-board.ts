@@ -13,15 +13,16 @@ import { mergeById } from "../../engine/content/drop-ins.mjs";
 import { hashText as seedOf, textRng as rngFor } from "../../engine/run/seeds.mjs";
 import { worldAllows } from "../../engine/world-flags.mjs";
 import { localDay } from "./local-day.ts";
+import { contractHouseRules } from "./quota-contract.ts";
 import { completedOnDay, completeContract, readJobProgress, rerollContract, writeJobProgress, type JobProgress, type Rerolls } from "./job-progress.ts";
 
 type Tier = keyof typeof config.tiers;
 export type Twist = { opponentHp?: number; yourHp?: number; yourFocus?: number; opponentEquipment?: string[]; yourEquipment?: string[] };
 /**
  * `requires: { worldFlag }`: a Story epilogue, posted by a Story Mode World Change (framework §1.3), off the shared
- * rotation. `bonus`: the id of the contract's bonus clause in content/scoring.json; absent, its tier's; null, none.
+ * rotation. `kind: "quota"`: fought at a Quota table (app/today/quota-contract.ts). `bonus`: the id of the contract's bonus clause in content/scoring.json; absent, its tier's; null, none.
  */
-export type Contract = { id: string; title: string; tier: Tier; client: string; opponent: string; brief: string; twist?: Twist; requires?: { worldFlag?: string | string[] }; bonus?: string | null };
+export type Contract = { id: string; title: string; tier: Tier; kind?: string; client: string; opponent: string; brief: string; twist?: Twist; requires?: { worldFlag?: string | string[] }; bonus?: string | null };
 /** A bonus clause (content/scoring.json clauses): an objective engine/scoring.mjs judgeClause tests over a finished bout. */
 export type BonusClause = { id: string; label: string } & Record<string, unknown>;
 export const BOARD = config;
@@ -167,14 +168,14 @@ export function rerollToday(contractId: string, today = boardDay()) {
   return writeJobProgress(rerollContract(before, today, contractId, shiftDay(today, -IN_TRAY_DAYS)));
 }
 
-/** The Quick Duel for a contract: your fighter against its opponent, the twist as an engine position. */
+/** The Quick Duel for a contract: your fighter against its opponent, the twist as an engine position, its kind's house rules. */
 export function contractSetup(day: string, contract: Contract, fighterId: string) {
   const twist = contract.twist ?? {};
   const you = { ...(twist.yourHp ? { hp: twist.yourHp } : {}), ...(twist.yourFocus ? { focus: twist.yourFocus } : {}), ...(twist.yourEquipment ? { equipment: twist.yourEquipment } : {}) };
   const them = { ...(twist.opponentHp ? { maxHp: twist.opponentHp, hp: twist.opponentHp } : {}), ...(twist.opponentEquipment ? { equipment: twist.opponentEquipment } : {}) };
   return {
     fighterId, opponentId: contract.opponent, seed: seedOf(`job-board:${day}:${contract.id}`), difficulty: tierOf(contract).difficulty,
-    position: { seats: [you, them] },
+    position: { seats: [you, them] }, houseRules: contractHouseRules(contract),
     event: { kind: "contract", id: `${day}/${contract.id}` },
   };
 }

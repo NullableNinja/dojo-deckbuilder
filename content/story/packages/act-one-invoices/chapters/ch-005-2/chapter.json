@@ -13,7 +13,7 @@
   "objective": {
     "kind": "key",
     "count": 3,
-    "label": "Draft: find the key, then two files behind its door",
+    "label": "Find the archive key, then two files on the fee schedule",
     "reward": [
       {
         "kind": "deskItem.add",
@@ -36,7 +36,7 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "Draft: the queue reaches the door",
+        "label": "The loading queue reaches the files",
         "effects": [
           {
             "kind": "board.plant",
@@ -110,8 +110,8 @@
   "consolation": {
     "tornPage": {
       "id": "torn-ch-005-2",
-      "title": "Draft: I Am the Manager Now, page 2",
-      "text": "Draft: a page torn from I Am the Manager Now. The rest of it is still on file."
+      "title": "The Correct Box",
+      "text": "A corner of a complaint invoice. The cancellation box is on the underside of the flap, outlined in pencil."
     }
   },
   "worldChanges": [],

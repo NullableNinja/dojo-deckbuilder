@@ -1,0 +1,634 @@
+{
+  "id": "summer-picnic",
+  "label": "The Staff Picnic",
+  "tease": "The softball league has reserved the only patch of shade for first base.",
+  "enabled": true,
+  "window": {
+    "from": "07-01",
+    "to": "08-31"
+  },
+  "weight": 0.3,
+  "mode": "add",
+  "events": [
+    {
+      "id": "summer-picnic-e01-fixture-board",
+      "title": "The Softball Fixtures",
+      "rarity": "common",
+      "kind": "board",
+      "tags": [
+        "office",
+        "board",
+        "seasonal"
+      ],
+      "delivery": "bulletin",
+      "text": [
+        {
+          "delivery": "bulletin",
+          "text": "First base has shade until lunch. Fixtures stay where they are. Staff are welcome to move between them."
+        }
+      ],
+      "options": [
+        {
+          "label": "Read ahead on the fixture board",
+          "effects": [
+            {
+              "kind": "board.reveal",
+              "ahead": 5
+            }
+          ]
+        },
+        {
+          "label": "Head straight to practice",
+          "effects": [
+            {
+              "kind": "move",
+              "to": {
+                "nearest": "training"
+              }
+            }
+          ]
+        },
+        {
+          "label": "Walk away",
+          "walkAway": true
+        }
+      ]
+    },
+    {
+      "id": "summer-picnic-e02-bat-sign-out",
+      "title": "The Bat Sign-Out",
+      "rarity": "common",
+      "kind": "board",
+      "tags": [
+        "office",
+        "gear",
+        "seasonal"
+      ],
+      "delivery": "receipt",
+      "text": [
+        {
+          "delivery": "receipt",
+          "text": "Item out, one bat. Item due back, the same bat. A sufficiently similar bat may require a witness."
+        }
+      ],
+      "options": [
+        {
+          "label": "Mark the search area on the sign-out sheet",
+          "effects": [
+            {
+              "kind": "board.reveal",
+              "ahead": 4
+            }
+          ]
+        },
+        {
+          "label": "Look for the bat at Lost Property",
+          "effects": [
+            {
+              "kind": "move",
+              "to": {
+                "nearest": "treasure"
+              }
+            }
+          ]
+        },
+        {
+          "label": "Walk away",
+          "walkAway": true
+        }
+      ]
+    },
+    {
+      "id": "summer-picnic-e03-tablecloth",
+      "title": "The Tablecloth Motion",
+      "rarity": "uncommon",
+      "kind": "board",
+      "tags": [
+        "office",
+        "rest",
+        "seasonal"
+      ],
+      "delivery": "minutes",
+      "text": [
+        {
+          "delivery": "minutes",
+          "text": "Motion to stop the tablecloth leaving without the table. Item deferred while the committee retrieves the tablecloth."
+        }
+      ],
+      "options": [
+        {
+          "label": "Pin the cloth down and set up a rest seat",
+          "effects": [
+            {
+              "kind": "board.plant",
+              "tileKind": "rest",
+              "ahead": [
+                2,
+                4
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Take the clipboard to a seat in the shade",
+          "effects": [
+            {
+              "kind": "move",
+              "to": {
+                "nearest": "rest"
+              }
+            }
+          ]
+        },
+        {
+          "label": "Walk away",
+          "walkAway": true
+        }
+      ]
+    },
+    {
+      "id": "summer-picnic-e04-extra-slice",
+      "title": "The Seconds Queue",
+      "rarity": "common",
+      "kind": "rest",
+      "tags": [
+        "office",
+        "rest",
+        "seasonal"
+      ],
+      "delivery": "cast",
+      "text": [
+        {
+          "delivery": "cast",
+          "text": "“One slice each until everybody's eaten. The seconds queue starts wherever you were standing when I said that.”"
+        }
+      ],
+      "options": [
+        {
+          "label": "Take a second slice",
+          "effects": [
+            {
+              "kind": "hp",
+              "amount": 3
+            }
+          ]
+        },
+        {
+          "label": "Hand your place to someone else",
+          "effects": [
+            {
+              "kind": "token.add",
+              "token": "nudge"
+            }
+          ]
+        },
+        {
+          "label": "Walk away",
+          "walkAway": true
+        }
+      ]
+    },
+    {
+      "id": "summer-picnic-e05-first-base-tag",
+      "title": "First Base Is Missing",
+      "rarity": "common",
+      "kind": "choice",
+      "tags": [
+        "office",
+        "deck",
+        "seasonal"
+      ],
+      "delivery": "overheard",
+      "text": [
+        {
+          "delivery": "overheard",
+          "text": "“First base is a folded towel.” “Right. We should give the next towel a place in the batting order.”"
+        }
+      ],
+      "options": [
+        {
+          "label": "Choose a card for your next opening hand",
+          "effects": [
+            {
+              "kind": "card.fromDeck",
+              "to": "hand"
+            }
+          ]
+        },
+        {
+          "label": "Head to the practice mat to find a spare",
+          "effects": [
+            {
+              "kind": "move",
+              "to": {
+                "nearest": "training"
+              }
+            }
+          ]
+        },
+        {
+          "label": "Walk away",
+          "walkAway": true
+        }
+      ]
+    },
+    {
+      "id": "summer-picnic-e06-bench-reserve",
+      "title": "Bench Reserved",
+      "rarity": "common",
+      "kind": "board",
+      "tags": [
+        "office",
+        "rest",
+        "seasonal"
+      ],
+      "delivery": "sticky_note",
+      "text": [
+        {
+          "delivery": "sticky_note",
+          "text": "BENCH FOR PEOPLE WHO ARE RESTING. THE FIXTURE LIST IS ALLOWED TO SIT HERE WHILE IT WAITS."
+        }
+      ],
+      "options": [
+        {
+          "label": "Check the next fixtures",
+          "effects": [
+            {
+              "kind": "board.reveal",
+              "ahead": 4
+            }
+          ]
+        },
+        {
+          "label": "Take the nearest rest space",
+          "effects": [
+            {
+              "kind": "move",
+              "to": {
+                "nearest": "rest"
+              }
+            }
+          ]
+        },
+        {
+          "label": "Walk away",
+          "walkAway": true
+        }
+      ]
+    },
+    {
+      "id": "summer-picnic-e07-fair-ball",
+      "title": "The Fair Ball Appeal",
+      "rarity": "uncommon",
+      "kind": "bout",
+      "tags": [
+        "office",
+        "bout",
+        "seasonal"
+      ],
+      "delivery": "minutes",
+      "text": [
+        {
+          "delivery": "minutes",
+          "text": "One judge ruled FAIR. Another wrote BRING A WITNESS. Both signed the same scorecard and requested the same pen."
+        }
+      ],
+      "options": [
+        {
+          "label": "Accept a practice bout to settle the point",
+          "effects": [
+            {
+              "kind": "bout.now",
+              "bout": "fight"
+            }
+          ]
+        },
+        {
+          "label": "Take the card to a witness",
+          "effects": [
+            {
+              "kind": "move",
+              "to": {
+                "nearest": "witness"
+              }
+            }
+          ]
+        },
+        {
+          "label": "Walk away",
+          "walkAway": true
+        }
+      ]
+    },
+    {
+      "id": "summer-picnic-e08-cooler-lineup",
+      "title": "The Cooler Lid",
+      "rarity": "uncommon",
+      "kind": "multi",
+      "tags": [
+        "office",
+        "deck",
+        "seasonal"
+      ],
+      "delivery": "night_book",
+      "text": [
+        {
+          "delivery": "night_book",
+          "text": "Entry. One lid, marked ICE. Inside was a folded batting order. The ice had blurred the first name."
+        }
+      ],
+      "options": [
+        {
+          "label": "Read the surviving batting order",
+          "then": {
+            "title": "Next Up",
+            "text": [
+              {
+                "delivery": "narrator_caption",
+                "text": "The order starts in an empty box. Someone drew a neat square around it so a new name would fit."
+              }
+            ],
+            "options": [
+              {
+                "label": "Choose a card to put on top for your next bout",
+                "effects": [
+                  {
+                    "kind": "card.fromDeck",
+                    "to": "deckTop"
+                  }
+                ]
+              },
+              {
+                "label": "Follow the lineup to practice",
+                "effects": [
+                  {
+                    "kind": "move",
+                    "to": {
+                      "nearest": "training"
+                    }
+                  }
+                ]
+              },
+              {
+                "label": "Walk away",
+                "walkAway": true
+              }
+            ]
+          }
+        },
+        {
+          "label": "Walk away",
+          "walkAway": true
+        }
+      ]
+    },
+    {
+      "id": "summer-picnic-e09-ball-in-shrub",
+      "title": "The Ball in the Shrub",
+      "rarity": "common",
+      "kind": "choice",
+      "tags": [
+        "office",
+        "board",
+        "seasonal"
+      ],
+      "delivery": "night_book",
+      "text": [
+        {
+          "delivery": "night_book",
+          "text": "Entry. One ball in the shrub and one scorekeeper in the shrub. Only the ball came out when I asked."
+        }
+      ],
+      "options": [
+        {
+          "label": "Leave the ball for the scorekeeper next lap",
+          "effects": [
+            {
+              "kind": "flag.set",
+              "flag": "run.summer-picnic-ball-returned"
+            }
+          ]
+        },
+        {
+          "label": "Take it to the Lost Property counter",
+          "effects": [
+            {
+              "kind": "move",
+              "to": {
+                "nearest": "treasure"
+              }
+            }
+          ]
+        },
+        {
+          "label": "Walk away",
+          "walkAway": true
+        }
+      ],
+      "next": [
+        {
+          "event": "summer-picnic-e10-scorecard-return",
+          "delay": {
+            "laps": 1
+          },
+          "if": {
+            "flag": "run.summer-picnic-ball-returned"
+          }
+        }
+      ]
+    },
+    {
+      "id": "summer-picnic-e10-scorecard-return",
+      "title": "Scorecard Returned",
+      "rarity": "uncommon",
+      "kind": "choice",
+      "tags": [
+        "office",
+        "board",
+        "seasonal"
+      ],
+      "delivery": "receipt",
+      "text": [
+        {
+          "delivery": "receipt",
+          "text": "Ball returned and scored as equipment. A narrow gate beside the scoreboard is marked STAFF MAY PASS."
+        }
+      ],
+      "options": [
+        {
+          "label": "Open the gate beside the scoreboard",
+          "effects": [
+            {
+              "kind": "board.door",
+              "state": "open"
+            }
+          ]
+        },
+        {
+          "label": "Stop at the bench before moving on",
+          "effects": [
+            {
+              "kind": "move",
+              "to": {
+                "nearest": "rest"
+              }
+            }
+          ]
+        },
+        {
+          "label": "Walk away",
+          "walkAway": true
+        }
+      ],
+      "chainOnly": true
+    },
+    {
+      "id": "summer-picnic-e11-wipe-cleats",
+      "title": "One Set of Footprints",
+      "rarity": "common",
+      "kind": "cleanse",
+      "tags": [
+        "office",
+        "shop",
+        "seasonal"
+      ],
+      "delivery": "sticky_note",
+      "text": [
+        {
+          "delivery": "sticky_note",
+          "text": "WIPE YOUR CLEATS. THE INDOOR MATS ARE KEEPING SCORE."
+        }
+      ],
+      "options": [
+        {
+          "label": "Brush the dirt off",
+          "effects": [
+            {
+              "kind": "curse.clear"
+            }
+          ]
+        },
+        {
+          "label": "Go to the stall for a spare cloth",
+          "effects": [
+            {
+              "kind": "move",
+              "to": {
+                "nearest": "shop"
+              }
+            }
+          ]
+        },
+        {
+          "label": "Walk away",
+          "walkAway": true
+        }
+      ]
+    },
+    {
+      "id": "summer-picnic-e12-canopy-invoice",
+      "title": "The Canopy Charge",
+      "rarity": "rare",
+      "kind": "trade",
+      "tags": [
+        "office",
+        "rest",
+        "seasonal"
+      ],
+      "delivery": "memo",
+      "text": [
+        {
+          "delivery": "memo",
+          "text": "Shade under the canopy, 1 Receipt. The charge applies to the canopy. Shade from the tree is still under review."
+        }
+      ],
+      "options": [
+        {
+          "label": "Pay 1 Receipt to rest under the canopy",
+          "effects": [
+            {
+              "kind": "receipts",
+              "amount": -1
+            },
+            {
+              "kind": "hp",
+              "amount": 4
+            }
+          ]
+        },
+        {
+          "label": "Look around for free shade",
+          "effects": [
+            {
+              "kind": "board.reveal",
+              "ahead": 4
+            }
+          ]
+        },
+        {
+          "label": "Walk away",
+          "walkAway": true
+        }
+      ]
+    }
+  ],
+  "perks": [
+    {
+      "id": "summer-picnic-perk-second-at-bat",
+      "name": "Second At-Bat",
+      "text": "Gain 1 reroll and heal 2 HP.",
+      "rarity": "common",
+      "tags": [
+        "dice",
+        "seasonal"
+      ],
+      "effects": [
+        {
+          "kind": "token.add",
+          "token": "reroll",
+          "amount": 1
+        },
+        {
+          "kind": "hp",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "id": "summer-picnic-perk-shade-rotation",
+      "name": "Shade Rotation",
+      "text": "+2 max HP. Heal 3 HP.",
+      "rarity": "common",
+      "tags": [
+        "guard",
+        "seasonal"
+      ],
+      "effects": [
+        {
+          "kind": "maxHp",
+          "amount": 2
+        },
+        {
+          "kind": "hp",
+          "amount": 3
+        }
+      ]
+    },
+    {
+      "id": "summer-picnic-perk-batting-order",
+      "name": "Batting Order",
+      "text": "Choose a card from your deck to start the next bout in hand.",
+      "rarity": "uncommon",
+      "tags": [
+        "deck",
+        "seasonal"
+      ],
+      "effects": [
+        {
+          "kind": "card.fromDeck",
+          "to": "hand"
+        }
+      ]
+    }
+  ]
+}

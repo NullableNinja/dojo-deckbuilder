@@ -24,7 +24,7 @@
 .field-verdict { margin-top: 12px; padding: 12px 14px; border-left: 4px solid var(--pf-action); background: var(--pf-surface); }
 .field-verdict p { margin: 4px 0 10px; }
 
-@media (max-width: 860px) {
+@media (max-width: 860px), (max-width: 1099px) and (max-height: 500px) and (orientation: landscape) {
   .field-board { grid-template-columns: 1fr; grid-template-areas: "track" "stage" "kit" "abandon"; }
   .field-stage { padding: 18px 16px; }
 }
@@ -54,8 +54,9 @@
 .field-pick-hint { margin: 0 0 12px; color: var(--pf-ink-soft); font-size: 14px; }
 .field-pick li > button.is-chosen { border: 2px solid var(--pf-action); box-shadow: 0 0 0 3px color-mix(in srgb, var(--pf-action) 22%, transparent), var(--pf-shadow-paper); transform: translateY(-3px); }
 .field-pick li > button:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
-/* The pinned start: sticky at the bottom of the window on every width, above the thumb bar on phones. */
-.field-clock-in { position: sticky; bottom: 16px; z-index: 5; display: flex; justify-content: center; margin-top: 16px; padding: 10px; border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius); background: var(--pf-surface-raised); box-shadow: var(--pf-shadow-lifted); }
+/* Once a fighter is selected, Clock in stays in reach above the phone's thumb bar. */
+.field-clock-in { display: flex; justify-content: center; margin-top: 16px; padding: 10px; border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius); background: var(--pf-surface-raised); box-shadow: var(--pf-shadow-lifted); }
+.field-clock-in.pf-pinned-cta { position: sticky; bottom: 16px; z-index: 5; }
 .field-clock-in .button { min-height: 48px; width: min(100%, 420px); justify-content: center; }
 .field-clock-in .button:disabled { cursor: default; opacity: 1; color: var(--pf-muted); background: var(--pf-surface); border-color: var(--pf-line-strong); box-shadow: none; }
 .field-pick-record { margin-top: 2px; padding: 2px 8px; color: var(--pf-muted); border: 1px dashed var(--pf-line-strong); border-radius: 999px; font: 800 12px/1.4 var(--pf-label); letter-spacing: .03em; text-transform: uppercase; }
@@ -71,7 +72,7 @@
 
 .field-stop-label { display: block; margin-top: 6px; color: var(--pf-muted); font: 800 12px/1.3 var(--pf-mono); letter-spacing: .03em; text-transform: uppercase; }
 
-@media (max-width: 860px) {
+@media (max-width: 860px), (max-width: 1099px) and (max-height: 500px) and (orientation: landscape) {
   .field-page { padding-bottom: 50px; }
   .field-page--run > .page-hero { min-height: 0; padding: 10px 14px; margin-bottom: 12px; }
   .field-page--run > .page-hero h1 { margin: 0; font-size: clamp(24px, 6vw, 34px); scroll-margin-top: calc(var(--pf-mobile-header-space, 63px) + 8px); }
@@ -98,6 +99,8 @@
   .field-stage { min-height: 0; padding: 12px; }
   .field-briefing-compact { padding: 0 8px; background: var(--pf-surface); }
   .field-briefing-compact summary { min-height: 44px; padding: 11px 0; font: 800 16px/1.4 var(--pf-label); cursor: pointer; }
+  .field-briefing-preview { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; color: var(--pf-ink-soft); font: italic 14px/1.35 var(--pf-sans); }
+  .field-briefing-compact[open] .field-briefing-preview { display: none; }
   .field-briefing-compact p { margin: 0; padding-bottom: 8px; }
   .field-bout-controls {
     display: grid;
@@ -158,7 +161,7 @@
 /* LP-1 (docs/cleanup/plan.md §2.1 #1): on a phone every Ladder screen fits its task in about one screen. While a run is
    on, the hero and Timesheet step aside, the floor's name and floor row fold into the status strip, the map keeps only
    its path, and the kit and long notes fold under one line each. Tokens only: light and dark come from the same rules. */
-@media (max-width: 860px) {
+@media (max-width: 860px), (max-width: 1099px) and (max-height: 500px) and (orientation: landscape) {
   /* The hero's title stays in the page (focus lands on it, the page is labelled by it) but takes no room. */
   .field-page:is(.field-page--run, .field-page--ended) > .page-hero { position: absolute; width: 1px; height: 1px; min-height: 0; margin: 0; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
   .field-page:not(.field-page--run, .field-page--ended) > .page-hero :is(.eyebrow, .page-hero-tally) { display: none; }
@@ -225,29 +228,63 @@
   .field-page--run .lstop-shop__offers { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 }
 
+.field-map-fold, .field-record-fold { min-width: 0; border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius); background: var(--pf-surface-raised); }
+.field-map-fold { grid-area: track; }
+.field-record-fold { margin-top: 12px; }
+:is(.field-map-fold, .field-record-fold) > summary { min-height: 44px; padding: 11px 12px; cursor: pointer; font: 800 14px/1.4 var(--pf-label); }
+.field-map-fold .ladder-map, .field-record-fold > :not(summary) { margin: 0 8px 8px; }
+.field-page--run .field-map-fold .ladder-map:not(:has(.ladder-path)) { display: grid; row-gap: 0; }
+.field-page--run .field-map-fold .ladder-half { display: block; }
+.field-record-fold .page-hero-tally { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+
+@media (max-width: 440px) and (max-height: 660px) and (orientation: portrait) {
+  .field-page:not(.field-page--run, .field-page--ended) > .page-hero { padding: 10px 12px; }
+  .field-page:not(.field-page--run, .field-page--ended) > .page-hero h1 { font-size: clamp(24px, 7.5vw, 32px); }
+  .field-pick .lstop-notice { padding: 8px 10px; }
+  .field-pick .lstop-notice__tape { display: none; }
+  .field-pick .field-pick-search { display: grid; grid-template-columns: max-content minmax(0, 1fr); }
+  .field-pick .field-pick-search input { width: 100%; min-width: 0; }
+  .field-briefing-preview { -webkit-line-clamp: 1; line-clamp: 1; }
+}
+
+@media (max-width: 440px) and (max-height: 660px) and (orientation: portrait), (max-width: 1099px) and (max-height: 500px) and (orientation: landscape) {
+  .field-run-status__track > ol { gap: 1px; }
+  .field-run-status__track li { width: 11px; }
+  .field-run-status__track li.is-half { width: 4px; }
+  .field-page--run .field-bout { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0 8px; }
+  .field-page--run .field-bout > :not(.field-versus, h2) { grid-column: 1 / -1; }
+  .field-page--run .field-stage .field-versus { grid-area: 1 / 1; gap: 3px; margin: 0; }
+  .field-page--run .field-stage .field-versus img { width: 28px; height: 28px; }
+  .field-page--run .field-stage .field-versus span { font-size: 13px; }
+  .field-page--run .field-bout > h2 { grid-area: 1 / 2; }
+}
+
 /* The fighter grid on wide screens keeps its old tile size. */
 @media (min-width: 861px) {
   .field-pick-roster { --tile: 150px; gap: 14px; }
 }
 
-/* Phone landscape: 360px of height, two shell bars. The strip says where you are, so the path steps aside too. */
+/* Short landscape places the floor beside the stop so both stay in view. */
 @media (max-width: 1099px) and (max-height: 500px) and (orientation: landscape) {
-  .field-page--run .ladder-map { display: none; }
-  .field-page--run .field-run-status > img { grid-row: auto; height: 40px; }
-  /* One row: portrait, name and HP, the floor row, the floor chip. */
-  .field-page--run .field-run-status { grid-template-columns: 40px minmax(0, 1fr) auto auto; grid-template-rows: auto; }
-  .field-page--run .field-run-status__track { grid-column: 3; grid-row: 1; }
-  .field-page--run .field-run-status__track > p { display: none; }
+  .field-page--run .field-board { grid-template-columns: minmax(155px, 36%) minmax(0, 1fr); grid-template-rows: min-content min-content min-content 1fr; grid-template-areas: "status stage" "track stage" "kit stage" "abandon stage"; align-items: start; }
+  .field-page--run .ladder-map { grid-template-columns: minmax(0, 1fr); grid-template-areas: "stops"; }
+  .field-page--run .ladder-floor { display: contents; }
+  .field-page--run .ladder-path { grid-area: stops; border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius); background-color: var(--pf-surface-dim); }
+  .field-page--run .field-run-status__track { flex-wrap: wrap; }
+  .field-page--run .field-run-status__track > p { flex-basis: 100%; }
+  .field-page--run .field-run-status h2 { font-size: clamp(14px, 2.5vw, 18px); }
   .field-page--run .field-stage { padding: 8px 12px; }
-  .field-page--run .field-versus { display: none; }
-  .field-page--run .field-talk { display: none; }
+  .field-page--run .field-kit-fold > summary { padding: 8px; }
   /* Three offers side by side, art above the words. */
   .field-page--run .field-offers { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .field-page--run .field-offer { grid-template-columns: minmax(0, 1fr); }
   .field-page--run .field-offer img, .field-page--run .field-offer-mark { grid-row: auto; height: 40px; }
-  /* The fighter pick: the hero keeps its title and the Timesheet line. */
+  /* The fighter pick keeps its title and the Building Notice above the roster. */
   .field-page:not(.field-page--run, .field-page--ended) > .page-hero :is(.page-hero-intro, .page-hero-more) { display: none; }
-  .field-pick .lstop-notice { display: none; }
+}
+
+@media (max-width: 1099px) and (max-height: 410px) and (orientation: landscape) {
+  .field-briefing-preview { -webkit-line-clamp: 1; line-clamp: 1; }
 }
 
 @media (prefers-reduced-motion: reduce) { .field-pick-roster { scroll-behavior: auto; } }
@@ -256,7 +293,7 @@
    height floor to floor (and vanishes on half floors), so it steps aside while the ticker runs (the status strip still
    says where you are); and the page stops scroll anchoring, which scrolled the ticker away as its log grew. */
 @media (max-width: 860px), (max-width: 1099px) and (max-height: 500px) and (orientation: landscape) {
-  .field-page--run:has(.field-stage > .chain-ticker) .ladder-map { display: none; }
+  .field-page--run:has(.field-stage > .chain-ticker) :is(.ladder-map, .field-map-fold) { display: none; }
   html:has(.field-page--run .field-stage > .chain-ticker) { overflow-anchor: none; }
 }
 

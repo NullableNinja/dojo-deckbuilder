@@ -16,20 +16,19 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Nine p. m.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You place the scorched first page in the evidence cradle. Three names still fit on the paper."
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "Entered as evidence: the scorched first page of the 'Roof & Shared Services Agreement, between Lord Leasehold Commercial Properties",
+          "text": "Roof & Shared Services Agreement. Original fragment received from the copy chute.",
           "delivery": "minutes"
         },
         {
           "id": "b3",
           "kind": "caption",
-          "text": "(Landlord), Foldwell Shared Services (Administrator) and the Licensee.'",
+          "text": "Parties: Lord Leasehold, Foldwell Shared Services, and the Dojo as Licensee.",
           "delivery": "minutes"
         }
       ]
@@ -51,7 +50,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "The zine goes to print: forty pages of rejected sketches, top billing for the eyebrow.",
+          "text": "The zine shop prints forty pages of rejected sketches. The eyebrow gets the cover credit and no editorial control.",
           "delivery": "narrator_caption"
         },
         {
@@ -79,7 +78,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Print run complete! Forty pages of terrible art, and every one of us is still here.",
+          "text": "Forty pages, everyone still here. Crane, help me check whether the new diagrams turn cleanly. One last bout with the zine open.",
           "speaker": "DDB-CHR-CORE-010"
         },
         {
@@ -112,7 +111,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Pen courtesy of Doodle Bopper. It is his red crayon, worn down to the wrapper. Minutes in crayon are still Minutes. I checked. Quiet night.",
+          "text": "Crane accepted. Pen courtesy of Doodle Bopper. The red crayon was down to the wrapper. It still recorded the bout. Quiet night.",
           "delivery": "night_book"
         }
       ]
@@ -134,8 +133,24 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Doodle inks a heroic panel of a completely ordinary bin. Panda calls it a portrait and asks for a signature.",
+          "text": "Doodle leaves a clear diagram beside the mat and inks a portrait of the bin. Panda likes the likeness and asks for a signature.",
           "delivery": "narrator_caption"
+        },
+        {
+          "id": "v03-thousandth-filing",
+          "kind": "action",
+          "text": "The night receptionist lays the front office's return slip beside the application. She takes the original straight to the Board."
+        },
+        {
+          "id": "v03-thousandth-date",
+          "kind": "caption",
+          "delivery": "night_book",
+          "text": "Nine hundred and ninety-nine slips from upstairs. On the thousandth filing I watched the Board date-stamp the receipt."
+        },
+        {
+          "id": "v05-date-stamped-receipt",
+          "kind": "action",
+          "text": "You match the date stamp to the Board's docket and pass the receipt back to the night receptionist. She puts it in her pocket."
         }
       ]
     },
@@ -156,7 +171,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Draft: Entry. Not tonight. The file stays open on the desk.",
+          "text": "Entry. Doodle circled a diagram and asked Crane for a second test. He left the first drawing visible. I kept the crayon handy.",
           "delivery": "night_book"
         }
       ]

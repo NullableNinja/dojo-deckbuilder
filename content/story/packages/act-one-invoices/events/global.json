@@ -12,7 +12,7 @@
     "text": [
       {
         "delivery": "sticky_note",
-        "text": "LAMINATOR IS ON. DO NOT LAMINATE YOUR LUNCH. (Again.)"
+        "text": "CARDS ONLY. Whoever laminated lunch yesterday can collect it from the tray."
       }
     ],
     "options": [
@@ -74,7 +74,7 @@
     "text": [
       {
         "delivery": "cast",
-        "text": "A man in a lanyard asks who jammed the laminator."
+        "text": "“I found a badge in the rollers. Anyone want a head start on explaining that?”"
       }
     ],
     "chainOnly": true,
@@ -102,7 +102,7 @@
           {
             "kind": "iou",
             "dueAt": "nextBout",
-            "label": "Repairman's grudge: 3 HP at the next bout",
+            "label": "Laminator service costs 3 HP at the next bout",
             "effects": [
               {
                 "kind": "hp",
@@ -130,12 +130,12 @@
     "text": [
       {
         "delivery": "overheard",
-        "text": "The vending machine dispensed change. It has never done this."
+        "text": "“It gave me change. I thought that slot was for complaints.” The stall attendant is counting the till."
       }
     ],
     "options": [
       {
-        "label": "Take it",
+        "label": "Keep the change",
         "effects": [
           {
             "kind": "receipts",
@@ -149,7 +149,7 @@
         ]
       },
       {
-        "label": "Put it back",
+        "label": "Return the change",
         "effects": [
           {
             "kind": "board.state",
@@ -180,7 +180,7 @@
     "text": [
       {
         "delivery": "night_book",
-        "text": "A stapler sits alone on the corkboard ledge, loaded."
+        "text": "One stapler on the corkboard ledge. Loaded. I wrote EQUIPMENT on the tag and it got a shelf to itself."
       }
     ],
     "options": [
@@ -221,7 +221,7 @@
     "text": [
       {
         "delivery": "bulletin",
-        "text": "The alarm says drill. The smoke says otherwise."
+        "text": "Proceed to the exit. The alarm says drill. The smoke machine has filed a different report."
       }
     ],
     "options": [
@@ -248,7 +248,7 @@
         ]
       },
       {
-        "label": "Report who skipped the drill",
+        "label": "Send your opponent back for the drill",
         "effects": [
           {
             "kind": "bout.next",
@@ -276,12 +276,12 @@
     "text": [
       {
         "delivery": "memo",
-        "text": "A blank WX-19 in the tray. Nobody signs a blank WX-19."
+        "text": "A blank copy of WX-19 has reached the tray. The sample stamp misses the signature box."
       }
     ],
     "options": [
       {
-        "label": "Sign it",
+        "label": "Sign the blank form",
         "effects": [
           {
             "kind": "receipts",
@@ -294,7 +294,7 @@
         ]
       },
       {
-        "label": "Shred it",
+        "label": "Shred the blank form",
         "effects": [
           {
             "kind": "card.remove"
@@ -330,13 +330,13 @@
     "text": [
       {
         "delivery": "memo",
-        "text": "The form you signed has been processed."
+        "text": "Your signed form has been processed. A date and a sum have appeared in the boxes you left blank."
       }
     ],
     "chainOnly": true,
     "options": [
       {
-        "label": "Pay",
+        "label": "Pay the charge",
         "effects": [
           {
             "kind": "receipts",
@@ -345,7 +345,7 @@
         ]
       },
       {
-        "label": "Contest it",
+        "label": "Contest the charge",
         "effects": [
           {
             "kind": "bout.now",
@@ -361,7 +361,7 @@
   },
   {
     "id": "g08-recording-secretary",
-    "title": "The Recording Secretary Asks for a Quote",
+    "title": "One Line for the Minutes",
     "rarity": "common",
     "kind": "board",
     "tags": [
@@ -371,12 +371,12 @@
     "text": [
       {
         "delivery": "cast",
-        "text": "\"One sentence for the minutes, please. Make it a short one.\""
+        "text": "“One sentence for the minutes, please. I've left one line.”"
       }
     ],
     "options": [
       {
-        "label": "Something humble",
+        "label": "Thank a witness",
         "effects": [
           {
             "kind": "board.plant",
@@ -389,7 +389,7 @@
         ]
       },
       {
-        "label": "Something quotable",
+        "label": "Make a bold prediction",
         "effects": [
           {
             "kind": "hp",
@@ -420,7 +420,7 @@
     "text": [
       {
         "delivery": "sticky_note",
-        "text": "Someone labelled a container \"THURSDAY. NOT YOURS.\""
+        "text": "THURSDAY. NOT YOURS. If you reheat it, put the lid back at an angle."
       }
     ],
     "options": [
@@ -434,7 +434,7 @@
           {
             "kind": "iou",
             "dueAt": "lapStart",
-            "label": "Guilt: 2 HP at the next lap",
+            "label": "Lose 2 HP to leftover guilt at the start of the next lap",
             "effects": [
               {
                 "kind": "hp",
@@ -483,7 +483,7 @@
   },
   {
     "id": "g10-lost-and-found",
-    "title": "The Lost and Found Box",
+    "title": "The Unclaimed Tray",
     "rarity": "common",
     "kind": "choice",
     "tags": [
@@ -494,12 +494,12 @@
     "text": [
       {
         "delivery": "night_book",
-        "text": "Three odd things, none claimed."
+        "text": "Three things in the unclaimed tray. All three have notes that say MINE. None of the notes have names."
       }
     ],
     "options": [
       {
-        "label": "Look through it",
+        "label": "Look through the tray",
         "effects": [
           {
             "kind": "card.add",
@@ -526,7 +526,7 @@
     "text": [
       {
         "delivery": "sticky_note",
-        "text": "VALID FOR ONE (1) ITEM. TUESDAYS. IF THE CLERK IS SAD."
+        "text": "TUESDAYS ONLY. FILE ONE (1) FORM TO PROVE IT IS TUESDAY."
       }
     ],
     "options": [
@@ -584,7 +584,7 @@
     "text": [
       {
         "delivery": "night_book",
-        "text": "The good pen exploded in the drawer."
+        "text": "The good pen burst in my drawer. I have moved it to the drawer for bad pens."
       }
     ],
     "options": [
@@ -602,7 +602,7 @@
         ]
       },
       {
-        "label": "Leave it",
+        "label": "Leave the mess",
         "effects": [
           {
             "kind": "receipts",
@@ -632,7 +632,7 @@
     "text": [
       {
         "delivery": "overheard",
-        "text": "The chair has a reputation."
+        "text": "“That chair has a certificate. The certificate's under the short leg.”"
       }
     ],
     "options": [
@@ -647,12 +647,12 @@
         "gamble": [
           {
             "weight": 2,
-            "label": "It holds.",
+            "label": "The certificate holds.",
             "effects": []
           },
           {
             "weight": 1,
-            "label": "It does not.",
+            "label": "The certificate slips.",
             "effects": [
               {
                 "kind": "hp",
@@ -693,12 +693,12 @@
     "text": [
       {
         "delivery": "night_book",
-        "text": "The dummy is in the hallway, looking motivated."
+        "text": "The dummy is facing the door. The hall will be a training room until someone puts the dummy back."
       }
     ],
     "options": [
       {
-        "label": "Spar",
+        "label": "Spar with the dummy",
         "effects": [
           {
             "kind": "xp",
@@ -711,7 +711,7 @@
         ]
       },
       {
-        "label": "Tidy it away",
+        "label": "Put the dummy away",
         "effects": [
           {
             "kind": "hp",
@@ -747,7 +747,7 @@
     "text": [
       {
         "delivery": "overheard",
-        "text": "It offers floors that do not exist."
+        "text": "“The button between floors two and three says 'Acting Third Floor.' I wouldn't press it.”"
       }
     ],
     "options": [
@@ -764,7 +764,7 @@
         ]
       },
       {
-        "label": "Press Close",
+        "label": "Hold the door closed",
         "effects": [
           {
             "kind": "token.add",
@@ -790,12 +790,12 @@
     "text": [
       {
         "delivery": "memo",
-        "text": "To: you. Re: hours. Please sign where it says \"voluntarily\"."
+        "text": "Please sign beside VOLUNTARY. Return the form before going home so we can calculate how late you volunteered."
       }
     ],
     "options": [
       {
-        "label": "Sign",
+        "label": "Sign the slip",
         "effects": [
           {
             "kind": "receipts",
@@ -812,7 +812,7 @@
         ]
       },
       {
-        "label": "Decline",
+        "label": "Decline overtime",
         "effects": [
           {
             "kind": "xp",
@@ -846,7 +846,7 @@
     "text": [
       {
         "delivery": "cast",
-        "text": "A clipboard and a measuring tape."
+        "text": "“Regulation belt length. Let me get the longer measuring tape.”"
       }
     ],
     "options": [
@@ -869,7 +869,7 @@
         "gamble": [
           {
             "weight": 1,
-            "label": "They believe you.",
+            "label": "The tape measure passes you.",
             "effects": [
               {
                 "kind": "xp",
@@ -879,7 +879,7 @@
           },
           {
             "weight": 1,
-            "label": "They do not.",
+            "label": "The tape measure catches you.",
             "effects": [
               {
                 "kind": "hp",
@@ -907,12 +907,12 @@
     "text": [
       {
         "delivery": "overheard",
-        "text": "\"Nobody brewed it. It just... is.\""
+        "text": "“Nobody made it. I asked yesterday and the pot was just as full.”"
       }
     ],
     "options": [
       {
-        "label": "Drink",
+        "label": "Drink the coffee",
         "effects": [
           {
             "kind": "hp",
@@ -925,7 +925,7 @@
         ]
       },
       {
-        "label": "Water the office plant with it",
+        "label": "Give it to the office plant",
         "effects": [
           {
             "kind": "board.plant",
@@ -955,12 +955,12 @@
     "text": [
       {
         "delivery": "night_book",
-        "text": "The slot is taped shut from the inside."
+        "text": "I checked the suggestion box. The slot was taped shut from the inside. I left a suggestion on the lid."
       }
     ],
     "options": [
       {
-        "label": "Pry it open",
+        "label": "Pry open the box",
         "effects": [
           {
             "kind": "hp",
@@ -1006,13 +1006,13 @@
     "text": [
       {
         "delivery": "memo",
-        "text": "Memo: \"Effective immediately.\""
+        "text": "Effective immediately, staff may submit suggestions about the suggestion box. The slot is open."
       }
     ],
     "chainOnly": true,
     "options": [
       {
-        "label": "Read the memo",
+        "label": "Read the new policy",
         "effects": [
           {
             "kind": "token.add",
@@ -1042,12 +1042,12 @@
     "text": [
       {
         "delivery": "sticky_note",
-        "text": "RED = ALL ACCESS. BLUE = SNACKS. DO NOT SWAP."
+        "text": "RED PASS OPENS THE WING. BLUE PASS OPENS THE SNACK DRAWER. YES, WE KNOW RED ALSO WANTS SNACKS."
       }
     ],
     "options": [
       {
-        "label": "Take the red one",
+        "label": "Take the red pass",
         "effects": [
           {
             "kind": "board.door",
@@ -1060,7 +1060,7 @@
         ]
       },
       {
-        "label": "Take the blue one",
+        "label": "Take the blue pass",
         "effects": [
           {
             "kind": "token.add",
@@ -1086,7 +1086,7 @@
   },
   {
     "id": "g22-carbon-copier",
-    "title": "Carbon Copy in the Copier",
+    "title": "Carbon in the Hall",
     "rarity": "uncommon",
     "kind": "bout",
     "tags": [
@@ -1096,12 +1096,12 @@
     "text": [
       {
         "delivery": "night_book",
-        "text": "Someone left a fighter in the copier. A carbon walks out."
+        "text": "A Carbon is waiting by the practice space. Its slip asks for a rematch."
       }
     ],
     "options": [
       {
-        "label": "Fight it now",
+        "label": "Challenge the Carbon",
         "effects": [
           {
             "kind": "bout.now",
@@ -1110,7 +1110,7 @@
         ]
       },
       {
-        "label": "Report it",
+        "label": "Report the Carbon",
         "effects": [
           {
             "kind": "receipts",
@@ -1136,12 +1136,12 @@
     "text": [
       {
         "delivery": "night_book",
-        "text": "A full roll of receipt paper, unguarded."
+        "text": "I counted one full roll of receipt paper at the counter. Nobody else counted it."
       }
     ],
     "options": [
       {
-        "label": "Take it",
+        "label": "Take the roll",
         "effects": [
           {
             "kind": "receipts",
@@ -1182,13 +1182,13 @@
     "text": [
       {
         "delivery": "sticky_note",
-        "text": "A note on your locker: \"We know.\""
+        "text": "WE KNOW. PLEASE RETURN THE ROLL. THIS NOTICE WAS PRINTED ON THE LAST OF THE OTHER ONE."
       }
     ],
     "chainOnly": true,
     "options": [
       {
-        "label": "Return it",
+        "label": "Return the roll",
         "effects": [
           {
             "kind": "receipts",
@@ -1201,12 +1201,12 @@
         ]
       },
       {
-        "label": "Keep it",
+        "label": "Keep the roll",
         "effects": [
           {
             "kind": "iou",
             "dueAt": "chapterEnd",
-            "label": "Accounts: 2 HP at the chapter's end",
+            "label": "Accounts collects 2 HP at chapter end",
             "effects": [
               {
                 "kind": "hp",
@@ -1234,7 +1234,7 @@
     "text": [
       {
         "delivery": "night_book",
-        "text": "The sign says wet. The floor is dry. The sign is lying."
+        "text": "The sign covered the only patch I couldn't see. The rest was dry."
       }
     ],
     "options": [
@@ -1258,7 +1258,7 @@
         "gamble": [
           {
             "weight": 1,
-            "label": "Dry after all.",
+            "label": "Dry all the way across.",
             "effects": [
               {
                 "kind": "xp",
@@ -1268,7 +1268,7 @@
           },
           {
             "weight": 1,
-            "label": "Not dry.",
+            "label": "Wet under the sign.",
             "effects": [
               {
                 "kind": "hp",
@@ -1296,12 +1296,12 @@
     "text": [
       {
         "delivery": "memo",
-        "text": "Your stub shows one extra zero."
+        "text": "An extra zero appears on your pay slip. The instruction to check it was printed at the smallest possible size."
       }
     ],
     "options": [
       {
-        "label": "Report it",
+        "label": "Report the extra zero",
         "effects": [
           {
             "kind": "xp",
@@ -1310,7 +1310,7 @@
         ]
       },
       {
-        "label": "Keep it",
+        "label": "Keep the overpayment",
         "effects": [
           {
             "kind": "receipts",
@@ -1351,7 +1351,7 @@
     "text": [
       {
         "delivery": "memo",
-        "text": "They found the zero."
+        "text": "Payroll found its zero. Please return the extra payment. For disputes, leave space around the desk."
       }
     ],
     "chainOnly": true,
@@ -1366,7 +1366,7 @@
         ]
       },
       {
-        "label": "Argue",
+        "label": "Dispute the correction",
         "effects": [
           {
             "kind": "bout.now",
@@ -1392,7 +1392,7 @@
     "text": [
       {
         "delivery": "overheard",
-        "text": "Four people waiting, one microwave, no timer."
+        "text": "“Four people, one microwave. The timer broke, so we've got a witness counting to sixty.”"
       }
     ],
     "options": [
@@ -1435,7 +1435,7 @@
         ]
       },
       {
-        "label": "Heat a hot lunch for the road",
+        "label": "Pack a hot lunch",
         "effects": [
           {
             "kind": "bout.next",
@@ -1456,7 +1456,7 @@
   },
   {
     "id": "g29-night-exchange",
-    "title": "Night Exchange Under the Desk",
+    "title": "Night Exchange",
     "rarity": "uncommon",
     "kind": "trade",
     "tags": [
@@ -1466,7 +1466,7 @@
     "text": [
       {
         "delivery": "night_book",
-        "text": "Something is traded under the desk at night. Today, it's your turn."
+        "text": "A slip under my desk offers a trade. Whoever put it there has excellent penmanship."
       }
     ],
     "options": [
@@ -1513,12 +1513,12 @@
     "text": [
       {
         "delivery": "night_book",
-        "text": "The mug says WORLD'S OKAYEST SENSEI. It is full."
+        "text": "The mug says WORLD'S OKAYEST SENSEI. One cold sip left. I logged it as unattended."
       }
     ],
     "options": [
       {
-        "label": "Refill it",
+        "label": "Refill the mug",
         "effects": [
           {
             "kind": "receipts",
@@ -1538,7 +1538,7 @@
         ]
       },
       {
-        "label": "Drink it",
+        "label": "Finish the coffee",
         "effects": [
           {
             "kind": "xp",
@@ -1568,7 +1568,7 @@
     "text": [
       {
         "delivery": "bulletin",
-        "text": "Custodial waxed everything."
+        "text": "Custodial has waxed the corridor. Staff may resume walking when the chairs stop moving."
       }
     ],
     "options": [
@@ -1612,12 +1612,12 @@
     "text": [
       {
         "delivery": "night_book",
-        "text": "Your locker opens on the third try. Not yours."
+        "text": "I tried my locker combination three times. On the third try, the locker next to it opened."
       }
     ],
     "options": [
       {
-        "label": "Close it",
+        "label": "Close the locker",
         "effects": [
           {
             "kind": "xp",
@@ -1654,7 +1654,7 @@
     "text": [
       {
         "delivery": "bulletin",
-        "text": "Staff photo at 3. Stances, please. Say \"liability\"."
+        "text": "Staff photo at 3. Show your best stance. On the count of three, say 'liability.'"
       }
     ],
     "options": [
@@ -1669,7 +1669,7 @@
         ]
       },
       {
-        "label": "Duck out",
+        "label": "Duck out to the crossroads",
         "effects": [
           {
             "kind": "move",
@@ -1697,7 +1697,7 @@
     "text": [
       {
         "delivery": "night_book",
-        "text": "The shredding bay hums. It wants paper."
+        "text": "The shredder has a label that says ONE SHEET AT A TIME. Someone has fed it the label."
       }
     ],
     "options": [
@@ -1743,7 +1743,7 @@
     "text": [
       {
         "delivery": "overheard",
-        "text": "A prize spinner at the staff party. Odds printed on the side."
+        "text": "“The odds are printed right here. Keep your fingers clear of the bit that says twenty percent.”"
       }
     ],
     "options": [
@@ -1753,7 +1753,7 @@
         "gamble": [
           {
             "weight": 5,
-            "label": "Receipts!",
+            "label": "Receipts from the prize tray.",
             "effects": [
               {
                 "kind": "receipts",
@@ -1763,7 +1763,7 @@
           },
           {
             "weight": 3,
-            "label": "A lesson.",
+            "label": "A lesson from the prize tray.",
             "effects": [
               {
                 "kind": "xp",
@@ -1773,7 +1773,7 @@
           },
           {
             "weight": 2,
-            "label": "Pinched finger.",
+            "label": "The pointer pinches your finger.",
             "effects": [
               {
                 "kind": "hp",
@@ -1801,7 +1801,7 @@
     "text": [
       {
         "delivery": "bulletin",
-        "text": "One ticket, one prize, ninety entrants."
+        "text": "Please keep your ticket until the draw. The prize table is under the sign that says BUDGET FREEZE."
       }
     ],
     "options": [
@@ -1816,12 +1816,12 @@
         "gamble": [
           {
             "weight": 9,
-            "label": "Not this time.",
+            "label": "The number passes you by.",
             "effects": []
           },
           {
             "weight": 1,
-            "label": "Winner!",
+            "label": "Your number comes up. Take a Desk Item.",
             "effects": [
               {
                 "kind": "deskItem.add"
@@ -1857,7 +1857,7 @@
     "text": [
       {
         "delivery": "cast",
-        "text": "Someone from the chapter's cast waves from across the hall."
+        "text": "“Over here!” A witness waves from the other side of the hall."
       }
     ],
     "options": [
@@ -1871,7 +1871,7 @@
         ]
       },
       {
-        "label": "Go over",
+        "label": "Cross the hall to talk",
         "effects": [
           {
             "kind": "xp",
@@ -1903,12 +1903,12 @@
     "text": [
       {
         "delivery": "cast",
-        "text": "\"Sign here, here, and here.\""
+        "text": "“The delivery incentive is enclosed. Just the usual three signatures, please.”"
       }
     ],
     "options": [
       {
-        "label": "Sign",
+        "label": "Sign for the invoice",
         "effects": [
           {
             "kind": "receipts",
@@ -1921,7 +1921,7 @@
         ]
       },
       {
-        "label": "Refuse",
+        "label": "Refuse the invoice",
         "effects": [
           {
             "kind": "bout.now",
@@ -1958,13 +1958,13 @@
     "text": [
       {
         "delivery": "cast",
-        "text": "Same courier, two invoices."
+        "text": "“Same delivery. Two invoices this time. I got a signature for the first one, so I made a copy.”"
       }
     ],
     "chainOnly": true,
     "options": [
       {
-        "label": "Pay both",
+        "label": "Pay both invoices",
         "effects": [
           {
             "kind": "receipts",
@@ -1973,7 +1973,7 @@
         ]
       },
       {
-        "label": "Pay one",
+        "label": "Pay one invoice",
         "effects": [
           {
             "kind": "receipts",
@@ -1982,7 +1982,7 @@
           {
             "kind": "iou",
             "dueAt": "bossGate",
-            "label": "The second invoice: 3 HP at the boss gate",
+            "label": "The second invoice costs 3 HP at the boss gate",
             "effects": [
               {
                 "kind": "hp",
@@ -2010,12 +2010,12 @@
     "text": [
       {
         "delivery": "night_book",
-        "text": "Pressed, labelled, your size."
+        "text": "A gi on the peg, pressed and exactly your size. I checked the label twice. It says SPARE."
       }
     ],
     "options": [
       {
-        "label": "Take it",
+        "label": "Take the Spare Uniform",
         "effects": [
           {
             "kind": "token.add",
@@ -2024,7 +2024,7 @@
         ]
       },
       {
-        "label": "Donate it",
+        "label": "Donate the uniform",
         "effects": [
           {
             "kind": "xp",
@@ -2040,7 +2040,7 @@
   },
   {
     "id": "g41-kata-whiteboard",
-    "title": "The Kata Problem on the Whiteboard",
+    "title": "A Kata on the Whiteboard",
     "rarity": "uncommon",
     "kind": "challenge",
     "tags": [
@@ -2050,12 +2050,12 @@
     "text": [
       {
         "delivery": "night_book",
-        "text": "A half-solved Kata Problem in dry-erase."
+        "text": "The kata on the whiteboard stops at the hard part. Someone drew an arrow marked OBVIOUS."
       }
     ],
     "options": [
       {
-        "label": "Solve it",
+        "label": "Solve the kata",
         "effects": [
           {
             "kind": "xp",
@@ -2069,7 +2069,7 @@
         ]
       },
       {
-        "label": "Erase it",
+        "label": "Erase the whiteboard",
         "effects": [
           {
             "kind": "xp",
@@ -2104,7 +2104,7 @@
     "text": [
       {
         "delivery": "minutes",
-        "text": "The hearing ran long. The room is free."
+        "text": "The budget hearing exceeded its booking and was moved. The room is free until the chairs are counted."
       }
     ],
     "options": [
@@ -2147,12 +2147,12 @@
     "text": [
       {
         "delivery": "night_book",
-        "text": "Tomatoes, permits, and one bench."
+        "text": "Tomatoes, permits, one bench. The bench has the smallest permit and the biggest stamp."
       }
     ],
     "options": [
       {
-        "label": "Sit",
+        "label": "Sit on the bench",
         "effects": [
           {
             "kind": "hp",
@@ -2191,7 +2191,7 @@
               ]
             },
             {
-              "label": "Pick one now",
+              "label": "Pick a tomato",
               "effects": [
                 {
                   "kind": "hp",
@@ -2224,7 +2224,7 @@
     "text": [
       {
         "delivery": "overheard",
-        "text": "\"Find your centre. Or a coin. Either is fine.\""
+        "text": "“Find your centre. If you find a coin, the office would like it back.”"
       }
     ],
     "options": [
@@ -2246,7 +2246,7 @@
           {
             "kind": "iou",
             "dueAt": "lapStart",
-            "label": "The sand gives something back: +3 XP",
+            "label": "The sand returns 3 XP at the start of the next lap",
             "effects": [
               {
                 "kind": "xp",
@@ -2288,12 +2288,12 @@
     "text": [
       {
         "delivery": "night_book",
-        "text": "A canister lands at your feet, addressed to someone else."
+        "text": "I logged one canister sent to the wrong person. The tube made a noise like it wanted to dispute the entry."
       }
     ],
     "options": [
       {
-        "label": "Open it",
+        "label": "Open the canister",
         "effects": [
           {
             "kind": "deskItem.add"
@@ -2301,7 +2301,7 @@
           {
             "kind": "iou",
             "dueAt": "chapterEnd",
-            "label": "Postage due: 2 Receipts",
+            "label": "Postage costs 2 Receipts at chapter end",
             "effects": [
               {
                 "kind": "receipts",
@@ -2312,7 +2312,7 @@
         ]
       },
       {
-        "label": "Send it on",
+        "label": "Send it to the right desk",
         "effects": [
           {
             "kind": "xp",
@@ -2338,12 +2338,12 @@
     "text": [
       {
         "delivery": "sticky_note",
-        "text": "The cage door is propped with a mop."
+        "text": "CAGE DOOR PROPPED FOR ONE MINUTE. PLEASE RETURN THE MOP TO A POSITION OF LESS RESPONSIBILITY."
       }
     ],
     "options": [
       {
-        "label": "Borrow",
+        "label": "Borrow Equipment",
         "effects": [
           {
             "kind": "card.add",
@@ -2353,7 +2353,7 @@
         ]
       },
       {
-        "label": "Close it",
+        "label": "Close the cage",
         "effects": [
           {
             "kind": "xp",
@@ -2379,12 +2379,12 @@
     "text": [
       {
         "delivery": "night_book",
-        "text": "It is warm. It is loud. It is somehow peaceful."
+        "text": "Warm. Loud. Nobody asks the server rack to cover the front desk. I see the appeal."
       }
     ],
     "options": [
       {
-        "label": "Rest",
+        "label": "Rest by the rack",
         "effects": [
           {
             "kind": "hp",
@@ -2407,7 +2407,7 @@
         ]
       },
       {
-        "label": "Read tomorrow's fight card on the screens",
+        "label": "Read the next bout sheet",
         "effects": [
           {
             "kind": "bout.next",
@@ -2438,12 +2438,12 @@
     "text": [
       {
         "delivery": "overheard",
-        "text": "\"Did the bell ring late?\" \"No.\" \"It did.\" \"It did not.\""
+        "text": "“Anyone else hear the late bell?” “No. If we all agree, we'll be on time.”"
       }
     ],
     "options": [
       {
-        "label": "Pretend too",
+        "label": "Agree it was on time",
         "effects": [
           {
             "kind": "xp",
@@ -2456,7 +2456,7 @@
         ]
       },
       {
-        "label": "Point it out",
+        "label": "Point out the late bell",
         "effects": [
           {
             "kind": "hp",
@@ -2487,12 +2487,12 @@
     "text": [
       {
         "delivery": "sticky_note",
-        "text": "Your gi comes back two sizes and one colour off."
+        "text": "YOUR GI IS TWO SIZES OFF AND THE WRONG COLOUR. THE CLAIM TICKET IS THE RIGHT SIZE AND COLOUR."
       }
     ],
     "options": [
       {
-        "label": "Wear it",
+        "label": "Wear the wrong gi",
         "effects": [
           {
             "kind": "curse.add",
@@ -2536,7 +2536,7 @@
     "text": [
       {
         "delivery": "memo",
-        "text": "THIS BOOTH VALIDATES ANYTHING. ASK NICELY."
+        "text": "THIS BOOTH VALIDATES ANYTHING. A TICKET IS HELPFUL. CONFIDENCE WILL DO."
       }
     ],
     "options": [
@@ -2551,7 +2551,7 @@
         ]
       },
       {
-        "label": "Validate the supply closet",
+        "label": "Stamp the Lost Property slip",
         "effects": [
           {
             "kind": "board.plant",
@@ -2571,7 +2571,7 @@
   },
   {
     "id": "g51-grand-reopening",
-    "title": "The Grand Reopening",
+    "title": "The Stall Reopens",
     "rarity": "uncommon",
     "kind": "shop",
     "tags": [
@@ -2581,12 +2581,12 @@
     "text": [
       {
         "delivery": "bulletin",
-        "text": "Surplus Supply is reopening. Everything is on sale, including things that aren't."
+        "text": "The stall has reopened. Prices are reduced pending an audit of the original prices."
       }
     ],
     "options": [
       {
-        "label": "Shop now",
+        "label": "Browse the stall",
         "effects": [
           {
             "kind": "receipts",
@@ -2607,7 +2607,7 @@
   },
   {
     "id": "g52-archive-draft",
-    "title": "Archive Basement Draft",
+    "title": "A Draft from the Archive",
     "rarity": "common",
     "kind": "choice",
     "tags": [
@@ -2617,7 +2617,7 @@
     "text": [
       {
         "delivery": "night_book",
-        "text": "A cold draft from a door marked ARCHIVE."
+        "text": "Cold air under the Archive door. The notice says KEEP CLOSED TO RETAIN HEAT. I saw very little to retain."
       }
     ],
     "options": [
@@ -2662,12 +2662,12 @@
     "text": [
       {
         "delivery": "night_book",
-        "text": "Everyone has signed it except you. You do not know who is retiring."
+        "text": "Everyone has signed it except you. I checked under the ribbon. It still doesn't say who is retiring."
       }
     ],
     "options": [
       {
-        "label": "Sign it",
+        "label": "Sign the card",
         "effects": [
           {
             "kind": "iou",
@@ -2683,7 +2683,7 @@
         ]
       },
       {
-        "label": "Read it",
+        "label": "Read the messages",
         "effects": [
           {
             "kind": "board.reveal",
@@ -2713,7 +2713,7 @@
     "text": [
       {
         "delivery": "overheard",
-        "text": "Two interns bet you can't beat them down the ramp."
+        "text": "“First to the bottom gets paid. Walking fast counts if you look like you're carrying something.”"
       }
     ],
     "options": [
@@ -2723,7 +2723,7 @@
         "gamble": [
           {
             "weight": 3,
-            "label": "First down!",
+            "label": "First down the ramp.",
             "effects": [
               {
                 "kind": "receipts",
@@ -2733,7 +2733,7 @@
           },
           {
             "weight": 2,
-            "label": "Last down.",
+            "label": "Last down the ramp.",
             "effects": [
               {
                 "kind": "hp",
@@ -2770,12 +2770,12 @@
     "text": [
       {
         "delivery": "cast",
-        "text": "A fighter from another story is ahead of you in line."
+        "text": "A familiar fighter is waiting for lunch. One scoop of something respectable is left."
       }
     ],
     "options": [
       {
-        "label": "Let them go first",
+        "label": "Offer them the last scoop",
         "effects": [
           {
             "kind": "focus",
@@ -2814,7 +2814,7 @@
     "text": [
       {
         "delivery": "night_book",
-        "text": "She has never looked up before."
+        "text": "I looked up. The good pen can wait a minute."
       }
     ],
     "options": [
@@ -2862,12 +2862,12 @@
     "text": [
       {
         "delivery": "night_book",
-        "text": "It is you, from a year that hasn't happened."
+        "text": "I found your badge photo with a date from next year. The photo is still warm."
       }
     ],
     "options": [
       {
-        "label": "Keep it",
+        "label": "Keep the photo",
         "effects": [
           {
             "kind": "card.fromDeck",
@@ -2876,7 +2876,7 @@
         ]
       },
       {
-        "label": "Hand it in",
+        "label": "Hand in the photo",
         "effects": [
           {
             "kind": "event.next",
@@ -2909,12 +2909,12 @@
     "text": [
       {
         "delivery": "memo",
-        "text": "The Temp Auditor will see you now."
+        "text": "The Temporary Auditor has a slot for you. Bring the forms you'd like reviewed and the ones you wouldn't."
       }
     ],
     "options": [
       {
-        "label": "Comply",
+        "label": "Attend the audit",
         "effects": [
           {
             "kind": "receipts",
@@ -2927,7 +2927,7 @@
         ]
       },
       {
-        "label": "Stall",
+        "label": "Put the audit off",
         "effects": [
           {
             "kind": "xp",
@@ -2936,7 +2936,7 @@
           {
             "kind": "iou",
             "dueAt": "bossGate",
-            "label": "The audit: a harder bout before the boss",
+            "label": "The audit requires an elite bout before the boss",
             "effects": [
               {
                 "kind": "bout.now",
@@ -2954,7 +2954,7 @@
   },
   {
     "id": "g59-clipwell-memo",
-    "title": "A Clipwell Memo",
+    "title": "Memo on Heavy Paper",
     "rarity": "legendary",
     "kind": "choice",
     "tags": [
@@ -2964,12 +2964,12 @@
     "text": [
       {
         "delivery": "memo",
-        "text": "A memo signed \"C.\" Three staples. Paper slightly too heavy."
+        "text": "Heavy stock. Three staples. The signature is the least legible part."
       }
     ],
     "options": [
       {
-        "label": "Read it",
+        "label": "Read the memo",
         "effects": [
           {
             "kind": "hp",
@@ -3012,12 +3012,12 @@
     "text": [
       {
         "delivery": "night_book",
-        "text": "The plaque says \"Who signed this?\" It is not a question."
+        "text": "The plaque asks WHO SIGNED THIS? Someone has left a pen on the ledge."
       }
     ],
     "options": [
       {
-        "label": "Sign it",
+        "label": "Sign the plaque",
         "effects": [
           {
             "kind": "maxHp",
@@ -3029,7 +3029,7 @@
         ]
       },
       {
-        "label": "Polish it",
+        "label": "Polish the plaque",
         "effects": [
           {
             "kind": "hp",

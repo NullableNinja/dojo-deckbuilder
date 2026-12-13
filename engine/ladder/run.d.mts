@@ -128,6 +128,8 @@ export type FieldRun = {
     } | null;
     /** Standing Orders copied onto the run when auto-continue first runs on it (engine/ladder/orders.mjs). */
     orders?: StandingOrders;
+    /** Former Employees: the plain bouts a ghost takes this run, picked when it starts (engine/ladder/ghost-staffing.mjs). */
+    staff?: import("./ghost-staffing.mjs").StaffEntry[];
     /** Every automatic step taken on orders, with its stop index: the Brief view and the Run Report read it. */
     orderLog?: OrderLogEntry[];
     /** Auto-continue is running on this run (it resumes on the next open); `unpaid`: Keep going unpaid once the Timesheet is full. */
@@ -323,6 +325,12 @@ export declare function boutSetup(run: FieldRun): {
     event: {
         kind: string;
         id: string;
+    };
+    /** Set only when floor staffing seated someone else at the stop (a former employee or a Temp Agency temp). */
+    staffedBy?: {
+        source: string;
+        handle: string;
+        floor: number;
     };
 };
 /**

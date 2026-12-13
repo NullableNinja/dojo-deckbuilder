@@ -40,6 +40,8 @@
     "story:import": "node scripts/story/story-import.mjs",
     "story:schema": "node scripts/story/story-schema.mjs",
     "story:assets": "node scripts/story/story-asset-inventory.mjs --check",
+    "story:board-art": "python3 scripts/story/render-story-boards.py && python3 scripts/story/render-story-pieces.py",
+    "story:board-art:check": "python3 scripts/story/check-story-board-art.py",
     "measure:story": "node scripts/story/measure-story-mode.mjs",
     "auto:styles": "node --experimental-strip-types scripts/measure/auto-styles-report.mjs",
     "shell:check": "node scripts/check/shell-check.mjs",
@@ -56,6 +58,7 @@
     "temp:measure": "node --experimental-strip-types --no-warnings scripts/measure/temp-contract-measure.mjs",
     "ladder:check": "node scripts/check/ladder-check.mjs",
     "ladder:balance": "node --experimental-strip-types --no-warnings scripts/measure/ladder-balance.mjs",
+    "temp-agency:build": "node --experimental-strip-types --no-warnings scripts/build/temp-agency.mjs",
     "check:story-budget": "node scripts/check/check-bundle-budget.mjs",
     "content:check": "node --experimental-strip-types --no-warnings scripts/check/content-check.mjs",
     "art:intake": "node scripts/build/art-intake.mjs"

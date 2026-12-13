@@ -13,7 +13,7 @@
   "objective": {
     "kind": "collect",
     "count": 3,
-    "label": "Draft: take three witness statements",
+    "label": "Collect 3 witness statements for the grading",
     "reward": [
       {
         "kind": "maxHp",
@@ -40,7 +40,7 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "Draft: the office fills up",
+        "label": "A hazard along the practice route",
         "effects": [
           {
             "kind": "board.plant",
@@ -114,8 +114,8 @@
   "consolation": {
     "tornPage": {
       "id": "torn-ch-018-1",
-      "title": "Draft: The Extinction of Boring Uniforms, page 1",
-      "text": "Draft: a page torn from The Extinction of Boring Uniforms. The rest of it is still on file."
+      "title": "A Tail on the Form",
+      "text": "There is room for the license number. There is very little room for the tail. I kept the corner unfolded."
     }
   },
   "worldChanges": [],

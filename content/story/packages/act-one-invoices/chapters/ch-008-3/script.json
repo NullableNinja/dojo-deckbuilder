@@ -18,15 +18,13 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Seven p. m. The Open Hearing. Mr. Kwon files a new inspection rubric with two columns: DANGER, and EVIDENCE OF LIFE.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You pin Kwon’s new checklist above the mat. It has a box for actual danger and another for something he hasn’t named."
         },
         {
           "id": "b2",
-          "kind": "caption",
-          "text": "Glitterpunch volunteers to test it.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "Glitterpunch volunteers to stay inside one practice square. The clean air vent is just far enough away."
         }
       ]
     },
@@ -47,7 +45,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Same tray, darling. Last time was my rules. Tonight we test yours. A sparkle demonstration, not a second glitter apocalypse.",
+          "text": "A clean square and an audience. Tell me where to stop, darling, and I can work with that.",
           "speaker": "DDB-CHR-CORE-013"
         }
       ]
@@ -69,13 +67,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "One marked square, one spar. If a single star gets into the ventilation system, we're stopping immediately.",
+          "text": "This mark is our boundary. If a star reaches the vent, either of us can call stop.",
           "speaker": "DDB-CHR-CORE-008"
         },
         {
           "id": "b2",
           "kind": "action",
-          "text": "Kwon tapes the square's edges. Three times, this time. Mr. Joe watches from the doorway, leaning on Dolores."
+          "text": "Kwon tapes all four sides. Joe waits in the doorway with Dolores."
         }
       ]
     },
@@ -96,7 +94,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Deal! I'll dazzle you without giving your grandchildren a cleanup assignment.",
+          "text": "Agreed. I can get applause without becoming the next custodian's inheritance.",
           "speaker": "DDB-CHR-CORE-013"
         }
       ]
@@ -120,48 +118,50 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Safe, occupied, imperfect. Approved. Do not tell Joe I said that.",
+          "text": "Safe to use. Occupied. Some evidence of life under the vent.",
           "speaker": "DDB-CHR-CORE-008"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "See? I can sparkle without becoming a geological layer.",
+          "text": "It had room for me and did no harm. The costumes can stay in their box till the grandchildren visit.",
           "speaker": "DDB-CHR-CORE-013"
         },
         {
           "id": "b3",
           "kind": "action",
-          "text": "Kwon leads the night desk across the hall to the spot by the old serving table, and points at the floor: a faded stain, yellow at one edge."
+          "text": "You ask him which old mark he wants kept. He stops under the serving table.",
+          "cue": {
+            "visual": "quiet"
+          }
         },
         {
           "id": "b4",
           "kind": "line",
-          "text": "Potato salad, mustard and all. The Exhibition. Parry saved the gravy and the desserts without spilling a drop. The salad went over.",
+          "text": "That’s the salad. Parry caught the gravy boat. The chair had already gone up.",
           "speaker": "DDB-CHR-CORE-008"
         },
         {
           "id": "b5",
           "kind": "line",
-          "text": "It landed here.",
+          "text": "Leave it until the Board have seen where it landed. You can still clean round it.",
           "speaker": "DDB-CHR-CORE-008"
         },
         {
           "id": "b6",
           "kind": "line",
-          "text": "Then nobody left. Everyone stayed to clean, and Parry fed them. I did not scrub it. It is not dirt. It is evidence of life.",
+          "text": "People stayed after the exhibition and helped with the floor. The rubric has somewhere to put that now.",
           "speaker": "DDB-CHR-CORE-008"
         },
         {
           "id": "b7",
-          "kind": "caption",
-          "text": "Mr. Joe, from the door: if the Board ever closes this building, he will not go up to Room 6 alone. Mr. Kwon: 'You will not be.'",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "Joe asks if Kwon will come along if the Board sends him upstairs. You leave the chair free while he answers."
         },
         {
           "id": "b8",
           "kind": "caption",
-          "text": "Minuted as an agreement. Gladly.",
+          "text": "Both custodians will attend if the Board calls for a premises inspection.",
           "delivery": "minutes"
         }
       ]
@@ -185,13 +185,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "I can live with the stars. You are vacuuming them up with me.",
+          "text": "The star crossed the line. We stop here and reset the square.",
           "speaker": "DDB-CHR-CORE-008"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "Ooh, okay. I'll clean the test square and we can try again.",
+          "text": "I'll sweep. Tell me where the next square goes.",
           "speaker": "DDB-CHR-CORE-013"
         }
       ]

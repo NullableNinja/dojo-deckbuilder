@@ -8,47 +8,47 @@
     {
       "id": "t00",
       "kind": "start",
-      "x": 50,
-      "y": 91
+      "x": 51.1,
+      "y": 91.58
     },
     {
       "id": "t01",
       "kind": "boss-gate",
-      "x": 33.3,
-      "y": 91
+      "x": 34.26,
+      "y": 91.41
     },
     {
       "id": "t02",
       "kind": "event",
-      "x": 16.6,
-      "y": 91
+      "x": 17.15,
+      "y": 90.95
     },
     {
       "id": "t03",
       "kind": "witness",
-      "x": 12,
-      "y": 83,
+      "x": 12.85,
+      "y": 82.82,
       "objective": true
     },
     {
       "id": "t04",
       "kind": "bout",
-      "x": 12,
-      "y": 72
+      "x": 13.72,
+      "y": 71.72
     },
     {
       "id": "t05",
       "kind": "story",
-      "x": 12,
-      "y": 61,
+      "x": 14.7,
+      "y": 60.66,
       "scene": "ch-038-4.open"
     },
     {
       "id": "t06",
       "kind": "event",
-      "x": 12,
-      "y": 50,
-      "label": "Draft: noticeboard",
+      "x": 15.29,
+      "y": 49.64,
+      "label": "Witness noticeboard",
       "passing": [
         {
           "kind": "event.draw"
@@ -58,20 +58,20 @@
     {
       "id": "t07",
       "kind": "crossroads",
-      "x": 12,
-      "y": 39
+      "x": 15.1,
+      "y": 38.66
     },
     {
       "id": "t08",
       "kind": "treasure",
-      "x": 12,
-      "y": 28
+      "x": 14.23,
+      "y": 27.72
     },
     {
       "id": "t09",
       "kind": "shortcut",
-      "x": 12,
-      "y": 17,
+      "x": 13.15,
+      "y": 16.82,
       "exit": "t14",
       "cost": 3,
       "label": "Pneumatic tube"
@@ -79,48 +79,48 @@
     {
       "id": "t10",
       "kind": "hazard",
-      "x": 16.6,
-      "y": 9,
+      "x": 17.29,
+      "y": 8.95,
       "label": "Wet floor"
     },
     {
       "id": "t11",
       "kind": "bout",
-      "x": 33.3,
-      "y": 9
+      "x": 34.49,
+      "y": 9.41
     },
     {
       "id": "t12",
       "kind": "event",
-      "x": 50,
-      "y": 9
+      "x": 51.38,
+      "y": 9.58
     },
     {
       "id": "t13",
       "kind": "shop",
-      "x": 66.7,
-      "y": 9
+      "x": 67.89,
+      "y": 9.09
     },
     {
       "id": "t14",
       "kind": "witness",
-      "x": 83.4,
-      "y": 9,
+      "x": 84.09,
+      "y": 8.76,
       "objective": true
     },
     {
       "id": "t15",
       "kind": "story",
-      "x": 88,
-      "y": 17,
+      "x": 89.15,
+      "y": 16.62,
       "scene": "ch-038-4.mid"
     },
     {
       "id": "t16",
       "kind": "event",
-      "x": 88,
-      "y": 28,
-      "label": "Draft: noticeboard",
+      "x": 90.23,
+      "y": 27.42,
+      "label": "Witness noticeboard",
       "passing": [
         {
           "kind": "event.draw"
@@ -130,80 +130,80 @@
     {
       "id": "t17",
       "kind": "rest",
-      "x": 88,
-      "y": 39
+      "x": 91.1,
+      "y": 38.3
     },
     {
       "id": "t18",
       "kind": "bout",
-      "x": 88,
-      "y": 50
+      "x": 91.29,
+      "y": 49.25
     },
     {
       "id": "t19",
       "kind": "event",
-      "x": 88,
-      "y": 61
+      "x": 90.7,
+      "y": 60.3
     },
     {
       "id": "t20",
       "kind": "treasure",
-      "x": 88,
-      "y": 72
+      "x": 89.72,
+      "y": 71.42
     },
     {
       "id": "t21",
       "kind": "story",
-      "x": 88,
-      "y": 83,
+      "x": 88.85,
+      "y": 82.62,
       "scene": "ch-038-4.pre-boss"
     },
     {
       "id": "t22",
       "kind": "rest",
-      "x": 83.4,
-      "y": 91
+      "x": 83.95,
+      "y": 90.76
     },
     {
       "id": "t23",
       "kind": "event",
-      "x": 66.7,
-      "y": 91
+      "x": 67.66,
+      "y": 91.09
     },
     {
       "id": "a1",
       "kind": "event",
-      "x": 25.9,
-      "y": 45.7,
+      "x": 32.45,
+      "y": 46.34,
       "wing": "side-office"
     },
     {
       "id": "a2",
       "kind": "elite",
-      "x": 41.6,
-      "y": 49.8,
+      "x": 50.24,
+      "y": 51.89,
       "wing": "side-office"
     },
     {
       "id": "a3",
       "kind": "witness",
-      "x": 48.3,
-      "y": 41.1,
+      "x": 56.98,
+      "y": 43.15,
       "wing": "side-office",
       "objective": true
     },
     {
       "id": "a4",
       "kind": "training",
-      "x": 44.8,
-      "y": 30,
+      "x": 51.28,
+      "y": 31.76,
       "wing": "side-office"
     },
     {
       "id": "a5",
       "kind": "treasure",
-      "x": 39.4,
-      "y": 19.4,
+      "x": 42.92,
+      "y": 20.53,
       "wing": "side-office"
     }
   ],

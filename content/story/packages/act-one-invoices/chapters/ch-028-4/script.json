@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-028-4.open": {
-      "backdrop": "server-room",
+      "backdrop": "night-shift-reception-kiosk",
       "legacyIds": [],
       "cast": [
         {
@@ -17,14 +17,13 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Entry. Mr. Pete hosted an hour and spoke for nobody. The sponsor's script went back upstairs unread, minus its last page.",
+          "text": "Mr. Pete returned the script after he finished the show. His corrections made it a very skinny script.",
           "delivery": "night_book"
         },
         {
           "id": "b2",
-          "kind": "caption",
-          "text": "The Recruit has that.",
-          "delivery": "night_book"
+          "kind": "action",
+          "text": "You kept the preprinted release in your docket. It needs a signature the office did not expect to have to wait for."
         }
       ]
     },
@@ -45,7 +44,7 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "At the end of the show Pete stands at the microphone and lets one deliberate pause go by, with no punchline. The room applauds anyway."
+          "text": "Pete lets one deliberate pause pass at the microphone. The room applauds on its own."
         }
       ]
     },
@@ -66,7 +65,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Thank you for listening. No punchline. Okay, one: cape and able. I'll go.",
+          "text": "Wynn's agreed to one last exhibition, on her count. Thank you for listening. No punchline. Okay, one: cape and able. I'll go.",
           "speaker": "DDB-CHR-CORE-028"
         }
       ]
@@ -88,19 +87,19 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "I think he ruined it on purpose, so nobody would see what the pause cost him. Pen courtesy of Mr. Pete. It squirts water.",
+          "text": "Wynn gives the opening cue with one turn. Pete waits for it. Pen courtesy of Mr. Pete. It squirts water.",
           "delivery": "night_book"
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "I have found that out. Quiet night.",
+          "text": "I know that now. Quiet night.",
           "delivery": "night_book"
         }
       ]
     },
     "ch-028-4.won": {
-      "backdrop": "server-room",
+      "backdrop": "night-shift-reception-kiosk",
       "legacyIds": [],
       "cast": [
         {
@@ -116,8 +115,34 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "He attempts a post-credits joke. The imaginary applause sign turns itself off. Pete bows anyway.",
+          "text": "Pete puts the microphone in its case while the light at the night desk is still on.",
           "delivery": "narrator_caption"
+        },
+        {
+          "id": "v05-iii-night-desk-memo",
+          "kind": "action",
+          "text": "The office’s memo lands under the night desk’s lamp. You can see “editorializing” from across the desk. A cassette hangs from one edge.",
+          "cue": {
+            "visual": "quiet"
+          }
+        },
+        {
+          "id": "v05-iii-night-desk-transcript",
+          "kind": "caption",
+          "delivery": "narrator_caption",
+          "text": "Cassette transcript. “We thank the night desk for her enthusiasm, full stop. Dictated but not read.”"
+        },
+        {
+          "id": "v05-iii-night-desk-recopy",
+          "kind": "caption",
+          "delivery": "night_book",
+          "text": "After my shift I tried the first entry from memory, with my own notebook and shorthand. My handwriting looked the same."
+        },
+        {
+          "id": "v05-iii-night-desk-originals",
+          "kind": "caption",
+          "delivery": "night_book",
+          "text": "I moved the original memos into my book. I left the one with the coffee ring right where the office would look for it."
         }
       ]
     },
@@ -138,7 +163,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Draft: Entry. Not tonight. The file stays open on the desk.",
+          "text": "Entry. Pete lost the last bout. He thanked Wynn for the cue and left a whole breath before taking the bow.",
           "delivery": "night_book"
         }
       ]

@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-009-3.open": {
-      "backdrop": "policy-reference-library",
+      "backdrop": "projection-training-suite",
       "legacyIds": [
         "009-chapter-3:preMatch"
       ],
@@ -18,14 +18,13 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Thursday. Six p. m. The hall is booked for 'Reduced Happiness for Improved Efficiency'. The best sound system is reserved for it.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You wheel in a speaker and find an Efficiency seminar setting on the sound system. It’s louder than Dan’s first record."
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "Attendance: not stated.",
+          "text": "Reserved for twelve. Expected attendees field blank.",
           "delivery": "minutes"
         },
         {
@@ -37,7 +36,7 @@
         {
           "id": "b4",
           "kind": "line",
-          "text": "They booked a seminar on less happiness into the one room in this building that still works.",
+          "text": "Agent, if they won’t let you in with the speaker, turn it this way and I’ll dance where it lands.",
           "speaker": "DDB-CHR-CORE-009"
         }
       ]
@@ -59,7 +58,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Mr. Dan contests the booking under the Demonstration Clause: an all-abilities dance-off, to show who uses the floor.",
+          "text": "Mr. Dan challenges the seminar booking. A dance-off will show who actually uses the Thursday floor.",
           "delivery": "minutes"
         },
         {
@@ -125,13 +124,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "[boing] Agreed. Please introduce me by name, not by the manufacturer's percussion warranty.",
+          "text": "[boing] One thump stops our bout. Introduce me by name. The manufacturer's percussion warranty can wait.",
           "speaker": "DDB-CHR-CORE-040"
         }
       ]
     },
     "ch-009-3.won": {
-      "backdrop": "policy-reference-library",
+      "backdrop": "projection-training-suite",
       "legacyIds": [
         "009-chapter-3:victory"
       ],
@@ -149,20 +148,19 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Baby, the floor belongs to everyone. Even the fellow who brought his own floor in the form of a weighted base.",
+          "text": "Bobby, I kept the first place clear because I know the size of your base. Agent, count us in.",
           "speaker": "DDB-CHR-CORE-009"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "[boing] Dance floor certified for the aggressively legless.",
+          "text": "[Two knocks] Even the aggressively legless agree to that.",
           "speaker": "DDB-CHR-CORE-040"
         },
         {
           "id": "b3",
-          "kind": "caption",
-          "text": "Nobody arrived for the seminar. Its booking sheet is read into the Minutes. Booked by: the front office, for Foldwell's own staff.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You turn over the abandoned seminar register. Booked for Foldwell staff. Attendance zero."
         },
         {
           "id": "b4",
@@ -172,14 +170,13 @@
         },
         {
           "id": "b5",
-          "kind": "caption",
-          "text": "The front office gave itself the best room in the building and sent the Dojo the bill. The sheet goes on the Corkboard.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "The hiring charge is on the Dojo’s receipt. You hang it under the vacant staff roster."
         },
         {
           "id": "b6",
           "kind": "line",
-          "text": "A seminar on less happiness, and we paid for the speakers. Nobody came down. Baby, even their own staff would rather dance.",
+          "text": "We paid for the seminar. I’m using their speaker to finish the record.",
           "speaker": "DDB-CHR-CORE-009"
         }
       ]

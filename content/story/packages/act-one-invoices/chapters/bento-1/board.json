@@ -8,65 +8,65 @@
     {
       "id": "t00",
       "kind": "start",
-      "x": 50,
-      "y": 91
+      "x": 50.62,
+      "y": 90.73
     },
     {
       "id": "t01",
       "kind": "boss-gate",
-      "x": 33.6,
-      "y": 91
+      "x": 34.14,
+      "y": 90.47
     },
     {
       "id": "t02",
       "kind": "event",
-      "x": 17.2,
-      "y": 91
+      "x": 17.52,
+      "y": 90.82
     },
     {
       "id": "t03",
       "kind": "bout",
-      "x": 12.7,
-      "y": 82.3
+      "x": 13.23,
+      "y": 82.15
     },
     {
       "id": "t04",
       "kind": "witness",
-      "x": 11.2,
-      "y": 71.5,
+      "x": 11.74,
+      "y": 71.36,
       "objective": true
     },
     {
       "id": "t05",
       "kind": "story",
-      "x": 9.6,
-      "y": 60.8,
+      "x": 9.76,
+      "y": 60.71,
       "scene": "bento-1.open"
     },
     {
       "id": "t06",
       "kind": "crossroads",
-      "x": 8,
-      "y": 50
+      "x": 7.71,
+      "y": 49.98
     },
     {
       "id": "t07",
       "kind": "event",
-      "x": 9.6,
-      "y": 39.2
+      "x": 8.94,
+      "y": 39.11
     },
     {
       "id": "t08",
       "kind": "hazard",
-      "x": 11.2,
-      "y": 28.5,
+      "x": 10.52,
+      "y": 28.36,
       "label": "Wet floor"
     },
     {
       "id": "t09",
       "kind": "shortcut",
-      "x": 12.7,
-      "y": 17.7,
+      "x": 12.38,
+      "y": 17.55,
       "exit": "t12",
       "cost": 3,
       "label": "Pneumatic tube"
@@ -74,21 +74,21 @@
     {
       "id": "t10",
       "kind": "bout",
-      "x": 17.2,
-      "y": 9
+      "x": 17.16,
+      "y": 8.82
     },
     {
       "id": "t11",
       "kind": "treasure",
-      "x": 33.6,
-      "y": 9
+      "x": 33.53,
+      "y": 8.47
     },
     {
       "id": "t12",
       "kind": "event",
-      "x": 50,
-      "y": 9,
-      "label": "Queue noticeboard",
+      "x": 49.92,
+      "y": 8.73,
+      "label": "Serving queue noticeboard",
       "passing": [
         {
           "kind": "event.draw"
@@ -98,46 +98,46 @@
     {
       "id": "t13",
       "kind": "story",
-      "x": 66.4,
-      "y": 9,
+      "x": 66.33,
+      "y": 9.29,
       "scene": "bento-1.mid"
     },
     {
       "id": "t14",
       "kind": "crossroads",
-      "x": 82.8,
-      "y": 9
+      "x": 82.76,
+      "y": 9.32
     },
     {
       "id": "t15",
       "kind": "event",
-      "x": 87.3,
-      "y": 17.7
+      "x": 86.98,
+      "y": 18.13
     },
     {
       "id": "t16",
       "kind": "shop",
-      "x": 88.8,
-      "y": 28.5
+      "x": 88.12,
+      "y": 29.04
     },
     {
       "id": "t17",
       "kind": "rest",
-      "x": 90.4,
-      "y": 39.2
+      "x": 89.74,
+      "y": 39.74
     },
     {
       "id": "t18",
       "kind": "bout",
-      "x": 92,
-      "y": 50
+      "x": 91.71,
+      "y": 50.45
     },
     {
       "id": "t19",
       "kind": "event",
-      "x": 90.4,
-      "y": 60.8,
-      "label": "Queue noticeboard",
+      "x": 90.56,
+      "y": 61.34,
+      "label": "Serving queue noticeboard",
       "passing": [
         {
           "kind": "event.draw"
@@ -147,96 +147,96 @@
     {
       "id": "t20",
       "kind": "hazard",
-      "x": 88.8,
-      "y": 71.5,
+      "x": 89.34,
+      "y": 72.04,
       "label": "Wet floor"
     },
     {
       "id": "t21",
       "kind": "story",
-      "x": 87.3,
-      "y": 82.3,
+      "x": 87.83,
+      "y": 82.73,
       "scene": "bento-1.pre-boss"
     },
     {
       "id": "t22",
       "kind": "rest",
-      "x": 82.8,
-      "y": 91
+      "x": 83.12,
+      "y": 91.32
     },
     {
       "id": "t23",
       "kind": "event",
-      "x": 66.4,
-      "y": 91
+      "x": 66.94,
+      "y": 91.29
     },
     {
       "id": "a1",
       "kind": "witness",
-      "x": 29.5,
-      "y": 53.5,
+      "x": 29.01,
+      "y": 51.78,
       "wing": "kitchen",
       "objective": true
     },
     {
       "id": "a2",
       "kind": "rest",
-      "x": 46.4,
-      "y": 47.3,
+      "x": 44.89,
+      "y": 45.92,
       "wing": "kitchen"
     },
     {
       "id": "a3",
       "kind": "event",
-      "x": 40.4,
-      "y": 33.5,
+      "x": 38.25,
+      "y": 31.91,
       "wing": "kitchen"
     },
     {
       "id": "a4",
       "kind": "treasure",
-      "x": 29.4,
-      "y": 20.7,
+      "x": 28.46,
+      "y": 19.66,
       "wing": "kitchen"
     },
     {
       "id": "b1",
       "kind": "event",
-      "x": 72.8,
-      "y": 20,
+      "x": 71.98,
+      "y": 20.81,
       "wing": "front-desk"
     },
     {
       "id": "b2",
       "kind": "elite",
-      "x": 64.8,
-      "y": 31,
+      "x": 62.88,
+      "y": 31.74,
       "wing": "front-desk"
     },
     {
       "id": "b3",
       "kind": "witness",
-      "x": 61.1,
-      "y": 43,
+      "x": 59.23,
+      "y": 43.48,
       "wing": "front-desk",
       "objective": true
     },
     {
       "id": "b4",
       "kind": "shop",
-      "x": 73.4,
-      "y": 51,
+      "x": 72.66,
+      "y": 52.38,
       "wing": "front-desk"
     }
   ],
   "wings": {
     "kitchen": {
       "theme": "kitchen",
-      "label": "The serving hatch"
+      "label": "Serving hatch"
     },
     "front-desk": {
       "theme": "front-desk",
-      "label": "The front desk queue"
+      "label": "Front Desk queue"
     }
   },
   "edges": [

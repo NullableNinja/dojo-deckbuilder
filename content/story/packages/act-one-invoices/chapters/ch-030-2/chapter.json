@@ -13,7 +13,7 @@
   "objective": {
     "kind": "key",
     "count": 3,
-    "label": "Draft: find the key, then two files behind its door",
+    "label": "Find the key, then collect two repair files",
     "reward": [
       {
         "kind": "deskItem.add",
@@ -36,7 +36,7 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "Draft: the queue reaches the door",
+        "label": "A stack of repair forms reaches the door",
         "effects": [
           {
             "kind": "board.plant",
@@ -95,6 +95,12 @@
       "chapter": 0,
       "act": 0.5,
       "global": 0.5
+    },
+    "file": "events.json",
+    "newRunMix": {
+      "chapter": 0.25,
+      "act": 0.35,
+      "global": 0.4
     }
   },
   "rewards": {
@@ -110,8 +116,8 @@
   "consolation": {
     "tornPage": {
       "id": "torn-ch-030-2",
-      "title": "Draft: The Fix That Stuck Too Long, page 2",
-      "text": "Draft: a page torn from The Fix That Stuck Too Long. The rest of it is still on file."
+      "title": "The consent box",
+      "text": "The only approved repair is to the hip hinge. The customer may call stop at any time."
     }
   },
   "worldChanges": [],

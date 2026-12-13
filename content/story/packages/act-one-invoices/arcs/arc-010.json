@@ -9,14 +9,7 @@
   "cover": "covers/arc-010",
   "tease": "Foldwell's brand desk would like a tidier Doodle.",
   "opensAfter": {
-    "allOf": [
-      {
-        "arcComplete": "arc-015"
-      },
-      {
-        "arcComplete": "arc-034"
-      }
-    ]
+    "arcComplete": "arc-016"
   },
   "introducedIn": null,
   "chapters": [

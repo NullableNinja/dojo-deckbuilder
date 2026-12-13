@@ -17,7 +17,7 @@
   {
     "id": "perk-second-helping",
     "name": "Second Helping",
-    "text": "Heal 8 now.",
+    "text": "Heal 8 HP now.",
     "rarity": "common",
     "tags": [
       "guard"
@@ -48,7 +48,7 @@
   {
     "id": "perk-market-pick",
     "name": "Market Pick",
-    "text": "Add 1 of 3 Market cards to your deck.",
+    "text": "Choose 1 of 3 Market cards to add to your deck.",
     "rarity": "common",
     "tags": [
       "deck"
@@ -78,7 +78,7 @@
   {
     "id": "perk-gear-up",
     "name": "Gear Up",
-    "text": "Start the next bout with 1 of 2 Equipment cards.",
+    "text": "Choose 1 of 2 Equipment cards to start the next bout in play.",
     "rarity": "common",
     "tags": [
       "gear"
@@ -95,7 +95,7 @@
   {
     "id": "perk-copy-machine",
     "name": "Copy Machine",
-    "text": "Add another copy of a card in your deck.",
+    "text": "Choose a card in your deck and add a copy to your deck.",
     "rarity": "uncommon",
     "tags": [
       "deck"
@@ -109,7 +109,7 @@
   {
     "id": "perk-field-medic",
     "name": "Field Medic",
-    "text": "Winning a bout heals a quarter more of the HP it cost.",
+    "text": "After a non-boss win, recover an extra 25% of the HP you lost in that bout.",
     "rarity": "uncommon",
     "tags": [
       "guard"
@@ -125,7 +125,7 @@
   {
     "id": "perk-scouting-report",
     "name": "Scouting Report",
-    "text": "Opponents start every bout this chapter with 2 less HP.",
+    "text": "Opponents start each bout this chapter with 2 fewer HP.",
     "rarity": "uncommon",
     "tags": [
       "focus"
@@ -141,7 +141,7 @@
   {
     "id": "perk-opening-move",
     "name": "Opening Move",
-    "text": "Choose a card from your deck to start the next bout in hand.",
+    "text": "Choose a card from your deck to copy into your next opening hand.",
     "rarity": "uncommon",
     "tags": [
       "deck"
@@ -156,7 +156,7 @@
   {
     "id": "perk-unbreakable",
     "name": "Unbreakable",
-    "text": "+6 max HP and heal 6.",
+    "text": "Gain 6 max HP, then heal 6 HP.",
     "rarity": "rare",
     "tags": [
       "guard"
@@ -175,7 +175,7 @@
   {
     "id": "perk-signature-move",
     "name": "Signature Move",
-    "text": "Add 1 of 3 Market cards, and +1 Focus at the start of every bout.",
+    "text": "Add 1 of 3 Market cards to your deck. Start each bout with 1 more Focus.",
     "rarity": "rare",
     "tags": [
       "deck"
@@ -196,7 +196,7 @@
   {
     "id": "perk-nudge-tokens",
     "name": "Light Touch",
-    "text": "+2 nudge tokens (move a kept die 1 up or down).",
+    "text": "Gain 2 nudges. Spend one to raise or lower a kept die by 1.",
     "rarity": "common",
     "tags": [
       "dice"
@@ -213,7 +213,7 @@
   {
     "id": "perk-deep-pockets",
     "name": "Deep Pockets",
-    "text": "+1 pocket slot for a die you did not keep.",
+    "text": "Gain 1 slot to save an unused die for a later turn.",
     "rarity": "uncommon",
     "tags": [
       "dice"
@@ -229,7 +229,7 @@
   {
     "id": "perk-second-throw",
     "name": "Second Throw",
-    "text": "+1 reroll.",
+    "text": "Gain 1 reroll for your dice.",
     "rarity": "common",
     "tags": [
       "dice"
@@ -245,7 +245,7 @@
   {
     "id": "perk-slow-die",
     "name": "The Slow Die",
-    "text": "Add a Slow die (1, 1, 2, 2, 3, 3) to your tray: more spaces landed.",
+    "text": "Add a Slow die to your tray. Its faces are 1, 1, 2, 2, 3, and 3.",
     "rarity": "common",
     "tags": [
       "dice"
@@ -261,7 +261,7 @@
   {
     "id": "perk-sprint-die",
     "name": "The Sprint Die",
-    "text": "Add a Sprint die (3, 4, 4, 5, 5, 6) to your tray: reach the wings.",
+    "text": "Add a Sprint die to your tray. Its faces are 3, 4, 4, 5, 5, and 6.",
     "rarity": "common",
     "tags": [
       "dice"
@@ -277,7 +277,7 @@
   {
     "id": "perk-prize-wheel",
     "name": "The Prize Wheel",
-    "text": "Add the wheel to your tray: 1-3, 4-6, the nearest event, or any 1-6.",
+    "text": "Add a wheel with four results. Move 1–3, move 4–6, jump to the nearest event, or choose 1–6 spaces.",
     "rarity": "uncommon",
     "tags": [
       "dice"
@@ -293,7 +293,7 @@
   {
     "id": "perk-third-die",
     "name": "The Third Die",
-    "text": "Add a Third die to your tray: three dice land each throw, keep one, but nothing can be pocketed.",
+    "text": "Add a Third die. Throw it with your pair and keep 1 of the 3 results. You can't pocket a die from that throw.",
     "rarity": "uncommon",
     "tags": [
       "dice"
@@ -309,7 +309,7 @@
   {
     "id": "perk-loaded-die",
     "name": "The Loaded Die",
-    "text": "Add a Loaded die to your tray: pick its face once, then it is a plain die.",
+    "text": "Add a Loaded die. Choose its first result from 1 to 6. After that throw it becomes a plain die.",
     "rarity": "common",
     "tags": [
       "dice"
@@ -325,7 +325,7 @@
   {
     "id": "perk-expense-account",
     "name": "Expense Account",
-    "text": "+1 Receipt on every Receipts gain.",
+    "text": "Gain 1 extra Receipt each time you earn Receipts.",
     "rarity": "uncommon",
     "tags": [
       "shop"
@@ -342,7 +342,7 @@
   {
     "id": "perk-quick-study",
     "name": "Quick Study",
-    "text": "+1 XP on every XP gain.",
+    "text": "Gain 1 extra XP each time you earn XP.",
     "rarity": "uncommon",
     "tags": [
       "study"
@@ -359,7 +359,7 @@
   {
     "id": "perk-warm-up",
     "name": "Warm-Up Stretches",
-    "text": "+2 Focus in the next bout.",
+    "text": "Start your next bout with 2 more Focus.",
     "rarity": "common",
     "tags": [
       "focus"
@@ -374,7 +374,7 @@
   {
     "id": "perk-knee-pads",
     "name": "Knee Pads",
-    "text": "+2 max HP and heal 4.",
+    "text": "Gain 2 max HP, then heal 4 HP.",
     "rarity": "common",
     "tags": [
       "guard"
@@ -393,7 +393,7 @@
   {
     "id": "perk-spare-gi",
     "name": "A Spare Gi",
-    "text": "+1 Spare Uniform: a lost fight costs half your HP instead of the chapter.",
+    "text": "Gain 1 Spare Uniform. After a loss, continue at half max HP or use it to retry the boss at half max HP.",
     "rarity": "common",
     "tags": [
       "guard"
@@ -408,7 +408,7 @@
   {
     "id": "perk-lucky-draw",
     "name": "Lucky Draw",
-    "text": "A random Market card sits on top of your deck in the next bout.",
+    "text": "Start your next bout with a random Market card on top of your deck.",
     "rarity": "common",
     "tags": [
       "deck"
@@ -425,7 +425,7 @@
   {
     "id": "perk-trash-talk",
     "name": "Trash Talk",
-    "text": "The next opponent starts with 3 less HP.",
+    "text": "Your next opponent starts with 3 fewer HP.",
     "rarity": "common",
     "tags": [
       "focus"
@@ -441,7 +441,7 @@
   {
     "id": "perk-ice-pack",
     "name": "Ice Pack",
-    "text": "Lap bonuses heal and pay 2 more.",
+    "text": "The lap bonus offers 2 more HP or 2 more XP. An exact landing still doubles the offer.",
     "rarity": "common",
     "tags": [
       "guard"
@@ -457,7 +457,7 @@
   {
     "id": "perk-second-wind",
     "name": "Second Wind",
-    "text": "Heal 8 and +2 max HP.",
+    "text": "Heal 8 HP, then gain 2 max HP.",
     "rarity": "uncommon",
     "tags": [
       "guard"
@@ -476,7 +476,7 @@
   {
     "id": "perk-heavy-bag",
     "name": "Heavy Bag Work",
-    "text": "+3 max HP; opponents start every bout with 1 less HP.",
+    "text": "Gain 3 max HP. Opponents start each bout with 1 fewer HP.",
     "rarity": "uncommon",
     "tags": [
       "focus",
@@ -497,7 +497,7 @@
   {
     "id": "perk-pocket-notes",
     "name": "Pocket Notes",
-    "text": "Choose a card from your deck to sit on top of it in the next bout.",
+    "text": "Choose a card from your deck to copy onto the top of your deck for the next bout.",
     "rarity": "uncommon",
     "tags": [
       "deck"
@@ -512,7 +512,7 @@
   {
     "id": "perk-equipment-locker",
     "name": "Equipment Locker",
-    "text": "Add 1 of 3 Equipment cards to your deck.",
+    "text": "Choose 1 of 3 Equipment cards to add to your deck.",
     "rarity": "uncommon",
     "tags": [
       "gear"
@@ -528,7 +528,7 @@
   {
     "id": "perk-leftovers",
     "name": "Thursday Leftovers",
-    "text": "+3 max HP; winning a bout heals a tenth more of the HP it cost.",
+    "text": "Gain 3 max HP. After a non-boss win, recover an extra 10% of the HP you lost in that bout.",
     "rarity": "uncommon",
     "tags": [
       "guard"
@@ -548,7 +548,7 @@
   {
     "id": "perk-desk-drawer",
     "name": "The Desk Drawer",
-    "text": "Pick 1 of 2 Desk Items.",
+    "text": "Choose 1 of 2 Desk Items.",
     "rarity": "uncommon",
     "tags": [
       "gear"
@@ -563,7 +563,7 @@
   {
     "id": "perk-black-belt-notes",
     "name": "Black Belt Notes",
-    "text": "+1 Focus at the start of every bout; opponents start every bout with 1 less HP.",
+    "text": "Start each bout with 1 more Focus. Opponents start with 1 fewer HP.",
     "rarity": "rare",
     "tags": [
       "focus"
@@ -599,7 +599,7 @@
   {
     "id": "perk-staff-discount",
     "name": "Staff Discount",
-    "text": "Shop prices are 2 Receipts lower.",
+    "text": "Stall prices are 2 Receipts lower.",
     "rarity": "uncommon",
     "tags": [
       "shop"
@@ -616,7 +616,7 @@
   {
     "id": "perk-second-opinion",
     "name": "Second Opinion",
-    "text": "One more reroll of a level-up offer.",
+    "text": "Gain 1 reroll for a level-up offer.",
     "rarity": "common",
     "tags": [
       "study"
@@ -632,7 +632,7 @@
   {
     "id": "perk-thick-skin-2",
     "name": "Thick Skin II",
-    "text": "Upgrade: +6 more max HP.",
+    "text": "Thick Skin upgrade. Gain 6 more max HP.",
     "rarity": "uncommon",
     "tags": [
       "guard"
@@ -652,7 +652,7 @@
   {
     "id": "perk-pep-talk-2",
     "name": "Pep Talk II",
-    "text": "Upgrade: another +1 Focus at the start of every bout.",
+    "text": "Pep Talk upgrade. Start each bout with 1 more Focus.",
     "rarity": "uncommon",
     "tags": [
       "focus"
@@ -673,7 +673,7 @@
   {
     "id": "perk-market-regular",
     "name": "Market Regular",
-    "text": "Upgrade: add 1 of 3 Market cards, then copy a card in your deck.",
+    "text": "Market Pick upgrade. Add 1 of 3 Market cards to your deck, then copy a card in your deck.",
     "rarity": "uncommon",
     "tags": [
       "deck"
@@ -697,7 +697,7 @@
   {
     "id": "perk-full-dossier",
     "name": "Full Dossier",
-    "text": "Upgrade: opponents start every bout with another 2 HP less (4 in all).",
+    "text": "Scouting Report upgrade. Opponents start each bout with another 2 fewer HP (4 total with Scouting Report).",
     "rarity": "rare",
     "tags": [
       "focus"
@@ -718,7 +718,7 @@
   {
     "id": "perk-game-plan",
     "name": "Game Plan",
-    "text": "Synergy (Pep Talk + Scouting Report): +1 Focus every bout, opponents -1 HP, and choose your opening card.",
+    "text": "Pep Talk + Scouting Report. Each bout starts with +1 Focus for you and −1 HP for your opponent. Copy a card into your next opening hand.",
     "rarity": "rare",
     "tags": [
       "focus"
@@ -749,7 +749,7 @@
   {
     "id": "perk-house-call",
     "name": "House Call",
-    "text": "Synergy (Field Medic + Second Helping): heal to full; wins heal a quarter more of the HP they cost.",
+    "text": "Field Medic + Second Helping. Heal to full now. After a non-boss win, recover an extra 25% of the HP you lost.",
     "rarity": "rare",
     "tags": [
       "guard"
@@ -775,7 +775,7 @@
   {
     "id": "perk-curated-deck",
     "name": "Curated Deck",
-    "text": "Synergy (Shredder Access + Copy Machine): remove a card, copy a card, and choose your opening card.",
+    "text": "Shredder Access + Copy Machine. Remove a card, copy a card, then copy a card into your next opening hand.",
     "rarity": "rare",
     "tags": [
       "deck"
@@ -802,7 +802,7 @@
   {
     "id": "perk-kitted-out",
     "name": "Kitted Out",
-    "text": "Synergy (Gear Up + Equipment Locker): start the next bout with 1 of 3 Equipment cards, and +3 max HP.",
+    "text": "Gear Up + Equipment Locker. Start your next bout with 1 of 3 Equipment cards in play. Gain 3 max HP.",
     "rarity": "rare",
     "tags": [
       "gear"
@@ -829,7 +829,7 @@
   {
     "id": "perk-hot-dinner",
     "name": "Hot Dinner",
-    "text": "Synergy (Second Helping + Thursday Leftovers): +4 max HP and heal to full.",
+    "text": "Second Helping + Thursday Leftovers. Gain 4 max HP, then heal to full.",
     "rarity": "rare",
     "tags": [
       "guard"
@@ -854,7 +854,7 @@
   {
     "id": "perk-war-chest",
     "name": "War Chest",
-    "text": "Synergy (Expense Account + Staff Discount): pick 1 of 2 Desk Items and +6 Receipts.",
+    "text": "Expense Account + Staff Discount. Choose 1 of 2 Desk Items and gain 6 Receipts.",
     "rarity": "rare",
     "tags": [
       "shop"
@@ -879,7 +879,7 @@
   {
     "id": "perk-mastery-guard",
     "name": "Unbreakable Spirit",
-    "text": "Guard Mastery: +6 max HP and +1 Spare Uniform.",
+    "text": "Guard Mastery. Gain 6 max HP and 1 Spare Uniform.",
     "rarity": "rare",
     "tags": [
       "guard"
@@ -902,7 +902,7 @@
   {
     "id": "perk-mastery-focus",
     "name": "Centred",
-    "text": "Focus Mastery: +2 Focus at the start of every bout.",
+    "text": "Focus Mastery. Start each bout with 2 more Focus.",
     "rarity": "rare",
     "tags": [
       "focus"
@@ -922,7 +922,7 @@
   {
     "id": "perk-mastery-deck",
     "name": "Well-Thumbed Deck",
-    "text": "Deck Mastery: add 1 of 3 Market cards and choose your opening card.",
+    "text": "Deck Mastery. Add 1 of 3 Market cards to your deck. Copy a card into your next opening hand.",
     "rarity": "rare",
     "tags": [
       "deck"
@@ -946,7 +946,7 @@
   {
     "id": "perk-mastery-gear",
     "name": "Fully Equipped",
-    "text": "Gear Mastery: start the next bout with 1 of 3 Equipment cards, and add 1 of 2 to your deck.",
+    "text": "Gear Mastery. Start your next bout with 1 of 3 Equipment cards in play. Add 1 of 2 Equipment cards to your deck.",
     "rarity": "rare",
     "tags": [
       "gear"
@@ -971,8 +971,8 @@
   },
   {
     "id": "perk-mastery-dice",
-    "name": "Loaded Dice",
-    "text": "Dice Mastery: +2 nudges and +1 reroll.",
+    "name": "Steady Roll",
+    "text": "Dice Mastery. Gain 2 nudges and 1 reroll.",
     "rarity": "rare",
     "tags": [
       "dice"

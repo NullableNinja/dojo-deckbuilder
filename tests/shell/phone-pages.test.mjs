@@ -243,7 +243,9 @@ test("mobile audit batch 11: the tour holds the page between steps, the FFA ring
   assert.match(mat, /"top top" "briefing ring" "them hand"/, "sideways the ring keeps a row (modes-2)");
   assert.doesNotMatch(mat, /\.phone-mat \.pm-ring \{ display: none; \}/);
   const home = read("app/shell/companion-app.tsx");
-  assert.match(home, /return <main className="home-v3">\n    \{orientationBand\}/, "Orientation Day first for a new player (shell-5)");
+  assert.match(home, /const resumeFirst = compact && \(hero\.kind !== "play" \|\| Boolean\(fieldTestStatus\(\)\.active\)\);/, "only a saved game leads on compact Home");
+  assert.match(home, /return <main className="home-v3">\s*\{!resumeFirst && orientationBand\}/, "Orientation Day first for a new player (shell-5)");
+  assert.match(home, /<MobileDojoHome hero=\{hero\} \/>[\s\S]*?\{resumeFirst && orientationBand\}/, "Orientation Day follows the saved game for a returning player");
   assert.match(read("app/story/story.css"), /> \.saga-board \{ position: relative; inset: auto; height: max\(100%, 560px\); \}/, "the board keeps its size and scrolls (story-2)");
 });
 

@@ -43,6 +43,7 @@ const V2_POSES = [
   "guard-mid", "block-impact", "dodge", "attack-windup", "attack-recovery", "advance-lunge", "retreat",
   "counterattack", "knockdown", "get-up", "critical-strike", "critical-impact", "focus", "kata", "use-item",
   "signature-attack", "power-up", "recover-heal", "thinking", "status-affliction", "weakened", "entrance", "taunt",
+  "talk", "talk-gesture", "point", "listen", "surprised", "laugh", "sad", "annoyed", "walk", "sit", "arms-crossed", "shrug",
 ] as const;
 export type PoseId = (typeof POSES)[number]["id"] | (typeof V2_POSES)[number];
 type SpriteSource = "sprite" | "stand-in" | "portrait";

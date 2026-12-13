@@ -18,49 +18,48 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Entry. A man named Steve has been invited to teach executives karate. He was trying to redeem a coffee voucher.",
-          "delivery": "night_book"
+          "kind": "action",
+          "text": "You meet Steve outside an executive training room. He has brought a coffee receipt as proof he should not be there."
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "The invitation says 'synergy' four times.",
-          "delivery": "night_book"
+          "text": "The receipt authorizes one black coffee. Four inches below that it authorizes Steve to teach black belts.",
+          "delivery": "memo"
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "Apparently I'm teaching an advanced class. I learned the guard on Tuesday.",
+          "text": "It says “demonstrate lasting change.” Could I show them how I moved the vending machine away from the plug?",
           "speaker": "DDB-CHR-CORE-033"
         },
         {
           "id": "b4",
           "kind": "line",
-          "text": "I tapped 'black coffee'. The printer gave me a black belt. I've been trying to return it for months.",
+          "text": "I’m fairly sure I could do that again. The belt is where things get unreliable.",
           "speaker": "DDB-CHR-CORE-033"
         },
         {
           "id": "b5",
           "kind": "line",
-          "text": "Now it's been billed, upgraded and offered a salary.",
+          "text": "Can you correct my name on the roster before someone pays me for not knowing anything?",
           "speaker": "DDB-CHR-CORE-033"
         },
         {
           "id": "b6",
           "kind": "line",
-          "text": "I would like the paperwork fixed, my coffee warm and nobody's bones to be my responsibility. In that order. The coffee is already lukewarm.",
+          "text": "The coffee can wait. It has become a cold drink against my will.",
           "speaker": "DDB-CHR-CORE-033"
         },
         {
           "id": "b7",
           "kind": "action",
-          "text": "Ronin rolls a die for Steve. It shows a two. Ronin does not pick it up again."
+          "text": "Ronin rolls a two and pushes the die toward Steve with one finger."
         },
         {
           "id": "b8",
           "kind": "line",
-          "text": "I rolled you a two. I propose we accept it and see how well you actually fight, without borrowing someone else's luck.",
+          "text": "Keep the two. Let me see what you can make of it.",
           "speaker": "DDB-CHR-CORE-029"
         }
       ]
@@ -82,7 +81,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Okay. For the record, my guard is slightly better than my understanding of the dice.",
+          "text": "For the record, Ronin, my guard is a little better than my grasp of the dice. Can we start with the guard?",
           "speaker": "DDB-CHR-CORE-033"
         },
         {
@@ -109,7 +108,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "No wagers. One honest result. The dojo says you're lucky. The ledger says you're a master. I would like to know which one is lying.",
+          "text": "The Dojo calls you lucky. The ledger calls you a master. We'll put one actual bout on the record. No wagers.",
           "speaker": "DDB-CHR-CORE-029"
         },
         {
@@ -137,7 +136,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "A practice bout, no stakes, logged at Mr. Steve's request. He asked me to spell his name 'Steve, just Steve'. Noted.",
+          "text": "Mr. Steve asked me to log one practice bout against Ronin. He gave his name as 'Steve, just Steve'. Noted.",
           "delivery": "night_book"
         }
       ]
@@ -161,7 +160,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Hey, I did a thing without falling over. That's new.",
+          "text": "Did you see that? I kept my feet and my guard. I was expecting to choose one.",
           "speaker": "DDB-CHR-CORE-033"
         },
         {
@@ -208,7 +207,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "See? That's the normal amount of luck I have.",
+          "text": "For the record, that's the normal amount of luck I have.",
           "speaker": "DDB-CHR-CORE-033"
         },
         {

@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-039-3.open": {
-      "backdrop": "equipment-locker-room",
+      "backdrop": "night-shift-reception-kiosk",
       "legacyIds": [
         "039-chapter-3:preMatch"
       ],
@@ -18,15 +18,13 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Thursday. Four p. m. The Three Squirrels present their team booking. The ledger has resolved a conflict on it automatically.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You count the Three Squirrels into the room. The ledger’s headcount drops from three to two while they’re standing in front of you."
         },
         {
           "id": "b2",
-          "kind": "caption",
-          "text": "The headcount has gone from three to two.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "Bottom holds the third chair upright while you bring Val the printed count."
         }
       ]
     },
@@ -47,7 +45,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Minutes: Three occupants. Bottom: The booking deleted me. Chairnut: We request the missing chair, an apology, and the chair first.",
+          "text": "Minutes: We booked for three. Bottom: My name's gone from the booking. Chairnut: We want the third chair, then an apology.",
           "speaker": "DDB-CHR-CORE-037"
         }
       ]
@@ -74,7 +72,7 @@
         {
           "id": "b2",
           "kind": "line",
-          "text": "You have three chairs. One team event, all three of you counted, no surcharge for the small one. Begin when Minutes says so.",
+          "text": "Three chairs. One booking. All three of you counted. Begin the demonstration when Minutes says so.",
           "speaker": "DDB-CHR-CORE-039"
         }
       ]
@@ -102,7 +100,7 @@
       ]
     },
     "ch-039-3.won": {
-      "backdrop": "equipment-locker-room",
+      "backdrop": "night-shift-reception-kiosk",
       "legacyIds": [
         "039-chapter-3:victory"
       ],
@@ -120,42 +118,44 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Capacity confirmed. Nobody deleted. Snacks available.",
+          "text": "Three seats. Agent, confirm three. Snacks allotted to mouths.",
           "speaker": "DDB-CHR-CORE-039"
         },
         {
           "id": "b2",
           "kind": "action",
-          "text": "Val opens the ledger's log for 'Resolve automatically'. It is not one booking. It is every double booking in the building."
+          "text": "Val opens the log for automatic resolution. Friday’s triple booking is only the most recent record."
         },
         {
           "id": "b3",
           "kind": "caption",
-          "text": "The ledger's rule for double-booking, as printed: 'Remove lowest-yield occupant from venue record.' Bottom was entered as lowest yield.",
+          "text": "Rule: remove the lowest-paying occupant. The system lists Bottom first.",
           "delivery": "minutes"
         },
         {
           "id": "b4",
-          "kind": "caption",
-          "text": "Bottom was removed.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You point to the missing line. Bottom sits in the chair beside it and raises one paw."
         },
         {
           "id": "b5",
           "kind": "line",
-          "text": "It doesn't move a booking. It deletes a person. Whoever pays least stops existing on paper, so the room can be sold again.",
-          "speaker": "DDB-CHR-CORE-039"
+          "text": "Then they resell his chair. Check the deposit column. They keep the first payment too.",
+          "speaker": "DDB-CHR-CORE-039",
+          "cue": {
+            "visual": "reveal"
+          }
         },
         {
           "id": "b6",
           "kind": "line",
-          "text": "Chairnut: Motion to object! Minutes: Seconded. Bottom: I would like to be undeleted, please.",
+          "text": "Chairnut: Call for a vote. Minutes: First, restore his entry. Bottom: I brought my own pencil.",
           "speaker": "DDB-CHR-CORE-037"
         },
         {
           "id": "b7",
           "kind": "line",
-          "text": "You cannot fix a schedule by erasing a guest.",
+          "text": "Put him back before you put any more money anywhere.",
           "speaker": "DDB-CHR-CORE-039"
         }
       ]

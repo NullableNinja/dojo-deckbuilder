@@ -62,6 +62,8 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin || !url.pathname.startsWith(scopeUrl.pathname)) return;
   if (/\/(build\.json|sw\.js)$/.test(url.pathname)) return;
+  // The page's build check (app/shell/stale-build.ts) must see the deployed page, and must never be kept here.
+  if (url.searchParams.has("build-check")) return;
   if (request.mode === "navigate") { event.respondWith(navigation(request)); return; }
   if (url.pathname.startsWith(`${scopeUrl.pathname}assets/`)) {
     // Stylesheets carry ?build=<sha> from the deploy stamp; the file name alone identifies the content. A host that

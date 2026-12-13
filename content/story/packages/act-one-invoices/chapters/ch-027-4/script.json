@@ -16,14 +16,13 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Entry. Late. Paper Crane studied its own wing under the lamp. Upstairs, the Dojo's application has its nine hundred and ninety-ninth slip.",
-          "delivery": "night_book"
+          "kind": "action",
+          "text": "You set the reading lamp at Crane’s shoulder. It looks at the crease long enough to see where it had asked for room."
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "It has not come back down yet. Nine hundred and ninety-eight in my log. I am counting.",
+          "text": "Nine hundred and ninety-eight returns in my log. The next one is still upstairs. This sheet is staying down here.",
           "delivery": "night_book"
         }
       ]
@@ -45,7 +44,7 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "Then, carefully, Crane adds a tiny fold to the tip of one wing. Nobody ordered it. It is not quite straight."
+          "text": "Crane creases the tip of its wing. It checks the line once, then lifts its ruler away. Nobody prescribed this fold."
         }
       ]
     },
@@ -66,7 +65,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "It is half a millimetre out. I have decided to keep it.",
+          "text": "It is half a millimetre out. I have decided to keep it. Monk, would you spar with me while I try this shape?",
           "speaker": "DDB-CHR-CORE-027"
         },
         {
@@ -100,7 +99,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Pencil courtesy of Mr. Clip, who clipped it to my notebook so it would not wander. I asked him to unclip it. He did, eventually.",
+          "text": "The Monk accepted and marked one place on the mat. Pencil courtesy of Mr. Clip. He unclipped it when I asked.",
           "delivery": "night_book"
         },
         {
@@ -128,7 +127,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "A loose sheet lands nearby. Crane leaves it untouched and waits for its owner to decide what it will become.",
+          "text": "A loose sheet lifts near the mat. Crane asks whose it is before putting a weight over the corner.",
           "delivery": "narrator_caption"
         }
       ]
@@ -150,7 +149,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Draft: Entry. Not tonight. The file stays open on the desk.",
+          "text": "Entry. Crane kept the uneven fold and asked for another bout. I put the ruler back in the drawer.",
           "delivery": "night_book"
         }
       ]

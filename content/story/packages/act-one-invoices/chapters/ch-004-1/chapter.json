@@ -13,7 +13,7 @@
   "objective": {
     "kind": "collect",
     "count": 3,
-    "label": "Draft: take three witness statements",
+    "label": "Collect 3 witness statements",
     "reward": [
       {
         "kind": "maxHp",
@@ -40,7 +40,7 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "Draft: the office fills up",
+        "label": "The shredder blocks the passage",
         "effects": [
           {
             "kind": "board.plant",
@@ -114,8 +114,8 @@
   "consolation": {
     "tornPage": {
       "id": "torn-ch-004-1",
-      "title": "Draft: Death Is Not a Valid Mailing Address, page 1",
-      "text": "Draft: a page torn from Death Is Not a Valid Mailing Address. The rest of it is still on file."
+      "title": "A Notice for Boo-Fu",
+      "text": "The final notice went through its addressee on the way to the desk. Delivery is recorded as incomplete."
     }
   },
   "worldChanges": [],

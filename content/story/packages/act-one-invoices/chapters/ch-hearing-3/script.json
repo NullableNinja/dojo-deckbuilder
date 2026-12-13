@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-hearing-3.open": {
-      "backdrop": "municipal-budget-hearing-mat",
+      "backdrop": "hearing-exhibit-table",
       "cast": [
         {
           "id": "DDB-CHR-CORE-030",
@@ -14,51 +14,45 @@
       ],
       "beats": [
         {
+          "id": "v03-formal-record",
+          "kind": "caption",
+          "delivery": "minutes",
+          "text": "The Board asks you to number the exhibits before the final objection. One sleeve is still open."
+        },
+        {
           "id": "e1",
           "kind": "caption",
           "delivery": "minutes",
-          "text": "The insurer's original WX-19."
+          "text": "One. WX-19, the insurer’s original report with the received stamp."
         },
         {
           "id": "e2",
           "kind": "caption",
           "delivery": "minutes",
-          "text": "What survives of the Roof Rider (the scorched front page, Ducktape's counterpart signature page, Schedule A, Plan 2 with the carbon of"
-        },
-        {
-          "id": "e3",
-          "kind": "caption",
-          "delivery": "minutes",
-          "text": "Clause 12, Clip's copies of Clause 9)."
+          "text": "Two. The surviving Rider papers. The scorched front page, the signed counterpart, and the records of Clauses 9 and 12."
         },
         {
           "id": "e4",
           "kind": "caption",
           "delivery": "minutes",
-          "text": "The maintenance slip, entered with the other papers found in Room 6 (EVT-26), among them the events desk's file of unpaid cleanup invoices"
-        },
-        {
-          "id": "e5",
-          "kind": "caption",
-          "delivery": "minutes",
-          "text": "with the retained cleanup charges, and its deposit ledger of withheld deposits, for the three Last Dance shows."
+          "text": "Three. The Room 6 service slip and the wage and deposit records Joe carried out."
         },
         {
           "id": "e6",
           "kind": "caption",
           "delivery": "minutes",
-          "text": "The Night Book: the narrator's private book, admitted as a first-hand original."
+          "text": "Four. The private Night Book. The witness is waiting beside it."
         },
         {
           "id": "e7",
           "kind": "caption",
           "delivery": "minutes",
-          "text": "The Rebooter's unedited transaction log, in the Board's custody since Act IV."
+          "text": "Five. The Rebooter’s log of what was sold, through which desk, and for how much."
         }
       ]
     },
     "ch-hearing-3.mid": {
-      "backdrop": "municipal-budget-hearing-mat",
+      "backdrop": "hearing-exhibit-table",
       "cast": [
         {
           "id": "DDB-CHR-CORE-030",
@@ -74,126 +68,65 @@
           "id": "f1",
           "kind": "caption",
           "delivery": "minutes",
-          "text": "Ducktape's carbon on the slip is presence, not consent (Ink Fist's method), so the deferrals were never authorized."
+          "text": "Ink Fist’s test: the mark on the slip came from a page above it. Nobody signed the deferral."
         },
         {
           "id": "f2",
           "kind": "caption",
           "delivery": "minutes",
-          "text": "Clause 9 skips the ordinary approval process (the Nerfhammer's rule where his testimony is on the record; otherwise the Board's own finding"
-        },
-        {
-          "id": "f3",
-          "kind": "caption",
-          "delivery": "minutes",
-          "text": "that a copied clause never went through approval) and rests on a recital from a report written in bad faith (WX-19, proven in Gramma's"
-        },
-        {
-          "id": "f4",
-          "kind": "caption",
-          "delivery": "minutes",
-          "text": "campaign)."
+          "text": "Help freely given creates no debt. Clause 9 had no basis in the false WX-19 report."
         },
         {
           "id": "f5",
           "kind": "caption",
           "delivery": "minutes",
-          "text": "Originals outrank copies, and one name is one person (Archive rule; Boo-Fu, Lin, the Blurred Monk; Margo in the annex), so the copier's"
-        },
-        {
-          "id": "f6",
-          "kind": "caption",
-          "delivery": "minutes",
-          "text": "claims and duplicate registrations are void, and so is every claim bought from them."
+          "text": "Each person keeps the one registration they actually signed. A copied name cannot be sold as an account."
         },
         {
           "id": "f7",
           "kind": "caption",
           "delivery": "minutes",
-          "text": "Gifts and voluntary service are not \"costs\" (Panda; Kixalot in the annex)."
-        },
-        {
-          "id": "f8",
-          "kind": "caption",
-          "delivery": "minutes",
-          "text": "The front office knew the claims were copied and sold them anyway: the Night Book proves the knowledge (the memos to accept every invoice"
+          "text": "If admitted, the memos show Foldwell knew. The log shows it sold the copied claims anyway."
         },
         {
           "id": "f9",
           "kind": "caption",
           "delivery": "minutes",
-          "text": "and to stop editorializing, the salvage orders she was told to witness), and the transaction log proves the sales."
+          "text": "Pay the crews from the cleanup funds Foldwell held. Foldwell owes any shortfall itself."
         },
         {
           "id": "f10",
           "kind": "caption",
           "delivery": "minutes",
-          "text": "On the Room 6 events-desk papers (exhibit 3), the Board orders the Administrator to pay the cleanup charges it retained, which were"
-        },
-        {
-          "id": "f11",
-          "kind": "caption",
-          "delivery": "minutes",
-          "text": "collected for cleanup, to the three Last Dance shows' cleanup crews as back wages, and to make up any shortfall itself; and to refund the"
-        },
-        {
-          "id": "f12",
-          "kind": "caption",
-          "delivery": "minutes",
-          "text": "deposits it withheld to the bookers who paid them, since ruling 3 voids the triple-sold bookings."
+          "text": "Return the three deposits to the bookers who paid them. The crew’s wages come out of a different envelope."
         },
         {
           "id": "f13",
           "kind": "caption",
           "delivery": "minutes",
-          "text": "Nobody wronged is paid with another wronged person's money. Bad faith goes back to its source."
-        },
-        {
-          "id": "f14",
-          "kind": "caption",
-          "delivery": "minutes",
-          "text": "WX-19 is struck from the Department's record and referred to the Department as a bad-faith report."
+          "text": "The insurer must reopen the roof and wrist claims, with interest, to keep its event approval."
         },
         {
           "id": "f15",
           "kind": "caption",
           "delivery": "minutes",
-          "text": "As a Department-approved event insurer, Fairly Reasonable Mutual must reopen the Dojo's roof claim and Gramma's wrist claim and pay both"
-        },
-        {
-          "id": "f16",
-          "kind": "caption",
-          "delivery": "minutes",
-          "text": "with ten years' interest, or lose its approval for every sanctioned event."
+          "text": "The insurer pays the roofer directly. The landlord has already charged for that damage."
         },
         {
           "id": "f17",
           "kind": "caption",
           "delivery": "minutes",
-          "text": "The roof money goes straight to the roofer, not to the named insured, since the landlord has already billed the tenant for that damage every"
+          "text": "Return premiums on the void policies and Foldwell’s share of the premises charge. Print the notices under one name."
         },
         {
-          "id": "f18",
-          "kind": "caption",
-          "delivery": "minutes",
-          "text": "month for ten years."
-        },
-        {
-          "id": "f19",
-          "kind": "caption",
-          "delivery": "minutes",
-          "text": "Policies priced on hazard ratings bought from the catalogue (Wynn's exclusive policy, Davey's spring lock, the Baron's ceiling bond) are"
-        },
-        {
-          "id": "f20",
-          "kind": "caption",
-          "delivery": "minutes",
-          "text": "void as bought claims, and their premiums refunded. The Administrator must refund its share of ten years of \"premises service charge\"."
+          "id": "director-after-1",
+          "kind": "action",
+          "text": "You hand the crew order to Kwon. He puts it on top of the account numbers so he can see the names."
         }
       ]
     },
     "ch-hearing-3.pre-boss": {
-      "backdrop": "municipal-budget-hearing-mat",
+      "backdrop": "hearing-exhibit-table",
       "cast": [
         {
           "id": "DDB-CHR-CORE-030",
@@ -209,73 +142,61 @@
           "id": "a1",
           "kind": "caption",
           "delivery": "minutes",
-          "text": "The front office produces the confiscated official Night Book and makes two objections. First, the diary is \"agency property\"."
+          "text": "The front office produces the official book. Its lawyer calls the notebook on your table a duplicate."
         },
         {
           "id": "a2",
           "kind": "caption",
           "delivery": "minutes",
-          "text": "Second, by the witness's own words the private book is \"a second copy\", and the Board has ruled that originals outrank copies, so the"
+          "text": "Your own words, witness: “I made a second copy.”"
         },
         {
           "id": "a3",
-          "kind": "caption",
-          "delivery": "minutes",
-          "text": "official book outranks it. The first fails on its face: the private book is her own notebook, written in her own time."
+          "kind": "action",
+          "text": "You hold both books open at the same night. The witness’s fingers go straight to the missing fold."
         },
         {
           "id": "a4",
           "kind": "caption",
           "delivery": "minutes",
-          "text": "Librarian Lin answers the second: \"A copier copies. A witness remembers."
+          "text": "Lin asks the witness to show where the official copy stops. They can all see the crease."
         },
         {
           "id": "a5",
           "kind": "caption",
           "delivery": "minutes",
-          "text": "She wrote every line again herself, by hand, from her own memory and her own notes."
+          "text": "The witness wrote what she saw again, in her own hand, after work. That is still her own account."
         },
         {
           "id": "a6",
-          "kind": "caption",
-          "delivery": "minutes",
-          "text": "A witness's own re-writing of her own diary is a fresh first-hand record, not a mechanical copy."
-        },
-        {
-          "id": "a7",
-          "kind": "caption",
-          "delivery": "minutes",
-          "text": "And the memos inside it are not copies at all: they are the originals, which she moved there the night she started it.\""
+          "kind": "action",
+          "text": "You slide the original orders out of her spine. Under each is the date she removed it from the office board."
         },
         {
           "id": "a8",
           "kind": "caption",
           "delivery": "minutes",
-          "text": "Where Paper Crane's testimony is on the record, its ruling supports her: a record may change shape and stay valid."
+          "text": "The accounts agree. The official book is missing its original memos. Enter both and keep the memos with the witness’s record."
         },
         {
           "id": "a9",
           "kind": "caption",
           "delivery": "minutes",
-          "text": "The Board rules that once the front office has produced the official book, both books are before it, and they agree everywhere except where"
-        },
-        {
-          "id": "a10",
-          "kind": "caption",
-          "delivery": "minutes",
-          "text": "the official one is missing the memos."
-        },
-        {
-          "id": "a11",
-          "kind": "caption",
-          "delivery": "minutes",
-          "text": "The Department's recording secretary, who watched the narrator work in Act III, logs exhibit 4 in and certifies its chain of custody:"
+          "text": "The Secretary brings the receipt she signed before Foldwell knew the witness had kept another book."
         },
         {
           "id": "a12",
           "kind": "caption",
           "delivery": "minutes",
-          "text": "\"Received from the witness's own hand.\""
+          "text": "Exhibit four admitted. Received from the witness’s own hand.",
+          "cue": {
+            "visual": "reveal"
+          }
+        },
+        {
+          "id": "v03-witness-clears-mat",
+          "kind": "action",
+          "text": "You hold the case open for the admitted notebook. The witness keeps one hand on its cover until the clerk says her part is done."
         }
       ]
     },
@@ -293,10 +214,15 @@
       ],
       "beats": [
         {
+          "id": "v05-hearing-agent-docket",
+          "kind": "action",
+          "text": "You hold Clause 12 beside your own registration. Clipwell files his challenge. Ducktape takes the mat for your delegation."
+        },
+        {
           "id": "v1",
           "kind": "line",
           "speaker": "STORY-CLIPWELL",
-          "text": "Every invoice was technically authorized."
+          "text": "If the license lapses, your name is an account. You’re welcome to stay and see what we charge it."
         }
       ]
     },
@@ -314,31 +240,42 @@
       ],
       "beats": [
         {
+          "id": "v03-second-best-pen",
+          "kind": "action",
+          "text": "The clerk asks for the pen that wrote the witness’s first entry. Karen checks the pocket she keeps buttoned."
+        },
+        {
           "id": "w1",
           "kind": "action",
-          "text": "The last line on the Recruit's record is struck; the ledger is closed; Clauses 9 and 12 are struck; the license is renewed."
+          "text": "Clauses 9 and 12 are struck. The Dojo’s license is renewed. The clerk turns your registration toward you.",
+          "cue": {
+            "visual": "reveal"
+          }
         },
         {
           "id": "w2",
           "kind": "action",
-          "text": "Coach Karen returns the second-best pen."
+          "text": "You strike “assignable under Clause 12” from your own record. Karen sets the second-best pen beside the witness."
         },
         {
           "id": "w3",
           "kind": "action",
-          "text": "Ida Holloway signs the Minutes, in full; the Department's recording secretary signs beneath her as witness and hands them back."
+          "text": "The witness signs Ida Holloway, in full. The Recording Secretary countersigns and leaves room for the date."
         },
         {
           "id": "w4",
           "kind": "line",
           "speaker": "STORY-RECORDING-SECRETARY",
-          "text": "Yours. You were awake for all of it."
+          "text": "The record is yours, now. You put the nights in, and you put your name on it."
         },
         {
           "id": "w5",
           "kind": "line",
-          "speaker": "DDB-CHR-CORE-030",
-          "text": "My name is Ida Holloway. I was there. Every night."
+          "speaker": "NPC-NIGHT-RECEPTIONIST",
+          "text": "Ida Holloway. I was here. Every night.",
+          "cue": {
+            "visual": "quiet"
+          }
         }
       ]
     },
@@ -359,7 +296,7 @@
           "id": "l1",
           "kind": "caption",
           "delivery": "minutes",
-          "text": "The Board adjourns. The hearing will sit again."
+          "text": "The Board adjourns the demonstration. Your appeal remains open. The witness leaves the second-best pen on the table."
         }
       ]
     }

@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-hearing-1.open": {
-      "backdrop": "municipal-budget-hearing-mat",
+      "backdrop": "hearing-exhibit-table",
       "cast": [
         {
           "id": "DDB-CHR-CORE-030",
@@ -17,15 +17,29 @@
       ],
       "beats": [
         {
+          "id": "v03-exhibit-table",
+          "kind": "action",
+          "text": "You sit where a witness can hand you a page without passing it through Clipwell. Five exhibit sleeves are in reach."
+        },
+        {
+          "id": "v03-hearing-open",
+          "kind": "caption",
+          "delivery": "minutes",
+          "text": "The Board will answer one claim at a time. Show us how the mark got onto the service slip."
+        },
+        {
           "id": "c1",
           "kind": "line",
           "speaker": "STORY-CLIPWELL",
-          "text": "The Licensee authorized every deferral. It's signed."
+          "text": "He put his own name under “service deferral authorized by.” I would have thought this was the easy one.",
+          "cue": {
+            "visual": "quiet"
+          }
         },
         {
           "id": "present",
           "kind": "choice",
-          "prompt": "Present an exhibit",
+          "prompt": "Which exhibit shows how the mark reached the service slip?",
           "options": [
             {
               "label": "The insurer's original WX-19",
@@ -54,7 +68,7 @@
       ]
     },
     "ch-hearing-1.open-again": {
-      "backdrop": "municipal-budget-hearing-mat",
+      "backdrop": "hearing-exhibit-table",
       "cast": [
         {
           "id": "DDB-CHR-CORE-030",
@@ -70,12 +84,12 @@
           "id": "d1",
           "kind": "line",
           "speaker": "STORY-CLIPWELL",
-          "text": "That is a very good exhibit. For something else."
+          "text": "That tells us what the machine charged. It still leaves the question of what his pen touched."
         },
         {
           "id": "present-again",
           "kind": "choice",
-          "prompt": "Present another exhibit",
+          "prompt": "Put a second exhibit on the table",
           "options": [
             {
               "label": "What survives of the Roof Rider",
@@ -104,7 +118,7 @@
       ]
     },
     "ch-hearing-1.open-ruled": {
-      "backdrop": "municipal-budget-hearing-mat",
+      "backdrop": "hearing-exhibit-table",
       "cast": [
         {
           "id": "DDB-CHR-CORE-030",
@@ -120,12 +134,12 @@
           "id": "r1",
           "kind": "caption",
           "delivery": "minutes",
-          "text": "A carbon proves presence, not consent."
+          "text": "Side by side under the lamp. One stroke from the front, one impression from behind. Deferral was never authorized."
         }
       ]
     },
     "ch-hearing-1.mid": {
-      "backdrop": "municipal-budget-hearing-mat",
+      "backdrop": "hearing-exhibit-table",
       "cast": [
         {
           "id": "DDB-CHR-CORE-030",
@@ -141,15 +155,21 @@
       ],
       "beats": [
         {
+          "id": "v03-rider-on-table",
+          "kind": "caption",
+          "delivery": "minutes",
+          "text": "The clerk opens the scorched Rider at its first sentence. Look for the paper its authority rests on."
+        },
+        {
           "id": "c1",
           "kind": "line",
           "speaker": "STORY-CLIPWELL",
-          "text": "Clause 9 is in a signed agreement."
+          "text": "The Licensee signed Clause 9. We administer the premises. Collecting an instructional charge was our job."
         },
         {
           "id": "present",
           "kind": "choice",
-          "prompt": "Present an exhibit",
+          "prompt": "Which exhibit contains the premise of Clause 9?",
           "options": [
             {
               "label": "What survives of the Roof Rider",
@@ -178,7 +198,7 @@
       ]
     },
     "ch-hearing-1.mid-again": {
-      "backdrop": "municipal-budget-hearing-mat",
+      "backdrop": "hearing-exhibit-table",
       "cast": [
         {
           "id": "DDB-CHR-CORE-030",
@@ -194,12 +214,12 @@
           "id": "d1",
           "kind": "line",
           "speaker": "STORY-CLIPWELL",
-          "text": "That is a very good exhibit. For something else."
+          "text": "My ledger has excellent arithmetic. The question was whether we were allowed to start counting."
         },
         {
           "id": "present-again",
           "kind": "choice",
-          "prompt": "Present another exhibit",
+          "prompt": "Open the agreement where it names its authority",
           "options": [
             {
               "label": "The insurer's original WX-19",
@@ -228,7 +248,7 @@
       ]
     },
     "ch-hearing-1.mid-ruled": {
-      "backdrop": "municipal-budget-hearing-mat",
+      "backdrop": "hearing-exhibit-table",
       "cast": [
         {
           "id": "DDB-CHR-CORE-030",
@@ -244,12 +264,12 @@
           "id": "r1",
           "kind": "caption",
           "delivery": "minutes",
-          "text": "A clause written on a bad-faith report binds nobody."
+          "text": "WX-19’s false account underpins Clause 9. A signature cannot authorize a clause whose basis was withheld."
         }
       ]
     },
     "ch-hearing-1.pre-boss": {
-      "backdrop": "municipal-budget-hearing-mat",
+      "backdrop": "hearing-exhibit-table",
       "cast": [
         {
           "id": "DDB-CHR-CORE-030",
@@ -265,15 +285,20 @@
       ],
       "beats": [
         {
+          "id": "v03-three-letterheads",
+          "kind": "action",
+          "text": "You turn the account slips over. Different letterheads. The same last four digits."
+        },
+        {
           "id": "c1",
           "kind": "line",
           "speaker": "STORY-CLIPWELL",
-          "text": "Every claim we sold was a valid claim."
+          "text": "These were arms-length transactions. Naturally, each arm had its own stationery."
         },
         {
           "id": "present",
           "kind": "choice",
-          "prompt": "Present an exhibit",
+          "prompt": "What ties the four storefronts to the same sales?",
           "options": [
             {
               "label": "What survives of the Roof Rider",
@@ -302,7 +327,7 @@
       ]
     },
     "ch-hearing-1.pre-boss-again": {
-      "backdrop": "municipal-budget-hearing-mat",
+      "backdrop": "hearing-exhibit-table",
       "cast": [
         {
           "id": "DDB-CHR-CORE-030",
@@ -318,12 +343,12 @@
           "id": "d1",
           "kind": "line",
           "speaker": "STORY-CLIPWELL",
-          "text": "That is a very good exhibit. For something else."
+          "text": "That paper has our mark on it. Does it show who received the money?"
         },
         {
           "id": "present-again",
           "kind": "choice",
-          "prompt": "Present another exhibit",
+          "prompt": "Open the record of payments",
           "options": [
             {
               "label": "The insurer's original WX-19",
@@ -352,7 +377,7 @@
       ]
     },
     "ch-hearing-1.pre-boss-ruled": {
-      "backdrop": "municipal-budget-hearing-mat",
+      "backdrop": "hearing-exhibit-table",
       "cast": [
         {
           "id": "DDB-CHR-CORE-030",
@@ -368,7 +393,7 @@
           "id": "r1",
           "kind": "caption",
           "delivery": "minutes",
-          "text": "Copies of claims are void, and so is every sale of them."
+          "text": "All four paid account 0606. Foldwell sold the copies knowing what they were. No buyer keeps a claim against these people."
         }
       ]
     },
@@ -389,7 +414,7 @@
           "id": "v1",
           "kind": "caption",
           "delivery": "minutes",
-          "text": "The Board calls a witness."
+          "text": "The Board calls the Licensee’s field demonstration. This bout tests the witness account. It does not decide which papers are originals."
         }
       ]
     },
@@ -410,7 +435,7 @@
           "id": "w1",
           "kind": "caption",
           "delivery": "minutes",
-          "text": "Noted in the Minutes."
+          "text": "Three rulings on the record. Unproved consent, invalid charges, invalid sales. Keep the five sleeves on the table."
         }
       ]
     },
@@ -431,7 +456,7 @@
           "id": "l1",
           "kind": "caption",
           "delivery": "minutes",
-          "text": "The Board adjourns. The hearing will sit again."
+          "text": "The demonstration can be entered again. The three exhibits stay in custody while you prepare."
         }
       ]
     }

@@ -18,15 +18,13 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Five p. m. Backstage. Miss Direction opens the prop trunk from their old double act. She says she is looking for a rabbit.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You hold the original contract’s sleeve open while Miss Direction lifts the prop trunk lid. She tells you to watch for a rabbit anyway."
         },
         {
           "id": "b2",
-          "kind": "caption",
-          "text": "She is looking for a contract.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "Mimen finds the old signature page beneath the invisible rabbit."
         }
       ]
     },
@@ -47,7 +45,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Found it. Our original contract, under the trick handcuffs. Want to rehearse the act exactly as written? No interview clause.",
+          "text": "Our original act contract, under the trick handcuffs. Want to rehearse it as written? There's no interview clause in here.",
           "speaker": "DDB-CHR-CORE-025"
         },
         {
@@ -75,7 +73,7 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "Among the props is a large payment envelope, sealed."
+          "text": "In the old double act's prop trunk is a large, sealed payment envelope."
         },
         {
           "id": "b2",
@@ -142,32 +140,31 @@
         },
         {
           "id": "b2",
-          "kind": "caption",
-          "text": "The original is read into the Minutes: 'The performer appears voluntarily, in his own manner. No speech required. None requested.'",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You hold the original open on the line that describes the performance. “In his own manner. No speech requested.”"
         },
         {
           "id": "b3",
           "kind": "caption",
-          "text": "There is no Clause 4(b).",
+          "text": "No Clause 4(b) appears in the original.",
           "delivery": "minutes"
         },
         {
           "id": "b4",
           "kind": "line",
-          "text": "So. Are you all right? Not the bit. The answer.",
+          "text": "I remember that line. You waited while I took the whole of my first bow. Tell me if you want a minute now.",
           "speaker": "DDB-CHR-CORE-025"
         },
         {
           "id": "b5",
           "kind": "line",
-          "text": "(starts building a small invisible wall between them, stops halfway, takes it down one brick at a time, then points at the scarf in the",
+          "text": "(Mimen builds half an invisible wall, takes it down brick by brick, then points to the scarf over the envelope.)",
           "speaker": "DDB-CHR-CORE-024"
         },
         {
           "id": "b6",
           "kind": "line",
-          "text": "trunk)",
+          "text": "(Mimen waits for an answer.)",
           "speaker": "DDB-CHR-CORE-024"
         },
         {
@@ -179,7 +176,7 @@
         {
           "id": "b8",
           "kind": "action",
-          "text": "When the rehearsal ends, Miss Direction lifts the scarf, envelope and all, and takes it with her."
+          "text": "You file the original. She takes the covered envelope with her, having watched Mimen point to it twice."
         }
       ]
     },

@@ -98,6 +98,8 @@ function Rungs({ run, stops }: { run: FieldRun; stops: readonly Indexed[] }) {
 /** The half floor you stand on, as its vertical path: the landing and the fork, both routes, then the merchant to the door. */
 function HalfFloorMap({ run, stops, here }: { run: FieldRun; stops: readonly Indexed[]; here: Indexed }) {
   const info = halfFloorFor(run, here.at)!;
+  const pathRef = useRef<HTMLDivElement>(null);
+  useTokenHop(pathRef, info.id, String(run.stop));
   const mine = stops.filter((stop) => stop.half === here.half && stop.segment === "half");
   const forkAt = mine.find((stop) => stop.kind === "fork")?.at;
   const fork = forkAt === undefined ? null : forkFor({ ...run, stop: forkAt });
@@ -108,8 +110,9 @@ function HalfFloorMap({ run, stops, here }: { run: FieldRun; stops: readonly Ind
     id: lane.id, name: lane.name, stamp: lane.stamp,
     stops: mine.filter((stop) => stop.lane === lane.id).map((stop, index) => ({ ...node(stop, lane.stops[index]?.label), chip: lane.stops[index]?.chip })),
   }));
-  return <div className="ladder-half">
+  return <div className="ladder-half" data-place={info.id} ref={pathRef}>
     <HalfFloorPath number={info.number} name={info.name} chosen={chosen} icon={(kind) => <StopIcon kind={kind} />}
+      piece={<BoardToken className="ladder-half-token" />}
       head={mine.filter((stop) => stop.part === "head" || stop.part === "fork").map((stop) => node(stop))}
       lanes={lanes}
       tail={mine.filter((stop) => stop.part === "tail").map((stop) => node(stop))} />
@@ -141,7 +144,7 @@ export function LadderMap({ run, portrait }: { run: FieldRun; portrait: (catalog
         {/* At the run's very start the stage shows the full slip; from then on the floor header carries it. */}
         {run.buildingNotice && run.status === "active" && (run.stop > 0 || run.bouts.length > 0) && <NoticeSlip compact title={run.buildingNotice.title} line={run.buildingNotice.line} />}
       </header>
-      {onHalf && here ? <HalfFloorMap run={run} stops={stops} here={here} /> : <ol ref={pathRef} className="ladder-path" tabIndex={0} aria-label={`${FLOORS[floorIndex].name}: stops`}>
+      {onHalf && here ? <HalfFloorMap run={run} stops={stops} here={here} /> : <ol ref={pathRef} className="ladder-path" data-place={FLOORS[floorIndex].id} tabIndex={0} aria-label={`${FLOORS[floorIndex].name}: stops`}>
         {path.map((stop, step) => {
           const state = done(stop.at) ? "done" : here && stop.at === run.stop ? "here" : "ahead";
           const boss = stop.kind === "boss" ? opponentFor({ ...run, stop: stop.at }) : null;

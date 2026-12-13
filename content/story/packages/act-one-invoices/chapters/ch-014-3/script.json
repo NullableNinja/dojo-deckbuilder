@@ -19,19 +19,19 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Seven p. m. The Open Hearing. Doodle Bopper's comic of Gramma Uppercut's career is pinned up as an exhibit.",
+          "text": "Seven p.m. The Open Hearing enters Doodle Bopper's comic of Gramma's teaching career.",
           "delivery": "minutes"
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "One panel is blank: the night of the Wellness Exhibition.",
+          "text": "The panel for the Wellness Exhibition is still blank.",
           "delivery": "minutes"
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "Forty years, four panels, one scarf! And one blank. I can't draw what nobody tells me. Sketch, sketch... nope. Still blank.",
+          "text": "I left you a whole panel for that night. Tell me where the teaspoon goes.",
           "speaker": "DDB-CHR-CORE-010"
         }
       ]
@@ -53,26 +53,25 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "One gentle round, love. I'll tell the whole night while we go, and you draw it.",
+          "text": "If I stop talking, leave the panel blank a moment. I can still tell you where the spoon went.",
           "speaker": "DDB-CHR-CORE-014"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "Half past seven, Parry went to fetch napkins, and I swapped a teaspoon of jar mustard into her salad.",
+          "text": "Half past seven. Parry went for napkins. I put a teaspoon of mustard in her salad without asking.",
           "speaker": "DDB-CHR-CORE-014"
         },
         {
           "id": "b3",
           "kind": "caption",
-          "text": "Entered as testimony: the night of the Wellness Exhibition, which the Dojo has called the Great Mustard Atrocity for ten years. Mrs.",
+          "text": "The clerk asks whether to call it the Great Mustard Atrocity. Gramma would prefer the date.",
           "delivery": "minutes"
         },
         {
           "id": "b4",
-          "kind": "caption",
-          "text": "Parry sits in the front row. Doodle Bopper draws a teaspoon.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "Doodle draws the spoon so small you have to lean close to see it."
         }
       ]
     },
@@ -93,37 +92,37 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Seven forty-nine. The judge tasted Parry's salad and said 'store-bought', loud enough for the car park. He was right, because of me.",
+          "text": "At seven forty-nine the judge said ‘store-bought’ loudly enough for the next table.",
           "speaker": "DDB-CHR-CORE-014"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "Parry blamed the next table.",
+          "text": "Parry thought the next table had set her up. That's where the argument started.",
           "speaker": "DDB-CHR-CORE-014"
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "Words became folding chairs. Lee's bell rang. A gravy boat flew, and Parry caught it. One chair went through the roof.",
+          "text": "Lee's bell rang. A gravy boat flew, and Parry caught it. The chair went through the roof later.",
           "speaker": "DDB-CHR-CORE-014"
         },
         {
           "id": "b4",
           "kind": "line",
-          "text": "I called the falling drill across the room, and down everybody went, properly.",
+          "text": "I called the falling drill. Everybody who could hear went down the way we'd practiced.",
           "speaker": "DDB-CHR-CORE-014"
         },
         {
           "id": "b5",
           "kind": "caption",
-          "text": "On the evidence table: the certificate from Bob the examiner's boyhood exhibition bout, 'Awarded to Folding Chair, 7:55 p. m.' ; Mr.",
+          "text": "Bob's exhibition certificate names Folding Chair as the winner at 19:55. The wall photo catches the adjuster writing at 18:41.",
           "delivery": "minutes"
         },
         {
           "id": "b6",
           "kind": "caption",
-          "text": "Lee's bell log; the lobby photograph, 18:41; Mr. Carl's receipt; a sealed envelope from the insurer.",
+          "text": "The table also holds Lee's 19:52 bell log, Carl's receipt and a sealed envelope with the insurer's original WX-19.",
           "delivery": "minutes"
         }
       ]
@@ -145,7 +144,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Okay! You show me the move and I'll draw the next page. Boing!",
+          "text": "Ready when you are. You get your stop signal. I get a second pencil in case this one breaks.",
           "speaker": "DDB-CHR-CORE-010"
         }
       ]
@@ -168,55 +167,57 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "The insurer's original, opened before the Board: RECEIVED 18:40. Incident time: 19:52, written an hour before anything happened.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You break the seal with the clerk watching. WX-19 was received at 18:40. It already lists an incident at 19:52.",
+          "cue": {
+            "visual": "reveal"
+          }
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "The food table already listed as 'outside vendor goods'.",
+          "text": "At 18:40 the insurer called the whole food table outside goods. The judges had not tasted anything yet.",
           "delivery": "minutes"
         },
         {
           "id": "b3",
-          "kind": "caption",
-          "text": "Below it, twenty printed exclusions. Livestock. Flood. Ceremonial fire. Four ticked later, in a heavier hand. He doesn't predict.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "Four exclusions were ticked in a heavier hand. You lay a blank slip under the page so the clerk can see each mark."
         },
         {
           "id": "b4",
-          "kind": "caption",
-          "text": "He prints a menu and orders afterwards.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "19:52, the bell. 19:55, the chair. You put those sheets in separate clips."
         },
         {
           "id": "b5",
-          "kind": "caption",
-          "text": "Mr. Carl's receipt: one guest's jar, not an outside vendor. The claim would have been denied whatever was in the salad.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "Then Carl’s receipt. One jar from one guest. It goes in the corner the cover sheet tried to make disappear."
         },
         {
           "id": "b6",
           "kind": "caption",
-          "text": "The teaspoon cost nothing. Underlined, at the acting recording secretary's request.",
+          "text": "The Board refers WX-19 to Renewal. No expense is attributable to the teaspoon.",
           "delivery": "minutes"
         },
         {
           "id": "b7",
           "kind": "action",
-          "text": "The Belt Collector hands Gramma her belt, its 8 p.m. tag still sewn in. Parry has heard all of it, in public."
+          "text": "The Collector puts the returned belt between the sisters. The old 20:00 tag is where Parry can read it."
         },
         {
           "id": "b8",
           "kind": "line",
-          "text": "It was a teaspoon. I did it so you'd win. And it turns out it never cost anyone a thing.",
-          "speaker": "DDB-CHR-CORE-014"
+          "text": "I wanted the judge to choose you. When he laughed, you thought it was them. I let you. Ten years. I’m sorry, love.",
+          "speaker": "DDB-CHR-CORE-014",
+          "cue": {
+            "visual": "quiet"
+          }
         },
         {
           "id": "b9",
           "kind": "line",
-          "text": "Last panel's done. It's you, teaching, in a food fight. I drew the mustard extra yellow so nobody argues.",
+          "text": "I can draw another box if you want a minute.",
           "speaker": "DDB-CHR-CORE-010"
         }
       ]
@@ -240,13 +241,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "The next row is yours, Doodle. Make it something ridiculous.",
+          "text": "Stop there a moment, love. Put the evidence back in its sleeve.",
           "speaker": "DDB-CHR-CORE-014"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "I'll draw another attempt. The ending isn't printed yet.",
+          "text": "Blank panel's still here. We'll take another round, and I'll draw when you say ready.",
           "speaker": "DDB-CHR-CORE-010"
         }
       ]

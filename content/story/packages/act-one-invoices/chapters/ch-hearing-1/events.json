@@ -1,0 +1,156 @@
+[
+  {
+    "id": "overhaul-ch-hearing-1-facing-exhibits",
+    "title": "Two Sleeves, One Signature",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "delivery": "minutes",
+    "text": [
+      {
+        "delivery": "minutes",
+        "text": "The signature appears in two sleeves. One held a service recommendation. The other grew a sentence on the way to the hearing."
+      }
+    ],
+    "options": [
+      {
+        "label": "Tag the files with where they came from",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": -1
+          },
+          {
+            "kind": "objective.progress"
+          },
+          {
+            "kind": "focus",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Put the later copy where you can find it",
+        "effects": [
+          {
+            "kind": "board.reveal",
+            "ahead": 5
+          },
+          {
+            "kind": "token.add",
+            "token": "nudge"
+          }
+        ]
+      },
+      {
+        "label": "Keep both sleeves on the table",
+        "walkAway": true
+      }
+    ],
+    "tags": [
+      "ch-hearing-1"
+    ]
+  },
+  {
+    "id": "overhaul-ch-hearing-1-water-glass",
+    "title": "Glass on the Other Side",
+    "rarity": "common",
+    "kind": "choice",
+    "delivery": "overheard",
+    "text": [
+      {
+        "delivery": "overheard",
+        "text": "The Recording Secretary offers water. The witness asks for the glass where their good hand can reach it."
+      }
+    ],
+    "options": [
+      {
+        "label": "Set it down and give them a minute",
+        "effects": [
+          {
+            "kind": "board.plant",
+            "tileKind": "rest",
+            "ahead": [
+              2,
+              5
+            ]
+          },
+          {
+            "kind": "hp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Write the witness order where they can see",
+        "effects": [
+          {
+            "kind": "board.reveal",
+            "ahead": 5
+          },
+          {
+            "kind": "xp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Let the secretary arrange it",
+        "walkAway": true
+      }
+    ],
+    "tags": [
+      "ch-hearing-1"
+    ]
+  },
+  {
+    "id": "overhaul-ch-hearing-1-mic-battery",
+    "title": "On the Record",
+    "rarity": "common",
+    "kind": "choice",
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "The microphone battery has enough charge for a ruling or a test. The person in the back has already missed two answers."
+      }
+    ],
+    "options": [
+      {
+        "label": "Re-seat the battery and check the room",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": -1
+          },
+          {
+            "kind": "objective.progress"
+          },
+          {
+            "kind": "token.add",
+            "token": "nudge"
+          }
+        ]
+      },
+      {
+        "label": "Give a written note to the back row",
+        "effects": [
+          {
+            "kind": "board.reveal",
+            "ahead": 5
+          },
+          {
+            "kind": "xp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Wait for the microphone test",
+        "walkAway": true
+      }
+    ],
+    "tags": [
+      "ch-hearing-1"
+    ]
+  }
+]

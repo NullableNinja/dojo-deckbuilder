@@ -18,20 +18,18 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Two p. m. The reading desk. Paper Crane presents its left wing, creased in this morning's bout.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You move Ink Fist’s ink to the dry end of the reading table before Crane lays its wing down."
         },
         {
           "id": "b2",
-          "kind": "caption",
-          "text": "Crane has asked three people whether it shows. It does not show.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "There is a new crease from the morning bout. You look where Crane points. The ink won’t touch it."
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "My wing has an unauthorized crease.",
+          "text": "It is mine, I think. Is it allowed to belong to me before anyone signs it?",
           "speaker": "DDB-CHR-CORE-027"
         }
       ]
@@ -53,7 +51,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "There is a line of appeal folded into that wing. I can read it without flattening you.",
+          "text": "Crane, the crease crosses an appeal. I can read that one line with your wing still folded.",
           "speaker": "DDB-CHR-CORE-016"
         },
         {
@@ -87,18 +85,18 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "Ink Fist corks the bottle, carries it to the far side of the room, and rests his inky hand on a blotter, well away from the paper."
+          "text": "Ink Fist corks the bottle for the demonstration. You hold the blotter between the bottle and the record."
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "Then it stays closed. One line, read in place. Nothing unfolded that you have not chosen.",
+          "text": "The inner fold stays closed, Crane. We'll read the appeal where it is, with the bottle over there.",
           "speaker": "DDB-CHR-CORE-016"
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "Let's demonstrate that the fold is part of my guard. After the bout, sign beside my appeal, not over it.",
+          "text": "After the bout you may sign next to the old words. Please leave their spaces where you found them.",
           "speaker": "DDB-CHR-CORE-027"
         }
       ]
@@ -120,7 +118,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Beside, never over. A mark written over another hand is how a record starts to lie.",
+          "text": "Agreed. We'll test your fold on the mat. Afterward my initials go beside the appeal, and your older mark stays visible.",
           "speaker": "DDB-CHR-CORE-016"
         }
       ]
@@ -144,60 +142,63 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "Crane opens the wing exactly one fold. Inside, in an old hand: 'Appeal. Let the next one be judged on skill, not paperwork.'"
+          "text": "You stop when Crane opens the wing one fold. “Let the next one be judged on skill.” Crane closes the deeper crease with its other wing."
         },
         {
           "id": "b2",
           "kind": "action",
-          "text": "Ink Fist initials the margin beside it."
+          "text": "Ink Fist signs only the margin. Both hands can be read."
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "The appeal is original. Every fold since has kept it. A changed shape did not cancel it.",
+          "text": "A fold changed the shape. It kept the words whole.",
           "speaker": "DDB-CHR-CORE-016"
         },
         {
           "id": "b4",
           "kind": "line",
-          "text": "Mr. Clip carries a slip that calls 'creased' a reason. How many times has that reason been used?",
+          "text": "Then the renewal office can give us a reason for that same rejection. Can we lay them out?",
           "speaker": "DDB-CHR-CORE-027"
         },
         {
           "id": "b5",
           "kind": "caption",
-          "text": "Ink Fist asks for the front desk's delivery log. The acting recording secretary reads from it: 'Renewal application, returned from upstairs.",
+          "text": "The night desk reads the delivery log. Every return came downstairs on the internal receipt.",
           "delivery": "minutes"
         },
         {
           "id": "b6",
           "kind": "caption",
-          "text": "Rejected: creased.' Nine hundred and ninety-eight entries.",
+          "text": "Nine hundred and ninety-eight returns. “Rejected: creased.”",
           "delivery": "minutes"
         },
         {
           "id": "b7",
           "kind": "line",
-          "text": "The Administrator files the Dojo's renewal and rejects it. Same mark, same reason, nine hundred and ninety-eight times.",
+          "text": "We kept waiting for the Department. It never saw an application.",
           "speaker": "DDB-CHR-CORE-016"
         },
         {
           "id": "b8",
           "kind": "line",
-          "text": "It has never left the building. That is not a review. It is a clock, waiting for the license to lapse.",
+          "text": "They are waiting out the license. They won’t have to deny it if they keep it from being read.",
           "speaker": "DDB-CHR-CORE-016"
         },
         {
           "id": "b9",
           "kind": "caption",
-          "text": "The acting recording secretary notes that she signed for every one of them.",
-          "delivery": "minutes"
+          "text": "I signed for every return I took off those stairs.",
+          "delivery": "night_book"
         },
         {
           "id": "b10",
           "kind": "caption",
-          "text": "She had believed upstairs was forwarding the Department's answers. The Department has never seen the application.",
-          "delivery": "minutes"
+          "text": "I put the log in your hand. I remember thinking the Department took all its tea breaks at once.",
+          "delivery": "night_book",
+          "cue": {
+            "visual": "quiet"
+          }
         }
       ]
     },
@@ -220,7 +221,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "A difficult crease. Help me preserve it, please.",
+          "text": "That fold is difficult. Please leave the line open while I try the guard again.",
           "speaker": "DDB-CHR-CORE-027"
         },
         {

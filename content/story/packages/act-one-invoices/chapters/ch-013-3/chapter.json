@@ -13,7 +13,7 @@
   "objective": {
     "kind": "collect",
     "count": 3,
-    "label": "Draft: file three statements before closing",
+    "label": "File three statements from the independent show before closing",
     "reward": [
       {
         "kind": "hp",
@@ -40,7 +40,7 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "Draft: closing time is called",
+        "label": "The mirror ball takes the light",
         "effects": [
           {
             "kind": "board.plant",
@@ -114,8 +114,8 @@
   "consolation": {
     "tornPage": {
       "id": "torn-ch-013-3",
-      "title": "Draft: Sparkle Is a Hazard Classification, page 3",
-      "text": "Draft: a page torn from Sparkle Is a Hazard Classification. The rest of it is still on file."
+      "title": "A Line for the Crew",
+      "text": "The credits list starts with the people who worked the room. The newest envelope was set aside for them."
     }
   },
   "worldChanges": [],

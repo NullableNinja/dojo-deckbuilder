@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-019-1.open": {
-      "backdrop": "compliance-recording-studio",
+      "backdrop": "first-aid-certification-classroom",
       "legacyIds": [
         "019-chapter-1:preMatch"
       ],
@@ -18,20 +18,19 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Entry. Thursday. Seven p. m. A contract came for Mr. Knuckleton in a very cheerful font. He read it standing at my desk.",
-          "delivery": "night_book"
+          "kind": "action",
+          "text": "Knuckleton puts a cheerful contract on your desk. You can see his initials beneath the place a promoter told him to stand."
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "It took him a long time. It was not the reading.",
+          "text": "He read his name without moving his fists.",
           "delivery": "night_book"
         },
         {
           "id": "b3",
           "kind": "action",
-          "text": "The contract names him the Dojo's 'licensed brute'. Role: the bully in a staged advertisement. Notes for talent: 'Looms. Glowers. No lines.'"
+          "text": "Licensed brute. Appearance notes: loom, glower. Performer has no lines."
         },
         {
           "id": "b4",
@@ -48,7 +47,7 @@
         {
           "id": "b6",
           "kind": "caption",
-          "text": "He put the contract under his teacup and left it there. I think he hopes it will go away if nobody mentions it.",
+          "text": "He put his teacup on his own name so somebody else couldn’t read it over his shoulder.",
           "delivery": "night_book"
         },
         {
@@ -59,14 +58,13 @@
         },
         {
           "id": "b8",
-          "kind": "caption",
-          "text": "Four p. m. The junior class. The promoter's camera crew is due at five. The script calls for Mr.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You take the camera crew’s posted call time down to the junior class. Their teacher shows you the empty square where the children would be."
         },
         {
           "id": "b9",
           "kind": "caption",
-          "text": "Knuckleton to loom over the juniors and look scary.",
+          "text": "The promoter’s tape marks leave no room for the shortest student to back away.",
           "delivery": "minutes"
         }
       ]
@@ -88,7 +86,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Are you the scary one in the ad? You don't look scary. You look like a big dinosaur who hasn't had lunch yet.",
+          "text": "Are you in that cheerful ad? You look like a big dinosaur who needs a sandwich.",
           "speaker": "DDB-CHR-CORE-018"
         }
       ]
@@ -110,7 +108,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "What are your fists for?",
+          "text": "The advert says they're for hire. What are your fists for?",
           "speaker": "DDB-CHR-CORE-018"
         },
         {
@@ -149,13 +147,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Kid sets rules. Kid says stop. We stop.",
+          "text": "Your exhibition. You say stop. I stop.",
           "speaker": "DDB-CHR-CORE-019"
         }
       ]
     },
     "ch-019-1.won": {
-      "backdrop": "compliance-recording-studio",
+      "backdrop": "first-aid-certification-classroom",
       "legacyIds": [
         "019-chapter-1:victory"
       ],
@@ -173,13 +171,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Good roar. Good guard. No fear.",
+          "text": "Good roar. Good guard. Said ready first.",
           "speaker": "DDB-CHR-CORE-019"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "You're a really good big dinosaur! So that's what they're for. Gentle!",
+          "text": "You’re a good big dinosaur! You waited for me to put my tail down.",
           "speaker": "DDB-CHR-CORE-018"
         },
         {
@@ -190,14 +188,16 @@
         },
         {
           "id": "b4",
-          "kind": "caption",
-          "text": "Five p. m. The camera crew finds an empty mat and a juice box. The contract's letterhead is examined: 'Placement Desk Nine'.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "The camera crew finds an empty mat. You take the juice box off the contract and read Placement Desk Nine.",
+          "cue": {
+            "visual": "reveal"
+          }
         },
         {
           "id": "b5",
           "kind": "caption",
-          "text": "No street address. Pinned to the Corkboard.",
+          "text": "Assignment address absent. Signed permission absent. Keep both spaces as found.",
           "delivery": "minutes"
         }
       ]

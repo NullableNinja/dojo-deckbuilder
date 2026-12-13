@@ -13,7 +13,7 @@
   "objective": {
     "kind": "collect",
     "count": 3,
-    "label": "Draft: take three witness statements",
+    "label": "File three statements on the Saturday bookings",
     "reward": [
       {
         "kind": "maxHp",
@@ -40,7 +40,7 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "Draft: the office fills up",
+        "label": "The Saturday posters change hands",
         "effects": [
           {
             "kind": "board.plant",
@@ -99,6 +99,12 @@
       "chapter": 0,
       "act": 0.5,
       "global": 0.5
+    },
+    "file": "events.json",
+    "newRunMix": {
+      "chapter": 0.25,
+      "act": 0.35,
+      "global": 0.4
     }
   },
   "rewards": {
@@ -114,8 +120,8 @@
   "consolation": {
     "tornPage": {
       "id": "torn-ch-002-1",
-      "title": "Draft: The Ceiling Shall Not Have Me, page 1",
-      "text": "Draft: a page torn from The Ceiling Shall Not Have Me. The rest of it is still on file."
+      "title": "The Third Finale",
+      "text": "The Baron wrote a closing number on each poster. All three start at the same time."
     }
   },
   "worldChanges": [],

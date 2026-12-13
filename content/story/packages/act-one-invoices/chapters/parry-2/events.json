@@ -1,7 +1,7 @@
 [
   {
     "id": "parry-2-e01-payment-terminal",
-    "title": "A Payment Terminal on the Hatch",
+    "title": "The Hatch Terminal",
     "rarity": "common",
     "kind": "choice",
     "tags": [
@@ -11,7 +11,7 @@
     "text": [
       {
         "delivery": "night_book",
-        "text": "Entry. A payment terminal has been installed on the serving hatch. It beeps when anyone looks hungry."
+        "text": "Entry. A student looked at the soup. The new payment terminal beeped. The student looked away first."
       }
     ],
     "options": [
@@ -25,7 +25,7 @@
         ]
       },
       {
-        "label": "Pay for someone's lunch",
+        "label": "Pay 2 Receipts for someone's lunch",
         "effects": [
           {
             "kind": "receipts",
@@ -59,12 +59,12 @@
     "text": [
       {
         "delivery": "memo",
-        "text": "Memo: Free lunches are now classed as paid instruction. Please queue accordingly."
+        "text": "A lunch that helps a student train will be entered as paid instruction. Please use the same queue."
       }
     ],
     "options": [
       {
-        "label": "Queue accordingly",
+        "label": "Join the lunch queue",
         "effects": [
           {
             "kind": "xp",
@@ -108,12 +108,12 @@
     "text": [
       {
         "delivery": "cast",
-        "text": "\"Not your ladle. Not your pot. Not your kitchen.\""
+        "text": "“Leave the ladle, please. I finally got it to serve one dumpling at a time.”"
       }
     ],
     "options": [
       {
-        "label": "Wash it for him",
+        "label": "Wash the ladle for Bento",
         "effects": [
           {
             "kind": "xp",
@@ -153,7 +153,7 @@
     "text": [
       {
         "delivery": "cast",
-        "text": "\"Just reconciling! Is the complimentary biscuit a benefit in kind?\""
+        "text": "“Just reconciling! Sorry, do you take the complimentary biscuit here, or do I record it as a benefit in kind?”"
       }
     ],
     "options": [
@@ -180,7 +180,7 @@
           {
             "kind": "iou",
             "dueAt": "chapterEnd",
-            "label": "Benefit in kind: 3 Receipts",
+            "label": "Benefit in kind costs 3 Receipts at chapter end.",
             "effects": [
               {
                 "kind": "receipts",
@@ -208,13 +208,13 @@
     "text": [
       {
         "delivery": "overheard",
-        "text": "\"Excuse me, the queue starts back there.\" \"I'm with the terminal.\""
+        "text": "“The back of the queue is over there.” “I've been told to stand beside the terminal.”"
       }
     ],
     "replayOnly": true,
     "options": [
       {
-        "label": "Escort them back",
+        "label": "Walk them to the back",
         "effects": [
           {
             "kind": "bout.next",
@@ -250,13 +250,13 @@
     "text": [
       {
         "delivery": "sticky_note",
-        "text": "TERMINAL OUT OF PAPER. MEALS NOW FREE UNTIL FURTHER NOTICE."
+        "text": "TERMINAL OUT OF PAPER. MEALS ARE FREE UNTIL SOMEBODY FINDS THE SPARE ROLL."
       }
     ],
     "replayOnly": true,
     "options": [
       {
-        "label": "Eat while you can",
+        "label": "Eat while meals are free",
         "effects": [
           {
             "kind": "hp",
@@ -286,7 +286,7 @@
   },
   {
     "id": "parry-2-e07-dumpling-receipt",
-    "title": "A Receipt for a Dumpling",
+    "title": "One Dumpling, One Receipt",
     "rarity": "uncommon",
     "kind": "choice",
     "tags": [
@@ -296,13 +296,13 @@
     "text": [
       {
         "delivery": "night_book",
-        "text": "Entry. Mr. Bento has asked me for a receipt for a single dumpling. I do not have a form for that."
+        "text": "Entry. Mr. Bento asked for a receipt for one dumpling. I found a form for multiples of two."
       }
     ],
     "replayOnly": true,
     "options": [
       {
-        "label": "Write one by hand",
+        "label": "Write the receipt by hand",
         "effects": [
           {
             "kind": "xp",
@@ -315,7 +315,7 @@
         ]
       },
       {
-        "label": "Make a form",
+        "label": "Make a one-dumpling form",
         "effects": [
           {
             "kind": "card.add",
@@ -342,7 +342,7 @@
     "text": [
       {
         "delivery": "minutes",
-        "text": "Minutes: A key was found in the soup of the day. It is labelled RECORDS."
+        "text": "One key recovered from the soup of the day. The tag reads RECORDS. No second bowl required."
       }
     ],
     "replayOnly": true,
@@ -391,12 +391,12 @@
     "text": [
       {
         "delivery": "receipt",
-        "text": "RECEIPT. Bread roll (complimentary): 1 Receipt. Complimentary surcharge: 1 Receipt."
+        "text": "Complimentary bread roll, 1 Receipt. Fee for the word complimentary, 1 Receipt."
       }
     ],
     "options": [
       {
-        "label": "Pay the surcharge",
+        "label": "Pay both charges",
         "effects": [
           {
             "kind": "receipts",
@@ -439,7 +439,7 @@
     "text": [
       {
         "delivery": "overheard",
-        "text": "\"The conveyor's stopped.\" \"Then carry your tray.\" \"To where? The conveyor's stopped.\""
+        "text": "“Carry your own tray. The conveyor's stopped.” “I can carry it. Where was the belt taking it?”"
       }
     ],
     "options": [
@@ -457,7 +457,7 @@
         ]
       },
       {
-        "label": "Kick the conveyor",
+        "label": "Give the conveyor a kick",
         "effects": [
           {
             "kind": "move",
@@ -486,12 +486,12 @@
     "text": [
       {
         "delivery": "memo",
-        "text": "Memo: The terminal will update tonight. During the update, all meals are pending."
+        "text": "During tonight's terminal update, meals will be listed as pending. The soup will be served as usual."
       }
     ],
     "options": [
       {
-        "label": "Eat while it's pending",
+        "label": "Eat while charges are pending",
         "effects": [
           {
             "kind": "hp",
@@ -500,7 +500,7 @@
           {
             "kind": "iou",
             "dueAt": "lapStart",
-            "label": "The pending meal clears: 3 Receipts at the next lap",
+            "label": "Pay 3 Receipts for the meal at the next lap.",
             "effects": [
               {
                 "kind": "receipts",
@@ -542,7 +542,7 @@
     "text": [
       {
         "delivery": "cast",
-        "text": "\"Today's special is lunch. Tomorrow's special is also lunch.\""
+        "text": "“Today's special is lunch. I can tell you tomorrow's special now, if you like.”"
       }
     ],
     "options": [
@@ -590,7 +590,7 @@
     "text": [
       {
         "delivery": "sticky_note",
-        "text": "THIS IS BENTO'S SPARE LADLE. THERE IS NO SPARE LADLE."
+        "text": "BENTO'S SPARE LADLE. IF BENTO ASKS, YOU SAW ONE LADLE TODAY."
       }
     ],
     "options": [
@@ -636,7 +636,7 @@
     "text": [
       {
         "delivery": "minutes",
-        "text": "Minutes: The queue has formed a committee. The committee has formed a queue."
+        "text": "The queue elected a committee. The committee voted to form a separate queue."
       }
     ],
     "options": [
@@ -655,7 +655,7 @@
         ]
       },
       {
-        "label": "Join the queue",
+        "label": "Join the lunch queue",
         "effects": [
           {
             "kind": "hp",
@@ -681,7 +681,7 @@
     "text": [
       {
         "delivery": "cast",
-        "text": "\"Too much salt. Not enough soup. Fine. I will have two.\""
+        "text": "“Too much salt for the amount of soup. Bring another bowl and we'll see if that fixes it.”"
       }
     ],
     "options": [
@@ -699,7 +699,7 @@
         ]
       },
       {
-        "label": "Ask her for a lesson",
+        "label": "Ask Gramma for a lesson",
         "effects": [
           {
             "kind": "bout.now",
@@ -725,7 +725,7 @@
     "text": [
       {
         "delivery": "night_book",
-        "text": "Entry. An unpaid invoice was folded into the napkin dispenser. It has been taking napkins with it."
+        "text": "Entry. An invoice was folded into the napkin dispenser. Each time I pulled for it, a clean napkin came out."
       }
     ],
     "options": [
@@ -769,12 +769,12 @@
     "text": [
       {
         "delivery": "bulletin",
-        "text": "Bulletin: a second terminal has been installed to bill the first terminal."
+        "text": "A second terminal has been installed. It will issue the first terminal's bills for the cost of billing."
       }
     ],
     "options": [
       {
-        "label": "Let them bill each other",
+        "label": "Let the terminals bill each other",
         "effects": [
           {
             "kind": "receipts",
@@ -819,7 +819,7 @@
     "text": [
       {
         "delivery": "receipt",
-        "text": "RECEIPT. Printing of receipt: 1 Receipt. This receipt: see overleaf."
+        "text": "Receipt printing, 1 Receipt. Please turn this receipt over to see the charge for the reverse side."
       }
     ],
     "options": [

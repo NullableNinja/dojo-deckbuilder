@@ -1,0 +1,39 @@
+{
+  "id": "blue-slip-name-on-lid",
+  "deck": "office",
+  "places": [
+    "break-room"
+  ],
+  "rarity": "C",
+  "heldBack": 0,
+  "title": "Put a Name on the Lid",
+  "text": "The fridge log records seven containers and zero people. The monitor sets out a strip of tape and a fresh marker.",
+  "options": [
+    {
+      "label": "Label the staff shelf",
+      "effects": [
+        {
+          "kind": "hp",
+          "amount": 4
+        }
+      ]
+    },
+    {
+      "label": "Help clean the empty shelf",
+      "effects": [
+        {
+          "kind": "hp",
+          "amount": -2
+        },
+        {
+          "kind": "equipment",
+          "from": "random"
+        }
+      ]
+    },
+    {
+      "label": "Walk away",
+      "effects": []
+    }
+  ]
+}

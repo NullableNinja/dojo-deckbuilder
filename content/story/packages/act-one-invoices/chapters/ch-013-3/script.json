@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-013-3.open": {
-      "backdrop": "basement-lost-property-office",
+      "backdrop": "projection-training-suite",
       "legacyIds": [
         "013-chapter-3:preMatch"
       ],
@@ -18,20 +18,19 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Eight p. m. The hall. Mr. Dan lowers the old mirror ball into a sealed sparkle enclosure. The show is paid for by the art sale.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You read the new show’s names off the pay envelopes. Dan waits for you to leave the last one beside the person who earned it."
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "No sponsor's name appears anywhere.",
+          "text": "The mirror ball was bought with the proceeds of the art sale. Its only label is a handwritten arrow that points up.",
           "delivery": "minutes"
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "Baby, the stage is ready and the crew's paid. Can your new light show survive an actual dance-fight?",
+          "text": "Bills are paid, baby. Can we afford the special effect where everybody goes home on time?",
           "speaker": "DDB-CHR-CORE-009"
         }
       ]
@@ -53,7 +52,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Paid up front. Out of the show's own takings, before I bought a single sequin. I counted the envelopes twice.",
+          "text": "The crew got paid before I bought a single sequin. Show takings covered it. I counted the envelopes twice.",
           "speaker": "DDB-CHR-CORE-013"
         },
         {
@@ -80,7 +79,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Hit the lights! Let's christen the floor with a bout that makes the old sponsor's demo look like a funeral.",
+          "text": "Hit the lights! Let's christen the floor with a bout inside the new sparkle limits.",
           "speaker": "DDB-CHR-CORE-013"
         },
         {
@@ -114,7 +113,7 @@
       ]
     },
     "ch-013-3.won": {
-      "backdrop": "basement-lost-property-office",
+      "backdrop": "projection-training-suite",
       "legacyIds": [
         "013-chapter-3:victory"
       ],
@@ -132,35 +131,35 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "No corporate logo, all sparkle. Pay the cleaners first.",
+          "text": "Room approved, cleanup paid. Agent, can you move the crew credit up where the people in the back can read it?",
           "speaker": "DDB-CHR-CORE-013"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "That's a light show. Not an environmental disaster. Beautiful.",
+          "text": "That's a light show. Put the vacuum in the credits. Beautiful.",
           "speaker": "DDB-CHR-CORE-009"
         },
         {
           "id": "b3",
           "kind": "action",
-          "text": "The credits roll on a bedsheet. The crew come first, as featured contributors, in gold foil. The vacuum gets a little star next to its name."
+          "text": "The credits roll on a bedsheet. The vacuum has a star, but the usher who pushed it gets her own line."
         },
         {
           "id": "b4",
           "kind": "caption",
-          "text": "The floor reopens on Dojo terms. This show's crew was paid in advance. The back wages for Saturday's three shows are still owed.",
+          "text": "Independent show payroll complete. Saturday Last Dance wages are still outstanding.",
           "delivery": "minutes"
         },
         {
           "id": "b5",
           "kind": "action",
-          "text": "Glitterpunch folds the old invoice small again and puts it back in her glove."
+          "text": "You hand the small folded invoice back to Glitterpunch. She puts it in the glove she’ll wear to the hearing."
         },
         {
           "id": "b6",
           "kind": "line",
-          "text": "This crew's paid. Saturday's crew isn't. I'm keeping this until somebody pays it, and I am very patient, in a sparkly way.",
+          "text": "We paid for what happened tonight. They still owe the people who took care of Saturday.",
           "speaker": "DDB-CHR-CORE-013"
         }
       ]

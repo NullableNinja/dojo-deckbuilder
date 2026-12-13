@@ -1,0 +1,40 @@
+{
+  "id": "blue-slip-handwritten-witness",
+  "deck": "office",
+  "places": [
+    "executive"
+  ],
+  "rarity": "U",
+  "heldBack": 0,
+  "title": "The Witness Has a Name",
+  "text": "The recorder finds a witnessed account attached to the blue slip and asks permission to read it. Nessa says yes before the chair can summarize it for her.",
+  "options": [
+    {
+      "label": "Enter her words as written",
+      "effects": [
+        {
+          "kind": "bout.boss",
+          "them": {
+            "hp": -3
+          }
+        }
+      ]
+    },
+    {
+      "label": "Ask her what support she wants",
+      "effects": [
+        {
+          "kind": "hp",
+          "amount": 6
+        }
+      ]
+    },
+    {
+      "label": "Walk away",
+      "effects": []
+    }
+  ],
+  "requires": {
+    "flag": "blue-slip-witness"
+  }
+}

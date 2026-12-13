@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-024-1.open": {
-      "backdrop": "projection-training-suite",
+      "backdrop": "compliance-recording-studio",
       "legacyIds": [
         "024-chapter-1:preMatch"
       ],
@@ -18,43 +18,41 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Entry. Monday. The Board has ruled that nobody can be made to testify.",
-          "delivery": "night_book"
+          "kind": "action",
+          "text": "You bring back the Board’s finding on voluntary testimony. The next delivery is a contract that claims Mimen volunteered already."
         },
         {
           "id": "b2",
-          "kind": "caption",
-          "text": "This morning a copy of Master Mimen's old performance contract arrived at my desk anyway. It says he agreed. It has a new clause.",
-          "delivery": "night_book"
+          "kind": "action",
+          "text": "The original had numbered pages. You can tell the new page by the part of its corner they forgot."
         },
         {
           "id": "b3",
           "kind": "caption",
-          "text": "Clause 4(b): 'The performer agrees to give one spoken interview to the hearing's contracted host.",
+          "text": "The new Clause 4(b) calls for one spoken interview with the hearing's contracted host.",
           "delivery": "narrator_caption"
         },
         {
           "id": "b4",
           "kind": "caption",
-          "text": "Should he decline, he agrees that the host may answer on his behalf. Billable.'",
+          "text": "It adds that if the performer declines, the host may answer for him. The interview is billable either way.",
           "delivery": "narrator_caption"
         },
         {
           "id": "b5",
           "kind": "line",
-          "text": "(reads the interview clause, mimes throwing a microphone into a volcano)",
+          "text": "(Reads the contract, lowers an invisible radio very slowly into a volcano.)",
           "speaker": "DDB-CHR-CORE-024"
         },
         {
           "id": "b6",
           "kind": "action",
-          "text": "Then he unfolds an imaginary newspaper, reads the headline, and slowly, carefully, cancels his subscription."
+          "text": "You move the real microphone out of the path of the volcano, at his request."
         },
         {
           "id": "b7",
           "kind": "line",
-          "text": "(holds up a card: I ANSWER FOR MYSELF. I ALWAYS HAVE.)",
+          "text": "(Holds up a card: I’LL ANSWER IF YOU LEAVE ME ROOM.)",
           "speaker": "DDB-CHR-CORE-024"
         },
         {
@@ -72,13 +70,13 @@
         {
           "id": "b10",
           "kind": "line",
-          "text": "It isn't compelled, it's contracted! He agreed to it, see? Clause 4(b), page four. The press would love a quote. If he'd rather not, Mr.",
+          "text": "Oh, the recording is in his contract! Page four, Clause 4(b). The press would love a quote.",
           "speaker": "NPC-TEMP-AUDITOR"
         },
         {
           "id": "b11",
           "kind": "line",
-          "text": "Pete reads it for him. Same fee. Just reconciling!",
+          "text": "If Master Mimen would prefer silence, Mr. Pete can read the answer for him. Same fee. Just reconciling!",
           "speaker": "NPC-TEMP-AUDITOR"
         }
       ]
@@ -100,7 +98,7 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "The auditor holds his payment terminal out toward Mimen, then, hopefully, toward Pete."
+          "text": "Beside the interview stools, the auditor offers his payment terminal to Mimen, then to Pete."
         },
         {
           "id": "b2",
@@ -133,7 +131,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "(holds a card reading I WILL ANSWER FOR MYSELF, then points to the mat and offers a bow)",
+          "text": "(Master Mimen holds a card reading I WILL ANSWER FOR MYSELF, points from the guest stool to the mat, and bows.)",
           "speaker": "DDB-CHR-CORE-024"
         },
         {
@@ -167,7 +165,7 @@
       ]
     },
     "ch-024-1.won": {
-      "backdrop": "projection-training-suite",
+      "backdrop": "compliance-recording-studio",
       "legacyIds": [
         "024-chapter-1:victory"
       ],
@@ -191,13 +189,13 @@
         {
           "id": "b2",
           "kind": "line",
-          "text": "Okay. I heard you. Without making you sound like me.",
+          "text": "I thought silence meant you needed help. Can I wait for you to ask next time?",
           "speaker": "DDB-CHR-CORE-028"
         },
         {
           "id": "b3",
           "kind": "action",
-          "text": "Mimen lays the copy on the guest stool and taps Clause 4(b). Then he taps the corner where the page number should be. There isn't one."
+          "text": "Mimen puts the new page on the stool and lifts the corner for you. The carbon stain is backwards."
         },
         {
           "id": "b4",
@@ -208,13 +206,13 @@
         {
           "id": "b5",
           "kind": "line",
-          "text": "The clause is on a page nobody numbered. Partner, that's not a contract, that's a sandwich with a stranger in it.",
+          "text": "You already signed the other four pages. Agent, file the fifth one separately before anybody takes it for the rest of the sandwich.",
           "speaker": "DDB-CHR-CORE-028"
         },
         {
           "id": "b6",
           "kind": "line",
-          "text": "(holds up a card: I NEVER AGREED TO TALK. I WOULD REMEMBER. IT WOULD HAVE BEEN HILARIOUS.)",
+          "text": "(Holds up a card: I NEVER AGREED TO TALK. I’D REMEMBER. IT WOULD HAVE BEEN HILARIOUS.)",
           "speaker": "DDB-CHR-CORE-024"
         },
         {
@@ -226,7 +224,7 @@
         {
           "id": "b8",
           "kind": "caption",
-          "text": "It appears only on the copy, on a page the copy added.",
+          "text": "The printed terms were added to a copy. The unsigned additional page is entered on its own.",
           "delivery": "minutes"
         }
       ]

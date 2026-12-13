@@ -23,3 +23,24 @@ export function claimStaleBuildReload(store: KeyValueStore | null, now: number):
 export function sessionStoreOrNull(): KeyValueStore | null {
   return visitStorage.available ? visitStorage : null;
 }
+
+/** Marks the build check's page request; public/sw.js hands any request carrying it straight to the network. */
+export const BUILD_CHECK_PARAM = "build-check";
+
+/** The build check's address: this page, made unique so neither the HTTP cache nor the service worker answers it. */
+export function buildCheckUrl(pathname: string, now: number): string {
+  return `${pathname}?${BUILD_CHECK_PARAM}=${now}`;
+}
+
+/** The module script addresses a page names, in order. Hashed names change with every deploy. */
+export function moduleScriptSources(html: string): string[] {
+  return Array.from(html.matchAll(/<script\b[^>]*\btype=["']module["'][^>]*>/gi))
+    .map((tag) => /\bsrc=["']([^"']+)["']/i.exec(tag[0])?.[1])
+    .filter((src): src is string => Boolean(src));
+}
+
+/** True only when the served page names different game files from the open one: a confirmed newer version. */
+export function servedBuildDiffers(openSources: readonly string[], servedHtml: string): boolean {
+  const served = moduleScriptSources(servedHtml);
+  return served.length > 0 && served.join("\n") !== openSources.join("\n");
+}

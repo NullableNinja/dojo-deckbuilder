@@ -17,7 +17,8 @@ Background and design: `docs/platform-plan.md` (section 2). Code: `app/platform/
 | Stored in the cloud | One row per player: the sign-in id (a random UUID), the save (the same records as a save file, minus device-only ones and heavy replays), a revision number, and two timestamps. No e-mail address or Google / Discord profile (name, picture) is copied into our table. The save does carry what the player typed or picked in the game, like any save file: the agent name and avatar choice from Settings. |
 | Your picture | Only if the player chooses one (Settings, You, Picture), in a record of its own (`paper-fu-picture-v1`) that the cloud save carries and that save files, `#save/` links, transfer codes and QR codes never do. An uploaded picture is kept as the 256px square the browser redrew (no location or camera details, at most about 45 KB). Gravatar keeps only the SHA-256 hash of the address, never the address; anyone who already knows the address could compute the same hash and match it. "Use my sign-in photo" keeps only that choice: the photo's address comes from the sign-in session and is fetched only after the player picks it. Choosing another picture deletes the upload or the hash. |
 | Stored by Supabase Auth | The sign-in account itself (e-mail address and the provider's id). That is Supabase's `auth.users`, which our site never reads back except as "Signed in as" on the player's own device. |
-| Public profile (migration 2, not used by the site yet) | The agent name, its four-digit number, avatar and board token, readable by signed-in players for friend search. Keyed by the sign-in id; no e-mail. See step 2b. |
+| Community (migration 3, optional) | Ghosts of Ladder runs (nameplate, floor, fighter, deck, seed), the cards of opened packs (day and card only) and Department Rivalry K.O.s (season, side, count). Other signed-in players see these without any user id; rivalry rows only as totals. Written only through database functions that cap each player. See step 2c. |
+| Public profile (migration 2, not used by the site yet) | The agent name, its four-digit number, avatar and board token, readable by signed-in players for friend search. Keyed by the sign-in id, which other players cannot read; no e-mail. See step 2b. |
 | Stored on the device | The session tokens, in the storage adapter under a private record (`cloud-session-v1`). They are never put in a save file or the cloud, and signing out revokes the session and deletes them. |
 | Sent before sign-in | Nothing. No analytics, no anonymous sessions, no request at all. |
 | Who can read a save | Only its owner. Row-level security is on and forced; there is no policy for signed-out visitors, so the public key alone reads nothing. |
@@ -166,7 +167,9 @@ friends features will use, ready so that names have a home that cannot clash. Ru
 
 - **The key is the sign-in's user id** (`auth.users.id`, a random UUID), never the name. Names change; the id does not.
 - **Public on purpose:** the display name, the four-digit number (unique together, in any letter case), avatar and
-  board token, and when the profile was made and changed. Any signed-in player can read these, to find a friend.
+  board token. Any signed-in player can read these, to find a friend. Never the user id or the profile's times: the
+  columns are granted one by one, so a request for `user_id` is refused (players change their own profile without
+  naming it: row-level security finds their row).
 - **Never here:** e-mail addresses or anything else from the sign-in account.
 - **Only the owner** can create or change their profile. A name and number another player already holds is given a
   free number by the database. The word lists in `content/agent-names.json` are checked here too (whole words; the
@@ -212,25 +215,30 @@ alter table public.agent_profiles add constraint agent_profiles_shape check (
 alter table public.agent_profiles enable row level security;
 alter table public.agent_profiles force row level security;
 revoke all on table public.agent_profiles from public, anon, authenticated;
-grant select on table public.agent_profiles to authenticated;
+grant select (display_name, discriminator, name_key, avatar, board_token) on table public.agent_profiles to authenticated;
 grant insert (user_id, display_name, discriminator, avatar, board_token) on table public.agent_profiles to authenticated;
 grant update (display_name, discriminator, avatar, board_token) on table public.agent_profiles to authenticated;
 
 drop policy if exists "signed-in players read profiles" on public.agent_profiles;
 drop policy if exists "players create their own profile" on public.agent_profiles;
 drop policy if exists "players update their own profile" on public.agent_profiles;
+drop policy if exists "profile check reads handles" on public.agent_profiles;
 create policy "signed-in players read profiles" on public.agent_profiles
   for select to authenticated using (coalesce((select auth.jwt()) ->> 'is_anonymous', 'false') = 'false');
 create policy "players create their own profile" on public.agent_profiles
   for insert to authenticated with check ((select auth.uid()) = user_id);
 create policy "players update their own profile" on public.agent_profiles
   for update to authenticated using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
+-- The profile check (a trigger, security definer) reads every handle to find a free number; this names only the role
+-- running this script, for owners without BYPASSRLS. No API role gains anything from it.
+create policy "profile check reads handles" on public.agent_profiles
+  for select to current_user using (true);
 
 -- Every write is checked: owner (and not an anonymous sign-in), the word lists (the site's lists in
 -- content/agent-names.json, matched whole word by whole word; the site also folds look-alikes, accents and digits),
 -- at most one change every 5 seconds, times and owner set here. A handle another player holds gets a free number.
 create or replace function public.check_agent_profile() returns trigger
-language plpgsql security invoker set search_path = '' as $$
+language plpgsql security definer set search_path = '' as $$
 declare
   me uuid := (select auth.uid());
   name_words text[] := regexp_split_to_array(lower(new.display_name), '[ ''._-]+');
@@ -299,6 +307,253 @@ create trigger agent_profiles_check before insert or update on public.agent_prof
 
 Then rerun the **Security Advisor**: no warning for `agent_profiles` or `check_agent_profile`. "Delete my account and
 cloud save" removes the profile with the account (on delete cascade).
+
+### 2c. Migration 3: community (ghosts, pack pulls, rivalry)
+
+**Separate, additive, never required.** The game works the same with zero rows here and with sign-in off: Former
+Employees staffs floors from your own lost runs and the seeded Temp Agency roster, Lost & Found and the Department
+Rivalry run on seeded staff. Real players' rows are only mixed in once this has run and rows exist
+(`app/platform/cloud-community.ts`). Run it once, **after step 2 and step 2b** (it reads the agent profile for the
+ghost's nameplate), in a new query; it is safe to run again.
+
+- **Nobody sees who.** Other players read a ghost's nameplate (the profile's display name, already word-list checked in
+  step 2b), floor, fighter, deck and seed; a pull's day and card; and the rivalry's totals per side. Never a user id,
+  an e-mail or a timestamp finer than what is listed. Column grants enforce it, so a request for `user_id` is refused.
+- **Writes only through three functions** that take no player id (the id comes from the caller's verified token):
+  `file_ladder_ghost`, `file_pack_pulls`, `file_rivalry_kos`. Players have no INSERT, UPDATE or DELETE on the tables.
+- **Per-player caps, enforced here:** at most 50 ghosts each (oldest out), one every 30 seconds; at most 15 cards a
+  call and 40 a day of pulls (a player's rows older than 30 days go when they next file); at most 10 K.O.s a day toward
+  the rivalry, and one side a season. A day is a UTC day, whatever time zone a request asks for, and each player's
+  calls run one at a time, so parallel requests cannot slip past a cap.
+- **Rewards never depend on these rows.** Rivalry pay and the winning side's stamp come from the local rules; the cloud
+  totals are display only, so a forged row can never pay anyone.
+- **Anonymous sign-ins** read and write nothing; **signed-out visitors** (the public key) get nothing at all.
+- Everything leaves with the account (`delete_my_account()`, on delete cascade).
+
+```sql
+-- Migration 3 (community): ghosts, pack pulls and the Department Rivalry. Run after step 2 and migration 2, in a new
+-- query. It is safe to run again. Players read only non-identifying columns (never user_id), write only through the
+-- three file_* functions below (no player id argument: the id comes from the verified token), and every cap is
+-- enforced here. Nothing grants anything to anon.
+
+-- The season: two weeks, numbered from Monday 2026-01-05 (UTC). app/platform/cloud-community.ts uses the same count.
+create or replace function public.paper_fu_rivalry_season(on_day date) returns integer
+language sql immutable set search_path = '' as $$ select ((on_day - date '2026-01-05') / 14)::integer $$;
+revoke all on function public.paper_fu_rivalry_season(date) from public, anon, authenticated;
+
+-- Ghosts: a fighter and final deck from a finished or lost Ladder run (engine/run/ghosts.mjs, the F4 shape). The
+-- nameplate is copied from the player's agent profile (word-list checked in migration 2), never typed here.
+create table if not exists public.ladder_ghosts (
+  id         uuid primary key default gen_random_uuid(),
+  user_id    uuid not null references auth.users (id) on delete cascade,
+  handle     text check (handle is null or char_length(handle) between 3 and 24),
+  floor      smallint not null check (floor between 1 and 7),
+  fighter    text not null check (fighter ~ '^[A-Z0-9][A-Z0-9-]{0,31}$'),
+  deck       text[] not null check (array_ndims(deck) is null or (array_ndims(deck) = 1 and cardinality(deck) <= 40
+                                     and array_to_string(deck, ',', '?') ~ '^[A-Z0-9][A-Z0-9-]{0,31}(,[A-Z0-9][A-Z0-9-]{0,31})*$')),
+  run_seed   bigint not null check (run_seed between 0 and 9007199254740991),
+  created_at timestamptz not null default now()
+);
+create index if not exists ladder_ghosts_by_floor on public.ladder_ghosts (floor, created_at desc);
+create index if not exists ladder_ghosts_by_player on public.ladder_ghosts (user_id, created_at desc);
+
+-- Pack pulls: one row per card a player pulled, the day only. Read through the pack_pulls view (counts per day and card).
+create table if not exists public.pack_pull_cards (
+  id         bigint generated always as identity primary key,
+  user_id    uuid not null references auth.users (id) on delete cascade,
+  pulled_on  date not null default (now() at time zone 'utc')::date,
+  catalog_id text not null check (catalog_id ~ '^[A-Z0-9][A-Z0-9-]{0,31}$')
+);
+create index if not exists pack_pull_cards_by_day on public.pack_pull_cards (pulled_on, catalog_id);
+create index if not exists pack_pull_cards_by_player on public.pack_pull_cards (user_id, pulled_on);
+
+-- Department Rivalry: one row per player and season. Other players only ever see the totals (rivalry_standings()).
+create table if not exists public.rivalry_contributions (
+  user_id    uuid not null references auth.users (id) on delete cascade,
+  season     integer not null check (season >= 0),
+  side       text not null check (side ~ '^[a-z0-9-]{1,32}$'),
+  kos        integer not null default 0 check (kos >= 0),
+  day        date not null default (now() at time zone 'utc')::date,
+  kos_today  integer not null default 0 check (kos_today between 0 and 10),
+  updated_at timestamptz not null default now(),
+  primary key (user_id, season)
+);
+
+-- Days are UTC days, never the caller's time zone (the Data API lets a request choose its own time zone).
+alter table public.pack_pull_cards alter column pulled_on set default (now() at time zone 'utc')::date;
+alter table public.rivalry_contributions alter column day set default (now() at time zone 'utc')::date;
+revoke all on sequence public.pack_pull_cards_id_seq from public, anon, authenticated;
+
+-- Migration 2 tightening: other players read a profile's name, number, avatar and token, never its user id or times.
+-- The profile check reads other rows to find a free number, so it runs as the owner (it is a trigger: nobody calls it).
+revoke select on table public.agent_profiles from authenticated;
+grant select (display_name, discriminator, name_key, avatar, board_token) on table public.agent_profiles to authenticated;
+alter function public.check_agent_profile() security definer;
+
+-- Deny by default on all three: row-level security on and forced, everything revoked, then only the columns below.
+alter table public.ladder_ghosts enable row level security;
+alter table public.ladder_ghosts force row level security;
+alter table public.pack_pull_cards enable row level security;
+alter table public.pack_pull_cards force row level security;
+alter table public.rivalry_contributions enable row level security;
+alter table public.rivalry_contributions force row level security;
+revoke all on table public.ladder_ghosts from public, anon, authenticated;
+revoke all on table public.pack_pull_cards from public, anon, authenticated;
+revoke all on table public.rivalry_contributions from public, anon, authenticated;
+grant select (id, handle, floor, fighter, deck, run_seed, created_at) on table public.ladder_ghosts to authenticated;
+grant select (pulled_on, catalog_id) on table public.pack_pull_cards to authenticated;
+grant select (season, side, kos, day, kos_today) on table public.rivalry_contributions to authenticated;
+
+drop policy if exists "signed-in players read ghosts" on public.ladder_ghosts;
+drop policy if exists "community functions keep ghosts" on public.ladder_ghosts;
+drop policy if exists "signed-in players read pulls" on public.pack_pull_cards;
+drop policy if exists "community functions keep pulls" on public.pack_pull_cards;
+drop policy if exists "players read their own contribution" on public.rivalry_contributions;
+drop policy if exists "community functions keep contributions" on public.rivalry_contributions;
+drop policy if exists "community functions read nameplates" on public.agent_profiles;
+create policy "signed-in players read ghosts" on public.ladder_ghosts
+  for select to authenticated using (coalesce((select auth.jwt()) ->> 'is_anonymous', 'false') = 'false');
+create policy "signed-in players read pulls" on public.pack_pull_cards
+  for select to authenticated using (coalesce((select auth.jwt()) ->> 'is_anonymous', 'false') = 'false');
+create policy "players read their own contribution" on public.rivalry_contributions
+  for select to authenticated using ((select auth.uid()) = user_id);
+-- The file_* functions below run as the role running this script (security definer). Row-level security is forced,
+-- so that role needs its own policies where it does not bypass row-level security. They name only that role: no API
+-- role (anon, authenticated) gains anything from them.
+create policy "community functions keep ghosts" on public.ladder_ghosts
+  for all to current_user using (true) with check (true);
+create policy "community functions keep pulls" on public.pack_pull_cards
+  for all to current_user using (true) with check (true);
+create policy "community functions keep contributions" on public.rivalry_contributions
+  for all to current_user using (true) with check (true);
+create policy "community functions read nameplates" on public.agent_profiles
+  for select to current_user using (true);
+
+-- What real players pulled in the last seven days, counted per day and card. security_invoker: the view reads with the
+-- caller's rights, so it shows exactly what the columns and policy above allow (never who).
+create or replace view public.pack_pulls with (security_invoker = true) as
+  select pulled_on, catalog_id, count(*)::integer as pulls
+  from public.pack_pull_cards where pulled_on > (now() at time zone 'utc')::date - 7 group by pulled_on, catalog_id;
+revoke all on table public.pack_pulls from public, anon, authenticated;
+grant select on table public.pack_pulls to authenticated;
+
+-- File a ghost from a finished or lost run. Oldest out past 50 per player; one every 30 seconds.
+create or replace function public.file_ladder_ghost(ghost_floor integer, ghost_fighter text, ghost_deck text[], ghost_seed bigint) returns uuid
+language plpgsql security definer set search_path = '' as $$
+declare
+  me uuid := (select auth.uid());
+  filed uuid;
+begin
+  if me is null or coalesce((select auth.jwt()) ->> 'is_anonymous', 'false') <> 'false' then
+    raise exception 'paper_fu_community_not_signed_in' using errcode = '42501';
+  end if;
+  perform pg_advisory_xact_lock(hashtextextended('paper_fu_community:' || me::text, 0));
+  if exists (select 1 from public.ladder_ghosts as mine where mine.user_id = me and mine.created_at > now() - interval '30 seconds') then
+    raise exception 'paper_fu_ghost_rate_limited' using errcode = 'P0001';
+  end if;
+  insert into public.ladder_ghosts (user_id, handle, floor, fighter, deck, run_seed)
+    values (me, (select profile.display_name from public.agent_profiles as profile where profile.user_id = me),
+            ghost_floor, ghost_fighter, ghost_deck, ghost_seed)
+    returning id into filed;
+  delete from public.ladder_ghosts where id in (
+    select mine.id from public.ladder_ghosts as mine where mine.user_id = me order by mine.created_at desc, mine.id offset 50);
+  return filed;
+end $$;
+
+-- File the cards of one opened pack: at most 15 a call and 40 a day per player; a player's rows go after 30 days.
+create or replace function public.file_pack_pulls(pulled text[]) returns integer
+language plpgsql security definer set search_path = '' as $$
+declare
+  me uuid := (select auth.uid());
+  utc_today date := (now() at time zone 'utc')::date;
+  today integer;
+begin
+  if me is null or coalesce((select auth.jwt()) ->> 'is_anonymous', 'false') <> 'false' then
+    raise exception 'paper_fu_community_not_signed_in' using errcode = '42501';
+  end if;
+  if pulled is null or array_ndims(pulled) is distinct from 1 or cardinality(pulled) > 15 then
+    raise exception 'paper_fu_pulls_invalid' using errcode = '22023';
+  end if;
+  perform pg_advisory_xact_lock(hashtextextended('paper_fu_community:' || me::text, 0));
+  select count(*) into today from public.pack_pull_cards as mine where mine.user_id = me and mine.pulled_on = utc_today;
+  if today + cardinality(pulled) > 40 then
+    raise exception 'paper_fu_pulls_daily_cap' using errcode = 'P0001';
+  end if;
+  insert into public.pack_pull_cards (user_id, pulled_on, catalog_id) select me, utc_today, card from unnest(pulled) as card;
+  delete from public.pack_pull_cards as mine where mine.user_id = me and mine.pulled_on < utc_today - 30;
+  return cardinality(pulled);
+end $$;
+
+-- Add K.O.s to this season's side: the side is locked for the season, at most 10 count a day (the rest are dropped,
+-- not refused, so a long session never errors). Answers the caller's own row.
+create or replace function public.file_rivalry_kos(chosen_side text, filed_kos integer) returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare
+  me uuid := (select auth.uid());
+  utc_today date := (now() at time zone 'utc')::date;
+  this_season integer := public.paper_fu_rivalry_season(utc_today);
+  mine public.rivalry_contributions;
+  counted integer;
+begin
+  if me is null or coalesce((select auth.jwt()) ->> 'is_anonymous', 'false') <> 'false' then
+    raise exception 'paper_fu_community_not_signed_in' using errcode = '42501';
+  end if;
+  if filed_kos is null or filed_kos < 1 or filed_kos > 1000 or chosen_side is null or chosen_side !~ '^[a-z0-9-]{1,32}$' then
+    raise exception 'paper_fu_rivalry_invalid' using errcode = '22023';
+  end if;
+  insert into public.rivalry_contributions (user_id, season, side, day) values (me, this_season, chosen_side, utc_today)
+    on conflict (user_id, season) do nothing;
+  select * into mine from public.rivalry_contributions as entry where entry.user_id = me and entry.season = this_season for update;
+  if mine.side <> chosen_side then
+    raise exception 'paper_fu_rivalry_side_locked' using errcode = 'P0001';
+  end if;
+  if mine.day <> utc_today then
+    mine.kos_today := 0;
+  end if;
+  counted := least(filed_kos, 10 - mine.kos_today);
+  update public.rivalry_contributions as entry
+    set kos = mine.kos + counted, kos_today = mine.kos_today + counted, day = utc_today, updated_at = now()
+    where entry.user_id = me and entry.season = this_season;
+  return jsonb_build_object('season', this_season, 'side', mine.side, 'kos', mine.kos + counted,
+                            'kosToday', mine.kos_today + counted, 'counted', counted);
+end $$;
+
+-- This season's totals per side: players and K.O.s. Totals only, never a row or a player.
+create or replace function public.rivalry_standings() returns table (season integer, side text, players integer, kos bigint)
+language plpgsql stable security definer set search_path = '' as $$
+begin
+  if (select auth.uid()) is null or coalesce((select auth.jwt()) ->> 'is_anonymous', 'false') <> 'false' then
+    raise exception 'paper_fu_community_not_signed_in' using errcode = '42501';
+  end if;
+  return query
+    select entry.season, entry.side, count(*)::integer, sum(entry.kos)::bigint
+    from public.rivalry_contributions as entry
+    where entry.season = public.paper_fu_rivalry_season((now() at time zone 'utc')::date)
+    group by entry.season, entry.side;
+end $$;
+
+revoke all on function public.file_ladder_ghost(integer, text, text[], bigint) from public, anon, authenticated;
+revoke all on function public.file_pack_pulls(text[]) from public, anon, authenticated;
+revoke all on function public.file_rivalry_kos(text, integer) from public, anon, authenticated;
+revoke all on function public.rivalry_standings() from public, anon, authenticated;
+grant execute on function public.file_ladder_ghost(integer, text, text[], bigint) to authenticated;
+grant execute on function public.file_pack_pulls(text[]) to authenticated;
+grant execute on function public.file_rivalry_kos(text, integer) to authenticated;
+grant execute on function public.rivalry_standings() to authenticated;
+```
+
+Then rerun the **Security Advisor**. It may note that signed-in users can run the security-definer functions
+`file_ladder_ghost`, `file_pack_pulls`, `file_rivalry_kos` and `rivalry_standings`: that is intended (they are the only
+way to write, they act only for the caller, and they enforce the caps). There should be no warning for the three
+tables or the `pack_pulls` view (it is `security_invoker`).
+
+**Moderation, by hand (SQL Editor, as the owner).** A Report button in the game hides a ghost on that player's device
+at once, for that visit; it sends nothing. To look at the newest ghosts, or remove one by its id:
+
+```text
+select id, handle, floor, fighter, created_at from public.ladder_ghosts order by created_at desc limit 50;
+delete from public.ladder_ghosts where id = '00000000-0000-0000-0000-000000000000';
+```
 
 ### 3. Lock down the API surface
 
@@ -430,6 +685,9 @@ fresh (an answer 401 or 403 means signing out and in again).
       their saves anyway). *Allow new users to sign up* on.
 - [ ] If migration 2 has run: row-level security **enabled and forced** on `agent_profiles`; `anon` has no privileges
       on it; `authenticated` has no DELETE on it.
+- [ ] If migration 3 has run: row-level security **enabled and forced** on `ladder_ghosts`, `pack_pull_cards` and
+      `rivalry_contributions`; `anon` has no privileges on them, on `pack_pulls` or on the `file_*` functions;
+      `authenticated` has no INSERT, UPDATE or DELETE on the three tables and cannot select `user_id` from any of them.
 - [ ] Exposed schemas: only `public`; `pg_graphql` off if unused.
 - [ ] Email provider: *Confirm email* on, *Secure email change* on.
 - [ ] Redirect URLs: only the Pages address (plus localhost while testing, removed afterwards). No wildcards.

@@ -603,7 +603,7 @@
      their own look. */
   .page-tabs { display: flex; gap: 2px; min-width: 0; margin: 0 0 12px; overflow-x: auto; scrollbar-width: none; border-bottom: 1.5px solid var(--pf-line-strong); }
   .page-tabs::-webkit-scrollbar { display: none; }
-  .page-tabs button { flex: 0 0 auto; min-width: 44px; min-height: 48px; display: grid; align-content: center; gap: 1px; padding: 6px 12px 7px; color: var(--pf-ink-soft); background: transparent; border: 0; border-bottom: 3px solid transparent; border-radius: 0; text-align: left; cursor: pointer; }
+  .page-tabs button { position: relative; flex: 0 0 auto; min-width: 44px; min-height: 48px; display: grid; align-content: center; gap: 1px; padding: 6px 12px 7px; color: var(--pf-ink-soft); background: transparent; border: 0; border-bottom: 3px solid transparent; border-radius: 0; text-align: left; cursor: pointer; }
   .page-tabs button:hover { color: var(--pf-ink); }
   .page-tabs button b { font: 700 15px/1.05 var(--pf-label); letter-spacing: .05em; text-transform: uppercase; white-space: nowrap; }
   .page-tabs button small { color: var(--pf-muted); font: 600 12px/1.2 var(--pf-sans); letter-spacing: 0; text-transform: none; white-space: nowrap; }
@@ -1355,6 +1355,10 @@
   .mat-loading { display: grid; place-content: center; justify-items: center; gap: 6px; min-height: 60vh; color: var(--pf-ink); text-align: center; }
   .mat-loading b { font-family: var(--pf-display); font-size: clamp(28px, 4vw, 44px); font-weight: 400; text-transform: uppercase; }
   .mat-loading span { color: var(--pf-muted); font-family: var(--pf-mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; }
+  .load-failure { max-width: 34rem; margin-inline: auto; padding-inline: 16px; }
+  .load-failure p { margin: 0; color: var(--pf-ink-soft); }
+  .load-failure-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 10px; }
+  .load-failure-actions .button { min-height: 44px; }
 }
 
 

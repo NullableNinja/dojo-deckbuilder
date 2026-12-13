@@ -1,0 +1,8 @@
+/* Former Employees: the personnel-file tag on a staffed Ladder bout (app/ladder/former-employees.tsx). Semantic tokens
+   only, so light and dark come from the token sets in app/ui/globals.css; nothing here moves. */
+.former-file { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin: 0 0 10px; padding: 6px 10px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 1px dashed var(--pf-line-strong); border-left: 4px solid var(--pf-brass); border-radius: var(--pf-radius-small); }
+.former-file__stamp { padding: 0 6px; color: var(--pf-brass-text); border: 1.5px solid currentColor; border-radius: 2px; font: 800 12px/1.5 var(--pf-label); letter-spacing: .03em; text-transform: uppercase; }
+.former-file__line { overflow-wrap: anywhere; font-weight: 700; }
+@media (max-width: 860px) {
+  .field-page--run .former-file { margin-bottom: 6px; padding: 4px 8px; font-size: 14px; }
+}

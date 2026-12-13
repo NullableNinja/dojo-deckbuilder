@@ -9,14 +9,7 @@
   "cover": "covers/arc-004",
   "tease": "Boo-Fu has received a final notice and is taking it through the ceiling.",
   "opensAfter": {
-    "allOf": [
-      {
-        "arcComplete": "arc-015"
-      },
-      {
-        "arcComplete": "arc-034"
-      }
-    ]
+    "arcComplete": "arc-021"
   },
   "introducedIn": null,
   "chapters": [

@@ -7,8 +7,11 @@ import { demoRaw, CATALOG } from "../helpers/story-fixtures.mjs";
 import { indexPackage } from "../../engine/story/package.mjs";
 import { activeEventSets, inWindow } from "../../engine/story/event-sets.mjs";
 import { createChapterRun, replay } from "../../engine/story/chapter-run.mjs";
+import { dealEvent } from "../../engine/story/events.mjs";
+import { emptySaga } from "../../engine/story/saga.mjs";
 import { simulateChapter, simulateMany, bandFailures } from "../../engine/story/sim.mjs";
 import { checkPackage } from "../../engine/story/package-check.mjs";
+import { runState, startRun } from "../../app/story/story-store.ts";
 import { loadRefs } from "../../scripts/lib/story-package-fs.mjs";
 
 /** The demo package with a winter set: 14 events copied from the general pool under new ids, and one seasonal perk. */
@@ -67,6 +70,33 @@ test("the sets a run began with are kept on it, so a replay deals the same event
   assert.deepEqual(replay(env, run.start, run.actions).eventsSeen, run.state.eventsSeen);
   assert.deepEqual(createChapterRun(env, { arcId: "arc-parry", chapterId: "parry-1", seed: 1, carry: { eventSets: ["no-such-set"] } }).eventSets, [], "an unknown set is ignored");
   assert.deepEqual(bandFailures(simulateMany(env, { arcId: "arc-parry", chapterId: "parry-1", carry: { eventSets: ["winter"] } }, 60)).filter((line) => !/goal|reach/.test(line)), [], "the chapter stays in band with the set on");
+});
+
+test("local events unlock for new runs without changing earlier chapter deals", () => {
+  const raw = demoRaw();
+  const chapter = raw.chapters.find(({ chapter }) => chapter.id === "ch-040-1");
+  const options = { arcId: "arc-040", chapterId: chapter.chapter.id, seed: 211 };
+  assert.ok(chapter.chapter.events.newRunMix.chapter > 0);
+  const env = envOf(raw);
+  const legacy = structuredClone(raw);
+  legacy.chapters.find(({ chapter }) => chapter.id === options.chapterId).events = [];
+  const legacyEnv = envOf(legacy);
+  const deal = (env, state) => {
+    for (let draw = 0; draw < 8; draw += 1) dealEvent(env, state, []);
+    return state.eventsSeen;
+  };
+  const oldStart = createChapterRun(env, options);
+  assert.deepEqual(deal(env, oldStart), deal(legacyEnv, createChapterRun(legacyEnv, options)));
+
+  const saga = startRun(env, emptySaga(), options.arcId, options.chapterId, options.seed);
+  const stored = JSON.parse(JSON.stringify(saga.run));
+  assert.deepEqual(stored.carry.eventMix, chapter.chapter.events.newRunMix);
+  const hits = deal(env, runState(env, stored));
+  assert.ok(hits.some((id) => chapter.events.some((event) => event.id === id)));
+  const nextWeights = structuredClone(raw);
+  nextWeights.chapters.find(({ chapter }) => chapter.id === options.chapterId).chapter.events.newRunMix = { chapter: 0, act: 1, global: 0 };
+  const reloaded = envOf(nextWeights);
+  assert.deepEqual(deal(reloaded, runState(reloaded, stored)), hits);
 });
 
 test("the validator checks a set's window, mode, weight, id and perks", () => {

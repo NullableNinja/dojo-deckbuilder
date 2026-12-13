@@ -352,6 +352,11 @@
     /* The phone badge, not the tablet one: its name line made the slim top bar 59px (mobile audit shell-6). */
     .agent-badge-name { display: none; }
   }
+  /* Landscape notches sit on a side: each side keeps its gutter but never less than its safe-area inset (UX-01). */
+  @media (min-width: 700px) and (max-width: 1099px) and (max-height: 500px) and (orientation: landscape) {
+    .shell-top { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+    .shell-bar { padding-left: max(8px, calc(50vw - 360px), env(safe-area-inset-left, 0px)); padding-right: max(8px, calc(50vw - 360px), env(safe-area-inset-right, 0px)); }
+  }
 
   /* ---------- Desktop (1100+): the same five tabs become a left rail ---------- */
   @media (min-width: 1100px) {

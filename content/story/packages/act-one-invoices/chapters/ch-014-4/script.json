@@ -17,7 +17,7 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "Parry leaves the room. She comes back with two plates, sets one in front of Gramma, and sits down without a word. Then with several."
+          "text": "Parry returns with two plates. She sets Gramma's down first, then pulls her own chair up beside it."
         }
       ]
     },
@@ -38,7 +38,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Eat. I am furious with you, I will be furious all week, and you are coming on Thursday. Bring the dish.",
+          "text": "I’m still cross. Thursday at mine. I want you there, and I still make too much dinner.",
           "speaker": "DDB-CHR-CORE-001"
         }
       ]
@@ -60,18 +60,18 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "The night desk hands Gramma her knitting. The navy scarf comes out of the bag, and keeps coming. She finds her scissors."
+          "text": "The night desk returns the knitting bag. Gramma feeds the navy scarf through both hands until it pools by the chairs."
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "Cut the scarf into pieces, sweeties. You've each earned a bit of my terrible history.",
+          "text": "Joe, a gentle round before dinner? I want to walk to Thursday under my own steam.",
           "speaker": "DDB-CHR-CORE-014"
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "Parry, Lee, Kwon, Joe, Sensei, Bob. The little fossil, Doodle. And Carl, the night's supplier.",
+          "text": "Parry, Lee, Kwon, Joe, Sensei, Bob, the little fossil, Doodle and Carl. A row for each of you.",
           "speaker": "DDB-CHR-CORE-014"
         }
       ]
@@ -93,13 +93,13 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Entry. WX-19 goes to the Department as bad faith, for the Renewal. Her notice cites a false section: set aside. Safe Falls, as booked.",
+          "text": "Entry. Gramma's retirement notice has been set aside. The matter of WX-19 goes to the Renewal. Safe Falls stays booked.",
           "delivery": "night_book"
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "Somebody tried the orange lid on the orange dish, then on Gramma's. It fits neither. Quiet night.",
+          "text": "The orange lid went on one dish, then the other. It fits neither. Back under the desk it goes.",
           "delivery": "night_book"
         }
       ]
@@ -121,14 +121,19 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "She starts a new scarf with a single row. The label says ONE SIZE DOES NOT FIT ALL.",
+          "text": "Gramma leaves a row of the new scarf loose enough for somebody else’s hands.",
           "delivery": "narrator_caption"
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "Pen courtesy of Gramma: the one with the pom-pom, back on loan. She says it has earned a row in the next scarf.",
+          "text": "I brought back her pen. Nobody makes you fill the next line before you know what it’s for.",
           "delivery": "night_book"
+        },
+        {
+          "id": "director-after-1",
+          "kind": "action",
+          "text": "You put the notice in the case and leave the orange lid beside the next empty chair."
         }
       ]
     },
@@ -149,7 +154,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Draft: Entry. Not tonight. The file stays open on the desk.",
+          "text": "Entry. Gramma folded the scarf beside her plate. She asked if Joe could spare one more round before they cut it.",
           "delivery": "night_book"
         }
       ]

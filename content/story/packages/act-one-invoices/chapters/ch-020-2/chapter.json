@@ -13,7 +13,7 @@
   "objective": {
     "kind": "key",
     "count": 3,
-    "label": "Draft: find the key, then two files behind its door",
+    "label": "Find the key, then collect two closing files",
     "reward": [
       {
         "kind": "deskItem.add",
@@ -36,7 +36,7 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "Draft: the queue reaches the door",
+        "label": "The last-bus queue reaches the door",
         "effects": [
           {
             "kind": "board.plant",
@@ -110,8 +110,8 @@
   "consolation": {
     "tornPage": {
       "id": "torn-ch-020-2",
-      "title": "Draft: Better Late Than Eternally Employed, page 2",
-      "text": "Draft: a page torn from Better Late Than Eternally Employed. The rest of it is still on file."
+      "title": "Wednesday at the bus stop",
+      "text": "At 10:40 the driver waved through the window. The building had stayed open again."
     }
   },
   "worldChanges": [],

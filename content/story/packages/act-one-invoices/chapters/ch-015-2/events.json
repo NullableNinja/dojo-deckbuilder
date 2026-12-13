@@ -1,0 +1,162 @@
+[
+  {
+    "id": "overhaul-ch-015-2-cloth-side",
+    "title": "Turn It Over",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "The Collector reads a famous name on the tag. Panda turns the belt over to the name of the person who paid to have it mended."
+      }
+    ],
+    "options": [
+      {
+        "label": "Log the stitching in working light",
+        "effects": [
+          {
+            "kind": "objective.progress"
+          },
+          {
+            "kind": "xp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Clear a spot to sort the belts",
+        "effects": [
+          {
+            "kind": "board.plant",
+            "tileKind": "rest",
+            "ahead": [
+              2,
+              5
+            ]
+          },
+          {
+            "kind": "board.reveal",
+            "ahead": 5
+          }
+        ]
+      },
+      {
+        "label": "Let the Collector read it",
+        "walkAway": true
+      }
+    ],
+    "tags": [
+      "ch-015-2"
+    ]
+  },
+  {
+    "id": "overhaul-ch-015-2-take-bouts-home",
+    "title": "A Courier Does the Carrying",
+    "rarity": "common",
+    "kind": "choice",
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "The delivery sheet awards a belt to the bout winner. The address line has enough space for the owner. A clerk has drawn a small arrow."
+      }
+    ],
+    "options": [
+      {
+        "label": "Prepare the delivery route before the bout",
+        "effects": [
+          {
+            "kind": "board.reveal",
+            "ahead": 5
+          },
+          {
+            "kind": "token.add",
+            "token": "nudge"
+          }
+        ]
+      },
+      {
+        "label": "Volunteer for the last delivery",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": -2
+          },
+          {
+            "kind": "focus",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Leave the sheet for both fighters",
+        "walkAway": true
+      }
+    ],
+    "tags": [
+      "ch-015-2"
+    ]
+  },
+  {
+    "id": "overhaul-ch-015-2-empty-hook",
+    "title": "The Hook Stays",
+    "rarity": "common",
+    "kind": "choice",
+    "delivery": "overheard",
+    "text": [
+      {
+        "delivery": "overheard",
+        "text": "A cleaner has left an empty hook on the board. “It's the one they always use. We wanted it here when they came back.”"
+      }
+    ],
+    "options": [
+      {
+        "label": "Cover the shift at the cabinet",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": -1
+          },
+          {
+            "kind": "board.plant",
+            "tileKind": "rest",
+            "ahead": [
+              2,
+              5
+            ]
+          },
+          {
+            "kind": "xp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Move the misplaced return cart nearby",
+        "effects": [
+          {
+            "kind": "board.plant",
+            "tileKind": "training",
+            "ahead": [
+              2,
+              5
+            ]
+          },
+          {
+            "kind": "token.add",
+            "token": "nudge"
+          }
+        ]
+      },
+      {
+        "label": "Leave the hook open",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true,
+    "tags": [
+      "ch-015-2"
+    ]
+  }
+]

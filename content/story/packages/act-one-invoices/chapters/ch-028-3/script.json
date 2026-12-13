@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-028-3.open": {
-      "backdrop": "server-room",
+      "backdrop": "municipal-budget-hearing-mat",
       "legacyIds": [
         "028-chapter-3:preMatch"
       ],
@@ -18,9 +18,8 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Seven p.m. The Open Hearing. Master Mimen's showcase, hosted by Mr. Pete. The sponsor's script waits on the lectern.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You put the sponsor’s script on the lectern with Pete’s edited cue card above it. The stool faces Mimen. The microphone faces nobody yet."
         }
       ]
     },
@@ -41,7 +40,7 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "Pete turns the script face down without opening it. His hand stays on it a moment longer than it needs to."
+          "text": "At the interview lectern, Pete turns the sponsor's script face down. His hand stays on it a moment longer than it needs to."
         }
       ]
     },
@@ -96,13 +95,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Wait for it.",
+          "text": "Watch Mimen for the cue, folks. The host can wait.",
           "speaker": "DDB-CHR-CORE-028"
         }
       ]
     },
     "ch-028-3.won": {
-      "backdrop": "server-room",
+      "backdrop": "municipal-budget-hearing-mat",
       "legacyIds": [
         "028-chapter-3:victory"
       ],
@@ -120,36 +119,36 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "The audience listened. I didn't even have to fill the silence.",
+          "text": "Take your time. Agent, you can turn the clock around.",
           "speaker": "DDB-CHR-CORE-028"
         },
         {
           "id": "b2",
           "kind": "action",
-          "text": "Mimen holds the stage for a full minute without a sound. Pete stands beside him and says nothing at all. Nobody laughs. Nobody leaves."
+          "text": "Mimen breathes out. Pete lifts the microphone half an inch. He puts it down. In the back, a program stops rustling.",
+          "cue": {
+            "visual": "quiet"
+          }
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "Finding. Testimony can never be compelled. A witness speaks freely, in their own way, or not at all, and nobody speaks for them.",
+          "text": "Finding. A witness chooses whether and how to speak. Nothing said on their behalf becomes their testimony.",
           "speaker": "STORY-BOARD"
         },
         {
           "id": "b4",
           "kind": "action",
-          "text": "The Recruit turns the script Pete refused to its last page. It is a press release, dated renewal day."
+          "text": "You turn past the scripted answers. A release is dated for the renewal day. Its headline is already set in type."
         },
         {
           "id": "b5",
           "kind": "caption",
-          "text": "'Dojo License Lapses; Foldwell Steps In to Save Beloved Community Space.'",
-          "delivery": "narrator_caption"
-        },
-        {
-          "id": "b6",
-          "kind": "line",
-          "text": "Somebody has already written the ending. And they didn't even leave room for a joke.",
-          "speaker": "DDB-CHR-CORE-028"
+          "text": "DOJO LICENSE LAPSES; FOLDWELL STEPS IN TO SAVE BELOVED COMMUNITY SPACE.",
+          "delivery": "narrator_caption",
+          "cue": {
+            "visual": "reveal"
+          }
         }
       ]
     },

@@ -1,8 +1,10 @@
 // The Corporate Ladder's run, app side: a thin adapter over the run rules in engine/ladder/run.mjs (types in
 // engine/ladder/run.d.mts). Every rule (the walk, the deals, offers, incidents, forks, the merchant, the Infirmary,
-// bouts and the career record) lives in the engine; this file adds only the save, which needs the browser's storage.
+// bouts and the career record) lives in the engine; this file adds only the save, which needs the browser's storage,
+// and hands each save to the Former Employees file (app/ladder/former-employees.ts).
 import { FIELD_TEST_KEY } from "./ladder-status.ts";
 import { saveStorage } from "../platform/save-store.ts";
+import { fileFormerEmployees } from "./former-employees.ts";
 import { nextBest, readSavedRecord, savedForm, type FieldRun, type SavedLadder } from "../../engine/ladder/run.mjs";
 import { clearedGrade } from "../../engine/ladder/pay-grades.mjs";
 import { recordPayGrade } from "../career/personnel.ts";
@@ -19,6 +21,11 @@ export function readFieldTest(): SavedLadder {
   return readSavedRecord(null);
 }
 
+/** A scheduled choice or bout may write only while the run it started from is still current. */
+export function fieldRunIsCurrent(run: FieldRun) {
+  return !saveStorage.available || savedForm(readFieldTest().run) === savedForm(run);
+}
+
 /**
  * Save `run`. `base` is the run the page last read or wrote: when the save no longer holds it (another tab played on,
  * or a cloud restore landed), nothing is written and the saved record comes back, so a page that fell behind can never
@@ -31,6 +38,8 @@ export function writeFieldTest(run: FieldRun | null, base?: FieldRun | null): Sa
   try { saveStorage.setItem(KEY, JSON.stringify({ run, best })); } catch { /* storage blocked: the run lasts this visit */ }
   // A won graded run files its Pay Grade on the fighter's Personnel File (every way a run ends saves through here).
   if (run && clearedGrade(run)) recordPayGrade(run.fighterId, clearedGrade(run));
+  // Former Employees: a run that just finished files its ghost; a former employee it beat closes its file.
+  fileFormerEmployees(saved.run, run);
   return { run, best };
 }
 

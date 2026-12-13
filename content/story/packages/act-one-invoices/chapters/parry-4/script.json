@@ -16,14 +16,13 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Entry. Thursday. Mrs. Parry's dinner. She has set one more chair than there are guests.",
-          "delivery": "night_book"
+          "kind": "action",
+          "text": "You count the guests. Every place is taken except the one Parry set before she knew who was coming."
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "She says it is for anyone who hasn't yet found their way home.",
+          "text": "She told me that was where someone sits when they do not want to explain why they came.",
           "delivery": "night_book"
         }
       ]
@@ -45,7 +44,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Steve, put that rescue invoice in the bin. You earned your own lunch.",
+          "text": "Steve, that rescue invoice under your plate goes in the bin. I set you a place because I wanted you here.",
           "speaker": "DDB-CHR-CORE-001"
         }
       ]
@@ -67,7 +66,7 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "Steve does. Under his plate, where the invoice sat, Parry has put a small handwritten recipe card."
+          "text": "Steve drops the rescue invoice in the bin. Where it sat, under the edge of his plate, Parry has left a handwritten recipe card."
         },
         {
           "id": "b2",
@@ -100,7 +99,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "The empty chair stayed empty. Mrs. Parry kept a plate warm for it anyway.",
+          "text": "The extra chair stayed empty. Mrs. Parry kept its plate warm while she and Mrs. Gramma went back to the mat for one last practice bout.",
           "delivery": "night_book"
         }
       ]
@@ -121,27 +120,29 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Twelve-oh-two a. m. The lid Mrs. Gramma returned fits a different dish. Mrs.",
-          "delivery": "night_book"
+          "kind": "action",
+          "text": "At midnight you try the lid. It slips straight through the rim. Parry laughs so hard she wakes the printer."
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "Parry has labelled it NOT A CRISIS and asked to use the desk phone.",
+          "text": "I put the lid under my desk for the next time we need something shallow and nobody cares if it matches.",
           "delivery": "night_book"
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "Gramma. It's me. W X nineteen. You went quiet. Where did they get section 4?",
+          "text": "Gramma, it’s me. I keep getting to the part about the spoon. Tell me what came after.",
           "speaker": "DDB-CHR-CORE-001"
         },
         {
           "id": "b4",
           "kind": "line",
-          "text": "Does the scarf want another stripe, dear? I think it wants another stripe. Goodnight, Parry.",
-          "speaker": "DDB-CHR-CORE-014"
+          "text": "Leave me a row, dear. I don’t think I can say it all tonight.",
+          "speaker": "DDB-CHR-CORE-014",
+          "cue": {
+            "visual": "quiet"
+          }
         }
       ]
     },
@@ -162,7 +163,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Entry. Mrs. Gramma kept the lid another night. Mrs. Parry set the extra chair anyway.",
+          "text": "Entry. The bout went to Mrs. Gramma. Mrs. Parry set the extra chair anyway. The plate stayed warm.",
           "delivery": "night_book"
         }
       ]

@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-022-2.open": {
-      "backdrop": "pneumatic-records-transfer-room",
+      "backdrop": "municipal-budget-hearing-mat",
       "legacyIds": [
         "022-chapter-2:preMatch"
       ],
@@ -18,26 +18,25 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Seven p. m. The Open Hearing. Coach Karen presents two rejections. Form A rejects Ms. Margo as a duplicate of Form B.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You hand Karen the rejections together. She reads them in the order they told you to file them."
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "Form B rejects her as a duplicate of Form A.",
+          "text": "The second one rejects the first and sends her back to the top of the pile.",
           "delivery": "minutes"
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "Each of these says you need two enrollments, and each says the other one is a fraud. I have read a lot of bad paper this year.",
+          "text": "I recognize a circle when it has a stamp on it. Agent, keep that order on one page where we can see it.",
           "speaker": "DDB-CHR-CORE-005"
         },
         {
           "id": "b4",
           "kind": "line",
-          "text": "This one has a sequel.",
+          "text": "Ms. Margo, would you please demonstrate a way out of it?",
           "speaker": "DDB-CHR-CORE-005"
         }
       ]
@@ -59,7 +58,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "This Board has ruled that one name is one person. The office asks Ms. Margo to choose which half of her is the person.",
+          "text": "The Board has ruled that one name is one person. Ms. Margo, the office asks you to choose between the two forms bearing yours.",
           "speaker": "STORY-BOARD"
         },
         {
@@ -87,7 +86,7 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "Margo turns once on the spot. Red side, blue side. The seam down her back is stitched by hand, and neatly."
+          "text": "Margo turns so the witnesses see both sides of her gi. The red and blue meet at one careful seam."
         },
         {
           "id": "b2",
@@ -114,13 +113,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Agreed. And if anyone demands a second fee after that, they'll meet both of my theoretical complaint officers.",
+          "text": "Agreed. One bout with both forms. Let anyone demanding a second fee come to the hearing in person.",
           "speaker": "DDB-CHR-CORE-005"
         }
       ]
     },
     "ch-022-2.won": {
-      "backdrop": "pneumatic-records-transfer-room",
+      "backdrop": "municipal-budget-hearing-mat",
       "legacyIds": [
         "022-chapter-2:victory"
       ],
@@ -138,37 +137,30 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "One enrollment, two forms. Please file that once.",
+          "text": "One name. Two forms. You can make room for both without cutting the tag off my gi.",
           "speaker": "DDB-CHR-CORE-022"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "Annex to the Board's ruling: one person, one record, any number of forms. The duplicate enrollment is struck. Both styles stay on Ms.",
-          "speaker": "STORY-BOARD"
-        },
-        {
-          "id": "b3",
-          "kind": "line",
-          "text": "Margo's one record.",
+          "text": "Annex finding. One person and one enrollment, with both styles recorded.",
           "speaker": "STORY-BOARD"
         },
         {
           "id": "b4",
-          "kind": "caption",
-          "text": "One enrollment is struck. Ms. Margo's record now carries both styles, red and blue, under one name. One mat fee.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You put the signed page in the binder and close it over one fee."
         },
         {
           "id": "b5",
           "kind": "line",
-          "text": "Both signatures accepted. Whoever printed the other notice can complain to me. In person. I'll bring a chair.",
+          "text": "I’ll hear complaints about that in person. I only need one chair.",
           "speaker": "DDB-CHR-CORE-005"
         },
         {
           "id": "b6",
           "kind": "line",
-          "text": "Both halves are authorized. The uniform is no longer being invoiced as a duplex.",
+          "text": "Thank you. I have plans for the money I was apparently going to pay for my own left shoe.",
           "speaker": "DDB-CHR-CORE-022"
         }
       ]
@@ -192,7 +184,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Fine. I will simplify the application, not myself.",
+          "text": "I'll simplify the presentation. My jacket can stay exactly as it is.",
           "speaker": "DDB-CHR-CORE-022"
         },
         {

@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-009-4.open": {
-      "backdrop": "policy-reference-library",
+      "backdrop": "projection-training-suite",
       "legacyIds": [],
       "cast": [
         {
@@ -16,14 +16,13 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Entry. Thursday. Nine forty p. m. The hall was full.",
-          "delivery": "night_book"
+          "kind": "action",
+          "text": "You help Dan count in the last track. Thirty-eight dancers and two people the old attendance ledger would call equipment stay on the floor."
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "I counted thirty-eight dancers, one striking bag, and one sentry at the end of the line, who kept time by standing very still.",
+          "text": "Bobby kept time by standing very still. I could hear Davey counting for him.",
           "delivery": "night_book"
         }
       ]
@@ -45,7 +44,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "That's a full dance floor, baby. Even the bag is moving.",
+          "text": "Thirty-eight dancers, baby. And two more keeping time with the room. That's a full floor.",
           "speaker": "DDB-CHR-CORE-009"
         }
       ]
@@ -67,7 +66,7 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "At closing Dan puts on one more record and does not announce it. He stands the sleeve of names against the turntable, open, facing the room."
+          "text": "At closing, Dan puts on one more record. He props up the sleeve so the room can see the names of the old Last Dance crew."
         },
         {
           "id": "b2",
@@ -105,19 +104,19 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Mrs. Gramma sent down sandwiches for the dancers. No mustard. She checked twice. Pen courtesy of Mr. Dan.",
+          "text": "Pete volunteers to mark the last count in a short practice bout. Mr. Dan asks him to leave the record playing all the way through.",
           "delivery": "night_book"
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "It is shaped like a microphone, and it is not one. Quiet night.",
+          "text": "Mrs. Gramma sent sandwiches, no mustard. Pen courtesy of Mr. Dan. It is shaped like a microphone. Quiet night.",
           "delivery": "night_book"
         }
       ]
     },
     "ch-009-4.won": {
-      "backdrop": "policy-reference-library",
+      "backdrop": "projection-training-suite",
       "legacyIds": [],
       "cast": [
         {
@@ -133,13 +132,13 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Memo from upstairs: 'An efficiency playlist is attached for all future events. One track, repeated. Dictated but not read. D.C.'",
+          "text": "Memo from upstairs. One efficiency track for every future event. Repeat without request. Dictated but not read. D. C.",
           "delivery": "narrator_caption"
         },
         {
           "id": "b2",
           "kind": "action",
-          "text": "Dan files it in a record sleeve labeled MUSIC TO QUIT TO."
+          "text": "You add the memo to Dan’s sleeve marked MUSIC TO QUIT TO. One of the beginner’s name slips is already inside, beside the old crew."
         }
       ]
     },
@@ -160,7 +159,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Draft: Entry. Not tonight. The file stays open on the desk.",
+          "text": "Entry. Dan missed the last count. He let the record finish for the old crew and left it on the turntable for another try.",
           "delivery": "night_book"
         }
       ]

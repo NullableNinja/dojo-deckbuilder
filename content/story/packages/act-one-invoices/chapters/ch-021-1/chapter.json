@@ -13,7 +13,7 @@
   "objective": {
     "kind": "collect",
     "count": 3,
-    "label": "Draft: take three witness statements",
+    "label": "Collect 3 witness statements",
     "reward": [
       {
         "kind": "maxHp",
@@ -40,7 +40,7 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "Draft: the office fills up",
+        "label": "Destruction carts cross the passage",
         "effects": [
           {
             "kind": "board.plant",
@@ -99,6 +99,12 @@
       "chapter": 0,
       "act": 0.5,
       "global": 0.5
+    },
+    "file": "events.json",
+    "newRunMix": {
+      "chapter": 0.25,
+      "act": 0.35,
+      "global": 0.4
     }
   },
   "rewards": {
@@ -114,8 +120,8 @@
   "consolation": {
     "tornPage": {
       "id": "torn-ch-021-1",
-      "title": "Draft: The Library Is Not a Mausoleum, page 1",
-      "text": "Draft: a page torn from The Library Is Not a Mausoleum. The rest of it is still on file."
+      "title": "Waiver Under Glass",
+      "text": "The tag is on the cabinet. The original is still under glass. Ask the borrower what it says."
     }
   },
   "worldChanges": [],

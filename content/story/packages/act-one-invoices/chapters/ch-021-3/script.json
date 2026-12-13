@@ -18,14 +18,13 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Six p. m. The Archive, its doors propped open for the first time on record.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You take the dictionary out of the doorstop and hand it to the reader who asked. Lin props the door with a chair."
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "Doodle Bopper presents a zine of the verified records, with diagrams.",
+          "text": "Doodle opens a zine flat enough for a beginner to copy the guard without borrowing the evidence.",
           "delivery": "minutes"
         }
       ]
@@ -47,7 +46,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "I drew the forbidden guard in a comic! With arrows! One arrow is just decoration, but it's very proud of itself.",
+          "text": "Lin, I put your verified records in a zine. The guard diagram has arrows. One's decorative and wants a credit.",
           "speaker": "DDB-CHR-CORE-010"
         }
       ]
@@ -69,7 +68,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "An illustrated scroll once threw three students into a shelving unit. In this building, a picture can make a reader move.",
+          "text": "Doodle, an illustrated scroll once threw three students into a shelf. Show me whether a reader can follow your guard safely.",
           "speaker": "DDB-CHR-CORE-021"
         },
         {
@@ -102,7 +101,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Yes. Supervised, on the mat, before anyone else reads a page. No dangerous moves, and no eating the page.",
+          "text": "Doodle, we'll test page one in a supervised bout. If something needs a clearer drawing, we'll mark the panel.",
           "speaker": "DDB-CHR-CORE-021"
         }
       ]
@@ -126,42 +125,41 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Readable, reproducible, appallingly colorful. Approved.",
+          "text": "That picture will let a reader try it. I reserve judgment on the yellow.",
           "speaker": "DDB-CHR-CORE-021"
         },
         {
           "id": "b2",
-          "kind": "caption",
-          "text": "Seven p.m. The reading room opens for the hearing's evidence. Copies on open shelves; originals under supervision.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "At seven the reading room opens. You watch three people find accounts of their own work in the copies."
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "Night desk. You have written all of this down, every night, by hand. Bring it in.",
+          "text": "Night desk, I believe you’ve kept a record every shift. Please bring the version you wrote after you clocked out.",
           "speaker": "DDB-CHR-CORE-021"
         },
         {
           "id": "b4",
           "kind": "line",
-          "text": "It's my diary. Does a diary count?",
+          "text": "It’s the way I remember it. Some nights I wrote it again until I remembered what I had left out.",
           "speaker": "NPC-NIGHT-RECEPTIONIST"
         },
         {
           "id": "b5",
           "kind": "line",
-          "text": "A first-hand record is an original.",
+          "text": "We can ask you what you saw. We can’t ask a machine what it meant. Bring it.",
           "speaker": "DDB-CHR-CORE-021"
         },
         {
           "id": "b6",
           "kind": "action",
-          "text": "Re-shelving the restricted cabinet, Lin stops at a gap. One manual is missing. Its catalogue card is still in the drawer."
+          "text": "Lin finds one empty slot in the restricted cabinet. The old manual’s card is still in its place."
         },
         {
           "id": "b7",
           "kind": "action",
-          "text": "Its shelf is empty."
+          "text": "You trace the check-out line with one finger. The shelf is empty and the name was rubbed away."
         }
       ]
     },
@@ -184,7 +182,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "The guard wasn't clear enough in the comic. Let's look at the panel where I missed it.",
+          "text": "The guard panel sent me the wrong way. Show me the turn again, Doodle. We can give it another page.",
           "speaker": "DDB-CHR-CORE-021"
         },
         {

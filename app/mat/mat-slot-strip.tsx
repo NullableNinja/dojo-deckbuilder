@@ -2,6 +2,7 @@
 // so the mat's DOM, ARIA and focus order stay exactly as they were.
 import { Suspense } from "react";
 import { slotsIn, type MatSlotArea, type MatSlotProps } from "./mat-slots";
+import "./mat-slots.css";
 
 const AREA_LABEL: Record<MatSlotArea, string> = { hud: "Match status", actions: "More actions" };
 

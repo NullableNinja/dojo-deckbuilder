@@ -6,6 +6,7 @@ import { CAREER_KEY, careerStore } from "../career/career.ts";
 import { cloudConfig, withoutTokenFragment } from "./cloud-config.ts";
 import { SYNC_MESSAGES, syncMessage, syncOnce, travelsToCloud, type StoreFailure, type SyncDevice, type SyncResult } from "./cloud-sync.ts";
 import type { Provider, SupabaseCloud } from "./cloud-supabase.ts";
+import type { CommunityCloud } from "./cloud-community.ts";
 import { ACCOUNT_ONLY_RECORDS, recordName } from "./save-manifest.ts";
 import { applyRecords, listRecords, noticeOutsideWrites, onSaveChange, readStamps, saveKey, saveStorage, visitStorage, watchAccountSwitches } from "./save-store.ts";
 import { noticeArrival } from "./sync-notice.ts";
@@ -342,3 +343,18 @@ export async function answerGuestOffer(bring: boolean) {
 }
 /** Whether a session is kept on this device (the panel shows the account view at once, before any request). */
 export const signedInHere = () => Boolean(cloudConfig) && hasSession();
+
+// ---------- Community rows (docs/supabase-setup.md, step 2c) ----------
+
+let communityService: Promise<CommunityCloud> | null = null;
+/**
+ * Real players' ghosts, pulls and rivalry totals. Inert without cloud settings or a session: reads answer empty lists
+ * and nothing is sent (app/platform/cloud-community.ts). The module loads only when a caller asks.
+ */
+export function communityCloud(): Promise<CommunityCloud> {
+  communityService ??= import("./cloud-community.ts").then(({ createCommunityCloud }) => createCommunityCloud(cloudConfig, {
+    fetch: (...args) => window.fetch(...args),
+    accessToken: async () => (hasSession() ? (await (await cloud()).session())?.accessToken ?? null : null),
+  }));
+  return communityService;
+}

@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "about": "Lines fighters say before a bout once a World Change has happened (framework §1.3, the banter.add kind). Each line is gated on the world flag its World Change sets; app/mat/banter.ts files them under the \"world\" pre-match tier, after lines aimed at this opponent and before first-meeting, rematch and general lines. Drafts for the writers: replace the text, keep the ids.",
   "lines": [
-    { "id": "world-wx19-parry-1", "speakerId": "DDB-CHR-CORE-001", "text": "Before we start, sweetie: is this bout invoiced on a WX-19? Everything else is now.", "audience": "general_teen_plus", "requires": { "worldFlag": "world.wx19-everywhere" }, "draft": true },
-    { "id": "world-wx19-bento-1", "speakerId": "DDB-CHR-CORE-023", "text": "My queue is paying in WX-19s now. You can pay in bruises.", "audience": "general_teen_plus", "requires": { "worldFlag": "world.wx19-everywhere" }, "draft": true },
-    { "id": "world-wx19-steve-1", "speakerId": "DDB-CHR-CORE-033", "text": "There's a WX-19 taped to my monitor. I don't know who sent it. I don't know who to fight.", "audience": "general_teen_plus", "requires": { "worldFlag": "world.wx19-everywhere" }, "draft": true },
-    { "id": "world-audit-gramma-1", "speakerId": "DDB-CHR-CORE-014", "text": "They're auditing the Falling Class register, dear. I signed it in pencil. Nobody asked.", "audience": "general_teen_plus", "requires": { "worldFlag": "world.falling-class-audit" }, "draft": true },
-    { "id": "world-audit-parry-1", "speakerId": "DDB-CHR-CORE-001", "text": "Somebody's asking who signed the Falling Class register. Fall down nicely and I won't tell them it was you.", "audience": "general_teen_plus", "requires": { "worldFlag": "world.falling-class-audit" }, "draft": true },
-    { "id": "world-audit-steve-1", "speakerId": "DDB-CHR-CORE-033", "text": "I got an audit notice for a class I didn't take. Can I fight the notice instead?", "audience": "general_teen_plus", "requires": { "worldFlag": "world.falling-class-audit" }, "draft": true }
+    { "id": "world-wx19-parry-1", "speakerId": "DDB-CHR-CORE-001", "text": "They billed Steve for being caught, sweetheart. If you fall today, I’m asking before I catch you.", "audience": "general_teen_plus", "requires": { "worldFlag": "world.wx19-everywhere" } },
+    { "id": "world-wx19-bento-1", "speakerId": "DDB-CHR-CORE-023", "text": "I asked the terminal to cancel lunch. It printed a smaller invoice.", "audience": "general_teen_plus", "requires": { "worldFlag": "world.wx19-everywhere" } },
+    { "id": "world-wx19-steve-1", "speakerId": "DDB-CHR-CORE-033", "text": "I put my WX-19 in the tray marked OUT. It came back with a tray charge.", "audience": "general_teen_plus", "requires": { "worldFlag": "world.wx19-everywhere" } },
+    { "id": "world-audit-gramma-1", "speakerId": "DDB-CHR-CORE-014", "text": "I signed in pencil, dear. It says Steve did it himself. They can press as hard as they like.", "audience": "general_teen_plus", "requires": { "worldFlag": "world.falling-class-audit" } },
+    { "id": "world-audit-parry-1", "speakerId": "DDB-CHR-CORE-001", "text": "The auditor asked to see the person who caught him. I brought her the person who stayed upright.", "audience": "general_teen_plus", "requires": { "worldFlag": "world.falling-class-audit" } },
+    { "id": "world-audit-steve-1", "speakerId": "DDB-CHR-CORE-033", "text": "They asked if my guard was unassisted. Yes. I even did the shaking myself.", "audience": "general_teen_plus", "requires": { "worldFlag": "world.falling-class-audit" } }
   ]
 }

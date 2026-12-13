@@ -9,20 +9,7 @@
   "cover": "covers/arc-007",
   "tease": "A salvage trolley was seen in the car park.",
   "opensAfter": {
-    "allOf": [
-      {
-        "arcComplete": "arc-parry"
-      },
-      {
-        "arcComplete": "arc-006"
-      },
-      {
-        "arcComplete": "arc-033"
-      },
-      {
-        "arcComplete": "arc-005"
-      }
-    ]
+    "arcComplete": "arc-040"
   },
   "introducedIn": null,
   "chapters": [

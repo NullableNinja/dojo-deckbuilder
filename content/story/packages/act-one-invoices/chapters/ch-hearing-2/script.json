@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-hearing-2.open": {
-      "backdrop": "municipal-budget-hearing-mat",
+      "backdrop": "hearing-exhibit-table",
       "cast": [
         {
           "id": "DDB-CHR-CORE-030",
@@ -17,15 +17,20 @@
       ],
       "beats": [
         {
+          "id": "v03-two-books",
+          "kind": "action",
+          "text": "You set two books on the table. The cover of one says OFFICE COPY. The other smells faintly of dinner."
+        },
+        {
           "id": "c1",
           "kind": "line",
           "speaker": "STORY-CLIPWELL",
-          "text": "The witness's diary is a copy."
+          "text": "Our handbook calls all shift notes agency property. I brought the version without her additions."
         },
         {
           "id": "present",
           "kind": "choice",
-          "prompt": "Present an exhibit",
+          "prompt": "Which exhibit did the witness make in her own time?",
           "options": [
             {
               "label": "The insurer's original WX-19",
@@ -54,7 +59,7 @@
       ]
     },
     "ch-hearing-2.open-again": {
-      "backdrop": "municipal-budget-hearing-mat",
+      "backdrop": "hearing-exhibit-table",
       "cast": [
         {
           "id": "DDB-CHR-CORE-030",
@@ -70,12 +75,12 @@
           "id": "d1",
           "kind": "line",
           "speaker": "STORY-CLIPWELL",
-          "text": "That is a very good exhibit. For something else."
+          "text": "That belongs to a file. I have asked the witness whether something she wrote belongs to her."
         },
         {
           "id": "present-again",
           "kind": "choice",
-          "prompt": "Present another exhibit",
+          "prompt": "Select the witness’s own record",
           "options": [
             {
               "label": "The maintenance slip",
@@ -104,7 +109,7 @@
       ]
     },
     "ch-hearing-2.open-ruled": {
-      "backdrop": "municipal-budget-hearing-mat",
+      "backdrop": "hearing-exhibit-table",
       "cast": [
         {
           "id": "DDB-CHR-CORE-030",
@@ -120,18 +125,18 @@
           "id": "x1",
           "kind": "line",
           "speaker": "DDB-CHR-CORE-021",
-          "text": "A copier copies. A witness remembers."
+          "text": "I want the Board to look at the original memos in the back. Ask who took them off the wall."
         },
         {
           "id": "r1",
           "kind": "caption",
           "delivery": "minutes",
-          "text": "A witness's own hand is an original."
+          "text": "The Board accepts the witness’s account provisionally. Final admission follows the side-by-side comparison."
         }
       ]
     },
     "ch-hearing-2.mid": {
-      "backdrop": "municipal-budget-hearing-mat",
+      "backdrop": "hearing-exhibit-table",
       "cast": [
         {
           "id": "DDB-CHR-CORE-030",
@@ -147,15 +152,20 @@
       ],
       "beats": [
         {
+          "id": "v03-incident-clock",
+          "kind": "action",
+          "text": "You put Lee’s bell log beside the space for the insurer’s report. One tells you when he heard it. The other says when they knew."
+        },
+        {
           "id": "c1",
           "kind": "line",
           "speaker": "STORY-CLIPWELL",
-          "text": "The roof was the tenant's own fault. The insurer said so."
+          "text": "The insurer described what happened as it happened. The roof was the Licensee’s responsibility."
         },
         {
           "id": "present",
           "kind": "choice",
-          "prompt": "Present an exhibit",
+          "prompt": "Which exhibit was time-stamped by the insurer?",
           "options": [
             {
               "label": "The insurer's original WX-19",
@@ -184,7 +194,7 @@
       ]
     },
     "ch-hearing-2.mid-again": {
-      "backdrop": "municipal-budget-hearing-mat",
+      "backdrop": "hearing-exhibit-table",
       "cast": [
         {
           "id": "DDB-CHR-CORE-030",
@@ -200,12 +210,12 @@
           "id": "d1",
           "kind": "line",
           "speaker": "STORY-CLIPWELL",
-          "text": "That is a very good exhibit. For something else."
+          "text": "That is an account of the night. I want the Board to see what was on the insurer’s desk before it began."
         },
         {
           "id": "present-again",
           "kind": "choice",
-          "prompt": "Present another exhibit",
+          "prompt": "Find the received stamp",
           "options": [
             {
               "label": "The insurer's original WX-19",
@@ -234,7 +244,7 @@
       ]
     },
     "ch-hearing-2.mid-ruled": {
-      "backdrop": "municipal-budget-hearing-mat",
+      "backdrop": "hearing-exhibit-table",
       "cast": [
         {
           "id": "DDB-CHR-CORE-030",
@@ -250,12 +260,12 @@
           "id": "r1",
           "kind": "caption",
           "delivery": "minutes",
-          "text": "Bad faith goes back to where it started. The insurer reopens the claims."
+          "text": "Received 18:40. Incident entered 19:52. The report was ready before the accident. The insurer must answer the claims it denied."
         }
       ]
     },
     "ch-hearing-2.pre-boss": {
-      "backdrop": "municipal-budget-hearing-mat",
+      "backdrop": "hearing-exhibit-table",
       "cast": [
         {
           "id": "DDB-CHR-CORE-030",
@@ -271,7 +281,7 @@
           "id": "p1",
           "kind": "line",
           "speaker": "STORY-CLIPWELL",
-          "text": "Every invoice was technically authorized."
+          "text": "You have made my copies look very bad. I would appreciate the same patience with the people who had to read them."
         }
       ]
     },
@@ -292,7 +302,7 @@
           "id": "v1",
           "kind": "caption",
           "delivery": "minutes",
-          "text": "The Board calls a witness."
+          "text": "Record the comparison in front of a witness. Keep both times visible to the audience during the demonstration."
         }
       ]
     },
@@ -313,7 +323,7 @@
           "id": "w1",
           "kind": "caption",
           "delivery": "minutes",
-          "text": "Noted in the Minutes."
+          "text": "The roof and wrist claims go back to the insurer. Hold the originals here through renewal."
         }
       ]
     },
@@ -334,7 +344,7 @@
           "id": "l1",
           "kind": "caption",
           "delivery": "minutes",
-          "text": "The Board adjourns. The hearing will sit again."
+          "text": "The Board keeps both times on the clerk’s card. You can present the demonstration again."
         }
       ]
     }

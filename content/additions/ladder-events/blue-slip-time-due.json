@@ -1,0 +1,45 @@
+{
+  "id": "blue-slip-time-due",
+  "deck": "office",
+  "places": [
+    "mailroom"
+  ],
+  "rarity": "C",
+  "heldBack": 0,
+  "title": "Fifteen Minutes Due",
+  "text": "The mail belt runs through lunch. Nessa puts her account on a blue slip. The witness line stays blank until someone agrees to cover her station.",
+  "options": [
+    {
+      "label": "Cover the belt",
+      "effects": [
+        {
+          "kind": "hp",
+          "amount": -2
+        },
+        {
+          "kind": "flag.set",
+          "flag": "blue-slip-witness"
+        },
+        {
+          "kind": "bout.next",
+          "you": {
+            "focus": 2
+          }
+        }
+      ]
+    },
+    {
+      "label": "Share the tea from her flask",
+      "effects": [
+        {
+          "kind": "hp",
+          "amount": 3
+        }
+      ]
+    },
+    {
+      "label": "Walk away",
+      "effects": []
+    }
+  ]
+}

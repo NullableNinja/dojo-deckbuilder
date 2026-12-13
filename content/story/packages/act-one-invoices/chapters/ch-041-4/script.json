@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-041-4.open": {
-      "backdrop": "renovation-procurement-bay",
+      "backdrop": "projection-training-suite",
       "legacyIds": [],
       "cast": [
         {
@@ -16,14 +16,13 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Entry. Friday. Ms. Wynn returned the policy unsigned.",
-          "delivery": "night_book"
+          "kind": "action",
+          "text": "You put a return label on Wynn’s padded policy envelope. She leaves the ribbon on the floor for somebody who needs to see their place."
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "Across the signature line she wrote 'Declined, with thanks', which is more thanks than it got from me.",
+          "text": "Across the signature she wrote “Declined, with thanks,” and signed the delivery slip instead.",
           "delivery": "night_book"
         }
       ]
@@ -45,7 +44,7 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "She opens the stage for the afternoon. The Baron lands inside the square. Davey rebounds on three. Dan keeps the count."
+          "text": "On the open stage, the Baron lands in the square, Davey rebounds on three and Dan keeps the count."
         },
         {
           "id": "b2",
@@ -83,7 +82,7 @@
         {
           "id": "b3",
           "kind": "line",
-          "text": "Different movements, same stage. Somebody warn the lamps.",
+          "text": "Different movements, same stage. Pete can mark the outside lane for the next practice bout. Somebody warn the lamps.",
           "speaker": "DDB-CHR-CORE-041"
         }
       ]
@@ -105,13 +104,13 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Pen courtesy of Ms. Wynn. She checked its balance before she lent it. Quiet night.",
+          "text": "Mr. Pete marks his lane before Ms. Wynn moves. Pen courtesy of Ms. Wynn. She checked its balance first. Quiet night.",
           "delivery": "night_book"
         }
       ]
     },
     "ch-041-4.won": {
-      "backdrop": "renovation-procurement-bay",
+      "backdrop": "projection-training-suite",
       "legacyIds": [],
       "cast": [
         {
@@ -127,7 +126,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "A fan asks her to spin for a camera. She points to the clear floor and asks if they want to learn the first step instead.",
+          "text": "A fan points a camera at Wynn. You hold out the floor mark. She offers to teach them the first step. The fan puts the camera down.",
           "delivery": "narrator_caption"
         }
       ]
@@ -149,7 +148,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Draft: Entry. Not tonight. The file stays open on the desk.",
+          "text": "Entry. Wynn missed the turn and left the floor open. The next class began by marking out more room.",
           "delivery": "night_book"
         }
       ]

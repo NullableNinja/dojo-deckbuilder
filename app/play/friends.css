@@ -8,9 +8,12 @@
   .friend-panel h2 { margin: 0; font: 400 clamp(26px, 3vw, 36px)/1 var(--pf-display); text-transform: uppercase; }
   .friend-panel > p { margin: 0; color: var(--pf-ink-soft); line-height: 1.5; }
   .friend-panel .bout-fight { justify-self: start; }
-  .friend-names { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .friend-names label, .friend-name { display: grid; gap: 4px; font: 700 12px/1.2 var(--pf-label); letter-spacing: .05em; text-transform: uppercase; }
-  .friend-names input, .friend-name input, .friend-picker-tools input, .friend-postcard-link input { min-height: 44px; padding: 0 12px; border: 1.5px solid var(--pf-line-strong); border-radius: 2px; color: var(--pf-ink); background: var(--pf-surface); font: 500 15px/1 var(--pf-sans); text-transform: none; letter-spacing: 0; }
+  /* Pass and play: one slip per player, its name field paired with its fighter (UX-02). */
+  .friend-slips { display: grid; gap: 14px; min-inline-size: 0; }
+  .friend-slip { display: grid; gap: 10px; min-inline-size: 0; }
+  .friend-name { display: grid; gap: 4px; min-inline-size: 0; font: 700 12px/1.2 var(--pf-label); letter-spacing: .05em; text-transform: uppercase; }
+  .friend-name input { inline-size: 100%; min-inline-size: 0; box-sizing: border-box; text-overflow: ellipsis; }
+  .friend-name input, .friend-picker-tools input, .friend-postcard-link input { min-height: 44px; padding: 0 12px; border: 1.5px solid var(--pf-line-strong); border-radius: 2px; color: var(--pf-ink); background: var(--pf-surface); font: 500 15px/1 var(--pf-sans); text-transform: none; letter-spacing: 0; }
 
   .friend-picker { min-width: 0; margin: 0; padding: 0; border: 0; }
   .friend-picker legend { margin-bottom: 6px; font: 700 12px/1.2 var(--pf-label); letter-spacing: .05em; text-transform: uppercase; }
@@ -50,8 +53,13 @@
   .friend-duel-status.is-your-move { color: var(--pf-action); }
   .friend-duel-status.is-their-move, .friend-duel-status.is-invited { color: var(--pf-ink-soft); }
   .friend-duel-status.is-finished { color: var(--pf-brass-text); }
+  .friend-duels li { display: grid; gap: 8px; align-content: start; }
+  .friend-duel-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .friend-duel-actions .button { flex: 1 1 auto; min-height: 44px; }
+  .friend-duels-status { margin: 0; color: var(--pf-ink-soft); }
+  .friend-duels-status:empty { display: none; }
 
-  @media (max-width: 860px) { .friend-columns { grid-template-columns: minmax(0, 1fr); } .friend-names { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 860px) { .friend-columns { grid-template-columns: minmax(0, 1fr); } }
   /* Phones on the "Open an invite" tab: both columns are hidden, so their empty wrapper takes no row (or gap). */
   .friend-columns:empty { display: none; }
   @media (max-width: 600px) {

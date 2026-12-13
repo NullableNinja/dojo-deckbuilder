@@ -1,0 +1,39 @@
+.saga-stage-accent {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  opacity: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 42%, var(--pf-brass-on-ink), transparent 68%);
+}
+
+.saga-stage { --saga-gesture-time: .32s; --saga-accent-time: .36s; }
+.saga-stage.is-fast { --saga-gesture-time: .16s; --saga-accent-time: .18s; }
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="reduced"], [data-effect-intensity="quiet"]) .saga-stage:not(.is-still) {
+    .saga-stage-set:not([data-visual-cue="quiet"]) .saga-actor[data-gesture] > :is(img, .saga-silhouette) {
+      animation: saga-paper-gesture var(--saga-gesture-time) cubic-bezier(.25, .7, .4, 1);
+    }
+    .saga-stage-accent { animation: saga-scene-glint var(--saga-accent-time) ease-out; }
+    .saga-stage-set[data-visual-cue="impact"]:has(.saga-stage-accent) :is(.saga-stage-backdrop, .saga-stage-placeholder, .saga-cast) {
+      animation: saga-set-shake var(--saga-gesture-time) ease-out;
+    }
+  }
+  :root[data-effect-intensity="high"] .saga-stage { --saga-gesture-lift: -8px; --saga-glint: .19; --saga-shake: 4px; }
+}
+
+@keyframes saga-paper-gesture {
+  38% { translate: 0 var(--saga-gesture-lift, -5px); }
+  72% { translate: 0 1px; }
+}
+
+@keyframes saga-scene-glint {
+  16% { opacity: var(--saga-glint, .13); }
+}
+
+@keyframes saga-set-shake {
+  26% { translate: calc(-1 * var(--saga-shake, 3px)) 0; }
+  50% { translate: var(--saga-shake, 3px) 0; }
+  70% { translate: -1px 0; }
+}

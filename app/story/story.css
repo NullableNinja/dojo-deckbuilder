@@ -63,6 +63,21 @@
 .saga-board-ink { width: calc(100% - var(--saga-space) - 8px); height: calc(100% - var(--saga-space) - 8px); overflow: visible; }
 .saga-board-ink line { stroke: var(--pf-line-strong); stroke-width: 3; stroke-dasharray: 2 6; stroke-linecap: round; }
 .saga-board-ink line.is-walked { stroke: var(--pf-ink); stroke-dasharray: none; }
+.saga-board-art, .saga-board-landmarks { position: absolute; inset: 0; pointer-events: none; }
+.saga-board-art { width: 100%; height: 100%; }
+:root[data-theme="dark"] .saga-board-art { filter: brightness(.78) saturate(.82); }
+.saga-board.is-illustrated { overflow: clip; }
+.saga-board.is-illustrated :is(.saga-board-ink, .saga-spaces, .saga-peg) { inset: 0; }
+.saga-board.is-illustrated .saga-board-ink { width: 100%; height: 100%; }
+.saga-board.is-illustrated .saga-board-ink line { stroke: transparent; }
+.saga-board.is-illustrated .saga-board-ink line.is-walked { stroke: var(--pf-ink); stroke-width: 2; }
+.saga-board-landmarks { margin: 0; padding: 0; list-style: none; }
+.saga-board-landmark {
+  position: absolute; left: var(--x); top: var(--y); translate: -50% -50%;
+  width: max-content; max-width: var(--plate-width); padding: 2px 5px; border: 1px solid var(--pf-line-strong); border-radius: 3px;
+  color: var(--pf-ink); background: var(--pf-surface-raised); box-shadow: 1px 1px 0 var(--pf-object-shadow);
+  font: 800 10px/1.15 var(--pf-label); text-align: center; text-wrap: balance;
+}
 .saga-spaces { margin: 0; padding: 0; list-style: none; }
 .saga-space { position: absolute; left: var(--x); top: var(--y); width: var(--saga-space); height: var(--saga-space); translate: -50% -50%; }
 .saga-space button {
@@ -99,6 +114,7 @@
 .saga-faces button:focus-visible { outline: 3px solid var(--pf-action); outline-offset: 2px; }
 .saga-tick { position: absolute; right: 2px; bottom: 4px; width: 9px; height: 5px; border: solid var(--pf-muted); border-width: 0 0 2px 2px; transform: rotate(-45deg); }
 .saga-stamp { position: absolute; top: 1px; right: 1px; width: 12px; height: 12px; background: var(--pf-ink); border: 2px solid var(--pf-surface-raised); border-radius: 50%; }
+.saga-board-stamp { position: absolute; right: -4px; bottom: -3px; width: 22px; height: 22px; pointer-events: none; }
 .saga-space.mark-ahead button::before { box-shadow: none; }
 .saga-space.is-carbon { --space-ink: var(--pf-action-text); }
 .saga-space.is-carbon button::before { border-style: dashed; }
@@ -126,6 +142,10 @@
   object-fit: cover; object-position: 50% 15%; overflow: hidden;
 }
 .saga-peg > img { rotate: 0deg; border-radius: 50%; }
+.saga-peg > .saga-standee {
+  width: 38px; height: 52px; translate: -50% -90%; border: 0; border-radius: 0;
+  object-fit: contain; background: transparent; box-shadow: none; filter: drop-shadow(0 2px 1px var(--pf-object-shadow));
+}
 .saga-ticker { position: absolute; left: calc(var(--saga-gutter) + 10px); right: calc(var(--saga-gutter) + 10px); bottom: 18px; z-index: 4; margin: 0; padding: 6px 10px; color: var(--saga-on-ink); background: color-mix(in srgb, var(--pf-ink-panel) 92%, transparent); border-radius: var(--pf-radius-small); font: 700 12px/1.3 var(--pf-sans); text-align: center; }
 
 /* ---------- The dock: dice in the thumb zone ---------- */
@@ -188,6 +208,12 @@
 /* A die: paper, ink pips as a number; it tumbles for a moment, and under reduced motion shows its face at once. */
 .saga-die { display: grid; flex: none; place-items: center; width: 44px; height: 44px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 2px solid var(--pf-ink); border-radius: 8px; box-shadow: 2px 3px 0 var(--pf-line-strong); }
 .saga-die i { font: 400 26px/1 var(--pf-display); font-style: normal; }
+.saga-die.is-painted { position: relative; border: 0; background: none; box-shadow: none; color: var(--pf-manila-ink); }
+.saga-die.is-painted img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.saga-die.is-painted :is(i, small) { position: relative; transform: translateY(-2px); }
+.saga-die.is-painted i { font-size: 22px; }
+.saga-die.is-painted.is-small i { font-size: 15px; }
+.saga-faces-name:has(img) { display: flex; align-items: center; gap: 4px; }
 .saga-die small { padding: 0 2px; font: 800 9px/1.1 var(--pf-label); text-align: center; text-transform: uppercase; }
 .saga-die.is-idle { width: 36px; height: 36px; background: var(--pf-surface-raised); }
 .saga-die.is-idle i { font-size: 24px; }
@@ -234,6 +260,7 @@
 .saga-space-rows > div { display: grid; gap: 2px; padding-top: 8px; border-top: 1.5px dashed var(--pf-line); }
 .saga-space-rows dt { color: var(--pf-muted); font: 800 11px/1.3 var(--pf-label); letter-spacing: .12em; text-transform: uppercase; }
 .saga-space-rows dd { margin: 0; color: var(--pf-ink); font-size: 15px; line-height: 1.4; }
+.saga-space-vignette { display: block; width: 100%; height: clamp(64px, 15vh, 106px); margin: 0 0 12px; object-fit: contain; border: 1px solid var(--pf-line); border-radius: var(--pf-radius-small); background: var(--pf-surface-raised); }
 .saga-note { margin: 0; color: var(--pf-ink-soft); font-size: 13px; line-height: 1.4; }
 /* Level up: three perks to pick from. */
 .saga-perks { display: grid; gap: 8px; }
@@ -273,7 +300,7 @@
 .saga-stage-head .saga-eyebrow { color: var(--pf-brass-on-ink); }
 .saga-skip { min-height: 44px; padding: 0 14px; color: var(--saga-on-ink); background: color-mix(in srgb, var(--pf-stage-deep) 70%, transparent); border: 1.5px solid color-mix(in srgb, var(--saga-on-ink) 60%, transparent); border-radius: 999px; font: 800 13px/1 var(--pf-label) !important; letter-spacing: .08em; text-transform: uppercase; }
 .saga-cast { pointer-events: none; }
-.saga-actor { position: absolute; bottom: 0; width: 48%; height: 100%; margin: 0; display: grid; align-items: end; justify-items: center; transition: filter .2s ease, transform .2s ease; }
+.saga-actor { position: absolute; bottom: 0; width: 48%; height: 100%; margin: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; transition: filter .2s ease, transform .2s ease; }
 .saga-actor.is-left { left: 0; }
 .saga-actor.is-right { right: 0; }
 .saga-actor img, .saga-actor .saga-silhouette { width: 100%; height: min(46dvh, 100%); object-fit: contain; object-position: 50% 100%; }
@@ -287,6 +314,7 @@
 .saga-bubble::after { content: ""; position: absolute; top: -12px; width: 18px; height: 12px; background: inherit; border: solid var(--pf-ink); border-width: 2px 2px 0 0; clip-path: polygon(0 100%, 100% 0, 100% 100%); }
 .saga-bubble.from-left::after { left: 22%; transform: scaleX(-1); }
 .saga-bubble.from-right::after { right: 22%; }
+.saga-bubble.from-off-stage::after { display: none; }
 .saga-caption { margin: 0; padding: 12px 14px; color: var(--saga-on-ink); background: color-mix(in srgb, var(--pf-ink-panel) 94%, transparent); border-left: 4px solid var(--pf-brass-on-ink); border-radius: var(--pf-radius-small); font-size: 15px; line-height: 1.45; }
 .saga-caption b { display: block; margin-bottom: 3px; color: var(--pf-brass-on-ink); font: 800 10px/1.2 var(--pf-label); letter-spacing: .14em; text-transform: uppercase; }
 .saga-caption.is-night_book { font-style: italic; }
@@ -296,6 +324,17 @@
 .saga-stage-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px var(--saga-gutter) 12px; }
 .saga-stage-count { color: color-mix(in srgb, var(--saga-on-ink) 70%, transparent); font: 800 12px/1 var(--pf-mono); }
 .saga-next { min-width: 120px; min-height: 50px; padding: 0 18px; color: var(--pf-on-action) !important; background: var(--pf-action); border: 2px solid var(--pf-action); border-radius: var(--pf-radius-small); box-shadow: 3px 4px 0 var(--pf-action-deep); font: 400 19px/1 var(--pf-display) !important; text-transform: uppercase; }
+
+@media (min-width: 520px) and (max-width: 1099px) and (max-height: 500px) and (orientation: landscape) {
+  .saga-stage-set { grid-template-columns: minmax(0, 1fr) minmax(280px, 43%); grid-template-rows: auto minmax(0, 1fr) auto; }
+  .saga-stage-head { grid-column: 1 / -1; }
+  .saga-cast { grid-area: 2 / 1 / span 2; }
+  .saga-actor :is(img, .saga-silhouette) { height: min(68dvh, 100%); }
+  .saga-beat { grid-area: 2 / 2; align-self: end; min-height: 0; max-height: 100%; padding-block: 6px; overflow: auto; overscroll-behavior: contain; }
+  .saga-bubble::after { display: none; }
+  .saga-stage-foot { grid-area: 3 / 2; }
+  .saga-stage .saga-margin-note { top: 58px; right: auto; left: var(--saga-gutter); max-width: min(260px, 40%); }
+}
 
 /* ---------- Receipt ---------- */
 .saga-receipt { display: grid; gap: 16px; max-width: 460px; margin: 0 auto; }
@@ -333,6 +372,7 @@
 .saga-cover[aria-pressed="true"] { background: var(--pf-surface-raised); border: 2px solid var(--pf-action); box-shadow: 2px 3px 0 var(--pf-action-deep); }
 .saga-lead { display: grid; grid-template-columns: 112px minmax(0, 1fr); align-items: end; gap: 12px; padding: 12px; background: radial-gradient(ellipse at 30% 80%, var(--pf-stage-glow), var(--pf-stage) 70%); color: var(--saga-on-ink); border-radius: var(--pf-radius-small); }
 .saga-lead img, .saga-lead .saga-silhouette { width: 112px; height: 150px; object-fit: contain; object-position: 50% 100%; }
+.saga-lead .saga-arc-art { object-fit: cover; object-position: center; border-radius: var(--pf-radius-small); }
 .saga-lead h1 { margin: 0 0 4px; font: 400 24px/1.05 var(--pf-display); }
 .saga-lead p { margin: 0 0 6px; font-size: 14px; line-height: 1.35; }
 .saga-lead .saga-note { color: color-mix(in srgb, var(--saga-on-ink) 85%, transparent); }
@@ -349,7 +389,9 @@
 .saga-chapter-state.is-planned { color: var(--pf-muted); }
 .saga-chapter.is-picked { background: var(--pf-surface-raised); border: 2px solid var(--pf-action); box-shadow: 3px 4px 0 var(--pf-action-deep); }
 .saga-sheet-actions.is-docked { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; padding: 10px var(--saga-gutter) calc(10px + env(safe-area-inset-bottom)); background: var(--pf-ink-panel); border-top: 3px solid var(--pf-action); }
+.saga-sheet-actions.is-docked .saga-return { color: var(--saga-on-ink); }
 @media (min-width: 600px) { .saga-sheet-actions.is-docked { left: 50%; right: auto; width: 560px; translate: -50% 0; } }
+@media (min-width: 1100px) { .saga-sheet-actions.is-docked { position: static; width: auto; translate: none; } }
 
 /* ---------- Short phones ---------- */
 @media (max-height: 760px) {
@@ -417,6 +459,17 @@
   .saga-page.is-board .saga-screen:not(.is-receipt) > .saga-board-wrap > .saga-board { position: relative; inset: auto; height: 560px; }
   .saga-page.is-board .saga-screen:not(.is-receipt) > .saga-dock { grid-column: 2; grid-row: 2; --saga-dock-room: 0px; align-content: end; border-top: 0; border-left: 3px solid var(--pf-action); }
 }
+@media (min-width: 861px) and (max-width: 1099px) and (max-height: 500px) and (orientation: landscape) {
+  .saga-page.is-board { --saga-chrome-top: var(--pf-mobile-header-space, 0px); }
+  .saga-page.is-board .saga-screen:not(.is-receipt) { max-width: none; border-inline: 0; }
+}
+.saga-page.is-board .saga-screen:not(.is-receipt) > .saga-board-wrap:has(> .saga-board.is-illustrated) {
+  overflow-y: auto; overscroll-behavior: contain;
+}
+.saga-page.is-board .saga-screen:not(.is-receipt) > .saga-board-wrap > .saga-board.is-illustrated {
+  position: relative; inset: auto; width: min(100%, 420px); height: auto; aspect-ratio: 9 / 16; margin-inline: auto;
+}
+@media (max-width: 360px) { .saga-board.is-illustrated { --saga-dot: 34px; } }
 
 /* ---------- M2a: the bout card's who-fights line, odds in brass and three ways in, each with its pay ---------- */
 .saga-who { margin: 8px 0 0; color: var(--pf-ink-soft); font-size: 13px; line-height: 1.4; }
@@ -607,6 +660,8 @@
 @media (max-width: 1099px) and (max-height: 500px) and (orientation: landscape) {
   .saga-sheet-actions.is-docked { padding-block: 6px calc(6px + env(safe-area-inset-bottom)); border-top-width: 2px; }
   .saga-sheet-actions.is-docked .saga-primary { min-height: 44px; }
+  .saga-sheet-actions.is-docked:has(.saga-return) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .saga-sheet-actions.is-docked:has(.saga-return) > p { grid-column: 1 / -1; }
 }
 
 /* The Highlight Binder (SM2-159), on the Arc Ledger: kept bouts with Replay and Take out, recent ones with Keep. */
@@ -683,7 +738,7 @@ details.saga-ledger-act { border-bottom: 2px solid var(--pf-line-strong); paddin
 /* A phone on its side (owner bug, Dec 13: the dock's Autopilot spilled up over the run strip at 740x360). The Stop bar
    sits over the board column only, so the side column keeps the full height for the strip and the dock; the dock
    starts at its top and scrolls inside its own row, so nothing in the side column can overlap the strip. */
-@media (max-width: 860px) and (max-height: 560px) and (orientation: landscape) {
+@media (max-width: 860px) and (max-height: 560px) and (orientation: landscape), (max-width: 1099px) and (max-height: 500px) and (orientation: landscape) {
   .saga-page.is-board .saga-screen:not(.is-receipt):has(> .saga-stopbar-space) { padding-top: 0; }
   .saga-page.is-board .saga-screen:not(.is-receipt):has(> .saga-stopbar-space) > .saga-board-wrap { padding-top: var(--saga-stopbar-reserve); }
   .saga-page.is-board .saga-screen:not(.is-receipt) > .saga-dock { align-content: start; overflow-y: auto; overscroll-behavior: contain; padding-top: 8px; }
@@ -691,5 +746,5 @@ details.saga-ledger-act { border-bottom: 2px solid var(--pf-line-strong); paddin
   .saga-page.is-board .saga-screen:not(.is-receipt) > .saga-dock .saga-autopilot-note { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   /* As on a short upright phone: the dice hint (the same every roll) gives its line to the Roll button. */
   .saga-dice > .saga-dice-hint:first-child { display: none; }
-  .saga-stopbar { right: max(260px, 42%); border-right: 3px solid var(--pf-action); }
+  .saga-stopbar { inset: var(--pf-mobile-header-space, 0px) max(260px, 42%) auto 0; width: auto; translate: none; border-width: 0 3px 3px 0; border-style: solid; border-color: var(--pf-action); border-radius: 0; box-shadow: none; }
 }

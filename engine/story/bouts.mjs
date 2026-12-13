@@ -4,7 +4,7 @@
 import { hashText, nextRng, sampleWeighted, stream } from "./streams.mjs";
 import { applyEffects } from "./effects.mjs";
 import { gainXp } from "./growth.mjs";
-import { emptyBoutNext, enqueue, runDeck } from "./run-state.mjs";
+import { emptyBoutNext, enqueue, enqueueFirst, runDeck } from "./run-state.mjs";
 import { consolationFor } from "./consolation.mjs";
 
 export const BOUT_KINDS = Object.freeze(["fight", "elite", "boss", "carbon"]);
@@ -168,7 +168,7 @@ function pickEliteRare(rng, env, state) {
  * `opponentHpAfter` (optional; logs from before it have none) is the opponent's HP when the bout ended: a boss retry on
  * a Spare Uniform starts the boss there, so the boss keeps the damage dealt before the knockout.
  */
-export function fileBout(env, state, pending, { won, hpAfter: reported, how = "hand", odds, opponentHpAfter }, log, settle) {
+export function fileBout(env, state, pending, { won, hpAfter: reported, how = "hand", odds, opponentHpAfter, pay }, log, settle) {
   if (!BOUT_HOW.includes(how)) throw new Error(`Unknown bout result source ${how}`);
   if (how === "quick" && pending.boutKind !== "fight") throw new Error("Only routine fights may be quick-filed");
   if (how === "quick" && !(odds >= env.pkg.rules.quickFile.minOdds)) throw new Error(`A fight is quick-filed only at ${env.pkg.rules.quickFile.minOdds * 100}% odds or better`);
@@ -178,10 +178,10 @@ export function fileBout(env, state, pending, { won, hpAfter: reported, how = "h
   // A Boss fight heals between its stages (Boss Blitz): what the run keeps is never more than it brought in.
   const hpAfter = boutData(chapterOf(env, state), pending.boutKind).bossProfileId ? Math.min(reported, hpBefore) : reported;
   const kept = opponentHpAfter === undefined ? {} : { opponentHpAfter };
-  state.bouts.push({ kind: pending.boutKind, opponentId: pending.opponentId, tile: pending.tile, attempt: pending.attempt, won: Boolean(won), hpAfter, how, ...kept });
+  state.bouts.push({ kind: pending.boutKind, opponentId: pending.opponentId, tile: pending.tile, attempt: pending.attempt, won: Boolean(won), hpAfter, how, ...kept, ...(pay ? { pay } : {}) });
   state.boutNext = emptyBoutNext();
   log.push({ kind: "boutResult", bout: pending.boutKind, won: Boolean(won), hpAfter });
-  if (won && pending.boutKind === "boss") { state.hp = Math.max(1, hpAfter); endChapter(env, state, true, log, settle); return; }
+  if (won && pending.boutKind === "boss") { state.hp = Math.max(1, hpAfter); finishBoss(env, state, true, log, settle); return; }
   if (won) { payWin(env, state, pending.boutKind, how, hpBefore, hpAfter, log); return; }
   const half = Math.ceil(state.maxHp / 2);
   // A Carbon is optional (it never uses the docket): losing one costs half the HP the run had, never a Spare Uniform or the run.
@@ -193,6 +193,7 @@ export function fileBout(env, state, pending, { won, hpAfter: reported, how = "h
       { label: "Put on the Spare Uniform", internal: "retryBoss", attempt: pending.attempt + 1, opponentId: pending.opponentId, tile: pending.tile, ...carried },
       { label: "Close the case", internal: "closeCase" },
     ] });
+    queueBossScene(env, state, false);
     return;
   }
   if (pending.boutKind !== "boss" && state.tokens.spareUniform > 0) {
@@ -201,5 +202,20 @@ export function fileBout(env, state, pending, { won, hpAfter: reported, how = "h
     log.push({ kind: "spareUniform", hp: half });
     return;
   }
-  endChapter(env, state, false, log, settle);
+  if (pending.boutKind === "boss") finishBoss(env, state, false, log, settle);
+  else endChapter(env, state, false, log, settle);
+}
+
+/** New runs play the authored aftermath before the receipt or the Spare Uniform choice. */
+function queueBossScene(env, state, won, finish) {
+  const chapter = chapterOf(env, state);
+  const scene = won ? chapter.bouts.boss.onWin : chapter.bouts.boss.onLoss;
+  if (!state.outcomeScenes || !scene || !chapter.script?.scenes?.[scene]) return false;
+  enqueueFirst(state, { kind: "scene", scene, outcome: won ? "won" : "lost", ...(finish ? { finish } : {}) });
+  return true;
+}
+
+function finishBoss(env, state, won, log, settle) {
+  const outcome = won ? "won" : "lost";
+  if (!queueBossScene(env, state, won, outcome)) endChapter(env, state, won, log, settle);
 }

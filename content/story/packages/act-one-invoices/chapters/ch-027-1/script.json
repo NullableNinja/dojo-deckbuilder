@@ -18,45 +18,34 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Entry. Nine p. m. A records order came down the stairs for Paper Crane, with a cassette clipped to it.",
-          "delivery": "night_book"
+          "kind": "action",
+          "text": "You bring the cassette sleeve to the reading desk. Crane draws its wing in when it sees the order clipped to it."
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "Crane read the order standing very still, the way paper stands in a draught.",
-          "delivery": "night_book"
-        },
-        {
-          "id": "b3",
-          "kind": "line",
-          "text": "Cassette transcript: ... item one thousand, a rejected application, is currently folded. Flatten it for archival storage.",
-          "speaker": "STORY-CLIPWELL"
-        },
-        {
-          "id": "b4",
-          "kind": "line",
-          "text": "Creased records are not accepted. Do thank the item for its patience, full stop.",
-          "speaker": "STORY-CLIPWELL"
+          "text": "From D. Clipwell’s dictation. “Flatten item one thousand for storage. Do thank the item for its patience. Full stop.”",
+          "delivery": "memo",
+          "cue": {
+            "visual": "reveal"
+          }
         },
         {
           "id": "b5",
           "kind": "line",
-          "text": "They want to flatten the thousandth sheet. I have a different shape in mind.",
+          "text": "They want a smooth sheet. The number is written on me either way.",
           "speaker": "DDB-CHR-CORE-027"
         },
         {
           "id": "b6",
           "kind": "line",
-          "text": "I was folded from a rejection. I would like, once, to be accepted as I am. Creases included. Especially the creases.",
+          "text": "I want it accepted as I brought it. It took me a long time to choose this shape.",
           "speaker": "DDB-CHR-CORE-027"
         },
         {
           "id": "b7",
-          "kind": "caption",
-          "text": "Then Crane folded the order into a perfect square, found one corner half a millimetre out, and folded it twice more.",
-          "delivery": "night_book"
+          "kind": "action",
+          "text": "You put a weight on the loose paper. Crane squares all four corners out of habit. This time it leaves the last one alone."
         },
         {
           "id": "b8",
@@ -67,13 +56,13 @@
         {
           "id": "b9",
           "kind": "caption",
-          "text": "Ten a.m. The Archive. Mr. Clip arrives with a clasp and a proposal. Paper Crane moves its wing out of reach.",
+          "text": "In the morning, Clip lays a small clasp in the middle of the table. Crane can see it without having to touch it.",
           "delivery": "minutes"
         },
         {
           "id": "b10",
           "kind": "line",
-          "text": "Records management flattens loose items. It doesn't flatten attached ones. One small clasp on your number and you're filed, folded and safe.",
+          "text": "I can file a folded sheet under an attached number. It would stay folded. That still isn’t a reason you have to say yes.",
           "speaker": "DDB-CHR-CORE-026"
         },
         {
@@ -101,7 +90,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Clip, a page need not be held to be complete.",
+          "text": "Clip, the office calls my application loose. I can hold my shape without a clasp.",
           "speaker": "DDB-CHR-CORE-027"
         },
         {
@@ -135,12 +124,12 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "Clip looks at the clasp in his own loop for a long moment, then sets it down on the table, where Crane can see it and nobody is wearing it."
+          "text": "You hold the clasp on the table while the fighters get ready. Clip pushes it far enough away that Crane can choose it or leave it."
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "No. Spar with me without the clasp. If my form survives, leave my application loose.",
+          "text": "One demonstration. You will see my folds hold. Then I want the choice of filing loose.",
           "speaker": "DDB-CHR-CORE-027"
         }
       ]
@@ -162,7 +151,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Challenge accepted. I shall attempt not to offer assistance, even if your technique makes my support documentation cry.",
+          "text": "Agreed, Crane. One bout without fasteners. My support documentation can go ahead and cry.",
           "speaker": "DDB-CHR-CORE-026"
         }
       ]
@@ -186,59 +175,59 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "I am secure because I chose these folds.",
+          "text": "The fold held. Please enter my number where the edge still shows.",
           "speaker": "DDB-CHR-CORE-027"
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "Paper Crane's application number is entered loose. The record stands without a clasp.",
+          "text": "Application entered loose. All corners visible.",
           "delivery": "minutes"
         },
         {
           "id": "b3",
           "kind": "caption",
-          "text": "Approval does not require attachment to another record.",
+          "text": "No attachment to some other record is required.",
           "delivery": "minutes"
         },
         {
           "id": "b4",
           "kind": "line",
-          "text": "Your form is stable without my intervention. How personally offensive.",
+          "text": "I can file that. It feels personally offensive and administratively perfect.",
           "speaker": "DDB-CHR-CORE-026"
         },
         {
           "id": "b5",
           "kind": "line",
-          "text": "Speaking of attachments: upstairs wants a slip clipped to the Dojo's renewal application.",
+          "text": "Agent, I’ve got a rejection for the renewal as well. Read it before you put it down.",
           "speaker": "DDB-CHR-CORE-026"
         },
         {
           "id": "b6",
           "kind": "action",
-          "text": "Clip holds up a small slip: 'Rejected: creased.' He has read it."
+          "text": "You take the slip. “Rejected: creased.”"
         },
         {
           "id": "b7",
           "kind": "action",
-          "text": "He has carried it all week, the way you carry a letter you do not want to post."
+          "text": "Clip has worn a mark in the paper where he kept it without posting it."
         },
         {
           "id": "b8",
           "kind": "line",
-          "text": "It is the nine hundred and ninety-ninth. I clipped the other nine hundred and ninety-eight without reading them. This one I read first.",
+          "text": "Nine ninety-nine. I attached the other nine ninety-eight without reading them. Their corners all felt the same.",
           "speaker": "DDB-CHR-CORE-026"
         },
         {
           "id": "b9",
           "kind": "line",
-          "text": "I still have to clip it. I am telling you, so that this time somebody else knows what it says.",
+          "text": "I have to send this one back. Please leave a second witness mark so someone knows why it didn’t go through.",
           "speaker": "DDB-CHR-CORE-026"
         },
         {
           "id": "b10",
           "kind": "line",
-          "text": "Creased is not a reason. It is a description.",
+          "text": "The word “creased” describes me. It does not tell you what we did wrong.",
           "speaker": "DDB-CHR-CORE-027"
         }
       ]
@@ -262,7 +251,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "You can hold the page briefly. You may not hold me forever.",
+          "text": "The page may rest on your table for a minute. Please leave the clasp where it is while I try again.",
           "speaker": "DDB-CHR-CORE-027"
         },
         {

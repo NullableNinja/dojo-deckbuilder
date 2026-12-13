@@ -1,0 +1,41 @@
+{
+  "id": "blue-slip-silence-alarm",
+  "deck": "office",
+  "places": [
+    "server-room"
+  ],
+  "rarity": "C",
+  "heldBack": 0,
+  "title": "Who Gets the Alarm?",
+  "text": "The alert wall has been paging the same technician for three shifts. There is one free channel and a team of volunteers.",
+  "options": [
+    {
+      "label": "Practice the handoff on the mat",
+      "effects": [
+        {
+          "kind": "bout.next",
+          "you": {
+            "focus": 2
+          }
+        }
+      ]
+    },
+    {
+      "label": "Wire the spare channel",
+      "effects": [
+        {
+          "kind": "hp",
+          "amount": -3
+        },
+        {
+          "kind": "equipment",
+          "from": "random"
+        }
+      ]
+    },
+    {
+      "label": "Walk away",
+      "effects": []
+    }
+  ]
+}
