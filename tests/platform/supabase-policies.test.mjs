@@ -73,9 +73,9 @@ test("agent profiles: deny by default, everyone signed in reads, only the owner 
   assert.ok(grants.every((grant) => !/\banon\b/.test(grant) && !/\bdelete\b/i.test(grant)), "nothing for anon, no delete");
   assert.match(PROFILE_SQL, /grant update \(display_name, discriminator, avatar, board_token\) on table public\.agent_profiles to authenticated;/, "owner and times are not writable");
   const policies = PROFILE_SQL.match(/create policy[\s\S]*?;/g);
-  assert.equal(policies.length, 3);
-  for (const policy of policies.filter((entry) => !/for select/.test(entry))) assert.match(policy, /\(select auth\.uid\(\)\) = user_id/, policy);
-  assert.match(policies.find((entry) => /for select/.test(entry)), /is_anonymous/, "anonymous sign-ins read nothing");
+  assert.equal(policies.length, 4);
+  for (const policy of policies.filter((entry) => !/for select/.test(entry) && !/to current_user/.test(entry))) assert.match(policy, /\(select auth\.uid\(\)\) = user_id/, policy);
+  assert.match(policies.find((entry) => /for select to authenticated/.test(entry)), /is_anonymous/, "anonymous sign-ins read nothing");
   for (const fn of PROFILE_SQL.match(/create or replace function[\s\S]*?\$\$;/g)) assert.match(fn, /set search_path = ''/);
   assert.match(PROFILE_SQL, /revoke all on function public\.check_agent_profile\(\) from public, anon, authenticated;/);
 });
@@ -137,8 +137,10 @@ test("community: the site's caps and season count are the database's", () => {
   assert.match(fileGhost, new RegExp(`interval '${COMMUNITY_LIMITS.ghostEverySeconds} seconds'`));
   assert.match(filePulls, new RegExp(`cardinality\\(pulled\\) > ${COMMUNITY_LIMITS.pullsPerCall}\\b`));
   assert.match(filePulls, new RegExp(`> ${COMMUNITY_LIMITS.pullsPerDay}\\b`));
-  assert.match(filePulls, new RegExp(`current_date - ${COMMUNITY_LIMITS.pullDaysKept}\\b`));
-  assert.match(COMMUNITY_SQL, new RegExp(`pulled_on > current_date - ${COMMUNITY_LIMITS.pullDaysShown}\\b`));
+  assert.match(filePulls, new RegExp(`utc_today - ${COMMUNITY_LIMITS.pullDaysKept}\\b`));
+  assert.doesNotMatch(COMMUNITY_SQL, /current_date/, "days are UTC days, never the caller's time zone");
+  for (const fn of [fileGhost, filePulls]) assert.match(fn, /pg_advisory_xact_lock\(/, "one call at a time per player");
+  assert.match(COMMUNITY_SQL, new RegExp(`pulled_on > \\(now\\(\\) at time zone 'utc'\\)::date - ${COMMUNITY_LIMITS.pullDaysShown}\\b`));
   assert.match(fileKos, new RegExp(`least\\(filed_kos, ${COMMUNITY_LIMITS.rivalryKosPerDay} - mine\\.kos_today\\)`));
   assert.match(COMMUNITY_SQL, new RegExp(`kos_today between 0 and ${COMMUNITY_LIMITS.rivalryKosPerDay}\\)`));
   assert.match(COMMUNITY_SQL, new RegExp(`\\(on_day - date '${RIVALRY_SEASON_START}'\\) / ${RIVALRY_SEASON_DAYS}`));
@@ -290,6 +292,19 @@ const COMMUNITY_CHECKS = [
     assert.equal(psql(`select kos || ':' || kos_today from public.rivalry_contributions where user_id = '${A}'`).out, "14:4");
     assert.equal(psql(`select season from public.rivalry_contributions where user_id = '${A}'`).out, String(rivalrySeasonOf(new Date(psql("select current_date").out + "T12:00:00Z"))), "the site and the database count seasons alike");
   }],
+
+  ["community caps: a request's own time zone (Prefer: timezone) never opens a new day", () => {
+    const UTC_TODAY = "(now() at time zone 'utc')::date";
+    const pulled = () => Number(psql(`select count(*) from public.pack_pull_cards where user_id = '${B}'`).out);
+    const before = pulled();
+    for (const zone of ["Pacific/Kiritimati", "Etc/GMT+12", "Pacific/Kiritimati", "Etc/GMT+12"]) {
+      player(B, `set local timezone = '${zone}'; select public.file_rivalry_kos('night-shift', 10)`);
+      player(B, `set local timezone = '${zone}'; select public.file_pack_pulls(array_fill('${CARD}'::text, array[15]))`);
+    }
+    assert.equal(psql(`select kos_today || ':' || (day = ${UTC_TODAY}) from public.rivalry_contributions where user_id = '${B}'`).out, "10:true", "ten a UTC day, whatever the zone");
+    assert.equal(pulled(), before + 30, "two packs of 15, then the daily cap (40) refuses the rest");
+    assert.equal(psql(`select count(*) from public.pack_pull_cards where user_id = '${B}' and pulled_on > ${UTC_TODAY}`).out, "0", "no row filed under a later day");
+  }],
 ];
 
 /** The setup SQL and the migrations, in the order the owner runs them. */
@@ -381,7 +396,7 @@ for (const scenario of SCENARIOS) test(`live (${scenario.name}): the setup SQL h
   });
 
   const profile = (sub, name, number) => player(sub, `insert into public.agent_profiles (user_id, display_name, discriminator, avatar) values ('${sub}', ${quote(name)}, ${number}, 'ink-fist') returning discriminator`);
-  const rename = (sub, name) => { age(); return player(sub, `update public.agent_profiles set display_name = ${quote(name)} where user_id = '${sub}' returning display_name`); };
+  const rename = (sub, name) => { age(); return player(sub, `update public.agent_profiles set display_name = ${quote(name)} returning display_name`); };
 
   await t.test("agent profiles: one per player, handles unique in any letter case, readable by every signed-in player", () => {
     assert.equal(profile(A, "Laminated Tiger", 4821).out, "4821");
@@ -389,7 +404,10 @@ for (const scenario of SCENARIOS) test(`live (${scenario.name}): the setup SQL h
     assert.equal(second.error, null);
     assert.notEqual(second.out, "4821", "a taken handle is given a free number");
     assert.ok(Number(second.out) >= 1 && Number(second.out) <= 9999 && ![69, 420, 1488, 6969, 8008].includes(Number(second.out)));
-    assert.equal(player(B, `select display_name || '#' || discriminator from public.agent_profiles where user_id = '${A}'`).out, "Laminated Tiger#4821", "friend search reads other handles");
+    assert.equal(player(B, "select display_name || '#' || discriminator from public.agent_profiles where name_key = 'laminated tiger' and discriminator = 4821").out, "Laminated Tiger#4821", "friend search reads other handles");
+    for (const sql of ["select user_id from public.agent_profiles", "select * from public.agent_profiles", "select updated_at from public.agent_profiles", `select 1 from public.agent_profiles where user_id = '${A}'`]) {
+      assert.match(player(B, sql).error ?? "", /permission denied/, `no account id or times for other players: ${sql}`);
+    }
     assert.match(profile(A, "Second Profile", 1).error ?? "", /duplicate key|agent_profiles_pkey/, "one profile per sign-in");
   });
 
@@ -399,7 +417,7 @@ for (const scenario of SCENARIOS) test(`live (${scenario.name}): the setup SQL h
     assert.match(as("authenticated", { sub: GHOST, is_anonymous: true }, `insert into public.agent_profiles (user_id, display_name, discriminator) values ('${GHOST}', 'Ghost Agent', 7)`).error ?? "", /paper_fu_profile_not_yours/);
     assert.match(player(A, `insert into public.agent_profiles (user_id, display_name, discriminator) values ('${GHOST}', 'Impostor Tiger', 7)`).error ?? "", /paper_fu_profile_not_yours|row-level security/);
     age();
-    assert.equal(player(A, `update public.agent_profiles set display_name = 'Hijacked Name' where user_id = '${B}' returning 1`).out, "", "another player's profile is out of reach");
+    assert.equal(player(A, `update public.agent_profiles set display_name = 'Hijacked Name' where name_key = 'laminated tiger' and discriminator <> 4821 returning 1`).out, "", "another player's profile is out of reach");
     assert.match(player(A, `update public.agent_profiles set user_id = '${B}' where user_id = '${A}'`).error ?? "", /permission denied/);
     assert.match(player(A, "update public.agent_profiles set created_at = '2000-01-01'").error ?? "", /permission denied/);
     assert.match(player(A, `delete from public.agent_profiles where user_id = '${A}'`).error ?? "", /permission denied/);

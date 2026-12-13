@@ -18,7 +18,7 @@ Background and design: `docs/platform-plan.md` (section 2). Code: `app/platform/
 | Your picture | Only if the player chooses one (Settings, You, Picture), in a record of its own (`paper-fu-picture-v1`) that the cloud save carries and that save files, `#save/` links, transfer codes and QR codes never do. An uploaded picture is kept as the 256px square the browser redrew (no location or camera details, at most about 45 KB). Gravatar keeps only the SHA-256 hash of the address, never the address; anyone who already knows the address could compute the same hash and match it. "Use my sign-in photo" keeps only that choice: the photo's address comes from the sign-in session and is fetched only after the player picks it. Choosing another picture deletes the upload or the hash. |
 | Stored by Supabase Auth | The sign-in account itself (e-mail address and the provider's id). That is Supabase's `auth.users`, which our site never reads back except as "Signed in as" on the player's own device. |
 | Community (migration 3, optional) | Ghosts of Ladder runs (nameplate, floor, fighter, deck, seed), the cards of opened packs (day and card only) and Department Rivalry K.O.s (season, side, count). Other signed-in players see these without any user id; rivalry rows only as totals. Written only through database functions that cap each player. See step 2c. |
-| Public profile (migration 2, not used by the site yet) | The agent name, its four-digit number, avatar and board token, readable by signed-in players for friend search. Keyed by the sign-in id; no e-mail. See step 2b. |
+| Public profile (migration 2, not used by the site yet) | The agent name, its four-digit number, avatar and board token, readable by signed-in players for friend search. Keyed by the sign-in id, which other players cannot read; no e-mail. See step 2b. |
 | Stored on the device | The session tokens, in the storage adapter under a private record (`cloud-session-v1`). They are never put in a save file or the cloud, and signing out revokes the session and deletes them. |
 | Sent before sign-in | Nothing. No analytics, no anonymous sessions, no request at all. |
 | Who can read a save | Only its owner. Row-level security is on and forced; there is no policy for signed-out visitors, so the public key alone reads nothing. |
@@ -167,7 +167,9 @@ friends features will use, ready so that names have a home that cannot clash. Ru
 
 - **The key is the sign-in's user id** (`auth.users.id`, a random UUID), never the name. Names change; the id does not.
 - **Public on purpose:** the display name, the four-digit number (unique together, in any letter case), avatar and
-  board token, and when the profile was made and changed. Any signed-in player can read these, to find a friend.
+  board token. Any signed-in player can read these, to find a friend. Never the user id or the profile's times: the
+  columns are granted one by one, so a request for `user_id` is refused (players change their own profile without
+  naming it: row-level security finds their row).
 - **Never here:** e-mail addresses or anything else from the sign-in account.
 - **Only the owner** can create or change their profile. A name and number another player already holds is given a
   free number by the database. The word lists in `content/agent-names.json` are checked here too (whole words; the
@@ -213,25 +215,30 @@ alter table public.agent_profiles add constraint agent_profiles_shape check (
 alter table public.agent_profiles enable row level security;
 alter table public.agent_profiles force row level security;
 revoke all on table public.agent_profiles from public, anon, authenticated;
-grant select on table public.agent_profiles to authenticated;
+grant select (display_name, discriminator, name_key, avatar, board_token) on table public.agent_profiles to authenticated;
 grant insert (user_id, display_name, discriminator, avatar, board_token) on table public.agent_profiles to authenticated;
 grant update (display_name, discriminator, avatar, board_token) on table public.agent_profiles to authenticated;
 
 drop policy if exists "signed-in players read profiles" on public.agent_profiles;
 drop policy if exists "players create their own profile" on public.agent_profiles;
 drop policy if exists "players update their own profile" on public.agent_profiles;
+drop policy if exists "profile check reads handles" on public.agent_profiles;
 create policy "signed-in players read profiles" on public.agent_profiles
   for select to authenticated using (coalesce((select auth.jwt()) ->> 'is_anonymous', 'false') = 'false');
 create policy "players create their own profile" on public.agent_profiles
   for insert to authenticated with check ((select auth.uid()) = user_id);
 create policy "players update their own profile" on public.agent_profiles
   for update to authenticated using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
+-- The profile check (a trigger, security definer) reads every handle to find a free number; this names only the role
+-- running this script, for owners without BYPASSRLS. No API role gains anything from it.
+create policy "profile check reads handles" on public.agent_profiles
+  for select to current_user using (true);
 
 -- Every write is checked: owner (and not an anonymous sign-in), the word lists (the site's lists in
 -- content/agent-names.json, matched whole word by whole word; the site also folds look-alikes, accents and digits),
 -- at most one change every 5 seconds, times and owner set here. A handle another player holds gets a free number.
 create or replace function public.check_agent_profile() returns trigger
-language plpgsql security invoker set search_path = '' as $$
+language plpgsql security definer set search_path = '' as $$
 declare
   me uuid := (select auth.uid());
   name_words text[] := regexp_split_to_array(lower(new.display_name), '[ ''._-]+');
@@ -315,7 +322,9 @@ ghost's nameplate), in a new query; it is safe to run again.
 - **Writes only through three functions** that take no player id (the id comes from the caller's verified token):
   `file_ladder_ghost`, `file_pack_pulls`, `file_rivalry_kos`. Players have no INSERT, UPDATE or DELETE on the tables.
 - **Per-player caps, enforced here:** at most 50 ghosts each (oldest out), one every 30 seconds; at most 15 cards a
-  call and 40 a day of pulls (kept 30 days); at most 10 K.O.s a day toward the rivalry, and one side a season.
+  call and 40 a day of pulls (a player's rows older than 30 days go when they next file); at most 10 K.O.s a day toward
+  the rivalry, and one side a season. A day is a UTC day, whatever time zone a request asks for, and each player's
+  calls run one at a time, so parallel requests cannot slip past a cap.
 - **Rewards never depend on these rows.** Rivalry pay and the winning side's stamp come from the local rules; the cloud
   totals are display only, so a forged row can never pay anyone.
 - **Anonymous sign-ins** read and write nothing; **signed-out visitors** (the public key) get nothing at all.
@@ -352,7 +361,7 @@ create index if not exists ladder_ghosts_by_player on public.ladder_ghosts (user
 create table if not exists public.pack_pull_cards (
   id         bigint generated always as identity primary key,
   user_id    uuid not null references auth.users (id) on delete cascade,
-  pulled_on  date not null default current_date,
+  pulled_on  date not null default (now() at time zone 'utc')::date,
   catalog_id text not null check (catalog_id ~ '^[A-Z0-9][A-Z0-9-]{0,31}$')
 );
 create index if not exists pack_pull_cards_by_day on public.pack_pull_cards (pulled_on, catalog_id);
@@ -364,11 +373,22 @@ create table if not exists public.rivalry_contributions (
   season     integer not null check (season >= 0),
   side       text not null check (side ~ '^[a-z0-9-]{1,32}$'),
   kos        integer not null default 0 check (kos >= 0),
-  day        date not null default current_date,
+  day        date not null default (now() at time zone 'utc')::date,
   kos_today  integer not null default 0 check (kos_today between 0 and 10),
   updated_at timestamptz not null default now(),
   primary key (user_id, season)
 );
+
+-- Days are UTC days, never the caller's time zone (the Data API lets a request choose its own time zone).
+alter table public.pack_pull_cards alter column pulled_on set default (now() at time zone 'utc')::date;
+alter table public.rivalry_contributions alter column day set default (now() at time zone 'utc')::date;
+revoke all on sequence public.pack_pull_cards_id_seq from public, anon, authenticated;
+
+-- Migration 2 tightening: other players read a profile's name, number, avatar and token, never its user id or times.
+-- The profile check reads other rows to find a free number, so it runs as the owner (it is a trigger: nobody calls it).
+revoke select on table public.agent_profiles from authenticated;
+grant select (display_name, discriminator, name_key, avatar, board_token) on table public.agent_profiles to authenticated;
+alter function public.check_agent_profile() security definer;
 
 -- Deny by default on all three: row-level security on and forced, everything revoked, then only the columns below.
 alter table public.ladder_ghosts enable row level security;
@@ -413,7 +433,7 @@ create policy "community functions read nameplates" on public.agent_profiles
 -- caller's rights, so it shows exactly what the columns and policy above allow (never who).
 create or replace view public.pack_pulls with (security_invoker = true) as
   select pulled_on, catalog_id, count(*)::integer as pulls
-  from public.pack_pull_cards where pulled_on > current_date - 7 group by pulled_on, catalog_id;
+  from public.pack_pull_cards where pulled_on > (now() at time zone 'utc')::date - 7 group by pulled_on, catalog_id;
 revoke all on table public.pack_pulls from public, anon, authenticated;
 grant select on table public.pack_pulls to authenticated;
 
@@ -427,6 +447,7 @@ begin
   if me is null or coalesce((select auth.jwt()) ->> 'is_anonymous', 'false') <> 'false' then
     raise exception 'paper_fu_community_not_signed_in' using errcode = '42501';
   end if;
+  perform pg_advisory_xact_lock(hashtextextended('paper_fu_community:' || me::text, 0));
   if exists (select 1 from public.ladder_ghosts as mine where mine.user_id = me and mine.created_at > now() - interval '30 seconds') then
     raise exception 'paper_fu_ghost_rate_limited' using errcode = 'P0001';
   end if;
@@ -444,6 +465,7 @@ create or replace function public.file_pack_pulls(pulled text[]) returns integer
 language plpgsql security definer set search_path = '' as $$
 declare
   me uuid := (select auth.uid());
+  utc_today date := (now() at time zone 'utc')::date;
   today integer;
 begin
   if me is null or coalesce((select auth.jwt()) ->> 'is_anonymous', 'false') <> 'false' then
@@ -452,12 +474,13 @@ begin
   if pulled is null or array_ndims(pulled) is distinct from 1 or cardinality(pulled) > 15 then
     raise exception 'paper_fu_pulls_invalid' using errcode = '22023';
   end if;
-  select count(*) into today from public.pack_pull_cards as mine where mine.user_id = me and mine.pulled_on = current_date;
+  perform pg_advisory_xact_lock(hashtextextended('paper_fu_community:' || me::text, 0));
+  select count(*) into today from public.pack_pull_cards as mine where mine.user_id = me and mine.pulled_on = utc_today;
   if today + cardinality(pulled) > 40 then
     raise exception 'paper_fu_pulls_daily_cap' using errcode = 'P0001';
   end if;
-  insert into public.pack_pull_cards (user_id, catalog_id) select me, card from unnest(pulled) as card;
-  delete from public.pack_pull_cards as mine where mine.user_id = me and mine.pulled_on < current_date - 30;
+  insert into public.pack_pull_cards (user_id, pulled_on, catalog_id) select me, utc_today, card from unnest(pulled) as card;
+  delete from public.pack_pull_cards as mine where mine.user_id = me and mine.pulled_on < utc_today - 30;
   return cardinality(pulled);
 end $$;
 
@@ -467,7 +490,8 @@ create or replace function public.file_rivalry_kos(chosen_side text, filed_kos i
 language plpgsql security definer set search_path = '' as $$
 declare
   me uuid := (select auth.uid());
-  this_season integer := public.paper_fu_rivalry_season(current_date);
+  utc_today date := (now() at time zone 'utc')::date;
+  this_season integer := public.paper_fu_rivalry_season(utc_today);
   mine public.rivalry_contributions;
   counted integer;
 begin
@@ -477,18 +501,18 @@ begin
   if filed_kos is null or filed_kos < 1 or filed_kos > 1000 or chosen_side is null or chosen_side !~ '^[a-z0-9-]{1,32}$' then
     raise exception 'paper_fu_rivalry_invalid' using errcode = '22023';
   end if;
-  insert into public.rivalry_contributions (user_id, season, side) values (me, this_season, chosen_side)
+  insert into public.rivalry_contributions (user_id, season, side, day) values (me, this_season, chosen_side, utc_today)
     on conflict (user_id, season) do nothing;
   select * into mine from public.rivalry_contributions as entry where entry.user_id = me and entry.season = this_season for update;
   if mine.side <> chosen_side then
     raise exception 'paper_fu_rivalry_side_locked' using errcode = 'P0001';
   end if;
-  if mine.day <> current_date then
+  if mine.day <> utc_today then
     mine.kos_today := 0;
   end if;
   counted := least(filed_kos, 10 - mine.kos_today);
   update public.rivalry_contributions as entry
-    set kos = mine.kos + counted, kos_today = mine.kos_today + counted, day = current_date, updated_at = now()
+    set kos = mine.kos + counted, kos_today = mine.kos_today + counted, day = utc_today, updated_at = now()
     where entry.user_id = me and entry.season = this_season;
   return jsonb_build_object('season', this_season, 'side', mine.side, 'kos', mine.kos + counted,
                             'kosToday', mine.kos_today + counted, 'counted', counted);
@@ -504,7 +528,7 @@ begin
   return query
     select entry.season, entry.side, count(*)::integer, sum(entry.kos)::bigint
     from public.rivalry_contributions as entry
-    where entry.season = public.paper_fu_rivalry_season(current_date)
+    where entry.season = public.paper_fu_rivalry_season((now() at time zone 'utc')::date)
     group by entry.season, entry.side;
 end $$;
 
