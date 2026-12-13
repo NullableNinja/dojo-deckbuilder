@@ -1,0 +1,84 @@
+{
+  "revision": 2,
+  "encounters": [
+    {
+      "id": "captain-cone-rival",
+      "profile": "DDB-BPR-CORE-002",
+      "stage": "rival",
+      "phases": [
+        {
+          "id": "reroute", "name": "Mandatory Reroute",
+          "turns": [
+            [{ "verb": "guardUp", "zone": "Low" }, { "verb": "strike", "zone": "High" }],
+            [{ "verb": "guardUp", "zone": "High" }, { "verb": "strike", "zone": "Mid" }],
+            [{ "verb": "guardUp", "zone": "Mid" }, { "verb": "strike", "zone": "Low" }]
+          ]
+        },
+        {
+          "id": "double-parked", "name": "Double-Parked", "trigger": { "hpFractionAtMost": 0.5 }, "attackBonus": 1,
+          "turns": [
+            [{ "verb": "strike", "zone": "Low" }],
+            [{ "verb": "strike", "zone": "Mid" }],
+            [{ "verb": "strike", "zone": "High" }]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "clipwell-mini-boss",
+      "profile": "DDB-BPR-CORE-005",
+      "stage": "mini-boss",
+      "phases": [
+        {
+          "id": "filing-window", "name": "Filing Window",
+          "start": [{ "verb": "deadline", "id": "filing", "turns": 2, "postpone": { "damage": 3, "times": 1 }, "due": { "nextStrikePower": 2 }, "repeat": true }],
+          "turns": [
+            [{ "verb": "strike", "zone": "Mid" }],
+            [{ "verb": "strike", "zone": "High" }],
+            [{ "verb": "strike", "zone": "Low" }]
+          ]
+        },
+        {
+          "id": "overdue", "name": "Overdue", "trigger": { "deadlineFired": "filing" },
+          "turns": [
+            [{ "verb": "guardUp", "zone": "Mid" }, { "verb": "strike", "zone": "Low" }],
+            [{ "verb": "guardUp", "zone": "Low" }, { "verb": "strike", "zone": "High" }],
+            [{ "verb": "guardUp", "zone": "High" }, { "verb": "strike", "zone": "Mid" }]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "warranty-void-final",
+      "profile": "DDB-BPR-CORE-010",
+      "stage": "final-boss",
+      "phases": [
+        {
+          "id": "assembly", "name": "Some Assembly Required",
+          "start": [{ "verb": "armorPart", "id": "plating", "hp": 8, "reduction": 2 }],
+          "turns": [
+            [{ "verb": "strike", "zone": "Mid" }],
+            [{ "verb": "strike", "zone": "High" }],
+            [{ "verb": "strike", "zone": "Low" }]
+          ]
+        },
+        {
+          "id": "void", "name": "Warranty Void", "trigger": { "partBroken": "plating" },
+          "turns": [
+            [{ "verb": "guardUp", "zone": "Mid" }, { "verb": "strike", "zone": "High" }],
+            [{ "verb": "guardUp", "zone": "High" }, { "verb": "strike", "zone": "Low" }],
+            [{ "verb": "guardUp", "zone": "Low" }, { "verb": "strike", "zone": "Mid" }]
+          ]
+        },
+        {
+          "id": "wear-and-tear", "name": "Normal Wear and Tear", "trigger": { "hpFractionAtMost": 0.5 },
+          "turns": [
+            [{ "verb": "strike", "zone": "High" }, { "verb": "strike", "zone": "Low" }],
+            [{ "verb": "strike", "zone": "Mid" }, { "verb": "strike", "zone": "High" }],
+            [{ "verb": "strike", "zone": "Low" }, { "verb": "strike", "zone": "Mid" }]
+          ]
+        }
+      ]
+    }
+  ]
+}
