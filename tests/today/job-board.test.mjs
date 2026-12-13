@@ -234,7 +234,7 @@ test("one today for every daily: the Job Board and the Daily Bout share the play
 });
 
 import { rerollContract } from "../../app/today/job-progress.ts";
-import { FULL_BOARD_BONUS, grantOf, grantWords, PUNCH_PRIZE } from "../../app/today/job-pay.ts";
+import { BONUS_CLAUSE_PAY, FULL_BOARD_BONUS, grantOf, grantWords, PUNCH_PRIZE } from "../../app/today/job-pay.ts";
 
 test("save: a version 3 record from before rerolls loads unchanged; rerolls are kept, checked and pruned", () => {
   const completions = [{ day: "2026-12-05", contractId: "job-01", client: "DDB-CHR-CORE-001", fighters: ["DDB-CHR-CORE-020"], at: "2026-12-05T10:00:00Z" }];
@@ -271,10 +271,14 @@ test("pay: the full-board bonus and the punch prize are read from the idea pay r
 
 import { simulateBoard } from "../../scripts/measure/job-board-measure.mjs";
 
-test("sim: the Job Board's pay is seeded, and the full-board bonus adds only a little to it", () => {
+test("sim: the Job Board's pay is seeded, and its full-board bonus and bonus clause add no Merit (lane 34 guard)", () => {
   const economy = loadEconomy({ packs: read("content/packs.json"), stamps: null });
   const off = simulateBoard(economy, { bonus: 0, seed: 7, days: 20 });
   assert.deepEqual(simulateBoard(economy, { bonus: 0, seed: 7, days: 20 }), off, "same seed, same pay");
-  const routine = simulateBoard(economy, { bonus: read("content/packs.json").earnRules.ideas.rules.find((entry) => entry.id === "job-board-full-board").grants.merit, seed: 7, days: 20 });
-  assert.ok(routine.perHour > off.perHour && routine.perHour < off.perHour * 1.1, `a Routine-fee bonus: ${Math.round(off.perHour)} -> ${Math.round(routine.perHour)} an hour`);
+  const rates = { routine: { rate: 0.5 }, standard: { rate: 0.5 }, hazardous: { rate: 0.5 } };
+  const shipped = simulateBoard(economy, { seed: 7, days: 20, fullBoardGrant: FULL_BOARD_BONUS, clauseGrant: BONUS_CLAUSE_PAY, passRates: rates });
+  assert.equal(shipped.perHour, off.perHour, `the shipped bonuses pay no Merit: ${Math.round(off.perHour)} -> ${Math.round(shipped.perHour)} an hour`);
+  assert.ok(shipped.stubsPerHour > 0, "they pay Ticket Stubs instead");
+  const merit = simulateBoard(economy, { bonus: 20, seed: 7, days: 20 });
+  assert.ok(merit.perHour > off.perHour, "a Merit full-board bonus would raise the rate");
 });

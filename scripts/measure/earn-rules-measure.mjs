@@ -27,7 +27,8 @@ export function hiringRunShape({ winRate = SESSION.winRate, matchMinutes = SESSI
 }
 
 /**
- * The measured idea numbers: the Job Board full-board bonus at one Routine fee, and the Hiring Round's Merit per hire
+ * The measured idea numbers: the Job Board full-board bonus's Merit (none since lane 34: the board's fees alone reach the
+ * Ladder's rate, scripts/measure/job-board-measure.mjs), and the Hiring Round's Merit per hire
  * that lifts a run (whose bouts already pay as Quick Duels) to the Corporate Ladder's Merit per minute.
  */
 export function measureEarnRules(economy = loadEconomy()) {
@@ -38,7 +39,7 @@ export function measureEarnRules(economy = loadEconomy()) {
   return {
     rates: { quickDuel, ladder },
     run,
-    fullBoardMerit: economy.packs.earnRules.jobBoard.fees.routine.merit,
+    fullBoardMerit: 0,
     meritPerHire: Math.max(0, Math.round(gapPerRun / run.hiresPerRun / 5) * 5),
   };
 }
@@ -48,7 +49,7 @@ function main() {
   console.log(`Merit per hour toward the level: Quick Duel ${result.rates.quickDuel}, Corporate Ladder ${result.rates.ladder}`);
   console.log(`Hiring Round: ${result.run.boutsPerRun.toFixed(2)} bouts, ${result.run.hiresPerRun.toFixed(2)} hires, ${result.run.minutesPerRun.toFixed(1)} min a run`);
   console.log(`  meritPerHire (lifts a run to the Ladder's rate): ${result.meritPerHire}`);
-  console.log(`Job Board full-board bonus (one Routine fee): ${result.fullBoardMerit} Merit`);
+  console.log(`Job Board full-board bonus: ${result.fullBoardMerit} Merit (a Ticket Stub instead; see job-board-measure.mjs)`);
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();
