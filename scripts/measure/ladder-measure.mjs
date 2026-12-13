@@ -6,7 +6,9 @@
 // so every style meets the same fighters on the same seeds. Runs are spread over worker threads.
 //
 // Usage: node --experimental-strip-types scripts/measure/ladder-measure.mjs [--runs=60] [--styles=balanced,defensive,offensive]
-//          [--seed=1] [--workers=N] [--json=out.json] [--no-bands]
+//          [--seed=1] [--workers=N] [--json=out.json] [--no-bands] [--grade=N]
+// --grade=N climbs every run at Pay Grade N (engine/ladder/pay-grades.mjs: its run fields, bout twists and table); the
+// pass band is the ungraded Ladder's, so a graded measure never checks it.
 // Exit 1 when balanced lands outside its band (BANDS below) or a run got stuck, unless --no-bands.
 import { Worker, isMainThread, parentPort, workerData } from "node:worker_threads";
 import { availableParallelism } from "node:os";
@@ -35,15 +37,16 @@ async function loadModel() {
   const bout = await import("../../app/ladder/ladder-bout.ts");
   const kit = await import("../../app/ladder/run-kit.ts");
   const { withEdition } = await import("../../app/play/editions.ts");
+  const grades = await import("../../engine/ladder/pay-grades.mjs");
   const config = (await import("../../content/field-test.json", { with: { type: "json" } })).default;
   const tradeOf = new Map(config.halfFloorShape.layouts.map((layout) => [layout.id, layout.trade]));
-  model = { ft, orders, chain, bout, kit, withEdition, tradeOf };
+  model = { ft, orders, chain, bout, kit, withEdition, tradeOf, grades };
   return model;
 }
 
 /** Play one whole run on Standing Orders in `style`. Returns its record (plain data, safe to post between threads). */
-export async function measureRun({ style, index, base = 1 }) {
-  const { ft, orders: lo, chain, bout, kit, withEdition, tradeOf } = await loadModel();
+export async function measureRun({ style, index, base = 1, grade = 0 }) {
+  const { ft, orders: lo, chain, bout, kit, withEdition, tradeOf, grades } = await loadModel();
   const started = performance.now();
   const seed = seedFor(base, index);
   const fighterId = kit.FIGHTERS[(index + base) % kit.FIGHTERS.length];
@@ -51,14 +54,14 @@ export async function measureRun({ style, index, base = 1 }) {
   const orders = lo.defaultOrders(style);
   orders.stops = Object.fromEntries(Object.keys(orders.stops).map((id) => [id, false]));
   for (const row of lo.AUTO_CONTINUE.orders) if (orders.choices[row.id] === "ask") orders.choices[row.id] = row.options.find((option) => option.id !== "ask").id;
-  let run = chain.startChain(ft.newRun(fighterId, seed, now), orders);
+  let run = chain.startChain(grade ? { ...ft.newRun(fighterId, seed, now), ...grades.gradeRunPatch(grade) } : ft.newRun(fighterId, seed, now), orders);
   const context = { handFloor: ft.FLOORS.length, unpaid: false, ack: null };
   const rec = { style, index, seed, fighterId, notice: run.buildingNotice?.id ?? null, bouts: 0, paidBouts: 0, wins: 0, grudges: 0, grudgeWins: 0, cashEarned: 0, cashSpent: 0, bought: 0, sparesUsed: 0, steps: 0, lostAt: null, stuck: null, kinds: {} };
   let fought = null;
   const deps = {
     timesheetFull: () => false,
     fight(current, { style: boutStyle }) {
-      const played = bout.autoBattle(current, { table: withEdition({ tempo: true, locations: false, balancedMarket: true, houseRules: [] }, "second-printing"), style: boutStyle, names: String });
+      const played = bout.autoBattle(current, { table: withEdition(grades.gradeTable({ tempo: true, locations: false, balancedMarket: true, houseRules: [] }, current.payGrade), "second-printing"), style: boutStyle, names: String });
       fought = played;
       return { won: played.won, hpAfter: played.hpAfter, opponentHpAfter: played.opponentHpAfter, opponentId: played.setup.opponentId, merit: null, unpaid: false, text: played.won ? "won" : "lost" };
     },
@@ -148,7 +151,8 @@ async function main() {
   const base = Number(args.seed ?? 1);
   const styles = String(args.styles ?? "balanced,defensive,offensive").split(",");
   const workers = Math.max(1, Math.min(Number(args.workers ?? availableParallelism()), runs * styles.length));
-  const jobs = styles.flatMap((style) => Array.from({ length: runs }, (_, index) => ({ style, index, base })));
+  const grade = Number(args.grade ?? 0);
+  const jobs = styles.flatMap((style) => Array.from({ length: runs }, (_, index) => ({ style, index, base, grade })));
   const results = [];
   const started = performance.now();
   let next = 0;
@@ -162,11 +166,11 @@ async function main() {
   const wall = (performance.now() - started) / 1000;
   process.stderr.write("\n");
   const rows = styles.map((style) => [style, summarize(results.filter((rec) => rec.style === style).sort((a, b) => a.index - b.index))]);
-  console.log(`Corporate Ladder measure: ${runs} runs per style, base seed ${base}, ${workers} workers, ${fixed(wall, 0)} s wall.`);
+  console.log(`Corporate Ladder measure${grade ? ` at Pay Grade ${grade}` : ""}: ${runs} runs per style, base seed ${base}, ${workers} workers, ${fixed(wall, 0)} s wall.`);
   console.log(table(rows));
   for (const [style, s] of rows) console.log(`${style}: losses by stop ${JSON.stringify(s.lossesByKind)}${s.stuck.length ? `; STUCK ${s.stuck.join(", ")}` : ""}`);
   if (args.json) writeFileSync(args.json, JSON.stringify({ runs, base, workers, wall, rows: Object.fromEntries(rows), records: results }, null, 1));
-  if (args["no-bands"]) return;
+  if (args["no-bands"] || grade) return;
   let failed = false;
   for (const [style, s] of rows) {
     const band = BANDS[style];
