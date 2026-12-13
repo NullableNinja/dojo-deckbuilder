@@ -2,7 +2,7 @@
 // the rival department's seeded pace, its staff's latest filings and the stamps you have won. Light: no engine.
 import { useState } from "react";
 import { dayLabel, utcDay } from "../today/daily-bout.ts";
-import { DAILY_CAP, rivalPosts, rivalSeason, rivalSide, rivalTotal, SEASON_DAYS, seasonDayIndex, seasonOfDay, seasonStartDay, yourTotal } from "./rivalry.ts";
+import { AUTO_WEIGHT, DAILY_CAP, rivalPosts, rivalSeason, rivalSide, rivalTotal, SEASON_DAYS, seasonDayIndex, seasonOfDay, seasonStartDay, yourTotal } from "./rivalry.ts";
 import { chooseSide, readRivalry } from "./rivalry-store.ts";
 import "./rivalry.css";
 
@@ -20,7 +20,7 @@ export function RivalryNotice({ day = utcDay() }: { day?: number }) {
       <i className="bulletin-pin" aria-hidden="true" />
       <span className="bulletin-kicker">Department Rivalry · season meter</span>
       <h3 id="rivalry-title">{rival.sides[0]} vs {rival.sides[1]}</h3>
-      <p>Pick a side for this two-week season. Every K.O. you file counts for it (up to {DAILY_CAP} a day). The side ahead on {closes} gets a stamp on its agents' ID cards.</p>
+      <p>Pick a side for this two-week season. Every K.O. you file counts for it (up to {DAILY_CAP} a day; a match Auto played counts {AUTO_WEIGHT === 0.5 ? "half" : `×${AUTO_WEIGHT}`}). The side ahead on {closes} gets a stamp on its agents' ID cards.</p>
       <div className="rivalry-sides" role="group" aria-label="Pick your department">
         {rival.sides.map((side) => <button key={side} type="button" className="button ghost" onClick={() => setEntry(chooseSide(side, day))}>Join {side}</button>)}
       </div>

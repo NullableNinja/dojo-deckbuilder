@@ -27,7 +27,7 @@ import { SenseiReviewPanel } from "../learn/sensei-review-ui";
 import { navigate } from "../shell/routing";
 import { forgetResult, resultFor } from "../result/result-return.ts";
 import { openFinishedResult } from "../mat/auto-finished-card";
-import { launchRedo } from "../result/redo-launch.ts";
+import { launchRedo, useRedosOpen } from "../result/redo-launch.ts";
 import cardPlaceholderUrl from "../assets/art/card-placeholder-v2.webp";
 import "./incident-report.css";
 import "../ui/paste-field.css";
@@ -74,6 +74,7 @@ function Viewer({ saved, code }: { saved: SavedSession; code: string | null }) {
   const [speed, setSpeed] = useState<(typeof SPEEDS)[number]>(2);
   const [copied, setCopied] = useState("");
   const watchButton = useRef<HTMLButtonElement>(null);
+  const redosOpen = useRedosOpen();
   const last = (frames?.length ?? 1) - 1;
   useEffect(() => {
     if (!playing || !frames) return;
@@ -95,8 +96,8 @@ function Viewer({ saved, code }: { saved: SavedSession; code: string | null }) {
   const onKey = (event: React.KeyboardEvent) => stageKey(event, () => setPlaying((value) => !value), step);
   const nextBeat = () => { const target = frames.findIndex((entry, at) => at > index && entry.events.some((event) => event.type === "attack" || event.type === "knockout")); setPlaying(false); setIndex(target === -1 ? last : target); };
   const labelsFor = frames[0].seats.map((seat) => seat.name.split(",")[0]);
-  // Any one-person match can be taken over at a move before its end (never a match between friends).
-  const redoable = saved.setup.humanSeats.length <= 1;
+  // Any one-person match can be taken over at a move before its end (never a match between friends), once Kata is open.
+  const redoable = redosOpen && saved.setup.humanSeats.length <= 1;
   const closeReel = () => { setWatching(false); refocusWhenLost(watchButton); };
   return <div className="replay-viewer">
     {reel && <div className="replay-film">
@@ -137,7 +138,7 @@ function Viewer({ saved, code }: { saved: SavedSession; code: string | null }) {
     </div>}
     </details>
     {code && <div className="incident-actions"><button type="button" className="button ghost" onClick={async () => { try { await navigator.clipboard.writeText(replayLink(code)); setCopied("Replay link copied."); } catch { setCopied("Copying was blocked by the browser."); } }}>Copy replay link</button><span role="status" aria-live="polite">{copied}</span></div>}
-    {saved.setup.humanSeats.length === 1 && <SenseiReviewPanel saved={saved} onRedo={(at) => { launchRedo(saved, at, frames[Math.min(last, at)]?.round ?? 1); }} onJump={(at) => { setStepping(true); setPlaying(false); setIndex(Math.min(last, at)); window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }} />}
+    {saved.setup.humanSeats.length === 1 && <SenseiReviewPanel saved={saved} onRedo={redoable ? (at) => { launchRedo(saved, at, frames[Math.min(last, at)]?.round ?? 1); } : undefined} onJump={(at) => { setStepping(true); setPlaying(false); setIndex(Math.min(last, at)); window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }} />}
     {report && report.seats.length === 2 && <section className="incident-report" aria-labelledby="replay-report-title"><header><span className="eyebrow">Form IR-7</span><h2 id="replay-report-title">Incident Report</h2></header><IncidentFindings report={report} labels={labels} human={human} /></section>}
   </div>;
 }

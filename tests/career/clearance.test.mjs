@@ -271,3 +271,28 @@ test("revision 3: a career saved on the Dec 11 track keeps its level and share o
     assert.deepEqual(storeOn(storage).get().state.merit, loaded.merit);
   }
 });
+
+test("the effort bonus pays for effort: Auto turns finished unwatched earn none of it (earnRules.autoPlay.unwatchedEffortShare)", () => {
+  assert.equal(packs.earnRules.autoPlay.unwatchedEffortShare, 0);
+  const effort = (control) => pay(fresh(), { event: "saga", ...(control ? { control } : {}) }).lines.find((line) => line.id === "effort");
+  const hand = effort();
+  assert.equal(hand.merit, Math.round(100 * (packs.earnRules.eventMeritMultipliers.saga - 1)), "played by hand: the full bonus");
+  assert.equal(hand.rate, undefined);
+  const watched = effort({ turns: 8, autoTurns: 8 });
+  assert.ok(watched.merit > 0 && watched.rate === undefined, "Auto turns watched keep it (at the Auto share like every line)");
+  const skipped = effort({ turns: 8, autoTurns: 8, unwatchedTurns: 8 });
+  assert.equal(skipped.merit, 0);
+  assert.equal(skipped.rate, 0);
+  const half = effort({ turns: 8, autoTurns: 4, unwatchedTurns: 4 });
+  assert.equal(half.rate, 0.5);
+});
+
+test("Story Mode pays just under the Corporate Ladder an hour (owner, Dec 13), by hand and at the typical Auto mix", async () => {
+  const { modeRate } = await import("../../scripts/measure/progression-measure.mjs");
+  for (const auto of [null, "none"]) {
+    const story = modeRate(economy, "story", { auto });
+    const ladder = modeRate(economy, "ladder", { auto });
+    assert.ok(story < ladder, `${auto ?? "typical"}: Story ${story} vs Ladder ${ladder}`);
+    assert.ok(story >= ladder * 0.9, `${auto ?? "typical"}: Story ${story} is within 10% of the Ladder's ${ladder}`);
+  }
+});

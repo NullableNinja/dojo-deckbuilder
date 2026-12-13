@@ -128,7 +128,8 @@
                 "minimum": 0
               }
             }
-          }
+          },
+          "autoWeight": { "type": "number", "minimum": 0, "maximum": 1, "description": "what one point from a match Auto played is worth, for a caller that says so (Department Rivalry: half a K.O.; engine/scoring.mjs scoreRule auto)" }
         }
       }
     },

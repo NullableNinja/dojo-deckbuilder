@@ -42,7 +42,7 @@ import { Term, TermScope } from "../ui/term";
 import { LAYER, TopLayer } from "../shell/top-layer";
 import { receiptLines, type ReceiptLine } from "./receipt-lines.ts";
 import { isPractice } from "./redo.ts";
-import { launchRedo } from "./redo-launch.ts";
+import { launchRedo, useRedosOpen } from "./redo-launch.ts";
 import { RedoPicker } from "./redo-picker";
 import "./match-result.css";
 
@@ -123,8 +123,8 @@ function ResultSheetPage({ game, session, human, saved, filed, friendly = false,
   // A practice redo files nothing, the Incident Archive included (it would take its match's place there).
   const practice = isPractice(session.setup) || Boolean(filed?.practice);
   const code = useReplayArchive(reportable && !practice ? saved : null, report);
-  // Redo the Meeting: any finished match one person played, cut at any decision (never a match between friends).
-  const redoable = Boolean(saved && saved.decisions.length > 1 && !friendly && session.setup.humanSeats.length <= 1);
+  // Redo the Meeting: any finished match one person played, cut at any decision (never between friends), once Kata is open.
+  const redoable = Boolean(useRedosOpen() && saved && saved.decisions.length > 1 && !friendly && session.setup.humanSeats.length <= 1);
   const onRedo = redoable && saved ? (at: number) => { launchRedo(saved, at); } : undefined;
   const review = useMemo(() => (reviewable && reportable && saved && !allAuto ? senseiReview(saved, human) : null), [reviewable, reportable, saved, human, allAuto]);
   const hasReview = Boolean(review && (review.notes.length || review.praise));
@@ -269,7 +269,7 @@ function ResultSheetPage({ game, session, human, saved, filed, friendly = false,
     {sheet === "sensei" && saved && <ResultSheet kind="sensei" eyebrow="Sensei's Review" title="Notes on your play" onClose={close}>
       <SenseiReviewPanel saved={saved} onRedo={onRedo} />
     </ResultSheet>}
-    {sheet === "redo" && saved && <ResultSheet kind="redo" eyebrow="Redo the Meeting · practice" title="Try a moment again" onClose={close}>
+    {sheet === "redo" && redoable && saved && <ResultSheet kind="redo" eyebrow="Redo the Meeting · practice" title="Try a moment again" onClose={close}>
       <RedoPicker saved={saved} human={human} />
     </ResultSheet>}
     {sheet === "comic" && story && <TopLayer rank={LAYER.sheet}><KoComic game={game} story={story} still={still} onDone={close} saved={saved} human={human} mode={eventLabel(kind) ?? plainModeName(session.setup.mode, "Quick Duel")} auto={split.autoTurns > 0} onWatch={onWatch ? () => { close(); onWatch(); } : undefined} /></TopLayer>}

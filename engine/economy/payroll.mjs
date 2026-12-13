@@ -282,6 +282,19 @@ function stakeLine(earn, receipt, result) {
   return { id: "stake", merit: 0, tickets: 0, stubs: 0, stake, forfeited };
 }
 
+/**
+ * The share of a match's effort bonus its player earned (packs.json earnRules.autoPlay.unwatchedEffortShare): each
+ * Auto turn finished unwatched earns that share of its part of the bonus (the bonus pays for effort; Story Mode is
+ * never charged to the Timesheet, so a bout skipped to its result would otherwise keep all of it). 1 when the rule is
+ * unset or no turn was finished unwatched.
+ */
+function effortAttendance(earn, autoShare) {
+  const keep = earn.autoPlay?.unwatchedEffortShare;
+  const unwatched = autoShare.line?.unwatchedTurns ?? 0;
+  if (keep === undefined || !unwatched) return 1;
+  return 1 - (unwatched / autoShare.line.turns) * (1 - Math.min(1, Math.max(0, keep)));
+}
+
 export function applyMatchResult(e, state, receipt) {
   const { autoPlayShare, chargeLines, controlShares, countLines, earn, levelOf, modeRule, paidTimeOffLine, qualifyingBonuses, replayShare, settle, stampPlays, tableEntry, tableRule, tableShare, timesheetRules, unattendedSource, unlockEverything, unlockedRoster } = e;
   const tableRewards = tableRule(receipt.table);
@@ -315,7 +328,8 @@ export function applyMatchResult(e, state, receipt) {
   // A match played wholly without its player pays the same way, whatever table it names: no bonuses, Merit only.
   const extras = tableEntry(receipt.table).bonuses !== false && !unattended;
   const effort = extras ? Math.max(1, mode.effortMeritMultiplier ?? 1) * Math.max(1, earn.eventMeritMultipliers?.[receipt.event] ?? 1) : 1;
-  if (effort > 1) lines.push({ id: "effort", merit: wholeMerit(lines[0].merit * (effort - 1)), tickets: 0, stubs: 0, multiplier: { kind: "effort", key: receipt.event && earn.eventMeritMultipliers?.[receipt.event] ? receipt.event : receipt.mode, value: effort } });
+  const autoShare = autoPlayShare(receipt.control), attended = effortAttendance(earn, autoShare);
+  if (effort > 1) lines.push({ id: "effort", merit: wholeMerit(lines[0].merit * (effort - 1) * attended), tickets: 0, stubs: 0, multiplier: { kind: "effort", key: receipt.event && earn.eventMeritMultipliers?.[receipt.event] ? receipt.event : receipt.mode, value: effort }, ...(attended < 1 ? { rate: attended } : {}) });
   if (extras && (!won || mode.extraMeritOnWin) && mode.extraMeritPerOpponent && Number(receipt.opponents) > 1) lines.push({ id: "extra-opponents", merit: mode.extraMeritPerOpponent * (Number(receipt.opponents) - 1), tickets: 0, stubs: 0, times: Number(receipt.opponents) - 1 });
   const streakCurrent = !extras ? state.streak.current : won ? state.streak.current + 1 : 0;
   for (const { bonus, times } of extras ? qualifyingBonuses(state, receipt, streakCurrent) : []) {
@@ -323,7 +337,6 @@ export function applyMatchResult(e, state, receipt) {
   }
   const quota = extras ? quotaLine(earn, state, receipt) : null;
   if (quota) lines.push(quota);
-  const autoShare = autoPlayShare(receipt.control);
   const meritOnly = tableRewards === "merit-only" || !autoShare.ticketsPaid || Boolean(unattended);
   if (meritOnly) for (const line of lines) { line.tickets = 0; line.stubs = 0; }
   const share = tableShare(receipt.table) * autoShare.rate;

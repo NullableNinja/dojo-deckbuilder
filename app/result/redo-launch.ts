@@ -1,9 +1,13 @@
 // Starting a redo (app/result/redo.ts) from the result, Sensei's Review, Instant Replay or the Kata list: note it on the
 // list, queue it for #play with its cut save, and go there. The mat resumes the save with the player's seat in hand.
 import { queueLaunch } from "../play/launch-queue.ts";
+import { useModeAccess } from "../play/mode-gate";
 import { navigate } from "../shell/routing";
 import type { SavedSession } from "../mat/engine-session.ts";
-import { noteRedoStart, redoSave } from "./redo.ts";
+import { noteRedoStart, REDO_GATE_MODE, redoSave } from "./redo.ts";
+
+/** Whether Redo the Meeting is open to this player: Kata Problems' gate (redo.ts REDO_GATE_MODE). */
+export const useRedosOpen = () => useModeAccess().forMode(REDO_GATE_MODE)?.open ?? true;
 
 /** Play a saved redo again (the Kata list's "Try again"). */
 export function launchRedoSave(save: SavedSession, round = 1) {
