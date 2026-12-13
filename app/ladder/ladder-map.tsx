@@ -11,6 +11,7 @@ import { rungStates } from "./ladder-rungs";
 import { HALF_FLOOR_ICONS, HalfFloorPath, HalfStep, NoticeSlip, type MapState, type PathLane, type PathStop } from "./ladder-stops-ui";
 import { useFx, useLandingKey } from "../ui/fx/use-fx";
 import { tileName } from "./ladder-floor-copy";
+import heroCards from "../../content/hero-cards.json";
 import { FloorClearedNote } from "./ladder-floor-ui";
 import "./ladder-map.css";
 
@@ -167,7 +168,15 @@ export function LadderMap({ run, portrait }: { run: FieldRun; portrait: (catalog
             <span className="sr-only">{state === "done" ? ", cleared" : state === "here" ? ", you are here" : ""}</span>
           </li>;
         })}
-      </ol>}
+      </ol>}<MapKey />
     </div>
   </section>;
+}
+
+/** The map's key (content/hero-cards.json legend): what the bout, elite, rest and boss stops mean, folded under one line. */
+const LEGEND_ICON: Record<string, string> = { fight: "bout", elite: "elite", rest: "infirmary", boss: "boss" };
+function MapKey() {
+  return <details className="ladder-legend"><summary>Map key</summary>
+    <dl>{heroCards.mapLegendTooltips.map((entry) => <div key={entry.id}><dt><StopIcon kind={LEGEND_ICON[entry.id] ?? entry.id} />{entry.label}</dt><dd>{entry.tooltip}</dd></div>)}</dl>
+  </details>;
 }

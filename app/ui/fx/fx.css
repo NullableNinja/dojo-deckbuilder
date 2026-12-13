@@ -10,6 +10,8 @@
   .fx-slam.is-static > i { animation: none; }
   .fx-slam.is-static .fx-slam__ring { opacity: .45; }
 
+  .saga-landing { position: absolute; left: var(--x); top: var(--y); width: 0; height: 0; pointer-events: none; }
+
   .fx-confetti { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 2; }
   .fx-confetti > i { position: absolute; top: -28px; left: var(--x); width: 26px; height: 26px; background-repeat: no-repeat; animation: fx-fall var(--fx-ms) cubic-bezier(.3, .6, .5, 1) var(--delay) both; }
   .fx-confetti.is-quiet > i { width: 20px; height: 20px; }

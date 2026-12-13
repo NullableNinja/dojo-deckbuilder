@@ -7,17 +7,21 @@ import { FIGHTERS, shortName } from "./ladder-fighters";
 import { ReferencesNote, TodaysNotice } from "./ladder-references";
 import type { RunStartProps } from "./run-starts";
 import "./ladder-roster-search.css";
+import heroCards from "../../content/hero-cards.json";
+import { HeroCard } from "../ui/hero-card";
+import { lastLadderFighter, rememberLadderFighter, useFirstVisit } from "../ui/first-visit";
 
 /** Choosing who climbs. A tap only selects (outside UX review, point 3: a stray tap used to start a run); the pinned
  * "Clock in as ..." button starts it. */
 export function FighterPick({ best, onStart, compact }: RunStartProps) {
   const owned = useMemo(() => new Set(ownedFighters()), []);
   const [search, setSearch] = useState("");
-  const [chosenId, setChosenId] = useState<string | null>(null);
+  const [chosenId, setChosenId] = useState<string | null>(lastLadderFighter), clockIn = (fighterId: string) => { rememberLadderFighter(fighterId); onStart(fighterId); };
   const query = search.trim().toLowerCase();
   const roster = FIGHTERS.filter((card) => card.name.toLowerCase().includes(query));
   const chosen = FIGHTERS.find((card) => card.catalogId === chosenId) ?? null;
   return <section className="field-pick" aria-labelledby="field-pick-title">
+    <LadderHeroCard fighterId={chosenId ?? FIGHTERS[0]?.catalogId} onClockIn={clockIn} />
     <h2 id="field-pick-title">Choose your field agent</h2>
     <TodaysNotice />
     <p className="field-pick-hint" id="field-pick-hint">Any fighter can climb. Fighters you haven't collected are on loan for the run. {compact ? "Swipe the row or search to find one." : "Choose a fighter, then clock in."}</p>
@@ -38,7 +42,15 @@ export function FighterPick({ best, onStart, compact }: RunStartProps) {
     <ReferencesNote best={best} compact={compact} />
     {/* Pinned only once a fighter is chosen: before that the greyed bar would float over the references note (ladder-8). */}
     <div className={`field-clock-in${chosen ? " pf-pinned-cta" : ""}`}>
-      <button type="button" className="button primary" disabled={!chosen} onClick={() => chosen && onStart(chosen.catalogId)}>{chosen ? <>Clock in as {shortName(chosen.catalogId)} <span aria-hidden="true">→</span></> : "Pick a fighter to clock in"}</button>
+      <button type="button" className="button primary" disabled={!chosen} onClick={() => chosen && clockIn(chosen.catalogId)}>{chosen ? <>Clock in as {shortName(chosen.catalogId)} <span aria-hidden="true">→</span></> : "Pick a fighter to clock in"}</button>
     </div>
   </section>;
+}
+
+/** The Ladder's first-visit hero card (content/hero-cards.json): clock in at once as the chosen fighter, or set it aside. */
+function LadderHeroCard({ fighterId, onClockIn }: { fighterId: string | undefined; onClockIn: (fighterId: string) => void }) {
+  const [firstVisit, dismiss] = useFirstVisit("ladder-hero");
+  if (!firstVisit || !fighterId) return null;
+  const copy = heroCards.ladderFirstVisit;
+  return <HeroCard id="ladder-hero" title={copy.title} body={copy.body} action={copy.button.replace("{fighter}", shortName(fighterId))} onAction={() => { dismiss(); onClockIn(fighterId); }} onDismiss={dismiss} />;
 }

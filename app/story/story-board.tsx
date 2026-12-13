@@ -6,7 +6,6 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import { boardEdges, boardSpaces, type RunEnv, type RunState } from "./story-view.ts";
 import { sagaBoardArt, sagaPeg, sagaPortrait, sagaStoryArt } from "./story-assets";
-import { useFx, useLandingKey } from "../ui/fx/use-fx";
 
 export type BoardLight = { id: string; die: number | string; stop: string; focus: boolean };
 
@@ -55,7 +54,7 @@ type SagaBoardProps = {
 };
 
 const MARK_WORDS = { here: "the peg is here", landed: "landed", passed: "passed", ahead: "not yet reached" } as const;
-const LandingSlam = lazy(() => import("../ui/fx/fx-atlas"));
+const BoardLanding = lazy(() => import("./story-landing"));
 
 type StampName = "won" | "seen" | "paid" | "rested" | "filed";
 type BoardSpace = ReturnType<typeof boardSpaces>[number];
@@ -105,7 +104,7 @@ export function SagaBoard({ env, described, state, pegAt, hopMs, lights, protago
     event.preventDefault();
     moveFocus(to);
   };
-  const standee = sagaPeg(protagonistId), fx = useFx({ autopilot, fast }), landed = useLandingKey(described.peg);
+  const standee = sagaPeg(protagonistId);
   const portrait = standee ?? sagaPortrait(protagonistId);
   // Where the board is taller than its window (a phone held sideways), the window follows the peg, so where you are and
   // the spaces the dice light stay in view without scrolling for them (mobile audit story-3).
@@ -142,7 +141,7 @@ export function SagaBoard({ env, described, state, pegAt, hopMs, lights, protago
         const label = `${space.name}${space.wing ? `, ${board?.wings?.[space.wing]?.label ?? space.wing}` : ""}${space.story ? ", story stop" : ""}${objective ? ", goal space" : ""}${space.fresh ? ", new this lap" : ""}: ${MARK_WORDS[space.mark as keyof typeof MARK_WORDS]}${stamp && stamp !== "seen" ? `, ${stamp}` : ""}${light ? `. A ${light.die} lands here${light.stop === "halt" ? " (the story stops the move here)" : ""}` : ""}`;
         return <li key={space.id} className={`saga-space is-${space.kind} mark-${space.mark}${light ? " is-lit" : ""}${light?.focus ? " is-lit-focus" : ""}${objective ? " is-objective" : ""}${space.fresh ? " is-fresh" : ""}`} style={{ "--x": `${space.x}%`, "--y": `${space.y}%` } as CSSProperties}>
           <button type="button" aria-label={label} onClick={() => onSpace?.(space.id)} data-space={space.id} tabIndex={space.id === roving ? 0 : -1} onFocus={() => setFocusId(space.id)}>
-            {landed && space.id === described.peg && pegAt === described.peg && <Suspense fallback={null}><LandingSlam key={landed} fx={fx} seed={Math.round(space.x * 31 + space.y)} /></Suspense>}<SpaceGlyph kind={space.kind} />
+            <SpaceGlyph kind={space.kind} />
             {stampArt ? <img className="saga-board-stamp" data-board-piece={stamp} src={stampArt} alt="" width={400} height={400} />
               : space.mark === "landed" && <i className="saga-stamp" aria-hidden="true" />}
             {space.mark === "passed" && <i className="saga-tick" aria-hidden="true" />}
@@ -152,7 +151,7 @@ export function SagaBoard({ env, described, state, pegAt, hopMs, lights, protago
         </li>;
       })}
     </ol>
-    {peg && <span className="saga-peg" aria-hidden="true" style={{ "--x": `${peg.x}%`, "--y": `${peg.y}%`, "--hop": `${hopMs}ms` } as CSSProperties}>
+    {byId.get(described.peg) && <Suspense fallback={null}><BoardLanding spaceId={described.peg} settled={pegAt === described.peg} x={byId.get(described.peg)!.x} y={byId.get(described.peg)!.y} autopilot={autopilot} fast={fast} /></Suspense>}{peg && <span className="saga-peg" aria-hidden="true" style={{ "--x": `${peg.x}%`, "--y": `${peg.y}%`, "--hop": `${hopMs}ms` } as CSSProperties}>
       {portrait ? <img className={standee ? "saga-standee" : undefined} data-board-piece="peg" src={portrait} alt="" decoding="async" /> : <i />}
     </span>}
     {/* Announced once the move ends (the engine's peg), not on every hop. */}

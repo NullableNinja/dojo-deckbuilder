@@ -26,3 +26,13 @@
     .ladder-dossier img { width: 60px; height: 60px; }
   }
 }
+
+/* The map key under the floor's path (app/ladder/ladder-map.tsx). */
+@layer components {
+  .ladder-legend { margin-top: 6px; font-size: .88rem; }
+  .ladder-legend summary { display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; color: var(--pf-ink-soft); font-family: var(--pf-mono); text-transform: uppercase; letter-spacing: .06em; }
+  .ladder-legend dl { display: grid; gap: 6px; margin: 0; }
+  .ladder-legend dt { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; }
+  .ladder-legend dt .ladder-icon { width: 18px; height: 18px; }
+  .ladder-legend dd { margin: 0 0 0 24px; color: var(--pf-ink-soft); }
+}
