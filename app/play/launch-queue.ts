@@ -17,7 +17,7 @@ import { saveKey } from "../platform/save-manifest.ts";
 export type AutoLaunch = { offer?: boolean; start?: { style?: string } };
 
 /** What kind of special match this is. The mat and the payroll read it; the engine never does. */
-type MatchEvent = { kind: "daily"; day: number } | { kind: string; id?: string; day?: number; carbon?: boolean; context?: EventContext; chapter?: string; finishes?: boolean; finishedBefore?: number };
+type MatchEvent = { kind: "daily"; day: number } | { kind: string; id?: string; day?: number; carbon?: boolean; context?: EventContext; chapter?: string; finishes?: boolean; finishedBefore?: number; practice?: true; from?: string };
 
 export type LaunchRequest = {
   mode?: SessionMode;

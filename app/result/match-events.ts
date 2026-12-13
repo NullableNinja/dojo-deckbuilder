@@ -21,6 +21,8 @@ type EventSpec = {
   quickReturn?: true;
   /** Off the clock: the career files no Merit for it and never charges it to the Timesheet (a Ladder grudge match). */
   offClock?: true;
+  /** Practice (earnGate, engine/economy/earn-rules.mjs): files nothing at all, no Merit, stamps, records or run state. */
+  practice?: true;
 };
 export type EventReturn = { label: string; hash: string };
 
@@ -46,8 +48,13 @@ export const MATCH_EVENTS: Record<string, EventSpec> = {
   exam: { label: "The Fundamentals", pays: true, auto: false },
   personnel: { label: "Personnel Files", pays: false },
   kata: { label: "Kata Problems", pays: false, shared: true, auto: false },
+  /** Redo the Meeting (app/result/redo.ts): a finished match cut at one decision and played on from there. A detached
+   * copy of its match: never filed into the Ladder, Story or the Daily Bout it came from. */
+  redo: { label: "Redo", pays: false, practice: true, returnTo: { label: "Your redos", hash: "#kata/second-printing/redos" } },
 };
 
+/** Whether a match of this kind is practice: it files nothing (Redo the Meeting). */
+export const eventIsPractice = (kind: string | undefined) => Boolean(kind && MATCH_EVENTS[kind]?.practice);
 export const eventPays = (kind: string | undefined) => Boolean(kind && MATCH_EVENTS[kind]?.pays);
 /** Whether a match of this kind is off the clock: no Merit, never on the Timesheet. */
 export const eventOffClock = (kind: string | undefined) => Boolean(kind && MATCH_EVENTS[kind]?.offClock);

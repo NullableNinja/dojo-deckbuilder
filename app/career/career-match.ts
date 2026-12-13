@@ -6,6 +6,7 @@ import { playsSecondPrinting, type EngineSession } from "../mat/engine-session.t
 import { eventPays } from "../result/match-events.ts";
 import { forgedCardIds, marketForged } from "../forge/forge-five.ts";
 import { CARE_PACKAGE, carePackageUsed, loanedInstanceIds } from "../play/care-package.ts";
+import { isPractice } from "../result/redo.ts";
 
 type SeatFacts = { id: number; team?: number | string; isBoss?: boolean };
 type BossFacts = { stageIndex?: number; stages?: { id: string }[]; bossRules?: { stages: { id: string }[] } };
@@ -113,6 +114,8 @@ const recorded = new Map<string, Payroll>();
  * if the result screen renders twice, and return its payroll. Null while the match is still running.
  */
 export function recordSessionResult(session: EngineSession, store: CareerStore = careerStore): Payroll | null {
+  // A practice redo (app/result/redo.ts) never reaches the reward door: the earn gate files nothing for it.
+  if (isPractice(session.setup)) return null;
   const receipt = matchReceipt(session);
   if (!receipt) return null;
   const known = recorded.get(receipt.matchId);

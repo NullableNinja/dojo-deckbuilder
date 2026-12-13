@@ -127,6 +127,8 @@ export const SAVE_RECORDS: readonly SaveRecordSpec[] = [
   ...local("device", ["ddb-engine-duel", "ddb-field-match", "paper-fu-forge-draft-v2"], { heavy: true, player: true }),
   // A bout Auto finished while its player was away (its card waits), and the ledger that files each result once.
   ...local("device", ["auto-finished-v1", "filed-matches-v1"], { heavy: true, player: true }),
+  // Redo the Meeting (app/result/redo.ts): the moments the player took over again, listed under Kata Problems. Practice only.
+  ...local("device", ["paper-fu-redos-v1"], { heavy: true, player: true }),
   // The career as it was before the one-collection migration (cut-over M11): kept once, in the save file, to restore by hand.
   ...local("device", ["paper-fu-career-v1-before-one-collection"], { heavy: true, player: true }),
   // The Job Board record as it was before the version 3 migration retired Dispatch (app/today/job-settle.ts): kept once, likewise.
