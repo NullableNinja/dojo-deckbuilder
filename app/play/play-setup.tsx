@@ -286,7 +286,8 @@ export default function PlaytestView({ goTo }: { goTo: (view: "rules" | "cards" 
   const [bossTab, setBossTab] = useState<BossTab>(() => playTabOf(parseRoute(window.location.hash)));
   // The address follows the format and tab being set up (replace: picking a format is not a page for Back), so the top
   // bar names it; an address that changes while Play is open (a link to #cases, Back) moves the setup to it.
-  useEffect(() => { replaceRoute(playRouteOf(mode, bossTab)); }, [mode, bossTab]);
+  // Only while the address is still Play's: a page reached before this effect ran is never pulled back to #play.
+  useEffect(() => { if (parseRoute(window.location.hash).page === "playtest") replaceRoute(playRouteOf(mode, bossTab)); }, [mode, bossTab]);
   useEffect(() => subscribeToRoute((route) => {
     if (route.page !== "playtest") return;
     if (!route.format) { replaceRoute(playRouteOf(modeRef.current, tabRef.current)); return; }
