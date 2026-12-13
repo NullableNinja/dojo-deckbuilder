@@ -24,7 +24,8 @@
 .grade-pick-state.is-cleared { color: var(--pf-brass-text); transform: rotate(-3deg); }
 .grade-pick-state.is-open { color: var(--pf-action-text, var(--pf-action)); }
 .grade-pick-state.is-locked { color: var(--pf-muted); border-style: dashed; }
-.grade-pick-top { margin-top: 10px; }
+.grade-pick-top, .grade-pick-more { margin-top: 10px; }
+.grade-pick .grade-pick-more { margin-bottom: 0; color: var(--pf-muted); font-size: 14px; }
 .grade-pick-go { margin-top: 14px; }
 .grade-pick-go .button { min-height: 44px; }
 

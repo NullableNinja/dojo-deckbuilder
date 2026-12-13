@@ -32,6 +32,9 @@ export function PayGradePick({ onStart }: RunStartProps) {
 
   const name = shortName(fighter.catalogId);
   const merit = gradeMerit(packs.earnRules, grade);
+  // The open grades and the next locked one; the rest are one line, so the list stays short on a phone.
+  const shown = PAY_GRADES.slice(0, Math.min(TOP_GRADE, open.length + 1));
+  const hidden = TOP_GRADE - shown.length;
   const pickFighter = (id: string) => { setFighterId(id); setChosen(null); };
   return <section className="grade-pick" aria-labelledby="grade-pick-title">
     <h2 id="grade-pick-title">Pay Grades</h2>
@@ -45,7 +48,7 @@ export function PayGradePick({ onStart }: RunStartProps) {
       })}
     </ul>
     <ol className="grade-pick-grades" aria-label={`Pay Grades for ${name}`}>
-      {PAY_GRADES.map((entry) => {
+      {shown.map((entry) => {
         const isOpen = entry.grade <= open.length;
         const state = entry.grade <= cleared ? "Cleared" : isOpen ? "Open" : "Locked";
         const inForce = entry.grade <= grade;
@@ -58,6 +61,7 @@ export function PayGradePick({ onStart }: RunStartProps) {
         </li>;
       })}
     </ol>
+    {hidden > 0 && <p className="grade-pick-more">{hidden === 1 ? "One more grade" : `${hidden} more grades`} after that, up to Grade {TOP_GRADE}.</p>}
     {merit > 0 && <p className="grade-pick-pay">Clearing Grade {grade} pays {merit} Merit on top of the run's commendation.</p>}
     {cleared >= TOP_GRADE && <p className="grade-pick-top">{name} has cleared every grade. Any grade can be climbed again.</p>}
     <div className="grade-pick-go">
