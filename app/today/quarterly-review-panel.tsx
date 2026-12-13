@@ -123,6 +123,7 @@ export function QuarterlyReview() {
         <label className="qr-fighter"><span>Your fighter</span>
           <select value={fighterId} onChange={(event) => setFighterId(event.target.value)}>{roster.map((card) => <option key={card.catalogId} value={card.catalogId}>{card.name}</option>)}</select>
         </label>
+        <p className="qr-rules">Coach every {COACHING.every} rounds · score = damage</p>
         <button type="button" className="button primary" onClick={start} disabled={!left || !setup}>{left ? "Start the review" : "Back tomorrow"} <span aria-hidden="true">→</span></button>
       </div>
       {spendRefused && <SpendRefused />}{report && <ReviewReport report={report} />}
@@ -144,7 +145,7 @@ export function QuarterlyReview() {
       fighters={[{ card: BY_ID.get(attempt.fighterId) as unknown as ArtCard, name: shortName(attempt.fighterId), maxHp: attempt.maxHp[0] }, { card: BY_ID.get(attempt.bossId) as unknown as ArtCard, name: shortName(attempt.bossId), maxHp: attempt.maxHp[1] }]}
       stamp={reviewDone(attempt.review) ? `${reviewDamage(attempt.review)} dmg` : undefined}
       onTakeOver={(eventIndex) => takeOver(eventIndex)}
-      between={<CoachCall review={attempt.review} beats={attempt.beats} onCall={call} onTakeOver={() => takeOver(null)} />} />}
+      between={<CoachCall review={attempt.review} beats={attempt.beats} names={[shortName(attempt.fighterId), shortName(attempt.bossId)]} onCall={call} onTakeOver={() => takeOver(null)} />} />}
   </section>;
 }
 
@@ -171,13 +172,15 @@ function fileAttempt(week: string, attempt: Attempt): Report {
 }
 
 /** The corner's call at a break: where the bout stands, the three game plans, and Take over. */
-function CoachCall({ review, beats, onCall, onTakeOver }: { review: CoachedReview; beats: ReelBeat[]; onCall: (planId: string) => void; onTakeOver: () => void }) {
+function CoachCall({ review, beats, names, onCall, onTakeOver }: { review: CoachedReview; beats: ReelBeat[]; names: [string, string]; onCall: (planId: string) => void; onTakeOver: () => void }) {
   const currentRef = useRef<HTMLButtonElement>(null);
   useEffect(() => { currentRef.current?.focus(); }, []);
   const last = beats.at(-1);
   const hp = last?.hp[0] ?? 0;
   const current = currentPlan(review);
+  // The round and both HP values head the call (UX-10): on a short landscape screen the stage above has scrolled away.
   return <div className="qr-call" role="group" aria-labelledby="qr-call-title">
+    <dl className="qr-call-score" aria-label="Where the bout stands"><div><dt>Round</dt><dd>{last?.round ?? 1}</dd></div><div><dt>{names[0]}</dt><dd>{hp} HP</dd></div><div><dt>{names[1]}</dt><dd>{last?.hp[1] ?? 0} HP</dd></div></dl>
     <p id="qr-call-title"><b>Your call, coach.</b> {reviewDamage(review)} damage dealt, {hp} HP left. How should your agent fight the next {COACHING.every} rounds?</p>
     <div className="qr-call-plans">{PLANS.map((plan) => <button key={plan.id} type="button" ref={plan.id === current ? currentRef : undefined} className={`qr-plan${plan.id === current ? " is-current" : ""}`} onClick={() => onCall(plan.id)}>
       <b>{plan.name}{plan.id === current ? <small> · current plan</small> : null}</b><span>{plan.call}</span>
