@@ -17,6 +17,9 @@ import clockFace from "../assets/bosses/deadline-clock-face.webp";
 import platingIntact from "../assets/bosses/warranty-plating-intact.webp";
 import platingCracked from "../assets/bosses/warranty-plating-cracked.webp";
 import platingBroken from "../assets/bosses/warranty-plating-broken.webp";
+import lockIntact from "../assets/bosses/acting-lock-intact.webp";
+import lockCracked from "../assets/bosses/acting-lock-cracked.webp";
+import lockBroken from "../assets/bosses/acting-lock-broken.webp";
 import "./boss-telegraph.css";
 
 /** The mat's act() sends each play-attack aimed where this header says. */
@@ -24,7 +27,11 @@ export { aimedAction } from "./boss-telegraph-state";
 
 const PHASE_CARD_MS = 2600;
 const ICONS: Record<MemoVerb, string> = { strike: strikeIcon, guardUp: guardIcon, status: statusIcon, deadline: deadlineIcon, armorPart: partIcon };
-const PART_ART: Record<PartView["state"], string> = { intact: platingIntact, cracked: platingCracked, broken: platingBroken };
+/** Each part's art by its data id (content/bosses/encounters.json); a part without art of its own uses the plating's. */
+const PART_ART: Record<string, Record<PartView["state"], string>> = {
+  plating: { intact: platingIntact, cracked: platingCracked, broken: platingBroken },
+  lock: { intact: lockIntact, cracked: lockCracked, broken: lockBroken },
+};
 
 type PhaseCard = { key: string; name: string; index: number; count: number; transition: string | null };
 
@@ -104,12 +111,12 @@ function BossHeader({ header, still, aim, onAim, card }: { header: BossV2Header;
         {Array.from({ length: header.phase.count }, (_, index) => <li key={index} className={index < header.phase.index ? "is-done" : index === header.phase.index ? "is-now" : ""} />)}
       </ol>
       {header.parts.map((part) => <div className={`boss-v2-part is-${part.state}`} key={part.id}>
-        <img src={PART_ART[part.state]} alt="" width={40} height={40} />
+        <img src={(PART_ART[part.id] ?? PART_ART.plating)[part.state]} alt="" width={40} height={40} />
         <span><b>{part.name}</b> {part.broken ? "Broken" : `${part.hp} / ${part.maxHp} HP`}</span>
       </div>)}
       {header.clocks.map((clock) => <div className="boss-v2-clock" key={clock.id}>
         <span className="boss-v2-clock-face" style={{ backgroundImage: `url(${clockFace})` }} aria-hidden="true"><b>{clock.left}</b></span>
-        <span><b>{clock.name}</b> {clock.left} Boss turn{clock.left === 1 ? "" : "s"}{clock.damageToPostpone ? ` · deal ${clock.damageToPostpone} more to postpone` : clock.postponesLeft ? "" : " · no postponement left"}</span>
+        <span><b>{clock.name}</b> {clock.left} Boss turn{clock.left === 1 ? "" : "s"}{clock.toPostpone ? ` · ${clock.toPostpone} to postpone` : " · no postponement left"}</span>
       </div>)}
     </header>
     <div className="boss-v2-memo" role="status" aria-live="polite">

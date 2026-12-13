@@ -36,5 +36,6 @@ export const STORY_CARD_FIELDS = ["catalogId", "name", "edition", "image", "card
  */
 export function storyCardIndex(data) {
   const face = (card) => Object.fromEntries(STORY_CARD_FIELDS.filter((field) => card[field] !== undefined).map((field) => [field, card[field]]));
-  return { catalog: storyCatalog(data), cards: data.cards.map(face) };
+  // A Boss Profile written for a later Boss rules revision is never dealt by Story (the original rules refuse it).
+  return { catalog: storyCatalog(data), cards: data.cards.filter((card) => !card.bossRevision).map(face) };
 }

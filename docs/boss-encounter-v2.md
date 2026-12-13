@@ -67,6 +67,16 @@ agrees with the printed words; a test checks it). Each Profile's own rule still 
 | 008 Sister Cinder | Mini-Boss | Plain strikes, then announced Scorch at half HP. |
 | 009 Snack-Fu 5000 | Rival | A Guard before every strike, in a rotating zone. |
 | 010 The Warranty Void (pilot) | Final Boss | 8-HP warranty plating (core strikes lose up to 2); breaking it starts phase 2; phase 3 at half core HP strikes twice. |
+| 011 The Stamp Custodian (new) | Rival | A Guard before every pair of strikes, in a rotating zone. |
+| 012 The Backlog Registrar (new) | Mini-Boss | Queue deadline: 2 Boss turns, postponed once by hits that cost it HP in two different zones; expiry gives +2 and starts The Backlog (Guards). |
+| 013 Deputy Return Address (new) | Mini-Boss | Two strikes a turn; from half HP, announced Paper Cut on the target. Its rule Paper-Cuts a repeated-zone second Attack. |
+| 014 The Cabinet's Acting Lock (new) | Final Boss | An 8-HP acting lock guards the core in Mid (up to 3 damage per Mid strike); break it for phase 2, phase 3 at 30% HP strikes twice. |
+
+The four new Profiles (DDB-BPR-CORE-011..014) are canonical cards marked `bossRevision: 2`: the original Boss Blitz
+never deals them (and refuses one named in a setup), the collection does not list them, and the V2 roster keeps them
+`rotation: false`, so only a named ladder (the Preview tab's "New Bosses") plays them until the owner signs them off.
+Two verb options came with them, both generic: an `armorPart` may guard one `zone`, and a `deadline` may be postponed by
+hits in `postpone.zones` different zones.
 
 ## Tuning (Milestone B)
 

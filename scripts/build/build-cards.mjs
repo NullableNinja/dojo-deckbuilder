@@ -146,6 +146,8 @@ for (const model of models) {
     rulesText: model.rules ?? "", reminder: model.reminder ?? null, flavorText: model.flavor ?? null,
     decision: model.decision ?? null, weakness: model.weakness ?? null, ruling: model.ruling ?? null, example: model.example ?? null,
     art: { file: model.artFile ?? null, castIds: model.artCastIds ?? [], mode: model.artMode ?? null, needsRevision: Boolean(model.artNeedsRevision) },
+    // A Boss Profile written for a later Boss rules revision is dealt only under it (docs/boss-encounter-v2.md).
+    ...(model.bossRevision ? { bossRevision: model.bossRevision } : {}),
     ...(model.type === "Learned Combo" ? { combo: { requirements: model.requirements ?? null, sequenceRequired: model.sequenceRequired ?? null, activationWindow: model.activationWindow ?? null, activationMomentum: model.activationMomentum ?? null, activationFocus: model.activationFocus ?? null, comboMode: model.comboMode ?? null },
       // The authors' disclosure: a "partial-proposed" program leaves part of the printed payoff out, so it never runs.
       ...(model.effectProgramCoverage ? { programCoverage: model.effectProgramCoverage } : {}) } : {}),

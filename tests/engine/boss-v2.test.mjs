@@ -207,6 +207,38 @@ test("an encounter's hp replaces the Stage card's for revision 2 (co-op scales i
   assert.match(validateEncounterV2({ ...encounter, hp: 5 }, { statusRules: solo.statusRules }).join(" "), /hp must be 10 to 200/);
 });
 
+test("armorPart with a zone protects the core only against strikes declared there", () => {
+  const part = VERBS.armorPart.start({ verb: "armorPart", id: "lock", hp: 8, reduction: 3, zone: "Mid" });
+  assert.deepEqual(VERBS.armorPart.strike(part, 5, false, "Mid"), { core: 2, part: 0, absorbed: 3, broke: false });
+  assert.deepEqual(VERBS.armorPart.strike(part, 5, false, "High"), { core: 5, part: 0, broke: false }, "another zone goes around it");
+  assert.equal(VERBS.armorPart.strike(part, 9, true, "High").part, 8, "aimed at, it takes the strike whatever the zone");
+  assert.deepEqual(VERBS.armorPart.validate({ verb: "armorPart", id: "x", hp: 4, reduction: 1, zone: "Side" }), ["zone must be High, Mid or Low"]);
+});
+
+test("a zones deadline is postponed once by hits that cost the Boss HP in two different zones", () => {
+  const clock = VERBS.deadline.start({ verb: "deadline", id: "queue", turns: 2, postpone: { zones: 2, times: 1 }, due: { nextStrikePower: 2 } });
+  assert.equal(VERBS.deadline.damaged(clock, 9), false, "damage alone never postpones a zones clock");
+  assert.equal(VERBS.deadline.hitInZone(clock, "High"), false);
+  assert.equal(VERBS.deadline.hitInZone(clock, "High"), false, "the same zone again counts once");
+  assert.equal(VERBS.deadline.hitInZone(clock, "Low"), true);
+  assert.equal(clock.left, 3);
+  assert.equal(VERBS.deadline.hitInZone(clock, "Mid") || VERBS.deadline.hitInZone(clock, "High"), false, "only once");
+  assert.match(VERBS.deadline.validate({ verb: "deadline", id: "q", turns: 2, postpone: { zones: 2, damage: 3, times: 1 }, due: { nextStrikePower: 1 } }).join(), /postpone must be/);
+});
+
+test("a Profile written for revision 2 is never dealt by the original Boss Blitz, and V2 random ladders skip it while it is out of rotation", () => {
+  const later = data.cards.filter((card) => card.subtype === "Boss Profile" && card.bossRevision === 2).map((card) => card.catalogId);
+  assert.equal(later.length, 4);
+  for (let seed = 1; seed <= 25; seed += 1) {
+    const legacy = createSecondPrintingModeGame(data, { seed, mode: "dojo-drama" });
+    const v2 = createSecondPrintingModeGame(data, { seed, mode: "dojo-drama", bossRevision: 2 });
+    for (const game of [legacy, v2]) assert.ok(!game.bossProfiles.some((card) => later.includes(card.catalogId)), `seed ${seed}`);
+  }
+  assert.throws(() => createSecondPrintingModeGame(data, { seed: 1, mode: "dojo-drama", bossProfiles: [later[0], PILOT[1], PILOT[2]] }), /written for Boss rules revision 2/, "the original rules refuse it by name too");
+  const named = createSecondPrintingModeGame(data, { seed: 1, mode: "dojo-drama", bossRevision: 2, stagePlan: ["rival"], bossProfiles: [later[0]] });
+  assert.equal(named.boss.character.catalogId, later[0], "a named V2 ladder plays it");
+});
+
 test("every stage's log entry and boss-stage event carry the encounter's tuned HP (solo and co-op)", () => {
   for (const players of [1, 2]) {
     const game = createSecondPrintingModeGame(data, { seed: 9, mode: "dojo-drama", players, bossRevision: 2, bossProfiles: PILOT });
