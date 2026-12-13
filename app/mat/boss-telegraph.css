@@ -47,6 +47,9 @@
   .boss-memo-line p { display: grid; margin: 0; font-size: 13px; line-height: 1.35; }
   .boss-memo-line b { font-weight: 700; }
   .boss-memo-line small { color: var(--pf-ink-soft); font-style: italic; }
+  .boss-memo-line.is-done { opacity: .6; }
+  .boss-memo-line.is-done b { text-decoration: line-through; text-decoration-thickness: 1px; }
+  .boss-memo-done { text-decoration: none; color: var(--pf-muted); font: 800 10.5px/1 var(--pf-label); letter-spacing: .06em; text-transform: uppercase; }
   .boss-v2-aim { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; pointer-events: auto; }
   .boss-v2-aim > span { color: var(--pf-muted); font: 800 10.5px/1.3 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; }
   .boss-v2-aim button { min-width: 44px; min-height: 44px; padding: 6px 12px; color: var(--pf-ink); font: 700 13px/1.2 var(--pf-sans); background: var(--pf-surface-raised); border: 2px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); cursor: pointer; }

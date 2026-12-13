@@ -7,7 +7,7 @@
 // deadline clock, the Intent memo for the next Boss turn (rule first, joke after), and, while an armor part holds, a
 // radio group that aims the player's Attacks at the core or the part (keyboard: arrow keys; touch: 44px buttons).
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
-import { aimableParts, bossTelegraph, bossV2Header, type BossV2Header, type MemoLine, type MemoVerb, type PartView } from "./boss-telegraph-state";
+import { aimableParts, bossAimOf, bossTelegraph, bossV2Header, setBossAim, type BossV2Header, type MemoLine, type MemoVerb, type PartView } from "./boss-telegraph-state";
 import strikeIcon from "../assets/bosses/icon-strike.webp";
 import guardIcon from "../assets/bosses/icon-guard.webp";
 import statusIcon from "../assets/bosses/icon-status.webp";
@@ -18,6 +18,9 @@ import platingIntact from "../assets/bosses/warranty-plating-intact.webp";
 import platingCracked from "../assets/bosses/warranty-plating-cracked.webp";
 import platingBroken from "../assets/bosses/warranty-plating-broken.webp";
 import "./boss-telegraph.css";
+
+/** The mat's act() sends each play-attack aimed where this header says. */
+export { aimedAction } from "./boss-telegraph-state";
 
 const PHASE_CARD_MS = 2600;
 const ICONS: Record<MemoVerb, string> = { strike: strikeIcon, guardUp: guardIcon, status: statusIcon, deadline: deadlineIcon, armorPart: partIcon };
@@ -50,9 +53,17 @@ const PhaseCardView = ({ card }: { card: PhaseCard }) => <div className="boss-ph
   {card.transition && <small>{card.transition}</small>}
 </div>;
 
-type AimProps = { aim?: string | null; onAim?: (part: string | null) => void };
+type AimProps = { aim: string | null; onAim: (part: string | null) => void };
 
-export function BossTelegraphStrip({ game, tick, still, aim = null, onAim }: { game: unknown; tick: number; still: boolean } & AimProps) {
+/** The player's aim for this game (kept with the game, so the mat's act() reads it: app/mat/boss-telegraph-state.ts). */
+function useBossAim(game: unknown): AimProps {
+  const [aim, setAim] = useState<string | null>(() => bossAimOf(game));
+  useEffect(() => { setAim(bossAimOf(game)); }, [game]);
+  return { aim, onAim: (part) => { setBossAim(game, part); setAim(part); } };
+}
+
+export function BossTelegraphStrip({ game, tick, still }: { game: unknown; tick: number; still: boolean }) {
+  const { aim, onAim } = useBossAim(game);
   const header = bossV2Header(game);
   const telegraph = header ? null : bossTelegraph(game);
   const phaseKey = header ? `${header.encounter}:${header.phase.index}` : telegraph ? `${telegraph.encounter}:${telegraph.phase.index}` : null;
@@ -71,9 +82,9 @@ export function BossTelegraphStrip({ game, tick, still, aim = null, onAim }: { g
   </div>;
 }
 
-const Memo = ({ line }: { line: MemoLine }) => <li className={`boss-memo-line is-${line.verb}`}>
+const Memo = ({ line }: { line: MemoLine }) => <li className={`boss-memo-line is-${line.verb}${line.done ? " is-done" : ""}`}>
   <img src={ICONS[line.verb]} alt="" width={32} height={32} />
-  <p><b>{line.rule}</b>{line.joke && <small>{line.joke}</small>}</p>
+  <p><b>{line.done && <span className="boss-memo-done">Done · </span>}{line.rule}</b>{line.joke && <small>{line.joke}</small>}</p>
 </li>;
 
 function BossHeader({ header, still, aim, onAim, card }: { header: BossV2Header; still: boolean; card: PhaseCard | null } & AimProps) {
@@ -105,7 +116,7 @@ function BossHeader({ header, still, aim, onAim, card }: { header: BossV2Header;
       <ol>{header.memo.map((line, index) => <Memo key={`${index}:${line.verb}:${line.rule}`} line={line} />)}</ol>
       {header.standing.length > 0 && <ol className="boss-v2-standing">{header.standing.map((line) => <Memo key={`${line.verb}:${line.rule}`} line={line} />)}</ol>}
     </div>
-    {onAim && <AimPicker parts={aimableParts(header)} aim={aim ?? null} onAim={onAim} />}
+    <AimPicker parts={aimableParts(header)} aim={aim} onAim={onAim} />
     {card && <PhaseCardView card={card} />}
   </section>;
 }

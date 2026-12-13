@@ -198,9 +198,7 @@ function SetupView({ selectedId, setSelectedId, settings, setSettings, begin, mo
   const settingsPanel = <RulesStep mode={mode} sessionMode={sessionMode} edition={edition} fighterId={selected.catalogId} format={selectedMode} about={formatBrief}
     settings={settings} onSettings={setSettings} onReset={resetSettings} onRules={() => goTo("rules")}
     opponents={clashMode ? { value: opponents, onChange: setOpponents } : null} launchLabel={launchLabel} launchDisabled={tagMode && team.length !== 3} onLaunch={launch} />;
-  // The Cases and Preview tabs bring their own launch, so the rules step and the ready bar stand aside for them.
-  const casesOpen = bossMode && (bossTab === "cases" || bossTab === "preview");
-  const previewOpen = bossMode && bossTab === "preview";
+  const previewOpen = bossMode && bossTab === "preview", casesOpen = previewOpen || (bossMode && bossTab === "cases"); // both bring their own launch
   // Phones get one screen: the match as a ticket, each choice a sheet away (app/play/play-phone.tsx). Wider screens keep the desk.
   // Both ask a new player "First match?" once (app/learn/tour/guided-tours.tsx). Boss Blitz's Cases tab replaces the ticket.
   if (phone) {

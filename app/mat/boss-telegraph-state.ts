@@ -48,7 +48,7 @@ type ProfileCopy = { name: string; stages?: Record<string, { stageIntro?: string
 const COPY = bossCopy as unknown as Record<string, ProfileCopy>;
 
 /** One line of the Intent memo: the rule (what happens, what to do), then the joke. */
-export type MemoLine = { verb: MemoVerb; rule: string; joke: string | null; hint: string | null; zone: string | null };
+export type MemoLine = { verb: MemoVerb; rule: string; joke: string | null; hint: string | null; zone: string | null; done?: boolean };
 export type PartView = Part & { name: string; state: "intact" | "cracked" | "broken" };
 export type ClockView = { id: string; name: string; left: number; duePower: number; postponesLeft: number; damageToPostpone: number };
 export type BossV2Header = {
@@ -117,7 +117,8 @@ export function bossV2Header(game: unknown): BossV2Header | null {
     encounter: view.encounter, name: shortName(copy?.name ?? "Boss"), fullName: copy?.name ?? "Boss", stage: view.stage, hp: view.hp, maxHp: view.maxHp,
     phase: { index: view.phase.index, count: view.phase.count, name: view.phase.name, line: lines[Math.min(view.phase.index, lines.length - 1)] ?? null },
     parts, clocks, standing,
-    memo: (view.plan?.steps ?? []).slice(view.plan?.cursor ?? 0).map((step) => stepLine(v2, copy, step)),
+    // The whole plan; during the Boss turn, the steps already played are marked done (a strike being answered is not).
+    memo: (view.plan?.steps ?? []).map((step, index) => ({ ...stepLine(v2, copy, step), done: index < (view.plan?.cursor ?? 0) - 1 || (index < (view.plan?.cursor ?? 0) && step.verb !== "strike") })),
   };
 }
 
@@ -125,11 +126,16 @@ export function bossV2Header(game: unknown): BossV2Header | null {
 export const aimableParts = (header: BossV2Header | null) => header?.parts.filter((part) => !part.broken) ?? [];
 
 type ActionLike = { type: string; playerId?: number; cardId?: string; part?: string };
+/** Where the player aims their Attacks on each game's Boss header (the core when unset). Presentation state only. */
+const aims = new WeakMap<object, string | null>();
+export const bossAimOf = (game: unknown) => (game && typeof game === "object" ? aims.get(game) ?? null : null);
+export function setBossAim(game: unknown, part: string | null) { if (game && typeof game === "object") aims.set(game, part); }
+
 /**
  * A play-attack aimed where the player chose on the Boss header: the engine's legal action for the same card aimed at
  * that part, when there is one; otherwise the action unchanged (the core).
  */
-export function aimedAction<T extends ActionLike>(game: unknown, action: T, part: string | null): T {
+export function aimedAction<T extends ActionLike>(game: unknown, action: T, part: string | null = bossAimOf(game)): T {
   if (!part || action.type !== "play-attack" || action.part) return action;
   const legal = (game as { getLegalActions?: (seat?: number) => T[] }).getLegalActions?.(action.playerId) ?? [];
   return legal.find((entry) => entry.type === "play-attack" && entry.cardId === action.cardId && entry.part === part) ?? action;
