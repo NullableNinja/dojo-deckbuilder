@@ -1,6 +1,6 @@
 /* The Corporate Ladder map (app/ladder/ladder-map.tsx). Paper surfaces and ink-blue structure, ember for where you are.
    Tokens only, so light and dark are both designed. The board token's hop lives in app/story/board-token.tsx. */
-.ladder-map { grid-area: track; display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 14px; }
+.ladder-map { position: relative; grid-area: track; display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 14px; }
 
 /* The ladder: floors from the ground (bottom) to the Executive Floor (top), on two ink rails. */
 .ladder-rungs { position: relative; display: flex; flex-direction: column-reverse; gap: 4px; margin: 0; padding: 10px 14px; list-style: none; background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); }

@@ -3,9 +3,10 @@
 // the dice in the thumb zone with each die's result beside it. Spaces are real buttons (44 px, keyboard-reachable) that
 // name what they are and how they stand (ahead, passed, landed). Every fact comes from the engine's describe(); the
 // board draws, it never decides.
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import { boardEdges, boardSpaces, type RunEnv, type RunState } from "./story-view.ts";
 import { sagaBoardArt, sagaPeg, sagaPortrait, sagaStoryArt } from "./story-assets";
+import { useFx, useLandingKey } from "../ui/fx/use-fx";
 
 export type BoardLight = { id: string; die: number | string; stop: string; focus: boolean };
 
@@ -47,10 +48,14 @@ type SagaBoardProps = {
   lights: BoardLight[];
   protagonistId: string;
   onSpace?: (id: string) => void;
+  /** Auto-roll and fast play, for the landing effect's tier (app/ui/fx/use-fx.ts). */
+  autopilot?: boolean;
+  fast?: boolean;
   children?: ReactNode;
 };
 
 const MARK_WORDS = { here: "the peg is here", landed: "landed", passed: "passed", ahead: "not yet reached" } as const;
+const LandingSlam = lazy(() => import("../ui/fx/fx-atlas"));
 
 type StampName = "won" | "seen" | "paid" | "rested" | "filed";
 type BoardSpace = ReturnType<typeof boardSpaces>[number];
@@ -67,7 +72,7 @@ function stampFor(space: BoardSpace, state: RunState): StampName | undefined {
 }
 
 /** Illustration, ink paths, operable spaces and peg share one percentage box. */
-export function SagaBoard({ env, described, state, pegAt, hopMs, lights, protagonistId, onSpace }: SagaBoardProps) {
+export function SagaBoard({ env, described, state, pegAt, hopMs, lights, protagonistId, onSpace, autopilot, fast }: SagaBoardProps) {
   const spaces = useMemo(() => boardSpaces({ ...described, peg: pegAt }), [described, pegAt]);
   const byId = useMemo(() => new Map(spaces.map((space) => [space.id, space])), [spaces]);
   const edges = useMemo(() => boardEdges(env, described.chapterId), [env, described.chapterId]);
@@ -100,7 +105,7 @@ export function SagaBoard({ env, described, state, pegAt, hopMs, lights, protago
     event.preventDefault();
     moveFocus(to);
   };
-  const standee = sagaPeg(protagonistId);
+  const standee = sagaPeg(protagonistId), fx = useFx({ autopilot, fast }), landed = useLandingKey(described.peg);
   const portrait = standee ?? sagaPortrait(protagonistId);
   // Where the board is taller than its window (a phone held sideways), the window follows the peg, so where you are and
   // the spaces the dice light stay in view without scrolling for them (mobile audit story-3).
@@ -137,7 +142,7 @@ export function SagaBoard({ env, described, state, pegAt, hopMs, lights, protago
         const label = `${space.name}${space.wing ? `, ${board?.wings?.[space.wing]?.label ?? space.wing}` : ""}${space.story ? ", story stop" : ""}${objective ? ", goal space" : ""}${space.fresh ? ", new this lap" : ""}: ${MARK_WORDS[space.mark as keyof typeof MARK_WORDS]}${stamp && stamp !== "seen" ? `, ${stamp}` : ""}${light ? `. A ${light.die} lands here${light.stop === "halt" ? " (the story stops the move here)" : ""}` : ""}`;
         return <li key={space.id} className={`saga-space is-${space.kind} mark-${space.mark}${light ? " is-lit" : ""}${light?.focus ? " is-lit-focus" : ""}${objective ? " is-objective" : ""}${space.fresh ? " is-fresh" : ""}`} style={{ "--x": `${space.x}%`, "--y": `${space.y}%` } as CSSProperties}>
           <button type="button" aria-label={label} onClick={() => onSpace?.(space.id)} data-space={space.id} tabIndex={space.id === roving ? 0 : -1} onFocus={() => setFocusId(space.id)}>
-            <SpaceGlyph kind={space.kind} />
+            {landed && space.id === described.peg && pegAt === described.peg && <Suspense fallback={null}><LandingSlam key={landed} fx={fx} seed={Math.round(space.x * 31 + space.y)} /></Suspense>}<SpaceGlyph kind={space.kind} />
             {stampArt ? <img className="saga-board-stamp" data-board-piece={stamp} src={stampArt} alt="" width={400} height={400} />
               : space.mark === "landed" && <i className="saga-stamp" aria-hidden="true" />}
             {space.mark === "passed" && <i className="saga-tick" aria-hidden="true" />}
