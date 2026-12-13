@@ -68,6 +68,11 @@
           },
           "before": [
             {
+              "id": "v03-field-agent",
+              "kind": "action",
+              "text": "You open your first case as a Field Agent. The Night Receptionist’s shift diary is filed beside Auntie Parry’s testimony."
+            },
+            {
               "id": "v03-act-open",
               "kind": "caption",
               "delivery": "night_book",
@@ -455,7 +460,7 @@
             {
               "id": "v03-exhibit-table",
               "kind": "action",
-              "text": "The Recruit takes the open seat by five exhibit sleeves. A separate clip holds the list of charges against the Dojo."
+              "text": "You take the open seat by five exhibit sleeves. The charges against the Dojo are clipped separately."
             },
             {
               "id": "v03-hearing-open",
@@ -480,7 +485,7 @@
             {
               "id": "v03-three-letterheads",
               "kind": "action",
-              "text": "The Recruit opens the sale record. The clipped account numbers line up down the page."
+              "text": "You open the sale record and line up the account numbers."
             }
           ]
         }
@@ -510,9 +515,8 @@
           "before": [
             {
               "id": "v03-incident-clock",
-              "kind": "caption",
-              "delivery": "minutes",
-              "text": "The Board asks for the report with the original time on it. The Recruit has the evidence sleeves within reach."
+              "kind": "action",
+              "text": "You open the evidence sleeves. The Board asks for the report with the original time on it."
             }
           ]
         }
@@ -1153,7 +1157,14 @@
         "ch-005-4.mid": {
           "lines": {
             "b1": "The Recruit will serve this hearing as field clerk. Carry the docket to each demonstration. The petitioner may sit."
-          }
+          },
+          "after": [
+            {
+              "id": "v03-field-clerks-docket",
+              "kind": "action",
+              "text": "You take the docket. From this hearing on, you carry the record to every demonstration."
+            }
+          ]
         },
         "ch-005-4.pre-boss": {
           "lines": {
@@ -1486,6 +1497,11 @@
             "b1": "Entry. Monday, two ten a.m. The bag in the equipment cage thumped in four-four time. I stopped at the cage door to count."
           },
           "before": [
+            {
+              "id": "v03-field-agent",
+              "kind": "action",
+              "text": "You turn to Wavey Davey’s testimony. Start with the register that lists people under equipment."
+            },
             {
               "id": "v03-act-open",
               "kind": "caption",
@@ -2673,6 +2689,11 @@
           },
           "before": [
             {
+              "id": "v03-field-agent",
+              "kind": "action",
+              "text": "You set three bookings side by side in the case file. The dates match. So does the room."
+            },
+            {
               "id": "v03-act-open",
               "kind": "caption",
               "delivery": "night_book",
@@ -3793,6 +3814,11 @@
             "b10": "Janitor Joe wheels the bin up behind him. Panda puts one paw on the crate."
           },
           "before": [
+            {
+              "id": "v03-field-agent",
+              "kind": "action",
+              "text": "You open the salvage file. The first exhibit is a tag from the unclaimed shelf."
+            },
             {
               "id": "v03-act-open",
               "kind": "caption",
@@ -5074,6 +5100,11 @@
             "b1": "Entry. Nine fifteen p.m. A destruction order arrived for the Archive's restricted cabinet. I checked that the address was ours."
           },
           "before": [
+            {
+              "id": "v03-field-agent",
+              "kind": "action",
+              "text": "You turn to Librarian Lin’s testimony. You have a copy in the file. The question is where to find the original."
+            },
             {
               "id": "v03-act-open",
               "kind": "caption",
@@ -6766,6 +6797,11 @@
             "b12": "Lee is carrying her chair in one hand and Joe's bucket in the other."
           },
           "before": [
+            {
+              "id": "v03-field-agent",
+              "kind": "action",
+              "text": "You open Lee’s account of closing time. Start with the bell and check it against the Night Book."
+            },
             {
               "id": "v03-act-open",
               "kind": "caption",

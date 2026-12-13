@@ -19,7 +19,7 @@
         {
           "id": "v03-exhibit-table",
           "kind": "action",
-          "text": "The Recruit takes the open seat by five exhibit sleeves. A separate clip holds the list of charges against the Dojo."
+          "text": "You take the open seat by five exhibit sleeves. The charges against the Dojo are clipped separately."
         },
         {
           "id": "v03-hearing-open",
@@ -284,7 +284,7 @@
         {
           "id": "v03-three-letterheads",
           "kind": "action",
-          "text": "The Recruit opens the sale record. The clipped account numbers line up down the page."
+          "text": "You open the sale record and line up the account numbers."
         },
         {
           "id": "c1",

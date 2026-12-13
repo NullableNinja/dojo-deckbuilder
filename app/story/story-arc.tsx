@@ -46,7 +46,7 @@ export function SagaArcPicker({ env, progress, shelf, onPlay, initialArc }: { en
   const gateDone = gate.filter((arcId) => spine.find((entry) => entry.id === arcId)?.complete).length;
   return <section className="saga-arcs" aria-labelledby={`${listId}-title`}>
     <header className="saga-arcs-head">
-      <span className="saga-eyebrow">The Saga{arc.act ? ` · Act ${arc.act}` : ""}</span>
+      <span className="saga-eyebrow">Your case file{arc.act ? ` · Act ${arc.act}` : ""}</span>
       <div className="saga-covers" role="group" aria-label="Arcs">
         {spine.map((entry, index) => {
           const cover = env.pkg.arcs.get(entry.id);
@@ -70,7 +70,7 @@ export function SagaArcPicker({ env, progress, shelf, onPlay, initialArc }: { en
         <h1 id={`${listId}-title`}>{arc.title}</h1>
         {arc.tease && <p>{arc.tease}</p>}
         {locked ? <p className="saga-note">{gateAct ? `Opens when Act ${gateAct}'s key arcs are complete: ${gateDone} of ${gate.length} done.` : `Opens when ${opener ? `${sagaNames.fighter(opener.protagonistId)}'s arc` : "an earlier arc"} is complete.`}</p>
-          : <p className="saga-note"><span className="saga-loan">Story loan</span> You play {lead?.name} in this arc.</p>}
+          : <p className="saga-note"><span className="saga-loan">Story loan</span> {arc.path === "finale" ? `You present the evidence. ${lead?.name} fights for your case.` : `Follow ${lead?.name}’s testimony and play their bouts.`}</p>}
         {!locked && (kept.deskItem || kept.card) && <p className="saga-note saga-kept">Carried in: {[kept.deskItem ? `Keepsake ${env.pkg.deskItems.get(kept.deskItem)?.name ?? kept.deskItem}` : "", kept.card ? `card ${sagaNames.card(kept.card)}` : ""].filter(Boolean).join(" · ")}</p>}
       </div>
     </div>

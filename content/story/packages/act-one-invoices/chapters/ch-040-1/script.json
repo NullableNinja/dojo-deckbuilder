@@ -17,6 +17,11 @@
       ],
       "beats": [
         {
+          "id": "v03-field-agent",
+          "kind": "action",
+          "text": "You turn to Wavey Davey’s testimony. Start with the register that lists people under equipment."
+        },
+        {
           "id": "v03-act-open",
           "kind": "caption",
           "delivery": "night_book",

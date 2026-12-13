@@ -17,6 +17,11 @@
       ],
       "beats": [
         {
+          "id": "v03-field-agent",
+          "kind": "action",
+          "text": "You open the salvage file. The first exhibit is a tag from the unclaimed shelf."
+        },
+        {
           "id": "v03-act-open",
           "kind": "caption",
           "delivery": "night_book",

@@ -153,9 +153,8 @@
       "beats": [
         {
           "id": "v03-incident-clock",
-          "kind": "caption",
-          "delivery": "minutes",
-          "text": "The Board asks for the report with the original time on it. The Recruit has the evidence sleeves within reach."
+          "kind": "action",
+          "text": "You open the evidence sleeves. The Board asks for the report with the original time on it."
         },
         {
           "id": "c1",

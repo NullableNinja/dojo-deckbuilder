@@ -17,6 +17,11 @@
       ],
       "beats": [
         {
+          "id": "v03-field-agent",
+          "kind": "action",
+          "text": "You set three bookings side by side in the case file. The dates match. So does the room."
+        },
+        {
           "id": "v03-act-open",
           "kind": "caption",
           "delivery": "night_book",
