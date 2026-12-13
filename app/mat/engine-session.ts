@@ -95,6 +95,11 @@ export type SessionSetup = {
   bossStages?: string[];
   /** Boss Blitz: a personal encounter per planned stage (engine/bosses/boss-encounter.mjs), or null for the shared Arsenal. */
   encounters?: (Record<string, unknown> | null)[];
+  /**
+   * Boss Blitz: the Boss rules revision this fight is dealt under (docs/boss-encounter-v2.md). 2 plays the readable Boss
+   * Turn (one announced plan, encounters from content/bosses/). Left out, the original rules: every save made before it.
+   */
+  bossRevision?: 2;
   /** Start mid-fight (engine/positions.mjs): HP, hands, Equipment, Focus, XP, round. Applied before the first decision. */
   position?: { round?: number; seats?: { hp?: number; maxHp?: number; focus?: number; xp?: number; hand?: string[]; equipment?: string[]; deckTop?: string[]; discard?: string[]; deck?: string[]; remove?: string[]; redeal?: boolean }[] };
   /**
@@ -249,6 +254,7 @@ const bossConfig = (setup: SessionSetup) => ({
   ...(setup.bossProfiles ? { bossProfiles: setup.bossProfiles } : {}),
   ...(setup.bossStages ? { stagePlan: setup.bossStages } : {}),
   ...(setup.encounters ? { encounters: setup.encounters } : {}),
+  ...(setup.bossRevision ? { bossRevision: setup.bossRevision } : {}),
 });
 
 /** The Second Printing game for a setup, in any mode its engine plays (engine/table-modes.mjs). */

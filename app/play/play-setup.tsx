@@ -198,7 +198,9 @@ function SetupView({ selectedId, setSelectedId, settings, setSettings, begin, mo
   const settingsPanel = <RulesStep mode={mode} sessionMode={sessionMode} edition={edition} fighterId={selected.catalogId} format={selectedMode} about={formatBrief}
     settings={settings} onSettings={setSettings} onReset={resetSettings} onRules={() => goTo("rules")}
     opponents={clashMode ? { value: opponents, onChange: setOpponents } : null} launchLabel={launchLabel} launchDisabled={tagMode && team.length !== 3} onLaunch={launch} />;
-  const casesOpen = bossMode && bossTab === "cases";
+  // The Cases and Preview tabs bring their own launch, so the rules step and the ready bar stand aside for them.
+  const casesOpen = bossMode && (bossTab === "cases" || bossTab === "preview");
+  const previewOpen = bossMode && bossTab === "preview";
   // Phones get one screen: the match as a ticket, each choice a sheet away (app/play/play-phone.tsx). Wider screens keep the desk.
   // Both ask a new player "First match?" once (app/learn/tour/guided-tours.tsx). Boss Blitz's Cases tab replaces the ticket.
   if (phone) {
@@ -217,7 +219,7 @@ function SetupView({ selectedId, setSelectedId, settings, setSettings, begin, mo
     <SetupStep id="play-step-mode" number={1} title="Pick a game" summary={modeName} open={step === 1} onOpen={() => setStep(1)}>
       <ModeBoard formats={formats} value={mode} onChoose={(id) => { chooseMode(id); setStep(2); }} specials={specials} />
     </SetupStep>
-    <SetupStep id="play-step-fighter" number={2} title={casesOpen ? "Pick a case" : tagMode ? "Pick your team" : "Pick your fighter"} summary={casesOpen ? "Case Files" : fighterSummary} open={step === 2} onOpen={() => setStep(2)}>
+    <SetupStep id="play-step-fighter" number={2} title={previewOpen ? "Try the new Bosses" : casesOpen ? "Pick a case" : tagMode ? "Pick your team" : "Pick your fighter"} summary={previewOpen ? "Boss preview" : casesOpen ? "Case Files" : fighterSummary} open={step === 2} onOpen={() => setStep(2)}>
       {bossMode ? <BossSeriesTabs tab={bossTab} onTab={setBossTab}>{fighterStep}</BossSeriesTabs> : fighterStep}
     </SetupStep>
     {!casesOpen && <SetupStep id="play-step-settings" number={3} title="Rules & difficulty" optional summary={settingsSummary} open={step === 3} onOpen={() => setStep(3)}>

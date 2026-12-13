@@ -38,6 +38,8 @@ export type LaunchRequest = {
   /** Boss Blitz: the stages to play (a Story Mode act elite plays one) and a personal encounter per stage. */
   bossStages?: SessionSetup["bossStages"];
   encounters?: SessionSetup["encounters"];
+  /** Boss Blitz: the Boss rules revision to deal (the "Try the new Bosses" preview ladder). */
+  bossRevision?: SessionSetup["bossRevision"];
   /** A match between friends: pass-and-play or a postcard duel. */
   friends?: FriendMeta;
   /** Start mid-run (a Field Test bout): the run's HP, deck changes, Focus and Equipment (engine/positions.mjs). */
