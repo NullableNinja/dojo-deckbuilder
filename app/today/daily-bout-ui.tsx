@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { artistUrl, facingProps, fighterIllustrationUrl } from "../cards/card-art";
 import { dailyNumber, dailyResultOf, dayLabel, shareText, streaks, type DailyMark, type DailyRecord, type DailyResult } from "./daily-bout.ts";
-import { localDayNumber, untilLocalMidnight } from "./local-day.ts";
+import { filedNow, localDayNumber, untilLocalMidnight } from "./local-day.ts";
 import { fileDailyResult, useDailyRecord } from "./daily-store.ts";
 import { fighterById as byId, fighterName, launchDailyBout, todaysBout } from "./daily-launch.ts";
 import { useMatchEdition } from "../result/match-edition";
@@ -134,8 +134,8 @@ export function AttendanceRecord({ record, today }: { record: DailyRecord; today
 }
 
 export default function DailyBoutPage() {
-  const [now, setNow] = useState(Date.now());
-  useEffect(() => { const timer = window.setInterval(() => setNow(Date.now()), 30_000); return () => window.clearInterval(timer); }, []);
+  const [now, setNow] = useState(filedNow);
+  useEffect(() => { const timer = window.setInterval(() => setNow(filedNow()), 30_000); return () => window.clearInterval(timer); }, []);
   const today = localDayNumber(now);
   const bout = todaysBout(today);
   const talk = faceOff(bout.fighterId, bout.opponentId, bout.seed);

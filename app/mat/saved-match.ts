@@ -6,6 +6,7 @@ import gameDefinition from "../data/game-definition.json" with { type: "json" };
 import { eventLabel } from "../result/match-events.ts";
 import { isRetiredSave } from "../play/retired-match.ts";
 import { saveKey, saveStorage } from "../platform/save-store.ts";
+import { softFailure } from "../platform/soft-failure.ts";
 
 const SAVED_MATCH_RECORD = "ddb-engine-duel";
 
@@ -26,7 +27,7 @@ const MODE_LABELS: Record<string, string> = {
 /** What a match is called: the event's name (Daily Bout, Job Board...) or the mode's. */
 export const matchLabelOf = (kind: string | undefined, mode: unknown) => eventLabel(kind) ?? MODE_LABELS[String(mode)] ?? "Quick Duel";
 
-type StoredSession = { format?: unknown; unattended?: unknown; reel?: unknown; setup?: { fighters?: unknown; mode?: string; rulesVersion?: unknown; event?: { kind?: unknown } }; decisions?: unknown };
+type StoredSession = { format?: unknown; unattended?: unknown; reel?: unknown; setup?: { fighters?: unknown; mode?: string; rulesVersion?: unknown; event?: { kind?: unknown; id?: unknown } }; decisions?: unknown };
 
 /**
  * The kept match in a stored save, or null when there is none or the mat would not resume it: unreadable, or saved
@@ -77,4 +78,17 @@ export function readSavedMatch(): SavedMatch | null {
   let raw: string | null = null;
   try { raw = saveStorage.getItem(saveKey(SAVED_MATCH_RECORD)); } catch { /* storage blocked: nothing was kept */ }
   return savedMatchFrom(raw, gameDefinition.rulesRevision);
+}
+
+/**
+ * The match the mat keeps that opening the friend duel `duelId` would replace, or null when there is none (or it is that
+ * same duel, whose next postcard only moves it on). A postcard link asks before it replaces a match in progress.
+ */
+export function keptMatchOtherThan(duelId: string, raw: string | null = storedDuel()): SavedMatch | null {
+  const kept = savedMatchFrom(raw, gameDefinition.rulesRevision);
+  if (!kept) return null;
+  return (JSON.parse(raw!) as StoredSession).setup?.event?.id === duelId ? null : kept;
+}
+function storedDuel(): string | null {
+  try { return saveStorage.getItem(saveKey(SAVED_MATCH_RECORD)); } catch (error) { softFailure("saved-match-read", error); return null; }
 }

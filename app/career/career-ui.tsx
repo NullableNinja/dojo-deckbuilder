@@ -10,6 +10,10 @@ import "./career-ui.css";
 import { plural, ticketActionLabel } from "./career-labels";
 import { LevelMeter, milestoneLine } from "./level-meter";
 import { packsLockedAt } from "../play/mode-gate";
+import { setDayFloor } from "../today/local-day";
+
+// Every daily gate reads "today" no earlier than the latest day this career has filed (app/today/local-day.ts).
+setDayFloor(() => careerStore.get().state?.latestDay);
 
 export function useCareerSummary(): CareerSummary | null {
   const snapshot = useCareer();

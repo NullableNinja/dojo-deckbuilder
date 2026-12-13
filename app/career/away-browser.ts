@@ -10,6 +10,10 @@ import { matchEdition } from "../result/match-edition";
 import { saveStorage } from "../platform/save-store.ts";
 import { modeIsOpen } from "../play/mode-gate";
 import { AWAY_RULES } from "./away.ts";
+import { flooredClock } from "../today/local-day.ts";
+
+/** The away clock: never before the start of the latest day filed, so a clock set back earns no time away. */
+export const awayClock = () => flooredClock();
 
 const FIGHTERS = (cardsJson as unknown as { cards: { catalogId: string; cardType: string }[] }).cards.filter((card) => card.cardType === "Character").map((card) => card.catalogId);
 
@@ -21,7 +25,7 @@ function lastFighter() {
 
 export const browserAwayDeps = (): AwayDeps => ({
   storage: saveStorage,
-  now: () => Date.now(),
+  now: awayClock,
   career: {
     profileId: () => careerStore.get().state?.profileId ?? null,
     creditPaidTimeOff: (hours) => careerStore.creditPaidTimeOff(hours),

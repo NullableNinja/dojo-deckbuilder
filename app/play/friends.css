@@ -8,6 +8,9 @@
   .friend-panel h2 { margin: 0; font: 400 clamp(26px, 3vw, 36px)/1 var(--pf-display); text-transform: uppercase; }
   .friend-panel > p { margin: 0; color: var(--pf-ink-soft); line-height: 1.5; }
   .friend-panel .bout-fight { justify-self: start; }
+  /* Asking before a postcard replaces the match on the mat: two full-size buttons that wrap on phones. */
+  .friend-replace-actions { display: flex; flex-wrap: wrap; gap: 10px 14px; }
+  .friend-replace h2:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 3px; }
   /* Pass and play: one slip per player, its name field paired with its fighter (UX-02). */
   .friend-slips { display: grid; gap: 14px; min-inline-size: 0; }
   .friend-slip { display: grid; gap: 10px; min-inline-size: 0; }

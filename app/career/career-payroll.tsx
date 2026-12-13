@@ -197,7 +197,7 @@ function FiledSlip({ payroll, motion, startDelay, ceremony }: { payroll: Payroll
   const split = clearanceSplitWords(payroll);
 
   return <section className={`payroll-slip${still ? " is-still" : ""}${levelled ? " has-level-up" : ""}${finished ? " is-filed" : " is-filing"}${shown.levelUpShown && !finished ? " is-flash" : ""}`} aria-labelledby="payroll-title" onClick={finished ? undefined : skipNow}>
-    <span className={`payroll-stamp${shown.stamped ? " is-stamped" : ""}`} aria-hidden="true">{levelled ? "Promoted" : "Paid"}</span>
+    <span className={`payroll-stamp${shown.stamped ? " is-stamped" : ""}`} aria-hidden="true">{payroll.unsaved ? "Not saved" : levelled ? "Promoted" : "Paid"}</span>
     <span className="eyebrow">Department payroll · Form PF-1</span>
     <h3 id="payroll-title" ref={headingRef} tabIndex={-1} aria-label={headline}><span aria-hidden="true">+{merit} Merit{shown.totals.tickets ? ` · +${plural(shown.totals.tickets, "Booster Ticket")}` : ""}{shown.totals.stubs ? ` · +${plural(shown.totals.stubs, "Ticket Stub")}` : ""}</span></h3>
     <dl className="payroll-lines">
@@ -205,7 +205,7 @@ function FiledSlip({ payroll, motion, startDelay, ceremony }: { payroll: Payroll
       {payroll.stubsExchanged > 0 && <div className={shown.exchangeShown ? (finished ? "is-filed" : "is-landing") : "is-pending"}><dt>Stubs exchanged</dt><dd>{plural(payroll.stubsExchanged * wallet.stubRate, "stub")} → {plural(payroll.stubsExchanged, "ticket")}</dd></div>}
       {payroll.ticketsConverted > 0 && <div className={shown.collectionShown ? (finished ? "is-filed" : "is-landing") : "is-pending"}><dt>Collection complete</dt><dd>{plural(payroll.ticketsConverted, "ticket")} → +{payroll.meritFromTickets} Merit</dd></div>}
     </dl>
-    {split && <ClearanceSplit split={split} merit={payroll.merit} finished={finished} />}
+    {split && <ClearanceSplit split={split} merit={payroll.merit} finished={finished} />}{payroll.unsaved && <UnsavedNote />}
     {levelled && <SlipLevelUp level={payroll.levelAfter} levelUps={levelUps} state={shown.levelUpShown ? (finished ? " is-filed" : " is-burst") : " is-pending"} />}
     {quarters.length > 0 && <SlipMilestones quarters={quarters} />}
     {(payroll.stamps?.length ?? 0) > 0 && <SlipCardStamps stamps={payroll.stamps!} />}
@@ -215,6 +215,16 @@ function FiledSlip({ payroll, motion, startDelay, ceremony }: { payroll: Payroll
     {ceremony && finished && (ceremonyDone || !levelled) && unlocks.length > 0 && !revealDone && <UnlockReveal unlocks={unlocks} level={payroll.levelAfter} motion={motion} onDone={() => { setRevealDone(true); headingRef.current?.focus(); }} />}
     {finished && ceremony && <SlipLinks state={state} tickets={wallet.tickets} />}
   </section>;
+}
+
+/** A payroll held in memory only (its save failed): said plainly on the slip, with the same retry as the shell's notice. */
+function UnsavedNote() {
+  const [saved, setSaved] = useState(false);
+  if (saved) return <p className="payroll-unsaved is-saved" role="status">Saved. This payroll is in your career now.</p>;
+  return <div className="payroll-unsaved" role="alert">
+    <p><b>Not saved yet.</b> This browser refused the save (storage full or blocked), so a reload would lose this payroll.</p>
+    <button type="button" className="button ghost" onClick={(event) => { event.stopPropagation(); setSaved(careerStore.retrySave()); }}>Retry save</button>
+  </div>;
 }
 
 /** Paper Foley: each beat of the slip has its own office sound, and one short pulse as the stamp lands. */
