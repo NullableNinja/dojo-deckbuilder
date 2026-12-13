@@ -16,7 +16,7 @@
  * unchanged SecondPrintingBossGame. Nothing here branches on a Boss's or a card's name or ID.
  */
 import { SecondPrintingBossGame } from "./boss-game.mjs";
-import { BOSS_RULES_REVISION, encounterById, encounterFor, rosterFits } from "./boss-v2-content.mjs";
+import { BOSS_RULES_REVISION, encounterFor, rosterFits } from "./boss-v2-content.mjs";
 import { phaseIndexFor, turnScript, validateEncounterV2 } from "./boss-v2-encounter.mjs";
 import { VERBS } from "./boss-v2-verbs.mjs";
 
@@ -30,13 +30,19 @@ export class SecondPrintingBossV2Game extends SecondPrintingBossGame {
     const { encounters: _legacy, ...rest } = config;
     super(data, rest);
     this.setup.bossRevision = BOSS_RULES_REVISION;
+    // `bossEncounters`: an encounter per planned stage carried by the setup itself (a Quarterly Review raid), so a save
+    // replays the encounter it was played with; a stage without one plays its roster encounter.
+    const carried = Array.isArray(config.bossEncounters) ? config.bossEncounters : [];
     this.v2Encounters = this.stages.map((stage, index) => {
-      const encounter = encounterFor(this.bossProfiles[index].catalogId, stage.id);
-      if (!encounter) throw new Error(`Boss rules revision 2: ${this.bossProfiles[index].catalogId} has no encounter on ${stage.title}`);
+      const profileId = this.bossProfiles[index].catalogId;
+      const encounter = carried[index] ?? encounterFor(profileId, stage.id);
+      if (!encounter) throw new Error(`Boss rules revision 2: ${profileId} has no encounter on ${stage.title}`);
       const errors = validateEncounterV2(encounter, { statusRules: this.statusRules });
+      if (carried[index] && (encounter.profile !== profileId || encounter.stage !== stage.id)) errors.push(`it is written for ${encounter.profile} on ${encounter.stage}, not ${profileId} on ${stage.id}`);
       if (errors.length) throw new Error(`Boss encounter ${encounter.id}: ${errors.join("; ")}`);
-      return encounter.id;
+      return carried[index] ? structuredClone(encounter) : encounter;
     });
+    if (carried.some(Boolean)) this.setup.bossEncounters = this.stages.map((_, index) => carried[index] ? structuredClone(carried[index]) : null);
     this.startV2Stage(this.stageIndex);
   }
 
@@ -48,12 +54,14 @@ export class SecondPrintingBossV2Game extends SecondPrintingBossGame {
     if (this.v2Encounters) this.startV2Stage(index);
   }
 
-  v2Encounter() { return this.v2 ? encounterById(this.v2.encounter) : null; }
+  v2Encounter() { return this.v2 ? this.v2Encounters[this.stageIndex] : null; }
   v2Phase() { return this.v2Encounter()?.phases[this.v2.phase] ?? null; }
 
   // ---- Announcement boundaries -------------------------------------------------------------------
   startV2Stage(index) {
-    const boss = this.boss; const encounter = encounterById(this.v2Encounters[index]);
+    const boss = this.boss; const encounter = this.v2Encounters[index];
+    // An encounter that states its own HP (a raid Boss) replaces the Stage card's, before anything reads it.
+    if (encounter.hp !== undefined) { Object.assign(boss, { hp: encounter.hp, maxHp: encounter.hp }); this.stageLog.at(-1).hp = encounter.hp; }
     this.v2 = { encounter: encounter.id, phase: -1, turns: 0, base: { atk: boss.atk, def: boss.def }, parts: [], clocks: [], brokenParts: [], firedDeadlines: [], duePower: 0, aim: null, plan: null, lastHp: boss.hp };
     this.emit({ type: "boss-encounter", encounter: encounter.id, revision: BOSS_RULES_REVISION });
     this.enterV2Phase(0);

@@ -1,0 +1,314 @@
+{
+  "description": "The Quarterly Review as a weekly raid (revision 2, docs/quarterly-review-v2.md), dealt only while content/quarterly-review.json `raidRevision` is 2. Each week one raid Boss is in: the rotation deals every Boss once per cycle of four weeks, in an order seeded by the cycle (no Boss twice in a row). A raid is a one-stage Boss Blitz under Boss rules revision 2 (engine/bosses/boss-v2-game.mjs) on `stage`, its encounter carried in the setup so a save replays the fight it was played with, and its core HP the encounter's own `hp`. Your fighter leads a team of three; the other two are the week's loaned crew, the same for everyone. Each phase names one coaching plan of its own (`phasePlans`, in phase order): at a call the corner may pick it beside the standing plans, and the bout also pauses for a call when a new phase begins. Presentation and bookkeeping only: no new pay (the weekly damage milestones, content/packs.json earnRules.weeklyBoss, still pay once a week).",
+  "bossRevision": 2,
+  "stage": "final-boss",
+  "teamSize": 3,
+  "coaching": {
+    "$comment": "Calls every `every` rounds from `firstRound`, at most `calls` of them, plus one at the start of each new phase.",
+    "firstRound": 3,
+    "every": 2,
+    "calls": 6
+  },
+  "bosses": [
+    {
+      "id": "annual-audit",
+      "title": "The Annual Audit",
+      "briefing": "The Archive has read every receipt you ever filed, and has questions about all of them. The audit window is open: keep the pressure on or its findings land harder.",
+      "encounter": {
+        "id": "raid-annual-audit",
+        "profile": "DDB-BPR-CORE-001",
+        "stage": "final-boss",
+        "hp": 200,
+        "phases": [
+          {
+            "id": "opening-statement",
+            "name": "Opening Statement",
+            "attackBonus": 2,
+            "start": [{ "verb": "deadline", "id": "audit-window", "turns": 3, "postpone": { "damage": 8, "times": 3 }, "due": { "nextStrikePower": 2 }, "repeat": true }],
+            "turns": [
+              [{ "verb": "strike", "zone": "Mid", "power": 1 }],
+              [{ "verb": "status", "status": "Barrier", "stacks": 1, "target": "boss" }, { "verb": "strike", "zone": "High", "power": 1 }],
+              [{ "verb": "strike", "zone": "Low", "power": 1 }]
+            ]
+          },
+          {
+            "id": "cross-examination",
+            "name": "Cross-Examination",
+            "trigger": { "hpFractionAtMost": 0.75 },
+            "attackBonus": 3,
+            "start": [{ "verb": "armorPart", "id": "evidence-binder", "hp": 12, "reduction": 2 }],
+            "turns": [
+              [{ "verb": "guardUp", "zone": "Mid" }, { "verb": "strike", "zone": "Low", "power": 1 }],
+              [{ "verb": "status", "status": "Ink Blot", "stacks": 1 }, { "verb": "strike", "zone": "High", "power": 1 }],
+              [{ "verb": "strike", "zone": "Mid", "power": 1 }]
+            ]
+          },
+          {
+            "id": "final-findings",
+            "name": "Final Findings",
+            "trigger": { "hpFractionAtMost": 0.45 },
+            "attackBonus": 3,
+            "turns": [
+              [{ "verb": "strike", "zone": "High", "power": 1 }, { "verb": "strike", "zone": "Low", "power": 1 }],
+              [{ "verb": "status", "status": "Barrier", "stacks": 1, "target": "boss" }, { "verb": "strike", "zone": "Mid", "power": 1 }],
+              [{ "verb": "strike", "zone": "Low", "power": 1 }, { "verb": "strike", "zone": "Mid", "power": 1 }]
+            ]
+          }
+        ]
+      },
+      "phasePlans": [
+        {
+          "id": "beat-the-clock",
+          "name": "Beat the clock",
+          "call": "Hit hard and often: enough damage pushes the audit window back.",
+          "habits": {
+            "market": "power",
+            "skipDefenseChance": 0.2
+          }
+        },
+        {
+          "id": "shred-the-binder",
+          "name": "Shred the binder",
+          "call": "Aim at the evidence binder until it breaks, then go back to the Auditor.",
+          "habits": {
+            "aimAtParts": true
+          }
+        },
+        {
+          "id": "close-the-file",
+          "name": "Close the file",
+          "call": "Two strikes a turn now: block what you can and chip away.",
+          "habits": {
+            "market": "guard",
+            "defenseStyle": "biggest"
+          }
+        }
+      ]
+    },
+    {
+      "id": "board-meeting",
+      "title": "The Board Meeting",
+      "briefing": "The Chairman has called an extraordinary meeting, and you are the only item on the agenda. Nobody gets to the vote while the lectern stands.",
+      "encounter": {
+        "id": "raid-board-meeting",
+        "profile": "DDB-BPR-CORE-003",
+        "stage": "final-boss",
+        "hp": 200,
+        "phases": [
+          {
+            "id": "seating-chart",
+            "name": "Seating Chart",
+            "attackBonus": 2,
+            "start": [{ "verb": "armorPart", "id": "lectern", "hp": 10, "reduction": 1 }],
+            "turns": [
+              [{ "verb": "guardUp", "zone": "High" }, { "verb": "strike", "zone": "Mid", "power": 1 }],
+              [{ "verb": "guardUp", "zone": "Low" }, { "verb": "strike", "zone": "High", "power": 1 }],
+              [{ "verb": "guardUp", "zone": "Mid" }, { "verb": "strike", "zone": "Low", "power": 1 }]
+            ]
+          },
+          {
+            "id": "motion-tabled",
+            "name": "Motion Tabled",
+            "trigger": { "partBroken": "lectern" },
+            "attackBonus": 3,
+            "start": [{ "verb": "deadline", "id": "the-vote", "turns": 3, "postpone": { "damage": 8, "times": 2 }, "due": { "nextStrikePower": 2 }, "repeat": true }],
+            "turns": [
+              [{ "verb": "guardUp", "zone": "Mid" }, { "verb": "strike", "zone": "High", "power": 1 }],
+              [{ "verb": "strike", "zone": "Low", "power": 1 }],
+              [{ "verb": "guardUp", "zone": "High" }, { "verb": "strike", "zone": "Mid", "power": 1 }]
+            ]
+          },
+          {
+            "id": "any-other-business",
+            "name": "Any Other Business",
+            "trigger": { "hpFractionAtMost": 0.45 },
+            "attackBonus": 3,
+            "turns": [
+              [{ "verb": "guardUp", "zone": "Low" }, { "verb": "strike", "zone": "High", "power": 1 }, { "verb": "strike", "zone": "Mid", "power": 1 }],
+              [{ "verb": "strike", "zone": "Low", "power": 1 }],
+              [{ "verb": "strike", "zone": "Mid", "power": 1 }, { "verb": "strike", "zone": "High", "power": 1 }]
+            ]
+          }
+        ]
+      },
+      "phasePlans": [
+        {
+          "id": "kick-the-lectern",
+          "name": "Kick the lectern",
+          "call": "Aim at the lectern until it breaks: it soaks up your hits on the Chairman.",
+          "habits": {
+            "aimAtParts": true
+          }
+        },
+        {
+          "id": "filibuster",
+          "name": "Filibuster",
+          "call": "Keep the damage coming so the vote keeps getting pushed back.",
+          "habits": {
+            "market": "power",
+            "skipDefenseChance": 0.2
+          }
+        },
+        {
+          "id": "hold-the-floor",
+          "name": "Hold the floor",
+          "call": "Two strikes a turn: block first and pick your moments.",
+          "habits": {
+            "market": "guard",
+            "defenseStyle": "biggest"
+          }
+        }
+      ]
+    },
+    {
+      "id": "trolley-inspection",
+      "title": "The Trolley Inspection",
+      "briefing": "Madam Misdemeanor is inspecting the trolley, and the meter is already running. Feed it damage, or pay the fine in full.",
+      "encounter": {
+        "id": "raid-trolley-inspection",
+        "profile": "DDB-BPR-CORE-007",
+        "stage": "final-boss",
+        "hp": 200,
+        "phases": [
+          {
+            "id": "meter-running",
+            "name": "Meter Running",
+            "attackBonus": 2,
+            "start": [{ "verb": "deadline", "id": "parking-meter", "turns": 3, "postpone": { "damage": 8, "times": 3 }, "due": { "nextStrikePower": 2 }, "repeat": true }],
+            "turns": [
+              [{ "verb": "strike", "zone": "Low", "power": 1 }],
+              [{ "verb": "strike", "zone": "Mid", "power": 1 }],
+              [{ "verb": "strike", "zone": "High", "power": 1 }]
+            ]
+          },
+          {
+            "id": "clamped",
+            "name": "Clamped",
+            "trigger": { "hpFractionAtMost": 0.75 },
+            "attackBonus": 3,
+            "start": [{ "verb": "armorPart", "id": "wheel-clamp", "hp": 12, "reduction": 2 }],
+            "turns": [
+              [{ "verb": "guardUp", "zone": "Mid" }, { "verb": "strike", "zone": "High", "power": 1 }],
+              [{ "verb": "status", "status": "Wet Floor", "stacks": 1 }, { "verb": "strike", "zone": "Low", "power": 1 }],
+              [{ "verb": "guardUp", "zone": "High" }, { "verb": "strike", "zone": "Mid", "power": 1 }]
+            ]
+          },
+          {
+            "id": "runaway-trolley",
+            "name": "Runaway Trolley",
+            "trigger": { "hpFractionAtMost": 0.45 },
+            "attackBonus": 2,
+            "turns": [
+              [{ "verb": "strike", "zone": "High", "power": 1 }, { "verb": "strike", "zone": "Low", "power": 1 }],
+              [{ "verb": "strike", "zone": "Mid", "power": 1 }],
+              [{ "verb": "strike", "zone": "Low", "power": 1 }, { "verb": "strike", "zone": "Mid", "power": 1 }]
+            ]
+          }
+        ]
+      },
+      "phasePlans": [
+        {
+          "id": "feed-the-meter",
+          "name": "Feed the meter",
+          "call": "Pile on damage: every big hit buys another turn on the meter.",
+          "habits": {
+            "market": "power",
+            "skipDefenseChance": 0.2
+          }
+        },
+        {
+          "id": "unclamp",
+          "name": "Unclamp it",
+          "call": "Aim at the wheel clamp until it comes off.",
+          "habits": {
+            "aimAtParts": true
+          }
+        },
+        {
+          "id": "brace",
+          "name": "Brace for impact",
+          "call": "Two strikes a turn: cover up and punish the gaps.",
+          "habits": {
+            "market": "guard",
+            "defenseStyle": "biggest"
+          }
+        }
+      ]
+    },
+    {
+      "id": "recall-notice",
+      "title": "The Recall Notice",
+      "briefing": "The Warranty Void is still factory sealed, and the recall date is coming. Get it out of the wrapper before the notice lands.",
+      "encounter": {
+        "id": "raid-recall-notice",
+        "profile": "DDB-BPR-CORE-010",
+        "stage": "final-boss",
+        "hp": 200,
+        "phases": [
+          {
+            "id": "factory-sealed",
+            "name": "Factory Sealed",
+            "attackBonus": 2,
+            "start": [{ "verb": "armorPart", "id": "shrink-wrap", "hp": 12, "reduction": 2 }],
+            "turns": [
+              [{ "verb": "strike", "zone": "Mid", "power": 1 }],
+              [{ "verb": "strike", "zone": "High", "power": 1 }],
+              [{ "verb": "strike", "zone": "Low", "power": 1 }]
+            ]
+          },
+          {
+            "id": "recall-pending",
+            "name": "Recall Pending",
+            "trigger": { "partBroken": "shrink-wrap" },
+            "attackBonus": 3,
+            "start": [{ "verb": "deadline", "id": "recall-date", "turns": 2, "postpone": { "damage": 6, "times": 2 }, "due": { "nextStrikePower": 2 }, "repeat": true }],
+            "turns": [
+              [{ "verb": "guardUp", "zone": "Mid" }, { "verb": "strike", "zone": "High", "power": 1 }],
+              [{ "verb": "guardUp", "zone": "High" }, { "verb": "strike", "zone": "Low", "power": 1 }],
+              [{ "verb": "guardUp", "zone": "Low" }, { "verb": "strike", "zone": "Mid", "power": 1 }]
+            ]
+          },
+          {
+            "id": "end-of-life",
+            "name": "End of Life",
+            "trigger": { "hpFractionAtMost": 0.45 },
+            "attackBonus": 2,
+            "turns": [
+              [{ "verb": "strike", "zone": "High", "power": 1 }, { "verb": "strike", "zone": "Low", "power": 1 }],
+              [{ "verb": "strike", "zone": "Mid", "power": 1 }, { "verb": "strike", "zone": "High", "power": 1 }],
+              [{ "verb": "strike", "zone": "Low", "power": 1 }]
+            ]
+          }
+        ]
+      },
+      "phasePlans": [
+        {
+          "id": "tear-the-wrap",
+          "name": "Tear the wrap",
+          "call": "Aim at the shrink-wrap until it splits: it blunts every hit on the robot.",
+          "habits": {
+            "aimAtParts": true
+          }
+        },
+        {
+          "id": "beat-the-recall",
+          "name": "Beat the recall",
+          "call": "Keep hitting: enough damage pushes the recall date back.",
+          "habits": {
+            "market": "power",
+            "skipDefenseChance": 0.2
+          }
+        },
+        {
+          "id": "void-the-warranty",
+          "name": "Void the warranty",
+          "call": "Two strikes a turn: block first, then make it count.",
+          "habits": {
+            "market": "guard",
+            "defenseStyle": "biggest"
+          }
+        }
+      ]
+    }
+  ]
+}

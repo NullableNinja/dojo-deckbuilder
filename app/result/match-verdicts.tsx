@@ -15,6 +15,8 @@ import { JobVerdict } from "../today/job-verdict";
 import { OrientationDiploma } from "../learn/orientation-diploma";
 import { QuarterlyVerdict } from "../today/quarterly-review-panel";
 import { ClassicChapterVerdict } from "../story/classic-chapter-verdict";
+import { mechanicsHandled } from "../../engine/bosses/boss-v2-tally.mjs";
+import { catalogCardName } from "../play/fighter-roster";
 
 /**
  * What a verdict knows: the finished game, its setup, the human seat, a stable id for this result, and what was filed
@@ -29,10 +31,20 @@ const VERDICTS: Record<string, (match: Finished) => ReactNode> = {
   // nothing to file once the run they belonged to was retired.
   story: ({ game, human, id }) => <ClassicChapterVerdict game={game} eventId={id} won={game.winner === human} />,
   "field-test": ({ game, setup, human, id, filed }) => <FieldTestVerdict eventId={id} opponentId={setup.fighters[1]} won={game.winner === human} hpAfter={game.players[human].hp} opponentHpAfter={knockoutHp(game.players as { hp?: number; isBoss?: boolean }[], human)} filed={filed?.event as LadderFiling | undefined} />,
-  weekly: ({ game, setup, resultId, id }) => <QuarterlyVerdict week={id} damage={Math.max(0, game.players[1].maxHp - game.players[1].hp)} fighterId={setup.fighters[0]} resultId={resultId} />,
+  weekly: ({ game, setup, resultId, id }) => <QuarterlyVerdict week={id} {...weeklyScore(game, setup)} fighterId={setup.fighters[0]} resultId={resultId} />,
   exam: ({ game, human, resultId, id }) => <ExamVerdict examinerId={id} won={game.winner === human} resultId={resultId} />,
   contract: ({ game, human, id, filed }) => <JobVerdict eventId={id} won={game.winner === human} filed={filed?.event as ContractFiling | undefined} />,
 };
+/**
+ * A Quarterly Review's score: the damage to the Boss's seat (the Regional Manager, seat 1; a raid's Boss seat), and for a
+ * raid (Boss rules revision 2, docs/quarterly-review-v2.md) its mechanics handled and its Boss's name.
+ */
+function weeklyScore(game: EngineGame, setup: SessionSetup) {
+  const boss = game.players.find((seat) => seat.isBoss) ?? game.players[1];
+  const damage = Math.max(0, boss.maxHp - boss.hp);
+  if (!setup.bossRevision) return { damage };
+  return { damage, handled: mechanicsHandled(game.events).handled as number, target: catalogCardName(boss.character.catalogId)?.split(",")[0] ?? "the raid Boss" };
+}
 // Kinds whose verdict needs no event id.
 const NEEDS_NO_ID = new Set(["daily", "orientation"]);
 

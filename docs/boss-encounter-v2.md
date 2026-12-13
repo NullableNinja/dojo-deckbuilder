@@ -25,6 +25,8 @@ This is opt-in. Only a session stamped `bossRevision: 2` deals it (`SecondPrinti
 | The opt-in | Boss Blitz setup → **Preview** tab → "Try the new Bosses (preview)" (`app/play/boss-preview-panel.tsx`) |
 | "Your ladder" switch | `content/bosses/roster.json` `yourLadderV2` (default `false`), read by `app/play/boss-rules-flag.ts`: when `true`, a new Your ladder Boss Blitz is stamped revision 2 and draws its random ladder from the V2 roster. Saved matches keep their own stamp. |
 | Sim report | `node scripts/measure/boss-v2-sim.mjs [seeds]` |
+| Carried encounters, encounter HP | `setup.bossEncounters` (one per planned stage, validated and stamped on the setup) and an encounter's optional `hp`; used by the Quarterly Review raid (`docs/quarterly-review-v2.md`) |
+| Mechanics tally | `engine/bosses/boss-v2-tally.mjs`: parts broken and deadlines pushed back, from the events |
 
 ## The five verbs
 

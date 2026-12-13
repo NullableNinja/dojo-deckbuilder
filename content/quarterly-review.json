@@ -9,6 +9,7 @@
     "subtypes": ["Weapon", "Gear", "Defense Equipment"]
   },
   "attemptsPerDay": 3,
+  "raidRevision": 1,
   "briefings": [
     "The Regional Manager has flown in for the quarter. Nobody has ever finished a review with them. The question is how much of a dent you make.",
     "This quarter's numbers are bad, and someone is going to answer for them. The Regional Manager would like that someone to be you.",

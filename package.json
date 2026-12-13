@@ -57,6 +57,7 @@
     "ladder:measure": "node --experimental-strip-types --no-warnings scripts/measure/ladder-measure.mjs",
     "temp:measure": "node --experimental-strip-types --no-warnings scripts/measure/temp-contract-measure.mjs",
     "ladder:check": "node scripts/check/ladder-check.mjs",
+    "raid:measure": "node --experimental-strip-types --no-warnings scripts/measure/quarterly-raid-sim.mjs",
     "ladder:balance": "node --experimental-strip-types --no-warnings scripts/measure/ladder-balance.mjs",
     "temp-agency:build": "node --experimental-strip-types --no-warnings scripts/build/temp-agency.mjs",
     "check:story-budget": "node scripts/check/check-bundle-budget.mjs",

@@ -1,17 +1,15 @@
 /**
  * Difficulty policies for the headless engine: Student, Certified and Master.
  *
- * A policy is `{ chooseAction(game, legalActions), chooseChoice(game, pendingChoice) }`.
- * It only ever picks one of the actions or choice options the engine offers, and it never
- * mutates the game. Card knowledge comes from card data (stats, tags, subtypes, zones,
- * structured effects and, for a Second Printing card, its effect program), never from a card ID or name.
+ * A policy is `{ chooseAction(game, legalActions), chooseChoice(game, pendingChoice) }`. It only ever picks one of the
+ * actions or choice options the engine offers, and it never mutates the game. Card knowledge comes from card data (stats,
+ * tags, subtypes, zones, structured effects and, for a Second Printing card, its effect program), never from an ID or name.
  *
  * - Student learns the mat: it attacks in a shuffled order, sometimes forgets to defend,
  *   defends with its biggest card, buys whatever looks expensive and rarely uses Reactions.
- * - Certified is solid: it plays its support cards before attacking (holding those the engine says
- *   pay off only after this turn's Attacks), orders attacks and picks
- *   zones around the defender's open guard, blocks efficiently, uses Reactions when they
- *   matter and buys for a balanced deck.
+ * - Certified is solid: it plays its support cards before attacking (holding those the engine says pay off only after
+ *   this turn's Attacks), orders attacks and picks zones around the defender's open guard, blocks efficiently, uses
+ *   Reactions when they matter and buys for a balanced deck.
  * - Master plans: it looks ahead on a copy of the table to choose attack order, targets and
  *   zones, which Defense and Reaction to spend, and buys the best set of cards for its deck.
  *
@@ -21,6 +19,7 @@
  * Randomness is deterministic and replay-safe: it is derived from the seeded engine RNG state
  * without advancing it, so a game recorded as setup + decisions replays move for move.
  */
+import { aimedAtPart } from "./aim-at-parts.mjs";
 import { attackPower, cardScore, cost, focus, guard } from "./bots.mjs";
 import { HEADLESS_RESOLVER_ACTIONS } from "../game-base.mjs";
 import { cloneGame } from "../game-clone.mjs";
@@ -894,7 +893,7 @@ function buildPolicy(profile, { verifyChoices }) {
   return Object.freeze({
     level: profile.level,
     chooseAction(game, legalActions) {
-      return withPeek(profile, () => guarded(() => legalActionOrDefault(game, legalActions, chooseActionFor(game, legalActions, profile)), () => game.defaultAction(legalActions)));
+      return withPeek(profile, () => guarded(() => aimedAtPart(profile, legalActions, legalActionOrDefault(game, legalActions, chooseActionFor(game, legalActions, profile))), () => game.defaultAction(legalActions)));
     },
     chooseChoice(game, pendingChoice = game.getPendingChoice()) {
       return withPeek(profile, () => {
@@ -919,7 +918,7 @@ export function difficultyPolicy(level) {
  * auto how to fight ("forget the guard", "cover up") without new bot code. Plans are data (for example the Quarterly
  * Review's coaching calls in content/quarterly-review.json); only these habits can change:
  *   skipDefenseChance 0–1 (keep cards for attacking), reactionChance 0–1, defenseStyle "efficient" | "biggest",
- *   market "balanced" | "planned" | "sticker-price" | "power" | "guard".
+ *   market "balanced" | "planned" | "sticker-price" | "power" | "guard", aimAtParts true | false.
  */
 const isNumberIn = (value, low, high) => typeof value === "number" && Number.isFinite(value) && value >= low && value <= high;
 const isIntegerIn = (value, low, high) => Number.isInteger(value) && value >= low && value <= high;
@@ -945,6 +944,7 @@ const GAME_PLAN_HABITS = Object.freeze({
   useCombos: (value) => ["always", "judged"].includes(value),
   /** Multipliers 0–3 on the look-ahead's table value (DEFAULT_EVALUATION). */
   evaluation: (value) => isWeights(value, Object.keys(DEFAULT_EVALUATION), 0, 3),
+  aimAtParts: (value) => typeof value === "boolean", // engine/bots/aim-at-parts.mjs
 });
 
 /** Every reason a game plan's habits cannot be used (empty when they can). */

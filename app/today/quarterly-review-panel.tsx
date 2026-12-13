@@ -2,8 +2,9 @@
 // attempts and the button that starts one. An attempt is a coached auto-battle (owner decision 185): it plays in the
 // bout reel, stopping every few rounds for your call (app/today/quarterly-coaching.ts), and is filed once the reel has
 // shown its end. Take over (plan §2.4) plays on from the beat on screen on the #play mat: the week's score then counts
-// as played by hand, coaching ends at the cut, and the mat files it through QuarterlyVerdict.
-import { useEffect, useMemo, useRef, useState } from "react";
+// as played by hand, coaching ends at the cut, and the mat files it through QuarterlyVerdict. While content
+// `raidRevision` is 2 the page is the weekly raid instead (app/today/quarterly-raid-panel.tsx, loaded only then).
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import cardsJson from "../data/cards.json";
 import { artistUrl, facingProps, fighterIllustrationUrl, type ArtCard } from "../cards/card-art";
 import { BoutReelDialog } from "../mat/bout-reel-dialog";
@@ -19,7 +20,7 @@ import { matchTable, useMatchEdition } from "../result/match-edition";
 import { editionOf } from "../play/editions";
 import type { TableOptions } from "../mat/engine-session";
 import { NEEDS_THE_PLAYER } from "../play/launch-queue";
-import { attemptsLeft, fileDamage, readReview, REVIEW, reviewCardName, reviewFor, reviewSetup, spendAttempt, weekKey } from "./quarterly-review";
+import { attemptsLeft, fileDamage, raidActive, readReview, REVIEW, reviewCardName, reviewFor, reviewSetup, spendAttempt, weekKey } from "./quarterly-review";
 import { navigate } from "../shell/routing";
 import "./quarterly-review.css";
 import { FoldPay, LeadOn } from "../result/result-primary";
@@ -37,8 +38,10 @@ const paidMilestone = (week: string, damage: number) => Boolean(careerStore.get(
 // everyone. Its Equipment is drawn from the printing the table deals (app/today/quarterly-review.ts).
 const REVIEW_TABLE: TableOptions = { tempo: true, locations: false, balancedMarket: true, houseRules: [] };
 const TABLE = () => matchTable("weekly", REVIEW_TABLE);
+/** The weekly raid's page, downloaded only while the raid is on (docs/quarterly-review-v2.md). */
+const QuarterlyRaid = lazy(() => import("./quarterly-raid-panel").then((module) => ({ default: module.QuarterlyRaid })));
 
-function Milestones({ week, best }: { week: string; best: number }) {
+export function Milestones({ week, best }: { week: string; best: number }) {
   const top = MILESTONES.at(-1)?.damage ?? 1;
   return <ol className="qr-milestones" aria-label="This week's damage milestones">
     <i className="qr-milestones-fill" style={{ width: `${Math.min(100, (best / top) * 100)}%` }} aria-hidden="true" />
@@ -53,6 +56,12 @@ function Milestones({ week, best }: { week: string; best: number }) {
 }
 
 export function QuarterlyReview() {
+  if (!raidActive()) return <ManagerReview />;
+  return <Suspense fallback={<section className="qr-panel" aria-busy="true"><p className="qr-facts">Opening the review…</p></section>}><QuarterlyRaid /></Suspense>;
+}
+
+/** The classic review: this week's Regional Manager. */
+function ManagerReview() {
   const week = weekKey();
   const edition = useMatchEdition("weekly");
   const review = reviewFor(week, edition);
@@ -203,24 +212,37 @@ function ReviewReport({ report }: { report: Report }) {
   </section>;
 }
 
-/** Under a finished attempt's result: the damage, the week's best, and any milestones it reached (paid once). */
-type Filed = { improved: boolean; previous: number; best: number; payroll: Payroll | null };
+/**
+ * Under a finished attempt's result: the damage, the week's best, and any milestones it reached (paid once). A raid
+ * attempt also files its mechanics handled (`handled`), a personal best of its own that pays nothing.
+ */
+export type Filed = { improved: boolean; previous: number; best: number; payroll: Payroll | null; handled?: number; bestHandled?: number; handledImproved?: boolean };
 // Filed once per result, even when the result screen renders more than once.
 const filedResults = new Map<string, Filed>();
-function fileResult(week: string, damage: number, fighterId: string, resultId: string): Filed {
+export function fileResult(week: string, damage: number, fighterId: string, resultId: string, handled?: number): Filed {
   const known = filedResults.get(resultId);
   if (known) return known;
-  const { record, improved, previous } = fileDamage(week, damage, fighterId);
+  const { record, improved, previous, handledImproved } = fileDamage(week, damage, fighterId, handled);
   const payroll = careerStore.get().status === "career" ? careerStore.recordWeeklyBoss({ week, damage }) : null;
-  const filed = { improved, previous, best: record.best, payroll };
+  const filed = { improved, previous, best: record.best, payroll, ...(handled === undefined ? {} : { handled, bestHandled: record.bestHandled ?? handled, handledImproved }) };
   filedResults.set(resultId, filed);
   return filed;
 }
 
-export function QuarterlyVerdict({ week, damage, fighterId, resultId }: { week: string; damage: number; fighterId: string; resultId: string }) {
-  const { improved, previous, best, payroll } = fileResult(week, damage, fighterId, resultId);
+/** The score line: the damage, and the week's best. */
+export const damageLine = (damage: number, target: string, { improved, previous, best }: Filed) =>
+  <p><b>{damage} damage</b> to {target}. {improved ? (previous ? `A new best this week (up from ${previous}).` : "Your first score this week.") : `Your best this week is still ${best}.`}</p>;
+/** A raid's second score: the mechanics handled, and the week's best tally (a personal record). */
+export const handledLine = ({ handled, bestHandled, handledImproved }: Filed) => handled === undefined ? null
+  : <p><b>{handled} {handled === 1 ? "mechanic" : "mechanics"} handled</b> (parts broken and deadlines pushed back). {handledImproved ? "A personal best this week." : `Your best this week is ${bestHandled}.`}</p>;
+
+/** The mat's result for a review fought by hand after Take over. `handled` and `target` are a raid's. */
+export function QuarterlyVerdict({ week, damage, fighterId, resultId, handled, target = `the ${REVIEW.bossTitle}` }: { week: string; damage: number; fighterId: string; resultId: string; handled?: number; target?: string }) {
+  const filed = fileResult(week, damage, fighterId, resultId, handled);
+  const { payroll } = filed;
   return <VerdictPanel label={REVIEW.title} eyebrow={REVIEW.title} onward={<LeadOn label="Back to the review" onPress={() => navigate({ page: "review" })} />}>
-    <p><b>{damage} damage</b> to the {REVIEW.bossTitle}. {improved ? (previous ? `A new best this week (up from ${previous}).` : "Your first score this week.") : `Your best this week is still ${best}.`}</p>
+    {damageLine(damage, target, filed)}
+    {handledLine(filed)}
     <FoldPay id="quarterly-milestone" label="Quarterly Review milestone" payroll={payroll}>{payroll?.eligible ? <PayrollReceipt payroll={payroll} startDelay={200} /> : null}</FoldPay>
   </VerdictPanel>;
 }

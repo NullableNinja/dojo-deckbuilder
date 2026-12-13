@@ -100,6 +100,11 @@ export type SessionSetup = {
    * Turn (one announced plan, encounters from content/bosses/). Left out, the original rules: every save made before it.
    */
   bossRevision?: 2;
+  /**
+   * Boss Blitz under revision 2: an encounter per planned stage carried by the setup itself (a Quarterly Review raid,
+   * docs/quarterly-review-v2.md), so the save replays the fight it was played with. Left out, the roster's encounters.
+   */
+  bossEncounters?: (Record<string, unknown> | null)[];
   /** Start mid-fight (engine/positions.mjs): HP, hands, Equipment, Focus, XP, round. Applied before the first decision. */
   position?: { round?: number; seats?: { hp?: number; maxHp?: number; focus?: number; xp?: number; hand?: string[]; equipment?: string[]; deckTop?: string[]; discard?: string[]; deck?: string[]; remove?: string[]; redeal?: boolean }[] };
   /**
@@ -255,6 +260,7 @@ const bossConfig = (setup: SessionSetup) => ({
   ...(setup.bossStages ? { stagePlan: setup.bossStages } : {}),
   ...(setup.encounters ? { encounters: setup.encounters } : {}),
   ...(setup.bossRevision ? { bossRevision: setup.bossRevision } : {}),
+  ...(setup.bossEncounters ? { bossEncounters: setup.bossEncounters } : {}),
 });
 
 /** The Second Printing game for a setup, in any mode its engine plays (engine/table-modes.mjs). */

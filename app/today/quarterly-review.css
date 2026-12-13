@@ -108,3 +108,19 @@
 .qr-call-takeover { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 12px 0 0; }
 .qr-call-takeover .button { min-height: 44px; }
 .qr-call-takeover span { flex: 1 1 26ch; color: var(--pf-ink-soft); font-size: 14px; }
+
+/* The weekly raid (app/today/quarterly-raid-panel.tsx, docs/quarterly-review-v2.md): the raid Boss's three phases as a
+   track of paper slips, each with when it begins, what it brings and its own coaching call. Paper and brass tokens in
+   both themes; nothing here is green. */
+.qr-phases { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; counter-reset: qr-phase; }
+.qr-phases li { display: grid; align-content: start; gap: 4px; min-width: 0; padding: 10px 12px; color: var(--pf-ink); background: var(--pf-surface); border: 1.5px solid var(--pf-line-strong); border-top: 4px solid var(--pf-brass); border-radius: var(--pf-radius-small); counter-increment: qr-phase; }
+.qr-phases b { font: 400 18px/1.05 var(--pf-display); text-transform: uppercase; overflow-wrap: anywhere; }
+.qr-phases b::before { content: counter(qr-phase) ". "; color: var(--pf-brass-text); }
+.qr-phase-gate { color: var(--pf-brass-text); font: 800 11px/1.3 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; }
+.qr-phase-mechanic { color: var(--pf-ink-soft); font-size: 13px; line-height: 1.35; }
+.qr-phase-plan { color: var(--pf-action-text); font: 700 12px/1.3 var(--pf-sans); }
+.qr-call-plans--raid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.qr-plan.is-phase { border-style: dashed; border-color: var(--pf-brass); }
+@media (max-width: 860px) { .qr-phases { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 380px) { .qr-call-plans--raid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-height: 500px) and (orientation: landscape) { .qr-call-plans--raid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }

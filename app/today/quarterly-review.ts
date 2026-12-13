@@ -19,6 +19,13 @@ export const fightersIn = (week: string, roster: { catalogId: string; addedWeek?
 const EQUIPMENT = SECOND_PRINTING_RUNTIME_CARDS.filter((card) => config.bossEquipment.subtypes.includes(card.subtype)).map((card) => card.catalogId);
 const NAMES = new Map(SECOND_PRINTING_RUNTIME_CARDS.map((card) => [card.catalogId, card.name]));
 export const REVIEW = config;
+/** The raid revision the review is dealt under: 2 is the weekly raid (content/quarterly-raid.json), anything else the Manager. */
+const RAID_REVISION = 2;
+/**
+ * Whether the review is the weekly raid (docs/quarterly-review-v2.md): only while content `raidRevision` is 2 (off by
+ * default). Only the flag lives here, so Home's first paint never carries the raid tables (app/today/quarterly-raid.ts).
+ */
+export const raidActive = (flag: unknown = (config as { raidRevision?: unknown }).raidRevision) => flag === RAID_REVISION;
 /** A dealt card's name (the Equipment's, on the review page), or null when the Second Printing does not deal it. */
 export const reviewCardName = (catalogId: string) => NAMES.get(catalogId) ?? null;
 
@@ -61,7 +68,8 @@ export function reviewSetup(week: string, fighterId: string, edition: Edition = 
 }
 
 // ---------- Store ----------
-type ReviewRecord = { week: string; best: number; bestFighter: string | null; attempts: Record<string, number>; lastWeek: { week: string; best: number } | null };
+/** `bestHandled`: the raid's best "mechanics handled" tally this week (parts broken + deadlines pushed back), a personal record kept beside the damage. */
+type ReviewRecord = { week: string; best: number; bestFighter: string | null; attempts: Record<string, number>; lastWeek: { week: string; best: number } | null; bestHandled?: number };
 const blank = (week: string): ReviewRecord => ({ week, best: 0, bestFighter: null, attempts: {}, lastWeek: null });
 const reviewRecord = defineRecord<Partial<ReviewRecord>>({
   key: saveKey("paper-fu-quarterly-review-v1"),
@@ -88,9 +96,14 @@ export function spendAttempt(week = weekKey(), today = dayKey()) {
   return writeReview({ ...record, attempts: { ...record.attempts, [today]: (record.attempts[today] ?? 0) + 1 } });
 }
 
-/** File an attempt's damage: it becomes the week's best when it beats it. */
-export function fileDamage(week: string, damage: number, fighterId: string) {
+/**
+ * File an attempt's damage: it becomes the week's best when it beats it. A raid attempt also files its mechanics
+ * handled (`handled`), kept as its own personal best; the classic review files none and its record never gains the field.
+ */
+export function fileDamage(week: string, damage: number, fighterId: string, handled?: number) {
   const record = readReview(week);
   const improved = damage > record.best;
-  return { record: writeReview(improved ? { ...record, best: damage, bestFighter: fighterId } : record), improved, previous: record.best };
+  const handledBest = handled !== undefined && handled > (record.bestHandled ?? -1);
+  const next = { ...record, ...(improved ? { best: damage, bestFighter: fighterId } : {}), ...(handledBest ? { bestHandled: handled } : {}) };
+  return { record: writeReview(improved || handledBest ? next : record), improved, previous: record.best, previousHandled: record.bestHandled ?? 0, handledImproved: handledBest };
 }

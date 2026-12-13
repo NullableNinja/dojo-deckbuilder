@@ -5,7 +5,9 @@
  * A roster entry: { profile, stageFit: [stage ids], encounters: { [stage id]: encounter id } }. The stageFit array is
  * the V2 answer to "does this Profile fit this stage?" (the legacy game reads the printed "Stage Fit:" words instead).
  *
- * An encounter: { id, profile, stage, phases: [phase, ...] }
+ * An encounter: { id, profile, stage, hp?, phases: [phase, ...] }
+ *   hp: the Boss's core HP for this encounter, in place of the Stage card's (a Quarterly Review raid Boss). Left out,
+ *   the Stage card decides, as for every ladder encounter.
  *   phase: { id, name, trigger?, attackBonus?, defenseBonus?, start?: [standing step], turns: [[turn step, ...], ...] }
  *   trigger (every phase but the first): exactly one of
  *     { hpAtMost: n } | { hpFractionAtMost: 0..1 } | { partBroken: part id } | { deadlineFired: deadline id } | { round: n }
@@ -14,7 +16,9 @@
  */
 import { STEP_VERBS, VERBS } from "./boss-v2-verbs.mjs";
 
-const ENCOUNTER_KEYS = new Set(["id", "profile", "stage", "phases"]);
+const ENCOUNTER_KEYS = new Set(["id", "profile", "stage", "hp", "phases"]);
+/** The largest core HP an encounter may state. */
+export const MAX_ENCOUNTER_HP = 999;
 const PHASE_KEYS = new Set(["id", "name", "trigger", "attackBonus", "defenseBonus", "start", "turns"]);
 const TRIGGER_KEYS = ["hpAtMost", "hpFractionAtMost", "partBroken", "deadlineFired", "round"];
 const ROSTER_KEYS = new Set(["profile", "stageFit", "encounters"]);
@@ -48,6 +52,7 @@ export function validateEncounterV2(encounter, context = {}) {
   if (!encounter || typeof encounter !== "object") return ["encounter: not an object"];
   const errors = unknownKeys(encounter, ENCOUNTER_KEYS, `encounter ${encounter.id ?? "?"}`);
   for (const key of ["id", "profile", "stage"]) if (typeof encounter[key] !== "string" || !encounter[key]) errors.push(`encounter: ${key} is required`);
+  if (encounter.hp !== undefined && !(isInt(encounter.hp) && encounter.hp > 0 && encounter.hp <= MAX_ENCOUNTER_HP)) errors.push(`encounter: hp must be a whole number from 1 to ${MAX_ENCOUNTER_HP}`);
   if (!Array.isArray(encounter.phases) || !encounter.phases.length) return [...errors, "encounter: phases are required"];
   const named = { parts: new Set(), deadlines: new Set() };
   encounter.phases.forEach((phase, index) => {
