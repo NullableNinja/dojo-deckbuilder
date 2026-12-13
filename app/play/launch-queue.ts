@@ -6,6 +6,7 @@ import type { FriendMeta } from "./friend-duel.ts";
 import { saveStorage, visitStorage } from "../platform/save-store.ts";
 import { FIGHTER_CARDS } from "../cards/card-index.ts";
 import { DIFFICULTIES } from "../../engine/bots/difficulty-levels.mjs";
+import { launchRefusal } from "./launch-guard.ts";
 
 import { saveKey } from "../platform/save-manifest.ts";
 /**
@@ -98,7 +99,7 @@ function isLaunchRequest(value: unknown): value is LaunchRequest {
   const known = knownFighters(value);
   const teams = [value.team, value.opponentTeam].filter((team) => team !== undefined);
   return known(value.fighterId) && known(value.opponentId) && teams.every((team) => Array.isArray(team) && team.every(known))
-    && typeof value.difficulty === "string" && DIFFICULTIES.includes(value.difficulty);
+    && typeof value.difficulty === "string" && DIFFICULTIES.includes(value.difficulty) && launchRefusal(value as LaunchRequest) === null;
 }
 
 /**
@@ -108,7 +109,7 @@ function isLaunchRequest(value: unknown): value is LaunchRequest {
 export function peekLaunch(): LaunchRequest | null {
   let raw: string | null = null;
   try { raw = visitStorage.getItem(KEY); } catch { /* storage blocked: fall back to memory */ }
-  if (!raw) return memory;
+  if (!raw) return memory && isLaunchRequest(memory) ? memory : null;
   let parsed: unknown = null;
   try { parsed = JSON.parse(raw); } catch { /* unreadable: dropped below */ }
   if (isLaunchRequest(parsed)) return parsed;
