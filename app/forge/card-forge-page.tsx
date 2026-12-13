@@ -11,42 +11,46 @@
 // Market in the player's own matches (app/forge/forge-five.ts): one slot from the start, more as Clearance Level rewards.
 // What each one did in those matches is kept in a ledger (app/forge/forge-ledger.ts). Designs are shared as a short link
 // (app/forge/forge-code.ts) and a postcard image (app/forge/forge-postcard.ts). Forged cards are unofficial and for fun.
+//
+// The page owns the desk (the card being made) and picks the screen. Its parts: the draft keeper
+// (app/forge/forge-draft-keeper.ts), My cards' actions (app/forge/forge-binder-actions.ts), the practice match
+// (app/forge/forge-match-launch.ts), the simpler screens (app/forge/forge-screens.tsx) and small tools
+// (app/forge/forge-page-tools.ts).
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import cardsJson from "../data/cards.json";
-import { BINDER_MATCH, cleanDesign, costOf, rulesOf, specOf, type ForgeDesign } from "./card-forge";
+import { BINDER_MATCH, cleanDesign, costOf, rulesOf, type ForgeDesign } from "./card-forge";
 import { decodeShared } from "./forge-code";
-import { activeFive, binderFileName, clearNotice, exportBinder, fiveEntries, importBinder, importMessage, isPictureRef, MAX_FILE_BYTES, moveFive, pictureRef, removeDesign, restoreDesign, saveDesign, serialLabel, setPicture, swapFive, toggleFive, type Binder, type BinderEntry, type Removal } from "./forge-binder";
+import { activeFive, clearNotice, fiveEntries, isPictureRef, pictureRef, saveDesign, serialLabel, setPicture, swapFive, toggleFive, type BinderEntry } from "./forge-binder";
 import { binderNow, commitBinder, useForgeBinder } from "./forge-binder-store";
-import { forgetForgedCard, useForgeLedger } from "./forge-ledger-store";
-import { discardLater } from "./forge-removals";
-import { deleteDraftPicture, deletePicture, getDraftPicture, getPicture, putDraftPicture, putPicture } from "./forge-pictures";
-import { forgeSlots, slotsLine } from "./forge-five";
-import { clearDraftFrom, draftRecord, draftToOffer, draftWorthKeeping, DRAFT_WRITE_MS, openingDesk, writeDraftTo, writeVisitDesk, type Desk, type DraftRecord } from "./forge-draft";
-import { ALL_AUTO, FORGE_STEPS, finishPlan, freshName, newDesign, NO_AUTO, RECIPES, recipeDesign, withChange, type AutoParts, type Destination, type ForgeRecipe, type ForgeStep } from "./forge-flow";
+import { useForgeLedger } from "./forge-ledger-store";
+import { deleteDraftPicture, getDraftPicture, getPicture, putPicture } from "./forge-pictures";
+import { forgeSlots } from "./forge-five";
+import { clearDraftFrom, draftRecord, draftToOffer, draftWorthKeeping, openingDesk, type Desk, type DraftRecord } from "./forge-draft";
+import { ALL_AUTO, finishPlan, freshName, newDesign, NO_AUTO, RECIPES, recipeDesign, withChange, type AutoParts, type Destination, type ForgeRecipe, type ForgeStep } from "./forge-flow";
 import { changeList, changeText } from "./forge-changes";
 import { forgeReadiness } from "./forge-readiness";
-import { ForgeFiveSwapSheet, ForgeBinderPanel, type BinderFocus } from "./forge-binder-panel";
+import { ForgeFiveSwapSheet } from "./forge-binder-panel";
 import { useCareer } from "../career/use-career";
-import { saveKey, saveStorage, visitStorage } from "../platform/save-store.ts";
 import type { Scene } from "./forge-scene";
 import { emptyHistory, recordEdit, redoEdit, undoEdit, type History } from "./forge-history";
 import { ForgeArtDesk } from "./forge-art-desk";
 import { careerStore } from "../career/career";
 import { readCollection } from "../collection/collection";
-import { matchTable } from "../result/match-edition";
-import { newSeed } from "../mat/engine-session";
-import { queueLaunch } from "../play/launch-queue";
-import { usePaperToast, type ToastInput } from "../ui/paper-toast-context";
+import { usePaperToast } from "../ui/paper-toast-context";
 import { navigate, replaceRoute, type SiteRoute } from "../shell/routing";
 import { useMediaQuery } from "../ui/use-media-query";
 import { useForgeSharing } from "./forge-sharing";
 import { ForgeSparring } from "./forge-sparring-panel";
 import { ForgeFighterScreen, ForgeImproveScreen, GoldHeader, useGoldStars } from "./forge-gold-stars";
 import type { GoldNotice } from "./forge-gold-notice";
-import { ForgeHome, isReturning, RecipeRow, startLabel, type DraftOffer } from "./forge-home";
+import { ForgeHome, isReturning, startLabel, type DraftOffer } from "./forge-home";
 import { ForgeBuilder, type SaveAction } from "./forge-builder";
 import { EffectStep, FinishStep, LookStep, PowerStep, TypeStep } from "./forge-steps";
 import { ForgeCardScreen } from "./forge-card-screen";
+import { ForgeBinderScreen, ForgeMissingCard, ForgeRecipesScreen } from "./forge-screens";
+import { FIGHTERS, launchForgeMatch } from "./forge-match-launch";
+import { useBinderActions } from "./forge-binder-actions";
+import { useDraftKeeper } from "./forge-draft-keeper";
+import { cryptoRandom, download, LAST_STEP, namesBesides, pictureFrom, readOnePage, sameDesign, spoken, stepAt, storageOf, useChangeFeedback, useDebounced, useMovePicturesOut, usePictures, writeOnePage, UNDO_MS, type ForgeToast } from "./forge-page-tools";
 import { FIRST_MATCH_TOUR, TOURS } from "../learn/tour/tours";
 import { holdOffer } from "../learn/tour/offer-hold";
 import { TourOffer } from "../learn/tour/guided-tours";
@@ -57,148 +61,10 @@ type ForgeRoute = Extract<SiteRoute, { page: "forge" }>;
 const ANNOUNCE_DELAY_MS = 400;
 /** Where the builder lays out for a phone (app/forge/card-forge.css): the bench, the progress bar and the fixed dock. */
 const NARROW_MEDIA = "(max-width: 860px), (max-width: 1000px) and (max-height: 500px) and (orientation: landscape)";
-/** The builder's layout preference: "page" (all five steps on one page) or "steps". A setting on this device. */
-const LAYOUT_KEY = saveKey("paper-fu-forge-layout-v1");
 /** How many recipes the home lists before "All recipes". */
 const HOME_RECIPES = 3;
 /** The Forge's how-to (content/tours/forge-first-card.json): the tour file for the Forge's surface. */
 const FORGE_TOUR = TOURS.find((tour) => tour.surface === "forge")!;
-
-/** Shrink an uploaded picture to the art box (640x480, cover) as a small data URL. */
-function pictureFrom(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const image = new Image();
-    const url = URL.createObjectURL(file);
-    image.onload = () => {
-      const canvas = document.createElement("canvas");
-      canvas.width = 640; canvas.height = 480;
-      const context = canvas.getContext("2d");
-      if (!context) { reject(new Error("no canvas")); return; }
-      const scale = Math.max(640 / image.width, 480 / image.height);
-      const width = image.width * scale, height = image.height * scale;
-      context.drawImage(image, (640 - width) / 2, (480 - height) / 2, width, height);
-      URL.revokeObjectURL(url);
-      resolve(canvas.toDataURL("image/jpeg", 0.8));
-    };
-    image.onerror = () => { URL.revokeObjectURL(url); reject(new Error("unreadable image")); };
-    image.src = url;
-  });
-}
-
-const FIGHTERS = (cardsJson as unknown as { cards: { catalogId: string; name: string; cardType: string }[] }).cards.filter((card) => card.cardType === "Character");
-
-/** A practice match on the mat: your fighter (picked or random) against a random opponent, the forged cards shuffled in. */
-function launchForgeMatch(designs: ForgeDesign[], copies: number, fighterId: string) {
-  const specs = designs.map((design, index) => specOf(design, index + 1));
-  const opponents = FIGHTERS.filter((card) => card.catalogId !== fighterId);
-  const opponentId = opponents[Math.floor(Math.random() * opponents.length)].catalogId;
-  queueLaunch({
-    mode: "quick-duel", fighterId, opponentId, seed: newSeed(), difficulty: "certified",
-    // Dealt in the printing the edition policy names for the Forge (the Second Printing) with the forged cards on the
-    // table, each played as its effect program (engine/custom-cards.mjs); they go into your deck and the opening hand is
-    // redealt.
-    table: forgeTestTable(specs),
-    position: { seats: [{ deck: specs.flatMap((spec) => Array.from({ length: copies }, () => spec.catalogId)), redeal: true }] },
-    event: { kind: "forge", id: "test" },
-  });
-  navigate({ page: "playtest" });
-}
-
-/** The test bench's table: the Forge's printing with the forged cards on it. */
-const forgeTestTable = (specs: ReturnType<typeof specOf>[]) => matchTable("forge", { tempo: true, locations: true, balancedMarket: true, houseRules: [] as string[], customCards: specs });
-
-/** The adapter's device or visit store (app/platform/save-store.ts), or null where browser storage is blocked. */
-const storageOf = (kind: "local" | "session") => { const store = kind === "local" ? saveStorage : visitStorage; return store.available ? store : null; };
-const readOnePage = () => { try { return saveStorage.getItem(LAYOUT_KEY) === "page"; } catch { /* storage blocked or the record unreadable: use the fallback */ return false; } };
-const writeOnePage = (on: boolean) => { try { saveStorage.setItem(LAYOUT_KEY, on ? "page" : "steps"); } catch { /* storage blocked: the choice lasts this visit */ } };
-const stepAt = (step: ForgeStep | undefined) => Math.max(0, FORGE_STEPS.indexOf(step ?? "type"));
-const LAST_STEP = FORGE_STEPS.length - 1;
-
-/** A crypto-backed number in [0, 1) for new uids (app/forge/forge-binder.ts takes the generator, so tests can seed it). */
-const cryptoRandom = () => crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32;
-/** How long a removed design waits for Undo. */
-const UNDO_MS = 6000;
-
-/** The draft's uploaded picture in IndexedDB follows the desk: kept while it has one, removed when it is gone. */
-async function keepDraftPicture(picture: string | null | undefined, last: { current: string | null }) {
-  const inline = picture?.startsWith("data:") ? picture : null;
-  if (inline === last.current) return;
-  last.current = inline;
-  if (inline) await putDraftPicture(inline);
-  else await deleteDraftPicture();
-}
-
-function useDebounced<T>(value: T, delay: number) {
-  const [settled, setSettled] = useState(value);
-  useEffect(() => { const timer = window.setTimeout(() => setSettled(value), delay); return () => window.clearTimeout(timer); }, [value, delay]);
-  return settled;
-}
-
-const FRESH_MS = 700;
-/**
- * Feedback when the card changes. `pulse` is "a" or "b", alternating with each change of `signature` (CSS restarts the
- * settle and tick animations on it), or undefined at first. `fresh` is true for a moment after a change: the rules
- * show in ember ink, a colour change only, so it stays when reduced motion removes the movement.
- */
-function useChangeFeedback(signature: string) {
-  const [count, setCount] = useState(0);
-  const [fresh, setFresh] = useState(false);
-  const last = useRef(signature);
-  useEffect(() => {
-    if (signature === last.current) return;
-    last.current = signature;
-    setCount((value) => value + 1);
-    setFresh(true);
-    const timer = window.setTimeout(() => setFresh(false), FRESH_MS);
-    return () => window.clearTimeout(timer);
-  }, [signature]);
-  return { pulse: count ? (count % 2 ? "a" : "b") : undefined, fresh };
-}
-
-type ForgeToast = Omit<ToastInput, "eyebrow" | "group">;
-/** A toast as the status region says it. */
-const spoken = (input: ForgeToast) => `${input.title}. ${input.message ?? ""}`.trim();
-const NOT_KEPT: ForgeToast = { kind: "warning", title: "Not saved", message: "This browser's storage is full or blocked, so nothing was changed. Export your cards from My cards to keep a copy.", duration: 6000 };
-
-const sameDesign = (a: ForgeDesign, b: ForgeDesign) => JSON.stringify(a) === JSON.stringify(b);
-
-/** Download a file: the binder export (text) or a postcard (an image). */
-function download(name: string, contents: string | Blob) {
-  const url = URL.createObjectURL(typeof contents === "string" ? new Blob([contents], { type: "application/json" }) : contents);
-  const link = Object.assign(document.createElement("a"), { href: url, download: name });
-  document.body.append(link);
-  link.click();
-  link.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
-/** Stored pictures for these designs, loaded from IndexedDB once each, by uid. */
-function usePictures(designs: ForgeDesign[]) {
-  const [pictures, setPictures] = useState<Record<string, string>>({});
-  const wanted = designs.map((design) => design.picture).filter(isPictureRef).map((ref) => ref.slice(4)).filter((uid) => !(uid in pictures));
-  useEffect(() => {
-    let live = true;
-    for (const uid of new Set(wanted)) void getPicture(uid).then((url) => { if (live && url) setPictures((current) => ({ ...current, [uid]: url })); });
-    return () => { live = false; };
-  }, [wanted.join()]); // eslint-disable-line react-hooks/exhaustive-deps
-  const remember = (uid: string, url: string) => setPictures((current) => ({ ...current, [uid]: url }));
-  return { pictures, remember };
-}
-
-/** Pictures still inline in the binder (a design from the old store) move to IndexedDB, once, in the background. */
-function useMovePicturesOut() {
-  useEffect(() => {
-    const inline = binderNow().designs.filter((entry) => entry.design.picture?.startsWith("data:"));
-    if (!inline.length) return;
-    void Promise.all(inline.map(async (entry) => ({ uid: entry.uid, ok: await putPicture(entry.uid, entry.design.picture!) }))).then((moved) => {
-      const next = moved.filter((result) => result.ok).reduce((binder, { uid }) => setPicture(binder, uid, pictureRef(uid)), binderNow());
-      if (moved.some((result) => result.ok)) commitBinder(next);
-    });
-  }, []);
-}
-
-/** The names a new or edited card should not repeat: every card in the binder except the one being edited. */
-const namesBesides = (binder: Binder, uid: string | null) => binder.designs.filter((entry) => entry.uid !== uid).map((entry) => entry.design.name);
 
 export function CardForgePage({ route }: { route: ForgeRoute }) {
   const screen = route.code ? "build" : route.screen ?? "home";
@@ -231,9 +97,6 @@ export function CardForgePage({ route }: { route: ForgeRoute }) {
   const [made, setMade] = useState<string | null>(null);
   const [history, setHistory] = useState<History<Scene>>(emptyHistory);
   const [selected, setSelected] = useState<number | null>(null);
-  const [removal, setRemoval] = useState<Removal | null>(null);
-  const [binderFocus, setBinderFocus] = useState<BinderFocus | null>(null);
-  const [swapFor, setSwapFor] = useState<BinderEntry | null>(null);
   const { pictures, remember } = usePictures([design, desk.original, ...binder.designs.map((entry) => entry.design)]);
   const nameRef = useRef<HTMLInputElement>(null);
   const narrow = useMediaQuery(NARROW_MEDIA);
@@ -283,40 +146,7 @@ export function CardForgePage({ route }: { route: ForgeRoute }) {
   // The Done stamp lands once: leaving the card's screen ends it.
   useEffect(() => { if (screen !== "card") setJustSaved(null); }, [screen]);
 
-  // The draft: this visit's desk in sessionStorage, and a draft worth offering back in localStorage, written at most
-  // every DRAFT_WRITE_MS while editing and again when the page is hidden. While an earlier draft waits on the home, it
-  // is left as it is. `draftPicture` is the uploaded picture last kept in IndexedDB (undefined while this visit's
-  // picture is still loading, so nothing deletes it first).
-  const draftPicture = useRef<string | null | undefined>(opening.visitPicture ? undefined : null);
-  const warnedNotKept = useRef(false);
-  const writeDraft = useRef<() => void>(() => undefined);
-  writeDraft.current = () => {
-    const record = draftRecord(desk, new Date().toISOString());
-    writeVisitDesk(storageOf("session"), record, Boolean(pending), binderNow());
-    if (pending || draftPicture.current === undefined) return;
-    void keepDraftPicture(desk.design.picture, draftPicture as { current: string | null });
-    if (!draftWorthKeeping(record, binderNow())) { clearDraftFrom(storageOf("local")); return; }
-    if (!writeDraftTo(storageOf("local"), record).ok && !warnedNotKept.current) {
-      warnedNotKept.current = true;
-      toast({ kind: "note", title: "Drafts are not kept in this window", message: "Save a card to keep it: an unsaved card goes when this window closes.", duration: 5200 });
-    }
-  };
-  useEffect(() => { const timer = window.setTimeout(() => writeDraft.current(), DRAFT_WRITE_MS); return () => window.clearTimeout(timer); }, [desk, pending]);
-  useEffect(() => {
-    const flush = () => writeDraft.current();
-    const hidden = () => { if (document.visibilityState === "hidden") flush(); };
-    window.addEventListener("pagehide", flush);
-    document.addEventListener("visibilitychange", hidden);
-    return () => { window.removeEventListener("pagehide", flush); document.removeEventListener("visibilitychange", hidden); };
-  }, []);
-  // This visit's uploaded picture comes back from IndexedDB.
-  useEffect(() => {
-    if (!opening.visitPicture) return;
-    void getDraftPicture().then((url) => {
-      draftPicture.current = url;
-      if (url) setDesk((current) => current.design.picture ? current : { ...current, design: { ...current.design, picture: url } });
-    });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const draftPicture = useDraftKeeper({ desk, pending, visitPicture: opening.visitPicture, setDesk, toast });
 
   /** Open a draft on the desk, with its picture (already loaded from IndexedDB, or none). */
   const restoreDraft = (record: DraftRecord, picture: string | null) => {
@@ -337,17 +167,6 @@ export function CardForgePage({ route }: { route: ForgeRoute }) {
   // The builder opened straight from an address while an earlier draft waits: that draft is the one to carry on.
   useEffect(() => { if (screen === "build" && pending && !route.code) void resumeDraft(pending); }, [screen]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // A removed design waits UNDO_MS for Undo (here or on its toast); then its stored picture and its record go too,
-  // even when a later removal or leaving the Forge has taken its Undo strip away.
-  useEffect(() => {
-    if (!removal) return;
-    const timer = window.setTimeout(() => setRemoval((current) => (current === removal ? null : current)), UNDO_MS);
-    return () => window.clearTimeout(timer);
-  }, [removal]);
-  const discardRemoved = (entry: BinderEntry) => {
-    if (isPictureRef(entry.design.picture)) void deletePicture(entry.uid);
-    forgetForgedCard(entry.uid);
-  };
 
   const changeScene = (scene: Scene, mergeKey?: string) => {
     setHistory((past) => recordEdit(past, design.scene, mergeKey));
@@ -375,12 +194,8 @@ export function CardForgePage({ route }: { route: ForgeRoute }) {
     try { update({ picture: await pictureFrom(file) }, { ...auto, art: false }); setAuto((current) => ({ ...current, art: false })); } catch { toast({ kind: "warning", title: "That picture would not load", message: "Try a PNG, JPEG or WebP image.", duration: 3200 }); }
   };
 
-  /** Keep a new binder, or say it could not be kept (and offer Export). */
-  const persist = (next: Binder) => {
-    const result = commitBinder(next);
-    if (!result.ok) toast({ ...NOT_KEPT, action: { label: "Export", onAct: () => exportNow() } });
-    return result.ok;
-  };
+  const actions = useBinderActions({ binder, slots, toast, say });
+  const { persist } = actions;
   /** Store the desk's picture for a binder design: an uploaded one, or another design's stored one (a copy). */
   const storePicture = async (uid: string): Promise<"kept" | "none" | "lost"> => {
     const picture = design.picture;
@@ -424,58 +239,6 @@ export function CardForgePage({ route }: { route: ForgeRoute }) {
     openCard(entry.uid);
   };
 
-  /** Star or unstar a binder design. With every open slot filled, the swap sheet asks which card makes room. */
-  const toggleStar = (entry: BinderEntry) => {
-    const { binder: next, result } = toggleFive(binder, entry.uid, slots.open);
-    if (result === "full") { setSwapFor(entry); return; }
-    if (!persist(next)) return;
-    const filled = activeFive(next, slots.open).length;
-    say(result === "added" ? `${entry.design.name} is in your Market. ${slotsLine(filled, slots)}.` : `${entry.design.name} left your Market. It stays in My cards. ${slotsLine(filled, slots)}.`);
-  };
-  const swapIn = (out: BinderEntry) => {
-    if (!swapFor) return;
-    const incoming = swapFor;
-    setSwapFor(null);
-    if (persist(swapFive(binder, out.uid, incoming.uid))) say(`${incoming.design.name} took ${out.design.name}'s slot in your Market. ${out.design.name} stays in My cards.`);
-  };
-  const moveStar = (uid: string, step: -1 | 1) => {
-    const next = moveFive(binder, uid, step);
-    if (next === binder || !persist(next)) return;
-    const entry = binder.designs.find((other) => other.uid === uid);
-    say(`${entry?.design.name ?? "Card"} moved to slot ${next.five.indexOf(uid) + 1}.`);
-  };
-
-  /** Undo a removal: from My cards' strip or the toast's button. */
-  const undo = (removed: Removal) => {
-    const restored = restoreDesign(binderNow(), removed, slots.open);
-    const slotTaken = removed.fiveIndex >= 0 && !restored.five.includes(removed.entry.uid);
-    if (!persist(restored)) return;
-    say(`${removed.entry.design.name} is back. ${slotTaken ? "Its Forge Five slot is taken now; star it again to swap it in." : "Back in My cards, Forge Five slot and all."}`);
-    setRemoval(null);
-    setBinderFocus({ uid: removed.entry.uid, at: Date.now() });
-  };
-  /** Remove a design; focus moves to `nextUid` (the card shown after it), and its Undo waits in its place. */
-  const removeSaved = (entry: BinderEntry, nextUid: string | null) => {
-    const { binder: next, removal: removed } = removeDesign(binder, entry.uid);
-    if (!removed || !persist(next)) return;
-    setRemoval(removed);
-    discardLater(removed, { wait: UNDO_MS, binderNow, discard: discardRemoved });
-    setBinderFocus({ uid: nextUid, at: Date.now() });
-    say(`${entry.design.name} removed. Undo puts it back, Forge Five slot and all.`);
-  };
-
-  function exportNow() {
-    const now = new Date();
-    download(binderFileName(now), JSON.stringify(exportBinder(binderNow(), now.toISOString()), null, 1));
-    toast({ kind: "stamp", title: "Cards exported", message: "Every card and your Forge Five. Pictures you uploaded stay on this device.", duration: 3600 });
-  }
-  const importFile = async (file: File) => {
-    if (file.size > MAX_FILE_BYTES) { toast({ kind: "warning", title: "Not imported", message: "That file is too large to be a Forge binder.", duration: 4200 }); return; }
-    try {
-      const result = importBinder(binderNow(), await file.text(), { now: new Date().toISOString(), random: cryptoRandom, slots: slots.open });
-      if (persist(result.binder)) toast({ kind: "stamp", title: "Cards imported", message: importMessage(result), duration: 5200 });
-    } catch (error) { toast({ kind: "warning", title: "Not imported", message: error instanceof Error ? error.message : "That file is not a Forge binder.", duration: 4200 }); }
-  };
 
   const shownEntry = screen === "card" ? binder.designs.find((entry) => entry.uid === route.uid) ?? null : null;
   const shareActions = useForgeSharing(shownEntry, pictures, { toast, say, download });
@@ -573,29 +336,19 @@ export function CardForgePage({ route }: { route: ForgeRoute }) {
         steps={stepBodies} save={saveAction} pulse={pulse} fresh={fresh} say={say}
         onStep={(step) => goStep(step)} onOnePage={(on) => { setOnePage(on); writeOnePage(on); if (on) setReached(LAST_STEP); }} onClose={goHome} />;
       case "card": {
-        if (!shownEntry) return <section className="forge-screen" aria-labelledby="forge-missing-title">{back}<h1 id="forge-missing-title">That card is not in My cards</h1><p className="forge-hint">It may have been removed. Your other cards are in My cards.</p><button type="button" className="button ghost" onClick={() => navigate({ page: "forge", screen: "binder" })}>My cards</button></section>;
+        if (!shownEntry) return <ForgeMissingCard back={back} />;
         const slot = activeFive(binder, slots.open).indexOf(shownEntry.uid);
         const ready = forgeReadiness(shownEntry.design, shownEntry.uid);
         const sitsOut = !ready.ready ? `It sits out of matches until it is fixed: ${ready.reasons.join(". ")}.` : slot >= 0 && !binder.fiveOn ? "Your Forge Five are switched off on the Play setup, so it sits out until you switch them back on." : null;
         return <ForgeCardScreen entry={shownEntry} pictures={pictures} slot={slot >= 0 ? slot + 1 : null} filled={five.length} sitsOut={sitsOut} fresh={justSaved === shownEntry.uid}
-          roster={roster} fighterId={fighterId} onFighter={setFighterId} onPlay={playQuickDuel} onAddToMarket={() => toggleStar(shownEntry)}
+          roster={roster} fighterId={fighterId} onFighter={setFighterId} onPlay={playQuickDuel} onAddToMarket={() => actions.toggleStar(shownEntry)}
           onTest={() => testDesign(shownEntry.design, shownEntry.uid)} onEdit={() => editSaved(shownEntry)} onNew={startNew} onCards={() => navigate({ page: "forge", screen: "binder" })}
           share={shareActions!} sparring={<ForgeSparring design={shownEntry.design} />} />;
       }
-      case "binder": return <div className="forge-screen">
-        <div className="forge-screen-bar">{back}<button type="button" className="button primary" onClick={startNew}>+ New card</button></div>
-        <ForgeBinderPanel binder={binder} slots={slots} openUid={null} pictures={pictures} ledger={ledger} removal={removal} focus={binderFocus} onFocused={() => setBinderFocus(null)} storedBytes={JSON.stringify(binder).length}
-          onOpen={(entry) => openCard(entry.uid)} onRemove={removeSaved} onUndo={() => { if (removal) undo(removal); }} onToggleFive={toggleStar} onMoveFive={moveStar} onPlay={playBinder}
-          empty={<><p className="forge-hint">No cards yet. Make one in five short steps, or start from a recipe.</p><div className="forge-start-actions"><button type="button" className="button primary" onClick={startNew}>Start my first card</button><button type="button" className="button ghost" onClick={() => navigate({ page: "forge", screen: "recipes" })}>Recipes</button></div></>}
-          onExport={exportNow} onImport={(file) => void importFile(file)} />
-      </div>;
-      case "recipes": return <section className="forge-screen" aria-labelledby="forge-recipes-page-title">
-        {back}
-        <span className="eyebrow">Recipes</span>
-        <h1 id="forge-recipes-page-title">Ready-made cards</h1>
-        <p className="forge-lead">Each one is a finished, fairly priced card. It opens on the last step: change anything, then save it.</p>
-        <ul className="forge-recipes">{RECIPES.map((recipe) => <RecipeRow key={recipe.id} recipe={recipe} pictures={pictures} onPick={startRecipe} />)}</ul>
-      </section>;
+      case "binder": return <ForgeBinderScreen back={back} onNew={startNew} binder={binder} slots={slots} pictures={pictures} ledger={ledger} removal={actions.removal} focus={actions.binderFocus} onFocused={actions.clearBinderFocus}
+        onOpen={(entry) => openCard(entry.uid)} onRemove={actions.removeSaved} onUndo={() => { if (actions.removal) actions.undo(actions.removal); }} onToggleFive={actions.toggleStar} onMoveFive={actions.moveStar} onPlay={playBinder}
+        onExport={actions.exportNow} onImport={(file) => void actions.importFile(file)} />;
+      case "recipes": return <ForgeRecipesScreen back={back} pictures={pictures} onPick={startRecipe} />;
       case "improve": return <ForgeImproveScreen report={goldReport} header={goldHeader} />;
       case "fighter": return <ForgeFighterScreen fighterId={route.fighterId} report={goldReport} header={goldHeader} />;
       default: return <ForgeHome binder={binder} slots={slots} pictures={pictures} draft={draft} recipes={RECIPES} recipesShown={HOME_RECIPES} showMeHow={showMeHow}
@@ -606,7 +359,7 @@ export function CardForgePage({ route }: { route: ForgeRoute }) {
 
   return <main className="page-shell shell forge-page" data-screen={screen} aria-label="Card Forge">
     {body}
-    {swapFor && <ForgeFiveSwapSheet binder={binder} slots={slots} incoming={swapFor} onSwap={swapIn} onClose={() => setSwapFor(null)} />}
+    {actions.swapFor && <ForgeFiveSwapSheet binder={binder} slots={slots} incoming={actions.swapFor} onSwap={actions.swapIn} onClose={actions.closeSwap} />}
     {screen === "home" && howTo.controls.view.status === "ended" && <TourOffer tour={FORGE_TOUR} onAccept={howTo.start} />}
     <ForgeHowToOverlay tour={FORGE_TOUR} howTo={howTo} />
     <p className="sr-only" aria-live="polite">{announcement}</p>

@@ -68,8 +68,8 @@ test("the postcard is drawn again once the stored picture loads, and again when 
 });
 
 test("a removed card's stored picture and record go when its Undo window ends, even if another removal or leaving cuts it short", async () => {
-  const page = readFileSync(new URL("../../app/forge/card-forge-page.tsx", import.meta.url), "utf8");
-  assert.match(page, /discardLater\(removed,/, "the page hands each removal to discardLater");
+  const actions = readFileSync(new URL("../../app/forge/forge-binder-actions.ts", import.meta.url), "utf8");
+  assert.match(actions, /discardLater\(removed,/, "My cards' actions hand each removal to discardLater");
   const { discardLater } = await import("../../app/forge/forge-removals.ts");
   const timers = [];
   const discarded = [];
