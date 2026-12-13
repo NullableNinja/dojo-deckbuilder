@@ -134,34 +134,8 @@ Quarterly Review.
 
 ## 2. What exists today (the map)
 
-- **The seat controllers** (`engine/seat-control.mjs`, `app/mat/engine-session.ts`): each owned seat is played by a person
-  or by an Auto style; `stepBots({ pace: "decision" })` makes one Auto decision or one computer step and stops at each
-  visible beat; `runToEnd()` plays on at once; `allOnAuto()`, `turnSplit()`, `save()` / `restore()` with the control
-  log. A policy never advances the RNG, so a match is setup + decisions, wherever it is played.
-- **The mat's Auto** (`app/mat/auto-battle-controls.ts`, `app/mat/auto-battle-ui.tsx`): `useAutoSeat` paces Auto with
-  `autoWait` (900 ms an Auto decision, 650 ms an opponent step, divided by 1× / 2× / 4×, never shorter than the beat on
-  screen plus its gap), the AUTO button, the style sheet, the Take over bar, `LeaveMatSheet`, and the `AwayClock`
-  (3-second grace) on `visibilitychange`.
-- **The mat's host** (`QuickDuelMat` in `app/mat/match-table.tsx`) owns the `EngineSession` in React state and writes
-  its save to `ddb-engine-duel` after every move. On "Hand it to Auto and go", and on unmount with Auto holding the seat,
-  `handOffIfOnAuto` marks the save `unattended` and calls `finishSavedDuel` (`app/mat/auto-runner.ts`): the bout is played
-  to its end at once and filed; the card's record goes to `auto-finished-v1` (`app/mat/auto-finished.ts`).
-- **Filing** (`app/result/match-filing.ts`): `fileFinishedMatch(session)`, idempotent by result id (`matchId:decisions`) in
-  memory and in `filed-matches-v1`.
-- **The shell** (`app/shell/companion-app.tsx`): `AutoFinishedLane` (`app/mat/auto-finished-card.tsx`) sits under the header on
-  every page except Play, finishes a save left to Auto at boot (loading the runner only then), and shows the card. The
-  page itself is the keyed `view-stage`; the header, the lane, the thumb bar and the toast stack live outside it and
-  survive every route change.
-- **Play** (`app/play/play-setup.tsx`) opens the mat with `"resume"` whenever `ddb-engine-duel` exists, or with a queued launch
-  (`app/play/launch-queue.ts`) or Play's own setup. Home's "Your match is waiting" (`app/mat/saved-match.ts`) reads the same save
-  and already skips one marked `unattended`.
-- **The pop-up the owner likes** (`app/mat/bout-reel-dialog.tsx`, `app/mat/bout-reel.ts`): a modal `<dialog>` that plays beats
-  built from a **finished** bout (strikes, promotions, the finish; each with both fighters' HP), with poses from
-  `app/mat/fighter-sprites.ts`, damage pops, a caption, 2× speed and Skip, Paper Foley, reduced motion. The Corporate Ladder
-  (`app/ladder/ladder-page.tsx` `autoBattle`) plays the whole bout first, then opens the reel; Instant Replay and "Watch it
-  back" build the same beats from a save (`app/replay/replay-reel.ts`, `app/mat/auto-reel.tsx`).
-
-The gap: the reel only replays a finished bout, and the live session lives and dies with the mat.
+Folded into `docs/auto-play.md` §9 (lane 37). Every bout that plays itself now runs on the one runtime in
+`engine/bout/`, so the split this section used to map no longer exists.
 
 ---
 
