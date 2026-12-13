@@ -191,6 +191,15 @@ export declare function difficultyPolicy(level: unknown): Readonly<{
 export declare const DIFFICULTIES: string[];
 // engine/bots/bots.mjs
 export declare function cardScore(card: unknown, strategy?: string): number;
+// engine/bout/policy.mjs
+type SeatPolicy = Readonly<{
+    chooseAction(game: unknown, legalActions: unknown): any;
+    chooseChoice(game: unknown, pendingChoice?: unknown): any;
+}>;
+/** The policy for a spec (`{ level, habits?, peeksAtHand? }` or a bare level), built once and cached. */
+export declare function policyFor(spec: unknown): SeatPolicy;
+/** One policy that asks `bySeat(seat)` for the policy of whichever seat is choosing. */
+export declare function seatedPolicy(bySeat: (seat: number) => unknown): SeatPolicy;
 
 // ---------- Cards and content ----------
 
@@ -393,6 +402,14 @@ export declare function readTimesheet(raw: unknown, legacyCapped?: unknown): {
 // engine/economy/shop.mjs
 /** Bind the shop to one shop.json and one economy (engine/economy/collection.mjs createEconomy). */
 export declare function createShop(shop: unknown, economy: unknown): any; // shape: engine/economy/shop.mjs
+// engine/economy/earn-rules.mjs
+/** The idea's pay rule (content/packs.json earnRules.ideas), or null when it is missing or switched off. */
+export declare function ideaRule(earnRules: unknown, id: string): any;
+// engine/ladder/pay-grades.mjs
+/** The highest Pay Grade there is. */
+export declare const TOP_GRADE: number;
+/** The Personnel seal that opens a fighter's Grade 1. */
+export declare const UNLOCK_SEAL: string;
 
 // ---------- Runs (shared by Story and the Ladder) ----------
 
