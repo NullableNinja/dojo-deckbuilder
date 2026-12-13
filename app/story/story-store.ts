@@ -62,7 +62,7 @@ export function readSaga(store: SagaStore | null = saveStorage): Saga {
 export function commitSaga(change: (saga: Saga) => Saga, store: SagaStore | null = saveStorage): Saga | null {
   const stored = readSaga(store);
   const next = { ...change(stored), revision: stored.revision + 1 };
-  try { store?.setItem(SAGA_KEY, JSON.stringify(next)); return next; } catch { return null; }
+  try { store?.setItem(SAGA_KEY, JSON.stringify(next)); return next; } catch { /* storage blocked or full: the next write tries again */ return null; }
 }
 
 const snapshotOf = (state: RunState): RunSnapshot => ({ lap: state.lapsDone + 1, hp: state.hp, maxHp: state.maxHp, level: state.level, peg: state.peg, fighterId: state.protagonistId });
@@ -235,7 +235,7 @@ export function reconcileSaga(env: RunEnv, saga: Saga): Saga {
 const LIVING_DOJO_KEY = saveKey("paper-fu-living-dojo-v1");
 
 function readJson(store: SagaStore | null, key: string): any {
-  try { const raw = store?.getItem(key); return raw ? JSON.parse(raw) : null; } catch { return null; }
+  try { const raw = store?.getItem(key); return raw ? JSON.parse(raw) : null; } catch (error) { softFailure("saga-read-json", error); return null; }
 }
 
 /**
