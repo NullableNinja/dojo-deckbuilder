@@ -45,7 +45,7 @@ const COMBO_SLOT = "Learned Combo Slot";
 /** The Reversal window's option for making the Reversal with a Learned Combo ("combo:" + the Combo's instance). */
 const REVERSAL_COMBO = "combo:";
 /** The Combo windows that are its player's own phase: a Combo is then a legal action between completely resolved ones. */
-const OWN_TURN_WINDOWS = Object.freeze({ Yell: "ownYell", Ascend: "ownAscend" });
+const OWN_TURN_WINDOWS = /* @__PURE__ */ Object.freeze({ Yell: "ownYell", Ascend: "ownAscend" });
 /** The questions that teach a player a Combo (a draft sheet, or an older table's "which do you forget"). */
 const LEARNING_CHOICES = new Set(["combo-draft", "combo-forget"]);
 /** The phases of their own turn in which a player may answer a standing Combo offer. */
@@ -68,7 +68,7 @@ const STRIKING = new Set([...TECHNIQUES, BOSS_ATTACK]);
 const BOSS_STATS = { "Boss Profile": ["ATK", "DEF", "Speed"], "Boss Defense": ["Guard", "Reduce damage"] };
 const QUALITY = { Flimsy: "Flimsy", "Office Grade": "OfficeGrade", OfficeGrade: "OfficeGrade", Reinforced: "Reinforced", Industrial: "Industrial" };
 /** A player's own card zones a program choice can offer cards from (a looked-at card is still in the deck). */
-const PROGRAM_CARD_ZONES = Object.freeze(["hand", "deck", "discard", "played", "equipment", "destroyed"]);
+const PROGRAM_CARD_ZONES = /* @__PURE__ */ Object.freeze(["hand", "deck", "discard", "played", "equipment", "destroyed"]);
 /** The zones a card prints ("Any" is every zone): where its Attack could be declared, before any table effect. */
 const printedAttackZones = (card) => { const printed = String(card?.zone ?? ""); return /any/i.test(printed) ? [...ZONES] : ZONES.filter((zone) => printed.split(",").map((entry) => entry.trim().toLowerCase()).includes(zone.toLowerCase())); };
 /** Combo program operations that spend or ready the player's own Equipment (of `options.type` where printed). */
@@ -77,7 +77,7 @@ const EQUIPMENT_KINDS = ["Weapon", "Gear", "Armor"];
 /** An Equipment card, of `type` when given (its printed design type or subtype). */
 const isEquipmentOf = (card, type) => (type ? [type] : EQUIPMENT_KINDS).some((kind) => card?.designType === kind || card?.subtype === kind);
 /** The piles an eliminated player's cards leave the game from (engine/game-base.mjs processKnockouts). */
-const ELIMINATED_ZONES = Object.freeze(["hand", "deck", "discard", "played"]);
+const ELIMINATED_ZONES = /* @__PURE__ */ Object.freeze(["hand", "deck", "discard", "played"]);
 
 /** The engine's card for a Second Printing card: printed values only; equipment bonuses come from the program. */
 function engineCard(card) {
@@ -2773,7 +2773,7 @@ export class SecondPrintingGame extends Game {
 const wearQuality = (card) => QUALITY[card.quality] ?? null;
 
 /** Durability on: Weapons and Armor wear with each qualifying use and may break (today's seeded combat-v3 rule). */
-const ITEM_WEAR = Object.freeze({
+const ITEM_WEAR = /* @__PURE__ */ Object.freeze({
   itemState(game, card) {
     const quality = wearQuality(card);
     if (!quality) return null;
@@ -2812,7 +2812,7 @@ const ITEM_WEAR = Object.freeze({
 });
 
 /** Durability off (the default): items last the whole match. No wear state, no d100, no break. */
-const PERMANENT_ITEMS = Object.freeze({
+const PERMANENT_ITEMS = /* @__PURE__ */ Object.freeze({
   markUse() {},
   settle() {},
   isBroken() { return false; },

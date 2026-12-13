@@ -10,7 +10,7 @@
 const FACT = ["operator", "value"];
 
 /** Each Boss condition and the fields it may print. */
-export const BOSS_CONDITION_FIELDS = Object.freeze({
+export const BOSS_CONDITION_FIELDS = /* @__PURE__ */ Object.freeze({
   // The Boss seat.
   hasFaceUpBossGuard: FACT,
   faceUpBossGuardZone: FACT,
@@ -46,7 +46,7 @@ export const BOSS_CONDITION_FIELDS = Object.freeze({
   targetControllerHasLargeMarketPaymentFlag: FACT,
 });
 
-export const BOSS_CONDITIONS = Object.freeze(Object.keys(BOSS_CONDITION_FIELDS));
+export const BOSS_CONDITIONS = /* @__PURE__ */ Object.freeze(Object.keys(BOSS_CONDITION_FIELDS));
 const KNOWN = new Set(BOSS_CONDITIONS);
 export const isBossCondition = (kind) => KNOWN.has(kind);
 

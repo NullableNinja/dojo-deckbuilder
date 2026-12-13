@@ -193,6 +193,6 @@ const armorPart = {
   },
 };
 
-export const VERBS = Object.freeze({ strike, guardUp, status, deadline, armorPart });
+export const VERBS = /* @__PURE__ */ Object.freeze({ strike, guardUp, status, deadline, armorPart });
 /** The verbs a Boss Turn's steps may use (the others are standing verbs a phase starts). */
 export const STEP_VERBS = new Set(["strike", "guardUp", "status"]);

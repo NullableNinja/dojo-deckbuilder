@@ -5,7 +5,7 @@
 // A rule: { id, enabled, summary, grants?, cost?, fullPayPerDay?, afterFullPayShare?, unitsPerDay?, stakeMultiplier?,
 // stakeCapMerit? }. Pure: no clock, no storage, no randomness.
 
-const NOTHING = Object.freeze({});
+const NOTHING = /* @__PURE__ */ Object.freeze({});
 
 /**
  * What a bout may change. A practice bout (`practice: true`, a redo cut from a saved match) changes nothing: no Merit,

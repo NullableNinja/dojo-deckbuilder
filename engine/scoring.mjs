@@ -18,7 +18,7 @@ const fullyBlocked = (event) => event.damage === 0 && event.defense != null;
  * Every event kind a rule may score, as the engine log records it: which log entries are that kind, and which seat
  * the entry belongs to. "block" reads the same attack entry from the defender's side, when they put up a defense card.
  */
-export const EVENT_KINDS = Object.freeze({
+export const EVENT_KINDS = /* @__PURE__ */ Object.freeze({
   attack: { matches: isAttack, seatOf: (event) => event.attacker },
   block: { matches: (event) => isAttack(event) && event.defense != null, seatOf: (event) => event.defender },
   knockout: { matches: (event) => event.type === "knockout", seatOf: (event) => event.by },

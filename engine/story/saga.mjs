@@ -16,7 +16,7 @@ export const V1_KEY = "paper-fu:paper-fu-story-mode-v1";
 export const V1_BACKUP_KEY = "paper-fu:paper-fu-story-mode-v1-backup";
 export const SAGA_VERSION = 2;
 /** Career reward kinds a chapter or arc may grant, through the career reward pipeline (app/career/career.ts Reward). */
-export const REWARD_KINDS = Object.freeze(["forgeMaterial", "booster-ticket", "unlock-character", "unlock-boss", "unlock-edition"]);
+export const REWARD_KINDS = /* @__PURE__ */ Object.freeze(["forgeMaterial", "booster-ticket", "unlock-character", "unlock-boss", "unlock-edition"]);
 const RECEIPTS_KEPT = 20;
 
 export const emptyArchive = () => ({
