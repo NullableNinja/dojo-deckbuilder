@@ -23,6 +23,7 @@
 
 .field-verdict { margin-top: 12px; padding: 12px 14px; border-left: 4px solid var(--pf-action); background: var(--pf-surface); }
 .field-verdict p { margin: 4px 0 10px; }
+.near-miss-band { margin: 4px 0 8px; padding: 6px 10px; color: var(--pf-ink); background: var(--pf-brass-soft); border: 1px dashed var(--pf-brass); font-family: var(--pf-display); letter-spacing: .02em; }
 
 @media (max-width: 860px), (max-width: 1099px) and (max-height: 500px) and (orientation: landscape) {
   .field-board { grid-template-columns: 1fr; grid-template-areas: "track" "stage" "kit" "abandon"; }

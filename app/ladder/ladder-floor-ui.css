@@ -1,0 +1,38 @@
+/* The Ladder's floor copy (app/ladder/ladder-floor-ui.tsx): badges, the Floor 1 briefing, the boss dossier, the cleared note. */
+@layer components {
+  .ladder-badge { display: block; width: 72px; height: 72px; object-fit: contain; flex: none; }
+  .ladder-badge.is-words { display: grid; place-items: center; color: var(--pf-action-text); border: 2px solid currentColor; font: 800 11px/1.1 var(--pf-mono); text-transform: uppercase; text-align: center; rotate: -6deg; }
+  :root[data-theme="dark"] .ladder-badge:not(.is-words) { filter: drop-shadow(0 0 1px var(--pf-surface-raised)) brightness(1.08); }
+
+  .ladder-floor-rules { margin: 6px 0 0; color: var(--pf-ink-soft); font-size: .92rem; }
+
+  .ladder-first-briefing { display: flex; gap: 12px; align-items: flex-start; margin-top: 10px; padding: 12px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 1.5px solid var(--pf-line-strong); box-shadow: var(--pf-shadow-paper); }
+  .ladder-first-briefing h3 { margin: 2px 0 4px; font: 800 1rem/1.2 var(--pf-display); }
+  .ladder-first-briefing p { margin: 0 0 8px; }
+  .ladder-first-briefing .button { min-height: 44px; }
+
+  .ladder-dossier { display: flex; gap: 10px; align-items: center; margin: 6px 0; padding: 8px 10px; background: var(--pf-surface); border: 1px solid var(--pf-line-strong); border-left: 4px solid var(--pf-brass); }
+  .ladder-dossier img { width: 76px; height: 76px; object-fit: cover; flex: none; background: var(--pf-surface-dim); border: 1px solid var(--pf-line); }
+  .ladder-dossier b { display: block; font-family: var(--pf-display); }
+  .ladder-dossier p { margin: 2px 0 0; font-size: .9rem; color: var(--pf-ink-soft); }
+
+  .ladder-cleared-note { display: flex; gap: 10px; align-items: center; margin: 8px 0 0; padding: 6px 10px; background: var(--pf-surface); border: 1px dashed var(--pf-brass); }
+  .ladder-cleared-note .ladder-badge { width: 56px; height: 56px; }
+  .ladder-cleared-note b { color: var(--pf-action-text); }
+  .field-end .ladder-badge { width: 96px; height: 96px; margin-inline: auto; }
+
+  @media (max-width: 440px) {
+    .ladder-badge { width: 56px; height: 56px; }
+    .ladder-dossier img { width: 60px; height: 60px; }
+  }
+}
+
+/* The map key under the floor's path (app/ladder/ladder-map.tsx). */
+@layer components {
+  .ladder-legend { margin-top: 6px; font-size: .88rem; }
+  .ladder-legend summary { display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; color: var(--pf-ink-soft); font-family: var(--pf-mono); text-transform: uppercase; letter-spacing: .06em; }
+  .ladder-legend dl { display: grid; gap: 6px; margin: 0; }
+  .ladder-legend dt { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; }
+  .ladder-legend dt .ladder-icon { width: 18px; height: 18px; }
+  .ladder-legend dd { margin: 0 0 0 24px; color: var(--pf-ink-soft); }
+}

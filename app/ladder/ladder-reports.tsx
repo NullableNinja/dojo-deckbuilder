@@ -19,6 +19,7 @@ import { OrdersTally } from "./ladder-orders-ui";
 import { ReferencesNote } from "./ladder-references";
 import { shortName } from "./ladder-fighters";
 import { seedFromText } from "./run-seeds";
+import { RunBadge } from "./ladder-floor-ui";
 
 /** An auto-battled bout, filed: its finished session (the result page reads the match from it), pay and what comes next.
  *  A grudge match (Ladder v2, off the clock) keeps its own short result: who won, the rounds and the HP left. */
@@ -113,7 +114,7 @@ export function RunReport({ run, best, commendation, onNew, onRunItBack, compact
   const endedOn = halfFloorFor(run, Math.min(run.stop, stops.length - 1))?.name ?? FLOORS[stops[run.stop]?.floor ?? 0].name;
   return <div className={`field-end ${won ? "is-won" : "is-lost"}`}>
     {won && <CampaignCelebration seed={seedFromText(run.id)} />}
-    <span className="field-stamp">{won ? "Passed" : "Failed"}</span>
+    {won ? <RunBadge id="hired-stamp" /> : <span className="field-stamp">Failed</span>}
     <h2>{won ? "You made it to the top of the Corporate Ladder." : `The run ends on ${endedOn}.`}</h2>
     <p className="field-ending">{endingFor(run)}</p>
     <dl className="field-end-stats">

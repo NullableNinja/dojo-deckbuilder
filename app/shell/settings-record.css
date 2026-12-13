@@ -83,3 +83,8 @@
   .settings-sheet .settings-choice-grid { margin-top: 12px; }
   @media (max-width: 860px) { .settings-sheet .settings-record { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 }
+
+@layer components {
+  /* Settings > Reminders: the browser's permission, said in words under the choice. */
+  .settings-reminder-status { margin: 0.75rem 0 0; color: var(--pf-muted); font-size: 0.9rem; }
+}
