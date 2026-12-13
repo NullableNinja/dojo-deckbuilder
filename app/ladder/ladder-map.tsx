@@ -3,12 +3,16 @@
 // floor boss waiting at the end. A half floor ("1½") sits between two floors as a half step on the ladder, and while you
 // stand on one the path turns into the half floor's vertical path with its fork (app/ladder/ladder-stops-ui.tsx).
 // Presentation only: it reads the run and the floor plan (app/ladder/ladder-run.ts).
-import { useEffect, useRef, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useRef, type ReactNode } from "react";
 import { BoardToken, useTokenHop } from "../story/board-token";
 import { facingProps } from "../cards/card-art";
 import { bossTitle, FLOORS, forkFor, halfFloorFor, opponentFor, stopsFor, twistFor, type FieldRun, type Stop, type StopKind } from "./ladder-run";
 import { rungStates } from "./ladder-rungs";
 import { HALF_FLOOR_ICONS, HalfFloorPath, HalfStep, NoticeSlip, type MapState, type PathLane, type PathStop } from "./ladder-stops-ui";
+import { useFx, useLandingKey } from "../ui/fx/use-fx";
+import { tileName } from "./ladder-floor-copy";
+import heroCards from "../../content/hero-cards.json";
+import { FloorClearedNote } from "./ladder-floor-ui";
 import "./ladder-map.css";
 
 const STOP_LABEL: Record<StopKind, string> = { bout: "Bout", elite: "Elite", boss: "Floor boss", boon: "Lucky find", supply: "Supply Closet", vending: "Vending", event: "Incident", infirmary: "Infirmary", rival: "Grudge match", shop: "Merchant", fork: "Fork" };
@@ -72,6 +76,8 @@ PATH_ICONS["post-credits"] = PATH_ICONS.special;
 export const StopIcon = ({ kind }: { kind: string }) => <svg className="ladder-icon" viewBox="0 0 24 24" aria-hidden="true">{PATH_ICONS[kind] ?? PATH_ICONS.event}</svg>;
 
 type Indexed = Stop & { at: number };
+const AtlasConfetti = lazy(() => import("../ui/fx/atlas-confetti"));
+const LandingSlam = lazy(() => import("../ui/fx/fx-atlas"));
 
 /** The ladder's rungs, ground up: every floor, with each half floor's step after the floor it follows. */
 function Rungs({ run, stops }: { run: FieldRun; stops: readonly Indexed[] }) {
@@ -134,25 +140,26 @@ export function LadderMap({ run, portrait }: { run: FieldRun; portrait: (catalog
     if (path && current) path.scrollLeft = current.offsetLeft - path.clientWidth / 2 + current.offsetWidth / 2;
   }, [run.stop]);
   useTokenHop(pathRef, `floor-${floorIndex}`, `${run.status}:${run.stop}`);
-  const half = onHalf ? halfFloorFor(run) : null;
+  const half = onHalf ? halfFloorFor(run) : null, fx = useFx({ autopilot: Boolean(run.autoContinue?.on) }), landed = useLandingKey(run.stop), floorCleared = useLandingKey(floorIndex);
   return <section className="ladder-map" aria-label="The Corporate Ladder">
+    {floorCleared && <Suspense fallback={null}><AtlasConfetti key={floorCleared} fx={fx} seed={floorIndex + 1} /></Suspense>}
     <Rungs run={run} stops={stops} />
     <div className="ladder-floor">
       <header>
         {half ? <><span className="eyebrow">Half floor · between Floors {floorIndex} and {floorIndex + 1}</span><b>{half.name}, Floor {half.number}</b></>
           : <><span className="eyebrow">Floor {floorIndex + 1}</span><b>{FLOORS[floorIndex].name}</b></>}
         {/* At the run's very start the stage shows the full slip; from then on the floor header carries it. */}
-        {run.buildingNotice && run.status === "active" && (run.stop > 0 || run.bouts.length > 0) && <NoticeSlip compact title={run.buildingNotice.title} line={run.buildingNotice.line} />}
+        {run.buildingNotice && run.status === "active" && (run.stop > 0 || run.bouts.length > 0) && <NoticeSlip compact title={run.buildingNotice.title} line={run.buildingNotice.line} />}{!half && run.status === "active" && path[0]?.at === run.stop && <FloorClearedNote floorIndex={floorIndex} />}
       </header>
       {onHalf && here ? <HalfFloorMap run={run} stops={stops} here={here} /> : <ol ref={pathRef} className="ladder-path" data-place={FLOORS[floorIndex].id} tabIndex={0} aria-label={`${FLOORS[floorIndex].name}: stops`}>
         {path.map((stop, step) => {
           const state = done(stop.at) ? "done" : here && stop.at === run.stop ? "here" : "ahead";
           const boss = stop.kind === "boss" ? opponentFor({ ...run, stop: stop.at }) : null;
           const twist = state !== "done" ? twistFor(run, stop.at) : null;
-          const label = stop.kind === "boss" ? bossTitle(stop.floor) ?? STOP_LABEL.boss : stopLabel(stop);
+          const label = stop.kind === "boss" ? bossTitle(stop.floor) ?? STOP_LABEL.boss : tileName(stop.floor, stop.kind) ?? stopLabel(stop);
           return <li key={stop.at} className={`ladder-stop is-${state} is-${stop.kind}${step % 2 ? " is-low" : ""}`} aria-current={state === "here" ? "step" : undefined}>
             {state === "here" && <BoardToken className="ladder-token" />}
-            <span className="ladder-node">
+            <span className="ladder-node">{state === "here" && landed && <Suspense fallback={null}><LandingSlam key={landed} fx={fx} seed={run.stop} /></Suspense>}
               {boss && state !== "done" ? <img className="ladder-boss" src={portrait(boss)} alt="" {...facingProps(portrait(boss))} /> : <StopIcon kind={iconKind(stop)} />}
               {state === "done" && <span className="ladder-check" aria-hidden="true">✓</span>}
             </span>
@@ -161,7 +168,15 @@ export function LadderMap({ run, portrait }: { run: FieldRun; portrait: (catalog
             <span className="sr-only">{state === "done" ? ", cleared" : state === "here" ? ", you are here" : ""}</span>
           </li>;
         })}
-      </ol>}
+      </ol>}<MapKey />
     </div>
   </section>;
+}
+
+/** The map's key (content/hero-cards.json legend): what the bout, elite, rest and boss stops mean, folded under one line. */
+const LEGEND_ICON: Record<string, string> = { fight: "bout", elite: "elite", rest: "infirmary", boss: "boss" };
+function MapKey() {
+  return <details className="ladder-legend"><summary>Map key</summary>
+    <dl>{heroCards.mapLegendTooltips.map((entry) => <div key={entry.id}><dt><StopIcon kind={LEGEND_ICON[entry.id] ?? entry.id} />{entry.label}</dt><dd>{entry.tooltip}</dd></div>)}</dl>
+  </details>;
 }

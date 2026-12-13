@@ -1757,8 +1757,8 @@
     "save-round-trip": {
       "cases": {
         "full": {
-          "bundleHash": "59dfc8a0ee829aa0",
-          "landedHash": "f06976f3cff8e28f",
+          "bundleHash": "b2bad63c4a0e31dd",
+          "landedHash": "b9231a844c5cc536",
           "landedKeys": [
             "paper-fu:auto-finished-v1",
             "paper-fu:auto-speed",
@@ -1775,6 +1775,7 @@
             "paper-fu:dojo-binder-v1",
             "paper-fu:filed-matches-v1",
             "paper-fu:finished-bouts-v1",
+            "paper-fu:first-visits-v1",
             "paper-fu:paper-fu-away-v1",
             "paper-fu:paper-fu-banter-v1",
             "paper-fu:paper-fu-card-face-v1",
@@ -1827,15 +1828,17 @@
             "paper-fu:paper-fu-theme",
             "paper-fu:paper-fu-tours-v1",
             "paper-fu:paper-fu-user-profile-v1",
+            "paper-fu:reminder-last-day-v1",
+            "paper-fu:reminders-v1",
             "paper-fu:save-stamps",
             "paper-fu:signin-reminder-v1"
           ],
-          "records": 68,
+          "records": 71,
           "transferIsLossless": true
         },
         "light": {
-          "bundleHash": "35740e689f1d6e05",
-          "landedHash": "28f7f27f362779da",
+          "bundleHash": "354d5c3bf74f36fc",
+          "landedHash": "0fa1f9e17e7dfb21",
           "landedKeys": [
             "paper-fu:auto-speed",
             "paper-fu:auto-style.c985fe8bbc61c3537c78a92e3be4d320",
@@ -1848,6 +1851,7 @@
             "paper-fu:ddb-vfx-mode",
             "paper-fu:dojo-binder-v1",
             "paper-fu:finished-bouts-v1",
+            "paper-fu:first-visits-v1",
             "paper-fu:paper-fu-away-v1",
             "paper-fu:paper-fu-banter-v1",
             "paper-fu:paper-fu-card-face-v1",
@@ -1893,9 +1897,11 @@
             "paper-fu:paper-fu-theme",
             "paper-fu:paper-fu-tours-v1",
             "paper-fu:paper-fu-user-profile-v1",
+            "paper-fu:reminder-last-day-v1",
+            "paper-fu:reminders-v1",
             "paper-fu:signin-reminder-v1"
           ],
-          "records": 57,
+          "records": 60,
           "transferIsLossless": true
         }
       },

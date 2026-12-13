@@ -28,3 +28,6 @@ export const commentaryEnabled = toggleStore(saveKey("paper-fu-commentary-v1"), 
 
 /** Second Printing Combo offers: a Breakthrough waits as a quiet chip (off, the default) or opens its sheet at once. */
 export const comboOffersOpenAtOnce = toggleStore(saveKey("combo-offers-open-v1"), false);
+
+/** Reminders (app/today/use-app-reminders.ts): one local notification a day about open work. Off until the player opts in. */
+export const remindersEnabled = toggleStore(saveKey("reminders-v1"), false);

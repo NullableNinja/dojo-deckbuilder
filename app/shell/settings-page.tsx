@@ -2,7 +2,8 @@
 
 import { useFaceChoice } from "../cards/card-style";
 import { CareerStamp } from "../career/career-stamp";
-import { SettingRow, SettingsRows } from "./setting-rows";
+import { SettingChoice, SettingRow, SettingsRows } from "./setting-rows";
+import { ReminderRow } from "./reminder-setting";
 import { HandLayoutSettings, useHandLayout } from "../mat/hand-layout-setting";
 import { HAND_LAYOUT_WORDS } from "../mat/hand-layouts";
 import { CardStyleSettings } from "../cards/card-style-settings";
@@ -99,9 +100,6 @@ function OpenDojoSetting({ onToast }: { onToast: SettingsPageProps["onToast"] })
 const THEME_CHOICE_LABEL: Record<ThemeChoice, string> = { system: "Match this device", light: "Daylight dojo", dark: "After-hours dojo" };
 const titleCase = (text: string) => text.replace(/[-_]+/g, " ").replace(/\b\w/g, (letter) => letter.toLocaleUpperCase());
 
-function SettingChoice({ label, detail, selected, onClick }: { label: string; detail: string; selected: boolean; onClick: () => void }) {
-  return <button type="button" className={`settings-choice${selected ? " is-selected" : ""}`} aria-pressed={selected} onClick={onClick}><strong>{label}</strong><span>{detail}</span>{selected && <b aria-hidden="true">✓</b>}</button>;
-}
 
 export default function SettingsPage({ theme, themeChoice, onThemeChoice, accent, agent, avatar, picture, pictureSrc, signInPhoto, onPictureChange, presentationPreferences, onAccentChange, onRename, onRollName, onAvatarChange, onPresentationPreferencesChange, onToast, saveCode, openSaves, routeTab }: SettingsPageProps) {
   const [savedNotice, setSavedNotice] = useState("Profile loaded from this browser.");
@@ -202,7 +200,7 @@ export default function SettingsPage({ theme, themeChoice, onThemeChoice, accent
       <SettingRow label="Hand layout" value={HAND_LAYOUT_WORDS[handLayout].label} eyebrow="On the mat"><HandLayoutSettings onChosen={(id) => onToast({ kind: "stamp", eyebrow: "On the mat", title: `${HAND_LAYOUT_WORDS[id].label} filed`, message: "Your hand takes this layout on a phone.", duration: 2400 })} /></SettingRow>
       <SettingRow label="Breakthrough offers" value={comboAtOnce ? "Open at once" : "Quiet chip"} eyebrow="Learned Combos"><ComboOfferSettings /></SettingRow>
       {career.status === "career" && career.state && <SettingRow label="My Collection or Open Dojo" value={career.state.openDojo ? "Open Dojo" : "My Collection"} eyebrow="Collection"><OpenDojoSetting onToast={onToast} /></SettingRow>}
-      <SettingRow label="Sound" value={sound.enabled ? `On · ${Math.round(sound.volume * 100)}%` : "Silent filing"} eyebrow="Sound department"><SoundSettings /></SettingRow>
+      <SettingRow label="Sound" value={sound.enabled ? `On · ${Math.round(sound.volume * 100)}%` : "Silent filing"} eyebrow="Sound department"><SoundSettings /></SettingRow><ReminderRow />
       <SettingRow label="Guided tours" value="Replay a tour" eyebrow="Tours"><GuidedToursSettings /></SettingRow>
       <SettingRow label="Interface rhythm" value={presentationPreferences.density === "tight" ? "Tight filing" : "Roomy paper"} eyebrow="Interface rhythm">
       <section className="settings-section paper-stack" aria-labelledby="rhythm-title">
