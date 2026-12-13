@@ -26,3 +26,11 @@ test("blocked or missing storage never auto-reloads, so a page cannot loop", () 
   const blocked = { getItem() { throw new Error("denied"); }, setItem() { throw new Error("denied"); } };
   assert.equal(claimStaleBuildReload(blocked, 5), false);
 });
+
+test("the build check confirms a new version only when the served page names different game files", async () => {
+  const { servedBuildDiffers } = await import("../../app/shell/stale-build.ts");
+  const page = (hash) => `<script type="module" crossorigin src="/assets/index-${hash}.js"></script>`;
+  assert.equal(servedBuildDiffers(["/assets/index-aaa.js"], page("bbb")), true);
+  assert.equal(servedBuildDiffers(["/assets/index-aaa.js"], page("aaa")), false);
+  assert.equal(servedBuildDiffers(["/assets/index-aaa.js"], "offline"), false);
+});

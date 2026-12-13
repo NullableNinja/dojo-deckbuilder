@@ -23,3 +23,16 @@ export function claimStaleBuildReload(store: KeyValueStore | null, now: number):
 export function sessionStoreOrNull(): KeyValueStore | null {
   return visitStorage.available ? visitStorage : null;
 }
+
+/** The module script addresses a page names, in order. Hashed names change with every deploy. */
+export function moduleScriptSources(html: string): string[] {
+  return Array.from(html.matchAll(/<script\b[^>]*\btype=["']module["'][^>]*>/gi))
+    .map((tag) => /\bsrc=["']([^"']+)["']/i.exec(tag[0])?.[1])
+    .filter((src): src is string => Boolean(src));
+}
+
+/** True only when the served page names different game files from the open one: a confirmed newer version. */
+export function servedBuildDiffers(openSources: readonly string[], servedHtml: string): boolean {
+  const served = moduleScriptSources(servedHtml);
+  return served.length > 0 && served.join("\n") !== openSources.join("\n");
+}

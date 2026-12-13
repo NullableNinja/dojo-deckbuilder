@@ -8,6 +8,7 @@ import { BoardTokenArt } from "../story/board-token";
 import { readUserPreferences } from "../platform/user-preferences";
 import { playFoley } from "../ui/paper-foley";
 import { useEntitlements } from "../career/use-entitlements";
+import { useLandFocus } from "../ui/focus-landing";
 
 /** A small picture of a cosmetic: the card back itself, a mat in its frame, the board token, or the title plate. */
 export function CosmeticSwatch({ slot, item }: { slot: Slot; item: Cosmetic }) {
@@ -56,8 +57,10 @@ export function WardrobeRow({ slot, level }: { slot: Slot; level: number }) {
 }
 
 export function Wardrobe({ level }: { level: number }) {
+  const heading = useRef<HTMLHeadingElement>(null);
+  useLandFocus(heading); // a link here (Kata Problems' "Open the Wardrobe") removes its button, so focus lands on this heading
   return <section className="collection-block wardrobe" aria-labelledby="wardrobe-title">
-    <header><span className="eyebrow">Earned on the level track, Kata Problems, the Job Board and The Fundamentals</span><h2 id="wardrobe-title">The Wardrobe</h2><p>Card backs show when you open packs; frames go around the mat; your board token hops along Story Mode's board and the Corporate Ladder; your title rides on the mat's HUD. Locked items say what pays them: a Clearance Level, Kata Problems solved, Job Board contracts or exams passed.</p></header>
+    <header><span className="eyebrow">Earned on the level track, Kata Problems, the Job Board and The Fundamentals</span><h2 id="wardrobe-title" ref={heading} tabIndex={-1}>The Wardrobe</h2><p>Card backs show when you open packs; frames go around the mat; your board token hops along Story Mode's board and the Corporate Ladder; your title rides on the mat's HUD. Locked items say what pays them: a Clearance Level, Kata Problems solved, Job Board contracts or exams passed.</p></header>
     {(Object.keys(COSMETICS) as Slot[]).map((slot) => <WardrobeRow key={slot} slot={slot} level={level} />)}
   </section>;
 }
