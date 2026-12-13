@@ -148,7 +148,7 @@ export function simulate(economy, { hours = 120, seed = 7, session = { ...SESSIO
       }
     }
     const dayEnd = minutes + session.minutesPerDay;
-    if (!only && open(state, "daily-bout")) { match(today, { event: "daily" }); spend(autoMinutes(session.matchMinutes)); }
+    if (!only && open(state, "today")) { match(today, { event: "daily" }); spend(autoMinutes(session.matchMinutes)); }
     if (!only && open(state, "job-board")) {
       for (let index = 0; index < session.contractsPerDay; index += 1) {
         const won = match(today, { event: "contract" });

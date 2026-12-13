@@ -3,19 +3,20 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
-import { DESK_DRAWERS, PLACES, SHELL_TABS, drawerPlaces, ownerOfPage, pageLabel, placeOfPage, tabCurrent } from "../../app/shell/site-navigation.ts";
+import { DESK_DRAWERS, PLACES, SHELL_TABS, backRoute, drawerPlaces, ownerOfPage, pageLabel, placeOfPage, tabCurrent } from "../../app/shell/site-navigation.ts";
+import { parseRoute } from "../../app/shell/routing.ts";
 
 const routingSource = readFileSync(new URL("../../app/shell/routing.ts", import.meta.url), "utf8");
 const SITE_PAGES = [...routingSource.match(/export type SitePage =([\s\S]*?);/)[1].matchAll(/"(\w+)"/g)].map((match) => match[1]);
 const TABS = new Set(SHELL_TABS.map((tab) => tab.id));
+const modes = () => JSON.parse(readFileSync(new URL("../../content/modes.json", import.meta.url), "utf8")).modes;
 
 test("every route has exactly one owner: a bar tab or the ID card (the internal Design Lab is not listed)", () => {
   assert.ok(SITE_PAGES.length > 20);
   for (const page of SITE_PAGES) {
     if (page === "lab") { assert.equal(placeOfPage(page), null, "the Design Lab stays out of player-facing navigation"); continue; }
-    // Today (#today, lane 26) gets its drawer place when the menu changes (lane 38 owns site-navigation.ts); until then
-    // it is reached from Home's Today heading and from Story's Night Shift line.
-    if (page === "today") continue;
+    // #cases is a retired address: it lands on Boss Blitz's Cases tab, so it has no place of its own.
+    if (page === "cases") { assert.equal(parseRoute("#cases").page, "playtest"); continue; }
     const place = placeOfPage(page);
     assert.ok(place, `${page} has a place`);
     assert.ok(TABS.has(place.owner) || place.owner === "agent", `${page}: ${place.owner}`);
@@ -47,7 +48,46 @@ test("every Desk place has one drawer; Home, Settings and saves are not in the D
   for (const place of PLACES) if (place.drawer) assert.ok(drawers.has(place.drawer), place.id);
   const inDesk = DESK_DRAWERS.flatMap((drawer) => drawerPlaces(drawer.id).map((place) => place.page));
   for (const page of ["home", "settings", "save", "search"]) assert.ok(!inDesk.includes(page), page);
-  for (const drawer of DESK_DRAWERS) assert.ok(drawerPlaces(drawer.id).length >= 3, drawer.id);
+});
+
+test("the menu (plan §3): Play holds four, Today one, Collect six, Learn the exams and the reading", () => {
+  const ids = (drawer) => drawerPlaces(drawer).map((place) => place.id);
+  assert.deepEqual(ids("play"), ["playtest", "campaigns", "fieldtest", "duel"], "Play: 6 -> 4");
+  assert.deepEqual(ids("today"), ["today"], "Today: 3 -> 1");
+  assert.deepEqual(ids("collect"), ["cards", "collection", "wardrobe", "forge", "personnel", "replay"]);
+  assert.deepEqual(ids("learn").slice(0, 5), ["fundamentals", "kata", "quickstart", "rules", "manual"]);
+  assert.equal(pageLabel("today"), "Today", "Today's header names it, not Home");
+});
+
+test("Today's desks: found by search, filed under Today, back arrow to Today; old addresses land there", () => {
+  for (const page of ["daily", "jobs", "review"]) {
+    const place = placeOfPage(page);
+    assert.equal(place.drawer, undefined, `${page} is not a Desk tile of its own`);
+    assert.equal(place.mode === "today" || modes().find((mode) => mode.id === place.mode)?.within === "today", true, `${page} is Today's`);
+    assert.deepEqual(backRoute({ page }), { page: "today" });
+    assert.ok(place.aliases?.length, `${page} is still found by search`);
+  }
+  assert.deepEqual(backRoute({ page: "today" }), { page: "home" });
+  const blitz = PLACES.find((place) => place.id === "boss-blitz");
+  assert.equal(blitz.drawer, undefined, "Boss Blitz is a Play format, not a Desk tile");
+  assert.ok(blitz.aliases.includes("case files"), "search finds the Case Files on Boss Blitz");
+  assert.equal(PLACES.some((place) => place.page === "cases"), false, "no place for the retired #cases page");
+});
+
+test("aria-current on Today and its desks: the Desk tab is 'inside', Home is not lit", () => {
+  for (const page of ["today", "daily", "jobs", "review"]) {
+    assert.deepEqual(SHELL_TABS.map((tab) => [tab.id, tabCurrent(tab.id, parseRoute(`#${page}`))]).filter(([, value]) => value), [["desk", "true"]], page);
+  }
+});
+
+test("Desk notes come from content/modes.json (M0): a mode's own place never drifts from its Desk line", () => {
+  const modes = JSON.parse(readFileSync(new URL("../../content/modes.json", import.meta.url), "utf8")).modes;
+  for (const mode of modes) {
+    const own = PLACES.find((place) => place.mode === mode.id && !place.route?.tab);
+    assert.ok(own, `${mode.id} has its own place`);
+    assert.equal(own.note, mode.desk, `${own.id} reads its line from modes.json`);
+  }
+  for (const place of PLACES) assert.ok(place.note, `${place.id} has a line`);
 });
 
 test("Instant Replay is in the Desk, and Story Mode follows Quick Duel in the Play drawer", () => {
@@ -90,7 +130,12 @@ test("every sealable place names a real mode, and reference never seals", () => 
   // it opens with its page's mode, so it shares it.
   const tabs = PLACES.filter((place) => place.mode && place.route && "tab" in place.route);
   for (const tab of tabs) assert.ok(PLACES.some((place) => place !== tab && place.page === tab.page && place.mode === tab.mode && !place.route), `${tab.id} shares its page's mode`);
-  const named = PLACES.filter((place) => place.mode && !tabs.includes(place)).map((place) => place.mode);
+  // A desk inside another page (the Job Board inside Today) shares its parent's mode.
+  // A desk inside another page (the Job Board inside Today) shares its parent's mode, or has a mode `within` it.
+  const within = (id) => JSON.parse(readFileSync(modesFile, "utf8")).modes.find((mode) => mode.id === id)?.within;
+  const parentMode = (desk) => placeOfPage(desk.parent).mode;
+  for (const desk of PLACES.filter((place) => place.parent)) assert.ok(desk.mode === parentMode(desk) || within(desk.mode) === parentMode(desk), `${desk.id} belongs to ${desk.parent}`);
+  const named = PLACES.filter((place) => place.mode && !tabs.includes(place) && !(place.parent && place.mode === parentMode(place))).map((place) => place.mode);
   assert.equal(new Set(named).size, named.length, "one place per mode");
   for (const id of ids) assert.ok(named.includes(id), `mode ${id} has a place`);
 });

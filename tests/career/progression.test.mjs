@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { CAREER_KEY, createCareerStore, crc32, economy, exportCode, parseCode } from "../../app/career/career.ts";
-import { MODES, modeAccess, modeById, modeOfRoute, modesEvidenced } from "../../app/play/mode-unlocks.ts";
+import { MODES, isAbsorbedMode, modeAccess, modeById, modeOfRoute, modeOpensAt, modesEvidenced } from "../../app/play/mode-unlocks.ts";
 import { parseRoute } from "../../app/shell/routing.ts";
 import { SAVE_PREFIX } from "../../app/platform/save-manifest.ts";
 import { FIT_AWAY, targetHours, typicalHoursToLevels } from "../../scripts/measure/progression-measure.mjs";
@@ -48,12 +48,14 @@ const accessFor = (state, everything = false) => {
 // ---- Mode gates ---------------------------------------------------------------------------
 
 test("the owner's unlock table: four modes from the start, the rest by Clearance Level, all as data", () => {
+  // The menu (lane 38): Today opens at the Daily Bout's Level 4; its Job Board and Quarterly Review desks keep their own
+  // levels (pacing unchanged), and Boss Blitz keeps its Level 10 with the Case Files inside it.
   const expected = {
     "quick-duel": 1, "story-mode": 1, "corporate-ladder": 1, fundamentals: 1,
-    "card-library": 2, collection: 2, personnel: 3, "daily-bout": 4, replays: 5, kata: 6, forge: 7, "job-board": 8,
-    "case-files": 10, "boss-blitz": 10, "friend-duels": 10, "quarterly-review": 15,
+    "card-library": 2, collection: 2, personnel: 3, today: 4, replays: 5, kata: 6, forge: 7, "job-board": 8,
+    "boss-blitz": 10, "friend-duels": 10, "quarterly-review": 15,
   };
-  assert.deepEqual(Object.fromEntries(MODES.map((mode) => [mode.id, economy.modeUnlockLevel(mode.id)])), expected);
+  assert.deepEqual(Object.fromEntries(MODES.map((mode) => [mode.id, modeOpensAt(mode, economy.modeUnlockLevel)])), expected);
   for (const mode of MODES) assert.ok(mode.name && mode.pitch, `${mode.id} has a name and a pitch for its gate page`);
 });
 
@@ -61,7 +63,7 @@ test("a brand-new player has exactly the four starting modes; each other mode op
   const access = accessFor(fresh());
   assert.deepEqual(MODES.filter((mode) => access(mode.id).open).map((mode) => mode.id), ["quick-duel", "story-mode", "corporate-ladder", "fundamentals"]);
   for (const mode of MODES) {
-    const level = economy.modeUnlockLevel(mode.id);
+    const level = modeOpensAt(mode, economy.modeUnlockLevel);
     if (level <= 1) continue;
     const before = accessFor({ ...fresh(), merit: meritFor(level) - 1 })(mode.id);
     const at = accessFor({ ...fresh(), merit: meritFor(level) })(mode.id);
@@ -96,10 +98,10 @@ test("an invite link from a friend always opens, even for a brand-new player; th
 test("a mode the saves show was played stays open for good, from records and from the career itself", () => {
   const state = { ...fresh(), packHistory: [{ serial: 1, series: "x", cards: [], at: null }], stats: { wins: 1, losses: 0, byMode: { "boss-blitz": { wins: 1, losses: 0 } } } };
   const has = (name) => name === "paper-fu-job-board-v1" || name === "paper-fu-forge-v3";
-  assert.deepEqual(modesEvidenced(state, has).sort(), ["boss-blitz", "card-library", "collection", "forge", "job-board"]);
+  assert.deepEqual(modesEvidenced(state, has).sort(), ["boss-blitz", "card-library", "collection", "forge", "job-board", "today"]);
   assert.deepEqual(modesEvidenced(fresh(), () => false), [], "a new career has no history");
   const access = accessFor({ ...fresh(), modesUsed: ["job-board"] });
-  assert.deepEqual([access("job-board").open, access("job-board").reason], [true, "played"]);
+  assert.deepEqual([access("job-board").mode.id, access("job-board").open, access("job-board").reason], ["job-board", true, "played"]);
 });
 
 test("an older career moving to this track keeps open every mode its saves show it played", () => {
@@ -108,10 +110,30 @@ test("an older career moving to this track keeps open every mode its saves show 
   storage.setItem(`${SAVE_PREFIX}paper-fu-quarterly-review-v1`, "{}");
   storage.setItem(`${SAVE_PREFIX}paper-fu-kata-v1`, "{}");
   const state = storeOn(storage).get().state;
-  assert.deepEqual(state.modesUsed, ["kata", "quarterly-review"]);
-  assert.equal(accessFor(state)("quarterly-review").open, true, "Level 15 mode, played before: open at a low level");
+  assert.deepEqual(state.modesUsed, ["kata", "quarterly-review", "today"]);
+  assert.equal(accessFor(state)("quarterly-review").open, true, "Level 15 desk, played before: open at a low level");
   assert.equal(accessFor(state)("case-files").open, false, "a mode never played still waits for its level");
-  assert.deepEqual(storeOn(storage).get().state.modesUsed, ["kata", "quarterly-review"], "written back once, kept after a reload");
+  assert.deepEqual(storeOn(storage).get().state.modesUsed, ["kata", "quarterly-review", "today"], "written back once, kept after a reload");
+});
+
+test("the menu (lane 38): a veteran save re-seals nothing; every retired mode id still opens the mode that absorbed it", () => {
+  const retired = { "daily-bout": "today", "case-files": "boss-blitz" };
+  for (const [old, into] of Object.entries(retired)) {
+    assert.ok(isAbsorbedMode(old), old);
+    // A Level 1 career whose saved modesUsed names only the retired id (written before the menu changed).
+    const access = accessFor({ ...fresh(), modesUsed: [old] })(into);
+    assert.deepEqual([access.mode.id, access.open, access.reason], [into, true, "played"], `${old} -> ${into}`);
+  }
+  // A veteran fixture: every old record on disk, no modesUsed yet; the grandfathering keeps every mode it had open.
+  const storage = memoryStorage();
+  saveCareer(storage, revisionOneCareer(0));
+  for (const record of ["paper-fu-daily-v1", "paper-fu-job-board-v1", "paper-fu-quarterly-review-v1", "paper-fu-cases-v1"]) storage.setItem(`${SAVE_PREFIX}${record}`, "{}");
+  const state = storeOn(storage).get().state;
+  assert.deepEqual(state.modesUsed, ["boss-blitz", "job-board", "quarterly-review", "today"]);
+  for (const id of [...Object.keys(retired), "job-board", "quarterly-review"]) assert.equal(accessFor(state)(id).open, true, `${id} stays open at Level ${economy.levelOf(state)}`);
+  assert.equal(MODES.filter((mode) => !mode.within).length, 13, "16 modes before the menu, 13 after (two of them now desks inside Today)");
+  assert.deepEqual(MODES.filter((mode) => mode.within).map((mode) => [mode.id, mode.within]), [["job-board", "today"], ["quarterly-review", "today"]]);
+  for (const mode of MODES) assert.ok(mode.desk, `${mode.id} has a Desk line`);
 });
 
 test("opening a mode notes it as played, so a later, steeper table never takes it away", () => {

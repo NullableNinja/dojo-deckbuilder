@@ -111,7 +111,7 @@
     "jobs": [
       { "id": "story", "label": "Live their story", "line": "A fighter's own story, one board at a time.", "modes": ["story-mode"] },
       { "id": "ladder", "label": "Climb with your own fighter", "line": "Your own fighter up the floors, for Merit.", "modes": ["corporate-ladder"] },
-      { "id": "today", "label": "Today", "line": "Five to ten minutes of work a day.", "modes": ["daily-bout", "job-board", "quarterly-review"] },
+      { "id": "today", "label": "Today", "line": "Five to ten minutes of work a day.", "modes": ["today", "job-board", "quarterly-review"] },
       { "id": "learn", "label": "Learn", "line": "Exams and puzzles that make you better.", "modes": ["fundamentals", "kata"] }
     ],
     "groups": [
@@ -119,7 +119,7 @@
         "id": "today",
         "label": "Today",
         "modes": [
-          "daily-bout",
+          "today",
           "quarterly-review",
           "job-board"
         ]
@@ -131,7 +131,6 @@
           "quick-duel",
           "story-mode",
           "corporate-ladder",
-          "case-files",
           "boss-blitz"
         ]
       },
@@ -155,9 +154,8 @@
       "quick-duel": "Standard pay",
       "story-mode": "Standard pay",
       "corporate-ladder": "Merit ×{{ladderMultiplier}}",
-      "case-files": "Standard pay",
       "boss-blitz": "Merit ×{{blitzEffort}} for the effort",
-      "daily-bout": "Standard pay",
+      "today": "Standard pay",
       "quarterly-review": "Damage milestones pay once a week",
       "job-board": "A fee of {{jobFeeRange}} Merit",
       "fundamentals": "Merit per exam",

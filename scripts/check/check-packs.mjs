@@ -325,14 +325,19 @@ function checkForgeSlots(levels, fail) {
   if (opened.length && opened[0].level !== forge) fail(`forge-slot 1 must open with the Card Forge (level ${forge}), so every player who reaches the Forge has a slot`);
 }
 
-/** Every mode in content/modes.json opens exactly once on the track; every unlock-mode reward names a known mode. */
+/** Every mode in content/modes.json opens on the track: each id it answers to (its own and the retired ids it `absorbs`)
+ *  at most once, and at least one of them; every unlock-mode reward names a known mode or an absorbed one. */
 function checkModes(ctx, rewards, fail) {
-  const known = new Set(ctx.modes.map((mode) => mode.id));
+  const idsOf = (mode) => [mode.id, ...(mode.absorbs ?? [])];
+  const known = new Set(ctx.modes.flatMap(idsOf));
   const opened = rewards.filter(({ reward }) => reward.kind === "unlock-mode");
   for (const { reward, where } of opened) if (!known.has(reward.mode)) fail(`${where}: unknown mode "${reward.mode}" (content/modes.json)`);
   for (const mode of ctx.modes) {
-    const times = opened.filter(({ reward }) => reward.mode === mode.id).length;
-    if (times !== 1) fail(`mode "${mode.id}" is opened ${times} times by the level track; expected exactly once`);
+    for (const id of idsOf(mode)) {
+      const times = opened.filter(({ reward }) => reward.mode === id).length;
+      if (times > 1) fail(`mode "${id}" is opened ${times} times by the level track; expected once at most`);
+    }
+    if (!opened.some(({ reward }) => idsOf(mode).includes(reward.mode))) fail(`mode "${mode.id}" is never opened by the level track`);
   }
   for (const { reward, where } of opened) if (where.includes("%")) fail(`${where}: a mode opens on a level-up, not a quarter milestone`);
 }

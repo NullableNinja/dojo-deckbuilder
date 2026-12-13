@@ -6,12 +6,13 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { drawerContent, drawerHint, sealedResult, visibleDrawers } from "../../app/shell/desk-drawers.ts";
 import { DESK_DRAWERS, PLACES } from "../../app/shell/site-navigation.ts";
+import { modeById, modeOpensAt } from "../../app/play/mode-unlocks.ts";
 
 const packs = JSON.parse(readFileSync(new URL("../../content/packs.json", import.meta.url), "utf8"));
 const UNLOCK = {};
 for (const level of packs.levelTrack.levels) for (const reward of level.rewards ?? []) if (reward.kind === "unlock-mode") UNLOCK[reward.mode] = level.level;
 /** The seals a player at `level` sees (no mode played early). */
-const sealsAt = (level) => (place) => { const opens = place.mode ? UNLOCK[place.mode] ?? 1 : 1; return opens > level ? { level: opens } : null; };
+const sealsAt = (level) => (place) => { const opens = place.mode ? modeOpensAt(modeById(place.mode), (id) => UNLOCK[id] ?? null) : 1; return opens > level ? { level: opens } : null; };
 
 test("a Level 1 Desk shows no closed mode at all: no sealed tiles, no chips, no levels", () => {
   const sealOf = sealsAt(1);
@@ -36,7 +37,7 @@ test("every open place is a tile and every closed one is left out, at every leve
 
 test("a drawer with nothing open is left out; Learn (reference) is always there; Level 15 shows every drawer", () => {
   const atOne = visibleDrawers(sealsAt(1)).map((drawer) => drawer.id);
-  assert.ok(!atOne.includes("today"), "Today has nothing open at Level 1 (Daily Bout opens at 4)");
+  assert.ok(!atOne.includes("today"), "Today has nothing open at Level 1 (it opens at 4, the Daily Bout's level)");
   assert.ok(!atOne.includes("collect"), "Collect has nothing open at Level 1 (the Card Library opens at 2)");
   assert.deepEqual(atOne, ["play", "learn"]);
   assert.deepEqual(visibleDrawers(sealsAt(15)).map((drawer) => drawer.id), DESK_DRAWERS.map((drawer) => drawer.id));
