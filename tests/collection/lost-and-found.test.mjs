@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { loadEconomy } from "../../scripts/lib/economy-inputs.mjs";
-import { claimSlot, claimedToday, daySeed, foundPack, LOST_AND_FOUND_KEY, picksPerDay, readRecord, todayStatus } from "../../app/collection/lost-and-found-pack.ts";
+import { claimSlot, claimedToday, daySeed, foundPack, LOST_AND_FOUND_KEY, peekRecord, picksPerDay, readRecord, todayStatus } from "../../app/collection/lost-and-found-pack.ts";
 import { SAVE_RECORDS } from "../../app/platform/save-manifest.ts";
 import { measureLostAndFound } from "../../scripts/measure/lost-and-found-measure.mjs";
 
@@ -14,12 +14,16 @@ const memory = () => { const data = new Map(); return { getItem: (key) => data.g
 const record = (salt = 11) => ({ version: 1, salt, claimed: null });
 const fileInto = (holder) => (card) => { const filed = economy.claimCard(holder.state, card); if (filed.error) return false; holder.state = filed.state; return true; };
 
-test("the earn rule reads off by default and on from picksPerDay", () => {
+test("the earn rule (earnRules.ideas lost-and-found) reads off by default and on from freeClaimsPerDay", () => {
+  const rules = (rule) => ({ ideas: { rules: [{ id: "lost-and-found", ...rule }] } });
   assert.equal(picksPerDay(undefined), 0);
   assert.equal(picksPerDay({}), 0);
-  assert.equal(picksPerDay({ lostAndFound: { picksPerDay: 0 } }), 0);
-  assert.equal(picksPerDay({ lostAndFound: { picksPerDay: "nope" } }), 0);
-  assert.equal(picksPerDay({ lostAndFound: { picksPerDay: 1 } }), 1);
+  assert.equal(picksPerDay(economy.packs.earnRules), 0, "shipped off");
+  assert.equal(picksPerDay(rules({ enabled: false, freeClaimsPerDay: 1 })), 0);
+  assert.equal(picksPerDay(rules({ enabled: true, freeClaimsPerDay: "nope" })), 0);
+  assert.equal(picksPerDay(rules({ enabled: true, freeClaimsPerDay: 1 })), 1);
+  const shipped = economy.packs.earnRules.ideas.rules.find((rule) => rule.id === "lost-and-found");
+  assert.equal(shipped.freeClaimsPerDay, 1, "the value the seeded sim measured: one pick a day");
 });
 
 test("the found pack is the real pack opener's, seeded by the day and the install", () => {
@@ -94,6 +98,17 @@ test("the Today row shows only while on, and says when today's pick is taken", (
   assert.equal(open.done, false);
   const taken = { ...record(), claimed: { day: "2026-12-12", owner: pack.owner, seriesId: pack.seriesId, cards: pack.cards, picked: 0 } };
   assert.equal(todayStatus(taken, null, "2026-12-12", 1).done, true);
+  const firstVisit = todayStatus(null, pack, "2026-12-12", 1);
+  assert.equal(firstVisit.shown, true);
+  assert.match(firstVisit.note, /^A coworker's locker/, "no salt yet, so no owner named");
+});
+
+test("peeking at the record never writes it", () => {
+  const storage = memory();
+  assert.equal(peekRecord(storage), null);
+  assert.equal(storage.data.size, 0);
+  readRecord(storage, () => 5);
+  assert.equal(peekRecord(storage).salt, 5);
 });
 
 test("seeded sim: about one card a day and no Merit", () => {

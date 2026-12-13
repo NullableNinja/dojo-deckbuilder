@@ -4,8 +4,10 @@
 // one answer key. The cards go face down in a shuffled tray and the player takes one blind; that card is filed through
 // the one outside-a-booster door (claimCard, the Card of the Day's). No new currency.
 //
-// How many picks a day is data: content/packs.json earnRules.lostAndFound.picksPerDay. It reads 0 (off) until the
-// earn-rules change sets it, so this file builds and tests on its own.
+// Whether it is on is data: the `lost-and-found` rule in content/packs.json earnRules.ideas (read through the one
+// earn-rule reader, engine/economy/earn-rules.mjs). Off (`enabled: false`) shows nothing; on, `freeClaimsPerDay` (1)
+// free blind picks a day. The rule's `cost` (a Ticket Stub for a further claim) is not offered yet: one pick a day.
+import { ideaRule } from "../../engine/economy/earn-rules.mjs";
 import { Rng } from "../../engine/rng.mjs";
 import livingIndex from "../data/living-dojo/index.json" with { type: "json" };
 import { saveKey } from "../platform/save-manifest.ts";
@@ -28,10 +30,10 @@ export type FoundPack = { day: string; owner: string; seriesId: string; cards: s
 export type LostAndFoundRecord = { version: 1; salt: number; claimed: { day: string; owner: string; seriesId: string; cards: string[]; picked: number } | null };
 type Store = Pick<Storage, "getItem" | "setItem">;
 
-/** packs.json earnRules.lostAndFound, read with an off default. */
+/** Free picks a day from packs.json earnRules.ideas `lost-and-found`: 0 while the rule is missing or off. */
 export function picksPerDay(earnRules: unknown): number {
-  const rule = (earnRules as { lostAndFound?: { picksPerDay?: unknown } } | null | undefined)?.lostAndFound;
-  const picks = Number(rule?.picksPerDay ?? 0);
+  const rule = ideaRule(earnRules, "lost-and-found") as { freeClaimsPerDay?: unknown } | null;
+  const picks = Number(rule?.freeClaimsPerDay ?? 0);
   return Number.isFinite(picks) && picks > 0 ? Math.floor(picks) : 0;
 }
 
@@ -66,13 +68,19 @@ export function foundPack<S extends CareerLike>(economy: LostAndFoundEconomy<S>,
 
 /** This install's record. A missing or unreadable one starts fresh with a new salt (nothing to lose: one day's claim). */
 export function readRecord(storage: Store, newSalt: () => number = randomSalt): LostAndFoundRecord {
-  try {
-    const parsed = JSON.parse(storage.getItem(LOST_AND_FOUND_KEY) ?? "null") as Partial<LostAndFoundRecord> | null;
-    if (parsed?.version === 1 && Number.isInteger(parsed.salt)) return { version: 1, salt: parsed.salt as number, claimed: parsed.claimed ?? null };
-  } catch (error) { softFailure("lost-and-found: unreadable record, starting fresh", error); }
+  const kept = peekRecord(storage);
+  if (kept) return kept;
   const fresh: LostAndFoundRecord = { version: 1, salt: newSalt() >>> 0, claimed: null };
   writeRecord(storage, fresh);
   return fresh;
+}
+
+/** This install's record as stored, or null before the first visit: never writes (the Today row reads with this). */
+export function peekRecord(storage: Store): LostAndFoundRecord | null {
+  try {
+    const parsed = JSON.parse(storage.getItem(LOST_AND_FOUND_KEY) ?? "null") as Partial<LostAndFoundRecord> | null;
+    return parsed?.version === 1 && Number.isInteger(parsed.salt) ? { version: 1, salt: parsed.salt as number, claimed: parsed.claimed ?? null } : null;
+  } catch (error) { softFailure("lost-and-found: unreadable record", error); return null; }
 }
 
 function writeRecord(storage: Store, record: LostAndFoundRecord) {
@@ -105,10 +113,14 @@ export function claimSlot(record: LostAndFoundRecord, pack: FoundPack | null, sl
   return { record: next, card, error: null };
 }
 
-/** Today's status for the Today rows registry: shown only when Lost & Found is on. */
-export function todayStatus(record: LostAndFoundRecord, pack: FoundPack | null, day: string, picks: number): { shown: boolean; done: boolean; label: string; note: string } {
-  const done = claimedToday(record, day);
+/**
+ * Today's status for the Today rows registry (app/today/today-rows.ts): shown only when Lost & Found is on and there is
+ * something to find or a pick taken. `record` is null before the first visit (no salt yet, so no owner to name).
+ */
+export function todayStatus(record: LostAndFoundRecord | null, pack: FoundPack | null, day: string, picks: number): { shown: boolean; done: boolean; label: string; note: string } {
+  const done = record ? claimedToday(record, day) : false;
   if (picks < 1 || (!pack && !done)) return { shown: false, done, label: "Lost & Found", note: "" };
-  const owner = done ? record.claimed?.owner : pack?.owner;
-  return { shown: true, done, label: "Lost & Found", note: done ? `Picked from ${owner}'s locker` : `${owner}'s locker · one blind pick` };
+  const owner = done ? record?.claimed?.owner : record ? pack?.owner : null;
+  const locker = owner ? `${owner}'s locker` : "A coworker's locker";
+  return { shown: true, done, label: "Lost & Found", note: done ? `Picked from ${locker.replace(/^A /, "a ")}` : `${locker} · one blind pick` };
 }
