@@ -107,15 +107,17 @@ export function SagaBoard({ env, described, state, pegAt, hopMs, lights, protago
   const standee = sagaPeg(protagonistId);
   const portrait = standee ?? sagaPortrait(protagonistId);
   // Where the board is taller than its window (a phone held sideways), the window follows the peg, so where you are and
-  // the spaces the dice light stay in view without scrolling for them (mobile audit story-3).
+  // the spaces the dice light stay in view without scrolling for them (mobile audit story-3), never past the paper (UX-04).
+  // Neighbouring spaces closer than one target are nudged apart, so their hit areas never overlap (UX-04).
   const boardRef = useRef<HTMLDivElement>(null);
+  useEffect(() => { let stop: (() => void) | undefined; void import("./story-board-spread").then(({ spreadSpaces }) => { stop = list.current ? spreadSpaces(list.current) : undefined; }); return () => stop?.(); }, [spaces]);
   const pegY = peg?.y;
   useEffect(() => {
     const element = boardRef.current;
     const frame = element?.parentElement;
     if (!element || !frame || pegY === undefined || frame.scrollHeight <= frame.clientHeight + 1) return;
     const top = element.offsetTop + (pegY / 100) * element.offsetHeight - frame.clientHeight / 2;
-    frame.scrollTo({ top: Math.max(0, top), behavior: hopMs ? "smooth" : "auto" });
+    frame.scrollTo({ top: Math.max(0, Math.min(top, element.offsetTop + element.offsetHeight - frame.clientHeight)), behavior: hopMs ? "smooth" : "auto" });
   }, [pegAt, pegY, hopMs, illustrated]);
   return <div ref={boardRef} className={`saga-board${illustrated ? " is-illustrated" : ""}`} role="group" aria-label={`The board: ${spaces.length} spaces`}>
     {illustrated && <img className="saga-board-art" src={art.image} srcSet={art.compact ? `${art.compact} 540w, ${art.image} 1080w` : undefined}

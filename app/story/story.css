@@ -79,7 +79,7 @@
   font: 800 10px/1.15 var(--pf-label); text-align: center; text-wrap: balance;
 }
 .saga-spaces { margin: 0; padding: 0; list-style: none; }
-.saga-space { position: absolute; left: var(--x); top: var(--y); width: var(--saga-space); height: var(--saga-space); translate: -50% -50%; }
+.saga-space { position: absolute; left: var(--x); top: var(--y); width: var(--saga-space); height: var(--saga-space); translate: calc(-50% + var(--dx, 0px)) calc(-50% + var(--dy, 0px)); }
 .saga-space button {
   position: relative; display: grid; place-items: center; width: var(--saga-space); height: var(--saga-space); padding: 0;
   background: none; border: 0; border-radius: 50%;
