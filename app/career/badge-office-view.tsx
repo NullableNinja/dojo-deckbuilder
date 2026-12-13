@@ -86,9 +86,9 @@ function Pitch({ title, busy, error, run, status, progress, onAction }: StepProp
   };
   return <>
     {status.message && status.state === "signed-out" && <div className="office-callout is-ember" role="status"><b>{status.message}</b><span>Your progress on this device is safe.</span></div>}
+    {/* UX-12: a short header, then the e-mail field and its 48px button straight under the title; what syncs comes after. */}
     {title("Put your agent on file")}
-    <p className="office-why"><b>Keep your progress safe on every device.</b> {progress ? `Right now Level ${progress.level}${progress.cards ? ` and ${progress.cards.toLocaleString()} cards` : ""} live only in this browser.` : "Been here before? Signing in brings your file to this device."}</p>
-    <ul className="office-onfile" aria-label="What goes on file"><li>Level &amp; Merit</li><li>Cards &amp; packs</li><li>Story &amp; Ladder</li><li>Settings</li></ul>
+    <p className="office-why"><b>Keep your progress safe on every device.</b></p>
     {providers.length > 0 && <><div className="office-providers">{providers.map((provider) => <button key={provider} type="button" className="button ghost office-block" disabled={busy} onClick={() => void run(() => signInWith(provider))}>Continue with {PROVIDER_NAMES[provider]}</button>)}</div><p className="office-or" aria-hidden="true">or</p></>}
     <form className="office-field" onSubmit={send} noValidate>
       <label htmlFor={fieldId}>{providers.length ? "E-mail me a link instead" : "Your e-mail"}</label>
@@ -97,6 +97,11 @@ function Pitch({ title, busy, error, run, status, progress, onAction }: StepProp
       {error && <span className="office-error" role="alert">{error}</span>}
       <button type="submit" className="button primary office-block" disabled={busy}>{busy ? "Sending…" : "E-mail me a sign-in link"}</button>
     </form>
+    <section className="office-syncs" aria-labelledby={`${fieldId}-syncs`}>
+      <h4 id={`${fieldId}-syncs`}>What syncs</h4>
+      <ul className="office-onfile"><li>Level &amp; Merit</li><li>Cards &amp; packs</li><li>Story &amp; Ladder</li><li>Settings</li></ul>
+      <p className="office-fine">{progress ? `Right now Level ${progress.level}${progress.cards ? ` and ${progress.cards.toLocaleString()} cards` : ""} live only in this browser.` : "Been here before? Signing in brings your file to this device."}</p>
+    </section>
     <p className="office-fine">No password, ever. Nothing leaves this device until you sign in.</p>
   </>;
 }

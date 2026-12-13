@@ -100,6 +100,8 @@
   .office-why b { color: var(--pf-ink); }
   .office-onfile { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
   .office-onfile li { padding: 4px 8px; border: 1.5px dashed var(--pf-line-strong); color: var(--pf-ink-soft); font: 700 12px/1.2 var(--pf-label); letter-spacing: .06em; text-transform: uppercase; }
+  .office-syncs { display: grid; gap: 6px; padding-top: 10px; border-top: 1px dashed var(--pf-line-strong); }
+  .office-syncs h4 { margin: 0; color: var(--pf-ink); font: 800 13px/1.2 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; }
   .office-providers { display: grid; gap: 8px; }
   .office-or { margin: 0; color: var(--pf-muted); font: 700 12px/1 var(--pf-label); letter-spacing: .14em; text-align: center; text-transform: uppercase; }
   .office-field { display: grid; gap: 6px; }
@@ -130,4 +132,17 @@
   .office-check { min-height: 44px; display: flex; align-items: center; gap: 10px; font-weight: 600; }
   .office-check input { width: 22px; height: 22px; }
   @media (min-width: 700px) { .agent-card { right: 16px; } }
+  /* UX-12: a phone on its side has about 300px under the top bar, so the back's header is short (no mini badge, a
+     tighter band and title) and the sign-in field and its 48px button land on the first screen. */
+  @media (orientation: landscape) and (max-height: 500px) {
+    .agent-card { width: min(460px, calc(100vw - 16px)); padding-top: 12px; }
+    .agent-card-clip { display: none; }
+    .agent-card-close { top: 14px; }
+    .agent-card-face.is-back { gap: 8px; padding-bottom: 12px; }
+    .is-back .agent-card-band { padding-block: 6px; }
+    .agent-card-backhead { min-height: 0; }
+    .agent-card-backhead .agent-card-mini { display: none; }
+    .is-back .office-title { font-size: 20px; }
+    .is-back .badge-office { gap: 8px; }
+  }
 }

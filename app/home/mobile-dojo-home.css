@@ -138,6 +138,9 @@
   .mobile-dojo-today h2 a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: inherit; text-decoration: none; }
   .mobile-dojo-today h2 a span { color: var(--pf-action-text); }
   .mobile-dojo-today h2 a:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 3px; }
+  /* UX-06: "Opens at L4", a brass certification stamp beside the Today link until the day's work opens. */
+  .mobile-dojo-opens { flex: none; order: 2; padding: 3px 8px; border: 2px solid var(--pf-brass-text); border-radius: 2px; color: var(--pf-brass-text); font: 800 12px/1.2 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; transform: rotate(-3deg); }
+  @media (prefers-reduced-motion: reduce) { .mobile-dojo-opens { transform: none; } }
   .mobile-dojo-today-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   /* Closed modes are not drawn, so an odd last card (Story Mode alone at Level 1) spans the row: no orphan. */
   .mobile-dojo-today-card:last-child:nth-child(odd) { grid-column: 1 / -1; }

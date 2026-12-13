@@ -146,7 +146,8 @@ export function PlayPhone(props: Props) {
   const current = modes.find((m) => m.id === mode) ?? modes[0];
   const power = fighterPowers(selected.rulesText)[0];
   const teamNames = team.map((id) => firstName(props.fighterById(id))).join(", ");
-  const rules = props.rulesChanged.length ? props.rulesChanged.join(" · ") : `Standard rules${props.difficulty ? ` · ${props.difficulty} opponent` : ""}`;
+  const rules = props.rulesChanged.length ? props.rulesChanged.join(" · ") : "Standard rules";
+  const [powerOpen, setPowerOpen] = useState(false);
   const missing = 3 - team.length;
   return <main className="playtest-shell playtest-shell--setup shell play-phone">
     <h1 className="play-phone__title">Choose your fight</h1>
@@ -159,7 +160,10 @@ export function PlayPhone(props: Props) {
       <div className="play-ticket-phone__who">
         <span className="play-phone-label">{tagMode ? `Your team · ${team.length} of 3` : "Your fighter"}</span>
         <b className={`play-ticket-phone__name${tagMode ? " is-team" : ""}`}>{tagMode ? (team.length ? teamNames : "Pick three") : firstName(selected)}</b>
-        {!tagMode && power && <small className="play-ticket-phone__power">{power.name ? <b>{power.name}. </b> : null}{power.text}</small>}
+        {!tagMode && power && <div className={`play-ticket-phone__ability${powerOpen ? " is-open" : ""}`}>
+          <small className="play-ticket-phone__power" id="play-phone-power">{power.name ? <b>{power.name}. </b> : null}{power.text}</small>
+          <button type="button" className="play-ticket-phone__info" aria-expanded={powerOpen} aria-controls="play-phone-power" aria-label={powerOpen ? "Show less of the fighter's power" : "Read the fighter's whole power"} onClick={() => setPowerOpen(!powerOpen)}><span aria-hidden="true">{powerOpen ? "−" : "i"}</span></button>
+        </div>}
         <div className="play-ticket-phone__actions">
           <button type="button" className="play-phone-row is-compact" onClick={() => setSheet("fighter")} aria-haspopup="dialog">
             <b>{tagMode ? (team.length ? "Change team" : "Pick team") : "Change"}</b><span className="play-phone-row__go" aria-hidden="true">›</span>
@@ -175,7 +179,7 @@ export function PlayPhone(props: Props) {
         {modes.length > 1
           ? <button type="button" className="play-phone-row" onClick={() => setSheet("game")} aria-haspopup="dialog"><span className="play-phone-label">Game</span><b>{current?.name}</b><span className="play-phone-row__change" aria-hidden="true">Change</span></button>
           : <p className="play-phone-row is-static"><span className="play-phone-label">Game</span><b>{current?.name}</b></p>}
-        <button type="button" className="play-phone-row" onClick={() => setSheet("rules")} aria-haspopup="dialog"><span className="play-phone-label">Rules</span><b>{rules}</b><span className="play-phone-row__change" aria-hidden="true">Change</span></button>
+        <button type="button" className="play-phone-row" onClick={() => setSheet("rules")} aria-haspopup="dialog"><span className="play-phone-label">Rules</span><b>{rules}</b>{props.difficulty && <small className="play-phone-row__extra">{props.difficulty} opponent</small>}<span className="play-phone-row__change" aria-hidden="true">Change</span></button>
       </div>
     </section>
     {disabled
