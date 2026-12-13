@@ -205,6 +205,14 @@ const LEGACY_PLAY_HASH = /^#\/*playtest(?:[/?].*)?$/i;
 /** Case Files became Boss Blitz's Cases tab (M5): #cases lands there. */
 const CASES_ROUTE = { page: "playtest", format: "boss-blitz", tab: "cases" } as const satisfies SiteRoute;
 
+/** The desks filed under Today, by their part of the address (#today/jobs). */
+const TODAY_DESKS = ["daily", "jobs", "review"] as const;
+/** #today, or one of its desks; an unknown desk is Today itself. */
+function todayRoute(part: string | undefined): SiteRoute {
+  const desk = TODAY_DESKS.find((entry) => entry === nonEmpty(part)?.toLocaleLowerCase());
+  return desk ? { page: desk } : { page: "today" };
+}
+
 /** #play, #play/<format> and #play/boss-blitz/cases. An unknown format is plain #play. */
 function playRoute(parts: string[]): SiteRoute {
   const format = nonEmpty(parts[0])?.toLocaleLowerCase();
@@ -291,7 +299,9 @@ export function parseRoute(location: string): SiteRoute {
     case "replay": { const code = nonEmpty(parts.join("/")); return code ? { page: "replay", code } : { page: "replay" }; }
     case "daily": return { page: "daily" };
     case "jobs": return { page: "jobs" };
-    case "today": return { page: "today" };
+    // Today's desks live under #today (the menu, plan §3): #today/daily, #today/jobs, #today/review. Their old addresses
+    // (#daily, #jobs, #review) still land on them; readRoute() rewrites the bar.
+    case "today": return todayRoute(parts[0]);
     case "fundamentals": return { page: "fundamentals" };
     case "review": return { page: "review" };
     case "search": {
@@ -327,11 +337,11 @@ export function serializeRoute(route: SiteRoute): string {
     case "save": return `#save${route.code ? `/${encodePart(route.code)}` : ""}`;
     case "duel": return `#duel${route.code ? `/${encodePart(route.code)}` : ""}`;
     case "replay": return `#replay${route.code ? `/${encodePart(route.code)}` : ""}`;
-    case "daily": return "#daily";
-    case "jobs": return "#jobs";
+    case "daily": return "#today/daily";
+    case "jobs": return "#today/jobs";
     case "today": return "#today";
     case "fundamentals": return "#fundamentals";
-    case "review": return "#review";
+    case "review": return "#today/review";
     case "search": return `#search${route.query ? `/${encodePart(route.query)}` : ""}`;
   }
 }
@@ -344,6 +354,8 @@ const SHORT_HASH = /^#\/*wardrobe\/*$/i;
 const RETIRED_STORY_HASH = /^#\/*campaigns\/+(?!story\/*(?:board|ledger)?\/*$)[^?]+$/i;
 /** Case Files' old page: readRoute() writes Boss Blitz's Cases tab (replace, so Back does not bounce). */
 const RETIRED_CASES_HASH = /^#\/*cases(?:[/?].*)?$/i;
+/** The Daily Bout, the Job Board and the Quarterly Review moved under Today: readRoute() writes #today/<desk>. */
+const RETIRED_TODAY_HASH = /^#\/*(?:daily|jobs|review)(?:[/?].*)?$/i;
 
 export function readRoute(): SiteRoute {
   if (typeof window === "undefined") return fallbackRoute();
@@ -351,7 +363,7 @@ export function readRoute(): SiteRoute {
     window.history.replaceState(window.history.state, "", serializeRoute({ page: "playtest" }));
   }
   const route = parseRoute(window.location.hash);
-  if (LEGACY_MANUAL_HASH.test(window.location.hash) || SHORT_HASH.test(window.location.hash) || RETIRED_STORY_HASH.test(window.location.hash) || RETIRED_CASES_HASH.test(window.location.hash)) window.history.replaceState(window.history.state, "", serializeRoute(route));
+  if (LEGACY_MANUAL_HASH.test(window.location.hash) || SHORT_HASH.test(window.location.hash) || RETIRED_STORY_HASH.test(window.location.hash) || RETIRED_CASES_HASH.test(window.location.hash) || RETIRED_TODAY_HASH.test(window.location.hash)) window.history.replaceState(window.history.state, "", serializeRoute(route));
   return route;
 }
 
