@@ -41,6 +41,8 @@ export const MATCH_EVENTS: Record<string, EventSpec> = {
   saga: { label: "Story Mode", pays: true, banter: "campaign", returnTo: { label: "Back to the board", hash: "#campaigns/story/board" }, quickReturn: true },
   weekly: { label: "Quarterly Review", pays: true, shared: true },
   contract: { label: "Job Board", pays: true },
+  /** A Temp contract bout (app/ladder/hiring/): both decks drafted; the contract files it when you return to the Ladder. */
+  "temp-contract": { label: "Temp contract", pays: true, returnTo: { label: "Back to the Temp contract", hash: "#ladder" } },
   exam: { label: "The Fundamentals", pays: true, auto: false },
   personnel: { label: "Personnel Files", pays: false },
   kata: { label: "Kata Problems", pays: false, shared: true, auto: false },

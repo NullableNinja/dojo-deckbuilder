@@ -1,0 +1,210 @@
+// The Temp contract run start (idea 1, the Hiring Round; registered in app/ladder/run-starts.ts): pick a temp, draft
+// eight cards one of three at a time, then fight on the real shared mat until three hires or two warning slips. The
+// panel shows the contract's four states: signing, drafting, fighting and the end. Every rule is in
+// engine/ladder/temp-contract.mjs; the save, the launch and the pay are in ./temp-contract-store.ts.
+import { useEffect, useMemo, useRef, useState } from "react";
+import { CharacterCard } from "../../cards/character-card";
+import { artistUrl } from "../../cards/card-art";
+import { stepRng } from "../run-seeds";
+import { BY_ID as FIGHTER_BY_ID, shortName } from "../ladder-fighters";
+import type { RunStartProps } from "../run-starts";
+import { watchRecord } from "../../result/watched-record";
+import { localDayNumber } from "../../today/local-day";
+import {
+  boutDifficulty, closeContract, contractFighters, contractOver, contractStatus, fightBout, fileFinishedBout, hirePay, hiresOf,
+  opponentAt, readTempContracts, signContract, signedOn, signsAtFullPay, slipsOf, takePick, TEMP_CONTRACT_KEY, TEMP_PAY, tempData,
+  walkOut, type TempContract, type TempContractSave,
+} from "./temp-contract-store";
+import "./hiring.css";
+
+type DraftCard = { catalogId: string; name: string; cardType?: string; subtype?: string; fpCost?: number; rarity?: string; rulesText?: string; edition?: string };
+const RESUMES = 3;
+const LEVEL_NAMES: Record<string, string> = { student: "Student", certified: "Certified", master: "Master" };
+
+/** A tally like "■■□ 2 of 3" whose words are what a screen reader hears. */
+function Tally({ label, count, of, tone }: { label: string; count: number; of: number; tone: "hire" | "slip" }) {
+  return <div className={`temp-tally is-${tone}`}>
+    <dt>{label}</dt>
+    <dd aria-label={`${count} of ${of}`}><span aria-hidden="true">{Array.from({ length: of }, (_, index) => <i key={index} className={index < count ? "is-on" : undefined} />)}</span> {count}/{of}</dd>
+  </div>;
+}
+
+/** Moves focus to a heading whenever `key` changes (a pick taken, a bout filed), so keyboard users land on the new step. */
+function useFocusOn(key: string) {
+  const ref = useRef<HTMLHeadingElement>(null);
+  const first = useRef(true);
+  useEffect(() => { if (first.current) { first.current = false; return; } ref.current?.focus({ preventScroll: false }); }, [key]);
+  return ref;
+}
+
+export function TempContractPanel(_props: RunStartProps) {
+  // The mat files nothing for a Temp contract: its finished bout is filed here, the first time the Ladder shows.
+  const [saved, setSaved] = useState<TempContractSave>(() => fileFinishedBout());
+  useEffect(() => watchRecord(TEMP_CONTRACT_KEY, () => setSaved(readTempContracts())), []);
+  const contract = saved.contract;
+  const step = contract ? `${contract.id}:${contractStatus(contract)}:${contract.draft.picks.length}:${contract.bouts.length}` : "none";
+  const heading = useFocusOn(step);
+  const [unfolded, setUnfolded] = useState(false);
+  const folded = !contract && !unfolded;
+  return <section className={`temp-contract${folded ? " is-folded" : ""}`} aria-labelledby="temp-contract-title">
+    <header className="temp-contract-head">
+      <span className="temp-contract-tape" aria-hidden="true" />
+      <p className="eyebrow">Or take a Temp contract</p>
+      <h2 id="temp-contract-title" ref={heading} tabIndex={-1}>{!contract ? "The Hiring Round" : contractStatus(contract) === "drafting" ? `Résumé ${contract.draft.picks.length + 1} of ${contract.draft.rules.picks}` : contractOver(contract) ? (contractStatus(contract) === "won" ? "Contract cleared" : "Contract ended") : "The interviews"}</h2>
+    </header>
+    {!contract && <SignContract saved={saved} open={unfolded} onOpen={() => setUnfolded(true)} onSign={(fighterId) => setSaved(signContract(fighterId))} />}
+    {contract && contractStatus(contract) === "drafting" && <Draft contract={contract} onPick={(id) => setSaved(takePick(contract, id))} onWalkOut={() => setSaved(walkOut(contract))} />}
+    {contract && contractStatus(contract) === "fighting" && <Interviews contract={contract} onWalkOut={() => setSaved(walkOut(contract))} />}
+    {contract && contractOver(contract) && <ContractEnd contract={contract} onClose={() => setSaved(closeContract())} />}
+  </section>;
+}
+
+/** What a hire pays on a contract signed now, in words; nothing when the pay rule is off. */
+function payWords(saved: TempContractSave) {
+  if (TEMP_PAY.perHireMerit <= 0) return "Each bout pays like any match.";
+  const full = signsAtFullPay(TEMP_PAY, signedOn(saved, localDayNumber()));
+  const merit = Math.floor(TEMP_PAY.perHireMerit * (full ? 1 : TEMP_PAY.overCapShare));
+  const left = Math.max(0, TEMP_PAY.fullPayContractsPerDay - signedOn(saved, localDayNumber()));
+  return `Each bout pays like any match, and each hire adds ${merit} Merit${full ? ` (${left} full-pay contract${left === 1 ? "" : "s"} left today)` : " (today's full-pay contracts are used up)"}.`;
+}
+
+function SignContract({ saved, open, onOpen, onSign }: { saved: TempContractSave; open: boolean; onOpen: () => void; onSign: (fighterId: string) => void }) {
+  // Three résumés on the desk, dealt by the day: no collection needed (that is the point of a temp).
+  const resumes = useMemo(() => {
+    const day = localDayNumber();
+    const pool = contractFighters(tempData().cards).filter((id) => FIGHTER_BY_ID.has(id));
+    const rng = stepRng(day, saved.signed.day === day ? saved.signed.count : 0, 0x7e05);
+    const deck = [...pool];
+    return Array.from({ length: Math.min(RESUMES, deck.length) }, () => deck.splice(Math.floor(rng.next() * deck.length), 1)[0]);
+  }, [saved.signed.day, saved.signed.count]);
+  const [chosen, setChosen] = useState<string | null>(null);
+  // Folded until asked for, so the Ladder's own run start stays the first thing on a phone (the phone screen budget).
+  const firstResume = useRef<HTMLButtonElement>(null);
+  useEffect(() => { if (open) firstResume.current?.focus(); }, [open]);
+  const { record } = saved;
+  if (!open) return <div className="temp-contract-teaser">
+    <p className="temp-contract-lede">Draft a temp deck, then fight until three hires or two warning slips. No collection needed.</p>
+    <button type="button" className="button" aria-expanded="false" aria-controls="temp-contract-resumes" onClick={onOpen}>See today's résumés</button>
+  </div>;
+  return <>
+    <p className="temp-contract-lede">Draft a temp deck: eight picks, one of three at a time. Then fight on the mat until three hires or two warning slips. Your opponents draft too.</p>
+    <p className="temp-contract-note" id="temp-contract-pay">{payWords(saved)} Walking out counts as a warning slip.</p>
+    <ul className="temp-resumes" id="temp-contract-resumes" aria-label="Résumés on the desk">
+      {resumes.map((id, index) => {
+        const fighter = FIGHTER_BY_ID.get(id)!;
+        const isChosen = chosen === id;
+        return <li key={id}><button type="button" ref={index === 0 ? firstResume : undefined} aria-pressed={isChosen} aria-describedby="temp-contract-pay" className={isChosen ? "is-chosen" : undefined} onClick={() => setChosen(id)}
+          aria-label={`${fighter.name}: ${fighter.stats?.ATK ?? "?"} ATK, ${fighter.stats?.DEF ?? "?"} DEF, ${fighter.stats?.Speed ?? "?"} Speed`}>
+          <CharacterCard fighter={fighter as never} decorative />
+          <span className="temp-resume-name">{isChosen && <b aria-hidden="true">✓ </b>}{shortName(id)}</span>
+        </button></li>;
+      })}
+    </ul>
+    {record.contracts > 0 && <p className="temp-contract-note">Your record: {record.contracts} contract{record.contracts === 1 ? "" : "s"}, {record.cleared} cleared, {record.hires} hire{record.hires === 1 ? "" : "s"}.</p>}
+    <div className={`temp-contract-actions${chosen ? " pf-pinned-cta" : ""}`}>
+      <button type="button" className="button primary" disabled={!chosen} onClick={() => chosen && onSign(chosen)}>{chosen ? <>Sign {shortName(chosen)}'s temp contract <span aria-hidden="true">→</span></> : "Pick a résumé to sign"}</button>
+    </div>
+  </>;
+}
+
+/** Walking out asks once, in place: it costs a warning slip and ends the contract. */
+function WalkOut({ onWalkOut }: { onWalkOut: () => void }) {
+  const [asking, setAsking] = useState(false);
+  const confirm = useRef<HTMLButtonElement>(null);
+  const opener = useRef<HTMLButtonElement>(null);
+  const wasAsking = useRef(false);
+  // Opening the question focuses its answer; closing it (Stay on, Escape) puts focus back on Walk out.
+  useEffect(() => { if (asking) confirm.current?.focus(); else if (wasAsking.current) opener.current?.focus(); wasAsking.current = asking; }, [asking]);
+  const stay = () => setAsking(false);
+  if (!asking) return <button type="button" ref={opener} className="button ghost temp-walk-out" onClick={() => setAsking(true)}>Walk out</button>;
+  return <div className="temp-walk-confirm" role="group" aria-labelledby="temp-walk-question" onKeyDown={(event) => { if (event.key === "Escape") { event.stopPropagation(); stay(); } }}>
+    <p id="temp-walk-question">Walk out? It counts as a warning slip and ends the contract.</p>
+    <button type="button" ref={confirm} className="button" onClick={onWalkOut}>Walk out</button>
+    <button type="button" className="button ghost" onClick={stay}>Stay on</button>
+  </div>;
+}
+
+function Draft({ contract, onPick, onWalkOut }: { contract: TempContract; onPick: (catalogId: string) => void; onWalkOut: () => void }) {
+  const byId = useMemo(() => new Map((tempData().cards as DraftCard[]).map((card) => [card.catalogId, card])), []);
+  const [chosen, setChosen] = useState<string | null>(null);
+  useEffect(() => setChosen(null), [contract.draft.picks.length]);
+  const offer = contract.draft.offer.map((id) => byId.get(id)).filter((card): card is DraftCard => Boolean(card));
+  return <>
+    <p className="temp-contract-lede" id="temp-draft-hint">Take one card for {shortName(contract.fighterId)}'s deck; the other two go back in the pile. Your picks are shuffled into the starter deck.</p>
+    <ul className="temp-offer" aria-label="Cards on offer">
+      {offer.map((card) => {
+        const url = artistUrl({ ...card, edition: "second-printing" } as never);
+        const isChosen = chosen === card.catalogId;
+        return <li key={card.catalogId}><button type="button" aria-pressed={isChosen} aria-describedby="temp-draft-hint" className={isChosen ? "is-chosen" : undefined} onClick={() => setChosen(card.catalogId)}>
+          {url ? <img src={url} alt="" loading="lazy" /> : <span className="temp-offer-mark" aria-hidden="true">✦</span>}
+          <b>{card.name}</b>
+          <span className="temp-offer-meta">{[card.subtype || card.cardType, Number.isFinite(card.fpCost) ? `${card.fpCost} FP` : null, card.rarity].filter(Boolean).join(" · ")}</span>
+          {card.rulesText && <span className="temp-offer-text">{card.rulesText}</span>}
+        </button></li>;
+      })}
+    </ul>
+    {/* Pinned once a card is chosen, so the confirm stays on screen above the phone's bottom bar (as the Ladder's clock-in). */}
+    <div className={`temp-contract-actions${chosen ? " pf-pinned-cta" : ""}`}>
+      <button type="button" className="button primary" disabled={!chosen} onClick={() => chosen && onPick(chosen)}>{chosen ? <>Hire {byId.get(chosen)?.name ?? "this card"} <span aria-hidden="true">→</span></> : "Pick a card to hire"}</button>
+    </div>
+    <div className="temp-contract-actions"><WalkOut onWalkOut={onWalkOut} /></div>
+    <TempDeck contract={contract} byId={byId} />
+  </>;
+}
+
+function TempDeck({ contract, byId }: { contract: TempContract; byId: Map<string, DraftCard> }) {
+  if (!contract.draft.picks.length) return null;
+  return <details className="temp-deck">
+    <summary>Your picks ({contract.draft.picks.length} of {contract.draft.rules.picks})</summary>
+    <ul>{contract.draft.picks.map((id, index) => <li key={`${id}-${index}`}>{byId.get(id)?.name ?? id}</li>)}</ul>
+  </details>;
+}
+
+function Record({ contract }: { contract: TempContract }) {
+  return <dl className="temp-record" aria-live="polite">
+    <Tally label="Hires" count={hiresOf(contract)} of={contract.draft.rules.winsNeeded} tone="hire" />
+    <Tally label="Warning slips" count={slipsOf(contract)} of={contract.draft.rules.strikesAllowed} tone="slip" />
+  </dl>;
+}
+
+function BoutList({ contract }: { contract: TempContract }) {
+  if (!contract.bouts.length) return null;
+  return <ol className="temp-bouts" aria-label="Interviews so far">
+    {contract.bouts.map((bout) => <li key={bout.at}>
+      <span>Bout {bout.at + 1}: vs {shortName(bout.opponentId)}</span>
+      <span className={`temp-stamp ${bout.won ? "is-hire" : "is-slip"}`}>{bout.won ? "Hired" : "Slip"}</span>
+    </li>)}
+  </ol>;
+}
+
+function Interviews({ contract, onWalkOut }: { contract: TempContract; onWalkOut: () => void }) {
+  const byId = useMemo(() => new Map((tempData().cards as DraftCard[]).map((card) => [card.catalogId, card])), []);
+  const opponentId = useMemo(() => opponentAt(contract, tempData()), [contract]);
+  const level = LEVEL_NAMES[boutDifficulty(contract)] ?? boutDifficulty(contract);
+  const bout = contract.bouts.length + 1;
+  return <>
+    <Record contract={contract} />
+    <p className="temp-contract-lede">Bout {bout}: {shortName(contract.fighterId)} against {shortName(opponentId)}, who drafted a temp deck of their own ({level} judgement). Each hire makes the next interview harder.</p>
+    <div className="temp-contract-actions">
+      <button type="button" className="button primary" onClick={() => fightBout(contract)}>Fight bout {bout} on the mat <span aria-hidden="true">→</span></button>
+      <button type="button" className="button" onClick={() => fightBout(contract, { onAuto: true })}>Start it on Auto</button>
+      <WalkOut onWalkOut={onWalkOut} />
+    </div>
+    <p className="temp-contract-note">On the mat you can hand any bout to Auto, or take it back, whenever you like.</p>
+    <BoutList contract={contract} />
+    <TempDeck contract={contract} byId={byId} />
+  </>;
+}
+
+function ContractEnd({ contract, onClose }: { contract: TempContract; onClose: () => void }) {
+  const cleared = contractStatus(contract) === "won";
+  const perHire = hirePay(contract);
+  return <>
+    <p className={`temp-stamp temp-stamp--big ${cleared ? "is-hire" : "is-slip"}`}>{cleared ? "Hired" : "Two slips"}</p>
+    <Record contract={contract} />
+    {perHire > 0 && <p className="temp-contract-note">Hire pay: {hiresOf(contract)} × {perHire} Merit = {hiresOf(contract) * perHire} Merit{contract.fullPay ? "" : " (past today's full-pay contracts)"}.</p>}
+    <p className="temp-contract-note">The temp deck is dissolved; nothing drafted joins your collection.</p>
+    <BoutList contract={contract} />
+    <div className="temp-contract-actions"><button type="button" className="button primary" onClick={onClose}>File it and take a new contract</button></div>
+  </>;
+}
