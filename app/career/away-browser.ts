@@ -10,10 +10,10 @@ import { matchEdition } from "../result/match-edition";
 import { saveStorage } from "../platform/save-store.ts";
 import { modeIsOpen } from "../play/mode-gate";
 import { AWAY_RULES } from "./away.ts";
-import { dayFloor, dayStart, flooredClock } from "../today/local-day.ts";
+import { dayFloor, dayStart } from "../today/local-day.ts";
 
 /** The away clock: never before the start of the latest day filed, so a clock set back earns no time away. */
-export const awayClock = () => flooredClock();
+export const awayClock = () => { const floor = dayFloor(); return floor ? Math.max(Date.now(), dayStart(floor)) : Date.now(); };
 
 const FIGHTERS = (cardsJson as unknown as { cards: { catalogId: string; cardType: string }[] }).cards.filter((card) => card.cardType === "Character").map((card) => card.catalogId);
 

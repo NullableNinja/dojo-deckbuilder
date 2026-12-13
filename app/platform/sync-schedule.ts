@@ -26,6 +26,5 @@ export function createSyncSchedule(run: () => void, { wait, maxWait }: { wait: n
     },
     /** Drop a waiting sync without running it (the device let go of the account). */
     cancel() { if (handle !== null) timers.clearTimer(handle); handle = null; firstAt = null; },
-    pending: () => handle !== null,
   };
 }

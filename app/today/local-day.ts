@@ -24,8 +24,6 @@ export function filedToday(): Date {
 }
 /** `filedToday()` in milliseconds. */
 export const filedNow = () => filedToday().getTime();
-/** The clock in milliseconds, never before the start of the latest day filed (the away clock reads this). */
-export const flooredClock = (now = Date.now()) => { const floor = dayFloor(); return floor ? Math.max(now, dayStart(floor)) : now; };
 
 /** "2026-12-05": the local calendar date of `date` (default: today as filed). */
 export const localDay = (date = filedToday()) => calendarDay(date);
