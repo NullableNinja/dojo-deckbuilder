@@ -138,7 +138,7 @@ function PairPicker({ pairs, busy, dieName, onRoll }: { pairs: number[][]; busy:
       {pairs.map((entry, index) => <button key={entry.join("+")} type="button" role="radio" aria-checked={index === picked} onClick={() => setPicked(index)}>{entry.map((at) => dieName(at)).join(" + ")}</button>)}
     </div>}
     <button type="button" className="saga-roll" disabled={busy || !pair} onClick={() => pair && onRoll(pair)}>
-      <span className="saga-die is-idle" aria-hidden="true"><i>⚂</i></span>Roll
+      <span className="saga-die is-idle" aria-hidden="true"><i>⚂</i></span>Roll dice
     </button>
   </>;
 }

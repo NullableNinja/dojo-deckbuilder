@@ -9,7 +9,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 const { Autopilot, autopilotMode, autopilotPrefs } = await import("../../app/story/story-autopilot.tsx");
 
-test("three modes map to the saved preferences and back: Off, Roll, Roll + path", () => {
+test("three modes map to the saved preferences and back: Off, Auto-roll, Auto-path", () => {
   for (const mode of ["off", "roll", "steer"]) assert.equal(autopilotMode(autopilotPrefs(mode)), mode);
   assert.deepEqual(autopilotPrefs("off"), { roll: false, steer: false });
   assert.deepEqual(autopilotPrefs("steer"), { roll: true, steer: true });
@@ -43,4 +43,13 @@ test("modes are 44px, and a tap does not hold the run it just started", () => {
   assert.match(control, /matches\(":focus-visible"\)/, "only keyboard focus holds");
   const css = readFileSync("app/story/story.css", "utf8");
   assert.match(css, /\.saga-autopilot-mode \{[^}]*min-height: 44px/);
+});
+
+test("UX-14: the Autopilot says Off / Auto-roll / Auto-path with a visible cue, and the dice say Roll dice", () => {
+  const pilot = readFileSync(new URL("../../app/story/story-autopilot.tsx", import.meta.url), "utf8");
+  assert.match(pilot, /\{ mode: "off", label: "Off" \}, \{ mode: "roll", label: "Auto-roll" \}, \{ mode: "steer", label: "Auto-path" \}/);
+  assert.match(pilot, /<p className="saga-autopilot-cue">Auto-path also chooses your route\. Both pause for decisions\.<\/p>/);
+  assert.match(readFileSync(new URL("../../app/story/story-dice.tsx", import.meta.url), "utf8"), /<\/span>Roll dice\n/);
+  const css = readFileSync(new URL("../../app/story/story.css", import.meta.url), "utf8");
+  assert.match(css, /> \.saga-dock > \.saga-dice \{ order: -1; \}/, "a phone on its side shows Roll dice first, above the fold");
 });
