@@ -14,7 +14,11 @@ import { prefersReducedMotion } from "./paper-toast-context";
 import { useMediaQuery } from "./use-media-query";
 import { SAVE_PREFIX, visitStorage } from "../platform/save-store.ts";
 
-export type PageTab<T extends string> = { id: T; label: string; hint?: string };
+import { TaskDot } from "./task-dot";
+import type { OpenTask } from "../today/open-tasks.ts";
+
+/** `tasks`: open work behind the tab, shown as a notification dot (app/today/open-tasks.ts). */
+export type PageTab<T extends string> = { id: T; label: string; hint?: string; tasks?: readonly OpenTask[] };
 
 /**
  * The tab the page shows, remembered in sessionStorage under `storageKey` (when given) for the rest of the visit.
@@ -226,7 +230,7 @@ export function PageTabs<T extends string>({ id, label, tabs, value, onChange, c
   return <div className={`page-tabs-shell${pager ? " is-pager" : ""}${sticky ? " is-sticky" : ""}${className ? ` ${className}` : ""}`}>
     <div className="page-tabs-bar">
       <div ref={rowRef} className="page-tabs" role="tablist" aria-label={label} style={{ ["--tab-count" as string]: tabs.length }}>{tabs.map((entry, index) => <button key={entry.id} type="button" role="tab" id={`${id}-tab-${entry.id}`} aria-selected={value === entry.id} aria-controls={`${id}-panel`} tabIndex={value === entry.id ? 0 : -1} className={value === entry.id ? "is-on" : ""} onClick={() => turnTo(index, false)} onKeyDown={move}>
-        <b>{entry.label}</b>{entry.hint && <small>{entry.hint}</small>}
+        <b>{entry.label}</b>{entry.hint && <small>{entry.hint}</small>}{entry.tasks && <TaskDot tasks={entry.tasks} />}
       </button>)}</div>
       {steps && <PagerSteps labels={labels} at={at} onStep={(index) => turnTo(index, true)} minPages={2} />}
     </div>

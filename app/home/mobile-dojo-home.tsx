@@ -1,4 +1,7 @@
-import { useEffect, useState } from "react";
+import { useOpenTasks } from "../today/use-open-tasks";
+import { TaskDot } from "../ui/task-dot";
+import { placeById } from "../shell/site-navigation";
+import { useCallback, useEffect, useState } from "react";
 import type { Docket } from "../story/story-docket";
 import { facingProps, fighterIllustrationUrl } from "../mat/fighter-art";
 import { fighterById, fighterName, todaysBout } from "../today/daily-launch";
@@ -98,6 +101,9 @@ function Today({ storyUrl, storyFighterId }: { storyUrl: string; storyFighterId:
   // A closed mode has no card here at all: it arrives with the unlock reveal (app/mode-reveal.tsx), not as a teaser.
   const access = useModeAccess();
   const shown = (page: string) => access.forPage(page)?.open !== false;
+  const reachable = useCallback((placeId: string) => { const page = placeById(placeId)?.page; return Boolean(page) && access.forPage(page!)?.open !== false; }, [access]);
+  const work = useOpenTasks(reachable);
+  const dot = (...places: string[]) => <TaskDot tasks={work.tasks.filter((task) => places.includes(task.place))} />;
 
   return <section className="mobile-dojo-today" aria-labelledby="mobile-dojo-today-title">
     <h2 id="mobile-dojo-today-title"><a href={serializeRoute({ page: "today" })}>Today <span aria-hidden="true">→</span></a></h2>
@@ -107,18 +113,22 @@ function Today({ storyUrl, storyFighterId }: { storyUrl: string; storyFighterId:
           <FighterArt fighterId={bout.fighterId} /><b>VS</b><FighterArt fighterId={bout.opponentId} />
         </div>
         <span className="mobile-dojo-today-caption"><strong>Daily Bout</strong><small>{daily.results[bout.day] ? "Filed today" : `Bout #${bout.number}`}</small></span>
+        {dot("daily", "today")}
       </a>}
       {shown("review") && <a className="mobile-dojo-today-card" href={serializeRoute({ page: "review" })}>
         <div className="mobile-dojo-today-art mobile-dojo-today-art--review" aria-hidden="true"><FighterArt fighterId={bossId} /></div>
         <span className="mobile-dojo-today-caption"><strong>{REVIEW.title}</strong><small>{left ? `${left} ${left === 1 ? "attempt" : "attempts"} left` : "Back tomorrow"}</small></span>
+        {dot("review")}
       </a>}
       <a className="mobile-dojo-today-card" href={docket ? serializeRoute(docket.route) : storyUrl}>
         <div className="mobile-dojo-today-art mobile-dojo-today-art--story" aria-hidden="true"><img className="mobile-dojo-today-venue" src={storyArt} alt="" loading="lazy" decoding="async" /><FighterArt fighterId={docket?.fighterId ?? storyFighterId} /></div>
         <span className="mobile-dojo-today-caption"><strong>Story Mode</strong><small>{docket ? docket.line : storyCaption()}</small></span>
+        {dot("campaigns")}
       </a>
       {shown("jobs") && <a className="mobile-dojo-today-card" href={serializeRoute({ page: "jobs" })}>
         <div className="mobile-dojo-today-art mobile-dojo-today-art--jobs" aria-hidden="true"><FighterArt fighterId={(open[0] ?? board[0])?.client ?? bout.opponentId} /></div>
         <span className="mobile-dojo-today-caption"><strong>Job Board</strong><small>{open.length ? `${open.length} of ${board.length} open` : "All done today"}</small></span>
+        {dot("jobs")}
       </a>}
     </div>
   </section>;

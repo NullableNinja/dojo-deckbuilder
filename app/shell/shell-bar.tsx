@@ -6,6 +6,8 @@ import type { CareerSummary } from "../career/career-summary";
 import { serializeRoute, topLevelRoute, type SiteRoute } from "./routing";
 import { barCurrent, barTabs, type PlacePage } from "./site-navigation";
 import { ShellIcon } from "./shell-icons";
+import { TaskDot } from "../ui/task-dot";
+import type { OpenTask } from "../today/open-tasks.ts";
 
 export const DESK_ID = "shell-desk";
 
@@ -26,16 +28,19 @@ type Props = {
   onSearch: (event: ReactMouseEvent<HTMLButtonElement>) => void;
   /** Whether a tab's page is still closed for this player. A closed tab is never drawn: its stand-in holds the slot. */
   sealed?: (page: PlacePage) => boolean;
+  /** Open work under a key (`tab:<id>`), for the notification dot (app/today/open-tasks.ts). */
+  dots?: (key: string) => readonly OpenTask[];
 };
 
-export function ShellBar({ route, deskOpen, brand, summary, onNavigate, onDesk, onSearch, sealed = () => false }: Props) {
+export function ShellBar({ route, deskOpen, brand, summary, onNavigate, onDesk, onSearch, sealed = () => false, dots = () => [] }: Props) {
   const tabs = barTabs(sealed);
   return <nav className="shell-bar" aria-label="Main">
     <a className="shell-rail-brand" href={serializeRoute({ page: "home" })} aria-label="Dojo Deckbuilder, Home" onClick={(event) => routeClick(event, () => onNavigate({ page: "home" }))}>{brand}<span><b>DOJO</b><em>DECKBUILDER</em></span></a>
     <button type="button" className="shell-rail-search" onClick={onSearch} aria-keyshortcuts="/ Control+K Meta+K" aria-haspopup="dialog"><ShellIcon name="search" size={18} /><span>Search modes, cards, rules…</span><kbd aria-hidden="true">/</kbd></button>
     <div className="shell-tabs">
       {tabs.map((tab) => {
-        const inner = <><ShellIcon name={tab.icon} /><b>{tab.label}</b></>;
+        // A stand-in (a closed tab's slot) carries no dot: the work it would count is behind the closed tab.
+        const inner = <><ShellIcon name={tab.icon} /><b>{tab.label}</b>{tab.icon === tab.id && <TaskDot tasks={dots(`tab:${tab.id}`)} />}</>;
         if (!tab.page) {
           const current = barCurrent(tabs, tab.id, route);
           return <button type="button" key={tab.id} className={`shell-tab shell-tab--${tab.id}`} onClick={onDesk} aria-haspopup="dialog" aria-expanded={deskOpen} aria-controls={DESK_ID} aria-current={deskOpen ? undefined : current}>{inner}</button>;
