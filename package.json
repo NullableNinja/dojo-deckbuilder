@@ -4,6 +4,11 @@
   "private": true,
   "license": "MIT",
   "type": "module",
+  "sideEffects": [
+    "./app/**",
+    "**/*.css",
+    "./engine/story/spaces.mjs"
+  ],
   "imports": {
     "#drop-ins/*": {
       "node": "./scripts/drop-ins/*.mjs",
