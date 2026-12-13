@@ -1,5 +1,5 @@
-// The third-person scene player (framework S12, SM2-115/119): the scene's backdrop, the cast's sprites from the fighter
-// sprite packs (the speaker lit, the others stepped back), speech bubbles for lines, a caption card for narration in its
+// The third-person scene player (framework S12, SM2-115/119): the scene's backdrop, the cast's acting poses, speech
+// bubbles for lines (the speaker lit, the others stepped back), a caption card for narration in its
 // voice (the Night Book, a memo), stage directions for actions, and the scene's choices. One beat per tap; Skip is on
 // every beat and runs to the next choice (choices are never made for the player) or the end. With art missing the
 // stage is paper and ink: a placeholder backdrop with the place's name, silhouettes with names.
@@ -13,11 +13,9 @@ import { actingCast, type StageActor } from "./story-acting";
 export type ScenePick = { scene: string; beat: string; option: number };
 
 const VOICE: Record<string, string> = { night_book: "Night Book", memo: "Memo", sticky_note: "Sticky note", overheard: "Overheard", minutes: "Minutes", bulletin: "Bulletin", narrator_caption: "Narrator", receipt: "Receipt" };
-const POSES = new Set(["ready-stance", "taunt", "thinking", "victory", "defeat", "yell-kiai", "entrance", "focus", "winded", "recovering", "belt-up-bow", "knockdown"]);
-
-function StageActorArt({ member, pose }: { member: StageActor; pose: PoseId }) {
+function StageActorArt({ member, pose }: { member: StageActor; pose?: PoseId }) {
   const [unavailable, setUnavailable] = useState<string>();
-  const actingUrl = member.art ? sagaStoryArt("acting", member.art) : undefined;
+  const actingUrl = member.featured || !pose ? sagaStoryArt("acting", member.art) : undefined;
   if (actingUrl && unavailable !== actingUrl) {
     return <img key={actingUrl} src={actingUrl} alt="" decoding="async" data-story-pose={member.art} onError={() => setUnavailable(actingUrl)} />;
   }
@@ -85,7 +83,7 @@ export function SagaStage({ env, state, sceneId, still, title, onDone }: { env: 
       <div className="saga-cast" aria-hidden="true">
         {cast.map((member) => {
           const speaking = beat?.speaker === member.id;
-          const pose = (speaking && beat?.beat.pose && POSES.has(beat.beat.pose) ? beat.beat.pose : member.pose && POSES.has(member.pose) ? member.pose : "ready-stance") as PoseId;
+          const pose = (speaking ? beat?.beat.pose : undefined) ?? member.pose;
           return <figure key={member.id} className={`saga-actor is-${member.side ?? "left"}${speaking ? " is-speaking" : beat?.speaker && !member.featured ? " is-listening" : ""}`}>
             <StageActorArt member={member} pose={pose} />
             <figcaption>{sagaNames.fighter(member.id)}</figcaption>
