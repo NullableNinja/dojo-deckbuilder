@@ -493,7 +493,7 @@
         },
         {
           "id": "job-board-full-board",
-          "enabled": false,
+          "enabled": true,
           "summary": "Job Board: finishing all three of a day's contracts pays a small bonus once (measured: one Routine fee).",
           "grants": {
             "merit": 40
@@ -501,7 +501,7 @@
         },
         {
           "id": "job-board-punch-card",
-          "enabled": false,
+          "enabled": true,
           "summary": "Job Board punch card prize: a Foil Sheet (Gold Stars are Story's; booster tickets were the placeholder). Replaces jobBoard.punchCard when switched on.",
           "grants": {
             "foil-sheet": 1

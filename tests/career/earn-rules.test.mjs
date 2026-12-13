@@ -10,11 +10,14 @@ import { measureEarnRules } from "../../scripts/measure/earn-rules-measure.mjs";
 const packs = JSON.parse(readFileSync(new URL("../../content/packs.json", import.meta.url), "utf8"));
 const earn = packs.earnRules;
 const ids = earn.ideas.rules.map((rule) => rule.id);
+/** Rules whose idea has shipped, switched on by its lane (lane 24: Job Board Phase 2). */
+const SHIPPED = new Set(["job-board-full-board", "job-board-punch-card"]);
 /** The same rules with every idea switched on. */
 const switchedOn = { ...earn, ideas: { ...earn.ideas, rules: earn.ideas.rules.map((rule) => ({ ...rule, enabled: true })) } };
 
-test("every idea's rule ships switched off and pays nothing", () => {
-  for (const id of ids) {
+test("every idea's rule ships switched off and pays nothing, until its idea ships", () => {
+  for (const id of SHIPPED) assert.ok(ideaRule(earn, id), `${id} is on`);
+  for (const id of ids.filter((id) => !SHIPPED.has(id))) {
     assert.equal(ideaRule(earn, id), null, id);
     assert.deepEqual(ideaPay(earn, id, { units: 5 }), {}, id);
     assert.equal(stakeBonus(earn, id, { baseMerit: 100 }), 0, id);
