@@ -8,9 +8,9 @@ import { recordForgeMatch, type ForgeMatchRecord } from "../forge/forge-ledger-r
 import type { AutoContinue } from "../mat/use-auto-continue";
 import { saveKey } from "../platform/save-manifest.ts";
 import { saveStorage } from "../platform/save-store.ts";
-import { autoBattle, type Reel } from "./ladder-bout";
+import { autoBattle, takeOverSave, type AutoBout, type Reel } from "./ladder-bout";
 import { useChainAfter } from "./ladder-chain-after";
-import { fightBoutByHand } from "./ladder-launch";
+import { fightBoutByHand, takeOverOnMat } from "./ladder-launch";
 import { placeLine } from "./ladder-map";
 import { liveLine, OrdersLog, StopCard, ChainTicker } from "./ladder-orders-ui";
 import { cardName, chooseLane, currentStop, floorsCleared, forkFor, pettyCash, recordBout, rerollsLeft, type FieldBest, type FieldRun } from "./ladder-run";
@@ -120,6 +120,8 @@ export function RunView({ run, best, compact, chain, save, freshRun }: {
   const after = useChainAfter(chain.beginWith, () => setReport(null));
   const stageRef = useStageFocus(run, chain.running, report);
   const boutHeading = useRef<HTMLHeadingElement>(null);
+  /** The bout in the reel, filed when the reel closes, or never if the player takes over from it. */
+  const inReel = useRef<{ bout: AutoBout; file: () => void } | null>(null);
 
   // Run it back: after a run on orders, the same fighter straight onto orders again, while the Timesheet has room.
   const runItBack = run.status !== "active" && run.orderLog?.length && chain.handFloor >= 1 && !careerStore.timesheet()?.full
@@ -133,28 +135,46 @@ export function RunView({ run, best, compact, chain, save, freshRun }: {
     window.setTimeout(() => {
       try {
         const bout = autoBattle(run, { table: TABLE(run), names: shortName });
-        // A grudge match is off the clock: no Merit, never charged to the Timesheet, and no Forge ledger line.
-        const rival = stop.kind === "rival";
-        // File at once: the run moves on, the bout counts for the fighter, and the payroll lands with the story.
-        const next = recordBout(run, { stop: run.stop, won: bout.won, hpAfter: bout.hpAfter, opponentHpAfter: bout.opponentHpAfter, opponentId: bout.setup.opponentId, auto: true });
-        const finished = bout.session.save();
-        const game = bout.session.game;
-        recordPersonnel({ id: `${matchIdFor(bout.session.setup)}:${finished.decisions.length}`, saved: finished, events: game.events, winner: game.winner, rounds: game.round, seat: 0, at: new Date().toISOString() });
-        const payroll = !rival && bout.receipt && careerStore.get().status === "career" ? careerStore.fileResult(bout.receipt, "ladder-auto") : null;
-        // Your agent's use of the Forge Five counts in the Forge's ledger, as auto-battles.
-        const forge: ForgeMatchRecord = rival ? { lines: [], awarded: [] } : recordForgeMatch(bout.session, { auto: true });
-        save(next);
-        setReelPlace(placeLine(run));
         // A grudge match plays as a reel by default ("Watch the reel"), whatever the Watch switch says.
-        const watched = watch || rival;
-        setReel(watched ? bout.reel : null);
-        const outcome = next.status === "won" ? "over" : next.status === "lost" ? "lost" : bout.won ? "advanced" : "spare";
-        if (after.filed(next, outcome, watched)) return;
-        setReport({ session: bout.session, watched, won: bout.won, hpAfter: rival ? next.hp : bout.hpAfter, rounds: bout.rounds, rival, opponentId: bout.setup.opponentId, payroll, forge, outcome });
+        const watched = watch || stop.kind === "rival";
+        setReelPlace(placeLine(run));
+        // A watched bout is filed when its reel closes: until then the player may take it over (docs/auto-play.md §4).
+        if (watched) { inReel.current = { bout, file: () => fileBout(bout, true) }; setReel(bout.reel); } else fileBout(bout, false);
         setAutoError(false);
       } catch (error) { console.error("Corporate Ladder auto-battle", error); setAutoError(true); }
       finally { setBattling(false); }
     }, 60);
+  };
+  /** File an auto-battled bout: the run moves on, the bout counts for the fighter, and the payroll lands with the story. */
+  const fileBout = (bout: AutoBout, watched: boolean) => {
+    // A grudge match is off the clock: no Merit, never charged to the Timesheet, and no Forge ledger line.
+    const rival = stop?.kind === "rival";
+    const next = recordBout(run, { stop: run.stop, won: bout.won, hpAfter: bout.hpAfter, opponentHpAfter: bout.opponentHpAfter, opponentId: bout.setup.opponentId, auto: true });
+    const finished = bout.session.save();
+    const game = bout.session.game;
+    recordPersonnel({ id: `${matchIdFor(bout.session.setup)}:${finished.decisions.length}`, saved: finished, events: game.events, winner: game.winner, rounds: game.round, seat: 0, at: new Date().toISOString() });
+    const payroll = !rival && bout.receipt && careerStore.get().status === "career" ? careerStore.fileResult(bout.receipt, "ladder-auto") : null;
+    // Your agent's use of the Forge Five counts in the Forge's ledger, as auto-battles.
+    const forge: ForgeMatchRecord = rival ? { lines: [], awarded: [] } : recordForgeMatch(bout.session, { auto: true });
+    save(next);
+    const outcome = next.status === "won" ? "over" : next.status === "lost" ? "lost" : bout.won ? "advanced" : "spare";
+    if (after.filed(next, outcome, watched)) return;
+    setReport({ session: bout.session, watched, won: bout.won, hpAfter: rival ? next.hp : bout.hpAfter, rounds: bout.rounds, rival, opponentId: bout.setup.opponentId, payroll, forge, outcome });
+  };
+  /** The reel closed (its finish, Skip or Escape): the bout files now and the run carries on. */
+  const reelClosed = () => {
+    const pending = inReel.current;
+    inReel.current = null;
+    try { pending?.file(); } catch (error) { console.error("Corporate Ladder auto-battle", error); setAutoError(true); }
+    setReel(null);
+    after.handBack();
+  };
+  /** Take over from the beat on screen: nothing is filed here; the mat files the bout into the run when it ends. */
+  const takeOver = (eventIndex: number) => {
+    const pending = inReel.current;
+    if (!pending) return;
+    inReel.current = null;
+    takeOverOnMat(run, takeOverSave(pending.bout, eventIndex), TABLE(run));
   };
 
   const fork = stop?.kind === "fork" ? forkFor(run) : null;
@@ -179,12 +199,12 @@ export function RunView({ run, best, compact, chain, save, freshRun }: {
       {halted && <OrdersLog entries={run.orderLog ?? []} limit={5} label="Last steps on orders" />}
       {chain.failed && <p className="field-auto-error" role="alert">Auto-continue could not finish that step. Nothing more was filed: try again, or take it from here.</p>}
       <ChainReel run={run} chain={chain} />
-      {reel && <BoutReel run={run} reel={reel} place={reelPlace} chain={chain} after={after} onClose={() => { setReel(null); after.handBack(); }} />}
+      {reel && <BoutReel run={run} reel={reel} place={reelPlace} chain={chain} after={after} onClose={reelClosed} onTakeOver={takeOver} />}
       {report && !reel && run.status === "active" && !chain.running && <button type="button" className="button primary field-chain-from-report" onClick={() => { setReport(null); chain.beginWith(run); }}>Auto-continue from here <span aria-hidden="true">⇥</span></button>}
       {report && !reel && <FiledBoutReport report={report} onContinue={() => setReport(null)} />}
       {!report && run.status !== "active" && <RunReport compact={compact} run={run} best={best} commendation={commendation} onNew={() => { setCommendation(null); save(null); }} onRunItBack={runItBack} />}
-      {!report && !chain.running && run.status === "active" && stop && <StopPanel run={run} stop={stop} compact={compact} save={save} controls={controls} />}
+      {!report && !reel && !chain.running && run.status === "active" && stop && <StopPanel run={run} stop={stop} compact={compact} save={save} controls={controls} />}
     </section>
-    {run.status === "active" && !report && !chain.running && <AbandonButton onAbandon={() => save(null)} />}
+    {run.status === "active" && !report && !reel && !chain.running && <AbandonButton onAbandon={() => save(null)} />}
   </div>;
 }
