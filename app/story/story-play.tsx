@@ -72,7 +72,8 @@ export function SagaChapterPlay({ env, arcId, chapterId, seed, actions: savedAct
   const [run, setRun] = useState<{ state: RunState; actions: RunAction[] }>(() => {
     try { return { state: replay(env, start, savedActions), actions: [...savedActions] }; } catch (error) { softFailure("saga-chapter-start", error); return { state: start, actions: [] }; }
   });
-  const [anim, setAnim] = useState<Anim>(null);
+  const [prefs, setPrefs] = useState<SagaPrefs>(readSagaPrefs);
+  const { anim, animate, after } = useBoardAnimation(still, prefs.fast);
   const [notes, setNotes] = useState<string[]>([]);
   const [focusKeep, setFocusKeep] = useState<number | null>(null);
   const [peek, setPeek] = useState<string | null>(null);
@@ -81,10 +82,7 @@ export function SagaChapterPlay({ env, arcId, chapterId, seed, actions: savedAct
   const [menu, setMenu] = useState(false);
   const [wheel, setWheel] = useState<WheelDraw | null>(null);
   const [quickBusy, setQuickBusy] = useState(false);
-  const [prefs, setPrefs] = useState<SagaPrefs>(readSagaPrefs);
   const savePrefs = (next: SagaPrefs) => setPrefs(writeSagaPrefs(next));
-  const timers = useRef<number[]>([]);
-  useEffect(() => () => timers.current.forEach((timer) => window.clearTimeout(timer)), []);
   // A chapter opens at the top of the page, never at the scroll the last receipt or arc screen left behind.
   useEffect(() => { window.scrollTo(0, 0); }, []);
 
@@ -110,36 +108,11 @@ export function SagaChapterPlay({ env, arcId, chapterId, seed, actions: savedAct
     setFocusKeep(null);
     const timing = animate(from, result.log);
     playFoleyCues(sagaCuesFor(result.log, timing));
-    if (stampsSpace(result.log)) timers.current.push(window.setTimeout(() => sagaHaptic(still), timing.reveal));
-  };
-
-  /**
-   * The throw tumbles, then the peg hops along the journey, then the space is revealed (instant when still). Returns
-   * when each of those happens, for the Foley to keep time with.
-   */
-  const animate = (from: string, log: LogEntry[]): CueTiming => {
-    timers.current.forEach((timer) => window.clearTimeout(timer));
-    timers.current = [];
-    const threw = log.some((entry) => entry.kind === "throw");
-    const path = travelOf(log).path;
-    if (still || (!threw && !path.length)) { setAnim(null); return { tumble: 0, hops: path.map(() => 0), reveal: 0 }; }
-    const tumble = threw ? paced(ROLL_MS.tumble, prefs.fast) : 0;
-    const base = travelTimes(path.length, still);
-    const times = { hops: base.hops.map((ms) => paced(ms, prefs.fast)), reveal: paced(base.reveal, prefs.fast) };
-    setAnim({ from, path, at: -1, tumbling: threw });
-    const later = (ms: number, run: () => void) => timers.current.push(window.setTimeout(run, ms));
-    later(tumble, () => setAnim((now) => now && { ...now, tumbling: false }));
-    times.hops.forEach((ms, index) => later(tumble + ms, () => setAnim((now) => now && { ...now, at: index })));
-    later(tumble + (path.length ? times.reveal : 0), () => setAnim(null));
-    return { tumble, hops: times.hops.map((ms) => tumble + ms), reveal: tumble + (path.length ? times.reveal : 0) };
+    if (stampsSpace(result.log)) after(timing.reveal, () => sagaHaptic(still));
   };
 
   const pegAt = anim ? (anim.at >= 0 ? anim.path[anim.at] : anim.from) : described.peg;
-  const lights: BoardLight[] = !busy && decision.kind === "keep"
-    // A die whose face you pick lights every face's landing, numbered; any other die lights its one landing.
-    ? decision.keeps.flatMap((keep) => (keep.faces.length ? keep.faces.map((face) => ({ steps: face.steps as number | null, landing: face.landing })) : [{ steps: keep.steps, landing: keep.landing }])
-      .filter((entry) => entry.landing.at).map((entry) => ({ id: entry.landing.at!, die: entry.steps ?? keep.label ?? "?", stop: entry.landing.stop, focus: focusKeep === keep.index })))
-    : !busy && decision.kind === "branch" ? decision.options.map((id) => ({ id, die: "→", stop: "land", focus: false })) : [];
+  const lights = busy ? [] : boardLights(decision, focusKeep);
   const dieName = (id: string) => env.pkg.dice.get(id)?.name ?? (id === "d6" ? "Plain die" : id);
   const trayName = (index: number) => dieName(run.state.tray[index]);
   const wingLabel = (id: string) => { const wing = spaceOf(id)?.wing; return wing ? chapter?.board?.wings?.[wing]?.label ?? wing : null; };
@@ -171,7 +144,7 @@ export function SagaChapterPlay({ env, arcId, chapterId, seed, actions: savedAct
     if (!autoNext) return;
     const timer = window.setTimeout(() => {
       act(autoNext.action);
-      if (autoNext.steered) setNotes((now) => [`Autopilot kept ${autoNext.steered!.steps ?? "the wheel"}${autoNext.steered!.kind ? ` (${spaceName(autoNext.steered!.kind)})` : ""}`, ...now]);
+      if (autoNext.steered) setNotes((now) => [steeredNote(autoNext.steered!), ...now]);
     }, paced(AUTO_PAUSE_MS, prefs.fast));
     return () => window.clearTimeout(timer);
   }); // eslint-disable-line react-hooks/exhaustive-deps
@@ -213,6 +186,48 @@ export function SagaChapterPlay({ env, arcId, chapterId, seed, actions: savedAct
     {menu && <MenuSheet chapterTitle={chapter?.title ?? chapterId} onResume={() => { setMenu(false); window.requestAnimationFrame(() => document.querySelector<HTMLElement>(".saga-strip .saga-icon-button")?.focus()); }} onExit={onExit} fast={prefs.fast} onFast={(fast) => savePrefs({ ...prefs, fast })} />}
   </main>;
 }
+
+/**
+ * The board's animation: the throw tumbles, then the peg hops along the journey, then the space is revealed (instant
+ * when still). `animate` returns when each of those happens, for the Foley to keep time with; `after` schedules a
+ * follow-up on the same clock (cleared with it when the next action animates or the screen closes).
+ */
+function useBoardAnimation(still: boolean, fast: boolean) {
+  const [anim, setAnim] = useState<Anim>(null);
+  const timers = useRef<number[]>([]);
+  useEffect(() => () => timers.current.forEach((timer) => window.clearTimeout(timer)), []);
+  const after = (ms: number, run: () => void) => { timers.current.push(window.setTimeout(run, ms)); };
+  const animate = (from: string, log: LogEntry[]): CueTiming => {
+    timers.current.forEach((timer) => window.clearTimeout(timer));
+    timers.current = [];
+    const threw = log.some((entry) => entry.kind === "throw");
+    const path = travelOf(log).path;
+    if (still || (!threw && !path.length)) { setAnim(null); return { tumble: 0, hops: path.map(() => 0), reveal: 0 }; }
+    const tumble = threw ? paced(ROLL_MS.tumble, fast) : 0;
+    const base = travelTimes(path.length, still);
+    const times = { hops: base.hops.map((ms) => paced(ms, fast)), reveal: paced(base.reveal, fast) };
+    setAnim({ from, path, at: -1, tumbling: threw });
+    after(tumble, () => setAnim((now) => now && { ...now, tumbling: false }));
+    times.hops.forEach((ms, index) => after(tumble + ms, () => setAnim((now) => now && { ...now, at: index })));
+    after(tumble + (path.length ? times.reveal : 0), () => setAnim(null));
+    return { tumble, hops: times.hops.map((ms) => tumble + ms), reveal: tumble + (path.length ? times.reveal : 0) };
+  };
+  return { anim, animate, after };
+}
+
+/** The spaces lit on the board for a decision: each landing of a die to keep (numbered), or each way at a branch. */
+function boardLights(decision: Decision, focusKeep: number | null): BoardLight[] {
+  if (decision.kind === "keep") {
+    // A die whose face you pick lights every face's landing, numbered; any other die lights its one landing.
+    return decision.keeps.flatMap((keep) => (keep.faces.length ? keep.faces.map((face) => ({ steps: face.steps as number | null, landing: face.landing })) : [{ steps: keep.steps, landing: keep.landing }])
+      .filter((entry) => entry.landing.at).map((entry) => ({ id: entry.landing.at!, die: entry.steps ?? keep.label ?? "?", stop: entry.landing.stop, focus: focusKeep === keep.index })));
+  }
+  return decision.kind === "branch" ? decision.options.map((id) => ({ id, die: "→", stop: "land", focus: false })) : [];
+}
+
+/** The ticker line when Autopilot chose the path. */
+const steeredNote = (steered: { steps?: number | null; kind?: string | null }) =>
+  `Autopilot kept ${steered.steps ?? "the wheel"}${steered.kind ? ` (${spaceName(steered.kind)})` : ""}`;
 
 /** The scene a bout opens with, for the bout card's scene card: its backdrop (or the placeholder) and its place. */
 function boutScene(env: RunEnv, chapterId: string, sceneId: string | null | undefined) {
