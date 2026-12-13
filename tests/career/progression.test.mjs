@@ -48,12 +48,12 @@ const accessFor = (state, everything = false) => {
 // ---- Mode gates ---------------------------------------------------------------------------
 
 test("the owner's unlock table: four modes from the start, the rest by Clearance Level, all as data", () => {
-  // The menu (lane 38): Today opens with the earliest of the desks it absorbed (the Daily Bout's Level 4), and Boss Blitz
-  // keeps its Level 10 with the Case Files inside it.
+  // The menu (lane 38): Today opens at the Daily Bout's Level 4; its Job Board and Quarterly Review desks keep their own
+  // levels (pacing unchanged), and Boss Blitz keeps its Level 10 with the Case Files inside it.
   const expected = {
     "quick-duel": 1, "story-mode": 1, "corporate-ladder": 1, fundamentals: 1,
-    "card-library": 2, collection: 2, personnel: 3, today: 4, replays: 5, kata: 6, forge: 7,
-    "boss-blitz": 10, "friend-duels": 10,
+    "card-library": 2, collection: 2, personnel: 3, today: 4, replays: 5, kata: 6, forge: 7, "job-board": 8,
+    "boss-blitz": 10, "friend-duels": 10, "quarterly-review": 15,
   };
   assert.deepEqual(Object.fromEntries(MODES.map((mode) => [mode.id, modeOpensAt(mode, economy.modeUnlockLevel)])), expected);
   for (const mode of MODES) assert.ok(mode.name && mode.pitch, `${mode.id} has a name and a pitch for its gate page`);
@@ -98,10 +98,10 @@ test("an invite link from a friend always opens, even for a brand-new player; th
 test("a mode the saves show was played stays open for good, from records and from the career itself", () => {
   const state = { ...fresh(), packHistory: [{ serial: 1, series: "x", cards: [], at: null }], stats: { wins: 1, losses: 0, byMode: { "boss-blitz": { wins: 1, losses: 0 } } } };
   const has = (name) => name === "paper-fu-job-board-v1" || name === "paper-fu-forge-v3";
-  assert.deepEqual(modesEvidenced(state, has).sort(), ["boss-blitz", "card-library", "collection", "forge", "today"]);
+  assert.deepEqual(modesEvidenced(state, has).sort(), ["boss-blitz", "card-library", "collection", "forge", "job-board", "today"]);
   assert.deepEqual(modesEvidenced(fresh(), () => false), [], "a new career has no history");
   const access = accessFor({ ...fresh(), modesUsed: ["job-board"] });
-  assert.deepEqual([access("job-board").mode.id, access("job-board").open, access("job-board").reason], ["today", true, "played"]);
+  assert.deepEqual([access("job-board").mode.id, access("job-board").open, access("job-board").reason], ["job-board", true, "played"]);
 });
 
 test("an older career moving to this track keeps open every mode its saves show it played", () => {
@@ -110,14 +110,14 @@ test("an older career moving to this track keeps open every mode its saves show 
   storage.setItem(`${SAVE_PREFIX}paper-fu-quarterly-review-v1`, "{}");
   storage.setItem(`${SAVE_PREFIX}paper-fu-kata-v1`, "{}");
   const state = storeOn(storage).get().state;
-  assert.deepEqual(state.modesUsed, ["kata", "today"]);
-  assert.equal(accessFor(state)("quarterly-review").open, true, "the Quarterly Review, played before: Today is open at a low level");
+  assert.deepEqual(state.modesUsed, ["kata", "quarterly-review", "today"]);
+  assert.equal(accessFor(state)("quarterly-review").open, true, "Level 15 desk, played before: open at a low level");
   assert.equal(accessFor(state)("case-files").open, false, "a mode never played still waits for its level");
-  assert.deepEqual(storeOn(storage).get().state.modesUsed, ["kata", "today"], "written back once, kept after a reload");
+  assert.deepEqual(storeOn(storage).get().state.modesUsed, ["kata", "quarterly-review", "today"], "written back once, kept after a reload");
 });
 
 test("the menu (lane 38): a veteran save re-seals nothing; every retired mode id still opens the mode that absorbed it", () => {
-  const retired = { "daily-bout": "today", "job-board": "today", "quarterly-review": "today", "case-files": "boss-blitz" };
+  const retired = { "daily-bout": "today", "case-files": "boss-blitz" };
   for (const [old, into] of Object.entries(retired)) {
     assert.ok(isAbsorbedMode(old), old);
     // A Level 1 career whose saved modesUsed names only the retired id (written before the menu changed).
@@ -129,9 +129,10 @@ test("the menu (lane 38): a veteran save re-seals nothing; every retired mode id
   saveCareer(storage, revisionOneCareer(0));
   for (const record of ["paper-fu-daily-v1", "paper-fu-job-board-v1", "paper-fu-quarterly-review-v1", "paper-fu-cases-v1"]) storage.setItem(`${SAVE_PREFIX}${record}`, "{}");
   const state = storeOn(storage).get().state;
-  assert.deepEqual(state.modesUsed, ["boss-blitz", "today"]);
-  for (const id of Object.keys(retired)) assert.equal(accessFor(state)(id).open, true, `${id} stays open at Level ${economy.levelOf(state)}`);
-  assert.equal(MODES.length, 13, "16 modes before the menu, 13 after: four retired, Today added");
+  assert.deepEqual(state.modesUsed, ["boss-blitz", "job-board", "quarterly-review", "today"]);
+  for (const id of [...Object.keys(retired), "job-board", "quarterly-review"]) assert.equal(accessFor(state)(id).open, true, `${id} stays open at Level ${economy.levelOf(state)}`);
+  assert.equal(MODES.filter((mode) => !mode.within).length, 13, "16 modes before the menu, 13 after (two of them now desks inside Today)");
+  assert.deepEqual(MODES.filter((mode) => mode.within).map((mode) => [mode.id, mode.within]), [["job-board", "today"], ["quarterly-review", "today"]]);
   for (const mode of MODES) assert.ok(mode.desk, `${mode.id} has a Desk line`);
 });
 

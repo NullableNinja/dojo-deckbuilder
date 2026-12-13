@@ -9,6 +9,7 @@ import { parseRoute } from "../../app/shell/routing.ts";
 const routingSource = readFileSync(new URL("../../app/shell/routing.ts", import.meta.url), "utf8");
 const SITE_PAGES = [...routingSource.match(/export type SitePage =([\s\S]*?);/)[1].matchAll(/"(\w+)"/g)].map((match) => match[1]);
 const TABS = new Set(SHELL_TABS.map((tab) => tab.id));
+const modes = () => JSON.parse(readFileSync(new URL("../../content/modes.json", import.meta.url), "utf8")).modes;
 
 test("every route has exactly one owner: a bar tab or the ID card (the internal Design Lab is not listed)", () => {
   assert.ok(SITE_PAGES.length > 20);
@@ -62,7 +63,7 @@ test("Today's desks: found by search, filed under Today, back arrow to Today; ol
   for (const page of ["daily", "jobs", "review"]) {
     const place = placeOfPage(page);
     assert.equal(place.drawer, undefined, `${page} is not a Desk tile of its own`);
-    assert.equal(place.mode, "today");
+    assert.equal(place.mode === "today" || modes().find((mode) => mode.id === place.mode)?.within === "today", true, `${page} is Today's`);
     assert.deepEqual(backRoute({ page }), { page: "today" });
     assert.ok(place.aliases?.length, `${page} is still found by search`);
   }
@@ -82,7 +83,7 @@ test("aria-current on Today and its desks: the Desk tab is 'inside', Home is not
 test("Desk notes come from content/modes.json (M0): a mode's own place never drifts from its Desk line", () => {
   const modes = JSON.parse(readFileSync(new URL("../../content/modes.json", import.meta.url), "utf8")).modes;
   for (const mode of modes) {
-    const own = PLACES.find((place) => place.mode === mode.id && !place.parent && !place.route?.tab);
+    const own = PLACES.find((place) => place.mode === mode.id && !place.route?.tab);
     assert.ok(own, `${mode.id} has its own place`);
     assert.equal(own.note, mode.desk, `${own.id} reads its line from modes.json`);
   }
@@ -130,8 +131,11 @@ test("every sealable place names a real mode, and reference never seals", () => 
   const tabs = PLACES.filter((place) => place.mode && place.route && "tab" in place.route);
   for (const tab of tabs) assert.ok(PLACES.some((place) => place !== tab && place.page === tab.page && place.mode === tab.mode && !place.route), `${tab.id} shares its page's mode`);
   // A desk inside another page (the Job Board inside Today) shares its parent's mode.
-  for (const desk of PLACES.filter((place) => place.parent)) assert.equal(desk.mode, placeOfPage(desk.parent).mode, `${desk.id} shares ${desk.parent}'s mode`);
-  const named = PLACES.filter((place) => place.mode && !tabs.includes(place) && !place.parent).map((place) => place.mode);
+  // A desk inside another page (the Job Board inside Today) shares its parent's mode, or has a mode `within` it.
+  const within = (id) => JSON.parse(readFileSync(modesFile, "utf8")).modes.find((mode) => mode.id === id)?.within;
+  const parentMode = (desk) => placeOfPage(desk.parent).mode;
+  for (const desk of PLACES.filter((place) => place.parent)) assert.ok(desk.mode === parentMode(desk) || within(desk.mode) === parentMode(desk), `${desk.id} belongs to ${desk.parent}`);
+  const named = PLACES.filter((place) => place.mode && !tabs.includes(place) && !(place.parent && place.mode === parentMode(place))).map((place) => place.mode);
   assert.equal(new Set(named).size, named.length, "one place per mode");
   for (const id of ids) assert.ok(named.includes(id), `mode ${id} has a place`);
 });

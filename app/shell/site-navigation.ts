@@ -60,11 +60,12 @@ const LISTED: readonly PlaceEntry[] = [
   // search still finds it, and the Case Files with it: they are its Cases tab now.
   { id: "boss-blitz", page: "playtest", label: "Boss Blitz", owner: "play", mode: "boss-blitz", route: { page: "playtest", format: "boss-blitz" }, aliases: ["boss fight", "bosses", "blitz", "cases", "case files", "boss cases", "boss series"], art: "chairman-foldwell-supreme-director-of-seating" },
   // Today is one Desk drawer with one place (3 -> 1): the Daily Bout, the Job Board and the Quarterly Review are its desks
-  // (#today/daily, #today/jobs, #today/review), found by search and reached from Today, not filed in the Desk.
+  // (#today/daily, #today/jobs, #today/review), found by search and reached from Today, not filed in the Desk. The Job
+  // Board and the Quarterly Review keep their own Clearance Levels (modes.json `within`), so Today's tabs open as before.
   { id: "today", page: "today", label: "Today", owner: "desk", drawer: "today", mode: "today", aliases: ["today's work", "daily work", "contract of the day", "memo of the day", "night shift"], art: "karatesaurus" },
   { id: "daily", page: "daily", label: "Daily Bout", note: "Today's Contract of the Day: one seeded fight, the same for everyone, with a streak.", owner: "desk", parent: "today", mode: "today", aliases: ["daily", "bout of the day", "streak"] },
-  { id: "jobs", page: "jobs", label: "Job Board", note: "Today's contracts: three to five short jobs, each ending in a fight with a fee.", owner: "desk", parent: "today", mode: "today", aliases: ["the job board", "contracts", "job", "jobs"] },
-  { id: "review", page: "review", label: "Quarterly Review", note: "This week's boss on Today: coach your agent from the corner.", owner: "desk", parent: "today", mode: "today", aliases: ["the quarterly review", "weekly boss", "quarterly", "review"] },
+  { id: "jobs", page: "jobs", label: "Job Board", owner: "desk", parent: "today", mode: "job-board", aliases: ["the job board", "contracts", "job", "jobs"] },
+  { id: "review", page: "review", label: "Quarterly Review", owner: "desk", parent: "today", mode: "quarterly-review", aliases: ["the quarterly review", "weekly boss", "quarterly", "review"] },
   { id: "cards", page: "cards", label: "Card Library", owner: "cards", drawer: "collect", mode: "card-library", aliases: ["library", "cards", "catalog", "boosters"], art: "librarian-lin" },
   { id: "collection", page: "collection", label: "Collection", owner: "cards", drawer: "collect", mode: "collection", aliases: ["my cards", "packs", "booster", "series", "foils"], art: "the-belt-collector" },
   // The Wardrobe is the Collection's folder tab, and a place of its own so the Desk and search find it (the owner,

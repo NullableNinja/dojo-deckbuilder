@@ -11,7 +11,7 @@ import modesJson from "../../content/modes.json" with { type: "json" };
 import type { SiteRoute } from "../shell/routing.ts";
 
 type ModeEvidence = { records?: string[]; career?: string[] };
-export type ModeInfo = { id: string; name: string; pitch: string; desk: string; pages: string[]; play: string[]; invite?: boolean; absorbs?: string[]; evidence: ModeEvidence };
+export type ModeInfo = { id: string; name: string; pitch: string; desk: string; pages: string[]; play: string[]; invite?: boolean; within?: string; absorbs?: string[]; evidence: ModeEvidence };
 export const MODES: readonly ModeInfo[] = (modesJson as { modes: ModeInfo[] }).modes;
 const BY_ID = new Map(MODES.map((mode) => [mode.id, mode]));
 /** A retired mode id (Daily Bout, Job Board, Quarterly Review, Case Files) -> the mode that absorbed it. */

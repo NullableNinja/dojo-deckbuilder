@@ -32,7 +32,7 @@ test("a brand-new player's first run is seeded with the modes open from the star
 test("an existing player is never flooded: the first load after this ships counts every open mode as revealed", () => {
   const record = settleRecord(accessAt(9), null);
   assert.deepEqual(pendingReveals(accessAt(9), record), [], "a Level 9 player sees no reveals on the first load");
-  assert.ok(record.revealed.includes("forge") && record.revealed.includes("today"));
+  assert.ok(record.revealed.includes("forge") && record.revealed.includes("job-board") && record.revealed.includes("today"));
   assert.deepEqual(ids(pendingReveals(accessAt(10), record)).sort(), ["boss-blitz", "friend-duels"], "the next level-up still reveals");
 });
 
