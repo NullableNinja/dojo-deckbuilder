@@ -68,7 +68,6 @@ const row = <Id extends SitePage, Also extends SitePage = never, Props = object>
 export const ROUTES: readonly RouteRow[] = [
   row({ hash: "campaigns", id: "campaigns", loading: "mat", page: lazyWithRetry(() => import("../story/story-home")), props: (route) => ({ board: route.story.view === "board", ledger: route.story.view === "ledger" }) }),
   row({ hash: "cards", id: "cards", loading: "page", page: lazyWithRetry(() => import("../cards/card-pages").then((module) => ({ default: module.CardsPage }))), props: (route) => ({ cardId: route.cardId, headerArt: headerCardsUrl }), preload: ["card", "printing"] }),
-  row({ hash: "cases", id: "cases", loading: "mat", page: lazyWithRetry(() => import("../play/cases-page")) }),
   row({ hash: "collection", id: "collection", loading: "page", page: lazyWithRetry(() => import("../cards/card-pages").then((module) => ({ default: module.CollectionRoute }))), props: (route) => ({ routeTab: route.tab }) }),
   row({ hash: "daily", id: "daily", loading: "mat", page: lazyWithRetry(() => import("../today/daily-bout-ui")) }),
   row({ hash: "duel", id: "duel", loading: "mat", page: lazyWithRetry(() => import("../play/friends-page")), props: (route) => ({ code: route.code }) }),
@@ -81,7 +80,7 @@ export const ROUTES: readonly RouteRow[] = [
   row({ hash: "ladder", id: "fieldtest", loading: "mat", page: lazyWithRetry(() => import("../ladder/ladder-page")), preload: ["fieldtest"] }),
   row({ hash: "manual", id: "manual", loading: "page", page: lazyWithRetry(() => import("../learn/field-manual-page")), props: (route) => ({ tab: route.tab, entry: route.entry }), preload: ["glossary", "rulings", "house-rules"] }),
   row({ hash: "personnel", id: "personnel", loading: "mat", page: lazyWithRetry(() => import("../career/personnel-page")), props: (route) => ({ fighterId: route.fighterId, routeTab: route.tab }) }),
-  row({ hash: "play", id: "playtest", loading: "mat", page: lazyWithRetry(() => import("../play/play-setup")), props: (_route, shell) => ({ goTo: shell.goTo }), preload: ["playtest"] }),
+  row({ hash: "play", id: "playtest", also: "cases", loading: "mat", page: lazyWithRetry(() => import("../play/play-setup")), props: (_route, shell) => ({ goTo: shell.goTo }), preload: ["playtest", "cases"] }),
   row({ hash: "quickstart", id: "quickstart", loading: "page", page: lazyWithRetry(() => import("../learn/reference-pages").then((module) => ({ default: module.QuickStartView }))), props: (_route, shell) => ({ goTo: shell.goTo }) }),
   row({ hash: "replay", id: "replay", loading: "mat", page: lazyWithRetry(() => import("../replay/replay-page")), props: (route) => ({ code: route.code }) }),
   row({ hash: "review", id: "review", loading: "mat", page: lazyWithRetry(() => import("../today/quarterly-review-page")) }),

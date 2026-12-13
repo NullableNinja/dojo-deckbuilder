@@ -11,7 +11,8 @@ const setup = read("app/play/play-setup.tsx");
 
 test("phones get the one-screen ticket; wider screens keep the three-step desk", () => {
   assert.match(setup, /useMediaQuery\("\(max-width: 760px\)"\)/);
-  assert.match(setup, /if \(phone\) return <><FirstMatchOffer \/><PlayPhone /);
+  assert.match(setup, /if \(phone\) \{\n    const ticket = <PlayPhone /);
+  assert.match(setup, /return <><FirstMatchOffer \/>\{bossMode \? <BossSeriesTabs tab=\{bossTab\} onTab=\{setBossTab\} phone>\{ticket\}<\/BossSeriesTabs> : ticket\}<\/>;/, "Boss Blitz's tabs head the phone ticket");
   assert.match(setup, /<SetupStep id="play-step-mode"/, "the desk is still there for tablets and desktops");
 });
 
@@ -23,7 +24,7 @@ test("Play is the setup and the routing to the shared-engine mats: the classic m
 });
 
 test("a new player is asked \"First match?\" on the phone ticket as on the desk (the one-screen Play had dropped it)", () => {
-  const phoneBranch = setup.slice(setup.indexOf("if (phone) return"), setup.indexOf("return <main className=\"playtest-shell playtest-shell--setup"));
+  const phoneBranch = setup.slice(setup.indexOf("if (phone) {"), setup.indexOf("return <main className=\"playtest-shell playtest-shell--setup"));
   const deskBranch = setup.slice(setup.indexOf("return <main className=\"playtest-shell playtest-shell--setup"));
   assert.match(phoneBranch, /<FirstMatchOffer \/>/, "the phone branch mounts the offer");
   assert.match(deskBranch.slice(0, 200), /<FirstMatchOffer \/>/, "the desk branch still mounts it");

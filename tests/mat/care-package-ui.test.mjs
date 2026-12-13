@@ -54,7 +54,9 @@ test("Play setup offers the Care Package as an assist switch right after Durabil
   for (const edition of ["first-printing", "second-printing"]) assert.deepEqual(houseRulesForEdition([CARE_PACKAGE], edition), [CARE_PACKAGE], edition);
   const playtest = readFileSync(new URL("../../app/play/play-setup.tsx", import.meta.url), "utf8");
   assert.doesNotMatch(playtest, /classicMat|classicSkips/, "no classic mat is left to skip it (cut-over M12)");
-  assert.match(playtest, /rule\.assist \? "Assist"/, "the switch carries an Assist tag");
+  const rulesStep = readFileSync(new URL("../../app/play/play-setup-rules-step.tsx", import.meta.url), "utf8");
+  assert.doesNotMatch(rulesStep, /classicMat|classicSkips/);
+  assert.match(rulesStep, /rule\.assist \? "Assist"/, "the switch carries an Assist tag");
 });
 
 test("a Play match with the switch on deals the player the pack; saves and replays rebuild the same five cards", async () => {

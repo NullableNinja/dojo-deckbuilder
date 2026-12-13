@@ -1,11 +1,18 @@
-/* Department Case Files: one briefing sheet per case under the shared page tabs (app/ui/page-tabs.tsx). The sheet is the
-   tab panel itself, so the tabs sit right on it. Tokens only, both themes. */
+/* Department Case Files, Boss Blitz's Cases tab: one briefing sheet per case under the shared page tabs
+   (app/ui/page-tabs.tsx). The sheet is the tab panel itself, so the tabs sit right on it. Tokens only, both themes. */
 @layer components {
-  .cases-page { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; padding-block: 28px 56px; color: var(--pf-ink); }
+  .cases-panel { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-width: 0; color: var(--pf-ink); }
+  .cases-panel__head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 8px 16px; }
+  .cases-panel__head h2 { margin: 2px 0 4px; font: 400 clamp(24px, 3.4vw, 34px)/1 var(--pf-display); text-transform: uppercase; }
+  .cases-panel__head p { max-width: 68ch; margin: 0; color: var(--pf-ink-soft); line-height: 1.5; }
+  .cases-panel__head .eyebrow { color: var(--pf-brass-text); }
+  :root[data-theme="dark"] .cases-panel__head .eyebrow { color: var(--pf-brass); }
+  .cases-panel .cases-panel__tally { display: grid; justify-items: end; color: var(--pf-ink); font: 700 12px/1.2 var(--pf-label); text-transform: uppercase; }
+  .cases-panel__tally b { font: 400 34px/1 var(--pf-display); }
   .case-briefing { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 24px; border: 2px solid var(--pf-line-strong); border-left: 10px solid var(--pf-action); border-radius: 4px; background: var(--pf-surface-raised); box-shadow: var(--pf-shadow-paper); }
   .case-briefing .eyebrow { color: var(--pf-brass-text); }
   :root[data-theme="dark"] .case-briefing .eyebrow { color: var(--pf-brass); }
-  .case-briefing h2 { margin: 0; padding-right: 140px; font: 400 clamp(28px, 4vw, 42px)/1 var(--pf-display); text-transform: uppercase; }
+  .case-briefing .case-title { margin: 0; padding-right: 140px; font: 400 clamp(28px, 4vw, 42px)/1 var(--pf-display); text-transform: uppercase; }
   .case-briefing > p { margin: 0; max-width: 70ch; line-height: 1.55; }
   .case-briefing.is-sealed { border-left-color: var(--pf-line-strong); }
   .case-briefing.is-sealed .case-stamp, .case-briefing.is-closed .case-stamp { border-color: var(--pf-ink-soft); color: var(--pf-ink-soft); }
@@ -27,7 +34,7 @@
   .case-verdict h3 { margin: 0 0 4px; font: 400 22px/1 var(--pf-display); text-transform: uppercase; }
   .case-verdict p { margin: 0 0 8px; color: var(--pf-ink-soft); }
   .case-verdict .button { min-height: 44px; }
-  @media (max-width: 760px) { .case-team, .case-ladder, .case-verdict { grid-template-columns: 1fr; } .case-verdict-stamp { justify-self: start; } .case-briefing h2 { padding-right: 0; } .case-stamp { position: static; justify-self: start; } }
+  @media (max-width: 760px) { .case-team, .case-ladder, .case-verdict { grid-template-columns: 1fr; } .case-verdict-stamp { justify-self: start; } .case-briefing .case-title { padding-right: 0; } .case-stamp { position: static; justify-self: start; } }
   @media (prefers-reduced-motion: reduce) { .case-stamp, .case-verdict-stamp { transform: none; } }
 }
 
@@ -36,13 +43,9 @@
 .case-file-tabs .case-briefing { border-top-left-radius: 0; }
 
 @media (max-width: 860px) {
-  .cases-page { gap: 12px; padding-block: 14px 36px; }
-  .cases-page > .page-hero { gap: 4px 12px; min-height: auto; margin-bottom: 0; padding: 12px 14px; }
-  .cases-page > .page-hero h1 { margin: 0; font-size: clamp(24px, 6vw, 34px); }
-  .cases-page > .page-hero .page-hero-intro:not(.is-open) { display: none; }
-  .cases-page > .page-hero .page-hero-tally { align-self: stretch; }
+  .cases-panel { gap: 12px; }
   .case-briefing { gap: 10px; min-width: 0; padding: 12px; border-left-width: 2px; }
-  .case-briefing h2 { padding-right: 0; font-size: clamp(27px, 7.5vw, 38px); text-wrap: balance; }
+  .case-briefing .case-title { padding-right: 0; font-size: clamp(27px, 7.5vw, 38px); text-wrap: balance; }
   .case-briefing .eyebrow { margin: 0; }
   .case-briefing .case-stamp { display: none; }
   .case-preview { display: grid; gap: 8px; min-width: 0; }
@@ -76,7 +79,7 @@
     color: var(--pf-cutout-paper);
     background: var(--pf-ink-panel);
   }
-  .case-preview-label h3 { margin: 0; overflow-wrap: anywhere; font: 400 clamp(19px, 5vw, 25px)/1.05 var(--pf-display); text-transform: uppercase; }
+  .case-preview-label h4 { margin: 0; overflow-wrap: anywhere; font: 400 clamp(19px, 5vw, 25px)/1.05 var(--pf-display); text-transform: uppercase; }
   .case-preview-label span { color: var(--pf-brass-on-ink); font: 800 12px/1 var(--pf-label); text-align: right; text-transform: uppercase; }
   .case-preview-stages { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
   .case-preview-stages button {
@@ -93,7 +96,7 @@
   }
   .case-preview-stages button[aria-pressed="true"] { border-color: var(--pf-action-deep); color: var(--pf-on-action); background: var(--pf-action); }
   .case-preview-rule { padding: 10px 12px; border-left: 5px solid var(--pf-action); background: var(--pf-surface); }
-  .case-preview-rule h4 { margin: 0 0 4px; color: var(--pf-brass-text); font: 800 13px/1.1 var(--pf-label); text-transform: uppercase; }
+  .case-preview-rule h5 { margin: 0 0 4px; color: var(--pf-brass-text); font: 800 13px/1.1 var(--pf-label); text-transform: uppercase; }
   .case-preview-rule p { margin: 0; color: var(--pf-ink-soft); font-size: 14px; line-height: 1.35; }
   .case-disclosure { border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); background: var(--pf-surface); }
   .case-disclosure summary { min-height: 44px; padding: 10px; color: var(--pf-ink); font: 800 16px/1.4 var(--pf-label); cursor: pointer; }
@@ -111,5 +114,5 @@
     text-align: center;
     transform: none;
   }
-  .cases-page :is(button, summary, select):focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+  .cases-panel :is(button, summary, select):focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
 }

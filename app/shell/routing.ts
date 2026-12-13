@@ -1,5 +1,6 @@
 import type { Edition } from "../play/editions.ts";
 import { slugOf } from "../platform/slug.ts";
+import { isPlayFormat, type PlayFormat, type PlaySeriesTab } from "../play/play-formats.ts";
 export type SitePage =
   | "home"
   | "playtest"
@@ -71,7 +72,11 @@ const storyPath = (story: StoryRoute) => (story.view ? `/${story.view}` : "");
 
 export type SiteRoute =
   | { page: "home" }
-  | { page: "playtest" }
+  /**
+   * Play. `format` names the match format being set up (#play/tag-team), so the top bar can say which; `tab` is Boss
+   * Blitz's series tab (#play/boss-blitz/cases, where Case Files lives now).
+   */
+  | { page: "playtest"; format?: PlayFormat; tab?: PlaySeriesTab }
   | { page: "quickstart" }
   /** Story Mode, at #campaigns/story (the page id outlives the retired Campaigns home so every old link still lands). */
   | { page: "campaigns"; story: StoryRoute }
@@ -87,6 +92,7 @@ export type SiteRoute =
   | { page: "settings"; tab?: string }
   /** The Collection. `tab` names the open folder tab (#collection/record); the page checks it against its tabs. */
   | { page: "collection"; tab?: string }
+  /** Case Files: a retired page id kept so old callers still compile. Its address is Boss Blitz's Cases tab. */
   | { page: "cases" }
   /**
    * Personnel Files. `fighterId` opens that fighter's file over the cabinet (#personnel/DDB-CHR-CORE-001); `tab` names
@@ -196,6 +202,15 @@ function cardsPath(route: { cardId?: string; edition?: Edition }) {
 const PLAY_HASH_PAGE = "play";
 const LEGACY_PLAY_HASH_PAGE = "playtest";
 const LEGACY_PLAY_HASH = /^#\/*playtest(?:[/?].*)?$/i;
+/** Case Files became Boss Blitz's Cases tab (M5): #cases lands there. */
+const CASES_ROUTE = { page: "playtest", format: "boss-blitz", tab: "cases" } as const satisfies SiteRoute;
+
+/** #play, #play/<format> and #play/boss-blitz/cases. An unknown format is plain #play. */
+function playRoute(parts: string[]): SiteRoute {
+  const format = nonEmpty(parts[0])?.toLocaleLowerCase();
+  if (!isPlayFormat(format)) return { page: "playtest" };
+  return format === "boss-blitz" && nonEmpty(parts[1])?.toLocaleLowerCase() === "cases" ? CASES_ROUTE : { page: "playtest", format };
+}
 
 export function parseRoute(location: string): SiteRoute {
   const rawHash = location.includes("#") ? location.slice(location.indexOf("#") + 1) : location.replace(/^#/, "");
@@ -214,7 +229,9 @@ export function parseRoute(location: string): SiteRoute {
 
   // The game lives at #play. Old #playtest links and bookmarks (with or without a trailing path) still land
   // on it; readRoute() rewrites them to #play in the address bar.
-  if (page === PLAY_HASH_PAGE || page === LEGACY_PLAY_HASH_PAGE) return { page: "playtest" };
+  if (page === PLAY_HASH_PAGE) return playRoute(parts);
+  if (page === LEGACY_PLAY_HASH_PAGE) return { page: "playtest" };
+  if (page === "cases") return CASES_ROUTE;
 
   // #wardrobe is the short address of the Wardrobe, the Collection's folder tab (the owner, Dec 12: "it's buried").
   if (page === "wardrobe") return { page: "collection", tab: "wardrobe" };
@@ -256,7 +273,6 @@ export function parseRoute(location: string): SiteRoute {
     case "lab": return { page: "lab" };
     case "settings": { const tab = nonEmpty(parts[0])?.toLocaleLowerCase(); return tab ? { page: "settings", tab } : { page: "settings" }; }
     case "collection": { const tab = nonEmpty(parts[0])?.toLocaleLowerCase(); return tab ? { page: "collection", tab } : { page: "collection" }; }
-    case "cases": return { page: "cases" };
     case "personnel": {
       const first = nonEmpty(parts[0]);
       if (first && PERSONNEL_TABS.has(first.toLocaleLowerCase())) return { page: "personnel", tab: first.toLocaleLowerCase() };
@@ -284,6 +300,7 @@ export function parseRoute(location: string): SiteRoute {
     }
     case "home": return { page: "home" };
     case "playtest": return { page: "playtest" };
+    case "cases": return CASES_ROUTE;
     case "quickstart": return { page: "quickstart" };
     case "story": return { page: "story" };
   }
@@ -292,7 +309,7 @@ export function parseRoute(location: string): SiteRoute {
 export function serializeRoute(route: SiteRoute): string {
   switch (route.page) {
     case "home": return "#home";
-    case "playtest": return `#${PLAY_HASH_PAGE}`;
+    case "playtest": return `#${PLAY_HASH_PAGE}${route.format ? `/${route.format}${route.format === "boss-blitz" && route.tab ? `/${route.tab}` : ""}` : ""}`;
     case "quickstart": return "#quickstart";
     case "story": return "#story";
     case "rules": return `#rules${route.chapterId ? `/${encodePart(route.chapterId)}` : ""}${route.chapterId && route.sectionId ? `/${encodePart(route.sectionId)}` : ""}`;
@@ -301,7 +318,7 @@ export function serializeRoute(route: SiteRoute): string {
     case "lab": return "#lab";
     case "settings": return `#settings${route.tab ? `/${encodePart(route.tab)}` : ""}`;
     case "collection": return `#collection${route.tab ? `/${encodePart(route.tab)}` : ""}`;
-    case "cases": return "#cases";
+    case "cases": return serializeRoute(CASES_ROUTE);
     case "personnel": return `#personnel${route.fighterId ? `/${encodePart(route.fighterId)}` : route.tab ? `/${encodePart(route.tab)}` : ""}`;
     case "campaigns": return `#campaigns/story${storyPath(route.story)}`;
     case "kata": return `#kata${route.edition ? `/${route.edition}${route.tab ? `/${encodePart(route.tab)}` : ""}` : ""}`;
@@ -325,6 +342,8 @@ const LEGACY_MANUAL_HASH = /^#\/*(glossary|rulings|house-rules)(?:[/?].*)?$/i;
 const SHORT_HASH = /^#\/*wardrobe\/*$/i;
 /** The retired Classic boards' addresses and the retired Campaigns' fighter links: readRoute() writes Story Mode's board. */
 const RETIRED_STORY_HASH = /^#\/*campaigns\/+(?!story\/*(?:board|ledger)?\/*$)[^?]+$/i;
+/** Case Files' old page: readRoute() writes Boss Blitz's Cases tab (replace, so Back does not bounce). */
+const RETIRED_CASES_HASH = /^#\/*cases(?:[/?].*)?$/i;
 
 export function readRoute(): SiteRoute {
   if (typeof window === "undefined") return fallbackRoute();
@@ -332,7 +351,7 @@ export function readRoute(): SiteRoute {
     window.history.replaceState(window.history.state, "", serializeRoute({ page: "playtest" }));
   }
   const route = parseRoute(window.location.hash);
-  if (LEGACY_MANUAL_HASH.test(window.location.hash) || SHORT_HASH.test(window.location.hash) || RETIRED_STORY_HASH.test(window.location.hash)) window.history.replaceState(window.history.state, "", serializeRoute(route));
+  if (LEGACY_MANUAL_HASH.test(window.location.hash) || SHORT_HASH.test(window.location.hash) || RETIRED_STORY_HASH.test(window.location.hash) || RETIRED_CASES_HASH.test(window.location.hash)) window.history.replaceState(window.history.state, "", serializeRoute(route));
   return route;
 }
 
@@ -417,7 +436,7 @@ export const topLevelRoute = (page: SitePage): SiteRoute => {
     case "lab": return { page: "lab" };
     case "settings": return { page: "settings" };
     case "collection": return { page: "collection" };
-    case "cases": return { page: "cases" };
+    case "cases": return CASES_ROUTE;
     case "personnel": return { page: "personnel" };
     case "campaigns": return { page: "campaigns", story: {} };
     case "kata": return { page: "kata" };

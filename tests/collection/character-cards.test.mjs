@@ -112,7 +112,7 @@ test("every place a fighter is shown as a card wears the character face, and the
   const places = {
     "app/mat/match-table.tsx": "the mat's fighter inspector",
     "app/result/match-result.tsx": "the match result (the player's own fighter)",
-    "app/play/play-setup.tsx": "the Play dossier",
+    "app/play/play-setup-fighter-step.tsx": "the Play dossier",
     "app/play/play-setup-parts.tsx": "the Play fighter picker",
     "app/career/personnel-page.tsx": "the Personnel Files, where fighters are browsed (the Card Library holds no fighters)",
     "app/ladder/ladder-fighter-pick.tsx": "the Corporate Ladder pick",
