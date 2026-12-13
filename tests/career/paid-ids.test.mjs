@@ -40,7 +40,8 @@ test("the record is bounded, keeps the newest, and reads back exactly", () => {
   assert.deepEqual(kept, hashes.slice(-PAID_ID_CAP));
   assert.deepEqual(readPaidIds(writePaidIds([0, 2 ** 32 - 1])), [0, 2 ** 32 - 1]);
   assert.deepEqual(readPaidIds("not valid!"), []);
-  assert.deepEqual(readPaidIds("abc"), [], "a cut-short record holds nothing");
+  assert.deepEqual(readPaidIds("zzzzzzz"), [], "a number past 32 bits holds nothing");
+  assert.deepEqual(readPaidIds("1..2"), [], "a damaged record holds nothing");
 });
 
 test("the record survives a Dojo Record code and a merge, and garbage is dropped", async () => {
