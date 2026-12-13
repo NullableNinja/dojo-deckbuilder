@@ -10,6 +10,8 @@ import { bossTitle, FLOORS, forkFor, halfFloorFor, opponentFor, stopsFor, twistF
 import { rungStates } from "./ladder-rungs";
 import { HALF_FLOOR_ICONS, HalfFloorPath, HalfStep, NoticeSlip, type MapState, type PathLane, type PathStop } from "./ladder-stops-ui";
 import { useFx, useLandingKey } from "../ui/fx/use-fx";
+import { tileName } from "./ladder-floor-copy";
+import { FloorClearedNote } from "./ladder-floor-ui";
 import "./ladder-map.css";
 
 const STOP_LABEL: Record<StopKind, string> = { bout: "Bout", elite: "Elite", boss: "Floor boss", boon: "Lucky find", supply: "Supply Closet", vending: "Vending", event: "Incident", infirmary: "Infirmary", rival: "Grudge match", shop: "Merchant", fork: "Fork" };
@@ -146,14 +148,14 @@ export function LadderMap({ run, portrait }: { run: FieldRun; portrait: (catalog
         {half ? <><span className="eyebrow">Half floor · between Floors {floorIndex} and {floorIndex + 1}</span><b>{half.name}, Floor {half.number}</b></>
           : <><span className="eyebrow">Floor {floorIndex + 1}</span><b>{FLOORS[floorIndex].name}</b></>}
         {/* At the run's very start the stage shows the full slip; from then on the floor header carries it. */}
-        {run.buildingNotice && run.status === "active" && (run.stop > 0 || run.bouts.length > 0) && <NoticeSlip compact title={run.buildingNotice.title} line={run.buildingNotice.line} />}
+        {run.buildingNotice && run.status === "active" && (run.stop > 0 || run.bouts.length > 0) && <NoticeSlip compact title={run.buildingNotice.title} line={run.buildingNotice.line} />}{!half && run.status === "active" && path[0]?.at === run.stop && <FloorClearedNote floorIndex={floorIndex} />}
       </header>
       {onHalf && here ? <HalfFloorMap run={run} stops={stops} here={here} /> : <ol ref={pathRef} className="ladder-path" data-place={FLOORS[floorIndex].id} tabIndex={0} aria-label={`${FLOORS[floorIndex].name}: stops`}>
         {path.map((stop, step) => {
           const state = done(stop.at) ? "done" : here && stop.at === run.stop ? "here" : "ahead";
           const boss = stop.kind === "boss" ? opponentFor({ ...run, stop: stop.at }) : null;
           const twist = state !== "done" ? twistFor(run, stop.at) : null;
-          const label = stop.kind === "boss" ? bossTitle(stop.floor) ?? STOP_LABEL.boss : stopLabel(stop);
+          const label = stop.kind === "boss" ? bossTitle(stop.floor) ?? STOP_LABEL.boss : tileName(stop.floor, stop.kind) ?? stopLabel(stop);
           return <li key={stop.at} className={`ladder-stop is-${state} is-${stop.kind}${step % 2 ? " is-low" : ""}`} aria-current={state === "here" ? "step" : undefined}>
             {state === "here" && <BoardToken className="ladder-token" />}
             <span className="ladder-node">{state === "here" && landed && <Suspense fallback={null}><LandingSlam key={landed} fx={fx} seed={run.stop} /></Suspense>}
