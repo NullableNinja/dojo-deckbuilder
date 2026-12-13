@@ -1,0 +1,5 @@
+/* The Office Pool's notice on the Bulletin's cork (app/home/office-pool-notice.tsx). Bulletin notices are paper in both
+   themes (app/ui/globals.css .bulletin-notice), so the notice keeps the board's fixed ink: an ink-blue tape edge. */
+@layer components {
+  .bulletin-notice--pool { border-top: 6px solid #183f62; }
+}

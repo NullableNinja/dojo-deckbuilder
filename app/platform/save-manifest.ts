@@ -65,6 +65,8 @@ export const SAVE_RECORDS: readonly SaveRecordSpec[] = [
   // The retired Classic boards' record (paper-fu-story-mode-v1) is still read to carry a device's Classic progress in;
   // its backup is the copy taken before the first carry.
   ...local("progress", ["paper-fu-story-saga-v1", "paper-fu-story-archive-v1", "paper-fu-story-mode-v1-backup"]),
+  // The Office Pool on the Bulletin (app/home/office-pool-store.ts): this week's bracket picks and the settled results.
+  ...local("progress", ["paper-fu-office-pool-v1"]),
   // How Story Mode v2 plays here (app/story/story-prefs.ts): Auto-roll, Auto-steer and Fast animations.
   ...local("setting", ["paper-fu-story-play-v1"]),
   // Guided tours (docs/spotlight-tutorial-plan.md §3.4): where each spotlight tour stands (in progress at a step,
@@ -117,6 +119,10 @@ export const SAVE_RECORDS: readonly SaveRecordSpec[] = [
   // browser never makes it look signed in before (app/platform/account-slots.ts offers that progress to its first account).
   ...local("internal", ["cloud-sync-v1"]),
   ...local("device", ["paper-fu-celebrated-series-v1"], { player: true }),
+  // Lost & Found (app/collection/lost-and-found-pack.ts): this install's salt for the daily found pack, and the last day's
+  // pick. Per-install bookkeeping, like cloud-sync-v1 (decision 378): never exported or synced, so a save file or transfer
+  // code never hands another device this install's tray. The picked card itself lives in the career and travels with it.
+  ...local("internal", ["paper-fu-lost-and-found-v1"]),
   // Matches in progress and the Forge's unfinished draft: this player's play, so they move with the account slot.
   ...local("device", ["ddb-engine-duel", "ddb-field-match", "paper-fu-forge-draft-v2"], { heavy: true, player: true }),
   // A bout Auto finished while its player was away (its card waits), and the ledger that files each result once.

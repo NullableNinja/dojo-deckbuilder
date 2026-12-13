@@ -481,7 +481,7 @@
           "enabled": false,
           "summary": "Office Pool: pay for a perfect weekly bracket. Zero until the idea's seeded sim sets it.",
           "grants": {
-            "merit": 0
+            "merit": 300
           }
         },
         {

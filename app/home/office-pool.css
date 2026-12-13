@@ -1,0 +1,45 @@
+/* The Office Pool's bracket sheet (app/home/office-pool-sheet.tsx) under the Bulletin's cork. Paper surface, ink-blue
+   picks, ember for the one action, brass for the champion and the right calls; a missed pick is struck through in the
+   danger ink. Tokens only, so light and dark are designed together; nothing here moves. */
+@layer components {
+  .office-pool { display: grid; gap: 18px; margin-top: 18px; padding: 20px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 1.5px solid var(--pf-line-strong); clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 0 100%); box-shadow: var(--pf-shadow-paper); }
+  .office-pool-head { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: 12px; }
+  .office-pool-head h3 { margin: 2px 0 4px; font: 400 clamp(24px, 3vw, 32px)/1 var(--pf-display); text-transform: uppercase; }
+  .office-pool-head h3:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 3px; }
+  .office-pool-head p { margin: 0; max-width: 60ch; color: var(--pf-ink-soft); }
+  .office-pool-kicker { color: var(--pf-action-text); font: 700 12px/1.2 var(--pf-mono); letter-spacing: .08em; text-transform: uppercase; }
+  .office-pool .button { min-height: 44px; }
+  .office-pool-rounds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .office-pool-round { display: grid; align-content: center; gap: 10px; }
+  .office-pool-round h4, .office-pool-floor h4 { margin: 0; font: 700 13px/1.2 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; }
+  .office-pool-round h4 span { color: var(--pf-ink-soft); font-weight: 600; }
+  .office-pool-bout { display: grid; grid-template-columns: 1fr; gap: 4px; padding: 6px; border: 1px solid var(--pf-line); border-left: 4px solid var(--pf-blue); background: var(--pf-surface); }
+  .office-pool-pick { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; padding: 6px 10px; border: 1.5px solid var(--pf-line); border-radius: var(--pf-radius-small); color: var(--pf-ink); background: var(--pf-surface-raised); font: 700 14px/1.2 var(--pf-sans); text-align: start; cursor: pointer; }
+  .office-pool-pick:hover:not(:disabled) { border-color: var(--pf-blue); }
+  .office-pool-pick:focus-visible, .office-pool-watch:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+  .office-pool-pick[aria-pressed="true"] { border-color: var(--pf-blue); color: var(--pf-on-blue); background: var(--pf-blue); }
+  .office-pool-pick:disabled { cursor: default; }
+  .office-pool-pick:disabled:not([aria-pressed="true"]):not(.is-winner) { color: var(--pf-ink-soft); }
+  .office-pool-pick.is-winner { border-color: var(--pf-brass); box-shadow: inset 4px 0 0 var(--pf-brass); }
+  .office-pool-pick.is-miss .office-pool-name { text-decoration: line-through; text-decoration-color: var(--pf-danger); text-decoration-thickness: 2px; }
+  .office-pool-mark { flex: none; font: 700 11px/1.2 var(--pf-mono); letter-spacing: .04em; text-transform: uppercase; }
+  .office-pool-standing-pick { margin: 2px 4px; color: var(--pf-ink-soft); font: 700 12px/1.3 var(--pf-mono); text-transform: uppercase; letter-spacing: .04em; }
+  .office-pool-standing-pick .is-out { text-decoration: line-through; text-decoration-color: var(--pf-danger); text-decoration-thickness: 2px; }
+  .office-pool-watch { justify-self: end; min-width: 44px; min-height: 44px; padding: 0 12px; border: 1px solid var(--pf-ink); border-radius: var(--pf-radius-small); color: var(--pf-ink); background: transparent; font: 700 12px/1 var(--pf-sans); cursor: pointer; }
+  .office-pool-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .office-pool-actions p, .office-pool-note { margin: 0; color: var(--pf-ink-soft); font-size: 14px; }
+  .office-pool-floor { display: grid; gap: 8px; max-width: 520px; padding: 14px 16px; background: var(--pf-manila); color: var(--pf-manila-ink); }
+  .office-pool-floor .office-pool-note { color: inherit; }
+  .office-pool-floor ol { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; counter-reset: pool; }
+  .office-pool-floor li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px dashed currentColor; counter-increment: pool; }
+  .office-pool-floor li span::before { content: counter(pool) ". "; font-family: var(--pf-mono); }
+  .office-pool-floor p { margin: 0; }
+  .office-pool-final { display: grid; gap: 14px; justify-items: start; }
+  .office-pool-stamp { display: inline-block; padding: 6px 12px; border: 2px solid var(--pf-brass-text); color: var(--pf-brass-text); font: 700 14px/1.2 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; transform: rotate(-2deg); }
+  .office-pool-stamp:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 3px; }
+  .office-pool-poster { width: 100%; max-width: 760px; }
+  .bulletin-loading { margin: 12px 0 0; color: var(--pf-ink-soft); }
+  @media (max-width: 820px) { .office-pool-rounds { grid-template-columns: 1fr; } }
+  @media (max-width: 430px) { .office-pool { padding: 16px 14px; } .office-pool-head .button { width: 100%; } }
+  @media (prefers-reduced-motion: reduce) { .office-pool-stamp { transform: none; } }
+}

@@ -93,15 +93,20 @@ test("milestones pay once a week each: a better attempt pays only the milestones
 
 // ---------- The coached auto-battle (owner decision 185) ----------
 import { coachedPolicy, validateGamePlan } from "../../engine/bots/difficulty.mjs";
-import { COACHING, CoachedBout, PLANS, callRounds } from "../../app/today/quarterly-coaching.ts";
+import { COACHING, PLANS, callRounds, coach, playStretch, reviewDone, startReview, takeOverReview } from "../../app/today/quarterly-coaching.ts";
+import { controlSummary } from "../../engine/bout/control.mjs";
+import { isPerson } from "../../engine/seat-control.mjs";
+import { fileDamage, readReview, spendAttempt } from "../../app/today/quarterly-review.ts";
+import { memoryStorage } from "../equivalence/harness.mjs";
+import { resetSaveBackends, saveKey, setSaveBackend } from "../../app/platform/save-store.ts";
 
 const coachTable = (edition = "first-printing") => withEdition({ tempo: true, locations: false, balancedMarket: true, houseRules: [] }, edition);
 function coachedRun(week, fighterId, calls, edition = "first-printing") {
   const setup = reviewSetup(week, fighterId, edition);
-  const bout = new CoachedBout({ mode: "quick-duel", seed: setup.seed, fighters: [setup.fighterId, setup.opponentId], table: coachTable(edition), difficulty: setup.difficulty, position: setup.position, event: setup.event });
-  const stretches = [bout.playStretch()];
-  while (!stretches.at(-1).done) { bout.coach(calls[Math.min(stretches.length - 1, calls.length - 1)]); stretches.push(bout.playStretch()); }
-  return { bout, stretches, damage: stretches.at(-1).damage };
+  const review = startReview({ mode: "quick-duel", seed: setup.seed, fighters: [setup.fighterId, setup.opponentId], table: coachTable(edition), difficulty: setup.difficulty, position: setup.position, event: setup.event });
+  const stretches = [playStretch(review)];
+  while (!stretches.at(-1).done) { coach(review, calls[Math.min(stretches.length - 1, calls.length - 1)]); stretches.push(playStretch(review)); }
+  return { review, session: review.session, stretches, damage: stretches.at(-1).damage };
 }
 
 test("every coaching plan is a valid game plan, and bad habits are refused", () => {
@@ -113,14 +118,14 @@ test("every coaching plan is a valid game plan, and bad habits are refused", () 
 });
 
 test("a coached review pauses at the call rounds, ends on a finish and scores the damage dealt", () => {
-  const { bout, stretches, damage } = coachedRun("2026-W49", "DDB-CHR-CORE-004", ["cover-up"]);
-  assert.ok(bout.done);
+  const { review, session, stretches, damage } = coachedRun("2026-W49", "DDB-CHR-CORE-004", ["cover-up"]);
+  assert.ok(reviewDone(review));
   assert.deepEqual(callRounds().slice(0, 2), [COACHING.firstRound, COACHING.firstRound + COACHING.every]);
   assert.ok(stretches.length <= COACHING.calls + 1, "never more calls than the content allows");
   for (const stretch of stretches.slice(0, -1)) assert.equal(stretch.beats.at(-1).kind, "break");
   assert.equal(stretches.at(-1).beats.at(-1).kind, "finish");
-  assert.equal(damage, REVIEW.bossHp - bout.session.game.players[1].hp);
-  assert.deepEqual(bout.plans.slice(0, 2), [COACHING.opening, "cover-up"]);
+  assert.equal(damage, REVIEW.bossHp - session.game.players[1].hp);
+  assert.deepEqual(review.calls.slice(0, 2), [COACHING.opening, "cover-up"]);
 });
 
 test("the same calls give the same bout; the calls can change it", () => {
@@ -131,12 +136,12 @@ test("the same calls give the same bout; the calls can change it", () => {
 });
 
 test("a coached review plays to a finish on the Second Printing at Master difficulty", () => {
-  const { bout, stretches, damage } = coachedRun("2026-W49", "DDB-CHR-CORE-004", ["all-out", "cover-up"], "second-printing");
-  assert.ok(bout.done);
-  assert.equal(bout.session.setup.edition, "second-printing");
-  assert.equal(bout.session.setup.difficulty, REVIEW.difficulty);
+  const { review, session, stretches, damage } = coachedRun("2026-W49", "DDB-CHR-CORE-004", ["all-out", "cover-up"], "second-printing");
+  assert.ok(reviewDone(review));
+  assert.equal(session.setup.edition, "second-printing");
+  assert.equal(session.setup.difficulty, REVIEW.difficulty);
   assert.equal(stretches.at(-1).beats.at(-1).kind, "finish");
-  assert.equal(damage, REVIEW.bossHp - bout.session.game.players[1].hp);
+  assert.equal(damage, REVIEW.bossHp - session.game.players[1].hp);
 });
 
 test("a fighter dropped in later never changes a past week's Manager, and can be drawn from its added week on", () => {
@@ -152,4 +157,83 @@ test("a fighter dropped in later never changes a past week's Manager, and can be
   const later = Array.from({ length: 400 }, (_, index) => weekKey(new Date(Date.UTC(2027, 2, 8 + index * 7))));
   assert.ok(later.every((week) => week >= added));
   assert.ok(later.some((week) => reviewFor(week, "second-printing", grown).bossId === "DDB-CHR-CORE-099"), "drawn in some week from then on");
+});
+
+// ---------- Coaching calls in the control log, and Take over (lane 18, docs/auto-play.md) ----------
+const SP = "second-printing";
+
+test("the coaching calls are control entries: the review replays from its save alone", () => {
+  const { review, session } = coachedRun("2026-W49", "DDB-CHR-CORE-004", ["all-out", "cover-up"], SP);
+  const changes = review.calls.filter((plan, index) => index > 0 && plan !== review.calls[index - 1]);
+  assert.ok(changes.length >= 1, "at least one call changed the plan");
+  const saved = JSON.parse(JSON.stringify(session.save()));
+  assert.equal(saved.format, 2);
+  assert.deepEqual(saved.setup.controllers[0].plan, COACHING.opening, "your agent starts on the opening plan");
+  assert.deepEqual(saved.control.filter((entry) => entry.seat === 0).map((entry) => entry.controller.plan), changes);
+  assert.ok(saved.control.every((entry) => entry.controller.kind === "auto"), "a call is auto { style, plan }, never a computer steer");
+  const restored = EngineSession.restore(saved);
+  assert.ok(restored);
+  assert.deepEqual(restored.decisions, session.decisions);
+  assert.deepEqual(restored.game.players.map((player) => player.hp), session.game.players.map((player) => player.hp));
+  assert.equal(restored.game.winner, session.game.winner);
+  assert.deepEqual(restored.control, session.control, "the log alone says which plan made each decision");
+  // Cut before the last call and played on with nobody steering, the restored bout follows the calls up to the cut.
+  const last = saved.control.at(-1);
+  const before = EngineSession.restore({ ...saved, decisions: saved.decisions.slice(0, last.at), control: saved.control.slice(0, -1) });
+  before.steer(0, last.controller);
+  before.runToEnd();
+  assert.deepEqual(before.decisions, session.decisions, "the call's control entry plays the same bout");
+});
+
+test("take over cuts at the beat on screen: your seat is yours from the cut, filed under the week's review", () => {
+  const week = "2026-W49";
+  const setup = reviewSetup(week, "DDB-CHR-CORE-004", SP);
+  const review = startReview({ mode: "quick-duel", seed: setup.seed, fighters: [setup.fighterId, setup.opponentId], table: coachTable(SP), difficulty: setup.difficulty, position: setup.position, event: setup.event });
+  playStretch(review);
+  coach(review, "all-out");
+  const from = review.shown;
+  const stretch = playStretch(review);
+  const beat = stretch.beats.find((entry) => "at" in entry && entry.kind === "attack");
+  const eventIndex = from + beat.at;
+  const saved = takeOverReview(review, eventIndex, week);
+  assert.deepEqual(saved.setup.event, { kind: "weekly", id: week });
+  assert.deepEqual(saved.setup.humanSeats, [0]);
+  assert.equal(saved.control.at(-1).seat, 0);
+  assert.ok(isPerson(saved.control.at(-1).controller), "coaching ends at the cut");
+  assert.ok(saved.decisions.length < review.session.decisions.length);
+  const taken = EngineSession.restore(saved);
+  assert.ok(taken && !taken.over);
+  assert.ok(taken.game.events.length > eventIndex, "the beat on screen has happened");
+  assert.equal(taken.game.players[1].maxHp, REVIEW.bossHp, "the Regional Manager keeps its review HP");
+  assert.ok(taken.personToAct() || taken.waitingOn() !== 0 || taken.game.pendingChoice, "the mat waits on its person or the Manager");
+  assert.equal(taken.canAuto(0), false, "the mat offers no Auto: nothing hands the seat back to a plan");
+  const summary = controlSummary(taken, 0);
+  assert.ok(summary.autoTurns >= 1 && summary.turns >= summary.autoTurns, "the turns before the cut are still the agent's");
+});
+
+test("the review's record (paper-fu-quarterly-review-v1) round-trips: attempts, best and last week survive a reload", () => {
+  const storage = memoryStorage();
+  setSaveBackend("local", () => storage);
+  try {
+    const key = saveKey("paper-fu-quarterly-review-v1");
+    assert.ok(spendAttempt("2026-W49", "2026-12-05"));
+    fileDamage("2026-W49", 42, "DDB-CHR-CORE-004");
+    const stored = JSON.parse(storage.getItem(key));
+    assert.deepEqual(stored, { week: "2026-W49", best: 42, bestFighter: "DDB-CHR-CORE-004", attempts: { "2026-12-05": 1 }, lastWeek: null });
+    assert.deepEqual(readReview("2026-W49"), stored, "read back exactly as written");
+    assert.deepEqual(readReview("2026-W50").lastWeek, { week: "2026-W49", best: 42 }, "a new week keeps last week's best");
+  } finally { resetSaveBackends(); }
+});
+
+test("take over at a call's pause keeps every decision played so far, and none after", () => {
+  const week = "2026-W50";
+  const setup = reviewSetup(week, "DDB-CHR-CORE-001", SP);
+  const review = startReview({ mode: "quick-duel", seed: setup.seed, fighters: [setup.fighterId, setup.opponentId], table: coachTable(SP), difficulty: setup.difficulty, position: setup.position, event: setup.event });
+  const first = playStretch(review);
+  assert.equal(first.done, false);
+  const saved = takeOverReview(review, null, week);
+  assert.equal(saved.decisions.length, review.session.decisions.length);
+  assert.deepEqual(saved.control, [{ at: saved.decisions.length, seat: 0, controller: { kind: "person" } }]);
+  const taken = EngineSession.restore(saved);
+  assert.equal(taken.game.events.length, review.session.game.events.length);
 });
