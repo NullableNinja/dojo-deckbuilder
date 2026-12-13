@@ -234,7 +234,7 @@ test("one today for every daily: the Job Board and the Daily Bout share the play
 });
 
 import { rerollContract } from "../../app/today/job-progress.ts";
-import { FULL_BOARD_BONUS, grantOf, grantWords, paidAsLine, PUNCH_PRIZE } from "../../app/today/job-pay.ts";
+import { FULL_BOARD_BONUS, grantOf, grantWords, PUNCH_PRIZE } from "../../app/today/job-pay.ts";
 
 test("save: a version 3 record from before rerolls loads unchanged; rerolls are kept, checked and pruned", () => {
   const completions = [{ day: "2026-12-05", contractId: "job-01", client: "DDB-CHR-CORE-001", fighters: ["DDB-CHR-CORE-020"], at: "2026-12-05T10:00:00Z" }];
@@ -248,16 +248,18 @@ test("save: a version 3 record from before rerolls loads unchanged; rerolls are 
   assert.deepEqual(progress.completions, completions, "completions untouched");
 });
 
-test("pay: the full-board bonus is off until the earn rules set it; the punch prize is read from them", () => {
-  const rules = read("content/packs.json").earnRules.jobBoard;
-  assert.deepEqual(FULL_BOARD_BONUS, grantOf(rules.fullBoard ?? 0));
+test("pay: the full-board bonus and the punch prize are read from the idea pay rules (earn-rules.mjs)", () => {
+  const earn = read("content/packs.json").earnRules;
+  const rule = (id) => earn.ideas.rules.find((entry) => entry.id === id);
+  const full = rule("job-board-full-board");
+  assert.deepEqual(FULL_BOARD_BONUS, full.enabled ? full.grants : {});
+  const punch = rule("job-board-punch-card");
+  assert.deepEqual(PUNCH_PRIZE, grantOf(punch.enabled ? punch.grants : earn.jobBoard.punchCard));
   assert.deepEqual(grantOf(0), {});
   assert.deepEqual(grantOf(40), { merit: 40 });
   assert.deepEqual(grantOf({ "foil-sheet": 1, label: "x" }), { "foil-sheet": 1 });
   assert.equal(grantWords({ "foil-sheet": 1 }), "a Foil Sheet");
   assert.equal(grantWords({ merit: 40 }), "40 Merit");
-  assert.equal(paidAsLine({ "foil-sheet": 1 }), false, "a Foil Sheet is granted as event rewards");
-  assert.equal(paidAsLine({ "booster-ticket": 5 }), true);
   assert.ok(Object.keys(PUNCH_PRIZE).length, "the punch card pays something");
   // A Foil Sheet granted as event rewards reaches the wallet, once.
   const economy = loadEconomy({ packs: read("content/packs.json"), stamps: null });
@@ -273,6 +275,6 @@ test("sim: the Job Board's pay is seeded, and the full-board bonus adds only a l
   const economy = loadEconomy({ packs: read("content/packs.json"), stamps: null });
   const off = simulateBoard(economy, { bonus: 0, seed: 7, days: 20 });
   assert.deepEqual(simulateBoard(economy, { bonus: 0, seed: 7, days: 20 }), off, "same seed, same pay");
-  const routine = simulateBoard(economy, { bonus: read("content/packs.json").earnRules.jobBoard.fees.routine.merit, seed: 7, days: 20 });
+  const routine = simulateBoard(economy, { bonus: read("content/packs.json").earnRules.ideas.rules.find((entry) => entry.id === "job-board-full-board").grants.merit, seed: 7, days: 20 });
   assert.ok(routine.perHour > off.perHour && routine.perHour < off.perHour * 1.1, `a Routine-fee bonus: ${Math.round(off.perHour)} -> ${Math.round(routine.perHour)} an hour`);
 });

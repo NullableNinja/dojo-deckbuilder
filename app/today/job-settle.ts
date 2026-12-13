@@ -1,26 +1,22 @@
 // Settles a won Job Board contract: files the completion, pays the fee (once per contract per posted day), the
-// full-board bonus when it clears its day's three, and a punch card's prize when it fills one. The mat's filer (app/result/match-kind-filers.ts) is the one settle path for a
-// bout; the version 3 save migration below is the only other caller. Framework-free.
+// full-board bonus when it clears its day's three, and a punch card's prize when it fills one. The mat's filer
+// (app/result/match-kind-filers.ts) is the one settle path for a bout; the version 3 save migration below is the only
+// other caller. Framework-free.
 import { careerStore, type MatchReceipt, type Payroll } from "../career/career.ts";
 type TurnControl = NonNullable<MatchReceipt["control"]>;
 import { contractById, fileCompletion, fullBoardDone, readJobs, type Contract } from "./job-board.ts";
-import { FULL_BOARD_BONUS, fullBoardReceipt, paidAsLine, PUNCH_PRIZE, punchCardReceipt, rewardsOf } from "./job-pay.ts";
+import { FULL_BOARD_BONUS, fullBoardReceipt, PUNCH_PRIZE, punchCardReceipt, rewardsOf, type Grant } from "./job-pay.ts";
 import { backUpJobProgress, jobsForClient, readRawJobProgress, tallyJobs, TRUST_JOBS, unpaidDispatches, writeJobProgress } from "./job-progress.ts";
 
 /** `fullBoard`: the bonus, when this win cleared its day's three; `clearedBoard`: it did (whether or not a bonus is set). */
 export type Settled = { payroll: Payroll | null; punch: Payroll | null; fullBoard: Payroll | null; clearedBoard: boolean; punches: number; filledCard: number; trustedNow: boolean };
 export const unsettled = (): Settled => ({ payroll: null, punch: null, fullBoard: null, clearedBoard: false, punches: 0, filledCard: 0, trustedNow: false });
 
-/** A filled card's prize: the engine's punch-card line, or (a prize in another currency, a Foil Sheet) event rewards under the same receipt. */
-const payPunchCard = (card: number) => (paidAsLine(PUNCH_PRIZE)
-  ? careerStore.recordPunchCard(card)
-  : careerStore.grantRewards({ receiptId: punchCardReceipt(card), mode: "job-board", rewards: rewardsOf(PUNCH_PRIZE) }));
-/** The full-board bonus, once per posted day; nothing while the earn rules leave it off. */
-const payFullBoard = (day: string) => (Object.keys(FULL_BOARD_BONUS).length
-  ? careerStore.grantRewards({ receiptId: fullBoardReceipt(day), mode: "job-board", rewards: rewardsOf(FULL_BOARD_BONUS) })
-  : null);
 /** A crew played its bout wholly on Auto, unwatched: its old fee settles at that rate, like any such bout. */
 const CREW_CONTROL: TurnControl = { turns: 1, autoTurns: 1, unwatchedTurns: 1 };
+
+/** A Job Board grant beyond the fee (the punch card's prize, the full-board bonus), once per receipt; none when it is empty. */
+const payGrant = (receiptId: string, grant: Grant) => (Object.keys(grant).length ? careerStore.grantRewards({ receiptId, mode: "job-board", rewards: rewardsOf(grant) }) : null);
 
 /** `control`: who played the bout (the fee follows it); `dispatched`: a crew's win from a save made before Dispatch was retired. */
 function payContract(day: string, contract: Contract, fighters: string[], control?: TurnControl, dispatched = false): Settled {
@@ -30,9 +26,9 @@ function payContract(day: string, contract: Contract, fighters: string[], contro
   const settled = unsettled();
   if (career) settled.payroll = careerStore.recordContract({ day, contractId: contract.id, tier: contract.tier, ...(dispatched ? { dispatched } : {}), ...(control ? { control } : {}) });
   settled.punches = now.punches;
-  if (now.cardsFilled > was.cardsFilled) { settled.filledCard = now.cardsFilled; if (career) settled.punch = payPunchCard(now.cardsFilled); }
+  if (now.cardsFilled > was.cardsFilled) { settled.filledCard = now.cardsFilled; if (career) settled.punch = payGrant(punchCardReceipt(now.cardsFilled), PUNCH_PRIZE); }
   settled.clearedBoard = !dispatched && !fullBoardDone(day, before) && fullBoardDone(day, after);
-  if (settled.clearedBoard && career) settled.fullBoard = payFullBoard(day);
+  if (settled.clearedBoard && career) settled.fullBoard = payGrant(fullBoardReceipt(day), FULL_BOARD_BONUS);
   settled.trustedNow = jobsForClient(before, contract.client) < TRUST_JOBS && jobsForClient(after, contract.client) >= TRUST_JOBS;
   return settled;
 }
