@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { readdir, readFile } from "node:fs/promises";
 import { catalogWithFighters } from "../../engine/content/fighter-import.mjs";
 import { fighterDrops } from "../drop-ins/fighter-drops.mjs";
@@ -51,8 +52,8 @@ if (!sameJson(generatedCardEffects, canonicalCardEffects)) fail("app/data/card-e
 // The shell slices (scripts/lib/shell-slices.mjs): small copies of what Home's first paint reads from big files.
 try {
   for (const { path, value } of await expectedShellSlices(readJson)) {
-    const written = await readJson(path).catch(() => null);
-    if (!sameJson(written, value)) fail(`${path} has drifted from its source; run npm run game:generate`);
+    if (!existsSync(new URL(path, root))) fail(`${path} is missing; run npm run game:generate`);
+    else if (!sameJson(await readJson(path), value)) fail(`${path} has drifted from its source; run npm run game:generate`);
   }
 } catch (error) {
   fail(error instanceof Error ? error.message : String(error));
