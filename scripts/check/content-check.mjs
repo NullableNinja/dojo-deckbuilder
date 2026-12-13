@@ -22,6 +22,7 @@ import { checkPackage } from "../../engine/story/package-check.mjs";
 import { loadPackageDir, loadRefs, PACKAGES_DIR, poseIds } from "../lib/story-package-fs.mjs";
 import { ladderCheck } from "./ladder-check.mjs";
 import { intakeRuleFor } from "../build/art-intake.mjs";
+import { checkOverhaulCopy } from "./overhaul-copy-check.mjs";
 
 const REPO = resolve(fileURLToPath(new URL("../..", import.meta.url)));
 const readJson = (path) => JSON.parse(readFileSync(path, "utf8"));
@@ -372,6 +373,8 @@ export async function checkContent({ root = REPO, additionsDir = defaultAddition
       } catch (error) { report(path, "error", `could not be read (${error.message}).`, "Check that every file in the package is valid JSON."); }
     }
   }
+
+  checkOverhaulCopy(root, report);
 
   const artChecked = art ? checkArt(artRoot, report, refs) : 0;
 

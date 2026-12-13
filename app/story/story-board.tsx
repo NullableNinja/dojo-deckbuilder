@@ -3,7 +3,7 @@
 // the dice in the thumb zone with each die's result beside it. Spaces are real buttons (44 px, keyboard-reachable) that
 // name what they are and how they stand (ahead, passed, landed). Every fact comes from the engine's describe(); the
 // board draws, it never decides.
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import { boardEdges, boardSpaces, type RunEnv, type RunState } from "./story-view.ts";
 import { sagaBoardArt, sagaPeg, sagaPortrait, sagaStoryArt } from "./story-assets";
 
@@ -47,10 +47,14 @@ type SagaBoardProps = {
   lights: BoardLight[];
   protagonistId: string;
   onSpace?: (id: string) => void;
+  /** Auto-roll and fast play, for the landing effect's tier (app/ui/fx/use-fx.ts). */
+  autopilot?: boolean;
+  fast?: boolean;
   children?: ReactNode;
 };
 
 const MARK_WORDS = { here: "the peg is here", landed: "landed", passed: "passed", ahead: "not yet reached" } as const;
+const BoardLanding = lazy(() => import("./story-landing"));
 
 type StampName = "won" | "seen" | "paid" | "rested" | "filed";
 type BoardSpace = ReturnType<typeof boardSpaces>[number];
@@ -67,7 +71,7 @@ function stampFor(space: BoardSpace, state: RunState): StampName | undefined {
 }
 
 /** Illustration, ink paths, operable spaces and peg share one percentage box. */
-export function SagaBoard({ env, described, state, pegAt, hopMs, lights, protagonistId, onSpace }: SagaBoardProps) {
+export function SagaBoard({ env, described, state, pegAt, hopMs, lights, protagonistId, onSpace, autopilot, fast }: SagaBoardProps) {
   const spaces = useMemo(() => boardSpaces({ ...described, peg: pegAt }), [described, pegAt]);
   const byId = useMemo(() => new Map(spaces.map((space) => [space.id, space])), [spaces]);
   const edges = useMemo(() => boardEdges(env, described.chapterId), [env, described.chapterId]);
@@ -147,7 +151,7 @@ export function SagaBoard({ env, described, state, pegAt, hopMs, lights, protago
         </li>;
       })}
     </ol>
-    {peg && <span className="saga-peg" aria-hidden="true" style={{ "--x": `${peg.x}%`, "--y": `${peg.y}%`, "--hop": `${hopMs}ms` } as CSSProperties}>
+    {byId.get(described.peg) && <Suspense fallback={null}><BoardLanding spaceId={described.peg} settled={pegAt === described.peg} x={byId.get(described.peg)!.x} y={byId.get(described.peg)!.y} autopilot={autopilot} fast={fast} /></Suspense>}{peg && <span className="saga-peg" aria-hidden="true" style={{ "--x": `${peg.x}%`, "--y": `${peg.y}%`, "--hop": `${hopMs}ms` } as CSSProperties}>
       {portrait ? <img className={standee ? "saga-standee" : undefined} data-board-piece="peg" src={portrait} alt="" decoding="async" /> : <i />}
     </span>}
     {/* Announced once the move ends (the engine's peg), not on every hop. */}

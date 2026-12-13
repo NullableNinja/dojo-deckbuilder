@@ -377,7 +377,7 @@ export default function CompanionApp() {
   // once (SM2-009).
   useEffect(() => {
     const run = () => {
-      if (/"run":\{/.test(saveStorage.getItem(SAGA_SAVE_KEY) ?? "")) import("../story/story-home").catch(() => undefined);
+      if (/"run":\{/.test(saveStorage.getItem(SAGA_SAVE_KEY) ?? "")) import("../story/story-home").catch((error) => softFailure("story-home-prefetch", error));
     };
     const idle = (window as Window & { requestIdleCallback?: (callback: () => void) => number }).requestIdleCallback;
     const handle = idle ? idle(run) : window.setTimeout(run, 3000);

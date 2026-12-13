@@ -16,6 +16,7 @@ import { useCertifiedChapters } from "./rules-certified";
 import { PocketReference } from "./pocket-reference";
 import { introParts, PAGED_MEDIA, partOf, sectionView } from "./rules-paging";
 import "./rules-reader.css";
+import { softFailure } from "../platform/soft-failure.ts";
 
 const INTRO_KEY = "intro";
 
@@ -110,7 +111,8 @@ async function copySectionLink(chapterId: string, section: RuleSection, pushToas
   try {
     await navigator.clipboard.writeText(url);
     pushToast({ kind: "success", eyebrow: "Permalink filed", title: "Link copied", message: section.title, duration: 2400 });
-  } catch {
+  } catch (error) {
+    softFailure("rules-copy-link", error);
     pushToast({ kind: "note", eyebrow: "Copy this link", title: section.title, message: url, duration: 6000 });
   }
 }

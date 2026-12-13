@@ -22,6 +22,8 @@ import { LevelMeter } from "../career/level-meter";
 import { useModalDialog } from "../ui/modal-dialog";
 import { ShellIcon } from "../shell/shell-icons";
 import type { ThemeChoice } from "./user-preferences";
+import type { RivalryStamp } from "../home/rivalry";
+import { useWonSeasons } from "./use-won-seasons.ts";
 import "./agent-card.css";
 
 type AgentCardProps = {
@@ -69,6 +71,7 @@ export function AgentCard(props: AgentCardProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   useModalDialog(ref, props.open);
+  const wonSeasons = useWonSeasons(props.open);
   // The card opens on its title, so a screen reader hears whose card it is and Tab moves through it from the top.
   useEffect(() => { if (props.open && props.face === "front") window.requestAnimationFrame(() => titleRef.current?.focus({ preventScroll: true })); }, [props.open, props.face]);
   const Front = FRONTS[props.variant] ?? FRONTS.c;
@@ -78,7 +81,7 @@ export function AgentCard(props: AgentCardProps) {
       <span className="agent-card-clip" aria-hidden="true" />
       <button type="button" className="agent-card-close" onClick={props.onClose} aria-label="Close your ID card"><ShellIcon name="close" size={18} /></button>
       {props.face === "front"
-        ? <section key="front" className="agent-card-face is-front"><Front {...props} titleRef={titleRef} /></section>
+        ? <section key="front" className="agent-card-face is-front"><Front {...props} titleRef={titleRef} wonSeasons={wonSeasons} /></section>
         : <section key="back" className="agent-card-face is-back" aria-labelledby="office-title">
           <div className="agent-card-band" aria-hidden="true"><span>Back of badge · Badge Office</span></div>
           <div className="agent-card-backhead">
@@ -91,7 +94,7 @@ export function AgentCard(props: AgentCardProps) {
   </dialog>;
 }
 
-type FrontProps = AgentCardProps & { titleRef: React.RefObject<HTMLHeadingElement | null> };
+type FrontProps = AgentCardProps & { titleRef: React.RefObject<HTMLHeadingElement | null>; wonSeasons: readonly RivalryStamp[] };
 
 /** C: Thumb Tabs' face (the stamp on the photo, the next unlock) on Case File's object (clip slot, number, barcode). */
 function FrontC(props: FrontProps) {
@@ -115,6 +118,7 @@ function FrontC(props: FrontProps) {
           {/* The simple meter: "265 / 450 Merit to Level 3", the bar, the next reward. Merit only is in the Merit slip. */}
           {props.career && <LevelMeter state={props.career} simple />}
         </>}
+        <WonSeasonStamp won={props.wonSeasons} />
       </div>
     </div>
     {props.nameForm && <details className="agent-card-rename"><summary>Change your name</summary>{props.nameForm}</details>}
@@ -124,6 +128,14 @@ function FrontC(props: FrontProps) {
     <Lighting choice={props.themeChoice} onChoice={props.onThemeChoice} />
     <i className="agent-card-barcode" aria-hidden="true" />
   </>;
+}
+
+/** The newest Department Rivalry season your side won, as a stamp; nothing until you have won one. */
+function WonSeasonStamp({ won }: { won: readonly RivalryStamp[] }) {
+  const newest = won.at(-1);
+  if (!newest) return null;
+  const count = won.length > 1 ? ` · ${won.length} seasons` : "";
+  return <p className="agent-card-rivalry"><span className="agent-card-rivalry-stamp" aria-hidden="true">Won</span><span>Department Rivalry won for <b>{newest.side}</b>{count}</span></p>;
 }
 
 /** Variants A and B render the same content; until the owner picks one of them, they show variant C. */

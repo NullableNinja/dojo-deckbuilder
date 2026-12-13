@@ -1,6 +1,7 @@
 import { lazy, type ComponentType } from "react";
 import { navigate } from "./routing";
 import { buildCheckUrl, claimStaleBuildReload, servedBuildDiffers, sessionStoreOrNull } from "./stale-build.ts";
+import { softFailure } from "../platform/soft-failure.ts";
 
 /** Reload once to pick up the newest deploy. Returns false when it already tried (or cannot track that safely). */
 export function reloadForNewVersion(): boolean {
@@ -15,7 +16,8 @@ async function newerBuildIsServed(): Promise<boolean> {
     const open = Array.from(document.querySelectorAll<HTMLScriptElement>('script[type="module"][src]'), (script) => script.getAttribute("src") ?? "");
     const response = await fetch(buildCheckUrl(window.location.pathname, Date.now()), { cache: "no-store" });
     return response.ok && servedBuildDiffers(open, await response.text());
-  } catch {
+  } catch (error) {
+    softFailure("build-check", error);
     return false;
   }
 }

@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "nearMissLines": [
+    "So close. {gap} HP left in the bout.",
+    "So close. Your opponent had {gap} HP left.",
+    "So close. The final bell left a gap of {gap} HP.",
+    "So close. The score slip reads {gap} HP left.",
+    "So close. You brought your opponent down to {gap} HP.",
+    "So close. Only {gap} HP remained on the other side of the mat.",
+    "So close. The ink is still drying on that {gap} HP margin.",
+    "So close. The record shows {gap} HP between you and a win.",
+    "So close. The last exchange left your opponent at {gap} HP.",
+    "So close. The Department counted twice. The gap was {gap} HP."
+  ],
+  "retryPairs": [
+    {
+      "button": "Try again with head start",
+      "subtitle": "Banked for the next run. {headStart}"
+    },
+    {
+      "button": "Try again with head start",
+      "subtitle": "Your next run starts with this on file. {headStart}"
+    },
+    {
+      "button": "Try again with head start",
+      "subtitle": "Carry your banked head start into a fresh run. {headStart}"
+    },
+    {
+      "button": "Try again with head start",
+      "subtitle": "The next run has a head start ready. {headStart}"
+    },
+    {
+      "button": "Try again with head start",
+      "subtitle": "Your next attempt opens with a little help. {headStart}"
+    },
+    {
+      "button": "Try again with head start",
+      "subtitle": "Ready when you are. Your next run starts with this. {headStart}"
+    },
+    {
+      "button": "Try again with head start",
+      "subtitle": "Your head start will be waiting on the next run. {headStart}"
+    },
+    {
+      "button": "Try again with head start",
+      "subtitle": "The desk has banked help for your next run. {headStart}"
+    },
+    {
+      "button": "Try again with head start",
+      "subtitle": "Begin a new run with the head start already filed. {headStart}"
+    },
+    {
+      "button": "Try again with head start",
+      "subtitle": "Your head start is on the next run's opening slip. {headStart}"
+    }
+  ]
+}

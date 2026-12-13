@@ -12,6 +12,7 @@ import { fileDuel } from "./friend-store.ts";
 import { navigate, serializeRoute } from "../shell/routing";
 import { playFoley } from "../ui/paper-foley";
 import "./friends.css";
+import { softFailure } from "../platform/soft-failure.ts";
 
 type Props = {
   saved: SavedSession;
@@ -92,7 +93,7 @@ function PostcardSend({ code, to, final, onDone }: { code: string; to: string; f
       if (typeof navigator.share === "function") { await navigator.share({ title: "A Paper-Fu postcard", text: final ? "The match is over. See how it ended:" : "Your move in our Paper-Fu duel:", url: link }); setStatus("Sent."); return; }
       await navigator.clipboard.writeText(link); setStatus("Link copied. Paste it to your friend in any chat.");
     } catch (error) {
-      if ((error as Error)?.name !== "AbortError") { try { await navigator.clipboard.writeText(link); setStatus("Link copied."); } catch { setStatus("Copy the link below by hand."); } }
+      if ((error as Error)?.name !== "AbortError") { try { await navigator.clipboard.writeText(link); setStatus("Link copied."); } catch (copyError) { softFailure("friend-postcard-copy", copyError); setStatus("Copy the link below by hand."); } }
     }
   };
   return <div className="friend-postcard" role="dialog" aria-modal="true" aria-labelledby="postcard-title">

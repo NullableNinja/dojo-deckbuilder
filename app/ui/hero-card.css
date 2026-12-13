@@ -1,0 +1,9 @@
+/* First-visit hero cards (app/ui/hero-card.tsx): a paper card with tape, the mode's first step in ember. */
+@layer components {
+  .hero-card { position: relative; display: grid; gap: 6px; margin: 14px 0; padding: 18px 16px 16px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 1.5px solid var(--pf-line-strong); box-shadow: var(--pf-shadow-paper); }
+  .hero-card::before { content: ""; position: absolute; top: -9px; left: 50%; width: 88px; height: 18px; translate: -50% 0; rotate: -2deg; background: var(--pf-brass-soft); opacity: .85; }
+  .hero-card h2 { margin: 0; font: 800 1.35rem/1.15 var(--pf-display); }
+  .hero-card p { margin: 0; color: var(--pf-ink-soft); }
+  .hero-card__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+  .hero-card__actions .button { min-height: 44px; }
+}

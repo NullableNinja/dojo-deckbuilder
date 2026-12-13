@@ -87,6 +87,8 @@ export const SAVE_RECORDS: readonly SaveRecordSpec[] = [
   ...local("progress", ["paper-fu-away-v1"]),
   // The Temp contract (app/ladder/hiring/temp-contract-store.ts): the open contract, contracts signed today, the record.
   ...local("progress", ["paper-fu-temp-contract-v1"]),
+  // Office Memos (app/play/office-memos/memo-store.ts): the house memos saved here and the memo the next friendly plays under.
+  ...local("setting", ["paper-fu-office-memos-v1"]),
   ...local("setting", [
     "paper-fu-theme", "paper-fu-sound-v1", "paper-fu-edition-v1", "ddb-experiments",
     "paper-fu-card-layout-v1", "paper-fu-card-face-v1", "paper-fu-commentary-v1", "paper-fu-field-test-watch", "ddb-field-settings",
@@ -97,6 +99,11 @@ export const SAVE_RECORDS: readonly SaveRecordSpec[] = [
   ...local("setting", ["paper-fu-user-profile-v1"], { player: true }),
   // Second Printing Combo offers: a Breakthrough waits as a quiet chip or opens its draft sheet at once.
   ...local("setting", ["combo-offers-open-v1"]),
+  // Reminders (app/today/use-app-reminders.ts): the opt-in, and the day this device last showed one.
+  ...local("setting", ["reminders-v1"]),
+  ...local("device", ["reminder-last-day-v1"]),
+  // First-visit cards and briefings already read (app/ui/first-visit.ts): Story and Ladder hero cards, the Floor 1 briefing.
+  ...local("setting", ["first-visits-v1"]),
   // The player's own picture (app/platform/picture-store.ts): an upload, a Gravatar hash or "use my sign-in photo". It rides the
   // cloud save to the player's other devices, never a save file, a link or a code.
   ...local("account", ["paper-fu-picture-v1"]),

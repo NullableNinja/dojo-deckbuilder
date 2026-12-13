@@ -6,6 +6,7 @@
 // while the player types or has just tapped, and 5 seconds after the last of those ends.
 import type { ShellHoldReason } from "../shell/shell-busy.ts";
 import { saveKey } from "./save-manifest.ts";
+import { softFailure } from "./soft-failure.ts";
 export const REMINDER_KEY = saveKey("signin-reminder-v1");
 /** The visit flag: the reminder has shown in this tab already. */
 export const REMINDER_VISIT_KEY = saveKey("signin-reminder-shown");
@@ -32,7 +33,8 @@ export function parseReminderRecord(text: string | null): ReminderRecord {
       snoozedUntil: typeof value.snoozedUntil === "number" && Number.isFinite(value.snoozedUntil) ? value.snoozedUntil : null,
       never: value.never === true,
     };
-  } catch {
+  } catch (error) {
+    softFailure("signin-reminder-record", error);
     return { ...EMPTY_RECORD };
   }
 }

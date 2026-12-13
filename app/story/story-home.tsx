@@ -39,6 +39,7 @@ function matSave(): SavedSession | null {
 const clearMatSave = () => { try { saveStorage.removeItem(ENGINE_DUEL_STORAGE_KEY); } catch { /* storage blocked: the mat keeps it */ } };
 import "./story.css";
 import { softFailure } from "../platform/soft-failure.ts";
+const StoryHeroCard = lazyWithRetry(() => import("./story-hero-card"));
 
 const SagaWatch = lazyWithRetry(() => import("./story-watch"));
 const SagaLedger = lazyWithRetry(() => import("./story-ledger"));
@@ -283,7 +284,7 @@ function SagaHomeReady({ board, ledger = false, env, ensure }: { board: boolean;
   }
 
   return <div className="saga-page">
-    <SagaArcPicker env={env} progress={sagaProgress(saga)} shelf={shelfOf(env, saga)} initialArc={(saga.run?.night ? saga.parkedRun : saga.run)?.arcId} onPlay={play} />
+    <Suspense fallback={null}><StoryHeroCard env={env} fresh={!saga.run && !sagaProgress(saga).won.length} onPlay={play} /></Suspense><SagaArcPicker env={env} progress={sagaProgress(saga)} shelf={shelfOf(env, saga)} initialArc={(saga.run?.night ? saga.parkedRun : saga.run)?.arcId} onPlay={play} />
     <PickerFooter />
   </div>;
 }
@@ -322,3 +323,4 @@ function PickerFooter() {
     <p><button type="button" className="saga-link" onClick={() => navigate({ page: "campaigns", story: { view: "ledger" } })}>Arc Ledger</button> Every arc's chapters, the Gold Stars they paid and your best runs.</p>
   </div>;
 }
+

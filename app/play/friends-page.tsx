@@ -2,6 +2,8 @@
 // accept one, open a postcard), and the postcard duels in progress on this device. No server and no accounts:
 // every link carries everything the engine needs. Rules are the engine's; this page only sets matches up.
 import { matchEdition } from "../result/match-edition";
+import { friendMemo, setFriendMemo, type HouseMemo } from "./office-memos/memo-store";
+import { MemoCard } from "./office-memos/memo-card";
 import { useEffect, useMemo, useRef, useState } from "react";
 import cardsJson from "../data/cards.json";
 import { artistUrl, fighterIllustrationUrl } from "../cards/card-art";
@@ -20,6 +22,7 @@ import "../ui/paste-field.css";
 import { HeroIntro } from "../home/hero-intro";
 import { useMediaQuery } from "../ui/use-media-query";
 import type { KeyboardEvent as ReactKeyboardEvent } from "react";
+import { softFailure } from "../platform/soft-failure.ts";
 
 type Fighter = { catalogId: string; name: string; cardType: string; stats?: Record<string, string | number>; image?: string | null };
 const FIGHTERS = (cardsJson as unknown as { cards: Fighter[] }).cards.filter((card) => card.cardType === "Character").sort((a, b) => a.name.localeCompare(b.name));
@@ -68,7 +71,7 @@ type Handoff = { sent: boolean; message: string };
 
 /** Copy an invite link. `sent` only when the clipboard really took it. */
 async function copyLink(link: string): Promise<Handoff> {
-  try { await navigator.clipboard.writeText(link); return { sent: true, message: "Link copied. Paste it to your friend in any chat." }; } catch { return { sent: false, message: "Copy the link below by hand." }; }
+  try { await navigator.clipboard.writeText(link); return { sent: true, message: "Link copied. Paste it to your friend in any chat." }; } catch (error) { softFailure("friend-link-copy", error); return { sent: false, message: "Copy the link below by hand." }; }
 }
 
 /** Share an invite link (the share sheet where there is one, else the clipboard). A cancelled share sends nothing. */
@@ -139,7 +142,17 @@ function PostcardDuels({ duels, retired }: { duels: ReturnType<typeof useDuelEnt
   </section>;
 }
 
-function Desk() {
+/** The house memo the next friendly plays under (app/play/office-memos), shown above the desk with a way back to the standard table. */
+function MemoDesk() {
+  const [memo, setMemo] = useState<HouseMemo | null>(() => friendMemo());
+  const clearMemo = () => { setFriendMemo(null); setMemo(null); };
+  return <>
+    {memo && <MemoCard memo={memo} eyebrow="House memo for your friendlies" className="friend-memo" action={<button type="button" className="button ghost" onClick={clearMemo}>Use the standard table</button>} />}
+    <Desk memo={memo} />
+  </>;
+}
+
+function Desk({ memo }: { memo: HouseMemo | null }) {
   const agent = readUserPreferences().displayName;
   const [p1, setP1] = useState(() => randomFighter());
   const [p2, setP2] = useState(() => randomFighter(p1));
@@ -156,11 +169,11 @@ function Desk() {
   const retired = useRetiredCodes(duels.map((duel) => duel.code));
   const startHotseat = () => {
     const id = newDuelId();
-    const setup = friendSetup({ seed: newSeed(), fighters: [p1, p2], rulesVersion: RULES_VERSION, id, kind: "hotseat", edition: matchEdition("friend"), escalate: escalateHere });
+    const setup = friendSetup({ seed: newSeed(), fighters: [p1, p2], rulesVersion: RULES_VERSION, id, kind: "hotseat", edition: matchEdition("friend"), escalate: escalateHere, memo });
     launchFriends({ format: 1, setup, decisions: [] }, { kind: "hotseat", id, names: [cleanName(names[0], "Player 1"), cleanName(names[1], "Player 2")], orders: ["ask", "ask"] }, 0);
   };
   const createInvite = async () => {
-    const body: Invite = { id: newDuelId(), seed: newSeed(), host: mine, hostName: cleanName(myName, "Field Agent"), hostOrders: orders, rulesVersion: RULES_VERSION, edition: matchEdition("friend"), ...(escalateByLink ? { escalate: true as const } : {}) };
+    const body: Invite = { id: newDuelId(), seed: newSeed(), host: mine, hostName: cleanName(myName, "Field Agent"), hostOrders: orders, rulesVersion: RULES_VERSION, edition: matchEdition("friend"), ...(memo ? { memo } : escalateByLink ? { escalate: true as const } : {}) };
     const code = await encodeInvite(body);
     setInvite({ id: body.id, code });
     fileDuel({ id: body.id, names: [body.hostName, "?"], fighters: [mine, ""], mySeat: 0, code, status: "invited", draft: true, winner: null, updatedAt: new Date().toISOString() });
@@ -183,7 +196,7 @@ function Desk() {
           <div className="friend-slip"><label className="friend-name">Player 1<input value={names[0]} maxLength={24} onChange={(event) => setNames([event.target.value, names[1]])} /></label><FighterPicker label="Player 1 fights as" value={p1} onChange={setP1} idPrefix="p1" /></div>
           <div className="friend-slip"><label className="friend-name">Player 2<input value={names[1]} maxLength={24} onChange={(event) => setNames([names[0], event.target.value])} /></label><FighterPicker label="Player 2 fights as" value={p2} onChange={setP2} idPrefix="p2" /></div>
         </div>
-        <EscalateChoice checked={escalateHere} onChange={setEscalateHere} name="hotseat-escalate" />
+        {!memo && <EscalateChoice checked={escalateHere} onChange={setEscalateHere} name="hotseat-escalate" />}
         <button type="button" className="bout-fight" onClick={startHotseat}>Start the friendly <span aria-hidden="true">→</span></button>
       </section>}
 
@@ -194,7 +207,7 @@ function Desk() {
         <label className="friend-name">Your name on the postcard<input value={myName} maxLength={24} onChange={(event) => setMyName(event.target.value)} /></label>
         <FighterPicker label="You fight as" value={mine} onChange={setMine} idPrefix="me" />
         <OrdersChoice value={orders} onChange={setOrders} name="host-orders" />
-        {!invite && <EscalateChoice checked={escalateByLink} onChange={setEscalateByLink} name="host-escalate" />}
+        {!invite && !memo && <EscalateChoice checked={escalateByLink} onChange={setEscalateByLink} name="host-escalate" />}
         {!invite ? <button type="button" className="bout-fight" onClick={createInvite}>Write the invite <span aria-hidden="true">→</span></button>
           : <div className="friend-invite">
             <p><b>Invite ready.</b> Send it to your friend. When they accept, their first postcard comes back to you.</p>
@@ -221,7 +234,7 @@ function Challenge({ invite, code }: { invite: Invite; code: string }) {
   const host = byId.get(invite.host);
   const accept = () => {
     const names: [string, string] = [invite.hostName, cleanName(myName, "Field Agent")];
-    const setup = friendSetup({ seed: invite.seed, fighters: [invite.host, mine], rulesVersion: invite.rulesVersion, id: invite.id, kind: "postcard", edition: invite.edition, escalate: invite.escalate === true });
+    const setup = friendSetup({ seed: invite.seed, fighters: [invite.host, mine], rulesVersion: invite.rulesVersion, id: invite.id, kind: "postcard", edition: invite.edition, escalate: invite.escalate === true, memo: invite.memo });
     const meta: FriendMeta = { kind: "postcard", id: invite.id, names, orders: [invite.hostOrders, orders] };
     fileDuel({ id: invite.id, names, fighters: [invite.host, mine], mySeat: 1, code, status: "your-move", winner: null, updatedAt: new Date().toISOString() });
     launchFriends({ format: 1, setup, decisions: [] }, meta, 1);
@@ -233,7 +246,8 @@ function Challenge({ invite, code }: { invite: Invite; code: string }) {
     <label className="friend-name">Your name on the postcard<input value={myName} maxLength={24} onChange={(event) => setMyName(event.target.value)} /></label>
     <FighterPicker label="You fight as" value={mine} onChange={setMine} idPrefix="guest" />
     <OrdersChoice value={orders} onChange={setOrders} name="guest-orders" />
-    {invite.escalate === true && <p className="friend-house-rule"><b>House rule: Escalate to HR.</b> Either of you may double the stakes at the start of your turn; the other signs or settles.</p>}
+    {invite.memo && <MemoCard memo={invite.memo} eyebrow="Their house memo" className="friend-memo" />}
+    {!invite.memo && invite.escalate === true && <p className="friend-house-rule"><b>House rule: Escalate to HR.</b> Either of you may double the stakes at the start of your turn; the other signs or settles.</p>}
     <button type="button" className="bout-fight" onClick={accept}>Accept and fight <span aria-hidden="true">→</span></button>
   </section>;
 }
@@ -299,6 +313,6 @@ export default function FriendsPage({ code }: { code?: string }) {
     {state?.kind === "replace" && <ReplaceKeptMatch kept={state.kept} onOpen={() => launchFriends(state.card.saved, state.card.meta, state.seat)} />}
     {state?.kind === "retired" && <RetiredPostcard code={code!} />}
     {state?.kind === "invite" && <Challenge invite={state.invite} code={code!} />}
-    {!code && <Desk />}
+    {!code && <MemoDesk />}
   </main>;
 }

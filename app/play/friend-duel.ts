@@ -7,6 +7,8 @@ import { LEGACY_EDITION, withEdition, type Edition } from "./editions.ts";
 import { decodeBlob, decodeMatchOutcome, encodeBlob, encodeMatch } from "../replay/replay-code.ts";
 import type { SavedSession } from "../mat/engine-session.ts";
 import { stripInvisible } from "../platform/screen-name.ts";
+import { tableWithMemo } from "../../engine/table-rules/memo.mjs";
+import { cleanMemo, type HouseMemo } from "./office-memos/memo-store.ts";
 
 export const INVITE_PREFIX = "PFI1";
 export const POSTCARD_PREFIX = "PFP1";
@@ -16,12 +18,14 @@ export const FRIEND_TABLE = { tempo: true, locations: true, balancedMarket: true
 /** The friendly table, with the Escalate to HR house rule (engine/table-rules/stakes.mjs) when the friends chose it. */
 export const ESCALATE_HOUSE_RULE = "escalate";
 export const friendTable = (escalate = false) => ({ ...FRIEND_TABLE, houseRules: escalate ? [ESCALATE_HOUSE_RULE] : [] });
+/** The friendly table under a house memo (app/play/office-memos): the memo's switches and house rules over the friendly ones. */
+export const memoFriendTable = (memo: HouseMemo) => tableWithMemo(FRIEND_TABLE, memo) as typeof FRIEND_TABLE;
 
 /** "auto": the Department answers my defense windows while I am away (best block). "ask": send me a postcard. */
 export type Orders = "auto" | "ask";
 export type FriendMeta = { kind: "hotseat" | "postcard"; id: string; names: [string, string]; orders: [Orders, Orders] };
 /** `escalate`: the host chose the Escalate to HR house rule (raised stakes), so both devices build the same table. */
-export type Invite = { id: string; seed: number; host: string; hostName: string; hostOrders: Orders; rulesVersion: string; edition?: Edition; escalate?: true };
+export type Invite = { id: string; seed: number; host: string; hostName: string; hostOrders: Orders; rulesVersion: string; edition?: Edition; escalate?: true; memo?: HouseMemo };
 export type Postcard = { saved: SavedSession; meta: FriendMeta; to: number };
 
 /** Windows a standing order may answer: answering an Attack, a Reaction, a Reversal. Never a turn of their own. */
@@ -36,9 +40,10 @@ export const cleanName = (name: unknown, fallback: string) => [...stripInvisible
  * invites). It is stamped with the current table revision: friend matches start from a hand-built save, and an unstamped
  * Second Printing save would be read as one from before Durability became a house rule (currentSetup).
  */
-export function friendSetup(input: { seed: number; fighters: [string, string]; rulesVersion: string; id: string; kind: FriendMeta["kind"]; edition?: Edition; escalate?: boolean }): SessionSetup {
+export function friendSetup(input: { seed: number; fighters: [string, string]; rulesVersion: string; id: string; kind: FriendMeta["kind"]; edition?: Edition; escalate?: boolean; memo?: HouseMemo | null }): SessionSetup {
   const edition = input.edition ?? LEGACY_EDITION;
-  return { mode: "quick-duel", seed: input.seed, fighters: input.fighters, humanSeats: [0, 1], rulesVersion: input.rulesVersion, table: withEdition(friendTable(input.escalate), edition), event: { kind: input.kind, id: input.id }, edition, tableRevision: TABLE_REVISION };
+  const table = input.memo ? memoFriendTable(input.memo) : friendTable(input.escalate);
+  return { mode: "quick-duel", seed: input.seed, fighters: input.fighters, humanSeats: [0, 1], rulesVersion: input.rulesVersion, table: withEdition(table, edition), event: { kind: input.kind, id: input.id }, edition, tableRevision: TABLE_REVISION };
 }
 
 /** The seat whose turn or decision it is, or null when the engine can move on its own (or the match is over). */
@@ -75,7 +80,11 @@ export function validInvite(value: unknown): Invite | null {
   const invite = (value && typeof value === "object" ? value : {}) as Partial<Record<keyof Invite, unknown>>;
   const fits = isDuelId(invite.id) && Number.isSafeInteger(invite.seed) && isPlain(invite.host) && ORDERS.has(invite.hostOrders) && isPlain(invite.rulesVersion)
     && (invite.edition === undefined || EDITIONS.has(invite.edition)) && (invite.escalate === undefined || invite.escalate === true);
-  return fits ? { ...(invite as Invite), hostName: cleanName(invite.hostName, "A field agent") } : null;
+  if (!fits) return null;
+  // The house memo arrives from the same link: cleaned like a typed one, dropped when it does not clean.
+  const { memo, ...rest } = invite as Invite;
+  const clean = memo === undefined ? null : cleanMemo(memo);
+  return { ...rest, hostName: cleanName(invite.hostName, "A field agent"), ...(clean ? { memo: clean } : {}) };
 }
 
 /** A postcard's meta, seat and match agree with what a postcard can be: null when any of them does not fit. */

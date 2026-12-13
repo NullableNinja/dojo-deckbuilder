@@ -5,6 +5,7 @@ import { useSyncExternalStore } from "react";
 import type { FoleyCue, FoleySound } from "../mat/foley-cues";
 import { defineRecord } from "../platform/save-record.ts";
 import { saveKey } from "../platform/save-manifest.ts";
+import { softFailure } from "../platform/soft-failure.ts";
 type FoleySettings = { enabled: boolean; volume: number };
 
 const DEFAULT_SETTINGS: FoleySettings = { enabled: true, volume: 0.6 };
@@ -52,7 +53,7 @@ function audio() {
   const Context = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
   if (!Context) return null;
   if (!context) {
-    try { context = new Context(); } catch { return null; }
+    try { context = new Context(); } catch (error) { softFailure("foley-audio-context", error); return null; }
     const limiter = context.createDynamicsCompressor();
     limiter.threshold.value = -10; limiter.ratio.value = 8; limiter.attack.value = 0.002; limiter.release.value = 0.12;
     master = context.createGain();

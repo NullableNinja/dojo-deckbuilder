@@ -11,6 +11,7 @@ import { boardFile, crowded, nudge, percentAt, type Spot } from "./spot-picker-m
 import "../ui/globals.css";
 import "../story/story.css";
 import "./spot-picker.css";
+import { softFailure } from "../platform/soft-failure.ts";
 
 const params = new URLSearchParams(location.search);
 const theme = params.get("theme") === "dark" ? "dark" : params.get("theme") === "light" ? "light" : matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
@@ -64,7 +65,7 @@ function Picker() {
     link.click();
     URL.revokeObjectURL(link.href);
   };
-  const copy = async () => { try { await navigator.clipboard.writeText(exported); setCopied(true); window.setTimeout(() => setCopied(false), 1500); } catch { setCopied(false); } };
+  const copy = async () => { try { await navigator.clipboard.writeText(exported); setCopied(true); window.setTimeout(() => setCopied(false), 1500); } catch (error) { softFailure("lab-spot-copy", error); setCopied(false); } };
 
   return <main className="spot-picker">
     <header className="spot-picker-bar">

@@ -1,0 +1,14 @@
+{
+  "$comment": "Office Memos (backlog 6; engine/table-rules/memo.mjs): house memos a table agrees on. A memo is a title, a line and a `table` of existing table options only (the boolean switches and house-rule ids of definition.tableOptions, checked by the engine's own resolveTableOptions), plus an optional `goal`: a clause id from content/scoring.json clauses, judged at the end and never paid. The `daily` preset is the Memo of the Day: its title and line come from the day's memo (engine/run/memo.mjs) and its goal is that day's pick from `dailyGoals`. No memo names a card. Checked by tests/engine/office-memos.test.mjs.",
+  "version": 1,
+  "edition": "second-printing",
+  "dailyGoals": ["win-with-10-hp", "win-within-6-rounds", "no-market-buys", "win-with-a-6-damage-strike"],
+  "presets": [
+    { "id": "memo-of-the-day", "daily": true, "title": "Memo of the Day", "line": "Today's memo on a standard table. Its seat twist stays with the Corporate Ladder; here it brings the day's goal.", "table": {} },
+    { "id": "quarterly-targets", "title": "Quarterly Targets", "line": "Every fighter keeps a quota and picks a Perk between quarters.", "table": { "houseRules": ["quota"] } },
+    { "id": "market-shake-up", "title": "Market Shake-Up", "line": "A balanced opening row, and the whole Market is replaced every round.", "table": { "balancedMarket": true, "houseRules": ["market-scramble"] } },
+    { "id": "fast-track", "title": "Fast Track", "line": "Promotions come sooner. Win quickly to prove it.", "table": { "houseRules": ["fast-belts"] }, "goal": "win-within-6-rounds" },
+    { "id": "quiet-floor", "title": "Quiet Floor", "line": "No Tempo and no Locations: speed and the room stay out of it.", "table": { "tempo": false, "locations": false } },
+    { "id": "escalation-policy", "title": "Escalation Policy", "line": "Either side may double the stakes; the other signs or settles.", "table": { "houseRules": ["escalate"] } }
+  ]
+}

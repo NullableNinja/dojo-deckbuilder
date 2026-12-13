@@ -20,12 +20,7 @@
 
 /* Your saves: the account card (app/platform/cloud-account.tsx). */
 .save-grid--status { margin-bottom: 16px; }
-.cloud-email { display: grid; gap: 6px; font-size: 13px; font-weight: 700; }
-.cloud-email-row { display: flex; flex-wrap: wrap; gap: 8px; }
-.cloud-email-row input { flex: 1 1 180px; min-height: 44px; padding: 8px 10px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); font: inherit; font-weight: 400; }
-.cloud-email-row input:focus-visible, .save-confirm:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
-.button.cloud-danger { color: var(--pf-action-text); border-color: currentColor; }
-.button.primary.cloud-danger { color: var(--pf-on-action); background: var(--pf-action); }
+.save-confirm:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
 
 /* Your saves with sign-in on offer (docs/design/nav-shell/plan.md, M6): the account card stamps where the file lives and
    opens the ID card; the save file and transfer code wait behind one small link. Tokens only, both themes. */
