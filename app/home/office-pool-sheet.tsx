@@ -2,8 +2,8 @@
 // every bout, lock the picks by playing the Quarterfinals, and watch each round's engine bouts in the shared bout reel.
 // The Final is printed as a K.O. poster. The floor's pool ranks you against seeded staff picks until the cloud has rows.
 // Loaded on demand (React.lazy), with the engine module behind it loaded only when a round is played or watched.
-// The perfect-bracket prize (office-pool.ts poolPayout, receipt office-pool:<week>) is filed through lane 21's earn-rule
-// door once it lands: the rule is 0/off until then, so nothing is paid from here yet.
+// The perfect-bracket prize is filed through the reward door for idea pay (careerStore.fileIdeaPay, rule "office-pool",
+// receipt office-pool:<week>) when the Final settles a perfect bracket. The rule is off until the owner switches it on.
 import { useEffect, useMemo, useRef, useState } from "react";
 import { FIGHTER_CARDS, SECOND_PRINTING_RUNTIME_CARDS } from "../cards/card-index.ts";
 import type { ArtCard } from "../cards/card-art";
@@ -14,10 +14,11 @@ import { KoPoster } from "../replay/ko-poster";
 import { posterModel } from "../replay/ko-poster-model.ts";
 import { matchHighlights } from "../replay/match-highlights.ts";
 import {
-  bracketComplete, entrantsFor, isOut, isPerfect, MAX_POINTS, pairsOf, pickWinner, poolFor, poolScore,
+  bracketComplete, entrantsFor, isOut, isPerfect, MAX_POINTS, pairsOf, filePoolPrize, pickWinner, poolFor, poolScore,
   ROUND_NAMES, ROUND_POINTS, roundsPlayed, standings, type PoolEntry, type PoolWeek,
 } from "./office-pool.ts";
 import { readPoolEntry, writePoolEntry } from "./office-pool-store.ts";
+import { careerStore } from "../career/career.ts";
 import type { PoolBout } from "./office-pool-bouts.ts";
 import "../replay/ko-comic.css";
 import "./office-pool.css";
@@ -51,6 +52,7 @@ export default function OfficePoolSheet({ week, roster, table, onClose }: { week
     const settled = settleRound(pool, entry.results, played, table);
     const next = { ...entry, results: settled.results };
     save(next);
+    filePoolPrize(careerStore, pool, next);
     setBusy(false);
     reels.play(settled.bouts);
   };

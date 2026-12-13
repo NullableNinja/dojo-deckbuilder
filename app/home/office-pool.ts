@@ -106,6 +106,16 @@ export function poolPayout(earnRules: unknown, picks: Bracket, results: Bracket)
   return Object.entries(ideaPay(earnRules, POOL_RULE_ID) as Record<string, number>).map(([kind, count]) => ({ kind, count }));
 }
 
+/**
+ * Files the perfect-bracket prize through the reward door for idea pay once the Final is settled: the door works out
+ * the amount from the "office-pool" rule and pays each week's receipt once. Null when the week is not over or the
+ * bracket is not perfect.
+ */
+export function filePoolPrize<Payroll>(door: { fileIdeaPay(ruleId: string, receiptId: string): Payroll }, pool: PoolWeek, entry: { picks: Bracket; results: Bracket }): Payroll | null {
+  if (roundsPlayed(entry.results) !== ROUND_NAMES.length || !isPerfect(entry.picks, entry.results)) return null;
+  return door.fileIdeaPay(POOL_RULE_ID, poolReceiptId(pool));
+}
+
 // ---------- The saved week ----------
 
 /** Your entry for one week: your picks and the results the engine has settled (stored as `paper-fu-office-pool-v1`). */
