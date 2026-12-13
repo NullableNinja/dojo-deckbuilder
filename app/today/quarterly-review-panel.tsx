@@ -1,21 +1,24 @@
 // The Quarterly Review page (#review): this week's Regional Manager, your best damage, the week's milestones, today's
 // attempts and the button that starts one. An attempt is a coached auto-battle (owner decision 185): it plays in the
-// bout reel, stopping every few rounds for your call (app/today/quarterly-coaching.ts), and is filed the moment it ends.
-// QuarterlyVerdict remains for a review fought on the mat before the change (an unfinished saved session).
+// bout reel, stopping every few rounds for your call (app/today/quarterly-coaching.ts), and is filed once the reel has
+// shown its end. Take over (plan §2.4) plays on from the beat on screen on the #play mat: the week's score then counts
+// as played by hand, coaching ends at the cut, and the mat files it through QuarterlyVerdict.
 import { useEffect, useMemo, useRef, useState } from "react";
 import cardsJson from "../data/cards.json";
 import { artistUrl, facingProps, fighterIllustrationUrl, type ArtCard } from "../cards/card-art";
 import { BoutReelDialog } from "../mat/bout-reel-dialog";
 import type { ReelBeat } from "../mat/bout-reel";
 import { matchReceipt } from "../career/career-match";
-import { COACHING, CoachedBout, PLANS, planById } from "./quarterly-coaching";
+import { COACHING, PLANS, coach, currentPlan, planById, playStretch, reviewDamage, reviewDone, startReview, takeOverReview, type CoachedReview } from "./quarterly-coaching";
 import { careerStore, economy, type Payroll } from "../career/career";
+import { launch } from "../play/launch";
 import { PayrollReceipt } from "../career/career-payroll";
 import { readCollection } from "../collection/collection";
 import { fighterShortName } from "../play/fighter-roster";
 import { matchTable, useMatchEdition } from "../result/match-edition";
 import { editionOf } from "../play/editions";
 import type { TableOptions } from "../mat/engine-session";
+import { NEEDS_THE_PLAYER } from "../play/launch-queue";
 import { attemptsLeft, fileDamage, readReview, REVIEW, reviewCardName, reviewFor, reviewSetup, spendAttempt, weekKey } from "./quarterly-review";
 import { navigate } from "../shell/routing";
 import "./quarterly-review.css";
@@ -69,20 +72,36 @@ export function QuarterlyReview() {
     // The Equipment comes from the printing this table deals, whatever the page showed a render ago.
     const table = TABLE();
     const dealt = reviewSetup(week, setup.fighterId, editionOf({ mode: "quick-duel", table }));
-    const bout = new CoachedBout({ mode: "quick-duel", seed: dealt.seed, fighters: [dealt.fighterId, dealt.opponentId], table, difficulty: dealt.difficulty, event: dealt.event, position: dealt.position });
-    const game = bout.session.game as unknown as { players: { hp: number; maxHp: number }[] };
-    const opening: Attempt = { bout, fighterId: setup.fighterId, bossId: setup.opponentId, beats: [], start: [game.players[0].hp, game.players[1].hp], maxHp: [game.players[0].maxHp, game.players[1].maxHp], report: null, resultId: `${week}:${Date.now()}` };
+    const coached = startReview({ mode: "quick-duel", seed: dealt.seed, fighters: [dealt.fighterId, dealt.opponentId], table, difficulty: dealt.difficulty, event: dealt.event, position: dealt.position });
+    const game = coached.session.game as unknown as { players: { hp: number; maxHp: number }[] };
+    const opening: Attempt = { review: coached, fighterId: setup.fighterId, bossId: setup.opponentId, beats: [], start: [game.players[0].hp, game.players[1].hp], maxHp: [game.players[0].maxHp, game.players[1].maxHp], resultId: `${week}:${Date.now()}` };
     setAttempt(play(opening));
   };
-  /** Play the next stretch and add its beats; file the attempt the moment the bout ends. */
+  /** Play the next stretch and add its beats, each numbered by the game's own event index (Take over cuts by it). */
   const play = (current: Attempt): Attempt => {
-    const stretch = current.bout.playStretch();
-    const next = { ...current, beats: [...current.beats, ...stretch.beats] };
-    if (stretch.done) next.report = fileAttempt(week, current, stretch.damage, stretch.round);
-    return next;
+    const from = current.review.shown;
+    const stretch = playStretch(current.review);
+    const beats = stretch.beats.map((beat) => ("at" in beat ? { ...beat, at: beat.at + from } : beat));
+    return { ...current, beats: [...current.beats, ...beats] };
   };
-  const call = (planId: string) => { if (!attempt) return; attempt.bout.coach(planId); setAttempt(play(attempt)); };
-  const close = () => { if (attempt?.report) { setReport(attempt.report); setRecord(readReview(week)); } setAttempt(null); };
+  const call = (planId: string) => { if (!attempt) return; coach(attempt.review, planId); setAttempt(play(attempt)); };
+  // The attempt is filed once the reel has shown its end (so a take-over in the last stretch is never filed as Auto's),
+  // or when the page closes on a finished bout nobody took over.
+  const unfiled = useRef<Attempt | null>(null);
+  unfiled.current = attempt;
+  useEffect(() => () => { const left = unfiled.current; if (left && reviewDone(left.review)) fileAttempt(week, left); }, [week]);
+  const close = () => {
+    if (attempt && reviewDone(attempt.review)) { setReport(fileAttempt(week, attempt)); setRecord(readReview(week)); }
+    setAttempt(null);
+  };
+  /** Take over: the bout continues on the mat from the beat on screen (or the call's pause), hand-played from there. */
+  const takeOver = (eventIndex: number | null) => {
+    if (!attempt) return;
+    const saved = takeOverReview(attempt.review, eventIndex, week);
+    unfiled.current = null;
+    setAttempt(null);
+    launch({ mode: "quick-duel", fighterId: attempt.fighterId, opponentId: attempt.bossId, seed: saved.setup.seed, table: saved.setup.table as TableOptions, difficulty: saved.setup.difficulty ?? REVIEW.difficulty, event: { kind: "weekly", id: week }, restore: saved, auto: NEEDS_THE_PLAYER });
+  };
   const boss = setup?.opponentId ?? review.bossId;
   const bossArt = portrait(boss);
   return <section className="qr-panel" aria-labelledby="qr-title">
@@ -116,38 +135,49 @@ export function QuarterlyReview() {
       <details className="qr-details">
         <summary>Review briefing</summary>
         <p className="qr-briefing">{review.briefing}</p>
-        <p>The Manager carries {reviewCardName(review.equipment) ?? "something heavy"}. Your agent fights on its own, and you call the plan every {COACHING.every} rounds. Your score is the damage you deal before you go down. Milestones pay once a week.</p>
+        <p>The Manager carries {reviewCardName(review.equipment) ?? "something heavy"}. Your agent fights on its own, and you call the plan every {COACHING.every} rounds, or take over and fight the rest yourself. Your score is the damage you deal before you go down. Milestones pay once a week.</p>
       </details>
     </div>
     {attempt && <BoutReelDialog beats={attempt.beats} start={attempt.start} place={REVIEW.title} cardName={cardName} onClose={close}
       fighters={[{ card: BY_ID.get(attempt.fighterId) as unknown as ArtCard, name: shortName(attempt.fighterId), maxHp: attempt.maxHp[0] }, { card: BY_ID.get(attempt.bossId) as unknown as ArtCard, name: shortName(attempt.bossId), maxHp: attempt.maxHp[1] }]}
-      stamp={attempt.report ? `${attempt.report.damage} dmg` : undefined}
-      between={<CoachCall bout={attempt.bout} beats={attempt.beats} onCall={call} />} />}
+      stamp={reviewDone(attempt.review) ? `${reviewDamage(attempt.review)} dmg` : undefined}
+      onTakeOver={(eventIndex) => takeOver(eventIndex)}
+      between={<CoachCall review={attempt.review} beats={attempt.beats} onCall={call} onTakeOver={() => takeOver(null)} />} />}
   </section>;
 }
 
-/** An attempt in progress: the coached bout and every beat played so far. */
-type Attempt = { bout: CoachedBout; fighterId: string; bossId: string; beats: ReelBeat[]; start: [number, number]; maxHp: [number, number]; report: Report | null; resultId: string };
+/** An attempt in progress: the coached review and every beat played so far. */
+type Attempt = { review: CoachedReview; fighterId: string; bossId: string; beats: ReelBeat[]; start: [number, number]; maxHp: [number, number]; resultId: string };
 type Report = Filed & { damage: number; rounds: number; calls: string[]; matchPayroll: Payroll | null };
 
-function fileAttempt(week: string, attempt: Attempt, damage: number, rounds: number): Report {
+/** File a finished attempt once: the week's damage, its milestones, and the bout through the one reward door. */
+const filedAttempts = new Map<string, Report>();
+function fileAttempt(week: string, attempt: Attempt): Report {
+  const known = filedAttempts.get(attempt.resultId);
+  if (known) return known;
+  const { review } = attempt;
+  const damage = reviewDamage(review);
   const filed = fileResult(week, damage, attempt.fighterId, attempt.resultId);
-  const receipt = matchReceipt(attempt.bout.session, { auto: true });
-  const matchPayroll = receipt && careerStore.get().status === "career" ? careerStore.recordMatch(receipt) : null;
-  return { ...filed, damage, rounds, calls: [...attempt.bout.plans], matchPayroll };
+  const receipt = matchReceipt(review.session, { auto: true });
+  const matchPayroll = receipt ? careerStore.fileResult(receipt) : null;
+  const report = { ...filed, damage, rounds: (review.session.game as unknown as { round: number }).round, calls: [...review.calls], matchPayroll };
+  filedAttempts.set(attempt.resultId, report);
+  return report;
 }
 
-/** The corner's call at a break: where the bout stands and the three game plans. */
-function CoachCall({ bout, beats, onCall }: { bout: CoachedBout; beats: ReelBeat[]; onCall: (planId: string) => void }) {
+/** The corner's call at a break: where the bout stands, the three game plans, and Take over. */
+function CoachCall({ review, beats, onCall, onTakeOver }: { review: CoachedReview; beats: ReelBeat[]; onCall: (planId: string) => void; onTakeOver: () => void }) {
   const currentRef = useRef<HTMLButtonElement>(null);
   useEffect(() => { currentRef.current?.focus(); }, []);
   const last = beats.at(-1);
   const hp = last?.hp[0] ?? 0;
+  const current = currentPlan(review);
   return <div className="qr-call" role="group" aria-labelledby="qr-call-title">
-    <p id="qr-call-title"><b>Your call, coach.</b> {bout.damage} damage dealt, {hp} HP left. How should your agent fight the next {COACHING.every} rounds?</p>
-    <div className="qr-call-plans">{PLANS.map((plan) => <button key={plan.id} type="button" ref={plan.id === bout.plan ? currentRef : undefined} className={`qr-plan${plan.id === bout.plan ? " is-current" : ""}`} onClick={() => onCall(plan.id)}>
-      <b>{plan.name}{plan.id === bout.plan ? <small> · current plan</small> : null}</b><span>{plan.call}</span>
+    <p id="qr-call-title"><b>Your call, coach.</b> {reviewDamage(review)} damage dealt, {hp} HP left. How should your agent fight the next {COACHING.every} rounds?</p>
+    <div className="qr-call-plans">{PLANS.map((plan) => <button key={plan.id} type="button" ref={plan.id === current ? currentRef : undefined} className={`qr-plan${plan.id === current ? " is-current" : ""}`} onClick={() => onCall(plan.id)}>
+      <b>{plan.name}{plan.id === current ? <small> · current plan</small> : null}</b><span>{plan.call}</span>
     </button>)}</div>
+    <p className="qr-call-takeover"><button type="button" className="button ghost" onClick={onTakeOver}>Take over</button> <span>Fight the rest yourself on the mat. Your score then counts as played by hand, and the coaching stops.</span></p>
   </div>;
 }
 
