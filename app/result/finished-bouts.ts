@@ -5,8 +5,20 @@
 /** What a verdict needs to read a finished seat: HP, and for a Boss Blitz bout the boss flag and the roster. */
 import { saveStorage } from "../platform/save-store.ts";
 import { saveKey } from "../platform/save-manifest.ts";
+import type { Payroll } from "../career/career.ts";
 type FinishedSeat = { hp: number; isBoss?: boolean; activeIndex?: number; roster?: { hp?: number; knockedOut: boolean }[] | null };
-type FinishedBout = { kind: string; id: string; winner: number | null; human: number; seats: FinishedSeat[] };
+export type BoutMerit = { merit: number; reason: Payroll["reason"]; timesheetExempt?: true; replay?: true };
+type FinishedBout = { kind: string; id: string; winner: number | null; human: number; seats: FinishedSeat[]; pay?: BoutMerit; how?: "hand" | "watched" };
+
+/** The small part of the payroll that can travel back to a campaign board. Reward granting stays in the career. */
+export function boutMerit(payroll: Payroll | null): BoutMerit | undefined {
+  if (!payroll) return undefined;
+  return {
+    merit: payroll.merit, reason: payroll.reason,
+    ...(payroll.lines.some((line) => line.id === "timesheet-exempt") ? { timesheetExempt: true } : {}),
+    ...(payroll.lines.some((line) => line.id === "story-replay") ? { replay: true } : {}),
+  };
+}
 
 const KEY = saveKey("finished-bouts-v1");
 const KEEP = 20;

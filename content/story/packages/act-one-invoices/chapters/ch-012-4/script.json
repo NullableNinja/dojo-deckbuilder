@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-012-4.open": {
-      "backdrop": "bamboo-partition-design-studio",
+      "backdrop": "canteen-tray-return-conveyor",
       "legacyIds": [],
       "cast": [
         {
@@ -16,14 +16,13 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Entry. Late. At eight the Retreat hall was empty. At Mr. Bento's hatch, there was a queue.",
-          "delivery": "night_book"
+          "kind": "action",
+          "text": "You fold the Retreat sign at the gate and follow the queue to Bento’s hatch."
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "Mr. Broski warmed twelve lunches and burned none of them. Pen courtesy of Mr. Bento. It has rice on it.",
+          "text": "Broski warmed twelve lunches. Bento’s pen had rice on it before I borrowed it.",
           "delivery": "night_book"
         }
       ]
@@ -95,7 +94,7 @@
       ]
     },
     "ch-012-4.won": {
-      "backdrop": "bamboo-partition-design-studio",
+      "backdrop": "canteen-tray-return-conveyor",
       "legacyIds": [],
       "cast": [
         {
@@ -111,7 +110,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "A birthday candle refuses to light. Broski calls that advanced discipline, then asks whether the guest would like help.",
+          "text": "The birthday candle won’t catch. Broski waits for a yes and gives it one small flame. The guest gets to blow it out.",
           "delivery": "narrator_caption"
         }
       ]

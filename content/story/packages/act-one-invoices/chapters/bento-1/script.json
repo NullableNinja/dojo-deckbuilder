@@ -18,25 +18,23 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Entry. Six forty in the evening. Mrs. Parry and Mr. Bento file a Demonstration Notice at my desk. A meal is not a purchase.",
-          "delivery": "night_book"
+          "kind": "action",
+          "text": "You come back to the hatch with the notice. The person at the front of the line asks whether watching the bout costs extra."
         },
         {
           "id": "b2",
-          "kind": "caption",
-          "text": "They intend to prove it by hitting each other.",
-          "delivery": "night_book"
+          "kind": "action",
+          "text": "Bento waits for the terminal to answer. Its little red light is enjoying itself."
         },
         {
           "id": "b3",
           "kind": "action",
-          "text": "A payment terminal, installed at ten past six by a cheerful man in a visitor badge, sits at the serving hatch and beeps at every dumpling."
+          "text": "The hatch bell and the terminal beep at the same time. Bento takes the bell down."
         },
         {
           "id": "b4",
           "kind": "action",
-          "text": "Bento puts a lid over it."
+          "text": "He lowers a lid over the terminal. The next beep is polite enough to ignore."
         }
       ]
     },
@@ -142,30 +140,30 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "The auditor can have lunch. No receipt required.",
+          "text": "That was a documented meal and a largely avoidable fight. Agent, please record them in that order.",
           "speaker": "DDB-CHR-CORE-023"
         },
         {
           "id": "b2",
           "kind": "action",
-          "text": "Parry offers the ladle back after her first scoop. Bento turns the handle toward her and holds up another bowl."
+          "text": "Parry turns the handle of the ladle toward him. Bento gives her the next bowl instead."
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "Just reconciling! Is the complimentary biscuit a benefit in kind? The second biscuit may change the answer.",
+          "text": "Just reconciling. I appear to have enjoyed the biscuit. Should I disclose that?",
           "speaker": "NPC-TEMP-AUDITOR"
         },
         {
           "id": "b4",
           "kind": "line",
-          "text": "Sit down. Both biscuits are yours. If that terminal wants a third, it can stand in line.",
+          "text": "Have another one. Then you can disclose your favourite.",
           "speaker": "DDB-CHR-CORE-023"
         },
         {
           "id": "b5",
           "kind": "caption",
-          "text": "Everyone ate, win or lose, as filed. I have logged the bout in this book. Nobody else is writing it down.",
+          "text": "I signed as a witness. The young person at the front of the line came back to tell us the broth was too salty.",
           "delivery": "night_book"
         }
       ]
@@ -216,26 +214,25 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Crossed Paths. The same afternoon, from behind the canteen counter.",
-          "delivery": "narrator_caption"
+          "kind": "action",
+          "text": "The Agent files the canteen notice. Behind the hatch, you find the other half of the carbon still warm."
         },
         {
           "id": "b2",
           "kind": "action",
-          "text": "Bento passes a plate across the hatch. The new terminal prints a slip."
+          "text": "Bento slides the last plate to a student who has started counting coins in their palm."
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "I gave that dumpling away. Show me what you think they bought.",
+          "text": "Put those away. I gave you lunch. Agent, ask the terminal what it thinks they bought.",
           "speaker": "DDB-CHR-CORE-023"
         },
         {
           "id": "b4",
           "kind": "caption",
-          "text": "Entry. The terminal logged a sale. Mr. Bento logged one lunch. Same minute.",
-          "delivery": "night_book"
+          "text": "Canteen record. One bowl served. Payment record. One instructional unit billed. Same minute.",
+          "delivery": "memo"
         }
       ],
       "stamp": "Crossed Paths"

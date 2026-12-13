@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-034-3.open": {
-      "backdrop": "concrete-stairwell-between-departments",
+      "backdrop": "basement-lost-property-office",
       "legacyIds": [
         "034-chapter-3:preMatch"
       ],
@@ -18,20 +18,18 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Six p.m. The Collector lays the shipment out on trestle tables. Each named belt has a place on the return list.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You lay the return list on trestle tables. The Collector puts his own name beside the empty place where the invoices used to sit."
         },
         {
           "id": "b2",
-          "kind": "caption",
-          "text": "Doodle brings a certificate in an envelope and sets it beside the first empty space.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "Doodle brings a certificate with the part where the price goes painted over."
         }
       ]
     },
     "ch-034-3.mid": {
-      "backdrop": "concrete-stairwell-between-departments",
+      "backdrop": "basement-lost-property-office",
       "legacyIds": [],
       "cast": [
         {
@@ -47,7 +45,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "I made you an award for giving things back. Want to do a practice bout while the owners queue? The certificate is ready either way. Boing!",
+          "text": "That’s an award for giving things back. Want to test it while people queue? Mine has three shades of a color you already know. Boing!",
           "speaker": "DDB-CHR-CORE-010"
         }
       ]
@@ -80,7 +78,7 @@
       ]
     },
     "ch-034-3.vs": {
-      "backdrop": "concrete-stairwell-between-departments",
+      "backdrop": "basement-lost-property-office",
       "legacyIds": [],
       "cast": [
         {
@@ -96,13 +94,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Ready! I used my terrible crayons on purpose. Anybody who tries to appraise that certificate is in for a long afternoon.",
+          "text": "The appraiser tried to look underneath it. The bottom says “please look up.” We can start whenever you’re ready.",
           "speaker": "DDB-CHR-CORE-010"
         }
       ]
     },
     "ch-034-3.won": {
-      "backdrop": "concrete-stairwell-between-departments",
+      "backdrop": "basement-lost-property-office",
       "legacyIds": [
         "034-chapter-3:victory"
       ],
@@ -120,45 +118,48 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "‘Not for sale’. That's the first label I've wanted to put on a belt myself.",
+          "text": "I can keep this certificate as long as you still have your own belt. That feels like a proper certificate to me.",
           "speaker": "DDB-CHR-CORE-034"
         },
         {
           "id": "b2",
           "kind": "action",
-          "text": "He tears the ticket for Lot 22, 'one white belt (revocable)', and hands the pieces to the Recruit."
+          "text": "The Collector tears the tag for Lot 22 straight through “revocable”. He offers the two halves to you.",
+          "cue": {
+            "visual": "reveal"
+          }
         },
         {
           "id": "b3",
           "kind": "action",
-          "text": "The belt stays where it has always been: around the Recruit's waist."
+          "text": "You put the pieces in the exhibit sleeve. Your white belt stays tied."
         },
         {
           "id": "b4",
           "kind": "action",
-          "text": "Then the rest, one belt at a time, to the name sewn underneath. Honorable Trash Panda carries the ones whose owners are out."
+          "text": "One by one Panda carries the uncollected belts to the return shelf with the names facing out."
         },
         {
           "id": "b5",
           "kind": "line",
-          "text": "Finding. A named owner comes before a finder. Lot 22 is withdrawn.",
+          "text": "The named owner comes before the buyer. Lot 22 is withdrawn.",
           "speaker": "STORY-BOARD"
         },
         {
           "id": "b6",
           "kind": "action",
-          "text": "One belt stays folded on the table, apart from the others: the mustard one. Its new tag, in his neat hand, says 'To be returned in person.'"
+          "text": "Only the mustard belt stays folded on the table. The collector writes “ask first” on the return tag."
         },
         {
           "id": "b7",
           "kind": "line",
-          "text": "Congratulations! You now own something that doesn't require somebody else's humiliation.",
+          "text": "I can paint over a price all day. That one was nice to see come off by itself.",
           "speaker": "DDB-CHR-CORE-010"
         }
       ]
     },
     "ch-034-3.lost": {
-      "backdrop": "concrete-stairwell-between-departments",
+      "backdrop": "basement-lost-property-office",
       "legacyIds": [
         "034-chapter-3:defeat"
       ],
@@ -176,13 +177,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "I haven't earned another round. They have already earned their ranks. Bring the return list over.",
+          "text": "I can wait my turn for another round. They have waited long enough for their ranks.",
           "speaker": "DDB-CHR-CORE-034"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "I'll draw something for the second bout. I still refuse to number the edition.",
+          "text": "I can help with the list. No price column. I already checked.",
           "speaker": "DDB-CHR-CORE-010"
         }
       ]

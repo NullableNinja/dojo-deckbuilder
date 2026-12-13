@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-041-3.open": {
-      "backdrop": "renovation-procurement-bay",
+      "backdrop": "projection-training-suite",
       "legacyIds": [
         "041-chapter-3:preMatch"
       ],
@@ -18,15 +18,13 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Six p.m. The hall. The policy rates Wavey Davey as an uncontrolled rebound and a hazard.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You check Davey’s hand-drawn circle against the policy’s “uncontrolled rebound” diagram. The real circle is half the width."
         },
         {
           "id": "b2",
-          "kind": "caption",
-          "text": "Ms. Wynn contests that rating with a demonstration of controlled recoil.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "Wynn asks you to record the spring’s stop signal before you record its speed."
         }
       ]
     },
@@ -114,7 +112,7 @@
       ]
     },
     "ch-041-3.won": {
-      "backdrop": "renovation-procurement-bay",
+      "backdrop": "projection-training-suite",
       "legacyIds": [
         "041-chapter-3:victory"
       ],
@@ -132,7 +130,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "The rebound stayed in its circle. I saw it, the witnesses saw it, and the insurance company can go spin itself.",
+          "text": "One circle, Agent. No audience fell into it and nobody had to lock his spring.",
           "speaker": "DDB-CHR-CORE-041"
         },
         {
@@ -149,9 +147,11 @@
         },
         {
           "id": "b4",
-          "kind": "caption",
-          "text": "Two initials follow the abbreviation.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You copy the two initials after “adj.” into a blank spot on the WX-19 card.",
+          "cue": {
+            "visual": "reveal"
+          }
         },
         {
           "id": "b5",
@@ -162,13 +162,13 @@
         {
           "id": "b6",
           "kind": "caption",
-          "text": "The minute is printed: nineteen fifty-two. It goes on the Corkboard.",
+          "text": "19:52 is printed as the incident time. Retain the time beside the adjuster’s initials.",
           "delivery": "minutes"
         },
         {
           "id": "b7",
           "kind": "line",
-          "text": "Same initials on my policy and on a ten-year-old report.",
+          "text": "I could pick that stamp out of a stack now. Find me the oldest page with it on.",
           "speaker": "DDB-CHR-CORE-041"
         },
         {

@@ -18,15 +18,13 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Five p. m. Backstage. Miss Direction opens the prop trunk from their old double act. She says she is looking for a rabbit.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You hold the original contract’s sleeve open while Miss Direction lifts the prop trunk lid. She tells you to watch for a rabbit anyway."
         },
         {
           "id": "b2",
-          "kind": "caption",
-          "text": "She is looking for a contract.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "Mimen finds the old signature page beneath the invisible rabbit."
         }
       ]
     },
@@ -142,20 +140,19 @@
         },
         {
           "id": "b2",
-          "kind": "caption",
-          "text": "The original is read into the Minutes: 'The performer appears voluntarily, in his own manner. No speech required. None requested.'",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You hold the original open on the line that describes the performance. “In his own manner. No speech requested.”"
         },
         {
           "id": "b3",
           "kind": "caption",
-          "text": "There is no Clause 4(b).",
+          "text": "No Clause 4(b) appears in the original.",
           "delivery": "minutes"
         },
         {
           "id": "b4",
           "kind": "line",
-          "text": "Mimen, are you all right? I can wait for the answer.",
+          "text": "I remember that line. You waited while I took the whole of my first bow. Tell me if you want a minute now.",
           "speaker": "DDB-CHR-CORE-025"
         },
         {
@@ -179,7 +176,7 @@
         {
           "id": "b8",
           "kind": "action",
-          "text": "When the rehearsal ends, Miss Direction lifts the scarf, envelope and all, and takes it with her."
+          "text": "You file the original. She takes the covered envelope with her, having watched Mimen point to it twice."
         }
       ]
     },

@@ -13,6 +13,8 @@ import { saveStorage } from "../platform/save-store.ts";
 import { activeEventSets } from "../../engine/story/event-sets.mjs";
 import { fileNight, nightShiftFor } from "../../engine/story/night-shift.mjs";
 import { softFailure } from "../platform/soft-failure.ts";
+import type { BoutMerit } from "../result/finished-bouts.ts";
+import type { SceneCheckpoint } from "./scene-playback.ts";
 
 import { saveKey } from "../platform/save-manifest.ts";
 /** A local date as "YYYY-MM-DD". */
@@ -31,6 +33,8 @@ export type SagaRun = {
   carry: Record<string, unknown>;
   snapshot: RunSnapshot | null;
   bout: BoutOut | null;
+  /** In-scene cursor, separate from the engine's deterministic board action log. */
+  scene?: SceneCheckpoint;
   /** A Night Shift run: its day. It files into the Night Shift archive, never into the arcs (no stars, no World Changes). */
   night?: string;
 };
@@ -67,6 +71,12 @@ export function commitSaga(change: (saga: Saga) => Saga, store: SagaStore | null
 
 const snapshotOf = (state: RunState): RunSnapshot => ({ lap: state.lapsDone + 1, hp: state.hp, maxHp: state.maxHp, level: state.level, peg: state.peg, fighterId: state.protagonistId });
 
+/** Capture any revised chapter mix alongside the seasonal pools to keep the run's deals reproducible. */
+function eventCarry(env: RunEnv, chapterId: string, day: string) {
+  const eventMix = env.pkg.chapters.get(chapterId)?.events?.newRunMix;
+  return { eventSets: activeEventSets(env.pkg, { date: day }), ...(eventMix ? { eventMix } : {}) };
+}
+
 /**
  * Starts a chapter run: a fresh seed, the carry the Saga gives this chapter, no actions yet. `introScene` is the
  * perspective switch a hand-off opens the chapter with (it plays before the first roll).
@@ -78,7 +88,12 @@ export function startRun(env: RunEnv, saga: Saga, arcId: string, chapterId: stri
   // The arc run parked behind a Night Shift is this chapter's: it comes back as it was.
   if (parked?.arcId === arcId && parked.chapterId === chapterId && !introScene) return { ...saga, run: parked, parkedRun: night };
   // The event sets on today (a season's window, or switched on in the package), fixed for the run so a replay matches.
-  const carry = { ...carryFor(env.pkg, saga, arcId, undefined, chapterId), ...(introScene ? { introScene } : {}), eventSets: activeEventSets(env.pkg, { date: localDay(now) }) };
+  const carried = carryFor(env.pkg, saga, arcId, undefined, chapterId);
+  const carry = {
+    ...carried, outcomeScenes: true, ...(introScene ? { introScene } : {}),
+    ...(carried.chaptersWon.includes(chapterId) ? { eventReplay: true } : {}),
+    ...eventCarry(env, chapterId, localDay(now)),
+  };
   const state = createChapterRun(env, { arcId, chapterId, seed, carry });
   return { ...saga, run: { arcId, chapterId, seed, actions: [], carry, snapshot: snapshotOf(state), bout: null }, parkedRun: night };
 }
@@ -99,7 +114,7 @@ export function startNight(env: RunEnv, saga: Saga, day: string): Saga {
   if (saga.parkedRun?.night === day) return { ...saga, run: saga.parkedRun, parkedRun: parked };
   const night = nightShiftFor(env.pkg, day);
   if (!night) return saga;
-  const carry = { eventSets: activeEventSets(env.pkg, { date: day }) };
+  const carry = { outcomeScenes: true, ...eventCarry(env, night.chapterId, day) };
   const state = createChapterRun(env, { arcId: night.arcId, chapterId: night.chapterId, seed: night.seed, carry });
   return { ...saga, parkedRun: parked, run: { arcId: night.arcId, chapterId: night.chapterId, seed: night.seed, actions: [], carry, snapshot: snapshotOf(state), bout: null, night: day } };
 }
@@ -130,7 +145,7 @@ const isRunOf = (run: SagaRun, state: RunState) => run.chapterId === state.chapt
  */
 export const withActions = (saga: Saga, actions: RunAction[], state: RunState): Saga =>
   saga.run && isRunOf(saga.run, state) && continuesLog(saga.run, actions)
-    ? { ...saga, run: { ...saga.run, actions: [...actions], snapshot: snapshotOf(state), bout: null } } : saga;
+    ? { ...saga, run: { ...saga.run, actions: [...actions], snapshot: snapshotOf(state), bout: null, scene: undefined } } : saga;
 
 /** Whether the stored Saga holds exactly this log for its run (a write went through). */
 export const holdsLog = (saga: Saga | null, actions: RunAction[]) => Boolean(saga?.run) && saga!.run!.actions.length === actions.length && continuesLog(saga!.run!, actions);
@@ -138,13 +153,18 @@ export const holdsLog = (saga: Saga | null, actions: RunAction[]) => Boolean(sag
 /** A bout's key: the run (chapter and seed) and the action it waits on, so a result is filed into exactly one bout. */
 export const boutKey = (run: Pick<SagaRun, "chapterId" | "seed" | "actions">) => `${run.chapterId}:${run.seed}:${run.actions.length}`;
 
+export const atRunStep = (saga: Saga, key: string) => Boolean(saga.run && boutKey(saga.run) === key);
+
+export const withSceneCheckpoint = (saga: Saga, key: string, scene: SceneCheckpoint): Saga =>
+  saga.run && atRunStep(saga, key) ? { ...saga, run: { ...saga.run, scene } } : saga;
+
 /** Remembers the bout handed to the mat. */
-export const withBoutOut = (saga: Saga, how: BoutHow): Saga =>
-  saga.run ? { ...saga, run: { ...saga.run, bout: { key: boutKey(saga.run), how } } } : saga;
+export const withBoutOut = (saga: Saga, how: BoutHow, expectedKey?: string): Saga =>
+  saga.run && (!expectedKey || atRunStep(saga, expectedKey)) ? { ...saga, run: { ...saga.run, bout: { key: boutKey(saga.run), how } } } : saga;
 
 /** The action that files a bout's result into the run (engine `boutResult`). */
-const boutResultAction = (result: { won: boolean; hpAfter: number; opponentHpAfter?: number }, how: BoutHow): RunAction =>
-  ({ type: "boutResult", won: result.won, hpAfter: result.hpAfter, how, ...wholeOpponentHp(result.opponentHpAfter) });
+const boutResultAction = (result: { won: boolean; hpAfter: number; opponentHpAfter?: number; pay?: BoutMerit }, how: BoutHow): RunAction =>
+  ({ type: "boutResult", won: result.won, hpAfter: result.hpAfter, how, ...wholeOpponentHp(result.opponentHpAfter), ...(result.pay ? { pay: result.pay } : {}) });
 
 /** The opponent's HP at the end as the engine files it (a whole number, 0 or more), or nothing when it is not known. */
 export const wholeOpponentHp = (hp: number | undefined): { opponentHpAfter?: number } =>
@@ -155,7 +175,7 @@ export const wholeOpponentHp = (hp: number | undefined): { opponentHpAfter?: num
  * log, once. Returns the Saga unchanged when nothing is out, the result is not in yet, or the run moved on.
  */
 export function fileBoutResult(
-  env: RunEnv, saga: Saga, finished: (key: string) => { won: boolean; hpAfter: number; opponentHpAfter?: number } | null,
+  env: RunEnv, saga: Saga, finished: (key: string) => { won: boolean; hpAfter: number; opponentHpAfter?: number; pay?: BoutMerit; how?: BoutHow } | null,
 ): Saga {
   const run = saga.run;
   if (!run?.bout || run.bout.key !== boutKey(run)) return saga;
@@ -163,7 +183,7 @@ export function fileBoutResult(
   if (!result) return saga;
   const before = runState(env, run);
   const maxHp = before?.maxHp ?? result.hpAfter;
-  const actions = [...run.actions, boutResultAction({ won: result.won, hpAfter: Math.max(0, Math.min(maxHp, Math.round(result.hpAfter))), opponentHpAfter: result.opponentHpAfter }, run.bout.how)];
+  const actions = [...run.actions, boutResultAction({ ...result, hpAfter: Math.max(0, Math.min(maxHp, Math.round(result.hpAfter))) }, result.how ?? run.bout.how)];
   const after = runState(env, { ...run, actions });
   return after ? withActions(saga, actions, after) : saga;
 }
@@ -174,7 +194,7 @@ export function fileBoutResult(
  */
 export type WorldBulletin = { id: string; chapterId: string; headline: string; body: string; effects: { kind: string; [key: string]: unknown }[] };
 export function finishRun(env: RunEnv, saga: Saga, state: RunState): { saga: Saga; grants: Grant[]; arcCompleted: boolean; worldChanges: WorldBulletin[] } {
-  if (!saga.run || state.status === "active") return { saga, grants: [], arcCompleted: false, worldChanges: [] };
+  if (!saga.run || !isRunOf(saga.run, state) || state.status === "active") return { saga, grants: [], arcCompleted: false, worldChanges: [] };
   // A night files into the Night Shift archive only; the parked arc run comes back.
   if (saga.run.night) {
     const filed = fileNight(saga, { day: saga.run.night, chapterId: saga.run.chapterId, won: state.status === "won", rolls: state.rolls, level: state.level }) as Saga;

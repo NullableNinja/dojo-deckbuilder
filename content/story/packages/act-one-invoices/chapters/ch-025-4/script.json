@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-025-4.open": {
-      "backdrop": "rail-archive-mezzanine",
+      "backdrop": "night-shift-reception-kiosk",
       "legacyIds": [],
       "cast": [
         {
@@ -17,13 +17,13 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Entry. Late. Miss Direction's fee for making the waiver vanish was counted into evidence. Forty minutes.",
+          "text": "It took forty minutes to count the money into evidence. The Agent gave Miss Direction a receipt for the full amount surrendered.",
           "delivery": "night_book"
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "Miss Direction watched every note go and did not blink once.",
+          "text": "She checked the date, then went back to the theater to mend her own trapdoor.",
           "delivery": "night_book"
         }
       ]
@@ -111,7 +111,7 @@
       ]
     },
     "ch-025-4.won": {
-      "backdrop": "rail-archive-mezzanine",
+      "backdrop": "night-shift-reception-kiosk",
       "legacyIds": [],
       "cast": [
         {
@@ -126,20 +126,24 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "The Temporary Auditor looks behind the curtain for a missing page. It is clipped to the front of his own clipboard.",
-          "delivery": "narrator_caption"
+          "kind": "action",
+          "text": "The Auditor asks you for a missing page. He is holding it in his own clip. You return his attention to it."
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "The next morning Miss Direction puts the empty envelope on the night desk. The Receptionist counts three holes in the flap.",
+          "text": "Miss Direction leaves the emptied envelope on the desk. The flap still has three marks.",
           "delivery": "narrator_caption"
         },
         {
           "id": "v05-iii-envelope-filed",
           "kind": "action",
-          "text": "You hold the sleeve open. Miss Direction slides in the empty envelope and waits for the receipt."
+          "text": "You put the flap in a sleeve. Miss Direction waits for a receipt. Upstairs sells everything by the lot. Try pricing an empty envelope."
+        },
+        {
+          "id": "director-after-1",
+          "kind": "action",
+          "text": "You set the evidence away from a crate marked Recoverable Assets. A paper tag on the crate puts a price on a loose belt."
         }
       ]
     },

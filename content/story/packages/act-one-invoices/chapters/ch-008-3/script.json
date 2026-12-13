@@ -18,15 +18,13 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Seven in the evening. Kwon submits two inspection boxes: danger and evidence of life.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You pin Kwon’s new checklist above the mat. It has a box for actual danger and another for something he hasn’t named."
         },
         {
           "id": "b2",
-          "kind": "caption",
-          "text": "Glitterpunch volunteers for the test. A practice square is cleared and marked.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "Glitterpunch volunteers to stay inside one practice square. The clean air vent is just far enough away."
         }
       ]
     },
@@ -120,48 +118,50 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Safe, occupied, imperfect. Approved. I will say it once more for the record.",
+          "text": "Safe to use. Occupied. Some evidence of life under the vent.",
           "speaker": "DDB-CHR-CORE-008"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "A controlled sparkle. My grandchildren can inherit the costumes.",
+          "text": "It had room for me and did no harm. The costumes can stay in their box till the grandchildren visit.",
           "speaker": "DDB-CHR-CORE-013"
         },
         {
           "id": "b3",
           "kind": "action",
-          "text": "Kwon stops at a yellow mark in the hall, under the old serving table."
+          "text": "You ask him which old mark he wants kept. He stops under the serving table.",
+          "cue": {
+            "visual": "quiet"
+          }
         },
         {
           "id": "b4",
           "kind": "line",
-          "text": "That was Parry's potato salad. She caught the gravy and the desserts. I know where the salad landed.",
+          "text": "That’s the salad. Parry caught the gravy boat. The chair had already gone up.",
           "speaker": "DDB-CHR-CORE-008"
         },
         {
           "id": "b5",
           "kind": "line",
-          "text": "Here. The outline is smaller than it used to be.",
+          "text": "Leave it until the Board have seen where it landed. You can still clean round it.",
           "speaker": "DDB-CHR-CORE-008"
         },
         {
           "id": "b6",
           "kind": "line",
-          "text": "Everybody stayed to clean. Then she fed us. That's evidence of life. I drew a box for it.",
+          "text": "People stayed after the exhibition and helped with the floor. The rubric has somewhere to put that now.",
           "speaker": "DDB-CHR-CORE-008"
         },
         {
           "id": "b7",
-          "kind": "caption",
-          "text": "Joe asks for company if the Board ever sends him up to Room 6. Kwon says yes.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "Joe asks if Kwon will come along if the Board sends him upstairs. You leave the chair free while he answers."
         },
         {
           "id": "b8",
           "kind": "caption",
-          "text": "Their agreement is entered in the Minutes.",
+          "text": "Both custodians will attend if the Board calls for a premises inspection.",
           "delivery": "minutes"
         }
       ]

@@ -103,9 +103,13 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "The exit sign led Mr. Steve to the snack table. He pulled out a chair and set the thank-you card by his plate. Noted.",
-          "delivery": "night_book"
+          "kind": "action",
+          "text": "Steve takes a chair by the snack table and turns the thank-you card so you can read it. “My thumb goes here now.”"
+        },
+        {
+          "id": "director-after-1",
+          "kind": "action",
+          "text": "He offers you half of the granola bar. He waits for you to say yes."
         }
       ]
     },

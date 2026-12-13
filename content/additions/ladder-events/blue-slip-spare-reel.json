@@ -1,0 +1,39 @@
+{
+  "id": "blue-slip-spare-reel",
+  "deck": "office",
+  "places": [
+    "copy-room"
+  ],
+  "rarity": "C",
+  "heldBack": 0,
+  "title": "Second Training Reel",
+  "text": "The duplicate instruction reel has everything in it twice, including the bit where the instructor asks whether anyone has a question.",
+  "options": [
+    {
+      "label": "Edit out the second run",
+      "effects": [
+        {
+          "kind": "shred",
+          "from": "starter"
+        }
+      ]
+    },
+    {
+      "label": "Copy the useful drill",
+      "effects": [
+        {
+          "kind": "hp",
+          "amount": -1
+        },
+        {
+          "kind": "copy",
+          "from": "added"
+        }
+      ]
+    },
+    {
+      "label": "Walk away",
+      "effects": []
+    }
+  ]
+}

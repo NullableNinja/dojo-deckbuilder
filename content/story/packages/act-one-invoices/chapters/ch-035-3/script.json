@@ -18,20 +18,19 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Five p.m. At the Open Hearing, the Collector lays two records for one student side by side.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You put two documents on the Open Hearing table. The signature on the left is legible from the doorway."
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "The first carries the instructor's signature and the rank the student earned.",
+          "text": "It belongs to the instructor and certifies a rank somebody earned.",
           "delivery": "minutes"
         },
         {
           "id": "b3",
           "kind": "caption",
-          "text": "The second records an automatic revocation under the Nerfhammer's form. It carries no approval from the Board.",
+          "text": "On the automatic cut, “Approved by” is empty again.",
           "delivery": "minutes"
         }
       ]
@@ -132,31 +131,31 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "That's the result we got under the approved procedure. I withdraw my automatic cuts.",
+          "text": "The result under the approved procedure is the one I can put my name on. I withdraw the cuts.",
           "speaker": "DDB-CHR-CORE-035"
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "The hearing stops automatic revocations under the copied rule and restores the ranks to the original records.",
+          "text": "The Board returns each revoked rank to its earned record.",
           "delivery": "minutes"
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "Only the ordinary approval process may alter a record. Please start on mine if anybody needs practice.",
+          "text": "From today I have to ask before I decide. I can teach that one if somebody will keep count.",
           "speaker": "DDB-CHR-CORE-035"
         },
         {
           "id": "b4",
           "kind": "caption",
-          "text": "Entered in the annex to the Board's ruling, with the Nerfhammer's name beside it, at his request, as its first test case.",
+          "text": "Annex precedent. Its first review starts with the Nerfhammer’s own signature.",
           "delivery": "minutes"
         },
         {
           "id": "b5",
           "kind": "line",
-          "text": "Put the hammer in the rack, please. It is very good at one thing, and that thing is not reading a record.",
+          "text": "Can you put the hammer in the rack? I don’t need to reach it while I’m reading.",
           "speaker": "DDB-CHR-CORE-035"
         }
       ]

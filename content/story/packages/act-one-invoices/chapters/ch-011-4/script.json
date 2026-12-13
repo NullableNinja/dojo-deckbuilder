@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-011-4.open": {
-      "backdrop": "assembly-chair-storage-room",
+      "backdrop": "break-room-sink",
       "legacyIds": [],
       "cast": [
         {
@@ -17,12 +17,12 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "Pollo writes a small thank-you card for each performer who took a head home. There is one card left."
+          "text": "You bring a stack of paper to the performers’ table. Pollo writes a card for each person who chose to take a head home."
         },
         {
           "id": "b2",
           "kind": "action",
-          "text": "He folds it behind the championship buckle, where it will stay until he sees the person he meant it for."
+          "text": "One card stays under the belt buckle. He smiles into his own mask and leaves it there."
         }
       ]
     },
@@ -99,7 +99,7 @@
       ]
     },
     "ch-011-4.won": {
-      "backdrop": "assembly-chair-storage-room",
+      "backdrop": "break-room-sink",
       "legacyIds": [],
       "cast": [
         {
@@ -114,9 +114,8 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "A poster says CHICKEN MAIN EVENT. Pollo checks that the picture is his mask, then signs his stage name in the space the league left for it.",
-          "delivery": "narrator_caption"
+          "kind": "action",
+          "text": "You hold up the first poster under the NO MEAL DEAL sign. Pollo checks the mask, signs his ring name and asks if everyone’s had enough."
         }
       ]
     },

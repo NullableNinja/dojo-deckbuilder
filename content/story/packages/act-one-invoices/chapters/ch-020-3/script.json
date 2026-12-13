@@ -130,49 +130,51 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "At 4:20 p.m. the unattended bell rings. Val opens the booking. Its end time is 4:20.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You keep the bell in view while Val opens the test booking. It rings at the end time written on her slip."
         },
         {
           "id": "b2",
           "kind": "action",
-          "text": "Lee turns to the Wellness Exhibition in his old log. His own entry begins “Opening bell: 19:52.”"
+          "text": "Lee sets his old log beside it. “Opening bell, 19:52.”"
         },
         {
           "id": "b3",
           "kind": "action",
-          "text": "The entry ends “Rang before I touched it.”"
+          "text": "At the bottom, in a hurry: “Rang before I touched it.”"
         },
         {
           "id": "b4",
           "kind": "line",
-          "text": "Three seconds later the gravy boat went flying. I had both hands off the bell.",
+          "text": "I looked down at it. Three seconds after that, I saw a gravy boat going the wrong way across the room.",
           "speaker": "DDB-CHR-CORE-020"
         },
         {
           "id": "b5",
           "kind": "line",
-          "text": "The bell rang for 19:52 before my hand got there. Someone had written that time ahead of us. We need the paper they wrote it on.",
+          "text": "I had both hands on the chair. Somebody wrote the time before I could have called it.",
           "speaker": "DDB-CHR-CORE-020"
         },
         {
           "id": "b6",
           "kind": "line",
-          "text": "Order: Fairly Reasonable Mutual will produce its original Exhibition report for inspection.",
-          "speaker": "STORY-BOARD"
+          "text": "Order entered. Fairly Reasonable Mutual must bring the original WX-19, including its received stamp.",
+          "speaker": "STORY-BOARD",
+          "delivery": "minutes",
+          "cue": {
+            "visual": "reveal"
+          }
         },
         {
           "id": "b7",
           "kind": "caption",
-          "text": "Thursday, 10:25 p.m. Lee lifts the original closing notice, still in its frame, off the lobby wall.",
+          "text": "At 10:25 Lee lifts the original closing notice from the wall. It leaves a perfect pale rectangle.",
           "delivery": "minutes"
         },
         {
           "id": "b8",
-          "kind": "caption",
-          "text": "He carries the frame toward the hall, both hands underneath. The closing bell hasn't rung.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You keep the landing clear. The bell stays quiet."
         }
       ]
     },

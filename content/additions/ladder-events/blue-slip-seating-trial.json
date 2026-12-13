@@ -1,0 +1,41 @@
+{
+  "id": "blue-slip-seating-trial",
+  "deck": "office",
+  "places": [
+    "open-plan"
+  ],
+  "rarity": "C",
+  "heldBack": 0,
+  "title": "Three Chairs, Two Departments",
+  "text": "One of the chairs sits exactly on the border. Both departments have approved a seating test and neither will move the chair.",
+  "options": [
+    {
+      "label": "Give the chair to the marshal",
+      "effects": [
+        {
+          "kind": "bout.next",
+          "them": {
+            "focus": -1
+          }
+        }
+      ]
+    },
+    {
+      "label": "Work the standing station",
+      "effects": [
+        {
+          "kind": "hp",
+          "amount": -2
+        },
+        {
+          "kind": "equipment",
+          "from": "random"
+        }
+      ]
+    },
+    {
+      "label": "Walk away",
+      "effects": []
+    }
+  ]
+}

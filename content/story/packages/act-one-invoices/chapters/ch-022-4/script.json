@@ -16,9 +16,8 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Margo presents the approved unified application. The clerk looks down at her mismatched shoes. She leaves him to sort that out.",
-          "delivery": "narrator_caption"
+          "kind": "action",
+          "text": "You carry one packet to the counter. Margo chooses which side of the sheet she wants the clerk to read first."
         }
       ]
     },
@@ -117,7 +116,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "A clerk offers a third form. Margo writes this week's groceries on its blank side and tucks it in the pocket she happens to reach first.",
+          "text": "The clerk offers a third form. Margo uses the back for groceries and slips it into the first pocket she finds.",
           "delivery": "narrator_caption"
         }
       ]

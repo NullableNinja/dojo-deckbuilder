@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-018-2.open": {
-      "backdrop": "certification-franchise-office",
+      "backdrop": "first-aid-certification-classroom",
       "legacyIds": [
         "018-chapter-2:preMatch"
       ],
@@ -18,9 +18,8 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Two p.m. The examiner asks whether the costume changes the student's technique. Mr. Knuckleton volunteers to help show the answer.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You put two matching marks on the floor, one below a tail and one below an ordinary belt. Knuckleton waits for the junior to call ready."
         }
       ]
     },
@@ -102,7 +101,7 @@
       ]
     },
     "ch-018-2.won": {
-      "backdrop": "certification-franchise-office",
+      "backdrop": "first-aid-certification-classroom",
       "legacyIds": [
         "018-chapter-2:victory"
       ],
@@ -131,20 +130,19 @@
         },
         {
           "id": "b3",
-          "kind": "caption",
-          "text": "The 'exotic animal' box is traced. It is not on any Department form. It came off a copied form.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You lift the copied license over the original. The animal category is typed in a blank margin."
         },
         {
           "id": "b4",
           "kind": "caption",
-          "text": "Under the Department's youth rules, no ledger category may be placed on a junior. The box is struck.",
+          "text": "Strike the category under the youth rules. Retain the junior’s actual grade.",
           "delivery": "minutes"
         },
         {
           "id": "b5",
           "kind": "line",
-          "text": "I taught a grown-up to roar! His roar needs work but his dinosaur feet are very good.",
+          "text": "Can I write Karatesaurus back in myself? I know how many A’s it has now.",
           "speaker": "DDB-CHR-CORE-018"
         },
         {

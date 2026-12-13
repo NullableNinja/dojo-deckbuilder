@@ -16,14 +16,13 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Entry. Late. I watched Ink Fist sign one statement before the Board. He lists forty false verdicts and signs for his own account.",
-          "delivery": "night_book"
+          "kind": "action",
+          "text": "You set out clean paper and the list of forty corrected verdicts. Ink Fist asks to add the years before those."
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "It also lists the years before he refused, when he signed whatever he was handed.",
+          "text": "He names the orders he did sign without looking. The witness holds his place when he stops.",
           "delivery": "night_book"
         }
       ]
@@ -123,7 +122,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Ink Fist writes CORRECTION beside a signature. Crane lays the page flat so the next visitor can read either mark.",
+          "text": "Crane keeps the page flat while he writes the correction in his own hand. You can still read both marks.",
           "delivery": "narrator_caption"
         }
       ]

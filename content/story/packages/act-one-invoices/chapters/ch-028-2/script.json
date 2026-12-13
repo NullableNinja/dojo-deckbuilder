@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-028-2.open": {
-      "backdrop": "server-room",
+      "backdrop": "compliance-recording-studio",
       "legacyIds": [
         "028-chapter-2:preMatch"
       ],
@@ -18,9 +18,8 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Six p.m. A rehearsal for Pete's interview show. Dan drops the needle. Pete begins a joke before the first note has finished.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You hold a countdown slate at the stage edge. Dan plays a count Pete can follow. Pete tells a joke on the first beat anyway."
         }
       ]
     },
@@ -96,7 +95,7 @@
       ]
     },
     "ch-028-2.won": {
-      "backdrop": "server-room",
+      "backdrop": "compliance-recording-studio",
       "legacyIds": [
         "028-chapter-2:victory"
       ],
@@ -114,54 +113,54 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "I left the whole chorus alone. That silence was on purpose. Incredible.",
+          "text": "A whole chorus without me. I could still feel where the room was.",
           "speaker": "DDB-CHR-CORE-028"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "Now read your script, baby. Count the rests. Go on. I'll wait.",
+          "text": "Now try that on page four, baby. Read as far as the first breath and show the Agent whose name is over the line.",
           "speaker": "DDB-CHR-CORE-009"
         },
         {
           "id": "b3",
           "kind": "caption",
-          "text": "The script gives the host lines to say for each guest.",
+          "text": "The advance script gives the host a replacement answer for every guest.",
           "delivery": "minutes"
         },
         {
           "id": "b4",
           "kind": "caption",
-          "text": "Page four: 'MIMEN (read by host): I am grateful to the front office for this opportunity.'",
+          "text": "MIMEN, to be read by PETE. “I am grateful to the front office for this opportunity.”",
           "delivery": "minutes"
         },
         {
           "id": "b5",
           "kind": "caption",
-          "text": "Rider: 'All pauses of the guest are the property of the rights holder.'",
+          "text": "The rights rider assigns every pause by a guest to the commissioning office.",
           "delivery": "minutes"
         },
         {
           "id": "b6",
           "kind": "action",
-          "text": "The rights came on Sunnyfold Rights & Licensing letterhead. It goes on the Corkboard."
+          "text": "You pin the Sunnyfold letter beside the other placements. It has Mimen’s first silence measured to the second."
         },
         {
           "id": "b7",
           "kind": "line",
-          "text": "They printed Mimen's thank-you for him. They even sold the bit after it.",
+          "text": "I could hear myself saying it. I was even going to do his bow.",
           "speaker": "DDB-CHR-CORE-028"
         },
         {
           "id": "b9",
           "kind": "line",
-          "text": "Can I borrow your pencil, Dan? I'd like to give Mimen that line back.",
+          "text": "Dan, may I borrow that pencil for a correction?",
           "speaker": "DDB-CHR-CORE-028"
         },
         {
           "id": "v05-iii-pete-cue-card",
           "kind": "action",
-          "text": "On his own cue card, Pete crosses out READ FOR GUEST. He leaves the answer space blank."
+          "text": "Pete crosses out READ FOR GUEST. Then he folds the cue card so only the space for the answer faces you."
         }
       ]
     },

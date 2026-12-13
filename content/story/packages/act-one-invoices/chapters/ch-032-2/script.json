@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-032-2.open": {
-      "backdrop": "certification-franchise-office",
+      "backdrop": "no-parking-loading-dock",
       "legacyIds": [
         "032-chapter-2:preMatch"
       ],
@@ -18,20 +18,18 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Nine a.m. At the dock, Honorable Trash Panda lays three named belts and a cracked mug in front of Sir Kixalot.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You carry the return list to the dock. Panda has set out three named belts, a cracked mug and nothing he owns."
         },
         {
           "id": "b2",
-          "kind": "caption",
-          "text": "Panda points to a small purple belt tucked behind the knight's breastplate. Its salvage tag has rubbed against the metal.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You hold the list where Kixalot can see a small purple belt tucked behind his breastplate."
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "Turn it over, my liege. The stitched name is clearer than the tag. Which one does thy code ask me to obey?",
+          "text": "Look at the name, my liege. The tag came from a machine. Somebody did the sewing by hand.",
           "speaker": "DDB-CHR-CORE-015"
         }
       ]
@@ -65,7 +63,7 @@
       ]
     },
     "ch-032-2.pre-boss": {
-      "backdrop": "certification-franchise-office",
+      "backdrop": "no-parking-loading-dock",
       "legacyIds": [],
       "cast": [
         {
@@ -81,12 +79,12 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "Kixalot takes the purple belt out of his armor and lays it beside the other three."
+          "text": "You wait while Kixalot lays the belt beside the others. He turns the name up by himself."
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "Owner before finder. I want to know whether I can keep that oath when I lose a bout. Will you put it to the test?",
+          "text": "Owner before finder. If I lose my bow, I still want the student to have their belt. Will you test that with me?",
           "speaker": "DDB-CHR-CORE-032"
         }
       ]
@@ -114,7 +112,7 @@
       ]
     },
     "ch-032-2.won": {
-      "backdrop": "certification-franchise-office",
+      "backdrop": "no-parking-loading-dock",
       "legacyIds": [
         "032-chapter-2:victory"
       ],
@@ -132,13 +130,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "The bout is mine. The belt is not. Fetch me the return list.",
+          "text": "I won. I still must ask whose belt it is. Agent, will you read the name with me?",
           "speaker": "DDB-CHR-CORE-032"
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "‘Owner before finder’ is entered with Sir Kixalot's return. A copy goes into the hearing file for the disputed belts.",
+          "text": "Return entered. The owner’s own name governs.",
           "delivery": "minutes"
         },
         {
@@ -150,7 +148,7 @@
         {
           "id": "b4",
           "kind": "action",
-          "text": "He carries the purple belt to the junior student whose name is stitched inside. He bows."
+          "text": "You stop outside the junior’s practice square. Kixalot carries the belt only as far as they ask him to."
         },
         {
           "id": "b5",
@@ -160,19 +158,19 @@
         {
           "id": "b6",
           "kind": "line",
-          "text": "Once I took a medal back from a child who had only picked it up. I have looked for that child for years.",
+          "text": "I once took a medal back from a child who had only picked it up. He had been trying to give it back the whole time.",
           "speaker": "DDB-CHR-CORE-032"
         },
         {
           "id": "b7",
           "kind": "line",
-          "text": "I cannot give that child back the afternoon. I can get this belt back to where it belongs.",
+          "text": "I can’t give him that afternoon again. I can wait here with this belt until its own person is ready.",
           "speaker": "DDB-CHR-CORE-032"
         },
         {
           "id": "b8",
           "kind": "line",
-          "text": "The small one first. The one at the bottom of my washing basket can wait for its owner at the desk.",
+          "text": "I have another on a peg by the desk. May it stand there until somebody’s ready for it too.",
           "speaker": "DDB-CHR-CORE-015"
         }
       ]

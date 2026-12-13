@@ -126,36 +126,37 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "The Board lays Ducktape's counterpart over the Room 6 slip. The signature and the impression line up exactly."
+          "text": "You line up Ducktape’s counterpart with the service slip. The name lands exactly where the carbon lies."
         },
         {
           "id": "b2",
           "kind": "action",
-          "text": "The grid pressed into the back of his counterpart matches the service form beneath it."
+          "text": "Turn them over. The impression of the lower page stops at the same broken line as the grid.",
+          "cue": {
+            "visual": "reveal"
+          }
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "The courier brought the Rider after the roof went. I put my page on the slip at the desk and signed without reading it.",
+          "text": "I made that mark. The courier asked for the Rider. I used the slip underneath because the desk was wet.",
           "speaker": "DDB-CHR-CORE-030"
         },
         {
           "id": "b4",
           "kind": "line",
-          "text": "They deferred five years of calls on the strength of that mark. I never knew my pen had made two records.",
+          "text": "The call was deferred five years. I didn’t authorize that. I let it sit anyway.",
           "speaker": "DDB-CHR-CORE-030"
         },
         {
           "id": "b5",
-          "kind": "caption",
-          "text": "His monthly “premises service charge” was Clause 9. The Dojo paid it for ten years while the roof kept leaking.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "The Dojo paid for premises service every month. You fan out the receipts. The rain stains line up."
         },
         {
           "id": "b6",
-          "kind": "caption",
-          "text": "Ducktape opens the surviving clause and reads its whole sentence into the Minutes.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "Ducktape opens the Rider and reads the part he skipped."
         },
         {
           "id": "b7",
@@ -166,19 +167,19 @@
         {
           "id": "b8",
           "kind": "line",
-          "text": "in any amount the Administrator deems instructional. That is the line they billed everybody under.",
+          "text": "in any amount the Administrator deems instructional. That includes everything they made us think we owed.",
           "speaker": "DDB-CHR-CORE-030"
         },
         {
           "id": "b9",
           "kind": "line",
-          "text": "We can file what you read today, Sensei. We can also file what nobody asked you to approve.",
+          "text": "I can put in the hours you saw and the authorization you didn’t give. I need both.",
           "speaker": "DDB-CHR-CORE-008"
         },
         {
           "id": "b10",
           "kind": "line",
-          "text": "Hinge turns cleanly now. I approved that repair. Put that on the form, right by the signature.",
+          "text": "My hinge is fixed. My permission was on its own line. For once, so is the work.",
           "speaker": "DDB-CHR-CORE-007"
         }
       ]

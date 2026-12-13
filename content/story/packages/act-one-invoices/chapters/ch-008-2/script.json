@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-008-2.open": {
-      "backdrop": "pneumatic-records-transfer-room",
+      "backdrop": "no-parking-loading-dock",
       "legacyIds": [
         "008-chapter-2:preMatch"
       ],
@@ -18,20 +18,18 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Four in the afternoon. Kwon sets out a covered crate from beneath the Exhibition serving table.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You wheel the closed crate into the light. Kwon turns it so the handle, not the label, faces the people sorting it."
         },
         {
           "id": "b2",
-          "kind": "caption",
-          "text": "He marks it for inspection. Trash Panda sits precisely over the mark.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "Panda sits exactly over the disposal chalk while you look up its tag."
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "Careful with that chalk, good custodian. The last condemned crate held a lid with a family.",
+          "text": "Please check the names first. A condemned crate once held an orange lid that was still waiting for a dish.",
           "speaker": "DDB-CHR-CORE-015"
         }
       ]
@@ -126,7 +124,7 @@
       ]
     },
     "ch-008-2.won": {
-      "backdrop": "pneumatic-records-transfer-room",
+      "backdrop": "no-parking-loading-dock",
       "legacyIds": [
         "008-chapter-2:victory"
       ],
@@ -144,41 +142,44 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "One table for hazards. One for things with a history. Other objects go to lost property.",
+          "text": "Mark one table for hazards. We’ll make room on the other for things people came to collect.",
           "speaker": "DDB-CHR-CORE-008"
         },
         {
           "id": "b2",
           "kind": "action",
-          "text": "A tablecloth lifts to reveal a gravy boat without a chip."
+          "text": "You lift the towel by its corners. The gravy boat is still under it."
         },
         {
           "id": "b3",
           "kind": "action",
-          "text": "An old insurer's tag is still tied to the handle."
+          "text": "Behind the handle, the insurer’s tag is tied just where they tied it at the Exhibition.",
+          "cue": {
+            "visual": "reveal"
+          }
         },
         {
           "id": "b4",
           "kind": "caption",
-          "text": "The tag reads “Exhibit 3: outside vendor goods, 18:40.” Scheduled judging was at 19:45.",
+          "text": "Exhibit three. Outside vendor goods. Time 18:40. The judging was scheduled for 19:45.",
           "delivery": "minutes"
         },
         {
           "id": "b5",
           "kind": "line",
-          "text": "Parry caught this. I had the mop. This tag calls the food vendor stock before anyone tasted it.",
+          "text": "Parry caught the boat before it hit a person. I had the mop. Nobody could tell her she had sold anybody gravy.",
           "speaker": "DDB-CHR-CORE-008"
         },
         {
           "id": "b6",
           "kind": "line",
-          "text": "A vessel of record! Then I shall leave the rim strictly unlicked.",
+          "text": "Then let us give the Board the gravy boat exactly as we found it, unlicked.",
           "speaker": "DDB-CHR-CORE-015"
         },
         {
           "id": "b7",
           "kind": "line",
-          "text": "Keep the tag on its handle. Let the Board match the times to its own evidence.",
+          "text": "Agent, keep the tag tied to the handle. Somebody needs to enter both the thing and its time in one record.",
           "speaker": "DDB-CHR-CORE-008"
         }
       ]

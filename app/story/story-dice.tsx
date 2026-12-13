@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, type RefObject } from "react";
 import { SpaceGlyph } from "./story-board";
 import { spaceName, type Decision, type KeepChoice, type RunAction } from "./story-view.ts";
 import { sagaStoryArt } from "./story-assets";
+import "./story-controls.css";
 
 type Space = { id: string; kind: string; label?: string | null };
 
@@ -53,7 +54,10 @@ export function SagaDice({ decision, pocket: pocketed = [], dieName, trayName, s
       {auto?.running ? <p className="saga-dice-auto" role="status">Autopilot is rolling…</p> : <PairPicker pairs={decision.pairs} busy={busy} dieName={trayName} onRoll={(pair) => onAct({ type: "roll", pair })} />}
     </section>;
   }
-  const keepAction = (keep: KeepChoice, nudge = 0): RunAction => ({ ...keep.action, pocket: pocket && decision.pocketRoom, nudge });
+  const keepAction = (keep: KeepChoice, action = keep.action) => {
+    setPocket(false);
+    onAct({ ...action, pocket: pocket && keep.canPocket });
+  };
   return <section ref={dock} className="saga-dice" aria-label="Pick a die to keep">
     <p className="saga-dice-hint" id="saga-keep-hint">{tumbling ? "Rolling…" : auto?.running ? (auto.steer ? "Autopilot is choosing the path…" : "Same move either way: keeping…") : "Keep one die. Both landing spaces are lit on the board."}</p>
     <div className="saga-keeps" role="group" aria-describedby="saga-keep-hint">
@@ -61,22 +65,29 @@ export function SagaDice({ decision, pocket: pocketed = [], dieName, trayName, s
         const at = keep.landing.at ? space(keep.landing.at) : undefined;
         const where = at ? at.label ?? spaceName(at.kind) : "no move";
         const extra = stopWords(keep.landing.stop);
-        if (keep.faces.length && !tumbling) return <FacePicker key={keep.index} keep={keep} dieName={dieName} space={space} busy={busy} onKeep={(action) => onAct({ ...action, pocket: pocket && decision.pocketRoom })} onFocusKeep={onFocusKeep} />;
+        if (keep.faces.length && !tumbling) return <FacePicker key={keep.index} keep={keep} dieName={dieName} space={space} busy={busy} onKeep={(action) => keepAction(keep, action)} onFocusKeep={onFocusKeep} />;
         return <div className="saga-keep" key={keep.index} onPointerEnter={() => onFocusKeep(keep.index)} onPointerLeave={() => onFocusKeep(null)}>
-          <button type="button" className="saga-keep-main" disabled={busy || tumbling} onFocus={() => onFocusKeep(keep.index)} onBlur={() => onFocusKeep(null)} onClick={() => onAct(keepAction(keep))}
+          <button type="button" className="saga-keep-main" disabled={busy || tumbling} onFocus={() => onFocusKeep(keep.index)} onBlur={() => onFocusKeep(null)} onClick={() => keepAction(keep)}
             aria-label={tumbling ? "Rolling" : `Keep the ${dieName(keep.die)}: ${keep.steps ?? keep.label ?? ""}, lands on ${where}${extra ? `, ${extra}` : ""}`}>
             <DieFace die={keep.die} value={keep.steps} label={keep.label} tumbling={tumbling} />
             {!tumbling && <span className="saga-keep-to"><small>→</small>{at && <SpaceGlyph kind={at.kind} />}<b>{where}</b>{extra && <em>{extra}</em>}</span>}
           </button>
-          {decision.nudges > 0 && keep.steps !== null && !tumbling && <span className="saga-nudges">
-            {keep.steps > 1 && <button type="button" disabled={busy} onClick={() => onAct(keepAction(keep, -1))} aria-label={`Nudge to ${keep.steps - 1} and keep`}>−1</button>}
-            <button type="button" disabled={busy} onClick={() => onAct(keepAction(keep, 1))} aria-label={`Nudge to ${keep.steps + 1} and keep`}>+1</button>
+          {keep.nudged.length > 0 && !tumbling && <span className="saga-nudges">
+            {keep.nudged.map(({ amount, landing }) => {
+              const at = landing.at ? space(landing.at) : undefined;
+              const destination = at ? at.label ?? spaceName(at.kind) : stopWords(landing.stop) || "no move";
+              return <button key={amount} type="button" disabled={busy} onClick={() => keepAction(keep, { ...keep.action, nudge: amount })}
+                aria-label={`Nudge ${amount < 0 ? "down" : "up"} one and keep. ${destination}.`}>
+                <b>{amount < 0 ? "−1" : "+1"}</b><small>{destination}</small>
+              </button>;
+            })}
           </span>}
+          {pocket && !keep.canPocket && <small className="saga-dice-limit">The other die cannot be pocketed.</small>}
         </div>;
       })}
     </div>
     <div className="saga-dice-row">
-      {decision.reroll && <button type="button" className="saga-ghost" disabled={busy || tumbling} onClick={() => onAct({ type: "reroll" })}>Reroll both</button>}
+      {decision.reroll && <button type="button" className="saga-ghost" disabled={busy || tumbling} onClick={() => { setPocket(false); onAct({ type: "reroll" }); }}>Reroll</button>}
       {decision.pocketRoom && <label className="saga-check"><input type="checkbox" checked={pocket} disabled={busy || tumbling} onChange={(event) => setPocket(event.target.checked)} /><span>Pocket the other die</span></label>}
     </div>
   </section>;

@@ -660,6 +660,17 @@
         "account": {
           "type": "string"
         },
+        "backdrop": {
+          "type": "string"
+        },
+        "onstage": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
         "cue": {
           "type": "object",
           "properties": {
@@ -679,6 +690,13 @@
               "type": [
                 "string",
                 "null"
+              ]
+            },
+            "visual": {
+              "enum": [
+                "impact",
+                "reveal",
+                "quiet"
               ]
             }
           },
@@ -725,6 +743,13 @@
                     "type": [
                       "string",
                       "null"
+                    ]
+                  },
+                  "visual": {
+                    "enum": [
+                      "impact",
+                      "reveal",
+                      "quiet"
                     ]
                   }
                 },
@@ -1124,7 +1149,33 @@
           }
         },
         "events": {
-          "type": "object"
+          "type": "object",
+          "properties": {
+            "newRunMix": {
+              "description": "Pool weights snapshotted at chapter start. Earlier runs retain the base mix.",
+              "type": "object",
+              "required": [
+                "chapter",
+                "act",
+                "global"
+              ],
+              "properties": {
+                "chapter": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "act": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "global": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              },
+              "additionalProperties": false
+            }
+          }
         },
         "rewards": {
           "type": "object",

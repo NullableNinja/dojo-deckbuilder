@@ -18,9 +18,8 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Two p.m. A second door stands behind the toll booth. Knuckleton opens it easily. The person behind him cannot.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "Knuckleton opens the second door with one hand. You ask the person behind him if the door has always been that heavy."
         }
       ]
     },

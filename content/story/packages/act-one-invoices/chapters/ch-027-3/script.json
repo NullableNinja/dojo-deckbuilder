@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-027-3.open": {
-      "backdrop": "renovation-procurement-bay",
+      "backdrop": "municipal-budget-hearing-mat",
       "legacyIds": [
         "027-chapter-3:preMatch"
       ],
@@ -18,14 +18,13 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Seven p.m. At the Open Hearing, the Board makes a space on its table for an application folded into a crane.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You clear the witness table far enough for Crane to stand folded as it is."
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "Paper Crane asks the Board to accept its own application, the sheet it was folded from, as filed: creased and standing on its own.",
+          "text": "Proposal for the annex. Can a record be accepted in the shape its owner brought it?",
           "delivery": "minutes"
         }
       ]
@@ -114,7 +113,7 @@
       ]
     },
     "ch-027-3.won": {
-      "backdrop": "renovation-procurement-bay",
+      "backdrop": "municipal-budget-hearing-mat",
       "legacyIds": [
         "027-chapter-3:victory"
       ],
@@ -132,43 +131,42 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "This sheet was my application. It is also my life. Please enter it exactly as I've brought it.",
+          "text": "You have read the sheet without changing it. I can stand here and be the application at the same time.",
           "speaker": "DDB-CHR-CORE-027"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "Finding, for the annex: a document may change shape without becoming invalid. Paper Crane's application is accepted as filed. Creased.",
+          "text": "Annex finding. A record can change shape and remain valid. Accept the sheet as Crane filed it.",
           "speaker": "STORY-BOARD"
         },
         {
           "id": "b3",
-          "kind": "caption",
-          "text": "No flattening is ordered. The records order from upstairs is set aside.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You take the storage order out of the binder. Leave Crane where it can see both its number and its name."
         },
         {
           "id": "b4",
           "kind": "line",
-          "text": "Both versions remain. Neither of us has to become a blank piece of paper.",
+          "text": "Two things on the sheet. Now there’s room for two things on mine.",
           "speaker": "DDB-CHR-CORE-022"
         },
         {
           "id": "b5",
           "kind": "line",
-          "text": "A new fold, not a new owner. Now may I go somewhere without a laminator?",
+          "text": "Thank you. I should very much like to walk past a laminator without being introduced.",
           "speaker": "DDB-CHR-CORE-027"
         },
         {
           "id": "b6",
           "kind": "caption",
-          "text": "The acting recording secretary writes the finding down twice: once here, once in her own book.",
-          "delivery": "minutes"
+          "text": "I entered the finding twice. The next person with a crease can bring it back.",
+          "delivery": "night_book"
         },
         {
           "id": "b7",
           "kind": "caption",
-          "text": "A creased application is still an application.",
+          "text": "No change in name or ownership filed.",
           "delivery": "minutes"
         }
       ]

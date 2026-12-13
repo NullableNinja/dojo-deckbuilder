@@ -126,9 +126,8 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Lee takes the frame back in both hands. Joe is waiting at the door. The bell is still quiet.",
-          "delivery": "narrator_caption"
+          "kind": "action",
+          "text": "You catch the frame from underneath while Lee clears the threshold. Joe holds the door open from the other side."
         }
       ]
     },

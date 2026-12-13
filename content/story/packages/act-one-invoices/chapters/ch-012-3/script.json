@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-012-3.open": {
-      "backdrop": "bamboo-partition-design-studio",
+      "backdrop": "municipal-budget-hearing-mat",
       "legacyIds": [
         "012-chapter-3:preMatch"
       ],
@@ -18,9 +18,8 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Six p.m. The Open Hearing. The sponsor's new contract arrives with a bigger bonus and a smaller safety section.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You clip C-07’s stop card above the second offer. The bonus has doubled. The safety terms fit under one finger."
         }
       ]
     },
@@ -103,7 +102,7 @@
       ]
     },
     "ch-012-3.won": {
-      "backdrop": "bamboo-partition-design-studio",
+      "backdrop": "municipal-budget-hearing-mat",
       "legacyIds": [
         "012-chapter-3:victory"
       ],
@@ -121,18 +120,21 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "Broski opens one hand. One small flame. C-07 says stop. The flame goes out."
+          "text": "One small flame. C-07 says stop and Broski closes his hand. You wait for C-07 to look back before you mark where it ended.",
+          "cue": {
+            "visual": "quiet"
+          }
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "C-07. Before the score. I set you on fire once, for a sponsor, and I called it a breakthrough. I'm sorry. No 'but'. Just sorry.",
+          "text": "I put you on the flyer before I asked. I hurt you. I’m sorry, C-07.",
           "speaker": "DDB-CHR-CORE-012"
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "Apology received. Peer-reviewed. Accepted. Keep the corner. It is now a citation.",
+          "text": "Thank you. Leave my stop card where I can use it next time, please.",
           "speaker": "DDB-CHR-CORE-007"
         },
         {
@@ -149,14 +151,13 @@
         },
         {
           "id": "b6",
-          "kind": "caption",
-          "text": "The booking's address forwards to Room 6, upstairs. The front office's events desk rented the sponsor the Dojo's own hall and parking lot.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You match the venue hire to the Room 6 address. The bookings for the hall and the car park are cancelled together."
         },
         {
           "id": "b7",
           "kind": "line",
-          "text": "No disposable dudes. No surprise heat. Let's eat.",
+          "text": "I ask before I light anything now. Except lunch, if Bento has already asked me twice.",
           "speaker": "DDB-CHR-CORE-012"
         }
       ]

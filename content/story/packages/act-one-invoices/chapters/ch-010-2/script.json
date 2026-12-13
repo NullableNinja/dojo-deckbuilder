@@ -18,14 +18,13 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Two p.m. The brand desk sends Ink Fist the approved Doodle and an order to sign it. Doodle lays the original pencil sheet beside it.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You bring Ink Fist the proof the brand desk wants signed. Doodle puts the pencil drawing beside it."
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "The original pencil sheet lies beside it.",
+          "text": "Ink Fist leaves a wide margin between the pages.",
           "delivery": "minutes"
         }
       ]

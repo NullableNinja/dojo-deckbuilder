@@ -18,14 +18,13 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Two p.m. The Nerfhammer opens the rider attached to Ronin's contract. Its heading reads ‘Rejected outcomes, reassigned’.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You open the outcome list. Every rejected number is against a person’s name."
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "The page lists registered parties by name. The attached stubs show that none of them rolled.",
+          "text": "The attached stubs say none of those people rolled.",
           "delivery": "minutes"
         }
       ]
@@ -115,36 +114,39 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "There. We finished a bout and nobody outside the room paid for it.",
+          "text": "We finished a bout. Nobody in the hall should owe us anything for it.",
           "speaker": "DDB-CHR-CORE-029"
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "The front-desk invoices match the reassigned outcomes. Mr. Joe owes for rain inside a hat. Mrs. Parry owes for one bad lunch.",
+          "text": "You match two invoices to the list. Rain inside Joe’s hat. One bad lunch billed to Auntie Parry.",
           "delivery": "minutes"
         },
         {
           "id": "b3",
           "kind": "caption",
-          "text": "Mr. Steve has been charged for a two he never rolled. Each rejected roll appears on another person's invoice.",
+          "text": "Steve owes for a two he never rolled. The name changes each time the number goes back.",
           "delivery": "minutes"
         },
         {
           "id": "b4",
           "kind": "action",
-          "text": "On the contract, beneath ‘the house’: ‘Remit to account -0606’. The account belongs to the front office."
+          "text": "The house tells you where to send the bill. Account 0606, the front office.",
+          "cue": {
+            "visual": "reveal"
+          }
         },
         {
           "id": "b5",
           "kind": "line",
-          "text": "Strike the transfer term. Leave the person who rolled the die exactly where they are.",
+          "text": "Strike the transfer. If the paper needs a name, write the person who chose to roll.",
           "speaker": "DDB-CHR-CORE-035"
         },
         {
           "id": "b6",
           "kind": "line",
-          "text": "A result goes with the person who agreed to roll. I would rather carry my two than fetch it from Mrs. Parry's desk.",
+          "text": "I’d rather keep the two myself than go collecting it at Mrs. Parry’s desk.",
           "speaker": "DDB-CHR-CORE-029"
         }
       ]

@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-031-1.open": {
-      "backdrop": "canteen-tray-return-conveyor",
+      "backdrop": "night-shift-reception-kiosk",
       "legacyIds": [
         "031-chapter-1:preMatch"
       ],
@@ -18,14 +18,13 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Entry. Monday, six a.m. A second invoice arrived for Sentry Bobby. The first was still taped to his weighted base.",
-          "delivery": "night_book"
+          "kind": "action",
+          "text": "At the door you find two invoices on Bobby’s base. The new one is stuck to the line where the first gives his name."
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "I taped this one beside it, where he could read it. He has no hands. Noted.",
+          "text": "He asked me to tape the first one where he could read it without turning around.",
           "delivery": "night_book"
         },
         {
@@ -36,14 +35,13 @@
         {
           "id": "b4",
           "kind": "caption",
-          "text": "The first invoice bills him as a student for every punch. This one depreciates him as equipment for the same punches. Same punches.",
+          "text": "One bill charges a student for receiving punches. The other depreciates equipment for the same punches.",
           "delivery": "night_book"
         },
         {
           "id": "b5",
-          "kind": "caption",
-          "text": "Two bills.",
-          "delivery": "night_book"
+          "kind": "action",
+          "text": "You put both invoices against the weighted base. The dates line up."
         },
         {
           "id": "b6",
@@ -60,7 +58,7 @@
         {
           "id": "b8",
           "kind": "line",
-          "text": "Every punch, every bad review, every new year's resolution. Nobody asked. They just swung.",
+          "text": "A man came in every January and kept his resolution until the third time he hit me.",
           "speaker": "DDB-CHR-CORE-031"
         },
         {
@@ -72,7 +70,7 @@
         {
           "id": "b10",
           "kind": "line",
-          "text": "I'm not sure this face does no.",
+          "text": "Can you watch what happens when I say no? I’d like to know if my face changes.",
           "speaker": "DDB-CHR-CORE-031"
         },
         {
@@ -180,7 +178,7 @@
       ]
     },
     "ch-031-1.won": {
-      "backdrop": "canteen-tray-return-conveyor",
+      "backdrop": "night-shift-reception-kiosk",
       "legacyIds": [
         "031-chapter-1:victory"
       ],
@@ -198,7 +196,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "One entry for your team. One entry for me. Each person gets a name; nobody gets rented out as spare parts.",
+          "text": "Put each name on its own line, Agent. Then put my name where a person can see it.",
           "speaker": "DDB-CHR-CORE-031"
         },
         {
@@ -216,13 +214,16 @@
         {
           "id": "b4",
           "kind": "line",
-          "text": "Minutes: It counts gis, not squirrels? Noted for later. Chairnut: Outrageous! Bottom: Also, why does it want four signatures from one gi?",
+          "text": "Minutes: Four signatures requested. Chairnut: We’ve been promoted! Bottom: Show me who’s coming for the extra chair.",
           "speaker": "DDB-CHR-CORE-037"
         },
         {
           "id": "b5",
           "kind": "action",
-          "text": "The register's last line asks for a fourth signature. The line above it is smudged. Nobody can read whose it was meant to be."
+          "text": "You count three tails and leave a pencil line under the fourth space on the register.",
+          "cue": {
+            "visual": "reveal"
+          }
         },
         {
           "id": "b6",
@@ -233,7 +234,7 @@
         {
           "id": "b7",
           "kind": "line",
-          "text": "The fourth I'm not certifying until somebody shows me a fourth tail.",
+          "text": "I won’t certify another tail until somebody lifts the hem.",
           "speaker": "DDB-CHR-CORE-031"
         }
       ]

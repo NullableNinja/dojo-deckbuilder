@@ -82,10 +82,10 @@ export function takeOverSagaBout(bout: SagaBout, key: string, context: EventCont
 }
 
 /** The mat's result for a bout, once it has one: whether the protagonist won, the HP they finished on, and the opponent's. */
-export function sagaBoutResult(key: string): { won: boolean; hpAfter: number; opponentHpAfter: number } | null {
+export function sagaBoutResult(key: string) {
   const noted = finishedBout(SAGA_EVENT, key);
   if (!noted) return null;
-  return { won: noted.winner === noted.human, hpAfter: Math.max(0, noted.seats[noted.human]?.hp ?? 0), opponentHpAfter: knockoutHp(noted.seats, noted.human) };
+  return { won: noted.winner === noted.human, hpAfter: Math.max(0, noted.seats[noted.human]?.hp ?? 0), opponentHpAfter: knockoutHp(noted.seats, noted.human), pay: noted.pay, how: noted.how };
 }
 
 /** Whether the mat holds this bout mid-fight (a reload or a trip back to the board left it there). */

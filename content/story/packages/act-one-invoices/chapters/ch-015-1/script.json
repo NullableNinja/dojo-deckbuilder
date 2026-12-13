@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-015-1.open": {
-      "backdrop": "break-room-sink",
+      "backdrop": "no-parking-loading-dock",
       "legacyIds": [
         "015-chapter-1:preMatch"
       ],
@@ -19,83 +19,76 @@
         {
           "id": "v03-field-agent",
           "kind": "action",
-          "text": "You open the salvage file. The first exhibit is a tag from the unclaimed shelf."
+          "text": "You take a blank return slip to the loading dock. The crate has a lot number where a person’s name should go."
         },
         {
           "id": "v03-act-open",
           "kind": "caption",
           "delivery": "night_book",
-          "text": "Somebody put a lot number on the unclaimed shelf. The tag has a price, where the shelf used to have a name."
+          "text": "Somebody put a price on my stapler while I made tea. I brought it with me. We are both being very polite about it."
         },
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Entry. Monday. Stocktaking began before the people whose things were being counted had woken up.",
+          "text": "The Salvage register went live before anyone had put their coats on.",
           "delivery": "night_book"
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "Overnight the salvage register tagged everything left alone for more than an hour: two coats, an umbrella, Mr. Bento's ladle, my stapler.",
+          "text": "Two coats, one umbrella, Bento’s ladle. The tab on each says WAITED TOO LONG.",
           "delivery": "night_book"
         },
         {
           "id": "b3",
           "kind": "caption",
-          "text": "The stapler was unattended because I had gone for tea. I was gone seven minutes. Noted.",
+          "text": "I checked my kettle. Seven minutes. It still needed another one.",
           "delivery": "night_book"
         },
         {
           "id": "b4",
           "kind": "line",
-          "text": "Stocktaking week! A number saves everyone a difficult conversation. Here, let me do yours.",
+          "text": "Stocktaking! Tell me what you want to keep so I can charge you to recover it.",
           "speaker": "NPC-TEMP-AUDITOR"
         },
         {
           "id": "b5",
           "kind": "action",
-          "text": "He ties a tag to Honorable Trash Panda's tail: ABANDONED, SALVAGE. Panda removes it with great dignity and eats it."
+          "text": "The auditor ties a salvage tag to Panda’s tail. Panda eats the tag carefully, clearing his throat just once."
         },
         {
           "id": "b6",
           "kind": "line",
-          "text": "The register calls your pockets abandoned property. By that reasoning my tail belongs to the Auditor.",
+          "text": "Kind of you to provide your own receipt, sir.",
           "speaker": "DDB-CHR-CORE-015"
         },
         {
           "id": "b7",
           "kind": "line",
-          "text": "I have called a sandwich abandoned. The person who made it was still holding the plate.",
+          "text": "I once picked up a sandwich while its owner was still holding the plate. I was wrong. I still think about that sandwich.",
           "speaker": "DDB-CHR-CORE-015"
         },
         {
           "id": "b8",
           "kind": "line",
-          "text": "Hear my vow. Every tagged thing with an owner goes home. I shall keep a record instead. Possibly one bottle cap.",
+          "text": "Agent, will you keep the return slips? I would like to come out of this room with fewer things than I entered with.",
           "speaker": "DDB-CHR-CORE-015"
         },
         {
           "id": "b9",
-          "kind": "caption",
-          "text": "Four a.m. Custodian Kwon chalks a cross on a lost-property crate at the loading dock. The register has tagged everything inside.",
-          "delivery": "minutes"
-        },
-        {
-          "id": "b10",
-          "kind": "caption",
-          "text": "Janitor Joe wheels the bin up behind him. Panda puts one paw on the crate.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "Kwon has chalked a cross on the salvage crate. Joe puts the bin beside it and waits."
         },
         {
           "id": "b11",
           "kind": "line",
-          "text": "Condemned. The tags are copies, and copies breed. All of it goes out with the bins.",
+          "text": "The tags are multiplying. Let’s sort what belongs to somebody before the whole crate goes out.",
           "speaker": "DDB-CHR-CORE-008"
         }
       ]
     },
     "ch-015-1.mid": {
-      "backdrop": "break-room-sink",
+      "backdrop": "no-parking-loading-dock",
       "legacyIds": [],
       "cast": [
         {
@@ -111,19 +104,19 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Before you tip it, look at this scarf. Somebody wrote their name on the hem. Ask that person whether it was abandoned.",
+          "text": "Turn the hem, Agent. A name, three stitches in navy. This looks like somebody expecting to come back.",
           "speaker": "DDB-CHR-CORE-015"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "Show me the names and I'll set those things aside. The yogurt has no name I care to learn.",
+          "text": "Read it and I’ll set the scarf aside. The yogurt is going straight out. It has achieved things I don’t want to discuss.",
           "speaker": "DDB-CHR-CORE-008"
         }
       ]
     },
     "ch-015-1.pre-boss": {
-      "backdrop": "break-room-sink",
+      "backdrop": "no-parking-loading-dock",
       "legacyIds": [],
       "cast": [
         {
@@ -139,18 +132,18 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "Kwon sets the crate between the bin and the return shelf. Panda bows to both shelves, then to the mop."
+          "text": "You put the return shelf on the left and the bin on the right. Panda bows to the mop before he bows to Kwon."
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "A trial of judgment, noble custodian. Let the winner sort it, and let a return label outrank either of us.",
+          "text": "One round to choose the chief sorter. The labels have the final say. Shall we?",
           "speaker": "DDB-CHR-CORE-015"
         }
       ]
     },
     "ch-015-1.vs": {
-      "backdrop": "break-room-sink",
+      "backdrop": "no-parking-loading-dock",
       "legacyIds": [],
       "cast": [
         {
@@ -166,13 +159,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Winner sorts. We set aside anything with a name first. Neither of us is bringing that yogurt back inside.",
+          "text": "Agreed. You can beat me, Panda. You still can’t put a named scarf in the bin.",
           "speaker": "DDB-CHR-CORE-008"
         }
       ]
     },
     "ch-015-1.won": {
-      "backdrop": "break-room-sink",
+      "backdrop": "basement-lost-property-office",
       "legacyIds": [
         "015-chapter-1:victory"
       ],
@@ -190,47 +183,50 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Named things to the return shelf. Is there a form for finding this many owners and no breakfast?",
+          "text": "How odd. I have returned an entire crate and now I need somewhere to put my pride.",
           "speaker": "DDB-CHR-CORE-015"
         },
         {
           "id": "b2",
           "kind": "action",
-          "text": "At the bottom of the crate the Recruit lifts a towel. Under it is an orange casserole lid."
+          "text": "You lift the old towel out of the crate. Another orange lid has been wrapped at the bottom.",
+          "cue": {
+            "visual": "reveal"
+          }
         },
         {
           "id": "b3",
           "kind": "action",
-          "text": "The luggage tag reads: ‘Wellness Exh. – unclaimed’."
+          "text": "You turn the tag. “Wellness Exhibition. Unclaimed.”"
         },
         {
           "id": "b4",
           "kind": "line",
-          "text": "Ten years in lost property. Nobody came for it. Nobody threw it out either.",
+          "text": "Ten years on that shelf. Some things wait better than people.",
           "speaker": "DDB-CHR-CORE-008"
         },
         {
           "id": "b5",
           "kind": "line",
-          "text": "A lid without its dish. A knight without a quest. I shall log it, not keep it. That sentence cost me something.",
+          "text": "Will you help me read the keeper’s slip, Agent? I can leave the owner line blank without taking it personally.",
           "speaker": "DDB-CHR-CORE-015"
         },
         {
           "id": "b6",
           "kind": "caption",
-          "text": "One orange lid, Wellness Exhibition, owner unknown. The acting recording secretary has a guess.",
+          "text": "One orange lid received, owner unknown. Leave the tag on.",
           "delivery": "minutes"
         },
         {
           "id": "b7",
           "kind": "caption",
-          "text": "She puts the lid on the return shelf and leaves the owner line blank.",
-          "delivery": "minutes"
+          "text": "I thought of Mrs. Parry. I wrote “unknown” because that is what we knew.",
+          "delivery": "night_book"
         }
       ]
     },
     "ch-015-1.lost": {
-      "backdrop": "break-room-sink",
+      "backdrop": "no-parking-loading-dock",
       "legacyIds": [
         "015-chapter-1:defeat"
       ],
@@ -248,13 +244,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "You won the crate, noble custodian. May I read the names before the bin goes out?",
+          "text": "You won the round. Would you read the names with me before you tip the crate?",
           "speaker": "DDB-CHR-CORE-015"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "Yes. The crate's condemned. A name tag is still a name tag. We'll sort it together before we try the bout again.",
+          "text": "Of course. A belt result doesn’t tell me where somebody lives.",
           "speaker": "DDB-CHR-CORE-008"
         }
       ]

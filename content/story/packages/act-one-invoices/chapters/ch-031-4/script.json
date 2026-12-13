@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-031-4.open": {
-      "backdrop": "canteen-tray-return-conveyor",
+      "backdrop": "night-shift-reception-kiosk",
       "legacyIds": [],
       "cast": [
         {
@@ -16,9 +16,8 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Entry. Late. Mr. Bobby stayed at the front door after the hall emptied. I asked who had told him to stay. He said nobody. Noted.",
-          "delivery": "night_book"
+          "kind": "action",
+          "text": "Bobby stays by the door after closing. You bring a coat rack over to give the two of them a fighting chance."
         }
       ]
     },
@@ -89,7 +88,7 @@
       ]
     },
     "ch-031-4.won": {
-      "backdrop": "canteen-tray-return-conveyor",
+      "backdrop": "night-shift-reception-kiosk",
       "legacyIds": [],
       "cast": [
         {
@@ -105,7 +104,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Bobby says yes to one student. Later, a coat lands on him. The coat is retrieved and the owner apologizes. The sign stays where it is.",
+          "text": "A student asks for one round. Bobby says yes. The next student asks him to hold a coat. Bobby shows them the rack.",
           "delivery": "narrator_caption"
         }
       ]

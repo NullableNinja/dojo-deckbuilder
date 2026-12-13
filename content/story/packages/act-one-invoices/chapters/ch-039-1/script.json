@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-039-1.open": {
-      "backdrop": "equipment-locker-room",
+      "backdrop": "night-shift-reception-kiosk",
       "legacyIds": [
         "039-chapter-1:preMatch"
       ],
@@ -18,62 +18,59 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Entry. A fresh set of exclusive bookings, this time for the small hall on Friday. Three parties have paid. There is room for one.",
-          "delivery": "night_book"
+          "kind": "action",
+          "text": "You put Friday’s bookings on three chairs. There is a paying group attached to each and space for one in the small hall."
         },
         {
           "id": "b2",
-          "kind": "caption",
-          "text": "Beside Friday in the ledger is a separate problem: the Tuesday with no date. Ms. Val has been trying to cancel it for a year.",
-          "delivery": "night_book"
+          "kind": "action",
+          "text": "Then Val takes you to Tuesday. Tuesday is a single line on a whole different page. It still has no date."
         },
         {
           "id": "b4",
           "kind": "line",
-          "text": "On Saturday I kept the exits open for three shows sold into one hall. I thought it was the worst night of my career.",
+          "text": "I kept the exits clear for the Last Dance. I thought never again would be a workable operating plan.",
           "speaker": "DDB-CHR-CORE-039"
         },
         {
           "id": "b5",
           "kind": "line",
-          "text": "The ledger appears to think it was a business model.",
+          "text": "Somebody at the events desk saw the deposits and wrote repeat next week.",
           "speaker": "DDB-CHR-CORE-039"
         },
         {
           "id": "b6",
           "kind": "line",
-          "text": "And yet. Three exclusive fees would pay for a roofer. A real one. The bucket in the hall could finally retire.",
+          "text": "Three fees could patch that roof. Every week I hear what it costs us to leave it open.",
           "speaker": "DDB-CHR-CORE-039"
         },
         {
           "id": "b7",
           "kind": "line",
-          "text": "Ladies and gentlemen, please do not look at me while I think about it.",
+          "text": "Set Friday aside, Agent. I need one minute before I decide what to do with it.",
           "speaker": "DDB-CHR-CORE-039"
         },
         {
           "id": "b8",
           "kind": "caption",
-          "text": "Under the triple booking, the ledger prints one helpful line: 'Conflict detected. Resolve automatically?' Val does not press anything. Yet.",
+          "text": "On Friday’s ledger the office offers one command. “Resolve automatically?” Val puts a pencil across the key.",
           "delivery": "narrator_caption"
         },
         {
           "id": "b9",
-          "kind": "caption",
-          "text": "Tuesday. Six fifteen p.m. Mr. Lee arrives at a run with two papers. His bell rings once, out of nerves.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "Lee brings you two slips for Tuesday. The bell at his hip gives one frightened tap."
         },
         {
           "id": "b10",
           "kind": "line",
-          "text": "Two papers, one written time: 'Tuesday, 7:00 p. m.' Both ring my bell every Tuesday at seven. One says I'm late, the other says I'm early.",
+          "text": "This one says I’m early. This one says I’m late. Both use the same clock. Can I go home in either of them?",
           "speaker": "DDB-CHR-CORE-020"
         },
         {
           "id": "b11",
           "kind": "line",
-          "text": "I am, somehow, both.",
+          "text": "Agent, the next hand to ring that bell doesn’t have to be mine.",
           "speaker": "DDB-CHR-CORE-020"
         }
       ]
@@ -168,7 +165,7 @@
       ]
     },
     "ch-039-1.won": {
-      "backdrop": "equipment-locker-room",
+      "backdrop": "night-shift-reception-kiosk",
       "legacyIds": [
         "039-chapter-1:victory"
       ],
@@ -186,48 +183,50 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Her slip says Tuesday, seven. No date. The only Tuesday in this ledger with no date is the one the copier made. So I'm giving her one.",
+          "text": "Keep both slips open, Agent. One is the first hearing. One is the date the copier left blank.",
           "speaker": "DDB-CHR-CORE-039"
         },
         {
           "id": "b2",
           "kind": "action",
-          "text": "Val dates the Board's counterfoil. You hold the ledger open while she cancels the Tuesday with no date."
+          "text": "You hold the undated booking beside the signed counterfoil. Val stamps the actual date and cancels the repeat."
         },
         {
           "id": "b3",
           "kind": "caption",
-          "text": "Seven p.m. The bell rings by itself. A woman walks out of the hall. Her notebook says 'Seven p.m. Hall empty.' on every page.",
-          "delivery": "minutes"
+          "text": "The bell rings once. The door opens. A woman is holding a notebook with “7 p.m. Hall empty” on every page.",
+          "delivery": "minutes",
+          "cue": {
+            "visual": "quiet"
+          }
         },
         {
           "id": "b4",
           "kind": "line",
-          "text": "And you are?",
+          "text": "Have you been keeping the record while I was away?",
           "speaker": "STORY-RECORDING-SECRETARY"
         },
         {
           "id": "b5",
           "kind": "line",
-          "text": "Night desk.",
+          "text": "I wrote down what they said. There was a clean page whenever somebody came to the desk.",
           "speaker": "NPC-NIGHT-RECEPTIONIST"
         },
         {
           "id": "b6",
-          "kind": "caption",
-          "text": "The secretary reads the Minutes from the first sitting. She slides the book back across the desk, open to the next page.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "The Secretary turns the Minutes toward the lamp. She reads to the last line without moving to take the chair."
         },
         {
           "id": "b7",
           "kind": "caption",
-          "text": "‘You've been awake for all of it.’",
+          "text": "She put her finger on the blank next page and said, “You’ve been awake for all of it.”",
           "delivery": "minutes"
         },
         {
           "id": "v05-iii-val-two-chairs",
           "kind": "action",
-          "text": "You set two glasses of water at the desk. The secretary draws a chair up beside the Night Receptionist."
+          "text": "You put two glasses of water on the desk. The Secretary draws her own chair up beside the night desk’s chair."
         }
       ]
     },

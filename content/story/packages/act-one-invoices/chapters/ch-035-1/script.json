@@ -19,54 +19,54 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Entry. Friday. The Nerfhammer received a new form before he had finished his coffee.",
+          "text": "I put a new ruling on the Nerfhammer’s desk. It left his coffee exactly enough room to cool.",
           "delivery": "night_book"
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "The form let him mark any fighter ‘overtuned’ and cut their rank that morning.",
+          "text": "The first line said he could cut a rank for being too strong. The last line had no room for second thoughts.",
           "delivery": "night_book"
         },
         {
           "id": "b3",
           "kind": "caption",
-          "text": "No hearing. No signature from the Board. He put the coffee down and fetched his hammer.",
+          "text": "He read the whole instruction twice. He never checked who sent it.",
           "delivery": "night_book"
         },
         {
           "id": "b4",
           "kind": "line",
-          "text": "Patch notes. Knuckleton's fists, overtuned. The Collector's armor, overtuned. Coffee, essential service.",
+          "text": "Knuckleton’s fist, cut. Collector’s armor, cut. The coffee can stay.",
           "speaker": "DDB-CHR-CORE-035"
         },
         {
           "id": "b5",
           "kind": "line",
-          "text": "I could clear the stack by lunch. Who keeps sending me all these forms for review?",
+          "text": "Leave the next lot by the hammer. I am reviewing four a minute.",
           "speaker": "DDB-CHR-CORE-035"
         },
         {
           "id": "b6",
           "kind": "caption",
-          "text": "Five minutes later he reached the last row. He read it once more with the hammer on the desk.",
+          "text": "The hammer went down when he reached the last name.",
           "delivery": "night_book"
         },
         {
           "id": "b7",
           "kind": "action",
-          "text": "The last name on the overtuned list: Some guy named Steve. One lucky win. Flagged: 'illegal ability'."
+          "text": "You look at the marked row. Steve, one lucky win. Explanation: illegal ability."
         },
         {
           "id": "b8",
           "kind": "line",
-          "text": "This says a beginner needs permission to get lucky. I just stamped the same words on two people upstairs.",
+          "text": "I marked the same thing on two other people before I even checked the score.",
           "speaker": "DDB-CHR-CORE-035"
         },
         {
           "id": "b9",
           "kind": "caption",
-          "text": "Ten a.m. At the mat, Ronin Reroll produces another revocation slip: ‘one improbable result’. The Nerfhammer lifts his pen first.",
+          "text": "Ronin put an improbability notice on the mat. This time the Nerfhammer asked to see what had actually happened.",
           "delivery": "minutes"
         }
       ]
@@ -88,7 +88,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "You wrote ‘one improbable result’. That's the one you saw. Watch a second match before you take my belt, would you?",
+          "text": "One roll looked wrong to you. Would you count a second one before you decide you know me?",
           "speaker": "DDB-CHR-CORE-029"
         }
       ]
@@ -156,35 +156,38 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Two results, and only one matches the sheet they sent me. I ought to have watched the first one too.",
+          "text": "It went differently. I owe the first round the same hearing I gave you this one.",
           "speaker": "DDB-CHR-CORE-035"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "One win does not establish an exploit. I have written that sentence large enough to see under the next form.",
+          "text": "One win can’t prove a trick. Agent, give that sentence its own line, please.",
           "speaker": "DDB-CHR-CORE-035"
         },
         {
           "id": "b3",
           "kind": "action",
-          "text": "Ronin turns over his revocation slip. The carbon names the revoked rank: ‘R. Reroll’."
+          "text": "You unfold the revocation slip. Under the notice, R. Reroll is written next to a cut.",
+          "cue": {
+            "visual": "reveal"
+          }
         },
         {
           "id": "b4",
           "kind": "action",
-          "text": "The next line records a same-day transfer to ‘Lot 14: revoked ranks, assorted’."
+          "text": "An hour later, that revoked rank appears for sale as part of Lot 14."
         },
         {
           "id": "b5",
           "kind": "line",
-          "text": "Cut at nine, on sale by ten. Your hammer isn't a referee, friend. It's a till.",
+          "text": "You marked me down at nine. Somebody put a price on me at ten.",
           "speaker": "DDB-CHR-CORE-029"
         },
         {
           "id": "b6",
           "kind": "line",
-          "text": "Every cut put a belt on the market. I've been ringing up my own colleagues.",
+          "text": "Every time I rang the hammer, an office upstairs heard a till.",
           "speaker": "DDB-CHR-CORE-035"
         }
       ]

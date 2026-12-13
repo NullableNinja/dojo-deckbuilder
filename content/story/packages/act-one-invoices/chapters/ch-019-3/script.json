@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-019-3.open": {
-      "backdrop": "compliance-recording-studio",
+      "backdrop": "municipal-budget-hearing-mat",
       "legacyIds": [
         "019-chapter-3:preMatch"
       ],
@@ -18,14 +18,13 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Seven p.m. The Open Hearing. Knuckleton and C-07 bring the 'licensed brute' contract to the mat where the Board can read it.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You put the licensed-brute contract where the Board can read it. C-07 asks for a second mark where Knuckleton can see the stop card."
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "Under the Board's stop-signal standard, the demonstration ends on request.",
+          "text": "Either witness can end the agreed demonstration.",
           "delivery": "minutes"
         }
       ]
@@ -102,7 +101,7 @@
       ]
     },
     "ch-019-3.won": {
-      "backdrop": "compliance-recording-studio",
+      "backdrop": "municipal-budget-hearing-mat",
       "legacyIds": [
         "019-chapter-3:victory"
       ],
@@ -120,7 +119,10 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "C-07 says stop. Knuckleton's fist halts a hand's width short, and stays there."
+          "text": "C-07 says stop. Knuckleton stops his fist. You can still see clear paper between the two of them.",
+          "cue": {
+            "visual": "quiet"
+          }
         },
         {
           "id": "b2",
@@ -131,7 +133,7 @@
         {
           "id": "b3",
           "kind": "action",
-          "text": "A long pause. The hall waits. In the gallery, Gramma Uppercut stops knitting."
+          "text": "The clerk makes room in the margin for what Knuckleton is about to say. In the gallery Gramma puts down her needles."
         },
         {
           "id": "b4",
@@ -142,19 +144,18 @@
         {
           "id": "b5",
           "kind": "caption",
-          "text": "Entered in the annex to the Board's stop-signal standard, in the speaker's words: 'Strong does not mean property.' Mr.",
+          "text": "“Strong does not mean property.” Statement entered as spoken.",
           "delivery": "minutes"
         },
         {
           "id": "b6",
-          "kind": "caption",
-          "text": "Knuckleton's longest sentence on record.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You leave the rest of the line empty. He nods when you read it back."
         },
         {
           "id": "b7",
           "kind": "line",
-          "text": "Consent result positive. The promoter's hypothesis is not supported.",
+          "text": "I was the person he stopped for. Put my name beside his, if he’s all right with that.",
           "speaker": "DDB-CHR-CORE-007"
         }
       ]

@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-025-3.open": {
-      "backdrop": "rail-archive-mezzanine",
+      "backdrop": "municipal-budget-hearing-mat",
       "legacyIds": [
         "025-chapter-3:preMatch"
       ],
@@ -18,15 +18,13 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Seven p. m. The Open Hearing. Miss Direction has asked for the stage. Boo-Fu rises through the floor without a smoke machine.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You stand beside the notice board in the lit hearing room. Boo-Fu comes straight up through his allotted stage mark."
         },
         {
           "id": "b2",
-          "kind": "caption",
-          "text": "The audience laughs nervously.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "The program says “special effect.” You turn it around to face him so he can read the part that needs changing."
         }
       ]
     },
@@ -81,7 +79,7 @@
       ]
     },
     "ch-025-3.vs": {
-      "backdrop": "rail-archive-mezzanine",
+      "backdrop": "municipal-budget-hearing-mat",
       "legacyIds": [],
       "cast": [
         {
@@ -97,17 +95,17 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "One waiver sits on the Board's table. Miss Direction has placed the other in plain sight. The audience has no reason to compare them."
+          "text": "One waiver lies under the silk. Another is on the notice board. The envelope with three holes stays in your open case."
         },
         {
           "id": "b2",
           "kind": "action",
-          "text": "The Board waits for the demonstration before making its finding."
+          "text": "Boo-Fu looks at you before he takes his mark. You give him the cue he agreed to."
         }
       ]
     },
     "ch-025-3.won": {
-      "backdrop": "rail-archive-mezzanine",
+      "backdrop": "municipal-budget-hearing-mat",
       "legacyIds": [
         "025-chapter-3:victory"
       ],
@@ -125,48 +123,50 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Keep the lights up, please. The Board should see every part of this effect.",
+          "text": "Keep the lights up, please. I only asked one person to take their eyes off the paper.",
           "speaker": "DDB-CHR-CORE-025"
         },
         {
           "id": "b2",
           "kind": "action",
-          "text": "She performs the vanish the front office paid for: a silk, a flourish, and the waiver on the Board's table is gone. The hall gasps."
+          "text": "A silk rises and the sheet on the table vanishes. The notice board is lit the whole time.",
+          "cue": {
+            "visual": "reveal"
+          }
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "Ladies and gentlemen, that was the copy. The original never left the room.",
+          "text": "That was a copy. Agent, let Boo show you how he knows the one we kept.",
           "speaker": "DDB-CHR-CORE-025"
         },
         {
           "id": "b4",
           "kind": "line",
-          "text": "It has been pinned to the hearing's notice board all evening, in front of you the whole time.",
+          "text": "The old registration mark is under his thumb. It has been there the whole evening, in full view of the person who paid me.",
           "speaker": "DDB-CHR-CORE-025"
         },
         {
           "id": "b5",
-          "kind": "caption",
-          "text": "Boo-Fu's original waiver is produced in full view, unharmed. Miss Direction lays the job sheet and the fee beside it.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You take the original off the board at Boo-Fu’s request. Miss Direction lays the instruction and every note of the fee beside it."
         },
         {
           "id": "b6",
           "kind": "line",
-          "text": "Finding. Someone paid to destroy an original record before this Board. Evidence tampering is noted.",
+          "text": "The Board receives the cash and the request to destroy a witness’s original record.",
           "speaker": "STORY-BOARD"
         },
         {
           "id": "b7",
           "kind": "line",
-          "text": "The original goes back to the Archive, under seal.",
+          "text": "Return the waiver to the Archive under seal. Give the owner a receipt that names him.",
           "speaker": "STORY-BOARD"
         },
         {
           "id": "b8",
           "kind": "line",
-          "text": "That's my name. Thank you for making the right thing appear.",
+          "text": "That part strikes me as a very good trick. Read my name before you put it away, would you?",
           "speaker": "DDB-CHR-CORE-004"
         }
       ]

@@ -16,14 +16,13 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Entry. I added Mr. Boo-Fu to the residents' list in ink. He asked me to read his name back. I read it three times.",
-          "delivery": "night_book"
+          "kind": "action",
+          "text": "You show Boo-Fu where his name begins. He asks you to read it once aloud with the door open."
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "Noted.",
+          "text": "I left a clean line underneath. Someone else may need it.",
           "delivery": "night_book"
         }
       ]

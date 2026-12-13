@@ -18,20 +18,18 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Entry. The ledger has copied Mr. Steve's black belt onto the Recruit, certified this week as a white belt.",
-          "delivery": "night_book"
+          "kind": "action",
+          "text": "You find your own name on Steve’s faculty list. Your issue slip still says white belt."
         },
         {
           "id": "b2",
-          "kind": "caption",
-          "text": "The copy comes with a black-belt instructor credential and an offer to teach executives.",
-          "delivery": "night_book"
+          "kind": "action",
+          "text": "A rack by the door holds a black belt tagged with your initials and a signed offer to teach."
         },
         {
           "id": "b3",
           "kind": "action",
-          "text": "You stand at the edge of the mat in the issued black belt. Your white one is folded beside the unopened envelope."
+          "text": "You put the two belts on the same bench. Steve has already read the part that names his pay."
         }
       ]
     },
@@ -137,41 +135,41 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "That was a beginner's bout. I recognised everything I did, including the bit I have to practise again.",
+          "text": "I knew what I was doing until I forgot to breathe. That is a thing I’m allowed to practise.",
           "speaker": "DDB-CHR-CORE-033"
         },
         {
           "id": "b2",
           "kind": "action",
-          "text": "You're already standing in the guard Steve showed you for the Department. He sees your hands and leaves them where they are."
+          "text": "You show Steve the guard he taught you. He nearly corrects your hands, then lets you finish."
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "I'm Steve. I'm a beginner. I refuse the black belt and the executive class. Thanks. Please leave the thanks off.",
+          "text": "My name is Steve. I refuse the rank and the class. Please spell beginner the ordinary way.",
           "speaker": "DDB-CHR-CORE-033"
         },
         {
           "id": "b4",
           "kind": "action",
-          "text": "Steve waits as you look down at the envelope. He takes a step back from the stool."
+          "text": "Steve puts the chalk where you can reach it and steps clear of the stool."
         },
         {
           "id": "b5",
           "kind": "action",
-          "text": "You untie the black belt, put the white one back on and hand over the offer unopened."
+          "text": "You put the white belt back on. On the sealed offer you mark the rank you were actually issued."
         },
         {
           "id": "b6",
           "kind": "caption",
-          "text": "Two refusals: Mr. Steve's and the Recruit's. The first on record.",
-          "delivery": "night_book"
+          "text": "Two refusals received. Both witnesses chose their issued ranks.",
+          "delivery": "minutes"
         },
         {
           "id": "b7",
           "kind": "caption",
-          "text": "The Recruit's card still reads, line 1: 'Instructor credential (black belt), issued in error.' Refused. Not yet struck.",
-          "delivery": "night_book"
+          "text": "Issued in error. Refused. Pending correction by the Board.",
+          "delivery": "memo"
         }
       ]
     },

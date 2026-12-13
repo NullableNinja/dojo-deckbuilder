@@ -53,26 +53,25 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "One gentle round while we tell it. I'll call stop if I need my wrist.",
+          "text": "If I stop talking, leave the panel blank a moment. I can still tell you where the spoon went.",
           "speaker": "DDB-CHR-CORE-014"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "Half past seven. Parry went for napkins. I opened Carl's jar and put a teaspoon of mustard in the salad.",
+          "text": "Half past seven. Parry went for napkins. I put a teaspoon of mustard in her salad without asking.",
           "speaker": "DDB-CHR-CORE-014"
         },
         {
           "id": "b3",
           "kind": "caption",
-          "text": "The recorder enters the account under the Dojo's old title for the night: the Great Mustard Atrocity.",
+          "text": "The clerk asks whether to call it the Great Mustard Atrocity. Gramma would prefer the date.",
           "delivery": "minutes"
         },
         {
           "id": "b4",
-          "kind": "caption",
-          "text": "Parry sits in the front row. Doodle draws the teaspoon first, small enough to fit on one plate.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "Doodle draws the spoon so small you have to lean close to see it."
         }
       ]
     },
@@ -168,55 +167,57 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Under the Board's order, the original WX-19 is opened. RECEIVED 18:40. Incident time 19:52 is written in the same ink.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You break the seal with the clerk watching. WX-19 was received at 18:40. It already lists an incident at 19:52.",
+          "cue": {
+            "visual": "reveal"
+          }
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "The original cover sheet calls the entire food table “outside vendor goods” at 18:40. Judging was at 19:45.",
+          "text": "At 18:40 the insurer called the whole food table outside goods. The judges had not tasted anything yet.",
           "delivery": "minutes"
         },
         {
           "id": "b3",
-          "kind": "caption",
-          "text": "It lists twenty printed exclusions, including flood and livestock. Four were ticked later, in a heavier hand.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "Four exclusions were ticked in a heavier hand. You lay a blank slip under the page so the clerk can see each mark."
         },
         {
           "id": "b4",
-          "kind": "caption",
-          "text": "The bell rang for the time already written. Bob's chair went through the roof three minutes after that time.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "19:52, the bell. 19:55, the chair. You put those sheets in separate clips."
         },
         {
           "id": "b5",
-          "kind": "caption",
-          "text": "The Field Agent files Carl's receipt beside the cover sheet. One guest's jar. The food table was classified before anyone tasted it.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "Then Carl’s receipt. One jar from one guest. It goes in the corner the cover sheet tried to make disappear."
         },
         {
           "id": "b6",
           "kind": "caption",
-          "text": "Finding: the teaspoon cost the Dojo nothing. WX-19 is referred to the Department for the Renewal.",
+          "text": "The Board refers WX-19 to Renewal. No expense is attributable to the teaspoon.",
           "delivery": "minutes"
         },
         {
           "id": "b7",
           "kind": "action",
-          "text": "The Belt Collector returns Gramma's belt. She lays it across her knees with the 20:00 instructor tag facing Parry."
+          "text": "The Collector puts the returned belt between the sisters. The old 20:00 tag is where Parry can read it."
         },
         {
           "id": "b8",
           "kind": "line",
-          "text": "Ten years I picked up that spoon in my head. I wanted you to win, Parry. I should have asked.",
-          "speaker": "DDB-CHR-CORE-014"
+          "text": "I wanted the judge to choose you. When he laughed, you thought it was them. I let you. Ten years. I’m sorry, love.",
+          "speaker": "DDB-CHR-CORE-014",
+          "cue": {
+            "visual": "quiet"
+          }
         },
         {
           "id": "b9",
           "kind": "line",
-          "text": "The chair gets its own panel. Show me how you held your wrist when you taught the class.",
+          "text": "I can draw another box if you want a minute.",
           "speaker": "DDB-CHR-CORE-010"
         }
       ]

@@ -1,0 +1,62 @@
+{
+  "id": "blue-slip-proof-copy",
+  "deck": "office",
+  "places": [
+    "copy-room"
+  ],
+  "rarity": "C",
+  "heldBack": 0,
+  "title": "The Employee Copy",
+  "text": "The printer shaves a quarter hour off every employee copy. The Key Operator gives you one pass at the settings before the queue starts over.",
+  "options": [
+    {
+      "label": "Open the service menu",
+      "then": {
+        "text": "The menu offers ROOM FOR BREAKS or FASTER JOBS. Open a wider margin and the machine has to slow down.",
+        "options": [
+          {
+            "label": "Print with the full margin",
+            "effects": [
+              {
+                "kind": "hp",
+                "amount": -2
+              },
+              {
+                "kind": "card",
+                "from": "market"
+              }
+            ]
+          },
+          {
+            "label": "Proof one clean page by hand",
+            "effects": [
+              {
+                "kind": "bout.next",
+                "you": {
+                  "focus": 2
+                }
+              }
+            ]
+          },
+          {
+            "label": "Walk away",
+            "effects": []
+          }
+        ]
+      }
+    },
+    {
+      "label": "Take the toner crew's bench",
+      "effects": [
+        {
+          "kind": "hp",
+          "amount": 3
+        }
+      ]
+    },
+    {
+      "label": "Walk away",
+      "effects": []
+    }
+  ]
+}

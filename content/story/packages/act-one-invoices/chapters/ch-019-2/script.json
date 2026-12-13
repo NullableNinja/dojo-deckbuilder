@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-019-2.open": {
-      "backdrop": "compliance-recording-studio",
+      "backdrop": "fire-exit-between-two-training-rooms",
       "legacyIds": [
         "019-chapter-2:preMatch"
       ],
@@ -18,20 +18,19 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Ten a.m. The side entrance. Tia Three Gates hangs three route tags on a hook and hands Mr. Knuckleton a blank statement.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You hang the route tags on Tia’s side gate. Knuckleton puts a blank statement beside the one called Direct."
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "Three ways to refuse that contract. One: don't sign. Two: send it back. Three: say no out loud, in front of witnesses.",
+          "text": "You can leave by any of these gates. Want to say why, with someone here listening?",
           "speaker": "DDB-CHR-CORE-038"
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "None of them involve punching the person holding it.",
+          "text": "Give me the paper when you’re ready. The Agent can take down the actual words.",
           "speaker": "DDB-CHR-CORE-038"
         }
       ]
@@ -114,7 +113,7 @@
       ]
     },
     "ch-019-2.won": {
-      "backdrop": "compliance-recording-studio",
+      "backdrop": "fire-exit-between-two-training-rooms",
       "legacyIds": [
         "019-chapter-2:victory"
       ],
@@ -132,7 +131,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Front gate open. Walk through.",
+          "text": "Open the front gate. I want to say it from here.",
           "speaker": "DDB-CHR-CORE-019"
         },
         {
@@ -144,7 +143,7 @@
         {
           "id": "b3",
           "kind": "action",
-          "text": "He writes one word on the blank statement: NO. Under it he signs his own name, slowly, in full."
+          "text": "He writes NO and signs beneath it in full. You return the unsigned contract beside the signed refusal."
         },
         {
           "id": "b4",
@@ -155,7 +154,7 @@
         {
           "id": "b5",
           "kind": "line",
-          "text": "Premium? It's my side door. It was free this morning. Somebody is putting prices on my gates.",
+          "text": "This gate was free when we came in. Agent, keep the new label the way you found it. I want to see who paid to stick it there.",
           "speaker": "DDB-CHR-CORE-038"
         },
         {

@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-018-4.open": {
-      "backdrop": "certification-franchise-office",
+      "backdrop": "no-parking-loading-dock",
       "legacyIds": [],
       "cast": [
         {
@@ -16,14 +16,13 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Entry. Six p.m. Twelve chalk footprints on the lot once booked for the Retreat. Pen courtesy of Mr. Steve.",
-          "delivery": "night_book"
+          "kind": "action",
+          "text": "You leave two spare hoods beside the chalk row. Steve lends you the pen with WORLD’S OKAYEST printed down one side."
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "It says WORLD'S OKAYEST on the side.",
+          "text": "The second hood is a little smaller. Someone has asked for a fish their size.",
           "delivery": "night_book"
         }
       ]
@@ -101,7 +100,7 @@
       ]
     },
     "ch-018-4.won": {
-      "backdrop": "certification-franchise-office",
+      "backdrop": "no-parking-loading-dock",
       "legacyIds": [],
       "cast": [
         {
@@ -116,9 +115,8 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "A second, even smaller fish joins the class. Karatesaurus draws a map to the underwater dojo and asks Steve how to spell underwater.",
-          "delivery": "narrator_caption"
+          "kind": "action",
+          "text": "Karatesaurus asks how to spell underwater. You write it on the new map while the two fish take turns drawing the way in."
         }
       ]
     },

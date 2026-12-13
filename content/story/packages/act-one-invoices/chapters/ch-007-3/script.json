@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-007-3.open": {
-      "backdrop": "permit-office-rooftop-garden",
+      "backdrop": "ergonomics-test-lab",
       "legacyIds": [
         "007-chapter-3:preMatch"
       ],
@@ -18,15 +18,13 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Three p.m. C-07's old diagnostics have opened on the lab renewal screen. The accept button takes up nearly the whole display.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You open the lab’s old test screen. It begins counting before C-07 puts a hand on it."
         },
         {
           "id": "b2",
-          "kind": "caption",
-          "text": "The decline button is hidden under a cartoon frown.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "The only large button says I AGREE. The small face below it frowns at you."
         }
       ]
     },
@@ -59,7 +57,7 @@
       ]
     },
     "ch-007-3.pre-boss": {
-      "backdrop": "permit-office-rooftop-garden",
+      "backdrop": "ergonomics-test-lab",
       "legacyIds": [],
       "cast": [
         {
@@ -75,13 +73,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "A bout first. Then I'll try the lab's stop button myself while the Board watches the screen.",
+          "text": "I agree to a practice bout. Afterward I’ll run the lab test, if the Agent can see where my hand is.",
           "speaker": "DDB-CHR-CORE-007"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "The experiment ends at the button. I'll leave the record exactly where it stops.",
+          "text": "The stop button works from your side. I set it so the count won’t tidy itself up afterward.",
           "speaker": "DDB-CHR-CORE-036"
         }
       ]
@@ -109,7 +107,7 @@
       ]
     },
     "ch-007-3.won": {
-      "backdrop": "permit-office-rooftop-garden",
+      "backdrop": "ergonomics-test-lab",
       "legacyIds": [
         "007-chapter-3:victory"
       ],
@@ -127,42 +125,47 @@
         {
           "id": "v05-ii-c07-stop-screen",
           "kind": "action",
-          "text": "After the bout, C-07 presses Stop on the lab screen. The test counter holds mid-line. The bout slip stays on the mat."
+          "text": "You tilt the display toward the Board. C-07 lowers one finger and presses Stop. The counter holds. The fan stops mid-note.",
+          "cue": {
+            "visual": "quiet"
+          }
         },
         {
           "id": "b1",
           "kind": "line",
-          "text": "I pressed it myself. Leave the blank space in the report.",
+          "text": "That was my finger. Please leave the rest of the line empty.",
           "speaker": "DDB-CHR-CORE-007"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "Test ended by subject. Data gap retained. Beautifully incomplete.",
+          "text": "Stop confirmed. I can still see everything you already did.",
           "speaker": "DDB-CHR-CORE-036"
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "Here are the running jobs on my registration terminal. The lab program is right above the ledger.",
+          "text": "Come around the side, Agent. The lab jobs and the registration ledger share an output.",
           "speaker": "DDB-CHR-CORE-036"
         },
         {
           "id": "b4",
           "kind": "line",
-          "text": "The test result and the invoice came out of the same tray. Set them side by side.",
+          "text": "Listen. It’s drawing two pages for one test.",
           "speaker": "DDB-CHR-CORE-036"
         },
         {
           "id": "b5",
-          "kind": "caption",
-          "text": "The Board files the test printout beside the invoice.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You catch both sheets. On top, the stopped trial. Under it, a charge for testing time after C-07 stopped.",
+          "cue": {
+            "visual": "reveal"
+          }
         },
         {
           "id": "b6",
           "kind": "line",
-          "text": "So the experiment and the bill come out of the same box. Fascinating. I hate that word. It's still the right one.",
+          "text": "One box makes the test. The same box makes the bill. I would like to test the box.",
           "speaker": "DDB-CHR-CORE-007"
         }
       ]

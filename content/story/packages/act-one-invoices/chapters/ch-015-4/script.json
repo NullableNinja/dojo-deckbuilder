@@ -17,12 +17,12 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "At the return shelf, Panda polishes the cracked mug. Its new paper label lists the family who sent it."
+          "text": "You help Panda turn the mug so the family’s name is visible behind the crack."
         },
         {
           "id": "b2",
           "kind": "action",
-          "text": "Panda checks the recycling cage for breakfast and brings back a notice worth reading instead."
+          "text": "He checks the recycling cage for breakfast. The only thing he brings back is a membership slip for three squirrels in one uniform."
         }
       ]
     },
@@ -120,9 +120,8 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "A spoon on the surplus shelf is marked FREE. Panda checks with the desk, takes it and goes to look for breakfast.",
-          "delivery": "narrator_caption"
+          "kind": "action",
+          "text": "Panda asks about a spoon marked FREE. The night desk points to the kettle. Somebody left it for whoever arrived first."
         }
       ]
     },

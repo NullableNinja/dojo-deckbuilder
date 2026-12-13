@@ -1,0 +1,190 @@
+[
+  {
+    "id": "overhaul-ch-040-1-caption-lag",
+    "title": "Three Beats Late",
+    "rarity": "uncommon",
+    "kind": "multi",
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "The caption screen puts Davey's objection under FLOOR NOISE. He taps the same rhythm twice and waits."
+      }
+    ],
+    "options": [
+      {
+        "label": "Ask Davey to confirm the words",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": -1
+          }
+        ],
+        "then": {
+          "title": "The speaker checks the transcript",
+          "delivery": "minutes",
+          "text": [
+            {
+              "delivery": "minutes",
+              "text": "Davey approves “I object.” Then he asks that you keep the pause. That was the half where he was waiting for an answer."
+            }
+          ],
+          "options": [
+            {
+              "label": "File Davey's version",
+              "effects": [
+                {
+                  "kind": "objective.progress"
+                },
+                {
+                  "kind": "focus",
+                  "amount": 1
+                }
+              ]
+            },
+            {
+              "label": "Keep the timing as a practice cue",
+              "effects": [
+                {
+                  "kind": "token.add",
+                  "token": "nudge"
+                },
+                {
+                  "kind": "xp",
+                  "amount": 2
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "label": "Test the microphone on the next mat",
+        "effects": [
+          {
+            "kind": "board.plant",
+            "tileKind": "training",
+            "ahead": [
+              2,
+              5
+            ]
+          },
+          {
+            "kind": "xp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Let the replay finish",
+        "walkAway": true
+      }
+    ],
+    "tags": [
+      "ch-040-1"
+    ]
+  },
+  {
+    "id": "overhaul-ch-040-1-coat-rack",
+    "title": "An Object With Hours",
+    "rarity": "common",
+    "kind": "choice",
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "Please collect your coats from Davey before his practice hour. Davey has a practice hour. This is notice of it."
+      }
+    ],
+    "options": [
+      {
+        "label": "Hang the coats on a real rack",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": -1
+          },
+          {
+            "kind": "board.plant",
+            "tileKind": "rest",
+            "ahead": [
+              2,
+              5
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Find the witness who wrote the notice",
+        "effects": [
+          {
+            "kind": "board.reveal",
+            "ahead": 5
+          },
+          {
+            "kind": "xp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Leave the notice up",
+        "walkAway": true
+      }
+    ],
+    "tags": [
+      "ch-040-1"
+    ]
+  },
+  {
+    "id": "overhaul-ch-040-1-clean-copy",
+    "title": "Name Before Item Number",
+    "rarity": "common",
+    "kind": "choice",
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "The inventory printer has room for a name or a barcode. Davey's name takes six letters. It insists the barcode needs twelve."
+      }
+    ],
+    "options": [
+      {
+        "label": "File a handwritten statement",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": -2
+          },
+          {
+            "kind": "objective.progress"
+          },
+          {
+            "kind": "focus",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Keep the rejected name strip",
+        "effects": [
+          {
+            "kind": "token.add",
+            "token": "nudge"
+          },
+          {
+            "kind": "xp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Leave both blanks intact",
+        "walkAway": true
+      }
+    ],
+    "tags": [
+      "ch-040-1"
+    ]
+  }
+]

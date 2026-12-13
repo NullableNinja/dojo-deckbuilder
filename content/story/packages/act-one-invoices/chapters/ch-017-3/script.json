@@ -143,58 +143,64 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Val. Kwon. I carried this key for six years. Wait on the landing with me while I use it.",
+          "text": "Val. Kwon. Agent. I’ve had this key for six years. I could do with knowing who’s on the landing.",
           "speaker": "DDB-CHR-CORE-017"
         },
         {
           "id": "b2",
           "kind": "action",
-          "text": "They climb together. Joe takes the Room 6 key off his own ring and turns it for the first time."
+          "text": "You step back. Joe uses his own key. The lock gives before his hand stops shaking.",
+          "cue": {
+            "visual": "quiet"
+          }
         },
         {
           "id": "b3",
           "kind": "action",
-          "text": "As the door opens, the night desk unpacks one old entry: “My fourth night. Eleven forty p.m.”"
+          "text": "My fourth night. Eleven forty p.m. I thought a printer upstairs was trying to clear its throat."
         },
         {
           "id": "b4",
           "kind": "caption",
-          "text": "Upstairs sounded like a printer clearing its throat. Paper down the stairs, toner through the ceiling. The phones rang on empty lines.",
+          "text": "Paper on the steps. Toner through the ceiling. I answered three phones with nobody on the other end.",
           "delivery": "night_book"
         },
         {
           "id": "b5",
           "kind": "caption",
-          "text": "Joe stood at the foot of the stairs with his keys. In the morning they said plumbing. I wrote down plumbing. Quiet night.",
+          "text": "“Plumbing,” they told me in the morning. I had learnt the job well enough to write down plumbing.",
           "delivery": "night_book"
         },
         {
           "id": "b6",
           "kind": "caption",
-          "text": "After a pause, Joe leads Val, Kwon, the Field Agent and the night desk in. First Dojo entry since Foldwell took Room 6.",
+          "text": "Joe asks you in by name. Val and Kwon stay to witness the entry while the Secretary logs the order number.",
           "delivery": "minutes"
         },
         {
           "id": "b7",
           "kind": "caption",
-          "text": "Tape covers the copier's warning light. Five years of service forms are marked deferred.",
-          "delivery": "minutes"
+          "text": "Five years of slips say DEFERRED. Across the room, one strip of tape hides a hot warning light.",
+          "delivery": "minutes",
+          "cue": {
+            "visual": "reveal"
+          }
         },
         {
           "id": "b8",
           "kind": "caption",
-          "text": "The events file holds unpaid cleanup invoices, retained cleanup charges and withheld deposits from all three Last Dance shows.",
+          "text": "The events folder still holds the crews’ unpaid wages and all three groups of bookers’ deposits.",
           "delivery": "minutes"
         },
         {
           "id": "b9",
           "kind": "action",
-          "text": "You lift the original slip by its clean corner. A faint signature sits just off the ‘Service deferral authorized by’ line."
+          "text": "You take the oldest slip by its clean corner. The signature is there. It misses its line by a hair."
         },
         {
           "id": "b10",
           "kind": "action",
-          "text": "The Warranty Void reaches the landing with its first service ticket. It reads ‘clean-up’ and asks whether that means it, too."
+          "text": "The copier coughs up its first service ticket. Joe leaves it in the tray until you can go back for it together."
         }
       ]
     },

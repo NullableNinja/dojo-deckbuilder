@@ -5,7 +5,7 @@
     {
       "id": "mailroom",
       "name": "The Mailroom",
-      "intro": "Welcome to orientation. Your badge is temporary, your paperwork is permanent, and the mailroom would like to discuss your right to exist.",
+      "intro": "At Foldwell orientation, mail clerk Nessa gives you a blue time slip. It records the fifteen-minute break her shift keeps losing. Both your application and the slip need to reach Floor 7.",
       "stops": [
         "bout",
         "event",
@@ -27,7 +27,7 @@
     {
       "id": "copy-room",
       "name": "The Copy Room",
-      "intro": "The copier has jammed at page 47. Nobody remembers who sent the job. Everybody has chosen violence.",
+      "intro": "The employee copy of the blue slip has a strip torn away. It is exactly fifteen minutes wide. The Key Operator insists blank space can't belong to anybody.",
       "stops": [
         "event",
         "bout",
@@ -50,7 +50,7 @@
     {
       "id": "open-plan",
       "name": "The Open-Plan Office",
-      "intro": "Welcome to collaborative working. There are no walls, no secrets, and apparently no rules about uppercuts in a shared workspace.",
+      "intro": "The coverage chart schedules everybody to take over for everybody else. On paper, nobody has to move. On the floor, nobody has left their chair.",
       "stops": [
         "bout",
         "event",
@@ -73,7 +73,7 @@
     {
       "id": "break-room",
       "name": "The Break Room",
-      "intro": "Someone labelled the yogurt. Someone else ate it anyway. The investigation has turned physical, and the microwave is a witness.",
+      "intro": "The break room has a working kettle and no one with fifteen minutes to boil it. Nessa has started bringing her lunch home in the same bag she carried it in.",
       "stops": [
         "vending",
         "bout",
@@ -96,7 +96,7 @@
     {
       "id": "human-resources",
       "name": "Human Resources",
-      "intro": "Human Resources has reviewed your complaint and determined that you are the complaint. Please proceed to the designated resolution area.",
+      "intro": "HR has a form for a missed break. To complete it, you need a witness who was there while everyone else was working. Nessa adds her name to the slip herself.",
       "stops": [
         "event",
         "bout",
@@ -120,7 +120,7 @@
     {
       "id": "server-room",
       "name": "The Server Room",
-      "intro": "The temperature is set to preserve the servers, not the employees. Your access badge has been approved for exactly one terrible decision.",
+      "intro": "The server stamps every break as taken the instant it appears on a rota. One technician has left the queue open before it runs the same bad instruction again.",
       "stops": [
         "bout",
         "vending",
@@ -143,7 +143,7 @@
     {
       "id": "executive",
       "name": "The Executive Floor",
-      "intro": "The elevator opens onto carpet, silence and an expense report larger than your annual salary. Your final review is already in progress.",
+      "intro": "The board has already initialled the performance summary. The blue time slip is thinner than the packet, so the lift clerk clips it on top.",
       "stops": [
         "event",
         "boon",
@@ -307,6 +307,9 @@
           "Your opponent has worked here eleven years. They have sorted harder things than you.",
           "The internal post is late again. Somebody has decided this is your fault.",
           "A clerk weighs you on the parcel scale and finds you insufficiently stamped."
+        ],
+        "boss": [
+          "The Head of Sorting has one slot left, marked OTHER. Nessa squares the blue slip against the edge. ‘If they can't find a category for us, they can file us under people.’"
         ]
       },
       "copy-room": {
@@ -317,6 +320,9 @@
           "A colleague says you skipped the queue. The queue was one person. It was them.",
           "The paper tray is empty. Your opponent holds the last ream like a shield.",
           "A double-sided disagreement has broken out by the collator."
+        ],
+        "boss": [
+          "The Key Operator clips a clean-time copy to the bracket. ‘Show me a drill that works without a spare pair of hands, and it's yours.’"
         ]
       },
       "open-plan": {
@@ -327,6 +333,9 @@
           "The hot desk you wanted is taken. Its occupant would like to discuss it physically.",
           "Forty people pretend not to watch. Thirty-nine of them are lying.",
           "A team lead gets up from a beanbag. This takes a while. Then it is a fight."
+        ],
+        "boss": [
+          "The Czar sets two chairs on opposite sides of the mat. Each round is a coverage drill. For once, the backup has to show up."
         ]
       },
       "break-room": {
@@ -337,6 +346,9 @@
           "A colleague guards the biscuit tin as if it were the company pension.",
           "The kettle clicks off. That was the bell.",
           "A sign says CLEAN UP AFTER YOURSELF. Your opponent plans to clean up after you."
+        ],
+        "boss": [
+          "The Fridge Monitor rolls out the practice mat. Nessa rests a cold mug on the blue slip. ‘Don't win me a longer break. Win me the one that's written here.’"
         ]
       },
       "human-resources": {
@@ -347,16 +359,22 @@
           "The meeting room has a box of tissues and a box of something else. You do not ask.",
           "A benefits adviser steps out. The benefit, today, is theirs.",
           "Your file has been flagged for review. The reviewer has rolled up their sleeves."
+        ],
+        "boss": [
+          "The Grievance Officer clips the blue slip to the case. ‘I can record time returned or time forfeited. Give me a drill I can write down.’"
         ]
       },
       "server-room": {
         "bout": [
           "The fans roar. Your opponent mistakes the noise for applause.",
           "A technician in a fleece steps out from behind rack nine. They have been waiting.",
-          "Your opponent has root access and has decided you are a process to be killed.",
+          "An administrator holds up a list of processes scheduled for termination. Your practical assessment has been given its own line.",
           "Somebody tripped over a cable. Production is down. Blame is up, and pointed at you.",
           "The room is kept at 14 degrees for the servers. The tempers run somewhat warmer.",
           "A colleague is rebooting something. It may be you."
+        ],
+        "boss": [
+          "The Sysadmin moves the rollout toggle out of reach. The last training check runs with the queue paused. The blue time slip is on the console where everyone can read it."
         ]
       },
       "executive": {
@@ -366,7 +384,10 @@
           "A vice-president steps away from a call. The call can wait. You cannot.",
           "The carpet is thick enough to lose a shoe in. Your opponent has removed theirs.",
           "A board member has heard about you. They have come to hear it in person.",
-          "The minutes will record that a disagreement took place. They will not record who won."
+          "The recorder sets the minutes beside the mat. The winner's name is the one space they have left blank."
+        ],
+        "boss": [
+          "The Chair requests a final practical review. The qualification is yours to earn. The fifteen minutes on the slip belong to the shift."
         ]
       }
     }
@@ -382,14 +403,14 @@
   },
   "endings": {
     "won": [
-      "The elevator doors open on the lobby. Somebody has already framed your badge. It is still marked TEMPORARY.",
-      "The Executive Floor signs off on your probation in triplicate. One copy is for you. Two are for the people you knocked over.",
-      "Your final review comes back: Exceeds Expectations, Violates Several Policies. The Department considers this a pass."
+      "The board signs your qualification. Downstairs, the timer runs for fifteen full minutes. When Nessa opens her lunch bag it is the first time that shift.",
+      "The afternoon rota gets a column marked COVER. Your badge still says TEMPORARY. Nessa clips the blue slip by the kettle, where nobody has to ask permission to read it.",
+      "The next shift has cover on its rota, and your assessment is filed as passed. Nessa hands over a warm mug. For fifteen minutes, upstairs can use its own kettle."
     ],
     "lost": [
-      "You wake up in the Infirmary with a clipboard on your chest. It says: Please reapply.",
-      "Your probation has been extended indefinitely. The paperwork has been extended even further.",
-      "The incident report lists you as the incident. Human Resources would like you to try again tomorrow."
+      "Your application goes back in the tray. Nessa puts the blue slip in her pocket. Whatever the folder says, she knows she was there.",
+      "The qualification is still open. At the kettle, Nessa draws another line on the rota. ‘We'll ask for cover again next shift.’",
+      "The lift takes you to the lobby. Your application is closed for this shift. The lift clerk hands you a fresh envelope for whenever you want another run."
     ]
   },
   "rerollsPerRun": 1,
@@ -894,42 +915,42 @@
       "name": "The Loading Dock Stairwell",
       "number": "1½",
       "after": 0,
-      "intro": "Past the Mailroom's last sorting frame, a fire door opens on a concrete stairwell that smells of cardboard and ambition."
+      "intro": "The blue slip lets you past the loading gate. One route is quicker only on the rota. Read what each actually costs."
     },
     {
       "id": "toner-annex",
       "name": "The Toner Annex",
       "number": "2½",
       "after": 1,
-      "intro": "Between the Copy Room and the open plan is a half floor nobody admits exists. It is where cartridges go to die."
+      "intro": "There is toner in every tread. Someone has brushed a small rectangle clean so a person could put a lunch bag down."
     },
     {
       "id": "water-cooler",
       "name": "The Water Cooler Landing",
       "number": "3½",
       "after": 2,
-      "intro": "The stairs level out at a water cooler, two chairs and every rumour in the building."
+      "intro": "The handover chart says the water cooler covers the whole team. The water cooler would like a deputy."
     },
     {
       "id": "facilities",
       "name": "The Facilities Corridor",
       "number": "4½",
       "after": 3,
-      "intro": "Behind a door marked STAFF ONLY: mops, ladders, a thermostat under a padlock, and a sign-in sheet you have not signed."
+      "intro": "Facilities has booked fifteen minutes to fix the break-room timer. The minutes were deducted as a break."
     },
     {
       "id": "records",
       "name": "The Records Archive",
       "number": "5½",
       "after": 4,
-      "intro": "Every file HR ever lost is down here, alphabetised by someone who disliked the alphabet."
+      "intro": "Someone filed the last complaint under TRAINING MATERIAL. The tab underneath says KEEP THE EMPLOYEE COPY."
     },
     {
       "id": "exec-lobby",
       "name": "The Executive Elevator Lobby",
       "number": "6½",
       "after": 5,
-      "intro": "Carpet that swallows footsteps, a fish tank that judges them, and an elevator that goes up only if it likes you."
+      "intro": "The lift clerk asks what is on the blue slip, reads it and slides the executive packet under it. ‘Their meeting can start with that.’"
     }
   ],
   "halfFloorShape": {
@@ -2050,7 +2071,7 @@
     {
       "id": "performance-bonus",
       "name": "Performance Bonus",
-      "text": "Ten minutes of overtime pay on the line. Opponent +3 HP and two pieces of Equipment; win for a Desk Item.",
+      "text": "Opponent starts with +3 HP and two pieces of Equipment. Win to gain 1 Max HP for this run.",
       "them": {
         "hp": 3,
         "equipment": 2

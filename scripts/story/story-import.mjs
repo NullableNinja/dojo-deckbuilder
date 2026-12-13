@@ -14,6 +14,8 @@ import { boardWithCopy, chapterWithCopy, scriptWithCopy } from "./story-copy.mjs
 import { boardLayout, readBoardDesigns } from "./story-board-layout.mjs";
 import storyCopy from "./story-v03-copy.json" with { type: "json" };
 import story05Copy from "./story-v05-copy.json" with { type: "json" };
+import directorCopy from "./story-director-copy.json" with { type: "json" };
+import classicLocations from "./story-classic-locations.json" with { type: "json" };
 import { splitLine } from "../../engine/story/lines.mjs";
 export { splitLine };
 
@@ -29,12 +31,16 @@ const livingDojo = (id) => JSON.parse(readFileSync(join(ROOT, "app/data/living-d
 const CLASSIC = classicArcs(STORY, {
   planned: new Map(HAND_PLAN.arcs.map((arc) => [arc.file.protagonistId, arc.id])),
   titleOf: (fighterId, node) => livingDojo(fighterId).campaign?.nodes?.find((entry) => entry.id === node)?.title ?? null,
-  backdrops: readdirSync(join(ROOT, "app/assets/locations/backdrops")).filter((name) => name.endsWith(".webp")).map((name) => name.replace(/\.webp$/, "")).sort(),
+  locationOf: (arcId) => {
+    const location = classicLocations[arcId];
+    if (!location) throw new Error(`Missing board location for ${arcId}`);
+    return location;
+  },
   titleCardFor: (number, node) => (existsSync(join(ROOT, "app/assets/story/campaigns", number, `${node}.webp`)) ? `campaigns/${number}/${node}` : null),
 });
 const HEARING = hearingArc(STORY, {
   planned: new Map(HAND_PLAN.arcs.map((arc) => [arc.file.protagonistId, arc.id])),
-  backdrops: readdirSync(join(ROOT, "app/assets/locations/backdrops")).filter((name) => name.endsWith(".webp")).map((name) => name.replace(/\.webp$/, "")).sort(),
+  backdrop: classicLocations["arc-hearing"],
   splitLine,
 });
 const ARCS = [...HAND_PLAN.arcs, ...CLASSIC, ...(HEARING ? [HEARING] : [])];
@@ -235,6 +241,11 @@ function boardFor(spec) {
 function chapterFile(spec, arc) {
   if (spec.status === "planned") return { id: spec.id, title: spec.title, status: "planned", tease: spec.tease, livingDojoNode: spec.node ?? null };
   const stops = [{ scene: `${spec.id}.open`, opensOnLap: 1 }, { scene: `${spec.id}.mid`, opensOnLap: 1 }, { scene: `${spec.id}.pre-boss`, opensOnLap: 2 }];
+  // Existing run logs from Classic chapters replay with their original weights. New runs can sample a writer's local pool.
+  const hasLocalEvents = spec.generated && existsSync(join(OUT, "chapters", spec.id, "events.json"));
+  const events = spec.generated
+    ? { act: arc.act, mix: { chapter: 0, act: 0.5, global: 0.5 }, ...(hasLocalEvents ? { file: "events.json", newRunMix: { chapter: 0.25, act: 0.35, global: 0.4 } } : {}) }
+    : { file: "events.json", act: arc.act, mix: { chapter: 0.5, act: 0.2, global: 0.3 } };
   return {
     id: spec.id, title: spec.title, ...(spec.generated ? { source: "classic" } : {}), livingDojoNode: spec.node ?? null, canonId: spec.canonId ?? spec.id, location: spec.backdrop,
     titleCard: spec.titleCard ?? null, board: { topology: spec.board.topology, file: "board.json" },
@@ -247,8 +258,7 @@ function chapterFile(spec, arc) {
       boss: { opponentId: spec.boss, ...(spec.bossBoss ?? {}), ...(spec.bossDifficulty ? { difficulty: spec.bossDifficulty } : {}), scene: `${spec.id}.vs`, onWin: `${spec.id}.won`, onLoss: `${spec.id}.lost` },
       carbons: spec.fights,
     },
-    // A chapter cut from the Classic boards has no events of its own yet: it draws from its act's pool and the global one.
-    events: spec.generated ? { act: arc.act, mix: { chapter: 0, act: 0.5, global: 0.5 } } : { file: "events.json", act: arc.act, mix: { chapter: 0.5, act: 0.2, global: 0.3 } },
+    events,
     rewards: { firstClear: [{ kind: "forgeMaterial", id: "gold-star", amount: spec.retells?.length ? 3 : 2, for: "protagonist" }] },
     consolation: spec.tornPage ? { tornPage: spec.tornPage } : {},
     worldChanges: spec.worldChanges ?? [], retells: spec.retells ?? [],
@@ -314,7 +324,7 @@ function writerEvents(path) {
 function files() {
   const out = new Map();
   const designs = readBoardDesigns(ROOT);
-  const unplacedCopy = new Set(Object.keys(story05Copy));
+  const unplacedCopy = new Set([...Object.keys(story05Copy), ...Object.keys(directorCopy)]);
   const put = (path, value) => out.set(path, `${JSON.stringify(value, null, 2)}\n`);
   const curses = Object.fromEntries(Object.entries(DEMO.package.curses).map(([id, curse]) => [
     id, { ...curse, ...storyCopy.curses?.[id] },
@@ -329,7 +339,8 @@ function files() {
       if (spec.status === "planned") continue;
       // A chapter the plan writes in full (the hearing) brings its own scenes; the others are cut from a Classic script.
       const script = spec.script ? { scenes: spec.script } : chapterScript(spec, sourceFor(spec));
-      put(`chapters/${spec.id}/script.json`, scriptWithCopy(scriptWithCopy(script, copy?.scenes), story05Copy[spec.id]));
+      const previous = scriptWithCopy(scriptWithCopy(script, copy?.scenes), story05Copy[spec.id]);
+      put(`chapters/${spec.id}/script.json`, scriptWithCopy(previous, directorCopy[spec.id]));
       unplacedCopy.delete(spec.id);
       const design = designs.get(spec.id);
       if (!design) throw new Error(`Missing board design for ${spec.id}`);

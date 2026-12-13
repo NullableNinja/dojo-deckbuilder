@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-034-4.open": {
-      "backdrop": "concrete-stairwell-between-departments",
+      "backdrop": "basement-lost-property-office",
       "legacyIds": [],
       "cast": [
         {
@@ -17,13 +17,13 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Entry. Late. The transaction log is with the Board. The dated receipt is in my drawer. I checked that twice, too.",
+          "text": "I touched the receipt twice on my rounds. It says the Board has our log. The paper feels thinner than the thing it proves.",
           "delivery": "night_book"
         }
       ]
     },
     "ch-034-4.mid": {
-      "backdrop": "concrete-stairwell-between-departments",
+      "backdrop": "basement-lost-property-office",
       "legacyIds": [],
       "cast": [
         {
@@ -39,12 +39,12 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "The Collector folds his old academy's belt beside Doodle's certificate. On the return table, only Mrs. Gramma's mustard belt remains."
+          "text": "The Collector sets his old academy belt on Doodle’s certificate. You leave the mustard belt’s tag where he can find it."
         }
       ]
     },
     "ch-034-4.pre-boss": {
-      "backdrop": "concrete-stairwell-between-departments",
+      "backdrop": "basement-lost-property-office",
       "legacyIds": [],
       "cast": [
         {
@@ -60,19 +60,19 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "One more round, Sir Hammer? Give me the score on plain paper. I can put these belts back without pricing them first.",
+          "text": "One more practice round, Sir Hammer? Let’s write down who had a good bout and send nobody a notice.",
           "speaker": "DDB-CHR-CORE-034"
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "He asked me which belt in the building was most valuable. I pointed to the one still around the Recruit's waist.",
+          "text": "He asked how much the white belt was worth. The Agent was wearing it. I said ask them.",
           "delivery": "night_book"
         },
         {
           "id": "b3",
           "kind": "caption",
-          "text": "Pen courtesy of the Collector. It is mint. He has asked for the name of the person who signs for it.",
+          "text": "Pen courtesy of the Collector. He kept the little cap with his own receipt.",
           "delivery": "night_book"
         }
       ]
@@ -100,7 +100,7 @@
       ]
     },
     "ch-034-4.won": {
-      "backdrop": "concrete-stairwell-between-departments",
+      "backdrop": "night-shift-reception-kiosk",
       "legacyIds": [],
       "cast": [
         {
@@ -115,25 +115,27 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "The Collector hands back a buyer's offer for the white belt. He puts on his old academy's belt and walks home.",
-          "delivery": "narrator_caption"
+          "kind": "action",
+          "text": "You watch the Collector return the offer without putting a new price on the white belt. He ties his own academy belt and heads for home."
         },
         {
           "id": "v03-the-house-offer",
           "kind": "action",
-          "text": "The renewal offer lists the retention bonus beside next month's pay. The confidentiality clause is under the fold."
+          "text": "You turn up an agency renewal offer at the night desk. A retention bonus is listed in bold. A nondisclosure promise sits under the fold."
         },
         {
           "id": "v03-the-house-refusal",
           "kind": "caption",
           "delivery": "night_book",
-          "text": "I added up what that money would cover. I returned the offer unsigned, then wrote both books onto the evidence list."
+          "text": "The offer would pay for two months’ heating. I posted it back unsigned. Then I added both my books to the evidence list.",
+          "cue": {
+            "visual": "quiet"
+          }
         },
         {
           "id": "v05-witness-keeps-list",
           "kind": "action",
-          "text": "She slides the offer into the return envelope. The evidence list stays on her side of the desk."
+          "text": "The two books stay on her side of the desk. You put the evidence receipt within reach of her pen."
         }
       ]
     },

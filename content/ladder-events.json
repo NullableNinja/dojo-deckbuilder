@@ -86,11 +86,11 @@
     "late"
    ],
    "rarity": "C",
-   "title": "A Lost Access Badge",
-   "text": "An executive's badge lies on the carpet. It opens the Locker room, and possibly a disciplinary hearing.",
+   "title": "An Unclaimed Access Badge",
+   "text": "A senior badge lies outside the Locker. It opens the door. The print on the back says access belongs to its holder.",
    "options": [
     {
-     "label": "Use it on the Locker room",
+     "label": "Borrow the badge",
      "effects": [
       {
        "kind": "equipment",
@@ -103,7 +103,7 @@
      ]
     },
     {
-     "label": "Hand it in",
+     "label": "Return the badge",
      "effects": [
       {
        "kind": "maxHp",
@@ -122,11 +122,11 @@
     "late"
    ],
    "rarity": "C",
-   "title": "The Copier Offers a Deal",
-   "text": "The copier blinks. It can duplicate one of your cards. It is also on fire, a little.",
+   "title": "The Copier's Test Run",
+   "text": "The headquarters copier offers a duplicate drill. Its repair label says the test job runs hot, so keep your sleeves clear.",
    "options": [
     {
-     "label": "Make a copy",
+     "label": "Run one duplicate",
      "effects": [
       {
        "kind": "copy",
@@ -221,11 +221,11 @@
     "late"
    ],
    "rarity": "C",
-   "title": "Fire Drill",
-   "text": "The alarm sounds. Everyone files out slowly, except the person who left their Spare Uniform behind.",
+   "title": "Spare at the Assembly Point",
+   "text": "The practice alarm sounds as the training crew unloads. One spare is caught under a practice rack by the marked exit.",
    "options": [
     {
-     "label": "Grab their Spare Uniform",
+     "label": "Pull the spare clear",
      "effects": [
       {
        "kind": "spare",
@@ -238,7 +238,7 @@
      ]
     },
     {
-     "label": "Evacuate properly",
+     "label": "Finish the evacuation drill",
      "effects": [
       {
        "kind": "hp",
@@ -310,7 +310,7 @@
    ],
    "rarity": "C",
    "title": "The Potluck",
-   "text": "Twelve dishes, no labels, one suspicious casserole. The table smells like victory and mild danger.",
+   "text": "Twelve labelled dishes and one experimental casserole. Its card reads ‘made by the training committee, tried by no one’.",
    "options": [
     {
      "label": "Try the casserole",
@@ -397,11 +397,11 @@
     "late"
    ],
    "rarity": "C",
-   "title": "The Elevator Is Out",
-   "text": "Seventeen flights of stairs, or the service lift that groans like a Boss Profile.",
+   "title": "Between Floors",
+   "text": "The lift is being inspected. You can carry your kit up to the next floor or try the temporary service car with an attendant.",
    "options": [
     {
-     "label": "Take the stairs",
+     "label": "Carry the kit upstairs",
      "effects": [
       {
        "kind": "hp",
@@ -414,7 +414,7 @@
      ]
     },
     {
-     "label": "Risk the service lift",
+     "label": "Try the service car",
      "effects": [
       {
        "kind": "gamble",
@@ -721,11 +721,11 @@
     "late"
    ],
    "rarity": "C",
-   "title": "Secret Santa, in December, on Purpose",
-   "text": "You drew the name of someone you have already knocked down twice.",
+   "title": "Floor Gift Exchange",
+   "text": "The desk has matched two people who haven't met. Your gift assignment is for the person who refills the supply trays.",
    "options": [
     {
-     "label": "Buy a real gift",
+     "label": "Buy a gift",
      "effects": [
       {
        "kind": "cash",
@@ -742,7 +742,7 @@
      ]
     },
     {
-     "label": "Regift the stapler",
+     "label": "Pass along a useful drill",
      "effects": [
       {
        "kind": "copy",
@@ -760,7 +760,7 @@
    ],
    "rarity": "C",
    "title": "The Orientation Video",
-   "text": "Forty minutes on lifting with your knees. The quiz is graded on a curve, and the curve is you.",
+   "text": "The lift instructor spends forty minutes on bending the knees, then forgets the clipboard is on the floor.",
    "options": [
     {
      "label": "Take notes",
@@ -792,7 +792,7 @@
    ],
    "rarity": "U",
    "title": "An Unclaimed Parcel",
-   "text": "A parcel addressed to \"Whoever Wins\". It ticks, politely.",
+   "text": "The lost parcel holds a practice timer and a spring grip. The timer is running and the grip was packed before anyone shut it.",
    "options": [
     {
      "label": "Open it",
@@ -886,10 +886,10 @@
    ],
    "rarity": "C",
    "title": "Postage Due",
-   "text": "The franking machine wants 4 HP and will not say why.",
+   "text": "The franking machine has closed over one of your starter drills. A clerk offers to mail it out of the deck or put a new one through.",
    "options": [
     {
-     "label": "Pay it",
+     "label": "Free and drop the old drill",
      "effects": [
       {
        "kind": "hp",
@@ -902,7 +902,7 @@
      ]
     },
     {
-     "label": "Argue with it",
+     "label": "Ask for a replacement drill",
      "effects": [
       {
        "kind": "bout.next",
@@ -1266,15 +1266,15 @@
    ],
    "rarity": "U",
    "title": "The Labelled Yogurt",
-   "text": "A yogurt labelled DO NOT. You are very hungry.",
+   "text": "The fridge has a space marked STAFF SHARE. Someone has used it for a yogurt with private initials on the lid.",
    "options": [
     {
-     "label": "Eat it",
+     "label": "Try the share shelf",
      "then": {
-      "text": "The owner walks in holding a spoon.",
+      "text": "The owner arrives with a spoon and asks whether the shelf is worth a dispute. They saved the other half for whoever covered for them.",
       "options": [
        {
-        "label": "Offer to settle it on the mat",
+        "label": "Ask for a friendly demo after lunch",
         "effects": [
          {
           "kind": "hp",
@@ -1290,7 +1290,7 @@
         ]
        },
        {
-        "label": "Apologise in writing",
+        "label": "Apologise and help fix the labels",
         "effects": [
          {
           "kind": "hp",
@@ -1363,11 +1363,11 @@
     "mid"
    ],
    "rarity": "C",
-   "title": "Sensitivity Training",
-   "text": "A slideshow on appropriate workplace roundhouse kicks. There is a quiz.",
+   "title": "Distance and Consent",
+   "text": "The trainer's slideshow is about asking before a workplace demonstration. Slide one shows where to stand when the answer is no.",
    "options": [
     {
-     "label": "Pay attention",
+     "label": "Practice the stop signal",
      "effects": [
       {
        "kind": "maxHp",
@@ -1376,7 +1376,7 @@
      ]
     },
     {
-     "label": "Doodle",
+     "label": "Sketch a new drill",
      "effects": [
       {
        "kind": "card",
@@ -1737,11 +1737,11 @@
     "late"
    ],
    "rarity": "U",
-   "title": "A Golden Parachute",
-   "text": "An executive offers you a parachute. It is gold, and heavy.",
+   "title": "The Executive Safety Kit",
+   "text": "The head of risk offers you a gold-plated fall-protection kit. The assessor will use a tougher setup if you wear it.",
    "options": [
     {
-     "label": "Strap it on",
+     "label": "Wear the heavier kit",
      "effects": [
       {
        "kind": "maxHp",
@@ -1756,7 +1756,7 @@
      ]
     },
     {
-     "label": "Decline",
+     "label": "Take a printed drill instead",
      "effects": [
       {
        "kind": "card",
@@ -1774,7 +1774,7 @@
    ],
    "rarity": "C",
    "title": "The Board's Pastries",
-   "text": "Guarded by one assistant and a laminated sign.",
+   "text": "The assistant has set out pastries for the assessment. One tray is for participants. The other is behind the judge's clipboard.",
    "options": [
     {
      "label": "Take one",
@@ -1786,7 +1786,7 @@
      ]
     },
     {
-     "label": "Take the tray",
+     "label": "Ask for the judges' tray",
      "effects": [
       {
        "kind": "gamble",
@@ -1935,7 +1935,7 @@
    ],
    "rarity": "C",
    "title": "A Birthday Card Going Round",
-   "text": "A card for someone called Deb. Everyone has signed \"HBD!\"",
+   "text": "Deb from Accounts remembers everybody's shift. On Deb's birthday, the whole office has managed three letters each.",
    "options": [
     {
      "label": "Sign it",
@@ -2007,11 +2007,11 @@
     "late"
    ],
    "rarity": "C",
-   "title": "Out of Office",
-   "text": "You could set an auto-reply: \"Out until I win.\"",
+   "title": "A Pair of Fresh Eyes",
+   "text": "The afternoon inbox has twenty messages and one willing cover partner. They ask where the urgent ones are.",
    "options": [
     {
-     "label": "Set it",
+     "label": "Hand off the inbox",
      "effects": [
       {
        "kind": "bout.next",
@@ -2026,7 +2026,7 @@
      ]
     },
     {
-     "label": "Answer every email",
+     "label": "Work through the replies",
      "effects": [
       {
        "kind": "maxHp",
@@ -2314,10 +2314,10 @@
     "facilities"
    ],
    "title": "Work Order #000001",
-   "text": "The oldest open work order in the building is taped to the wall. It says: fix stairs.",
+   "text": "The oldest open work order in the building says FIX STAIRS. Someone has added ‘please’ three times in three different pens.",
    "options": [
     {
-     "label": "Close it yourself",
+     "label": "Help finish the repair",
      "effects": [
       {
        "kind": "hp",
@@ -2330,7 +2330,7 @@
      ]
     },
     {
-     "label": "Add your name to it",
+     "label": "Report the loose step",
      "effects": [
       {
        "kind": "cash",
@@ -2422,8 +2422,8 @@
    "places": [
     "exec-lobby"
    ],
-   "title": "The Executive Receptionist",
-   "text": "She has a headset, a schedule and a look that has ended careers.",
+   "title": "The Executive Lift Clerk",
+   "text": "The lift clerk is working from tomorrow's appointment list. She can find today's copy if you know how to ask.",
    "options": [
     {
      "label": "Book an appointment",
@@ -2439,7 +2439,7 @@
      ]
     },
     {
-     "label": "Walk past as if you belong",
+     "label": "Ask for a standby slot",
      "effects": [
       {
        "kind": "gamble",
@@ -2834,11 +2834,11 @@
   {
    "id": "over-under",
    "deck": "wager",
-   "title": "The Office Pool: Over/Under",
-   "text": "Accounts are taking bets on how long the next floor boss lasts.",
+   "title": "The Office Pool: Coin Toss",
+   "text": "Accounts flip a coin now. A 2 Petty Cash stake pays out 5 on heads and 0 on tails.",
    "options": [
     {
-     "label": "Bet 2 Petty Cash on not long",
+     "label": "Bet 2 Petty Cash on heads",
      "effects": [
       {
        "kind": "cash",

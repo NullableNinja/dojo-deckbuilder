@@ -29,7 +29,7 @@ type HomeLead = {
 };
 
 
-function homeLead(hero: HomeHero): HomeLead {
+function homeLead(hero: HomeHero, ladder: ReturnType<typeof fieldTestStatus>): HomeLead {
   // A match left on the mat and kept leads: it is what the player walked away from last.
   if (hero.kind === "match") {
     const { match } = hero;
@@ -38,7 +38,6 @@ function homeLead(hero: HomeHero): HomeLead {
       action: "Resume the match", artwork: officeArt, fighterId: hero.faceOff.fighterId, stamp: "Match on hold",
     };
   }
-  const ladder = fieldTestStatus();
   if (ladder.active) {
     const { fighterId, floor, floorName } = ladder.active;
     return {
@@ -125,10 +124,14 @@ function Today({ storyUrl, storyFighterId }: { storyUrl: string; storyFighterId:
 }
 
 export function MobileDojoHome({ hero }: { hero: HomeHero }) {
-  const lead = homeLead(hero);
+  const ladder = fieldTestStatus();
+  const lead = homeLead(hero, ladder);
   const access = useModeAccess();
   const shown = (page: string) => access.forPage(page)?.open !== false;
-  const storyUrl = serializeRoute({ page: "campaigns", story: hero.kind === "story" ? { view: "board" } : {} });
+  const story = sagaStatus().active;
+  const storyUrl = serializeRoute({ page: "campaigns", story: story ? { view: "board" } : {} });
+  const otherStory = lead.route.page !== "campaigns" ? story : null;
+  const otherLadder = lead.route.page !== "fieldtest" && shown("fieldtest") ? ladder.active : null;
   return <section className="mobile-dojo-home shell" aria-label="Dojo home">
     <section className="mobile-dojo-feature" aria-labelledby="mobile-dojo-title">
       <div className="mobile-dojo-feature-art" aria-hidden="true">
@@ -143,13 +146,18 @@ export function MobileDojoHome({ hero }: { hero: HomeHero }) {
       </div>
     </section>
 
+    {(otherStory || otherLadder) && <nav className="mobile-dojo-return" aria-label="Other saved runs">
+      {otherStory && <a href={storyUrl} className="button ghost"><strong>Continue Story Mode</strong><small>{sagaRunLine(otherStory)}</small></a>}
+      {otherLadder && <a href={serializeRoute({ page: "fieldtest" })} className="button ghost"><strong>Continue Corporate Ladder</strong><small>Floor {otherLadder.floor} · {otherLadder.hp}/{otherLadder.maxHp} HP</small></a>}
+    </nav>}
+
     <Today storyUrl={storyUrl} storyFighterId={hero.faceOff.fighterId} />
 
     {/* Story Mode and the Job Board live in Today now; a lone last link spans the row (no orphan). */}
     <nav className="mobile-dojo-files" aria-label="More ways to play">
       {shown("cases") && <a href={serializeRoute({ page: "cases" })}>Case Files <span aria-hidden="true">→</span></a>}
       {lead.route.page !== "playtest" && <a href={serializeRoute({ page: "playtest" })}>Quick Duel <span aria-hidden="true">→</span></a>}
-      {lead.route.page !== "fieldtest" && <a href={serializeRoute({ page: "fieldtest" })}>Corporate Ladder <span aria-hidden="true">→</span></a>}
+      {lead.route.page !== "fieldtest" && !otherLadder && shown("fieldtest") && <a href={serializeRoute({ page: "fieldtest" })}>Corporate Ladder <span aria-hidden="true">→</span></a>}
       {shown("duel") && <a href={serializeRoute({ page: "duel" })}>Fight a Friend <span aria-hidden="true">→</span></a>}
     </nav>
   </section>;

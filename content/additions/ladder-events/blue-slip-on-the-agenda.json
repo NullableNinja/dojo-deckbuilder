@@ -1,0 +1,60 @@
+{
+  "id": "blue-slip-on-the-agenda",
+  "deck": "office",
+  "places": [
+    "executive"
+  ],
+  "rarity": "C",
+  "heldBack": 0,
+  "title": "Agenda Item: An Actual Break",
+  "text": "The agenda lists hospitality, then twelve minutes for a discussion of whether staff have twelve minutes.",
+  "options": [
+    {
+      "label": "Read the blue slip first",
+      "then": {
+        "text": "The recorder looks at a blank space where a vote usually goes. The chair asks what it would take to try cover for one shift.",
+        "options": [
+          {
+            "label": "Ask for a named backup on the rota",
+            "effects": [
+              {
+                "kind": "bout.boss",
+                "them": {
+                  "focus": -1
+                }
+              }
+            ]
+          },
+          {
+            "label": "Offer to run the coverage practice",
+            "effects": [
+              {
+                "kind": "bout.boss",
+                "you": {
+                  "focus": 2
+                }
+              }
+            ]
+          },
+          {
+            "label": "Walk away",
+            "effects": []
+          }
+        ]
+      }
+    },
+    {
+      "label": "Demonstrate without an amendment",
+      "effects": [
+        {
+          "kind": "hp",
+          "amount": 5
+        }
+      ]
+    },
+    {
+      "label": "Walk away",
+      "effects": []
+    }
+  ]
+}

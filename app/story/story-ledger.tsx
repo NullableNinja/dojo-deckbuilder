@@ -7,10 +7,10 @@ import { sagaSpine } from "../../engine/story/saga.mjs";
 import { ACTS } from "./classic-story-data";
 import { sagaNames, sagaPortrait } from "./story-assets";
 import type { RunEnv } from "./story-view.ts";
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { createChapterRun } from "../../engine/story/chapter-run.mjs";
 import { loadSagaChapters } from "./story-package";
-import { SagaStage } from "./story-stage";
+import { lazyWithRetry } from "../shell/lazy-with-retry";
 import { sceneCount, sceneShelf, type SceneChapter, type SceneEntry } from "./story-scenes.ts";
 import { cardMotionDisabled } from "../cards/card-motion";
 import { useArchivedMatches } from "../replay/replay-archive.ts";
@@ -18,6 +18,8 @@ import { BINDER_LIMIT, keepBlocker, keepHighlight, readBinder, removeHighlight, 
 import { serializeRoute } from "../shell/routing";
 import { RetiredMatchNotice } from "../play/retired-match-notice";
 import { useRetiredCodes } from "../collection/use-retired-codes.ts";
+
+const SagaStage = lazyWithRetry(() => import("./story-stage"));
 
 type Saga = Parameters<typeof arcLedger>[1];
 type Stars = { paid: number; possible: number };
@@ -140,8 +142,8 @@ function SceneShelf({ env, saga }: { env: RunEnv; saga: Saga }) {
           onClick={() => void read(chapter, entry)} aria-label={`Read again: ${chapter.title}, ${entry.label}`}>{entry.label}</button>)}</div>
       </div>)}
     </details>) : <p className="saga-note">The scenes you see in Story Mode are kept here to read again.</p>}
-    {reading && <SagaStage env={reading.env} state={reading.state as never} sceneId={reading.entry.sceneId} still={cardMotionDisabled()}
-      title={`Ch ${reading.chapter.number} · ${reading.chapter.title}`} onDone={() => setReading(null)} />}
+    {reading && <Suspense fallback={<p className="saga-note" role="status">Opening scene…</p>}><SagaStage env={reading.env} state={reading.state as never} sceneId={reading.entry.sceneId} still={cardMotionDisabled()}
+      title={`Ch ${reading.chapter.number} · ${reading.chapter.title}`} leaveLabel="Close" onLeave={() => setReading(null)} onDone={() => setReading(null)} /></Suspense>}
   </section>;
 }
 

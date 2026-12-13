@@ -17,7 +17,7 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "Kixalot takes a grease-stained paper crown out of the keepsake box. He gives it a salute and sets it beside the coat rack."
+          "text": "You see the paper crown on the coat hook. Kixalot sets his oath on the returns trolley and asks who has the shift after him."
         }
       ]
     },
@@ -104,7 +104,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "A parking validation stub arrives for the Order. Sir Kixalot calls it a dinner invitation, then makes sure he pays for everyone's soup.",
+          "text": "The parking voucher covers Sir Kixalot’s first hour. He stays for soup and pays for the second hour himself.",
           "delivery": "narrator_caption"
         }
       ]
