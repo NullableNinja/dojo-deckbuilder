@@ -1,6 +1,6 @@
 import { lazy, type ComponentType } from "react";
 import { navigate } from "./routing";
-import { claimStaleBuildReload, servedBuildDiffers, sessionStoreOrNull } from "./stale-build.ts";
+import { buildCheckUrl, claimStaleBuildReload, servedBuildDiffers, sessionStoreOrNull } from "./stale-build.ts";
 
 /** Reload once to pick up the newest deploy. Returns false when it already tried (or cannot track that safely). */
 export function reloadForNewVersion(): boolean {
@@ -9,11 +9,11 @@ export function reloadForNewVersion(): boolean {
   return true;
 }
 
-/** Asks the server for the current page and compares its game files with this one's. Any doubt answers false. */
+/** Asks the network (never a cache or the service worker) for the current page and compares its game files with this one's. Any doubt answers false. */
 async function newerBuildIsServed(): Promise<boolean> {
   try {
     const open = Array.from(document.querySelectorAll<HTMLScriptElement>('script[type="module"][src]'), (script) => script.getAttribute("src") ?? "");
-    const response = await fetch(window.location.pathname, { cache: "no-store" });
+    const response = await fetch(buildCheckUrl(window.location.pathname, Date.now()), { cache: "no-store" });
     return response.ok && servedBuildDiffers(open, await response.text());
   } catch {
     return false;

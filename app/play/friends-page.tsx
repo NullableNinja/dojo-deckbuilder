@@ -80,12 +80,18 @@ async function shareLink(link: string, text: string): Promise<Handoff> {
 
 const inviteText = (name: string) => `${cleanName(name, "A field agent")} challenges you to a Paper-Fu postcard duel.`;
 
-/** A draft becomes "Invite sent" only once its link really left this device (UX-18). */
-async function handOff(id: string, attempt: Promise<Handoff>, say: (message: string) => void) {
+/**
+ * A draft becomes "Invite sent" only once its link really left this device (UX-18). A row's Share and Copy buttons go
+ * with the draft, so `landOn` names the control that keeps the focus (the row's own button).
+ */
+async function handOff(id: string, attempt: Promise<Handoff>, say: (message: string) => void, landOn?: string) {
   const { sent, message } = await attempt;
   if (sent) markInviteSent(id);
   say(message);
+  if (sent && landOn) window.requestAnimationFrame(() => document.getElementById(landOn)?.focus());
 }
+
+const duelRowId = (id: string) => `duel-row-${id}`;
 
 type FriendWay = "table" | "link" | "open";
 const FRIEND_WAYS: { id: FriendWay; label: string }[] = [{ id: "table", label: "Pass and play" }, { id: "link", label: "By link" }, { id: "open", label: "Open an invite" }];
@@ -118,14 +124,14 @@ function PostcardDuels({ duels, retired }: { duels: ReturnType<typeof useDuelEnt
     <ol>{duels.map((duel) => {
       if (retired.has(duel.code)) return <li key={duel.id}><RetiredMatchNotice action={{ label: "Remove", onClick: () => removeDuel(duel.id), ariaLabel: `Remove the duel ${duel.names[0]} vs ${duel.names[1]}` }} /></li>;
       const title = `${duel.names[0]} vs ${duel.names[1]}`;
-      return <li key={duel.id}><button type="button" onClick={() => navigate({ page: "duel", code: duel.code })}>
+      return <li key={duel.id}><button type="button" id={duelRowId(duel.id)} onClick={() => navigate({ page: "duel", code: duel.code })}>
         <span className={`friend-duel-status is-${duel.status}${duel.draft ? " is-draft" : ""}`}>{duelLabel(duel)}</span>
         <b>{title}</b>
         <small>{duel.fighters.map((id) => byId.get(id)?.name ?? "?").join(" vs ")} · {new Date(duel.updatedAt).toLocaleDateString()}</small>
       </button>
       {duel.draft && <div className="friend-duel-actions">
-        <button type="button" className="button primary" aria-label={`Share invite: ${title}`} onClick={() => handOff(duel.id, shareLink(linkFor(duel.code), inviteText(duel.names[duel.mySeat])), setRowStatus)}>Share invite</button>
-        <button type="button" className="button" aria-label={`Copy link: ${title}`} onClick={() => handOff(duel.id, copyLink(linkFor(duel.code)), setRowStatus)}>Copy link</button>
+        <button type="button" className="button primary" aria-label={`Share invite: ${title}`} onClick={() => handOff(duel.id, shareLink(linkFor(duel.code), inviteText(duel.names[duel.mySeat])), setRowStatus, duelRowId(duel.id))}>Share invite</button>
+        <button type="button" className="button" aria-label={`Copy link: ${title}`} onClick={() => handOff(duel.id, copyLink(linkFor(duel.code)), setRowStatus, duelRowId(duel.id))}>Copy link</button>
       </div>}</li>;
     })}</ol>
     <p className="friend-duels-status" role="status" aria-live="polite">{rowStatus}</p>

@@ -24,6 +24,14 @@ export function sessionStoreOrNull(): KeyValueStore | null {
   return visitStorage.available ? visitStorage : null;
 }
 
+/** Marks the build check's page request; public/sw.js hands any request carrying it straight to the network. */
+export const BUILD_CHECK_PARAM = "build-check";
+
+/** The build check's address: this page, made unique so neither the HTTP cache nor the service worker answers it. */
+export function buildCheckUrl(pathname: string, now: number): string {
+  return `${pathname}?${BUILD_CHECK_PARAM}=${now}`;
+}
+
 /** The module script addresses a page names, in order. Hashed names change with every deploy. */
 export function moduleScriptSources(html: string): string[] {
   return Array.from(html.matchAll(/<script\b[^>]*\btype=["']module["'][^>]*>/gi))
