@@ -236,7 +236,7 @@ test("a Profile written for revision 2 is never dealt by the original Boss Blitz
     assert.ok(!legacy.bossProfiles.some((card) => later.includes(card.catalogId)), `seed ${seed}: the original rules`);
     assert.ok(v2.bossProfiles.every((card) => inRotation(card.catalogId)), `seed ${seed}: revision 2 draws from the rotation`);
   }
-  assert.throws(() => createSecondPrintingModeGame(data, { seed: 1, mode: "dojo-drama", bossProfiles: [later[0], PILOT[1], PILOT[2]] }), /written for Boss rules revision 2/, "the original rules refuse it by name too");
+  assert.throws(() => createSecondPrintingModeGame(data, { seed: 1, mode: "dojo-drama", bossProfiles: [later[0], PILOT[1], PILOT[2]] }), /does not fit/, "the original rules refuse it by name too");
   const named = createSecondPrintingModeGame(data, { seed: 1, mode: "dojo-drama", bossRevision: 2, stagePlan: ["rival"], bossProfiles: [later[0]] });
   assert.equal(named.boss.character.catalogId, later[0], "a named V2 ladder plays it");
 });

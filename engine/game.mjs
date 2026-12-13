@@ -97,7 +97,7 @@ function engineCard(card) {
     deck: cardDeck(card), fpCost: card.fpCost ?? 0, focusValue: card.focusValue ?? 0,
     // The price a house rule sets instead (a Weapon's or Armor's Wear price under Durability; engine/table-options.mjs).
     ...(card.fpCostByHouseRule ? { fpCostByHouseRule: { ...card.fpCostByHouseRule } } : {}),
-    // What an opening pack (the Care Package house rule) draws by: Common, Rare (engine/economy/opening-pack.mjs); a Boss Profile's Boss rules revision (engine/bosses/boss-seat.mjs dealsProfile).
+    // What an opening pack (the Care Package house rule) draws by: Common, Rare (engine/economy/opening-pack.mjs); a Boss Profile's Boss rules revision (engine/bosses/boss-seat.mjs stageFits).
     ...(card.rarity ? { rarity: card.rarity } : {}), ...(card.bossRevision ? { bossRevision: card.bossRevision } : {}),
     zone: zone || "Any", timing: card.timing, tags: [...(card.tags ?? [])], stats, rulesText: card.rulesText, flavorText: card.flavorText,
     quality: card.stats?.Quality ?? null, edition: "second-printing", ...(activation ? { comboWindow: activation } : {}),

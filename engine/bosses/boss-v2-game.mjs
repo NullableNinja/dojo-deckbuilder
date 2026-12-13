@@ -44,7 +44,6 @@ export class SecondPrintingBossV2Game extends SecondPrintingBossGame {
   stageFits(profile, stage) { return rosterFits(profile.catalogId, stage.id); }
   /** A random revision 2 ladder draws from the roster's rotation (a Profile named by the setup is checked by stageFits). */
   dealsProfile(card) { return inRotation(card.catalogId); }
-  bossRulesRevision() { return BOSS_RULES_REVISION; }
 
   startEncounter(index) {
     super.startEncounter(index);
