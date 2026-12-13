@@ -226,13 +226,15 @@ test("a zones deadline is postponed once by hits that cost the Boss HP in two di
   assert.match(VERBS.deadline.validate({ verb: "deadline", id: "q", turns: 2, postpone: { zones: 2, damage: 3, times: 1 }, due: { nextStrikePower: 1 } }).join(), /postpone must be/);
 });
 
-test("a Profile written for revision 2 is never dealt by the original Boss Blitz, and V2 random ladders skip it while it is out of rotation", () => {
+test("a Profile written for revision 2 is never dealt by the original Boss Blitz, and V2 random ladders draw only Profiles in rotation", async () => {
+  const { inRotation } = await import("../../engine/bosses/boss-v2-content.mjs");
   const later = data.cards.filter((card) => card.subtype === "Boss Profile" && card.bossRevision === 2).map((card) => card.catalogId);
   assert.equal(later.length, 4);
   for (let seed = 1; seed <= 25; seed += 1) {
     const legacy = createSecondPrintingModeGame(data, { seed, mode: "dojo-drama" });
     const v2 = createSecondPrintingModeGame(data, { seed, mode: "dojo-drama", bossRevision: 2 });
-    for (const game of [legacy, v2]) assert.ok(!game.bossProfiles.some((card) => later.includes(card.catalogId)), `seed ${seed}`);
+    assert.ok(!legacy.bossProfiles.some((card) => later.includes(card.catalogId)), `seed ${seed}: the original rules`);
+    assert.ok(v2.bossProfiles.every((card) => inRotation(card.catalogId)), `seed ${seed}: revision 2 draws from the rotation`);
   }
   assert.throws(() => createSecondPrintingModeGame(data, { seed: 1, mode: "dojo-drama", bossProfiles: [later[0], PILOT[1], PILOT[2]] }), /written for Boss rules revision 2/, "the original rules refuse it by name too");
   const named = createSecondPrintingModeGame(data, { seed: 1, mode: "dojo-drama", bossRevision: 2, stagePlan: ["rival"], bossProfiles: [later[0]] });

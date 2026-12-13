@@ -23,7 +23,7 @@ This is opt-in. Only a session stamped `bossRevision: 2` deals it (`SecondPrinti
 | Boss copy (owner) | `content/bosses/boss-v2-copy.json` (from `docs/overhaul-v2/copy/boss-v2-copy.json` on `assets/overhaul-v2`) |
 | Mat UI | `app/mat/boss-telegraph.tsx`, `app/mat/boss-telegraph-state.ts`, `app/mat/boss-telegraph.css` |
 | The opt-in | Boss Blitz setup → **Preview** tab → "Try the new Bosses (preview)" (`app/play/boss-preview-panel.tsx`) |
-| "Your ladder" switch | `content/bosses/roster.json` `yourLadderV2` (default `false`), read by `app/play/boss-rules-flag.ts`: when `true`, a new Your ladder Boss Blitz is stamped revision 2 and draws its random ladder from the V2 roster. Saved matches keep their own stamp. |
+| "Your ladder" switch | `content/bosses/roster.json` `yourLadderV2` (now `true`: Boss Blitz plays revision 2 by default), read by `app/play/boss-rules-flag.ts`: when `true`, a new Your ladder Boss Blitz is stamped revision 2 and draws its random ladder from the V2 roster. Saved matches keep their own stamp. |
 | Sim report | `node scripts/measure/boss-v2-sim.mjs [seeds]` |
 
 ## The five verbs
@@ -74,7 +74,8 @@ agrees with the printed words; a test checks it). Each Profile's own rule still 
 
 The four new Profiles (DDB-BPR-CORE-011..014) are canonical cards marked `bossRevision: 2`: the original Boss Blitz
 never deals them (and refuses one named in a setup), the collection does not list them, and the V2 roster keeps them
-`rotation: false`, so only a named ladder (the Preview tab's "New Bosses") plays them until the owner signs them off.
+a `rotation` flag: `false` keeps a Profile out of random draws (only a named ladder plays it). All four are in band
+and in rotation now; set `rotation: false` on one in `content/bosses/roster.json` to hold it back.
 Two verb options came with them, both generic: an `armorPart` may guard one `zone`, and a `deadline` may be postponed by
 hits in `postpone.zones` different zones.
 

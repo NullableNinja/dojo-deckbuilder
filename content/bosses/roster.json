@@ -1,6 +1,6 @@
 {
   "revision": 2,
-  "yourLadderV2": false,
+  "yourLadderV2": true,
   "roster": [
     {
       "profile": "DDB-BPR-CORE-001",
@@ -103,7 +103,6 @@
       "stageFit": [
         "rival"
       ],
-      "rotation": false,
       "encounters": {
         "rival": "custodian-rival"
       }
@@ -113,7 +112,6 @@
       "stageFit": [
         "mini-boss"
       ],
-      "rotation": false,
       "encounters": {
         "mini-boss": "backlog-mini-boss"
       }
@@ -123,7 +121,6 @@
       "stageFit": [
         "mini-boss"
       ],
-      "rotation": false,
       "encounters": {
         "mini-boss": "deputy-mini-boss"
       }
@@ -133,7 +130,6 @@
       "stageFit": [
         "final-boss"
       ],
-      "rotation": false,
       "encounters": {
         "final-boss": "acting-lock-final-boss"
       }

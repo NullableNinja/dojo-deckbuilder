@@ -35,7 +35,7 @@ export default function BossPreviewPanel() {
     <span className="case-stamp" aria-hidden="true">PREVIEW</span>
     <span className="eyebrow">Boss Blitz · Boss rules preview</span>
     <h3 id="boss-preview-title" className="case-title">Try the new Bosses (preview)</h3>
-    <p>Every Boss turn is announced in full on an Intent memo: the card, its zone, its Power and who it targets. What the memo says is exactly what happens. Some Bosses carry a deadline clock or armor you can target. This ladder is a preview for testing: it plays off the clock (no Merit, no Case progress), and your own Boss Blitz is unchanged.</p>
+    <p>Every Boss turn is announced in full on an Intent memo: the card, its zone, its Power and who it targets. What the memo says is exactly what happens. Some Bosses carry a deadline clock or armor you can target. These named ladders are for testing: they play off the clock (no Merit, no Case progress). Your ladder deals the same rules with random Bosses.</p>
     {LADDERS.length > 1 && <fieldset className="boss-preview-ladders"><legend>Ladder</legend>{LADDERS.map((entry) => <label key={entry.id}><input type="radio" name="boss-preview-ladder" value={entry.id} checked={entry.id === ladder.id} onChange={() => setLadderId(entry.id)} /><span>{entry.title}</span></label>)}</fieldset>}
     <ol className="boss-preview-lineup">
       {ladder.profiles.map((id, index) => <li key={id}><small>{STAGES[index]}</small><b>{shortName(COPY[id]?.name)}</b><span>{COPY[id]?.signature}</span></li>)}

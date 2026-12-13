@@ -14,11 +14,13 @@ import { baselinePolicy } from "../../engine/bots/policies.mjs";
 const roster = JSON.parse(readFileSync(new URL("../../content/bosses/roster.json", import.meta.url), "utf8"));
 const defaults = { rulesVersion: "test", table: { tempo: true }, difficulty: "certified" };
 
-test("the flag ships off: a new Your ladder setup is the original Boss Blitz", () => {
-  assert.equal(roster.yourLadderV2, false);
-  assert.deepEqual(yourLadderBossRules(), {});
+test("the shipped flag decides a new Your ladder setup: on, it is stamped revision 2; off, it is the original Boss Blitz", () => {
+  assert.equal(typeof roster.yourLadderV2, "boolean");
   const setup = matSetup({ mode: "dojo-drama", fighterId: "a", opponentId: "a", team: ["a", "b", "c"], seed: 3, ...yourLadderBossRules() }, defaults);
-  assert.equal("bossRevision" in setup, false);
+  assert.equal(setup.bossRevision, roster.yourLadderV2 ? 2 : undefined);
+  assert.deepEqual(yourLadderBossRules(false), {}, "off: no stamp");
+  const original = matSetup({ mode: "dojo-drama", fighterId: "a", opponentId: "a", team: ["a", "b", "c"], seed: 3, ...yourLadderBossRules(false) }, defaults);
+  assert.equal("bossRevision" in original, false);
 });
 
 test("flipped on, the setup is stamped revision 2", () => {
