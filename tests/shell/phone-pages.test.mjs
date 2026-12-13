@@ -332,9 +332,9 @@ test("mobile-fix-19: selected tab and chip text holds its paper-on-ink pair what
 test("mobile-fix-21 (Job Board Phase 2): compact contract rows, 44px Manual chips and Play search", () => {
   const css = read("app/today/job-board.css");
   assert.match(css, /\.jobs-board \{ display: grid; gap: 12px;/, "contracts are compact rows, one under another (4.4 -> about 1.5 screens)");
-  assert.match(css, /\.job-row-main \{ display: grid; grid-template-columns: auto minmax\(0, 1fr\) auto auto;/, "client face, title, tier and fee, Take and the brief toggle share a row");
+  assert.match(css, /\.job-row-main \{ display: grid; grid-template-columns: auto minmax\(0, 1fr\) auto;/, "client face, title, tier and fee, Read brief and Take share a row (UX-11)");
   assert.match(css, /\.job-take \{ min-width: 76px; min-height: 44px; \}/, "Take is a 44px target");
-  assert.match(css, /\.job-more \{ display: grid; place-items: center; width: 44px; height: 44px;/, "the brief opens from a 44px toggle");
+  assert.match(css, /\.job-more \{[^}]*min-height: 44px;/, "the brief opens from a 44px toggle");
   assert.match(read("app/learn/field-manual-page.css"), /\.manual-chip \{ min-width: 44px; min-height: 44px;/, "short Manual chips (Hit, KO, XP) are 44px wide");
   assert.match(read("app/play/play-setup.css"), /\.play-search input \{ flex: 1; align-self: stretch; min-width: 0; min-height: 44px;/, "the fighter search field is 44px tall");
 });
@@ -409,4 +409,14 @@ test("UX-10: the Quarterly Review sums up its rules above Start, keeps the score
   assert.match(panel, /<p className="qr-rules">Coach every \{COACHING\.every\} rounds · score = damage<\/p>\n\s*<button type="button" className="button primary" onClick=\{start\}/);
   assert.match(panel, /<dl className="qr-call-score"[^>]*><div><dt>Round<\/dt>.*<dt>\{names\[0\]\}<\/dt>.*<dt>\{names\[1\]\}<\/dt>/);
   assert.match(read("app/mat/bout-reel-dialog.tsx"), /beats\[last\]\?\.kind === "break" \? "Skip to coaching break" : "Skip to the end"/);
+});
+
+test("UX-11: a Job Board row names who you fight, opens with Read brief, and starts beside its terms", () => {
+  const page = read("app/today/job-board-page.tsx");
+  assert.match(page, /<span className="job-vs">vs \{shortName\(contract\.opponent\)\}<\/span>/);
+  assert.match(page, /\{open \? "Hide brief" : "Read brief"\}/);
+  assert.match(page, /<\/ul>\n\s*<button type="button" className="button primary job-start" onClick=\{take\}/);
+  const css = read("app/today/job-board.css");
+  assert.match(css, /\.job-more \{[^}]*min-height: 44px;/);
+  assert.match(css, /\.job-start \{ min-height: 44px; \}/);
 });
