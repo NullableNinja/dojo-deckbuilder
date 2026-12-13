@@ -27,6 +27,7 @@ import { SavedTeams } from "./play-setup-parts";
 import { FighterStep } from "./play-setup-fighter-step";
 import { RulesStep } from "./play-setup-rules-step";
 import { BossSeriesTabs, type BossTab } from "./play-setup-series";
+import { yourLadderBossRules } from "./boss-rules-flag";
 import { usePlaySpecials } from "./play-setup-specials";
 import { DEFAULT_SETTINGS, DIFFICULTIES, type HouseSettings, type MotionMode } from "./play-setup-settings";
 import { isPlayFormat } from "./play-formats";
@@ -306,7 +307,7 @@ export default function PlaytestView({ goTo }: { goTo: (view: "rules" | "cards" 
     // The Free-for-All (2 to 5 computer opponents) plays on the full mat, with a ring of opponents and a target picker.
     if (options.mode === "standard-clash") { setEngineDuel({ start: { mode: "standard-clash", fighterId: team[0], opponentId: opponents[0], opponents: opponents.slice(0, Math.max(2, Math.min(5, options.opponents ?? 3))) }, key }); return; }
     const engineMode = options.mode === "tag-team" ? "tag-team" : options.mode === "boss-blitz" ? "dojo-drama" : "quick-duel";
-    setEngineDuel({ start: { mode: engineMode, fighterId: team[0], opponentId: opponents[0], team, opponentTeam: opponents.slice(0, 3) }, key });
+    setEngineDuel({ start: { mode: engineMode, fighterId: team[0], opponentId: opponents[0], team, opponentTeam: opponents.slice(0, 3), ...(engineMode === "dojo-drama" ? yourLadderBossRules() : {}) }, key }); // the V2 flag: app/play/boss-rules-flag.ts
   };
 
   const duelTable = (printing: Edition) => withEdition({ tempo: settings.tempo, locations: settings.locations, balancedMarket: settings.balancedMarket, houseRules: houseRulesForEdition(settings.houseRuleIds, printing) }, printing);

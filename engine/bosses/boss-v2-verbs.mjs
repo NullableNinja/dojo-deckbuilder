@@ -126,7 +126,9 @@ const status = {
     const onBoss = step.target === "boss";
     const target = onBoss ? game.boss : planTarget(game);
     const cap = game.statusRules.caps[step.status];
-    return { verb: "status", status: step.status, stacks: Math.min(step.stacks ?? 1, cap), cap, duration: STATUS_DURATIONS[step.status] ?? UNTIL_HIDE, zone: step.zone ?? null, targetId: target?.id ?? null };
+    // A planned status lands in the Boss turn whatever the players do (`conditional: false`): the memo must not offer a
+    // way to avoid it. A Profile's printed trigger ("after your first Block…") is the conditional kind, and is not a step.
+    return { verb: "status", status: step.status, stacks: Math.min(step.stacks ?? 1, cap), cap, duration: STATUS_DURATIONS[step.status] ?? UNTIL_HIDE, zone: step.zone ?? null, targetId: target?.id ?? null, conditional: false };
   },
   execute(game, entry) {
     const target = entry.targetId === game.boss.id ? game.boss : liveTarget(game, entry.targetId);
