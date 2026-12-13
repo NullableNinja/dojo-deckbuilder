@@ -9,7 +9,7 @@
 //   T4  The word is a real <button> (Enter opens it) with aria-expanded / aria-controls; the underline is dotted, so
 //       colour is never the only cue; an invisible pad makes the tap target 44px without moving the line.
 //   T6  The slip places itself below the word, or above it, and never under the top bar or the bottom bar.
-import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { manualEntry, MANUAL_TABS } from "../learn/field-manual";
 import { navigate } from "../shell/routing";
@@ -36,6 +36,24 @@ function useFirstUse(id: string) {
 
 const HOVER_DELAY = 320;
 const cssPixels = (name: string) => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name)) || 0;
+
+/** While the slip is open: Escape closes it and returns focus to the word, a press outside closes it, and scrolling or
+ * resizing re-places it. */
+function useOpenSlip(open: boolean, refs: { button: RefObject<HTMLButtonElement | null>; slip: RefObject<HTMLDivElement | null> }, close: (returnFocus: boolean) => void, measure: () => void) {
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); close(true); } };
+    const onDown = (event: PointerEvent) => {
+      const target = event.target as Node;
+      if (!refs.slip.current?.contains(target) && !refs.button.current?.contains(target)) close(false);
+    };
+    document.addEventListener("keydown", onKey, true);
+    document.addEventListener("pointerdown", onDown);
+    window.addEventListener("scroll", measure, { passive: true });
+    window.addEventListener("resize", measure);
+    return () => { document.removeEventListener("keydown", onKey, true); document.removeEventListener("pointerdown", onDown); window.removeEventListener("scroll", measure); window.removeEventListener("resize", measure); };
+  }, [open, close, measure, refs.button, refs.slip]);
+}
 
 /** A defined word. `id` is a Field Manual entry id; an unknown id is plain text. */
 export function Term({ id, children }: { id: string; children: ReactNode }) {
@@ -67,19 +85,7 @@ export function Term({ id, children }: { id: string; children: ReactNode }) {
     setPlace({ ...next, left: next.left - origin.x, top: next.top - origin.y });
   }, [host]);
   useLayoutEffect(() => { if (open) measure(); }, [open, measure]);
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); close(true); } };
-    const onDown = (event: PointerEvent) => {
-      const target = event.target as Node;
-      if (!slip.current?.contains(target) && !button.current?.contains(target)) close(false);
-    };
-    document.addEventListener("keydown", onKey, true);
-    document.addEventListener("pointerdown", onDown);
-    window.addEventListener("scroll", measure, { passive: true });
-    window.addEventListener("resize", measure);
-    return () => { document.removeEventListener("keydown", onKey, true); document.removeEventListener("pointerdown", onDown); window.removeEventListener("scroll", measure); window.removeEventListener("resize", measure); };
-  }, [open, close, measure]);
+  useOpenSlip(open, { button, slip }, close, measure);
   useEffect(() => () => window.clearTimeout(hoverTimer.current), []);
   if (!entry || !first) return <>{children}</>;
   const canHover = () => window.matchMedia("(hover: hover) and (pointer: fine)").matches;

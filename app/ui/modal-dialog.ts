@@ -3,6 +3,7 @@
 // Without this, a menu on such a phone would never open, and its player could not leave the mat.
 import { useEffect, type RefObject } from "react";
 import { holdShell } from "../shell/shell-busy";
+import { softFailure } from "../platform/soft-failure.ts";
 
 // Each open dialog holds the shell (app/shell/shell-busy.ts) until it closes, however it closes (Escape, a button, a form).
 const releases = new WeakMap<HTMLDialogElement, () => void>();
@@ -25,7 +26,7 @@ export function openModal(dialog: HTMLDialogElement | null) {
   if (!dialog || dialog.open) return;
   holdWhileOpen(dialog);
   rememberOpener(dialog);
-  if (typeof dialog.showModal === "function") { try { dialog.showModal(); return; } catch { /* fall through */ } }
+  if (typeof dialog.showModal === "function") { try { dialog.showModal(); return; } catch (error) { softFailure("modal-show-modal", error); /* fall through */ } }
   dialog.setAttribute("open", "");
   dialog.dataset.fallback = "";
 }

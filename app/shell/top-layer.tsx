@@ -13,6 +13,7 @@
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { holdShell } from "./shell-busy";
+import { softFailure } from "../platform/soft-failure.ts";
 
 /** The stacking ranks, low to high; the order the overlays' old z-indexes gave them. */
 export const LAYER = { page: 0, sheet: 1, celebration: 2, payroll: 3, levelUp: 4, unlock: 5 } as const;
@@ -21,7 +22,7 @@ type Layer = { rank: number; dialog: HTMLDialogElement };
 const openLayers = new Set<Layer>();
 
 function show(dialog: HTMLDialogElement) {
-  if (typeof dialog.showModal === "function") { try { dialog.showModal(); return; } catch { /* fall through */ } }
+  if (typeof dialog.showModal === "function") { try { dialog.showModal(); return; } catch (error) { softFailure("top-layer-show-modal", error); /* fall through */ } }
   dialog.setAttribute("open", "");
   dialog.dataset.fallback = "";
 }

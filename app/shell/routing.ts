@@ -1,6 +1,7 @@
 import type { Edition } from "../play/editions.ts";
 import { slugOf } from "../platform/slug.ts";
 import { isPlayFormat, type PlayFormat, type PlaySeriesTab } from "../play/play-formats.ts";
+import { softFailure } from "../platform/soft-failure.ts";
 export type SitePage =
   | "home"
   | "playtest"
@@ -150,7 +151,8 @@ let nativeListenersInstalled = false;
 const safeDecode = (value = "") => {
   try {
     return decodeURIComponent(value);
-  } catch {
+  } catch (error) {
+    softFailure("route-decode", error);
     return value;
   }
 };

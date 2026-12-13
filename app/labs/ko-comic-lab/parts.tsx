@@ -4,6 +4,7 @@ import { useState } from "react";
 import { facingProps } from "../../cards/card-art";
 import { resolveSprite, type PoseId } from "../../mat/fighter-sprites";
 import type { LabFighter, LabMatch } from "./lab-matches.ts";
+import { softFailure } from "../../platform/soft-failure.ts";
 
 /** A fighter cut out of paper in one pose. `facing` right is the left-hand fighter; left mirrors the art. */
 export function Standee({ fighter, pose, facing, className = "" }: { fighter: LabFighter; pose: PoseId; facing: "right" | "left"; className?: string }) {
@@ -47,7 +48,7 @@ export function SheetActions({ match, shareLabel = "Share" }: { match: LabMatch;
       if (navigator.share) { await navigator.share({ title: match.hl.headline, text }); setShared("Shared"); return; }
       await navigator.clipboard?.writeText(text);
       setShared("Copied to your clipboard");
-    } catch { setShared("Not shared"); }
+    } catch (error) { softFailure("lab-comic-share", error); setShared("Not shared"); }
   };
   return <div className="kl-actions">
     <button type="button" className="kl-btn kl-btn--primary" onClick={share}><span aria-hidden="true">↗</span> {shareLabel}</button>

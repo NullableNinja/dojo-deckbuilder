@@ -33,20 +33,6 @@
 
   .care-package-note b { color: var(--pf-ink); }
 
-  /* Story Mode's offer: a switch row like Play setup's, on a manila slip. */
-  .care-package-ask { display: grid; gap: 6px; margin: 4px 0 14px; padding: 10px 12px; color: var(--pf-ink); background: color-mix(in srgb, var(--pf-manila) 22%, var(--pf-surface-raised)); border: 1px dashed var(--pf-manila-deep); border-radius: var(--pf-radius-small); }
-  .care-package-ask.is-on { border-style: solid; box-shadow: 3px 3px 0 var(--pf-line-strong); }
-  .care-package-ask__switch { display: flex; align-items: center; justify-content: space-between; gap: 14px; width: 100%; min-height: 56px; padding: 6px 4px; border: 0; color: inherit; background: transparent; text-align: left; cursor: pointer; font: inherit; }
-  .care-package-ask__switch:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; border-radius: 2px; }
-  .care-package-ask__text { display: grid; gap: 2px; }
-  .care-package-ask__text b { font-size: 15px; }
-  .care-package-ask__text small { color: var(--pf-ink-soft); font-size: 13px; line-height: 1.4; }
-  .care-package-ask__track { position: relative; flex: none; width: 46px; height: 26px; border: 2px solid var(--pf-line-strong); border-radius: 999px; background: var(--pf-surface-dim); transition: background .15s ease, border-color .15s ease; }
-  .care-package-ask__track i { position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: var(--pf-muted); transition: transform .15s ease, background .15s ease; }
-  .care-package-ask__switch[aria-checked="true"] .care-package-ask__track { border-color: var(--pf-action); background: var(--pf-action); }
-  .care-package-ask__switch[aria-checked="true"] .care-package-ask__track i { background: var(--pf-canvas); transform: translateX(20px); }
-  .care-package-ask__note { margin: 0; color: var(--pf-ink-soft); font-size: 12px; line-height: 1.45; }
-
   /* The phone mat's top bar: a small parcel tag beside the round, like Durability's Wear tag. */
   .phone-mat .pm-assist { display: inline-flex; align-items: center; padding: 2px 5px; color: var(--pf-manila-ink); background: var(--pf-manila); border: 2px solid var(--pf-manila-deep); border-radius: 2px; font: 800 9px/1 var(--pf-mono); letter-spacing: .08em; text-transform: uppercase; transform: rotate(-4deg); }
 
@@ -56,8 +42,3 @@
 
 /* A First Printing card in the reveal is its printed image: it fills the card like a digital face does. */
 .pack-card-face > img { width: 100%; height: 100%; object-fit: contain; }
-
-@media (prefers-reduced-motion: reduce) {
-  .care-package-ask__track, .care-package-ask__track i { transition: none; }
-}
-:root[data-motion="reduced"] :is(.care-package-ask__track, .care-package-ask__track i) { transition: none; }

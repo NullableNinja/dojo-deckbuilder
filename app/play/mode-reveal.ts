@@ -6,6 +6,7 @@
 import type { ModeAccess } from "./mode-unlocks.ts";
 
 import { saveKey } from "../platform/save-manifest.ts";
+import { softFailure } from "../platform/soft-failure.ts";
 /** The save record (app/platform/save-manifest.ts): progress, so it travels with saves and the cloud and never replays. */
 export const REVEAL_RECORD = "paper-fu-mode-reveals-v1";
 export const REVEAL_KEY = saveKey(REVEAL_RECORD);
@@ -20,7 +21,8 @@ export function parseRevealRecord(text: string | null): RevealRecord | null {
     const value = JSON.parse(text ?? "null") as Partial<RevealRecord> | null;
     if (!value || typeof value !== "object" || !Array.isArray(value.revealed)) return null;
     return { revealed: ids(value.revealed), greet: ids(value.greet) };
-  } catch {
+  } catch (error) {
+    softFailure("mode-reveal-record", error);
     return null;
   }
 }

@@ -19,6 +19,7 @@ import "../ui/paste-field.css";
 import { HeroIntro } from "../home/hero-intro";
 import { useMediaQuery } from "../ui/use-media-query";
 import type { KeyboardEvent as ReactKeyboardEvent } from "react";
+import { softFailure } from "../platform/soft-failure.ts";
 
 type Fighter = { catalogId: string; name: string; cardType: string; stats?: Record<string, string | number>; image?: string | null };
 const FIGHTERS = (cardsJson as unknown as { cards: Fighter[] }).cards.filter((card) => card.cardType === "Character").sort((a, b) => a.name.localeCompare(b.name));
@@ -67,7 +68,7 @@ type Handoff = { sent: boolean; message: string };
 
 /** Copy an invite link. `sent` only when the clipboard really took it. */
 async function copyLink(link: string): Promise<Handoff> {
-  try { await navigator.clipboard.writeText(link); return { sent: true, message: "Link copied. Paste it to your friend in any chat." }; } catch { return { sent: false, message: "Copy the link below by hand." }; }
+  try { await navigator.clipboard.writeText(link); return { sent: true, message: "Link copied. Paste it to your friend in any chat." }; } catch (error) { softFailure("friend-link-copy", error); return { sent: false, message: "Copy the link below by hand." }; }
 }
 
 /** Share an invite link (the share sheet where there is one, else the clipboard). A cancelled share sends nothing. */
