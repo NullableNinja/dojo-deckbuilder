@@ -78,7 +78,7 @@
         {
           "id": "b3",
           "kind": "action",
-          "text": "On her way out she winks at the Recruit. It is either a warning that she knows more than she is saying, or a promise. Possibly both."
+          "text": "Miss Direction holds the envelope by one corner. You show her the empty evidence sleeve. She nods and sets the envelope in view."
         }
       ]
     },
@@ -99,7 +99,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Ms. Wynn gives the first cue. Miss Direction stays on her mark. She says she'll bring the empty envelope down in the morning.",
+          "text": "Ms. Wynn gives the first cue. Miss Direction stays on her mark. The envelope lies flat on an empty chair.",
           "delivery": "night_book"
         },
         {
@@ -133,8 +133,13 @@
         {
           "id": "b2",
           "kind": "caption",
-          "text": "'Just reconciling,' he tells nobody.",
+          "text": "The next morning Miss Direction puts the empty envelope on the night desk. The Receptionist counts three holes in the flap.",
           "delivery": "narrator_caption"
+        },
+        {
+          "id": "v05-iii-envelope-filed",
+          "kind": "action",
+          "text": "You hold the sleeve open. Miss Direction slides in the empty envelope and waits for the receipt."
         }
       ]
     },

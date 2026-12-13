@@ -47,7 +47,7 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "The Recruit steadies C-07 for the knee inspection. A corner of the chest decal has lifted. The Recruit points and waits."
+          "text": "You steady C-07 for the knee inspection. The chest decal lifts at one corner. You point to it and wait."
         },
         {
           "id": "b2",
@@ -86,7 +86,7 @@
         {
           "id": "b3",
           "kind": "line",
-          "text": "Affixed to the goods, as the regulations require. Under the decal, where the goods couldn't read it. Elegant. Horrible. Mostly horrible.",
+          "text": "Affixed to the goods, says the order. Somebody found a place I couldn't read and called that notice.",
           "speaker": "DDB-CHR-CORE-007"
         },
         {
@@ -156,7 +156,7 @@
         {
           "id": "b4",
           "kind": "caption",
-          "text": "Sensei looks at the stamp a beat too long. He has seen it once before, on a page he keeps in his toolbox.",
+          "text": "Sensei's thumb stops against his toolbox latch. He has seen that stamp once before, on a page inside.",
           "delivery": "narrator_caption"
         },
         {

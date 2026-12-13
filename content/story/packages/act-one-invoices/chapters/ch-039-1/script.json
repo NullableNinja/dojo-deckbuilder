@@ -29,12 +29,6 @@
           "delivery": "night_book"
         },
         {
-          "id": "b3",
-          "kind": "line",
-          "text": "Three parties have paid for a room that physically holds one.",
-          "speaker": "DDB-CHR-CORE-039"
-        },
-        {
           "id": "b4",
           "kind": "line",
           "text": "On Saturday I kept the exits open for three shows sold into one hall. I thought it was the worst night of my career.",
@@ -135,7 +129,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Today's date is a splendid idea. Which schedule gets it? I brought three, and I'm late to all of them.",
+          "text": "Let's pick a clock, Val. I've spent the day being early on one slip and late on the other.",
           "speaker": "DDB-CHR-CORE-020"
         },
         {
@@ -146,7 +140,7 @@
         {
           "id": "b3",
           "kind": "line",
-          "text": "We'll time one match on the working clock and cancel the copied booking afterward.",
+          "text": "We'll time one match by the hall clock. Once we know it can get us to the right minute, I'll put the date on the form.",
           "speaker": "DDB-CHR-CORE-039"
         }
       ]
@@ -198,7 +192,7 @@
         {
           "id": "b2",
           "kind": "action",
-          "text": "Val writes today's date on the Board's counterfoil, and cancels the Tuesday with no date."
+          "text": "Val dates the Board's counterfoil. You hold the ledger open while she cancels the Tuesday with no date."
         },
         {
           "id": "b3",
@@ -221,7 +215,7 @@
         {
           "id": "b6",
           "kind": "caption",
-          "text": "The Department's recording secretary reads the Minutes, every page since the first sitting. She leaves the book on the night desk.",
+          "text": "The secretary reads the Minutes from the first sitting. She slides the book back across the desk, open to the next page.",
           "delivery": "minutes"
         },
         {
@@ -229,6 +223,11 @@
           "kind": "caption",
           "text": "‘You've been awake for all of it.’",
           "delivery": "minutes"
+        },
+        {
+          "id": "v05-iii-val-two-chairs",
+          "kind": "action",
+          "text": "You set two glasses of water at the desk. The secretary draws a chair up beside the Night Receptionist."
         }
       ]
     },

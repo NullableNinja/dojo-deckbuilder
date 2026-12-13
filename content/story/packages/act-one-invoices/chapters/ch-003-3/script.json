@@ -75,7 +75,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "One voluntary appearance, under my own name. Very well. Miss Direction, will you meet me on the mat in front of these chairs?",
+          "text": "One voluntary appearance in my own name. Miss Direction, will you meet me on the mat where the witnesses can see me?",
           "speaker": "DDB-CHR-CORE-003"
         },
         {
@@ -142,12 +142,6 @@
           "delivery": "minutes"
         },
         {
-          "id": "b3",
-          "kind": "caption",
-          "text": "Then he lists his records.",
-          "delivery": "minutes"
-        },
-        {
           "id": "b4",
           "kind": "caption",
           "text": "One record the Monk lists: the framed Grand Reopening photograph in the lobby, timestamped 18:41. Three pale afterimages cross it.",
@@ -162,17 +156,17 @@
         {
           "id": "b6",
           "kind": "action",
-          "text": "In the lobby, the Recruit notices the edge of the frame, by the door: a sleeve wearing an insurer's badge, Fairly Reasonable Mutual; a"
+          "text": "In the lobby, you tilt the photograph toward the lamp. At the door, a sleeve carries the badge of Fairly Reasonable Mutual."
         },
         {
           "id": "b7",
           "kind": "action",
-          "text": "half-filled clipboard; a shadow."
+          "text": "Past the sleeve, a shadow and a clipboard. Writing already fills half of it."
         },
         {
           "id": "b8",
           "kind": "caption",
-          "text": "I have walked past that photograph four hundred times. Eighteen forty-one, and the man at the door is already writing.",
+          "text": "Four hundred times past that photograph. Eighteen forty-one. This time I looked at what his hand was doing.",
           "delivery": "night_book"
         }
       ]

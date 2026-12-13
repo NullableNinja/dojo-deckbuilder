@@ -280,7 +280,7 @@ export function stageScene(env: RunEnv, state: RunState, sceneId: string) {
   const facts = runFacts(env, state);
   const scenes = new Map(tree.map((entry) => [entry.id, entry.scene]));
   const beatsOf = (id: string): StageBeat[] => (scenes.get(id)?.beats ?? [])
-    .filter((beat: any) => beat.kind !== "choice" || conditionMet(beat.when, facts))
+    .filter((beat: any) => conditionMet(beat.when, facts))
     .map((beat: any) => ({ scene: id, beat, speaker: beat.speaker ? resolveSpeaker(env.pkg, beat.speaker) : null, choice: beat.kind === "choice" ? { prompt: beat.prompt ?? "", options: beat.options ?? [] } : null }));
   return { first: tree[0]?.id ?? null, scene: (id: string) => scenes.get(id) ?? null, beatsOf };
 }

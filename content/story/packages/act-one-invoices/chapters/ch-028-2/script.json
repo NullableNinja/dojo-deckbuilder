@@ -149,20 +149,19 @@
         {
           "id": "b7",
           "kind": "line",
-          "text": "They want me to make a joke out of other people's lives. That is a terrible contract, even for me.",
-          "speaker": "DDB-CHR-CORE-028"
-        },
-        {
-          "id": "b8",
-          "kind": "line",
-          "text": "I'd be speaking for Mimen. Word by word. Putting words in the one mouth in this building that has never needed any.",
+          "text": "They printed Mimen's thank-you for him. They even sold the bit after it.",
           "speaker": "DDB-CHR-CORE-028"
         },
         {
           "id": "b9",
           "kind": "line",
-          "text": "I'm paid to fill silences, Dan. Not to own them.",
+          "text": "Can I borrow your pencil, Dan? I'd like to give Mimen that line back.",
           "speaker": "DDB-CHR-CORE-028"
+        },
+        {
+          "id": "v05-iii-pete-cue-card",
+          "kind": "action",
+          "text": "On his own cue card, Pete crosses out READ FOR GUEST. He leaves the answer space blank."
         }
       ]
     },

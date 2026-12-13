@@ -59,7 +59,7 @@
         {
           "id": "b2",
           "kind": "line",
-          "text": "Half past seven. Parry went for napkins. I altered her salad with a teaspoon from Carl's jar.",
+          "text": "Half past seven. Parry went for napkins. I opened Carl's jar and put a teaspoon of mustard in the salad.",
           "speaker": "DDB-CHR-CORE-014"
         },
         {
@@ -93,7 +93,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "At seven forty-nine the judge tasted the salad. “Store-bought,” he said. Loud enough for the next table.",
+          "text": "At seven forty-nine the judge said ‘store-bought’ loudly enough for the next table.",
           "speaker": "DDB-CHR-CORE-014"
         },
         {
@@ -193,7 +193,7 @@
         {
           "id": "b5",
           "kind": "caption",
-          "text": "Carl's receipt is for one guest's jar. The original had already classified the food, whatever went into the salad.",
+          "text": "The Field Agent files Carl's receipt beside the cover sheet. One guest's jar. The food table was classified before anyone tasted it.",
           "delivery": "minutes"
         },
         {
@@ -205,18 +205,18 @@
         {
           "id": "b7",
           "kind": "action",
-          "text": "The Belt Collector hands Gramma her belt with its 20:00 instructor tag. Parry has heard the whole account."
+          "text": "The Belt Collector returns Gramma's belt. She lays it across her knees with the 20:00 instructor tag facing Parry."
         },
         {
           "id": "b8",
           "kind": "line",
-          "text": "I did it so you'd win. I should have asked you. I'm glad I can finally tell you the whole thing.",
+          "text": "Ten years I picked up that spoon in my head. I wanted you to win, Parry. I should have asked.",
           "speaker": "DDB-CHR-CORE-014"
         },
         {
           "id": "b9",
           "kind": "line",
-          "text": "Last panel: Gramma, teaching. The chair goes in the next panel with the roof.",
+          "text": "The chair gets its own panel. Show me how you held your wrist when you taught the class.",
           "speaker": "DDB-CHR-CORE-010"
         }
       ]

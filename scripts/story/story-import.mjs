@@ -13,6 +13,7 @@ import { classicArcs, hearingArc } from "./story-classic-plan.mjs";
 import { boardWithCopy, chapterWithCopy, scriptWithCopy } from "./story-copy.mjs";
 import { boardLayout, readBoardDesigns } from "./story-board-layout.mjs";
 import storyCopy from "./story-v03-copy.json" with { type: "json" };
+import story05Copy from "./story-v05-copy.json" with { type: "json" };
 import { splitLine } from "../../engine/story/lines.mjs";
 export { splitLine };
 
@@ -313,6 +314,7 @@ function writerEvents(path) {
 function files() {
   const out = new Map();
   const designs = readBoardDesigns(ROOT);
+  const unplacedCopy = new Set(Object.keys(story05Copy));
   const put = (path, value) => out.set(path, `${JSON.stringify(value, null, 2)}\n`);
   const curses = Object.fromEntries(Object.entries(DEMO.package.curses).map(([id, curse]) => [
     id, { ...curse, ...storyCopy.curses?.[id] },
@@ -327,7 +329,8 @@ function files() {
       if (spec.status === "planned") continue;
       // A chapter the plan writes in full (the hearing) brings its own scenes; the others are cut from a Classic script.
       const script = spec.script ? { scenes: spec.script } : chapterScript(spec, sourceFor(spec));
-      put(`chapters/${spec.id}/script.json`, scriptWithCopy(script, copy?.scenes));
+      put(`chapters/${spec.id}/script.json`, scriptWithCopy(scriptWithCopy(script, copy?.scenes), story05Copy[spec.id]));
+      unplacedCopy.delete(spec.id);
       const design = designs.get(spec.id);
       if (!design) throw new Error(`Missing board design for ${spec.id}`);
       designs.delete(spec.id);
@@ -337,6 +340,7 @@ function files() {
       }
     }
   }
+  if (unplacedCopy.size) throw new Error(`Story copy names unknown playable chapters: ${[...unplacedCopy].join(", ")}`);
   if (designs.size) throw new Error(`Unused board designs: ${[...designs.keys()].join(", ")}`);
   for (const act of DEMO.acts) put(`events/act-${act}.json`, [...actPool(act, DEMO.arcs.flatMap((arc) => arc.chapters)), ...writerEvents(`events/act-${act}.json`)]);
   return out;

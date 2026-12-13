@@ -69,7 +69,7 @@
         {
           "id": "b3",
           "kind": "line",
-          "text": "Your terms, then, with one amendment: we call it a friendly chefs' bout, and the winner serves first. Everybody eats.",
+          "text": "Your ladle in my pot, Parry? Fine. Winner serves first. Everybody in the queue gets lunch.",
           "speaker": "DDB-CHR-CORE-023"
         }
       ]
@@ -91,13 +91,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Everybody eats, and both of us serve. That's the demonstration. Win or lose, my ladle goes in your pot.",
+          "text": "We'll both take a turn at the hatch. Show me where you keep the bowls, sweetheart.",
           "speaker": "DDB-CHR-CORE-001"
         },
         {
           "id": "b2",
           "kind": "action",
-          "text": "Bento looks at his pot. He looks at her ladle. A long negotiation takes place without words."
+          "text": "Bento shifts his pot half a handspan to the left. Just enough room for a second ladle."
         }
       ]
     },
@@ -148,7 +148,7 @@
         {
           "id": "b2",
           "kind": "action",
-          "text": "Parry serves the second ladle. Bento watches every grain of it, and does not stop her."
+          "text": "Parry offers the ladle back after her first scoop. Bento turns the handle toward her and holds up another bowl."
         },
         {
           "id": "b3",
@@ -159,7 +159,7 @@
         {
           "id": "b4",
           "kind": "line",
-          "text": "A meal is not a purchase of victory, whatever the clause says. Eat your biscuit. Both of them.",
+          "text": "Sit down. Both biscuits are yours. If that terminal wants a third, it can stand in line.",
           "speaker": "DDB-CHR-CORE-023"
         },
         {

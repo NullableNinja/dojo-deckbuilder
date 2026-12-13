@@ -7,7 +7,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { demoEnv } from "../helpers/story-fixtures.mjs";
 import { createChapterRun, step } from "../../engine/story/chapter-run.mjs";
 import { autoAction, simBout } from "../../engine/story/sim.mjs";
-import { ROLL_MS, arcChapters, decisionOf, goldStarsOf, logNotes, optionView, receiptView, travelOf, travelTimes } from "../../app/story/story-view.ts";
+import { ROLL_MS, arcChapters, decisionOf, goldStarsOf, logNotes, optionView, receiptView, stageScene, travelOf, travelTimes } from "../../app/story/story-view.ts";
 
 const names = { fighter: (id) => `F:${id}`, card: (id) => `C:${id}` };
 
@@ -60,6 +60,31 @@ test("a 6 is rolled, travelled and revealed in under 1.2 s, and at once under re
   assert.deepEqual(travelTimes(6, true), { hops: [0, 0, 0, 0, 0, 0], reveal: 0 });
   assert.equal(six.hops.length, 6);
   assert.ok(six.hops.every((time, index) => index === 0 || time > six.hops[index - 1]), "one hop per space, in order");
+});
+
+test("Parry's first choice keeps its saved indices and shows the matching victory beat", () => {
+  const env = demoEnv();
+  let run = createChapterRun(env, { arcId: "arc-parry", chapterId: "parry-1", seed: 5 });
+  run = step(env, run, autoAction(env, run)).state;
+  run = step(env, run, autoAction(env, run)).state;
+  const scene = "parry-1.open";
+  const beat = "c1";
+  assert.equal(run.queue[0].scene, scene);
+  const pick = (option) => step(env, run, { type: "sceneDone", picks: [{ scene, beat, option }] });
+  const room = pick(0);
+  const close = pick(1);
+  assert.deepEqual(room.log[0], { kind: "storyChoice", scene, beat, option: 0 });
+  assert.deepEqual(close.log[0], { kind: "storyChoice", scene, beat, option: 1 });
+  assert.equal(room.state.xp, close.state.xp + 3);
+  assert.equal(close.state.boutNext.you.focus, 1);
+
+  const won = "parry-1.won";
+  const callback = (state) => stageScene(env, state, won).beatsOf(won)
+    .filter(({ beat }) => beat.when).map(({ beat }) => beat.id);
+  assert.deepEqual(callback(room.state), ["v05-parry-room"]);
+  assert.deepEqual(callback(close.state), ["v05-parry-close"]);
+  assert.deepEqual(callback(run), ["v05-parry-undecided"]);
+  assert.deepEqual(callback({ ...run, flags: [...room.state.flags, ...close.state.flags] }), ["v05-parry-undecided"]);
 });
 
 test("an option shows what it costs first, then what it gives", () => {
