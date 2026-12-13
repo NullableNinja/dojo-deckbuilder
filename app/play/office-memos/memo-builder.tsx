@@ -41,7 +41,10 @@ function withRule(table: MemoTable, id: string, on: boolean): MemoTable {
 }
 
 /** A preset as the builder edits it: cleaned like any memo, so it shows only what Play can seat. */
-const editable = (memo: HouseMemo): HouseMemo => cleanMemo(memo) ?? memo;
+const editable = (memo: HouseMemo): HouseMemo => {
+  const clean = cleanMemo(memo) ?? memo;
+  return memo.daily ? { ...clean, daily: true } : clean;
+};
 
 type Edit = (change: Partial<HouseMemo>) => void;
 
