@@ -1,7 +1,7 @@
 // A Story Mode v2 bout played out by the computer on both seats (framework §3.6): the engine's boutSetup as the
 // protagonist on a Story loan, the protagonist at its best and the opponent at the bout's difficulty, on the real rules
-// engine with the run's printing. Watch shows it as the bout reel (app/story/story-watch.tsx); the odds worker plays it from a
-// fixed seed set for the bout card's odds and Quick-file (app/story/story-odds.worker.ts). No React, no storage: it runs in a
+// engine with the run's printing. Watch shows it as the bout reel (app/story/story-watch.tsx); the one bout worker plays it from a
+// fixed seed set for the bout card's odds and Quick-file (app/mat/bout.worker.ts). No React, no storage: it runs in a
 // Web Worker. The same setup, seed and table always give the same result.
 import { computerController } from "../../engine/seat-control.mjs";
 import { EngineSession, type Controller, type EngineGame, type SavedSession, type TableOptions } from "../mat/engine-session.ts";

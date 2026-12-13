@@ -7,14 +7,14 @@
 //
 // Framework-free and deterministic: the study plays the card under one fixed sparring ID and seeds from its rules hash
 // alone (no Math.random), so the same rules always get the same report, whoever made the card and whoever it was shared
-// with. The browser runs it in a worker (app/forge/forge-sparring.worker.ts); Node tests it directly.
+// with. The browser runs it in the one bout worker (app/mat/bout.worker.ts); Node tests it directly.
 import cardsJson from "../data/cards.json" with { type: "json" };
 import secondPrintingPack from "../../content/editions/second-printing/runtime.json" with { type: "json" };
 import { FIELD_DATA } from "../cards/field-data-files.ts";
 import { Rng } from "../../engine/rng.mjs";
 import { customCardCost } from "../../engine/custom-cards.mjs";
 import { FORGE_MENU } from "./card-forge.ts";
-import { EngineSession } from "../mat/engine-session.ts";
+import { playOut } from "../mat/play-out.ts";
 import { withEdition } from "../play/editions.ts";
 import { rulesHash } from "./forge-ledger.ts";
 
@@ -67,9 +67,8 @@ export function sparringDeals(spec: SparringSpec, pairs: number) {
 }
 
 /** One bot match to the end; null if it did not finish. */
-function playOut(deal: { seed: number; fighters: string[] }, table: object) {
-  const session = new EngineSession({ mode: "quick-duel", seed: deal.seed, fighters: deal.fighters, humanSeats: [], rulesVersion: "forge-sparring", difficulty: "certified", table, career: false });
-  for (let guard = 0; guard < MAX_ROUNDS_GUARD && session.game.winner === null; guard += 1) session.stepBots(200);
+function playMatch(deal: { seed: number; fighters: string[] }, table: object) {
+  const session = playOut({ mode: "quick-duel", seed: deal.seed, fighters: deal.fighters, humanSeats: [], rulesVersion: "forge-sparring", difficulty: "certified", table, career: false }, { limit: MAX_ROUNDS_GUARD });
   return session.game.winner === null ? null : session.game as unknown as { winner: number; events: { type: string; player?: number; card?: string }[]; cardStats?: Map<string, { played?: number; damageDealt?: number; damagePrevented?: number }> };
 }
 
@@ -116,9 +115,9 @@ export function runSparring(design: SparringSpec, pairs: number, onProgress: (do
   let bought = 0, buyerWins = 0, buyerWinsWithout = 0, plays = 0, damage = 0, prevented = 0, done = 0;
   const total = pairs * 2;
   for (const deal of sparringDeals(spec, pairs)) {
-    const played = playOut(deal, withCard);
+    const played = playMatch(deal, withCard);
     onProgress(++done, total);
-    const without = playOut(deal, TABLE);
+    const without = playMatch(deal, TABLE);
     onProgress(++done, total);
     if (!played) continue;
     const stats = played.cardStats?.get(spec.catalogId) ?? {};

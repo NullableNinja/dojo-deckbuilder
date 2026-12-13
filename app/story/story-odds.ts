@@ -1,4 +1,4 @@
-// Bout odds for the screens (framework §3.6, S7, S9; SM2-136): asked of the odds worker (app/story/story-odds.worker.ts), one
+// Bout odds for the screens (framework §3.6, S7, S9; SM2-136): asked of the one bout worker (app/mat/bout.worker.ts), one
 // request at a time, and cached per setup (engine/story/odds.mjs oddsKey) and printing, so a card opened again shows its
 // odds at once. Quick-file plays the bout's own seed in the same worker. No rules here: the odds are the engine's tally.
 import { useEffect, useState } from "react";
@@ -20,7 +20,7 @@ const keyOf = (setup: BoutToPlay, table: TableOptions) => `${oddsKey(setup)}|${J
 
 function pump() {
   if (busy || !queue.length) return;
-  worker ??= new Worker(new URL("./story-odds.worker.ts", import.meta.url), { type: "module" });
+  worker ??= new Worker(new URL("../mat/bout.worker.ts", import.meta.url), { type: "module" });
   busy = { ...queue.shift()!, id: nextId++ };
   worker.onmessage = (event: MessageEvent<{ id: number; result?: unknown; error?: string }>) => {
     const job = busy;
@@ -30,7 +30,7 @@ function pump() {
     pump();
   };
   worker.onerror = () => { const job = busy; busy = null; worker?.terminate(); worker = null; job?.reject(new Error("The odds worker stopped.")); pump(); };
-  worker.postMessage({ id: busy.id, type: busy.type, setup: busy.setup, table: busy.table });
+  worker.postMessage({ job: busy.type === "odds" ? "story-odds" : "story-play", id: busy.id, setup: busy.setup, table: busy.table });
 }
 
 function ask<T>(type: Job["type"], setup: BoutToPlay, table: TableOptions): Promise<T> {
