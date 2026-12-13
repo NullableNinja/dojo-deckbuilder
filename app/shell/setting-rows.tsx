@@ -17,3 +17,8 @@ export function SettingRow({ label, value, eyebrow, children }: { label: string;
   </>;
 }
 
+
+/** One choice in a Settings choice grid: a pressed-state button with a label, a detail line and a check when chosen. */
+export function SettingChoice({ label, detail, selected, onClick }: { label: string; detail: string; selected: boolean; onClick: () => void }) {
+  return <button type="button" className={`settings-choice${selected ? " is-selected" : ""}`} aria-pressed={selected} onClick={onClick}><strong>{label}</strong><span>{detail}</span>{selected && <b aria-hidden="true">✓</b>}</button>;
+}
