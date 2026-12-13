@@ -69,3 +69,33 @@ test("a stamped session saves and replays exactly; an unstamped one is the origi
   assert.equal(bossV2Header(original.game), null);
   assert.ok(!original.game.events.some((event) => event.type === "boss-plan"));
 });
+
+test("a status the Boss gives itself names the Boss on the memo (the Archive's Barrier)", () => {
+  const session = new EngineSession(setup(2, { humanSeats: [0], bossStages: ["mini-boss"], bossProfiles: ["DDB-BPR-CORE-001"] }));
+  const line = bossV2Header(session.game).memo.find((entry) => entry.verb === "status");
+  assert.ok(line, "the Archive's first turn announces Barrier");
+  assert.match(line.rule, /^Archive of Practical Fighting Wisdom gives itself 1 Barrier on its turn/);
+});
+
+test("every encounter's planned status reads as unconditional: no advice to avoid what lands anyway", async () => {
+  const { BOSS_ENCOUNTERS } = await import("../../engine/bosses/boss-v2-content.mjs");
+  const { VERBS } = await import("../../engine/bosses/boss-v2-verbs.mjs");
+  let checked = 0;
+  for (const encounter of BOSS_ENCOUNTERS) {
+    const steps = encounter.phases.flatMap((phase) => phase.turns.flat()).filter((step) => step.verb === "status");
+    if (!steps.length) continue;
+    const session = new EngineSession(setup(1, { humanSeats: [0], bossStages: [encounter.stage], bossProfiles: [encounter.profile] }));
+    const game = session.game;
+    for (const step of steps) {
+      const entry = VERBS.status.plan(game, step, []);
+      assert.equal(entry.conditional, false, `${encounter.id}: a planned status always lands`);
+      const { card: _card, ...shown } = entry;
+      const view = { ...game.bossV2View(), plan: { turn: 0, cursor: 0, steps: [shown] } };
+      const line = bossV2Header({ bossV2View: () => view, players: game.players, coop: game.coop }).memo[0];
+      assert.match(line.rule, /lands whatever you do/, `${encounter.id}: ${line.rule}`);
+      assert.doesNotMatch(`${line.rule} ${line.joke ?? ""} ${line.hint ?? ""}`, /avoid|skip the Block|without Flow|before playing/i, `${encounter.id}: ${line.rule}`);
+      checked += 1;
+    }
+  }
+  assert.ok(checked >= 4, "the Archive, Buffer and Cinder encounters announce statuses");
+});

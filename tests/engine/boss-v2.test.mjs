@@ -170,3 +170,31 @@ test("the result and setup carry the Boss rules revision (no new reward path)", 
   assert.equal(game.result().boss.revision, 2);
   assert.ok(result.events.length > 0);
 });
+
+test("the roster covers every Boss Profile on file, its stageFit agrees with the printed Stage Fit, and each fitted stage has an encounter", async () => {
+  const { BOSS_ROSTER } = await import("../../engine/bosses/boss-v2-content.mjs");
+  const { stageFits } = await import("../../engine/bosses/boss-seat.mjs");
+  const ladder = data.definition.modes.find((mode) => mode.id === "dojo-drama").boss.stages;
+  const profiles = data.cards.filter((card) => card.subtype === "Boss Profile");
+  assert.deepEqual(BOSS_ROSTER.map((entry) => entry.profile).sort(), profiles.map((card) => card.catalogId).sort());
+  for (const entry of BOSS_ROSTER) {
+    const printed = ladder.filter((stage) => stageFits(data.byId.get(entry.profile), stage)).map((stage) => stage.id);
+    assert.deepEqual(entry.stageFit, printed, entry.profile);
+    assert.deepEqual(Object.keys(entry.encounters).sort(), [...entry.stageFit].sort(), `${entry.profile} has an encounter on every stage it fits`);
+  }
+});
+
+test("every roster encounter plays its announced plan, in order (two seeds each)", () => {
+  for (const encounter of BOSS_ENCOUNTERS) for (const seed of [1, 2]) {
+    const game = createSecondPrintingModeGame(data, { seed, mode: "dojo-drama", bossRevision: 2, stagePlan: [encounter.stage], bossProfiles: [encounter.profile] });
+    const { events } = game.run({ policy: baselinePolicy, maxSteps: 60000 });
+    let plan = null; let at = 0;
+    for (const event of events) {
+      if (event.type === "boss-plan") { plan = event; at = 0; continue; }
+      if (event.type !== "boss-step") continue;
+      const announced = plan.steps[at]; at += 1;
+      assert.deepEqual([event.verb, event.card], [announced.verb, announced.cardId ?? null], `${encounter.id} seed ${seed}`);
+    }
+    assert.ok(events.some((event) => event.type === "boss-step"), `${encounter.id} took a Boss turn`);
+  }
+});
