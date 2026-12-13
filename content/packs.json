@@ -734,7 +734,7 @@
         "rewards": [
           {
             "kind": "unlock-mode",
-            "mode": "daily-bout"
+            "mode": "today"
           },
           {
             "kind": "unlock-booster",
@@ -924,10 +924,6 @@
         "meritTotal": 3700,
         "rewards": [
           {
-            "kind": "unlock-mode",
-            "mode": "job-board"
-          },
-          {
             "kind": "unlock-booster",
             "pack": "combo-theory-second-printing"
           },
@@ -1009,10 +1005,6 @@
         "level": 10,
         "meritTotal": 6000,
         "rewards": [
-          {
-            "kind": "unlock-mode",
-            "mode": "case-files"
-          },
           {
             "kind": "unlock-mode",
             "mode": "boss-blitz"
@@ -1246,10 +1238,6 @@
         "level": 15,
         "meritTotal": 15600,
         "rewards": [
-          {
-            "kind": "unlock-mode",
-            "mode": "quarterly-review"
-          },
           {
             "kind": "booster-ticket",
             "count": 2

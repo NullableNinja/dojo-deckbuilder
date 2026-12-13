@@ -148,15 +148,15 @@ export function simulate(economy, { hours = 120, seed = 7, session = { ...SESSIO
       }
     }
     const dayEnd = minutes + session.minutesPerDay;
-    if (!only && open(state, "daily-bout")) { match(today, { event: "daily" }); spend(autoMinutes(session.matchMinutes)); }
-    if (!only && open(state, "job-board")) {
+    if (!only && open(state, "today")) { match(today, { event: "daily" }); spend(autoMinutes(session.matchMinutes)); }
+    if (!only && open(state, "today")) {
       for (let index = 0; index < session.contractsPerDay; index += 1) {
         const won = match(today, { event: "contract" });
         if (won) state = economy.applyJobBoard(state, { day: today, contractId: `c${index}`, tier: session.contractTiers[index % session.contractTiers.length] }).state;
         spend(autoMinutes(session.matchMinutes));
       }
     }
-    if (!only && day % 7 === 0 && open(state, "quarterly-review")) {
+    if (!only && day % 7 === 0 && open(state, "today")) {
       for (let attempt = 0; attempt < session.reviewAttempts; attempt += 1) { match(today, { event: "weekly", result: "loss" }); spend(session.reviewMinutes); }
       state = economy.applyWeeklyBoss(state, { week: `w${day / 7}`, damage: session.reviewDamage, at: null }).state;
       note();
