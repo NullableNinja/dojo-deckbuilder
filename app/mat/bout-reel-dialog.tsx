@@ -14,7 +14,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { cardMotionDisabled } from "../cards/card-motion";
 import { playFoley } from "../ui/paper-foley";
 import { BEAT_MS, type ReelBeat, type ReelStatus } from "./bout-reel";
-import { captionFor, posesFor, ReelSide, type ReelFighter } from "./bout-reel-stage";
+import { BoutReel, captionFor, posesFor, type ReelFighter } from "./bout-reel-stage";
 import { ANNOUNCERS, type CommentaryLine } from "./commentary";
 import { AVATAR_IMAGES } from "../platform/avatar-catalog";
 import type { AvatarKey } from "../platform/user-preferences";
@@ -141,7 +141,6 @@ export function BoutReelDialog({ beats, fighters, start, place, cardName, onClos
   // Talk on show: the opening lines before the first beat, the closing lines once the bout is over.
   const talk = index < 0 ? opening : finished && beat?.kind === "finish" ? closing : undefined;
   const called = index >= 0 ? calls?.[index] : undefined;
-  const side = (which: 0 | 1) => <ReelSide which={which} fighter={fighters[which]} pose={poses[which]} beat={beat} impact={impact} hp={hp[which]} beatKey={index} line={talk?.[which]} />;
 
   return <dialog ref={dialogRef} className={`bout-reel${still ? " is-still" : ""}${fast ? " is-fast" : ""}`} aria-labelledby="bout-reel-title" onCancel={(event) => { event.preventDefault(); if (onBreak) return; if (finished) onClose(); else skip(); }}
     onClick={onDismiss ? (event) => { if (event.target === event.currentTarget) onDismiss(); } : undefined}>
@@ -151,14 +150,12 @@ export function BoutReelDialog({ beats, fighters, start, place, cardName, onClos
       <span className="bout-reel__round">{beat ? `Round ${beat.round}` : `Round ${resumedAt ?? 1}`}</span>
       {onDismiss && <button type="button" className="bout-reel__close" aria-label="Close the replay" onClick={onDismiss}><span aria-hidden="true">✕</span></button>}
     </header>
-    <div className="bout-reel__stage">
-      {side(0)}
-      {side(1)}
+    <BoutReel fighters={fighters} poses={poses} beat={beat} impact={impact} hp={hp} beatKey={index} lines={talk}
+      stamp={finished && beat?.kind === "finish" ? stamp ?? (beat.winner === 0 ? "Won" : "Lost") : null}>
       {called && called.length > 0 && <div className="reel-calls" key={`calls-${index}`} aria-hidden="true">{called.map((line) => <p key={line.id} className={`reel-call reel-call--${line.voice}`}>
         <img src={AVATAR_IMAGES[ANNOUNCERS[line.voice].avatar as AvatarKey]} alt="" /><span><b>{ANNOUNCERS[line.voice].name}</b>{line.text}</span>
       </p>)}</div>}
-      {finished && beat?.kind === "finish" && <span className={`bout-reel__stamp${beat.winner === 0 ? " is-won" : " is-lost"}`} aria-hidden="true">{stamp ?? (beat.winner === 0 ? "Won" : "Lost")}</span>}
-    </div>
+    </BoutReel>
     {(beat?.status ?? startStatus) && <ReelStatusStrip status={(beat?.status ?? startStatus)!} round={beat?.round ?? 1} hp={hp} fighters={fighters} />}
     {speeds && <p className="sr-only" aria-live="polite">{roundLine}</p>}
     <p className="bout-reel__caption" aria-live={perRound ? "off" : "polite"}>{!beat && resumedAt ? `Handed back, round ${resumedAt}: your agent plays on.` : captionFor(beat, fighters, cardName)}

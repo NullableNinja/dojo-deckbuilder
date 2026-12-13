@@ -54,12 +54,11 @@ function autoControl(session: EngineSession): { turns: number; autoTurns: number
  */
 export function matchReceipt(session: EngineSession, { auto = false }: { auto?: boolean } = {}): Omit<MatchReceipt, "day" | "at"> | null {
   const { game, setup } = session;
-  if (game.winner === null) return null;
+  const result = matchOutcome(session, { auto });
+  if (!result) return null;
   const humans = auto ? [0] : setup.humanSeats;
   const seats = game.players as unknown as SeatFacts[];
-  const winner = seats[game.winner];
-  const humanTeam = seats[humans[0] ?? 0]?.team;
-  const won = humans.includes(game.winner) || Boolean(winner && !winner.isBoss && humanTeam !== undefined && winner.team === humanTeam);
+  const won = result === "win";
   const boss = game as unknown as BossFacts;
   const control = auto ? null : autoControl(session);
   return {
@@ -86,18 +85,32 @@ export function matchReceipt(session: EngineSession, { auto = false }: { auto?: 
   };
 }
 
+/**
+ * How a finished match went for the player's side (`auto`: the computer played seat 0 for them): a win when one of
+ * their seats won, or a non-Boss teammate did. Null while the match is still running.
+ */
+export function matchOutcome(session: Pick<EngineSession, "game" | "setup">, { auto = false }: { auto?: boolean } = {}): "win" | "loss" | null {
+  const { game, setup } = session;
+  if (game.winner === null) return null;
+  const humans = auto ? [0] : setup.humanSeats;
+  const seats = game.players as unknown as SeatFacts[];
+  const winner = seats[game.winner];
+  const humanTeam = seats[humans[0] ?? 0]?.team;
+  return humans.includes(game.winner) || Boolean(winner && !winner.isBoss && humanTeam !== undefined && winner.team === humanTeam) ? "win" : "loss";
+}
+
 const recorded = new Map<string, Payroll>();
 
 /**
- * Record a finished match in the career (once per match id, even if the result screen renders
- * twice) and return its payroll. Null while the match is still running.
+ * Record a finished match in the career through its one reward door (careerStore.fileResult), once per match id even
+ * if the result screen renders twice, and return its payroll. Null while the match is still running.
  */
 export function recordSessionResult(session: EngineSession, store: CareerStore = careerStore): Payroll | null {
   const receipt = matchReceipt(session);
   if (!receipt) return null;
   const known = recorded.get(receipt.matchId);
   if (known) return known;
-  const payroll = store.recordMatch(receipt);
+  const payroll = store.fileResult(receipt);
   recorded.set(receipt.matchId, payroll);
   return payroll;
 }

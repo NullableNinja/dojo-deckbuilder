@@ -3,8 +3,8 @@
 // content/quarterly-review.json that changes how your agent fights until the next call (engine/bots/difficulty.mjs
 // coachedPolicy). The week's seed plus the calls decide the bout, so the same calls always give the same bout.
 // Pure: no React, no storage. The page plays each stretch back with the bout reel.
-import { coachedPolicy, difficultyPolicy } from "../../engine/bots/difficulty.mjs";
-import { EngineSession, type BotPolicy, type SessionSetup } from "../mat/engine-session.ts";
+import { computerController } from "../../engine/seat-control.mjs";
+import { EngineSession, type Controller, type SessionSetup } from "../mat/engine-session.ts";
 import { reelBeats, type HpSnapshot, type ReelBeat, type ReelEvent } from "../mat/bout-reel.ts";
 import { REVIEW } from "./quarterly-review.ts";
 
@@ -21,23 +21,19 @@ type Game = { winner: number | null; reason: string; round: number; players: Sea
 /** A stretch of the bout: its beats to play back, and where the bout stands at its end. */
 export type Stretch = { beats: ReelBeat[]; done: boolean; round: number; damage: number; hp: [number, number] };
 
+/** Your agent following a coaching call: Master on the plan's habits (engine/bout/policy.mjs). */
+const coached = (planId: string) => computerController({ level: "master", habits: planById(planId).habits }) as Controller;
+
 export class CoachedBout {
   readonly session: EngineSession;
   readonly plans: string[] = [];
-  private mine: BotPolicy;
   private readonly breaks = callRounds();
   private readonly snapshots: HpSnapshot[] = [];
   private shown = 0;
 
   constructor(setup: Omit<SessionSetup, "humanSeats" | "rulesVersion">) {
-    this.mine = coachedPolicy("master", planById(COACHING.opening).habits) as BotPolicy;
-    const theirs = difficultyPolicy(setup.difficulty ?? REVIEW.difficulty) as BotPolicy;
-    const seatOf = (game: Game) => game.pendingChoice ? game.pendingChoice.playerId : game.activePlayer;
-    const policy: BotPolicy = {
-      chooseAction: (game, legal) => (seatOf(game as unknown as Game) === 0 ? this.mine : theirs).chooseAction(game, legal),
-      chooseChoice: (game, pending) => ((pending as unknown as { playerId: number }).playerId === 0 ? this.mine : theirs).chooseChoice(game, pending),
-    };
-    this.session = new EngineSession({ ...setup, humanSeats: [], rulesVersion: "quarterly-review" }, policy);
+    const controllers = [coached(COACHING.opening), computerController({ level: setup.difficulty ?? REVIEW.difficulty })] as Controller[];
+    this.session = new EngineSession({ ...setup, humanSeats: [], controllers, rulesVersion: "quarterly-review" });
     this.plans.push(COACHING.opening);
   }
 
@@ -52,7 +48,7 @@ export class CoachedBout {
   /** Follow `planId` (a call) from here on. The opening stretch uses the opening plan. */
   coach(planId: string) {
     const plan = planById(planId);
-    this.mine = coachedPolicy("master", plan.habits) as BotPolicy;
+    this.session.steer(0, coached(plan.id));
     this.plans.push(plan.id);
   }
 

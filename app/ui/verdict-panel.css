@@ -1,0 +1,17 @@
+/* The verdict shell (app/ui/verdict-panel.tsx): a paper slip with a brass edge under a special match's result, with an
+   optional rubber stamp. Tokens only, so light and dark come from the same rules; no green (a verdict is not a guard). */
+@layer components {
+  .verdict-panel { padding: 12px 14px; border-left: 4px solid var(--pf-brass); color: var(--pf-ink); background: var(--pf-surface); text-align: left; }
+  .verdict-panel.has-stamp { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: center; }
+  .verdict-panel-body > p { margin: 4px 0 10px; }
+  .verdict-panel-title { margin: 0 0 4px; font: 400 22px/1 var(--pf-display); text-transform: uppercase; }
+  .verdict-panel-stamp { padding: 8px 12px; border: 4px double var(--pf-ink-soft); color: var(--pf-ink-soft); font: 400 22px/.95 var(--pf-display); text-align: center; transform: rotate(-8deg); }
+  .verdict-panel-stamp[data-settled="true"] { border-color: var(--pf-action); color: var(--pf-action); }
+  .verdict-panel-onward { margin-top: 8px; }
+  .verdict-panel-onward .button { min-height: 44px; }
+  @media (max-width: 760px) {
+    .verdict-panel.has-stamp { grid-template-columns: 1fr; }
+    .verdict-panel-stamp { justify-self: start; }
+  }
+  @media (prefers-reduced-motion: reduce) { .verdict-panel-stamp { transform: none; } }
+}

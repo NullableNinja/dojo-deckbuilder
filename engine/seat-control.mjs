@@ -4,26 +4,40 @@
  * A seat's owner (the setup's `humanSeats`) never changes during a match; its controller can:
  *   { kind: "person" }                 a person decides (the mat's hand and windows)
  *   { kind: "auto", style: "<id>" }    an Auto style plays the seat for its person (content/auto-styles.json)
- *   { kind: "computer" }               the match's computer opponent
+ *   { kind: "computer" }               the match's computer opponent (the setup's difficulty)
+ *   { kind: "computer", spec }         the computer playing a named judgement (engine/bout/policy.mjs)
+ *   { kind: "auto", style, plan }      an Auto style following a coaching call (the Quarterly Review)
+ *
+ * A seat's starting controller comes from the setup (`setup.controllers`, one per seat) or, without one, from whether
+ * a person owns the seat.
  *
  * Switching controller is bookkeeping only: it appends to a control log and never touches the game or its RNG, so a
  * match is still setup + decisions, and the log only says who made each decision. Framework-free and deterministic.
  */
 import { coachedPolicy } from "./bots/difficulty.mjs";
+import { policyFor, validSpec } from "./bout/policy.mjs";
 
 export const PERSON = Object.freeze({ kind: "person" });
 export const COMPUTER = Object.freeze({ kind: "computer" });
-export const autoController = (style) => Object.freeze({ kind: "auto", style: String(style) });
+/** The computer on a named judgement (engine/bout/policy.mjs), or the match's own computer without a spec. */
+export const computerController = (spec) => (spec ? Object.freeze({ kind: "computer", spec }) : COMPUTER);
+/** An Auto style, optionally following a coaching call (`plan`: an id the caller's `plans` resolves). */
+export const autoController = (style, plan) => Object.freeze({ kind: "auto", style: String(style), ...(plan ? { plan: String(plan) } : {}) });
 
 export const isPerson = (controller) => controller?.kind === "person";
 export const isAuto = (controller) => controller?.kind === "auto";
-export const sameController = (left, right) => left?.kind === right?.kind && (left?.style ?? null) === (right?.style ?? null);
+export const isComputer = (controller) => controller?.kind === "computer";
+const specOf = (controller) => (controller?.spec ? JSON.stringify(controller.spec) : null);
+export const sameController = (left, right) => left?.kind === right?.kind && (left?.style ?? null) === (right?.style ?? null)
+  && (left?.plan ?? null) === (right?.plan ?? null) && specOf(left) === specOf(right);
 
 /** Whether a stored controller is well formed (a save is data from storage, so it is checked before use). */
-function validController(controller) {
+export function validController(controller) {
   if (!controller || typeof controller !== "object") return false;
-  if (controller.kind === "person" || controller.kind === "computer") return true;
-  return controller.kind === "auto" && typeof controller.style === "string" && controller.style.length > 0;
+  if (controller.kind === "person") return true;
+  if (controller.kind === "computer") return controller.spec === undefined || validSpec(controller.spec);
+  return controller.kind === "auto" && typeof controller.style === "string" && controller.style.length > 0
+    && (controller.plan === undefined || (typeof controller.plan === "string" && controller.plan.length > 0));
 }
 
 /** A well-formed control log entry: `at` is how many decisions had been taken when the seat changed hands. */
@@ -31,10 +45,11 @@ export const validEntry = (entry) => Boolean(entry) && Number.isInteger(entry.at
 
 /**
  * The controller of `seat` when decision number `at` is taken: the last log entry for the seat at or before it, else
- * the seat's starting controller (a person for an owned seat, the computer otherwise).
+ * the seat's starting controller (`start`: the setup's `controllers[seat]`; without one a person for an owned seat,
+ * the computer otherwise).
  */
-export function controllerAt(log, seat, at, owned) {
-  let current = owned ? PERSON : COMPUTER;
+export function controllerAt(log, seat, at, owned, start = null) {
+  let current = start ?? (owned ? PERSON : COMPUTER);
   for (const entry of log) if (entry.seat === seat && entry.at <= at) current = entry.controller;
   return current;
 }
@@ -74,11 +89,18 @@ export const autoStyle = (data, id) => data.styles.find((style) => style.id === 
 
 /**
  * Policies for controllers, built once each so switching back and forth rebuilds nothing. `computer` is the match's
- * own computer policy; Auto styles play with the styles file's base judgement and peeking rule.
+ * own computer policy; a computer controller with a spec plays that spec (engine/bout/policy.mjs). Auto styles play with
+ * the styles file's base judgement and peeking rule; an Auto controller with a `plan` plays the spec `plans(plan)`.
  */
-export function controllerPolicies({ computer, styles }) {
+export function controllerPolicies({ computer, styles, plans = null }) {
   const autos = new Map();
   return (controller) => {
+    if (isComputer(controller) && controller.spec) return policyFor(controller.spec);
+    if (isAuto(controller) && controller.plan) {
+      const spec = plans?.(controller.plan);
+      if (!spec) throw new Error(`Unknown coaching plan ${controller.plan}`);
+      return policyFor(spec);
+    }
     if (!isAuto(controller)) return computer;
     if (!autos.has(controller.style)) {
       const style = autoStyle(styles, controller.style);

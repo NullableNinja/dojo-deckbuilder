@@ -7,6 +7,8 @@ The owner (Dec 12): "...including if we want to do another round of editing on t
 act by act.** Start with Act I, which is stable today. The Classic arcs and the Renewal Hearing follow as each one is
 generated.
 
+> **Where to drop it:** Batches 1, 3 and 4: the package files at their own paths under `content/story/packages/<package>/`. Batch 2: the copy sheet `act-one-invoices.copy.json`, a hand-back file that Claude applies (not a drop-in). Then run `npm run content:check`. The full map is [docs/content/README.md](../content/README.md); the table in [PROMPT-round-2.md](PROMPT-round-2.md) §5 says what to send for each kind.
+
 ## 1. What we need back, and in what format
 
 Four kinds of batch, sent one per message, in this order. Each batch ends with a `CHANGES.md` table:

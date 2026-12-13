@@ -25,11 +25,13 @@ function useBinder() {
   return { savedIds, toggle };
 }
 
-function LibraryHeading({ artwork }: { artwork: string }) {
-  const compact = useMediaQuery("(max-width: 860px), (max-width: 1000px) and (max-height: 500px) and (orientation: landscape)");
+const COMPACT_MEDIA = "(max-width: 860px), (max-width: 1000px) and (max-height: 500px) and (orientation: landscape)";
+
+/** On a phone the heading is one line, and its button is the way to the Pack Counter (owner call LP-2: reach the cards sooner). */
+function LibraryHeading({ artwork, compact }: { artwork: string; compact: boolean }) {
   if (compact) return <header className="library-heading">
     <h1>Card Library</h1>
-    <button type="button" className="button ghost" onClick={() => navigate({ page: "collection" })}>Collection <span aria-hidden="true">→</span></button>
+    <button type="button" className="button ghost" onClick={() => navigate({ page: "collection" })}>Pack Counter <span aria-hidden="true">→</span></button>
   </header>;
   return <SectionHeader eyebrow="Card Library" title="Every card. Same dojo, new paperwork." intro="Every card in the game, collected in booster series with Booster Tickets. Open one for its full dossier." art={artwork} />;
 }
@@ -41,9 +43,10 @@ function PackCounterLink() {
 
 export function CardLibrary({ cardId = "", headerArt }: { cardId?: string; headerArt: string }) {
   const binder = useBinder();
+  const compact = useMediaQuery(COMPACT_MEDIA);
   return <main className="page-shell shell card-library-page">
-    <LibraryHeading artwork={headerArt} />
-    <PackCounterLink />
+    <LibraryHeading artwork={headerArt} compact={compact} />
+    {!compact && <PackCounterLink />}
     <Suspense fallback={<p className="sp-loading" aria-live="polite">Loading the cards…</p>}><LibraryCards embedded cardId={cardId || undefined} binder={binder} /></Suspense>
   </main>;
 }

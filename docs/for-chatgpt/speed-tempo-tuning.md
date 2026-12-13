@@ -2,6 +2,8 @@
 
 Status: ready (Dec 12). Owner: "For the speed stuff, if we need to tune it, please make sure to add that to the list for chatgpt".
 
+> **Where to drop it:** One errata file per card (fighters and the two cards alike): `content/additions/errata/<catalog-id-lowercase>.json`, in the shape of that folder's README. Then run `npm run content:check`. The full map is [docs/content/README.md](../content/README.md); the table in [PROMPT-round-2.md](PROMPT-round-2.md) §5 says what to send for each kind.
+
 ## What we need back
 
 1. **New stat lines and ability text for the eleven Second Printing Speed-4 fighters**, one card at a time, so each wins close to half its matches against the Speed-3 field. Keep every fighter's name, id, art, HP 25 and personality. You may move points between ATK, DEF and SPD, change the total, or rewrite the ability so their Speed matters more. Say which one you chose and why. Return each fighter as one block in the shape below, one fighter per block.

@@ -8,6 +8,8 @@ Each block is the card as it is on main today. When you send a fix, send the sam
 values (see the request file for which fields may change). Never change `catalogId`, `name`, `cardType`,
 `subtype`, `fpCost` or (unless request #8 asks) `stats`.
 
+> **Where to drop it:** Requests #1 and #8 come back as errata, one file per card: `content/additions/errata/<catalog-id-lowercase>.json`, in the shape of that folder's README. Then run `npm run content:check`. The full map is [docs/content/README.md](../content/README.md); the table in [PROMPT-round-2.md](PROMPT-round-2.md) §5 says what to send for each kind.
+
 ## Request #1: Printing 2.5 errata
 
 ### Blitzed Expectations (DDB-CMB-CORE-004)

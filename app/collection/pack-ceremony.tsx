@@ -13,12 +13,14 @@
 // the Card Library's inspector), in the printing it was pulled in and as a foil when it came foil, paging through the
 // cards that are up. Closing it (Escape, the close button, the scrim) leaves the reveal exactly as it was and puts focus
 // back on the card that was read; while it is open the ceremony's own Escape and focus trap stand aside.
+//
+// This file owns the beats and their state; the modal behaviour, the card row and the footer are in
+// app/collection/pack-ceremony-parts.tsx.
 import { Suspense, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import type { RevealPlan, Teaser } from "../career/career";
+import type { RevealPlan } from "../career/career";
 import type { UnlockSource } from "./collection";
 import { lazyWithRetry } from "../shell/lazy-with-retry";
-import { returnFocusTarget } from "../ui/focus-return";
-import { ceremonyKey, closeReading, readingNeighbours, readTarget, tapRevealCard } from "./pack-reading";
+import { closeReading, readingNeighbours, readTarget, tapRevealCard } from "./pack-reading";
 import type { SeriesCompletion } from "./pack-reveal";
 import { prefersReducedMotion } from "../ui/paper-toast-context";
 import type { CardEntry } from "../shell/search";
@@ -31,6 +33,7 @@ import "./foil.css";
 import "./pack-ceremony.css";
 import { useShellHold } from "../shell/shell-busy-hooks";
 import { LAYER, TopLayer } from "../shell/top-layer";
+import { eyebrowFor, PackCardRow, PackCeremonyFooter, slotsFor, useCeremonyModal, type Phase, type Slot } from "./pack-ceremony-parts";
 
 const PackCardDossier = lazyWithRetry(() => import("./pack-card-dossier"));
 
@@ -67,24 +70,7 @@ type PackCeremonyProps = {
   cardKeyOf?: (card: CardEntry) => string;
 };
 
-type Phase = "sealed" | "dealt" | "summary";
-type Slot = { card: CardEntry; teaser: Teaser | null; foil: boolean };
-
-const FOCUSABLE = "button:not([disabled]), [href], [tabindex]:not([tabindex='-1'])";
 const DEFAULT_MS = { plain: 450, teased: 700, hold: 250, shimmer: 900 };
-
-/** The cards in reveal order, each with its teaser (if the plan teases it) and whether it is foil. */
-function slotsFor(cards: CardEntry[], plan: RevealPlan | undefined, foils: string[]): Slot[] {
-  const byKey = new Map(cards.map((card) => [card.catalogId, card]));
-  const ordered = plan ? plan.order.flatMap((entry) => byKey.has(entry.key) ? [{ card: byKey.get(entry.key)!, teaser: entry.teaser }] : []) : cards.map((card) => ({ card, teaser: null }));
-  return ordered.map((slot) => ({ ...slot, foil: foils.includes(slot.card.catalogId) }));
-}
-
-function eyebrowFor({ mode, daily, packNumber }: Pick<PackCeremonyProps, "mode" | "daily" | "packNumber">) {
-  if (daily) return "Card of the day · filed to your collection";
-  if (mode === "loan") return "For this bout only · not filed to your collection";
-  return mode === "career" ? `Pack ${packNumber} · already filed` : `Preview only · pack ${packNumber}`;
-}
 
 const catalogKey = (card: CardEntry) => card.catalogId;
 
@@ -118,6 +104,8 @@ export function PackCeremony({ source, cards, packNumber, remaining, mode, ticke
   const turned = useRef<Set<number>>(new Set());
   const finished = useRef(false);
   const summaryWaiting = useRef(false);
+  // Escape while the Dossier's card data loads cancels the read (set to stopReading below, once it is defined).
+  const stopReadingRef = useRef<() => void>(() => undefined);
   const faceDown = slots.map((_, index) => index).filter((index) => !flipped.has(index));
 
   // While the pack opening is on screen the page-wide celebration waits. A completion counts as celebrated only once
@@ -127,33 +115,7 @@ export function PackCeremony({ source, cards, packNumber, remaining, mode, ticke
     if (phase === "summary" && completion) markCelebrated([completion.seriesId]);
   }, [phase, completion]);
 
-  // Modal behaviour: scroll lock, Escape, focus trap, and focus back where the ceremony was started.
-  useEffect(() => {
-    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    const overflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    const onKeyDown = (event: KeyboardEvent) => {
-      // The Dossier on screen owns Escape and its own trap; while its card data loads, Escape cancels the read.
-      const owner = ceremonyKey(event.key, readingRef.current, dossierShown.current);
-      if (owner === "dossier" || owner === "none") return;
-      if (owner === "cancel-read") { event.preventDefault(); stopReadingRef.current(); return; }
-      if (owner === "close") { event.preventDefault(); onDoneRef.current(); return; }
-      const controls = Array.from(dialogRef.current?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? []);
-      if (!controls.length) return;
-      const first = controls[0];
-      const last = controls[controls.length - 1];
-      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
-      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
-    };
-    window.addEventListener("keydown", onKeyDown);
-    const pending = timers.current;
-    return () => {
-      window.removeEventListener("keydown", onKeyDown);
-      document.body.style.overflow = overflow;
-      pending.forEach((timer) => window.clearTimeout(timer));
-      returnFocusTarget(opener, () => returnFocusRef.current?.() ?? null)?.focus({ preventScroll: true });
-    };
-  }, []);
+  useCeremonyModal({ dialogRef, readingRef, dossierShown, stopReadingRef, onDoneRef, returnFocusRef, timers });
 
   // Each new pack arrives sealed, with focus on the bag so Enter tears it.
   useEffect(() => {
@@ -232,7 +194,6 @@ export function PackCeremony({ source, cards, packNumber, remaining, mode, ticke
     if (focus !== null) focusSoon(`.pack-card-button[data-index="${focus}"]`);
   };
 
-  const stopReadingRef = useRef(stopReading);
   stopReadingRef.current = stopReading;
 
   const revealAll = () => {
@@ -281,37 +242,12 @@ export function PackCeremony({ source, cards, packNumber, remaining, mode, ticke
             <span className="pack-spotlight-card" onClick={() => spotlight !== null && tapCard(spotlight)}>{face(shown.card)}{shown.foil && <span className="foil-sheen pack-card-foil" />}</span>
             {shown.teaser && <span className={`pack-teaser-stamp is-${shown.teaser.glow}`}>{shown.teaser.stamp}</span>}
           </div>}
-          <ol className="pack-row" style={{ ["--count" as string]: slots.length }}>
-            {slots.map((slot, index) => {
-              const up = flipped.has(index);
-              const classes = ["pack-card", up ? "is-up" : "is-down", turning.has(index) ? "is-turning" : "", slot.teaser && !up ? `is-teased glow-${slot.teaser.glow}` : "", slot.foil && up ? "is-foil" : "", spotlight === index ? "is-spotlit" : ""].filter(Boolean).join(" ");
-              return <li key={slot.card.catalogId} className={classes} style={{ ["--i" as string]: index }}>
-                <button type="button" className="pack-card-button" data-index={index} aria-label={cardLabel(slot, index)} onClick={() => tapCard(index)}>
-                  <span className="pack-card-inner">
-                    <span className="pack-card-back" aria-hidden="true"><b>Paper-Fu</b><small>Department issue</small></span>
-                    {up && face(slot.card)}
-                    {up && slot.foil && <span className="foil-sheen pack-card-foil" aria-hidden="true" />}
-                  </span>
-                </button>
-                {slot.teaser && !up && <span className="pack-card-tag" aria-hidden="true">Something good</span>}
-                {up && career && !daily && <span className="pack-card-new" aria-hidden="true">New</span>}
-                {up && slot.foil && <span className="foil-badge pack-card-foil-badge" aria-hidden="true">Foil</span>}
-              </li>;
-            })}
-          </ol>
+          <PackCardRow slots={slots} flipped={flipped} turning={turning} spotlight={spotlight} showNew={career && !daily} face={face} cardLabel={cardLabel} tapCard={tapCard} />
           {allUp && <p className="pack-read-hint">Tap a card to read it</p>}
         </>}
       </div>
       <p className="sr-only" id="pack-ceremony-reveal" aria-live="polite">{announcement}</p>
-      <footer className="pack-ceremony-actions">
-        <span>{footNote}{career && !daily && phase === "summary" && <> · <b className="pack-ceremony-tickets">{tickets} {tickets === 1 ? "ticket" : "tickets"} left</b></>}</span>
-        <div>
-          {phase === "dealt" && faceDown.length > 0 && <button type="button" className="button ghost" onClick={revealAll}>Reveal all</button>}
-          {phase === "summary" && canKeepGoing && <button type="button" className="button primary" onClick={onKeepGoing}>Open another pack <span aria-hidden="true">→</span></button>}
-          {phase === "summary" && <button type="button" className={`button ${canKeepGoing ? "ghost" : "primary"}`} onClick={onDone}>{loan ? "To the mat" : "Done"}</button>}
-          {phase !== "summary" && <button type="button" className="button ghost" onClick={onDone}>{loan ? "Skip" : "Later"}</button>}
-        </div>
-      </footer>
+      <PackCeremonyFooter phase={phase} footNote={footNote} ticketsLeft={career && !daily ? tickets : null} faceDown={faceDown.length} canKeepGoing={canKeepGoing} loan={loan} onRevealAll={revealAll} onKeepGoing={onKeepGoing} onDone={onDone} />
     </div>
     {phase === "summary" && completion && !reduced && <PaperConfetti key={packNumber} seed={packNumber + slots.length} count={110} delay={150} gold />}
     {read && reading !== null && <Suspense fallback={null}><PackCardDossier
