@@ -19,6 +19,7 @@ import { watchRecord } from "../result/watched-record";
 import { currentForgeFive } from "../forge/forge-five";
 import { newRun, readFieldTest, references, writeFieldTest, type FieldRun } from "./ladder-run";
 import { newRunSeed } from "./run-seeds";
+import { withStaff } from "./former-employees.ts";
 import "./ladder.css";
 import { HeroIntro } from "../home/hero-intro";
 import { useMediaQuery } from "../ui/use-media-query";
@@ -43,7 +44,8 @@ export function FieldTestPage() {
 
   // A new run takes a copy of the Forge Five (cut-over M7: a Second Printing table plays each as its effect program,
   // app/forge/forge-five.ts).
-  const freshRun = (fighterId: string) => newRun(fighterId, newRunSeed(), undefined, references(saved.best).bonusHp, currentForgeFive(), [...currentWorldFlags()]);
+  // Former Employees: a new run's plain bouts may be staffed by a ghost (your own past runs, then the Temp Agency).
+  const freshRun = (fighterId: string) => withStaff(newRun(fighterId, newRunSeed(), undefined, references(saved.best).bonusHp, currentForgeFive(), [...currentWorldFlags()]));
   const start = (fighterId: string, patch?: Partial<FieldRun>) => {
     const fresh = freshRun(fighterId);
     save(patch ? { ...fresh, ...patch } : fresh);

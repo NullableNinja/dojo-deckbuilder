@@ -145,6 +145,9 @@ export const SAVE_RECORDS: readonly SaveRecordSpec[] = [
   ...local("internal", ["paper-fu-career-v1-probe", "paper-fu-career-v1-source", "paper-fu-design-lab-v2", "save-format", "save-stamps", "save-prints", "save-prefix-moved", "paper-fu-cotd-v1"]),
   // The pre-Dec-3 rescue's answer. The rescue was retired Dec 12; the name stays listed so a stale copy is never exported.
   ...local("internal", ["save-rescue-v1"]),
+  // Former Employees (app/ladder/former-employees.ts): ghosts of your own finished Ladder runs. Local to this device
+  // until the cloud ghosts lane decides how they travel; losing the file only means fewer former employees on floors.
+  ...local("internal", ["paper-fu-former-employees-v1"]),
   ...local("private", ["cloud-session-v1", "cloud-pkce-v1"]),
   ...visit([
     "paper-fu-launch-v1", "ddb-stale-build-retry-at", "ddb-ticket-toast", "fundamentals-file-seen",

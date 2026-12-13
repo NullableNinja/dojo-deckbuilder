@@ -335,7 +335,7 @@ export const STOP_WORDS = {
     "before-elite": { title: "Elite ahead", text: "Your orders stop before an elite. Fight it yourself, or press Auto-continue to send your agent in." },
     "rare-find": { title: "A rare find", text: "Your orders stop when a rare find is on offer. Pick it yourself, then auto-continue picks up again." },
     fork: { title: "A fork", text: "Your orders stop at a fork. Choose a route yourself, then auto-continue picks up again." },
-    "before-rival": { title: "Grudge match ahead", text: "Your orders stop before a grudge match. It is off the clock: watch it, fight it yourself, or walk on." },
+    "before-rival": { title: "Grudge match ahead", text: "Your orders stop before a grudge match. It is off the clock: watch it or fight it yourself. Only the route you pick at the fork avoids one." },
     you: { title: "Stopped", text: "You stopped auto-continue. Pick up where it left off whenever you like." },
 };
 /** Stops that hand the player one choice: once they make it by hand, auto-continue picks up again on its own. */

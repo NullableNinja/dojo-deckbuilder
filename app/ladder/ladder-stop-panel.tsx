@@ -6,6 +6,7 @@ import { facingProps } from "../cards/card-art";
 import { economy } from "../career/career";
 import { opponentHpWords } from "../career/spare-uniform";
 import { useFaceOffBanter } from "../mat/banter-runtime";
+import { FormerEmployeeTag } from "./former-employees.tsx";
 import type { AutoContinue } from "../mat/use-auto-continue";
 import { bossTitle, boutSetup, buyOffer, canAfford, chooseIncident, chooseInfirmary, chooseLane, eliteDrops, flavorFor, FLOORS, forkFor, halfFloorFor, incidentFor, infirmaryFor, isFight, leaveShop, offersFor, passStop, placeWords, rerollOffers, rerollsLeft, rivalFor, shopFor, takeOffer, twistFor, type FieldRun, type Stop } from "./ladder-run";
 import { DECK_LABEL, stopLabel } from "./ladder-map";
@@ -112,6 +113,7 @@ function BoutPanel({ run, stop, compact, controls }: { run: FieldRun; stop: Stop
     <div className="field-versus"><img src={portrait(run.fighterId)} alt="" {...facingProps(portrait(run.fighterId))} /><span aria-hidden="true">vs</span><img src={portrait(setup.opponentId)} alt="" {...facingProps(portrait(setup.opponentId))} /></div>
     {rival && <span className="eyebrow">Grudge match · Off the clock</span>}
     <h2 ref={boutHeading} tabIndex={-1}>{title}</h2>
+    <FormerEmployeeTag staffedBy={setup.staffedBy} />
     {twist && <TwistChip name={twist.name} text={twist.text} kind={twist.kind} />}
     {run.buildingNotice && <p className="field-bout-notice"><span className="field-bout-notice__stamp">Building Notice</span> {run.buildingNotice.line}</p>}
     {rival && <p>{rival.text}</p>}

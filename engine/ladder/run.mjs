@@ -23,6 +23,7 @@ import { applyTwist, bandOf, bossCaseFor, eliteTwistFor, reputationHp } from "..
 import { MEMOS, memoOfTheDay } from "../run/memo.mjs";
 import { pickByWeight } from "../run/seeds.mjs";
 import { gradeDifficultySteps, gradeTwist } from "./pay-grades.mjs";
+import { staffFloor } from "./floor-staffing.mjs";
 export { cardName } from "./kit.mjs";
 // A World Change's event (requires.worldFlag) is never held back for pacing: the run began after the story set it,
 // and the change should show at once.
@@ -327,6 +328,8 @@ function boutTwist(run, stop) {
     const edge = takeEdge(run, { boss: stop.kind === "boss" }).twist;
     return [noticeTwist(run), named ?? {}, variant ? { them: variant.them } : {}, edge, gradeTwist(run.payGrade)].reduce((sum, twist) => mergeTwists(sum, { you: twist.you, them: twist.them }), {});
 }
+/** A staffing's seat fields laid over the dealt seat; its deck cards join any the twist already gave. */
+const staffSeat = (seat, extra) => (extra ? { ...seat, ...extra, ...(seat.deck && extra.deck ? { deck: [...seat.deck, ...extra.deck] } : {}) } : seat);
 /** The Quick Duel setup for this bout: the run's state as an engine position. */
 export function boutSetup(run) {
     const stop = currentStop(run);
@@ -344,14 +347,17 @@ export function boutSetup(run) {
     const step = (elite ? named?.difficultyStep ?? 1 : rival ? variant?.difficultyStep ?? 1 : 0) + gradeDifficultySteps(run.payGrade);
     const equipmentRng = rngFor(run, 20 + tries.length);
     const [you, them] = applyTwist([seatPosition(secondPrintingKit(run)), { maxHp: baseHp, hp: baseHp }], boutTwist(run, stop), { dealEquipment: () => equipmentRng.pick(RUN_EQUIPMENT).catalogId });
+    // Floor staffing (engine/ladder/floor-staffing.mjs) may seat someone else at the stop, such as a former employee.
+    const staffed = staffFloor({ run, stop, opponentId: opponentFor(run), rng: rngFor(run, 61) });
     return {
         fighterId: run.fighterId,
-        opponentId: opponentFor(run),
+        opponentId: staffed.opponentId,
         seed: (rngFor(run, 3 + tries.length).next() * 2 ** 31) >>> 0 || 1,
         difficulty: step ? stepUp(floor.difficulty, step) : floor.difficulty,
         // A Spare Uniform retry is the same fight going on: the opponent keeps the damage from the last try.
-        position: { seats: [you, { ...them, ...opponentSeat(them.hp, tries.at(-1)?.opponentHpAfter) }] },
+        position: { seats: [you, staffSeat({ ...them, ...opponentSeat(them.hp, tries.at(-1)?.opponentHpAfter) }, staffed.seat)] },
         event: { kind: rival ? GRUDGE_EVENT_KIND : "field-test", id: `${run.id}:${run.stop}:${tries.length}` },
+        ...(staffed.source ? { staffedBy: { source: staffed.source, handle: staffed.handle ?? "", floor: staffed.floor ?? stop.floor + 1 } } : {}),
     };
 }
 /** A won fight's spoils: Petty Cash, a grudge match's win effects, a twist's or Case's prize, an elite's Locker Key(s). */

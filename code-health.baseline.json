@@ -2,7 +2,7 @@
   "limits": {"fileLines":500,"functionLines":60},
   "totals": {
     "bigFiles": 19,
-    "bigFileExcessLines": 11104,
+    "bigFileExcessLines": 11110,
     "longFunctions": 76,
     "longFunctionExcessLines": 5208,
     "silentCatches": 261,
@@ -186,7 +186,7 @@
     "engine/game-base.mjs": {"lines":3559,"longFunctions":["constructor@215:65","evaluateConditions@1151:244","applyStructuredEffect@1690:246","applyCardEffects@1957:97","resolveAttack@2144:166","resolveChoiceInner@3127:100"],"firstPrinting":3},
     "engine/game.mjs": {"lines":2823,"longFunctions":["resolveStrike@834:84","resolveChoiceInner@2545:79"],"firstPrinting":6},
     "engine/ladder/kit.mjs": {"firstPrinting":1},
-    "engine/ladder/run.mjs": {"lines":619,"firstPrinting":1},
+    "engine/ladder/run.mjs": {"lines":625,"firstPrinting":1},
     "engine/preview.mjs": {"silentCatches":2},
     "engine/story/saga.mjs": {"silentCatches":1},
     "engine/story/script-md.mjs": {"longFunctions":["parseScriptMd@154:77"],"silentCatches":1},

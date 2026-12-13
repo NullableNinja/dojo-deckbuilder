@@ -9,9 +9,10 @@ import { FLOOR_STAFFING_HOOKS, staffFloor } from "../../engine/ladder/floor-staf
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
 
 test("floor staffing: no hook answering keeps the dealt opponent", () => {
-  assert.deepEqual(FLOOR_STAFFING_HOOKS, [], "nothing staffs a floor until a lane adds its hook");
-  const context = { run: { id: "r" }, stop: { kind: "bout" }, opponentId: "dealt", rng: { next: () => 0.5 } };
-  assert.deepEqual(staffFloor(context), { opponentId: "dealt" });
+  assert.deepEqual(FLOOR_STAFFING_HOOKS.map((hook) => hook.name), ["formerEmployeeStaffing"], "one line per staffing kind (lane 29: Former Employees)");
+  const context = { run: { id: "r", stop: 0, fighterId: "you" }, stop: { kind: "bout" }, opponentId: "dealt", rng: { next: () => 0.5 } };
+  assert.deepEqual(staffFloor(context), { opponentId: "dealt" }, "a run with no staff keeps the dealt opponent");
+  assert.deepEqual(staffFloor(context, []), { opponentId: "dealt" });
   assert.deepEqual(staffFloor(context, [() => null, () => ({})]), { opponentId: "dealt" }, "an answer without an opponent is no answer");
 });
 
