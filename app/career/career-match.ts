@@ -82,7 +82,14 @@ export function matchReceipt(session: EngineSession, { auto = false }: { auto?: 
     promotions: game.events.filter((event) => event.type === "promotion" && humans.includes(Number(event.player))).length,
     opponents: seats.filter((seat) => !humans.includes(seat.id)).length,
     bossStage: (boss.stages ?? boss.bossRules?.stages)?.[boss.stageIndex ?? -1]?.id,
+    ...raisedStake(game),
   };
+}
+
+/** Escalate to HR (engine/table-rules/stakes.mjs): the stake the bout ended at, on the receipt only when it was raised. */
+function raisedStake(game: EngineSession["game"]): { stake?: number } {
+  const stake = (game as unknown as { stakes?: { stake?: number } }).stakes?.stake ?? 1;
+  return stake > 1 ? { stake } : {};
 }
 
 /**

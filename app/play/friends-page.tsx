@@ -49,6 +49,14 @@ function OrdersChoice({ value, onChange, name }: { value: Orders; onChange: (ord
   </fieldset>;
 }
 
+/** The Escalate to HR house rule (engine/table-rules/stakes.mjs): either friend may double the stakes; the other signs or settles. */
+function EscalateChoice({ checked, onChange, name }: { checked: boolean; onChange: (on: boolean) => void; name: string }) {
+  return <label className="friend-house-rule-toggle">
+    <input type="checkbox" name={name} checked={checked} onChange={(event) => onChange(event.target.checked)} />
+    <span><b>Escalate to HR</b> · double the stakes</span>
+  </label>;
+}
+
 function launchFriends(saved: SavedSession, meta: FriendMeta, viewSeat: number) {
   const [fighterId, opponentId] = saved.setup.fighters;
   queueLaunch({ mode: "quick-duel", fighterId, opponentId, seed: saved.setup.seed, table: saved.setup.table ?? {}, difficulty: "certified", event: saved.setup.event ?? { kind: meta.kind }, restore: saved, viewSeat, friends: meta });
@@ -95,6 +103,8 @@ function Desk() {
   const [mine, setMine] = useState(() => randomFighter());
   const [myName, setMyName] = useState(agent);
   const [orders, setOrders] = useState<Orders>("auto");
+  const [escalateHere, setEscalateHere] = useState(false);
+  const [escalateByLink, setEscalateByLink] = useState(false);
   const [invite, setInvite] = useState<string | null>(null);
   const [status, setStatus] = useState("");
   const [paste, setPaste] = useState("");
@@ -102,11 +112,11 @@ function Desk() {
   const retired = useRetiredCodes(duels.map((duel) => duel.code));
   const startHotseat = () => {
     const id = newDuelId();
-    const setup = friendSetup({ seed: newSeed(), fighters: [p1, p2], rulesVersion: RULES_VERSION, id, kind: "hotseat", edition: matchEdition("friend") });
+    const setup = friendSetup({ seed: newSeed(), fighters: [p1, p2], rulesVersion: RULES_VERSION, id, kind: "hotseat", edition: matchEdition("friend"), escalate: escalateHere });
     launchFriends({ format: 1, setup, decisions: [] }, { kind: "hotseat", id, names: [cleanName(names[0], "Player 1"), cleanName(names[1], "Player 2")], orders: ["ask", "ask"] }, 0);
   };
   const createInvite = async () => {
-    const body: Invite = { id: newDuelId(), seed: newSeed(), host: mine, hostName: cleanName(myName, "Field Agent"), hostOrders: orders, rulesVersion: RULES_VERSION, edition: matchEdition("friend") };
+    const body: Invite = { id: newDuelId(), seed: newSeed(), host: mine, hostName: cleanName(myName, "Field Agent"), hostOrders: orders, rulesVersion: RULES_VERSION, edition: matchEdition("friend"), ...(escalateByLink ? { escalate: true as const } : {}) };
     const code = await encodeInvite(body);
     setInvite(code);
     fileDuel({ id: body.id, names: [body.hostName, "?"], fighters: [mine, ""], mySeat: 0, code, status: "invited", winner: null, updatedAt: new Date().toISOString() });
@@ -128,6 +138,7 @@ function Desk() {
         <div className="friend-names"><label>Player 1<input value={names[0]} maxLength={24} onChange={(event) => setNames([event.target.value, names[1]])} /></label><label>Player 2<input value={names[1]} maxLength={24} onChange={(event) => setNames([names[0], event.target.value])} /></label></div>
         <FighterPicker label="Player 1 fights as" value={p1} onChange={setP1} idPrefix="p1" />
         <FighterPicker label="Player 2 fights as" value={p2} onChange={setP2} idPrefix="p2" />
+        <EscalateChoice checked={escalateHere} onChange={setEscalateHere} name="hotseat-escalate" />
         <button type="button" className="bout-fight" onClick={startHotseat}>Start the friendly <span aria-hidden="true">→</span></button>
       </section>}
 
@@ -138,6 +149,7 @@ function Desk() {
         <label className="friend-name">Your name on the postcard<input value={myName} maxLength={24} onChange={(event) => setMyName(event.target.value)} /></label>
         <FighterPicker label="You fight as" value={mine} onChange={setMine} idPrefix="me" />
         <OrdersChoice value={orders} onChange={setOrders} name="host-orders" />
+        {!invite && <EscalateChoice checked={escalateByLink} onChange={setEscalateByLink} name="host-escalate" />}
         {!invite ? <button type="button" className="bout-fight" onClick={createInvite}>Write the invite <span aria-hidden="true">→</span></button>
           : <div className="friend-invite">
             <p><b>Invite ready.</b> Send it to your friend. When they accept, their first postcard comes back to you.</p>
@@ -175,7 +187,7 @@ function Challenge({ invite, code }: { invite: Invite; code: string }) {
   const host = byId.get(invite.host);
   const accept = () => {
     const names: [string, string] = [invite.hostName, cleanName(myName, "Field Agent")];
-    const setup = friendSetup({ seed: invite.seed, fighters: [invite.host, mine], rulesVersion: invite.rulesVersion, id: invite.id, kind: "postcard", edition: invite.edition });
+    const setup = friendSetup({ seed: invite.seed, fighters: [invite.host, mine], rulesVersion: invite.rulesVersion, id: invite.id, kind: "postcard", edition: invite.edition, escalate: invite.escalate === true });
     const meta: FriendMeta = { kind: "postcard", id: invite.id, names, orders: [invite.hostOrders, orders] };
     fileDuel({ id: invite.id, names, fighters: [invite.host, mine], mySeat: 1, code, status: "your-move", winner: null, updatedAt: new Date().toISOString() });
     launchFriends({ format: 1, setup, decisions: [] }, meta, 1);
@@ -187,6 +199,7 @@ function Challenge({ invite, code }: { invite: Invite; code: string }) {
     <label className="friend-name">Your name on the postcard<input value={myName} maxLength={24} onChange={(event) => setMyName(event.target.value)} /></label>
     <FighterPicker label="You fight as" value={mine} onChange={setMine} idPrefix="guest" />
     <OrdersChoice value={orders} onChange={setOrders} name="guest-orders" />
+    {invite.escalate === true && <p className="friend-house-rule"><b>House rule: Escalate to HR.</b> Either of you may double the stakes at the start of your turn; the other signs or settles.</p>}
     <button type="button" className="bout-fight" onClick={accept}>Accept and fight <span aria-hidden="true">→</span></button>
   </section>;
 }

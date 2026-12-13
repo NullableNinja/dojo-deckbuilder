@@ -4,6 +4,7 @@
  */
 import { chargeTimesheet, readTimesheet, timesheetExempt, timesheetStatus } from "./timesheet.mjs";
 import { creditPaidTimeOff, readPaidTimeOff, spendPaidTimeOff } from "./paid-time-off.mjs";
+import { ideaRule, stakeBonus } from "./earn-rules.mjs";
 import { STUB, TICKET, addWallet, alreadyPaid, creditMerit, tally, unwatchedParts, wholeMerit } from "./wallet.mjs";
 
 /** `total` split over `weights` in proportion, in whole numbers that add up to it (largest remainder, ties to the earlier). */
@@ -250,6 +251,21 @@ export function chapterReplayShare(e, state, event, chapter, finishedBefore = 0)
   return replayShare(state, { event, chapter, finishedBefore }).share;
 }
 
+/**
+ * Escalate to HR (engine/table-rules/stakes.mjs; earnRules.ideas "escalate"): a bout won at a raised stake (`receipt.stake`
+ * above 1) adds the stake's bonus, capped by the rule; one lost at a raised stake forfeits the result line's Merit. Null
+ * when the bout was not escalated or the rule is off. Changes `result` in place for a forfeit.
+ */
+function stakeLine(earn, receipt, result) {
+  const stake = Number(receipt.stake) || 1;
+  if (stake <= 1 || !ideaRule(earn, "escalate")) return null;
+  const practice = Boolean(receipt.practice);
+  if (receipt.result === "win") return { id: "stake", merit: stakeBonus(earn, "escalate", { baseMerit: result.merit, practice }), tickets: 0, stubs: 0, stake };
+  const forfeited = practice ? 0 : result.merit;
+  result.merit -= forfeited;
+  return { id: "stake", merit: 0, tickets: 0, stubs: 0, stake, forfeited };
+}
+
 export function applyMatchResult(e, state, receipt) {
   const { autoPlayShare, chargeLines, controlShares, countLines, earn, levelOf, modeRule, paidTimeOffLine, qualifyingBonuses, replayShare, settle, stampPlays, tableEntry, tableRule, tableShare, timesheetRules, unattendedSource, unlockEverything, unlockedRoster } = e;
   const tableRewards = tableRule(receipt.table);
@@ -273,6 +289,8 @@ export function applyMatchResult(e, state, receipt) {
     multiplierLabel = { kind: "difficulty", key: receipt.difficulty, value: multiplier };
   }
   lines.push({ id: won ? "win" : "loss", merit: wholeMerit((base.merit ?? 0) * multiplier), tickets: base[TICKET] ?? 0, stubs: base[STUB] ?? 0, multiplier: multiplierLabel });
+  const stake = stakeLine(earn, receipt, lines[0]);
+  if (stake) lines.push(stake);
   // Effort: longer modes and special events pay more (packs.json effortMeritMultiplier, eventMeritMultipliers), as
   // their own line, on top of the result's own Merit. Never below 1, so nothing pays less than Quick Duel.
   // A table without bonuses (auto-battles: the computer played your seat) pays the result alone.

@@ -462,7 +462,7 @@
         },
         {
           "id": "escalate",
-          "enabled": false,
+          "enabled": true,
           "summary": "Escalate to HR: an accepted escalation multiplies the bout's Merit by stakeMultiplier, never adding more than stakeCapMerit (one win's Merit).",
           "stakeMultiplier": 2,
           "stakeCapMerit": 100
