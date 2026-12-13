@@ -86,3 +86,18 @@ test("the Temp contract record is run progress: it travels in save files and the
   }
   assert.doesNotMatch(JSON.stringify(saved), /profile|account|user|email|token/i);
 });
+
+test("with storage refused, the contract is held for the visit: the trip to the mat and back keeps the draft and files the bout", async () => {
+  const refusing = { getItem: () => null, setItem: () => { throw new Error("QuotaExceededError"); }, removeItem: () => {}, key: () => null, length: 0 };
+  setSaveBackend("local", () => refusing);
+  try {
+    const signed = signContract("DDB-CHR-CORE-006", Date.now(), refusing).contract;
+    assert.ok(signed);
+    assert.equal(readTempContracts(refusing).contract?.id, signed.id, "a read after a refused write sees the held contract");
+  } finally {
+    setSaveBackend("local", () => local);
+  }
+  // Storage works again: the next write lands and the held copy is dropped.
+  saveContract(null);
+  assert.equal(readTempContracts().contract, null);
+});

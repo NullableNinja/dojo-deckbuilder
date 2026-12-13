@@ -42,11 +42,17 @@ type Store = Pick<Storage, "getItem" | "setItem">;
 /** The saved record: read safely (anything malformed falls back to the empty record), written whole. */
 const RECORD = defineRecord<TempContractSave>({ key: TEMP_CONTRACT_KEY, version: TEMP_CONTRACT_VERSION, parse: readTempSave, empty: () => EMPTY_TEMP_SAVE });
 
-export const readTempContracts = (store: Store = saveStorage): TempContractSave => RECORD.read(store);
+/**
+ * The record held for this visit when storage refused it (blocked or full). The site is one page, so it lasts across
+ * the trip to the mat and back: the draft and the bout's filing are not lost, they just do not outlive the tab.
+ */
+let heldThisVisit: TempContractSave | null = null;
 
-/** Writes the record (without storage the contract lasts this visit) and hands it back. */
+export const readTempContracts = (store: Store = saveStorage): TempContractSave => heldThisVisit ?? RECORD.read(store);
+
+/** Writes the record, or holds it for the visit when storage refuses it, and hands it back. */
 function writeTempContracts(save: TempContractSave, store: Store = saveStorage): TempContractSave {
-  RECORD.write(save, store);
+  heldThisVisit = RECORD.write(save, store) ? null : save;
   return save;
 }
 
