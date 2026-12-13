@@ -13,7 +13,7 @@ type QuotaConfig = { label: string; houseRules: string[]; contractOfTheDay: { en
 const QUOTA = config.quota as QuotaConfig;
 const DAY_MS = 86_400_000;
 
-export const QUOTA_KIND = QUOTA_RULE_ID;
+const QUOTA_KIND = QUOTA_RULE_ID;
 export const QUOTA_LABEL = QUOTA.label;
 export const QUOTA_FORMAT_LABEL = QUOTA.contractOfTheDay.label;
 
@@ -38,7 +38,7 @@ export function quotaWeekday(day: number): number | null {
   return weekdays[hashText(`contract-of-the-day:quota:${weekOf(day)}`) % weekdays.length];
 }
 
-export type DailyFormat = { id: "standard" | "quota"; label: string; houseRules: string[] };
+type DailyFormat = { id: "standard" | "quota"; label: string; houseRules: string[] };
 const STANDARD: DailyFormat = { id: "standard", label: "Standard", houseRules: [] };
 
 /** The Contract of the Day's format on a day: Hit Your Numbers on its week's Quota day, else the standard table. */

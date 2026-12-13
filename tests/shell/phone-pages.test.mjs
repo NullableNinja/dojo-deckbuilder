@@ -162,7 +162,8 @@ test("mobile audit batch 5: Duel and Replay fit a phone, a watched replay can be
   assert.match(reel, /\{onDismiss && <button type="button" className="bout-reel__close" aria-label="Close the replay"/);
   assert.match(reel, /onClick=\{onDismiss \? \(event\) => \{ if \(event\.target === event\.currentTarget\) onDismiss\(\); \} : undefined\}/);
   assert.match(read("app/mat/bout-reel-dialog.css"), /\.bout-reel__close \{[^}]*width: 44px; height: 44px;/);
-  assert.match(read("app/replay/replay-page.tsx"), /onDismiss=\{\(\) => setWatching\(false\)\}/);
+  assert.match(read("app/replay/replay-page.tsx"), /const closeReel = \(\) => \{ setWatching\(false\);/);
+  assert.match(read("app/replay/replay-page.tsx"), /onDismiss=\{closeReel\}/);
   assert.doesNotMatch(read("app/story/story-watch.tsx"), /onDismiss/, "a Story watch files its result: no early close");
   // modes-4 and ladder-1: two classes beat the inheriting rule, so the text keeps its on-action colour.
   assert.match(read("app/mat/auto-battle.css"), /\.phone-mat \.auto-takeover \{ color: var\(--pf-on-action\); \}/);
@@ -189,7 +190,7 @@ test("mobile audit batch 7: the phone mat, reference pages and Collection keep r
   assert.match(read("app/learn/fundamentals.css"), /\.exam-file \.page-tabs button small \{ display: block; color: currentColor; opacity: \.8; font-size: 12px;/);
   assert.match(read("app/collection/cosmetics.css"), /\.wardrobe-item\.is-locked > :first-child \{ opacity: \.45; filter: grayscale\(1\); \}/);
   assert.doesNotMatch(read("app/collection/cosmetics.css"), /\.wardrobe-item\.is-locked \{[^}]*opacity/, "locked text keeps full contrast (collection-9)");
-  assert.match(read("app/cards/printing-page.tsx"), /<div className="sp-filter-row">/, "the Library's chips share one sideways row (collection-4)");
+  assert.match(read("app/cards/library-filters.tsx"), /\{phone \? <>\n\s*<button type="button" className=\{`sp-filters-open/, "on a phone the sticky block is the search and one Filters button (collection-4, then UX-09)");
   assert.match(read("app/forge/forge-builder.tsx"), /window\.scrollTo\(\{ top: 0, behavior: "instant" \}\);/, "the step jump ends before the how-to scrolls (collection-1)");
   assert.match(read("app/forge/card-forge.css"), /html:has\(main\.forge-page \.forge-dock\.is-fixed\) \{ scroll-padding-bottom: 80px; \}/, "scrolled controls stop above the one-row dock (LP-3 shrank it to ~64px)");
 });
@@ -331,9 +332,9 @@ test("mobile-fix-19: selected tab and chip text holds its paper-on-ink pair what
 test("mobile-fix-21 (Job Board Phase 2): compact contract rows, 44px Manual chips and Play search", () => {
   const css = read("app/today/job-board.css");
   assert.match(css, /\.jobs-board \{ display: grid; gap: 12px;/, "contracts are compact rows, one under another (4.4 -> about 1.5 screens)");
-  assert.match(css, /\.job-row-main \{ display: grid; grid-template-columns: auto minmax\(0, 1fr\) auto auto;/, "client face, title, tier and fee, Take and the brief toggle share a row");
+  assert.match(css, /\.job-row-main \{ display: grid; grid-template-columns: auto minmax\(0, 1fr\) auto;/, "client face, title, tier and fee, Read brief and Take share a row (UX-11)");
   assert.match(css, /\.job-take \{ min-width: 76px; min-height: 44px; \}/, "Take is a 44px target");
-  assert.match(css, /\.job-more \{ display: grid; place-items: center; width: 44px; height: 44px;/, "the brief opens from a 44px toggle");
+  assert.match(css, /\.job-more \{[^}]*min-height: 44px;/, "the brief opens from a 44px toggle");
   assert.match(read("app/learn/field-manual-page.css"), /\.manual-chip \{ min-width: 44px; min-height: 44px;/, "short Manual chips (Hit, KO, XP) are 44px wide");
   assert.match(read("app/play/play-setup.css"), /\.play-search input \{ flex: 1; align-self: stretch; min-width: 0; min-height: 44px;/, "the fighter search field is 44px tall");
 });
@@ -353,4 +354,103 @@ test("mobile-fix-23: the Fundamentals exam button is on the first screen on phon
   const css = read("app/learn/fundamentals.css");
   assert.match(css, /\.exhibit \{ grid-template-columns: 92px minmax\(0, 1fr\);[^}]*\}\n  \.exhibit > \.exhibit-body \{ display: contents; \}/, "the examiner's card stands beside the exhibit's name");
   assert.match(css, /\.exhibit-photo \{ grid-column: 1; grid-row: 1 \/ span 2;/);
+});
+
+test("UX-17: the phone mat's strip gives the name its own row, HP one value, and cosmetic news waits out a match", () => {
+  const css = read("app/mat/phone-mat.css");
+  assert.match(css, /grid-template-areas: "portrait name name" "portrait hp side" "row row row" "meter meter meter" "roster roster roster";/);
+  const mat = read("app/mat/phone-mat.tsx");
+  assert.match(mat, /<strong>\{seat\.hp\}\/\{seat\.maxHp\} HP<\/strong>/);
+  assert.match(mat, /<p className="pm-hud-name" title=\{title\}>[^\n]*\n\s*<div className="pm-hud-main">/, "the name sits outside the squeezed column");
+  const shell = read("app/shell/companion-app.tsx");
+  assert.match(shell, /\(match && Boolean\(toast\.cosmetic\)\)/);
+  assert.match(shell, /pushToast\(\{ kind: "note", cosmetic: true, eyebrow: "Card faces", title: "New card faces"/);
+});
+
+test("UX-07: the Desk's close leaves the tab order where its head is only read; the Bulletin's steps come first", () => {
+  const shell = read("app/shell/shell.css");
+  assert.match(shell, /\.desk-close \{ flex: none; width: 44px; height: 44px; display: none;/);
+  assert.match(shell, /\.desk-head \{ position: static;[^}]*\}\n\s*\.desk-close \{ display: grid; \}/);
+  const bulletin = read("app/home/bulletin-board.tsx");
+  assert.match(bulletin, /<BulletinSteps cork=\{cork\} \/>\n\s*<div ref=\{cork\}/);
+  assert.match(bulletin, /strip\.addEventListener\("focusin", reveal\)/);
+});
+
+test("UX-21: Escape leaves a watch-it-back reel, playback keys stay on the replay stage, radios take arrows", () => {
+  const reel = read("app/mat/bout-reel-dialog.tsx");
+  assert.match(reel, /onCancel=\{\(event\) => \{ event\.preventDefault\(\); if \(onDismiss\) onDismiss\(\);/);
+  assert.match(reel, /className="button ghost bout-reel__skip" onClick=\{skip\}>\{[^}]*"Skip to the end"\}</);
+  const replay = read("app/replay/replay-page.tsx");
+  assert.match(replay, /<div className="replay-stage" tabIndex=\{0\}[^>]*onKeyDown=\{onKey\}>/);
+  assert.doesNotMatch(replay, /<div className="replay-viewer" onKeyDown/, "Space and the arrows never leak from the speed radios or buttons");
+  for (const source of [reel, replay]) assert.match(source, /role="radiogroup"[^>]*onKeyDown=\{radioArrowKeys\}/);
+});
+
+test("UX-20: a phone's Forge Type step keeps Type and Aim above the dock and names the pick beside Next", () => {
+  const css = read("app/forge/card-forge.css");
+  assert.match(css, /\.forge-builder\[data-mode="steps"\] \.forge-kinds \{ grid-template-columns: repeat\(3, minmax\(0, 1fr\)\);/);
+  assert.match(css, /\.forge-builder\[data-mode="steps"\] \.forge-kind-line \{ display: block;/);
+  const builder = read("app/forge/forge-builder.tsx");
+  assert.match(builder, /`\$\{design\.kind\} · \$\{design\.zone\}`/);
+  assert.match(builder, />Next <small>\{pick \?\? STEP_TITLES\[next\]\}<\/small>/);
+});
+
+test("UX-05: the phone Play ticket shows a two-line power with a 44px info control, and the difficulty on its own line", () => {
+  const css = read("app/play/play-phone.css");
+  assert.match(css, /\.play-ticket-phone__power \{[^}]*-webkit-line-clamp: 2;/);
+  assert.match(css, /\.play-ticket-phone__info \{[^}]*width: 44px; height: 44px;/);
+  const phone = read("app/play/play-phone.tsx");
+  assert.match(phone, /className="play-ticket-phone__info" aria-expanded=\{powerOpen\} aria-controls="play-phone-power"/);
+  assert.match(phone, /<small className="play-phone-row__extra">\{props\.difficulty\} opponent<\/small>/);
+});
+
+test("UX-10: the Quarterly Review sums up its rules above Start, keeps the score in the coaching call, names the skip", () => {
+  const panel = read("app/today/quarterly-review-panel.tsx");
+  assert.match(panel, /<p className="qr-rules">Coach every \{COACHING\.every\} rounds · score = damage<\/p>\n\s*<button type="button" className="button primary" onClick=\{start\}/);
+  assert.match(panel, /<dl className="qr-call-score"[^>]*><div><dt>Round<\/dt>.*<dt>\{names\[0\]\}<\/dt>.*<dt>\{names\[1\]\}<\/dt>/);
+  assert.match(read("app/mat/bout-reel-dialog.tsx"), /beats\[last\]\?\.kind === "break" \? "Skip to coaching break" : "Skip to the end"/);
+});
+
+test("UX-11: a Job Board row names who you fight, opens with Read brief, and starts beside its terms", () => {
+  const page = read("app/today/job-board-page.tsx");
+  assert.match(page, /<span className="job-vs">vs \{shortName\(contract\.opponent\)\}<\/span>/);
+  assert.match(page, /\{open \? "Hide brief" : "Read brief"\}/);
+  assert.match(page, /<\/ul>\n\s*<button type="button" className="button primary job-start" onClick=\{take\}/);
+  const css = read("app/today/job-board.css");
+  assert.match(css, /\.job-more \{[^}]*min-height: 44px;/);
+  assert.match(css, /\.job-start \{ min-height: 44px; \}/);
+});
+
+test("UX-09: the phone Card Library filters open from a 44px counted Filters button, and clear from the sheet or the empty grid", () => {
+  const filters = read("app/cards/library-filters.tsx");
+  for (const group of ["Card type", "Ownership", "Playable"]) assert.match(filters, new RegExp(`<h3 id=[^>]+>${group}</h3>`));
+  assert.match(filters, /<b className="sp-filter-count" aria-hidden="true">\{on\}<\/b>/);
+  assert.match(filters, /className="button ghost sp-filter-clear"[^>]*onClick=\{\(\) => clearFilters\(props\)\}>Clear filters/);
+  assert.match(read("app/cards/printing-page.tsx"), /<p className="sp-empty">No cards match\. \{activeFilters\(filters\) > 0 && <button[^>]*onClick=\{\(\) => clearFilters\(filters\)\}>Clear filters<\/button>\}/);
+  assert.match(read("app/cards/printing-page.css"), /\.sp-filters-open \{[^}]*min-height: 44px;/);
+});
+
+test("UX-12: sign-in puts the e-mail field and its 48px button under the title, and the sync pills under What syncs", () => {
+  const office = read("app/career/badge-office-view.tsx");
+  assert.match(office, /\{title\("Put your agent on file"\)\}\n\s*<p className="office-why"><b>Keep your progress safe on every device\.<\/b><\/p>/);
+  const form = office.indexOf('<form className="office-field"'), syncs = office.indexOf("<h4 id={`${fieldId}-syncs`}>What syncs</h4>");
+  assert.ok(form > 0 && syncs > form, "the form comes before What syncs");
+  assert.ok(office.indexOf('<ul className="office-onfile">') > syncs, "the pills sit under What syncs");
+  assert.match(read("app/platform/agent-card.css"), /@media \(orientation: landscape\) and \(max-height: 500px\) \{[^}]*\.agent-card \{/);
+});
+
+test("UX-06: Today's named tabs fit a phone, the shift action sits under the Night Shift title, Home stamps the opening level", () => {
+  assert.match(read("app/today/today-page.css"), /@media \(max-width: 430px\) \{\n\s*\.today-tabs \.page-tabs button \{ flex: 1 1 0; min-width: 0;/);
+  assert.match(read("app/today/today-night-shift.tsx"), /<h2 id="today-night-title">[^\n]*\n\s*\{filed\.has\(today\)[^\n]*"Work tonight's shift", true\)\}\n\s*<p className="today-note">/);
+  const home = read("app/home/mobile-dojo-home.tsx");
+  assert.match(home, /const opensAt = dailyAccess && !dailyAccess\.open \? dailyAccess\.level : null;/);
+  assert.match(home, /<small className="mobile-dojo-opens">Opens at L\{opensAt\}<\/small>/);
+  assert.match(read("app/home/mobile-dojo-home.css"), /\.mobile-dojo-opens \{[^}]*color: var\(--pf-brass-text\);/);
+});
+
+test("UX-15: the Pack Counter's button runs full width as one line, and the meter says what filing the series unlocks", () => {
+  const counter = read("app/collection/pack-counter.tsx");
+  assert.match(counter, /label: `Open pack · \$\{plural\(tickets, "ticket"\)\}`/);
+  assert.match(counter, /`File all \$\{series\.total\} to unlock \$\{shortRewardLabel\(series\.completionReward\)\}`/);
+  assert.match(read("app/collection/pack-counter.css"), /\.pack-counter-open \{ grid-column: 1 \/ -1;[^}]*width: 100%;/);
 });

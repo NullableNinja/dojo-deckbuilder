@@ -47,8 +47,8 @@ export default function NightShift({ now = new Date() }: { now?: Date }) {
   return <section className="today-contract today-night" aria-labelledby="today-night-title">
     <span className="eyebrow">The Night Shift · weekend contract</span>
     <h2 id="today-night-title">{nightName(pkg, tonight)}</h2>
-    <p className="today-note">One Story board a night, the same for everyone. It costs nothing: your arc run waits where you left it.</p>
     {filed.has(today) ? <p className="today-filed"><b>Filed tonight</b> {result(filed.get(today)!)}</p> : button(today, "Work tonight's shift", true)}
+    <p className="today-note">One Story board a night, the same for everyone. It costs nothing: your arc run waits where you left it.</p>
     <details className="reference-disclosure today-record">
       <summary>Your record · {nights.worked} night{nights.worked === 1 ? "" : "s"} worked</summary>
       <ol className="today-night-list">

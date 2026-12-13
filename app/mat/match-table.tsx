@@ -45,7 +45,7 @@ import { finishedFacts, reelable } from "./auto-finished";
 import { AutoReelLayer } from "./auto-finished-card";
 import { EventContextStrip } from "./event-context-strip";
 import { playFoleyCues, setFoleySettings, useFoleySettings } from "../ui/paper-foley";
-import { BossTelegraphStrip } from "./boss-telegraph";
+import { aimedAction, BossTelegraphStrip } from "./boss-telegraph";
 import { CharacterCard, type CharacterCardData } from "../cards/character-card";
 import { CardPicture, isDigitalCard, DockButton, OfferChip, type DeskView, TargetChips, dockButtons, dockExtras, PHASE_WORD, SeatContext, actionHint, answerHint, bossTitle, coachLine, dockLabel, handHeading, primaryAction, type MatCard } from "./mat-parts";
 import { PhoneMat, usePhoneMat, type PhoneMatProps } from "./phone-mat";
@@ -331,7 +331,7 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
     const me = game.players[HUMAN];
     if (crowd && game.activePlayer === HUMAN && !game.pendingChoice && game.winner === null && me.targetId !== COMPUTER) session.act({ type: "set-target", playerId: HUMAN, targetId: COMPUTER });
   };
-  const act = (action: EngineAction) => { if (action.playerId === HUMAN) aim(); if (session.act(crowd && action.type === "play-attack" ? { ...action, targetId: COMPUTER } : action)) { setSelectedId(null); afterMove(); } };
+  const act = (action: EngineAction) => { if (action.playerId === HUMAN) aim(); const sent = aimedAction(session.game, action); /* aimed where the Boss header says */ if (session.act(crowd && sent.type === "play-attack" ? { ...sent, targetId: COMPUTER } : sent)) { setSelectedId(null); afterMove(); } };
   // A promotion is a moment: the desk steps aside so the mat's promotion (and the fighter's Belt Up pose) is seen,
   // then the desk returns to the step you promoted from, where a receipt shows what the new Belt gave you, so the
   // rest of Ascend (and any Focus the Belt granted) is still spent without starting the review over. A question the

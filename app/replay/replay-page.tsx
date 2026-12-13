@@ -4,7 +4,7 @@
 // viewer (scrubber, play/pause, every call, Paper Foley) stays one click away, and the Incident Report underneath.
 // Redo the Meeting (app/result/redo.ts): "Take over from here" cuts the match at the scrubbed move, as practice.
 // Nothing here decides a rule: every frame and beat is the engine's own state after that decision.
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { BoutReelDialog } from "../mat/bout-reel-dialog";
 import { buildReel } from "./replay-reel.ts";
 import { artistUrl, facingProps, fighterIllustrationUrl } from "../cards/card-art";
@@ -14,6 +14,7 @@ import { buildFrames, type Seat } from "./replay-frames.ts";
 import { ANNOUNCERS } from "../mat/commentary.ts";
 import { foleyCuesFor } from "../mat/foley-cues.ts";
 import { playFoleyCues } from "../ui/paper-foley";
+import { radioArrowKeys } from "../ui/radio-keys";
 import { decodeReplayOutcome, REPLAY_PREFIX } from "./replay-code.ts";
 import { archivedMatches, removeArchivedMatch, useArchivedMatches } from "./replay-archive.ts";
 import { readBinder, removeHighlight } from "../story/story-binder.ts";
@@ -45,6 +46,20 @@ function ReplaySeat({ seat, side, active }: { seat: Seat; side: "left" | "right"
   </section>;
 }
 
+/**
+ * The step viewer's playback keys belong to its stage (UX-21): Space plays or pauses and the arrows step one move. On a
+ * button, a speed radio or the scrubber those keys do that control's own job.
+ */
+function stageKey(event: React.KeyboardEvent, toggle: () => void, step: (delta: number) => void) {
+  const delta = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
+  if (event.target !== event.currentTarget || (event.key !== " " && !delta)) return;
+  event.preventDefault();
+  if (delta) step(delta); else toggle();
+}
+
+/** Escape or the close button ends the reel; when the reel opened by itself, focus goes back to Watch the replay. */
+const refocusWhenLost = (target: React.RefObject<HTMLElement | null>) => window.setTimeout(() => { if (document.activeElement === document.body) target.current?.focus({ preventScroll: true }); });
+
 function Viewer({ saved, code }: { saved: SavedSession; code: string | null }) {
   const built = useMemo(() => buildFrames(saved), [saved]);
   const frames = built?.frames ?? null;
@@ -58,6 +73,7 @@ function Viewer({ saved, code }: { saved: SavedSession; code: string | null }) {
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState<(typeof SPEEDS)[number]>(2);
   const [copied, setCopied] = useState("");
+  const watchButton = useRef<HTMLButtonElement>(null);
   const last = (frames?.length ?? 1) - 1;
   useEffect(() => {
     if (!playing || !frames) return;
@@ -76,26 +92,22 @@ function Viewer({ saved, code }: { saved: SavedSession; code: string | null }) {
   const attackCard = attack ? built?.card(String(attack.card)) ?? undefined : undefined;
   const labels = frame.seats.map((seat) => seat.name);
   const step = (delta: number) => { setPlaying(false); setIndex((value) => Math.max(0, Math.min(last, value + delta))); };
-  const onKey = (event: React.KeyboardEvent) => {
-    if (event.target instanceof HTMLInputElement && event.target.type === "range") return;
-    if (event.key === " ") { event.preventDefault(); setPlaying((value) => !value); }
-    if (event.key === "ArrowRight") { event.preventDefault(); step(1); }
-    if (event.key === "ArrowLeft") { event.preventDefault(); step(-1); }
-  };
+  const onKey = (event: React.KeyboardEvent) => stageKey(event, () => setPlaying((value) => !value), step);
   const nextBeat = () => { const target = frames.findIndex((entry, at) => at > index && entry.events.some((event) => event.type === "attack" || event.type === "knockout")); setPlaying(false); setIndex(target === -1 ? last : target); };
   const labelsFor = frames[0].seats.map((seat) => seat.name.split(",")[0]);
   // Any one-person match can be taken over at a move before its end (never a match between friends).
   const redoable = saved.setup.humanSeats.length <= 1;
-  return <div className="replay-viewer" onKeyDown={onKey}>
+  const closeReel = () => { setWatching(false); refocusWhenLost(watchButton); };
+  return <div className="replay-viewer">
     {reel && <div className="replay-film">
-      <button type="button" className="button primary" onClick={() => setWatching(true)}>▶ Watch the replay</button>
+      <button type="button" ref={watchButton} className="button primary" onClick={() => setWatching(true)}>▶ Watch the replay</button>
       <span>{labelsFor[0]} vs {labelsFor[1]} · {frames.at(-1)!.round} rounds · {frames.at(-1)!.winner !== null ? `${labelsFor[frames.at(-1)!.winner!]} won` : "no winner"}{carePackageUsed(saved.setup) && ` · ${CARE_PACKAGE_USED}`}</span>
     </div>}
     {reel && watching && <BoutReelDialog beats={reel.beats} start={reel.start} fighters={reel.fighters} place="Instant Replay" eyebrow={`Instant Replay · ${saved.setup.mode.replace("-", " ")}${carePackageUsed(saved.setup) ? ` · ${CARE_PACKAGE_USED}` : ""}`}
-      cardName={reel.cardName} opening={reel.opening} closing={reel.closing} calls={reel.calls} onClose={() => setWatching(false)} onDismiss={() => setWatching(false)} />}
+      cardName={reel.cardName} opening={reel.opening} closing={reel.closing} calls={reel.calls} onClose={closeReel} onDismiss={closeReel} />}
     <details className="replay-steps" open={stepping} onToggle={(event) => setStepping((event.currentTarget as HTMLDetailsElement).open)}>
     <summary>Step through it move by move <small>scrubber, every call, the table after each decision</small></summary>
-    <div className="replay-stage">
+    <div className="replay-stage" tabIndex={0} role="group" aria-label="Replay stage: Space plays or pauses, the arrow keys step one move" aria-keyshortcuts="Space ArrowLeft ArrowRight" onKeyDown={onKey}>
       <ReplaySeat seat={frame.seats[human]} side="left" active={frame.active === human && frame.winner === null} />
       <div className="replay-center">
         <span className="replay-round">{frame.winner !== null ? "Final" : `Round ${frame.round} · ${frame.phase}`}</span>
@@ -117,7 +129,7 @@ function Viewer({ saved, code }: { saved: SavedSession; code: string | null }) {
       <button type="button" onClick={nextBeat}>Next exchange</button>
       <label className="replay-scrub"><span className="sr-only">Move {index} of {last}</span><input type="range" min={0} max={last} value={index} onChange={(event) => { setPlaying(false); setIndex(Number(event.target.value)); }} /></label>
       <span className="replay-count">{index}/{last}</span>
-      <div className="replay-speed" role="radiogroup" aria-label="Playback speed">{SPEEDS.map((value) => <button key={value} type="button" role="radio" aria-checked={speed === value} onClick={() => setSpeed(value)}>{value}×</button>)}</div>
+      <div className="replay-speed" role="radiogroup" aria-label="Playback speed" onKeyDown={radioArrowKeys}>{SPEEDS.map((value) => <button key={value} type="button" role="radio" aria-checked={speed === value} tabIndex={speed === value ? 0 : -1} onClick={() => setSpeed(value)}>{value}×</button>)}</div>
     </div>
     {redoable && <div className="replay-redo">
       <button type="button" className="button ghost" disabled={index >= last} onClick={() => launchRedo(saved, index, frame.round)}>Take over from here <span aria-hidden="true">→</span></button>
