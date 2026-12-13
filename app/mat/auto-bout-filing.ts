@@ -51,7 +51,7 @@ export function fileAutoBout(session: EngineSession, options: { source: AutoSour
   if (!receipt) return null;
   const known = filed.get(receipt.matchId);
   if (known) return known;
-  const payroll = store.recordMatch(receipt);
+  const payroll = store.fileResult(receipt);
   filed.set(receipt.matchId, payroll);
   return payroll;
 }

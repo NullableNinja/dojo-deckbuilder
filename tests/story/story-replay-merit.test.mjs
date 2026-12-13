@@ -7,7 +7,7 @@ import test from "node:test";
 import { economy } from "../../app/career/career.ts";
 import { replayWords } from "../../app/replay/replay-merit.ts";
 import { boutChapter } from "../../app/story/story-chapter.ts";
-import { autoReceipt, controlFor, playToEnd, quickFileSagaBout, sagaBoutSession } from "../../app/story/story-bout-play.ts";
+import { playToEnd, quickFileSagaBout, sagaBoutSession, storyReceipt } from "../../app/story/story-bout-play.ts";
 import { withEdition } from "../../app/play/editions.ts";
 import { demoEnv } from "../helpers/story-fixtures.mjs";
 import { boutSetup, createChapterRun, step } from "../../engine/story/chapter-run.mjs";
@@ -87,20 +87,19 @@ test("Story v2 bouts name their chapter: the boss finishes it, and the Saga says
 });
 
 test("a watched bout's receipt records how it was watched: its fastest speed, and any part skipped as unwatched", () => {
-  assert.deepEqual(controlFor(10, "watched"), { turns: 10, autoTurns: 10 });
-  assert.deepEqual(controlFor(10, "watched", { speed: 4 }), { turns: 10, autoTurns: 10, watchedSpeeds: { 4: 10 } });
-  assert.deepEqual(controlFor(10, "watched", { speed: 2, skippedShare: 0.3 }), { turns: 10, autoTurns: 10, unwatchedTurns: 3, watchedSpeeds: { 2: 7 } });
-  assert.deepEqual(controlFor(10, "quick", { speed: 4 }), { turns: 10, autoTurns: 10, unwatchedTurns: 10 });
   const TABLE = withEdition({ tempo: true, locations: false, balancedMarket: true, houseRules: [] }, "second-printing");
   const BOUT = { protagonistId: "DDB-CHR-CORE-001", opponentId: "DDB-CHR-CORE-006", difficulty: "student", seed: 9, seats: [{ hp: 25, maxHp: 25 }, { hp: 14, maxHp: 14 }], kind: "boss", chapterId: "parry-1" };
   const { session, game } = sagaBoutSession(BOUT, TABLE, { kind: "saga", id: "watch", ...boutChapter(BOUT) });
   playToEnd(session, game);
-  const fast = autoReceipt(session, game, "watched", { speed: 4 });
+  const { turns } = session.turnSplit(0);
+  assert.deepEqual(storyReceipt(session).control, { turns, autoTurns: turns });
+  assert.deepEqual(storyReceipt(session, { speed: 2, skippedShare: 0.3 }).control, { turns, autoTurns: turns, ...(Math.round(turns * 0.3) ? { unwatchedTurns: Math.round(turns * 0.3) } : {}), watchedSpeeds: { 2: turns - Math.round(turns * 0.3) } });
+  const fast = storyReceipt(session, { speed: 4 });
   assert.equal(fast.chapter, "parry-1");
   assert.equal(fast.finishes, true);
   assert.deepEqual(Object.keys(fast.control.watchedSpeeds), ["4"]);
   // At 4x the watched turns count less toward the level than at 1x (decision 268's weights apply to Story).
-  const slow = economy.applyMatchResult(fresh(), { ...autoReceipt(session, game, "watched"), day: DAY });
+  const slow = economy.applyMatchResult(fresh(), { ...storyReceipt(session), day: DAY });
   const quick = economy.applyMatchResult(fresh(), { ...fast, day: DAY });
   assert.ok(quick.payroll.counted < slow.payroll.counted, `${quick.payroll.counted} < ${slow.payroll.counted}`);
   assert.equal(quickFileSagaBout(BOUT, TABLE).receipt.chapter, "parry-1");

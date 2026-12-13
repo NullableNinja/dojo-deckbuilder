@@ -12,31 +12,33 @@ import { archiveMatch } from "../replay/replay-archive.ts";
 import type { ArtCard } from "../cards/card-art";
 import { sagaCard, sagaNames } from "./story-assets";
 import { SAGA_EVENT, sagaTable, type SagaBout } from "./story-launch";
-import { autoReceipt, boutChapter, handBackReceipt, handBackSession, takeOverSave, outcomeOf, playToEnd, sagaBoutSession, type AutoReceipt, type WatchRecord } from "./story-bout-play";
+import { boutChapter, handBackToRingside, outcomeOf, playOnTape, sagaBoutSession, storyReceipt, takeOverAtBeat, type AutoReceipt, type WatchRecord } from "./story-bout-play";
 import { readSagaPrefs, withSpeed, writeSagaPrefs } from "./story-prefs";
 import { softFailure } from "../platform/soft-failure.ts";
 
 /**
- * Plays the whole bout on the engine with the computer on both seats, in the run's printing; the reel and the result.
- * Handed back (`from`, the mat's save of a bout taken over): it plays on from there under the watched bout's policy,
- * and the reel starts at the hand-back.
+ * Plays the whole bout on the engine with the computer on both seats, in the run's printing, on tape; the reel and the
+ * result. Handed back (`from`, the mat's save of a bout taken over): it plays on from there under the judgement it was
+ * watched with, and the reel and the tape start at the hand-back.
  */
 function watchBout(bout: SagaBout, key: string, from?: SavedSession | null) {
-  const back = from ? handBackSession(from) : null;
+  const back = from ? handBackToRingside(from) : null;
   const { session, game } = back ?? sagaBoutSession(bout, sagaTable(), { kind: SAGA_EVENT, id: key, ...boutChapter(bout) });
   const fromEvent = back?.fromEvent ?? 0;
   const hpNow = (): [number, number] => [game.players[0].hp, game.players[1].hp];
   const start = hpNow();
   const startStatus = statusOf(game);
   const snapshots: HpSnapshot[] = [];
-  playToEnd(session, game, () => snapshots.push({ events: game.events.length, hp: hpNow(), status: statusOf(game) }));
+  const tape = playOnTape(session, game, () => snapshots.push({ events: game.events.length, hp: hpNow(), status: statusOf(game) }));
   return {
     beats: reelBeats({ events: game.events, snapshots, start, winner: game.winner, reason: game.reason }).filter((beat) => !("at" in beat) || beat.at >= fromEvent), start, startStatus,
-    handedBack: back ? { round: back.round, before: back.before } : null,
+    handedBack: back ? { round: back.round } : null,
     maxHp: [game.players[0].maxHp, game.players[1].maxHp] as [number, number],
     outcome: outcomeOf(game), session,
+    /** Take over at the beat on screen: the cut is a lookup on the tape. */
+    takeOver: (eventIndex: number, speed: number) => takeOverAtBeat(session, tape, eventIndex, { speed }),
     // The receipt is written when the reel closes, with how it was watched (its fastest speed, any part skipped).
-    receipt: (watch: WatchRecord) => (back ? handBackReceipt(session, game, back.handTurns, watch) : autoReceipt(session, game, "watched", watch)),
+    receipt: (watch: WatchRecord) => storyReceipt(session, watch),
   };
 }
 
@@ -90,6 +92,6 @@ export default function SagaWatch({ bout, boutKey, place, onDone, onTakeOver, fr
     fighters={[reelFighter(bout.protagonistId, watched.maxHp[0]), reelFighter(bout.opponentId, watched.maxHp[1])]}
     startStatus={watched.startStatus} resumedAt={watched.handedBack?.round} speed={speed} onSpeed={(next) => { fastest.current = Math.max(fastest.current, next); writeSagaPrefs(withSpeed(readSagaPrefs(), bout.kind, next)); }}
     onSkip={(share) => { skipped.current = share; }}
-    onTakeOver={onTakeOver ? (eventIndex) => { const save = takeOverSave(watched.session, eventIndex, { speed: fastest.current, before: watched.handedBack?.before }); if (save) onTakeOver(save); } : undefined}
+    onTakeOver={onTakeOver ? (eventIndex) => { const save = watched.takeOver(eventIndex, fastest.current); if (save) onTakeOver(save); } : undefined}
     onClose={() => { archiveWatched(watched.session, watched.outcome.won); onDone({ ...watched.outcome, receipt: watched.receipt({ speed: fastest.current, skippedShare: skipped.current }) }); }} />;
 }

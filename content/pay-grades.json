@@ -1,0 +1,16 @@
+{
+  "description": "Pay Grades: the Corporate Ladder's difficulty layers, per fighter (docs/cleanup/plan.md §2.7 row 10). A fighter opens Grade 1 with their Gold Seal (app/career/personnel.ts); clearing a whole run at a grade opens the next. Grade N carries the burdens of Grades 1 to N. Every burden is table data the engine already takes, read by engine/ladder/pay-grades.mjs: `them` is a seat twist on every bout (engine/run/twists.mjs: hp, focus, equipment), `difficultyStep` steps every bout's opponent up (capped at the top difficulty), `houseRules` and `table` are laid over the run's table, and `run` sets run fields at the start (Spare Uniforms, rerolls). No burden names a card, fighter or event.",
+  "unlockSeal": "gold",
+  "grades": [
+    { "grade": 1, "title": "Probationary raise", "burden": "Every opponent has 2 more HP.", "them": { "hp": 2 } },
+    { "grade": 2, "title": "Market reshuffle", "burden": "House rule Market Scramble: the Market refreshes every round.", "houseRules": ["market-scramble"] },
+    { "grade": 3, "title": "Hiring freeze", "burden": "No rerolls: the finds are what they are.", "run": { "rerolls": 0 } },
+    { "grade": 4, "title": "Senior staff", "burden": "Every opponent has 3 more HP.", "them": { "hp": 3 } },
+    { "grade": 5, "title": "Wear and tear", "burden": "House rule Durability: Weapons and Armor wear out.", "houseRules": ["durability"] },
+    { "grade": 6, "title": "Field assignment", "burden": "Locations are on: every bout is fought somewhere.", "table": { "locations": true } },
+    { "grade": 7, "title": "Head office watching", "burden": "Every opponent plays one difficulty up.", "difficultyStep": 1 },
+    { "grade": 8, "title": "Management track", "burden": "Every opponent has 3 more HP.", "them": { "hp": 3 } },
+    { "grade": 9, "title": "Uniform budget cut", "burden": "No Spare Uniform: a knockout ends the run.", "run": { "spares": 0 } },
+    { "grade": 10, "title": "Executive review", "burden": "Every opponent starts with a piece of Equipment.", "them": { "equipment": 1 } }
+  ]
+}
