@@ -1,6 +1,6 @@
 // Turns a finished engine table into a career receipt and records it once. Framework-free, so the
 // same call serves every engine table (Quick Duel, Tag Team, Boss Blitz, Clash) and Node tests.
-import { usageKey } from "../../engine/economy/card-stamps.mjs";
+import { usageKey } from "../../engine/index.mjs";
 import { careerStore, matchIdFor, type CareerStore, type MatchReceipt, type Payroll } from "./career.ts";
 import { playsSecondPrinting, type EngineSession } from "../mat/engine-session.ts";
 import { eventPays } from "../result/match-events.ts";

@@ -3,9 +3,9 @@
 import { useSyncExternalStore } from "react";
 import type { EngineEvent, SavedSession } from "../mat/engine-session.ts";
 import { forgedCardIds } from "../forge/forge-table-ids.ts";
-import { saveStorage } from "../platform/save-store.ts";
+import { defineRecord } from "../platform/save-record.ts";
 import { editionOf } from "../play/editions.ts";
-import { usageKey } from "../../engine/economy/card-stamps.mjs";
+import { usageKey } from "../../engine/index.mjs";
 
 import { saveKey } from "../platform/save-manifest.ts";
 /** `cards`: plays per card, keyed as card stamps are (engine/economy/card-stamps.mjs usageKey: "SP:<id>" for a Second Printing
@@ -89,16 +89,17 @@ const KEY = saveKey("paper-fu-personnel-v1");
 const listeners = new Set<() => void>();
 let cached: Personnel | null = null;
 
+const personnelRecord = defineRecord<Personnel>({ key: KEY, version: 2, parse: migratePersonnel, empty: emptyPersonnel });
+
 export function readPersonnel(): Personnel {
-  if (cached) return cached;
-  try { cached = migratePersonnel(JSON.parse(saveStorage.getItem(KEY) ?? "null")); } catch { /* storage blocked or the record unreadable: use the fallback */ cached = emptyPersonnel(); }
-  return cached!;
+  cached ??= personnelRecord.read();
+  return cached;
 }
 
 function writePersonnel(before: Personnel, next: Personnel) {
   if (next === before) return;
   cached = next;
-  try { saveStorage.setItem(KEY, JSON.stringify(next)); } catch { /* storage blocked */ }
+  personnelRecord.write(next);
   queueMicrotask(() => { for (const listener of listeners) listener(); });
 }
 

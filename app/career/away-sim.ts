@@ -9,7 +9,7 @@ import type { BotPolicy, SavedSession, SessionSetup } from "../mat/engine-sessio
 import { playOut } from "../mat/play-out.ts";
 import { withEdition } from "../play/editions.ts";
 import { autoStyleById } from "../mat/auto-styles.ts";
-import { policyFor, seatedPolicy } from "../../engine/bout/policy.mjs";
+import { policyFor, seatedPolicy } from "../../engine/index.mjs";
 
 /** One report to play: the sheet's fighter, style and printing, and this report's number, seed and partner. */
 export type ReportSpec = { n: number; seed: number; fighterId: string; opponentId: string; style: string; edition: string; difficulty: string };

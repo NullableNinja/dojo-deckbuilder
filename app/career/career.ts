@@ -316,18 +316,26 @@ export function canonicalCareer({ ledgerSource, ...stored }: CareerState, source
   return economy.mergeCareers(normal, normal, { source });
 }
 /** Its stored text; the career as it is should the merge ever fail (a write is never lost). */
-export function canonicalRecordText(state: CareerState): string {
+function canonicalRecordText(state: CareerState): string {
   try { return careerRecordText(canonicalCareer(state)); } catch (error) { softFailure("career-canonical-form", error); return careerRecordText(state); }
+}
+
+/**
+ * The one guard for blocked storage and unreadable records: `fallback` when `work` throws. Blocked storage (private
+ * mode, quota) and a damaged record are expected here, so they stay silent (app/platform/soft-failure.ts).
+ */
+function orWhenStorageFails<T>(work: () => T, fallback: T): T {
+  try { return work(); } catch { /* storage blocked or the record unreadable: use the fallback */ return fallback; }
 }
 
 /** A career as stored on a device ({ checksum, data }); null when missing or damaged. */
 export function parseStoredRecord(text: string | null | undefined): CareerState | null {
   if (!text) return null;
-  try {
+  return orWhenStorageFails(() => {
     const record = JSON.parse(text) as { checksum?: string; data?: Record<string, unknown> };
     if (!record?.data || record.checksum !== crc32(JSON.stringify(record.data))) return null;
     return asNumber(record.data.schema) > CAREER_SCHEMA ? null : normalizeState(record.data);
-  } catch { return null; }
+  }, null);
 }
 
 /** Read a Dojo Record code. Throws with a player-readable message when the code is damaged. */
@@ -439,58 +447,47 @@ export function createCareerStore({ storage, now = () => new Date(), random = Ma
   const listeners = new Set<() => void>();
 
   /** A stored career: `future` when a newer build wrote it, `older` when it carries an older schema than this one. */
-  const readRecord = (key: string): { state: CareerState | null; future: boolean; older: boolean } => {
-    try {
-      const text = storage()?.getItem(key);
-      if (!text) return { state: null, future: false, older: false };
-      const record = JSON.parse(text) as { checksum?: string; data?: Record<string, unknown> };
-      if (!record?.data || record.checksum !== crc32(JSON.stringify(record.data))) return { state: null, future: false, older: false };
-      const schema = asNumber(record.data.schema);
-      return { state: normalizeState(record.data), future: schema > CAREER_SCHEMA, older: schema < CAREER_SCHEMA };
-    } catch {
-      return { state: null, future: false, older: false };
-    }
-  };
+  const readRecord = (key: string): { state: CareerState | null; future: boolean; older: boolean } => orWhenStorageFails(() => {
+    const text = storage()?.getItem(key);
+    if (!text) return { state: null, future: false, older: false };
+    const record = JSON.parse(text) as { checksum?: string; data?: Record<string, unknown> };
+    if (!record?.data || record.checksum !== crc32(JSON.stringify(record.data))) return { state: null, future: false, older: false };
+    const schema = asNumber(record.data.schema);
+    return { state: normalizeState(record.data), future: schema > CAREER_SCHEMA, older: schema < CAREER_SCHEMA };
+  }, { state: null, future: false, older: false });
 
-  const writeRecord = (state: CareerState) => {
-    try {
-      const target = storage();
-      if (!target) return false;
-      const previous = target.getItem(CAREER_KEY);
-      if (previous && readRecord(CAREER_KEY).state) target.setItem(CAREER_BACKUP_KEY, previous);
-      target.setItem(CAREER_KEY, canonicalRecordText(state));
-      return true;
-    } catch {
-      return false;
-    }
-  };
+  const writeRecord = (state: CareerState) => orWhenStorageFails(() => {
+    const target = storage();
+    if (!target) return false;
+    const previous = target.getItem(CAREER_KEY);
+    if (previous && readRecord(CAREER_KEY).state) target.setItem(CAREER_BACKUP_KEY, previous);
+    target.setItem(CAREER_KEY, canonicalRecordText(state));
+    return true;
+  }, false);
 
   /** This device's ledger source: made once and kept on the device (never exported or synced). */
   let deviceSource: string | null = null;
   const ledgerSource = () => {
     if (deviceSource) return deviceSource;
     const made = `device:${Array.from({ length: 2 }, () => Math.floor(random() * 2 ** 32).toString(16).padStart(8, "0")).join("")}`;
-    try {
+    deviceSource = orWhenStorageFails(() => {
       const target = storage();
-      deviceSource = target?.getItem(CAREER_SOURCE_KEY) || made;
-      target?.setItem(CAREER_SOURCE_KEY, deviceSource);
-    } catch { deviceSource = made; }
+      const source = target?.getItem(CAREER_SOURCE_KEY) || made;
+      target?.setItem(CAREER_SOURCE_KEY, source);
+      return source;
+    }, made);
     return deviceSource;
   };
   /** A career as this device holds it: its wallet changes booked to this device. */
   const onThisDevice = (state: CareerState) => economy.bookWallet({ ...state, ledgerSource: ledgerSource() });
 
-  const storageWorks = () => {
-    try {
-      const target = storage();
-      if (!target) return false;
-      target.setItem(`${CAREER_KEY}-probe`, "1");
-      target.removeItem(`${CAREER_KEY}-probe`);
-      return true;
-    } catch {
-      return false;
-    }
-  };
+  const storageWorks = () => orWhenStorageFails(() => {
+    const target = storage();
+    if (!target) return false;
+    target.setItem(`${CAREER_KEY}-probe`, "1");
+    target.removeItem(`${CAREER_KEY}-probe`);
+    return true;
+  }, false);
 
   /**
    * A career from before mode unlocks (an older track revision) had every mode open: the modes its saves show it has
@@ -498,7 +495,7 @@ export function createCareerStore({ storage, now = () => new Date(), random = Ma
    */
   const withModeHistory = (state: CareerState): CareerState => {
     if ((state.curveRevision ?? 1) >= economy.curveRevision) return state;
-    const hasRecord = (name: string) => { try { return storage()?.getItem(`${SAVE_PREFIX}${name}`) != null; } catch { /* storage blocked or the record unreadable: use the fallback */ return false; } };
+    const hasRecord = (name: string) => orWhenStorageFails(() => storage()?.getItem(`${SAVE_PREFIX}${name}`) != null, false);
     const played = modesEvidenced(state, hasRecord);
     return { ...state, modesUsed: [...new Set([...(state.modesUsed ?? []), ...played])].sort() };
   };
@@ -509,10 +506,11 @@ export function createCareerStore({ storage, now = () => new Date(), random = Ma
    */
   /** Keeps the career as it was before the one-collection migration, once (the save file carries it; app/platform/save-manifest.ts). */
   const keepBeforeOneCollection = (stored: CareerState) => {
-    try {
+    // Storage full or blocked: the migration still runs; the ordinary backup keeps the last save.
+    orWhenStorageFails(() => {
       const target = storage();
       if (target && !target.getItem(CAREER_BEFORE_ONE_COLLECTION_KEY)) target.setItem(CAREER_BEFORE_ONE_COLLECTION_KEY, JSON.stringify({ checksum: crc32(JSON.stringify(stored)), data: stored }));
-    } catch { /* storage full or blocked: the migration still runs; the ordinary backup keeps the last save */ }
+    }, undefined);
   };
 
   /**
@@ -536,7 +534,7 @@ export function createCareerStore({ storage, now = () => new Date(), random = Ma
     if (primary.future) return { status: "read-only", state: primary.state, restoredFromBackup: false };
     if (primary.state) return { status: "career", state: settleStored(primary.state, primary.older), restoredFromBackup: false };
     if (!storageWorks()) return { status: "unavailable", state: null, restoredFromBackup: false };
-    const hadPrimary = (() => { try { return Boolean(storage()?.getItem(CAREER_KEY)); } catch { /* storage blocked or the record unreadable: use the fallback */ return false; } })();
+    const hadPrimary = orWhenStorageFails(() => Boolean(storage()?.getItem(CAREER_KEY)), false);
     const backup = readRecord(CAREER_BACKUP_KEY);
     if (hadPrimary && backup.state && !backup.future) {
       const restored = settleStored(backup.state);

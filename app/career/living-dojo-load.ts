@@ -12,7 +12,7 @@ export const livingEntry = (id: string) => LIVING_INDEX.find((entry) => entry.id
 const SUPPORTED = 6;
 
 const cache = new Map<string, Promise<Dossier | null>>();
-export function loadDossier(id: string): Promise<Dossier | null> {
+function loadDossier(id: string): Promise<Dossier | null> {
   if (!cache.has(id)) {
     const load = dossiers[`../data/living-dojo/fighters/${id}.json`];
     cache.set(id, load ? load().then((module) => module.default.schemaVersion === SUPPORTED ? module.default : null).catch((error) => { softFailure("living-dojo-dossier-load", error); return null; }) : Promise.resolve(null));

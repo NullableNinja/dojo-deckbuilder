@@ -8,7 +8,7 @@
 // the sheet: a headline, the totals, the best two or three moments, and every report in an expandable list, each one
 // watchable in the bout reel. Collect puts the slip away. "Before you go" (the Field Agent menu, or the sheet's link)
 // picks the fighter who trains. Native <dialog>s: focus stays inside, Escape closes, focus returns where it was.
-import { Component, lazy, Suspense, useCallback, useEffect, useId, useMemo, useRef, useState, type ReactElement, type ReactNode } from "react";
+import { Component, lazy, Suspense, useCallback, useEffect, useId, useMemo, useRef, useState, type ReactElement, type ReactNode, type RefObject } from "react";
 import { closeModal, openModal } from "../ui/modal-dialog";
 import { accrueNow, collectAwaySlip, drilledFighter, fileSheetReports, markHere, readAwayRecord, setDrill, sheetToPlay, AWAY_RULES, type AwaySlip } from "./away.ts";
 import { browserAwayDeps, awayActive } from "./away-browser";
@@ -19,7 +19,7 @@ import { BEFORE_YOU_GO_EVENT } from "./away-events";
 import { careerStore, economy } from "./career";
 import { useCareer } from "./use-career";
 import { catalogCardName, fighterPortrait, fighterShortName, ownedFighters } from "../play/fighter-roster";
-import { reportSeed } from "../../engine/economy/away.mjs";
+import { reportSeed } from "../../engine/index.mjs";
 import { TimesheetGauge } from "./timesheet-meter";
 import { offlineShareWords, paidTimeOffWords } from "./timesheet-words";
 import { sourceShareWords } from "./clearance-words";
@@ -211,6 +211,62 @@ export default function AwayLaneGuarded(props: { quiet?: boolean }): ReactElemen
   return <LaneGuard><AwayLane {...props} /></LaneGuard>;
 }
 
+/**
+ * The away clock: the player is back after the first paint (and whenever the tab is shown again), present while it is
+ * on screen, and the Before-you-go sheet opens on its event. Stops any sheet still playing when the lane goes.
+ */
+function useAwayClock(back: () => void, openDrill: () => void, playing: RefObject<{ cancel: () => void } | null>) {
+  useEffect(() => {
+    // After the first paint: the shell loads this lane lazily, and the clock work waits for an idle moment too.
+    const idle = "requestIdleCallback" in window;
+    const handle = idle ? window.requestIdleCallback(back, { timeout: 1500 }) : window.setTimeout(back, 200);
+    // Time on screen is never time away, whatever the career is doing (Open Dojo included), so switching back to My
+    // Collection never turns hours spent here into reports.
+    const here = () => markHere({ storage: saveStorage, now: () => Date.now() });
+    const onVisibility = () => (document.visibilityState === "visible" ? back() : here());
+    const timer = window.setInterval(() => { if (document.visibilityState === "visible") here(); }, PRESENT_EVERY_MS);
+    document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("pagehide", here);
+    window.addEventListener(BEFORE_YOU_GO_EVENT, openDrill);
+    return () => {
+      if (idle) window.cancelIdleCallback(handle); else window.clearTimeout(handle);
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("pagehide", here);
+      window.removeEventListener(BEFORE_YOU_GO_EVENT, openDrill);
+      playing.current?.cancel();
+    };
+  }, [back, openDrill, playing]);
+}
+
+type SheetSummary = NonNullable<ReturnType<typeof summariseSheet>>;
+
+/** The lane under the header: reports coming in, then the filed slip with Open and Collect. */
+function AwaySlipLane({ progress, slip, summary, onOpen, onCollect }: { progress: Progress | null; slip: AwaySlip | null; summary: SheetSummary | null; onOpen: () => void; onCollect: () => void }) {
+  const titleId = useId();
+  const progressWords = progress ? `${fighterShortName(progress.fighterId)} is sparring: report ${Math.min(progress.played + 1, progress.total)} of ${progress.total}` : "";
+  return <div className="auto-finished-lane away-lane">
+    <section className="auto-finished auto-finished--page away-slip" role="region" aria-labelledby={titleId} data-state={progress ? "playing" : "ready"}>
+      <span className="auto-finished-tape" aria-hidden="true">Sparring</span>
+      <span className="eyebrow">While you were out</span>
+      {progress ? <>
+        <h2 id={titleId}>Sparring reports are coming in</h2>
+        <div className="away-progress" role="progressbar" aria-label="Sparring reports played" aria-valuemin={0} aria-valuemax={progress.total} aria-valuenow={progress.played}>
+          <span style={{ inlineSize: `${Math.round((progress.played / Math.max(1, progress.total)) * 100)}%` }} />
+        </div>
+      </> : summary && <>
+        <h2 id={titleId}>{summary.headline}</h2>
+        <p className="away-slip__totals"><b>{summary.wins}</b> won · <b>{summary.losses}</b> lost · <b>{summary.merit}</b> Merit filed</p>
+      </>}
+      <p className="sr-only" role="status" aria-live="polite">{progress ? progressWords : summary ? `${summary.headline} ${summary.merit} Merit filed.` : ""}</p>
+      {!progress && slip && <div className="auto-finished-actions">
+        <button type="button" className="auto-start" onClick={onOpen}>Open the sheet</button>
+        <button type="button" className="auto-cancel" onClick={onCollect}>Collect</button>
+      </div>}
+    </section>
+  </div>;
+}
+
 /** The lane under the header, and the two sheets. `quiet` (on the mat): reports still play and file, but the slip
  * waits for another page, so nothing covers a match. */
 function AwayLane({ quiet = false }: { quiet?: boolean }): ReactElement | null {
@@ -219,7 +275,7 @@ function AwayLane({ quiet = false }: { quiet?: boolean }): ReactElement | null {
   const [sheetOpen, setSheetOpen] = useState(false);
   const [drillOpen, setDrillOpen] = useState(false);
   const playing = useRef<{ cancel: () => void } | null>(null);
-  const titleId = useId();
+  const openDrill = useCallback(() => setDrillOpen(true), []);
 
   const playWaiting = useCallback(() => {
     if (playing.current || !awayActive()) return;
@@ -247,54 +303,13 @@ function AwayLane({ quiet = false }: { quiet?: boolean }): ReactElement | null {
     playWaiting();
   }, [playWaiting]);
 
-  useEffect(() => {
-    // After the first paint: the shell loads this lane lazily, and the clock work waits for an idle moment too.
-    const idle = "requestIdleCallback" in window;
-    const handle = idle ? window.requestIdleCallback(back, { timeout: 1500 }) : window.setTimeout(back, 200);
-    // Time on screen is never time away, whatever the career is doing (Open Dojo included), so switching back to My
-    // Collection never turns hours spent here into reports.
-    const here = () => markHere({ storage: saveStorage, now: () => Date.now() });
-    const onVisibility = () => (document.visibilityState === "visible" ? back() : here());
-    const timer = window.setInterval(() => { if (document.visibilityState === "visible") here(); }, PRESENT_EVERY_MS);
-    const openDrill = () => setDrillOpen(true);
-    document.addEventListener("visibilitychange", onVisibility);
-    window.addEventListener("pagehide", here);
-    window.addEventListener(BEFORE_YOU_GO_EVENT, openDrill);
-    return () => {
-      if (idle) window.cancelIdleCallback(handle); else window.clearTimeout(handle);
-      window.clearInterval(timer);
-      document.removeEventListener("visibilitychange", onVisibility);
-      window.removeEventListener("pagehide", here);
-      window.removeEventListener(BEFORE_YOU_GO_EVENT, openDrill);
-      playing.current?.cancel();
-    };
-  }, [back]);
+  useAwayClock(back, openDrill, playing);
 
   const collect = () => { collectAwaySlip({ storage: saveStorage }); setSheetOpen(false); setSlip(null); };
   const summary = useMemo(() => slip && summariseSheet({ fighterName: fighterShortName(slip.fighterId), reports: slip.reports, merit: slip.merit, paid: slip.paid, names }), [slip]);
-  const progressWords = progress ? `${fighterShortName(progress.fighterId)} is sparring: report ${Math.min(progress.played + 1, progress.total)} of ${progress.total}` : "";
 
   return <>
-    {!quiet && (progress || (slip && summary)) && <div className="auto-finished-lane away-lane">
-      <section className="auto-finished auto-finished--page away-slip" role="region" aria-labelledby={titleId} data-state={progress ? "playing" : "ready"}>
-        <span className="auto-finished-tape" aria-hidden="true">Sparring</span>
-        <span className="eyebrow">While you were out</span>
-        {progress ? <>
-          <h2 id={titleId}>Sparring reports are coming in</h2>
-          <div className="away-progress" role="progressbar" aria-label="Sparring reports played" aria-valuemin={0} aria-valuemax={progress.total} aria-valuenow={progress.played}>
-            <span style={{ inlineSize: `${Math.round((progress.played / Math.max(1, progress.total)) * 100)}%` }} />
-          </div>
-        </> : summary && <>
-          <h2 id={titleId}>{summary.headline}</h2>
-          <p className="away-slip__totals"><b>{summary.wins}</b> won · <b>{summary.losses}</b> lost · <b>{summary.merit}</b> Merit filed</p>
-        </>}
-        <p className="sr-only" role="status" aria-live="polite">{progress ? progressWords : summary ? `${summary.headline} ${summary.merit} Merit filed.` : ""}</p>
-        {!progress && slip && <div className="auto-finished-actions">
-          <button type="button" className="auto-start" onClick={() => setSheetOpen(true)}>Open the sheet</button>
-          <button type="button" className="auto-cancel" onClick={collect}>Collect</button>
-        </div>}
-      </section>
-    </div>}
+    {!quiet && (progress || (slip && summary)) && <AwaySlipLane progress={progress} slip={slip} summary={summary} onOpen={() => setSheetOpen(true)} onCollect={collect} />}
     {slip && <WhileYouWereOut slip={slip} open={sheetOpen} onClose={() => setSheetOpen(false)} onCollect={collect} onDrill={() => { setSheetOpen(false); setDrillOpen(true); }} />}
     <BeforeYouGo open={drillOpen} onClose={() => setDrillOpen(false)} />
   </>;
