@@ -62,16 +62,20 @@ test("changing a pick clears the fighter it replaced from later rounds", () => {
   assert.equal(picks[2][0], null);
 });
 
+/** The packs' earn rules with the Office Pool switched on at `merit`. */
+const withPool = (merit, enabled = true) => ({ ...packs.earnRules, ideas: { ...packs.earnRules.ideas, rules: packs.earnRules.ideas.rules.map((rule) => (rule.id === "office-pool" ? { ...rule, enabled, grants: { merit } } : rule)) } });
+
 test("a perfect bracket pays once; nothing pays while the rule is off", () => {
   const pool = poolFor(5, ROSTER);
   const results = settleAll(pool);
   const perfect = picksOf(results);
-  const rule = { perfect: { merit: 150 } };
-  assert.deepEqual(poolPayout(undefined, perfect, results), [], "no rule (before lane 21) pays nothing");
-  assert.deepEqual(poolPayout({ perfect: { merit: 0 } }, perfect, results), [], "a zero rule pays nothing");
+  assert.ok(packs.earnRules.ideas.rules.some((rule) => rule.id === "office-pool"), "lane 21's rule is in content/packs.json");
+  assert.deepEqual(poolPayout(undefined, perfect, results), [], "no rules pay nothing");
+  assert.deepEqual(poolPayout(withPool(150, false), perfect, results), [], "a rule that is off pays nothing");
+  assert.deepEqual(poolPayout(withPool(0), perfect, results), [], "a zero rule pays nothing");
   const near = pickWinner(perfect, 2, 0, results[1].find((id) => id !== results[2][0]));
-  assert.deepEqual(poolPayout(rule, near, results), [], "a near miss pays nothing");
-  const rewards = poolPayout(rule, perfect, results);
+  assert.deepEqual(poolPayout(withPool(150), near, results), [], "a near miss pays nothing");
+  const rewards = poolPayout(withPool(150), perfect, results);
   assert.deepEqual(rewards, [{ kind: "merit", count: 150 }]);
 
   const economy = loadEconomy({ packs, stamps: null });

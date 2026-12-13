@@ -48,13 +48,13 @@ for (let week = FIRST_WEEK; week < FIRST_WEEK + WEEKS; week += 1) {
   for (const [name, picks] of Object.entries(pickers)) { tally[name].points += poolScore(picks, results); tally[name].perfect += isPerfect(picks, results) ? 1 : 0; }
 }
 
-const merit = packs.earnRules.officePool?.perfect?.merit ?? 0;
+const merit = packs.earnRules.ideas.rules.find((rule) => rule.id === "office-pool")?.grants?.merit ?? 0;
 const winMerit = packs.earnRules.matchResults.win.merit, lossMerit = packs.earnRules.matchResults.loss.merit;
 const boutMerit = SESSION.winRate * winMerit + (1 - SESSION.winRate) * lossMerit + SESSION.promotions * 5;
 const storyPerMinute = boutMerit / (SESSION.matchMinutes + SESSION.storyBoardMinutes);
 const ladderPerMinute = (boutMerit * (packs.earnRules.eventMeritMultipliers?.["field-test"] ?? 1)) / (SESSION.matchMinutes + SESSION.ladderStopMinutes);
 const fmt = (value, digits = 2) => value.toFixed(digits);
-console.log(`Office Pool, ${WEEKS} seeded weeks (${Math.round((Date.now() - started) / 1000)} s); ${POOL_MINUTES} min a week; rule earnRules.officePool.perfect.merit = ${merit}`);
+console.log(`Office Pool, ${WEEKS} seeded weeks (${Math.round((Date.now() - started) / 1000)} s); ${POOL_MINUTES} min a week; rule earnRules.ideas "office-pool" grants.merit = ${merit}`);
 console.log(`Story bout ≈ ${fmt(storyPerMinute)} Merit/min · Ladder bout ≈ ${fmt(ladderPerMinute)} Merit/min (hand play, before Auto shares)`);
 for (const [name, t] of Object.entries(tally)) {
   const rate = (t.perfect + 1) / (WEEKS + 128); // smoothed toward the coin flip's 1/128 so a short run is not 0

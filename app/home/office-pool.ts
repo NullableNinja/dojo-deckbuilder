@@ -3,6 +3,7 @@
 // wins each bout before the engine plays it; the floor's other entries are seeded staff picks until the cloud has rows.
 // Pure and framework-free: no engine, no storage, no clock. The bouts themselves are played in app/home/office-pool-bouts.ts.
 import { Rng } from "../../engine/rng.mjs";
+import { ideaPay } from "../../engine/economy/earn-rules.mjs";
 import { seedFromText } from "../ladder/run-seeds.ts";
 import { agentNameFor, formatHandle } from "../platform/agent-name.ts";
 
@@ -90,14 +91,14 @@ export function standings(pool: PoolWeek, picks: Bracket, results: Bracket) {
 }
 
 /**
- * What a perfect bracket pays (content/packs.json earnRules.officePool.perfect, added by lane 21 / F5). Missing or zero
- * means the pool pays nothing, so the pool runs before the rule is set. Paid once a week: the receipt id is the week's.
+ * What a perfect bracket pays: the Office Pool's rule in content/packs.json earnRules.ideas (lane 21, F5), read only
+ * through engine/economy/earn-rules.mjs. Off or zero, the pool pays nothing. Paid once a week: the receipt id is the week's.
  */
-export type PoolRule = { perfect?: { merit?: number } } | null | undefined;
+export const POOL_RULE_ID = "office-pool";
 export const poolReceiptId = (pool: PoolWeek) => `office-pool:${pool.week}`;
-export function poolPayout(rule: PoolRule, picks: Bracket, results: Bracket): { kind: "merit"; count: number }[] {
-  const merit = Math.max(0, Math.floor(rule?.perfect?.merit ?? 0));
-  return merit > 0 && isPerfect(picks, results) ? [{ kind: "merit", count: merit }] : [];
+export function poolPayout(earnRules: unknown, picks: Bracket, results: Bracket): { kind: string; count: number }[] {
+  if (!isPerfect(picks, results)) return [];
+  return Object.entries(ideaPay(earnRules, POOL_RULE_ID) as Record<string, number>).map(([kind, count]) => ({ kind, count }));
 }
 
 // ---------- The saved week ----------
