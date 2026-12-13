@@ -143,6 +143,7 @@
   .mobile-dojo-today-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
 
   .mobile-dojo-today-card {
+    position: relative;
     display: grid;
     grid-template-rows: clamp(60px, 17vw, 135px) 1fr;
     min-width: 0;

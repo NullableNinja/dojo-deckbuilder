@@ -36,6 +36,7 @@ import { launchOrientation, orientationStatus, skipOrientation } from "../learn/
 import { CareerBand, useCareerSummary } from "../career/career-ui";
 import { navigate, readRoute, replaceRoute, subscribeToRoute, topLevelRoute, type SitePage, type SiteRoute } from "./routing";
 import { COLOPHON, SHELL_RAIL_QUERY, type Place } from "./site-navigation";
+import { useShellOpenTasks } from "../today/use-open-tasks";
 import { documentTitle, routeOf, samePage, type RouteLoading, type RouteRow, type RouteShell } from "./routes";
 import type { DeskLive } from "./desk";
 import { applyThemeToDocument, presentationOf, readUserPreferences, readUserProfileText, resolveTheme, saveThemeChoice, storedThemeChoice, updateUserPreferences, watchThemeChoice, watchUserProfile, type AccentKey, type AvatarKey, type PresentationPreferences, type ThemeChoice } from "../platform/user-preferences";
@@ -143,7 +144,6 @@ function RoutedPage({ entry, route, shell }: { entry: RouteRow; route: SiteRoute
   return <Suspense fallback={ROUTE_LOADING[entry.loading]}><Page {...entry.props?.(route, shell)} /></Suspense>;
 }
 
-
 /**
  * The profile as stored now, re-read whenever it changes (this tab's choices, a cloud merge, another tab). The shell
  * keeps no copy of its own: a copy read at page load and written back later undid every choice filed since
@@ -154,7 +154,6 @@ function useStoredProfile() {
   // The stored text is what changes; reading parses it (and the legacy Design Lab record) into the profile.
   return useMemo(() => readUserPreferences(), [text]);
 }
-
 
 function BrandMark() {
   // Origami shuriken: the same mark as public/favicon.svg.
@@ -632,7 +631,7 @@ export default function CompanionApp() {
   const revealRecord = useRevealRecord();
   const hidden = useCallback((lock: ModeAccess | null) => Boolean(lock && (!lock.open || awaitingReveal(revealRecord, lock))), [revealRecord]);
   const sealOf = useCallback((place: Place) => { const lock = place.mode ? modeAccessNow.forMode(place.mode) : null; return lock && hidden(lock) ? { level: lock.level } : null; }, [modeAccessNow, hidden]);
-  const deskLive = desk ? deskLiveStrip() : null;
+  const deskLive = desk ? deskLiveStrip() : null, openWork = useShellOpenTasks(sealOf); // openWork: the notification dots
   // The footer is drawn only beside the desktop rail. On phones and portrait tablets the Thumb Tabs bar is the page's
   // foot, and the Desk closes with the footer's lines (decision 271).
   const footer = useMediaQuery(SHELL_RAIL_QUERY);
@@ -666,9 +665,9 @@ export default function CompanionApp() {
     <LiveBoutMount onPlay={route.page === "playtest"} />
     {/* Sparring reports played while you were out, and the sheet that picks who trains (docs/offline-play.md). */}
     <Suspense fallback={null}><AwayLane quiet={route.page === "playtest"} /></Suspense>
-    {desk && <Suspense fallback={null}><Desk route={route} focusSearch={desk.search} live={deskLive} summary={careerSummary} sealOf={sealOf} onNavigate={goRoute} onClose={closeDesk} onSignIn={cloudEnabled && !framedPage() && !cloudSignedIn ? () => openCard("back") : undefined} /></Suspense>}
+    {desk && <Suspense fallback={null}><Desk route={route} focusSearch={desk.search} live={deskLive} summary={careerSummary} sealOf={sealOf} dots={openWork.at} onNavigate={goRoute} onClose={closeDesk} onSignIn={cloudEnabled && !framedPage() && !cloudSignedIn ? () => openCard("back") : undefined} /></Suspense>}
     <div key={routeKey} ref={stageRef} className="view-stage"><PageGuard onFault={route.page === "playtest" ? clearLaunch : undefined}><ModeGate route={route}>{routed?.page === "shell" ? <HomeView goTo={goTo} displayName={agent.displayName} avatar={avatar} pictureSrc={pictureSrc} /> : routed && <RoutedPage entry={routed} route={route} shell={pageShell} />}</ModeGate></PageGuard></div>
-    {!shellMatch && <ShellBar route={route} deskOpen={deskOpen} brand={<BrandMark />} summary={careerSummary} onNavigate={goRoute} onDesk={toggleDesk} onSearch={openDeskSearch} sealed={(page) => hidden(modeAccessNow.forPage(page))} />}
+    {!shellMatch && <ShellBar route={route} deskOpen={deskOpen} brand={<BrandMark />} summary={careerSummary} dots={openWork.at} onNavigate={goRoute} onDesk={toggleDesk} onSearch={openDeskSearch} sealed={(page) => hidden(modeAccessNow.forPage(page))} />}
     {footer && <footer className="site-footer"><div className="shell footer-inner"><div className="brand footer-brand"><BrandMark /><span><b>DOJO</b><em>PAPER-FU // DECKBUILDER</em></span></div><p>{COLOPHON.motto}</p><span>{COLOPHON.filing}</span></div></footer>}
     {scrollProgress > .2 && route.page !== "campaigns" && <button className="back-to-top" onClick={() => window.scrollTo({ top: 0, behavior: paperScrollBehavior() })} aria-label="Back to top"><span aria-hidden="true">↑</span><b>Top</b></button>}
     <PaperToastStack toasts={toasts} onDismiss={dismissToast} />

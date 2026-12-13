@@ -14,6 +14,8 @@ import { useMediaQuery } from "../ui/use-media-query";
 import { PageTabs } from "../ui/page-tabs";
 import { routeClick, DESK_ID } from "./shell-bar";
 import { ShellIcon } from "./shell-icons";
+import { TaskDot } from "../ui/task-dot";
+import type { OpenTask } from "../today/open-tasks.ts";
 // The search index (cards, rules, places) loads the first time someone types; the shell keeps only the light half
 // (docs/performance-audit.md).
 import { SEARCH_GROUP_LABELS, groupSearchResults, type SearchResult } from "./search-text";
@@ -36,6 +38,8 @@ type Props = {
   onClose: (restoreFocus: boolean) => void;
   /** Sign-in on the ID card's back, when this build offers it ("sign in" in search finds it). */
   onSignIn?: () => void;
+  /** Open work under a place id or `drawer:<id>`, for the notification dots (app/today/open-tasks.ts). */
+  dots?: (key: string) => readonly OpenTask[];
 };
 
 const DRAWER_KEY = saveKey("desk-drawer");
@@ -50,7 +54,7 @@ const SIGN_IN_WORDS = /^(sign|log)[ -]?in|account|sync|on file|login/i;
 /** The page behind the Desk: inert while it is open, so Tab and screen readers stay on the Desk and the bar. */
 const BEHIND = ".view-stage, .site-footer, .back-to-top, .live-dock";
 
-export function Desk({ route, focusSearch, live, summary, sealOf, onNavigate, onClose, onSignIn }: Props) {
+export function Desk({ route, focusSearch, live, summary, sealOf, onNavigate, onClose, onSignIn, dots = () => [] }: Props) {
   const wide = useMediaQuery(SHELL_RAIL_QUERY);
   const [drawer, setDrawer] = useState<DeskDrawer>(readDrawer);
   const [query, setQuery] = useState("");
@@ -143,7 +147,7 @@ export function Desk({ route, focusSearch, live, summary, sealOf, onNavigate, on
       <span className="desk-tile-paper" aria-hidden="true" />
       {here && <span className="desk-tile-tag" aria-hidden="true">You are here</span>}
       {art && <span className="desk-tile-art" aria-hidden="true"><img src={art} alt="" loading="lazy" /></span>}
-      <span className="desk-tile-copy">{lead && <small className="desk-tile-go"><ShellIcon name="play" size={14} /> Play now</small>}<b>{place.label}</b><small>{place.note}</small></span>
+      <span className="desk-tile-copy">{lead && <small className="desk-tile-go"><ShellIcon name="play" size={14} /> Play now</small>}<b>{place.label}</b><small>{place.note}</small></span><TaskDot tasks={dots(place.id)} />
     </a>;
   };
   const drawerBody = (id: DeskDrawer) => {
@@ -155,7 +159,7 @@ export function Desk({ route, focusSearch, live, summary, sealOf, onNavigate, on
   };
 
   const searching = query.trim().length > 0;
-  const tabs = shownDrawers.map((entry) => ({ id: entry.id, label: entry.label, hint: drawerHint(entry.id, contents[entry.id]) }));
+  const tabs = shownDrawers.map((entry) => ({ id: entry.id, label: entry.label, hint: drawerHint(entry.id, contents[entry.id]), tasks: dots(`drawer:${entry.id}`) }));
 
   return <div ref={deskRef} id={DESK_ID} className="desk" role="dialog" aria-modal="false" aria-labelledby="desk-title">
     <div className="desk-in">
@@ -194,7 +198,7 @@ export function Desk({ route, focusSearch, live, summary, sealOf, onNavigate, on
         {query.trim().length >= 2 && <button type="button" className="desk-all-results" onClick={openFullSearch}>See every result for “{query.trim()}” <span aria-hidden="true">→</span></button>}
       </div>
       {!searching && (wide
-        ? <div className="desk-cols">{shownDrawers.map((entry) => <section key={entry.id} className="desk-col" aria-labelledby={`desk-col-${entry.id}`}><h3 id={`desk-col-${entry.id}`} className="desk-col-title">{entry.label}<small>{drawerHint(entry.id, contents[entry.id])}</small></h3>{drawerBody(entry.id)}</section>)}</div>
+        ? <div className="desk-cols">{shownDrawers.map((entry) => <section key={entry.id} className="desk-col" aria-labelledby={`desk-col-${entry.id}`}><h3 id={`desk-col-${entry.id}`} className="desk-col-title">{entry.label}<small>{drawerHint(entry.id, contents[entry.id])}</small><TaskDot className="task-dot--inline" tasks={dots(`drawer:${entry.id}`)} /></h3>{drawerBody(entry.id)}</section>)}</div>
         : <PageTabs id="desk-drawers" label="Desk drawers" tabs={tabs} value={openDrawer} onChange={chooseDrawer} className="page-tabs--desk">{drawerBody(openDrawer)}</PageTabs>)}
       {!searching && summary && <div className="desk-clearance">
         <span className="shell-level-seal" aria-hidden="true">{summary.level}</span>

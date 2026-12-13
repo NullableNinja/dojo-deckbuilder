@@ -1,0 +1,14 @@
+/* The notification dot: ember (the action colour) on a paper ring, so it reads on ink tabs and paper tiles in both themes.
+   It never changes its host's size: it sits in the corner, absolutely placed. Reduced motion: no pulse. */
+@layer components {
+  .task-dot { position: absolute; inset-block-start: 4px; inset-inline-end: 4px; display: inline-flex; pointer-events: none; z-index: 1; }
+  .task-dot-mark {
+    inline-size: 10px; block-size: 10px; border-radius: 50%;
+    background: var(--pf-action);
+    box-shadow: 0 0 0 2px var(--pf-surface-raised), 0 0 0 3px color-mix(in srgb, var(--pf-action-deep) 60%, transparent);
+    animation: task-dot-pulse 2.4s ease-in-out 3;
+  }
+  .task-dot--inline { position: static; margin-inline-start: 6px; vertical-align: middle; }
+  @keyframes task-dot-pulse { 50% { transform: scale(1.25); } }
+  @media (prefers-reduced-motion: reduce) { .task-dot-mark { animation: none; } }
+}

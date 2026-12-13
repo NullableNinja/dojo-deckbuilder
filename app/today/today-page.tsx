@@ -4,7 +4,7 @@
 // Quarterly Review. Rows other pages register in app/today/today-rows.ts follow the tabs. Every record is read where it
 // already lives; nothing here files a result or decides a rule. Each tab keeps its record behind a "Your record"
 // disclosure (LP-8), so the page stays inside the phone budget.
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useState } from "react";
 import { artistUrl, facingProps, fighterIllustrationUrl } from "../cards/card-art";
 import { memoOfTheDay } from "../../engine/run/memo.mjs";
 import { lazyWithRetry } from "../shell/lazy-with-retry";
@@ -21,6 +21,8 @@ import { attemptsLeft, readReview, REVIEW } from "./quarterly-review";
 import { localDayNumber } from "./local-day.ts";
 import { contractOfTheDay } from "./today-day.ts";
 import { todayRows } from "./today-rows.ts";
+import { useOpenTasks } from "./use-open-tasks";
+import { placeById } from "../shell/site-navigation";
 import { dailyFormat, isQuotaContract, QUOTA_FORMAT_LABEL, QUOTA_LABEL, QUOTA_TERMS, quotaWeekdayName } from "./quota-contract.ts";
 import "./daily-bout.css";
 import "./today-page.css";
@@ -120,11 +122,15 @@ export default function TodayPage() {
   const jobsOpen = board.filter((contract) => !done.has(contract.id)).length;
   const left = attemptsLeft(readReview());
   const rows = todayRows(new Date(now), open);
+  const reachable = useCallback((placeId: string) => { const page = placeById(placeId)?.page; return Boolean(page) && access.forPage(page!)?.open !== false; }, [access]);
+  const work = useOpenTasks(reachable);
+  // The Night Shift is the weekend's Contract of the Day: its dot sits on that tab with the Daily Bout's.
+  const tasksOf = (place: string) => work.tasks.filter((task) => task.place === place);
 
   const tabs: (PageTab<TabId> & { open: boolean; finished: boolean })[] = [
-    { id: "contract" as const, label: "Contract of the Day", hint: daily.results[today] ? "Filed" : "Open", open: open("daily"), finished: Boolean(daily.results[today]) },
-    { id: "contracts" as const, label: "Contracts", hint: jobsOpen ? `${jobsOpen} of ${board.length} open` : "All done", open: open("jobs"), finished: !jobsOpen },
-    { id: "weekly" as const, label: "Weekly", hint: left ? `${left} ${left === 1 ? "attempt" : "attempts"} left` : "Back tomorrow", open: open("review"), finished: !left },
+    { id: "contract" as const, label: "Contract of the Day", hint: daily.results[today] ? "Filed" : "Open", open: open("daily"), finished: Boolean(daily.results[today]), tasks: [...tasksOf("daily"), ...tasksOf("today")] },
+    { id: "contracts" as const, label: "Contracts", hint: jobsOpen ? `${jobsOpen} of ${board.length} open` : "All done", open: open("jobs"), finished: !jobsOpen, tasks: tasksOf("jobs") },
+    { id: "weekly" as const, label: "Weekly", hint: left ? `${left} ${left === 1 ? "attempt" : "attempts"} left` : "Back tomorrow", open: open("review"), finished: !left, tasks: tasksOf("review") },
   ].filter((tab) => tab.open);
   const [chosen, setChosen] = useState<TabId | null>(null);
   const tab = tabs.find((entry) => entry.id === chosen)?.id ?? tabs.find((entry) => !entry.finished)?.id ?? tabs[0]?.id;
