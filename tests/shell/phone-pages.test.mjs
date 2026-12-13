@@ -447,3 +447,10 @@ test("UX-06: Today's named tabs fit a phone, the shift action sits under the Nig
   assert.match(home, /<small className="mobile-dojo-opens">Opens at L\{opensAt\}<\/small>/);
   assert.match(read("app/home/mobile-dojo-home.css"), /\.mobile-dojo-opens \{[^}]*color: var\(--pf-brass-text\);/);
 });
+
+test("UX-15: the Pack Counter's button runs full width as one line, and the meter says what filing the series unlocks", () => {
+  const counter = read("app/collection/pack-counter.tsx");
+  assert.match(counter, /label: `Open pack · \$\{plural\(tickets, "ticket"\)\}`/);
+  assert.match(counter, /`File all \$\{series\.total\} to unlock \$\{shortRewardLabel\(series\.completionReward\)\}`/);
+  assert.match(read("app/collection/pack-counter.css"), /\.pack-counter-open \{ grid-column: 1 \/ -1;[^}]*width: 100%;/);
+});
