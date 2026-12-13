@@ -12,7 +12,7 @@ import { navigate, replaceRoute } from "../shell/routing";
 import { newRunSeed } from "../ladder/run-seeds";
 import { loadSagaChapters, sagaChapterReady, sagaEnv } from "./story-package";
 import { SagaArcPicker, type SagaShelf, type SpineArc } from "./story-arc";
-import { SagaArcComplete, type ArcCompleteView } from "./story-arc-complete";
+import type { ArcCompleteView } from "./story-arc-complete";
 import { KeepsakePicker } from "./story-keepsake";
 import { fileCampaignWin } from "../career/campaign-rewards";
 import { WorldBulletins, type Bulletin } from "./story-world";
@@ -43,6 +43,8 @@ const StoryHeroCard = lazyWithRetry(() => import("./story-hero-card"));
 
 const SagaWatch = lazyWithRetry(() => import("./story-watch"));
 const SagaLedger = lazyWithRetry(() => import("./story-ledger"));
+// The arc's finale screen shows once an arc is won: it loads then, so the board's first paint stays in its budget.
+const SagaArcComplete = lazyWithRetry(() => import("./story-arc-complete").then((module) => ({ default: module.SagaArcComplete })));
 
 /** A run that has just ended, kept on screen for its receipt after the Saga has filed it; `arcComplete` when it won the arc. */
 type Finished = { run: SagaRun; granted: number; won: boolean; arcComplete: ArcCompleteView | null; shardFiled: boolean; foil: string | null; worldChanges: WorldBulletinRecord[] };
@@ -241,7 +243,7 @@ function SagaHomeReady({ board, ledger = false, env, ensure }: { board: boolean;
   if (celebrating) {
     return <div className="saga-page is-board">
       <main className={`saga-screen is-receipt${still ? " is-still" : ""}`}>
-        <SagaArcComplete view={celebrating} onMeet={() => meetNext(celebrating.arcId)} onForge={() => navigate({ page: "forge" })} onChapters={toChapters} />
+        <Suspense fallback={<p className="saga-note" role="status">Filing the arc…</p>}><SagaArcComplete view={celebrating} onMeet={() => meetNext(celebrating.arcId)} onForge={() => navigate({ page: "forge" })} onChapters={toChapters} /></Suspense>
         <FoilNote foil={finished?.foil} />
       </main>
     </div>;
