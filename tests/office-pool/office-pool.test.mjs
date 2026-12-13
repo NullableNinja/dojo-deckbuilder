@@ -4,7 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
-  emptyBracket, entryFor, freshEntry, isPerfect, MAX_POINTS, parseEntry, pickWinner, poolFor, poolPayout, poolReceiptId,
+  emptyBracket, entryFor, freshEntry, isOut, isPerfect, MAX_POINTS, parseEntry, pickWinner, poolFor, poolPayout, poolReceiptId,
   poolScore, roundsPlayed, staffEntries, standings,
 } from "../../app/home/office-pool.ts";
 import { settleRound } from "../../app/home/office-pool-bouts.ts";
@@ -96,4 +96,14 @@ test("the saved entry: a stored week is kept, another week starts fresh, junk is
   assert.deepEqual(entryFor(entry, 6), freshEntry(6));
   assert.equal(parseEntry({ week: 5, picks: [[1]], results: [] }), null);
   assert.equal(parseEntry(null), null);
+});
+
+test("a fighter who lost a settled bout is out; the winners and unplayed fighters are not", () => {
+  const pool = poolFor(5, ROSTER);
+  const results = settleAll(pool);
+  const champion = results[2][0];
+  assert.equal(isOut(pool.field, results, champion), false);
+  const losers = pool.field.filter((id) => id !== champion);
+  assert.ok(losers.every((id) => isOut(pool.field, results, id)), "everyone else lost a bout");
+  assert.ok(pool.field.every((id) => !isOut(pool.field, emptyBracket(), id)), "nothing is settled yet");
 });

@@ -14,7 +14,7 @@ import { KoPoster } from "../replay/ko-poster";
 import { posterModel } from "../replay/ko-poster-model.ts";
 import { matchHighlights } from "../replay/match-highlights.ts";
 import {
-  bracketComplete, entrantsFor, isPerfect, MAX_POINTS, pairsOf, pickWinner, poolFor, poolScore,
+  bracketComplete, entrantsFor, isOut, isPerfect, MAX_POINTS, pairsOf, pickWinner, poolFor, poolScore,
   ROUND_NAMES, ROUND_POINTS, roundsPlayed, standings, type PoolEntry, type PoolWeek,
 } from "./office-pool.ts";
 import { readPoolEntry, writePoolEntry } from "./office-pool-store.ts";
@@ -70,7 +70,7 @@ export default function OfficePoolSheet({ week, roster, table, onClose }: { week
       <button type="button" className="button ghost office-pool-close" onClick={onClose}>Close the pool</button>
     </header>
     <div className="office-pool-rounds">
-      {ROUND_NAMES.map((name, round) => <PoolRound key={name} round={round} field={pool.field} entry={entry} locked={locked} onPick={pick} onWatch={(match) => void watch(round, match)} />)}
+      {ROUND_NAMES.map((name, round) => <PoolRound key={name} round={round} field={pool.field} entry={entry} locked={locked} frozen={busy} onPick={pick} onWatch={(match) => void watch(round, match)} />)}
     </div>
     {!done && <div className="office-pool-actions">
       <button type="button" className="button primary" disabled={!bracketComplete(entry.picks) || busy} onClick={() => void playRound()}>{busy ? "The engine is playing…" : nextLabel}</button>
@@ -112,8 +112,12 @@ function useFinalBout(done: boolean, pool: PoolWeek, entry: PoolEntry, table: Ta
   return final;
 }
 
-/** One round's bouts: two pick buttons each (aria-pressed), the result marks once settled, and Watch. */
-function PoolRound({ round, field, entry, locked, onPick, onWatch }: { round: number; field: string[]; entry: PoolEntry; locked: boolean; onPick: (round: number, match: number, fighter: string) => void; onWatch: (match: number) => void }) {
+/**
+ * One round's bouts: two pick buttons each (aria-pressed), the result marks once settled, and Watch. `frozen`: a round
+ * is being played, so the bracket being submitted cannot change. A locked pick that is not in the matchup on screen is
+ * still shown, struck through once that fighter is out.
+ */
+function PoolRound({ round, field, entry, locked, frozen, onPick, onWatch }: { round: number; field: string[]; entry: PoolEntry; locked: boolean; frozen: boolean; onPick: (round: number, match: number, fighter: string) => void; onWatch: (match: number) => void }) {
   const name = ROUND_NAMES[round];
   return <div className="office-pool-round">
     <h4>{name} <span>· {ROUND_POINTS[round]} {ROUND_POINTS[round] === 1 ? "point" : "points"} each</span></h4>
@@ -125,11 +129,12 @@ function PoolRound({ round, field, entry, locked, onPick, onWatch }: { round: nu
           const chosen = fighter !== null && picked === fighter;
           const won = result !== null && result === fighter;
           const mark = result && chosen ? (won ? "Your pick · won" : "Your pick · lost") : won ? "Won" : chosen ? "Your pick" : null;
-          return <button key={side} type="button" className={`office-pool-pick${won ? " is-winner" : ""}${result && chosen && !won ? " is-miss" : ""}`} aria-pressed={chosen} disabled={!fighter || locked} onClick={() => fighter && onPick(round, match, fighter)}>
+          return <button key={side} type="button" className={`office-pool-pick${won ? " is-winner" : ""}${result && chosen && !won ? " is-miss" : ""}`} aria-pressed={chosen} disabled={!fighter || locked || frozen} onClick={() => fighter && onPick(round, match, fighter)}>
             <span className="office-pool-name">{shortName(fighter)}</span>
             {mark && <span className="office-pool-mark">{mark}</span>}
           </button>;
         })}
+        {picked && locked && ![a, b].includes(picked) && <p className="office-pool-standing-pick">Your pick: <span className={isOut(field, entry.results, picked) ? "is-out" : undefined}>{shortName(picked)}</span>{isOut(field, entry.results, picked) ? " · knocked out earlier" : ""}</p>}
         {result && <button type="button" className="office-pool-watch" onClick={() => onWatch(match)} aria-label={`Watch ${shortName(a)} vs ${shortName(b)}`}>Watch</button>}
       </div>;
     })}

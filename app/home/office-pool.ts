@@ -67,6 +67,11 @@ export function poolScore(picks: Bracket, results: Bracket): number {
   return results.reduce((sum, winners, round) => sum + winners.filter((winner, match) => winner && picks[round]?.[match] === winner).length * ROUND_POINTS[round], 0);
 }
 
+/** Whether `fighter` has lost a settled bout (so a later pick on them can no longer come true). */
+export function isOut(field: readonly string[], results: Bracket, fighter: string): boolean {
+  return results.some((winners, round) => pairsOf(entrantsFor(round, field, results)).some(([a, b], match) => winners[match] !== null && (a === fighter || b === fighter) && winners[match] !== fighter));
+}
+
 export const isPerfect = (picks: Bracket, results: Bracket) => bracketComplete(results) && poolScore(picks, results) === MAX_POINTS;
 
 /** A seeded coworker's bracket: a handle and a pick for every bout, made from their own picks round by round. */
