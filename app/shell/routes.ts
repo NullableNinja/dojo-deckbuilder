@@ -89,6 +89,7 @@ export const ROUTES: readonly RouteRow[] = [
   row({ hash: "search", id: "search", loading: "page", page: lazyWithRetry(() => import("./search-page")), props: (route) => ({ query: route.query ?? "" }) }),
   row({ hash: "settings", id: "settings", also: "save", loading: "page", page: lazyWithRetry(() => import("./settings-page")), props: (route, shell) => ({ ...shell.settings, saveCode: route.page === "save" ? route.code : undefined, routeTab: route.page === "settings" ? route.tab : undefined, openSaves: route.page === "save" }), preload: ["save"] }),
   row({ hash: "story", id: "story", loading: "page", page: lazyWithRetry(() => import("../learn/reference-pages").then((module) => ({ default: module.BackstoryView }))), props: (_route, shell) => ({ goTo: shell.goTo }) }),
+  row({ hash: "today", id: "today", loading: "page", page: lazyWithRetry(() => import("../today/today-page")), title: "Today · Dojo Deckbuilder" }),
 ];
 
 const ROUTE_BY_PAGE = new Map<SitePage, RouteRow>(ROUTES.flatMap((entry) => (entry.also ? [[entry.id, entry], [entry.also, entry]] : [[entry.id, entry]])));

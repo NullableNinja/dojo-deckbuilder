@@ -1,0 +1,78 @@
+// Today (lane 26): the Daily streak survives the move onto Today, the Night Shift deals the same seeded board on
+// weekends as it did on Story's home, its history stays where it was, and the Today rows registry lists only rows that
+// are shown and open. No stored shape changes, so there is nothing to migrate: these fixtures prove nothing is lost.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const memory = new Map();
+const localStorage = { get length() { return memory.size; }, key: (index) => [...memory.keys()][index] ?? null, getItem: (key) => memory.get(key) ?? null, setItem: (key, value) => memory.set(key, String(value)), removeItem: (key) => memory.delete(key), clear: () => memory.clear() };
+const { setSaveBackend } = await import("../../app/platform/save-store.ts");
+setSaveBackend("local", () => localStorage);
+
+const { saveKey } = await import("../../app/platform/save-manifest.ts");
+const { readDailyRecord } = await import("../../app/today/daily-store.ts");
+const { streaks } = await import("../../app/today/daily-bout.ts");
+const { contractOfTheDay, isNightShiftDay, recentNightShiftDays } = await import("../../app/today/today-day.ts");
+const { todayRows, TODAY_ROWS } = await import("../../app/today/today-rows.ts");
+const { nightShiftFor, nightsOf, fileNight } = await import("../../engine/story/night-shift.mjs");
+const { emptySaga } = await import("../../engine/story/saga.mjs");
+const { demoEnv } = await import("../helpers/story-fixtures.mjs");
+
+const won = (day, rounds = 4) => ({ day, won: true, rounds, strip: ["hit", "ko"], hpLeft: 9, opponentHpLeft: 0, biggestHit: 5, fighterId: "a", opponentId: "b" });
+
+test("the Daily streak survives the move: Today reads paper-fu-daily-v1 as it is stored, under the same key", () => {
+  const today = 20_800;
+  const stored = { version: 1, results: { [today - 2]: won(today - 2), [today - 1]: won(today - 1), [today]: { ...won(today), won: false } } };
+  localStorage.setItem(saveKey("paper-fu-daily-v1"), JSON.stringify(stored));
+  const record = readDailyRecord();
+  assert.deepEqual(record, stored, "the record is read untouched");
+  assert.equal(localStorage.getItem(saveKey("paper-fu-daily-v1")), JSON.stringify(stored), "nothing is rewritten");
+  assert.deepEqual([streaks(record, today).played, streaks(record, today).total, streaks(record, today).totalWins], [3, 3, 2]);
+});
+
+test("the Daily Bout stays on offer every day, so a weekend never breaks the streak", () => {
+  for (let day = 1; day <= 14; day += 1) {
+    const date = new Date(2026, 11, day);
+    assert.equal(contractOfTheDay(date), isNightShiftDay(date) ? "night-shift" : "daily-bout");
+    assert.equal(contractOfTheDay(date, false), "daily-bout", "with Story still closed, the Daily Bout leads");
+  }
+  const page = readFileSync(new URL("../../app/today/today-page.tsx", import.meta.url), "utf8");
+  assert.match(page, /<DailyContract now=\{now\} streakOnly \/>/, "the weekend Contract of the Day still offers the Daily Bout");
+});
+
+test("the Night Shift deals the same seeded board on weekends as it did on Story's home", () => {
+  const { pkg } = demoEnv();
+  // Pinned before the move (lane 26): the boards Story's home dealt for the weekend of 12-13 December 2026.
+  const before = {
+    "2026-12-12": { day: "2026-12-12", arcId: "arc-006", chapterId: "ch-006-1", seed: 1656960034 },
+    "2026-12-13": { day: "2026-12-13", arcId: "arc-022", chapterId: "ch-022-3", seed: 2060944677 },
+  };
+  const days = recentNightShiftDays(new Date(2026, 11, 13));
+  assert.deepEqual(days, ["2026-12-13", "2026-12-12", "2026-12-06", "2026-12-05"], "the record offers only weekend nights, newest first");
+  for (const day of ["2026-12-12", "2026-12-13"]) assert.deepEqual(nightShiftFor(pkg, day), before[day]);
+  assert.ok(days.every((day) => isNightShiftDay(new Date(`${day}T12:00:00`))));
+});
+
+test("Night Shift history is kept where it was: the Saga record's nights, read the same on Today", () => {
+  const { pkg } = demoEnv();
+  let saga = emptySaga(pkg);
+  saga = fileNight(saga, { day: "2026-12-09", chapterId: "parry-1", won: true, rolls: 15, level: 6 });
+  saga = fileNight(saga, { day: "2026-12-12", chapterId: "parry-2", won: false, rolls: 21, level: 3 });
+  const round = JSON.parse(JSON.stringify(saga));
+  assert.deepEqual(nightsOf(round), { worked: 2, archive: saga.nights.archive }, "a weekday night filed before the move stays in the record");
+});
+
+test("the Today rows registry lists only rows that are shown and whose page is open", () => {
+  assert.ok(Array.isArray(TODAY_ROWS));
+  const rows = [
+    { id: "a", route: { page: "collection" }, status: () => ({ shown: true, done: false, label: "A", note: "" }) },
+    { id: "b", route: { page: "cases" }, status: () => ({ shown: true, done: true, label: "B", note: "" }) },
+    { id: "c", route: { page: "collection" }, status: () => ({ shown: false, done: false, label: "C", note: "" }) },
+  ];
+  const listed = todayRows(new Date(), (page) => page !== "cases", rows);
+  assert.deepEqual(listed.map(({ row }) => row.id), ["a"]);
+  const source = readFileSync(new URL("../../app/today/today-rows.ts", import.meta.url), "utf8");
+  const body = source.slice(source.indexOf("TODAY_ROWS: readonly TodayRow[] = ["), source.indexOf("];"));
+  for (const line of body.split("\n").slice(1).filter((entry) => entry.trim())) assert.match(line, /^\s+\w+.*\),?$|^\s+\/\//, `one row per line: ${line}`);
+});

@@ -31,5 +31,8 @@ test("the Story chunk carries only the outline; scripts, boards, chapter events 
   assert.doesNotMatch(later, /eager/);
   // Every way into a run loads its chapter first.
   const home = readFileSync("app/story/story-home.tsx", "utf8");
-  for (const start of ["playChapter(ready", "startNight(ready", "startHandoff(ready"]) assert.ok(home.includes(start), start);
+  for (const start of ["playChapter(ready", "startHandoff(ready"]) assert.ok(home.includes(start), start);
+  // The Night Shift starts from Today now (lane 26): its chapter is loaded before the night is dealt.
+  const night = readFileSync("app/today/today-night-shift.tsx", "utf8");
+  assert.match(night, /const env = await loadSagaChapters\(\[[^\n]+\n\s+commitSaga\(\(stored\) => startNight\(env, /);
 });
