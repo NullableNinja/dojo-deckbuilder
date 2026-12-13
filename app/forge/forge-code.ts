@@ -19,6 +19,7 @@
 import wordsJson from "../../content/forge-code-words.json" with { type: "json" };
 import { cleanDesign, decodeDesign, type ForgeDesign, type ForgeKind } from "./card-forge.ts";
 import type { SceneLayer } from "./forge-scene.ts";
+import { softFailure } from "../platform/soft-failure.ts";
 
 const FORMAT = 2;
 /** Format 1 codes (before M7) carry no printing byte. */
@@ -120,7 +121,7 @@ function unpackDesign(bytes: Uint8Array): ForgeDesign | null {
       name, kind: DICTIONARY.kinds[head >> 6], zone: DICTIONARY.zones[(head >> 3) & 7], power: counts >> 5, effects, flavor,
       scene: { layers, ...(backdrop ? { backdrop } : {}) }, foil: Boolean(head & 4), picture: null,
     });
-  } catch { return null; }
+  } catch (error) { softFailure("forge: unpack design", error); return null; }
 }
 
 // ---------- Links ----------
@@ -143,7 +144,7 @@ export function shortCode(design: ForgeDesign, prefix: string): ShortCode | null
 /** A shared design from a route code: a short code (`c/…`), or an old full code (`f1.…`, `f2.…`). */
 export function decodeShared(code: string): ForgeDesign | null {
   if (code.startsWith(SHORT_PREFIX)) {
-    try { return unpackDesign(fromBase64Url(code.slice(SHORT_PREFIX.length))); } catch { return null; }
+    try { return unpackDesign(fromBase64Url(code.slice(SHORT_PREFIX.length))); } catch (error) { softFailure("forge: short share code", error); return null; }
   }
   return decodeDesign(code);
 }

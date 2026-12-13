@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-002-4.open": {
-      "backdrop": "mail-canal-sorting-dock",
+      "backdrop": "projection-training-suite",
       "legacyIds": [],
       "cast": [
         {
@@ -16,14 +16,13 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Entry. Saturday, late. One show out of three went on. Two audiences went home with forms instead of refunds.",
-          "delivery": "night_book"
+          "kind": "action",
+          "text": "You walk the empty hall with the usher. The comp ticket beside the mop bucket still says ALL CHARGES INCLUDED."
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "The Baron landed every move inside a square of tape. Noted.",
+          "text": "The Baron asked if he could keep the strip of tape from the rehearsal square. I told him the cleaner could decide.",
           "delivery": "night_book"
         }
       ]
@@ -45,7 +44,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Let the Minutes record a gracious royal abdication. Of the solo spotlight only. The mustache remains sovereign.",
+          "text": "Let the Minutes record a gracious royal abdication of the solo spotlight. The mustache remains sovereign.",
           "speaker": "DDB-CHR-CORE-002"
         }
       ]
@@ -67,7 +66,7 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "He climbs to the lighting booth and lights Dan's last number himself. Dan looks magnificent. The Baron does not leave the floor once."
+          "text": "The Baron lights Dan's last number from the booth. Dan looks magnificent. Both of the Baron's feet stay on the boards."
         },
         {
           "id": "b2",
@@ -100,19 +99,19 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "His lighting credit reads: His Airborne Excellency, temporarily operating below altitude. Pen courtesy of the Baron.",
+          "text": "Before the last bow, Mr. Pete stands in for Dan in one last practice bout below the rig. Pen courtesy of the Baron.",
           "delivery": "night_book"
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "It has a plume, and he wants it back. Quiet night.",
+          "text": "The pen has a plume. The Baron wants it back. Quiet night.",
           "delivery": "night_book"
         }
       ]
     },
     "ch-002-4.won": {
-      "backdrop": "mail-canal-sorting-dock",
+      "backdrop": "projection-training-suite",
       "legacyIds": [],
       "cast": [
         {
@@ -128,8 +127,13 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "A ceiling repair estimate arrives addressed to His Airborne Excellency. He hands it to his lawyer's empty chair and takes a very low bow.",
+          "text": "The Baron puts a repair bill on his lawyer’s empty chair. He uses his cape to dust off a seat for the usher.",
           "delivery": "narrator_caption"
+        },
+        {
+          "id": "director-after-1",
+          "kind": "action",
+          "text": "You put one retained ticket and the usher’s empty pay envelope into different sleeves. The guests and the crew are owed different money."
         }
       ]
     },
@@ -150,7 +154,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Draft: Entry. Not tonight. The file stays open on the desk.",
+          "text": "Entry. The Baron lost the practice bout. He asked Pete to show him that low bow again before the crew turned out the lights.",
           "delivery": "night_book"
         }
       ]

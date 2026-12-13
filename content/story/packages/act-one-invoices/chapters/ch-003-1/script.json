@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-003-1.open": {
-      "backdrop": "municipal-budget-hearing-mat",
+      "backdrop": "projection-training-suite",
       "legacyIds": [
         "003-chapter-1:preMatch"
       ],
@@ -18,50 +18,48 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Entry. Three attendance cards arrived for the Blurred Monk, each with his face at a slightly different offset.",
-          "delivery": "night_book"
+          "kind": "action",
+          "text": "Three attendance cards lie on the counter. You stack them. The face on each moves half an inch."
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "One has a sympathy card attached. Noted.",
+          "text": "One card came with condolences. The Monk hadn’t gone anywhere far enough to warrant them.",
           "delivery": "night_book"
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "The ledger says I attended three funerals. I was late to none of them.",
+          "text": "Somebody invites me to my own funeral every Thursday. I stopped accepting out of courtesy.",
           "speaker": "DDB-CHR-CORE-003"
         },
         {
           "id": "b4",
           "kind": "caption",
-          "text": "Also enclosed: invitations to three meetings at the same hour, two outstanding library fines, and an Employee of the Month certificate made",
+          "text": "Two afterimages owe library fines. The third one is Employee of the Month.",
           "delivery": "narrator_caption"
         },
         {
           "id": "b5",
           "kind": "caption",
-          "text": "out to an afterimage.",
+          "text": "I get a chair if I can prove I’m the person who sat in it.",
           "delivery": "narrator_caption"
         },
         {
           "id": "b6",
           "kind": "line",
-          "text": "I would like my name back. And my afternoons. One of each.",
+          "text": "I’d like one name and one afternoon. I’ll sit down for both.",
           "speaker": "DDB-CHR-CORE-003"
         },
         {
           "id": "b7",
-          "kind": "caption",
-          "text": "I asked which meeting he would attend. When I looked up he had already gone. A note on my desk said: 'None.' The ink was still wet. Noted.",
-          "delivery": "night_book"
+          "kind": "action",
+          "text": "You ask which invitation he wants you to answer. He writes “none” and leaves the paper wet."
         },
         {
           "id": "b8",
           "kind": "caption",
-          "text": "Ten a.m. The stage. Miss Direction chalks one mark for one entrance. Three Blurred Monks are standing on it. One of them is the Monk.",
+          "text": "Miss Direction puts chalk on the stage. One mark. One entrance. The extra two badges turn up first.",
           "delivery": "minutes"
         }
       ]
@@ -83,7 +81,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "I marked one spot for your entrance. There are three of you standing on it. Which one am I supposed to fight?",
+          "text": "Monk, I've chalked one place for you to appear. Three silhouettes answered. Which one will meet me on the mat?",
           "speaker": "DDB-CHR-CORE-025"
         }
       ]
@@ -105,7 +103,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "The one who answers. Let's see whether I can stay inside your marked space until the bell.",
+          "text": "The one asking for his name back. Miss Direction, keep your chalk mark down. I will stay beside it until the bell.",
           "speaker": "DDB-CHR-CORE-003"
         },
         {
@@ -132,7 +130,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Excellent. If your spare selves take a bow, I'll be charging them separately.",
+          "text": "One bout, one chalk mark. I accept. The echoes can take a bow on their own time.",
           "speaker": "DDB-CHR-CORE-025"
         }
       ]
@@ -156,7 +154,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Your trick works when I choose to stay. Interesting.",
+          "text": "The chalk was useful. The witnesses saw which one of me chose to stay.",
           "speaker": "DDB-CHR-CORE-003"
         },
         {
@@ -204,7 +202,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "I have been successfully misdirected into the present.",
+          "text": "I've arrived in the present. It appears to want a rematch.",
           "speaker": "DDB-CHR-CORE-003"
         },
         {

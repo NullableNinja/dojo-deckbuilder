@@ -18,9 +18,8 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Two p.m. The reading desk. Ink Fist sets down forty verdicts bearing his signature. Librarian Lin opens the original register.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "Ink Fist waits at the desk with his hands in his sleeves. You set the forty papers down for him, face up."
         }
       ]
     },
@@ -41,7 +40,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Someone copied my signature onto a verdict. Forty times. The mark is mine. The decisions are not.",
+          "text": "Lin, someone put my signature on forty verdicts. I can make that mark. I never made those decisions.",
           "speaker": "DDB-CHR-CORE-016"
         }
       ]
@@ -63,7 +62,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Then we need your real mark, made today, under observation. A copy cannot spar.",
+          "text": "Ink Fist, give me a fresh signature with a witness and today's date. We'll compare it with the forty marks you brought.",
           "speaker": "DDB-CHR-CORE-021"
         },
         {
@@ -96,7 +95,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Agreed. I will sign a correction afterward, not the forged verdict.",
+          "text": "I'll meet you on the mat, Lin. Afterward I'll sign a correction under your lamp. Let the forged verdict lie beside it.",
           "speaker": "DDB-CHR-CORE-016"
         }
       ]
@@ -120,41 +119,41 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Evidence verified. I will put the false copies beside the original.",
+          "text": "Ink, give us a stroke you remember making. Agent, will you put it beside the verdict?",
           "speaker": "DDB-CHR-CORE-021"
         },
         {
           "id": "b2",
           "kind": "action",
-          "text": "She holds a copied verdict and Ink's fresh stroke under the lamp. The fresh stroke presses into the page from the front."
+          "text": "You line up the strokes under the lamp. The real stroke has a shallow groove where he lowered the pen."
         },
         {
           "id": "b3",
           "kind": "action",
-          "text": "On the copy, the mark sits a hair to one side, and its dent rises from behind."
+          "text": "On the verdict the same mark starts a hair to the right. The dent rises from behind."
         },
         {
           "id": "b4",
           "kind": "line",
-          "text": "A copy can reproduce a signature. It cannot reproduce the date, or the pressure.",
+          "text": "It remembers the outline of his name. It forgets which way his hand pressed.",
           "speaker": "DDB-CHR-CORE-021"
         },
         {
           "id": "b5",
           "kind": "line",
-          "text": "A carbon image sits slightly offset, with the pressure on the wrong side.",
+          "text": "Try the date first. Then the direction of the dent. Then put the edges together.",
           "speaker": "DDB-CHR-CORE-021"
         },
         {
           "id": "b6",
           "kind": "caption",
-          "text": "The method is entered in full: date, pressure, offset. The Archive files it under T, for tools, and under C, for carbon, in case.",
+          "text": "Entered as a comparison method. Date, pressure, offset. The witness keeps an unsigned diagram.",
           "delivery": "minutes"
         },
         {
           "id": "b7",
           "kind": "line",
-          "text": "I will sign the correction and leave the false mark visible.",
+          "text": "I can sign the correction. I want the other mark still visible beside it.",
           "speaker": "DDB-CHR-CORE-016"
         }
       ]
@@ -178,7 +177,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Your mark is strong. Our evidence will be stronger.",
+          "text": "The verdicts stay here, Ink. When you're ready to spar again, we'll still have the same forty exhibits.",
           "speaker": "DDB-CHR-CORE-021"
         },
         {

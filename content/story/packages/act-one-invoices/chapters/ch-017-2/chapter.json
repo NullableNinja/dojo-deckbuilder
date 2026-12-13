@@ -13,7 +13,7 @@
   "objective": {
     "kind": "key",
     "count": 3,
-    "label": "Draft: find the key, then two files behind its door",
+    "label": "Find the key, then collect two lock-up files",
     "reward": [
       {
         "kind": "deskItem.add",
@@ -36,7 +36,7 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "Draft: the queue reaches the door",
+        "label": "The last-bus queue reaches the porch",
         "effects": [
           {
             "kind": "board.plant",
@@ -110,8 +110,8 @@
   "consolation": {
     "tornPage": {
       "id": "torn-ch-017-2",
-      "title": "Draft: Clock Out or Die Trying, page 2",
-      "text": "Draft: a page torn from Clock Out or Die Trying. The rest of it is still on file."
+      "title": "Thursday at the bus stop",
+      "text": "The last bus leaves at 10:40. Joe has left a place for his coat beside Dolores."
     }
   },
   "worldChanges": [],

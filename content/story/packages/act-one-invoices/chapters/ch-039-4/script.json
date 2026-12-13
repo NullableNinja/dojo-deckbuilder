@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-039-4.open": {
-      "backdrop": "equipment-locker-room",
+      "backdrop": "night-shift-reception-kiosk",
       "legacyIds": [],
       "cast": [
         {
@@ -16,14 +16,13 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Entry. Friday. Ms. Val refunded all three exclusive fees and invited all three parties to one function instead.",
-          "delivery": "night_book"
+          "kind": "action",
+          "text": "You take the Friday bookings back to the people who paid. Val’s new ledger has one shared event and three returned deposits."
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "The roof, she says, can wait for honest money.",
+          "text": "I left the roof bucket where it was. A repair bought with somebody else’s ticket will still drip.",
           "delivery": "night_book"
         }
       ]
@@ -45,7 +44,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "House rules for tonight: nobody is sold twice, the exits stay open, and the refreshments are free.",
+          "text": "For the new Friday booking: one event, open exits, free refreshments. The old Saturday claims stay in the refund file.",
           "speaker": "DDB-CHR-CORE-039"
         }
       ]
@@ -72,7 +71,7 @@
         {
           "id": "b2",
           "kind": "line",
-          "text": "The room is open. For once, I'm not working the door.",
+          "text": "The room is open. Wynn can lead one shared-floor bout. I'm having a cookie before I touch another clipboard.",
           "speaker": "DDB-CHR-CORE-039"
         }
       ]
@@ -94,19 +93,19 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "She sat on her own hands most of the evening. Twice she got up to clear plates. Twice Mr. Joe sat her back down. Pen courtesy of Ms. Val.",
+          "text": "Wynn offers Ms. Val the first place on the floor. Mr. Joe offered to clear plates. Pen courtesy of Ms. Val.",
           "delivery": "night_book"
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "It is tied to her clipboard. Quiet night.",
+          "text": "The pen is tied to her clipboard. I brought both back to the desk. Quiet night.",
           "delivery": "night_book"
         }
       ]
     },
     "ch-039-4.won": {
-      "backdrop": "equipment-locker-room",
+      "backdrop": "night-shift-reception-kiosk",
       "legacyIds": [],
       "cast": [
         {
@@ -122,8 +121,13 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "A reservation comes in for zero attendees. She declines the upsell and puts the kettle on.",
+          "text": "A reservation arrives for zero guests. Val turns the form over, claims the unused half hour and puts the kettle on for both of you.",
           "delivery": "narrator_caption"
+        },
+        {
+          "id": "director-after-1",
+          "kind": "action",
+          "text": "You file the cleared calendar. Beside its last line is one address the events desk never book directly. Room 6."
         }
       ]
     },
@@ -144,7 +148,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Draft: Entry. Not tonight. The file stays open on the desk.",
+          "text": "Entry. Ms. Val missed Wynn's first count. She stayed for the second. The bookings stood, and the refreshments were free.",
           "delivery": "night_book"
         }
       ]

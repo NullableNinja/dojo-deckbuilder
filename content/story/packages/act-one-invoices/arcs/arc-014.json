@@ -9,26 +9,7 @@
   "cover": "covers/arc-014",
   "tease": "Mrs. Parry has signed Mr. Carl's receipt out of the drawer. Gramma has received a retirement notice in a casserole dish.",
   "opensAfter": {
-    "allOf": [
-      {
-        "arcComplete": "arc-021"
-      },
-      {
-        "arcComplete": "arc-004"
-      },
-      {
-        "arcComplete": "arc-003"
-      },
-      {
-        "arcComplete": "arc-016"
-      },
-      {
-        "arcComplete": "arc-010"
-      },
-      {
-        "arcComplete": "arc-038"
-      }
-    ]
+    "arcComplete": "arc-017"
   },
   "introducedIn": null,
   "chapters": [

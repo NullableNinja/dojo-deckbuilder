@@ -28,6 +28,7 @@ import { newAgentSeed } from "../platform/agent-name.ts";
 import { homeHero, type HomeHero } from "../home/home-hero";
 import { usePersonnel } from "../career/personnel";
 import { sagaRunLine, sagaStatus } from "../story/story-status";
+import { fieldTestStatus } from "../ladder/ladder-status";
 import { applyCosmetics, COSMETICS, equipped, useEquipped, worn } from "../collection/cosmetics";
 import { useEntitlements } from "../career/use-entitlements";
 import "../collection/cosmetics.css";
@@ -35,6 +36,7 @@ import { launchOrientation, orientationStatus, skipOrientation } from "../learn/
 import { CareerBand, useCareerSummary } from "../career/career-ui";
 import { navigate, readRoute, replaceRoute, subscribeToRoute, topLevelRoute, type SitePage, type SiteRoute } from "./routing";
 import { COLOPHON, SHELL_RAIL_QUERY, type Place } from "./site-navigation";
+import { useShellOpenTasks } from "../today/use-open-tasks";
 import { documentTitle, routeOf, samePage, type RouteLoading, type RouteRow, type RouteShell } from "./routes";
 import type { DeskLive } from "./desk";
 import { applyThemeToDocument, presentationOf, readUserPreferences, readUserProfileText, resolveTheme, saveThemeChoice, storedThemeChoice, updateUserPreferences, watchThemeChoice, watchUserProfile, type AccentKey, type AvatarKey, type PresentationPreferences, type ThemeChoice } from "../platform/user-preferences";
@@ -142,7 +144,6 @@ function RoutedPage({ entry, route, shell }: { entry: RouteRow; route: SiteRoute
   return <Suspense fallback={ROUTE_LOADING[entry.loading]}><Page {...entry.props?.(route, shell)} /></Suspense>;
 }
 
-
 /**
  * The profile as stored now, re-read whenever it changes (this tab's choices, a cloud merge, another tab). The shell
  * keeps no copy of its own: a copy read at page load and written back later undid every choice filed since
@@ -153,7 +154,6 @@ function useStoredProfile() {
   // The stored text is what changes; reading parses it (and the legacy Design Lab record) into the profile.
   return useMemo(() => readUserPreferences(), [text]);
 }
-
 
 function BrandMark() {
   // Origami shuriken: the same mark as public/favicon.svg.
@@ -281,7 +281,7 @@ function HomeView({ goTo, displayName, avatar, pictureSrc }: { goTo: (view: View
   const careerSummary = useCareerSummary();
   const access = useModeAccess();
   const personnel = usePersonnel();
-  const compact = useMediaQuery("(max-width: 860px)");
+  const compact = useMediaQuery("(max-width: 860px), (max-width: 1099px) and (max-height: 500px) and (orientation: landscape)");
   const [oriented, setOriented] = useState(() => orientationStatus().completed);
   const liveBoutChanges = useLiveBoutChanges();
   const hero = useMemo(() => HOME_ROSTER.length ? homeHero(sagaStatus(), personnel.fighters, HOME_ROSTER, readSavedMatch()) : null, [personnel, liveBoutChanges]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -289,15 +289,15 @@ function HomeView({ goTo, displayName, avatar, pictureSrc }: { goTo: (view: View
   const copy = heroCopy(hero, goTo);
   const fighter = HOME_FIGHTER_BY_ID.get(hero.faceOff.fighterId)!;
   const opponent = hero.faceOff.opponentId ? HOME_FIGHTER_BY_ID.get(hero.faceOff.opponentId) : undefined;
-  // A brand-new player sees Orientation Day first, above the fold at every size, until it is done or skipped (mobile
-  // audit shell-5; the lead's call). A veteran's Home is unchanged.
+  const resumeFirst = compact && (hero.kind !== "play" || Boolean(fieldTestStatus().active));
+  // A first visit leads with Orientation. On a phone with saved play, the active game gets the first screen.
   const orientationBand = !oriented && <section className="shell orientation-band" aria-labelledby="orientation-band-title">
       <span className="orientation-band-stamp" aria-hidden="true">NEW<br />AGENT</span>
       <div><span className="eyebrow">First day at the Department?</span><h2 id="orientation-band-title">Orientation Day: learn by fighting.</h2><p>A guided first match against the Crash Test Dummy. A trainer from The Fundamentals (Alice, Bob, the Dummy or Formless) lights up what to press and explains each part of the round as you do it. About two minutes, and it pays Merit.</p></div>
       <div className="orientation-band-actions"><button type="button" className="button primary" onClick={launchOrientation}>Start Orientation Day</button><button type="button" className="button ghost" onClick={() => { setOriented(true); skipOrientation(); }}>I know the drill</button></div>
     </section>;
   return <main className="home-v3">
-    {orientationBand}
+    {!resumeFirst && orientationBand}
     {/* 1. The player's own game: two paper standees (or one) on a cut-paper stage, and one action. */}
     {compact ? <MobileDojoHome hero={hero} /> : <section className="bout" aria-labelledby="bout-title">
       <div className="bout-stage" aria-hidden="true"><span className="bout-burst" /><span className="bout-curtain bout-curtain--left" /><span className="bout-curtain bout-curtain--right" /><span className="bout-floor" /></div>
@@ -315,6 +315,7 @@ function HomeView({ goTo, displayName, avatar, pictureSrc }: { goTo: (view: View
       </div>
     </section>}
 
+    {resumeFirst && orientationBand}
 
     {/* Phones: the Dojo Record said once as one line, then one small folder (docs/design/pages/pages-plan.md, M9). */}
     {compact ? <>
@@ -630,7 +631,7 @@ export default function CompanionApp() {
   const revealRecord = useRevealRecord();
   const hidden = useCallback((lock: ModeAccess | null) => Boolean(lock && (!lock.open || awaitingReveal(revealRecord, lock))), [revealRecord]);
   const sealOf = useCallback((place: Place) => { const lock = place.mode ? modeAccessNow.forMode(place.mode) : null; return lock && hidden(lock) ? { level: lock.level } : null; }, [modeAccessNow, hidden]);
-  const deskLive = desk ? deskLiveStrip() : null;
+  const deskLive = desk ? deskLiveStrip() : null, openWork = useShellOpenTasks(sealOf); // openWork: the notification dots
   // The footer is drawn only beside the desktop rail. On phones and portrait tablets the Thumb Tabs bar is the page's
   // foot, and the Desk closes with the footer's lines (decision 271).
   const footer = useMediaQuery(SHELL_RAIL_QUERY);
@@ -664,9 +665,9 @@ export default function CompanionApp() {
     <LiveBoutMount onPlay={route.page === "playtest"} />
     {/* Sparring reports played while you were out, and the sheet that picks who trains (docs/offline-play.md). */}
     <Suspense fallback={null}><AwayLane quiet={route.page === "playtest"} /></Suspense>
-    {desk && <Suspense fallback={null}><Desk route={route} focusSearch={desk.search} live={deskLive} summary={careerSummary} sealOf={sealOf} onNavigate={goRoute} onClose={closeDesk} onSignIn={cloudEnabled && !framedPage() && !cloudSignedIn ? () => openCard("back") : undefined} /></Suspense>}
+    {desk && <Suspense fallback={null}><Desk route={route} focusSearch={desk.search} live={deskLive} summary={careerSummary} sealOf={sealOf} dots={openWork.at} onNavigate={goRoute} onClose={closeDesk} onSignIn={cloudEnabled && !framedPage() && !cloudSignedIn ? () => openCard("back") : undefined} /></Suspense>}
     <div key={routeKey} ref={stageRef} className="view-stage"><PageGuard onFault={route.page === "playtest" ? clearLaunch : undefined}><ModeGate route={route}>{routed?.page === "shell" ? <HomeView goTo={goTo} displayName={agent.displayName} avatar={avatar} pictureSrc={pictureSrc} /> : routed && <RoutedPage entry={routed} route={route} shell={pageShell} />}</ModeGate></PageGuard></div>
-    {!shellMatch && <ShellBar route={route} deskOpen={deskOpen} brand={<BrandMark />} summary={careerSummary} onNavigate={goRoute} onDesk={toggleDesk} onSearch={openDeskSearch} sealed={(page) => hidden(modeAccessNow.forPage(page))} />}
+    {!shellMatch && <ShellBar route={route} deskOpen={deskOpen} brand={<BrandMark />} summary={careerSummary} dots={openWork.at} onNavigate={goRoute} onDesk={toggleDesk} onSearch={openDeskSearch} sealed={(page) => hidden(modeAccessNow.forPage(page))} />}
     {footer && <footer className="site-footer"><div className="shell footer-inner"><div className="brand footer-brand"><BrandMark /><span><b>DOJO</b><em>PAPER-FU // DECKBUILDER</em></span></div><p>{COLOPHON.motto}</p><span>{COLOPHON.filing}</span></div></footer>}
     {scrollProgress > .2 && route.page !== "campaigns" && <button className="back-to-top" onClick={() => window.scrollTo({ top: 0, behavior: paperScrollBehavior() })} aria-label="Back to top"><span aria-hidden="true">↑</span><b>Top</b></button>}
     <PaperToastStack toasts={toasts} onDismiss={dismissToast} />

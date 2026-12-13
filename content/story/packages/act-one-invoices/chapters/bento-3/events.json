@@ -11,7 +11,7 @@
     "text": [
       {
         "delivery": "sticky_note",
-        "text": "Draft: PAY WHAT YOU CAN. (NOT IN THE QUEUE. BY THE DOOR.)"
+        "text": "DONATIONS BY THE DOOR. IF A BOWL CAN’T GET PAST THE JAR, THE JAR MOVES."
       }
     ],
     "options": [
@@ -29,7 +29,7 @@
         ]
       },
       {
-        "label": "Count it",
+        "label": "Count the take",
         "effects": [
           {
             "kind": "receipts",
@@ -55,7 +55,7 @@
     "text": [
       {
         "delivery": "receipt",
-        "text": "Draft: TICKET 001. TICKET 002. TICKET 001 (AGAIN)."
+        "text": "The ticket roll starts with a date from before the fee. The terminal is printing that ticket number again."
       }
     ],
     "options": [
@@ -73,7 +73,7 @@
         ]
       },
       {
-        "label": "Serve whoever is first",
+        "label": "Serve first and file the old stub",
         "effects": [
           {
             "kind": "objective.progress",
@@ -99,12 +99,12 @@
     "text": [
       {
         "delivery": "cast",
-        "text": "Draft: Parry holds out her ladle. 'It has served more soup than your terminal has.'"
+        "text": "Parry holds out her ladle. “I’ve served with this for years. It hasn’t needed a password yet.”"
       }
     ],
     "options": [
       {
-        "label": "Let her serve",
+        "label": "Let Parry serve",
         "effects": [
           {
             "kind": "bout.next",
@@ -147,12 +147,12 @@
     "text": [
       {
         "delivery": "memo",
-        "text": "Draft: Memo: a fee now applies to free meals. The fee is free. Please pay it."
+        "text": "Free meals remain free of charge. There is now a charge for processing the charge of zero."
       }
     ],
     "options": [
       {
-        "label": "Pay the free fee",
+        "label": "Pay the charge (1 Receipt)",
         "effects": [
           {
             "kind": "receipts",
@@ -184,7 +184,7 @@
   },
   {
     "id": "bento-3-e05-recipe-box",
-    "title": "The Recipe Box",
+    "title": "The Recipe Box Index",
     "rarity": "rare",
     "kind": "choice",
     "tags": [
@@ -194,12 +194,12 @@
     "text": [
       {
         "delivery": "night_book",
-        "text": "Draft: Entry. The recipe box is labelled CLASSIFIED. It is also labelled RICE."
+        "text": "Entry. The recipe box is locked. Its outside pocket holds the index. The first year is written in pencil."
       }
     ],
     "options": [
       {
-        "label": "Open it",
+        "label": "Read the index card",
         "effects": [
           {
             "kind": "card.add",
@@ -213,7 +213,7 @@
         ]
       },
       {
-        "label": "Keep it shut",
+        "label": "Keep the spare clip",
         "effects": [
           {
             "kind": "xp",
@@ -242,12 +242,12 @@
     "text": [
       {
         "delivery": "overheard",
-        "text": "Draft: Overheard at the back door: 'It says FREE on the invoice. That's not a price.'"
+        "text": "“It says free delivery if we unload it ourselves.” “Is the pallet free of gravity as well?”"
       }
     ],
     "options": [
       {
-        "label": "Sign for it",
+        "label": "Unload and sign for it",
         "effects": [
           {
             "kind": "receipts",
@@ -286,12 +286,12 @@
     "text": [
       {
         "delivery": "bulletin",
-        "text": "Draft: Bulletin: the steam table is for food, not for sitting on during disputes."
+        "text": "Keep the steam table clear. Staff may rest on the stool, even when the notices on the wall say otherwise."
       }
     ],
     "options": [
       {
-        "label": "Clear the table",
+        "label": "Clear a rest spot",
         "effects": [
           {
             "kind": "board.plant",
@@ -308,7 +308,7 @@
         ]
       },
       {
-        "label": "Sit on it anyway",
+        "label": "Take a seat now",
         "effects": [
           {
             "kind": "hp",
@@ -338,7 +338,7 @@
     "text": [
       {
         "delivery": "minutes",
-        "text": "Draft: Minutes: an auditor has asked whether 'older than the fee' can be proven."
+        "text": "The auditor can accept an old receipt. A recollection will need to be demonstrated."
       }
     ],
     "options": [
@@ -387,7 +387,7 @@
     "text": [
       {
         "delivery": "sticky_note",
-        "text": "Draft: ANOTHER SPARE CONTAINER. FOR WHOEVER IS NEXT."
+        "text": "SPARE CONTAINER. FILL IT FOR THE NEXT PERSON. THE LID IS UNDER THIS NOTE."
       }
     ],
     "options": [
@@ -405,7 +405,7 @@
         ]
       },
       {
-        "label": "Stack it",
+        "label": "Set it aside for later",
         "effects": [
           {
             "kind": "deskItem.add"
@@ -430,12 +430,12 @@
     "text": [
       {
         "delivery": "narrator_caption",
-        "text": "Draft: The queue reaches the door, and then the corridor."
+        "text": "The queue reaches the corridor. Someone from the terminal has come to charge for the space between people."
       }
     ],
     "options": [
       {
-        "label": "Hold the line",
+        "label": "Defend the queue in a bout",
         "effects": [
           {
             "kind": "bout.now",
@@ -478,7 +478,7 @@
     "text": [
       {
         "delivery": "cast",
-        "text": "Draft: Bento pours the rice water into a cup. 'Nothing is wasted in this kitchen.'"
+        "text": "Bento pours the rice water into a cup. “I have a use for this. The basil has also submitted a request.”"
       }
     ],
     "options": [
@@ -522,7 +522,7 @@
     "text": [
       {
         "delivery": "receipt",
-        "text": "Draft: STAMP: FREE. INK: RED. MOOD: FIRM."
+        "text": "RATE: ZERO. STAMP: FREE. TO STOP THE STAMP, FIRST PROVE THE RATE HAS CHANGED."
       }
     ],
     "options": [
@@ -570,13 +570,13 @@
     "text": [
       {
         "delivery": "overheard",
-        "text": "Draft: Overheard: 'I can keep it warm. Just warm. Probably.'"
+        "text": "“I can keep it warm,” says Broski at the hatch. “Show me where your low setting is and I’ll stay right there.”"
       }
     ],
     "replayOnly": true,
     "options": [
       {
-        "label": "Let him help",
+        "label": "Let Broski take the stove",
         "effects": [
           {
             "kind": "bout.next",
@@ -590,7 +590,7 @@
         ]
       },
       {
-        "label": "Thank him and decline",
+        "label": "Keep the stove on low yourself",
         "effects": [
           {
             "kind": "xp",
@@ -619,13 +619,13 @@
     "text": [
       {
         "delivery": "memo",
-        "text": "Draft: Memo: the first menu is older than the fee. It is also sticky."
+        "text": "The first menu is older than the fee. Preserve the pencilled date. The grease stain may remain unfiled."
       }
     ],
     "replayOnly": true,
     "options": [
       {
-        "label": "Frame it",
+        "label": "Frame it as evidence",
         "effects": [
           {
             "kind": "board.reveal",
@@ -638,7 +638,7 @@
         ]
       },
       {
-        "label": "Wipe it down",
+        "label": "Clean it for service",
         "effects": [
           {
             "kind": "xp",
@@ -654,7 +654,7 @@
   },
   {
     "id": "bento-3-e15-lost-tray",
-    "title": "A Lost Tray",
+    "title": "The Mislaid Tray",
     "rarity": "common",
     "kind": "choice",
     "tags": [
@@ -664,13 +664,13 @@
     "text": [
       {
         "delivery": "night_book",
-        "text": "Draft: Entry. A tray with one dumpling on it, unclaimed since noon."
+        "text": "Entry. One tray arrived at the wrong hatch. I asked who ordered a dumpling. Six hands."
       }
     ],
     "replayOnly": true,
     "options": [
       {
-        "label": "Eat it",
+        "label": "Take the spare dumpling",
         "effects": [
           {
             "kind": "hp",
@@ -683,7 +683,7 @@
         ]
       },
       {
-        "label": "Hand it in",
+        "label": "Return the tray",
         "effects": [
           {
             "kind": "xp",
@@ -709,13 +709,13 @@
     "text": [
       {
         "delivery": "cast",
-        "text": "Draft: Parry raises her ladle. Bento raises his. Nobody remembers why."
+        "text": "Parry raises a ladle. “We can practice for our next bout with the big pot, dear. Or we could find a second pot.”"
       }
     ],
     "replayOnly": true,
     "options": [
       {
-        "label": "Duel for the pot",
+        "label": "Practice with the big pot",
         "effects": [
           {
             "kind": "bout.next",
@@ -730,7 +730,7 @@
         ]
       },
       {
-        "label": "Call it a draw",
+        "label": "Fetch a second pot",
         "effects": [
           {
             "kind": "focus",
@@ -760,13 +760,13 @@
     "text": [
       {
         "delivery": "minutes",
-        "text": "Draft: Minutes: every meal tonight is to be counted. Twice."
+        "text": "Each meal needs a record. A second tally agrees with the first more reliably when two people do the counting."
       }
     ],
     "replayOnly": true,
     "options": [
       {
-        "label": "Count twice",
+        "label": "Verify with a second tally",
         "effects": [
           {
             "kind": "objective.progress",
@@ -779,7 +779,7 @@
         ]
       },
       {
-        "label": "Count once, carefully",
+        "label": "File one careful count",
         "effects": [
           {
             "kind": "xp",
@@ -809,13 +809,13 @@
     "text": [
       {
         "delivery": "narrator_caption",
-        "text": "Draft: One bowl left, and two people in the queue."
+        "text": "One bowl left, two people at the hatch. The rice cooker is still warm."
       }
     ],
     "replayOnly": true,
     "options": [
       {
-        "label": "Split it",
+        "label": "Split the bowl",
         "effects": [
           {
             "kind": "xp",
@@ -828,7 +828,7 @@
         ]
       },
       {
-        "label": "Cook another",
+        "label": "Cook a second serving",
         "effects": [
           {
             "kind": "hp",

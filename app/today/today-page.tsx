@@ -4,7 +4,7 @@
 // Quarterly Review. Rows other pages register in app/today/today-rows.ts follow the tabs. Every record is read where it
 // already lives; nothing here files a result or decides a rule. Each tab keeps its record behind a "Your record"
 // disclosure (LP-8), so the page stays inside the phone budget.
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useState } from "react";
 import { artistUrl, facingProps, fighterIllustrationUrl } from "../cards/card-art";
 import { memoOfTheDay } from "../../engine/run/memo.mjs";
 import { lazyWithRetry } from "../shell/lazy-with-retry";
@@ -21,6 +21,9 @@ import { attemptsLeft, readReview, REVIEW } from "./quarterly-review";
 import { localDayNumber } from "./local-day.ts";
 import { contractOfTheDay } from "./today-day.ts";
 import { todayRows } from "./today-rows.ts";
+import { useOpenTasks } from "./use-open-tasks";
+import { placeById } from "../shell/site-navigation";
+import { dailyFormat, isQuotaContract, QUOTA_FORMAT_LABEL, QUOTA_LABEL, QUOTA_TERMS, quotaWeekdayName } from "./quota-contract.ts";
 import "./daily-bout.css";
 import "./today-page.css";
 
@@ -55,16 +58,19 @@ function MemoOfTheDay({ now, tables }: { now: Date; tables: { quickDuel: boolean
 function DailyContract({ now, streakOnly = false }: { now: number; streakOnly?: boolean }) {
   const today = localDayNumber(now);
   const bout = todaysBout(today);
+  const format = dailyFormat(today);
+  const quotaDay = quotaWeekdayName(today);
   const record = useDailyRecord();
   const result = record.results[today];
   const streak = streaks(record, today);
   const status = result ? `${result.won ? "Won" : "Lost"} in ${result.rounds} ${result.rounds === 1 ? "round" : "rounds"}` : "Not filed yet";
   return <section className={`today-contract${streakOnly ? " is-streak" : ""}`} aria-labelledby="today-daily-title">
-    <span className="eyebrow">{streakOnly ? "Keep your streak" : "Contract of the Day"} · Daily #{dailyNumber(today)}</span>
+    <span className="eyebrow">{streakOnly ? "Keep your streak" : "Contract of the Day"} · Daily #{dailyNumber(today)}{format.id === "quota" ? ` · ${format.label}` : ""}</span>
     <h2 id="today-daily-title" className="today-bout">
       <Face catalogId={bout.fighterId} /><span>{fighterName(bout.fighterId)} <small>vs</small> {fighterName(bout.opponentId)}</span><Face catalogId={bout.opponentId} />
     </h2>
     <p className="today-status"><b>{status}</b> <AssistedStamp result={result} />{streak.played > 0 && <span> · {streak.played}-day streak</span>}</p>
+    {format.id === "quota" && !streakOnly && <p className="today-note">{format.label}: {QUOTA_TERMS}</p>}
     {result && !streakOnly && <Strip marks={result.strip} />}
     <div className="today-actions">
       <button type="button" className={`button ${result ? "ghost" : "primary"}`} onClick={() => launchDailyBout(bout)}>{result ? "Practice today's bout" : "Fight today's bout"} <span aria-hidden="true">→</span></button>
@@ -73,7 +79,7 @@ function DailyContract({ now, streakOnly = false }: { now: number; streakOnly?: 
     {!streakOnly && <details className="reference-disclosure today-record">
       <summary>Your record · {streak.played}-day streak</summary>
       <AttendanceRecord record={record} today={today} />
-      <p className="today-note">The first bout you finish each day is your official result; everyone plays the same shuffle. <a href={serializeRoute({ page: "daily" })}>The Daily Bout desk</a></p>
+      <p className="today-note">The first bout you finish each day is your official result; everyone plays the same shuffle.{quotaDay ? ` This week's ${QUOTA_FORMAT_LABEL} day is ${quotaDay}.` : ""} <a href={serializeRoute({ page: "daily" })}>The Daily Bout desk</a></p>
     </details>}
   </section>;
 }
@@ -94,7 +100,7 @@ function Contracts() {
     <h2 id="today-jobs-title">{board.length - board.filter((contract) => done.has(contract.id)).length} of {board.length} contracts open</h2>
     <ul className="today-jobs">{board.map((contract) => <li key={contract.id} className={done.has(contract.id) ? "is-done" : ""}>
       <Face catalogId={contract.client} />
-      <span><b>{contract.title}</b><small>{tierOf(contract).label} · beat {fighterName(contract.opponent)}</small></span>
+      <span><b>{contract.title}</b><small>{tierOf(contract).label}{isQuotaContract(contract) ? ` · ${QUOTA_LABEL}` : ""} · beat {fighterName(contract.opponent)}</small></span>
       {done.has(contract.id) && <span className="today-paid">Paid</span>}
     </li>)}</ul>
     <div className="today-actions"><button type="button" className="button primary" onClick={() => navigate({ page: "jobs" })}>Open the Job Board <span aria-hidden="true">→</span></button></div>
@@ -121,11 +127,15 @@ export default function TodayPage() {
   const jobsOpen = board.filter((contract) => !done.has(contract.id)).length;
   const left = attemptsLeft(readReview());
   const rows = todayRows(new Date(now), open);
+  const reachable = useCallback((placeId: string) => { const page = placeById(placeId)?.page; return Boolean(page) && access.forPage(page!)?.open !== false; }, [access]);
+  const work = useOpenTasks(reachable);
+  // The Night Shift is the weekend's Contract of the Day: its dot sits on that tab with the Daily Bout's.
+  const tasksOf = (place: string) => work.tasks.filter((task) => task.place === place);
 
   const tabs: (PageTab<TabId> & { open: boolean; finished: boolean })[] = [
-    { id: "contract" as const, label: "Contract of the Day", hint: daily.results[today] ? "Filed" : "Open", open: open("daily"), finished: Boolean(daily.results[today]) },
-    { id: "contracts" as const, label: "Contracts", hint: jobsOpen ? `${jobsOpen} of ${board.length} open` : "All done", open: open("jobs"), finished: !jobsOpen },
-    { id: "weekly" as const, label: "Weekly", hint: left ? `${left} ${left === 1 ? "attempt" : "attempts"} left` : "Back tomorrow", open: open("review"), finished: !left },
+    { id: "contract" as const, label: "Contract of the Day", hint: daily.results[today] ? "Filed" : "Open", open: open("daily"), finished: Boolean(daily.results[today]), tasks: [...tasksOf("daily"), ...tasksOf("today")] },
+    { id: "contracts" as const, label: "Contracts", hint: jobsOpen ? `${jobsOpen} of ${board.length} open` : "All done", open: open("jobs"), finished: !jobsOpen, tasks: tasksOf("jobs") },
+    { id: "weekly" as const, label: "Weekly", hint: left ? `${left} ${left === 1 ? "attempt" : "attempts"} left` : "Back tomorrow", open: open("review"), finished: !left, tasks: tasksOf("review") },
   ].filter((tab) => tab.open);
   const [chosen, setChosen] = useState<TabId | null>(null);
   const tab = tabs.find((entry) => entry.id === chosen)?.id ?? tabs.find((entry) => !entry.finished)?.id ?? tabs[0]?.id;

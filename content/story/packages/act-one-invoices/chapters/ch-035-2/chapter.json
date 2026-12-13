@@ -13,7 +13,7 @@
   "objective": {
     "kind": "key",
     "count": 3,
-    "label": "Draft: find the key, then two files behind its door",
+    "label": "Find the file key and two records inside",
     "reward": [
       {
         "kind": "deskItem.add",
@@ -36,7 +36,7 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "Draft: the queue reaches the door",
+        "label": "Another technique drawing reaches intake",
         "effects": [
           {
             "kind": "board.plant",
@@ -110,8 +110,8 @@
   "consolation": {
     "tornPage": {
       "id": "torn-ch-035-2",
-      "title": "Draft: Working As Unintended, page 2",
-      "text": "Draft: a page torn from Working As Unintended. The rest of it is still on file."
+      "title": "Approval Line",
+      "text": "A sketch of an elbow with a date under it. The citation attached to it has an empty approval line."
     }
   },
   "worldChanges": [],

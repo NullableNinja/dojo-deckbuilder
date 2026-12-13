@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-002-1.open": {
-      "backdrop": "mail-canal-sorting-dock",
+      "backdrop": "projection-training-suite",
       "legacyIds": [
         "002-chapter-1:preMatch"
       ],
@@ -17,34 +17,44 @@
       ],
       "beats": [
         {
+          "id": "v03-field-agent",
+          "kind": "action",
+          "text": "You open the Baron’s file beneath the chandelier. The usher catches a drip in a cup holding three uncollected ticket stubs."
+        },
+        {
+          "id": "v03-act-open",
+          "kind": "caption",
+          "delivery": "night_book",
+          "text": "I received the receipts for three deposits. The clerk asked where to put the other two audiences. I referred her to the one hall."
+        },
+        {
           "id": "b1",
           "kind": "caption",
-          "text": "Entry. Monday. The hall has been booked for Saturday three times. Each booking says EXCLUSIVE. Each is sold under the name The Last Dance.",
+          "text": "Exclusive, says The Last Dance booking. I have two more exclusive shows in my tray, all for the same door.",
           "delivery": "night_book"
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "The Baron headlines all three. Noted.",
+          "text": "The Baron has fitted an extra clasp to his cape in case the dress rehearsal involves disappointment.",
           "delivery": "night_book"
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "Three reservations, one stage, no ceiling bond. Clearly a problem for a nobleman.",
+          "text": "Agent, I require a chandelier clearance. My last entrance left half of my trousers in the chandelier’s custody.",
           "speaker": "DDB-CHR-CORE-002"
         },
         {
           "id": "b4",
           "kind": "caption",
-          "text": "Notice from the events desk: 'Any act that leaves the floor must post a ceiling bond before performing.'",
+          "text": "Events desk notice. Any act leaving the floor must lodge a ceiling bond.",
           "delivery": "narrator_caption"
         },
         {
           "id": "b5",
-          "kind": "caption",
-          "text": "The bond quoted for the Baron is larger than his estate, which is a locker.",
-          "delivery": "narrator_caption"
+          "kind": "action",
+          "text": "You put the requested bond beside the Baron’s budget. His locker would cover it if the buyer didn’t look inside."
         },
         {
           "id": "b6",
@@ -55,31 +65,29 @@
         {
           "id": "b7",
           "kind": "line",
-          "text": "But never priced out of one.",
+          "text": "I’ve never been charged for the prospect of not reaching one.",
           "speaker": "DDB-CHR-CORE-002"
         },
         {
           "id": "b8",
           "kind": "line",
-          "text": "Three audiences have been promised three finales, and on Saturday they shall see that I am more than one famous fall. Nobody touch the cape.",
+          "text": "I told them there was more to the Baron than that fall. I even put it on the poster. It is an excellent poster.",
           "speaker": "DDB-CHR-CORE-002"
         },
         {
           "id": "b9",
-          "kind": "caption",
-          "text": "Five p. m. Rehearsal. Mr. Dan lays the three posters across the stage. Same hall, same Saturday, same name: The Last Dance.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "Dan turns up for rehearsal carrying a small record sleeve. The poster in your hand has the exact typeface printed on his sleeve."
         },
         {
           "id": "b10",
-          "kind": "caption",
-          "text": "Each one says EXCLUSIVE.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "The poster says EXCLUSIVE. The old record sleeve has hand-drawn arrows showing guests both ways in."
         },
         {
           "id": "b11",
           "kind": "line",
-          "text": "Baby, you sold the same finale to three audiences. The opener's settled. Now we need a closing number before we need a new chandelier.",
+          "text": "Baby, somebody sold our dance floor. Come stand on it with me while we can still hear who it belongs to.",
           "speaker": "DDB-CHR-CORE-009"
         }
       ]
@@ -101,13 +109,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "I sold nothing. The events desk sold the hall. I merely promised each audience the finest finale of its life. Three times. With variations.",
+          "text": "The events desk sold the Saturday hall. I promised each audience the finest finale of its life. Three times. With variations.",
           "speaker": "DDB-CHR-CORE-002"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "Val says the copier did it, the night it went strange.",
+          "text": "Val traced the Saturday trouble to the night the copier went strange.",
           "speaker": "DDB-CHR-CORE-009"
         },
         {
@@ -135,7 +143,7 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "The Baron tries to stand on all three posters at once. He nearly manages it."
+          "text": "The Baron spreads Saturday's three posters across the stage and tries to stand on all of them. He nearly manages it."
         },
         {
           "id": "b2",
@@ -162,13 +170,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Deal. And a collision with the drum kit counts as a percussion solo, not a victory.",
+          "text": "Winner closes Saturday's show. Deal. A collision with the drum kit counts as a percussion solo.",
           "speaker": "DDB-CHR-CORE-009"
         }
       ]
     },
     "ch-002-1.won": {
-      "backdrop": "mail-canal-sorting-dock",
+      "backdrop": "projection-training-suite",
       "legacyIds": [
         "002-chapter-1:victory"
       ],
@@ -186,42 +194,45 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "I won the closing number, my dear. You may have the opening, the middle, and the entire insurance deductible.",
+          "text": "An undisputed closing number. Dan, you may have the opening, the middle, and the first chance to read my deductible.",
           "speaker": "DDB-CHR-CORE-002"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "They're selling our club's name, and the club's been gone nine years. The back of that poster says Leasehold, baby.",
+          "text": "The Last Dance was my club. I know who sold it. Agent, turn the booking round. That’s his name on this one too.",
           "speaker": "DDB-CHR-CORE-009"
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "Same landlord who flattened the Last Dance owns this strip mall.",
+          "text": "Lord Leasehold knocked down the club. Now the same man charges the Dojo for the space above our heads.",
           "speaker": "DDB-CHR-CORE-009"
         },
         {
           "id": "b4",
           "kind": "action",
-          "text": "The Baron unfolds his ceiling bond at last. It is issued by Fairly Reasonable Mutual."
+          "text": "You open the bond. Fairly Reasonable Mutual. The spring-lock letterhead matches."
         },
         {
           "id": "b5",
           "kind": "caption",
-          "text": "The bond's schedule lists the hall ceiling: 'Previously damaged; excluded (Wellness Exhibition, chair).' The entry is ten years old.",
-          "delivery": "minutes"
+          "text": "Exclusion. Ceiling already damaged at the Wellness Exhibition. Cause recorded as a folding chair. Date, ten years earlier.",
+          "delivery": "minutes",
+          "cue": {
+            "visual": "reveal"
+          }
         },
         {
           "id": "b6",
           "kind": "caption",
-          "text": "The roof has been broken for ten years, and the insurer has it in writing.",
+          "text": "The insurer has known about the same hole this whole time.",
           "delivery": "minutes"
         },
         {
           "id": "b7",
           "kind": "line",
-          "text": "Previously damaged? By whom? I have not even arrived yet.",
+          "text": "I’m glad someone made it official. I didn’t want the audience thinking it had fallen in for me.",
           "speaker": "DDB-CHR-CORE-002"
         }
       ]

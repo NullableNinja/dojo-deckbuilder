@@ -18,56 +18,54 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Entry. A toll booth appeared on the side door overnight. Nobody delivered it. Nobody signed for it.",
-          "delivery": "night_book"
+          "kind": "action",
+          "text": "You hold the side door for a beginner. A toll booth has arrived while you were holding it."
         },
         {
           "id": "b2",
-          "kind": "caption",
-          "text": "It has a card reader and a sign: PREMIUM ROUTE.",
-          "delivery": "night_book"
+          "kind": "action",
+          "text": "A green light reads the key card before the person."
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "Somebody just put a toll booth in my favorite training route.",
+          "text": "This is the way I teach new people to come in. You can see the mat without crossing it.",
           "speaker": "DDB-CHR-CORE-038"
         },
         {
           "id": "b4",
           "kind": "line",
-          "text": "Three ways into this building, six to the snack table. The side door is the one beginners use when the front is jammed. Now it costs extra.",
+          "text": "Six ways to the snack table. This was the only easy one from the street.",
           "speaker": "DDB-CHR-CORE-038"
         },
         {
           "id": "b5",
           "kind": "line",
-          "text": "Not on my map.",
+          "text": "I’m drawing the way through this thing before it charges me for the pencil.",
           "speaker": "DDB-CHR-CORE-038"
         },
         {
           "id": "b6",
           "kind": "caption",
-          "text": "Taped to the booth, an envelope addressed to Tia: one exclusive key, 'complimentary, for valued members'. It opens the side door.",
+          "text": "You untape an envelope with Tia’s name on it. One complimentary key, all tiers.",
           "delivery": "narrator_caption"
         },
         {
           "id": "b7",
           "kind": "caption",
-          "text": "Only for her.",
+          "text": "It opens the door for one person.",
           "delivery": "narrator_caption"
         },
         {
           "id": "b8",
           "kind": "line",
-          "text": "A free key to a route nobody else can take. That's... honestly very tempting. Which is how I know it's a trap.",
+          "text": "I want that key. I want them to stop selling that want to everybody else.",
           "speaker": "DDB-CHR-CORE-038"
         },
         {
           "id": "b9",
           "kind": "caption",
-          "text": "Ten a.m. The side entrance. Margo Two-Forms lays two admission forms on the mat. Each charges for a different side of the same doorway.",
+          "text": "Margo lays out two forms at the threshold. Together they charge twice for one step.",
           "delivery": "minutes"
         }
       ]
@@ -89,7 +87,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Form A charges for my left foot. Form B charges for my right. Apparently the only free entrance is a cartwheel.",
+          "text": "Tia, Form A charges my left foot. Form B charges my right. I checked for a third form before attempting the cartwheel.",
           "speaker": "DDB-CHR-CORE-022"
         }
       ]
@@ -111,7 +109,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Let's test the ordinary entrance in a bout using both your forms. Nobody pays twice for a single route.",
+          "text": "Margo, let's try one bout through the ordinary entrance with both your forms. One route and one fighter are all the clerk needs.",
           "speaker": "DDB-CHR-CORE-038"
         },
         {
@@ -143,7 +141,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Deal. Afterward we find where this clause came from and remove it before somebody invoices my socks.",
+          "text": "Agreed. One route for both feet. After the bout, show me where the booth got its rules.",
           "speaker": "DDB-CHR-CORE-022"
         }
       ]
@@ -167,7 +165,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Two forms, one public entrance.",
+          "text": "One fighter came through that entrance, Margo. Let's hold the two admission forms next to the rule that wrote them.",
           "speaker": "DDB-CHR-CORE-038"
         },
         {
@@ -225,7 +223,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Good. Now we know what to change.",
+          "text": "The booth stays out of the test. We'll try the ordinary route again and adjust what we control.",
           "speaker": "DDB-CHR-CORE-038"
         },
         {

@@ -1,6 +1,6 @@
 {
   "id": "ch-007-4",
-  "title": "Draft: Test Subject Has Left the Vehicle, the ending",
+  "title": "Twelve Unscheduled Minutes",
   "source": "classic",
   "livingDojoNode": null,
   "canonId": "007-ending",
@@ -13,7 +13,7 @@
   "objective": {
     "kind": "collect",
     "count": 3,
-    "label": "Draft: take three witness statements",
+    "label": "Collect 3 witness statements for C-07",
     "reward": [
       {
         "kind": "maxHp",
@@ -40,7 +40,7 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "Draft: the office fills up",
+        "label": "A hazard near the lab exit",
         "effects": [
           {
             "kind": "board.plant",
@@ -114,8 +114,8 @@
   "consolation": {
     "tornPage": {
       "id": "torn-ch-007-4",
-      "title": "Draft: Test Subject Has Left the Vehicle, page 4",
-      "text": "Draft: a page torn from Test Subject Has Left the Vehicle. The rest of it is still on file."
+      "title": "Empty Seat Belt",
+      "text": "The recall reply is a single line. I left the lab's form unfastened on the corner of the desk."
     }
   },
   "worldChanges": [],

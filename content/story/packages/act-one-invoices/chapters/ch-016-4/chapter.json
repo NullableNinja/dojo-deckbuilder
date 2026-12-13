@@ -1,6 +1,6 @@
 {
   "id": "ch-016-4",
-  "title": "Draft: In Permanent Ink, Against Orders, the ending",
+  "title": "Room in the Margin",
   "source": "classic",
   "livingDojoNode": null,
   "canonId": "016-ending",
@@ -13,7 +13,7 @@
   "objective": {
     "kind": "collect",
     "count": 3,
-    "label": "Draft: take three witness statements",
+    "label": "Collect 3 witness statements",
     "reward": [
       {
         "kind": "maxHp",
@@ -40,7 +40,7 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "Draft: the office fills up",
+        "label": "Exhibit folders crowd the passage",
         "effects": [
           {
             "kind": "board.plant",
@@ -114,8 +114,8 @@
   "consolation": {
     "tornPage": {
       "id": "torn-ch-016-4",
-      "title": "Draft: In Permanent Ink, Against Orders, page 4",
-      "text": "Draft: a page torn from In Permanent Ink, Against Orders. The rest of it is still on file."
+      "title": "Space for an Answer",
+      "text": "The new rack has a place for an appeal stamp. Ink Fist left it blank in the middle."
     }
   },
   "worldChanges": [],

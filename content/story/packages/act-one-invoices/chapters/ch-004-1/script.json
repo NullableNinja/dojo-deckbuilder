@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-004-1.open": {
-      "backdrop": "night-shift-reception-kiosk",
+      "backdrop": "archive-basement",
       "legacyIds": [
         "004-chapter-1:preMatch"
       ],
@@ -18,80 +18,72 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Entry. Eleven ten p. m. A final notice was delivered to Mr. Boo-Fu. It went straight through him and landed on my desk. I signed for it.",
-          "delivery": "night_book"
+          "kind": "action",
+          "text": "The envelope passes through Boo-Fu and hits the desk. You catch it at the edge."
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "He did not ask me to.",
+          "text": "He was about to ask me to read it when I wrote “delivered.”",
           "delivery": "night_book"
         },
         {
           "id": "b3",
           "kind": "caption",
-          "text": "Final notice: 'Re: Boo-Fu (late). Original waiver to be withdrawn and shredded. The copy on file will serve.",
-          "delivery": "narrator_caption"
+          "text": "Notice to Boo-Fu (late). The oldest original waiver is scheduled for destruction. The duplicate will serve.",
+          "delivery": "memo"
         },
         {
           "id": "b4",
           "kind": "caption",
-          "text": "Inactive accounts are closed without further notice.'",
-          "delivery": "narrator_caption"
+          "text": "All inactive accounts are closed on receipt of this letter.",
+          "delivery": "memo"
         },
         {
           "id": "b5",
           "kind": "line",
-          "text": "They marked my waiver FINAL NOTICE. I don't fancy finding out what comes after final.",
+          "text": "It has my name, twice. How active do they need me to be?",
           "speaker": "DDB-CHR-CORE-004"
         },
         {
           "id": "b6",
           "kind": "line",
-          "text": "All I want is my name on something, permanently, without 'late' in front of it. And somewhere safe for the files nobody else wants.",
+          "text": "I want a room I’m allowed to stay in. I can keep the papers that need somewhere quiet to go.",
           "speaker": "DDB-CHR-CORE-004"
         },
         {
           "id": "b7",
           "kind": "line",
-          "text": "Is that so much to ask? I wouldn't know. I've never asked.",
+          "text": "Is that a thing I can ask for without already having it?",
           "speaker": "DDB-CHR-CORE-004"
         },
         {
-          "id": "b8",
-          "kind": "caption",
-          "text": "He spent the night haunting the shredder. It is now very frightened and works perfectly. Nobody has asked him to stop.",
-          "delivery": "night_book"
-        },
-        {
           "id": "b9",
-          "kind": "caption",
-          "text": "Nobody has asked him what is wrong, either. Noted.",
-          "delivery": "night_book"
+          "kind": "action",
+          "text": "You offer to come with him to the Archive. He asks whether you charge for the walk."
         },
         {
           "id": "b10",
           "kind": "caption",
-          "text": "Eleven fifty p. m. The closed stacks. Librarian Lin lays Boo-Fu's sealed original waiver under a glass weight.",
+          "text": "Lin slides the original waiver under glass before she lets the notice near it.",
           "delivery": "minutes"
         },
         {
           "id": "b11",
           "kind": "caption",
-          "text": "Boo-Fu floats over it, anxiously.",
+          "text": "Boo-Fu tries to put a hand flat on the glass. It keeps going.",
           "delivery": "minutes"
         },
         {
           "id": "b12",
           "kind": "line",
-          "text": "Your original waiver is intact. This is the second paper this week that wants it gone.",
+          "text": "This is the original. It keeps the room for you until you leave of your own accord.",
           "speaker": "DDB-CHR-CORE-021"
         },
         {
           "id": "b13",
           "kind": "line",
-          "text": "This one says you've expired again, which seems redundant.",
+          "text": "You can tell us what you want without giving us your hand.",
           "speaker": "DDB-CHR-CORE-021"
         }
       ]
@@ -113,7 +105,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Give it to me. I'll keep it in my drawer. Nobody shreds a drawer that screams.",
+          "text": "Lin, let me keep my original waiver in my drawer. Nobody shreds a drawer that screams.",
           "speaker": "DDB-CHR-CORE-004"
         },
         {
@@ -147,7 +139,7 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "Boo-Fu looks at the glass weight for a long time. Ghosts cannot sigh. He manages something close."
+          "text": "Boo-Fu studies his waiver under the glass. Then he puts himself between the waiver and the returns slot."
         },
         {
           "id": "b2",
@@ -174,7 +166,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "A supervised test, then. You may haunt me during the bout, but the original document stays under glass.",
+          "text": "One witnessed bout, Boo-Fu. You can show me you're active while the waiver stays safe under glass.",
           "speaker": "DDB-CHR-CORE-021"
         }
       ]
@@ -198,7 +190,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "You kept the original. I'm not going anywhere without my name.",
+          "text": "The waiver's still there. My name, in the same place. Lin, leave it under the glass a little longer.",
           "speaker": "DDB-CHR-CORE-004"
         },
         {
@@ -251,7 +243,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Even dead borrowers have to follow your rules, apparently.",
+          "text": "I'll leave the original under glass, Lin. Save me a space to try again.",
           "speaker": "DDB-CHR-CORE-004"
         },
         {

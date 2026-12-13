@@ -13,7 +13,7 @@
   "objective": {
     "kind": "collect",
     "count": 3,
-    "label": "Draft: take three witness statements",
+    "label": "Collect 3 witness statements",
     "reward": [
       {
         "kind": "maxHp",
@@ -40,7 +40,7 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "Draft: the office fills up",
+        "label": "Poster boards crowd the passage",
         "effects": [
           {
             "kind": "board.plant",
@@ -114,8 +114,8 @@
   "consolation": {
     "tornPage": {
       "id": "torn-ch-010-1",
-      "title": "Draft: Please Do Not Erase Me, page 1",
-      "text": "Draft: a page torn from Please Do Not Erase Me. The rest of it is still on file."
+      "title": "One Eyebrow",
+      "text": "The rejected sketches lie in a bin. One of them is already looking back at the audience."
     }
   },
   "worldChanges": [],

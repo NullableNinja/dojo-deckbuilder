@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-026-3.open": {
-      "backdrop": "rain-slick-service-corridor",
+      "backdrop": "municipal-budget-hearing-mat",
       "legacyIds": [
         "026-chapter-3:preMatch"
       ],
@@ -18,14 +18,13 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Seven p. m. The Open Hearing. Mr. Clip and Paper Crane protest the executive attachment order.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You put the protest before the Board and leave the loose page where Crane placed it."
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "Their protest is filed with its last page loose.",
+          "text": "Working copy filed as received. By request, the final page remains loose.",
           "delivery": "minutes"
         }
       ]
@@ -47,7 +46,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "The last page of the protest is loose. It does not need your clasp to be valid.",
+          "text": "The protest's last page is still loose. The Board can read it where it lies.",
           "speaker": "DDB-CHR-CORE-027"
         }
       ]
@@ -69,7 +68,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Then one last demonstration: I'll fight without attaching it or you. No helpful pop-ups. No compulsory merging.",
+          "text": "One last demonstration. I'll leave the page loose and give you room, Crane. The form can stay open on the table.",
           "speaker": "DDB-CHR-CORE-026"
         },
         {
@@ -102,13 +101,13 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "At the back of the hall, Sensei Ducktape sits with his toolbox on his knees.",
+          "text": "At the back of the hall, Sensei Ducktape grips the toolbox on his knees. He leaves it closed.",
           "delivery": "narrator_caption"
         }
       ]
     },
     "ch-026-3.won": {
-      "backdrop": "rain-slick-service-corridor",
+      "backdrop": "municipal-budget-hearing-mat",
       "legacyIds": [
         "026-chapter-3:victory"
       ],
@@ -125,55 +124,65 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Seven forty p.m. The front office's reply comes down the stairs, stamped: 'The original is not in our possession.' Sensei Ducktape stands.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "The front office says it doesn’t possess the original. At the back of the room, Ducktape stands while you’re still reading."
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "I signed a roof agreement. Ten years ago. I didn't read it.",
+          "text": "I signed something ten years ago. I thought I was signing for a roof.",
           "speaker": "DDB-CHR-CORE-030"
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "A courier brought it: standard roof agreement, sign here, here and here, plans to follow by post. It was the Roof Rider.",
+          "text": "The courier showed me where to sign. I could see the bucket from the chair. I looked at it more than I looked at the page.",
           "speaker": "DDB-CHR-CORE-030"
         },
         {
           "id": "b4",
           "kind": "line",
-          "text": "The plans never came.",
+          "text": "I asked him to send the plan by post. It never came.",
           "speaker": "DDB-CHR-CORE-030"
         },
         {
           "id": "b5",
           "kind": "action",
-          "text": "He opens his toolbox: his signature page, countersigned with three staple holes and no name; a copy of Schedule A; a denial letter."
+          "text": "He opens his toolbox. You recognize the three holes on his signature page. The report schedule beneath it is loose.",
+          "cue": {
+            "visual": "reveal"
+          }
         },
         {
           "id": "b6",
           "kind": "action",
-          "text": "He hands them to the Board."
+          "text": "He puts the pages and an old claim denial in your open case."
         },
         {
           "id": "b7",
           "kind": "caption",
-          "text": "Into the Minutes: Schedule A, an unnumbered insurer's report. 'Section 2: store-bought goods. Section 4: unlicensed private instruction.",
+          "text": "Unnumbered insurer report, Schedule A. Store-bought goods. Unlicensed private instruction.",
           "delivery": "minutes"
         },
         {
           "id": "b8",
           "kind": "caption",
-          "text": "Section 7: elderly participant, unfit to continue.' Gramma Uppercut leaves, forgetting her knitting.",
+          "text": "Section 7. “Elderly participant, unfit to continue.” Gramma puts her knitting down mid-row.",
           "delivery": "minutes"
         },
         {
           "id": "b9",
           "kind": "line",
-          "text": "Finding. The Dojo signed something with the Administrator. What it agreed to is not established until the original pages are found.",
+          "text": "The signature is entered. The agreement remains disputed. Order the original pages and keep this copy intact.",
           "speaker": "STORY-BOARD"
+        },
+        {
+          "id": "v05-ii-clip-gramma-knitting",
+          "kind": "action",
+          "text": "You stop the yarn from falling under Gramma’s chair. When you look up, the chair is empty and the needle is still warm.",
+          "cue": {
+            "visual": "quiet"
+          }
         }
       ]
     },

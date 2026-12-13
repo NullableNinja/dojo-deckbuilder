@@ -9,20 +9,7 @@
   "cover": "covers/arc-034",
   "tease": "The Collector has been offered every revoked belt in the city. One of them is ours.",
   "opensAfter": {
-    "allOf": [
-      {
-        "arcComplete": "arc-002"
-      },
-      {
-        "arcComplete": "arc-028"
-      },
-      {
-        "arcComplete": "arc-039"
-      },
-      {
-        "arcComplete": "arc-025"
-      }
-    ]
+    "arcComplete": "arc-015"
   },
   "introducedIn": null,
   "chapters": [

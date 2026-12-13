@@ -18,26 +18,25 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Entry. Thursday. An invoice came for Sir Kixalot, addressed to a kingdom that does not exist: 'Chivalry License, annual.",
-          "delivery": "night_book"
+          "kind": "action",
+          "text": "You turn an invoice over at the practice hall. The sender claims it is for an annual Chivalry License."
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "Fee per person defended.' He read it twice and put his helmet on. Noted.",
+          "text": "The envelope names a kingdom. I left the postcode blank so it had somewhere to return to.",
           "delivery": "night_book"
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "The crown has been invoiced. I hereby challenge the office to a duel of questionable jurisdiction.",
+          "text": "The crown is ready to explain itself. Agent, which way do I bow to the accounts department?",
           "speaker": "DDB-CHR-CORE-032"
         },
         {
           "id": "b4",
           "kind": "line",
-          "text": "A fee for each person defended! Last month I defended a cat from a sprinkler. Do I owe for the cat? Do I owe for the sprinkler?",
+          "text": "Yesterday I defended a cat from a sprinkler. Are they charging the cat, or is the sprinkler my liege now?",
           "speaker": "DDB-CHR-CORE-032"
         },
         {
@@ -59,14 +58,13 @@
         },
         {
           "id": "b8",
-          "kind": "caption",
-          "text": "Eleven a. m. The practice hall.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You set a witness sheet by the mat. Pollo asks whether the witness has to see through the mask."
         },
         {
           "id": "b9",
           "kind": "caption",
-          "text": "Sir Kixalot places a red cushion in the centre of the mat, then a proclamation, then a second, larger cushion.",
+          "text": "Kixalot tests the cushion. There is another cushion underneath it, doing the more important work.",
           "delivery": "minutes"
         }
       ]
@@ -88,7 +86,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "My mask is not a corporate lease! Bawk. That was a declaration, not an endorsement.",
+          "text": "My old employer mailed a claim on my mask. Look at my face, knight. Do you see anywhere to put their return address?",
           "speaker": "DDB-CHR-CORE-011"
         }
       ]
@@ -110,7 +108,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Then fight beneath thy chosen crest in a ceremonial bout. I shall witness the warrior, not the employer's logo.",
+          "text": "Wear thy crest and keep the mask on, if thou wishest. Agent, move the cushion out of the square. We mean to use the whole mat.",
           "speaker": "DDB-CHR-CORE-032"
         }
       ]
@@ -132,7 +130,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Gladly, knight. Skip the second cushion. If the company asks for my face back, tell it I am out of stock.",
+          "text": "Gladly. Keep your promise and clear the mat. Both cushions, amigo.",
           "speaker": "DDB-CHR-CORE-011"
         }
       ]
@@ -156,7 +154,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Let the mask stand as proof of thy own promise.",
+          "text": "I saw thee keep thy promise. Thy mask bears whatever crest thou choosest.",
           "speaker": "DDB-CHR-CORE-032"
         },
         {
@@ -168,25 +166,23 @@
         {
           "id": "b3",
           "kind": "line",
-          "text": "No cushion? No fanfare? By the boot. I have been polishing the cushion and forgetting the man sitting on it.",
+          "text": "I should have spent less time polishing the cushion, and more time asking what happened to the person upon it.",
           "speaker": "DDB-CHR-CORE-032"
         },
         {
           "id": "b4",
-          "kind": "caption",
-          "text": "Sir Kixalot's chivalry invoice is examined: a fee for each person defended.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You match the fee to people he defended. None accepted a charge or paid him for the defense."
         },
         {
           "id": "b5",
-          "kind": "caption",
-          "text": "Its letterhead, Sunnyfold Rights & Licensing, goes on the Corkboard beside the others.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "Sunnyfold Rights & Licensing. You file its invoice behind the other letterheads with that name."
         },
         {
           "id": "b6",
           "kind": "line",
-          "text": "A fee to defend someone turns kindness into a purchase. I shall not pay it. Nor shall I charge it. That second part is new.",
+          "text": "I will defend them again when they ask. I’ll tear up any fee the office tries to send them.",
           "speaker": "DDB-CHR-CORE-032"
         }
       ]
@@ -210,13 +206,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Thou hast bested me. I still swear to uphold thy right.",
+          "text": "Thou hast the bout. As thy witness, I still swear the mask is thine.",
           "speaker": "DDB-CHR-CORE-032"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "I keep my mask, you keep your helmet. We fight again with dignity.",
+          "text": "We bow, we reset. My mask stays where I put it.",
           "speaker": "DDB-CHR-CORE-011"
         }
       ]

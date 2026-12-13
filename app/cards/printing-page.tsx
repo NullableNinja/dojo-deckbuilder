@@ -2,14 +2,14 @@
 // with a family filter, a search and a detail view with rulings, and which ones you have filed (the filed/unfiled look of
 // docs/collection-packs-plan.md, section 4). Packs are opened at the Collection's Pack Counter. Collecting, not gating. Cards the Second Printing engine does not run yet are marked "Not in play yet"; the runtime pack
 // (content/editions/second-printing/runtime.json, written by the build) is the list of cards that run.
-import { Suspense, useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState, type Dispatch, type SetStateAction } from "react";
 import { lazyWithRetry } from "../shell/lazy-with-retry";
 import { CardFace, familyOf, hasFinishedArt } from "./card-face";
 import { economy } from "../career/career";
 import { useCareer } from "../career/use-career";
 import { FoilStatus } from "../collection/foil-draw";
-import { readCollection } from "../collection/collection";
-import { passesFilter, useOwnershipFilter } from "../collection/collection-filter";
+import { readCollection, type OwnershipLook } from "../collection/collection";
+import { passesFilter, useOwnershipFilter, type OwnershipFilter } from "../collection/collection-filter";
 import { OwnershipFilterChips } from "../collection/ownership-filter-chips";
 import { OwnershipMark, ownershipClass, ownershipLabel } from "../collection/ownership-mark";
 import { CARD_PRINTS, pickCardPrint, printOf, useCardLook, type CardPrint } from "./card-style";
@@ -114,7 +114,54 @@ function GoldStarLine({ card, owned, refined }: { card: ProofCard; owned: boolea
 /** Where these cards play today. */
 const WHERE_IT_PLAYS = "Matches deal every card that runs; collecting them earns stamps, styles and foils.";
 
-function SecondPrintingPage({ embedded = false, cardId, binder }: { embedded?: boolean; cardId?: string; binder?: Binder }) {
+type CatalogHeadProps = { cards: ProofCard[] | null | undefined; running: ReturnType<typeof useRunning>; collected: number | null; embedded: boolean };
+
+/** The catalog's heading: how many cards, how many collected, run on the engine and illustrated. */
+function CatalogHead({ cards, running, collected, embedded }: CatalogHeadProps) {
+  const finished = cards ? cards.filter(hasFinishedArt).length : 0;
+  const Title = embedded ? "h2" : "h1";
+  return <header className="sp-head">
+    <span className="eyebrow">Card Library</span>
+    <Title id="sp-title">The catalog</Title>
+    <p>{cards ? `${cards.length} cards${collected !== null ? `, ${collected} collected` : ""}${running ? `; ${cards.filter((card) => running.has(card.catalogId)).length} run on the engine, the rest are marked Not in play yet` : ""}; ${finished} with finished illustrations, the rest wait under a cast sketch.` : "Loading the cards…"} {WHERE_IT_PLAYS}</p>
+    {/* Folded on every width: on a phone the paragraph pushed the search and the first cards below the fold (mobile audit collection-3). */}
+    <details className="sp-two-prices"><summary>Why Weapons and Armor show two prices</summary><p><WearGlyph />Weapons and Armor print two prices: the coin is the normal price, for an item that lasts the whole match; the small <b>Wear</b> tag is the cheaper price it costs with the <Term id="durability">Durability</Term> house rule, when it can break. Open a card to see both explained.</p></details>
+  </header>;
+}
+
+type CatalogFiltersProps = {
+  query: string; setQuery: (query: string) => void;
+  family: string; setFamily: (family: string) => void;
+  playableOnly: boolean; setPlayableOnly: Dispatch<SetStateAction<boolean>>; canFilterPlayable: boolean;
+  ownershipFilter: OwnershipFilter; setOwnershipFilter: (filter: OwnershipFilter) => void;
+};
+
+/** Search, card family, "Playable in matches" and the ownership chips. */
+function CatalogFilters({ query, setQuery, family, setFamily, playableOnly, setPlayableOnly, canFilterPlayable, ownershipFilter, setOwnershipFilter }: CatalogFiltersProps) {
+  return <div className="sp-filters">
+    <label className="sp-search"><span>Search the cards</span><input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Name, rules or tag" /></label>
+    <div className="sp-filter-row">
+      <div className="sp-families" role="group" aria-label="Card family">
+        {FAMILIES.map(([id, label]) => <button key={id} type="button" className={family === id ? "is-active" : ""} aria-pressed={family === id} onClick={() => setFamily(id)}>{label}</button>)}
+      </div>
+      <button type="button" className={`sp-playable${playableOnly ? " is-active" : ""}`} aria-pressed={playableOnly} disabled={!canFilterPlayable} onClick={() => setPlayableOnly((value) => !value)}>Playable in matches</button>
+      <OwnershipFilterChips value={ownershipFilter} onChange={setOwnershipFilter} />
+    </div>
+  </div>;
+}
+
+type CatalogTileProps = { card: ProofCard; look: OwnershipLook; series: string | undefined; runs: boolean | null; foil: boolean; refined: RefinedCards; onOpen: (card: ProofCard) => void };
+
+/** One card on the catalog grid: its face as owned, its ownership mark and a "Not in play yet" stamp. */
+function CatalogTile({ card, look, series, runs, foil, refined, onOpen }: CatalogTileProps) {
+  return <button type="button" className={`sp-tile ${ownershipClass(look)}`} onClick={() => onOpen(card)} aria-label={`Open ${card.name}. ${ownershipLabel(look, series)}${runs === false ? " Not in play yet." : ""}`}>
+    <CardFace card={look === "unfiled" ? card : asYours(card, refined)} stampKey={stampKeyOf(card)} finish={look === "unfiled" ? "plain" : foil ? "foil" : undefined} price />
+    <OwnershipMark look={look} seriesName={series} />
+    {runs === false && <span className="sp-tile-pending">Not in play yet</span>}
+  </button>;
+}
+
+function CardCatalogPage({ embedded = false, cardId, binder }: { embedded?: boolean; cardId?: string; binder?: Binder }) {
   const cards = useProofs();
   const running = useRunning();
   const career = useCareer();
@@ -142,36 +189,15 @@ function SecondPrintingPage({ embedded = false, cardId, binder }: { embedded?: b
       && (!needle || `${card.name} ${card.rulesText} ${(card.tags ?? []).join(" ")}`.toLowerCase().includes(needle)));
   }, [cards, family, query, playableOnly, running, ownershipFilter, collection, foils]);
   useEffect(() => { setShown(PAGE); }, [family, query, playableOnly, ownershipFilter]);
-  const finished = cards ? cards.filter(hasFinishedArt).length : 0;
   const collected = owned ? (cards ?? []).filter((card) => owned.has(KEY(card.catalogId))).length : null;
-  const Title = embedded ? "h2" : "h1";
   return <section className={`sp-page${embedded ? " is-embedded" : ""}`} aria-labelledby="sp-title">
-    <header className="sp-head">
-      <span className="eyebrow">Card Library</span>
-      <Title id="sp-title">The catalog</Title>
-      <p>{cards ? `${cards.length} cards${collected !== null ? `, ${collected} collected` : ""}${running ? `; ${cards.filter((card) => running.has(card.catalogId)).length} run on the engine, the rest are marked Not in play yet` : ""}; ${finished} with finished illustrations, the rest wait under a cast sketch.` : "Loading the cards…"} {WHERE_IT_PLAYS}</p>
-      {/* Folded on every width: on a phone the paragraph pushed the search and the first cards below the fold (mobile audit collection-3). */}
-      <details className="sp-two-prices"><summary>Why Weapons and Armor show two prices</summary><p><WearGlyph />Weapons and Armor print two prices: the coin is the normal price, for an item that lasts the whole match; the small <b>Wear</b> tag is the cheaper price it costs with the <Term id="durability">Durability</Term> house rule, when it can break. Open a card to see both explained.</p></details>
-    </header>
-    <div className="sp-filters">
-      <label className="sp-search"><span>Search the cards</span><input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Name, rules or tag" /></label>
-      <div className="sp-filter-row">
-      <div className="sp-families" role="group" aria-label="Card family">
-        {FAMILIES.map(([id, label]) => <button key={id} type="button" className={family === id ? "is-active" : ""} aria-pressed={family === id} onClick={() => setFamily(id)}>{label}</button>)}
-      </div>
-      <button type="button" className={`sp-playable${playableOnly ? " is-active" : ""}`} aria-pressed={playableOnly} disabled={!running} onClick={() => setPlayableOnly((value) => !value)}>Playable in matches</button>
-      <OwnershipFilterChips value={ownershipFilter} onChange={setOwnershipFilter} />
-      </div>
-    </div>
+    <CatalogHead cards={cards} running={running} collected={collected} embedded={embedded} />
+    <CatalogFilters {...{ query, setQuery, family, setFamily, playableOnly, setPlayableOnly, ownershipFilter, setOwnershipFilter }} canFilterPlayable={Boolean(running)} />
     {cards && <p className="sp-count" aria-live="polite">{filtered.length} {filtered.length === 1 ? "card" : "cards"}</p>}
     <ul className="sp-grid">
-      {filtered.slice(0, shown).map((card) => { const look = collection.look(KEY(card.catalogId)); const series = seriesOf.get(KEY(card.catalogId)); return <li key={card.catalogId}>
-        <button type="button" className={`sp-tile ${ownershipClass(look)}`} onClick={() => setOpen(card)} aria-label={`Open ${card.name}. ${ownershipLabel(look, series)}${runs(card) === false ? " Not in play yet." : ""}`}>
-          <CardFace card={look === "unfiled" ? card : asYours(card, refined)} stampKey={stampKeyOf(card)} finish={look === "unfiled" ? "plain" : foils?.has(KEY(card.catalogId)) ? "foil" : undefined} price />
-          <OwnershipMark look={look} seriesName={series} />
-          {runs(card) === false && <span className="sp-tile-pending">Not in play yet</span>}
-        </button>
-      </li>; })}
+      {filtered.slice(0, shown).map((card) => <li key={card.catalogId}>
+        <CatalogTile card={card} look={collection.look(KEY(card.catalogId))} series={seriesOf.get(KEY(card.catalogId))} runs={runs(card)} foil={Boolean(foils?.has(KEY(card.catalogId)))} refined={refined} onOpen={setOpen} />
+      </li>)}
     </ul>
     {filtered.length > shown && <div className="sp-more"><button type="button" className="button ghost" onClick={() => setShown(shown + PAGE)}>Show {Math.min(PAGE, filtered.length - shown)} more</button></div>}
     {open && <Dossier card={open} cards={filtered.some((card) => card.catalogId === open.catalogId) ? filtered : cards ?? [open]} runs={runs(open)} series={seriesOf.get(KEY(open.catalogId))} starter={isStarterCard(open)}
@@ -179,7 +205,7 @@ function SecondPrintingPage({ embedded = false, cardId, binder }: { embedded?: b
   </section>;
 }
 
-export default SecondPrintingPage;
+export default CardCatalogPage;
 
 /** A Second Printing card in the full dossier: its digital face, specs, printed rules, the Technique Breakdown from its
  *  effect program, tags and archetypes, its notes, collecting status and style picker, paging through the list on show,

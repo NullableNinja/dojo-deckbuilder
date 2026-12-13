@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-002-3.open": {
-      "backdrop": "mail-canal-sorting-dock",
+      "backdrop": "projection-training-suite",
       "legacyIds": [
         "002-chapter-3:preMatch"
       ],
@@ -18,15 +18,19 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Saturday. Eight p.m. Three audiences, one hall. The car park is jammed solid. Two of the shows cannot go on. One can.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You keep a clear lane past the box office. Three crowds reach the same door. Inside, Val has seats for one of them."
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "We practiced the cues. Now let's do the finale as a proper duet, fight and all. No stealing my solo.",
+          "text": "Baron, we promised a finale. Let’s give the room one that still has an exit when we’re done.",
           "speaker": "DDB-CHR-CORE-009"
+        },
+        {
+          "id": "v05-iii-baron-unused-ticket",
+          "kind": "action",
+          "text": "A guest hands you one program and two unused tickets. She says the second was her sister’s. You walk her to Carl’s refund table."
         }
       ]
     },
@@ -47,7 +51,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "One entrance, one bow apiece. If I miss my cue, you have permission to play something humiliating.",
+          "text": "For our one duet, Dan: one entrance and one bow apiece. If I miss my cue, you have permission to play something humiliating.",
           "speaker": "DDB-CHR-CORE-002"
         },
         {
@@ -74,7 +78,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Two audiences go home with their money tonight, or I start charging the stage for my time. Dance. I'll count.",
+          "text": "I've got forms for the two audiences we can't seat. Dance your duet. I'll file their refund requests and count what's owed.",
           "speaker": "DDB-CHR-CORE-006"
         },
         {
@@ -101,13 +105,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Baby, I already have the toilet-flush record cued. Don't make me use it.",
+          "text": "The duet starts on the next count, baby. Miss your mark and I have an extremely dignified splash noise ready.",
           "speaker": "DDB-CHR-CORE-009"
         }
       ]
     },
     "ch-002-3.won": {
-      "backdrop": "mail-canal-sorting-dock",
+      "backdrop": "projection-training-suite",
       "legacyIds": [
         "002-chapter-3:victory"
       ],
@@ -125,37 +129,45 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "A duet! The people adore us. The ceiling merely tolerates us.",
+          "text": "A duet. The audience adored it. And I haven’t touched a light fitting all evening.",
           "speaker": "DDB-CHR-CORE-002"
         },
         {
           "id": "b2",
           "kind": "action",
-          "text": "The last move lands inside Wynn's square. The Baron stays there and lets Dan take the final eight bars alone."
+          "text": "The Baron lands inside Wynn’s square. You give the cue for Dan’s solo. The Baron stays on his mark and holds the tape down with one heel."
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "A standing ovation! How refreshing to receive one while standing.",
+          "text": "A standing ovation, and I could hear it all the way from the floor.",
           "speaker": "DDB-CHR-CORE-002"
         },
         {
           "id": "b4",
           "kind": "line",
-          "text": "Bad news in small print. Every refund request on this ledger routes to Room 6. Upstairs. Status: pending. Forever, by the look of it.",
+          "text": "I can file their requests, Agent. Room 6 has all three deposits. The guest with two tickets asked if Pending means she can buy dinner.",
           "speaker": "DDB-CHR-CORE-006"
         },
         {
           "id": "b5",
           "kind": "caption",
-          "text": "The deposits for all three Saturday bookings were paid to the front office. None has been refunded. The front office keeps the deposits.",
+          "text": "Three deposits paid. Zero refunded. Cleanup charge retained separately by Events.",
           "delivery": "minutes"
         },
         {
           "id": "b6",
           "kind": "line",
-          "text": "Sold the room three times and kept the money three times. Baby, that's not a booking. That's a cover charge on the whole building.",
+          "text": "Leave the hall light on for the crew, baby. We’ve been the last ones here before.",
           "speaker": "DDB-CHR-CORE-009"
+        },
+        {
+          "id": "v05-iii-baron-pay-tray",
+          "kind": "action",
+          "text": "You pass the usher wringing a mop. She checks her pay envelope, checks the empty tray, and puts on her coat with the envelope still open.",
+          "cue": {
+            "visual": "quiet"
+          }
         }
       ]
     },

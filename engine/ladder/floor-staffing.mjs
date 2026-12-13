@@ -6,6 +6,7 @@
 // Append-only registry: a new kind of staffing adds ONE line to FLOOR_STAFFING_HOOKS. Each entry on its own line.
 // Hooks are asked in order; the first one that answers staffs the stop. With no hook answering, the dealt opponent
 // stays, so an empty list changes nothing (every ladder:measure number and equivalence digest stays the same).
+import { formerEmployeeStaffing } from "./ghost-staffing.mjs";
 
 /**
  * @typedef {object} StaffingContext
@@ -24,6 +25,7 @@
 
 /** @type {readonly StaffingHook[]} */
 export const FLOOR_STAFFING_HOOKS = Object.freeze([
+  formerEmployeeStaffing,
 ]);
 
 /** Who staffs this stop: the first hook's answer, else the dealt opponent unchanged. */

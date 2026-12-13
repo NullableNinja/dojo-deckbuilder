@@ -19,7 +19,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Four p.m. The Rebooter disconnects the registration terminal from the ledger. The screen asks, 'Connection lost. Retry?' He does not.",
+          "text": "Four p.m. The Rebooter unplugs the registration terminal from the ledger. Its screen asks him to retry. He leaves it unanswered.",
           "delivery": "minutes"
         }
       ]
@@ -41,7 +41,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "The terminal is disconnected from the ledger. A full replacement can now be tested without erasing people.",
+          "text": "Cable out. We can test a replacement. Every person already on the register keeps the record they came with.",
           "speaker": "DDB-CHR-CORE-036"
         }
       ]
@@ -63,13 +63,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "One final systems check on the mat. Then the copier goes. Not patched. Not 'temporary'. Gone.",
+          "text": "One last systems test on the mat. Then we'll put this machine on the trolley and take it out.",
           "speaker": "DDB-CHR-CORE-030"
         },
         {
           "id": "b2",
           "kind": "action",
-          "text": "Out of habit his hand finds the tape roll on his belt. He looks at it, and puts it back."
+          "text": "Sensei hooks a thumb through the tape roll. He lets it go and holds the checklist flat with both hands."
         }
       ]
     },
@@ -90,7 +90,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Understood. No involuntary resets. No new duct tape on the power switch. I have made that the first acceptance criterion.",
+          "text": "Agreed. Confirm the stop signal and verify each person still has the same record. Then we can call the check complete.",
           "speaker": "DDB-CHR-CORE-036"
         }
       ]
@@ -114,41 +114,40 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "The test worked. Now we can replace the machine without replacing anybody using it.",
+          "text": "Read any name on the new register. Then find them in the room. We don’t switch on until they agree.",
           "speaker": "DDB-CHR-CORE-030"
         },
         {
           "id": "b2",
           "kind": "action",
-          "text": "The old Duplicator goes down the stairs on a trolley, out of the side door and onto the Scrap Pile. Its warning light is still on."
-        },
-        {
-          "id": "b3",
-          "kind": "action",
-          "text": "Nobody tapes it."
+          "text": "You steady the trolley. The room gets quiet as the old Duplicator clears the threshold.",
+          "cue": {
+            "visual": "impact"
+          }
         },
         {
           "id": "b4",
           "kind": "line",
-          "text": "Replacement approved. Existing students retained. No souls listed under consumables.",
-          "speaker": "DDB-CHR-CORE-036"
+          "text": "Replacement cleared. Every witnessed registration carries through.",
+          "speaker": "DDB-CHR-CORE-036",
+          "delivery": "minutes"
         },
         {
           "id": "b5",
           "kind": "caption",
-          "text": "On the Corkboard, five exhibits are pinned in a row for the Renewal: the insurer's original WX-19; what survives of the Roof Rider; the",
-          "delivery": "minutes"
+          "text": "Three sleeves on the case lid. WX-19, the surviving Rider, and the slip from Joe’s hand.",
+          "delivery": "memo"
         },
         {
           "id": "b6",
           "kind": "caption",
-          "text": "slip; the private Night Book; the Rebooter's transaction log.",
-          "delivery": "minutes"
+          "text": "Two sleeves with the Board. The transaction log and the private Night Book, provisionally held.",
+          "delivery": "memo"
         },
         {
           "id": "b7",
           "kind": "line",
-          "text": "Good. Somebody take a picture before I ruin it with nostalgia.",
+          "text": "Agent, get all five labels in the picture. Somebody will ask where the papers came from.",
           "speaker": "DDB-CHR-CORE-030"
         }
       ]
@@ -172,13 +171,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "You win. I'm still signing the replacement order. After I read it.",
+          "text": "We'll keep it disconnected. Hand me the checklist and we'll test it again.",
           "speaker": "DDB-CHR-CORE-030"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "The terminal is still disconnected. We can repeat the safe test.",
+          "text": "The records are still intact. Ready when you have reread the stop signal.",
           "speaker": "DDB-CHR-CORE-036"
         }
       ]

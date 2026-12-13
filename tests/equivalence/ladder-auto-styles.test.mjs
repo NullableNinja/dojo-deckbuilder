@@ -16,7 +16,8 @@ function autoContinueRun(style, seed) {
   let state = freshCareer(seed);
   const bouts = [];
   const filers = {
-    recordMatch: (receipt) => { const paid = payMatch(state, receipt); state = paid.state; return paid.payroll; },
+    // careerStore.fileResult stamps the Timesheet source on the receipt (app/career/career.ts).
+    fileResult: (given, source, { unpaid }) => { const receipt = { ...given, timesheet: { source, ...(unpaid ? { unpaid: true } : {}) } }; const paid = payMatch(state, receipt); state = paid.state; return paid.payroll; },
     recordPersonnel: () => {},
   };
   const fight = (run, { style: boutStyle, unpaid }) => {

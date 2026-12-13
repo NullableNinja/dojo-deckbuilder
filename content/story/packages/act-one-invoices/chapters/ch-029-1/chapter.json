@@ -13,7 +13,7 @@
   "objective": {
     "kind": "collect",
     "count": 3,
-    "label": "Draft: take three witness statements",
+    "label": "File three observations on the contract",
     "reward": [
       {
         "kind": "maxHp",
@@ -40,7 +40,7 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "Draft: the office fills up",
+        "label": "Loose dice reach the practice lane",
         "effects": [
           {
             "kind": "board.plant",
@@ -114,8 +114,8 @@
   "consolation": {
     "tornPage": {
       "id": "torn-ch-029-1",
-      "title": "Draft: Snake Eyes for the House, page 1",
-      "text": "Draft: a page torn from Snake Eyes for the House. The rest of it is still on file."
+      "title": "Keep the Result",
+      "text": "The first result was two. The scorekeeper left room for another bout on a separate sheet."
     }
   },
   "worldChanges": [],

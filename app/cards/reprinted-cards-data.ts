@@ -31,7 +31,6 @@ export const reprintedOwned = (state: CareerState): ReprintedCard[] => reprinted
 
 // The seen-state record lives with the light gate (app/cards/reprinted-cards-gate.ts) that Home's shell imports.
 export { REPRINTS_SEEN_RECORD, reprintsSeenRecord, type ReprintRecord } from "./reprinted-cards-gate.ts";
-export const REPRINTS_SEEN_KEY = reprintsSeenRecord.key;
 
 export const parseReprintRecord = (text: string | null): ReprintRecord | null => reprintsSeenRecord.fromText(text);
 

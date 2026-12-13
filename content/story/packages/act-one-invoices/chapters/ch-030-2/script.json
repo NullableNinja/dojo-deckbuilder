@@ -19,13 +19,13 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Noon. C-07 presents a repair checklist with a clearly marked refusal box.",
+          "text": "Noon. C-07 files a repair request with a separate consent box and a clear stop signal.",
           "delivery": "minutes"
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "Sensei Ducktape arrives with his toolbox and a stack of invoices, all read.",
+          "text": "Sensei brings his toolbox and the invoices he has spent the week reading.",
           "delivery": "minutes"
         }
       ]
@@ -47,7 +47,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Every invoice that ledger printed. I've read them since I stood up. All two thousand. I owe them that.",
+          "text": "Two thousand invoices. I went through every one. It took longer than signing that first piece of paper.",
           "speaker": "DDB-CHR-CORE-030"
         }
       ]
@@ -69,19 +69,19 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Request: my hip hinge squeaks. Repair the hinge, only the hinge. Observation: you look terrible. Do you need a checklist too?",
+          "text": "The hip hinge squeaks. You have permission to check the hinge only. If I call stop, put the tool down.",
           "speaker": "DDB-CHR-CORE-007"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "Let's test the movement in a light practice round. You tell me when it hurts, and I'll only fix what you ask me to.",
+          "text": "Agreed. A light practice round to see where it catches. Then you tell me what, if anything, you want me to do.",
           "speaker": "DDB-CHR-CORE-030"
         },
         {
           "id": "b3",
           "kind": "action",
-          "text": "Sensei turns to the hall. 'After this, I've got more to tell you. If you'll have it.' Nobody leaves. Kwon sits down in the front row."
+          "text": "Sensei asks the Board to keep the hall open for his statement after the test. Kwon takes a front-row seat."
         }
       ]
     },
@@ -102,7 +102,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Confirmed. I retain my original terrible opinions. You may service the hinge if I approve the repair.",
+          "text": "Confirmed. Hip hinge only. My opinions are outside the scope of this repair.",
           "speaker": "DDB-CHR-CORE-007"
         }
       ]
@@ -126,59 +126,60 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "His signature page, the Board's exhibit since his statement, is laid over the slip from Room 6. The ghost lines up exactly."
+          "text": "You line up Ducktape’s counterpart with the service slip. The name lands exactly where the carbon lies."
         },
         {
           "id": "b2",
           "kind": "action",
-          "text": "The grid on the back of his page is the slip's."
+          "text": "Turn them over. The impression of the lower page stops at the same broken line as the grid.",
+          "cue": {
+            "visual": "reveal"
+          }
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "I signed the Agreement on top of the copier's slip. At the front desk, after the roof, after the mustard.",
+          "text": "I made that mark. The courier asked for the Rider. I used the slip underneath because the desk was wet.",
           "speaker": "DDB-CHR-CORE-030"
         },
         {
           "id": "b4",
           "kind": "line",
-          "text": "One unread signature let them in, and put off the copier's service until it broke.",
+          "text": "The call was deferred five years. I didn’t authorize that. I let it sit anyway.",
           "speaker": "DDB-CHR-CORE-030"
         },
         {
           "id": "b5",
-          "kind": "caption",
-          "text": "Entered: the 'premises service charge' on the Dojo's rent, paid every month for ten years, was Clause 9. He was paying for the leak.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "The Dojo paid for premises service every month. You fan out the receipts. The rain stains line up."
         },
         {
           "id": "b6",
-          "kind": "caption",
-          "text": "He reads Clause 9 aloud, all of it, for the first time.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "Ducktape opens the Rider and reads the part he skipped."
         },
         {
           "id": "b7",
           "kind": "line",
-          "text": "'The Administrator may recover any cost arising from the premises from any registered party, in any amount the Administrator deems",
+          "text": "The Administrator may recover any cost arising from the premises from any registered party,",
           "speaker": "DDB-CHR-CORE-030"
         },
         {
           "id": "b8",
           "kind": "line",
-          "text": "instructional.' Ten years. I never read a word of it.",
+          "text": "in any amount the Administrator deems instructional. That includes everything they made us think we owed.",
           "speaker": "DDB-CHR-CORE-030"
         },
         {
           "id": "b9",
           "kind": "line",
-          "text": "Overdue, Sensei. Not condemned.",
+          "text": "I can put in the hours you saw and the authorization you didn’t give. I need both.",
           "speaker": "DDB-CHR-CORE-008"
         },
         {
           "id": "b10",
           "kind": "line",
-          "text": "Hinge repaired. Sensei, would you like a stop signal? They're free now. I checked.",
+          "text": "My hinge is fixed. My permission was on its own line. For once, so is the work.",
           "speaker": "DDB-CHR-CORE-007"
         }
       ]
@@ -202,13 +203,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Fine. You said stop. We stop.",
+          "text": "You called stop. The tool goes down.",
           "speaker": "DDB-CHR-CORE-030"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "Stop request received. Please try again after reading the actual checklist.",
+          "text": "Request acknowledged. The next attempt can start after we reread what I approved.",
           "speaker": "DDB-CHR-CORE-007"
         }
       ]

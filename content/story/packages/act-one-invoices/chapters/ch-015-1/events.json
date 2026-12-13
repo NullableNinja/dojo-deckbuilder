@@ -1,0 +1,190 @@
+[
+  {
+    "id": "overhaul-ch-015-1-hem-stitch",
+    "title": "A Name Under the Tag",
+    "rarity": "uncommon",
+    "kind": "multi",
+    "delivery": "cast",
+    "text": [
+      {
+        "delivery": "cast",
+        "text": "Panda finds a name sewn into the scarf that Kwon chalked for disposal. One letter was stitched twice to fix an old mistake."
+      }
+    ],
+    "options": [
+      {
+        "label": "Use the name to find its owner",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": -1
+          }
+        ],
+        "then": {
+          "title": "A scarf, dry",
+          "delivery": "overheard",
+          "text": [
+            {
+              "delivery": "overheard",
+              "text": "“She taught me that stitch,” says the owner. “I know the drycleaner's receipt is newer. This is the one I came for.”"
+            }
+          ],
+          "options": [
+            {
+              "label": "Record the return with the owner's permission",
+              "effects": [
+                {
+                  "kind": "objective.progress"
+                },
+                {
+                  "kind": "focus",
+                  "amount": 1
+                }
+              ]
+            },
+            {
+              "label": "Make room to sit down",
+              "effects": [
+                {
+                  "kind": "board.plant",
+                  "tileKind": "rest",
+                  "ahead": [
+                    2,
+                    5
+                  ]
+                },
+                {
+                  "kind": "hp",
+                  "amount": 2
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "label": "Follow the crate to the sorting bay",
+        "effects": [
+          {
+            "kind": "board.reveal",
+            "ahead": 5
+          },
+          {
+            "kind": "token.add",
+            "token": "nudge"
+          }
+        ]
+      },
+      {
+        "label": "Keep the crate in view",
+        "walkAway": true
+      }
+    ],
+    "tags": [
+      "ch-015-1"
+    ]
+  },
+  {
+    "id": "overhaul-ch-015-1-tag-fee",
+    "title": "Sale Price for a Borrowed Ladle",
+    "rarity": "common",
+    "kind": "choice",
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "The lot tag says ABANDONED. Beneath it the old label says PLEASE RETURN AFTER THURSDAY and, in smaller letters, I MEAN IT."
+      }
+    ],
+    "options": [
+      {
+        "label": "Pay the return fee and log the owner",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": -2
+          },
+          {
+            "kind": "objective.progress"
+          }
+        ]
+      },
+      {
+        "label": "Photograph both labels for the file",
+        "effects": [
+          {
+            "kind": "board.reveal",
+            "ahead": 5
+          },
+          {
+            "kind": "xp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Leave the labels where they are",
+        "walkAway": true
+      }
+    ],
+    "tags": [
+      "ch-015-1"
+    ]
+  },
+  {
+    "id": "overhaul-ch-015-1-crate-ledge",
+    "title": "A Crate That Will Wait",
+    "rarity": "common",
+    "kind": "choice",
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "This crate waits through lunch when someone puts their name on it. There is a space to write a name and a surprisingly good pencil."
+      }
+    ],
+    "options": [
+      {
+        "label": "Volunteer to keep the crate dry",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": -1
+          },
+          {
+            "kind": "board.plant",
+            "tileKind": "rest",
+            "ahead": [
+              2,
+              5
+            ]
+          },
+          {
+            "kind": "token.add",
+            "token": "nudge"
+          }
+        ]
+      },
+      {
+        "label": "Find the next volunteer",
+        "effects": [
+          {
+            "kind": "board.reveal",
+            "ahead": 5
+          },
+          {
+            "kind": "receipts",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Let the next shift sign",
+        "walkAway": true
+      }
+    ],
+    "tags": [
+      "ch-015-1"
+    ]
+  }
+]

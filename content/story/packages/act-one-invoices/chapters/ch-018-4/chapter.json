@@ -1,6 +1,6 @@
 {
   "id": "ch-018-4",
-  "title": "Draft: The Extinction of Boring Uniforms, the ending",
+  "title": "Fish Karate",
   "source": "classic",
   "livingDojoNode": null,
   "canonId": "018-ending",
@@ -13,7 +13,7 @@
   "objective": {
     "kind": "collect",
     "count": 3,
-    "label": "Draft: take three witness statements",
+    "label": "Collect 3 witness statements on costume day",
     "reward": [
       {
         "kind": "maxHp",
@@ -40,7 +40,7 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "Draft: the office fills up",
+        "label": "A hazard near the chalk footprints",
         "effects": [
           {
             "kind": "board.plant",
@@ -114,8 +114,8 @@
   "consolation": {
     "tornPage": {
       "id": "torn-ch-018-4",
-      "title": "Draft: The Extinction of Boring Uniforms, page 4",
-      "text": "Draft: a page torn from The Extinction of Boring Uniforms. The rest of it is still on file."
+      "title": "Twelve Footprints",
+      "text": "I counted twelve chalk footprints. Custodian Kwon counted them too. He has decided to leave them until the rain."
     }
   },
   "worldChanges": [],

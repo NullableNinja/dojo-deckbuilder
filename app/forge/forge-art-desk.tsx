@@ -25,11 +25,10 @@ const backdropLabel = (id: string) => BACKDROPS.find((backdrop) => backdrop.id =
 const TEXT_ENTRY = new Set(["text", "search", "url"]);
 const ownsUndo = (target: EventTarget) => target instanceof HTMLTextAreaElement || (target instanceof HTMLInputElement && TEXT_ENTRY.has(target.type));
 
-export function ForgeArtDesk({ design, onScene, onField, onUpload, selected, onSelect, undo, redo }: ArtDeskProps) {
+/** Adding, changing, reordering and removing the stage's layers; `selected` is the layer being edited. */
+function layerMoves({ design, onScene, selected, onSelect }: Pick<ArtDeskProps, "design" | "onScene" | "selected" | "onSelect">) {
   const scene = design.scene;
   const layers = scene.layers;
-  const active = selected !== null ? layers[selected] : null;
-  const member = active?.kind === "cast" ? CAST_MEMBERS.find((entry) => entry.id === active.id) : null;
   const full = layers.length >= MAX_LAYERS;
   const addLayer = (kind: SceneLayer["kind"], id: string) => { if (full) return; onScene({ ...scene, layers: [...layers, newLayer(kind, id)] }); onSelect(layers.length); };
   const editLayer = (patch: Partial<SceneLayer>, mergeKey?: string) => { if (selected === null) return; onScene({ ...scene, layers: layers.map((layer, index) => index === selected ? { ...layer, ...patch } : layer) }, mergeKey); };
@@ -41,12 +40,25 @@ export function ForgeArtDesk({ design, onScene, onField, onUpload, selected, onS
     onScene({ ...scene, layers: next }); onSelect(to);
   };
   const removeLayer = () => { if (selected === null) return; onScene({ ...scene, layers: layers.filter((_, index) => index !== selected) }); onSelect(null); };
-  const shortcuts = (event: KeyboardEvent) => {
-    if (!(event.ctrlKey || event.metaKey) || ownsUndo(event.target)) return;
-    const key = event.key.toLowerCase();
-    if (key === "z" && !event.shiftKey) { event.preventDefault(); undo.run(); }
-    else if ((key === "z" && event.shiftKey) || key === "y") { event.preventDefault(); redo.run(); }
-  };
+  return { full, addLayer, editLayer, moveLayer, removeLayer };
+}
+
+/** Ctrl/Cmd+Z undoes the scene, Shift+Z or Y redoes it, except inside a field that keeps its own undo. */
+const sceneShortcuts = ({ undo, redo }: Pick<ArtDeskProps, "undo" | "redo">) => (event: KeyboardEvent) => {
+  if (!(event.ctrlKey || event.metaKey) || ownsUndo(event.target)) return;
+  const key = event.key.toLowerCase();
+  if (key === "z" && !event.shiftKey) { event.preventDefault(); undo.run(); }
+  else if ((key === "z" && event.shiftKey) || key === "y") { event.preventDefault(); redo.run(); }
+};
+
+export function ForgeArtDesk(props: ArtDeskProps) {
+  const { design, onScene, onField, onUpload, selected, onSelect, undo, redo } = props;
+  const scene = design.scene;
+  const layers = scene.layers;
+  const active = selected !== null ? layers[selected] : null;
+  const member = active?.kind === "cast" ? CAST_MEMBERS.find((entry) => entry.id === active.id) : null;
+  const { full, addLayer, editLayer, moveLayer, removeLayer } = layerMoves(props);
+  const shortcuts = sceneShortcuts(props);
 
   return <div className="forge-art" onKeyDown={shortcuts}>
     <fieldset>

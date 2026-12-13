@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-005-3.open": {
-      "backdrop": "no-parking-loading-dock",
+      "backdrop": "bulk-records-pallet-bay",
       "legacyIds": [
         "005-chapter-3:preMatch"
       ],
@@ -19,12 +19,12 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "Margo lays two stamped copies of one complaint on the mat. Each insists the other is the copy."
+          "text": "You open two complaints with the same crease. Each says the other is a copy. Margo has put a weight on both."
         }
       ]
     },
     "ch-005-3.mid": {
-      "backdrop": "no-parking-loading-dock",
+      "backdrop": "bulk-records-pallet-bay",
       "legacyIds": [],
       "cast": [
         {
@@ -40,13 +40,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "This notice says I'm two instructors. The other says you're two complaint officers. It's an impressively expensive misunderstanding.",
+          "text": "They’ve billed two Margos and two coaches. I tried asking the other Margo to cover my shift, and the office fined me for delegation.",
           "speaker": "DDB-CHR-CORE-022"
         }
       ]
     },
     "ch-005-3.pre-boss": {
-      "backdrop": "no-parking-loading-dock",
+      "backdrop": "municipal-budget-hearing-mat",
       "legacyIds": [],
       "cast": [
         {
@@ -62,19 +62,19 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "And my petition goes nowhere while there are two of it. I filed that complaint in a temper. Possibly twice.",
+          "text": "That extra complaint came from me. I thought an extra copy got us heard sooner. Let me put my name on the correction.",
           "speaker": "DDB-CHR-CORE-005"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "We're settling which form stands in a practice bout. Then we submit one appeal together, not two competing complaints.",
+          "text": "I could use a practice round, Margo. Agent, file one appeal when we both sign it. Somebody’s score doesn’t need to be on the envelope.",
           "speaker": "DDB-CHR-CORE-005"
         },
         {
           "id": "b3",
           "kind": "caption",
-          "text": "Entry. One notice, two copies, two signatures. I have filed it once.",
+          "text": "I set one pen between them. I wrote down exactly which envelope took the form.",
           "delivery": "night_book"
         }
       ]
@@ -96,13 +96,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Agreed. Formally: one appeal. Informally: I will not open a third file, even if you defeat both of my theoretical selves.",
+          "text": "One copy, two signatures, one practice round. If a second Margo turns up, save her a chair.",
           "speaker": "DDB-CHR-CORE-022"
         }
       ]
     },
     "ch-005-3.won": {
-      "backdrop": "no-parking-loading-dock",
+      "backdrop": "night-shift-reception-kiosk",
       "legacyIds": [
         "005-chapter-3:victory"
       ],
@@ -120,50 +120,58 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "One appeal. On the record: three hundred of those queued complaints are mine, about cups. Withdraw them. Leave one.",
+          "text": "Keep the first complaint. It has a ring from my own ridiculous cup. The others can go to recycling while there’s still room.",
           "speaker": "DDB-CHR-CORE-005"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "I point the clipboard at whoever is actually responsible: whoever wrote 'the Agreement, cl. 9'.",
+          "text": "Agent, carry the actual petition to the front. I want the person who wrote “the Agreement” to come hear what their four words did.",
           "speaker": "DDB-CHR-CORE-005"
         },
         {
           "id": "b3",
           "kind": "caption",
-          "text": "Karen's petition reaches the Department.",
-          "delivery": "narrator_caption"
+          "text": "The Department accepts the joint petition. The Board will hear the outstanding cases in person.",
+          "delivery": "minutes"
         },
         {
           "id": "b4",
           "kind": "caption",
-          "text": "The Licensing Board will sit here, at the Dojo: an Open Hearing, with the license renewal as its deadline.",
-          "delivery": "narrator_caption"
+          "text": "Open Hearing approved, on the Dojo premises. The license renewal remains the deadline.",
+          "delivery": "minutes"
         },
         {
           "id": "b5",
           "kind": "caption",
-          "text": "Six fifty p. m. The Department's recording secretary came ahead of the Board to book the hall.",
+          "text": "Six fifty. The recording secretary booked the hall at my desk. She was early for something. The slip had Tuesday, but no date.",
           "delivery": "night_book"
         },
         {
           "id": "b6",
           "kind": "caption",
-          "text": "She signed the slip at my desk: Tuesday, seven p. m. No date.",
+          "text": "I handed her the counterfoil. She put it on the top of her docket and went to see where the bell was.",
           "delivery": "night_book"
         },
         {
           "id": "b7",
           "kind": "caption",
-          "text": "At seven the bell rang by itself. She went to look at the hall. The hall is empty. Noted.",
-          "delivery": "night_book"
+          "text": "At seven the bell rang. No one answered from the hall. When I went in to check, the chair looked as if no one had sat in it.",
+          "delivery": "night_book",
+          "cue": {
+            "visual": "quiet"
+          }
         },
         {
           "id": "b8",
           "kind": "caption",
-          "text": "The Board sits without her and appoints the night receptionist acting recording secretary. The Minutes are headed: 'Recorded by: TEMP'.",
+          "text": "The Board appoints the night receptionist acting recording secretary. The pen at the top of the page writes “TEMP.”",
           "delivery": "minutes"
+        },
+        {
+          "id": "v05-i-karen-appeal",
+          "kind": "action",
+          "text": "You move the petition to the witness table. The empty chair stays exactly where the Department left it."
         }
       ]
     },
@@ -186,13 +194,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "That was my mistake. Please record that before I change my mind.",
+          "text": "Write one appeal anyway. That second filing was my fault. Here, I can still hold the pen.",
           "speaker": "DDB-CHR-CORE-005"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "You can object to the result without manufacturing another result. Here, try again.",
+          "text": "You can ask me for a rematch. You can ask the Board to hear you. We have paper enough for both requests.",
           "speaker": "DDB-CHR-CORE-022"
         }
       ]

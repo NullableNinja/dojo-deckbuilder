@@ -7,7 +7,7 @@
 import { PagerSteps, PageTabs, usePager, usePageTab, type PageTab } from "../ui/page-tabs";
 import { RosterStrip } from "../play/roster-strip";
 import { jobsByFighter, jobsForClient, readJobProgress, trusts, TRUST_JOBS, type JobProgress } from "../today/job-progress";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { useMediaQuery } from "../ui/use-media-query";
 import { playFoley } from "../ui/paper-foley";
 import cardsJson from "../data/cards.json";
@@ -33,6 +33,7 @@ import "./personnel.css";
 import { HeroIntro } from "../home/hero-intro";
 import { useShellHold } from "../shell/shell-busy-hooks";
 import { LAYER, TopLayer } from "../shell/top-layer";
+import { FileNav, PersonnelFolder, SealRow, trapTab, useEscapeUnlessScene } from "./personnel-file-parts";
 
 type Fighter = { catalogId: string; name: string; cardType: string; flavorText?: string | null; rulesText?: string | null; image?: string | null; stats?: Record<string, string | number> };
 const FIGHTERS = (cardsJson as unknown as { cards: Fighter[] }).cards.filter((card) => card.cardType === "Character").sort((a, b) => a.name.localeCompare(b.name));
@@ -70,10 +71,6 @@ const factsFor = (save: LivingSave, personnel: Personnel, jobs: JobProgress = re
 /** The file's Story button: where the fighter's chapters are played now. */
 function storyButtonLabel(fighterId: string, done: boolean) {
   return `Story Mode${hasStoryArc(fighterId) ? "" : ": later arc"}${done ? " ✓" : ""}`;
-}
-
-function SealRow({ record }: { record: FighterRecord | undefined }) {
-  return <ul className="personnel-seals" aria-label="Mastery seals">{sealsFor(record).map((seal) => <li key={seal.id} className={`is-${seal.id}${seal.earned ? " is-earned" : ""}`} title={`${seal.name}: ${seal.need}`}><span aria-hidden="true">{seal.earned ? "★" : ""}</span><span className="sr-only">{seal.name} {seal.earned ? "earned" : `${Math.round(seal.progress * 100)}%`}</span></li>)}</ul>;
 }
 
 // ---------- Tabs ----------
@@ -209,14 +206,9 @@ function CasesPanel({ dossier, facts, onOpenCase }: { dossier: Dossier; facts: F
   </div>;
 }
 
-function FileDetail({ fighter, record, save, facts, onClose, onOpen, onOpenCase, prev, next, position, total }: { fighter: Fighter; record: FighterRecord | undefined; save: LivingSave; facts: Facts; onClose: () => void; onOpen: (id: string) => void; onOpenCase: (id: string) => void; prev: Fighter | null; next: Fighter | null; position: number; total: number }) {
-  const dossier = useDossier(fighter.catalogId);
-  const [tab, setTab] = useState<TabId>("profile");
-  // Left/right between the file's sections: swipe the panel or the ‹ › counter (app/ui/page-tabs.tsx usePager).
-  const tabIndex = Math.max(0, TABS.findIndex((entry) => entry.id === tab));
-  const pager = usePager({ labels: TAB_LABELS, at: tabIndex, onTurn: (index) => setTab(TABS[index].id) });
-  // The chosen tab stays in sight in the scrolling tab strip, however it was chosen. Only the strip scrolls, sideways:
-  // scrollIntoView also scrolled the whole file sheet down to its tab row as it opened (mobile audit reference-4).
+/** The chosen tab stays in sight in the scrolling tab strip, however it was chosen. Only the strip scrolls, sideways:
+ * scrollIntoView also scrolled the whole file sheet down to its tab row as it opened (mobile audit reference-4). */
+function useTabInSight(tab: TabId) {
   useEffect(() => {
     const chosen = document.getElementById(`personnel-tab-${tab}`);
     const strip = chosen?.parentElement;
@@ -225,22 +217,27 @@ function FileDetail({ fighter, record, save, facts, onClose, onOpen, onOpenCase,
     if (box.left < frame.left) strip.scrollLeft -= frame.left - box.left;
     else if (box.right > frame.right) strip.scrollLeft += box.right - frame.right;
   }, [tab]);
-  const seals = sealsFor(record);
-  const title = sealTitle(fighter.name, seals);
-  const entry = livingEntry(fighter.catalogId);
-  const won = save.campaigns[fighter.catalogId]?.nodes.length ?? 0;
-  const openRecords = dossier ? dossier.profile.classified.filter((item) => recordOpen(item, fighter.catalogId, facts)).length : 0;
-  const badges: Partial<Record<TabId, string>> = { story: campaignDone(save, fighter.catalogId) ? "✓" : `${won}/${entry?.nodes ?? 3}`, classified: dossier ? `${openRecords}/${dossier.profile.classified.length}` : undefined, relationships: entry ? String(entry.relationships) : undefined };
-  let panel: ReactNode = null;
-  if (dossier === undefined) panel = <p className="personnel-empty" role="status">Pulling the file from the cabinet…</p>;
-  else if (dossier === null) panel = tab === "record" ? <RecordPanel fighter={fighter} record={record} /> : <p className="personnel-empty">This part of the file has not been filed yet.</p>;
-  else panel = tab === "profile" ? <ProfilePanel fighter={fighter} dossier={dossier} onOpen={onOpen} />
+}
+
+type LoadingDossier = ReturnType<typeof useDossier>;
+
+/** The open section of a file; a file still loading or not yet filed says so. */
+function FilePanel({ tab, fighter, record, dossier, save, facts, onOpen, onOpenCase }: { tab: TabId; fighter: Fighter; record: FighterRecord | undefined; dossier: LoadingDossier; save: LivingSave; facts: Facts; onOpen: (id: string) => void; onOpenCase: (id: string) => void }) {
+  if (dossier === undefined) return <p className="personnel-empty" role="status">Pulling the file from the cabinet…</p>;
+  if (dossier === null) return tab === "record" ? <RecordPanel fighter={fighter} record={record} /> : <p className="personnel-empty">This part of the file has not been filed yet.</p>;
+  return tab === "profile" ? <ProfilePanel fighter={fighter} dossier={dossier} onOpen={onOpen} />
     : tab === "record" ? <RecordPanel fighter={fighter} record={record} />
     : tab === "relationships" ? <RelationshipsPanel dossier={dossier} onOpen={onOpen} />
     : tab === "story" ? <StoryPanel dossier={dossier} save={save} />
     : tab === "classified" ? <ClassifiedPanel dossier={dossier} facts={facts} />
     : <CasesPanel dossier={dossier} facts={facts} onOpenCase={onOpenCase} />;
-  const stats: [string, string][] = [
+}
+
+/** The record sheet's typed fields. */
+function fileStats(fighter: Fighter, record: FighterRecord | undefined, seals: ReturnType<typeof sealsFor>, save: LivingSave, dossier: LoadingDossier): [string, string][] {
+  const won = save.campaigns[fighter.catalogId]?.nodes.length ?? 0;
+  const entry = livingEntry(fighter.catalogId);
+  return [
     ["Matches", String(record?.matches ?? 0)],
     ["Wins", record?.matches ? `${record.wins} · ${Math.round((record.wins / record.matches) * 100)}%` : "0"],
     ["Biggest hit", record?.biggest ? String(record.biggest) : "—"],
@@ -248,15 +245,26 @@ function FileDetail({ fighter, record, save, facts, onClose, onOpen, onOpenCase,
     ["Pay grade", payGradeWords(record?.payGrade ?? 0, seals)],
     ...(dossier?.campaign ? [["Chapters", campaignDone(save, fighter.catalogId) ? "Complete" : `${won}/${entry?.nodes ?? 3}`] as [string, string]] : []),
   ];
+}
+
+function FileDetail({ fighter, record, save, facts, onClose, onOpen, onOpenCase, prev, next, position, total }: { fighter: Fighter; record: FighterRecord | undefined; save: LivingSave; facts: Facts; onClose: () => void; onOpen: (id: string) => void; onOpenCase: (id: string) => void; prev: Fighter | null; next: Fighter | null; position: number; total: number }) {
+  const dossier = useDossier(fighter.catalogId);
+  const [tab, setTab] = useState<TabId>("profile");
+  // Left/right between the file's sections: swipe the panel or the ‹ › counter (app/ui/page-tabs.tsx usePager).
+  const tabIndex = Math.max(0, TABS.findIndex((entry) => entry.id === tab));
+  const pager = usePager({ labels: TAB_LABELS, at: tabIndex, onTurn: (index) => setTab(TABS[index].id) });
+  useTabInSight(tab);
+  const seals = sealsFor(record);
+  const title = sealTitle(fighter.name, seals);
+  const entry = livingEntry(fighter.catalogId);
+  const won = save.campaigns[fighter.catalogId]?.nodes.length ?? 0;
+  const openRecords = dossier ? dossier.profile.classified.filter((item) => recordOpen(item, fighter.catalogId, facts)).length : 0;
+  const badges: Partial<Record<TabId, string>> = { story: campaignDone(save, fighter.catalogId) ? "✓" : `${won}/${entry?.nodes ?? 3}`, classified: dossier ? `${openRecords}/${dossier.profile.classified.length}` : undefined, relationships: entry ? String(entry.relationships) : undefined };
+  const stats = fileStats(fighter, record, seals, save, dossier);
   // An open manila folder: the inside of the front cover on the left (the clipped photo, the seals, what you can do),
   // the record sheet lying on the back cover on the right, with index dividers for its sections.
   return <section className="pf-open" aria-labelledby="personnel-file-title">
-    <nav className="pf-open-nav" aria-label="Personnel files">
-      <button type="button" className="pf-open-step" disabled={!prev} onClick={() => prev && onOpen(prev.catalogId)} aria-label={prev ? `Previous file: ${prev.name}` : "No previous file"}><span aria-hidden="true">←</span><span><small>Previous file</small><b>{prev?.name ?? "First in the drawer"}</b></span></button>
-      <span className="pf-open-count">File {position} of {total}</span>
-      <button type="button" className="pf-open-step is-next" disabled={!next} onClick={() => next && onOpen(next.catalogId)} aria-label={next ? `Next file: ${next.name}` : "No next file"}><span><small>Next file</small><b>{next?.name ?? "Last in the drawer"}</b></span><span aria-hidden="true">→</span></button>
-      <button type="button" className="pf-open-close" onClick={onClose} aria-label="Close the file">×</button>
-    </nav>
+    <FileNav prev={prev} next={next} position={position} total={total} onOpen={onOpen} onClose={onClose} />
     <div className="pf-open-spread">
       <aside className="pf-open-left" aria-label={`${fighter.name}'s photo and actions`}>
         <figure className="pf-photo"><i className="pf-clip" aria-hidden="true" /><CharacterCard fighter={fighter} lazy={false} /><figcaption>{title ?? "No seal yet"}</figcaption></figure>
@@ -281,7 +289,7 @@ function FileDetail({ fighter, record, save, facts, onClose, onOpen, onOpenCase,
             <FileTabs value={tab} onChange={(next) => pager.turnTo(TABS.findIndex((entry) => entry.id === next), false)} badges={badges} />
             <PagerSteps labels={TAB_LABELS} at={tabIndex} onStep={(index) => pager.turnTo(index, true)} />
           </div>
-          <div {...pager.panelProps} key={tab} className={`personnel-panel${pager.slideClass}`} role="tabpanel" id={`personnel-panel-${tab}`} aria-labelledby={`personnel-tab-${tab}`} tabIndex={0}>{panel}</div>
+          <div {...pager.panelProps} key={tab} className={`personnel-panel${pager.slideClass}`} role="tabpanel" id={`personnel-panel-${tab}`} aria-labelledby={`personnel-tab-${tab}`} tabIndex={0}><FilePanel tab={tab} fighter={fighter} record={record} dossier={dossier} save={save} facts={facts} onOpen={onOpen} onOpenCase={onOpenCase} /></div>
           {pager.announcement}
         </article>
       </div>
@@ -339,20 +347,8 @@ function FileModal({ fighter, origin, onClose, children }: { fighter: Fighter; o
   // Opening another file from inside swaps the content: keep focus in the dialog (the link that was focused is gone).
   const first = useRef(true);
   useEffect(() => { if (first.current) { first.current = false; return; } dialog.current?.focus({ preventScroll: true }); dialog.current?.querySelector(".file-modal-sheet")?.scrollTo({ top: 0 }); }, [fighter.catalogId]);
-  // Escape works wherever focus is, unless a story scene is playing on top (it handles its own Escape).
-  useEffect(() => {
-    const onEscape = (event: globalThis.KeyboardEvent) => { if (event.key === "Escape" && !document.querySelector(".story-scene") && !event.defaultPrevented) { event.preventDefault(); close(); } };
-    window.addEventListener("keydown", onEscape);
-    return () => window.removeEventListener("keydown", onEscape);
-  }); // eslint-disable-line react-hooks/exhaustive-deps
-  const onKey = (event: KeyboardEvent) => {
-    if (event.key !== "Tab" || !dialog.current) return;
-    const focusable = [...dialog.current.querySelectorAll<HTMLElement>("button:not([disabled]), [href], [tabindex='0']")].filter((element) => element.offsetParent !== null && !element.closest(".story-scene"));
-    if (!focusable.length) return;
-    const first = focusable[0], last = focusable[focusable.length - 1];
-    if (event.shiftKey && (document.activeElement === first || document.activeElement === dialog.current)) { event.preventDefault(); last.focus(); }
-    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
-  };
+  useEscapeUnlessScene(close);
+  const onKey = (event: KeyboardEvent) => trapTab(event, dialog.current);
   return <TopLayer rank={LAYER.page}><div className={`file-modal is-${phase}`} onMouseDown={(event) => { if (event.target === event.currentTarget) close(); }}>
     <div ref={dialog} className="file-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="personnel-file-title" tabIndex={-1} onKeyDown={onKey}>
       <div ref={frame} className="file-modal-frame">
@@ -503,21 +499,7 @@ export default function PersonnelPage({ fighterId, routeTab }: { fighterId?: str
           <span role="status">{visibleFighters.length} {visibleFighters.length === 1 ? "file" : "files"}</span>
         </div>
         {visibleFighters.length === 0 && <div className="empty-state"><strong>No matching files</strong><p>Try a fighter’s name or file number.</p></div>}
-        {visibleFighters.length > 0 && <RosterStrip label={searchTerm ? `Files matching “${query.trim()}”` : `All ${FIGHTERS.length} files`} items={visibleFighters} itemKey={(fighter) => fighter.catalogId} wrapWide className="personnel-cabinet" renderItem={(fighter, index) => {
-          const record = personnel.fighters[fighter.catalogId];
-          const won = save.campaigns[fighter.catalogId]?.nodes.length ?? 0;
-          const done = campaignDone(save, fighter.catalogId);
-          // A hanging folder: the back panel with its tab (tabs staggered left, middle, right like a real drawer), the
-          // record sheet with the clipped photo peeking out, and the front panel with its typed label.
-          return <button type="button" className={`personnel-folder${record?.matches ? "" : " is-empty"}${open === fighter.catalogId ? " is-lifted" : ""}`} style={{ "--tab-slot": index % 3 } as CSSProperties} onClick={(event) => openFile(fighter.catalogId, event.currentTarget)} aria-haspopup="dialog" aria-label={`${fighter.name}: ${record?.matches ? `${record.wins} wins in ${record.matches} matches` : "no record on file"}. Chapters ${done ? "all won" : `${won} of 3 won`}.`}>
-            <span className="personnel-folder-back" aria-hidden="true"><span className="personnel-folder-tab">{fighter.name.split(",")[0]}</span></span>
-            <span className="personnel-folder-sheet" aria-hidden="true"><i className="pf-clip" /><img src={fighterIllustrationUrl(fighter)} alt="" loading="lazy" decoding="async" /></span>
-            <span className="personnel-folder-front" aria-hidden="true">
-              <span className="personnel-folder-label">File {fighter.catalogId.slice(-3)}<span className="personnel-folder-record"> · {record?.matches ? `${record.wins}–${record.matches - record.wins}` : "no record"}</span></span>
-              <span className="personnel-folder-foot"><SealRow record={record} /><span className={`personnel-folder-chapters${done ? " is-done" : ""}`}>{done ? "Chapters ✓" : `Chapters ${won}/3`}</span></span>
-            </span>
-          </button>;
-        }} />}
+        {visibleFighters.length > 0 && <RosterStrip label={searchTerm ? `Files matching “${query.trim()}”` : `All ${FIGHTERS.length} files`} items={visibleFighters} itemKey={(fighter) => fighter.catalogId} wrapWide className="personnel-cabinet" renderItem={(fighter, index) => <PersonnelFolder fighter={fighter} slot={index % 3} record={personnel.fighters[fighter.catalogId]} save={save} lifted={open === fighter.catalogId} onOpen={openFile} />} />}
       </>}
       {tab === "seals" && <SealsGuide personnel={personnel} onOpen={(id, from) => openFile(id, from)} />}
       {tab === "archive" && <InvestigationArchive archive={archive} facts={facts} focus={caseFocus} />}

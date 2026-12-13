@@ -13,7 +13,7 @@
   "objective": {
     "kind": "collect",
     "count": 3,
-    "label": "Draft: file three statements before closing",
+    "label": "File three lock-up statements",
     "reward": [
       {
         "kind": "hp",
@@ -40,7 +40,7 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "Draft: closing time is called",
+        "label": "The closed hall makes room for a rest",
         "effects": [
           {
             "kind": "board.plant",
@@ -161,8 +161,8 @@
   "consolation": {
     "tornPage": {
       "id": "torn-ch-017-3",
-      "title": "Draft: Clock Out or Die Trying, page 3",
-      "text": "Draft: a page torn from Clock Out or Die Trying. The rest of it is still on file."
+      "title": "The Board’s closure order",
+      "text": "Joe has drawn a place for each door before he starts the lock-up."
     }
   },
   "worldChanges": [],

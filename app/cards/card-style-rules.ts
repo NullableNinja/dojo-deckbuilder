@@ -5,6 +5,7 @@
 // React hooks are in app/cards/card-style.ts.
 import catalog from "../../content/cosmetics.json" with { type: "json" };
 import { isUnlocked, requirementLabel, type Cosmetic } from "../collection/cosmetics.ts";
+import { softFailure } from "../platform/soft-failure.ts";
 
 export type CardFaceStyle = "standard" | "case-file" | "two-faces";
 export type CardPrint = "plain" | "index" | "comic" | "poster";
@@ -40,7 +41,7 @@ export function parseFaceRecord(raw: string | null): FaceRecord | null {
     const value = JSON.parse(raw) as Partial<FaceRecord>;
     if (!isCardFace(value.face)) return null;
     return { face: value.face, caseFileGranted: Boolean(value.caseFileGranted), noticeShown: Boolean(value.noticeShown) };
-  } catch { return null; }
+  } catch (error) { softFailure("card face record unreadable", error); return null; }
 }
 
 /**

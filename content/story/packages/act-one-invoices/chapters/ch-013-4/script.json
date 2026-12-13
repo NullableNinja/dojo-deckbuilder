@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-013-4.open": {
-      "backdrop": "basement-lost-property-office",
+      "backdrop": "projection-training-suite",
       "legacyIds": [],
       "cast": [
         {
@@ -16,14 +16,13 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Entry. Sunday, late. A show went on in the hall, and its crew went home on time, paid. I have never written that sentence before.",
-          "delivery": "night_book"
+          "kind": "action",
+          "text": "You check a clean floor against tonight’s payroll and tick both boxes. The last cleaner takes their envelope and turns out the hall light."
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "I wrote it twice to be sure.",
+          "text": "I had to remember to add “on time.” There hadn’t been a column for it.",
           "delivery": "night_book"
         }
       ]
@@ -45,7 +44,7 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "Glitterpunch presents Kwon with the credits in gold foil. He holds the paper at arm's length."
+          "text": "Glitterpunch brings Kwon the show's gold-foil credits. He holds the paper at arm's length until she tells him the foil is sealed."
         }
       ]
     },
@@ -78,7 +77,7 @@
         {
           "id": "b3",
           "kind": "line",
-          "text": "Sparkle in a tray. Who knew. I'm still terrifying, darling. I'm just terrifying on paid time now.",
+          "text": "Sparkle in a tray. Who knew. Wynn, one last practice round to check the edge. One rule: no encore for the vacuum.",
           "speaker": "DDB-CHR-CORE-013"
         }
       ]
@@ -100,13 +99,13 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Entry. Late. The hall is swept. Mr. Kwon says some of it will turn up in March. Quiet night.",
+          "text": "Ms. Wynn tests the clear lane along the edge of the tray. The hall is swept. Mr. Kwon gives the glitter until March. Quiet night.",
           "delivery": "night_book"
         }
       ]
     },
     "ch-013-4.won": {
-      "backdrop": "basement-lost-property-office",
+      "backdrop": "janitorial-hydrotherapy-room",
       "legacyIds": [],
       "cast": [
         {
@@ -122,7 +121,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Kwon receives a thank-you card in a sealed envelope. There is one star inside, drawn in ordinary pencil. He files it under IMPROVEMENTS.",
+          "text": "Kwon opens an envelope with a pencil star. You offer to file it. He puts it by the slop sink, where the other cleaners can see.",
           "delivery": "narrator_caption"
         }
       ]
@@ -144,7 +143,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Draft: Entry. Not tonight. The file stays open on the desk.",
+          "text": "Entry. The last test left a bright line outside the tray. Glitterpunch signed the cleanup sheet herself and booked a retest.",
           "delivery": "night_book"
         }
       ]

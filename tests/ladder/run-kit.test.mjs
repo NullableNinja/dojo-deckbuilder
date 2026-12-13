@@ -21,8 +21,10 @@ const brief = (list) => list.map(({ text, ...offer }) => offer);
 // Plan 3 keeps the floors' draws: a floor stop's seeded draws are keyed on its plan-2 number, so the half floors between
 // floors change no find, opponent or elite reward (tests/ladder/ladder-walk.test.mjs covers the half floors).
 test("Ladder parity: every floor stop's seeded offer, incident, opponent, elite reward, bout setup and ending is unchanged", () => {
+  // The fixture includes the day's Building Notice, selected by local calendar date.
+  const startedAt = new Date(2026, 11, 6, 12).toISOString();
   for (const { seed, endings, stops } of FIXTURE.seeds) {
-    let base = newRun(FIXTURE.fighter, seed, "2026-12-06T00:00:00.000Z");
+    let base = newRun(FIXTURE.fighter, seed, startedAt);
     if (seed % 2) base = { ...base, added: ["DDB-ATK-CORE-001"], removed: [shreddable(base)[0]], hp: 17 };
     const floorStops = stopsFor(base).flatMap((stop, index) => (stop.segment === "floor" ? [{ stop, index }] : []));
     assert.equal(stops.length, floorStops.length, "the floor plan is the one the snapshot was taken on");

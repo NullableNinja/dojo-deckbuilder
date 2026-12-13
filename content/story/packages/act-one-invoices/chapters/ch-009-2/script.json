@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-009-2.open": {
-      "backdrop": "policy-reference-library",
+      "backdrop": "projection-training-suite",
       "legacyIds": [
         "009-chapter-2:preMatch"
       ],
@@ -18,20 +18,18 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Two p. m. Rehearsal for Saturday. Ms. Wynn fits six rotations into eight counts.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You count eight for Wynn. She is poised for the sixth turn while the beginner has just found the third."
         },
         {
           "id": "b2",
-          "kind": "caption",
-          "text": "The beginner marked out behind her in tape is still on count three.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "The younger dancer tries to copy Wynn, then steps past your marker to look for the pace they lost."
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "Three shows of acts, one evening. If everyone moves at my speed, we finish by ten.",
+          "text": "If everyone catches up, we can run all three shows. Fine, they seem to be doing something different with their feet.",
           "speaker": "DDB-CHR-CORE-041"
         }
       ]
@@ -53,7 +51,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "At your speed the beginners finish by Tuesday, kid. The tempo suits the weakest dancer on the floor, not the strongest.",
+          "text": "Wynn, at rehearsal speed the beginners will finish on Tuesday. Set Saturday's tempo where the newest dancer can find it.",
           "speaker": "DDB-CHR-CORE-009"
         },
         {
@@ -86,7 +84,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Dance-fight with me at a pace a beginner can follow. No solo speed runs, no airborne audience members.",
+          "text": "For Saturday's floor, give me a dance-fight at a pace a beginner can follow. One beat we can both stay on.",
           "speaker": "DDB-CHR-CORE-009"
         },
         {
@@ -120,7 +118,7 @@
       ]
     },
     "ch-009-2.won": {
-      "backdrop": "policy-reference-library",
+      "backdrop": "projection-training-suite",
       "legacyIds": [
         "009-chapter-2:victory"
       ],
@@ -138,13 +136,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "There. That's the speed where the rest of us can dance.",
+          "text": "Keep this count. I heard the kid’s shoes on the beat.",
           "speaker": "DDB-CHR-CORE-009"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "My insurer won't like it. The policy I told the Board about pays out only if I'm the only one spinning.",
+          "text": "The policy pays out only if I’m the sole spinner. They put it next to their line about dancer safety.",
           "speaker": "DDB-CHR-CORE-041"
         },
         {
@@ -155,20 +153,19 @@
         },
         {
           "id": "b4",
-          "kind": "caption",
-          "text": "Ms. Wynn shows the policy. Fairly Reasonable Mutual. Title: Exclusive Performer Policy. Signature line: blank.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You copy the exact policy title and check the signature box. Wynn is holding her pen, but the box is still empty."
         },
         {
           "id": "b5",
           "kind": "line",
-          "text": "Exclusive. Baby, that's the word on three posters for my dead club. Exclusive means somebody else stays home.",
+          "text": "Exclusive. Baby, that's the word on three posters for my old club. Exclusive means somebody else stays home.",
           "speaker": "DDB-CHR-CORE-009"
         },
         {
           "id": "b6",
           "kind": "line",
-          "text": "You learned to spin on my floor, kid. Nobody on it was insured. Half the fire exits weren't either. Everybody danced anyway.",
+          "text": "You learned to spin in a borrowed square on my floor, kid. I want that square to be here for the next feet that need it.",
           "speaker": "DDB-CHR-CORE-009"
         }
       ]

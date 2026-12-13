@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-025-1.open": {
-      "backdrop": "rail-archive-mezzanine",
+      "backdrop": "projection-training-suite",
       "legacyIds": [
         "025-chapter-1:preMatch"
       ],
@@ -18,51 +18,48 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Entry. An envelope came down the stairs for Miss Direction. It is very large and very full.",
-          "delivery": "night_book"
+          "kind": "action",
+          "text": "You accept an envelope too thick for the case sleeve. Miss Direction has asked twice if it came cash on delivery."
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "It is sealed with three staple holes in a row, and no name. Noted.",
+          "text": "I saw three small holes in its flap. The Agent put the delivery slip where it couldn’t be mistaken for a tip.",
           "delivery": "night_book"
         },
         {
           "id": "b3",
           "kind": "caption",
-          "text": "Job sheet: 'Make one original document disappear. The copies may stay. Fee enclosed. Dictated but not read. D.C.'",
+          "text": "One original to disappear. Copies permitted. Fee enclosed. Dictated but not read. D. C.",
           "delivery": "narrator_caption"
         },
         {
           "id": "b4",
           "kind": "line",
-          "text": "Do you know what this is, darling? This is an offensively good payday. I could make a building disappear for this. Possibly two.",
+          "text": "This will cover two months backstage. Three if nobody asks me to fix the trapdoor I’ve been stepping over.",
           "speaker": "DDB-CHR-CORE-025"
         },
         {
           "id": "b5",
           "kind": "line",
-          "text": "One page, one vanish, one exit. I take the money, the audience gets a trick, and nobody gets hurt. That is how it usually works.",
+          "text": "One page, darling. People pay me for making more important things go away.",
           "speaker": "DDB-CHR-CORE-025"
         },
         {
           "id": "b6",
           "kind": "caption",
-          "text": "I asked what was in it. She said a birthday card. Then a tax refund. Then, 'none of your business, darling.' The third one was true.",
+          "text": "I asked who commissioned it. Her first answer was funnier than her second. Neither was a name.",
           "delivery": "night_book"
         },
         {
           "id": "b7",
-          "kind": "caption",
-          "text": "Ten a. m. The stage. Miss Direction rehearses a vanishing. The Blurred Monk's afterimage lands on the trapdoor's mark.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You watch the Monk’s afterimage land on a chalk mark. It bows a fraction before the real one."
         },
         {
           "id": "b8",
-          "kind": "caption",
-          "text": "The Monk himself is elsewhere.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "Miss Direction asks you which of them took the extra step."
         }
       ]
     },
@@ -83,7 +80,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Your trapdoor is where I was, not where I am.",
+          "text": "Your trapdoor is on my last mark. Your rehearsal was very convincing to the person who used to stand there.",
           "speaker": "DDB-CHR-CORE-003"
         }
       ]
@@ -105,7 +102,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Monk, I spent six hours on that distraction. You left before the first cue.",
+          "text": "Monk, the vanishing cue took six hours to prepare. For this rehearsal, stand where I can give it to you.",
           "speaker": "DDB-CHR-CORE-025"
         },
         {
@@ -138,13 +135,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Agreed. You make the exit, I choose whether to use it. The afterimages will not be eligible for overtime.",
+          "text": "I will wait for the vanishing cue. You make the exit. I choose whether to use it. The afterimages will not claim overtime.",
           "speaker": "DDB-CHR-CORE-003"
         }
       ]
     },
     "ch-025-1.won": {
-      "backdrop": "rail-archive-mezzanine",
+      "backdrop": "projection-training-suite",
       "legacyIds": [
         "025-chapter-1:victory"
       ],
@@ -162,36 +159,38 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "A successful trick needs somebody willing to stay.",
+          "text": "We can do that effect if somebody agrees to hold very still.",
           "speaker": "DDB-CHR-CORE-025"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "I stayed. Now you stay a moment. Look at the envelope, not at your hands.",
+          "text": "I agreed. The envelope is the only thing on the stage trying to leave without answering a question.",
           "speaker": "DDB-CHR-CORE-003"
         },
         {
           "id": "b3",
           "kind": "caption",
-          "text": "The envelope's return address: Room 6, upstairs. Its seal is three staple holes in a row, no name.",
+          "text": "Three staple holes. Return address Room 6.",
           "delivery": "minutes"
         },
         {
           "id": "b4",
-          "kind": "caption",
-          "text": "It is the Administrator's stamp, the one on the salvage orders.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You match the mark to the salvage endorsement and the instruction to erase the witness logs."
         },
         {
           "id": "b5",
           "kind": "action",
-          "text": "Under the money, the job sheet names the document: 'Item: one waiver, original. Party: Boo-Fu.'"
+          "text": "You look under the advance payment. “Original waiver. Boo-Fu. Item to be removed before the hearing.”",
+          "cue": {
+            "visual": "reveal"
+          }
         },
         {
           "id": "b6",
           "kind": "line",
-          "text": "A ghost's waiver. They are paying me a fortune to make a ghost's paperwork vanish. That is either a very small job or a very big lie.",
+          "text": "A ghost’s original. They could afford to hire two of me. They only need one of him gone.",
           "speaker": "DDB-CHR-CORE-025"
         }
       ]

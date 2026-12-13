@@ -13,7 +13,7 @@
   "objective": {
     "kind": "collect",
     "count": 3,
-    "label": "Draft: take three witness statements",
+    "label": "File three witness statements on the mask",
     "reward": [
       {
         "kind": "maxHp",
@@ -40,7 +40,7 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "Draft: the office fills up",
+        "label": "The proclamation stand takes up a corner",
         "effects": [
           {
             "kind": "board.plant",
@@ -114,8 +114,8 @@
   "consolation": {
     "tornPage": {
       "id": "torn-ch-032-1",
-      "title": "Draft: The Order of the Steel-Toed Foot, page 1",
-      "text": "Draft: a page torn from The Order of the Steel-Toed Foot. The rest of it is still on file."
+      "title": "Witness Line",
+      "text": "One signature to say who wore the crest. The employer line has been crossed out."
     }
   },
   "worldChanges": [],

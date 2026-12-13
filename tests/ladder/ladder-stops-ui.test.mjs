@@ -93,11 +93,11 @@ test("the merchant prices in Petty Cash, disables what you cannot afford or is s
   assert.match(out, />Leave</);
 });
 
-test("the grudge sheet offers the reel first, take over, an optional skip, and always the stakes", () => {
-  const props = { open: true, title: "The Grudge", text: "Brenda waits.", opponentName: "Brenda", onWatch: noop, onTakeOver: noop, onClose: noop };
+test("the grudge sheet offers the reel first, hand play, an optional skip, and always the stakes", () => {
+  const props = { open: true, title: "The Grudge", text: "Brenda waits.", opponentName: "Brenda", onWatch: noop, onFight: noop, onClose: noop };
   const out = html(ui.GrudgeSheet, props);
   assert.match(out, /<dialog class="lstop-sheet lstop-sheet--grudge" aria-labelledby=/);
-  assert.ok(out.indexOf("Watch the reel") < out.indexOf("Take over"), "Watch the reel comes first");
+  assert.ok(out.indexOf("Watch the reel") < out.indexOf("Fight it yourself"), "Watch the reel comes first");
   assert.ok(out.includes("No Merit. Off the clock. A loss costs HP, not the run."));
   assert.equal(ui.GRUDGE_STAKES, "No Merit. Off the clock. A loss costs HP, not the run.");
   assert.doesNotMatch(out, /Skip it/);

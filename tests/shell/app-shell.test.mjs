@@ -75,6 +75,7 @@ test("the worker never touches saves, never keeps an old build, and leaves build
   assert.doesNotMatch(worker, /localStorage|indexedDB/);
   assert.match(worker, /key !== CACHE_NAME && key !== ASSET_CACHE/, "older page caches are deleted on activate");
   assert.match(worker, /build\\\.json\|sw\\\.js/);
+  assert.match(worker, /if \(url\.searchParams\.has\("build-check"\)\) return;/, "the page's build check skips every cache");
   assert.match(worker, /request\.mode === "navigate"\) \{ event\.respondWith\(navigation/);
   assert.match(read("src/main.tsx"), /updateViaCache: "none"/);
 });

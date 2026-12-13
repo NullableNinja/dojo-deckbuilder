@@ -1,0 +1,506 @@
+{
+  "ch-021-1": {
+    "setting": "archive",
+    "layout": "north",
+    "landmarks": [
+      "returns slot",
+      "tax receipt cabinet",
+      "glass waiver case"
+    ]
+  },
+  "ch-021-2": {
+    "setting": "archive",
+    "layout": "east",
+    "landmarks": [
+      "verdict register",
+      "inspection lamp",
+      "carbon paper stack"
+    ]
+  },
+  "ch-021-3": {
+    "setting": "archive",
+    "layout": "south",
+    "landmarks": [
+      "dictionary doorstop",
+      "illustrated zine rack",
+      "restricted manual shelf"
+    ]
+  },
+  "ch-021-4": {
+    "setting": "archive",
+    "layout": "west",
+    "landmarks": [
+      "wobbly reading table",
+      "squeaky book trolley",
+      "visitor aisle signs"
+    ]
+  },
+  "ch-004-1": {
+    "setting": "night",
+    "layout": "west",
+    "landmarks": [
+      "reception desk",
+      "borrower’s locked drawer",
+      "waiver display glass"
+    ]
+  },
+  "ch-004-2": {
+    "setting": "theater",
+    "layout": "center",
+    "landmarks": [
+      "séance table",
+      "sheet on stand",
+      "smoke machine"
+    ]
+  },
+  "ch-004-3": {
+    "setting": "hearing",
+    "layout": "north",
+    "landmarks": [
+      "residents’ panel table",
+      "paper shredder",
+      "hearing mat"
+    ]
+  },
+  "ch-004-4": {
+    "setting": "gym",
+    "layout": "east",
+    "landmarks": [
+      "framed resident lease",
+      "memorial flowers",
+      "residents’ practice mat"
+    ]
+  },
+  "ch-027-1": {
+    "setting": "office",
+    "layout": "east",
+    "landmarks": [
+      "clipped cassette",
+      "paper clasp",
+      "renewal in-tray"
+    ]
+  },
+  "ch-027-2": {
+    "setting": "archive",
+    "layout": "west",
+    "landmarks": [
+      "blotter pad",
+      "corked ink bottle",
+      "folded paper wing"
+    ]
+  },
+  "ch-027-3": {
+    "setting": "hearing",
+    "layout": "center",
+    "landmarks": [
+      "standing paper crane",
+      "application table",
+      "witness mat"
+    ]
+  },
+  "ch-027-4": {
+    "setting": "workshop",
+    "layout": "south",
+    "landmarks": [
+      "wing inspection lamp",
+      "short ruler",
+      "marked practice mat"
+    ]
+  },
+  "ch-003-1": {
+    "setting": "theater",
+    "layout": "west",
+    "landmarks": [
+      "three attendance cards",
+      "stage curtain",
+      "single chalk mark"
+    ]
+  },
+  "ch-003-2": {
+    "setting": "archive",
+    "layout": "north",
+    "landmarks": [
+      "locked records shelf",
+      "copied attendance register",
+      "chalk-bordered cushion"
+    ]
+  },
+  "ch-003-3": {
+    "setting": "hearing",
+    "layout": "east",
+    "landmarks": [
+      "folding witness chairs",
+      "framed reopening photograph",
+      "lobby doorway"
+    ]
+  },
+  "ch-003-4": {
+    "setting": "hearing",
+    "layout": "center",
+    "landmarks": [
+      "single chair",
+      "blank photocopy",
+      "one teacup"
+    ]
+  },
+  "ch-016-1": {
+    "setting": "archive",
+    "layout": "north",
+    "landmarks": [
+      "dated verdict register",
+      "verdict stack",
+      "signature blotter"
+    ]
+  },
+  "ch-016-2": {
+    "setting": "workshop",
+    "layout": "east",
+    "landmarks": [
+      "craft closet",
+      "pencil timeline",
+      "caped eraser"
+    ]
+  },
+  "ch-016-3": {
+    "setting": "hearing",
+    "layout": "west",
+    "landmarks": [
+      "folded appeal sheets",
+      "angled desk lamp",
+      "evidence table"
+    ]
+  },
+  "ch-016-4": {
+    "setting": "hearing",
+    "layout": "south",
+    "landmarks": [
+      "appeal stamp rack",
+      "gavel-shaped pen",
+      "amended verdict sheet"
+    ]
+  },
+  "ch-022-1": {
+    "setting": "gym",
+    "layout": "center",
+    "landmarks": [
+      "mismatched training shoes",
+      "duplicate fee slips",
+      "three mat gates"
+    ]
+  },
+  "ch-022-2": {
+    "setting": "hearing",
+    "layout": "north",
+    "landmarks": [
+      "red-and-blue gi",
+      "two enrollment notices",
+      "demonstration mat"
+    ]
+  },
+  "ch-022-3": {
+    "setting": "archive",
+    "layout": "east",
+    "landmarks": [
+      "reading room table",
+      "paired approval seals",
+      "creased application sheet"
+    ]
+  },
+  "ch-022-4": {
+    "setting": "office",
+    "layout": "west",
+    "landmarks": [
+      "intake counter",
+      "two borrowed pens",
+      "grocery list slip"
+    ]
+  },
+  "ch-010-1": {
+    "setting": "workshop",
+    "layout": "west",
+    "landmarks": [
+      "marked-up proof sheet",
+      "sealed glitter jar",
+      "sketch disposal bin"
+    ]
+  },
+  "ch-010-2": {
+    "setting": "workshop",
+    "layout": "north",
+    "landmarks": [
+      "original pencil drawing",
+      "set-aside approval stamp",
+      "proof review desk"
+    ]
+  },
+  "ch-010-3": {
+    "setting": "workshop",
+    "layout": "south",
+    "landmarks": [
+      "taped metal hatch",
+      "front desk counter",
+      "jammed copy chute"
+    ]
+  },
+  "ch-010-4": {
+    "setting": "workshop",
+    "layout": "east",
+    "landmarks": [
+      "stacked zine proofs",
+      "sketch-covered fridge",
+      "Board date stamp"
+    ]
+  },
+  "ch-038-1": {
+    "setting": "office",
+    "layout": "east",
+    "landmarks": [
+      "premium toll booth",
+      "three route tags",
+      "ordinary side entrance"
+    ]
+  },
+  "ch-038-2": {
+    "setting": "gym",
+    "layout": "north",
+    "landmarks": [
+      "oversized door hinge",
+      "payment terminal",
+      "open side exit"
+    ]
+  },
+  "ch-038-3": {
+    "setting": "office",
+    "layout": "center",
+    "landmarks": [
+      "sentry’s post",
+      "spare side key",
+      "three public gates"
+    ]
+  },
+  "ch-038-4": {
+    "setting": "office",
+    "layout": "west",
+    "landmarks": [
+      "low key hook",
+      "public arrow sign",
+      "open visitor door"
+    ]
+  },
+  "ch-008-1": {
+    "setting": "office",
+    "layout": "west",
+    "landmarks": [
+      "front desk coffee ring",
+      "copied cleaning slips",
+      "janitor stairway"
+    ]
+  },
+  "ch-008-2": {
+    "setting": "warehouse",
+    "layout": "center",
+    "landmarks": [
+      "covered salvage crate",
+      "tagged gravy boat",
+      "inspection sorting tables"
+    ]
+  },
+  "ch-008-3": {
+    "setting": "gym",
+    "layout": "center",
+    "landmarks": [
+      "taped practice square",
+      "vent grille",
+      "old serving table"
+    ]
+  },
+  "ch-008-4": {
+    "setting": "gym",
+    "layout": "east",
+    "landmarks": [
+      "posted inspection rubric",
+      "student water bottle",
+      "marked safe square"
+    ]
+  },
+  "ch-020-1": {
+    "setting": "office",
+    "layout": "north",
+    "landmarks": [
+      "duplicate booking slips",
+      "doorway chair",
+      "hall bell rope"
+    ]
+  },
+  "ch-020-2": {
+    "setting": "night",
+    "layout": "east",
+    "landmarks": [
+      "lobby notice frame",
+      "coffee bench",
+      "last bus stop"
+    ]
+  },
+  "ch-020-3": {
+    "setting": "hearing",
+    "layout": "center",
+    "landmarks": [
+      "folded booking slip",
+      "unattended bell",
+      "old bell log"
+    ]
+  },
+  "ch-020-4": {
+    "setting": "night",
+    "layout": "north",
+    "landmarks": [
+      "framed closing notice",
+      "lobby wall clock",
+      "bell alcove"
+    ]
+  },
+  "ch-017-1": {
+    "setting": "workshop",
+    "layout": "west",
+    "landmarks": [
+      "Dolores the mop",
+      "duplicate time sheet",
+      "split rota board"
+    ]
+  },
+  "ch-017-2": {
+    "setting": "night",
+    "layout": "east",
+    "landmarks": [
+      "punch clock",
+      "closing bell",
+      "lobby exit doors"
+    ]
+  },
+  "ch-017-3": {
+    "setting": "night",
+    "layout": "north",
+    "landmarks": [
+      "written closure order",
+      "Joe’s key ring",
+      "Room 6 door"
+    ]
+  },
+  "ch-017-4": {
+    "setting": "night",
+    "layout": "south",
+    "landmarks": [
+      "high key hook",
+      "morning coffee cup",
+      "morning bus doors"
+    ]
+  },
+  "ch-014-1": {
+    "setting": "kitchen",
+    "layout": "west",
+    "landmarks": [
+      "casserole dish",
+      "wrist claim letter",
+      "tea on bench"
+    ]
+  },
+  "ch-014-2": {
+    "setting": "gym",
+    "layout": "center",
+    "landmarks": [
+      "soft falling mat",
+      "tagged instructor belt",
+      "junior practice chart"
+    ]
+  },
+  "ch-014-3": {
+    "setting": "hearing",
+    "layout": "north",
+    "landmarks": [
+      "blank comic panel",
+      "original report folder",
+      "witness exhibit table"
+    ]
+  },
+  "ch-014-4": {
+    "setting": "kitchen",
+    "layout": "east",
+    "landmarks": [
+      "two dinner plates",
+      "navy knitted scarf",
+      "orange casserole lid"
+    ]
+  },
+  "ch-030-1": {
+    "setting": "workshop",
+    "layout": "west",
+    "landmarks": [
+      "copier warning light",
+      "inspection lamp",
+      "open toolbox"
+    ]
+  },
+  "ch-030-2": {
+    "setting": "workshop",
+    "layout": "center",
+    "landmarks": [
+      "separate consent slip",
+      "service form grid",
+      "open repair bench"
+    ]
+  },
+  "ch-030-3": {
+    "setting": "warehouse",
+    "layout": "east",
+    "landmarks": [
+      "old Duplicator trolley",
+      "five exhibit sleeves",
+      "scrap pile side door"
+    ]
+  },
+  "ch-030-4": {
+    "setting": "workshop",
+    "layout": "south",
+    "landmarks": [
+      "old parts tin",
+      "unopened tape roll",
+      "open copier manual"
+    ]
+  },
+  "ch-hearing-1": {
+    "setting": "hearing",
+    "layout": "north",
+    "landmarks": [
+      "five exhibit sleeves",
+      "sale record clip",
+      "claims desk"
+    ]
+  },
+  "ch-hearing-2": {
+    "setting": "hearing",
+    "layout": "west",
+    "landmarks": [
+      "coffee-ring Night Book",
+      "memo-filled notebook",
+      "insurer report sleeve"
+    ]
+  },
+  "ch-hearing-3": {
+    "setting": "hearing",
+    "layout": "center",
+    "landmarks": [
+      "admission slip",
+      "witness stand",
+      "formal demonstration mat"
+    ]
+  },
+  "ch-hearing-4": {
+    "setting": "kitchen",
+    "layout": "east",
+    "landmarks": [
+      "folded roof tarp",
+      "empty dinner chair",
+      "mustard dish"
+    ]
+  }
+}

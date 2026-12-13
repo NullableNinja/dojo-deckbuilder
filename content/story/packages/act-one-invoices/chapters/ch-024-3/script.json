@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-024-3.open": {
-      "backdrop": "projection-training-suite",
+      "backdrop": "municipal-budget-hearing-mat",
       "legacyIds": [
         "024-chapter-3:preMatch"
       ],
@@ -18,14 +18,13 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Seven p. m. The Open Hearing, a week after its ruling. A second silent showcase, requested by Master Mimen himself. Hosted by Mr. Pete.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You set the usher’s empty pay envelope on the stage at Mimen’s sign. When Pete takes his place, the microphone is already unplugged."
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "Master Mimen owes nobody a word.",
+          "text": "Second showcase. Requested by Mimen. The witness chooses the form of the testimony.",
           "delivery": "minutes"
         }
       ]
@@ -47,7 +46,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Here's the thing, partner. You're free. You don't have to give them anything. Do the volcano bit and go home. I'd laugh. Quietly.",
+          "text": "You requested this stage, partner. The Board will leave the choice with you. You can finish with the volcano bit and go home.",
           "speaker": "DDB-CHR-CORE-028"
         }
       ]
@@ -69,7 +68,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "(holds up a written statement, then a sign reading PLEASE WAIT FOR MY SIGNAL)",
+          "text": "(Master Mimen holds up his own written statement, then a sign reading PLEASE WAIT FOR MY SIGNAL.)",
           "speaker": "DDB-CHR-CORE-024"
         },
         {
@@ -103,7 +102,7 @@
       ]
     },
     "ch-024-3.won": {
-      "backdrop": "projection-training-suite",
+      "backdrop": "municipal-budget-hearing-mat",
       "legacyIds": [
         "024-chapter-3:victory"
       ],
@@ -121,35 +120,37 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "That was the first standing ovation I didn't talk over.",
+          "text": "(Pete sets his cue cards down while the room is still standing.)",
           "speaker": "DDB-CHR-CORE-028"
         },
         {
           "id": "b2",
           "kind": "action",
-          "text": "Mimen does not do the volcano bit. He sweeps. An invisible broom, a floor ankle-deep in Saturday, two in the morning."
+          "text": "Mimen takes an invisible broom and repeats the path the usher took around empty seats after the Last Dance."
         },
         {
           "id": "b3",
           "kind": "action",
-          "text": "He sweeps until the room can see the dust."
+          "text": "He pauses with his left hand still on the broom. With the right he opens the empty envelope you set down."
         },
         {
           "id": "b4",
           "kind": "action",
-          "text": "Then he holds out one empty hand, palm up, the way the crew held theirs out at the end of the night. Nothing lands in it."
+          "text": "He turns it so the people in the back can see that nothing falls out.",
+          "cue": {
+            "visual": "quiet"
+          }
         },
         {
           "id": "b5",
           "kind": "line",
-          "text": "(holds up a card: PAY THEM)",
+          "text": "(Raises his own card: PAY THEM.)",
           "speaker": "DDB-CHR-CORE-024"
         },
         {
           "id": "b6",
-          "kind": "caption",
-          "text": "It is the first thing he has ever asked an audience for. The Board enters it as voluntary testimony, given by gesture.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You wait for his nod before you enter the card in the Minutes. Exhibit: testimony offered by Master Mimen."
         }
       ]
     },

@@ -3,6 +3,8 @@
 // opens their chapter with the perspective switch ("Crossed Paths"). What is granted and what is next are the engine's
 // (recordChapterResult's grants, saga.mjs arcHandoff); this screen only shows them.
 import { useEffect, useRef } from "react";
+import { seedFromText } from "../../engine/run/seeds.mjs";
+import { CampaignCelebration } from "../ui/campaign-celebration";
 import { sagaNames, sagaSprite } from "./story-assets";
 
 export type ArcCompleteView = {
@@ -21,6 +23,7 @@ export function SagaArcComplete({ view, onMeet, onForge, onChapters }: { view: A
   // The paper reads from its top: the page scrolls there and focus moves to the heading.
   useEffect(() => { window.scrollTo(0, 0); headingRef.current?.focus({ preventScroll: true }); }, []);
   return <section className="saga-arc-complete" aria-labelledby="saga-arc-complete-title">
+    {view.stars > 0 && <CampaignCelebration seed={seedFromText(view.arcId)} />}
     <div className="saga-arc-complete-paper">
       <span className="saga-eyebrow">{sagaNames.fighter(view.protagonistId)} · arc complete</span>
       <h1 id="saga-arc-complete-title" ref={headingRef} tabIndex={-1}>{view.title}</h1>

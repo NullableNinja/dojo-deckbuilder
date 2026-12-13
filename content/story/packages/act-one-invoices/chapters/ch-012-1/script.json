@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-012-1.open": {
-      "backdrop": "bamboo-partition-design-studio",
+      "backdrop": "ergonomics-test-lab",
       "legacyIds": [
         "012-chapter-1:preMatch"
       ],
@@ -18,14 +18,13 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Entry. Monday. Eight a. m. Another letter from Mr. Broski's sponsor, on fireproof paper. This one has an offer in it.",
-          "delivery": "night_book"
+          "kind": "action",
+          "text": "You stop a fireproof envelope at the end of the desk. Mr. Broski holds the corner nearest HEADLINER."
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "He held it very carefully, which is how I knew it mattered to him.",
+          "text": "I watched him handle it very carefully. I have seen him light ordinary mail by forgetting it was in his hand.",
           "delivery": "night_book"
         },
         {
@@ -36,12 +35,12 @@
         {
           "id": "b4",
           "kind": "action",
-          "text": "Enclosed: a fire permit for Broski, copied, granting unlimited combustion. He did not apply for one."
+          "text": "It comes with his name on a fire permit he’s never seen before."
         },
         {
           "id": "b5",
           "kind": "line",
-          "text": "Bro. Somebody wants the fire. Not 'despite'. Not 'please stand by the extinguisher'. For. They want me for the fire.",
+          "text": "They want me for what I can do, dude. The last certificate just told me how far to stand from it.",
           "speaker": "DDB-CHR-CORE-012"
         },
         {
@@ -53,13 +52,13 @@
         {
           "id": "b7",
           "kind": "line",
-          "text": "Okay, but maybe that's just their word for volunteers? Big energy, big show, bigger fire. That's, like, the whole point of me. Right?",
+          "text": "I could make it good. I’ve never seen my name at the top of a whole night.",
           "speaker": "DDB-CHR-CORE-012"
         },
         {
           "id": "b8",
           "kind": "caption",
-          "text": "He read page two again. He did not put the letter down. Noted.",
+          "text": "He read “disposable participants” again without moving his hand off the letter.",
           "delivery": "night_book"
         },
         {
@@ -70,9 +69,8 @@
         },
         {
           "id": "b10",
-          "kind": "caption",
-          "text": "C-07 places a stop card in full view of the sponsor's empty chair.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You leave space for C-07’s stop card between the sponsor’s chair and the mat. The chair is empty."
         },
         {
           "id": "b11",
@@ -99,7 +97,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Bro, they want the big flame. The crowd wants the big flame. I want... okay. I want the big flame. But I said I'd ask you first. So. Asking.",
+          "text": "The sponsor's offer says BIG FLAME. I want it too, bro. C-07, what would you actually be willing to try?",
           "speaker": "DDB-CHR-CORE-012"
         },
         {
@@ -133,7 +131,7 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "Broski takes the singed corner of C-07's old target decal out of his pocket and looks at it for a long moment."
+          "text": "Broski lays the singed corner of C-07's old decal by the mat, where C-07 can see it. He takes his hand off the contract."
         },
         {
           "id": "b2",
@@ -171,13 +169,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Acceptable. I would like the warranty to remain a document. Entering the heat limit now: warm, not interesting.",
+          "text": "The heat limit says warm. I agree to one test at that setting, with my stop signal in range.",
           "speaker": "DDB-CHR-CORE-007"
         }
       ]
     },
     "ch-012-1.won": {
-      "backdrop": "bamboo-partition-design-studio",
+      "backdrop": "ergonomics-test-lab",
       "legacyIds": [
         "012-chapter-1:victory"
       ],
@@ -200,20 +198,22 @@
         },
         {
           "id": "b2",
-          "kind": "caption",
-          "text": "Custodian Kwon checks the Retreat's license for his fire-safety notebook.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You hold Kwon’s notebook open while he checks the permit against the Department’s actual register."
         },
         {
           "id": "b3",
           "kind": "caption",
-          "text": "The Department's register lists the Family Wellness Exhibition nineteen times, and no twentieth. The Retreat holds no license.",
-          "delivery": "minutes"
+          "text": "Nineteen exhibitions. No twentieth. The printed permit number belongs to none of them.",
+          "delivery": "minutes",
+          "cue": {
+            "visual": "reveal"
+          }
         },
         {
           "id": "b4",
           "kind": "line",
-          "text": "The nineteenth was the last. Because of what happened that night. Mustard on my floor. Unlicensed. Logged in red.",
+          "text": "The nineteenth is in my book under Cleanup. I spent all night on that floor.",
           "speaker": "DDB-CHR-CORE-008"
         },
         {
@@ -231,7 +231,7 @@
         {
           "id": "b7",
           "kind": "line",
-          "text": "Wait. The monks didn't sign off on my fire? Bro. I didn't sign off on my fire.",
+          "text": "They printed yes for the Monks. They printed yes for me. I just wanted one person to ask.",
           "speaker": "DDB-CHR-CORE-012"
         }
       ]

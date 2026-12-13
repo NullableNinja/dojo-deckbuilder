@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-006-1.open": {
-      "backdrop": "office-cubicle-maze",
+      "backdrop": "night-shift-reception-kiosk",
       "legacyIds": [
         "006-chapter-1:preMatch"
       ],
@@ -18,49 +18,51 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Entry. Mr. Carl showed me a coupon: one lifetime of karate, four cents. On the back, the lifetime renews every twelve minutes.",
-          "delivery": "night_book"
+          "kind": "action",
+          "text": "You put Steve’s pink bill beside a blue coupon. The same little box has a tick in it. Only the names and amounts differ."
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "It has renewed once since I started this entry.",
+          "text": "I marked the minute the new bill came out. I used pencil. The one in pen was still warm when the next one arrived.",
           "delivery": "night_book"
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "Someone stole my terms and monetized the beginner class. That's MY loophole.",
-          "speaker": "DDB-CHR-CORE-006"
+          "text": "I sold memberships for four cents to anyone who couldn’t afford a lesson. See that fold? It used to hide what people paid.",
+          "speaker": "DDB-CHR-CORE-006",
+          "cue": {
+            "visual": "reveal"
+          }
         },
         {
           "id": "b4",
           "kind": "line",
-          "text": "I made this dojo affordable with one receipt and a great deal of patience.",
+          "text": "A pupil could put their hand on the counter and I’d slide the slip under it. Nobody else needed to see.",
           "speaker": "DDB-CHR-CORE-006"
         },
         {
           "id": "b5",
           "kind": "line",
-          "text": "Whoever's copying it is charging students rent on their own lessons.",
+          "text": "Now it prints their names on a list where everyone can see who owes what. Agent, start with the ones who stopped coming.",
           "speaker": "DDB-CHR-CORE-006"
         },
         {
           "id": "b6",
           "kind": "action",
-          "text": "On his belt, a plastic sleeve marked PRICELESS in pencil. Inside: one very long receipt, four cents in his favor."
+          "text": "A paper clip scratches the PRICELESS sleeve on Carl’s belt. He polishes the scratch with a cuff before he looks up."
         },
         {
           "id": "b7",
           "kind": "line",
-          "text": "An original voids its copies. Everybody knows that. I am not giving up the original. Everybody knows that too.",
+          "text": "The original’s in here. For this first pass you can use the copies. I want to keep one piece of paper where I can see it.",
           "speaker": "DDB-CHR-CORE-006"
         },
         {
           "id": "b8",
           "kind": "caption",
-          "text": "Entry. Coach Karen has impounded a coupon book in a binder labelled only with an angry red mark.",
+          "text": "Coach Karen put the whole book in a binder. We listened to the copier make a bill for having put it away.",
           "delivery": "night_book"
         }
       ]
@@ -82,8 +84,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Your coupon has renewed thirty-eight memberships since breakfast. Every copy renews every twelve minutes. I'm impounding it.",
+          "text": "Thirty-eight since breakfast. One student brought coins in a lunch bag. Agent, mark which slips they actually agreed to.",
           "speaker": "DDB-CHR-CORE-005"
+        },
+        {
+          "id": "director-after-1",
+          "kind": "action",
+          "text": "You raise one copy to the light. A second “renew” is printed across the space where the student would have signed."
         }
       ]
     },
@@ -104,13 +111,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Let me fight for the original. The actual terms cancel the copied fees; I'll show you the clause as soon as we're done.",
+          "text": "I’ll demonstrate the lesson the first coupon bought. Keep the machine off and count how many lessons I actually teach.",
           "speaker": "DDB-CHR-CORE-006"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "Fine. Winner examines the book first. If you're hiding another surcharge in it, the book is going where books fear to go.",
+          "text": "Agreed. The Agent will keep both copies on the table. The student’s refund stays open either way.",
           "speaker": "DDB-CHR-CORE-005"
         }
       ]
@@ -132,13 +139,13 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "A demonstration bout, filed at my desk. Two witnesses. The Department will decide by post.",
-          "delivery": "night_book"
+          "text": "Filed for demonstration: one lesson offered, one lesson accepted. Agent to record any further lesson separately.",
+          "delivery": "minutes"
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "Coach Karen asked me to note that she is not happy about it. Noted.",
+          "text": "Coach Karen requested that I write the words “further lesson” in exactly that order, with room around them.",
           "delivery": "night_book"
         }
       ]
@@ -162,30 +169,33 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "There's your refund. Don't enjoy agreeing with me too much.",
+          "text": "One start. One stop. At four cents a lesson, Agent, what’s the bill?",
           "speaker": "DDB-CHR-CORE-006"
         },
         {
           "id": "b2",
           "kind": "action",
-          "text": "Carl lays the copies side by side on the mat. Each one carries a renewal clause the one before it did not."
+          "text": "You place a four-cent receipt on the empty mat. Carl deals out fresh copies. Each has a term the previous one didn’t.",
+          "cue": {
+            "visual": "reveal"
+          }
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "It isn't copying my coupon. It's copying my promises.",
+          "text": "That one bills for a fall that hasn’t happened. My offer was a place to get back up.",
           "speaker": "DDB-CHR-CORE-006"
         },
         {
           "id": "b4",
           "kind": "line",
-          "text": "Then the copier is writing contracts. Show me the original, not a photocopy of your excuse.",
+          "text": "Send the first agreed terms and a copy of the new charge. Somebody has to say who accepted the second one.",
           "speaker": "DDB-CHR-CORE-005"
         },
         {
           "id": "b5",
           "kind": "line",
-          "text": "The original stays in the sleeve. For now. I have a feeling about the sleeve.",
+          "text": "You can file those copies. I’ll bring the sleeve when I can put it down without thinking it will walk off.",
           "speaker": "DDB-CHR-CORE-006"
         }
       ]
@@ -209,13 +219,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Read the bottom line, Karen. I promise it's not another promotion.",
+          "text": "I’m down. The pupil’s still owed an honest bill. Don’t write my score across their complaint.",
           "speaker": "DDB-CHR-CORE-006"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "You lose the bout, not your right to contest the fee. Try it again.",
+          "text": "I won’t. Agent, put it in two columns. Carl, take a minute before you offer me the next demonstration.",
           "speaker": "DDB-CHR-CORE-005"
         }
       ]

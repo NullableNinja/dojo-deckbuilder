@@ -8,46 +8,46 @@
     {
       "id": "t00",
       "kind": "start",
-      "x": 50,
-      "y": 92
+      "x": 49.36,
+      "y": 91.21
     },
     {
       "id": "t01",
       "kind": "boss-gate",
-      "x": 70.3,
-      "y": 92
+      "x": 69.78,
+      "y": 90.87
     },
     {
       "id": "t02",
       "kind": "story",
-      "x": 90,
-      "y": 91.6,
+      "x": 89.79,
+      "y": 91.02,
       "scene": "parry-4.open"
     },
     {
       "id": "t03",
       "kind": "event",
-      "x": 90,
-      "y": 78.2
+      "x": 89.64,
+      "y": 76.79
     },
     {
       "id": "t04",
       "kind": "bout",
-      "x": 90,
-      "y": 64.7
+      "x": 90.04,
+      "y": 62.71
     },
     {
       "id": "t05",
       "kind": "crossroads",
-      "x": 70.8,
-      "y": 64
+      "x": 70.99,
+      "y": 59.9
     },
     {
       "id": "t06",
       "kind": "event",
-      "x": 50.5,
-      "y": 64,
-      "label": "Front desk corkboard",
+      "x": 50.74,
+      "y": 61.1,
+      "label": "Front Desk corkboard",
       "passing": [
         {
           "kind": "event.draw"
@@ -57,76 +57,76 @@
     {
       "id": "t07",
       "kind": "rest",
-      "x": 30.1,
-      "y": 64
+      "x": 30.3,
+      "y": 61.6
     },
     {
       "id": "t08",
       "kind": "witness",
-      "x": 30,
-      "y": 50.7,
+      "x": 31.7,
+      "y": 48.05,
       "objective": true
     },
     {
       "id": "t09",
       "kind": "event",
-      "x": 30,
-      "y": 37.3
+      "x": 31.9,
+      "y": 34.86
     },
     {
       "id": "t10",
       "kind": "crossroads",
-      "x": 49.9,
-      "y": 37
+      "x": 52.22,
+      "y": 34.1
     },
     {
       "id": "t11",
       "kind": "bout",
-      "x": 70.3,
-      "y": 37
+      "x": 72.17,
+      "y": 32.84
     },
     {
       "id": "t12",
       "kind": "treasure",
-      "x": 90,
-      "y": 36.6
+      "x": 90.71,
+      "y": 34.57
     },
     {
       "id": "t13",
       "kind": "event",
-      "x": 90,
-      "y": 23.2
+      "x": 90.24,
+      "y": 21.72
     },
     {
       "id": "t14",
       "kind": "hazard",
-      "x": 89.7,
-      "y": 10,
+      "x": 89.61,
+      "y": 9.29,
       "label": "Wet floor"
     },
     {
       "id": "t15",
       "kind": "witness",
-      "x": 69.3,
-      "y": 10
+      "x": 69.07,
+      "y": 8.6
     },
     {
       "id": "t16",
       "kind": "shop",
-      "x": 49,
-      "y": 10
+      "x": 48.72,
+      "y": 9.04
     },
     {
       "id": "t17",
       "kind": "event",
-      "x": 28.7,
-      "y": 10
+      "x": 28.48,
+      "y": 9.18
     },
     {
       "id": "t18",
       "kind": "shortcut",
-      "x": 10,
-      "y": 11.1,
+      "x": 9.92,
+      "y": 10.49,
       "exit": "t22",
       "cost": 3,
       "label": "Pneumatic tube"
@@ -134,51 +134,51 @@
     {
       "id": "t19",
       "kind": "rest",
-      "x": 10,
-      "y": 24.5
+      "x": 10.3,
+      "y": 23.26
     },
     {
       "id": "t20",
       "kind": "event",
-      "x": 10,
-      "y": 37.9
+      "x": 10.74,
+      "y": 36.25
     },
     {
       "id": "t21",
       "kind": "treasure",
-      "x": 10,
-      "y": 51.3
+      "x": 10.63,
+      "y": 49.52
     },
     {
       "id": "t22",
       "kind": "story",
-      "x": 10,
-      "y": 64.7,
+      "x": 10.04,
+      "y": 63.11,
       "scene": "parry-4.mid"
     },
     {
       "id": "t23",
       "kind": "bout",
-      "x": 10,
-      "y": 78.2,
+      "x": 9.64,
+      "y": 77.07,
       "bout": {
         "opponentId": "DDB-CHR-CORE-005"
       },
-      "label": "Grudge match at the hatch"
+      "label": "Bout at the hatch"
     },
     {
       "id": "t24",
       "kind": "story",
-      "x": 10,
-      "y": 91.6,
+      "x": 9.79,
+      "y": 91.14,
       "scene": "parry-4.pre-boss"
     },
     {
       "id": "t25",
       "kind": "event",
-      "x": 29.7,
-      "y": 92,
-      "label": "Front desk corkboard",
+      "x": 29.18,
+      "y": 91.34,
+      "label": "Front Desk corkboard",
       "passing": [
         {
           "kind": "event.draw"
@@ -188,30 +188,30 @@
     {
       "id": "a1",
       "kind": "witness",
-      "x": 70.7,
-      "y": 55,
+      "x": 71.97,
+      "y": 50.53,
       "wing": "kitchen",
       "objective": true
     },
     {
       "id": "a2",
       "kind": "treasure",
-      "x": 70.5,
-      "y": 46,
+      "x": 72.45,
+      "y": 41.51,
       "wing": "kitchen"
     },
     {
       "id": "b1",
       "kind": "elite",
-      "x": 49.6,
-      "y": 28,
+      "x": 51,
+      "y": 25.58,
       "wing": "front-desk"
     },
     {
       "id": "b2",
       "kind": "witness",
-      "x": 49.3,
-      "y": 19,
+      "x": 49.61,
+      "y": 17.25,
       "wing": "front-desk",
       "objective": true
     }
@@ -219,11 +219,11 @@
   "wings": {
     "kitchen": {
       "theme": "kitchen",
-      "label": "Parry's kitchen stairs"
+      "label": "Kitchen stairs"
     },
     "front-desk": {
       "theme": "front-desk",
-      "label": "The front desk stairs"
+      "label": "Front Desk stairs"
     }
   },
   "edges": [

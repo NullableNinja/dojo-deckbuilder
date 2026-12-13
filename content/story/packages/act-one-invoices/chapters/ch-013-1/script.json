@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-013-1.open": {
-      "backdrop": "basement-lost-property-office",
+      "backdrop": "bamboo-partition-design-studio",
       "legacyIds": [
         "013-chapter-1:preMatch"
       ],
@@ -18,44 +18,43 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Entry. Wednesday. A sponsor's sample case was delivered for Glitterpunch. I signed for it.",
-          "delivery": "night_book"
+          "kind": "action",
+          "text": "You open a sample case at Glitterpunch’s request. She puts a tray beneath it before taking off the first lid."
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "By the time she arrived the lid was open, and so was everything else.",
+          "text": "I found some of the sample in the stamp’s spring. For a week every letter had a star in its date.",
           "delivery": "night_book"
         },
         {
           "id": "b3",
           "kind": "caption",
-          "text": "Each sample jar refills itself whenever the lid opens. Label: SPARKLE. Single use. Licensed. The sparkle is no longer a product.",
+          "text": "Each lid opened refills its jar. The sponsor's label says SPARKLE. Single use. Licensed.",
           "delivery": "narrator_caption"
         },
         {
           "id": "b4",
           "kind": "caption",
-          "text": "It is a species.",
+          "text": "The jars disagree about single use.",
           "delivery": "narrator_caption"
         },
         {
           "id": "b5",
           "kind": "line",
-          "text": "They want to sell my sparkle in single-use packets. Let's make the boardroom uninhabitable.",
+          "text": "If somebody sells one piece of what I do, will they pay the person who has to sweep up the rest of it?",
           "speaker": "DDB-CHR-CORE-013"
         },
         {
           "id": "b6",
           "kind": "line",
-          "text": "Spectacle belongs to the people who make it and the people who sweep it up. And the crew who swept up after a show that never happened?",
+          "text": "I’ve still got Saturday’s crew calling about a show the office called cancelled.",
           "speaker": "DDB-CHR-CORE-013"
         },
         {
           "id": "b7",
           "kind": "line",
-          "text": "Still unpaid. I asked nicely. Then less nicely.",
+          "text": "It was cancelled for the tickets. They’d already put people to work.",
           "speaker": "DDB-CHR-CORE-013"
         },
         {
@@ -101,7 +100,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "They want my sparkle without the person it comes with. Fine. We make our own show. No sponsor, no packets, no logo on my face.",
+          "text": "Those sponsor sketches sell my sparkle by the sachet. Let's make one independent show and put the artists' names on the poster.",
           "speaker": "DDB-CHR-CORE-013"
         },
         {
@@ -129,7 +128,7 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "Glitterpunch clears the craft table with one sweep of a star glove. Kwon will find some of it in March."
+          "text": "Glitterpunch clears an art bout space on the craft table. Kwon will find some of the glitter in March."
         },
         {
           "id": "b2",
@@ -162,7 +161,7 @@
       ]
     },
     "ch-013-1.won": {
-      "backdrop": "basement-lost-property-office",
+      "backdrop": "bamboo-partition-design-studio",
       "legacyIds": [
         "013-chapter-1:victory"
       ],
@@ -180,13 +179,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Our art, our rules, our extremely unfortunate floor.",
+          "text": "Our own program. First line: the people who make the stage work. Agent, look who put their name on the official jar instead.",
           "speaker": "DDB-CHR-CORE-013"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "Zzzing! The exhibition fund is officially a very ugly masterpiece. Ka-ching! In crayon.",
+          "text": "I did the poster in crayon. They’ll never counterfeit it without a blue that stains your sleeve forever.",
           "speaker": "DDB-CHR-CORE-010"
         },
         {
@@ -197,18 +196,21 @@
         {
           "id": "b4",
           "kind": "action",
-          "text": "It goes on the Corkboard."
+          "text": "You slide the certificate behind C-07’s sale notice. The column titles and letter spacing line up.",
+          "cue": {
+            "visual": "reveal"
+          }
         },
         {
           "id": "b5",
           "kind": "caption",
-          "text": "Recorder's note. The letterhead's typeface matches the Salvage Opportunities Bureau's, on C-07's salvage order. The name is different.",
+          "text": "Recorder's note. The rights certificate uses the same typeface as C-07's salvage order. The seller's name is different.",
           "delivery": "minutes"
         },
         {
           "id": "b6",
           "kind": "caption",
-          "text": "Noted.",
+          "text": "Seller names differ. Retain both copies for the later transaction comparison.",
           "delivery": "minutes"
         },
         {

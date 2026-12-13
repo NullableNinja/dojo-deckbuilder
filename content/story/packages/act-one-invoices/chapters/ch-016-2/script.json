@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-016-2.open": {
-      "backdrop": "bulk-records-pallet-bay",
+      "backdrop": "bamboo-partition-design-studio",
       "legacyIds": [
         "016-chapter-2:preMatch"
       ],
@@ -18,14 +18,13 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Two p. m. The craft closet. Doodle Bopper has redrawn the forty verdicts in pencil, in order.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You stretch Doodle’s timeline across the craft table. The original dates need another sheet."
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "The Temporary Auditor appears in the margin as a worried rectangle.",
+          "text": "The Temporary Auditor offers to hold the margin down with his mug.",
           "delivery": "minutes"
         }
       ]
@@ -47,7 +46,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "I drew the whole forgery in pencil! Real verdicts here, copies there, and the worried rectangle over there, being worried.",
+          "text": "Ink, here's the real verdict timeline, here's the forgery and here's the worried rectangle. He asked for more space in the margin.",
           "speaker": "DDB-CHR-CORE-010"
         }
       ]
@@ -69,7 +68,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Pencil. Everything you draw can be undone.",
+          "text": "You made this copy in pencil, Doodle. If I draw a wrong line, you're offering to let me change it?",
           "speaker": "DDB-CHR-CORE-016"
         },
         {
@@ -102,7 +101,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Very well. Draft against stroke, on the mat. I shall try to correct my own form without stamping yours.",
+          "text": "One bout, Doodle. You test your drafts. I'll correct my technique without pretending the first attempt never happened.",
           "speaker": "DDB-CHR-CORE-016"
         }
       ]
@@ -126,35 +125,35 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Your messy draft just exposed a perfect forgery.",
+          "text": "Those smudges show how many times people tried to get the dates right. Keep them in.",
           "speaker": "DDB-CHR-CORE-016"
         },
         {
           "id": "b2",
           "kind": "action",
-          "text": "In Doodle's sequence the real verdicts wander across the years: crossed out, corrected, initialled. The forty copies sit in one tidy column."
+          "text": "You draw a ruler down the forty neat entries. The original verdicts are full of little corrections made by the witness."
         },
         {
           "id": "b3",
           "kind": "action",
-          "text": "Not one correction among them."
+          "text": "No one has put their second thoughts in the new column."
         },
         {
           "id": "b4",
           "kind": "line",
-          "text": "Real things have rubbings-out! Copies are too neat. Trust me. I'm an expert in not being neat.",
+          "text": "I rubbed out two elbows before I got the right one. Here are the rub marks. They come with the picture.",
           "speaker": "DDB-CHR-CORE-010"
         },
         {
           "id": "b5",
           "kind": "line",
-          "text": "A mistake can be corrected without erasing the person who made it. I did not believe that this morning.",
+          "text": "I thought I could only keep my name by making no mistakes. Let me add the first correction.",
           "speaker": "DDB-CHR-CORE-016"
         },
         {
           "id": "b6",
           "kind": "line",
-          "text": "See? We can fix the picture without wrecking the page.",
+          "text": "Use the margin. I left you room on purpose this time.",
           "speaker": "DDB-CHR-CORE-010"
         }
       ]
@@ -178,7 +177,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Very well. I will wait until the sketch is finished.",
+          "text": "I made one bad decision in the bout. Show me where it belongs in the draft.",
           "speaker": "DDB-CHR-CORE-016"
         },
         {

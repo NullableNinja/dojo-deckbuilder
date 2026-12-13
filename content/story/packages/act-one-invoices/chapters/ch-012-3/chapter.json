@@ -13,7 +13,7 @@
   "objective": {
     "kind": "collect",
     "count": 3,
-    "label": "Draft: file three statements before closing",
+    "label": "File 3 witness statements about the heat limit",
     "reward": [
       {
         "kind": "hp",
@@ -40,7 +40,7 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "Draft: closing time is called",
+        "label": "A rest space opens by the public mat",
         "effects": [
           {
             "kind": "board.plant",
@@ -114,8 +114,8 @@
   "consolation": {
     "tornPage": {
       "id": "torn-ch-012-3",
-      "title": "Draft: Namaste, Please Stop Burning, page 3",
-      "text": "Draft: a page torn from Namaste, Please Stop Burning. The rest of it is still on file."
+      "title": "The Safety Section",
+      "text": "I put a pencil mark next to the sponsor's safety section because I could not find a line for stopping."
     }
   },
   "worldChanges": [],

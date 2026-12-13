@@ -11,6 +11,7 @@ import type { ReportFacts, ReportSpec } from "./away-sim.ts";
 import type { PaidTimeOffStatus, Payroll, SparringSheetFiling, TimesheetStatus } from "./career.ts";
 
 import { saveKey } from "../platform/save-manifest.ts";
+import { defineRecord } from "../platform/save-record.ts";
 /** `mode`: the mode sparring belongs to (content/modes.json); reports accrue and play only while it is open (mode unlocks). */
 export const AWAY_RULES = awayJson as { hoursPerReport: number; maxReports: number; difficulty: string; mode?: string };
 { const errors = validateAwayRules(AWAY_RULES); if (errors.length) throw new Error(errors.join("; ")); }
@@ -50,12 +51,21 @@ export type AwayDeps = {
 
 const sparringOpen = (deps: Pick<AwayDeps, "sparringOpen">) => deps.sparringOpen?.() ?? true;
 
+/** The away record: the engine reads any stored shape (engine/economy/away.mjs readAway), so nothing needs migrating. */
+const awayRecord = defineRecord<AwayRecord>({
+  key: AWAY_KEY,
+  version: 1,
+  parse: (value) => readAway(value, AWAY_RULES.maxReports) as AwayRecord,
+  empty: () => readAway(null) as AwayRecord,
+});
+
 export function readAwayRecord(storage: Store | null): AwayRecord {
-  try { return readAway(JSON.parse(storage?.getItem(AWAY_KEY) ?? "null"), AWAY_RULES.maxReports) as AwayRecord; } catch { /* storage blocked or the record unreadable: use the fallback */ return readAway(null) as AwayRecord; }
+  return awayRecord.read(storage);
 }
 
+/** False only when storage refused the write; with no storage at all there is nothing to refuse. */
 function writeAwayRecord(record: AwayRecord, storage: Store | null) {
-  try { storage?.setItem(AWAY_KEY, JSON.stringify(record)); return true; } catch { /* storage blocked or the record unreadable: use the fallback */ return false; }
+  return storage ? awayRecord.write(record, storage) : true;
 }
 
 /**

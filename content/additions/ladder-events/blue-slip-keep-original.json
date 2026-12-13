@@ -1,0 +1,39 @@
+{
+  "id": "blue-slip-keep-original",
+  "deck": "landing",
+  "places": [
+    "records"
+  ],
+  "rarity": "C",
+  "heldBack": 0,
+  "title": "Employee Copies",
+  "text": "The archive has a carbon of a break request from each floor. The clerk has tied the employee copies with a shoelace so they come out in one pull.",
+  "options": [
+    {
+      "label": "Help carry the bundle",
+      "effects": [
+        {
+          "kind": "hp",
+          "amount": -2
+        },
+        {
+          "kind": "card",
+          "from": "market"
+        }
+      ]
+    },
+    {
+      "label": "Ask what can be safely recycled",
+      "effects": [
+        {
+          "kind": "shred",
+          "from": "starter"
+        }
+      ]
+    },
+    {
+      "label": "Walk away",
+      "effects": []
+    }
+  ]
+}

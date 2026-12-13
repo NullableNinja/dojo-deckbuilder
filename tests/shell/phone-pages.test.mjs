@@ -86,12 +86,14 @@ test("the Collection is one folder with the Pack Counter first, and how Merit is
   const page = read("app/collection/collection-page.tsx");
   assert.match(page, /const COLLECTION_TAB_IDS: CollectionTab\[\] = \["packs", "supply", "record", "unlocks", "cards", "wardrobe"\]/);
   // The Pack Counter is the first thing in the first tab (decision 255); the Supply Cabinet keeps its foil desk under it (257).
-  const packs = page.slice(page.indexOf('{tab === "packs" && <>'), page.indexOf('{tab === "supply" && <>'));
+  assert.match(page, /\{tab === "packs" && <PacksTab /, "the Packs tab is its own section");
+  const packs = page.slice(page.indexOf("function PacksTab("), page.indexOf("function SeriesTab("));
   assert.ok(packs.indexOf("<PackCounter") > 0 && packs.indexOf("<PackCounter") < packs.indexOf("<RecentCards"), "the Pack Counter leads the tab");
   assert.doesNotMatch(page, /StarterKit|TodaysFiling/, "no Starter Kit requisition and no second Card of the Day (Home has it)");
   assert.match(page, /\{tab === "supply" && <>\s*\{!summary\.readOnly && <SupplyCabinet state=\{state\} \/>\}\s*<FoilDrawDesk \/>/);
   // One tap from the page head: turn to the Dojo Record and unfold the table there.
-  assert.match(page, /className="text-link collection-earn-link" onClick=\{showEarning\}>How Merit is earned/);
+  assert.match(page, /className="text-link collection-earn-link" onClick=\{onShowEarning\}>How Merit is earned/);
+  assert.match(page, /<CollectionHeading [^>]*onShowEarning=\{showEarning\}/);
   assert.match(page, /const showEarning = \(\) => \{ chooseTab\("record"\); setEarnOpen\(true\);/);
   // The Dojo Record and Unlocks tabs are their own sections (app/collection/collection-record.tsx, collection-unlocks.tsx).
   const record = read("app/collection/collection-record.tsx");
@@ -241,7 +243,9 @@ test("mobile audit batch 11: the tour holds the page between steps, the FFA ring
   assert.match(mat, /"top top" "briefing ring" "them hand"/, "sideways the ring keeps a row (modes-2)");
   assert.doesNotMatch(mat, /\.phone-mat \.pm-ring \{ display: none; \}/);
   const home = read("app/shell/companion-app.tsx");
-  assert.match(home, /return <main className="home-v3">\n    \{orientationBand\}/, "Orientation Day first for a new player (shell-5)");
+  assert.match(home, /const resumeFirst = compact && \(hero\.kind !== "play" \|\| Boolean\(fieldTestStatus\(\)\.active\)\);/, "only a saved game leads on compact Home");
+  assert.match(home, /return <main className="home-v3">\s*\{!resumeFirst && orientationBand\}/, "Orientation Day first for a new player (shell-5)");
+  assert.match(home, /<MobileDojoHome hero=\{hero\} \/>[\s\S]*?\{resumeFirst && orientationBand\}/, "Orientation Day follows the saved game for a returning player");
   assert.match(read("app/story/story.css"), /> \.saga-board \{ position: relative; inset: auto; height: max\(100%, 560px\); \}/, "the board keeps its size and scrolls (story-2)");
 });
 

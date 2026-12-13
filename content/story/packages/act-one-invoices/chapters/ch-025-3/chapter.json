@@ -13,7 +13,7 @@
   "objective": {
     "kind": "collect",
     "count": 3,
-    "label": "Draft: file three statements before closing",
+    "label": "File three hearing statements before closing",
     "reward": [
       {
         "kind": "hp",
@@ -40,7 +40,7 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "Draft: closing time is called",
+        "label": "The witnesses take their places",
         "effects": [
           {
             "kind": "board.plant",
@@ -114,8 +114,8 @@
   "consolation": {
     "tornPage": {
       "id": "torn-ch-025-3",
-      "title": "Draft: Now You See the Evidence, page 3",
-      "text": "Draft: a page torn from Now You See the Evidence. The rest of it is still on file."
+      "title": "A Seat for a Witness",
+      "text": "The usher left one seat beside the table. It was there for whoever owned the paper before the hearing did."
     }
   },
   "worldChanges": [],

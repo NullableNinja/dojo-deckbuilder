@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-011-4.open": {
-      "backdrop": "assembly-chair-storage-room",
+      "backdrop": "break-room-sink",
       "legacyIds": [],
       "cast": [
         {
@@ -17,12 +17,12 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "Pollo writes a thank-you card in tiny, elegant handwriting for every head that went home, and hides the last one beneath his championship"
+          "text": "You bring a stack of paper to the performers’ table. Pollo writes a card for each person who chose to take a head home."
         },
         {
           "id": "b2",
           "kind": "action",
-          "text": "buckle."
+          "text": "One card stays under the belt buckle. He smiles into his own mask and leaves it there."
         }
       ]
     },
@@ -43,7 +43,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "The point is not what's under the mask, amigo. It's who decides when it comes off. Today, nobody. Tomorrow, also nobody.",
+          "text": "My mask stays on for dinner, amigo. If that makes dumplings awkward, that's between me and the dumpling.",
           "speaker": "DDB-CHR-CORE-011"
         }
       ]
@@ -65,13 +65,13 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Entry. The league's first dinner was Mr. Bento's vegetarian dumplings, under the sign that says NO MEAL DEAL. Seven heads, seven chairs.",
+          "text": "Entry. Mr. Bento served vegetarian dumplings under the NO MEAL DEAL sign. Seven heads, seven chairs.",
           "delivery": "night_book"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "Independent league, independent mask. No meal deals. The rooster is free!",
+          "text": "Sir Kixalot, one after-dinner exhibition? A bow from the winner would do nicely. I can manage another form tomorrow.",
           "speaker": "DDB-CHR-CORE-011"
         }
       ]
@@ -93,13 +93,13 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Pen courtesy of El Pollo Rojo. It came with a thank-you card. The card is longer than tonight's Minutes. Quiet night.",
+          "text": "Pen courtesy of El Pollo Rojo. The knight agreed to a friendly exhibition. I used the back of the thank-you card for the score. Quiet night.",
           "delivery": "night_book"
         }
       ]
     },
     "ch-011-4.won": {
-      "backdrop": "assembly-chair-storage-room",
+      "backdrop": "break-room-sink",
       "legacyIds": [],
       "cast": [
         {
@@ -114,9 +114,8 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "A new poster says CHICKEN MAIN EVENT. He checks that it depicts his mask, not a menu, before autographing it.",
-          "delivery": "narrator_caption"
+          "kind": "action",
+          "text": "You hold up the first poster under the NO MEAL DEAL sign. Pollo checks the mask, signs his ring name and asks if everyone’s had enough."
         }
       ]
     },
@@ -137,7 +136,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Draft: Entry. Not tonight. The file stays open on the desk.",
+          "text": "Entry. Sir Kixalot took the exhibition. Mr. Pollo signed a new poster anyway. He said the league was open and asked who wanted seconds.",
           "delivery": "night_book"
         }
       ]

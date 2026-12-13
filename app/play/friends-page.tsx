@@ -8,7 +8,7 @@ import { useEffect, useMemo, useState } from "react";
 import cardsJson from "../data/cards.json";
 import { artistUrl, fighterIllustrationUrl } from "../cards/card-art";
 import { cleanName, decodeInvite, decodePostcardOutcome, encodeInvite, inviteRetired, friendSetup, newDuelId, INVITE_PREFIX, POSTCARD_PREFIX, type FriendMeta, type Invite, type Orders } from "./friend-duel.ts";
-import { fileDuel, removeDuel, useDuelEntries } from "./friend-store.ts";
+import { duelLabel, fileDuel, markInviteSent, removeDuel, useDuelEntries } from "./friend-store.ts";
 import { RetiredMatchNotice } from "./retired-match-notice";
 import { useRetiredCodes } from "../collection/use-retired-codes.ts";
 import { queueLaunch } from "./launch-queue.ts";
@@ -65,15 +65,35 @@ function launchFriends(saved: SavedSession, meta: FriendMeta, viewSeat: number) 
   navigate({ page: "playtest" });
 }
 
-async function shareLink(link: string, text: string) {
-  try {
-    if (typeof navigator.share === "function") { await navigator.share({ title: "Paper-Fu", text, url: link }); return "Sent."; }
-    await navigator.clipboard.writeText(link); return "Link copied. Paste it to your friend in any chat.";
-  } catch (error) {
-    if ((error as Error)?.name === "AbortError") return "";
-    try { await navigator.clipboard.writeText(link); return "Link copied."; } catch { return "Copy the link below by hand."; }
+type Handoff = { sent: boolean; message: string };
+
+/** Copy an invite link. `sent` only when the clipboard really took it. */
+async function copyLink(link: string): Promise<Handoff> {
+  try { await navigator.clipboard.writeText(link); return { sent: true, message: "Link copied. Paste it to your friend in any chat." }; } catch { return { sent: false, message: "Copy the link below by hand." }; }
+}
+
+/** Share an invite link (the share sheet where there is one, else the clipboard). A cancelled share sends nothing. */
+async function shareLink(link: string, text: string): Promise<Handoff> {
+  if (typeof navigator.share !== "function") return copyLink(link);
+  try { await navigator.share({ title: "Paper-Fu", text, url: link }); return { sent: true, message: "Sent." }; } catch (error) {
+    return (error as Error)?.name === "AbortError" ? { sent: false, message: "" } : copyLink(link);
   }
 }
+
+const inviteText = (name: string) => `${cleanName(name, "A field agent")} challenges you to a Paper-Fu postcard duel.`;
+
+/**
+ * A draft becomes "Invite sent" only once its link really left this device (UX-18). A row's Share and Copy buttons go
+ * with the draft, so `landOn` names the control that keeps the focus (the row's own button).
+ */
+async function handOff(id: string, attempt: Promise<Handoff>, say: (message: string) => void, landOn?: string) {
+  const { sent, message } = await attempt;
+  if (sent) markInviteSent(id);
+  say(message);
+  if (sent && landOn) window.requestAnimationFrame(() => document.getElementById(landOn)?.focus());
+}
+
+const duelRowId = (id: string) => `duel-row-${id}`;
 
 type FriendWay = "table" | "link" | "open";
 const FRIEND_WAYS: { id: FriendWay; label: string }[] = [{ id: "table", label: "Pass and play" }, { id: "link", label: "By link" }, { id: "open", label: "Open an invite" }];
@@ -97,6 +117,29 @@ function FriendWays({ value, onChange }: { value: FriendWay; onChange: (way: Fri
 
 const linkFor = (code: string) => `${window.location.origin}${window.location.pathname}${serializeRoute({ page: "duel", code })}`;
 
+/** This device's postcard duels; a draft invite carries its own Share and Copy actions. */
+function PostcardDuels({ duels, retired }: { duels: ReturnType<typeof useDuelEntries>; retired: ReadonlySet<string> }) {
+  const [rowStatus, setRowStatus] = useState("");
+  if (!duels.length) return null;
+  return <section className="friend-duels" aria-labelledby="duels-title">
+    <h2 id="duels-title">Your postcard duels</h2>
+    <ol>{duels.map((duel) => {
+      if (retired.has(duel.code)) return <li key={duel.id}><RetiredMatchNotice action={{ label: "Remove", onClick: () => removeDuel(duel.id), ariaLabel: `Remove the duel ${duel.names[0]} vs ${duel.names[1]}` }} /></li>;
+      const title = `${duel.names[0]} vs ${duel.names[1]}`;
+      return <li key={duel.id}><button type="button" id={duelRowId(duel.id)} onClick={() => navigate({ page: "duel", code: duel.code })}>
+        <span className={`friend-duel-status is-${duel.status}${duel.draft ? " is-draft" : ""}`}>{duelLabel(duel)}</span>
+        <b>{title}</b>
+        <small>{duel.fighters.map((id) => byId.get(id)?.name ?? "?").join(" vs ")} · {new Date(duel.updatedAt).toLocaleDateString()}</small>
+      </button>
+      {duel.draft && <div className="friend-duel-actions">
+        <button type="button" className="button primary" aria-label={`Share invite: ${title}`} onClick={() => handOff(duel.id, shareLink(linkFor(duel.code), inviteText(duel.names[duel.mySeat])), setRowStatus, duelRowId(duel.id))}>Share invite</button>
+        <button type="button" className="button" aria-label={`Copy link: ${title}`} onClick={() => handOff(duel.id, copyLink(linkFor(duel.code)), setRowStatus, duelRowId(duel.id))}>Copy link</button>
+      </div>}</li>;
+    })}</ol>
+    <p className="friend-duels-status" role="status" aria-live="polite">{rowStatus}</p>
+  </section>;
+}
+
 function Desk() {
   const agent = readUserPreferences().displayName;
   const [p1, setP1] = useState(() => randomFighter());
@@ -109,7 +152,7 @@ function Desk() {
   const [escalateByLink, setEscalateByLink] = useState(false);
   const [memo, setMemo] = useState<HouseMemo | null>(() => friendMemo());
   const clearMemo = () => { setFriendMemo(null); setMemo(null); };
-  const [invite, setInvite] = useState<string | null>(null);
+  const [invite, setInvite] = useState<{ id: string; code: string } | null>(null);
   const [status, setStatus] = useState("");
   const [paste, setPaste] = useState("");
   const duels = useDuelEntries();
@@ -122,8 +165,8 @@ function Desk() {
   const createInvite = async () => {
     const body: Invite = { id: newDuelId(), seed: newSeed(), host: mine, hostName: cleanName(myName, "Field Agent"), hostOrders: orders, rulesVersion: RULES_VERSION, edition: matchEdition("friend"), ...(memo ? { memo } : escalateByLink ? { escalate: true as const } : {}) };
     const code = await encodeInvite(body);
-    setInvite(code);
-    fileDuel({ id: body.id, names: [body.hostName, "?"], fighters: [mine, ""], mySeat: 0, code, status: "invited", winner: null, updatedAt: new Date().toISOString() });
+    setInvite({ id: body.id, code });
+    fileDuel({ id: body.id, names: [body.hostName, "?"], fighters: [mine, ""], mySeat: 0, code, status: "invited", draft: true, winner: null, updatedAt: new Date().toISOString() });
   };
   const pasted = paste.trim();
   const pastedCode = pasted.includes("#duel/") ? decodeURIComponent(pasted.split("#duel/")[1] ?? "") : pasted;
@@ -140,9 +183,10 @@ function Desk() {
         <span className="eyebrow">One device</span>
         <h2 id="hotseat-title">Pass and play</h2>
         <p>Two friends, one screen. When it is the other player's move, a cover goes over the mat until they take the device, so nobody sees the other hand.</p>
-        <div className="friend-names"><label>Player 1<input value={names[0]} maxLength={24} onChange={(event) => setNames([event.target.value, names[1]])} /></label><label>Player 2<input value={names[1]} maxLength={24} onChange={(event) => setNames([names[0], event.target.value])} /></label></div>
-        <FighterPicker label="Player 1 fights as" value={p1} onChange={setP1} idPrefix="p1" />
-        <FighterPicker label="Player 2 fights as" value={p2} onChange={setP2} idPrefix="p2" />
+        <div className="friend-slips">
+          <div className="friend-slip"><label className="friend-name">Player 1<input value={names[0]} maxLength={24} onChange={(event) => setNames([event.target.value, names[1]])} /></label><FighterPicker label="Player 1 fights as" value={p1} onChange={setP1} idPrefix="p1" /></div>
+          <div className="friend-slip"><label className="friend-name">Player 2<input value={names[1]} maxLength={24} onChange={(event) => setNames([names[0], event.target.value])} /></label><FighterPicker label="Player 2 fights as" value={p2} onChange={setP2} idPrefix="p2" /></div>
+        </div>
         {!memo && <EscalateChoice checked={escalateHere} onChange={setEscalateHere} name="hotseat-escalate" />}
         <button type="button" className="bout-fight" onClick={startHotseat}>Start the friendly <span aria-hidden="true">→</span></button>
       </section>}
@@ -158,8 +202,8 @@ function Desk() {
         {!invite ? <button type="button" className="bout-fight" onClick={createInvite}>Write the invite <span aria-hidden="true">→</span></button>
           : <div className="friend-invite">
             <p><b>Invite ready.</b> Send it to your friend. When they accept, their first postcard comes back to you.</p>
-            <div className="friend-postcard-actions"><button type="button" className="button primary" onClick={async () => setStatus(await shareLink(linkFor(invite), `${cleanName(myName, "A field agent")} challenges you to a Paper-Fu postcard duel.`))}>Send the invite</button><button type="button" className="button ghost" onClick={() => { setInvite(null); setStatus(""); }}>Write another</button></div>
-            <label className="friend-postcard-link"><span>Or copy the link</span><input readOnly value={linkFor(invite)} onFocus={(event) => event.currentTarget.select()} /></label>
+            <div className="friend-postcard-actions"><button type="button" className="button primary" onClick={() => handOff(invite.id, shareLink(linkFor(invite.code), inviteText(myName)), setStatus)}>Share invite</button><button type="button" className="button" onClick={() => handOff(invite.id, copyLink(linkFor(invite.code)), setStatus)}>Copy link</button><button type="button" className="button ghost" onClick={() => { setInvite(null); setStatus(""); }}>Write another</button></div>
+            <label className="friend-postcard-link"><span>Or copy the link</span><input readOnly value={linkFor(invite.code)} onFocus={(event) => event.currentTarget.select()} onCopy={() => markInviteSent(invite.id)} /></label>
             <p role="status" aria-live="polite">{status}</p>
           </div>}
       </section>}
@@ -170,18 +214,7 @@ function Desk() {
       <div><input id="duel-paste" value={paste} onChange={(event) => setPaste(event.target.value)} placeholder="Paste a link or a PFI1 / PFP1 code" /><button type="submit" className="button primary" disabled={!pasteOk}>Open</button></div>
     </form>}
 
-    {duels.length > 0 && <section className="friend-duels" aria-labelledby="duels-title">
-      <h2 id="duels-title">Your postcard duels</h2>
-      <ol>{duels.map((duel) => {
-        if (retired.has(duel.code)) return <li key={duel.id}><RetiredMatchNotice action={{ label: "Remove", onClick: () => removeDuel(duel.id), ariaLabel: `Remove the duel ${duel.names[0]} vs ${duel.names[1]}` }} /></li>;
-        const label = duel.status === "your-move" ? "Your move" : duel.status === "their-move" ? `Waiting on ${duel.names[1 - duel.mySeat]}` : duel.status === "invited" ? "Invite sent" : duel.winner === duel.mySeat ? "You won" : "Finished";
-        return <li key={duel.id}><button type="button" onClick={() => navigate({ page: "duel", code: duel.code })}>
-          <span className={`friend-duel-status is-${duel.status}`}>{label}</span>
-          <b>{duel.names[0]} vs {duel.names[1]}</b>
-          <small>{duel.fighters.map((id) => byId.get(id)?.name ?? "?").join(" vs ")} · {new Date(duel.updatedAt).toLocaleDateString()}</small>
-        </button></li>;
-      })}</ol>
-    </section>}
+    <PostcardDuels duels={duels} retired={retired} />
   </>;
 }
 

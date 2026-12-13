@@ -18,9 +18,8 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Wednesday. Ten fifteen p.m. Mr. Joe stands at the exit with his mop. His time sheet has a start and no end. The last bus is at ten-forty.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You put the last-bus timetable next to Joe’s rota. His shift has a start and no end. The bus has both."
         }
       ]
     },
@@ -41,7 +40,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Every night I watch the ten-forty go. Same driver. He waves now. I think he feels sorry for me.",
+          "text": "It's the same driver every night. We wave. I wouldn't mind saying hello from inside the bus.",
           "speaker": "DDB-CHR-CORE-017"
         }
       ]
@@ -63,13 +62,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Let's test the route from mat to bus. One short bout, then I'll ring the actual closing bell and we'll both leave.",
+          "text": "One short practice round, then I'll ring closing by hand. Let's see if the two of us can make that stop.",
           "speaker": "DDB-CHR-CORE-020"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "You got it. And if you win by running into the broom cupboard, I'm not clocking back in to get you.",
+          "text": "Agreed. My broom cupboard is out of bounds. It isn't even a shortcut.",
           "speaker": "DDB-CHR-CORE-017"
         }
       ]
@@ -91,7 +90,7 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "Lee puts a coffee on the bench for Joe, lid on. Joe leans Dolores the mop against the wall, where she can watch."
+          "text": "Lee puts a coffee on the bench, lid on. Joe leans Dolores the mop against the wall."
         }
       ]
     },
@@ -113,49 +112,46 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Ten thirty p.m. Mr. Lee rings closing. Nothing closes. Ten forty p.m. Wednesday's last bus leaves without them. The driver waves.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "The last bus pulls away with the seat light on. Joe raises his cup to the driver."
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "Same as every night. Go home, kid. You could've made that one.",
+          "text": "Get on it tomorrow, kid. Missing it with me hasn’t put one hour on my pay.",
           "speaker": "DDB-CHR-CORE-017"
         },
         {
           "id": "b3",
           "kind": "action",
-          "text": "Later, at the front desk, Lee reads the Minutes of the ghost's hearing twice. Beside them, one of Monday's copied slips."
+          "text": "You take the marked booking slip to Lee. He lays it on the Minutes from Boo-Fu’s hearing."
         },
         {
           "id": "b4",
           "kind": "action",
-          "text": "Its footer: 'Premises to be attended at all hours.' He looks up at the frame on the lobby wall."
+          "text": "“Premises to be attended at all hours.” The words on the slip sit half a millimetre above the rest of the type."
         },
         {
           "id": "b5",
           "kind": "line",
-          "text": "The copy says all hours. The one in the frame says ten-thirty. And since the ghost's hearing, the original wins.",
+          "text": "Copy says all hours. Original in the frame says half ten. The original is allowed to disagree.",
           "speaker": "DDB-CHR-CORE-020"
         },
         {
           "id": "b6",
           "kind": "line",
-          "text": "Tomorrow I'm taking it to the bell. Before it expires with the license.",
+          "text": "Bring the frame and one witness tomorrow. That notice only lasts as long as our license.",
           "speaker": "DDB-CHR-CORE-020"
         },
         {
           "id": "b7",
-          "kind": "caption",
-          "text": "Then a question he cannot put down: if the bell rings for paper, what paper did it ring for on the night of the Wellness Exhibition?",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "Lee looks at the bell log from the night the roof went. The hour has been written in before the note about what he saw."
         },
         {
           "id": "b8",
-          "kind": "caption",
-          "text": "He goes looking for his bell log from that night.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You put the old page beside the closing notice, in a different sleeve."
         }
       ]
     },
@@ -178,13 +174,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Fine, old man. I'm staying until you hand me the keys.",
+          "text": "I'm staying until we've checked why it won't let you go.",
           "speaker": "DDB-CHR-CORE-020"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "We'll try again, kid. No bus should be a boss fight.",
+          "text": "Take a breath, kid. The driver's got another Wednesday in him. Try the route again.",
           "speaker": "DDB-CHR-CORE-017"
         }
       ]

@@ -4,11 +4,13 @@
 // fixed seed set for the bout card's odds and Quick-file (app/mat/bout.worker.ts). No React, no storage: it runs in a
 // Web Worker. The same setup, seed and table always give the same result.
 import { computerController } from "../../engine/seat-control.mjs";
+import { AUTO_STYLES, autoStyleById, watcherSpec } from "../mat/auto-styles.ts";
 import { recordTape } from "../../engine/bout/tape.mjs";
 import { controlSummary } from "../../engine/bout/control.mjs";
 import { handBackSaved, takeOverAt, type ControlSummary, type Tape, type WatchRecord } from "../mat/auto-bout-host.ts";
 import { autoBoutReceipt } from "../mat/auto-bout-filing.ts";
 import { EngineSession, type Controller, type EngineGame, type SavedSession, type TableOptions } from "../mat/engine-session.ts";
+import { CAMPAIGN_REEL_RULES } from "../mat/campaign-reel-save.ts";
 import type { ReelEvent } from "../mat/bout-reel";
 import { boutChapter } from "./story-chapter.ts";
 export { boutChapter };
@@ -24,14 +26,14 @@ export type BoutOutcome = { won: boolean; hpAfter: number; opponentHpAfter: numb
 const STEP_GUARD = 3000;
 const BOT_STEPS = 200;
 
-/** Who plays a watched Story bout: the protagonist at its best, the opponent at the bout's difficulty. */
-const watchControllers = (difficulty: string) => [computerController({ level: "master" }), computerController({ level: difficulty })] as Controller[];
+/** Who plays a watched Story bout: the protagonist as Story's watcher (content/auto-styles.json `watchers`; your agent in the default style once Story leaves that list), the opponent at the bout's difficulty. */
+const watchControllers = (difficulty: string) => [computerController(watcherSpec("story", autoStyleById(AUTO_STYLES.default).habits)), computerController({ level: difficulty })] as Controller[];
 
 /** A bout ready to play: the session with the computer on both seats, and its game. */
 export function sagaBoutSession(bout: BoutToPlay, table: TableOptions, event?: { kind: string; id: string; chapter?: string; finishes?: boolean; finishedBefore?: number }) {
   const { position, ...seating } = boutSeating(bout);
   const session = new EngineSession({
-    ...seating, seed: bout.seed, humanSeats: [], controllers: watchControllers(bout.difficulty), rulesVersion: "saga-bout",
+    ...seating, seed: bout.seed, humanSeats: [], controllers: watchControllers(bout.difficulty), rulesVersion: CAMPAIGN_REEL_RULES,
     table, difficulty: bout.difficulty, position: position as never, ...(event ? { event } : {}),
   } as never);
   return { session, game: session.game as EngineGame & { reason: string; events: ReelEvent[] } };

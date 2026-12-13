@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-007-4.open": {
-      "backdrop": "permit-office-rooftop-garden",
+      "backdrop": "ergonomics-test-lab",
       "legacyIds": [],
       "cast": [
         {
@@ -16,14 +16,13 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Entry. C-07 has sent the lab a reply to its recall notice. One line: 'Subject withdrawn.' The salvage order is still on file with the Board.",
-          "delivery": "night_book"
+          "kind": "action",
+          "text": "You file C-07’s reply in the front-desk ledger. SUBJECT WITHDRAWN. The disputed salvage receipt stays with the Board."
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "C-07 is still here, with its own dents.",
+          "text": "There’s one new appointment on the lab calendar. C-07 asked me to keep it clear.",
           "delivery": "night_book"
         }
       ]
@@ -45,7 +44,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "C-07 places a miniature seat belt on its bedside table. This time it is not attached to anything.",
+          "text": "C-07 sets a miniature seat belt on the bedside table. There is nothing for it to hold in place.",
           "delivery": "narrator_caption"
         }
       ]
@@ -67,7 +66,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Test terminated by the subject. Results inconclusive. Life continues. Outstanding.",
+          "text": "Subject withdrawn. I'm available for a demonstration I choose. After that I have a trial scheduled called DO NOTHING.",
           "speaker": "DDB-CHR-CORE-007"
         }
       ]
@@ -95,7 +94,7 @@
       ]
     },
     "ch-007-4.won": {
-      "backdrop": "permit-office-rooftop-garden",
+      "backdrop": "ergonomics-test-lab",
       "legacyIds": [],
       "cast": [
         {
@@ -111,8 +110,14 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "C-07 schedules an experiment called DO NOTHING. The result is twelve minutes of sitting pleasantly. The lab is not invited.",
+          "text": "C-07 studies an empty timer. It reaches twelve minutes and the experiment ends in a comfortable chair.",
           "delivery": "narrator_caption"
+        },
+        {
+          "id": "director-after-1",
+          "kind": "line",
+          "text": "Results repeatable. Agent, if you need the chair, I have another one.",
+          "speaker": "DDB-CHR-CORE-007"
         }
       ]
     },
@@ -133,7 +138,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Draft: Entry. Not tonight. The file stays open on the desk.",
+          "text": "Entry. C-07 stopped the test at its own request. The recall reply stays on file. No one has buckled the miniature seat belt.",
           "delivery": "night_book"
         }
       ]

@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-034-4.open": {
-      "backdrop": "concrete-stairwell-between-departments",
+      "backdrop": "basement-lost-property-office",
       "legacyIds": [],
       "cast": [
         {
@@ -17,13 +17,13 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Entry. Late. The Board wants the Rebooter's log as an exhibit. The drawer is going to look bigger without it.",
+          "text": "I touched the receipt twice on my rounds. It says the Board has our log. The paper feels thinner than the thing it proves.",
           "delivery": "night_book"
         }
       ]
     },
     "ch-034-4.mid": {
-      "backdrop": "concrete-stairwell-between-departments",
+      "backdrop": "basement-lost-property-office",
       "legacyIds": [],
       "cast": [
         {
@@ -39,12 +39,12 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "The Collector folds the worthless belt from his first academy beside Doodle's certificate. The black belt is still his blanket."
+          "text": "The Collector sets his old academy belt on Doodle’s certificate. You leave the mustard belt’s tag where he can find it."
         }
       ]
     },
     "ch-034-4.pre-boss": {
-      "backdrop": "concrete-stairwell-between-departments",
+      "backdrop": "basement-lost-property-office",
       "legacyIds": [],
       "cast": [
         {
@@ -60,19 +60,19 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "I'm keeping my belts. Everyone else can keep theirs.",
+          "text": "One more practice round, Sir Hammer? Let’s write down who had a good bout and send nobody a notice.",
           "speaker": "DDB-CHR-CORE-034"
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "He asked me which belt in the building was the most valuable. I said the one on the Recruit. He wrote that down.",
+          "text": "He asked how much the white belt was worth. The Agent was wearing it. I said ask them.",
           "delivery": "night_book"
         },
         {
           "id": "b3",
           "kind": "caption",
-          "text": "Pen courtesy of the Belt Collector. It is mint. He wants it back with a provenance note.",
+          "text": "Pen courtesy of the Collector. He kept the little cap with his own receipt.",
           "delivery": "night_book"
         }
       ]
@@ -94,13 +94,13 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "One belt is still on the table, folded, with a tag in his neat hand. Nobody has identified the condiment. Quiet night.",
+          "text": "The Nerfhammer agreed to an exhibition on a plain score sheet. The mustard belt waited on the return table. Quiet night.",
           "delivery": "night_book"
         }
       ]
     },
     "ch-034-4.won": {
-      "backdrop": "concrete-stairwell-between-departments",
+      "backdrop": "night-shift-reception-kiosk",
       "legacyIds": [],
       "cast": [
         {
@@ -115,9 +115,27 @@
       "beats": [
         {
           "id": "b1",
+          "kind": "action",
+          "text": "You watch the Collector return the offer without putting a new price on the white belt. He ties his own academy belt and heads for home."
+        },
+        {
+          "id": "v03-the-house-offer",
+          "kind": "action",
+          "text": "You turn up an agency renewal offer at the night desk. A retention bonus is listed in bold. A nondisclosure promise sits under the fold."
+        },
+        {
+          "id": "v03-the-house-refusal",
           "kind": "caption",
-          "text": "A buyer offers a fortune for the most ordinary belt. He declines, then makes sure he did not accidentally bid on his own auction.",
-          "delivery": "narrator_caption"
+          "delivery": "night_book",
+          "text": "The offer would pay for two months’ heating. I posted it back unsigned. Then I added both my books to the evidence list.",
+          "cue": {
+            "visual": "quiet"
+          }
+        },
+        {
+          "id": "v05-witness-keeps-list",
+          "kind": "action",
+          "text": "The two books stay on her side of the desk. You put the evidence receipt within reach of her pen."
         }
       ]
     },
@@ -138,7 +156,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Draft: Entry. Not tonight. The file stays open on the desk.",
+          "text": "Entry. The exhibition went to the Nerfhammer. The Collector put the mustard belt back in its bag. He left the return tag attached.",
           "delivery": "night_book"
         }
       ]

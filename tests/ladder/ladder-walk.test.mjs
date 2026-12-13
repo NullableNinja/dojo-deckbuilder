@@ -4,7 +4,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
-import { boutSetup, buyOffer, careerFacts, chooseIncident, chooseInfirmary, chooseLane, currentStop, FLOORS, forkFor, GRUDGE_EVENT_KIND, halfFloorFor, incidentFor, infirmaryFor, isFight, leaveShop, newRun, nextBest, opponentFor, pettyCash, readFieldTest, recordBout, rivalFor, shopFor, stopsFor, todaysNotice, twistFor, bossTitle, STOPS } from "../../app/ladder/ladder-run.ts";
+import { boutSetup, buyOffer, careerFacts, chooseIncident, chooseInfirmary, chooseLane, currentStop, FLOORS, forkFor, GRUDGE_EVENT_KIND, halfFloorFor, incidentFor, infirmaryFor, isFight, leaveShop, newRun, nextBest, opponentFor, passStop, pettyCash, readFieldTest, recordBout, rivalFor, shopFor, stopsFor, todaysNotice, twistFor, bossTitle, STOPS } from "../../app/ladder/ladder-run.ts";
 import { applyStep, decide, defaultOrders, stepWords, validateAutoContinue } from "../../app/ladder/ladder-orders.ts";
 import { fileChainBout } from "../../app/mat/auto-continue.ts";
 import { createCareerStore } from "../../app/career/career.ts";
@@ -107,6 +107,9 @@ test("a grudge match is off the clock: a loss limps on and spends no Spare Unifo
   const setup = boutSetup(found);
   assert.equal(setup.event.kind, GRUDGE_EVENT_KIND, "a distinct match kind: no Merit, no Timesheet");
   assert.equal(setup.opponentId, rival.opponentId);
+  const skipped = passStop(found);
+  assert.ok(skipped.stop > found.stop, "declining a grudge moves to the next stop");
+  assert.deepEqual([skipped.hp, skipped.spares, skipped.cash, skipped.bouts], [found.hp, found.spares, found.cash, found.bouts], "no fight, reward or penalty is filed");
   const lost = recordBout(found, { stop: found.stop, won: false, hpAfter: 0, opponentId: rival.opponentId, auto: true });
   assert.equal(lost.status, "active", "a grudge loss never ends the run");
   assert.equal(lost.spares, found.spares, "and spends no Spare Uniform");
@@ -119,7 +122,7 @@ test("a grudge match is off the clock: a loss limps on and spends no Spare Unifo
 
 test("a grudge match files 0 Merit and is never charged to the Timesheet, on auto or by hand", () => {
   let filed = 0;
-  const filers = { recordMatch: () => { filed += 1; return { merit: 99 }; }, recordPersonnel: () => {} };
+  const filers = { fileResult: () => { filed += 1; return { merit: 99 }; }, recordPersonnel: () => {} };
   const session = { save: () => ({ decisions: [] }), setup: { mode: "quick-duel", seed: 1, fighters: ["a", "b"] }, game: { events: [], winner: 0, round: 6 } };
   const receipt = { matchId: "grudge-1", mode: "quick-duel", table: "auto-battle", result: "win", rounds: 6, difficulty: "certified", promotions: 0, opponents: 1, event: GRUDGE_EVENT_KIND };
   assert.equal(fileChainBout({ receipt, session }, false, filers, AT), 0);

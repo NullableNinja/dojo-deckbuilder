@@ -1,0 +1,22 @@
+/* The mat's HUD slot strip (app/mat/mat-slot-strip.tsx) on the desktop table: one band between the score bar and the
+   arena. The table sizes its arena to fit the viewport between the sticky score bar and the sticky hand, so the band has
+   a fixed height and the arena gives exactly that much back; otherwise the hand covers the fighters' Loadout, or the
+   score bar covers the band once the page scrolls. Slots sit side by side and stretch to the band. A strip whose slots
+   all render nothing takes no room. Tablets (app/mat/tablet-mat.css) and the phone mat keep their own flow. Layout
+   only: each slot owns its colours, in both themes. */
+@media (min-width: 1101px), (min-width: 1024px) and (orientation: landscape) {
+  .playtest-shell.mat-v3 {
+    --mat-hud-h: 56px;
+    --mat-hud-gap: 8px;
+  }
+  .playtest-shell.mat-v3 > .mat-slots--hud {
+    position: relative; z-index: var(--layer-board);
+    display: flex; align-items: stretch; gap: var(--mat-hud-gap);
+    box-sizing: border-box; height: var(--mat-hud-h); min-width: 0; margin: 0 0 var(--mat-hud-gap);
+  }
+  .playtest-shell.mat-v3 > .mat-slots--hud:empty { display: none; }
+  .playtest-shell.mat-v3 > .mat-slots--hud > * { flex: 1 1 0; min-width: 0; box-sizing: border-box; }
+  .playtest-shell.mat-v3:has(> .mat-slots--hud:not(:empty)) > .playtest-arena {
+    height: max(300px, calc(var(--playtest-arena-height) - var(--mat-hud-h) - var(--mat-hud-gap))) !important;
+  }
+}

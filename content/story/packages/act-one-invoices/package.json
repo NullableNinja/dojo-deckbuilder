@@ -67,32 +67,32 @@
   "renamed": {},
   "curses": {
     "inky": {
-      "label": "Inky",
-      "text": "Ink on the hands: 1 less Focus in your bouts until a rest.",
+      "label": "Ink-Stained",
+      "text": "Start each bout with 1 less Focus until you rest.",
       "bout": {
         "seat": "you",
         "focus": -1
       }
     },
     "itchy": {
-      "label": "Itchy",
-      "text": "The wrong gi: 1 less Focus in your bouts until a rest.",
+      "label": "Itchy Uniform",
+      "text": "Start each bout with 1 less Focus until you rest.",
       "bout": {
         "seat": "you",
         "focus": -1
       }
     },
     "rude": {
-      "label": "Rude",
-      "text": "Word gets around: opponents start with 1 more HP until a rest.",
+      "label": "Word Got Around",
+      "text": "Opponents start each bout with 1 more HP until you rest.",
       "bout": {
         "seat": "opponent",
         "hp": 1
       }
     },
     "caught": {
-      "label": "Caught",
-      "text": "The Sensei saw: opponents start with 2 more HP until a rest.",
+      "label": "Seen by the Sensei",
+      "text": "Opponents start each bout with 2 more HP until you rest.",
       "bout": {
         "seat": "opponent",
         "hp": 2

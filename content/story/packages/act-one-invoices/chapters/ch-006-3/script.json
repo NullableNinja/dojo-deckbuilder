@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-006-3.open": {
-      "backdrop": "office-cubicle-maze",
+      "backdrop": "night-shift-reception-kiosk",
       "legacyIds": [
         "006-chapter-3:preMatch"
       ],
@@ -19,19 +19,19 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Entry. Mrs. Parry brought Mr. Carl to my desk.",
+          "text": "I cleared a dry square on the desk. Mr. Carl put his PRICELESS sleeve in it. He still had one finger through the strap.",
           "delivery": "night_book"
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "The Department's reviewer will accept one thing as proof against the copies: his original receipt.",
-          "delivery": "night_book"
+          "text": "Bring the four-cent original. Both parties must be able to read the charge they actually agreed to.",
+          "delivery": "memo"
         }
       ]
     },
     "ch-006-3.mid": {
-      "backdrop": "office-cubicle-maze",
+      "backdrop": "night-shift-reception-kiosk",
       "legacyIds": [],
       "cast": [
         {
@@ -47,13 +47,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "That receipt is worth four cents and you're clutching it like a dying relative. Send it in and let it go.",
+          "text": "You can have the Agent read it aloud while you hold it. At the end you’re the one who decides whether it comes out of that sleeve.",
           "speaker": "DDB-CHR-CORE-001"
         }
       ]
     },
     "ch-006-3.pre-boss": {
-      "backdrop": "office-cubicle-maze",
+      "backdrop": "municipal-budget-hearing-mat",
       "legacyIds": [],
       "cast": [
         {
@@ -69,19 +69,19 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "It's the last original! How about a bout, Auntie? If I win, I'll have the courage to hand it over myself.",
+          "text": "The first student gave me four cents out of their bus change. I walked them to the stop. I can still tell you which pocket.",
           "speaker": "DDB-CHR-CORE-006"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "Fine, sweetheart. And if I win, I won't take it. This isn't a lesson about stealing receipts.",
+          "text": "Hold on to the person. Let’s do an easy round. You can ask the Agent to hold the paper until you’re ready.",
           "speaker": "DDB-CHR-CORE-001"
         }
       ]
     },
     "ch-006-3.vs": {
-      "backdrop": "office-cubicle-maze",
+      "backdrop": "municipal-budget-hearing-mat",
       "legacyIds": [],
       "cast": [
         {
@@ -97,12 +97,12 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "Carl hands the Recruit the PRICELESS sleeve to hold while he counts the copies one last time."
+          "text": "Carl asks you to hold the sleeve by its edge. You leave the opening facing him, where he can get to it whenever he wants."
         }
       ]
     },
     "ch-006-3.won": {
-      "backdrop": "office-cubicle-maze",
+      "backdrop": "hearing-exhibit-table",
       "legacyIds": [
         "006-chapter-3:victory"
       ],
@@ -120,40 +120,46 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "Carl takes out the four-cent receipt and puts it with the notice."
+          "text": "Carl takes out the four-cent receipt himself. You match it to the blank renewal box. The original has room for one lesson."
         },
         {
           "id": "b2",
           "kind": "action",
-          "text": "In the sleeve, behind where it was, the Recruit finds another receipt, folded very small."
+          "text": "You catch a smaller paper before it falls from the sleeve. It’s folded around a single navy thread.",
+          "cue": {
+            "visual": "reveal"
+          }
         },
         {
           "id": "b3",
           "kind": "caption",
-          "text": "Entry. In Mr. Carl's sleeve, behind his own receipt: one jar of mustard, terrifying discount, the morning of the Wellness Exhibition.",
-          "delivery": "night_book"
+          "text": "Clearance. One jar of mustard. Morning of the nineteenth Family Wellness Exhibition. No exchange, even opened.",
+          "delivery": "minutes"
         },
         {
           "id": "b4",
           "kind": "caption",
-          "text": "A strand of navy yarn is stuck to it.",
+          "text": "The thread caught on the flap when the paper came free. Mrs. Parry was already looking at it.",
           "delivery": "night_book"
         },
         {
           "id": "b5",
           "kind": "line",
-          "text": "Clearance counter, ten years ago. I was the clerk who sold it. Best markdown I ever rang up. I decline to identify the purchaser.",
+          "text": "I sold that jar across the clearance counter. Best markdown I ever made. The receipt can tell you the rest of what I know.",
           "speaker": "DDB-CHR-CORE-006"
         },
         {
           "id": "b6",
           "kind": "action",
-          "text": "Parry looks at the yarn for a long time."
+          "text": "Parry holds out a hand. You wait. She puts it back in her apron without reaching for the thread.",
+          "cue": {
+            "visual": "quiet"
+          }
         },
         {
           "id": "b7",
           "kind": "caption",
-          "text": "Mrs. Parry has asked me not to write down what she said next. I have written down that she said it.",
+          "text": "She asked me to leave a line blank. She’d tell me later what she wanted to put there.",
           "delivery": "night_book"
         }
       ]
@@ -177,13 +183,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "I lost. I thought I'd be ready to let it go by now. Give me a minute, Auntie.",
+          "text": "Thank you for the round. I’ll need a minute before we put the receipt down together.",
           "speaker": "DDB-CHR-CORE-006"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "Nobody's taking it by force. Come back when you're ready to let it go.",
+          "text": "Take your minute, dear. Agent, leave the dry square the way it is.",
           "speaker": "DDB-CHR-CORE-001"
         }
       ]

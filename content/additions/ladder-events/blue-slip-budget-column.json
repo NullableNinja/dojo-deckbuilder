@@ -1,0 +1,41 @@
+{
+  "id": "blue-slip-budget-column",
+  "deck": "office",
+  "places": [
+    "executive"
+  ],
+  "rarity": "C",
+  "heldBack": 0,
+  "title": "The Missing Budget Column",
+  "text": "The proposal counts fourteen managers as a fixed cost and one person on break as a variable.",
+  "options": [
+    {
+      "label": "Move the break into the fixed column",
+      "effects": [
+        {
+          "kind": "cash",
+          "amount": -2
+        },
+        {
+          "kind": "bout.boss",
+          "you": {
+            "focus": 3
+          }
+        }
+      ]
+    },
+    {
+      "label": "Find a line of waste to cut first",
+      "effects": [
+        {
+          "kind": "shred",
+          "from": "starter"
+        }
+      ]
+    },
+    {
+      "label": "Walk away",
+      "effects": []
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-015-2.open": {
-      "backdrop": "break-room-sink",
+      "backdrop": "basement-lost-property-office",
       "legacyIds": [
         "015-chapter-2:preMatch"
       ],
@@ -18,14 +18,13 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Ten p.m. The lost-property cabinet. The Belt Collector arrives in every belt he owns, carrying two pages of the salvage register.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You open the lost-property cabinet. The Collector lays his bill of sale over a whole row of names stitched into belts."
         }
       ]
     },
     "ch-015-2.mid": {
-      "backdrop": "break-room-sink",
+      "backdrop": "basement-lost-property-office",
       "legacyIds": [],
       "cast": [
         {
@@ -41,13 +40,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "An exclusive offer: every revoked belt in the city, by the lot. The lot in this cabinet is mine. Provenance excellent. Resale better.",
+          "text": "They called these revoked ranks. I thought I was paying to keep the evidence. Is there a name under that buckle?",
           "speaker": "DDB-CHR-CORE-034"
         }
       ]
     },
     "ch-015-2.pre-boss": {
-      "backdrop": "break-room-sink",
+      "backdrop": "basement-lost-property-office",
       "legacyIds": [],
       "cast": [
         {
@@ -63,24 +62,24 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "These hung on pegs in the changing room while their owners showered. Unattended is not abandoned. I have recently learned this. Painfully.",
+          "text": "Everybody leaves their belt somewhere when they shower, good sir. The peg does not keep it either.",
           "speaker": "DDB-CHR-CORE-015"
         },
         {
           "id": "b2",
           "kind": "action",
-          "text": "Panda turns one belt over. A name is sewn on the underside."
+          "text": "You turn the buckle over on the table so both fighters can read the stitching."
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "Its owner is alive and its name is sewn underneath. Fight me for the privilege of personally returning it, not owning it.",
+          "text": "We can demonstrate for carrying rights if you like. Then the carrier goes to the name, not to the buyer.",
           "speaker": "DDB-CHR-CORE-015"
         }
       ]
     },
     "ch-015-2.vs": {
-      "backdrop": "break-room-sink",
+      "backdrop": "basement-lost-property-office",
       "legacyIds": [],
       "cast": [
         {
@@ -96,13 +95,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "A formal duel, then. The named belts stay in the cabinet until we're finished. I suppose I can afford one honorable decision.",
+          "text": "Agreed. Leave the belts in this cupboard. Whichever of us wins, I’ll read the names with you.",
           "speaker": "DDB-CHR-CORE-034"
         }
       ]
     },
     "ch-015-2.won": {
-      "backdrop": "break-room-sink",
+      "backdrop": "basement-lost-property-office",
       "legacyIds": [
         "015-chapter-2:victory"
       ],
@@ -120,52 +119,58 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Fine. I won't bid on the named ones. Don't ask me to enjoy it.",
+          "text": "No bid on the named ones. Would you wait while I find a receipt I’m less proud of?",
           "speaker": "DDB-CHR-CORE-034"
         },
         {
           "id": "b2",
           "kind": "action",
-          "text": "Panda reads the Collector's first page. Letterhead: 'Recoverable Assets Ltd. (a division)'. 'Lot 14: revoked ranks, assorted.'"
+          "text": "You find Lot 14 on the Recoverable Assets bill. “Revoked ranks, assorted.”"
         },
         {
           "id": "b3",
           "kind": "action",
-          "text": "Remit to: account -0606."
+          "text": "Under the amount, you copy the last four digits. 0606."
         },
         {
           "id": "b4",
-          "kind": "caption",
-          "text": "The Rebooter's log comes out of the front-desk drawer. Every transfer in it goes 'to account -0606'. Lot 14 is there.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "The night desk lays the Rebooter’s log beside the bill. Same lot, same account."
         },
         {
           "id": "b5",
-          "kind": "caption",
-          "text": "So is the lot on C-07's salvage order, from the Salvage Opportunities Bureau. Two sellers, one account.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You turn up C-07’s lot number. Different buyer’s paper, same account again."
         },
         {
           "id": "b6",
           "kind": "action",
-          "text": "The next page lists Lot 22: 'one white belt (revocable). Holder: the Recruit.' The belt is for sale. The Recruit is wearing it."
+          "text": "You lift one more page. “Lot 22. White belt. Holder: the Recruit.” Your own belt is still tied.",
+          "cue": {
+            "visual": "reveal"
+          }
         },
         {
           "id": "b7",
           "kind": "caption",
-          "text": "Entered as the fourth line on the Recruit's record, and held for the Board's ruling.",
+          "text": "Fourth disputed entry on the Field Agent’s registration. Hold for the Board.",
           "delivery": "minutes"
         },
         {
           "id": "b8",
           "kind": "line",
-          "text": "Squire, they are selling the belt around your waist. I have never wanted to bite a page so much. I shall not. Knights do not bite evidence.",
+          "text": "That is your belt, squire. Would you like me to hold the page while you steady yourself?",
           "speaker": "DDB-CHR-CORE-015"
+        },
+        {
+          "id": "v05-lot-22-sleeve",
+          "kind": "action",
+          "text": "You leave your belt alone. Where the two reports match, you put both pages in one sleeve."
         }
       ]
     },
     "ch-015-2.lost": {
-      "backdrop": "break-room-sink",
+      "backdrop": "basement-lost-property-office",
       "legacyIds": [
         "015-chapter-2:defeat"
       ],
@@ -183,13 +188,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "You may win the bout. I am still returning those belts.",
+          "text": "Well carried, sir. I can keep reading while you tie up the belts somebody actually owns.",
           "speaker": "DDB-CHR-CORE-015"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "The cabinet stays locked until we settle it properly. Try again.",
+          "text": "The cabinet stays locked until the people on the list can collect. We can demonstrate again when you’re ready.",
           "speaker": "DDB-CHR-CORE-034"
         }
       ]

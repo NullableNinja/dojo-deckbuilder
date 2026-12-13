@@ -21,10 +21,7 @@
   .collection-hero .eyebrow, .collection-block .eyebrow { color: var(--pf-brass-text); }
   .collection-ring b { font: 400 44px/1 var(--pf-display); }
   .collection-ring small { display: block; margin-top: 2px; font: 700 12px/1 var(--pf-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--pf-ink-soft); }
-  .collection-meter { height: 14px; overflow: hidden; border: 1.5px solid var(--pf-line-strong); border-radius: 2px; background: var(--pf-surface-dim); }
-  .collection-meter i, .series-bar i { display: block; height: 100%; background: repeating-linear-gradient(135deg, var(--pf-brass) 0 6px, color-mix(in srgb, var(--pf-brass) 78%, var(--pf-surface-raised)) 6px 12px); transition: width .9s cubic-bezier(.22, .8, .25, 1); }
-  .collection-merit { margin-top: 10px !important; font-size: 15px; line-height: 1.45; }
-  .collection-merit b { color: var(--pf-ink); }
+  .series-bar i { display: block; height: 100%; background: repeating-linear-gradient(135deg, var(--pf-brass) 0 6px, color-mix(in srgb, var(--pf-brass) 78%, var(--pf-surface-raised)) 6px 12px); transition: width .9s cubic-bezier(.22, .8, .25, 1); }
   .collection-wallet { display: grid; justify-items: center; gap: 10px; min-width: 190px; padding: 14px 18px; border: 1.5px dashed var(--pf-line-strong); border-radius: 4px; text-align: center; }
   .collection-ticket { position: relative; display: grid; place-items: center; min-width: 140px; padding: 8px 18px 6px; border: 2px solid var(--pf-brass); border-radius: 4px; background: color-mix(in srgb, var(--pf-brass) 22%, var(--pf-surface-raised)); }
   .collection-ticket::before, .collection-ticket::after { content: ""; position: absolute; top: 50%; width: 12px; height: 12px; margin-top: -6px; border-radius: 50%; background: var(--pf-surface-raised); border: 2px solid var(--pf-brass); }
@@ -102,7 +99,7 @@
   .career-ring-track { stroke: var(--pf-line-strong); opacity: .5; }
   .career-ring-fill { stroke: var(--pf-brass); transition: stroke-dashoffset .9s cubic-bezier(.22, .8, .25, 1); }
   .career-ring-inner { position: relative; display: grid; place-items: center; text-align: center; }
-  @media (prefers-reduced-motion: reduce) { .career-ring-fill, .collection-meter i, .series-bar i { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .career-ring-fill, .series-bar i { transition: none; } }
 }
 
 @layer responsive {

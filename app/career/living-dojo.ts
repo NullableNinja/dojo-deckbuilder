@@ -4,7 +4,7 @@
 // fighters' campaigns is complete and the full report once all are. These gates are progression, not security.
 // The reducer is pure; the store is localStorage. No cloud, no other players' progress.
 import { useSyncExternalStore } from "react";
-import { saveStorage } from "../platform/save-store.ts";
+import { defineRecord } from "../platform/save-record.ts";
 
 import { saveKey } from "../platform/save-manifest.ts";
 // ---------- Content shapes (scripts/probes/project-living-dojo.mjs writes them from roster.json) ----------
@@ -108,29 +108,33 @@ const KEY = saveKey("paper-fu-living-dojo-v1");
 const listeners = new Set<() => void>();
 let cached: LivingSave | null = null;
 
+/** A stored value as the save, field by field; an unknown version or shape is an empty save. */
+function asLivingSave(value: unknown): LivingSave {
+  const parsed = value as { version?: unknown; campaigns?: unknown; seenPostCredits?: unknown } | null;
+  if (!parsed || parsed.version !== 1 || typeof parsed.campaigns !== "object") return emptyLivingSave();
+  const campaigns: Record<string, CampaignProgress> = {};
+  for (const [id, entry] of Object.entries(parsed.campaigns as Record<string, Partial<CampaignProgress>>)) {
+    if (!entry || !Array.isArray(entry.nodes)) continue;
+    campaigns[id] = { nodes: entry.nodes.filter((node): node is string => typeof node === "string"), completedAt: typeof entry.completedAt === "string" ? entry.completedAt : "", startedAt: typeof entry.startedAt === "string" ? entry.startedAt : "" };
+  }
+  return { version: 1, campaigns, seenPostCredits: Array.isArray(parsed.seenPostCredits) ? parsed.seenPostCredits.filter((id: unknown) => typeof id === "string") : [] };
+}
+
+const livingRecord = defineRecord<LivingSave>({ key: KEY, version: 1, parse: asLivingSave, empty: emptyLivingSave });
+
 /** Reads the save, tolerating old, partial or corrupted data (it falls back field by field). */
 export function parseLivingSave(raw: string | null): LivingSave {
-  try {
-    const parsed = JSON.parse(raw ?? "null");
-    if (!parsed || parsed.version !== 1 || typeof parsed.campaigns !== "object") return emptyLivingSave();
-    const campaigns: Record<string, CampaignProgress> = {};
-    for (const [id, entry] of Object.entries(parsed.campaigns as Record<string, Partial<CampaignProgress>>)) {
-      if (!entry || !Array.isArray(entry.nodes)) continue;
-      campaigns[id] = { nodes: entry.nodes.filter((node): node is string => typeof node === "string"), completedAt: typeof entry.completedAt === "string" ? entry.completedAt : "", startedAt: typeof entry.startedAt === "string" ? entry.startedAt : "" };
-    }
-    return { version: 1, campaigns, seenPostCredits: Array.isArray(parsed.seenPostCredits) ? parsed.seenPostCredits.filter((id: unknown) => typeof id === "string") : [] };
-  } catch { return emptyLivingSave(); }
+  return livingRecord.fromText(raw) ?? emptyLivingSave();
 }
 
 export function readLivingSave(): LivingSave {
-  if (cached) return cached;
-  try { cached = parseLivingSave(saveStorage.getItem(KEY)); } catch { /* storage blocked or the record unreadable: use the fallback */ cached = emptyLivingSave(); }
+  cached ??= livingRecord.read();
   return cached;
 }
 
 function write(next: LivingSave) {
   cached = next;
-  try { saveStorage.setItem(KEY, JSON.stringify(next)); } catch { /* storage blocked */ }
+  livingRecord.write(next);
   for (const listener of listeners) listener();
   return next;
 }

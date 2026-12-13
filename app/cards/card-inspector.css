@@ -642,54 +642,6 @@ body:has(.universal-card-inspector-backdrop) {
   pointer-events: auto !important;
 }
 
-/* Printed-effect decisions are blocking gameplay choices. Keep them at the
-   absolute top of the Quick Duel interaction stack and make the complete
-   choice surface interactive so Reduce/Skip cannot be trapped behind another
-   fixed layer. */
-.playtest-shell.playtest-shell--live .effect-choice-backdrop {
-  position: fixed !important;
-  z-index: 2147483647 !important;
-  inset: 0 !important;
-  display: grid;
-  place-items: center;
-  padding: 16px;
-  background: var(--pf-scrim);
-  pointer-events: auto !important;
-  isolation: isolate !important;
-}
-
-.playtest-shell.playtest-shell--live .effect-choice-backdrop .effect-choice-dialog,
-.playtest-shell.playtest-shell--live .effect-choice-backdrop .effect-choice-options,
-.playtest-shell.playtest-shell--live .effect-choice-backdrop .effect-choice-options > button,
-.playtest-shell.playtest-shell--live .effect-choice-backdrop footer,
-.playtest-shell.playtest-shell--live .effect-choice-backdrop footer .button {
-  pointer-events: auto !important;
-}
-
-.playtest-shell.playtest-shell--live .effect-choice-backdrop button {
-  touch-action: manipulation;
-}
-
-/* The loadout tabs physically hang off the fighter dossier. Earlier cascade
-   layers deliberately put pointer-events:none on their container and only
-   re-enabled the buttons. That became fragile once later layout layers added
-   new stacking contexts. Make the complete loadout control an interaction
-   surface again. */
-.playtest-shell.playtest-shell--live .fighter-equipment-tabs,
-.playtest-shell.playtest-shell--live .fighter-equipment-tabs.is-enemy {
-  z-index: 120 !important;
-  pointer-events: auto !important;
-}
-
-.playtest-shell.playtest-shell--live .fighter-equipment-tabs button,
-.playtest-shell.playtest-shell--live .fighter-loadout-launch,
-.playtest-shell.playtest-shell--live .fighter-equipment-tab,
-.playtest-shell.playtest-shell--live .fighter-equipment-overflow {
-  position: relative;
-  z-index: 1;
-  pointer-events: auto !important;
-}
-
 /* Equipment loadout thumbnails sometimes use NativeCardArt when a finished
    card image is unavailable. NativeCardArt is globally absolute/inset:0, so
    the thumbnail itself must be its containing block. Without this {
@@ -752,35 +704,8 @@ body:has(.universal-card-inspector-backdrop) {
 .dossier-gold-star { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
 .dossier-gold-star p { flex: 1 1 240px; margin: 0; }
 .dossier-gold-star .button { min-height: 44px; }
-.dossier-provenance-status { display: inline-block; margin-left: 4px; border-bottom: 2px solid var(--pf-brass); color: var(--pf-ink); font-weight: 700; }
 .dossier-provenance.is-sealed { border-color: var(--pf-manila-deep); background: color-mix(in srgb, var(--pf-manila) 22%, var(--pf-surface)); }
-.dossier-provenance.is-sealed .dossier-provenance-status { border-bottom-color: var(--pf-action); }
 
-
-.dossier-envelope {
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  display: grid;
-  place-items: center;
-  align-content: end;
-  gap: 18px;
-  overflow: hidden;
-  border-radius: 8px;
-  padding: 26px 20px 30px;
-  color: var(--pf-manila-ink);
-  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, .025) 0 1px, transparent 1px 6px), linear-gradient(160deg, var(--pf-manila), var(--pf-manila-deep));
-  box-shadow: 0 17px 16px rgba(38, 29, 18, .24);
-}
-.dossier-envelope-flap { position: absolute; inset: 0 0 auto; height: 44%; transform-origin: 50% 0; background: linear-gradient(180deg, var(--pf-manila-deep), color-mix(in srgb, var(--pf-manila-deep) 82%, #000)); clip-path: polygon(0 0, 100% 0, 50% 100%); }
-.dossier-envelope-flap::after { content: ""; position: absolute; left: 50%; bottom: 5%; width: 46px; height: 46px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ec7a63 0 16%, var(--pf-action) 18% 62%, var(--pf-action-deep) 64%); transform: translateX(-50%); }
-.dossier-envelope-label { display: grid; justify-items: center; gap: 6px; text-align: center; }
-.dossier-envelope-label small { font: 700 12px/1 var(--pf-label); letter-spacing: .14em; text-transform: uppercase; opacity: .8; }
-.dossier-envelope-label b { border: 3px solid var(--pf-action-deep); padding: 6px 14px; color: var(--pf-action-deep); font: 400 34px/1 var(--pf-impact); letter-spacing: .06em; text-transform: uppercase; transform: rotate(-5deg); }
-.dossier-envelope-label span { font: 700 14px/1.2 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; }
-.dossier-envelope .button small { font-weight: 600; opacity: .85; }
-.dossier-envelope-note { position: relative; max-width: 30ch; color: var(--pf-manila-ink); font: 600 12px/1.35 var(--pf-sans); text-align: center; }
-.dossier-envelope .button:disabled { cursor: default; opacity: .6; transform: none; box-shadow: none; }
 
 @keyframes pf-dossier-reveal { from { opacity: 0; transform: perspective(1100px) rotateY(-68deg) translateY(10px) scale(.94); } 65% { opacity: 1; transform: perspective(1100px) rotateY(5deg); } to { opacity: 1; transform: none; } }
 @keyframes pf-filed-slam { 0% { opacity: 0; transform: rotate(22deg) scale(1.9); } 60% { opacity: 1; transform: rotate(7deg) scale(.94); } 100% { opacity: 1; transform: rotate(9deg) scale(1); } }

@@ -17,13 +17,13 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Entry. Late. The Board read Clause 12 into the Minutes twice, the second time slowly. Nobody in the hall said anything for a full minute.",
+          "text": "The Board reads Clause 12. You can hear the side door move through the whole minute that follows.",
           "delivery": "night_book"
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "I counted.",
+          "text": "I wrote down how long it took somebody to ask if their name was on the list.",
           "delivery": "night_book"
         }
       ]
@@ -45,7 +45,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "'Plans to follow by post,' the courier said. Ten years. Here's the post.",
+          "text": "The courier told me 'plans to follow by post.' That was ten years ago. Tia just found the post behind a toll booth.",
           "speaker": "DDB-CHR-CORE-030"
         }
       ]
@@ -67,13 +67,13 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Tia's three tags still swing at her belt. The spare key hangs on the hook, low, where a beginner can reach it.",
+          "text": "Tia hangs the spare key low on the desk hook. Paper Crane tries the new, public route for a last practice bout.",
           "delivery": "narrator_caption"
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "The exclusive key goes in the lost property box, next to an orange lid nobody has claimed in ten years.",
+          "text": "The exclusive key goes to Lost Property, beside the orange lid. The spare stays where a beginner can reach it.",
           "delivery": "narrator_caption"
         },
         {
@@ -107,7 +107,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "One more key on the hook. Pen courtesy of Tia Three Gates. She offered me three and let me choose. Quiet night.",
+          "text": "Crane took the open route and agreed to spar. Pen courtesy of Tia Three Gates. She offered me three and let me choose. Quiet night.",
           "delivery": "night_book"
         }
       ]
@@ -129,8 +129,13 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "A premium route sign appears. Tia turns it into an arrow pointing to the ordinary entrance.",
+          "text": "Tia turns the premium sign into a public arrow. The first person through doesn’t know who to thank.",
           "delivery": "narrator_caption"
+        },
+        {
+          "id": "director-after-1",
+          "kind": "action",
+          "text": "You write JOE beside the locked Room 6 on your map. Below that: ask what time he wants to go home."
         }
       ]
     },
@@ -151,7 +156,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Draft: Entry. Not tonight. The file stays open on the desk.",
+          "text": "Entry. Tia asked Crane for another test. The arrow stayed up, and the spare key stayed on the hook.",
           "delivery": "night_book"
         }
       ]

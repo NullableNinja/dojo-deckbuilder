@@ -1,6 +1,6 @@
 {
   "id": "ch-006-4",
-  "title": "Draft: Buy One, Get Your Soul Back, the ending",
+  "title": "No Cancellation Charge",
   "source": "classic",
   "livingDojoNode": null,
   "canonId": "006-ending",
@@ -13,7 +13,7 @@
   "objective": {
     "kind": "collect",
     "count": 3,
-    "label": "Draft: take three witness statements",
+    "label": "Collect three statements for the refund record",
     "reward": [
       {
         "kind": "maxHp",
@@ -40,7 +40,7 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "Draft: the office fills up",
+        "label": "Empty coupon boxes block the aisle",
         "effects": [
           {
             "kind": "board.plant",
@@ -114,8 +114,8 @@
   "consolation": {
     "tornPage": {
       "id": "torn-ch-006-4",
-      "title": "Draft: Buy One, Get Your Soul Back, page 4",
-      "text": "Draft: a page torn from Buy One, Get Your Soul Back. The rest of it is still on file."
+      "title": "Returned in Two Pieces",
+      "text": "A note from the reviewer. One original returned in halves. Carl pencilled a small bracket around both entries."
     }
   },
   "worldChanges": [],

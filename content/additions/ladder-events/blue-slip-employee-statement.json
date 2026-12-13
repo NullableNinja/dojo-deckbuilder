@@ -1,0 +1,68 @@
+{
+  "id": "blue-slip-employee-statement",
+  "deck": "office",
+  "places": [
+    "human-resources"
+  ],
+  "rarity": "C",
+  "heldBack": 0,
+  "title": "A Place to Write What Happened",
+  "text": "The complaint form has room for a category and no room for a sentence. Nessa asks the case worker for a blank sheet.",
+  "options": [
+    {
+      "label": "Wait for her full statement",
+      "then": {
+        "text": "The case worker turns the form over. Nessa hesitates, then writes down when her shift began and the time she last sat down.",
+        "options": [
+          {
+            "label": "File her statement with the slip",
+            "effects": [
+              {
+                "kind": "hp",
+                "amount": -2
+              },
+              {
+                "kind": "flag.set",
+                "flag": "blue-slip-witness"
+              },
+              {
+                "kind": "bout.boss",
+                "them": {
+                  "focus": -1
+                }
+              }
+            ]
+          },
+          {
+            "label": "Let Nessa keep her copy",
+            "effects": [
+              {
+                "kind": "hp",
+                "amount": 4
+              }
+            ]
+          },
+          {
+            "label": "Walk away",
+            "effects": []
+          }
+        ]
+      }
+    },
+    {
+      "label": "Take the blank form to reception",
+      "effects": [
+        {
+          "kind": "bout.next",
+          "you": {
+            "focus": 1
+          }
+        }
+      ]
+    },
+    {
+      "label": "Walk away",
+      "effects": []
+    }
+  ]
+}

@@ -6,6 +6,16 @@
     "inTrayDays": 2,
     "rerollsPerDay": 1
   },
+  "quota": {
+    "$comment": "Hit Your Numbers on Today (docs/cleanup/plan.md 2.7 idea 3). A contract with \"kind\": \"quota\" is fought at a Quota table (the house rule quota, engine/table-rules/quota.mjs, scored by content/scoring.json quota): the job is still to win, and the fee is the tier's. Quarters met pay through the bout's own payroll line (content/packs.json earnRules.ideas quota), never through the Job Board. contractOfTheDay: one weekday a week, picked by a seeded rotation from `weekdays` (0 Sunday to 6 Saturday), the Daily Bout is played at the Quota table too, the same day for everyone.",
+    "label": "Quota",
+    "houseRules": ["quota"],
+    "contractOfTheDay": {
+      "enabled": true,
+      "label": "Hit Your Numbers",
+      "weekdays": [1, 2, 3, 4, 5]
+    }
+  },
   "tiers": {
     "routine": {
       "label": "Routine",
@@ -511,10 +521,40 @@
       "tier": "routine",
       "client": "DDB-CHR-CORE-023",
       "opponent": "DDB-CHR-CORE-029",
-      "brief": "Draft: the canteen queue is holding WX-19s instead of trays. Refund the line, one invoice at a time.",
+      "brief": "The canteen queue has been billed for free lunches. Help Bento dispute the WX-19 charges and get the queue its refunds.",
       "requires": {
         "worldFlag": "world.wx19-everywhere"
       }
+    },
+    {
+      "id": "job-52",
+      "title": "End of Quarter",
+      "tier": "routine",
+      "kind": "quota",
+      "client": "DDB-CHR-CORE-021",
+      "opponent": "DDB-CHR-CORE-033",
+      "brief": "Accounts needs three clean numbers by Friday and Steve has filed none. Spar him on the record. Every two rounds I close the books, and the books had better balance.",
+      "bonus": null
+    },
+    {
+      "id": "job-53",
+      "title": "Stretch Targets",
+      "tier": "standard",
+      "kind": "quota",
+      "client": "DDB-CHR-CORE-017",
+      "opponent": "DDB-CHR-CORE-009",
+      "brief": "Management raised the targets again. Dan says targets are a state of mind. Prove him wrong one quarter at a time, and pick up a Perk at every review.",
+      "bonus": null
+    },
+    {
+      "id": "job-54",
+      "title": "The Annual Audit",
+      "tier": "hazardous",
+      "kind": "quota",
+      "client": "DDB-CHR-CORE-023",
+      "opponent": "DDB-CHR-CORE-004",
+      "brief": "The auditor arrives at dawn and counts everything twice. Meet your numbers every quarter while the opposition contests each line. A master files on time.",
+      "bonus": null
     }
   ]
 }

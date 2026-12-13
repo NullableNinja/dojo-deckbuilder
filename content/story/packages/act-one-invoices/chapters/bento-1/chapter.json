@@ -12,7 +12,7 @@
   "objective": {
     "kind": "collect",
     "count": 3,
-    "label": "Feed three people before the rush",
+    "label": "Serve three people before the rush",
     "reward": [
       {
         "kind": "maxHp",
@@ -40,7 +40,7 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "The lunch rush begins",
+        "label": "The lunch rush reaches the hatch",
         "effects": [
           {
             "kind": "board.plant",
@@ -123,7 +123,7 @@
     "tornPage": {
       "id": "torn-bento-1-stub",
       "title": "Till Roll Stub",
-      "text": "A till roll stub: 'DUMPLING x1. PAID: thanks.' The terminal has flagged the payment method for review."
+      "text": "One dumpling. Paid in thanks. The terminal has referred the payment method to a supervisor."
     }
   },
   "worldChanges": [],

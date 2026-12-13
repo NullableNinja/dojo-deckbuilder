@@ -19,7 +19,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Seven p.m. The Open Hearing. Ink Fist asks to correct forty verdicts in public. Paper Crane brings the copies, folded.",
+          "text": "Seven p.m. Ink Fist asks the Open Hearing to correct forty verdicts. Paper Crane brings forty copies with their corners folded under.",
           "delivery": "minutes"
         }
       ]
@@ -41,7 +41,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Every copy was printed with its appeal box folded under. The machine copied the fold.",
+          "text": "Ink Fist, the appeal box is inside each fold. The machine reproduced the fold as well as the signature.",
           "speaker": "DDB-CHR-CORE-027"
         },
         {
@@ -69,7 +69,7 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "Crane opens one copy along its old crease. Inside, untouched, is a printed box marked APPEAL."
+          "text": "Crane opens the folded corner for the witnesses. The untouched appeal box is exactly where an applicant would look last."
         },
         {
           "id": "b2",
@@ -102,7 +102,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "After the demonstration the Board will hear the witness's method. It has an exhibit to test it on.",
+          "text": "The Board witnesses the agreed bout. Afterward, the same method may be used to examine the signature page already entered by Sensei.",
           "speaker": "STORY-BOARD"
         }
       ]
@@ -126,48 +126,51 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "There. Both records survive. Nobody gets erased.",
+          "text": "Open the folder at both pages. I want the next person to see what needed correcting.",
           "speaker": "DDB-CHR-CORE-016"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "My signature proves I was there. It does not prove the statement was true.",
+          "text": "If my mark is here, find out what I was there to say.",
           "speaker": "DDB-CHR-CORE-016"
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "Librarian Lin showed me under her lamp: a stroke presses from the front. A carbon presses from behind.",
+          "text": "Front pressure for a fresh stroke. Turned pressure for a carbon. Show them under the lamp, Agent.",
           "speaker": "DDB-CHR-CORE-016"
         },
         {
           "id": "b4",
           "kind": "line",
-          "text": "Adopted. A signature on a page proves presence, not consent. Test it on Sensei Ducktape's signature page, entered by him before this Board.",
-          "speaker": "STORY-BOARD"
+          "text": "Adopted. A transferred signature establishes contact with paper. It does not authorize what was on the sheet below.",
+          "speaker": "STORY-BOARD",
+          "delivery": "minutes"
         },
         {
           "id": "b5",
           "kind": "action",
-          "text": "Ink Fist tilts Sensei's page under Lin's lamp. The stroke is real and deliberate, pressed from the front. Then he turns the page over."
+          "text": "You hold Ducktape’s signed page to the light. His stroke is real. Underneath you can see a different grid.",
+          "cue": {
+            "visual": "reveal"
+          }
         },
         {
           "id": "b6",
           "kind": "caption",
-          "text": "On the back, faint: the impression of whatever lay beneath it when it was signed. A printed grid, and a line ending '... authorized by'.",
+          "text": "The grid ends at “authorized by.” The missing lower sheet is a service record.",
           "delivery": "minutes"
         },
         {
           "id": "b7",
-          "kind": "caption",
-          "text": "Some kind of service form. Nobody knows which.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You leave space for that slip in the case. The room it came from is still locked."
         },
         {
           "id": "b8",
           "kind": "line",
-          "text": "I don't remember what was under it. I didn't read that either.",
+          "text": "I signed where they pointed. I don’t remember what was underneath my hand.",
           "speaker": "DDB-CHR-CORE-030"
         }
       ]
@@ -191,7 +194,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Keep the fold intact. I will sign after I admit my part.",
+          "text": "The appeal is still inside the fold. I will look again before I sign.",
           "speaker": "DDB-CHR-CORE-016"
         },
         {

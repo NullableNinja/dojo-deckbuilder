@@ -3,9 +3,11 @@
 // their receipt in the career once, through the one reward door (careerStore.fileResult; the receipt is built by
 // app/story/story-bout-play.ts storyReceipt) and says what it paid. Story Mode is exempt from
 // the Timesheet (content/packs.json earnRules.timesheet.exempt), so the payroll is never capped by it.
-import { careerStore, type CareerStore, type Payroll } from "../career/career.ts";
+import { careerStore, economy, type CareerStore, type Payroll } from "../career/career.ts";
 import type { AutoReceipt } from "./story-bout-play.ts";
 import { timesheetExemptWords } from "../career/timesheet-words.ts";
+import { boutMerit, type BoutMerit } from "../result/finished-bouts.ts";
+import { replayMeritLine } from "../replay/replay-merit.ts";
 
 /**
  * Files the receipt through the reward door (once per bout: the career refuses an id it has paid). The door is the
@@ -18,6 +20,29 @@ export function payStoryAuto(receipt: AutoReceipt | null | undefined, store: Pic
 /** The board's ticker line for what was paid: "+68 Merit · Story Mode: not counted against your daily Timesheet". */
 export function payNote(payroll: Payroll | null): string | null {
   if (!payroll?.eligible || payroll.merit <= 0) return null;
-  const exempt = payroll.lines.some((line) => line.id === "timesheet-exempt");
-  return `+${payroll.merit} Merit${exempt ? ` · ${timesheetExemptWords()}` : ""}`;
+  return meritNote(boutMerit(payroll));
+}
+
+const NO_MERIT: Partial<Record<NonNullable<BoutMerit["reason"]>, string>> = {
+  "already-paid": "Merit already filed for this bout",
+  "too-short": "0 Merit · bout ended before the minimum rounds",
+  "no-career": "0 Merit · career storage unavailable",
+  "unlock-everything": "0 Merit · everything unlocked",
+};
+
+/** Words for the actual payout, including a zero with its cause. */
+export function meritNote(pay: BoutMerit | undefined) {
+  if (!pay) return null;
+  if (pay.merit > 0) return `+${pay.merit} Merit${pay.timesheetExempt ? ` · ${timesheetExemptWords()}` : ""}`;
+  if (pay.replay) return "0 Merit · replay allowance used";
+  return NO_MERIT[pay.reason ?? "open-dojo"] ?? "0 Merit for this bout";
+}
+
+export function storyPayTerms(chapterId: string | undefined, chapterWon: boolean) {
+  const rules = economy.packs.earnRules;
+  return {
+    minRounds: Number(rules.eligibility.minimumCompletedRounds),
+    autoPercent: Math.round(100 * Number(rules.autoPlay.allAutoMeritShare)),
+    replay: chapterId ? replayMeritLine("saga", chapterId, chapterWon ? 1 : 0) : null,
+  };
 }

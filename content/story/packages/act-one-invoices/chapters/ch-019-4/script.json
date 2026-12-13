@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-019-4.open": {
-      "backdrop": "compliance-recording-studio",
+      "backdrop": "night-shift-reception-kiosk",
       "legacyIds": [],
       "cast": [
         {
@@ -16,14 +16,13 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Entry. Late. Mr.",
-          "delivery": "night_book"
+          "kind": "action",
+          "text": "You hand Knuckleton the cancelled performer copy under the teacup. The signed refusal stays in the file."
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "Knuckleton took the contract out from under his teacup, tore it in half, then in quarters, and asked me where the recycling goes.",
+          "text": "He tore his copy into quarters. He asked me where he could put the pieces to good use.",
           "delivery": "night_book"
         },
         {
@@ -51,7 +50,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "He eats a sandwich cut in half. Nobody asks him to look angry for a camera.",
+          "text": "He eats a sandwich cut in half. The mat is quiet. Nobody has asked for a picture.",
           "delivery": "narrator_caption"
         }
       ]
@@ -73,7 +72,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "No contract. Good fight. Home.",
+          "text": "No contract. I'll choose my own bout.",
           "speaker": "DDB-CHR-CORE-019"
         }
       ]
@@ -107,7 +106,7 @@
       ]
     },
     "ch-019-4.won": {
-      "backdrop": "compliance-recording-studio",
+      "backdrop": "night-shift-reception-kiosk",
       "legacyIds": [],
       "cast": [
         {
@@ -123,7 +122,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "He slips a tiny knitted cover over a cracked training handle. A student asks who made it. He says: Me.",
+          "text": "Knuckleton fits a knitted cover over a cracked handle. You offer to write a maker’s label. He says, “Me,” and takes the pen.",
           "delivery": "narrator_caption"
         }
       ]
@@ -145,7 +144,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Draft: Entry. Not tonight. The file stays open on the desk.",
+          "text": "Entry. Mr. Knuckleton asked to finish his tea. I filed the outcome of the bout. The contract stays in the recycling.",
           "delivery": "night_book"
         }
       ]

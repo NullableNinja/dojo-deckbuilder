@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-005-2.open": {
-      "backdrop": "no-parking-loading-dock",
+      "backdrop": "office-cubicle-maze",
       "legacyIds": [
         "005-chapter-2:preMatch"
       ],
@@ -19,12 +19,17 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "Carl fans out coupons like a priest preparing a very cheap exorcism."
+          "text": "You spread the fee schedule beside Carl’s refund. He puts his finger on a box big enough for exactly one word: DISPUTED."
+        },
+        {
+          "id": "director-after-1",
+          "kind": "action",
+          "text": "Behind the counter someone is counting in tens. Karen slides that person a blank slip so they can mark the word themselves."
         }
       ]
     },
     "ch-005-2.mid": {
-      "backdrop": "no-parking-loading-dock",
+      "backdrop": "office-cubicle-maze",
       "legacyIds": [],
       "cast": [
         {
@@ -40,13 +45,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "The fee cancels itself if you dispute it in the correct box. I found the cancellation clause.",
+          "text": "Here’s how I returned four cents. Tick this on the copy before you do anything to the original the pupil signed.",
           "speaker": "DDB-CHR-CORE-006"
         }
       ]
     },
     "ch-005-2.pre-boss": {
-      "backdrop": "no-parking-loading-dock",
+      "backdrop": "municipal-budget-hearing-mat",
       "legacyIds": [],
       "cast": [
         {
@@ -62,19 +67,19 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "You've been selling these coupons for years. Prove you can defend your terms, and I'll use the original clause in my appeal.",
+          "text": "Agent, mark a new charge disputed. Hold the two slips side by side. Carl, want to demonstrate a lesson that ends on time?",
           "speaker": "DDB-CHR-CORE-005"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "A challenge, then. If you win, I'll show you page six, where they charge you for disagreeing with page five.",
+          "text": "I do. Then I’d like you to read page six with me. The disagreement fee is printed on the back of the complaint.",
           "speaker": "DDB-CHR-CORE-006"
         }
       ]
     },
     "ch-005-2.vs": {
-      "backdrop": "no-parking-loading-dock",
+      "backdrop": "municipal-budget-hearing-mat",
       "legacyIds": [],
       "cast": [
         {
@@ -90,19 +95,19 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Entry. Another notice at my desk. Coach Karen will not file a loophole she has not personally tested. She is testing it now.",
-          "delivery": "night_book"
+          "text": "The register records one disputed charge, unpaid. The Agent will read its value before and after the demonstration.",
+          "delivery": "minutes"
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "Sensei is watching from the door with his tea.",
+          "text": "Sensei stopped by the door with his tea. He moved just far enough to let us close the door behind him.",
           "delivery": "night_book"
         }
       ]
     },
     "ch-005-2.won": {
-      "backdrop": "no-parking-loading-dock",
+      "backdrop": "hearing-exhibit-table",
       "legacyIds": [
         "005-chapter-2:victory"
       ],
@@ -120,42 +125,47 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Fine print upheld. I hate how much I enjoyed that.",
+          "text": "It says zero. Tell the pupil before you tell the office. Then I want the page that said they owed this in the first place.",
           "speaker": "DDB-CHR-CORE-005"
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "Page six of the fee schedule charges you for disagreeing with page five. Every fee cites one document: 'the Agreement, cl. 9'.",
-          "delivery": "night_book"
+          "text": "The appeal, the charge for filing it, and the charge for disagreeing all cite the same four words: the Agreement, clause nine.",
+          "delivery": "minutes",
+          "cue": {
+            "visual": "reveal"
+          }
         },
         {
           "id": "b3",
-          "kind": "caption",
-          "text": "Coach Karen underlined it twice.",
-          "delivery": "night_book"
+          "kind": "action",
+          "text": "You lay the three slips so their references line up. Karen makes one long mark instead of underlining each one."
         },
         {
           "id": "b4",
           "kind": "action",
-          "text": "Sensei, reading over her shoulder, goes quiet. He says nothing. He finishes his tea."
+          "text": "Sensei reaches for his mug and bumps the small handle against his teeth.",
+          "cue": {
+            "visual": "quiet"
+          }
         },
         {
           "id": "b5",
           "kind": "caption",
-          "text": "Later. He came to the desk with his mug.",
+          "text": "Later. He came to the desk carrying the cup with both hands. He asked me to check the line we’d been reading.",
           "delivery": "night_book"
         },
         {
           "id": "b6",
           "kind": "line",
-          "text": "Night desk. 'The Agreement.' Which agreement is that?",
+          "text": "Night desk. Which agreement? Does it actually give you the name?",
           "speaker": "DDB-CHR-CORE-030"
         },
         {
           "id": "b7",
           "kind": "caption",
-          "text": "I told him I did not know. He did not ask again.",
+          "text": "I showed him what it gave us. All three slipped into the case. He went home with his tea undrunk.",
           "delivery": "night_book"
         }
       ]
@@ -179,13 +189,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "I can't believe I'm saying this: show me the rest of the receipt.",
+          "text": "I lost the round. The balance is still zero. Agent, read out both results so nobody can print them as one.",
           "speaker": "DDB-CHR-CORE-005"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "The loophole remains valid even if you personally have terrible luck.",
+          "text": "You can have a second lesson, Coach. The cancellation remains my favorite part.",
           "speaker": "DDB-CHR-CORE-006"
         }
       ]

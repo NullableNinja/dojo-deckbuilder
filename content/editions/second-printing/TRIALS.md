@@ -10,275 +10,275 @@ Each card that runs plays 3 seeded full matches with copies stacked in seat 0's 
 
 | Card | Name | Type | Plays per match | Note |
 |---|---|---|---|---|
-| DDB-ATK-CORE-001 | Priority Stamp | Attack | 10 · 12 · 15 | — |
-| DDB-ATK-CORE-002 | Margin Cutter | Attack | 8 · 8 · 11 | — |
-| DDB-ATK-CORE-003 | Follow-up Memo | Attack | 7 · 7 · 11 | — |
-| DDB-ATK-CORE-004 | Redundancy Axe Kick | Attack | 6 · 6 · 9 | — |
-| DDB-ATK-CORE-005 | Out-of-Office Back Kick | Attack | 7 · 7 · 11 | — |
-| DDB-ATK-CORE-006 | Blind-Copy Backfist | Attack | 11 · 14 · 17 | — |
-| DDB-ATK-CORE-007 | Swivel-Chair Side Kick | Attack | 7 · 7 · 13 | — |
-| DDB-ATK-CORE-008 | Budget-Cut Backfist | Attack | 9 · 11 · 13 | — |
-| DDB-ATK-CORE-009 | Three-Hole Breach | Attack | 9 · 9 · 16 | — |
-| DDB-ATK-CORE-010 | Notarized Palm | Attack | 8 · 8 · 11 | — |
-| DDB-ATK-CORE-011 | Service-Desk Knee | Attack | 7 · 7 · 11 | — |
-| DDB-ATK-CORE-012 | Final Notice Knee | Attack | 7 · 6 · 10 | — |
-| DDB-ATK-CORE-013 | Doorstop Front Kick | Attack | 10 · 9 · 14 | — |
-| DDB-ATK-CORE-014 | Reply-All Side Kick | Attack | 7 · 8 · 13 | — |
-| DDB-ATK-CORE-015 | Discount Dim Mak | Attack | 9 · 9 · 15 | — |
-| DDB-ATK-CORE-016 | Two-Factor Punch | Attack | 9 · 9 · 17 | — |
-| DDB-ATK-CORE-017 | Cable-Management Sweep | Attack | 10 · 9 · 14 | — |
-| DDB-ATK-CORE-018 | Emotional Support Headbutt | Attack | 10 · 10 · 15 | — |
-| DDB-ATK-CORE-019 | Upward Mobility Dropkick | Attack | 6 · 6 · 10 | — |
-| DDB-ATK-CORE-020 | Fire-Drill Feint | Attack | 10 · 11 · 15 | — |
-| DDB-ATK-CORE-021 | Emergency Exit Elbow | Attack | 7 · 8 · 11 | — |
-| DDB-ATK-CORE-022 | Air-Mail Front Kick | Attack | 9 · 10 · 11 | — |
-| DDB-ATK-CORE-023 | Ceiling-Tile Knee | Attack | 6 · 6 · 8 | — |
-| DDB-ATK-CORE-024 | Revolving-Door Crescent | Attack | 5 · 6 · 8 | — |
-| DDB-ATK-CORE-025 | First Draft Jab | Attack | 8 · 8 · 13 | — |
-| DDB-ATK-CORE-026 | Folder-Tab Ridgehand | Attack | 8 · 8 · 15 | — |
-| DDB-ATK-CORE-027 | Stapler Hammerfist | Attack | 10 · 9 · 13 | — |
-| DDB-ATK-CORE-028 | Helmet Check | Attack | 10 · 12 · 15 | — |
-| DDB-ATK-CORE-029 | Binder-Ring Hook Kick | Attack | 7 · 7 · 11 | — |
-| DDB-ATK-CORE-030 | Callback Hook | Attack | 9 · 8 · 13 | — |
-| DDB-ATK-CORE-031 | Desk-Clearing Elbow | Attack | 8 · 7 · 13 | — |
-| DDB-ATK-CORE-032 | In-Tray Crescent | Attack | 9 · 9 · 14 | — |
-| DDB-ATK-CORE-033 | Under-Desk Knee | Attack | 6 · 6 · 8 | — |
-| DDB-ATK-CORE-034 | Letter-Opener Chop | Attack | 8 · 8 · 12 | — |
-| DDB-ATK-CORE-035 | Expense-Report Body Shot | Attack | 7 · 7 · 11 | — |
-| DDB-ATK-CORE-036 | Loading-Dock Lunge | Attack | 9 · 9 · 14 | — |
-| DDB-ATK-CORE-037 | Mall Ninja Flying Side Kick | Attack | 7 · 7 · 11 | — |
-| DDB-ATK-CORE-038 | Out-Tray Crescent | Attack | 9 · 9 · 13 | — |
-| DDB-ATK-CORE-039 | Overhead Allocation | Attack | 7 · 6 · 11 | — |
-| DDB-ATK-CORE-040 | Overtime Open-Palm | Attack | 8 · 8 · 12 | — |
-| DDB-ATK-CORE-041 | Severance Palm | Attack | 10 · 11 · 16 | — |
-| DDB-ATK-CORE-042 | Pop-Up Roundhouse | Attack | 6 · 6 · 8 | — |
-| DDB-ATK-CORE-043 | Punch-Clock Uppercut | Attack | 7 · 7 · 9 | — |
-| DDB-ATK-CORE-044 | Clarification Kick | Attack | 10 · 9 · 15 | — |
-| DDB-ATK-CORE-045 | Carbon-Back Straight | Attack | 12 · 10 · 15 | — |
-| DDB-ATK-CORE-046 | Return-Address Thrust | Attack | 12 · 11 · 15 | — |
-| DDB-ATK-CORE-047 | Receipt-Roll Jab | Attack | 13 · 15 · 19 | — |
-| DDB-ATK-CORE-048 | Refundable Elbow | Attack | 9 · 9 · 13 | — |
-| DDB-ATK-CORE-049 | Reverse-Charge Punch | Attack | 8 · 9 · 14 | — |
-| DDB-ATK-CORE-050 | Circular Memo Kick | Attack | 10 · 10 · 17 | — |
-| DDB-ATK-CORE-051 | Second Opinion Straight | Attack | 10 · 9 · 18 | — |
-| DDB-ATK-CORE-052 | Partition Side Kick | Attack | 10 · 9 · 15 | — |
-| DDB-ATK-CORE-053 | Rubber-Band Snap Kick | Attack | 8 · 8 · 12 | — |
-| DDB-ATK-CORE-054 | Pivot-Table Backfist | Attack | 14 · 14 · 21 | — |
-| DDB-ATK-CORE-055 | Office-Chair Elbow | Attack | 10 · 12 · 14 | — |
-| DDB-ATK-CORE-056 | Lanyard Hook Kick | Attack | 6 · 6 · 11 | — |
+| DDB-ATK-CORE-001 | Priority Stamp | Attack | 8 · 7 · 22 | — |
+| DDB-ATK-CORE-002 | Margin Cutter | Attack | 7 · 9 · 19 | — |
+| DDB-ATK-CORE-003 | Follow-up Memo | Attack | 6 · 6 · 14 | — |
+| DDB-ATK-CORE-004 | Redundancy Axe Kick | Attack | 6 · 5 · 8 | — |
+| DDB-ATK-CORE-005 | Out-of-Office Back Kick | Attack | 6 · 6 · 19 | — |
+| DDB-ATK-CORE-006 | Blind-Copy Backfist | Attack | 10 · 10 · 23 | — |
+| DDB-ATK-CORE-007 | Swivel-Chair Side Kick | Attack | 6 · 7 · 13 | — |
+| DDB-ATK-CORE-008 | Budget-Cut Backfist | Attack | 8 · 9 · 19 | — |
+| DDB-ATK-CORE-009 | Three-Hole Breach | Attack | 9 · 10 · 33 | — |
+| DDB-ATK-CORE-010 | Notarized Palm | Attack | 8 · 8 · 18 | — |
+| DDB-ATK-CORE-011 | Service-Desk Knee | Attack | 6 · 6 · 13 | — |
+| DDB-ATK-CORE-012 | Final Notice Knee | Attack | 6 · 6 · 18 | — |
+| DDB-ATK-CORE-013 | Doorstop Front Kick | Attack | 9 · 8 · 20 | — |
+| DDB-ATK-CORE-014 | Reply-All Side Kick | Attack | 6 · 6 · 19 | — |
+| DDB-ATK-CORE-015 | Discount Dim Mak | Attack | 8 · 9 · 22 | — |
+| DDB-ATK-CORE-016 | Two-Factor Punch | Attack | 9 · 10 · 32 | — |
+| DDB-ATK-CORE-017 | Cable-Management Sweep | Attack | 9 · 10 · 20 | — |
+| DDB-ATK-CORE-018 | Emotional Support Headbutt | Attack | 9 · 11 · 26 | — |
+| DDB-ATK-CORE-019 | Upward Mobility Dropkick | Attack | 6 · 6 · 22 | — |
+| DDB-ATK-CORE-020 | Fire-Drill Feint | Attack | 9 · 11 · 20 | — |
+| DDB-ATK-CORE-021 | Emergency Exit Elbow | Attack | 6 · 7 · 23 | — |
+| DDB-ATK-CORE-022 | Air-Mail Front Kick | Attack | 9 · 11 · 20 | — |
+| DDB-ATK-CORE-023 | Ceiling-Tile Knee | Attack | 6 · 5 · 9 | — |
+| DDB-ATK-CORE-024 | Revolving-Door Crescent | Attack | 5 · 5 · 9 | — |
+| DDB-ATK-CORE-025 | First Draft Jab | Attack | 7 · 7 · 15 | — |
+| DDB-ATK-CORE-026 | Folder-Tab Ridgehand | Attack | 8 · 9 · 17 | — |
+| DDB-ATK-CORE-027 | Stapler Hammerfist | Attack | 8 · 9 · 16 | — |
+| DDB-ATK-CORE-028 | Helmet Check | Attack | 9 · 11 · 19 | — |
+| DDB-ATK-CORE-029 | Binder-Ring Hook Kick | Attack | 6 · 6 · 16 | — |
+| DDB-ATK-CORE-030 | Callback Hook | Attack | 7 · 7 · 17 | — |
+| DDB-ATK-CORE-031 | Desk-Clearing Elbow | Attack | 6 · 7 · 14 | — |
+| DDB-ATK-CORE-032 | In-Tray Crescent | Attack | 8 · 9 · 18 | — |
+| DDB-ATK-CORE-033 | Under-Desk Knee | Attack | 5 · 5 · 12 | — |
+| DDB-ATK-CORE-034 | Letter-Opener Chop | Attack | 7 · 8 · 21 | — |
+| DDB-ATK-CORE-035 | Expense-Report Body Shot | Attack | 6 · 6 · 13 | — |
+| DDB-ATK-CORE-036 | Loading-Dock Lunge | Attack | 9 · 10 · 20 | — |
+| DDB-ATK-CORE-037 | Mall Ninja Flying Side Kick | Attack | 6 · 6 · 19 | — |
+| DDB-ATK-CORE-038 | Out-Tray Crescent | Attack | 8 · 10 · 30 | — |
+| DDB-ATK-CORE-039 | Overhead Allocation | Attack | 6 · 6 · 11 | — |
+| DDB-ATK-CORE-040 | Overtime Open-Palm | Attack | 7 · 7 · 13 | — |
+| DDB-ATK-CORE-041 | Severance Palm | Attack | 9 · 11 · 21 | — |
+| DDB-ATK-CORE-042 | Pop-Up Roundhouse | Attack | 5 · 5 · 10 | — |
+| DDB-ATK-CORE-043 | Punch-Clock Uppercut | Attack | 6 · 6 · 10 | — |
+| DDB-ATK-CORE-044 | Clarification Kick | Attack | 8 · 9 · 22 | — |
+| DDB-ATK-CORE-045 | Carbon-Back Straight | Attack | 10 · 11 · 38 | — |
+| DDB-ATK-CORE-046 | Return-Address Thrust | Attack | 10 · 9 · 22 | — |
+| DDB-ATK-CORE-047 | Receipt-Roll Jab | Attack | 12 · 11 · 28 | — |
+| DDB-ATK-CORE-048 | Refundable Elbow | Attack | 9 · 10 · 23 | — |
+| DDB-ATK-CORE-049 | Reverse-Charge Punch | Attack | 9 · 9 · 21 | — |
+| DDB-ATK-CORE-050 | Circular Memo Kick | Attack | 9 · 9 · 23 | — |
+| DDB-ATK-CORE-051 | Second Opinion Straight | Attack | 9 · 9 · 21 | — |
+| DDB-ATK-CORE-052 | Partition Side Kick | Attack | 9 · 9 · 26 | — |
+| DDB-ATK-CORE-053 | Rubber-Band Snap Kick | Attack | 6 · 7 · 19 | — |
+| DDB-ATK-CORE-054 | Pivot-Table Backfist | Attack | 11 · 11 · 25 | — |
+| DDB-ATK-CORE-055 | Office-Chair Elbow | Attack | 9 · 11 · 22 | — |
+| DDB-ATK-CORE-056 | Lanyard Hook Kick | Attack | 5 · 6 · 12 | — |
 | DDB-ATK-CORE-057 | Executive Fly-In | Attack | 5 · 5 · 8 | — |
-| DDB-ATK-CORE-058 | Letterhead Swan Kick | Attack | 8 · 8 · 12 | — |
-| DDB-ATK-CORE-059 | Change-Order Axe Kick | Attack | 6 · 6 · 8 | — |
-| DDB-ATK-CORE-060 | Do-Not-Disturb Teep | Attack | 8 · 8 · 12 | — |
-| DDB-ATK-CORE-061 | Inbox Blitz | Attack | 7 · 7 · 13 | — |
-| DDB-ATK-CORE-062 | Three-Gate Tour | Attack | 11 · 9 · 14 | — |
-| DDB-ATK-CORE-063 | Three-Stamp Roundhouse | Attack | 8 · 8 · 14 | — |
+| DDB-ATK-CORE-058 | Letterhead Swan Kick | Attack | 7 · 7 · 16 | — |
+| DDB-ATK-CORE-059 | Change-Order Axe Kick | Attack | 6 · 5 · 9 | — |
+| DDB-ATK-CORE-060 | Do-Not-Disturb Teep | Attack | 7 · 8 · 19 | — |
+| DDB-ATK-CORE-061 | Inbox Blitz | Attack | 7 · 7 · 22 | — |
+| DDB-ATK-CORE-062 | Three-Gate Tour | Attack | 8 · 9 · 22 | — |
+| DDB-ATK-CORE-063 | Three-Stamp Roundhouse | Attack | 8 · 8 · 18 | — |
 | DDB-ATK-CORE-064 | Shredder-Vortex Crescent | Attack | 6 · 6 · 11 | — |
-| DDB-ATK-CORE-065 | Paper-Storm Round Kick | Attack | 9 · 11 · 17 | — |
-| DDB-ATK-CORE-066 | Three-Copy Round Kick | Attack | 8 · 8 · 12 | — |
-| DDB-ATK-CORE-067 | Turn-the-Page Side Kick | Attack | 6 · 6 · 9 | — |
-| DDB-ATK-CORE-068 | Turnstile Side Kick | Attack | 9 · 9 · 16 | — |
-| DDB-ATK-CORE-069 | Staple-Lifter Uppercut | Attack | 10 · 12 · 15 | — |
-| DDB-ATK-CORE-070 | Raised-Exception Elbow | Attack | 8 · 8 · 12 | — |
-| DDB-ATK-CORE-071 | Caster-Wheel Kick | Attack | 10 · 12 · 15 | — |
-| DDB-ATK-PPR-001 | Toaster Uppercut | Attack | 10 · 12 · 16 | — |
-| DDB-ATK-PPR-002 | Cold Storage Kick | Attack | 11 · 14 · 17 | — |
-| DDB-ATK-PPR-003 | Laminate Ripper | Attack | 9 · 9 · 16 | — |
-| DDB-ATK-PPR-004 | Appeal Rejected | Attack | 6 · 6 · 8 | — |
-| DDB-ATK-PPR-005 | Sharp Memo | Attack | 10 · 12 · 16 | — |
-| DDB-ATK-PPR-006 | Slip Sweep | Attack | 8 · 7 · 12 | — |
-| DDB-ATK-PPR-007 | Photocopier Jam | Attack | 8 · 7 · 12 | — |
-| DDB-ATK-PPR-008 | Overnight Delivery Kick | Attack | 9 · 8 · 12 | — |
-| DDB-ATK-PPR-009 | Crumple Zone | Attack | 8 · 8 · 15 | — |
-| DDB-ATK-PPR-010 | Paper Shredder | Attack | 8 · 8 · 12 | — |
-| DDB-ATK-PPR-011 | Footnote Feint | Attack | 8 · 8 · 11 | — |
-| DDB-ATK-PPR-012 | Recycling Kick | Attack | 15 · 13 · 19 | — |
-| DDB-BAT-CORE-001 | Caster-Lock Sweep | Boss Attack | 11 · 9 · 17 | — |
-| DDB-BAT-CORE-002 | Ceiling-Fan Incident | Boss Attack | 10 · 10 · 15 | — |
-| DDB-BAT-CORE-003 | Belt-Loop Eviction | Boss Attack | 5 · 5 · 8 | — |
-| DDB-BAT-CORE-004 | Duplicate-Form Press | Boss Attack | 6 · 5 · 8 | — |
-| DDB-BAT-CORE-005 | Archive-Lid Guillotine | Boss Attack | 8 · 8 · 13 | — |
+| DDB-ATK-CORE-065 | Paper-Storm Round Kick | Attack | 10 · 8 · 17 | — |
+| DDB-ATK-CORE-066 | Three-Copy Round Kick | Attack | 8 · 8 · 16 | — |
+| DDB-ATK-CORE-067 | Turn-the-Page Side Kick | Attack | 5 · 6 · 11 | — |
+| DDB-ATK-CORE-068 | Turnstile Side Kick | Attack | 7 · 7 · 32 | — |
+| DDB-ATK-CORE-069 | Staple-Lifter Uppercut | Attack | 9 · 11 · 24 | — |
+| DDB-ATK-CORE-070 | Raised-Exception Elbow | Attack | 7 · 7 · 14 | — |
+| DDB-ATK-CORE-071 | Caster-Wheel Kick | Attack | 9 · 11 · 21 | — |
+| DDB-ATK-PPR-001 | Toaster Uppercut | Attack | 9 · 10 · 26 | — |
+| DDB-ATK-PPR-002 | Cold Storage Kick | Attack | 11 · 10 · 26 | — |
+| DDB-ATK-PPR-003 | Laminate Ripper | Attack | 9 · 10 · 29 | — |
+| DDB-ATK-PPR-004 | Appeal Rejected | Attack | 6 · 6 · 11 | — |
+| DDB-ATK-PPR-005 | Sharp Memo | Attack | 11 · 10 · 28 | — |
+| DDB-ATK-PPR-006 | Slip Sweep | Attack | 6 · 7 · 15 | — |
+| DDB-ATK-PPR-007 | Photocopier Jam | Attack | 6 · 7 · 17 | — |
+| DDB-ATK-PPR-008 | Overnight Delivery Kick | Attack | 8 · 7 · 13 | — |
+| DDB-ATK-PPR-009 | Crumple Zone | Attack | 7 · 9 · 25 | — |
+| DDB-ATK-PPR-010 | Paper Shredder | Attack | 7 · 8 · 26 | — |
+| DDB-ATK-PPR-011 | Footnote Feint | Attack | 7 · 8 · 16 | — |
+| DDB-ATK-PPR-012 | Recycling Kick | Attack | 15 · 9 · 22 | — |
+| DDB-BAT-CORE-001 | Caster-Lock Sweep | Boss Attack | 9 · 11 · 24 | — |
+| DDB-BAT-CORE-002 | Ceiling-Fan Incident | Boss Attack | 8 · 9 · 20 | — |
+| DDB-BAT-CORE-003 | Belt-Loop Eviction | Boss Attack | 5 · 5 · 9 | — |
+| DDB-BAT-CORE-004 | Duplicate-Form Press | Boss Attack | 5 · 5 · 10 | — |
+| DDB-BAT-CORE-005 | Archive-Lid Guillotine | Boss Attack | 7 · 7 · 12 | — |
 | DDB-BAT-CORE-006 | Loading-Dock Landslide | Boss Attack | 7 · 7 · 8 | — |
-| DDB-BAT-CORE-007 | Rubber-Stamp Halo | Boss Attack | 10 · 10 · 16 | — |
-| DDB-BAT-CORE-008 | Parking-Meter Punt | Boss Attack | 7 · 7 · 11 | — |
-| DDB-BAT-CORE-009 | Raised-Floor Collapse | Boss Attack | 5 · 5 · 8 | — |
-| DDB-BAT-CORE-010 | Eight-Hour Mandatory Meeting | Boss Attack | 7 · 7 · 9 | — |
-| DDB-BAT-CORE-011 | Wet-Paint Hopscotch | Boss Attack | 8 · 7 · 8 | — |
-| DDB-BAT-CORE-012 | Triplicate Impact Notice | Boss Attack | 10 · 9 · 15 | — |
-| DDB-BAT-CORE-013 | Delivery-Window Body Check | Boss Attack | 4 · 4 · 11 | — |
-| DDB-BAT-CORE-014 | Queue-Rope Sweep | Boss Attack | 11 · 9 · 17 | — |
-| DDB-BAT-CORE-015 | Floor-Plan Guillotine | Boss Attack | 7 · 7 · 11 | — |
-| DDB-BAT-CORE-016 | Meteorology Stapler | Boss Attack | 6 · 6 · 8 | — |
-| DDB-BAT-CORE-017 | Parallel-Track Roundhouse | Boss Attack | 7 · 7 · 11 | — |
-| DDB-BAT-CORE-018 | Accordion-Rib Compression | Boss Attack | 8 · 9 · 14 | — |
-| DDB-BAT-CORE-019 | Elevator-Door Elbow | Boss Attack | 8 · 8 · 13 | — |
-| DDB-BAT-CORE-020 | Lunch-Bell Shoulder | Boss Attack | 8 · 10 · 17 | — |
-| DDB-BDF-CORE-001 | Hard-Hat Complaint Box | Boss Defense | 1 · 3 · 2 | — |
-| DDB-BDF-CORE-002 | Ballast-Paper Cocoon | Boss Defense | 1 · 3 · 2 | — |
-| DDB-BDF-CORE-003 | Self-Addressed Torso Envelope | Boss Defense | 1 · 3 · 2 | — |
-| DDB-BDF-CORE-004 | Root-Directory Barricade | Boss Defense | 1 · 3 · 2 | — |
-| DDB-BDF-CORE-005 | Ribbed-Inbox Baffle | Boss Defense | 1 · 3 · 2 | — |
-| DDB-BDF-CORE-006 | Folded-Roof Escape Hatch | Boss Defense | 1 · 3 · 2 | — |
-| DDB-BPR-CORE-001 | Archive of Practical Fighting Wisdom, Now Upright | Boss Profile | 1 · 3 · 2 | — |
-| DDB-BPR-CORE-002 | Captain Cone, Prophet of the Double-Parked Path | Boss Profile | 1 · 3 · 2 | — |
-| DDB-BPR-CORE-003 | Chairman Foldwell, Supreme Director of Seating | Boss Profile | 1 · 3 · 2 | — |
-| DDB-BPR-CORE-004 | Chief Inspector Buffer, Keeper of the Wet Floor | Boss Profile | 1 · 3 · 2 | — |
-| DDB-BPR-CORE-005 | Director Clipwell and the Three Staplers of Doom | Boss Profile | 1 · 3 · 2 | — |
-| DDB-BPR-CORE-006 | Lord Leasehold, Parking-Lot Dragon and Commercial Landlord | Boss Profile | 1 · 3 · 2 | — |
-| DDB-BPR-CORE-007 | Madam Misdemeanor, Leaseholder of the Unlicensed Trolley | Boss Profile | 1 · 3 · 2 | — |
-| DDB-BPR-CORE-008 | Sister Cinder, Court-Appointed Counsel for the Flaming Monks | Boss Profile | 1 · 3 · 2 | — |
-| DDB-BPR-CORE-009 | Snack-Fu 5000: Vending Machine of Refund Denial | Boss Profile | 1 · 3 · 2 | — |
-| DDB-BPR-CORE-010 | The Warranty Void: Combat Robot Sold Some Assembly Required | Boss Profile | 1 · 3 · 2 | — |
-| DDB-BST-CORE-001 | Final Boss | Boss Stage | 1 · 3 · 2 | — |
-| DDB-BST-CORE-002 | Mini-Boss | Boss Stage | 1 · 3 · 2 | — |
-| DDB-BST-CORE-003 | Rival | Boss Stage | 1 · 3 · 2 | — |
-| DDB-BTQ-CORE-001 | Final-Notice Bell | Boss Technique | 1 · 3 · 2 | — |
-| DDB-BTQ-CORE-002 | Unscheduled Repair Break | Boss Technique | 1 · 3 · 2 | — |
-| DDB-BTQ-CORE-003 | Compulsory Demonstration | Boss Technique | 1 · 3 · 2 | — |
-| DDB-BTQ-CORE-004 | Emergency Air-Horn Drill | Boss Technique | 1 · 3 · 2 | — |
-| DDB-BTQ-CORE-005 | Two-Sided Inspection Screen | Boss Technique | 1 · 3 · 2 | — |
-| DDB-BTQ-CORE-006 | Return-Route Drill | Boss Technique | 1 · 3 · 2 | — |
-| DDB-CMB-CORE-001 | Per My Last Elbow | Learned Combo | 3 · 4 · 4 | — |
-| DDB-CMB-CORE-002 | Appeal Denied | Learned Combo | 3 · 3 · 4 | — |
-| DDB-CMB-CORE-003 | Bird Law | Learned Combo | 2 · 3 · 4 | — |
-| DDB-CMB-CORE-005 | Block, Stock, and Barrel | Learned Combo | 0 · 2 · 3 | its conditions came up in 2 of 3 matches |
-| DDB-CMB-CORE-006 | Blunt Force Seminar | Learned Combo | 0 · 0 · 2 | its conditions came up in 1 of 3 matches |
-| DDB-CMB-CORE-007 | Body Shop Special | Learned Combo | 2 · 2 · 5 | — |
-| DDB-CMB-CORE-008 | Breathe In, Violence Out | Learned Combo | 1 · 2 · 3 | — |
-| DDB-CMB-CORE-009 | Budget, Breathe, Bonk | Learned Combo | 4 · 3 · 6 | — |
-| DDB-CMB-CORE-010 | Catch and Release Program | Learned Combo | 4 · 1 · 1 | — |
-| DDB-CMB-CORE-011 | Catch These Hands | Learned Combo | 1 · 1 · 3 | — |
-| DDB-CMB-CORE-012 | Clock In, Block Out | Learned Combo | 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 1 | its conditions came up in 1 of 12 matches |
+| DDB-BAT-CORE-007 | Rubber-Stamp Halo | Boss Attack | 9 · 11 · 19 | — |
+| DDB-BAT-CORE-008 | Parking-Meter Punt | Boss Attack | 6 · 6 · 17 | — |
+| DDB-BAT-CORE-009 | Raised-Floor Collapse | Boss Attack | 5 · 5 · 12 | — |
+| DDB-BAT-CORE-010 | Eight-Hour Mandatory Meeting | Boss Attack | 6 · 6 · 14 | — |
+| DDB-BAT-CORE-011 | Wet-Paint Hopscotch | Boss Attack | 5 · 5 · 12 | — |
+| DDB-BAT-CORE-012 | Triplicate Impact Notice | Boss Attack | 9 · 9 · 16 | — |
+| DDB-BAT-CORE-013 | Delivery-Window Body Check | Boss Attack | 4 · 4 · 22 | — |
+| DDB-BAT-CORE-014 | Queue-Rope Sweep | Boss Attack | 9 · 11 · 24 | — |
+| DDB-BAT-CORE-015 | Floor-Plan Guillotine | Boss Attack | 6 · 6 · 14 | — |
+| DDB-BAT-CORE-016 | Meteorology Stapler | Boss Attack | 6 · 5 · 9 | — |
+| DDB-BAT-CORE-017 | Parallel-Track Roundhouse | Boss Attack | 6 · 6 · 22 | — |
+| DDB-BAT-CORE-018 | Accordion-Rib Compression | Boss Attack | 7 · 8 · 15 | — |
+| DDB-BAT-CORE-019 | Elevator-Door Elbow | Boss Attack | 7 · 7 · 12 | — |
+| DDB-BAT-CORE-020 | Lunch-Bell Shoulder | Boss Attack | 8 · 8 · 13 | — |
+| DDB-BDF-CORE-001 | Hard-Hat Complaint Box | Boss Defense | 1 · 1 · 2 | — |
+| DDB-BDF-CORE-002 | Ballast-Paper Cocoon | Boss Defense | 1 · 1 · 2 | — |
+| DDB-BDF-CORE-003 | Self-Addressed Torso Envelope | Boss Defense | 1 · 1 · 2 | — |
+| DDB-BDF-CORE-004 | Root-Directory Barricade | Boss Defense | 1 · 1 · 2 | — |
+| DDB-BDF-CORE-005 | Ribbed-Inbox Baffle | Boss Defense | 1 · 1 · 2 | — |
+| DDB-BDF-CORE-006 | Folded-Roof Escape Hatch | Boss Defense | 1 · 1 · 2 | — |
+| DDB-BPR-CORE-001 | Archive of Practical Fighting Wisdom, Now Upright | Boss Profile | 1 · 1 · 2 | — |
+| DDB-BPR-CORE-002 | Captain Cone, Prophet of the Double-Parked Path | Boss Profile | 1 · 1 · 2 | — |
+| DDB-BPR-CORE-003 | Chairman Foldwell, Supreme Director of Seating | Boss Profile | 1 · 1 · 2 | — |
+| DDB-BPR-CORE-004 | Chief Inspector Buffer, Keeper of the Wet Floor | Boss Profile | 1 · 1 · 2 | — |
+| DDB-BPR-CORE-005 | Director Clipwell and the Three Staplers of Doom | Boss Profile | 1 · 1 · 2 | — |
+| DDB-BPR-CORE-006 | Lord Leasehold, Parking-Lot Dragon and Commercial Landlord | Boss Profile | 1 · 1 · 2 | — |
+| DDB-BPR-CORE-007 | Madam Misdemeanor, Leaseholder of the Unlicensed Trolley | Boss Profile | 1 · 1 · 2 | — |
+| DDB-BPR-CORE-008 | Sister Cinder, Court-Appointed Counsel for the Flaming Monks | Boss Profile | 1 · 1 · 2 | — |
+| DDB-BPR-CORE-009 | Snack-Fu 5000: Vending Machine of Refund Denial | Boss Profile | 1 · 1 · 2 | — |
+| DDB-BPR-CORE-010 | The Warranty Void: Combat Robot Sold Some Assembly Required | Boss Profile | 1 · 1 · 2 | — |
+| DDB-BST-CORE-001 | Final Boss | Boss Stage | 1 · 1 · 2 | — |
+| DDB-BST-CORE-002 | Mini-Boss | Boss Stage | 1 · 1 · 2 | — |
+| DDB-BST-CORE-003 | Rival | Boss Stage | 1 · 1 · 2 | — |
+| DDB-BTQ-CORE-001 | Final-Notice Bell | Boss Technique | 1 · 1 · 2 | — |
+| DDB-BTQ-CORE-002 | Unscheduled Repair Break | Boss Technique | 1 · 1 · 2 | — |
+| DDB-BTQ-CORE-003 | Compulsory Demonstration | Boss Technique | 1 · 1 · 2 | — |
+| DDB-BTQ-CORE-004 | Emergency Air-Horn Drill | Boss Technique | 1 · 1 · 2 | — |
+| DDB-BTQ-CORE-005 | Two-Sided Inspection Screen | Boss Technique | 1 · 1 · 2 | — |
+| DDB-BTQ-CORE-006 | Return-Route Drill | Boss Technique | 1 · 1 · 2 | — |
+| DDB-CMB-CORE-001 | Per My Last Elbow | Learned Combo | 3 · 3 · 6 | — |
+| DDB-CMB-CORE-002 | Appeal Denied | Learned Combo | 1 · 2 · 7 | — |
+| DDB-CMB-CORE-003 | Bird Law | Learned Combo | 3 · 2 · 4 | — |
+| DDB-CMB-CORE-005 | Block, Stock, and Barrel | Learned Combo | 1 · 0 · 3 | its conditions came up in 2 of 3 matches |
+| DDB-CMB-CORE-006 | Blunt Force Seminar | Learned Combo | 0 · 0 · 3 | its conditions came up in 1 of 3 matches |
+| DDB-CMB-CORE-007 | Body Shop Special | Learned Combo | 2 · 0 · 4 | its conditions came up in 2 of 3 matches |
+| DDB-CMB-CORE-008 | Breathe In, Violence Out | Learned Combo | 1 · 1 · 2 | — |
+| DDB-CMB-CORE-009 | Budget, Breathe, Bonk | Learned Combo | 3 · 3 · 5 | — |
+| DDB-CMB-CORE-010 | Catch and Release Program | Learned Combo | 3 · 1 · 3 | — |
+| DDB-CMB-CORE-011 | Catch These Hands | Learned Combo | 0 · 1 · 0 | its conditions came up in 1 of 3 matches |
+| DDB-CMB-CORE-012 | Clock In, Block Out | Learned Combo | 0 · 0 · 0 · 0 · 0 · 0 · 1 | its conditions came up in 1 of 7 matches |
 | DDB-CMB-CORE-013 | Comment Period Closed | Learned Combo | 2 · 3 · 5 | — |
-| DDB-CMB-CORE-014 | Curriculum Vitae | Learned Combo | 4 · 5 · 7 | — |
-| DDB-CMB-CORE-015 | Empty Hands, Full Problems | Learned Combo | 3 · 3 · 3 | — |
+| DDB-CMB-CORE-014 | Curriculum Vitae | Learned Combo | 3 · 4 · 6 | — |
+| DDB-CMB-CORE-015 | Empty Hands, Full Problems | Learned Combo | 2 · 1 · 4 | — |
 | DDB-CMB-CORE-016 | Flexible Schedule | Learned Combo | 0 · 0 · 2 | its conditions came up in 1 of 3 matches |
-| DDB-CMB-CORE-017 | Guarded Optimism | Learned Combo | 5 · 6 · 7 | — |
-| DDB-CMB-CORE-018 | Hands, Feet, Repeat | Learned Combo | 0 · 1 · 2 | its conditions came up in 2 of 3 matches |
-| DDB-CMB-CORE-019 | Head, Shoulders, Knees & Regret | Learned Combo | 4 · 3 · 7 | — |
-| DDB-CMB-CORE-020 | High-Low Budget Cut | Learned Combo | 2 · 2 · 6 | — |
-| DDB-CMB-CORE-021 | I Meant To Do That | Learned Combo | 1 · 0 · 1 | its conditions came up in 2 of 3 matches |
-| DDB-CMB-CORE-022 | Improvised Curriculum | Learned Combo | 3 · 3 · 4 | — |
-| DDB-CMB-CORE-023 | Inner Peace Was a Mistake | Learned Combo | 3 · 2 · 2 | — |
-| DDB-CMB-CORE-024 | Kata-lytic Converter | Learned Combo | 4 · 3 · 8 | — |
-| DDB-CMB-CORE-025 | Low-Hanging Fruit | Learned Combo | 5 · 5 · 9 | — |
-| DDB-CMB-CORE-026 | Lowered Expectations | Learned Combo | 1 · 3 · 5 | — |
-| DDB-CMB-CORE-027 | Maximum Overdojo | Learned Combo | 2 · 2 · 5 | — |
+| DDB-CMB-CORE-017 | Guarded Optimism | Learned Combo | 4 · 4 · 6 | — |
+| DDB-CMB-CORE-018 | Hands, Feet, Repeat | Learned Combo | 2 · 1 · 1 | — |
+| DDB-CMB-CORE-019 | Head, Shoulders, Knees & Regret | Learned Combo | 4 · 4 · 6 | — |
+| DDB-CMB-CORE-020 | High-Low Budget Cut | Learned Combo | 2 · 4 · 6 | — |
+| DDB-CMB-CORE-021 | I Meant To Do That | Learned Combo | 1 · 2 · 4 | — |
+| DDB-CMB-CORE-022 | Improvised Curriculum | Learned Combo | 3 · 3 · 5 | — |
+| DDB-CMB-CORE-023 | Inner Peace Was a Mistake | Learned Combo | 2 · 2 · 2 | — |
+| DDB-CMB-CORE-024 | Kata-lytic Converter | Learned Combo | 3 · 4 · 6 | — |
+| DDB-CMB-CORE-025 | Low-Hanging Fruit | Learned Combo | 3 · 4 · 10 | — |
+| DDB-CMB-CORE-026 | Lowered Expectations | Learned Combo | 2 · 4 · 6 | — |
+| DDB-CMB-CORE-027 | Maximum Overdojo | Learned Combo | 2 · 2 · 6 | — |
 | DDB-CMB-CORE-028 | No, YOU Come Here | Learned Combo | 0 · 0 · 2 | its conditions came up in 1 of 3 matches |
-| DDB-CMB-CORE-029 | Not Today, Gravity | Learned Combo | 1 · 0 · 1 | its conditions came up in 2 of 3 matches |
-| DDB-CMB-CORE-030 | One-Two-Oh-No | Learned Combo | 3 · 4 · 5 | — |
-| DDB-CMB-CORE-031 | Panic Into Purpose | Learned Combo | 3 · 3 · 4 | — |
-| DDB-CMB-CORE-032 | Paperwork and Pain | Learned Combo | 4 · 4 · 9 | — |
-| DDB-CMB-CORE-033 | Personal Space Violation | Learned Combo | 0 · 0 · 0 · 0 · 0 · 0 · 0 · 2 | its conditions came up in 1 of 8 matches |
-| DDB-CMB-CORE-034 | Pocket Snack Tactics | Learned Combo | 0 · 0 · 5 | its conditions came up in 1 of 3 matches |
+| DDB-CMB-CORE-029 | Not Today, Gravity | Learned Combo | 0 · 0 · 1 | its conditions came up in 1 of 3 matches |
+| DDB-CMB-CORE-030 | One-Two-Oh-No | Learned Combo | 3 · 3 · 6 | — |
+| DDB-CMB-CORE-031 | Panic Into Purpose | Learned Combo | 3 · 2 · 3 | — |
+| DDB-CMB-CORE-032 | Paperwork and Pain | Learned Combo | 4 · 4 · 10 | — |
+| DDB-CMB-CORE-033 | Personal Space Violation | Learned Combo | 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 1 | its conditions came up in 1 of 9 matches |
+| DDB-CMB-CORE-034 | Pocket Snack Tactics | Learned Combo | 0 · 0 · 0 · 0 · 0 · 2 | its conditions came up in 1 of 6 matches |
 | DDB-CMB-CORE-035 | Pointy End Forward | Learned Combo | 2 · 2 · 4 | — |
-| DDB-CMB-CORE-036 | Purchase Order of Pain | Learned Combo | 3 · 3 · 6 | — |
-| DDB-CMB-CORE-037 | Questionable Geometry | Learned Combo | 3 · 3 · 4 | — |
-| DDB-CMB-CORE-038 | Permit and Roundhouse | Learned Combo | 4 · 4 · 4 | — |
-| DDB-CMB-CORE-039 | Return Receipt | Learned Combo | 1 · 1 · 2 | — |
-| DDB-CMB-CORE-040 | Rope-a-Dope-a-Dojo | Learned Combo | 1 · 1 · 2 | — |
-| DDB-CMB-CORE-041 | Shell Company | Learned Combo | 1 · 1 · 5 | — |
-| DDB-CMB-CORE-042 | Shin Happens | Learned Combo | 0 · 0 · 0 · 0 · 0 · 0 · 0 · 1 | its conditions came up in 1 of 8 matches |
-| DDB-CMB-CORE-043 | Stick Around | Learned Combo | 0 · 0 · 3 | its conditions came up in 1 of 3 matches |
-| DDB-CMB-CORE-044 | Swan Song | Learned Combo | 2 · 2 · 4 | — |
-| DDB-CMB-CORE-045 | Sweep Dreams | Learned Combo | 2 · 2 · 5 | — |
-| DDB-CMB-CORE-046 | The Full Tax Audit | Learned Combo | 5 · 5 · 8 | — |
-| DDB-CMB-CORE-047 | Three Breaths, One Regret | Learned Combo | 4 · 4 · 6 | — |
-| DDB-CMB-CORE-048 | Three Forms, No Refunds | Learned Combo | 2 · 3 · 4 | — |
-| DDB-CMB-CORE-049 | Three-Piece & Hydration | Learned Combo | 0 · 0 · 2 | its conditions came up in 1 of 3 matches |
-| DDB-CMB-CORE-050 | Three-Piece, No Biscuit | Learned Combo | 3 · 3 · 4 | — |
-| DDB-CMB-CORE-051 | Two Sticks, No Plan | Learned Combo | 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 4 | its conditions came up in 1 of 35 matches |
-| DDB-CMB-CORE-052 | Weaponized Serenity | Learned Combo | 0 · 0 · 10 | its conditions came up in 1 of 3 matches |
-| DDB-CMB-CORE-053 | Wing It | Learned Combo | 1 · 1 · 4 | — |
-| DDB-CMB-CORE-054 | Wrong Door, Right Elbow | Learned Combo | 2 · 3 · 5 | — |
-| DDB-CMB-CORE-055 | You Missed, Congratulations | Learned Combo | 0 · 0 · 4 | its conditions came up in 1 of 3 matches |
-| DDB-CMB-PPR-001 | Slip and Seal | Learned Combo | 4 · 3 · 6 | — |
-| DDB-CMB-PPR-002 | Inkfire | Learned Combo | 3 · 4 · 5 | — |
-| DDB-CMB-PPR-003 | Carbon-Copy Bonfire | Learned Combo | 4 · 5 · 8 | — |
-| DDB-CMB-PPR-004 | Paper Trail | Learned Combo | 4 · 5 · 6 | — |
+| DDB-CMB-CORE-036 | Purchase Order of Pain | Learned Combo | 3 · 2 · 4 | — |
+| DDB-CMB-CORE-037 | Questionable Geometry | Learned Combo | 2 · 3 · 4 | — |
+| DDB-CMB-CORE-038 | Permit and Roundhouse | Learned Combo | 3 · 3 · 5 | — |
+| DDB-CMB-CORE-039 | Return Receipt | Learned Combo | 1 · 1 · 1 | — |
+| DDB-CMB-CORE-040 | Rope-a-Dope-a-Dojo | Learned Combo | 0 · 0 · 0 · 0 · 0 · 1 | its conditions came up in 1 of 6 matches |
+| DDB-CMB-CORE-041 | Shell Company | Learned Combo | 1 · 2 · 3 | — |
+| DDB-CMB-CORE-042 | Shin Happens | Learned Combo | 0 · 0 · 1 | its conditions came up in 1 of 3 matches |
+| DDB-CMB-CORE-043 | Stick Around | Learned Combo | 0 · 0 · 4 | its conditions came up in 1 of 3 matches |
+| DDB-CMB-CORE-044 | Swan Song | Learned Combo | 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 1 | its conditions came up in 1 of 16 matches |
+| DDB-CMB-CORE-045 | Sweep Dreams | Learned Combo | 2 · 5 · 4 | — |
+| DDB-CMB-CORE-046 | The Full Tax Audit | Learned Combo | 3 · 3 · 8 | — |
+| DDB-CMB-CORE-047 | Three Breaths, One Regret | Learned Combo | 3 · 4 · 5 | — |
+| DDB-CMB-CORE-048 | Three Forms, No Refunds | Learned Combo | 1 · 2 · 3 | — |
+| DDB-CMB-CORE-049 | Three-Piece & Hydration | Learned Combo | 2 · 0 · 1 | its conditions came up in 2 of 3 matches |
+| DDB-CMB-CORE-050 | Three-Piece, No Biscuit | Learned Combo | 3 · 3 · 6 | — |
+| DDB-CMB-CORE-051 | Two Sticks, No Plan | Learned Combo | 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 1 | its conditions came up in 1 of 35 matches |
+| DDB-CMB-CORE-052 | Weaponized Serenity | Learned Combo | 0 · 0 · 16 | its conditions came up in 1 of 3 matches |
+| DDB-CMB-CORE-053 | Wing It | Learned Combo | 0 · 1 · 3 | its conditions came up in 2 of 3 matches |
+| DDB-CMB-CORE-054 | Wrong Door, Right Elbow | Learned Combo | 2 · 2 · 6 | — |
+| DDB-CMB-CORE-055 | You Missed, Congratulations | Learned Combo | 1 · 1 · 4 | — |
+| DDB-CMB-PPR-001 | Slip and Seal | Learned Combo | 3 · 4 · 9 | — |
+| DDB-CMB-PPR-002 | Inkfire | Learned Combo | 3 · 3 · 4 | — |
+| DDB-CMB-PPR-003 | Carbon-Copy Bonfire | Learned Combo | 4 · 4 · 6 | — |
+| DDB-CMB-PPR-004 | Paper Trail | Learned Combo | 4 · 4 · 7 | — |
 | DDB-CON-CORE-001 | Emergency Coffee | Consumable | 8 · 8 · 8 | — |
-| DDB-CON-CORE-016 | Emergency Ice Pack | Consumable | 10 · 6 · 8 | — |
+| DDB-CON-CORE-016 | Emergency Ice Pack | Consumable | 8 · 5 · 8 | — |
 | DDB-CON-CORE-020 | Fine-Print Fortune Cookie | Consumable | 8 · 8 · 8 | — |
 | DDB-CON-CORE-045 | Receipt-Printer Ribbon | Consumable | 8 · 8 · 8 | — |
 | DDB-CON-CORE-050 | Spare Wrap | Consumable | 8 · 8 · 8 | — |
 | DDB-CON-CORE-058 | Warranty-Approved Ice Pop | Consumable | 8 · 8 · 8 | — |
 | DDB-CON-PPR-001 | Toner Cloud | Consumable | 8 · 8 · 8 | — |
 | DDB-CON-PPR-002 | Correction Fluid | Consumable | 8 · 8 · 8 | — |
-| DDB-CON-PPR-003 | Form 27-B | Consumable | 8 · 9 · 8 | — |
+| DDB-CON-PPR-003 | Form 27-B | Consumable | 8 · 8 · 8 | — |
 | DDB-CON-PPR-004 | First-Aid Tape | Consumable | 8 · 8 · 8 | — |
 | DDB-CON-PPR-005 | Mop Bucket | Consumable | 8 · 8 · 8 | — |
 | DDB-CON-PPR-006 | Express Courier | Consumable | 8 · 8 · 9 | — |
 | DDB-CON-PPR-007 | Margin Notes | Consumable | 8 · 8 · 8 | — |
 | DDB-CON-PPR-008 | Staple Remover | Consumable | 8 · 8 · 8 | — |
 | DDB-CON-PPR-009 | Clean Counter | Consumable | 8 · 8 · 8 | — |
-| DDB-DEF-CORE-001 | Triplicate Parry | Defense | 6 · 11 · 20 | — |
-| DDB-DEF-CORE-002 | Return to Sender | Defense | 7 · 10 · 14 | — |
-| DDB-DEF-CORE-003 | Asset-Register Brace | Defense | 6 · 13 · 13 | — |
-| DDB-DEF-CORE-004 | Bob and Weave | Defense | 10 · 8 · 16 | — |
-| DDB-DEF-CORE-005 | Carbon-Wing Bong Sao | Defense | 9 · 11 · 17 | — |
-| DDB-DEF-CORE-006 | Last-Bus Sidestep | Defense | 6 · 11 · 15 | — |
-| DDB-DEF-CORE-007 | Calculated Flinch | Defense | 15 · 13 · 36 | — |
-| DDB-DEF-CORE-008 | Catch-and-File Sweep | Defense | 6 · 10 · 13 | — |
-| DDB-DEF-CORE-009 | Clipboard Cover | Defense | 9 · 11 · 20 | — |
-| DDB-DEF-CORE-010 | Crossed-Out X-Block | Defense | 7 · 10 · 22 | — |
-| DDB-DEF-CORE-011 | Do-Not-Enter Stance | Defense | 7 · 10 · 13 | — |
-| DDB-DEF-CORE-012 | Two-Forearm Filing | Defense | 7 · 10 · 11 | — |
-| DDB-DEF-CORE-013 | Desk-Sweep Down Block | Defense | 6 · 10 · 10 | — |
-| DDB-DEF-CORE-014 | Emergency Cubicle | Defense | 15 · 17 · 21 | — |
-| DDB-DEF-CORE-015 | Pivot-Table Evade | Defense | 9 · 10 · 11 | — |
-| DDB-DEF-CORE-016 | Final-Notice Shell | Defense | 8 · 9 · 11 | — |
-| DDB-DEF-CORE-017 | Folding-Screen Guard | Defense | 9 · 8 · 16 | — |
-| DDB-DEF-CORE-018 | Desktop Forearm Frame | Defense | 11 · 14 · 15 | — |
-| DDB-DEF-CORE-019 | Duplicate-Receipt Parry | Defense | 8 · 11 · 15 | — |
-| DDB-DEF-CORE-020 | Shrimp Under the Desk | Defense | 6 · 13 · 13 | — |
-| DDB-DEF-CORE-021 | Internal-Mail Block | Defense | 12 · 14 · 15 | — |
-| DDB-DEF-CORE-022 | Inspection-Grade Tilt | Defense | 11 · 10 · 21 | — |
-| DDB-DEF-CORE-023 | Kick-Jam Doorstop | Defense | 6 · 13 · 14 | — |
-| DDB-DEF-CORE-024 | Knee-High Privacy Screen | Defense | 6 · 12 · 17 | — |
-| DDB-DEF-CORE-025 | Letter-Opener Block | Defense | 7 · 10 · 10 | — |
-| DDB-DEF-CORE-026 | Long-Reach Desk Guard | Defense | 7 · 10 · 11 | — |
-| DDB-DEF-CORE-027 | Lunch-Tray Lid | Defense | 9 · 11 · 17 | — |
-| DDB-DEF-CORE-028 | Not the Face! | Defense | 8 · 10 · 19 | — |
-| DDB-DEF-CORE-029 | Office-Chair Rollaway | Defense | 8 · 10 · 16 | — |
-| DDB-DEF-CORE-030 | Outgoing-Mail Block | Defense | 8 · 11 · 20 | — |
-| DDB-DEF-CORE-031 | Palm-Receipt Parry | Defense | 9 · 11 · 21 | — |
-| DDB-DEF-CORE-032 | Rubber-Stamp Parry | Defense | 13 · 14 · 21 | — |
-| DDB-DEF-CORE-033 | Permit-Pending Posture | Defense | 14 · 14 · 29 | — |
-| DDB-DEF-CORE-034 | Receipt-Check Guard | Defense | 12 · 12 · 23 | — |
-| DDB-DEF-CORE-035 | Top-Shelf Rising Block | Defense | 9 · 6 · 18 | — |
-| DDB-DEF-CORE-036 | Rolling-Chair Retreat | Defense | 15 · 15 · 21 | — |
-| DDB-DEF-CORE-037 | Quick-Release Guard | Defense | 7 · 11 · 15 | — |
-| DDB-DEF-CORE-038 | Hands-Up Roll Call | Defense | 8 · 9 · 11 | — |
-| DDB-DEF-CORE-039 | In-Tray Shell Guard | Defense | 7 · 10 · 11 | — |
-| DDB-DEF-CORE-040 | Shin-Splint Check | Defense | 6 · 13 · 13 | — |
-| DDB-DEF-CORE-041 | Liability Shoulder Roll | Defense | 12 · 11 · 21 | — |
-| DDB-DEF-CORE-042 | Out-of-Office Slip | Defense | 9 · 11 · 21 | — |
-| DDB-DEF-CORE-043 | Sprawl on the Backlog | Defense | 6 · 10 · 13 | — |
-| DDB-DEF-CORE-044 | Step-Back Revision | Defense | 20 · 17 · 21 | — |
-| DDB-DEF-CORE-045 | Expense-Account Wing | Defense | 9 · 11 · 19 | — |
-| DDB-DEF-CORE-046 | Palm-Up Paperwork | Defense | 7 · 10 · 17 | — |
-| DDB-DEF-CORE-047 | Stand-Up Reassessment | Defense | 6 · 13 · 13 | — |
-| DDB-DEF-CORE-048 | Department of No, You | Defense | 15 · 13 · 25 | — |
-| DDB-DEF-CORE-049 | Two-Handrail Tuck | Defense | 6 · 10 · 14 | — |
-| DDB-DEF-CORE-050 | Witness-Protection Posture | Defense | 7 · 10 · 11 | — |
-| DDB-DEF-PPR-001 | Pinning Stance | Defense | 16 · 11 · 24 | — |
-| DDB-DEF-PPR-002 | File in Triplicate | Defense | 16 · 17 · 21 | — |
-| DDB-DEF-PPR-003 | Carbon Copy | Defense | 12 · 9 · 13 | — |
+| DDB-DEF-CORE-001 | Triplicate Parry | Defense | 8 · 7 · 23 | — |
+| DDB-DEF-CORE-002 | Return to Sender | Defense | 4 · 4 · 17 | — |
+| DDB-DEF-CORE-003 | Asset-Register Brace | Defense | 7 · 6 · 16 | — |
+| DDB-DEF-CORE-004 | Bob and Weave | Defense | 4 · 8 · 12 | — |
+| DDB-DEF-CORE-005 | Carbon-Wing Bong Sao | Defense | 4 · 6 · 21 | — |
+| DDB-DEF-CORE-006 | Last-Bus Sidestep | Defense | 7 · 6 · 12 | — |
+| DDB-DEF-CORE-007 | Calculated Flinch | Defense | 11 · 11 · 31 | — |
+| DDB-DEF-CORE-008 | Catch-and-File Sweep | Defense | 7 · 4 · 18 | — |
+| DDB-DEF-CORE-009 | Clipboard Cover | Defense | 4 · 6 · 21 | — |
+| DDB-DEF-CORE-010 | Crossed-Out X-Block | Defense | 7 · 7 · 16 | — |
+| DDB-DEF-CORE-011 | Do-Not-Enter Stance | Defense | 7 · 4 · 23 | — |
+| DDB-DEF-CORE-012 | Two-Forearm Filing | Defense | 4 · 4 · 17 | — |
+| DDB-DEF-CORE-013 | Desk-Sweep Down Block | Defense | 7 · 6 · 15 | — |
+| DDB-DEF-CORE-014 | Emergency Cubicle | Defense | 8 · 14 · 23 | — |
+| DDB-DEF-CORE-015 | Pivot-Table Evade | Defense | 9 · 4 · 22 | — |
+| DDB-DEF-CORE-016 | Final-Notice Shell | Defense | 7 · 4 · 17 | — |
+| DDB-DEF-CORE-017 | Folding-Screen Guard | Defense | 4 · 10 · 22 | — |
+| DDB-DEF-CORE-018 | Desktop Forearm Frame | Defense | 8 · 9 · 18 | — |
+| DDB-DEF-CORE-019 | Duplicate-Receipt Parry | Defense | 4 · 6 · 22 | — |
+| DDB-DEF-CORE-020 | Shrimp Under the Desk | Defense | 7 · 8 · 16 | — |
+| DDB-DEF-CORE-021 | Internal-Mail Block | Defense | 5 · 8 · 18 | — |
+| DDB-DEF-CORE-022 | Inspection-Grade Tilt | Defense | 9 · 13 · 16 | — |
+| DDB-DEF-CORE-023 | Kick-Jam Doorstop | Defense | 7 · 9 · 19 | — |
+| DDB-DEF-CORE-024 | Knee-High Privacy Screen | Defense | 7 · 8 · 12 | — |
+| DDB-DEF-CORE-025 | Letter-Opener Block | Defense | 4 · 4 · 14 | — |
+| DDB-DEF-CORE-026 | Long-Reach Desk Guard | Defense | 4 · 4 · 17 | — |
+| DDB-DEF-CORE-027 | Lunch-Tray Lid | Defense | 4 · 6 · 21 | — |
+| DDB-DEF-CORE-028 | Not the Face! | Defense | 7 · 4 · 22 | — |
+| DDB-DEF-CORE-029 | Office-Chair Rollaway | Defense | 8 · 6 · 14 | — |
+| DDB-DEF-CORE-030 | Outgoing-Mail Block | Defense | 4 · 6 · 21 | — |
+| DDB-DEF-CORE-031 | Palm-Receipt Parry | Defense | 4 · 10 · 21 | — |
+| DDB-DEF-CORE-032 | Rubber-Stamp Parry | Defense | 12 · 7 · 19 | — |
+| DDB-DEF-CORE-033 | Permit-Pending Posture | Defense | 8 · 15 · 27 | — |
+| DDB-DEF-CORE-034 | Receipt-Check Guard | Defense | 8 · 12 · 21 | — |
+| DDB-DEF-CORE-035 | Top-Shelf Rising Block | Defense | 5 · 6 · 21 | — |
+| DDB-DEF-CORE-036 | Rolling-Chair Retreat | Defense | 8 · 14 · 21 | — |
+| DDB-DEF-CORE-037 | Quick-Release Guard | Defense | 7 · 5 · 13 | — |
+| DDB-DEF-CORE-038 | Hands-Up Roll Call | Defense | 7 · 4 · 17 | — |
+| DDB-DEF-CORE-039 | In-Tray Shell Guard | Defense | 4 · 4 · 16 | — |
+| DDB-DEF-CORE-040 | Shin-Splint Check | Defense | 7 · 9 · 19 | — |
+| DDB-DEF-CORE-041 | Liability Shoulder Roll | Defense | 8 · 13 · 24 | — |
+| DDB-DEF-CORE-042 | Out-of-Office Slip | Defense | 4 · 6 · 21 | — |
+| DDB-DEF-CORE-043 | Sprawl on the Backlog | Defense | 7 · 6 · 16 | — |
+| DDB-DEF-CORE-044 | Step-Back Revision | Defense | 8 · 14 · 37 | — |
+| DDB-DEF-CORE-045 | Expense-Account Wing | Defense | 7 · 6 · 19 | — |
+| DDB-DEF-CORE-046 | Palm-Up Paperwork | Defense | 6 · 4 · 17 | — |
+| DDB-DEF-CORE-047 | Stand-Up Reassessment | Defense | 7 · 8 · 16 | — |
+| DDB-DEF-CORE-048 | Department of No, You | Defense | 9 · 14 · 23 | — |
+| DDB-DEF-CORE-049 | Two-Handrail Tuck | Defense | 7 · 6 · 19 | — |
+| DDB-DEF-CORE-050 | Witness-Protection Posture | Defense | 4 · 4 · 17 | — |
+| DDB-DEF-PPR-001 | Pinning Stance | Defense | 13 · 12 · 28 | — |
+| DDB-DEF-PPR-002 | File in Triplicate | Defense | 8 · 13 · 28 | — |
+| DDB-DEF-PPR-003 | Carbon Copy | Defense | 7 · 6 · 16 | — |
 | DDB-DEQ-CORE-001 | Personnel File Fortress | Armor | 8 · 8 · 8 | — |
 | DDB-DEQ-CORE-002 | Breakroom Apron Plating | Armor | 8 · 8 · 8 | — |
 | DDB-DEQ-CORE-003 | Bubble Wrap Gi | Armor | 8 · 8 · 8 | — |
-| DDB-DEQ-CORE-004 | Buckler | Armor | 12 · 15 · 33 | — |
-| DDB-DEQ-CORE-005 | Budget Bike Helmet | Armor | 8 · 10 · 8 | — |
-| DDB-DEQ-CORE-006 | Cardboard Chestplate | Armor | 8 · 10 · 8 | — |
+| DDB-DEQ-CORE-004 | Buckler | Armor | 14 · 11 · 28 | — |
+| DDB-DEQ-CORE-005 | Budget Bike Helmet | Armor | 8 · 11 · 8 | — |
+| DDB-DEQ-CORE-006 | Cardboard Chestplate | Armor | 8 · 11 · 8 | — |
 | DDB-DEQ-CORE-007 | Cardboard Cutout of Yourself | Armor | 8 · 8 · 8 | — |
 | DDB-DEQ-CORE-008 | Chest Protector | Armor | 8 · 8 · 8 | — |
 | DDB-DEQ-CORE-009 | Cookie Sheet Bracer | Armor | 8 · 8 · 8 | — |
-| DDB-DEQ-CORE-010 | Dojo Door | Armor | 13 · 15 · 32 | — |
-| DDB-DEQ-CORE-011 | Emergency Clipboard | Armor | 12 · 14 · 33 | — |
+| DDB-DEQ-CORE-010 | Dojo Door | Armor | 14 · 13 · 28 | — |
+| DDB-DEQ-CORE-011 | Emergency Clipboard | Armor | 15 · 12 · 39 | — |
 | DDB-DEQ-CORE-012 | Emergency Exit Sign | Armor | 8 · 8 · 8 | — |
 | DDB-DEQ-CORE-013 | Emotional Support Pillow | Armor | 8 · 8 · 8 | — |
 | DDB-DEQ-CORE-014 | Fire-Code Padded Vest | Armor | 8 · 8 · 11 | — |
-| DDB-DEQ-CORE-015 | Foot Guards | Armor | 8 · 8 · 11 | — |
+| DDB-DEQ-CORE-015 | Foot Guards | Armor | 8 · 8 · 8 | — |
 | DDB-DEQ-CORE-016 | Forearm Guards | Armor | 8 · 8 · 8 | — |
 | DDB-DEQ-CORE-017 | Groin Guard | Armor | 8 · 8 · 8 | — |
 | DDB-DEQ-CORE-018 | Helmet Made of Smaller Helmets | Armor | 10 · 8 · 8 | — |
@@ -290,29 +290,29 @@ Each card that runs plays 3 seeded full matches with copies stacked in seat 0's 
 | DDB-DEQ-CORE-024 | Kote | Armor | 8 · 8 · 8 | — |
 | DDB-DEQ-CORE-025 | Layers of Hoodies | Armor | 8 · 8 · 8 | — |
 | DDB-DEQ-CORE-026 | Leather Bracers | Armor | 8 · 8 · 8 | — |
-| DDB-DEQ-CORE-027 | Mom's Tupperware Lid | Armor | 12 · 16 · 33 | — |
+| DDB-DEQ-CORE-027 | Mom's Tupperware Lid | Armor | 14 · 15 · 28 | — |
 | DDB-DEQ-CORE-028 | Mouthguard | Armor | 10 · 8 · 8 | — |
 | DDB-DEQ-CORE-029 | Museum Rope Barrier | Armor | 8 · 8 · 8 | — |
-| DDB-DEQ-CORE-030 | No Soliciting Sign | Armor | 15 · 13 · 33 | — |
+| DDB-DEQ-CORE-030 | No Soliciting Sign | Armor | 14 · 15 · 31 | — |
 | DDB-DEQ-CORE-031 | Padded Gi | Armor | 8 · 8 · 8 | — |
-| DDB-DEQ-CORE-032 | Participation Trophy Shield | Armor | 18 · 13 · 37 | — |
+| DDB-DEQ-CORE-032 | Participation Trophy Shield | Armor | 14 · 17 · 38 | — |
 | DDB-DEQ-CORE-033 | Phone Book Chest Guard | Armor | 8 · 8 · 8 | — |
-| DDB-DEQ-CORE-034 | Pool Noodle Shield | Armor | 18 · 13 · 37 | — |
+| DDB-DEQ-CORE-034 | Pool Noodle Shield | Armor | 14 · 17 · 38 | — |
 | DDB-DEQ-CORE-035 | Reflective Safety Vest | Armor | 8 · 8 · 8 | — |
-| DDB-DEQ-CORE-036 | Rush-Hour Shin Guards | Armor | 8 · 9 · 8 | — |
+| DDB-DEQ-CORE-036 | Rush-Hour Shin Guards | Armor | 8 · 8 · 8 | — |
 | DDB-DEQ-CORE-037 | Sensei's Disapproving Stare | Armor | 8 · 8 · 8 | — |
 | DDB-DEQ-CORE-038 | Shin Guards | Armor | 8 · 8 · 8 | — |
 | DDB-DEQ-CORE-039 | Sparring Headgear | Armor | 8 · 8 · 8 | — |
 | DDB-DEQ-CORE-040 | Stunt Double | Armor | 8 · 8 · 8 | — |
-| DDB-DEQ-CORE-041 | Taekwondo Hogu | Armor | 8 · 8 · 11 | — |
+| DDB-DEQ-CORE-041 | Taekwondo Hogu | Armor | 8 · 8 · 10 | — |
 | DDB-DEQ-CORE-042 | Three-Ring Binder Cuirass | Armor | 8 · 8 · 8 | — |
 | DDB-DEQ-CORE-043 | Traffic Cone Helmet | Armor | 8 · 8 · 8 | — |
-| DDB-DEQ-CORE-044 | Trash Can Lid | Armor | 12 · 17 · 34 | — |
+| DDB-DEQ-CORE-044 | Trash Can Lid | Armor | 15 · 15 · 31 | — |
 | DDB-DEQ-CORE-045 | Two-Way Mirror Bracer | Armor | 8 · 8 · 8 | — |
-| DDB-DEQ-CORE-046 | Yoga Mat Cape | Armor | 12 · 8 · 8 | — |
-| DDB-DEQ-PPR-001 | Bureaucratic Wall | Armor | 15 · 13 · 33 | — |
-| DDB-DEQ-PPR-002 | Accordion Folder | Armor | 15 · 9 · 39 | — |
-| DDB-DEQ-PPR-003 | Expense Report Buckler | Armor | 12 · 14 · 34 | — |
+| DDB-DEQ-CORE-046 | Yoga Mat Cape | Armor | 8 · 8 · 8 | — |
+| DDB-DEQ-PPR-001 | Bureaucratic Wall | Armor | 18 · 17 · 31 | — |
+| DDB-DEQ-PPR-002 | Accordion Folder | Armor | 14 · 17 · 41 | — |
+| DDB-DEQ-PPR-003 | Expense Report Buckler | Armor | 14 · 15 · 27 | — |
 | DDB-GEA-CORE-001 | Carbon Copy Clip | Gear | 8 · 8 · 8 | — |
 | DDB-GEA-CORE-002 | Belt-Exam Punch Card | Gear | 8 · 8 · 8 | — |
 | DDB-GEA-CORE-003 | Blue Belt Equipment Trolley | Gear | 8 · 8 · 8 | — |
@@ -333,234 +333,234 @@ Each card that runs plays 3 seeded full matches with copies stacked in seat 0's 
 | DDB-GEA-CORE-018 | Portable Suggestion Box | Gear | 8 · 8 · 8 | — |
 | DDB-GEA-CORE-019 | Refillable Punch Card | Gear | 8 · 8 · 8 | — |
 | DDB-GEA-CORE-020 | Rental Chair Recoil | Gear | 8 · 8 · 8 | — |
-| DDB-GEA-CORE-021 | Scene-Change Clapperboard | Gear | 13 · 11 · 33 | — |
+| DDB-GEA-CORE-021 | Scene-Change Clapperboard | Gear | 13 · 13 · 21 | — |
 | DDB-GEA-CORE-022 | Three-Hole Punch Holster | Gear | 8 · 8 · 8 | — |
 | DDB-GEA-CORE-023 | Tiny Lockbox of Momentum | Gear | 8 · 8 · 8 | — |
-| DDB-GEA-CORE-024 | Yellow Tape Measure | Gear | 13 · 11 · 33 | — |
+| DDB-GEA-CORE-024 | Yellow Tape Measure | Gear | 13 · 13 · 21 | — |
 | DDB-GEA-PPR-001 | Industrial Stapler | Gear | 8 · 8 · 11 | — |
-| DDB-GEA-PPR-002 | Binder Clip | Gear | 10 · 12 · 15 | — |
-| DDB-KAT-CORE-001 | Collate and Conquer | Kata | 12 · 12 · 20 | — |
-| DDB-KAT-CORE-002 | Exit Interview | Kata | 17 · 14 · 25 | — |
-| DDB-KAT-CORE-003 | Fortress Evacuation Drill | Kata | 13 · 12 · 22 | — |
-| DDB-KAT-CORE-004 | Capital Expenditure Hearing | Kata | 15 · 12 · 24 | — |
-| DDB-KAT-CORE-005 | Lunchbox Breathing | Kata | 13 · 12 · 21 | — |
-| DDB-KAT-CORE-006 | Water-Cooler Sidestep | Kata | 15 · 16 · 23 | — |
-| DDB-KAT-CORE-007 | Bellows in the Breakroom | Kata | 12 · 11 · 15 | — |
-| DDB-KAT-CORE-008 | Syncopated Paper Jam | Kata | 13 · 12 · 22 | — |
-| DDB-KAT-CORE-009 | Night-Shift Listening Form | Kata | 13 · 11 · 19 | — |
-| DDB-KAT-CORE-010 | Desktop Spring Cleaning | Kata | 15 · 10 · 24 | — |
-| DDB-KAT-CORE-011 | Last Customer Meditation | Kata | 13 · 12 · 22 | — |
-| DDB-KAT-CORE-012 | Two-Item Shopping Pilgrimage | Kata | 14 · 12 · 22 | — |
-| DDB-KAT-CORE-013 | Industrial Coupon Origami | Kata | 13 · 11 · 24 | — |
-| DDB-KAT-CORE-014 | Emergency Oxygen Circular | Kata | 19 · 12 · 24 | — |
-| DDB-KAT-CORE-015 | Upwardly Mobile Swallow | Kata | 17 · 18 · 19 | — |
-| DDB-KAT-CORE-016 | Empty-Hand Expense Account | Kata | 15 · 11 · 20 | — |
-| DDB-KAT-CORE-017 | Read the Exploded Diagram | Kata | 13 · 12 · 19 | — |
-| DDB-KAT-CORE-018 | Exhibit A: Excellent Posture | Kata | 13 · 11 · 14 | — |
-| DDB-KAT-CORE-019 | Mandatory Training Video | Kata | 13 · 13 · 22 | — |
-| DDB-KAT-CORE-020 | Fold the Safety Manual | Kata | 12 · 14 · 20 | — |
-| DDB-KAT-CORE-021 | Fast Lane, Slow Paperwork | Kata | 15 · 17 · 23 | — |
-| DDB-KAT-CORE-022 | Form 27B: Replace the Problem | Kata | 15 · 11 · 28 | — |
-| DDB-KAT-CORE-023 | Form 82-C: Scheduled Escalation | Kata | 13 · 12 · 22 | — |
-| DDB-KAT-CORE-024 | Apology With Attachments | Kata | 13 · 15 · 17 | — |
-| DDB-KAT-CORE-025 | First Drawer, Best Drawer | Kata | 15 · 12 · 25 | — |
+| DDB-GEA-PPR-002 | Binder Clip | Gear | 12 · 12 · 17 | — |
+| DDB-KAT-CORE-001 | Collate and Conquer | Kata | 12 · 14 · 15 | — |
+| DDB-KAT-CORE-002 | Exit Interview | Kata | 10 · 11 · 24 | — |
+| DDB-KAT-CORE-003 | Fortress Evacuation Drill | Kata | 16 · 13 · 25 | — |
+| DDB-KAT-CORE-004 | Capital Expenditure Hearing | Kata | 10 · 10 · 27 | — |
+| DDB-KAT-CORE-005 | Lunchbox Breathing | Kata | 12 · 16 · 29 | — |
+| DDB-KAT-CORE-006 | Water-Cooler Sidestep | Kata | 12 · 16 · 25 | — |
+| DDB-KAT-CORE-007 | Bellows in the Breakroom | Kata | 10 · 13 · 16 | — |
+| DDB-KAT-CORE-008 | Syncopated Paper Jam | Kata | 16 · 13 · 25 | — |
+| DDB-KAT-CORE-009 | Night-Shift Listening Form | Kata | 12 · 14 · 18 | — |
+| DDB-KAT-CORE-010 | Desktop Spring Cleaning | Kata | 16 · 14 · 22 | — |
+| DDB-KAT-CORE-011 | Last Customer Meditation | Kata | 16 · 13 · 25 | — |
+| DDB-KAT-CORE-012 | Two-Item Shopping Pilgrimage | Kata | 10 · 11 · 24 | — |
+| DDB-KAT-CORE-013 | Industrial Coupon Origami | Kata | 17 · 13 · 20 | — |
+| DDB-KAT-CORE-014 | Emergency Oxygen Circular | Kata | 16 · 16 · 33 | — |
+| DDB-KAT-CORE-015 | Upwardly Mobile Swallow | Kata | 17 · 16 · 20 | — |
+| DDB-KAT-CORE-016 | Empty-Hand Expense Account | Kata | 10 · 12 · 22 | — |
+| DDB-KAT-CORE-017 | Read the Exploded Diagram | Kata | 16 · 14 · 22 | — |
+| DDB-KAT-CORE-018 | Exhibit A: Excellent Posture | Kata | 10 · 13 · 18 | — |
+| DDB-KAT-CORE-019 | Mandatory Training Video | Kata | 16 · 13 · 24 | — |
+| DDB-KAT-CORE-020 | Fold the Safety Manual | Kata | 13 · 14 · 20 | — |
+| DDB-KAT-CORE-021 | Fast Lane, Slow Paperwork | Kata | 12 · 16 · 25 | — |
+| DDB-KAT-CORE-022 | Form 27B: Replace the Problem | Kata | 14 · 13 · 22 | — |
+| DDB-KAT-CORE-023 | Form 82-C: Scheduled Escalation | Kata | 16 · 13 · 25 | — |
+| DDB-KAT-CORE-024 | Apology With Attachments | Kata | 10 · 13 · 21 | — |
+| DDB-KAT-CORE-025 | First Drawer, Best Drawer | Kata | 16 · 13 · 24 | — |
 | DDB-KAT-CORE-026 | Beginner's Zoning Permit | Kata | 15 · 16 · 23 | — |
-| DDB-KAT-CORE-027 | Peaceful Retirement of the Fist | Kata | 13 · 12 · 30 | — |
-| DDB-KAT-CORE-028 | The Patient In-Tray | Kata | 13 · 13 · 22 | — |
-| DDB-KAT-CORE-029 | Skylight Filing Method | Kata | 12 · 10 · 24 | — |
-| DDB-KAT-CORE-030 | Where Did I Park My Gear? | Kata | 13 · 12 · 23 | — |
-| DDB-KAT-CORE-031 | Bad-Habit Buyback Scheme | Kata | 14 · 11 · 26 | — |
-| DDB-KAT-CORE-032 | Look Up, File Down | Kata | 12 · 16 · 15 | — |
-| DDB-KAT-CORE-033 | Ledger-Line Footwork | Kata | 13 · 12 · 22 | — |
-| DDB-KAT-CORE-034 | Please Remain on This Screen | Kata | 13 · 12 · 22 | — |
-| DDB-KAT-CORE-035 | Lost-Property Exchange Stance | Kata | 15 · 14 · 23 | — |
-| DDB-KAT-CORE-036 | Mall Demonstration Waiver | Kata | 15 · 11 · 16 | — |
-| DDB-KAT-CORE-037 | Margin-of-Error Insurance | Kata | 18 · 12 · 24 | — |
-| DDB-KAT-CORE-038 | Mirror the Overflowing Inbox | Kata | 14 · 12 · 23 | — |
-| DDB-KAT-CORE-039 | Morning-Shift Waste Sorting | Kata | 15 · 10 · 20 | — |
-| DDB-KAT-CORE-040 | Persistent Knocking Stance | Kata | 12 · 11 · 15 | — |
-| DDB-KAT-CORE-041 | Off-Peak Enlightenment | Kata | 15 · 12 · 20 | — |
-| DDB-KAT-CORE-042 | One More Time From the Top | Kata | 13 · 12 · 25 | — |
-| DDB-KAT-CORE-043 | Parking-Lot Physics Seminar | Kata | 19 · 12 · 23 | — |
-| DDB-KAT-CORE-044 | Pinan: Advance Deposit | Kata | 18 · 17 · 22 | — |
-| DDB-KAT-CORE-045 | Pocket-Change Breathing | Kata | 14 · 12 · 22 | — |
-| DDB-KAT-CORE-046 | Provisional Equipment Seminar | Kata | 14 · 11 · 15 | — |
-| DDB-KAT-CORE-047 | Recovery Stance: Desk Duty | Kata | 19 · 14 · 30 | — |
-| DDB-KAT-CORE-048 | Red-Stamp Graduation | Kata | 13 · 12 · 22 | — |
-| DDB-KAT-CORE-049 | Saifa: Unpick the Binder | Kata | 13 · 12 · 24 | — |
-| DDB-KAT-CORE-050 | Sanchin: Lock the Desk | Kata | 15 · 9 · 29 | — |
-| DDB-KAT-CORE-051 | Second Wind, First Form | Kata | 13 · 12 · 24 | — |
-| DDB-KAT-CORE-052 | Second-Cup Centering | Kata | 15 · 11 · 17 | — |
-| DDB-KAT-CORE-053 | Seipai: Browse the Syllabus | Kata | 20 · 14 · 25 | — |
-| DDB-KAT-CORE-054 | Seisan: Count the Bruises | Kata | 13 · 12 · 24 | — |
-| DDB-KAT-CORE-055 | Shadowboxing the Backlog | Kata | 15 · 13 · 15 | — |
-| DDB-KAT-CORE-056 | Swan Lake in the Supply Closet | Kata | 14 · 12 · 15 | — |
-| DDB-KAT-CORE-057 | Tekki: Low Drawer Rhythm | Kata | 13 · 11 · 19 | — |
-| DDB-KAT-CORE-058 | Tensho: Rotate the In-Trays | Kata | 14 · 9 · 26 | — |
-| DDB-KAT-CORE-059 | Three-Receipt Rhythm | Kata | 15 · 12 · 22 | — |
-| DDB-KAT-CORE-060 | Three-Ring Attendance Form | Kata | 13 · 12 · 22 | — |
-| DDB-KAT-CORE-061 | Weapon Familiarization: Appendix B | Kata | 13 · 12 · 22 | — |
-| DDB-KAT-CORE-062 | Weapon Form: Rest the Implement | Kata | 13 · 12 · 22 | — |
-| DDB-KAT-PPR-001 | Hot Coffee Spill | Kata | 15 · 10 · 20 | — |
-| DDB-KAT-PPR-002 | Laminating Press | Kata | 15 · 14 · 22 | — |
-| DDB-KAT-PPR-003 | Carpet Shuffle | Kata | 12 · 11 · 12 | — |
-| DDB-KAT-PPR-004 | Index Finger Feng Shui | Kata | 14 · 13 · 22 | — |
-| DDB-KAT-PPR-005 | Archive Dive | Kata | 16 · 12 · 23 | — |
-| DDB-KAT-PPR-006 | Open-Hand Ledger | Kata | 14 · 12 · 28 | — |
-| DDB-LOC-CORE-001 | After-Hours Equipment Cage | Location | 2 · 1 · 1 | — |
-| DDB-LOC-CORE-002 | Projection Training Suite | Location | 7 · 8 · 12 | — |
-| DDB-LOC-CORE-003 | Service Alley Behind Payroll | Location | 13 · 13 · 25 | — |
-| DDB-LOC-CORE-004 | Accreditation Stamp Room | Location | 14 · 18 · 17 | — |
-| DDB-LOC-CORE-005 | Indoor Sandbox Wellness Room | Location | 7 · 8 · 8 | — |
-| DDB-LOC-CORE-006 | Belt Testing Annex, Room 4 | Location | 20 · 16 · 20 | — |
-| DDB-LOC-CORE-007 | Pneumatic Records Transfer Room | Location | 9 · 9 · 12 | — |
-| DDB-LOC-CORE-008 | Freezer-Storage Annex | Location | 0 · 1 · 7 | its conditions came up in 2 of 3 matches |
-| DDB-LOC-CORE-009 | Concrete Stairwell Between Departments | Location | 16 · 19 · 14 | — |
-| DDB-LOC-CORE-010 | Renovation Procurement Bay | Location | 0 · 2 · 0 | its conditions came up in 1 of 3 matches |
-| DDB-LOC-CORE-011 | Corporate Conference Room | Location | 29 · 27 · 22 | — |
-| DDB-LOC-CORE-012 | Department Lobby During a Fire Drill | Location | 16 · 18 · 21 | — |
-| DDB-LOC-CORE-013 | Surplus Supply Grand Reopening | Location | 13 · 11 · 13 | — |
-| DDB-LOC-CORE-014 | Shredding Bay Behind Records | Location | 6 · 6 · 7 | — |
-| DDB-LOC-CORE-015 | Elevator of Poor Decisions | Location | 25 · 25 · 38 | — |
-| DDB-LOC-CORE-016 | Employee Recreation Cabinet Room | Location | 5 · 6 · 8 | — |
-| DDB-LOC-CORE-017 | Wellness Produce Counter | Location | 0 · 4 · 2 | its conditions came up in 2 of 3 matches |
-| DDB-LOC-CORE-018 | Fire Exit Between Two Training Rooms | Location | 9 · 6 · 9 | — |
-| DDB-LOC-CORE-019 | Ergonomics Test Lab | Location | 6 · 7 · 15 | — |
-| DDB-LOC-CORE-020 | Night-Shift Reception Kiosk | Location | 17 · 17 · 16 | — |
+| DDB-KAT-CORE-027 | Peaceful Retirement of the Fist | Kata | 16 · 16 · 30 | — |
+| DDB-KAT-CORE-028 | The Patient In-Tray | Kata | 16 · 13 · 26 | — |
+| DDB-KAT-CORE-029 | Skylight Filing Method | Kata | 12 · 14 · 21 | — |
+| DDB-KAT-CORE-030 | Where Did I Park My Gear? | Kata | 16 · 13 · 25 | — |
+| DDB-KAT-CORE-031 | Bad-Habit Buyback Scheme | Kata | 16 · 11 · 26 | — |
+| DDB-KAT-CORE-032 | Look Up, File Down | Kata | 9 · 13 · 19 | — |
+| DDB-KAT-CORE-033 | Ledger-Line Footwork | Kata | 16 · 13 · 25 | — |
+| DDB-KAT-CORE-034 | Please Remain on This Screen | Kata | 16 · 13 · 25 | — |
+| DDB-KAT-CORE-035 | Lost-Property Exchange Stance | Kata | 16 · 18 · 34 | — |
+| DDB-KAT-CORE-036 | Mall Demonstration Waiver | Kata | 13 · 10 · 17 | — |
+| DDB-KAT-CORE-037 | Margin-of-Error Insurance | Kata | 15 · 16 · 33 | — |
+| DDB-KAT-CORE-038 | Mirror the Overflowing Inbox | Kata | 16 · 13 · 25 | — |
+| DDB-KAT-CORE-039 | Morning-Shift Waste Sorting | Kata | 14 · 13 · 22 | — |
+| DDB-KAT-CORE-040 | Persistent Knocking Stance | Kata | 9 · 13 · 16 | — |
+| DDB-KAT-CORE-041 | Off-Peak Enlightenment | Kata | 10 · 11 · 22 | — |
+| DDB-KAT-CORE-042 | One More Time From the Top | Kata | 16 · 13 · 25 | — |
+| DDB-KAT-CORE-043 | Parking-Lot Physics Seminar | Kata | 12 · 16 · 24 | — |
+| DDB-KAT-CORE-044 | Pinan: Advance Deposit | Kata | 17 · 12 · 25 | — |
+| DDB-KAT-CORE-045 | Pocket-Change Breathing | Kata | 16 · 13 · 25 | — |
+| DDB-KAT-CORE-046 | Provisional Equipment Seminar | Kata | 9 · 13 · 14 | — |
+| DDB-KAT-CORE-047 | Recovery Stance: Desk Duty | Kata | 19 · 12 · 25 | — |
+| DDB-KAT-CORE-048 | Red-Stamp Graduation | Kata | 16 · 13 · 25 | — |
+| DDB-KAT-CORE-049 | Saifa: Unpick the Binder | Kata | 16 · 13 · 22 | — |
+| DDB-KAT-CORE-050 | Sanchin: Lock the Desk | Kata | 18 · 18 · 33 | — |
+| DDB-KAT-CORE-051 | Second Wind, First Form | Kata | 16 · 20 · 28 | — |
+| DDB-KAT-CORE-052 | Second-Cup Centering | Kata | 10 · 12 · 25 | — |
+| DDB-KAT-CORE-053 | Seipai: Browse the Syllabus | Kata | 19 · 20 · 34 | — |
+| DDB-KAT-CORE-054 | Seisan: Count the Bruises | Kata | 16 · 13 · 29 | — |
+| DDB-KAT-CORE-055 | Shadowboxing the Backlog | Kata | 10 · 13 · 13 | — |
+| DDB-KAT-CORE-056 | Swan Lake in the Supply Closet | Kata | 12 · 14 · 18 | — |
+| DDB-KAT-CORE-057 | Tekki: Low Drawer Rhythm | Kata | 11 · 10 · 18 | — |
+| DDB-KAT-CORE-058 | Tensho: Rotate the In-Trays | Kata | 11 · 10 · 26 | — |
+| DDB-KAT-CORE-059 | Three-Receipt Rhythm | Kata | 14 · 13 · 25 | — |
+| DDB-KAT-CORE-060 | Three-Ring Attendance Form | Kata | 16 · 13 · 25 | — |
+| DDB-KAT-CORE-061 | Weapon Familiarization: Appendix B | Kata | 16 · 13 · 24 | — |
+| DDB-KAT-CORE-062 | Weapon Form: Rest the Implement | Kata | 16 · 13 · 25 | — |
+| DDB-KAT-PPR-001 | Hot Coffee Spill | Kata | 13 · 13 · 22 | — |
+| DDB-KAT-PPR-002 | Laminating Press | Kata | 15 · 13 · 21 | — |
+| DDB-KAT-PPR-003 | Carpet Shuffle | Kata | 9 · 13 · 14 | — |
+| DDB-KAT-PPR-004 | Index Finger Feng Shui | Kata | 16 · 13 · 24 | — |
+| DDB-KAT-PPR-005 | Archive Dive | Kata | 14 · 16 · 29 | — |
+| DDB-KAT-PPR-006 | Open-Hand Ledger | Kata | 16 · 13 · 25 | — |
+| DDB-LOC-CORE-001 | After-Hours Equipment Cage | Location | 2 · 0 · 3 | its conditions came up in 2 of 3 matches |
+| DDB-LOC-CORE-002 | Projection Training Suite | Location | 5 · 7 · 12 | — |
+| DDB-LOC-CORE-003 | Service Alley Behind Payroll | Location | 12 · 11 · 17 | — |
+| DDB-LOC-CORE-004 | Accreditation Stamp Room | Location | 13 · 14 · 15 | — |
+| DDB-LOC-CORE-005 | Indoor Sandbox Wellness Room | Location | 5 · 7 · 7 | — |
+| DDB-LOC-CORE-006 | Belt Testing Annex, Room 4 | Location | 16 · 18 · 20 | — |
+| DDB-LOC-CORE-007 | Pneumatic Records Transfer Room | Location | 13 · 9 · 20 | — |
+| DDB-LOC-CORE-008 | Freezer-Storage Annex | Location | 0 · 0 · 7 | its conditions came up in 1 of 3 matches |
+| DDB-LOC-CORE-009 | Concrete Stairwell Between Departments | Location | 19 · 17 · 23 | — |
+| DDB-LOC-CORE-010 | Renovation Procurement Bay | Location | 0 · 0 · 1 | its conditions came up in 1 of 3 matches |
+| DDB-LOC-CORE-011 | Corporate Conference Room | Location | 33 · 26 · 29 | — |
+| DDB-LOC-CORE-012 | Department Lobby During a Fire Drill | Location | 15 · 19 · 17 | — |
+| DDB-LOC-CORE-013 | Surplus Supply Grand Reopening | Location | 14 · 12 · 13 | — |
+| DDB-LOC-CORE-014 | Shredding Bay Behind Records | Location | 5 · 5 · 7 | — |
+| DDB-LOC-CORE-015 | Elevator of Poor Decisions | Location | 22 · 27 · 35 | — |
+| DDB-LOC-CORE-016 | Employee Recreation Cabinet Room | Location | 7 · 7 · 15 | — |
+| DDB-LOC-CORE-017 | Wellness Produce Counter | Location | 2 · 3 · 2 | — |
+| DDB-LOC-CORE-018 | Fire Exit Between Two Training Rooms | Location | 3 · 5 · 16 | — |
+| DDB-LOC-CORE-019 | Ergonomics Test Lab | Location | 7 · 8 · 13 | — |
+| DDB-LOC-CORE-020 | Night-Shift Reception Kiosk | Location | 7 · 10 · 16 | — |
 | DDB-LOC-CORE-021 | Fastener Supply Counter | Location | 2 · 0 · 2 | its conditions came up in 2 of 3 matches |
-| DDB-LOC-CORE-022 | Basement Lost-Property Office | Location | 4 · 6 · 8 | — |
-| DDB-LOC-CORE-023 | Staff Birthday Party Room | Location | 0 · 2 · 2 | its conditions came up in 2 of 3 matches |
-| DDB-LOC-CORE-024 | Uniform Laundry Room | Location | 12 · 10 · 23 | — |
-| DDB-LOC-CORE-025 | Compliance Recording Studio | Location | 2 · 3 · 2 | — |
-| DDB-LOC-CORE-026 | Equipment Locker Room | Location | 1 · 7 · 8 | — |
-| DDB-LOC-CORE-027 | Canteen Tray-Return Conveyor | Location | 0 · 1 · 3 | its conditions came up in 2 of 3 matches |
-| DDB-LOC-CORE-028 | Interior Zen Atrium | Location | 12 · 16 · 12 | — |
-| DDB-LOC-CORE-029 | Bamboo-Partition Design Studio | Location | 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 2 | its conditions came up in 1 of 24 matches |
-| DDB-LOC-CORE-030 | Municipal Budget Hearing Mat | Location | 14 · 14 · 17 | — |
-| DDB-LOC-CORE-031 | Janitorial Hydrotherapy Room | Location | 18 · 20 · 24 | — |
-| DDB-LOC-CORE-032 | Under-Desk Night Exchange | Location | 8 · 10 · 14 | — |
-| DDB-LOC-CORE-033 | No-Parking Loading Dock | Location | 0 · 1 · 0 | its conditions came up in 1 of 3 matches |
-| DDB-LOC-CORE-034 | Office Cubicle Maze | Location | 11 · 12 · 19 | — |
-| DDB-LOC-CORE-035 | Rail Archive Mezzanine | Location | 1 · 1 · 10 | — |
-| DDB-LOC-CORE-036 | Spiral Records Ramp | Location | 0 · 0 · 0 · 0 · 0 · 0 · 1 | its conditions came up in 1 of 7 matches |
-| DDB-LOC-CORE-037 | Visitor Parking Validation Booth | Location | 13 · 16 · 20 | — |
-| DDB-LOC-CORE-038 | Permit Office Rooftop Garden | Location | 12 · 13 · 13 | — |
-| DDB-LOC-CORE-040 | Rain-Slick Service Corridor | Location | 10 · 10 · 8 | — |
-| DDB-LOC-CORE-042 | Skylight Pitch Terrace | Location | 5 · 10 · 9 | — |
-| DDB-LOC-CORE-043 | First-Aid Certification Classroom | Location | 3 · 3 · 12 | — |
-| DDB-LOC-CORE-044 | Certification Franchise Office | Location | 0 · 0 · 0 · 0 · 3 | its conditions came up in 1 of 5 matches |
-| DDB-LOC-CORE-045 | Executive Skybridge Queue | Location | 5 · 7 · 6 | — |
-| DDB-LOC-CORE-046 | Live-Demo Boardroom | Location | 12 · 16 · 17 | — |
-| DDB-LOC-CORE-047 | Armor Inspection Turntable | Location | 15 · 16 · 16 | — |
-| DDB-LOC-CORE-048 | Heritage Training Office | Location | 0 · 0 · 0 · 0 · 2 | its conditions came up in 1 of 5 matches |
-| DDB-LOC-CORE-049 | Assembly-Chair Storage Room | Location | 20 · 26 · 35 | — |
-| DDB-LOC-CORE-050 | After-Hours Disciplinary Pit | Location | 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 1 | its conditions came up in 1 of 10 matches |
-| DDB-LOC-CORE-051 | Vending-Machine Meditation Nook | Location | 0 · 2 · 5 | its conditions came up in 2 of 3 matches |
-| DDB-LOC-CORE-052 | Bulk Records Pallet Bay | Location | 0 · 1 · 0 | its conditions came up in 1 of 3 matches |
-| DDB-LOC-CORE-053 | Wellness Stretch Office | Location | 6 · 14 · 15 | — |
-| DDB-LOC-PPR-001 | Server Room | Location | 3 · 0 · 1 | its conditions came up in 2 of 3 matches |
-| DDB-LOC-PPR-002 | Break Room Sink | Location | 14 · 18 · 21 | — |
-| DDB-LOC-PPR-003 | Archive Basement | Location | 6 · 7 · 9 | — |
-| DDB-RIT-CORE-001 | Caution: Wet Floor | Reaction Item | 4 · 9 · 10 | — |
-| DDB-RIT-CORE-002 | Disposable Elbow Pad | Reaction Item | 8 · 9 · 8 | — |
-| DDB-RIT-CORE-003 | Dojo Folding Mat | Reaction Item | 2 · 6 · 10 | — |
-| DDB-RIT-CORE-004 | Emergency Coupon Override | Reaction Item | 9 · 7 · 8 | — |
-| DDB-RIT-CORE-005 | Instant Noodle Smokescreen | Reaction Item | 8 · 9 · 8 | — |
-| DDB-RIT-CORE-006 | Official Time-Out Card | Reaction Item | 1 · 3 · 2 | — |
-| DDB-RIT-CORE-007 | Parking Validation Stub | Reaction Item | 1 · 3 · 9 | — |
-| DDB-RIT-CORE-008 | Pocket-Sand Receipt | Reaction Item | 6 · 7 · 8 | — |
-| DDB-RIT-CORE-009 | Pop-Up Safety Seminar | Reaction Item | 8 · 9 · 8 | — |
-| DDB-RIT-CORE-010 | Temporary Tattoo Pass | Reaction Item | 7 · 9 · 5 | — |
-| DDB-RIT-CORE-011 | Witness Statement in Crayon | Reaction Item | 9 · 9 · 8 | — |
-| DDB-RIT-CORE-012 | X-Ray Paper | Reaction Item | 1 · 3 · 10 | — |
-| DDB-RIT-PPR-001 | Burn After Reading | Reaction Item | 8 · 9 · 8 | — |
-| DDB-RIT-PPR-002 | Rubber Stamp of Refusal | Reaction Item | 8 · 6 · 8 | — |
-| DDB-RIT-PPR-003 | Unfiled Appeal | Reaction Item | 1 · 3 · 9 | — |
-| DDB-WPN-CORE-001 | Desktop Guillotine | Weapon | 13 · 8 · 28 | — |
-| DDB-WPN-CORE-002 | Telescoping Presentation Pointer | Weapon | 13 · 8 · 28 | — |
-| DDB-WPN-CORE-003 | Thumbtack Dispenser | Weapon | 13 · 8 · 31 | — |
-| DDB-WPN-CORE-004 | Proofreader's Ruler | Weapon | 12 · 14 · 30 | — |
-| DDB-WPN-CORE-005 | Binder-Ring Knuckles | Weapon | 10 · 11 · 20 | — |
-| DDB-WPN-CORE-006 | Chipped Coffee Mug | Weapon | 13 · 8 · 24 | — |
-| DDB-WPN-CORE-007 | Badge-Reel Flail | Weapon | 12 · 9 · 17 | — |
-| DDB-WPN-CORE-008 | Folding Desk Scissors | Weapon | 13 · 9 · 28 | — |
-| DDB-WPN-CORE-009 | Queue-Belt Chain | Weapon | 14 · 14 · 32 | — |
-| DDB-WPN-CORE-010 | Rubber Mallet of Calibration | Weapon | 13 · 8 · 31 | — |
-| DDB-WPN-CORE-011 | Collapsible Queue Pole | Weapon | 13 · 8 · 31 | — |
-| DDB-WPN-CORE-012 | Letter-Sorter Saber | Weapon | 12 · 8 · 22 | — |
-| DDB-WPN-CORE-013 | Staple-Remover Antlers | Weapon | 13 · 14 · 30 | — |
-| DDB-WPN-CORE-014 | Dojo Mop | Weapon | 12 · 13 · 24 | — |
-| DDB-WPN-CORE-015 | Boardroom Dragon Gavel | Weapon | 13 · 13 · 21 | — |
-| DDB-WPN-CORE-016 | Telescoping Desk Leg | Weapon | 13 · 8 · 25 | — |
-| DDB-WPN-CORE-017 | Inbox Snow-Shovel Paddle | Weapon | 12 · 13 · 33 | — |
-| DDB-WPN-CORE-018 | Emotional Support Brick | Weapon | 13 · 8 · 28 | — |
-| DDB-WPN-CORE-019 | Paired Highlighters | Weapon | 13 · 8 · 23 | — |
-| DDB-WPN-CORE-020 | Executive Foam Sword | Weapon | 12 · 8 · 30 | — |
-| DDB-WPN-CORE-021 | Extension-Cord Nunchaku | Weapon | 13 · 8 · 25 | — |
-| DDB-WPN-CORE-022 | Folding Payroll Fan | Weapon | 12 · 9 · 26 | — |
-| DDB-WPN-CORE-023 | Folding Chair of Destiny | Weapon | 13 · 17 · 25 | — |
-| DDB-WPN-CORE-024 | Folding-Sign Staff | Weapon | 13 · 11 · 23 | — |
-| DDB-WPN-CORE-025 | Frozen Burrito | Weapon | 13 · 14 · 30 | — |
-| DDB-WPN-CORE-026 | Giant Foam Finger | Weapon | 13 · 8 · 22 | — |
-| DDB-WPN-CORE-027 | Inbox-Divider Gladius | Weapon | 9 · 10 · 22 | — |
-| DDB-WPN-CORE-028 | Grandma's Wooden Spoon | Weapon | 13 · 8 · 24 | — |
-| DDB-WPN-CORE-029 | Fire-Door Hatchet | Weapon | 13 · 8 · 22 | — |
-| DDB-WPN-CORE-030 | Coat-Hook Swords | Weapon | 13 · 8 · 32 | — |
-| DDB-WPN-CORE-031 | Letter-Opening Foil | Weapon | 13 · 8 · 24 | — |
-| DDB-WPN-CORE-032 | Whiteboard Marker Staff | Weapon | 13 · 8 · 25 | — |
-| DDB-WPN-CORE-033 | Correction-Tape Batons | Weapon | 13 · 14 · 30 | — |
-| DDB-WPN-CORE-034 | Staple-Lifter Sickle | Weapon | 13 · 8 · 31 | — |
-| DDB-WPN-CORE-035 | Breakroom Bench Plank | Weapon | 13 · 8 · 32 | — |
-| DDB-WPN-CORE-036 | Box-Cutter Hook | Weapon | 13 · 8 · 34 | — |
-| DDB-WPN-CORE-037 | Boardroom Paper Katana | Weapon | 13 · 11 · 28 | — |
-| DDB-WPN-CORE-038 | Ribbon-Cutting Scissors | Weapon | 13 · 8 · 31 | — |
-| DDB-WPN-CORE-039 | Keychain Kubotan | Weapon | 13 · 8 · 31 | — |
-| DDB-WPN-CORE-040 | Pushpin Throwing Kit | Weapon | 13 · 11 · 24 | — |
-| DDB-WPN-CORE-041 | Suspended Desk Pendulum | Weapon | 13 · 8 · 43 | — |
-| DDB-WPN-CORE-042 | Parking-Lot Patience Stick | Weapon | 10 · 11 · 20 | — |
-| DDB-WPN-CORE-043 | Municipal Training Tonfa | Weapon | 13 · 9 · 19 | — |
-| DDB-WPN-CORE-044 | Mop-Handle Polearm | Weapon | 13 · 8 · 24 | — |
-| DDB-WPN-CORE-045 | Telephone-Cord Nunchaku | Weapon | 12 · 13 · 20 | — |
-| DDB-WPN-CORE-046 | Orange Permit Puncher | Weapon | 13 · 8 · 22 | — |
-| DDB-WPN-CORE-047 | Pocket Mechanical Pencil | Weapon | 13 · 8 · 31 | — |
-| DDB-WPN-CORE-048 | Pool Noodle of Shame | Weapon | 13 · 8 · 31 | — |
-| DDB-WPN-CORE-049 | Retractable Laser Pointer | Weapon | 12 · 8 · 25 | — |
-| DDB-WPN-CORE-050 | Receipt-Spindle Sai | Weapon | 13 · 8 · 31 | — |
-| DDB-WPN-CORE-051 | Rolled-Up Rulebook | Weapon | 12 · 14 · 31 | — |
-| DDB-WPN-CORE-052 | Charging-Cable Rope Dart | Weapon | 13 · 14 · 24 | — |
-| DDB-WPN-CORE-053 | Binder-Clip Trident | Weapon | 13 · 8 · 20 | — |
-| DDB-WPN-CORE-054 | Paper-Ream Scythe | Weapon | 14 · 15 · 31 | — |
-| DDB-WPN-CORE-055 | Three-Section Tripod Staff | Weapon | 13 · 8 · 33 | — |
-| DDB-WPN-CORE-056 | Utility-Knife Shortsword | Weapon | 13 · 8 · 24 | — |
-| DDB-WPN-CORE-057 | Bulldog-Clip Throwing Star | Weapon | 12 · 13 · 31 | — |
-| DDB-WPN-CORE-058 | Staff of Questionable Lineage | Weapon | 11 · 10 · 27 | — |
-| DDB-WPN-CORE-059 | Tactical Baguette | Weapon | 13 · 8 · 28 | — |
-| DDB-WPN-CORE-060 | Capped Letter Opener | Weapon | 13 · 14 · 30 | — |
-| DDB-WPN-CORE-061 | Stapler-Grip Tekko | Weapon | 9 · 8 · 22 | — |
-| DDB-WPN-CORE-062 | Stapler-Handle Tonfa | Weapon | 13 · 8 · 24 | — |
-| DDB-WPN-CORE-063 | Traffic Cone | Weapon | 13 · 8 · 18 | — |
-| DDB-WPN-CORE-064 | Retractable Lanyard Whip | Weapon | 13 · 10 · 27 | — |
-| DDB-WPN-CORE-065 | Badge-Reel Yo-Yo | Weapon | 13 · 8 · 20 | — |
-| DDB-WPN-PPR-001 | Leaky Fountain Pen | Weapon | 12 · 8 · 20 | — |
-| DDB-WPN-PPR-002 | Envelope Edge | Weapon | 11 · 8 · 19 | — |
-| DDB-WPN-PPR-003 | Petty Cash Letter Opener | Weapon | 12 · 14 · 27 | — |
-| DDB-WPN-PPR-004 | Red Pen | Weapon | 13 · 8 · 31 | — |
+| DDB-LOC-CORE-022 | Basement Lost-Property Office | Location | 3 · 5 · 8 | — |
+| DDB-LOC-CORE-023 | Staff Birthday Party Room | Location | 2 · 2 · 2 | — |
+| DDB-LOC-CORE-024 | Uniform Laundry Room | Location | 16 · 8 · 22 | — |
+| DDB-LOC-CORE-025 | Compliance Recording Studio | Location | 2 · 1 · 1 | — |
+| DDB-LOC-CORE-026 | Equipment Locker Room | Location | 1 · 10 · 10 | — |
+| DDB-LOC-CORE-027 | Canteen Tray-Return Conveyor | Location | 2 · 1 · 1 | — |
+| DDB-LOC-CORE-028 | Interior Zen Atrium | Location | 12 · 12 · 13 | — |
+| DDB-LOC-CORE-029 | Bamboo-Partition Design Studio | Location | 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 1 | its conditions came up in 1 of 10 matches |
+| DDB-LOC-CORE-030 | Municipal Budget Hearing Mat | Location | 15 · 13 · 21 | — |
+| DDB-LOC-CORE-031 | Janitorial Hydrotherapy Room | Location | 12 · 13 · 23 | — |
+| DDB-LOC-CORE-032 | Under-Desk Night Exchange | Location | 6 · 7 · 13 | — |
+| DDB-LOC-CORE-033 | No-Parking Loading Dock | Location | 0 · 1 · 1 | its conditions came up in 2 of 3 matches |
+| DDB-LOC-CORE-034 | Office Cubicle Maze | Location | 10 · 10 · 17 | — |
+| DDB-LOC-CORE-035 | Rail Archive Mezzanine | Location | 4 · 4 · 5 | — |
+| DDB-LOC-CORE-036 | Spiral Records Ramp | Location | 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 1 | its conditions came up in 1 of 10 matches |
+| DDB-LOC-CORE-037 | Visitor Parking Validation Booth | Location | 16 · 18 · 28 | — |
+| DDB-LOC-CORE-038 | Permit Office Rooftop Garden | Location | 18 · 16 · 15 | — |
+| DDB-LOC-CORE-040 | Rain-Slick Service Corridor | Location | 8 · 14 · 11 | — |
+| DDB-LOC-CORE-042 | Skylight Pitch Terrace | Location | 9 · 4 · 13 | — |
+| DDB-LOC-CORE-043 | First-Aid Certification Classroom | Location | 2 · 2 · 12 | — |
+| DDB-LOC-CORE-044 | Certification Franchise Office | Location | 9 · 9 · 14 | — |
+| DDB-LOC-CORE-045 | Executive Skybridge Queue | Location | 5 · 2 · 10 | — |
+| DDB-LOC-CORE-046 | Live-Demo Boardroom | Location | 9 · 13 · 17 | — |
+| DDB-LOC-CORE-047 | Armor Inspection Turntable | Location | 13 · 11 · 19 | — |
+| DDB-LOC-CORE-048 | Heritage Training Office | Location | 5 · 6 · 10 | — |
+| DDB-LOC-CORE-049 | Assembly-Chair Storage Room | Location | 12 · 13 · 35 | — |
+| DDB-LOC-CORE-050 | After-Hours Disciplinary Pit | Location | 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 0 · 1 | its conditions came up in 1 of 16 matches |
+| DDB-LOC-CORE-051 | Vending-Machine Meditation Nook | Location | 4 · 4 · 7 | — |
+| DDB-LOC-CORE-052 | Bulk Records Pallet Bay | Location | 0 · 0 · 2 | its conditions came up in 1 of 3 matches |
+| DDB-LOC-CORE-053 | Wellness Stretch Office | Location | 5 · 10 · 14 | — |
+| DDB-LOC-PPR-001 | Server Room | Location | 2 · 0 · 4 | its conditions came up in 2 of 3 matches |
+| DDB-LOC-PPR-002 | Break Room Sink | Location | 10 · 11 · 21 | — |
+| DDB-LOC-PPR-003 | Archive Basement | Location | 5 · 5 · 7 | — |
+| DDB-RIT-CORE-001 | Caution: Wet Floor | Reaction Item | 3 · 4 · 9 | — |
+| DDB-RIT-CORE-002 | Disposable Elbow Pad | Reaction Item | 6 · 8 · 8 | — |
+| DDB-RIT-CORE-003 | Dojo Folding Mat | Reaction Item | 3 · 4 · 9 | — |
+| DDB-RIT-CORE-004 | Emergency Coupon Override | Reaction Item | 7 · 7 · 8 | — |
+| DDB-RIT-CORE-005 | Instant Noodle Smokescreen | Reaction Item | 6 · 9 · 8 | — |
+| DDB-RIT-CORE-006 | Official Time-Out Card | Reaction Item | 4 · 7 · 8 | — |
+| DDB-RIT-CORE-007 | Parking Validation Stub | Reaction Item | 4 · 3 · 2 | — |
+| DDB-RIT-CORE-008 | Pocket-Sand Receipt | Reaction Item | 3 · 5 · 8 | — |
+| DDB-RIT-CORE-009 | Pop-Up Safety Seminar | Reaction Item | 8 · 7 · 8 | — |
+| DDB-RIT-CORE-010 | Temporary Tattoo Pass | Reaction Item | 6 · 9 · 6 | — |
+| DDB-RIT-CORE-011 | Witness Statement in Crayon | Reaction Item | 8 · 8 · 8 | — |
+| DDB-RIT-CORE-012 | X-Ray Paper | Reaction Item | 1 · 1 · 8 | — |
+| DDB-RIT-PPR-001 | Burn After Reading | Reaction Item | 5 · 7 · 8 | — |
+| DDB-RIT-PPR-002 | Rubber Stamp of Refusal | Reaction Item | 7 · 5 · 9 | — |
+| DDB-RIT-PPR-003 | Unfiled Appeal | Reaction Item | 2 · 3 · 6 | — |
+| DDB-WPN-CORE-001 | Desktop Guillotine | Weapon | 8 · 12 · 29 | — |
+| DDB-WPN-CORE-002 | Telescoping Presentation Pointer | Weapon | 13 · 12 · 28 | — |
+| DDB-WPN-CORE-003 | Thumbtack Dispenser | Weapon | 12 · 13 · 18 | — |
+| DDB-WPN-CORE-004 | Proofreader's Ruler | Weapon | 10 · 13 · 13 | — |
+| DDB-WPN-CORE-005 | Binder-Ring Knuckles | Weapon | 12 · 12 · 26 | — |
+| DDB-WPN-CORE-006 | Chipped Coffee Mug | Weapon | 9 · 14 · 13 | — |
+| DDB-WPN-CORE-007 | Badge-Reel Flail | Weapon | 8 · 9 · 11 | — |
+| DDB-WPN-CORE-008 | Folding Desk Scissors | Weapon | 10 · 12 · 22 | — |
+| DDB-WPN-CORE-009 | Queue-Belt Chain | Weapon | 15 · 15 · 29 | — |
+| DDB-WPN-CORE-010 | Rubber Mallet of Calibration | Weapon | 10 · 13 · 18 | — |
+| DDB-WPN-CORE-011 | Collapsible Queue Pole | Weapon | 10 · 13 · 18 | — |
+| DDB-WPN-CORE-012 | Letter-Sorter Saber | Weapon | 10 · 11 · 13 | — |
+| DDB-WPN-CORE-013 | Staple-Remover Antlers | Weapon | 10 · 9 · 23 | — |
+| DDB-WPN-CORE-014 | Dojo Mop | Weapon | 10 · 13 · 33 | — |
+| DDB-WPN-CORE-015 | Boardroom Dragon Gavel | Weapon | 8 · 11 · 17 | — |
+| DDB-WPN-CORE-016 | Telescoping Desk Leg | Weapon | 13 · 12 · 29 | — |
+| DDB-WPN-CORE-017 | Inbox Snow-Shovel Paddle | Weapon | 10 · 14 · 30 | — |
+| DDB-WPN-CORE-018 | Emotional Support Brick | Weapon | 10 · 13 · 18 | — |
+| DDB-WPN-CORE-019 | Paired Highlighters | Weapon | 10 · 13 · 13 | — |
+| DDB-WPN-CORE-020 | Executive Foam Sword | Weapon | 10 · 12 · 18 | — |
+| DDB-WPN-CORE-021 | Extension-Cord Nunchaku | Weapon | 10 · 12 · 29 | — |
+| DDB-WPN-CORE-022 | Folding Payroll Fan | Weapon | 12 · 11 · 30 | — |
+| DDB-WPN-CORE-023 | Folding Chair of Destiny | Weapon | 13 · 13 · 34 | — |
+| DDB-WPN-CORE-024 | Folding-Sign Staff | Weapon | 13 · 12 · 23 | — |
+| DDB-WPN-CORE-025 | Frozen Burrito | Weapon | 11 · 11 · 23 | — |
+| DDB-WPN-CORE-026 | Giant Foam Finger | Weapon | 8 · 11 · 18 | — |
+| DDB-WPN-CORE-027 | Inbox-Divider Gladius | Weapon | 9 · 9 · 20 | — |
+| DDB-WPN-CORE-028 | Grandma's Wooden Spoon | Weapon | 10 · 13 · 18 | — |
+| DDB-WPN-CORE-029 | Fire-Door Hatchet | Weapon | 10 · 13 · 18 | — |
+| DDB-WPN-CORE-030 | Coat-Hook Swords | Weapon | 13 · 12 · 28 | — |
+| DDB-WPN-CORE-031 | Letter-Opening Foil | Weapon | 10 · 13 · 13 | — |
+| DDB-WPN-CORE-032 | Whiteboard Marker Staff | Weapon | 13 · 12 · 31 | — |
+| DDB-WPN-CORE-033 | Correction-Tape Batons | Weapon | 10 · 9 · 23 | — |
+| DDB-WPN-CORE-034 | Staple-Lifter Sickle | Weapon | 10 · 13 · 18 | — |
+| DDB-WPN-CORE-035 | Breakroom Bench Plank | Weapon | 13 · 12 · 29 | — |
+| DDB-WPN-CORE-036 | Box-Cutter Hook | Weapon | 10 · 13 · 20 | — |
+| DDB-WPN-CORE-037 | Boardroom Paper Katana | Weapon | 13 · 12 · 23 | — |
+| DDB-WPN-CORE-038 | Ribbon-Cutting Scissors | Weapon | 10 · 13 · 24 | — |
+| DDB-WPN-CORE-039 | Keychain Kubotan | Weapon | 10 · 14 · 18 | — |
+| DDB-WPN-CORE-040 | Pushpin Throwing Kit | Weapon | 9 · 11 · 18 | — |
+| DDB-WPN-CORE-041 | Suspended Desk Pendulum | Weapon | 13 · 12 · 29 | — |
+| DDB-WPN-CORE-042 | Parking-Lot Patience Stick | Weapon | 10 · 11 · 15 | — |
+| DDB-WPN-CORE-043 | Municipal Training Tonfa | Weapon | 8 · 11 · 15 | — |
+| DDB-WPN-CORE-044 | Mop-Handle Polearm | Weapon | 13 · 12 · 31 | — |
+| DDB-WPN-CORE-045 | Telephone-Cord Nunchaku | Weapon | 9 · 9 · 18 | — |
+| DDB-WPN-CORE-046 | Orange Permit Puncher | Weapon | 9 · 14 · 13 | — |
+| DDB-WPN-CORE-047 | Pocket Mechanical Pencil | Weapon | 10 · 13 · 18 | — |
+| DDB-WPN-CORE-048 | Pool Noodle of Shame | Weapon | 10 · 13 · 18 | — |
+| DDB-WPN-CORE-049 | Retractable Laser Pointer | Weapon | 13 · 12 · 29 | — |
+| DDB-WPN-CORE-050 | Receipt-Spindle Sai | Weapon | 10 · 13 · 24 | — |
+| DDB-WPN-CORE-051 | Rolled-Up Rulebook | Weapon | 10 · 13 · 18 | — |
+| DDB-WPN-CORE-052 | Charging-Cable Rope Dart | Weapon | 14 · 15 · 32 | — |
+| DDB-WPN-CORE-053 | Binder-Clip Trident | Weapon | 10 · 10 · 13 | — |
+| DDB-WPN-CORE-054 | Paper-Ream Scythe | Weapon | 13 · 14 · 28 | — |
+| DDB-WPN-CORE-055 | Three-Section Tripod Staff | Weapon | 13 · 12 · 28 | — |
+| DDB-WPN-CORE-056 | Utility-Knife Shortsword | Weapon | 10 · 13 · 18 | — |
+| DDB-WPN-CORE-057 | Bulldog-Clip Throwing Star | Weapon | 10 · 15 · 18 | — |
+| DDB-WPN-CORE-058 | Staff of Questionable Lineage | Weapon | 12 · 9 · 28 | — |
+| DDB-WPN-CORE-059 | Tactical Baguette | Weapon | 10 · 13 · 18 | — |
+| DDB-WPN-CORE-060 | Capped Letter Opener | Weapon | 10 · 9 · 23 | — |
+| DDB-WPN-CORE-061 | Stapler-Grip Tekko | Weapon | 10 · 11 · 13 | — |
+| DDB-WPN-CORE-062 | Stapler-Handle Tonfa | Weapon | 10 · 13 · 18 | — |
+| DDB-WPN-CORE-063 | Traffic Cone | Weapon | 10 · 13 · 14 | — |
+| DDB-WPN-CORE-064 | Retractable Lanyard Whip | Weapon | 14 · 12 · 31 | — |
+| DDB-WPN-CORE-065 | Badge-Reel Yo-Yo | Weapon | 10 · 13 · 13 | — |
+| DDB-WPN-PPR-001 | Leaky Fountain Pen | Weapon | 9 · 11 · 13 | — |
+| DDB-WPN-PPR-002 | Envelope Edge | Weapon | 13 · 14 · 20 | — |
+| DDB-WPN-PPR-003 | Petty Cash Letter Opener | Weapon | 10 · 12 · 18 | — |
+| DDB-WPN-PPR-004 | Red Pen | Weapon | 10 · 13 · 18 | — |
 | DDB-CON-CORE-002 | Banana Peel | Consumable | 8 · 8 · 8 | — |
 | DDB-CON-CORE-003 | Bandages | Consumable | 8 · 8 · 8 | — |
 | DDB-CON-CORE-004 | Carbon-Knuckle Boxing Gloves | Consumable | 8 · 8 · 8 | — |
-| DDB-CON-CORE-005 | Bubble Wrap | Consumable | 14 · 14 · 13 | — |
+| DDB-CON-CORE-005 | Bubble Wrap | Consumable | 12 · 14 · 11 | — |
 | DDB-CON-CORE-006 | Caffeinated Mochi | Consumable | 8 · 8 · 8 | — |
-| DDB-CON-CORE-007 | Carbonated Confidence | Consumable | 10 · 8 · 8 | — |
+| DDB-CON-CORE-007 | Carbonated Confidence | Consumable | 9 · 8 · 8 | — |
 | DDB-CON-CORE-008 | Complimentary Fruit Cup | Consumable | 8 · 8 · 8 | — |
 | DDB-CON-CORE-009 | Toner Confetti Cannon | Consumable | 8 · 8 · 8 | — |
-| DDB-CON-CORE-010 | Department-Issue Trail Mix | Consumable | 8 · 8 · 10 | — |
+| DDB-CON-CORE-010 | Department-Issue Trail Mix | Consumable | 8 · 8 · 9 | — |
 | DDB-CON-CORE-011 | Dojo Coupon | Consumable | 8 · 8 · 8 | — |
 | DDB-CON-CORE-012 | Dojo Raffle Ticket | Consumable | 8 · 8 · 8 | — |
 | DDB-CON-CORE-013 | Electrolyte Popsicle | Consumable | 8 · 8 · 8 | — |
 | DDB-CON-CORE-014 | Emergency Burrito | Consumable | 8 · 8 · 8 | — |
 | DDB-CON-CORE-015 | Emergency Bus Fare | Consumable | 8 · 8 · 8 | — |
-| DDB-CON-CORE-017 | Emergency Shoelace | Consumable | 8 · 10 · 8 | — |
-| DDB-CON-CORE-018 | Leaking Energy Gel | Consumable | 8 · 8 · 10 | — |
+| DDB-CON-CORE-017 | Emergency Shoelace | Consumable | 6 · 9 · 8 | — |
+| DDB-CON-CORE-018 | Leaking Energy Gel | Consumable | 8 · 9 · 10 | — |
 | DDB-CON-CORE-019 | Expired Protein Shake | Consumable | 8 · 8 · 8 | — |
 | DDB-CON-CORE-021 | Paper-Edge Foam Finger | Consumable | 8 · 8 · 8 | — |
 | DDB-CON-CORE-022 | Fortune Cookie | Consumable | 8 · 8 · 8 | — |
@@ -574,22 +574,22 @@ Each card that runs plays 3 seeded full matches with copies stacked in seat 0's 
 | DDB-CON-CORE-030 | Laminated Lunch Voucher | Consumable | 8 · 8 · 8 | — |
 | DDB-CON-CORE-031 | Laminated Pep Talk | Consumable | 8 · 8 · 8 | — |
 | DDB-CON-CORE-032 | Last-Call Electrolytes | Consumable | 8 · 8 · 8 | — |
-| DDB-CON-CORE-033 | Stapled Fortune Dumpling | Consumable | 8 · 8 · 8 | — |
+| DDB-CON-CORE-033 | Stapled Fortune Dumpling | Consumable | 8 · 8 · 11 | — |
 | DDB-CON-CORE-034 | Manager-Approved Trail Mix | Consumable | 8 · 8 · 8 | — |
 | DDB-CON-CORE-035 | Solvent Muscle Ointment | Consumable | 8 · 8 · 8 | — |
 | DDB-CON-CORE-036 | Muscle Relaxant | Consumable | 8 · 8 · 8 | — |
 | DDB-CON-CORE-037 | Mystery Dojo Jerky | Consumable | 8 · 8 · 8 | — |
-| DDB-CON-CORE-038 | Night-Shift Noodles | Consumable | 8 · 8 · 10 | — |
+| DDB-CON-CORE-038 | Night-Shift Noodles | Consumable | 8 · 8 · 11 | — |
 | DDB-CON-CORE-039 | Overbooked Protein Shake | Consumable | 8 · 8 · 8 | — |
 | DDB-CON-CORE-040 | Overtime Espresso | Consumable | 8 · 8 · 8 | — |
-| DDB-CON-CORE-041 | Painkiller | Consumable | 8 · 10 · 8 | — |
+| DDB-CON-CORE-041 | Painkiller | Consumable | 6 · 7 · 8 | — |
 | DDB-CON-CORE-042 | Flambé Plum Wine | Consumable | 8 · 8 · 8 | — |
 | DDB-CON-CORE-043 | Toner Pocket Sand | Consumable | 8 · 8 · 8 | — |
 | DDB-CON-CORE-044 | Pocket Thermos of Resolve | Consumable | 8 · 8 · 8 | — |
 | DDB-CON-CORE-046 | Rubber Chicken | Consumable | 8 · 8 · 8 | — |
 | DDB-CON-CORE-047 | Seaweed Wrap | Consumable | 8 · 8 · 9 | — |
 | DDB-CON-CORE-048 | Sensei's Advice | Consumable | 8 · 8 · 8 | — |
-| DDB-CON-CORE-049 | Smoke Bomb | Consumable | 8 · 9 · 15 | — |
+| DDB-CON-CORE-049 | Smoke Bomb | Consumable | 12 · 11 · 11 | — |
 | DDB-CON-CORE-051 | Sparring Dummy | Consumable | 8 · 8 · 8 | — |
 | DDB-CON-CORE-052 | Sizzling Spinach | Consumable | 8 · 8 · 8 | — |
 | DDB-CON-CORE-053 | Sports Drink | Consumable | 8 · 8 · 8 | — |
@@ -599,7 +599,7 @@ Each card that runs plays 3 seeded full matches with copies stacked in seat 0's 
 | DDB-CON-CORE-057 | Vitamins | Consumable | 8 · 8 · 8 | — |
 | DDB-CON-CORE-059 | Water Balloon | Consumable | 8 · 8 · 8 | — |
 | DDB-CON-CORE-060 | Water Bottle | Consumable | 8 · 8 · 8 | — |
-| DDB-CON-CORE-061 | Weighted Vest | Consumable | 12 · 12 · 13 | — |
+| DDB-CON-CORE-061 | Weighted Vest | Consumable | 8 · 9 · 11 | — |
 | DDB-CON-CORE-062 | Pocket Yoyo | Consumable | 8 · 8 · 8 | — |
 
 ## Not wired (3)
@@ -610,24 +610,16 @@ Each card that runs plays 3 seeded full matches with copies stacked in seat 0's 
 | DDB-LOC-CORE-039 | Policy Reference Library | Location | — | condition comboDeckHasAvailableTopCard; condition normalComboAttemptUsedThisTurn; inspect from ownDeckTop; inspect from sharedComboDeckTop; inspect option optional, returnAll; inspect option privateToActor, returnAll; resolver location.v3.payCosts |
 | DDB-LOC-CORE-041 | Mail-Canal Sorting Dock | Location | — | no Attack of this edition prints Push |
 
-## Operations that never happened (79 cards)
+## Operations that never happened (69 cards)
 
 Read each: a circumstance that did not come up, an option the bot never chose, or a branch the engine never reaches (a bug).
 
 | Card | Name | Never happened |
 |---|---|---|
-| DDB-ATK-CORE-001 | Priority Stamp | · modifyAttackPower |
-| DDB-ATK-CORE-016 | Two-Factor Punch | · modifyAttackPower |
 | DDB-ATK-CORE-020 | Fire-Drill Feint | · removeStatus Scorch |
 | DDB-ATK-CORE-023 | Ceiling-Tile Knee | · draw, · heal |
-| DDB-ATK-CORE-028 | Helmet Check | · modifyAttackPower |
-| DDB-ATK-CORE-040 | Overtime Open-Palm | · draw, · gainFocus |
 | DDB-ATK-CORE-051 | Second Opinion Straight | · removeStatus Ink Blot |
-| DDB-ATK-CORE-068 | Turnstile Side Kick | · modifyAttackPower |
-| DDB-ATK-CORE-070 | Raised-Exception Elbow | · removeStatus Rush Order |
 | DDB-ATK-PPR-003 | Laminate Ripper | · modifyAttackPower |
-| DDB-ATK-PPR-008 | Overnight Delivery Kick | · draw, · modifyAttackPower |
-| DDB-ATK-PPR-010 | Paper Shredder | · modifyAttackPower |
 | DDB-BAT-CORE-003 | Belt-Loop Eviction | · modifyAttackPower |
 | DDB-BAT-CORE-005 | Archive-Lid Guillotine | · modifyAttackPower |
 | DDB-BAT-CORE-015 | Floor-Plan Guillotine | · modifyAttackPower |
@@ -658,40 +650,38 @@ Read each: a circumstance that did not come up, an option the bot never chose, o
 | DDB-BTQ-CORE-006 | Return-Route Drill | onPlay conditional, · bottomDeck, · conditional, afterResolve conditional |
 | DDB-CMB-CORE-049 | Three-Piece & Hydration | activate discard, activate discard |
 | DDB-CMB-PPR-003 | Carbon-Copy Bonfire | activate removeStatus Crumpled, activate applyStatus Scorch, activate draw, activate discard |
-| DDB-CMB-PPR-004 | Paper Trail | activate choice, activate bottomDeck, activate draw, activate conditional, activate applyStatus Rush Order |
-| DDB-CON-CORE-045 | Receipt-Printer Ribbon | · modifyAttackPower, · applyStatus Paper Cut |
-| DDB-CON-CORE-058 | Warranty-Approved Ice Pop | · heal, · draw |
+| DDB-CMB-PPR-004 | Paper Trail | activate applyStatus Rush Order |
+| DDB-CON-CORE-001 | Emergency Coffee | · draw, · gainFocus |
 | DDB-CON-PPR-004 | First-Aid Tape | · removeStatus Paper Cut, · draw |
-| DDB-DEF-CORE-015 | Pivot-Table Evade | · removeStatus Rush Order, · applyStatus Rush Order |
-| DDB-DEF-CORE-016 | Final-Notice Shell | · modifyGuard |
+| DDB-CON-PPR-007 | Margin Notes | · destroyJunk, · draw |
+| DDB-DEF-CORE-012 | Two-Forearm Filing | · modifyGuard |
 | DDB-DEF-CORE-038 | Hands-Up Roll Call | · modifyGuard |
 | DDB-DEF-CORE-047 | Stand-Up Reassessment | · removeStatus Ink Blot, · removeStatus Scorch |
-| DDB-DEQ-CORE-035 | Reflective Safety Vest | · removeStatus Rush Order |
-| DDB-GEA-CORE-022 | Three-Hole Punch Holster | · applyStatus Paper Cut |
 | DDB-KAT-CORE-003 | Fortress Evacuation Drill | · draw, · modifyAttackPower |
 | DDB-KAT-CORE-008 | Syncopated Paper Jam | · draw |
 | DDB-KAT-CORE-009 | Night-Shift Listening Form | · draw |
+| DDB-KAT-CORE-011 | Last Customer Meditation | · applyStatus Rush Order, · modifyAttackPower |
 | DDB-KAT-CORE-014 | Emergency Oxygen Circular | · removeStatus Scorch |
 | DDB-KAT-CORE-023 | Form 82-C: Scheduled Escalation | · draw, · gainFocus |
 | DDB-KAT-CORE-034 | Please Remain on This Screen | · draw |
-| DDB-KAT-CORE-042 | One More Time From the Top | · choice |
+| DDB-KAT-CORE-038 | Mirror the Overflowing Inbox | · draw |
 | DDB-KAT-CORE-048 | Red-Stamp Graduation | · draw, · modifyAttackPower |
-| DDB-KAT-CORE-060 | Three-Ring Attendance Form | · draw, · applyStatus Rush Order |
+| DDB-KAT-PPR-006 | Open-Hand Ledger | · gainFocus, · draw |
 | DDB-LOC-CORE-021 | Fastener Supply Counter | passive choice, · choice |
 | DDB-LOC-CORE-025 | Compliance Recording Studio | passive choice, · choice, · draw, · discard |
-| DDB-LOC-CORE-030 | Municipal Budget Hearing Mat | passive choice |
-| DDB-LOC-CORE-034 | Office Cubicle Maze | passive choice |
 | DDB-LOC-CORE-047 | Armor Inspection Turntable | passive choice |
-| DDB-RIT-CORE-006 | Official Time-Out Card | onPlay conditional, · removeStatus Rush Order, · modifyGuard |
-| DDB-WPN-CORE-011 | Collapsible Queue Pole | · draw |
-| DDB-WPN-CORE-034 | Staple-Lifter Sickle | · modifyAttackPower |
-| DDB-WPN-CORE-038 | Ribbon-Cutting Scissors | · removeStatus Rush Order |
+| DDB-LOC-PPR-002 | Break Room Sink | · removeStatus Ink Blot |
+| DDB-WPN-CORE-035 | Breakroom Bench Plank | · applyStatus Crumpled, · modifyAttackPower |
 | DDB-WPN-PPR-004 | Red Pen | · applyStatus Crumpled |
+| DDB-CON-CORE-006 | Caffeinated Mochi | · applyStatus Rush Order |
 | DDB-CON-CORE-015 | Emergency Bus Fare | · applyStatus Rush Order |
-| DDB-CON-CORE-025 | Green Tea | · draw, · modifyAttackPower |
+| DDB-CON-CORE-022 | Fortune Cookie | · draw |
+| DDB-CON-CORE-024 | Fresh Martial Arts Gi | · destroyJunk, · draw |
+| DDB-CON-CORE-026 | Herbal Carbon Tea | · applyStatus Ink Blot, · choice |
 | DDB-CON-CORE-028 | Instant Noodles | · draw |
-| DDB-CON-CORE-038 | Night-Shift Noodles | · removeStatus Scorch |
 | DDB-CON-CORE-039 | Overbooked Protein Shake | · draw, · modifyAttackPower |
+| DDB-CON-CORE-040 | Overtime Espresso | · applyStatus Rush Order, · draw |
 | DDB-CON-CORE-047 | Seaweed Wrap | · removeStatus Paper Cut, · gainFocus |
-| DDB-CON-CORE-054 | Sweat Towel | · removeStatus Stapled, · draw |
+| DDB-CON-CORE-051 | Sparring Dummy | · inspect, · modifyAttackPower |
+| DDB-CON-CORE-055 | Paper-Seam Sweatband | · draw |
 | DDB-CON-CORE-059 | Water Balloon | · draw |

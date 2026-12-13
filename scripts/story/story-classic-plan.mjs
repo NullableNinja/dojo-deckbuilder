@@ -43,19 +43,12 @@ const BOARDS = [
 
 /** The fighter's catalog number ("DDB-CHR-CORE-005" → "005"): the arc's and its chapters' ids, and its art folder. */
 const numberOf = (fighterId) => fighterId.split("-").at(-1);
-/** A stable pick from a list by a string (a backdrop for an arc): the same arc always gets the same one. */
-function pick(list, key) {
-  let hash = 0;
-  for (const char of key) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
-  return list[hash % list.length];
-}
-
 /**
  * The plan of every arc the Classic boards held whose lead `planned` does not already cover. `story` is
- * story-mode.json; `titleOf(fighterId, node)` is a chapter's title (the Living Dojo's); `backdrops` are the location ids there is art for; `titleCardFor(number, node)` is the chapter's title
+ * story-mode.json; `titleOf(fighterId, node)` is a chapter's title (the Living Dojo's); `locationOf(arcId)` selects its board location; `titleCardFor(number, node)` is the chapter's title
  * card path, or null when there is none.
  */
-export function classicArcs(story, { planned, titleOf, backdrops, titleCardFor }) {
+export function classicArcs(story, { planned, titleOf, locationOf, titleCardFor }) {
   const acts = story.acts.map((act) => act.id);
   // Each act's elites (a Boss profile on one stage, with its encounter), by the Classic chapter they stood before: that
   // chapter's elite bout is the Boss fight.
@@ -63,12 +56,14 @@ export function classicArcs(story, { planned, titleOf, backdrops, titleCardFor }
     .map((elite) => [elite.placement.node, { bossProfileId: elite.bossProfileId, stage: elite.stage, encounter: elite.encounter }]));
   const byOrder = [...story.campaigns].sort((a, b) => acts.indexOf(a.act) - acts.indexOf(b.act) || a.order - b.order);
   const arcIdOf = (fighterId) => planned.get(fighterId) ?? `arc-${numberOf(fighterId)}`;
-  // An act's arcs open once every key arc of the act before is complete (the Classic boards opened an act once the act
-  // before it was filed); the first act's open once its first key arc is complete, so Act I keeps its on-ramp.
+  // Key testimonies build on one another in their act. Side testimonies open with the act and never block the key path.
   const keyArcs = (act) => byOrder.filter((campaign) => campaign.act === act && campaign.path === "key").map((campaign) => arcIdOf(campaign.id));
-  const opensAfter = (act) => {
-    const index = acts.indexOf(act);
-    const gate = index === 0 ? keyArcs(act).slice(0, 1) : keyArcs(acts[index - 1]);
+  const opensAfter = (campaign) => {
+    const keys = keyArcs(campaign.act);
+    const keyIndex = keys.indexOf(arcIdOf(campaign.id));
+    if (keyIndex > 0) return { arcComplete: keys[keyIndex - 1] };
+    const actIndex = acts.indexOf(campaign.act);
+    const gate = actIndex === 0 ? keys.slice(0, 1) : keyArcs(acts[actIndex - 1]);
     return gate.length === 1 ? { arcComplete: gate[0] } : { allOf: gate.map((arcId) => ({ arcComplete: arcId })) };
   };
   return byOrder.filter((campaign) => !planned.has(campaign.id)).map((campaign) => {
@@ -76,7 +71,7 @@ export function classicArcs(story, { planned, titleOf, backdrops, titleCardFor }
     const number = numberOf(campaign.id);
     const id = `arc-${number}`;
     const roster = byOrder.filter((other) => other.act === campaign.act && other.id !== campaign.id).map((other) => other.id);
-    const backdrop = pick(backdrops, id);
+    const backdrop = locationOf(id);
     // One chapter per Classic chapter (its Living Dojo node), then a closing chapter cut from the fighter's ending and
     // post-credits beat, as Parry's and Bento's arcs end (an arc has 4 to 6 chapters).
     const steps = [...campaign.chapters.map((node) => ({ node: node.nodeId, boss: node.opponentId })), { node: null, boss: null }];
@@ -110,7 +105,7 @@ export function classicArcs(story, { planned, titleOf, backdrops, titleCardFor }
       id, act: campaign.act, difficulty: act.bouts.difficulty,
       file: {
         id, title: campaign.title, protagonistId: campaign.id, protagonistTags: campaign.pageStyle ? [campaign.pageStyle] : [], act: campaign.act,
-        cover: `covers/${id}`, tease: campaign.tease, opensAfter: opensAfter(campaign.act), introducedIn: null,
+        cover: `covers/${id}`, tease: campaign.tease, opensAfter: opensAfter(campaign), introducedIn: null,
         chapters: chapters.map((chapter) => chapter.id), next: [], keepsake: { offer: 3 }, rewards: { onComplete: GOLD_STARS(campaign.path === "key" ? 6 : 4) },
         path: campaign.path,
       },
@@ -140,7 +135,7 @@ function beatsOf(boxes, prefix, splitLine) {
  * every key arc of the finale's act is complete (the Classic boards called the hearing when that act was filed). Its
  * lead is the lead of that act's last key arc. Returns null when the data has no finale.
  */
-export function hearingArc(story, { planned, backdrops, splitLine }) {
+export function hearingArc(story, { planned, backdrop, splitLine }) {
   const finale = story.finale;
   if (!finale?.claims?.length || !finale.boss) return null;
   const keyCampaigns = story.campaigns.filter((campaign) => campaign.act === finale.act && campaign.path === "key").sort((a, b) => a.order - b.order);
@@ -149,7 +144,6 @@ export function hearingArc(story, { planned, backdrops, splitLine }) {
   const roster = story.campaigns.filter((campaign) => campaign.act === finale.act && campaign.id !== lead).map((campaign) => campaign.id);
   const exhibits = (story.corkboard ?? []).filter((item) => item.exhibit).sort((a, b) => a.exhibit - b.exhibit);
   const board = finale.speakerId;
-  const backdrop = backdrops.find((id) => id.includes("hearing")) ?? pick(backdrops, "arc-hearing");
   const caption = (id, text, delivery = "minutes") => splitLine(text).map((part, index) => ({ id: `${id}${index + 1}`, kind: "caption", delivery, text: part }));
 
   /** A claim's scenes: the claim, the exhibits to present, the ruling, and a second try after a wrong exhibit. */
@@ -214,7 +208,7 @@ export function hearingArc(story, { planned, backdrops, splitLine }) {
     }
     for (const stop of stops) scenes[`${id}.${stop}`] ??= scene(caption("s", "The hearing continues.", "minutes"), cast);
     scenes[`${id}.vs`] = scene(plan.finalBout ? beatsOf([{ text: finale.contest?.line ?? "The Board rises.", delivery: "spoken", speakerId: board }], "v", splitLine) : caption("v", "The Board calls a witness.", "minutes"), cast);
-    scenes[`${id}.won`] = scene(plan.finalBout ? beatsOf([...(finale.victory ?? []), ...(finale.signature ? [{ text: finale.signature, delivery: "spoken", speakerId: lead }] : [])], "w", splitLine)
+    scenes[`${id}.won`] = scene(plan.finalBout ? beatsOf([...(finale.victory ?? []), ...(finale.signature ? [{ text: finale.signature, delivery: "spoken", speakerId: finale.signatureSpeakerId }] : [])], "w", splitLine)
       : plan.coda ? beatsOf(finale.postCredits ?? [], "w", splitLine) : caption("w", "Noted in the Minutes.", "minutes"), cast);
     scenes[`${id}.lost`] = scene(caption("l", "The Board adjourns. The hearing will sit again.", "minutes"), cast);
     return {

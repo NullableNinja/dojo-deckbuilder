@@ -13,7 +13,7 @@
   "objective": {
     "kind": "key",
     "count": 3,
-    "label": "Draft: find the key, then two files behind its door",
+    "label": "Find the rehearsal key, then collect two rhythm sheets behind its door",
     "reward": [
       {
         "kind": "deskItem.add",
@@ -36,7 +36,7 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "Draft: the queue reaches the door",
+        "label": "Dan gives the groove more room",
         "effects": [
           {
             "kind": "board.plant",
@@ -110,8 +110,8 @@
   "consolation": {
     "tornPage": {
       "id": "torn-ch-041-2",
-      "title": "Draft: Wind Advisory for Inflated Egos, page 2",
-      "text": "Draft: a page torn from Wind Advisory for Inflated Egos. The rest of it is still on file."
+      "title": "The Slower Record",
+      "text": "Dan marked the place where the spring comes in. Wynn marked the place to stop counting."
     }
   },
   "worldChanges": [],

@@ -13,7 +13,7 @@
   "objective": {
     "kind": "collect",
     "count": 3,
-    "label": "Draft: take three witness statements",
+    "label": "Collect 3 witness statements for the headcount",
     "reward": [
       {
         "kind": "maxHp",
@@ -40,7 +40,7 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "Draft: the office fills up",
+        "label": "A hazard in the entrance queue",
         "effects": [
           {
             "kind": "board.plant",
@@ -114,8 +114,8 @@
   "consolation": {
     "tornPage": {
       "id": "torn-ch-031-1",
-      "title": "Draft: I Am Not the Equipment, page 1",
-      "text": "Draft: a page torn from I Am Not the Equipment. The rest of it is still on file."
+      "title": "One Line on the Card",
+      "text": "One uniform was easy to count. Bobby was still waiting for somebody to say whom he should certify."
     }
   },
   "worldChanges": [],

@@ -1,6 +1,6 @@
 {
   "id": "ch-017-4",
-  "title": "Draft: Clock Out or Die Trying, the ending",
+  "title": "Off the Clock",
   "source": "classic",
   "livingDojoNode": null,
   "canonId": "017-ending",
@@ -13,7 +13,7 @@
   "objective": {
     "kind": "collect",
     "count": 3,
-    "label": "Draft: take three witness statements",
+    "label": "Collect three notes on the finished shift",
     "reward": [
       {
         "kind": "maxHp",
@@ -40,7 +40,7 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "Draft: the office fills up",
+        "label": "Late paperwork gathers at the empty desk",
         "effects": [
           {
             "kind": "board.plant",
@@ -114,8 +114,8 @@
   "consolation": {
     "tornPage": {
       "id": "torn-ch-017-4",
-      "title": "Draft: Clock Out or Die Trying, page 4",
-      "text": "Draft: a page torn from Clock Out or Die Trying. The rest of it is still on file."
+      "title": "Coffee, off duty",
+      "text": "Joe sat down while somebody else made the coffee."
     }
   },
   "worldChanges": [],

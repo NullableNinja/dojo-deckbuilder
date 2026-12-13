@@ -18,9 +18,8 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Seven p.m. The Open Hearing. Coach Karen chairs the residents' panel. Before her: Boo-Fu's original waiver, and the copied final notice.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You slip the copy and the original into different sleeves so the residents’ panel can see what each paper would do."
         }
       ]
     },
@@ -41,7 +40,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "The form asks whether you're breathing. Crossed out. It wants proof of occupancy from someone who can't sit in a chair. Crossed out.",
+          "text": "The residence form asks Boo-Fu for proof of breathing and a chair he sits in. I've crossed out both questions.",
           "speaker": "DDB-CHR-CORE-005"
         },
         {
@@ -69,7 +68,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "For the record, I'm asking. Not haunting. Asking. I invoke the Demonstration Clause: a witnessed bout, under my own name.",
+          "text": "Coach Karen, I'm asking the panel for a witnessed bout in my own name. I invoke the Demonstration Clause.",
           "speaker": "DDB-CHR-CORE-004"
         },
         {
@@ -102,7 +101,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Fine. The bout is evidence, not an eviction notice. And if anybody asks you to breathe into a tube, send them to me.",
+          "text": "I'll meet you on the mat, Boo-Fu. The result goes in the record as evidence. Questions about breathing come to me.",
           "speaker": "DDB-CHR-CORE-005"
         }
       ]
@@ -126,44 +125,46 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Resident approved. I am going to cry through the floor.",
+          "text": "That’s a room number. Nobody’s ever given me a room number on purpose.",
           "speaker": "DDB-CHR-CORE-004"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "Finding. Where an original and its copy disagree, the original governs. The waiver stands; the final notice is set aside.",
+          "text": "Finding. The original waiver governs. The final notice is withdrawn.",
           "speaker": "STORY-BOARD"
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "This holds for every original before this Board.",
+          "text": "The rule applies wherever an original and its copy disagree.",
           "speaker": "STORY-BOARD"
         },
         {
           "id": "b4",
-          "kind": "caption",
-          "text": "The Board accepts a ghost's original over its copy. From tonight, every original in the building outranks its copy.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You enter one active resident in the book. You ask him to say the name first."
         },
         {
           "id": "b5",
           "kind": "caption",
-          "text": "The front office has asked for a copy of the finding. It has been supplied.",
+          "text": "The front office requested a copy of the original finding. I sent a copy.",
           "delivery": "minutes"
         },
         {
           "id": "b6",
           "kind": "line",
-          "text": "Approved. And I will personally complain if anyone tries to charge you for breathing.",
+          "text": "He lives here now. I’m putting that on the complaints form so they can’t call it a surprise.",
           "speaker": "DDB-CHR-CORE-005"
         },
         {
           "id": "b7",
           "kind": "line",
-          "text": "Well, that's a first. Somebody has put my name on a document without the word 'late' in front of it.",
-          "speaker": "DDB-CHR-CORE-004"
+          "text": "Boo-Fu. Just like that.",
+          "speaker": "DDB-CHR-CORE-004",
+          "cue": {
+            "visual": "quiet"
+          }
         }
       ]
     },
@@ -186,7 +187,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Fine. But I am coming back with witnesses and a very cold bathroom.",
+          "text": "I'll bring back witnesses for another bout. The bathroom is still cold. At least that part of the evidence is consistent.",
           "speaker": "DDB-CHR-CORE-004"
         },
         {

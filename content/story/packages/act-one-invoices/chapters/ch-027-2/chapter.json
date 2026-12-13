@@ -13,7 +13,7 @@
   "objective": {
     "kind": "key",
     "count": 3,
-    "label": "Draft: find the key, then two files behind its door",
+    "label": "Find the key, then collect 2 files beyond the door",
     "reward": [
       {
         "kind": "deskItem.add",
@@ -36,7 +36,7 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "Draft: the queue reaches the door",
+        "label": "The reading desk draws a queue",
         "effects": [
           {
             "kind": "board.plant",
@@ -110,8 +110,8 @@
   "consolation": {
     "tornPage": {
       "id": "torn-ch-027-2",
-      "title": "Draft: The Thousandth Rejection, page 2",
-      "text": "Draft: a page torn from The Thousandth Rejection. The rest of it is still on file."
+      "title": "Corked Ink",
+      "text": "One crease crosses the appeal line. Crane has marked the fold it will open."
     }
   },
   "worldChanges": [],

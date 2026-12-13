@@ -13,7 +13,7 @@
   "objective": {
     "kind": "collect",
     "count": 3,
-    "label": "Draft: take three witness statements",
+    "label": "Collect three floor reports",
     "reward": [
       {
         "kind": "maxHp",
@@ -40,7 +40,7 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "Draft: the office fills up",
+        "label": "Copied inspection slips reach the corridor",
         "effects": [
           {
             "kind": "board.plant",
@@ -114,8 +114,8 @@
   "consolation": {
     "tornPage": {
       "id": "torn-ch-008-1",
-      "title": "Draft: The Floor Is Not Your Mother, page 1",
-      "text": "Draft: a page torn from The Floor Is Not Your Mother. The rest of it is still on file."
+      "title": "Three marks on one floor",
+      "text": "The marks are a little grey at the edges. Joe lists how many are left after each mop."
     }
   },
   "worldChanges": [],

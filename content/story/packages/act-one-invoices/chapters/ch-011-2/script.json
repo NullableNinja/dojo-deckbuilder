@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-011-2.open": {
-      "backdrop": "assembly-chair-storage-room",
+      "backdrop": "basement-lost-property-office",
       "legacyIds": [
         "011-chapter-2:preMatch"
       ],
@@ -18,15 +18,13 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Three p. m. Lost property. Honorable Trash Panda climbs out of a crate holding three mascot heads. One smells suspiciously of nachos.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You lift the return shelf covers with Panda. In one crate, three heads that used to get cries of delight before they’d even turned round."
         },
         {
           "id": "b2",
-          "kind": "caption",
-          "text": "Each has a lot number tied to its ear.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "Three lots, three blank address lines. Panda stops you before you fill any of them in."
         }
       ]
     },
@@ -47,13 +45,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Behold, abandoned mascot heads! Their owners may yet be alive, so I have not claimed them. Also, they are watching me.",
+          "text": "The list calls them abandoned. It hasn't got a column for ‘somebody might be looking for this’. I thought we should check.",
           "speaker": "DDB-CHR-CORE-015"
         }
       ]
     },
     "ch-011-2.pre-boss": {
-      "backdrop": "assembly-chair-storage-room",
+      "backdrop": "basement-lost-property-office",
       "legacyIds": [],
       "cast": [
         {
@@ -69,24 +67,24 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "Pollo lifts out a fox, then a taco, then a cupcake, and says each name out loud."
+          "text": "You lift the Fox and Tony clear of the crate. Pollo reaches for Muffin with both hands."
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "That's the Fox from the car wash. That's Big Taco Tony. That's Muffin. These aren't costumes, amigo. These are my colleagues.",
+          "text": "I know who sets the Fox out to dry. I know what door Tony opens when he has flour on his hands.",
           "speaker": "DDB-CHR-CORE-011"
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "Let's spar for the honor of carrying them home.",
+          "text": "A round for who carries them? Whoever does it knocks before they hand anything over.",
           "speaker": "DDB-CHR-CORE-011"
         },
         {
           "id": "b4",
           "kind": "line",
-          "text": "A noble contest. I will surrender the carrying rights, but not the half sandwich I found beneath the fox.",
+          "text": "Agreed. Let us each keep one hand free. The sandwich under the Fox has already arranged its own ticket.",
           "speaker": "DDB-CHR-CORE-015"
         }
       ]
@@ -108,13 +106,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Last time my mask went to auction, you pulled it out and never looked under it. I trust you with theirs, amigo.",
+          "text": "If I lose, take the list. You returned my mask once without looking under it. That's the recommendation I'm giving the desk.",
           "speaker": "DDB-CHR-CORE-011"
         }
       ]
     },
     "ch-011-2.won": {
-      "backdrop": "assembly-chair-storage-room",
+      "backdrop": "basement-lost-property-office",
       "legacyIds": [
         "011-chapter-2:victory"
       ],
@@ -132,35 +130,38 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "We rescued the costumes. Nobody is forced to put them on.",
+          "text": "Take one at a time, amigo. A person should get to say yes even when they already recognize their own costume.",
           "speaker": "DDB-CHR-CORE-011"
         },
         {
           "id": "b2",
           "kind": "action",
-          "text": "The tag on the taco reads: 'Retired mascot head, abandoned. Sold by the lot. Salvage Opportunities Bureau.'"
+          "text": "You read the back of Tony’s tag. Abandoned, sold by the lot. Salvage Opportunities Bureau."
         },
         {
           "id": "b3",
           "kind": "action",
-          "text": "Inside, in marker, the performer's own name."
+          "text": "You hold the lining apart for Pollo. Tony signed his name inside where the rain could not reach it.",
+          "cue": {
+            "visual": "reveal"
+          }
         },
         {
           "id": "b4",
           "kind": "line",
-          "text": "Abandoned? Tony wore that through forty birthday parties and a hailstorm. Every head goes home on its own head. Not in a lot.",
+          "text": "He patched that seam after hail so he could work another birthday. Please put his name back on the slip.",
           "speaker": "DDB-CHR-CORE-011"
         },
         {
           "id": "b5",
           "kind": "line",
-          "text": "I entrust the crate to thee. Please return the nacho fox to its family.",
+          "text": "Gladly. I can carry that one without lifting the wrapper.",
           "speaker": "DDB-CHR-CORE-015"
         },
         {
           "id": "b6",
           "kind": "line",
-          "text": "Every retired mascot gets its head back. Except the nacho one. That one's getting a very long bath.",
+          "text": "I got the Fox. Somebody had a dog last time. I will ask whether it still thinks I’m dinner.",
           "speaker": "DDB-CHR-CORE-011"
         }
       ]
@@ -184,13 +185,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Take the crate, amigo. I trust those little hands.",
+          "text": "You carry. I know the addresses. We'll knock and ask what they want.",
           "speaker": "DDB-CHR-CORE-011"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "The heads are safe. We can settle the carrying rights another round.",
+          "text": "The heads are safe. Another bout after the deliveries, with no hats at stake.",
           "speaker": "DDB-CHR-CORE-015"
         }
       ]

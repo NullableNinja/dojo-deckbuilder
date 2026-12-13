@@ -1,0 +1,150 @@
+[
+  {
+    "id": "overhaul-ch-hearing-2-redacted-slip",
+    "title": "The Redaction Ruler",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "delivery": "memo",
+    "text": [
+      {
+        "delivery": "memo",
+        "text": "The ruler covers the witness's address without covering when the paper was signed. The timestamp can stay in the public copy."
+      }
+    ],
+    "options": [
+      {
+        "label": "Protect the address and file the time",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": -1
+          },
+          {
+            "kind": "focus",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Mark the comparison in the docket",
+        "effects": [
+          {
+            "kind": "board.reveal",
+            "ahead": 5
+          },
+          {
+            "kind": "token.add",
+            "token": "nudge"
+          }
+        ]
+      },
+      {
+        "label": "Leave the redaction to the clerk",
+        "walkAway": true
+      }
+    ],
+    "tags": [
+      "ch-hearing-2"
+    ]
+  },
+  {
+    "id": "overhaul-ch-hearing-2-recipe-fold",
+    "title": "The Fold Through Thursday",
+    "rarity": "common",
+    "kind": "choice",
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "The original page folds at Thursday, where soup spilled through the bag. The clean copy has a rectangle printed where the fold should be."
+      }
+    ],
+    "options": [
+      {
+        "label": "Guide the reader to the two pages",
+        "effects": [
+          {
+            "kind": "board.reveal",
+            "ahead": 5
+          },
+          {
+            "kind": "xp",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Return the binder to the dry table",
+        "effects": [
+          {
+            "kind": "board.plant",
+            "tileKind": "rest",
+            "ahead": [
+              2,
+              5
+            ]
+          },
+          {
+            "kind": "token.add",
+            "token": "nudge"
+          }
+        ]
+      },
+      {
+        "label": "Leave both exhibits in their sleeves",
+        "walkAway": true
+      }
+    ],
+    "tags": [
+      "ch-hearing-2"
+    ]
+  },
+  {
+    "id": "overhaul-ch-hearing-2-public-copy",
+    "title": "One Copy for the Back Row",
+    "rarity": "common",
+    "kind": "choice",
+    "delivery": "overheard",
+    "text": [
+      {
+        "delivery": "overheard",
+        "text": "Someone writes the exhibit number twice, once to take home and once to pass to the person just arriving."
+      }
+    ],
+    "options": [
+      {
+        "label": "File the shared number as a witness note",
+        "effects": [
+          {
+            "kind": "objective.progress"
+          },
+          {
+            "kind": "xp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Clear the route from doors to seats",
+        "effects": [
+          {
+            "kind": "board.reveal",
+            "ahead": 5
+          },
+          {
+            "kind": "token.add",
+            "token": "nudge"
+          }
+        ]
+      },
+      {
+        "label": "Let the note go down the row",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true,
+    "tags": [
+      "ch-hearing-2"
+    ]
+  }
+]

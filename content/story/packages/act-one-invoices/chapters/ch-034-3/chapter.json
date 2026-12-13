@@ -13,7 +13,7 @@
   "objective": {
     "kind": "collect",
     "count": 3,
-    "label": "Draft: file three statements before closing",
+    "label": "File three return statements",
     "reward": [
       {
         "kind": "hp",
@@ -40,7 +40,7 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "Draft: closing time is called",
+        "label": "The award table leaves one bench free",
         "effects": [
           {
             "kind": "board.plant",
@@ -161,8 +161,8 @@
   "consolation": {
     "tornPage": {
       "id": "torn-ch-034-3",
-      "title": "Draft: Mint Condition, Morally Damaged, page 3",
-      "text": "Draft: a page torn from Mint Condition, Morally Damaged. The rest of it is still on file."
+      "title": "Certificate in Crayon",
+      "text": "Awarded for returning what belongs to somebody else. The signature is a drawing of a hat."
     }
   },
   "worldChanges": [],

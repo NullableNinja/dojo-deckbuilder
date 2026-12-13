@@ -19,12 +19,17 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "Steve takes a spare granola bar out of his belt pouch and holds it out. He does not scan it."
+          "text": "You set the disputed membership beside Steve’s coffee receipt. A pricing line on the back uses the same cramped type."
+        },
+        {
+          "id": "director-after-1",
+          "kind": "action",
+          "text": "Steve offers Carl a spare granola bar. His pouch will close now. The wrapper has exactly one ingredient list. Carl checks."
         }
       ]
     },
     "ch-006-2.mid": {
-      "backdrop": "office-cubicle-maze",
+      "backdrop": "archive-basement",
       "legacyIds": [],
       "cast": [
         {
@@ -40,7 +45,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Here's a granola bar. I got two. You don't owe me anything.",
+          "text": "The bar’s yours if you like. If you want to investigate something, Agent, my coffee receipt has quietly become a job offer.",
           "speaker": "DDB-CHR-CORE-033"
         }
       ]
@@ -62,19 +67,22 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "That can't be the entire transaction. I'll trade you a friendly spar for it, at least.",
+          "text": "I can pay for the bar in a friendly spar. Did you leave a box for what you want in return?",
           "speaker": "DDB-CHR-CORE-006"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "We can spar if you want, but the bar's free regardless. Also, unrelated, my coffee order has a black belt attached to it now. Is that you?",
+          "text": "I left room in my pouch. That’s all. Can you read the part underneath Black Belt?",
           "speaker": "DDB-CHR-CORE-033"
         },
         {
           "id": "b3",
           "kind": "action",
-          "text": "Carl reads Steve's coffee receipt. His pencil stops moving."
+          "text": "You turn the receipt. His accepted coffee order is item one. His new rank has its own line, with the membership’s renewal box.",
+          "cue": {
+            "visual": "reveal"
+          }
         }
       ]
     },
@@ -95,7 +103,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Those are my terms on somebody else's voucher. Not me. Spar first. I think better when I'm being hit.",
+          "text": "Agent, record a voluntary practice round. I’ll read the offer out when I’m done. Steve still gets to refuse it.",
           "speaker": "DDB-CHR-CORE-006"
         }
       ]
@@ -119,30 +127,33 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "You were serious. A gift. Goodness. Let me buy you dinner. No, wait.",
+          "text": "Thank you. That sentence cost me thirty years of bad practice. The bar itself appears to have been free.",
           "speaker": "DDB-CHR-CORE-006"
         },
         {
           "id": "b2",
           "kind": "action",
-          "text": "The coffee receipt, under the coffee: 'Rank: black belt (instructor). Renews.'"
+          "text": "You put the canceled pupil slip beside the offer. One has a column for debts. Neither has space for Steve’s answer."
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "The copy didn't stay on the paper, Steve. It attached itself to you. Copies attach to people now.",
+          "text": "The printer used my renewal box on your rank. Somebody took a charge that fit one little card and attached it to your name.",
           "speaker": "DDB-CHR-CORE-006"
         },
         {
           "id": "b4",
           "kind": "line",
-          "text": "I'd like to be detached, please. Gently. I'm holding a coffee.",
+          "text": "I started with a coffee. If you find a way to leave me holding the coffee, that’ll be a lovely end to this.",
           "speaker": "DDB-CHR-CORE-033"
         },
         {
           "id": "b5",
           "kind": "action",
-          "text": "Carl eats the granola bar. He does not produce a receipt. He looks, briefly, like a man who has seen the ocean."
+          "text": "Carl takes a bite. He leaves his pencil in the sleeve while you copy the placement stamp onto a separate slip for Steve.",
+          "cue": {
+            "visual": "quiet"
+          }
         }
       ]
     },
@@ -165,13 +176,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Okay, I owe you nothing. That's a deeply unsettling number.",
+          "text": "I’m going to sit down without buying the chair. Thank you for giving me an opportunity to practise.",
           "speaker": "DDB-CHR-CORE-006"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "You can still have it. That's what free means, I think.",
+          "text": "Sure. Agent, hold the receipt for me. I’d like to practise having both hands free.",
           "speaker": "DDB-CHR-CORE-033"
         }
       ]

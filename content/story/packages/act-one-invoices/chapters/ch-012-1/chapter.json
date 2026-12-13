@@ -13,7 +13,7 @@
   "objective": {
     "kind": "collect",
     "count": 3,
-    "label": "Draft: take three witness statements",
+    "label": "Collect 3 witness statements about the offer",
     "reward": [
       {
         "kind": "maxHp",
@@ -40,7 +40,7 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "Draft: the office fills up",
+        "label": "A hazard near the demonstration mat",
         "effects": [
           {
             "kind": "board.plant",
@@ -114,8 +114,8 @@
   "consolation": {
     "tornPage": {
       "id": "torn-ch-012-1",
-      "title": "Draft: Namaste, Please Stop Burning, page 1",
-      "text": "Draft: a page torn from Namaste, Please Stop Burning. The rest of it is still on file."
+      "title": "The Fireproof Envelope",
+      "text": "The envelope was fireproof. I have filed it open, with a little room for C-07 to write on the offer if it wants to."
     }
   },
   "worldChanges": [],

@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-041-1.open": {
-      "backdrop": "renovation-procurement-bay",
+      "backdrop": "projection-training-suite",
       "legacyIds": [
         "041-chapter-1:preMatch"
       ],
@@ -18,14 +18,13 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Entry. Tuesday. A courier delivered Ms. Wynn's insurance policy again. The first copy came weeks ago, plain.",
-          "delivery": "night_book"
+          "kind": "action",
+          "text": "You sign for a ribboned envelope from the insurer. Wynn brings the ordinary envelope they sent for the same policy two weeks ago."
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "This one came in a padded envelope with a ribbon, and a deadline. Nothing I have ever signed for came with a ribbon.",
+          "text": "I have noticed the more a deadline matters to them, the nicer they’re prepared to make the envelope.",
           "delivery": "night_book"
         },
         {
@@ -49,7 +48,7 @@
         {
           "id": "b6",
           "kind": "action",
-          "text": "She turns a scuffed token from the Last Dance over her knuckles while she reads the exclusions. There are a great many exclusions."
+          "text": "You see the scuffed club token turn through her fingers. She has it pinched against the line excluding every other spinner."
         },
         {
           "id": "b7",
@@ -60,7 +59,7 @@
         {
           "id": "b8",
           "kind": "line",
-          "text": "I want room for every kind of motion in this building, and I don't want an insurer deciding which ones count as skill.",
+          "text": "The room they’re selling me might be big enough to stand in, Agent. I’d like to see what it looks like with other people.",
           "speaker": "DDB-CHR-CORE-041"
         },
         {
@@ -71,14 +70,13 @@
         },
         {
           "id": "b10",
-          "kind": "caption",
-          "text": "The rig has not been consulted.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You test the mat mark beneath the rig. The hardware above it is still dripping into a wash bowl."
         },
         {
           "id": "b11",
           "kind": "line",
-          "text": "On Saturday they applauded a landing. On Friday they shall applaud the same landing, from considerably higher. Alone.",
+          "text": "The audience applauded my landing last Saturday. This Friday they'll see the same landing from considerably higher. Alone.",
           "speaker": "DDB-CHR-CORE-002"
         },
         {
@@ -106,7 +104,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Altitude is the problem, Your Excellency. Saturday was one landing. Friday is the same landing from the rig.",
+          "text": "That Friday rig is the problem, Your Excellency. Show me the landing on the floor first.",
           "speaker": "DDB-CHR-CORE-041"
         },
         {
@@ -139,7 +137,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "My dear, you are correcting my chin. My chin has never once been wrong.",
+          "text": "My dear, this is a landing drill. Why are you correcting my chin? My chin has never once been wrong.",
           "speaker": "DDB-CHR-CORE-002"
         },
         {
@@ -173,7 +171,7 @@
       ]
     },
     "ch-041-1.won": {
-      "backdrop": "renovation-procurement-bay",
+      "backdrop": "projection-training-suite",
       "legacyIds": [
         "041-chapter-1:victory"
       ],
@@ -196,9 +194,8 @@
         },
         {
           "id": "b2",
-          "kind": "caption",
-          "text": "Ms. Wynn's policy is read into the Minutes. She would be the only insured spinner in the building.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You check the terms against the chalk marks. One insured performer. The rest must clear the floor before they hear the count."
         },
         {
           "id": "b3",
@@ -209,7 +206,7 @@
         {
           "id": "b4",
           "kind": "line",
-          "text": "Safe, and alone. I learned to spin in the Last Dance's basement. Everybody danced at once. Nobody was safe. Best room I've ever been in.",
+          "text": "I tried the entrance alone this morning. I kept turning at the point where Dan coughs just before the eighth beat.",
           "speaker": "DDB-CHR-CORE-041"
         },
         {
@@ -221,13 +218,16 @@
         {
           "id": "b6",
           "kind": "line",
-          "text": "This policy is for me.",
+          "text": "The square was big enough for anyone we could get on their feet. I don’t know why I thought owning it would feel any better.",
           "speaker": "DDB-CHR-CORE-041"
         },
         {
           "id": "b7",
           "kind": "action",
-          "text": "The policy's hazard ratings come on a separate letterhead: 'Recoverable Assets Ltd. (a division)'. It goes on the Corkboard."
+          "text": "You file the hazard price sheet separately. Recoverable Assets Ltd. A division. No parent name supplied.",
+          "cue": {
+            "visual": "reveal"
+          }
         },
         {
           "id": "b8",

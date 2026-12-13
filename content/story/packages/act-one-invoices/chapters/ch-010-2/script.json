@@ -18,14 +18,13 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Two p. m. The reading desk. Ink Fist has been sent the approved proof of Doodle Bopper, with an order to sign it final.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You bring Ink Fist the proof the brand desk wants signed. Doodle puts the pencil drawing beside it."
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "The original pencil sheet lies beside it.",
+          "text": "Ink Fist leaves a wide margin between the pages.",
           "delivery": "minutes"
         }
       ]
@@ -47,7 +46,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "The replacement proof is on the desk. I won't approve it without seeing what the original can do.",
+          "text": "Doodle, I have a stamp and two drawings. Show me what the pencil sketch does before I mark the proof.",
           "speaker": "DDB-CHR-CORE-016"
         }
       ]
@@ -69,7 +68,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "If you sign that, does the real me get rubbed out? Ha ha. That's a joke. Is it a joke?",
+          "text": "If that stamp goes on the new face, does the old one go in a drawer? I'd rather show you what this face has learned.",
           "speaker": "DDB-CHR-CORE-010"
         },
         {
@@ -102,7 +101,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Very well. Your pencil remains yours. The stamp stays on this desk until the test is over.",
+          "text": "Agreed. One bout as you are. My stamp will still be on this desk when we come back.",
           "speaker": "DDB-CHR-CORE-016"
         }
       ]
@@ -126,7 +125,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Stamp the rejection, not my forehead. We've got work to do.",
+          "text": "I'd like to keep the elbow that just worked. Mark the proof in the margin, where there's room for an answer.",
           "speaker": "DDB-CHR-CORE-010"
         },
         {
@@ -167,7 +166,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Ouch. That was a permanent lesson. Please don't erase the draft.",
+          "text": "I've got a bad panel here. Let me draw the next one before you reach for that stamp.",
           "speaker": "DDB-CHR-CORE-010"
         },
         {

@@ -1,6 +1,6 @@
 {
   "id": "ch-002-4",
-  "title": "Draft: The Ceiling Shall Not Have Me, the ending",
+  "title": "The Low Bow",
   "source": "classic",
   "livingDojoNode": null,
   "canonId": "002-ending",
@@ -13,7 +13,7 @@
   "objective": {
     "kind": "collect",
     "count": 3,
-    "label": "Draft: take three witness statements",
+    "label": "File three statements from the last number",
     "reward": [
       {
         "kind": "maxHp",
@@ -40,7 +40,7 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "Draft: the office fills up",
+        "label": "The house lights come down",
         "effects": [
           {
             "kind": "board.plant",
@@ -114,8 +114,8 @@
   "consolation": {
     "tornPage": {
       "id": "torn-ch-002-4",
-      "title": "Draft: The Ceiling Shall Not Have Me, page 4",
-      "text": "Draft: a page torn from The Ceiling Shall Not Have Me. The rest of it is still on file."
+      "title": "A Credit Below Altitude",
+      "text": "The booth credit bears the Baron's full title. He reduced the type just enough to fit Dan's name beside it."
     }
   },
   "worldChanges": [],

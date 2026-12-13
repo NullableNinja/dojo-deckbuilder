@@ -1,0 +1,38 @@
+{
+  "id": "roof-repair-procurement-copy",
+  "deck": "landing",
+  "places": [
+    "records"
+  ],
+  "rarity": "U",
+  "heldBack": 0,
+  "title": "One Roof, Repaired",
+  "text": "A repair slip from the Dojo records one dry mat and one completed job. The clerk checks it twice. They have never seen a roof line go to zero.",
+  "options": [
+    {
+      "label": "Keep the close-out in the repair file",
+      "effects": [
+        {
+          "kind": "hp",
+          "amount": 4
+        }
+      ]
+    },
+    {
+      "label": "Circulate a copy with the inspection sheets",
+      "effects": [
+        {
+          "kind": "shred",
+          "from": "starter"
+        }
+      ]
+    },
+    {
+      "label": "Walk away",
+      "effects": []
+    }
+  ],
+  "requires": {
+    "worldFlag": "world.roof-repaired"
+  }
+}

@@ -11,7 +11,7 @@
     "text": [
       {
         "delivery": "cast",
-        "text": "Forty people, one hatch, and the terminal is beeping."
+        "text": "Forty people, one hatch. The terminal is trying to count servings faster than Bento can ladle."
       }
     ],
     "options": [
@@ -29,7 +29,7 @@
         ]
       },
       {
-        "label": "Serve kinder",
+        "label": "Make time for each bowl",
         "effects": [
           {
             "kind": "focus",
@@ -60,7 +60,7 @@
     "text": [
       {
         "delivery": "cast",
-        "text": "Parry is at the hatch with a casserole dish and a stack of invoices."
+        "text": "Parry sets a casserole dish on the hatch. She brings her invoices with it. Bento recognizes the paper."
       }
     ],
     "options": [
@@ -78,7 +78,7 @@
         ]
       },
       {
-        "label": "Guard the pot",
+        "label": "Guard your pot",
         "effects": [
           {
             "kind": "bout.next",
@@ -99,7 +99,7 @@
   },
   {
     "id": "bento-1-e03-combat-buff",
-    "title": "A Free Meal Is a Combat Buff",
+    "title": "A Free Meal, Billable",
     "rarity": "uncommon",
     "kind": "choice",
     "tags": [
@@ -109,12 +109,12 @@
     "text": [
       {
         "delivery": "memo",
-        "text": "Memo: Free meals are now classed as paid combat buffs. Pricing to follow."
+        "text": "Memo from the front office. Free meals qualify as paid combat buffs. A price will be supplied shortly."
       }
     ],
     "options": [
       {
-        "label": "Price it at zero",
+        "label": "Set the price at zero",
         "effects": [
           {
             "kind": "xp",
@@ -127,7 +127,7 @@
         ]
       },
       {
-        "label": "Hide the menu",
+        "label": "Take the menu down",
         "effects": [
           {
             "kind": "board.state",
@@ -158,7 +158,7 @@
     "text": [
       {
         "delivery": "night_book",
-        "text": "Entry. Mr. Bento has counted the dumplings three times. The number changes each time."
+        "text": "Entry. Mr. Bento counted the dumplings three times. Someone ate the difference."
       }
     ],
     "options": [
@@ -172,7 +172,7 @@
         ]
       },
       {
-        "label": "Write the number down",
+        "label": "Write down the latest count",
         "effects": [
           {
             "kind": "board.reveal",
@@ -246,7 +246,7 @@
     "text": [
       {
         "delivery": "overheard",
-        "text": "\"Did it just beep at you?\" \"It beeps at everyone.\" \"It beeped louder at you.\""
+        "text": "“Did it beep at you?” “It beeps at everyone.” “It beeped louder at you.”"
       }
     ],
     "replayOnly": true,
@@ -292,7 +292,7 @@
     "text": [
       {
         "delivery": "night_book",
-        "text": "Entry. The same afternoon, from the other side of the counter. The invoices look different from here."
+        "text": "Entry. The same afternoon from the other side of the counter. I laid two invoices side by side. Same paper."
       }
     ],
     "replayOnly": true,
@@ -311,7 +311,7 @@
         ]
       },
       {
-        "label": "Read your own",
+        "label": "Read your own invoice",
         "effects": [
           {
             "kind": "maxHp",
@@ -341,13 +341,13 @@
     "text": [
       {
         "delivery": "night_book",
-        "text": "Entry. A pay-what-you-can jar by the door, nowhere near the queue."
+        "text": "Entry. The donation jar is by the door, away from the queue. A bowl can reach the hatch without passing it."
       }
     ],
     "replayOnly": true,
     "options": [
       {
-        "label": "Put something in",
+        "label": "Donate 2 Receipts",
         "effects": [
           {
             "kind": "receipts",
@@ -360,7 +360,7 @@
         ]
       },
       {
-        "label": "Take something out",
+        "label": "Take from the jar",
         "effects": [
           {
             "kind": "receipts",
@@ -369,7 +369,7 @@
           {
             "kind": "iou",
             "dueAt": "chapterEnd",
-            "label": "Conscience: 2 HP",
+            "label": "Conscience: lose 2 HP at chapter end",
             "effects": [
               {
                 "kind": "hp",
@@ -397,7 +397,7 @@
     "text": [
       {
         "delivery": "receipt",
-        "text": "ORDER TICKET. Table 4: one dumpling. Paid: thanks. Terminal says: thanks is not a currency."
+        "text": "Order ticket. Table four. One dumpling. Paid: thanks. The terminal cannot find a field for that."
       }
     ],
     "options": [
@@ -445,7 +445,7 @@
     "text": [
       {
         "delivery": "overheard",
-        "text": "\"Can you see the hatch?\" \"I can't see my hands.\" \"Then trust the ladle.\""
+        "text": "“Can you see the hatch?” “I can’t see my hands.” “Then trust the ladle.”"
       }
     ],
     "options": [
@@ -489,7 +489,7 @@
     "text": [
       {
         "delivery": "memo",
-        "text": "Memo: Kitchen staff must wear hairnets. Kitchen staff must not wear the hairnet as a mask."
+        "text": "Hairnets belong on the hair. Staff wearing theirs as a mask must file a second form explaining the hairstyle."
       }
     ],
     "options": [
@@ -538,7 +538,7 @@
     "text": [
       {
         "delivery": "cast",
-        "text": "\"I can serve. I've served forty people. In a war. Of casseroles.\""
+        "text": "“I’ve served forty from one casserole table. Give me your second ladle, dear.”"
       }
     ],
     "options": [
@@ -556,7 +556,7 @@
         ]
       },
       {
-        "label": "Hand her a menu",
+        "label": "Hand her the menu",
         "effects": [
           {
             "kind": "receipts",
@@ -586,7 +586,7 @@
     "text": [
       {
         "delivery": "sticky_note",
-        "text": "FOLD SEVEN PLEATS. NOT SIX. SIX IS A POTSTICKER'S EXCUSE."
+        "text": "FOLD SEVEN PLEATS. SIX WILL HOLD. THIS IS A MATTER OF HOUSE STYLE."
       }
     ],
     "options": [
@@ -629,12 +629,12 @@
     "text": [
       {
         "delivery": "minutes",
-        "text": "Minutes: Motion to rename 'leftovers' as 'second service.' Seconded by everyone who wants seconds."
+        "text": "Motion to rename leftovers ‘second service’. Seconded by everyone who wants seconds."
       }
     ],
     "options": [
       {
-        "label": "Second it",
+        "label": "Second the motion",
         "effects": [
           {
             "kind": "hp",
@@ -678,7 +678,7 @@
     "text": [
       {
         "delivery": "bulletin",
-        "text": "Bulletin: the queue now reaches the stairwell. The stairwell has its own queue."
+        "text": "The queue reaches the stairwell. A second queue has formed to ask where the first one ends."
       }
     ],
     "options": [
@@ -700,7 +700,7 @@
         ]
       },
       {
-        "label": "Feed the stairwell",
+        "label": "Carry bowls to the stairwell",
         "effects": [
           {
             "kind": "objective.progress",
@@ -730,7 +730,7 @@
     "text": [
       {
         "delivery": "cast",
-        "text": "\"Forty portions of rice for... Paid Instruction? Is that a person?\""
+        "text": "“Forty portions of rice for Paid Instruction. Is that a person, or should I leave it with a form?”"
       }
     ],
     "options": [
@@ -748,7 +748,7 @@
         ]
       },
       {
-        "label": "Send it back",
+        "label": "Challenge the copied order",
         "effects": [
           {
             "kind": "bout.now",
@@ -774,7 +774,7 @@
     "text": [
       {
         "delivery": "overheard",
-        "text": "\"Two of whatever Parry is having. And a receipt. I collect them.\""
+        "text": "“Two of what Parry’s having. And a receipt, please. I keep the useful ones.”"
       }
     ],
     "options": [
@@ -792,7 +792,7 @@
         ]
       },
       {
-        "label": "Ask what she collects them for",
+        "label": "Ask about her collection",
         "effects": [
           {
             "kind": "board.reveal",
@@ -823,12 +823,12 @@
     "text": [
       {
         "delivery": "receipt",
-        "text": "RECEIPT. Till roll, final metre. Last item: one dumpling. Paid: thanks. Balance: zero. Somehow."
+        "text": "Till roll, last line. One dumpling. Paid: thanks. Balance: zero. The machine accepted one of those entries."
       }
     ],
     "options": [
       {
-        "label": "Keep the end of the roll",
+        "label": "Keep the last slip",
         "effects": [
           {
             "kind": "deskItem.add",

@@ -1,6 +1,6 @@
 {
   "id": "arc-bento",
-  "title": "The Lunch Rush of Doom",
+  "title": "No Meal Deal",
   "protagonistId": "DDB-CHR-CORE-023",
   "protagonistTags": [
     "domestic",
@@ -8,7 +8,7 @@
   ],
   "act": "I",
   "cover": "covers/arc-bento",
-  "tease": "Bento has asked for a receipt for a dumpling.",
+  "tease": "A terminal at the hatch has started billing for free dumplings. Bento asks to see what it thinks it sold.",
   "opensAfter": {
     "arcComplete": "arc-parry"
   },

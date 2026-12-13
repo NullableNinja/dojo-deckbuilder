@@ -1,14 +1,14 @@
 {
   "id": "arc-parry",
-  "title": "The Last Clean Casserole Dish",
+  "title": "The Casserole Dish Comes Due",
   "protagonistId": "DDB-CHR-CORE-001",
   "protagonistTags": [
     "domestic",
     "kitchen"
   ],
   "act": "I",
-  "cover": "covers/arc-parry",
-  "tease": "Mrs. Parry has come to collect her dish.",
+  "cover": "covers/act-i",
+  "tease": "Mrs. Parry gets her dish back. It comes full of invoices, and every rescue has Steve’s name on it.",
   "opensAfter": null,
   "introducedIn": null,
   "chapters": [

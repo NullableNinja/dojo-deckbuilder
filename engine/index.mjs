@@ -22,6 +22,7 @@ export { worldAllows, worldFlags, worldState, worldVariant } from "./world-flags
 export { PERSON, autoController, autoStyle, controllerAt, controllerPolicies, isAuto, isPerson, sameController, turnSplit, validEntry, validateAutoStyles } from "./seat-control.mjs";
 export { coachedPolicy, difficultyPolicy } from "./bots/difficulty.mjs";
 export { DIFFICULTIES } from "./bots/difficulty-levels.mjs";
+export { policyFor, seatedPolicy } from "./bout/policy.mjs";
 export { cardScore } from "./bots/bots.mjs";
 
 // ---------- Cards and content ----------
@@ -35,6 +36,8 @@ export { accrueAway, collectSlip, fileSheet, markPresent, readAway, reportSeed, 
 export { readPaidTimeOff } from "./economy/paid-time-off.mjs";
 export { readTimesheet } from "./economy/timesheet.mjs";
 export { createShop } from "./economy/shop.mjs";
+export { ideaRule } from "./economy/earn-rules.mjs";
+export { TOP_GRADE, UNLOCK_SEAL } from "./ladder/pay-grades.mjs";
 
 // ---------- Runs (shared by Story and the Ladder) ----------
 export { applyRunEffects, cashCost, dealRunEffects, describeEffects, mergeTwists, settleGamble, takeEdge } from "./run/effects.mjs";

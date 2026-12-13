@@ -1,83 +1,122 @@
-// The third-person scene player (framework S12, SM2-115/119): the scene's backdrop, the cast's sprites from the fighter
-// sprite packs (the speaker lit, the others stepped back), speech bubbles for lines, a caption card for narration in its
+// The third-person scene player (framework S12, SM2-115/119): the scene's backdrop, the cast's acting poses, speech
+// bubbles for lines (the speaker lit, the others stepped back), a caption card for narration in its
 // voice (the Night Book, a memo), stage directions for actions, and the scene's choices. One beat per tap; Skip is on
 // every beat and runs to the next choice (choices are never made for the player) or the end. With art missing the
 // stage is paper and ink: a placeholder backdrop with the place's name, silhouettes with names.
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { useModalDialog } from "../ui/modal-dialog";
-import { sagaBackdrop, sagaNames, sagaPlaceName, sagaSprite } from "./story-assets";
+import { sagaBackdrop, sagaNames, sagaPlaceName, sagaSprite, sagaStoryArt } from "./story-assets";
 import { crossedPaths, laterLeads, stageScene, type RunEnv, type RunState, type StageBeat } from "./story-view.ts";
 import type { PoseId } from "../mat/fighter-sprites";
+import { actingCast, type StageActor } from "./story-acting";
+import { readTime, scenePosition, type SceneCheckpoint, type ScenePick } from "./scene-playback";
+import "./story-effects.css";
 
-export type ScenePick = { scene: string; beat: string; option: number };
+export type { ScenePick } from "./scene-playback";
 
 const VOICE: Record<string, string> = { night_book: "Night Book", memo: "Memo", sticky_note: "Sticky note", overheard: "Overheard", minutes: "Minutes", bulletin: "Bulletin", narrator_caption: "Narrator", receipt: "Receipt" };
-const POSES = new Set(["ready-stance", "taunt", "thinking", "victory", "defeat", "yell-kiai", "entrance", "focus", "winded", "recovering", "belt-up-bow", "knockdown"]);
+function StageActorArt({ member, pose }: { member: StageActor; pose?: PoseId }) {
+  const [unavailable, setUnavailable] = useState<string>();
+  const actingUrl = member.featured || !pose ? sagaStoryArt("acting", member.art) : undefined;
+  if (actingUrl && unavailable !== actingUrl) {
+    return <img key={actingUrl} src={actingUrl} alt="" decoding="async" data-story-pose={member.art} onError={() => setUnavailable(actingUrl)} />;
+  }
+  const fallback = sagaSprite(member.id, pose);
+  return fallback.url ? <img key={fallback.url} src={fallback.url} alt="" decoding="async" className={fallback.source === "portrait" ? "is-portrait" : undefined} /> : <span className="saga-silhouette" />;
+}
 
-export function SagaStage({ env, state, sceneId, still, title, onDone }: { env: RunEnv; state: RunState; sceneId: string; still: boolean; title?: string; onDone: (picks: ScenePick[]) => void }) {
+export function SagaStage({ env, state, sceneId, still, fast, title, checkpoint, onCheckpoint, onLeave, leaveLabel = "Chapters", onDone }: { env: RunEnv; state: RunState; sceneId: string; still: boolean; fast?: boolean; title?: string; checkpoint?: SceneCheckpoint; onCheckpoint?: (checkpoint: SceneCheckpoint) => void; onLeave?: () => void; leaveLabel?: string; onDone: (picks: ScenePick[]) => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   const nextRef = useRef<HTMLButtonElement>(null);
   const titleId = useId();
   useModalDialog(ref, true);
   const script = useMemo(() => stageScene(env, state, sceneId), [env, state, sceneId]);
-  const [sceneAt, setSceneAt] = useState(script.first ?? sceneId);
-  const [beatAt, setBeatAt] = useState(0);
-  const [picks, setPicks] = useState<ScenePick[]>([]);
+  const [{ scene: sceneAt, index: beatAt, picks }, setPosition] = useState(() => scenePosition(script, sceneId, checkpoint));
+  const [autoRead, setAutoRead] = useState(false);
   const beats = useMemo(() => script.beatsOf(sceneAt), [script, sceneAt]);
   const scene = script.scene(sceneAt);
   const beat: StageBeat | undefined = beats[beatAt];
   const finish = (made = picks) => onDone(made);
   // An empty or missing scene closes at once (nothing to read).
   useEffect(() => { if (!beats.length) finish(); }, [beats.length]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { nextRef.current?.focus({ preventScroll: true }); }, [sceneAt, beatAt]);
+  useEffect(() => { if (!autoRead || beat?.choice) nextRef.current?.focus({ preventScroll: true }); }, [sceneAt, beatAt]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const moveTo = (scene: string, index: number, made = picks) => {
+    const entry = script.beatsOf(scene)[index];
+    if (entry?.choice) setAutoRead(false);
+    setPosition({ scene, index, picks: made });
+    if (entry) onCheckpoint?.({ root: sceneId, scene, beat: String(entry.beat.id), picks: made });
+  };
 
   const advance = () => {
     if (!beat || beat.choice) return;
-    if (beatAt + 1 < beats.length) setBeatAt(beatAt + 1);
+    if (beatAt + 1 < beats.length) moveTo(sceneAt, beatAt + 1);
     else finish();
   };
   /** Skip: on to the next choice in this scene, or the end. */
   const skip = () => {
     const choiceAt = beats.findIndex((entry, index) => index > beatAt && entry.choice);
     if (beat?.choice) return;
-    if (choiceAt >= 0) setBeatAt(choiceAt); else finish();
+    setAutoRead(false);
+    if (choiceAt >= 0) moveTo(sceneAt, choiceAt); else finish();
   };
   const choose = (option: number) => {
     if (!beat?.choice) return;
     const made = [...picks, { scene: beat.scene, beat: String(beat.beat.id), option }];
-    setPicks(made);
     const goto = beat.choice.options[option]?.goto;
-    if (goto && script.scene(goto)) { setSceneAt(goto); setBeatAt(0); return; }
-    if (beatAt + 1 < beats.length) setBeatAt(beatAt + 1); else finish(made);
+    if (goto && script.scene(goto)) { moveTo(goto, 0, made); return; }
+    if (beatAt + 1 < beats.length) moveTo(sceneAt, beatAt + 1, made); else finish(made);
   };
+
+  useEffect(() => {
+    if (!autoRead || !beat || beat.choice) return;
+    let timer: number;
+    const schedule = () => {
+      window.clearTimeout(timer);
+      if (document.visibilityState !== "hidden") timer = window.setTimeout(advance, readTime(beat.beat.text ?? ""));
+    };
+    schedule();
+    document.addEventListener("visibilitychange", schedule);
+    return () => { window.clearTimeout(timer); document.removeEventListener("visibilitychange", schedule); };
+  }, [autoRead, sceneAt, beatAt]); // eslint-disable-line react-hooks/exhaustive-deps
   const onKey = (event: ReactKeyboardEvent<HTMLDialogElement>) => {
     if (beat?.choice) return;
     if (event.key === "ArrowRight" || event.key === "PageDown") { event.preventDefault(); advance(); }
   };
 
-  const cast = scene?.cast ?? [];
+  let backdropId = scene?.backdrop;
+  let onstage: string[] | undefined;
+  for (const { beat: frame } of beats.slice(0, beatAt + 1)) {
+    backdropId = frame.backdrop ?? backdropId;
+    if (Array.isArray(frame.onstage)) onstage = frame.onstage;
+  }
+  const cast = actingCast((scene?.cast ?? []).filter((actor: StageActor) => !onstage || onstage.includes(actor.id)), sceneAt, beat?.beat.id ?? "");
   // Perspective links (framework §1.2): this chapter's other side, and a character who leads a later arc.
   // The note shows on the first beat of the run's first scene only.
   const crossed = beatAt === 0 && sceneAt === script.first && !(state.seenScenes ?? []).length ? crossedPaths(env, state.chapterId) : [];
   const leadsLater = laterLeads(env, state.chapterId, sceneAt);
-  const speakerSide = beat?.speaker ? cast.find((entry: { id: string }) => entry.id === beat.speaker)?.side ?? "left" : null;
-  const backdrop = sagaBackdrop(scene?.backdrop);
+  const speaker = cast.find((entry) => entry.id === beat?.speaker);
+  const speakerSide = speaker ? speaker.side ?? "left" : "off-stage";
+  const backdrop = sagaBackdrop(backdropId);
+  const cue = beat?.beat.cue?.visual ?? (beatAt === 0 ? scene?.cue?.visual ?? "reveal" : undefined);
+  const accent = !beat?.beat.continues && (cue === "reveal" || cue === "impact");
   const voice = beat && !beat.speaker && beat.beat.kind === "caption" ? VOICE[beat.beat.delivery] ?? "Narrator" : null;
-  return <dialog ref={ref} className={`saga-stage${still ? " is-still" : ""}`} aria-labelledby={titleId} onCancel={(event) => { event.preventDefault(); skip(); }} onKeyDown={onKey}>
-    <div className={`saga-stage-set${backdrop ? " has-backdrop" : ""}`} onClick={(event) => { if (event.target === event.currentTarget) advance(); }}>
-      {backdrop ? <img className="saga-stage-backdrop" src={backdrop} alt="" decoding="async" /> : <span className="saga-stage-placeholder" aria-hidden="true">{scene?.backdrop ? sagaPlaceName(scene.backdrop) : "Somewhere in the Dojo"}</span>}
+  return <dialog ref={ref} className={`saga-stage${still ? " is-still" : ""}${fast ? " is-fast" : ""}`} aria-labelledby={titleId} onCancel={(event) => { event.preventDefault(); if (autoRead) setAutoRead(false); else onLeave?.(); }} onKeyDown={onKey}>
+    <div className={`saga-stage-set${backdrop ? " has-backdrop" : ""}`} data-visual-cue={cue} onClick={(event) => { if (event.target === event.currentTarget) advance(); }}>
+      {backdrop ? <img className="saga-stage-backdrop" src={backdrop} alt="" decoding="async" /> : <span className="saga-stage-placeholder" aria-hidden="true">{backdropId ? sagaPlaceName(backdropId) : "Somewhere in the Dojo"}</span>}
+      {accent && !still && <span key={`${sceneAt}-${beatAt}-accent`} className="saga-stage-accent" aria-hidden="true" />}
       <header className="saga-stage-head">
         <span id={titleId} className="saga-eyebrow">{title ?? "Scene"}</span>
-        <button type="button" className="saga-skip" onClick={skip} disabled={Boolean(beat?.choice)}>Skip scene</button>
+        {onLeave && <button type="button" className="saga-skip" onClick={onLeave}>{leaveLabel}</button>}
+        <button type="button" className="saga-skip" onClick={skip} disabled={Boolean(beat?.choice)}>{beats.some((entry, index) => index > beatAt && entry.choice) ? "Skip to choice" : "Skip scene"}</button>
       </header>
       <div className="saga-cast" aria-hidden="true">
-        {cast.map((member: { id: string; side?: string; pose?: string }) => {
+        {cast.map((member) => {
           const speaking = beat?.speaker === member.id;
-          const pose = (speaking && beat?.beat.pose && POSES.has(beat.beat.pose) ? beat.beat.pose : member.pose && POSES.has(member.pose) ? member.pose : "ready-stance") as PoseId;
-          const sprite = sagaSprite(member.id, pose);
-          return <figure key={member.id} className={`saga-actor is-${member.side ?? "left"}${speaking ? " is-speaking" : beat?.speaker ? " is-listening" : ""}`}>
-            {sprite.url ? <img src={sprite.url} alt="" decoding="async" className={sprite.source === "portrait" ? "is-portrait" : undefined} /> : <span className="saga-silhouette" />}
-            <figcaption>{sprite.name}</figcaption>
+          const pose = (speaking ? beat?.beat.pose : undefined) ?? member.pose;
+          return <figure key={member.id} className={`saga-actor is-${member.side ?? "left"}${speaking ? " is-speaking" : beat?.speaker && !member.featured ? " is-listening" : ""}`} data-gesture={member.featured || speaking || undefined}>
+            <StageActorArt member={member} pose={pose} />
+            <figcaption>{sagaNames.fighter(member.id)}</figcaption>
             {leadsLater.has(member.id) && <span className="saga-later-lead">Lead in a later arc</span>}
           </figure>;
         })}
@@ -94,8 +133,11 @@ export function SagaStage({ env, state, sceneId, still, title, onDone }: { env: 
       </div>}
       <footer className="saga-stage-foot">
         <span className="saga-stage-count" aria-hidden="true">{beatAt + 1} / {beats.length}</span>
+        {!beat?.choice && <button type="button" className="saga-skip" aria-pressed={autoRead} onClick={() => setAutoRead((reading) => !reading)}>{autoRead ? "Pause" : "Auto-read"}</button>}
         {!beat?.choice && <button ref={nextRef} type="button" className="saga-next" onClick={advance}>{beatAt + 1 < beats.length ? "Next" : "Done"} <span aria-hidden="true">▶</span></button>}
       </footer>
     </div>
   </dialog>;
 }
+
+export default SagaStage;

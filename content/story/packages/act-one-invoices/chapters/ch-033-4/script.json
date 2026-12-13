@@ -17,7 +17,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Entry. Mr. Steve tried to leave unnoticed. Someone put his name on a thank-you card. He is considering changing it to Other Steve.",
+          "text": "Entry. Someone left Mr. Steve a thank-you card. He was edging toward the door when Mr. Carl asked him to stay for a practice bout.",
           "delivery": "night_book"
         }
       ]
@@ -39,7 +39,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "A false belt is still false when it pays well, dear. One honest guard is enough to teach. Now eat something.",
+          "text": "One honest guard is enough to pass on, sweetheart. Practise yours with Carl. Come and eat when you're done.",
           "speaker": "DDB-CHR-CORE-001"
         }
       ]
@@ -61,7 +61,7 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "Steve finishes his coffee. It is lukewarm. He drinks all of it anyway."
+          "text": "Steve drinks the last of his lukewarm coffee. He leaves the empty cup beside the mat, next to his thank-you card."
         }
       ]
     },
@@ -82,7 +82,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Okay. I told them the truth. Does anyone know where the exit is?",
+          "text": "One practice bout, Carl. Write 'beginner' if there's a form. Would you point me to the exit afterward?",
           "speaker": "DDB-CHR-CORE-033"
         }
       ]
@@ -103,9 +103,13 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "The exit sign led Mr. Steve to the snack table. He looked relieved for the first time all day. Noted.",
-          "delivery": "night_book"
+          "kind": "action",
+          "text": "Steve takes a chair by the snack table and turns the thank-you card so you can read it. “My thumb goes here now.”"
+        },
+        {
+          "id": "director-after-1",
+          "kind": "action",
+          "text": "He offers you half of the granola bar. He waits for you to say yes."
         }
       ]
     },
@@ -126,7 +130,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Draft: Entry. Not tonight. The file stays open on the desk.",
+          "text": "Entry. Mr. Steve asked for another beginner's bout. He took a chair by the snack table to wait for it.",
           "delivery": "night_book"
         }
       ]

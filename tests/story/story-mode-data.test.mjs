@@ -5,11 +5,13 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { loadPackage } from "../../scripts/lib/story-package-fs.mjs";
 import { loadStoryModeContext, storyModeProblems } from "../../scripts/story/story-mode-check.mjs";
 import { ACTS, CAMPAIGNS, STORY, campaignOrder, conditionMet, pathCampaigns } from "../../app/story/classic-story-data.ts";
 
+const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const DATA = JSON.parse(readFileSync(new URL("../../content/story/story-mode.json", import.meta.url), "utf8"));
-const CONTEXT = loadStoryModeContext(fileURLToPath(new URL("../..", import.meta.url)));
+const CONTEXT = loadStoryModeContext(ROOT);
 const broken = (change) => { const copy = structuredClone(DATA); change(copy); return storyModeProblems(copy, CONTEXT).errors; };
 const expectError = (rule, change, pattern) => {
   const errors = broken(change);
@@ -25,9 +27,15 @@ test("the shipped Story Mode data has no errors", () => {
   assert.equal(typeof drafts.corkboard, "number");
 });
 
-test("every Story Mode chapter has exactly one encounter illustration", () => {
+test("campaign artwork exactly matches the Classic chapters and declared Story title cards", () => {
   const directory = fileURLToPath(new URL("../../app/assets/story/campaigns/", import.meta.url));
-  const expected = DATA.campaigns.flatMap((campaign) => campaign.chapters.map(({ nodeId }) => `${nodeId.slice(0, 3)}/${nodeId}.webp`));
+  const classic = DATA.campaigns.flatMap((campaign) => campaign.chapters.map(({ nodeId }) => `${nodeId.slice(0, 3)}/${nodeId}.webp`));
+  const campaignPrefix = "campaigns/";
+  const titleCards = loadPackage("act-one-invoices", ROOT).chapters
+    .map(({ chapter }) => chapter.titleCard)
+    .filter((titleCard) => titleCard?.startsWith(campaignPrefix))
+    .map((titleCard) => `${titleCard.slice(campaignPrefix.length)}.webp`);
+  const expected = [...new Set([...classic, ...titleCards])];
   const artwork = readdirSync(directory, { recursive: true, withFileTypes: true })
     .filter((entry) => entry.isFile() && entry.name.endsWith(".webp"))
     .map((entry) => relative(directory, join(entry.parentPath, entry.name)).split(sep).join("/"));

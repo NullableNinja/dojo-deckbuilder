@@ -1,0 +1,162 @@
+[
+  {
+    "id": "overhaul-ch-002-2-chalk-box",
+    "title": "The Kingdom of One Square Metre",
+    "rarity": "common",
+    "kind": "choice",
+    "delivery": "sticky_note",
+    "text": [
+      {
+        "delivery": "sticky_note",
+        "text": "Wynn marked one legal square. The Baron has added a welcome mat, a velvet rope and a smaller square for his pride."
+      }
+    ],
+    "options": [
+      {
+        "label": "Practice landing inside the tape",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": -2
+          },
+          {
+            "kind": "focus",
+            "amount": 2
+          }
+        ]
+      },
+      {
+        "label": "Clear the near approach for rehearsal",
+        "effects": [
+          {
+            "kind": "board.plant",
+            "tileKind": "training",
+            "ahead": [
+              2,
+              5
+            ]
+          },
+          {
+            "kind": "token.add",
+            "token": "nudge"
+          }
+        ]
+      },
+      {
+        "label": "Respect the tiny border",
+        "walkAway": true
+      }
+    ],
+    "tags": [
+      "ch-002-2"
+    ]
+  },
+  {
+    "id": "overhaul-ch-002-2-handrail-angle",
+    "title": "The Audience Exit",
+    "rarity": "uncommon",
+    "kind": "choice",
+    "delivery": "overheard",
+    "text": [
+      {
+        "delivery": "overheard",
+        "text": "Someone in the back row asks about the exit. The usher starts to say “over the chairs,” hears herself, and fetches the tape."
+      }
+    ],
+    "options": [
+      {
+        "label": "Mark an accessible route",
+        "effects": [
+          {
+            "kind": "receipts",
+            "amount": -1
+          },
+          {
+            "kind": "board.reveal",
+            "ahead": 5
+          },
+          {
+            "kind": "token.add",
+            "token": "nudge"
+          }
+        ]
+      },
+      {
+        "label": "Help clear the aisle",
+        "effects": [
+          {
+            "kind": "hp",
+            "amount": -1
+          },
+          {
+            "kind": "board.plant",
+            "tileKind": "rest",
+            "ahead": [
+              2,
+              5
+            ]
+          },
+          {
+            "kind": "xp",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "label": "Leave room for the usher",
+        "walkAway": true
+      }
+    ],
+    "tags": [
+      "ch-002-2"
+    ]
+  },
+  {
+    "id": "overhaul-ch-002-2-shoe-chalk",
+    "title": "Proof of Landing",
+    "rarity": "common",
+    "kind": "choice",
+    "delivery": "receipt",
+    "text": [
+      {
+        "delivery": "receipt",
+        "text": "The insurance copy wants an exact shoe print. It does not say whether the shoe can still be attached to a chandelier."
+      }
+    ],
+    "options": [
+      {
+        "label": "File a footprint at floor level",
+        "effects": [
+          {
+            "kind": "objective.progress"
+          },
+          {
+            "kind": "xp",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Save the chalk for the next route",
+        "effects": [
+          {
+            "kind": "token.add",
+            "token": "nudge"
+          },
+          {
+            "kind": "focus",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "label": "Pass on the stunt paperwork",
+        "walkAway": true
+      }
+    ],
+    "replayOnly": true,
+    "tags": [
+      "ch-002-2"
+    ]
+  }
+]

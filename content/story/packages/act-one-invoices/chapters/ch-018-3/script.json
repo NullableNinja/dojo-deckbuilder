@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-018-3.open": {
-      "backdrop": "certification-franchise-office",
+      "backdrop": "no-parking-loading-dock",
       "legacyIds": [
         "018-chapter-3:preMatch"
       ],
@@ -18,20 +18,18 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Eleven a. m. The parking lot.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You erase the cancelled Retreat from the parking-lot calendar. The kids are already measuring the empty square in tail lengths."
         },
         {
           "id": "b2",
-          "kind": "caption",
-          "text": "A Wellness Retreat had booked it, and listed the junior class as 'disposable participants', before its booking was cancelled.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "The filing sleeve still holds the offer that listed them as disposable. Their new request is signed in their own hands."
         },
         {
           "id": "b3",
           "kind": "caption",
-          "text": "The juniors have asked to use the lot instead.",
+          "text": "Junior exhibition request received. Leave time afterward for anyone who wants to try a costume.",
           "delivery": "minutes"
         },
         {
@@ -65,7 +63,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Okay! But I'm still the best dinosaur. The other kids can be... smaller dinosaurs. Behind me.",
+          "text": "The other kids can bring their own dinosaurs. I'm calling first roar!",
           "speaker": "DDB-CHR-CORE-018"
         },
         {
@@ -93,7 +91,7 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "Steve pulls a spare hood over his head. It is a dinosaur with a coffee cup drawn on it in marker."
+          "text": "Steve pulls on a spare costume hood. A coffee cup has been drawn between its dinosaur eyes."
         },
         {
           "id": "b2",
@@ -120,13 +118,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Deal. I have absolutely no idea how a Coffee-saurus blocks, but I've been drinking coffee for years.",
+          "text": "Coffee-saurus is ready. I don't know how a Coffee-saurus blocks, but I have a lot of experience with the coffee part.",
           "speaker": "DDB-CHR-CORE-033"
         }
       ]
     },
     "ch-018-3.won": {
-      "backdrop": "certification-franchise-office",
+      "backdrop": "no-parking-loading-dock",
       "legacyIds": [
         "018-chapter-3:victory"
       ],
@@ -150,23 +148,23 @@
         {
           "id": "b2",
           "kind": "action",
-          "text": "The whole junior class marches across the lot behind Karatesaurus: a stegosaurus, two dragons, a cardboard robot and one very determined"
+          "text": "The junior class marches across the lot. Karatesaurus leads a stegosaurus, two dragons and a cardboard robot."
         },
         {
           "id": "b3",
           "kind": "action",
-          "text": "fish."
+          "text": "The fish loses their place. You shift the finishing mark so they can finish beside the others."
         },
         {
           "id": "b4",
           "kind": "line",
-          "text": "I don't have to be the best dinosaur. I want everybody to have one. Even the fish. ESPECIALLY the fish.",
+          "text": "Everybody gets to be the thing they came as. Try the fish if your tail gets tired!",
           "speaker": "DDB-CHR-CORE-018"
         },
         {
           "id": "b5",
           "kind": "caption",
-          "text": "The junior exhibition is held on the lot the Retreat had booked. The juniors the Retreat had listed put on their own show.",
+          "text": "Four kinds of costume and twelve juniors on their own roster. No participant has been signed for by the sponsor.",
           "delivery": "minutes"
         },
         {
@@ -178,7 +176,7 @@
         {
           "id": "b7",
           "kind": "line",
-          "text": "That was awesome. Do I get a dinosaur certificate too? I'd frame it. Next to my other certificate, which is wrong.",
+          "text": "Agent, do you have a grade for Opening the Snack Bags? That’s one I could demonstrate.",
           "speaker": "DDB-CHR-CORE-033"
         }
       ]

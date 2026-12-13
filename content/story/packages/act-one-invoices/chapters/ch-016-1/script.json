@@ -18,51 +18,42 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Entry. The forty verdicts Librarian Lin proved were carbons came back down the stairs today, stamped FILE AS ISSUED.",
-          "delivery": "night_book"
+          "kind": "action",
+          "text": "Forty verdicts came down marked FILE AS ISSUED. You know the test that failed on every one."
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "Every one is signed by Ink Fist. He read the top one and went very still.",
+          "text": "Ink Fist sees his name at the top and puts both hands behind his back.",
           "delivery": "night_book"
-        },
-        {
-          "id": "b3",
-          "kind": "caption",
-          "text": "Forty tournament verdicts. Forty results. One signature, in permanent ink, on every page. Ink Fist signed none of them.",
-          "delivery": "narrator_caption"
         },
         {
           "id": "b4",
           "kind": "line",
-          "text": "My signature is on forty lies. I will add one truth that they cannot shred.",
+          "text": "My name is on forty lies. Give me a clean space to describe one of them.",
           "speaker": "DDB-CHR-CORE-016"
         },
         {
           "id": "b5",
           "kind": "line",
-          "text": "Once, I refused to sign a false verdict. The ink took my hands for it. I kept the hands. I thought I had kept the name.",
+          "text": "I stopped signing orders the day they asked me to write a verdict I had watched go the other way.",
           "speaker": "DDB-CHR-CORE-016"
         },
         {
           "id": "b6",
-          "kind": "caption",
-          "text": "He would not touch the pile. He said anything his hands touch, they sign. I moved it for him. Noted.",
-          "delivery": "night_book"
+          "kind": "action",
+          "text": "You turn the stack so he can read from it without touching it."
         },
         {
           "id": "b7",
           "kind": "caption",
-          "text": "Ten a. m. The Archive. The forty copies are back, stamped FILE AS ISSUED.",
+          "text": "At the Archive, Lin opens the register at the first old class on the list.",
           "delivery": "minutes"
         },
         {
           "id": "b8",
-          "kind": "caption",
-          "text": "Librarian Lin lays Ink Fist's original verdict register beside them, open at the dates.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You make two columns for dates. The copied ones fit in one short line."
         }
       ]
     },
@@ -83,7 +74,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "My lamp showed how these were made: carbons, pressed from behind. The office filed them anyway. The dates will show when.",
+          "text": "Ink Fist, the lamp tells us how they made these copies. Open the original register. The dates will tell us what the office did next.",
           "speaker": "DDB-CHR-CORE-021"
         },
         {
@@ -111,7 +102,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "The office says an authentic signature guarantees an authentic result. I have spent years proving otherwise.",
+          "text": "The office says my mark guarantees its verdicts. Lin, let me put a real one in the register where you can see it being made.",
           "speaker": "DDB-CHR-CORE-016"
         },
         {
@@ -149,7 +140,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Good. A real verdict enters the register on the day of its bout. We enter one today, then read their dates against yours.",
+          "text": "Agreed. We'll spar and enter today's result under your own hand. Then we can compare its date with the forty verdicts.",
           "speaker": "DDB-CHR-CORE-021"
         },
         {
@@ -179,7 +170,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "The date proves it. They copied the mark, not the decision.",
+          "text": "Forty marks, one date. The only match I can attest to is the one you just saw.",
           "speaker": "DDB-CHR-CORE-016"
         },
         {
@@ -227,7 +218,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "I owe you the truth, not a better-looking signature.",
+          "text": "File this result as it happened. I will owe you the same truth at the rematch.",
           "speaker": "DDB-CHR-CORE-016"
         },
         {

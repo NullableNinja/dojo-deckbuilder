@@ -1,7 +1,7 @@
 {
   "scenes": {
     "ch-007-3.open": {
-      "backdrop": "permit-office-rooftop-garden",
+      "backdrop": "ergonomics-test-lab",
       "legacyIds": [
         "007-chapter-3:preMatch"
       ],
@@ -18,15 +18,13 @@
       "beats": [
         {
           "id": "b1",
-          "kind": "caption",
-          "text": "Three p. m. The Rebooter opens C-07's old diagnostics. A lab renewal program is running. The accept button is enormous.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You open the lab’s old test screen. It begins counting before C-07 puts a hand on it."
         },
         {
           "id": "b2",
-          "kind": "caption",
-          "text": "The decline button is hidden under a cartoon frown.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "The only large button says I AGREE. The small face below it frowns at you."
         }
       ]
     },
@@ -47,7 +45,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "The lab's software starts a test automatically and won't let the subject cancel it. I've added a stop button. It is small.",
+          "text": "The lab starts a test as soon as I open it, and the subject can't cancel. I added a stop button where C-07 can reach it.",
           "speaker": "DDB-CHR-CORE-036"
         },
         {
@@ -59,7 +57,7 @@
       ]
     },
     "ch-007-3.pre-boss": {
-      "backdrop": "permit-office-rooftop-garden",
+      "backdrop": "ergonomics-test-lab",
       "legacyIds": [],
       "cast": [
         {
@@ -75,13 +73,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Let's test it with a voluntary bout. I'll tell you when to end the test; it must obey even if the score is unfinished.",
+          "text": "I agree to a practice bout. Afterward I’ll run the lab test, if the Agent can see where my hand is.",
           "speaker": "DDB-CHR-CORE-007"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "Confirmed. The button ends the experiment, not you. I cannot believe that required clarification.",
+          "text": "The stop button works from your side. I set it so the count won’t tidy itself up afterward.",
           "speaker": "DDB-CHR-CORE-036"
         }
       ]
@@ -103,13 +101,13 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Entered: a demonstration in which the subject ends the test. The score is to be recorded as it stands when the subject says stop.",
+          "text": "The Board records C-07's consent to the bout. The lab-screen test will follow.",
           "delivery": "minutes"
         }
       ]
     },
     "ch-007-3.won": {
-      "backdrop": "permit-office-rooftop-garden",
+      "backdrop": "ergonomics-test-lab",
       "legacyIds": [
         "007-chapter-3:victory"
       ],
@@ -125,39 +123,49 @@
       ],
       "beats": [
         {
+          "id": "v05-ii-c07-stop-screen",
+          "kind": "action",
+          "text": "You tilt the display toward the Board. C-07 lowers one finger and presses Stop. The counter holds. The fan stops mid-note.",
+          "cue": {
+            "visual": "quiet"
+          }
+        },
+        {
           "id": "b1",
           "kind": "line",
-          "text": "Termination successful. Nobody gets to buckle me in again.",
+          "text": "That was my finger. Please leave the rest of the line empty.",
           "speaker": "DDB-CHR-CORE-007"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "Test ended by subject. Data gap retained. Beautifully incomplete.",
+          "text": "Stop confirmed. I can still see everything you already did.",
           "speaker": "DDB-CHR-CORE-036"
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "One more thing. The lab's program isn't running inside you. It's running on the Dojo's registration terminal. My terminal.",
+          "text": "Come around the side, Agent. The lab jobs and the registration ledger share an output.",
           "speaker": "DDB-CHR-CORE-036"
         },
         {
           "id": "b4",
           "kind": "line",
-          "text": "The one the ledger lives on.",
+          "text": "Listen. It’s drawing two pages for one test.",
           "speaker": "DDB-CHR-CORE-036"
         },
         {
           "id": "b5",
-          "kind": "caption",
-          "text": "Noted: the lab's software and the ledger that issues the Dojo's invoices run on one machine, the registration terminal at the front desk.",
-          "delivery": "minutes"
+          "kind": "action",
+          "text": "You catch both sheets. On top, the stopped trial. Under it, a charge for testing time after C-07 stopped.",
+          "cue": {
+            "visual": "reveal"
+          }
         },
         {
           "id": "b6",
           "kind": "line",
-          "text": "So the experiment and the bill come out of the same box. Fascinating. I hate that word. It's still the right one.",
+          "text": "One box makes the test. The same box makes the bill. I would like to test the box.",
           "speaker": "DDB-CHR-CORE-007"
         }
       ]
@@ -181,13 +189,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Stop. That's my decision, not a malfunction.",
+          "text": "Record the score. I'm leaving the lab test off until I say I'm ready.",
           "speaker": "DDB-CHR-CORE-007"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "Trial halted. Subject remains authorized to refuse the next one.",
+          "text": "Bout filed. The lab screen stays where you left it.",
           "speaker": "DDB-CHR-CORE-036"
         }
       ]

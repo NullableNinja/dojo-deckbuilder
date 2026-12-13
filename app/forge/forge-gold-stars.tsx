@@ -110,6 +110,34 @@ function ReprintNote({ workshop }: { workshop: Workshop }) {
   </p>;
 }
 
+type CompareProps = { id: string; header: Header; choice: RefinableCard; cap: number; balance: number; price: number; level: Parameters<typeof nextStampLine>[0]; onBack: () => void; onRefine: () => void };
+
+/** The picked card beside its improved copy, with the button that spends the Gold Star. */
+function compareView({ id, header, choice, cap, balance, price, level, onBack, onRefine }: CompareProps) {
+  return <div className="workshop forge-gold">
+    {header("Improve a card", ["Pick", "Compare"], 1)}
+    <section className="workshop-section" aria-labelledby={`${id}-compare`}>
+      <h2 id={`${id}-compare`}>{choice.card.name}</h2>
+      <p className="workshop-note">{choice.card.subtype}{choice.card.zone ? ` · ${choice.card.zone}` : ""}. Only your copies, in your own matches against the computer, for good.</p>
+      <RefineFaces entry={choice} />
+      <div className="forge-gold-compare" role="group" aria-label="Original and improved">
+        <div><span className="forge-gold-label">Original</span><b>{choice.option.stat} {choice.stat}</b></div>
+        <span aria-hidden="true" className="forge-gold-arrow">→</span>
+        <div data-improved><span className="forge-gold-label">Improved preview</span><b>{choice.option.stat} {choice.stat + choice.option.amount}</b></div>
+      </div>
+      <RefineCompare entry={choice} refined={false} />
+      <p className="forge-heads-up">An improved card is placed once in your opening Market row and shares the five Forge slots with your Forge Five ({plural(cap, "improved card")} a match at most). If your opponent buys it, they get the printed card.</p>
+    </section>
+    <div className="forge-gold-actions">
+      <button type="button" className="button ghost" onClick={onBack}>Back</button>
+      <button type="button" className="button forge-gold-spend" aria-disabled={balance < price || undefined} onClick={onRefine}>
+        <span aria-hidden="true">★ </span>Improve for {goldStars(price)} <small>{balance} left</small>
+      </button>
+    </div>
+    {balance < price && <p className="workshop-note">You have no Gold Star to spend yet. {nextStampLine(level)}</p>}
+  </div>;
+}
+
 /** Improve a card: pick one of your Market cards, then compare it with its improved copy and spend one Gold Star. */
 export function ForgeImproveScreen({ report, header }: { report: (notice: GoldNotice) => void; header: Header }) {
   const id = useId();
@@ -135,28 +163,7 @@ export function ForgeImproveScreen({ report, header }: { report: (notice: GoldNo
   const lead = (entry: RefinableCard) => keep(carryFirst(workshop, entry.card.catalogId), `${entry.card.name} now plays in your matches. The other improved cards wait.`);
   const giveBack = (entry: RefinableCard) => keep(returnSpend(workshop, "refinement", entry.card.catalogId, WORKSHOP_VISIT), `Gold Star returned. ${entry.card.name} is printed again.`);
 
-  if (choice) return <div className="workshop forge-gold">
-    {header("Improve a card", ["Pick", "Compare"], 1)}
-    <section className="workshop-section" aria-labelledby={`${id}-compare`}>
-      <h2 id={`${id}-compare`}>{choice.card.name}</h2>
-      <p className="workshop-note">{choice.card.subtype}{choice.card.zone ? ` · ${choice.card.zone}` : ""}. Only your copies, in your own matches against the computer, for good.</p>
-      <RefineFaces entry={choice} />
-      <div className="forge-gold-compare" role="group" aria-label="Original and improved">
-        <div><span className="forge-gold-label">Original</span><b>{choice.option.stat} {choice.stat}</b></div>
-        <span aria-hidden="true" className="forge-gold-arrow">→</span>
-        <div data-improved><span className="forge-gold-label">Improved preview</span><b>{choice.option.stat} {choice.stat + choice.option.amount}</b></div>
-      </div>
-      <RefineCompare entry={choice} refined={false} />
-      <p className="forge-heads-up">An improved card is placed once in your opening Market row and shares the five Forge slots with your Forge Five ({plural(cap, "improved card")} a match at most). If your opponent buys it, they get the printed card.</p>
-    </section>
-    <div className="forge-gold-actions">
-      <button type="button" className="button ghost" onClick={() => setPicked(null)}>Back</button>
-      <button type="button" className="button forge-gold-spend" aria-disabled={wallet.balance < price || undefined} onClick={() => refine(choice)}>
-        <span aria-hidden="true">★ </span>Improve for {goldStars(price)} <small>{wallet.balance} left</small>
-      </button>
-    </div>
-    {wallet.balance < price && <p className="workshop-note">You have no Gold Star to spend yet. {nextStampLine(level)}</p>}
-  </div>;
+  if (choice) return compareView({ id, header, choice, cap, balance: wallet.balance, price, level, onBack: () => setPicked(null), onRefine: () => refine(choice) });
 
   return <div className="workshop forge-gold">
     {header("Improve a card", ["Pick", "Compare"], 0)}

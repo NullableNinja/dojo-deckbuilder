@@ -1,5 +1,6 @@
 import { lazy, type ComponentType } from "react";
-import { claimStaleBuildReload, sessionStoreOrNull } from "./stale-build.ts";
+import { navigate } from "./routing";
+import { buildCheckUrl, claimStaleBuildReload, servedBuildDiffers, sessionStoreOrNull } from "./stale-build.ts";
 
 /** Reload once to pick up the newest deploy. Returns false when it already tried (or cannot track that safely). */
 export function reloadForNewVersion(): boolean {
@@ -8,21 +9,53 @@ export function reloadForNewVersion(): boolean {
   return true;
 }
 
+/** Asks the network (never a cache or the service worker) for the current page and compares its game files with this one's. Any doubt answers false. */
+async function newerBuildIsServed(): Promise<boolean> {
+  try {
+    const open = Array.from(document.querySelectorAll<HTMLScriptElement>('script[type="module"][src]'), (script) => script.getAttribute("src") ?? "");
+    const response = await fetch(buildCheckUrl(window.location.pathname, Date.now()), { cache: "no-store" });
+    return response.ok && servedBuildDiffers(open, await response.text());
+  } catch {
+    return false;
+  }
+}
+
+const SAVE_IS_SAFE = "Your career and saved settings stay on this device.";
+
 function NewVersionNotice() {
-  return <section className="mat-loading paper-stack" role="alert">
+  return <section className="mat-loading load-failure paper-stack" role="alert">
     <span className="eyebrow">Department memo</span>
     <h2>A newer version of the game was filed</h2>
-    <p>This page was opened before the latest update, so part of it can no longer be found. Reloading fetches the new version; your career and saved settings stay on this device.</p>
-    <button type="button" className="button primary" onClick={() => window.location.reload()}>Reload the game</button>
+    <p>This page was opened before the latest update, so part of it can no longer be found. Reloading fetches the new version. {SAVE_IS_SAFE}</p>
+    <div className="load-failure-actions">
+      <button type="button" className="button primary" onClick={() => window.location.reload()}>Reload the game</button>
+    </div>
   </section>;
 }
 
-/** React.lazy that survives a deploy: a failed file load reloads the page once, then explains instead of crashing. */
+function LoadFailedNotice() {
+  return <section className="mat-loading load-failure paper-stack" role="alert">
+    <span className="eyebrow">Filing error</span>
+    <h2>This file couldn't be loaded</h2>
+    <p>The connection may have dropped. {SAVE_IS_SAFE}</p>
+    <div className="load-failure-actions">
+      <button type="button" className="button primary" onClick={() => window.location.reload()}>Try again</button>
+      <button type="button" className="button" onClick={() => navigate({ page: "home" })}>Back to Home</button>
+    </div>
+  </section>;
+}
+
+/**
+ * React.lazy that survives a deploy: when the build check confirms a newer version, a failed file load reloads the page
+ * once, then explains. Any other failure says the file could not be loaded and offers a retry.
+ */
 export function lazyWithRetry<T extends ComponentType<any>>(load: () => Promise<{ default: T }>) {
   return lazy(async () => {
     try {
       return await load();
-    } catch {
+    } catch (error) {
+      console.warn("A page file could not be loaded.", error);
+      if (!(await newerBuildIsServed())) return { default: LoadFailedNotice as unknown as T };
       if (reloadForNewVersion()) return new Promise<{ default: T }>(() => undefined); // the fallback stays up while the page reloads
       return { default: NewVersionNotice as unknown as T };
     }

@@ -14,6 +14,7 @@ import { navigate } from "../shell/routing";
 import { saveStorage } from "../platform/save-store.ts";
 import { usePaperToast } from "../ui/paper-toast-context";
 import { AUTO_WORDS } from "./auto-battle-controls.ts";
+import { restoreCampaignReelRevision } from "./campaign-reel-save.ts";
 
 /** The mat's filing deps: the browser's stores, with the Forge ledger (already loaded here) recorded at once for the receipt. */
 export const matFilingDeps = () => browserDeps({ recordForge: (session) => recordForgeMatch(session) });
@@ -49,8 +50,10 @@ export function openingSession(start: QuickDuelStart, options: SessionOptions): 
     // A finished save opened by "See the result" (the Auto pop-up's card): the player saw the ending already.
     return { session, finishedAway: false, arrivedFinished: Boolean(start.restore && session?.over) };
   }
-  const saved = readSaved();
-  if (!saved?.setup || saved.setup.rulesVersion !== options.rulesVersion) return { session: null, finishedAway: false };
+  const raw = readSaved();
+  if (!raw?.setup) return { session: null, finishedAway: false };
+  const saved = restoreCampaignReelRevision(raw, options.rulesVersion);
+  if (saved.setup.rulesVersion !== options.rulesVersion) return { session: null, finishedAway: false };
   if (isRetiredSave(saved)) return { session: null, finishedAway: false, retired: { kept: true } };
   const released = liveBout().peekReleased(saved);
   if (released) return { session: released.session, finishedAway: false, returned: released.mode };
