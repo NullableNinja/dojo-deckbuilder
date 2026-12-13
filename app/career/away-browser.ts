@@ -10,7 +10,7 @@ import { matchEdition } from "../result/match-edition";
 import { saveStorage } from "../platform/save-store.ts";
 import { modeIsOpen } from "../play/mode-gate";
 import { AWAY_RULES } from "./away.ts";
-import { dayFloor, dayStart, flooredClock } from "../today/local-day.ts";
+import { dayFloor, dayStart, flooredClock, visitStartFloor } from "../today/local-day.ts";
 
 /** The away clock: never before the start of the latest day filed, so a clock set back earns no time away. */
 export const awayClock = () => flooredClock();
@@ -26,7 +26,9 @@ function lastFighter() {
 export const browserAwayDeps = (): AwayDeps => ({
   storage: saveStorage,
   now: awayClock,
-  floor: () => { const day = dayFloor(); return day ? dayStart(day) : null; },
+  // The latest day filed as this visit found it: never today's floor, which this visit's own reads advance (so a night
+  // away from before midnight is never cut at midnight). Longer absences are capped by the away rules' own window.
+  floor: () => { const day = visitStartFloor(); return day ? dayStart(day) : null; },
   career: {
     profileId: () => careerStore.get().state?.profileId ?? null,
     creditPaidTimeOff: (hours) => careerStore.creditPaidTimeOff(hours),

@@ -41,3 +41,47 @@ test("an away clock edited back is raised to the floor: no refill", () => {
   assert.ok(result.hours <= 2, `at most the hours since the floor, got ${result.hours}`);
   assert.ok(credited <= 2);
 });
+
+const HOUR = 3_600_000;
+function awayDeps(clock, now, floor) {
+  const map = new Map([["paper-fu-away-v1", JSON.stringify({ version: 1, clock, spare: 0, drill: null, pending: 0, seq: 0, sheet: null, slip: null })]]);
+  const storage = { getItem: (key) => [...map].find(([k]) => k.endsWith(key) || key.endsWith(k))?.[1] ?? null, setItem: (key, value) => map.set(key, value), removeItem: (key) => map.delete(key) };
+  return {
+    storage, now: () => now, floor: () => floor, roster: () => [], owned: () => [], lastFighter: () => null, style: () => "steady", edition: () => "second-printing",
+    career: { profileId: () => "p", creditPaidTimeOff: (hours) => hours, paidTimeOff: () => ({ bank: 0, cap: 300, perHour: 10, bonus: 0.2 }), recordSparringSheet: () => ({ payroll: null, perReport: [] }), timesheet: () => null },
+  };
+}
+
+test("a night away from before midnight counts in full: 20:00 to 08:00 is 12 hours", () => {
+  const yesterday = new Date(2026, 11, 11).getTime();
+  const result = accrueNow(awayDeps(yesterday + 20 * HOUR, yesterday + 32 * HOUR, yesterday));
+  assert.equal(result.hours, 12);
+});
+
+test("a long absence is capped by the away rules, not cut by the floor", () => {
+  const left = new Date(2026, 11, 8).getTime();
+  const result = accrueNow(awayDeps(left + 20 * HOUR, left + 4 * 24 * HOUR, left));
+  assert.ok(result.hours > 24, `more than a day counts (${result.hours})`);
+  assert.ok(result.hours <= 4 * 24, "never more than the time away");
+});
+
+test("the away floor is the latest day filed as the visit found it, whatever this visit reads later", async () => {
+  const { setDayFloor, visitStartFloor, localDay } = await import("../../app/today/local-day.ts");
+  setDayFloor(() => "2026-12-11");
+  localDay();
+  assert.equal(visitStartFloor(), "2026-12-11", "today's reads move the gates' floor, never the away floor");
+  setDayFloor(() => null);
+});
+
+test("a hire's win is checked under the match the note names: a bout started over still pays, a borrowed win does not", async () => {
+  const { boutWinFiled } = await import("../../app/career/filed-match.ts");
+  const { restartSeed } = await import("../../app/mat/engine-session.ts");
+  const setup = { mode: "quick-duel", seed: 41, fighters: ["F1", "F2"] };
+  const restarted = matchIdFor({ ...setup, seed: restartSeed(41, 1) });
+  const career = (receipts) => ({ status: "career", state: { receipts }, restoredFromBackup: false });
+  const won = career([{ matchId: restarted, result: "win" }, { matchId: "quick-duel:7:F1+F9", result: "win" }]);
+  assert.equal(boutWinFiled({ matchId: restarted }, setup, won), true, "the restarted bout's own win");
+  assert.equal(boutWinFiled({}, setup, won), false, "not the dealt seed's");
+  assert.equal(boutWinFiled({ matchId: "quick-duel:7:F1+F9" }, setup, won), false, "another pairing's win is not this bout's");
+  assert.equal(boutWinFiled({ matchId: restarted }, setup, career([{ matchId: restarted, result: "loss" }])), false);
+});
