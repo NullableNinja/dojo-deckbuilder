@@ -5,7 +5,7 @@
 // the seed that day deals, worked out here from the local, monotonic clock. Framework-free, so Node tests read it.
 import { careerStore, collectionActive, economy, type CareerSnapshot } from "../career/career.ts";
 import { modeAccess, modeById } from "./mode-unlocks.ts";
-import { eventMode, MATCH_EVENTS } from "../result/match-events.ts";
+import { MATCH_EVENTS } from "../result/match-events.ts";
 import { daySeed } from "../today/daily-bout.ts";
 import { localDayNumber } from "../today/local-day.ts";
 import { reviewFor, weekKey } from "../today/quarterly-review.ts";
@@ -13,8 +13,18 @@ import { reviewFor, weekKey } from "../today/quarterly-review.ts";
 type LaunchEvent = { kind: string; id?: string; day?: number };
 type Launch = { seed: number; event: LaunchEvent };
 
-/** Kinds launched outside the match registry: friendlies (pass-and-play, postcards) and the Card Forge's test bench. */
-const OTHER_KINDS: Record<string, string> = { hotseat: "friend-duels", postcard: "friend-duels", forge: "forge" };
+/**
+ * The mode (content/modes.json) whose Clearance Level gate a launch of each kind passes again here. Kinds of the match
+ * registry (app/result/match-events.ts) not listed need no mode beyond Play itself; the last three are launched outside
+ * the registry: friendlies (pass-and-play, postcards) and the Card Forge's test bench.
+ */
+const EVENT_MODES: Record<string, string> = {
+  daily: "today", weekly: "quarterly-review", contract: "job-board", incident: "quick-duel", case: "boss-blitz", "boss-preview": "boss-blitz",
+  story: "story-mode", "story-mode": "story-mode", saga: "story-mode", "field-test": "corporate-ladder", "ladder-grudge": "corporate-ladder",
+  "temp-contract": "corporate-ladder", exam: "fundamentals", personnel: "personnel", kata: "kata",
+  hotseat: "friend-duels", postcard: "friend-duels", forge: "forge",
+};
+const OTHER_KINDS = new Set(["hotseat", "postcard", "forge"]);
 
 /** Per clock-keyed paying kind: whether the request names today's match, as this build deals it. */
 const CLOCK_KEYED: Record<string, (launch: Launch) => boolean> = {
@@ -33,8 +43,8 @@ function modeOpen(id: string, snapshot: CareerSnapshot): boolean {
 /** Why a launch is refused, or null when it may start. */
 export function launchRefusal(launch: Launch, snapshot: CareerSnapshot = careerStore.get()): "unknown-kind" | "locked" | "not-today" | null {
   const { kind } = launch.event;
-  if (!(kind in MATCH_EVENTS) && !(kind in OTHER_KINDS)) return "unknown-kind";
-  const mode = eventMode(kind) ?? OTHER_KINDS[kind] ?? null;
+  if (!(kind in MATCH_EVENTS) && !OTHER_KINDS.has(kind)) return "unknown-kind";
+  const mode = EVENT_MODES[kind] ?? null;
   if (mode && !modeOpen(mode, snapshot)) return "locked";
   const keyed = CLOCK_KEYED[kind];
   return keyed && !keyed(launch) ? "not-today" : null;

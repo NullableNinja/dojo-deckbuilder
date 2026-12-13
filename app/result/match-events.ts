@@ -26,38 +26,36 @@ type EventSpec = {
   offClock?: true;
   /** Practice (earnGate, engine/economy/earn-rules.mjs): files nothing at all, no Merit, stamps, records or run state. */
   practice?: true;
-  /** The mode (content/modes.json) whose Clearance Level gate a launch of this kind must pass, checked again at launch. */
-  mode?: string;
 };
 export type EventReturn = { label: string; hash: string };
 
 export const MATCH_EVENTS: Record<string, EventSpec> = {
-  daily: { label: "Daily Bout", pays: true, shared: true, returnTo: { label: "Daily Bout desk", hash: "#today/daily" }, mode: "today" },
+  daily: { label: "Daily Bout", pays: true, shared: true, returnTo: { label: "Daily Bout desk", hash: "#today/daily" } },
   orientation: { label: "Orientation Day", pays: true, auto: false },
-  incident: { label: "Weekly Incident", pays: true, shared: true, returnTo: { label: "Back to Weekly Incident", hash: "#home/weekly-incident" }, mode: "quick-duel" },
-  case: { label: "Case Files", pays: true, shared: true, mode: "boss-blitz" },
+  incident: { label: "Weekly Incident", pays: true, shared: true, returnTo: { label: "Back to Weekly Incident", hash: "#home/weekly-incident" } },
+  case: { label: "Case Files", pays: true, shared: true },
   /** A fighter's chapter on the retired Classic boards (Story Mode v1): kept so a match saved then, and the career's
    * records of it, still read. It leads back to Story Mode. */
-  story: { label: "Story Mode chapter", pays: true, banter: "campaign", returnTo: { label: "Back to Story Mode", hash: "#campaigns/story" }, mode: "story-mode" },
-  "field-test": { label: "Corporate Ladder", pays: true, mode: "corporate-ladder" },
+  story: { label: "Story Mode chapter", pays: true, banter: "campaign", returnTo: { label: "Back to Story Mode", hash: "#campaigns/story" } },
+  "field-test": { label: "Corporate Ladder", pays: true },
   /** A Corporate Ladder grudge match (app/ladder/ladder-run.ts GRUDGE_EVENT_KIND): filed into the run, off the clock. */
-  "ladder-grudge": { label: "Grudge match", pays: false, offClock: true, mode: "corporate-ladder" },
+  "ladder-grudge": { label: "Grudge match", pays: false, offClock: true },
   /** A board bout of the retired Classic boards (Story Mode v1), kept for the same reason as `story`. */
-  "story-mode": { label: "Story Mode", pays: true, banter: "campaign", returnTo: { label: "Back to Story Mode", hash: "#campaigns/story" }, mode: "story-mode" },
+  "story-mode": { label: "Story Mode", pays: true, banter: "campaign", returnTo: { label: "Back to Story Mode", hash: "#campaigns/story" } },
   /** A Story Mode v2 chapter's bout (app/story/story-launch.ts): the board files the result when you return to it. */
-  saga: { label: "Story Mode", pays: true, banter: "campaign", returnTo: { label: "Back to the board", hash: "#campaigns/story/board" }, quickReturn: true, mode: "story-mode" },
-  weekly: { label: "Quarterly Review", pays: true, shared: true, mode: "quarterly-review" },
-  contract: { label: "Job Board", pays: true, returnTo: { label: "Back to the Job Board", hash: "#jobs" }, mode: "job-board" },
+  saga: { label: "Story Mode", pays: true, banter: "campaign", returnTo: { label: "Back to the board", hash: "#campaigns/story/board" }, quickReturn: true },
+  weekly: { label: "Quarterly Review", pays: true, shared: true },
+  contract: { label: "Job Board", pays: true, returnTo: { label: "Back to the Job Board", hash: "#jobs" } },
   /** A Temp contract bout (app/ladder/hiring/): both decks drafted; the contract files it when you return to the Ladder. */
-  "temp-contract": { label: "Temp contract", pays: true, returnTo: { label: "Back to the Temp contract", hash: "#ladder/hiring" }, mode: "corporate-ladder" },
-  exam: { label: "The Fundamentals", pays: true, auto: false, mode: "fundamentals" },
-  personnel: { label: "Personnel Files", pays: false, mode: "personnel" },
+  "temp-contract": { label: "Temp contract", pays: true, returnTo: { label: "Back to the Temp contract", hash: "#ladder/hiring" } },
+  exam: { label: "The Fundamentals", pays: true, auto: false },
+  personnel: { label: "Personnel Files", pays: false },
   forge: { label: "Forge practice", pays: false },
   "forge-draft": { label: "Forge draft tryout", pays: false, practice: true, auto: false, quickReturn: true, returnTo: { label: "Back to your draft", hash: "#forge/build/finish" } },
-  kata: { label: "Kata Problems", pays: false, shared: true, auto: false, mode: "kata" },
+  kata: { label: "Kata Problems", pays: false, shared: true, auto: false },
   /** "Try the new Bosses (preview)" (app/play/boss-preview-panel.tsx): Boss rules revision 2 for QA. Off the clock, no
    * Merit and no Case progress; the result files through careerStore.fileResult like any other match. */
-  "boss-preview": { label: "Boss preview", pays: false, offClock: true, returnTo: { label: "Back to Boss Blitz", hash: "#play/boss-blitz" }, mode: "boss-blitz" },
+  "boss-preview": { label: "Boss preview", pays: false, offClock: true, returnTo: { label: "Back to Boss Blitz", hash: "#play/boss-blitz" } },
   /** Redo the Meeting (app/result/redo.ts): a finished match cut at one decision and played on from there. A detached
    * copy of its match: never filed into the Ladder, Story or the Daily Bout it came from. */
   redo: { label: "Redo", pays: false, practice: true, returnTo: { label: "Your redos", hash: "#kata/second-printing/redos" } },
@@ -72,8 +70,6 @@ export const eventOffClock = (kind: string | undefined) => Boolean(kind && MATCH
 export const eventIsShared = (kind: string | undefined) => Boolean(kind && MATCH_EVENTS[kind]?.shared);
 /** Whether a match of this kind may be handed to Auto. Every kind allows it unless it needs the player; so does an ordinary match. */
 export const eventAllowsAuto = (kind: string | undefined) => !kind || MATCH_EVENTS[kind]?.auto !== false;
-/** The mode whose level gate a launch of this kind passes again at launch (null: none beyond Play itself). */
-export const eventMode = (kind: string | undefined) => (kind && MATCH_EVENTS[kind]?.mode) || null;
 export const eventLabel = (kind: string | undefined) => (kind && MATCH_EVENTS[kind]?.label) || null;
 
 export function matchLabel(mode: string, eventKind?: string): string {

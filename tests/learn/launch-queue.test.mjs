@@ -14,7 +14,7 @@ const { ENGINE_DUEL_STORAGE_KEY, peekLaunch, queueLaunch, takeLaunch } = await i
 const { openActivityBout } = await import("../../app/today/event-handoff.ts");
 
 const KEY = "paper-fu:paper-fu-launch-v1";
-const good = { mode: "quick-duel", fighterId: "DDB-CHR-CORE-001", opponentId: "DDB-CHR-CORE-002", seed: 7, table: {}, difficulty: "certified", event: { kind: "orientation" } };
+const good = { mode: "quick-duel", fighterId: "DDB-CHR-CORE-001", opponentId: "DDB-CHR-CORE-002", seed: 7, table: {}, difficulty: "certified", event: { kind: "daily", day: 3 } };
 
 test("a well-formed request is handed over once", () => {
   queueLaunch(good);
