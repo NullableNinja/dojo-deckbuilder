@@ -1,7 +1,8 @@
-// Sensei's Review: after a match, replay it and look at each of your decisions next to what else the engine
-// would have allowed at that moment. It reports the few that cost the most HP (or a Belt, or Focus), and one
+// Sensei's Review: after a match, replay its tape (app/replay/replay-tape.ts) and look at each of your decisions next
+// to what else the engine would have allowed at that moment. It reports the few that cost the most HP (or a Belt, or Focus), and one
 // moment worth framing. Uses the engine's own previews on private copies; nothing here decides a rule.
-import { EngineSession, type EngineAction, type EngineGame, type SavedSession } from "../mat/engine-session.ts";
+import type { EngineAction, EngineGame, SavedSession } from "../mat/engine-session.ts";
+import { eventsOf, replayTapeWatching, type BeforeDecision } from "../replay/replay-tape.ts";
 import { incomingAttack, livePreviews } from "../mat/mat-view.ts";
 import { sessionCardName } from "../mat/session-card-name.ts";
 
@@ -22,16 +23,12 @@ const handName = (game: EngineGame, seat: number, instanceId: string | undefined
 
 /** Looks at every decision of the reviewed seat. Returns the top notes (most costly first) and the best moment. */
 export function senseiReview(saved: SavedSession, seat = saved.setup.humanSeats[0] ?? 0, names?: Names): { notes: ReviewNote[]; praise: ReviewNote | null } {
-  const session = EngineSession.restore({ ...saved, decisions: [] });
-  if (!session) return { notes: [], praise: null };
-  const { game } = session;
-  // Cards are named as the match's own printing dealt them, unless the caller names them itself.
-  const cardName = names?.card ?? ((catalogId: string) => sessionCardName(game, catalogId));
-  const belts = game.definition.progression.belts;
   const notes: ReviewNote[] = [];
   const praises: ReviewNote[] = [];
   let boughtThisTurn = 0;
-  saved.decisions.forEach((decision, at) => {
+  // Each decision is weighed against the table it found, before it is replayed.
+  const weigh: BeforeDecision = (decision, at, game) => {
+    const belts = game.definition.progression.belts;
     game.advanceAutomaticEvents();
     const pending = game.pendingChoice;
     const mine = pending ? pending.playerId === seat : game.activePlayer === seat;
@@ -78,12 +75,17 @@ export function senseiReview(saved: SavedSession, seat = saved.setup.humanSeats[
         }
       }
     }
-    const before = game.events.length;
-    const ok = decision.kind === "choice" ? session.choose(decision.optionId) : session.act(decision.action);
-    if (!ok) return;
-    for (const event of game.events.slice(before)) {
+  };
+  const played = replayTapeWatching(saved, weigh);
+  if (!played) return { notes: [], praise: null };
+  const { game, tape } = played;
+  // Cards are named as the match's own printing dealt them, unless the caller names them itself.
+  const cardName = names?.card ?? ((catalogId: string) => sessionCardName(game, catalogId));
+  tape.records.forEach((record, at) => {
+    const round = record.status.round;
+    for (const event of eventsOf(played, at)) {
       if (event.type === "attack" && event.attacker === seat && Number(event.damage) >= 5) {
-        praises.push({ kind: "praise-hit", round: Number(event.round) || game.round, at, weight: Number(event.damage), title: `Round ${Number(event.round) || game.round} · the hit of the match`, text: `${cardName(String(event.card))} landed for ${event.damage}${event.zone ? ` ${String(event.zone).toLowerCase()}` : ""}.` });
+        praises.push({ kind: "praise-hit", round: Number(event.round) || round, at, weight: Number(event.damage), title: `Round ${Number(event.round) || round} · the hit of the match`, text: `${cardName(String(event.card))} landed for ${event.damage}${event.zone ? ` ${String(event.zone).toLowerCase()}` : ""}.` });
       }
     }
   });
@@ -99,6 +101,8 @@ export function senseiReview(saved: SavedSession, seat = saved.setup.humanSeats[
   // One note per round, so the review does not dwell on a single bad turn.
   const seen = new Set<number>();
   const top = ranked.filter((note) => !seen.has(note.round) && seen.add(note.round)).slice(0, 3).sort((a, b) => a.round - b.round);
-  const praise = praises.sort((a, b) => b.weight - a.weight)[0] ?? null;
+  // Ties go to the earlier moment, and a save goes before a hit of the same decision (the order they happened in).
+  const hitLast = (note: ReviewNote) => (note.kind === "praise-hit" ? 1 : 0);
+  const praise = praises.sort((a, b) => b.weight - a.weight || a.at - b.at || hitLast(a) - hitLast(b))[0] ?? null;
   return { notes: top, praise };
 }

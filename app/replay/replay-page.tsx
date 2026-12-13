@@ -7,10 +7,10 @@ import { useEffect, useMemo, useState } from "react";
 import { BoutReelDialog } from "../mat/bout-reel-dialog";
 import { buildReel } from "./replay-reel.ts";
 import { artistUrl, facingProps, fighterIllustrationUrl } from "../cards/card-art";
-import { clashCardByCatalogId, type EngineCard } from "../mat/clash-engine.ts";
-import { sessionCard, sessionCardName, type CardNameSource } from "../mat/session-card-name.ts";
-import { EngineSession, type EngineEvent, type SavedSession } from "../mat/engine-session.ts";
-import { commentaryFor, ANNOUNCERS, type CommentaryLine } from "../mat/commentary.ts";
+import { clashCardByCatalogId } from "../mat/clash-engine.ts";
+import type { SavedSession } from "../mat/engine-session.ts";
+import { buildFrames, type Seat } from "./replay-frames.ts";
+import { ANNOUNCERS } from "../mat/commentary.ts";
 import { foleyCuesFor } from "../mat/foley-cues.ts";
 import { playFoleyCues } from "../ui/paper-foley";
 import { decodeReplayOutcome, REPLAY_PREFIX } from "./replay-code.ts";
@@ -29,37 +29,6 @@ import cardPlaceholderUrl from "../assets/art/card-placeholder-v2.webp";
 import "./incident-report.css";
 import "../ui/paste-field.css";
 import { HeroIntro } from "../home/hero-intro";
-
-type Seat = { name: string; catalogId: string; hp: number; maxHp: number; belt: string; xp: number; focus: number; boss: boolean };
-type Frame = { round: number; phase: string; active: number; seats: Seat[]; events: EngineEvent[]; calls: CommentaryLine[]; attack: EngineEvent | null; winner: number | null };
-
-/** Every frame of a match (the starting table, then the table after each decision) and its cards, looked up in the
- * printing the match was dealt (a Second Printing match reuses First Printing catalog IDs for different cards). */
-function buildFrames(saved: SavedSession): { frames: Frame[]; card: (catalogId: unknown) => EngineCard | null } | null {
-  const session = EngineSession.restore({ ...saved, decisions: [] });
-  if (!session) return null;
-  const { game } = session;
-  const names = game as unknown as CardNameSource;
-  const cardName = (catalogId: unknown) => typeof catalogId === "string" ? sessionCardName(names, catalogId) : "a card";
-  const belts = game.definition.progression.belts;
-  let lastAttack: EngineEvent | null = null;
-  const snap = (events: EngineEvent[], firstIndex: number): Frame => {
-    lastAttack = [...events].reverse().find((event) => event.type === "attack") ?? lastAttack;
-    const names = { fighter: (seat: unknown) => typeof seat === "number" ? game.players[seat]?.character.name ?? "A fighter" : "A fighter", card: cardName, hp: (seat: unknown) => typeof seat === "number" ? game.players[seat]?.hp ?? 0 : 0 };
-    return {
-      round: game.round, phase: game.phase, active: game.activePlayer, winner: game.winner, events, attack: lastAttack,
-      calls: commentaryFor(events, firstIndex, names),
-      seats: game.players.map((seat) => ({ name: seat.character.name, catalogId: seat.character.catalogId ?? "", hp: Math.max(0, seat.hp), maxHp: seat.maxHp, belt: belts[seat.beltIndex]?.name ?? "White", xp: seat.xp, focus: seat.focus, boss: Boolean(seat.isBoss) })),
-    };
-  };
-  const frames = [snap(game.events.slice(), 0)];
-  for (const decision of saved.decisions) {
-    const before = game.events.length;
-    if (!(decision.kind === "choice" ? session.choose(decision.optionId) : session.act(decision.action))) return null;
-    frames.push(snap(game.events.slice(before), before));
-  }
-  return { frames, card: (catalogId) => sessionCard(names, catalogId) };
-}
 
 const SPEEDS = [1, 2, 4] as const;
 
