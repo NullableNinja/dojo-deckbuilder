@@ -4,6 +4,8 @@
 import { FIELD_TEST_KEY } from "./ladder-status.ts";
 import { saveStorage } from "../platform/save-store.ts";
 import { nextBest, readSavedRecord, savedForm, type FieldRun, type SavedLadder } from "../../engine/ladder/run.mjs";
+import { clearedGrade } from "../../engine/ladder/pay-grades.mjs";
+import { recordPayGrade } from "../career/personnel.ts";
 
 export * from "../../engine/ladder/run.mjs";
 export type { Boon, Offer } from "../../engine/ladder/kit.mjs";
@@ -27,5 +29,7 @@ export function writeFieldTest(run: FieldRun | null, base?: FieldRun | null): Sa
   if (base !== undefined && saveStorage.available && savedForm(saved.run) !== savedForm(base)) return saved;
   const best = nextBest(saved.best, saved.run, run);
   try { saveStorage.setItem(KEY, JSON.stringify({ run, best })); } catch { /* storage blocked: the run lasts this visit */ }
+  // A won graded run files its Pay Grade on the fighter's Personnel File (every way a run ends saves through here).
+  if (run && clearedGrade(run)) recordPayGrade(run.fighterId, clearedGrade(run));
   return { run, best };
 }

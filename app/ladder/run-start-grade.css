@@ -1,0 +1,37 @@
+/* The Pay Grade run start (run-start-grade.tsx). Theme tokens only: light and dark both come from app/ui/globals.css. */
+.grade-pick { margin-top: 28px; padding: 18px 18px 20px; background: var(--pf-surface); border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius); box-shadow: var(--pf-shadow-paper); }
+.grade-pick h2 { margin: 0 0 8px; font: 400 clamp(22px, 2.6vw, 30px)/1 var(--pf-display); text-transform: uppercase; }
+.grade-pick p { margin: 0 0 12px; color: var(--pf-ink-soft); }
+.grade-pick.is-locked p { margin: 0; color: var(--pf-muted); }
+.grade-pick button:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 3px; }
+
+.grade-pick-fighters { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; padding: 0; list-style: none; }
+.grade-pick-fighters button { display: grid; gap: 2px; min-width: 120px; min-height: 44px; padding: 8px 12px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 1px solid var(--pf-line); border-radius: var(--pf-radius-small); cursor: pointer; font: inherit; text-align: left; }
+.grade-pick-fighters button span { color: var(--pf-muted); font-size: 13px; }
+.grade-pick-fighters button[aria-pressed="true"] { border: 2px solid var(--pf-action); padding: 7px 11px; }
+
+.grade-pick-grades { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.grade-pick-grades li > button, .grade-pick-locked { display: grid; grid-template-columns: 3.2em 1fr auto; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 8px 12px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 1px solid var(--pf-line); border-left: 4px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); font: inherit; text-align: left; }
+.grade-pick-grades li > button { cursor: pointer; }
+.grade-pick-grades li.is-in-force > button { border-left-color: var(--pf-action); }
+.grade-pick-grades li > button[aria-pressed="true"] { border: 2px solid var(--pf-action); border-left-width: 4px; padding: 7px 11px; }
+.grade-pick-locked { color: var(--pf-muted); background: transparent; border-style: dashed; }
+.grade-pick-number { font: 800 14px/1 var(--pf-mono); letter-spacing: .04em; }
+.grade-pick-text { display: grid; gap: 2px; }
+.grade-pick-text span { color: var(--pf-ink-soft); font-size: 14px; }
+.grade-pick-locked .grade-pick-text span { color: var(--pf-muted); }
+.grade-pick-state { padding: 2px 8px; border: 2px solid currentColor; border-radius: 3px; font: 700 12px/1.3 var(--pf-mono); letter-spacing: .08em; text-transform: uppercase; }
+.grade-pick-state.is-cleared { color: var(--pf-brass-text); transform: rotate(-3deg); }
+.grade-pick-state.is-open { color: var(--pf-action-text, var(--pf-action)); }
+.grade-pick-state.is-locked { color: var(--pf-muted); border-style: dashed; }
+.grade-pick-top { margin-top: 10px; }
+.grade-pick-go { margin-top: 14px; }
+.grade-pick-go .button { min-height: 44px; }
+
+@media (max-width: 520px) {
+  .grade-pick { padding: 14px 12px 16px; }
+  .grade-pick-grades li > button, .grade-pick-locked { grid-template-columns: 2.6em 1fr; }
+  .grade-pick-state { grid-column: 2; justify-self: start; }
+  .grade-pick-go .button { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { .grade-pick-state.is-cleared { transform: none; } }
