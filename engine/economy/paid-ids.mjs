@@ -1,17 +1,13 @@
 // Paid ids: a compact, lasting record of every receipt id a career has been paid for, so "one reward per match id" holds
 // long after the 100 display receipts have moved on (a fixed-seed match never pays twice).
 //
-// Each id is kept as a 32-bit FNV-1a hash, six base64url digits, in the order it was paid, in one string. The
-// record is bounded (PAID_ID_CAP hashes, oldest dropped first: years of play), and a false match between two different
-// ids is about two in a million per filing at the cap. Pure, framework-free and deterministic.
+// Each id is kept as its 32-bit FNV-1a hash in base36, in the order it was paid, joined by dots. The record is bounded
+// (PAID_ID_CAP hashes, oldest dropped first: years of play), and a false match between two different ids is about two
+// in a million per filing at the cap. Pure, framework-free and deterministic.
 
-/** The most hashes a career keeps (48 KiB of text; the oldest is dropped first past it). */
+/** The most hashes a career keeps (about 58 KiB of text; the oldest is dropped first past it). */
 export const PAID_ID_CAP = 8192;
-
-const BASE64URL = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
-const BASE64URL_PATTERN = /^[A-Za-z0-9_-]*$/;
-/** Base64url digits per hash: six hold 36 bits, enough for 32. */
-const HASH_DIGITS = 6;
+const RECORD = /^[0-9a-z]{1,7}(\.[0-9a-z]{1,7})*$/;
 
 /** A receipt id's 32-bit FNV-1a hash. */
 export function paidIdHash(id) {
@@ -20,21 +16,15 @@ export function paidIdHash(id) {
   return hash >>> 0;
 }
 
-/** The hashes a stored record holds, oldest first (six base64url digits each); an unreadable record holds none. */
+/** The hashes a stored record holds, oldest first; an unreadable record holds none. */
 export function readPaidIds(text) {
-  if (typeof text !== "string" || !BASE64URL_PATTERN.test(text) || text.length % HASH_DIGITS) return [];
-  const hashes = [];
-  for (let at = 0; at < text.length; at += HASH_DIGITS) {
-    hashes.push([...text.slice(at, at + HASH_DIGITS)].reduce((value, digit) => value * 64 + BASE64URL.indexOf(digit), 0) >>> 0);
-  }
-  return hashes;
+  if (typeof text !== "string" || !RECORD.test(text)) return [];
+  const hashes = text.split(".").map((digits) => Number.parseInt(digits, 36));
+  return hashes.every((hash) => hash <= 0xffffffff) ? hashes : [];
 }
 
 /** The record for `hashes`: unique, oldest first, at most PAID_ID_CAP (the newest kept). */
-export function writePaidIds(hashes) {
-  return [...new Set(hashes)].slice(-PAID_ID_CAP)
-    .map((hash) => Array.from({ length: HASH_DIGITS }, (_, place) => BASE64URL[Math.floor(hash / 64 ** (HASH_DIGITS - 1 - place)) % 64]).join("")).join("");
-}
+export const writePaidIds = (hashes) => [...new Set(hashes)].slice(-PAID_ID_CAP).map((hash) => hash.toString(36)).join(".");
 
 /** Whether `id` was paid: in the record, or among the receipts still listed. */
 export function idWasPaid(state, id) {
