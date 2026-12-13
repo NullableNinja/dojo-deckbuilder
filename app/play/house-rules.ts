@@ -31,6 +31,7 @@ const canonicalHouseRules = (rulesJson as unknown as { houseRules: QuickDuelHous
 /** Append-only: one house rule per line, below the canonical ones. Never reorder, edit or remove another lane's line. */
 const HOUSE_RULE_REGISTRY: readonly QuickDuelHouseRule[] = [
   ...canonicalHouseRules,
+  { id: "escalate", name: "Escalate to HR", category: "Stakes", summary: "Double the stakes; the other side signs or settles.", rule: "At the start of your turn you may escalate: the stake doubles if your opponent signs the memo, or they settle and concede the bout at the old stake. Only the side that did not escalate last may escalate next; the stake stops at ×4.", notes: "Two-player tables only. Against the computer, it reads the match by playing it out before it answers. Merit from a raised stake is capped.", quickDuel: { status: "supported", reason: "The engine plays it as the stakes table option (engine/table-rules/stakes.mjs).", classicMat: false } },
 ];
 
 /** Every house rule, each id once: the first entry with an id wins, so the registry never shadows a canonical rule. */

@@ -55,11 +55,15 @@ function lineLabel(line: PayrollLine) {
   if (line.id === "field-floors") return `Floors cleared ×${line.times ?? 1}`;
   if (line.id === "field-pass") return "Corporate Ladder climbed";
   if (line.id === "field-first-pass") return "First pass with this fighter";
+  if (line.id === "stake") return stakeWords(line as PayrollLine & { stake?: number; forfeited?: number });
   if (line.id === "extra-opponents") return `Extra opponents ×${line.times ?? 1}`;
   if (line.id === "effort") return `Effort bonus · ${effortName(line.multiplier?.key ?? "")} ×${line.multiplier?.value ?? 1}`;
   const when = economy.packs.earnRules.bonuses.find((bonus) => bonus.id === line.id)?.when ?? "";
   return BONUS_LABELS[when]?.(line.times ?? 1) ?? titleCase(line.id);
 }
+
+/** Escalate to HR's line (engine/economy/payroll.mjs stakeLine): won at a raised stake, or lost there and the Merit forfeited. */
+const stakeWords = ({ stake = 2, forfeited }: { stake?: number; forfeited?: number }) => (forfeited !== undefined ? `Escalated to HR · lost at ×${stake}, ${forfeited} Merit forfeited` : `Escalated to HR · won at ×${stake}`);
 
 function lineValue(line: PayrollLine) {
   const merit = !line.merit ? "" : line.counted !== undefined && line.counted < line.merit ? `+${line.merit} Merit (${line.counted} toward level)` : `+${line.merit} Merit`;

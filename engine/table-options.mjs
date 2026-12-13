@@ -7,8 +7,9 @@
 
 import { normaliseCustomCardPlacement, normaliseCustomCardsOption } from "./custom-cards.mjs";
 import { normaliseSeatUpgradesOption } from "./seat-upgrades.mjs";
+import { STAKES_HOUSE_RULE, normaliseStakesOption } from "./table-rules/stakes.mjs";
 
-const TABLE_OPTION_IDS = Object.freeze(["tempo", "locations", "balancedMarket", "balancedMarketCaps", "learnedCombos", "houseRules", "cardPool", "customCards", "customCardPlacement", "seatUpgrades"]);
+const TABLE_OPTION_IDS = Object.freeze(["tempo", "locations", "balancedMarket", "balancedMarketCaps", "learnedCombos", "houseRules", "cardPool", "customCards", "customCardPlacement", "seatUpgrades", "stakes"]);
 
 function optionDefinitions(definition) {
   const declared = Array.isArray(definition?.tableOptions) ? definition.tableOptions : [];
@@ -85,6 +86,14 @@ function resolveCardPool(requested) {
 }
 
 /**
+ * House rules a table rule plays (engine/table-rules/): Play offers them beside the canonical ones, but they switch on a
+ * table option instead of an engine variant, so they never reach `houseRules`. Escalate to HR is `stakes`.
+ */
+const TABLE_RULE_HOUSE_RULES = Object.freeze([STAKES_HOUSE_RULE]);
+const choosesHouseRule = (requested, id) => Array.isArray(requested) && requested.includes(id);
+const withoutTableRuleHouseRules = (requested) => (Array.isArray(requested) ? requested.filter((id) => !TABLE_RULE_HOUSE_RULES.includes(id)) : requested);
+
+/**
  * Merge the requested table options with the canonical defaults.
  * Unknown option ids are rejected so a typo never silently plays a different game, and so is a house rule that is
  * not part of the table's edition (a variant's `editions`). `forgeMenu` (content/card-forge.json, data.forge) caps how
@@ -98,7 +107,7 @@ export function resolveTableOptions(definition, requested = {}, edition = DEFAUL
     tempo: resolveBoolean(declared, "tempo", requested?.tempo),
     locations: resolveBoolean(declared, "locations", requested?.locations),
     balancedMarket: resolveBoolean(declared, "balancedMarket", requested?.balancedMarket),
-    houseRules: resolveHouseRules(definition, requested?.houseRules ?? declared.get("houseRules")?.default ?? [], edition),
+    houseRules: resolveHouseRules(definition, withoutTableRuleHouseRules(requested?.houseRules ?? declared.get("houseRules")?.default ?? []), edition),
   };
   // Balanced Market price caps are recorded only at a table that keeps the older fixed caps (engine/economy/market-guarantees.mjs).
   const balancedMarketCaps = resolveChoice(declared, "balancedMarketCaps", requested?.balancedMarketCaps);
@@ -119,6 +128,9 @@ export function resolveTableOptions(definition, requested = {}, edition = DEFAUL
   // Seat upgrades (engine/seat-upgrades.mjs) likewise only when a seat carries some.
   const seatUpgrades = normaliseSeatUpgradesOption(requested?.seatUpgrades, upgradeRules);
   if (seatUpgrades) options.seatUpgrades = seatUpgrades;
+  // Raised stakes (engine/table-rules/stakes.mjs, Escalate to HR) likewise only at a table that plays them.
+  const stakes = normaliseStakesOption(requested?.stakes ?? (choosesHouseRule(requested?.houseRules, STAKES_HOUSE_RULE) ? { doubling: true } : undefined));
+  if (stakes) options.stakes = stakes;
   return options;
 }
 
