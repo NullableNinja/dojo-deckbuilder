@@ -9,8 +9,11 @@
 //   mode    the mode id in content/modes.json, for places the Clearance Level can seal. The level itself is NOT here:
 //           it lives on the level track (content/packs.json) and app/play/mode-unlocks.ts reads it, so nothing is copied.
 //   reference  rules and reading: never sealed.
+//   note    a mode's place reads its line from content/modes.json `desk` (lane 13's identity charter, M0), so the Desk,
+//           search and the mode's pitch never drift apart; a place that is not its mode's own (the Wardrobe) has its own.
+//   parent  for a desk inside another page (the Job Board inside Today): where the top bar's back arrow goes.
 import { topLevelRoute, type SitePage, type SiteRoute } from "./routing.ts";
-import { fieldTestSummary } from "../ladder/ladder-pitch.ts";
+import { modeById } from "../play/mode-unlocks.ts";
 
 /** The width where the Thumb Tabs bar becomes the desktop rail (app/shell/shell.css). Below it (phones and tablets in
  *  portrait) the site footer is not drawn, and the Desk carries its lines (the colophon) instead. */
@@ -40,29 +43,38 @@ export type Place = {
   art?: string;
   /** Where it opens, when that is not the page's own top. */
   route?: SiteRoute;
+  /** The page its back arrow returns to, when that is not its owner tab's page. */
+  parent?: PlacePage;
 };
 
-export const PLACES: readonly Place[] = [
+/** A place as listed below: a mode's own place may leave its note to content/modes.json. */
+type PlaceEntry = Omit<Place, "note"> & { note?: string };
+
+const LISTED: readonly PlaceEntry[] = [
   { id: "home", page: "home", label: "Home", note: "Today's desk: your next fight and what is new.", owner: "home", aliases: ["dojo", "dojo desk", "start"] },
-  { id: "playtest", page: "playtest", label: "Quick Duel", note: "You against the computer: one fight, the core game.", owner: "play", drawer: "play", mode: "quick-duel", aliases: ["play", "play the game", "fight the computer", "match", "fight"], art: "gramma-uppercut" },
-  { id: "campaigns", page: "campaigns", label: "Story Mode", note: "Each fighter's story, one chapter board at a time.", owner: "story", drawer: "play", mode: "story-mode", aliases: ["story", "acts", "testimony", "board", "saga"], art: "paper-crane" },
-  { id: "fieldtest", page: "fieldtest", label: "Corporate Ladder", note: fieldTestSummary, owner: "play", drawer: "play", mode: "corporate-ladder", aliases: ["the corporate ladder", "ladder", "run", "roguelike", "roguelite", "field test"], art: "sensei-ducktape" },
-  { id: "boss-blitz", page: "playtest", label: "Boss Blitz", note: "Your three-fighter team climbs a Boss ladder: Rival, Mini-Boss, Final Boss.", owner: "play", drawer: "play", mode: "boss-blitz", aliases: ["boss fight", "bosses", "blitz"], art: "chairman-foldwell-supreme-director-of-seating" },
-  { id: "cases", page: "cases", label: "Case Files", note: "A Boss Fight series: four cases, every Boss on file.", owner: "play", drawer: "play", mode: "case-files", aliases: ["cases", "boss cases", "boss series"], art: "lord-leasehold-parking-lot-dragon-and-commercial-landlord" },
-  { id: "duel", page: "duel", label: "Fight a Friend", note: "Pass and play, or a postcard duel by link.", owner: "play", drawer: "play", mode: "friend-duels", aliases: ["friend", "friends", "friend duels", "pass and play", "postcard", "two player"], art: "coach-karen" },
-  { id: "daily", page: "daily", label: "Daily Bout", note: "One seeded fight a day, the same for everyone.", owner: "home", drawer: "today", mode: "daily-bout", aliases: ["daily", "bout of the day", "streak"], art: "karatesaurus" },
-  { id: "jobs", page: "jobs", label: "Job Board", note: "Three to five contracts a day, each ending in a fight with a fee.", owner: "home", drawer: "today", mode: "job-board", aliases: ["the job board", "contracts", "job", "jobs"], art: "custodian-kwon" },
-  { id: "review", page: "review", label: "Quarterly Review", note: "The weekly boss: coach your agent from the corner.", owner: "home", drawer: "today", mode: "quarterly-review", aliases: ["the quarterly review", "weekly boss", "quarterly", "review"], art: "ronin-reroll" },
-  { id: "cards", page: "cards", label: "Card Library", note: "Every card in the game; open your boosters here.", owner: "cards", drawer: "collect", mode: "card-library", aliases: ["library", "cards", "catalog", "boosters"], art: "librarian-lin" },
-  { id: "collection", page: "collection", label: "Collection", note: "Your series, tickets, foils and the Clearance Level track.", owner: "cards", drawer: "collect", mode: "collection", aliases: ["my cards", "packs", "booster", "series", "foils"], art: "the-belt-collector" },
+  { id: "playtest", page: "playtest", label: "Quick Duel", owner: "play", drawer: "play", mode: "quick-duel", aliases: ["play", "play the game", "fight the computer", "match", "fight"], art: "gramma-uppercut" },
+  { id: "campaigns", page: "campaigns", label: "Story Mode", owner: "story", drawer: "play", mode: "story-mode", aliases: ["story", "acts", "testimony", "board", "saga"], art: "paper-crane" },
+  { id: "fieldtest", page: "fieldtest", label: "Corporate Ladder", owner: "play", drawer: "play", mode: "corporate-ladder", aliases: ["the corporate ladder", "ladder", "run", "roguelike", "roguelite", "field test"], art: "sensei-ducktape" },
+  { id: "duel", page: "duel", label: "Fight a Friend", owner: "play", drawer: "play", mode: "friend-duels", aliases: ["friend", "friends", "friend duels", "pass and play", "postcard", "two player"], art: "coach-karen" },
+  // Boss Blitz is a Play format (one ticket, one Fight), so it is not a Desk tile (the Play drawer is 6 -> 4, plan §3);
+  // search still finds it, and the Case Files with it: they are its Cases tab now.
+  { id: "boss-blitz", page: "playtest", label: "Boss Blitz", owner: "play", mode: "boss-blitz", route: { page: "playtest", format: "boss-blitz" }, aliases: ["boss fight", "bosses", "blitz", "cases", "case files", "boss cases", "boss series"], art: "chairman-foldwell-supreme-director-of-seating" },
+  // Today is one Desk drawer with one place (3 -> 1): the Daily Bout, the Job Board and the Quarterly Review are its desks
+  // (#today/daily, #today/jobs, #today/review), found by search and reached from Today, not filed in the Desk.
+  { id: "today", page: "today", label: "Today", owner: "desk", drawer: "today", mode: "today", aliases: ["today's work", "daily work", "contract of the day", "memo of the day", "night shift"], art: "karatesaurus" },
+  { id: "daily", page: "daily", label: "Daily Bout", note: "Today's Contract of the Day: one seeded fight, the same for everyone, with a streak.", owner: "desk", parent: "today", mode: "today", aliases: ["daily", "bout of the day", "streak"] },
+  { id: "jobs", page: "jobs", label: "Job Board", note: "Today's contracts: three to five short jobs, each ending in a fight with a fee.", owner: "desk", parent: "today", mode: "today", aliases: ["the job board", "contracts", "job", "jobs"] },
+  { id: "review", page: "review", label: "Quarterly Review", note: "This week's boss on Today: coach your agent from the corner.", owner: "desk", parent: "today", mode: "today", aliases: ["the quarterly review", "weekly boss", "quarterly", "review"] },
+  { id: "cards", page: "cards", label: "Card Library", owner: "cards", drawer: "collect", mode: "card-library", aliases: ["library", "cards", "catalog", "boosters"], art: "librarian-lin" },
+  { id: "collection", page: "collection", label: "Collection", owner: "cards", drawer: "collect", mode: "collection", aliases: ["my cards", "packs", "booster", "series", "foils"], art: "the-belt-collector" },
   // The Wardrobe is the Collection's folder tab, and a place of its own so the Desk and search find it (the owner,
   // Dec 12: "I don't know how to access the wardrobe ... search doesn't find it"). It opens with the Collection.
   { id: "wardrobe", page: "collection", label: "Wardrobe", note: "Card backs, mat frames, board tokens and titles: wear what you have earned.", owner: "cards", drawer: "collect", mode: "collection", route: { page: "collection", tab: "wardrobe" }, aliases: ["cosmetics", "card back", "card backs", "mat frame", "mat frames", "frame", "title", "titles", "board token", "board tokens", "outfit", "my look", "diplomas"], art: "glitterpunch" },
-  { id: "forge", page: "forge", label: "Card Forge", note: "Make a card that plays in your matches.", owner: "cards", drawer: "collect", mode: "forge", aliases: ["forge", "custom card", "make a card", "create a card", "forge five", "binder", "forged cards", "recipes", "gold stars", "improve a card", "upgrade a fighter"], art: "janitor-joe" },
-  { id: "personnel", page: "personnel", label: "Personnel Files", note: "Every fighter's record, seals and favourite cards.", owner: "story", drawer: "collect", mode: "personnel", aliases: ["fighters", "fighter files", "dossier", "roster", "personnel"], art: "auntie-parry" },
-  { id: "replay", page: "replay", label: "Instant Replay", note: "Watch your recent matches again, or a shared one.", owner: "play", drawer: "collect", mode: "replays", aliases: ["replays", "your replays", "watch again"], art: "honorable-trash-panda" },
-  { id: "fundamentals", page: "fundamentals", label: "The Fundamentals", note: "Four examiners, from the Dummy to Formless: learn by passing their exams.", owner: "play", drawer: "learn", mode: "fundamentals", aliases: ["fundamentals", "exam", "exams", "examiners", "tutorial", "training"], art: "crash-test-dummy" },
-  { id: "kata", page: "kata", label: "Kata Problems", note: "Find the knockout: puzzles on the real engine.", owner: "play", drawer: "learn", mode: "kata", aliases: ["puzzle", "puzzles", "kata"], art: "master-mimen" },
+  { id: "forge", page: "forge", label: "Card Forge", owner: "cards", drawer: "collect", mode: "forge", aliases: ["forge", "custom card", "make a card", "create a card", "forge five", "binder", "forged cards", "recipes", "gold stars", "improve a card", "upgrade a fighter"], art: "janitor-joe" },
+  { id: "personnel", page: "personnel", label: "Personnel Files", owner: "story", drawer: "collect", mode: "personnel", aliases: ["fighters", "fighter files", "dossier", "roster", "personnel"], art: "auntie-parry" },
+  { id: "replay", page: "replay", label: "Instant Replay", owner: "play", drawer: "collect", mode: "replays", aliases: ["replays", "your replays", "watch again"], art: "honorable-trash-panda" },
+  { id: "fundamentals", page: "fundamentals", label: "The Fundamentals", owner: "play", drawer: "learn", mode: "fundamentals", aliases: ["fundamentals", "exam", "exams", "examiners", "tutorial", "training"], art: "crash-test-dummy" },
+  { id: "kata", page: "kata", label: "Kata Problems", owner: "play", drawer: "learn", mode: "kata", aliases: ["puzzle", "puzzles", "kata"], art: "master-mimen" },
   { id: "quickstart", page: "quickstart", label: "Quick Start", note: "Set up and play the first round.", owner: "desk", drawer: "learn", reference: true, aliases: ["setup", "first round", "learn to play"] },
   { id: "rules", page: "rules", label: "Full Rules", note: "Every official procedure.", owner: "desk", drawer: "learn", reference: true, aliases: ["rules", "rulebook"] },
   { id: "manual", page: "manual", label: "Field Manual", note: "Every word the game uses: terms, rewards, the mat, modes, house rules and rulings.", owner: "desk", drawer: "learn", reference: true, aliases: ["glossary", "terms", "rulings", "official rulings", "variants", "house rules", "manual", "field manual", "merit", "rewards"] },
@@ -71,6 +83,9 @@ export const PLACES: readonly Place[] = [
   { id: "settings", page: "settings", label: "Settings", note: "Your name, look, play and saves.", owner: "agent", aliases: ["preferences", "lighting", "theme", "options"] },
   { id: "save", page: "save", label: "Your saves", note: "Save file, transfer code and cloud save.", owner: "agent", aliases: ["saves", "save file", "transfer", "backup", "load a save"] },
 ];
+
+/** Every place with its line: a mode's own place reads it from content/modes.json (`desk`). */
+export const PLACES: readonly Place[] = LISTED.map((place) => ({ ...place, note: place.note ?? modeById(place.mode ?? "")?.desk ?? "" }));
 
 /** The five bar tabs in order. PLAY is the only ember control in the chrome. */
 export const SHELL_TABS: readonly { id: ShellTab; label: string; page?: PlacePage }[] = [
@@ -147,8 +162,11 @@ export function barCurrent(tabs: readonly BarTab[], tab: ShellTab, route: SiteRo
   return tabCurrent(tab, route);
 }
 
-/** Where the top bar's back arrow goes: the owner tab's own page (the ID card's and the Desk's pages go Home). */
+/** Where the top bar's back arrow goes: the place's parent (the Job Board goes to Today), else the owner tab's own page
+ *  (the ID card's and the Desk's pages go Home). */
 export function backRoute(route: SiteRoute): SiteRoute {
+  const parent = BY_PAGE.get(route.page)?.parent;
+  if (parent) return topLevelRoute(parent);
   const page = SHELL_TABS.find((tab) => tab.id === ownerOfPage(route.page))?.page ?? "home";
   return topLevelRoute(page);
 }

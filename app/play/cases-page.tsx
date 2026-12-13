@@ -110,10 +110,10 @@ function SealedSeries({ level }: { level: number }) {
 /** Boss Blitz's Cases tab: the tally, then one case per page. */
 export default function CasesPanel() {
   const compact = useMediaQuery("(max-width: 860px)");
-  const access = useModeAccess().forMode("case-files");
+  const access = useModeAccess().forMode("boss-blitz");
   const playable = access?.open && access.reason !== "everything" && access.reason !== "played";
   // Opening the tab counts as playing the mode (as the page gate did for #cases), so it stays open for good.
-  useEffect(() => { if (playable) careerStore.noteModesUsed(["case-files"]); }, [playable]);
+  useEffect(() => { if (playable) careerStore.noteModesUsed(["boss-blitz"]); }, [playable]);
   const [progress] = useState(readCaseProgress);
   const [chosen, setChosen] = useState(() => startingCase(progress));
   const closed = CASE_FILES.filter((file) => progress[file.id]?.closed).length;

@@ -3,7 +3,7 @@
 // only: every number comes from the career store and the data.
 import { useEffect, useRef } from "react";
 import { CareerRing, holdingsText, type useCareerSummary } from "../career/career-ui";
-import { plural, rewardLabel, SURPRISE_LABEL, titleCase } from "../career/career-labels";
+import { announcedRewards, plural, rewardLabel, SURPRISE_LABEL, titleCase } from "../career/career-labels";
 import { careerStore, economy, type Reward } from "../career/career";
 import type { useCareer } from "../career/use-career";
 import { navigate } from "../shell/routing";
@@ -25,7 +25,8 @@ function previewLevels(level: number) {
 
 /** Reward chips for one level, by importance: tickets, fighters, Bosses, series, the rest. On a level still ahead the
  *  modes fold into one unnamed "Something new opens": a new mode is a surprise (app/mode-reveal.tsx), never a teaser. */
-function rewardChips(all: Reward[], ahead: boolean) {
+function rewardChips(listed: Reward[], ahead: boolean) {
+  const all = announcedRewards(listed);
   const rewards = ahead ? foldModes(all) : all;
   const order = (reward: Reward) => ["unlock-mode", "unlock-character", "unlock-edition", "forge-slot", "gold-star", "booster-ticket", "foil-sheet", "unlock-boss", "unlock-booster", "title", "cosmetic"].indexOf(reward.kind);
   return [...rewards].sort((a, b) => order(a) - order(b)).map((reward, index) => ({ reward, key: `${reward.kind}-${index}`, label: reward.kind === "unlock-mode" && !reward.mode ? SURPRISE_LABEL : rewardLabel(reward) }));

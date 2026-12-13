@@ -6,7 +6,7 @@
 // Reduced motion: no stamp slam, no confetti, the same content at once. Presentation only.
 import { useEffect, useRef } from "react";
 import type { Reward } from "./career";
-import { rewardLabel } from "./career-labels";
+import { announcedRewards, rewardLabel } from "./career-labels";
 import { cardMotionDisabled } from "../cards/card-motion";
 import { PaperConfetti } from "../ui/paper-confetti";
 import { playFoley } from "../ui/paper-foley";
@@ -29,7 +29,7 @@ export function LevelUpCeremony({ level, rewards, motion, onDone }: { level: num
   const still = cardMotionDisabled(motion);
   const doneRef = useRef<HTMLButtonElement>(null);
   const paperRef = useRef<HTMLElement>(null);
-  const modes = rewards.filter((reward) => reward.kind === "unlock-mode" && reward.mode);
+  const modes = announcedRewards(rewards).filter((reward) => reward.kind === "unlock-mode" && reward.mode);
   const big = rewards.filter((reward) => BIG.has(reward.kind));
   const rest = rewards.filter((reward) => reward.kind !== "unlock-mode" && !BIG.has(reward.kind));
   useEffect(() => {
