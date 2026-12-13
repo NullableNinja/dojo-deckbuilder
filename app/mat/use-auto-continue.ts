@@ -13,6 +13,7 @@ import { chainStep, fileChainBout, nextIsFight, startChain, stopChain } from "./
 import { afterHandBack, readOrdersPreference, writeOrdersPreference, ORDERS_KEY, type OrdersView, type StandingOrders, type StopReason } from "../ladder/ladder-orders";
 import { recordPersonnel } from "../career/personnel";
 import { saveStorage } from "../platform/save-store.ts";
+import { flushCloudSync } from "../platform/cloud-runtime";
 
 /** Milliseconds between steps: Watch leaves time to follow the token; Brief just files. */
 const STEP_MS: Record<OrdersView, number> = { watch: 700, brief: 160 };
@@ -66,7 +67,8 @@ export function useAutoContinue({ run, best, save, table, names, isCurrent = () 
   const halt = (current: FieldRun, reason: StopReason) => {
     window.clearTimeout(timer.current);
     handedBackAt.current = { id: current.id, stop: current.stop };
-    save(stopChain(current)); setStop(reason); resetHandBack(); clearReel();
+    // The chain hands back: send what it filed to the cloud now, not after the sync debounce (app/platform/sync-schedule.ts).
+    save(stopChain(current)); setStop(reason); resetHandBack(); clearReel(); flushCloudSync();
   };
 
   function fileStep({ before, next, bout }: PreparedStep) {
