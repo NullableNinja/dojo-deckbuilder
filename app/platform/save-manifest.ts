@@ -67,6 +67,8 @@ export const SAVE_RECORDS: readonly SaveRecordSpec[] = [
   ...local("progress", ["paper-fu-story-saga-v1", "paper-fu-story-archive-v1", "paper-fu-story-mode-v1-backup"]),
   // The Office Pool on the Bulletin (app/home/office-pool-store.ts): this week's bracket picks and the settled results.
   ...local("progress", ["paper-fu-office-pool-v1"]),
+  // Department Rivalry on the Bulletin (app/home/rivalry-store.ts): this season's side, your capped K.O.s by day, stamps won.
+  ...local("progress", ["paper-fu-rivalry-v1"]),
   // How Story Mode v2 plays here (app/story/story-prefs.ts): Auto-roll, Auto-steer and Fast animations.
   ...local("setting", ["paper-fu-story-play-v1"]),
   // Guided tours (docs/spotlight-tutorial-plan.md §3.4): where each spotlight tour stands (in progress at a step,
