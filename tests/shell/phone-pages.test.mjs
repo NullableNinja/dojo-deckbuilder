@@ -162,7 +162,8 @@ test("mobile audit batch 5: Duel and Replay fit a phone, a watched replay can be
   assert.match(reel, /\{onDismiss && <button type="button" className="bout-reel__close" aria-label="Close the replay"/);
   assert.match(reel, /onClick=\{onDismiss \? \(event\) => \{ if \(event\.target === event\.currentTarget\) onDismiss\(\); \} : undefined\}/);
   assert.match(read("app/mat/bout-reel-dialog.css"), /\.bout-reel__close \{[^}]*width: 44px; height: 44px;/);
-  assert.match(read("app/replay/replay-page.tsx"), /onDismiss=\{\(\) => setWatching\(false\)\}/);
+  assert.match(read("app/replay/replay-page.tsx"), /const closeReel = \(\) => \{ setWatching\(false\);/);
+  assert.match(read("app/replay/replay-page.tsx"), /onDismiss=\{closeReel\}/);
   assert.doesNotMatch(read("app/story/story-watch.tsx"), /onDismiss/, "a Story watch files its result: no early close");
   // modes-4 and ladder-1: two classes beat the inheriting rule, so the text keeps its on-action colour.
   assert.match(read("app/mat/auto-battle.css"), /\.phone-mat \.auto-takeover \{ color: var\(--pf-on-action\); \}/);
@@ -353,4 +354,34 @@ test("mobile-fix-23: the Fundamentals exam button is on the first screen on phon
   const css = read("app/learn/fundamentals.css");
   assert.match(css, /\.exhibit \{ grid-template-columns: 92px minmax\(0, 1fr\);[^}]*\}\n  \.exhibit > \.exhibit-body \{ display: contents; \}/, "the examiner's card stands beside the exhibit's name");
   assert.match(css, /\.exhibit-photo \{ grid-column: 1; grid-row: 1 \/ span 2;/);
+});
+
+test("UX-17: the phone mat's strip gives the name its own row, HP one value, and cosmetic news waits out a match", () => {
+  const css = read("app/mat/phone-mat.css");
+  assert.match(css, /grid-template-areas: "portrait name name" "portrait hp side" "row row row" "meter meter meter" "roster roster roster";/);
+  const mat = read("app/mat/phone-mat.tsx");
+  assert.match(mat, /<strong>\{seat\.hp\}\/\{seat\.maxHp\} HP<\/strong>/);
+  assert.match(mat, /<p className="pm-hud-name" title=\{title\}>[^\n]*\n\s*<div className="pm-hud-main">/, "the name sits outside the squeezed column");
+  const shell = read("app/shell/companion-app.tsx");
+  assert.match(shell, /\(match && Boolean\(toast\.cosmetic\)\)/);
+  assert.match(shell, /pushToast\(\{ kind: "note", cosmetic: true, eyebrow: "Card faces", title: "New card faces"/);
+});
+
+test("UX-07: the Desk's close leaves the tab order where its head is only read; the Bulletin's steps come first", () => {
+  const shell = read("app/shell/shell.css");
+  assert.match(shell, /\.desk-close \{ flex: none; width: 44px; height: 44px; display: none;/);
+  assert.match(shell, /\.desk-head \{ position: static;[^}]*\}\n\s*\.desk-close \{ display: grid; \}/);
+  const bulletin = read("app/home/bulletin-board.tsx");
+  assert.match(bulletin, /<BulletinSteps cork=\{cork\} \/>\n\s*<div ref=\{cork\}/);
+  assert.match(bulletin, /strip\.addEventListener\("focusin", reveal\)/);
+});
+
+test("UX-21: Escape leaves a watch-it-back reel, playback keys stay on the replay stage, radios take arrows", () => {
+  const reel = read("app/mat/bout-reel-dialog.tsx");
+  assert.match(reel, /onCancel=\{\(event\) => \{ event\.preventDefault\(\); if \(onDismiss\) onDismiss\(\);/);
+  assert.match(reel, /className="button ghost bout-reel__skip" onClick=\{skip\}>Skip to the end</);
+  const replay = read("app/replay/replay-page.tsx");
+  assert.match(replay, /<div className="replay-stage" tabIndex=\{0\}[^>]*onKeyDown=\{onKey\}>/);
+  assert.doesNotMatch(replay, /<div className="replay-viewer" onKeyDown/, "Space and the arrows never leak from the speed radios or buttons");
+  for (const source of [reel, replay]) assert.match(source, /role="radiogroup"[^>]*onKeyDown=\{radioArrowKeys\}/);
 });

@@ -69,6 +69,7 @@ export function BulletinBoard({ inFolder = false }: { inFolder?: boolean }) {
   const head = <header className="bulletin-head"><span className="home-block-tab" aria-hidden="true" /><div><h2 id="bulletin-title">Department Bulletin</h2><p>Week of {dayLabel(board.startDay)}. New notices every Monday, the same for every agent.</p></div></header>;
   return <section className={inFolder ? "bulletin is-in-folder" : "shell bulletin"} aria-labelledby={inFolder ? undefined : "bulletin-title"} aria-label={inFolder ? `Department Bulletin, week of ${dayLabel(board.startDay)}` : undefined}>
     {!inFolder && head}
+    <BulletinSteps cork={cork} />
     <div ref={cork} className="bulletin-cork" data-pager-ignore={inFolder ? "" : undefined}>
       {pinned.map((notice) => <WorldNotice key={notice.id} notice={notice} onRead={() => read(notice.id)} />)}
       <article className="bulletin-notice bulletin-notice--incident">
@@ -86,7 +87,6 @@ export function BulletinBoard({ inFolder = false }: { inFolder?: boolean }) {
       {featured && <FighterNotice fighter={featured} filesOpen={filesOpen} />}
       {rivalry && <GrievanceNotice rivalry={rivalry} />}
     </div>
-    <BulletinSteps cork={cork} />
     {poolOpen && <div id="office-pool-sheet"><Suspense fallback={<p className="bulletin-loading" role="status">Opening the pool…</p>}>
       <OfficePoolSheet week={board.week} roster={POOL_ROSTER} table={board.incident.table} onClose={closePool} />
     </Suspense></div>}
@@ -143,7 +143,9 @@ function GrievanceNotice({ rivalry }: { rivalry: Rivalry }) {
 
 /**
  * On a phone the notices swipe sideways one at a time: this says which one is showing and steps with 44px buttons, so
- * the board is not swipe-only (mobile audit shell-9). Hidden wider than a phone, where every notice shows.
+ * the board is not swipe-only (mobile audit shell-9). Hidden wider than a phone, where every notice shows. It comes
+ * before the notices, so Tab reaches Previous/Next before any notice's own buttons, and a notice that takes focus
+ * slides wholly into view (UX-07).
  */
 function BulletinSteps({ cork }: { cork: React.RefObject<HTMLDivElement | null> }) {
   const [at, setAt] = useState(0);
@@ -157,9 +159,15 @@ function BulletinSteps({ cork }: { cork: React.RefObject<HTMLDivElement | null> 
       const centre = strip.scrollLeft + strip.clientWidth / 2;
       setAt(Math.max(0, notes.findIndex((note) => note.offsetLeft + note.offsetWidth > centre)));
     };
+    const reveal = (event: FocusEvent) => {
+      const note = Array.from(strip.children).find((child) => child.contains(event.target as Node)) as HTMLElement | undefined;
+      const box = note?.getBoundingClientRect(), frame = strip.getBoundingClientRect();
+      if (note && box && (box.left < frame.left || box.right > frame.right)) note.scrollIntoView({ inline: "center", block: "nearest", behavior: paperScrollBehavior() });
+    };
     read();
     strip.addEventListener("scroll", read, { passive: true });
-    return () => strip.removeEventListener("scroll", read);
+    strip.addEventListener("focusin", reveal);
+    return () => { strip.removeEventListener("scroll", read); strip.removeEventListener("focusin", reveal); };
   }, [cork]);
   const go = (index: number) => (cork.current?.children[index] as HTMLElement | undefined)?.scrollIntoView({ inline: "center", block: "nearest", behavior: paperScrollBehavior() });
   if (count < 2) return null;
