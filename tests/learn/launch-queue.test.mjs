@@ -13,7 +13,7 @@ setSaveBackend("visit", () => memory);
 const { peekLaunch, queueLaunch, takeLaunch } = await import("../../app/play/launch-queue.ts");
 
 const KEY = "paper-fu:paper-fu-launch-v1";
-const good = { mode: "quick-duel", fighterId: "DDB-CHR-CORE-001", opponentId: "DDB-CHR-CORE-002", seed: 7, table: {}, difficulty: "certified", event: { kind: "daily", day: 3 } };
+const good = { mode: "quick-duel", fighterId: "DDB-CHR-CORE-001", opponentId: "DDB-CHR-CORE-002", seed: 7, table: {}, difficulty: "certified", event: { kind: "orientation" } };
 
 test("a well-formed request is handed over once", () => {
   queueLaunch(good);

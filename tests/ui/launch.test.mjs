@@ -16,7 +16,7 @@ const { launch, MAT_ROUTE } = await import("../../app/play/launch.ts");
 const { takeLaunch } = await import("../../app/play/launch-queue.ts");
 const { serializeRoute } = await import("../../app/shell/routing.ts");
 
-const request = { mode: "quick-duel", fighterId: "DDB-CHR-CORE-001", opponentId: "DDB-CHR-CORE-002", seed: 7, table: {}, difficulty: "certified", event: { kind: "kata", id: "k-1" }, auto: { offer: false } };
+const request = { mode: "quick-duel", fighterId: "DDB-CHR-CORE-001", opponentId: "DDB-CHR-CORE-002", seed: 7, table: {}, difficulty: "certified", event: { kind: "orientation", id: "k-1" }, auto: { offer: false } };
 
 test("launch queues the exact request, then opens the #play mat", () => {
   launch(request);

@@ -6,7 +6,7 @@
 // its next visit (app/result/finished-bouts.ts), so it needs nothing here.
 import { fileCaseResult } from "../play/case-files.ts";
 import { readFieldTest, recordBout, writeFieldTest } from "../ladder/ladder-run.ts";
-import { parseContractEvent } from "../today/job-board.ts";
+import { boardDay, parseContractEvent } from "../today/job-board.ts";
 import { settleContract, unsettled, type BoutRecord, type Settled } from "../today/job-settle.ts";
 import { careerStore, type MatchReceipt, type Payroll } from "../career/career.ts";
 type TurnControl = NonNullable<MatchReceipt["control"]>;
@@ -52,7 +52,9 @@ const fileCaseBout = ({ id, won, stagesCleared }: FinishedEvent): CaseFiling => 
  */
 function fileContractBout({ id, won, fighterId, control, record, foughtYourself = true }: FinishedEvent): ContractFiling {
   const parsed = parseContractEvent(id);
-  return parsed && won ? settleContract(parsed.day, parsed.contract, [fighterId], { control, record, byHand: foughtYourself }) : unsettled();
+  // The day is the board's own (the local, monotonic day: app/today/local-day.ts), never the one the launch carried:
+  // a launch can name its contract, not the day it is paid on.
+  return parsed && won ? settleContract(boardDay(), parsed.contract, [fighterId], { control, record, byHand: foughtYourself }) : unsettled();
 }
 
 type OrientationRule = { receiptId: string; welcomeMerit: number };
