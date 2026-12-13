@@ -1,23 +1,19 @@
 // The Corporate Ladder's run view (app/ladder/ladder-page.tsx shows it while a run is on or just ended): the floor map,
 // the run's kit and the stage, where the stop's choice, a bout's reel and report, auto-continue and the Run Report
-// take turns. It files what an auto-battle does (the run, the personnel record, the payroll, the Forge ledger).
+// take turns. What an auto-battle files is app/ladder/ladder-auto-battle.ts.
 import { useEffect, useRef, useState } from "react";
-import { careerStore, matchIdFor, type Payroll } from "../career/career";
-import { recordPersonnel } from "../career/personnel";
-import { recordForgeMatch, type ForgeMatchRecord } from "../forge/forge-ledger-record";
-import { readAutoStyle } from "../mat/auto-battle-controls";
+import { careerStore, type Payroll } from "../career/career";
 import type { AutoContinue } from "../mat/use-auto-continue";
 import { saveKey } from "../platform/save-manifest.ts";
 import { saveStorage } from "../platform/save-store.ts";
-import { autoBattle, takeOverSave, type AutoBout, type Reel } from "./ladder-bout";
+import { useAutoBattle } from "./ladder-auto-battle";
 import { useChainAfter } from "./ladder-chain-after";
-import { fightBoutByHand, takeOverOnMat } from "./ladder-launch";
-import { placeLine } from "./ladder-map";
+import { fightBoutByHand } from "./ladder-launch";
 import { liveLine, OrdersLog, StopCard, ChainTicker } from "./ladder-orders-ui";
-import { cardName, chooseLane, currentStop, floorsCleared, forkFor, pettyCash, recordBout, rerollsLeft, type FieldBest, type FieldRun } from "./ladder-run";
+import { cardName, chooseLane, currentStop, floorsCleared, forkFor, pettyCash, rerollsLeft, type FieldBest, type FieldRun } from "./ladder-run";
 import { CashChip, RouteCards } from "./ladder-stops-ui";
 import { RunKitPanel } from "./run-kit-panel";
-import { BY_ID, portrait, shortName, TABLE } from "./ladder-fighters";
+import { BY_ID, portrait, TABLE } from "./ladder-fighters";
 import { FloorMap } from "./ladder-floor-map";
 import { FiledBoutReport, RunReport, type Report } from "./ladder-reports";
 import { StopPanel, type BoutControls } from "./ladder-stop-panel";
@@ -108,12 +104,7 @@ export function RunView({ run, best, compact, chain, save, freshRun }: {
   save: (next: FieldRun | null) => void; freshRun: (fighterId: string) => FieldRun;
 }) {
   const [report, setReport] = useState<Report | null>(null);
-  const [reel, setReel] = useState<Reel | null>(null);
   const [watch, setWatch] = useState(readWatch);
-  const [battling, setBattling] = useState(false);
-  const [autoError, setAutoError] = useState(false);
-  /** Where the bout in the reel was fought ("The Toner Annex, Floor 2½"): the run has moved on by the time it plays. */
-  const [reelPlace, setReelPlace] = useState("");
   /** The grudge match's sheet, open on arriving at a rival stop (keyed by run and stop, so it opens once per stop). */
   const [grudgeClosed, setGrudgeClosed] = useState<string | null>(null);
   const [commendation, setCommendation] = useCommendation(run, best, save);
@@ -121,71 +112,13 @@ export function RunView({ run, best, compact, chain, save, freshRun }: {
   const after = useChainAfter(chain.beginWith, () => setReport(null));
   const stageRef = useStageFocus(run, chain.running, report);
   const boutHeading = useRef<HTMLHeadingElement>(null);
-  /** The bout in the reel, filed when the reel closes, or never if the player takes over from it. */
-  const inReel = useRef<{ bout: AutoBout; file: () => void } | null>(null);
-  /** The reel closed and filed its bout: the hand-back waits for the page to show the filed run, because each save
-   * names the run on screen (a second save in the same tick would be refused as stale). */
-  const [handBackDue, setHandBackDue] = useState(false);
 
   // Run it back: after a run on orders, the same fighter straight onto orders again, while the Timesheet has room.
   const runItBack = run.status !== "active" && run.orderLog?.length && chain.handFloor >= 1 && !careerStore.timesheet()?.full
     ? () => { setCommendation(null); chain.runItBack(freshRun(run.fighterId)); }
     : null;
   const fightYourself = () => fightBoutByHand(run, TABLE(run));
-  const auto = () => {
-    if (battling || !stop) return;
-    setBattling(true);
-    // Let the "battling" stamp paint before the engine runs the bout.
-    window.setTimeout(() => {
-      try {
-        // Your agent is your own Auto style (the one the mat's Auto plays), on its Ladder habits.
-        const bout = autoBattle(run, { table: TABLE(run), style: readAutoStyle(careerStore.get().state?.profileId ?? "").id, names: shortName });
-        // A grudge match plays as a reel by default ("Watch the reel"), whatever the Watch switch says.
-        const watched = watch || stop.kind === "rival";
-        setReelPlace(placeLine(run));
-        // A watched bout is filed when its reel closes: until then the player may take it over (docs/auto-play.md §4).
-        if (watched) { inReel.current = { bout, file: () => fileBout(bout, true) }; setReel(bout.reel); } else fileBout(bout, false);
-        setAutoError(false);
-      } catch (error) { console.error("Corporate Ladder auto-battle", error); setAutoError(true); }
-      finally { setBattling(false); }
-    }, 60);
-  };
-  /** File an auto-battled bout: the run moves on, the bout counts for the fighter, and the payroll lands with the story. */
-  const fileBout = (bout: AutoBout, watched: boolean) => {
-    // A grudge match is off the clock: no Merit, never charged to the Timesheet, and no Forge ledger line.
-    const rival = stop?.kind === "rival";
-    const next = recordBout(run, { stop: run.stop, won: bout.won, hpAfter: bout.hpAfter, opponentHpAfter: bout.opponentHpAfter, opponentId: bout.setup.opponentId, auto: true });
-    const finished = bout.session.save();
-    const game = bout.session.game;
-    recordPersonnel({ id: `${matchIdFor(bout.session.setup)}:${finished.decisions.length}`, saved: finished, events: game.events, winner: game.winner, rounds: game.round, seat: 0, at: new Date().toISOString() });
-    const payroll = !rival && bout.receipt && careerStore.get().status === "career" ? careerStore.fileResult(bout.receipt, "ladder-auto") : null;
-    // Your agent's use of the Forge Five counts in the Forge's ledger, as auto-battles.
-    const forge: ForgeMatchRecord = rival ? { lines: [], awarded: [] } : recordForgeMatch(bout.session, { auto: true });
-    save(next);
-    const outcome = next.status === "won" ? "over" : next.status === "lost" ? "lost" : bout.won ? "advanced" : "spare";
-    if (after.filed(next, outcome, watched)) return;
-    setReport({ session: bout.session, watched, won: bout.won, hpAfter: rival ? next.hp : bout.hpAfter, rounds: bout.rounds, rival, opponentId: bout.setup.opponentId, payroll, forge, outcome });
-  };
-  /** The reel closed (its finish, Skip or Escape): the bout files now and the run carries on. */
-  const reelClosed = () => {
-    const pending = inReel.current;
-    inReel.current = null;
-    try { pending?.file(); } catch (error) { console.error("Corporate Ladder auto-battle", error); setAutoError(true); }
-    setReel(null);
-    setHandBackDue(true);
-  };
-  useEffect(() => {
-    if (!handBackDue) return;
-    setHandBackDue(false);
-    after.handBack();
-  }, [handBackDue, run]); // eslint-disable-line react-hooks/exhaustive-deps
-  /** Take over from the beat on screen: nothing is filed here; the mat files the bout into the run when it ends. */
-  const takeOver = (eventIndex: number) => {
-    const pending = inReel.current;
-    if (!pending) return;
-    inReel.current = null;
-    takeOverOnMat(run, takeOverSave(pending.bout, eventIndex), TABLE(run));
-  };
+  const { reel, reelPlace, battling, autoError, auto, reelClosed, takeOver } = useAutoBattle({ run, watch, after, save, setReport });
 
   const fork = stop?.kind === "fork" ? forkFor(run) : null;
   const grudgeKey = `${run.id}:${run.stop}`;
