@@ -208,7 +208,7 @@ test("mobile audit batch 8: phone landscape keeps actions in reach without stack
   assert.match(read("app/cards/card-inspector.css"), /top: calc\(9px \+ env\(safe-area-inset-top, 0px\)\)/, "the close button clears the notch (collection-7)");
   assert.match(read("app/collection/pack-ceremony.css"), /--bag-w: min\(168px, calc\(\(100dvh - 210px\) \* 5 \/ 7\)\)/, "the bag sized by the height (collection-6)");
   assert.match(read("app/shell/shell.css"), /padding: 12px max\(var\(--pf-shell-gutter\), env\(safe-area-inset-right, 0px\)\) 24px max\(var\(--pf-shell-gutter\), env\(safe-area-inset-left, 0px\)\)/, "the Desk clears the notch (shell-12)");
-  assert.match(read("app/story/story-board.tsx"), /frame\.scrollTo\(\{ top: Math\.max\(0, top\), behavior: hopMs \? "smooth" : "auto" \}\);/, "the board window follows the peg (story-3)");
+  assert.match(read("app/story/story-board.tsx"), /frame\.scrollTo\(\{ top: Math\.max\(0, Math\.min\(top, element\.offsetTop \+ element\.offsetHeight - frame\.clientHeight\)\), behavior: hopMs \? "smooth" : "auto" \}\);/, "the board window follows the peg (story-3), never past the paper (UX-04)");
 });
 
 test("mobile audit batch 9: focus comes back, files open at the top, tiles fit, Ladder labels at 12px", () => {

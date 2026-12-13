@@ -31,3 +31,6 @@ export function encounterFor(profileId, stageId) {
 }
 
 export const encounterById = (id) => ENCOUNTERS.get(id) ?? null;
+
+/** Whether a random revision 2 ladder may draw this Profile (on the roster, and not held out of rotation). */
+export const inRotation = (profileId) => ROSTER.has(profileId) && ROSTER.get(profileId).rotation !== false;

@@ -58,12 +58,14 @@ const BOSS_PROFILE_SUBTYPE = "Boss Profile";
  * The card catalog createEconomy needs, from the shared fighters and the Second Printing: the fighters (cards in
  * packs.json's Character deck, kept from content/cards.json), the Boss Profiles (the printing's cards of subtype "Boss
  * Profile", filed under packs.json's Boss Profile deck) and the collectible cards. Any other card passed is ignored.
+ * A Boss Profile written for a later Boss rules revision (`bossRevision`, docs/boss-encounter-v2.md) is not in the
+ * collection yet: only the Boss preview deals it, until the owner signs it off and gives it an unlock.
  */
 export function economyCards(packs, { fighters = [], printed = [], collectible = [] }) {
   const { characters, bosses } = packs.unlockables;
   return [
     ...fighters.filter((card) => card.deck === characters.deck),
-    ...printed.filter((card) => card.subtype === BOSS_PROFILE_SUBTYPE).map((card) => ({ ...card, deck: bosses.deck })),
+    ...printed.filter((card) => card.subtype === BOSS_PROFILE_SUBTYPE && !card.bossRevision).map((card) => ({ ...card, deck: bosses.deck })),
     ...collectible,
   ];
 }
