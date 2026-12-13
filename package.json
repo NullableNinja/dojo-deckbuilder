@@ -46,6 +46,7 @@
     "reminder:check": "node scripts/check/reminder-check.mjs",
     "audit:story": "node scripts/story/audit-story.mjs",
     "story:script": "node scripts/story/story-script.mjs",
+    "pool:measure": "node --experimental-strip-types scripts/measure/office-pool-measure.mjs",
     "budget": "node --experimental-strip-types scripts/measure/phone-budget.mjs",
     "cards:character-check": "node scripts/check/character-card-check.mjs",
     "cards:index": "node scripts/build/build-card-index.mjs && node scripts/build/build-refinable-cards.mjs",

@@ -11,12 +11,17 @@ import { OFFERS_AUTO, queueLaunch } from "../play/launch-queue.ts";
 import { withMatchTable } from "../result/match-tables";
 import { navigate } from "../shell/routing";
 import { useModeAccess } from "../play/mode-gate";
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { markBulletinRead, pinnedBulletins } from "../story/world-state.ts";
 import { Term } from "../ui/term";
+import { OfficePoolNotice } from "./office-pool-notice";
+
+const OfficePoolSheet = lazy(() => import("./office-pool-sheet"));
 
 type Fighter = { catalogId: string; name: string; cardType: string; flavorText?: string | null };
 const FIGHTERS: Fighter[] = FIGHTER_CARDS.filter((card) => fighterIllustrationUrl(card));
+/** The Office Pool draws its field from the fighters the reel can draw. */
+const POOL_ROSTER = FIGHTERS.map((card) => card.catalogId);
 const byId = new Map(FIGHTERS.map((card) => [card.catalogId, card]));
 // The featured Kata Problem comes from every printing's set (the catalog, not the solver: Home does not load the
 // engine). Each problem carries its printing, so it is dealt on its own cards.
@@ -49,6 +54,9 @@ export function BulletinBoard({ inFolder = false }: { inFolder?: boolean }) {
   const rivalry = rivalries[board.rivalryIndex];
   // A Story Mode World Change pins its Bulletin here until it is read (framework §1.3, home.pin).
   const cork = useRef<HTMLDivElement>(null);
+  const [poolOpen, setPoolOpen] = useState(false);
+  const poolButton = useRef<HTMLButtonElement>(null);
+  const closePool = () => { setPoolOpen(false); poolButton.current?.focus(); };
   const [pinned, setPinned] = useState(() => pinnedBulletins() as { id: string; headline: string; body: string }[]);
   const read = (id: string) => { markBulletinRead(id); setPinned((now) => now.filter((entry) => entry.id !== id)); };
   const answer = () => withMatchTable((matchTable) => {
@@ -78,6 +86,7 @@ export function BulletinBoard({ inFolder = false }: { inFolder?: boolean }) {
         <p className="bulletin-matchup">This week's case: <b>{you.name}</b> vs <b>{them.name}</b>.</p>
         <button type="button" className="button primary" onClick={answer}>Answer the incident</button>
       </article>
+      <OfficePoolNotice week={board.week} roster={POOL_ROSTER} open={poolOpen} onToggle={() => (poolOpen ? closePool() : setPoolOpen(true))} buttonRef={poolButton} />
       {problem && <article className="bulletin-notice bulletin-notice--kata">
         <i className="bulletin-pin" aria-hidden="true" />
         <span className="bulletin-kicker">Practice form of the week</span>
@@ -102,6 +111,9 @@ export function BulletinBoard({ inFolder = false }: { inFolder?: boolean }) {
       </article>}
     </div>
     <BulletinSteps cork={cork} />
+    {poolOpen && <div id="office-pool-sheet"><Suspense fallback={<p className="bulletin-loading" role="status">Opening the pool…</p>}>
+      <OfficePoolSheet week={board.week} roster={POOL_ROSTER} table={board.incident.table} onClose={closePool} />
+    </Suspense></div>}
   </section>;
 }
 
