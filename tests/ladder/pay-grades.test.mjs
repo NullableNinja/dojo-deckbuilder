@@ -41,8 +41,8 @@ test("grades stack: Grade N carries the burdens of Grades 1 to N", () => {
   assert.equal(gradeTable(TABLE, 6).locations, true);
   assert.deepEqual(TABLE.houseRules, [], "the run's table is never changed in place");
   assert.deepEqual(gradeRunPatch(2), { payGrade: 2 });
-  assert.deepEqual(gradeRunPatch(3), { payGrade: 3, spares: 0 });
-  assert.deepEqual(gradeRunPatch(10), { payGrade: 10, spares: 0, rerolls: 0 });
+  assert.deepEqual(gradeRunPatch(3), { payGrade: 3, rerolls: 0 });
+  assert.deepEqual(gradeRunPatch(10), { payGrade: 10, rerolls: 0, spares: 0 });
 });
 
 test("a graded run's bouts: tougher opponents a step up, your seat untouched", () => {

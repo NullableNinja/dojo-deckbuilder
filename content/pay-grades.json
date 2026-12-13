@@ -4,13 +4,13 @@
   "grades": [
     { "grade": 1, "title": "Probationary raise", "burden": "Every opponent has 2 more HP.", "them": { "hp": 2 } },
     { "grade": 2, "title": "Market reshuffle", "burden": "House rule Market Scramble: the Market refreshes every round.", "houseRules": ["market-scramble"] },
-    { "grade": 3, "title": "Uniform budget cut", "burden": "No Spare Uniform: a knockout ends the run.", "run": { "spares": 0 } },
+    { "grade": 3, "title": "Hiring freeze", "burden": "No rerolls: the finds are what they are.", "run": { "rerolls": 0 } },
     { "grade": 4, "title": "Senior staff", "burden": "Every opponent has 3 more HP.", "them": { "hp": 3 } },
     { "grade": 5, "title": "Wear and tear", "burden": "House rule Durability: Weapons and Armor wear out.", "houseRules": ["durability"] },
     { "grade": 6, "title": "Field assignment", "burden": "Locations are on: every bout is fought somewhere.", "table": { "locations": true } },
     { "grade": 7, "title": "Head office watching", "burden": "Every opponent plays one difficulty up.", "difficultyStep": 1 },
     { "grade": 8, "title": "Management track", "burden": "Every opponent has 3 more HP.", "them": { "hp": 3 } },
-    { "grade": 9, "title": "Hiring freeze", "burden": "No rerolls: the finds are what they are.", "run": { "rerolls": 0 } },
+    { "grade": 9, "title": "Uniform budget cut", "burden": "No Spare Uniform: a knockout ends the run.", "run": { "spares": 0 } },
     { "grade": 10, "title": "Executive review", "burden": "Every opponent starts with a piece of Equipment.", "them": { "equipment": 1 } }
   ]
 }
