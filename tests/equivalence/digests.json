@@ -1755,8 +1755,8 @@
     "save-round-trip": {
       "cases": {
         "full": {
-          "bundleHash": "8760f5ccb1e7184b",
-          "landedHash": "dfde1a21241e270c",
+          "bundleHash": "59dfc8a0ee829aa0",
+          "landedHash": "f06976f3cff8e28f",
           "landedKeys": [
             "paper-fu:auto-finished-v1",
             "paper-fu:auto-speed",
@@ -1813,6 +1813,7 @@
             "paper-fu:paper-fu-redos-v1",
             "paper-fu:paper-fu-replays-v1",
             "paper-fu:paper-fu-reprints-seen-v1",
+            "paper-fu:paper-fu-rivalry-v1",
             "paper-fu:paper-fu-rules-certified-v1",
             "paper-fu:paper-fu-sound-v1",
             "paper-fu:paper-fu-story-archive-v1",
@@ -1827,12 +1828,12 @@
             "paper-fu:save-stamps",
             "paper-fu:signin-reminder-v1"
           ],
-          "records": 67,
+          "records": 68,
           "transferIsLossless": true
         },
         "light": {
-          "bundleHash": "295972d4d58739be",
-          "landedHash": "fe92e5af1d6dbbbc",
+          "bundleHash": "35740e689f1d6e05",
+          "landedHash": "28f7f27f362779da",
           "landedKeys": [
             "paper-fu:auto-speed",
             "paper-fu:auto-style.c985fe8bbc61c3537c78a92e3be4d320",
@@ -1878,6 +1879,7 @@
             "paper-fu:paper-fu-quarterly-review-v1",
             "paper-fu:paper-fu-recent-searches-v1",
             "paper-fu:paper-fu-reprints-seen-v1",
+            "paper-fu:paper-fu-rivalry-v1",
             "paper-fu:paper-fu-rules-certified-v1",
             "paper-fu:paper-fu-sound-v1",
             "paper-fu:paper-fu-story-archive-v1",
@@ -1891,7 +1893,7 @@
             "paper-fu:paper-fu-user-profile-v1",
             "paper-fu:signin-reminder-v1"
           ],
-          "records": 56,
+          "records": 57,
           "transferIsLossless": true
         }
       },

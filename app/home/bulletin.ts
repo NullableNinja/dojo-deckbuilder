@@ -18,7 +18,7 @@ export const INCIDENTS: Incident[] = [
 /** Weeks counted from the Monday of the Daily Bout's first week (Monday, Nov 23, 2026). */
 const FIRST_MONDAY = Math.floor(Date.UTC(2026, 10, 23) / DAY_MS);
 export const weekOf = (day: number) => Math.floor((day - FIRST_MONDAY) / 7);
-const weekStartDay = (week: number) => FIRST_MONDAY + week * 7;
+export const weekStartDay = (week: number) => FIRST_MONDAY + week * 7;
 
 export type Bulletin = { week: number; startDay: number; incident: Incident; seed: number; fighterIndex: number; opponentIndex: number; problemIndex: number; rivalryIndex: number };
 

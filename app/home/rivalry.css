@@ -1,0 +1,18 @@
+/* Department Rivalry's notice on the Bulletin's cork (app/home/rivalry-notice.tsx). Bulletin notices are paper in both
+   themes (app/ui/globals.css .bulletin-notice), so the notice keeps the board's fixed ink: ember for the rival's bar and
+   the stamp, ink-blue for yours. No green: the meter is a race, not a safety state. */
+@layer components {
+  .bulletin-notice--season { border-top: 6px solid #a0391f; }
+  .rivalry-sides { display: flex; flex-wrap: wrap; gap: 8px; }
+  .rivalry-meter { display: grid; gap: 6px; margin: 0; }
+  .rivalry-meter > div { display: grid; gap: 2px; }
+  .rivalry-meter dt { font: 700 12px/1.2 var(--pf-mono); letter-spacing: .04em; text-transform: uppercase; color: #2d3a4a; }
+  .rivalry-meter dd { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 14px; font-weight: 700; color: #17263a; }
+  .rivalry-bar { display: block; flex: 0 1 auto; min-inline-size: 4px; block-size: 12px; border: 1px solid #17263a; }
+  .rivalry-bar--you { background: #183f62; }
+  .rivalry-bar--them { background: repeating-linear-gradient(135deg, #a0391f 0 4px, #c9603f 4px 8px); }
+  .rivalry-feed { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; font-size: 13px; line-height: 1.4; color: #2d3a4a; }
+  .rivalry-feed li { padding-inline-start: 10px; border-inline-start: 2px solid #c4b69a; }
+  .bulletin-notice p.rivalry-stamp-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; }
+  .rivalry-stamp { display: inline-block; padding: 2px 6px; border: 2px solid #a0391f; color: #a0391f; font: 700 11px/1 var(--pf-mono); letter-spacing: .1em; text-transform: uppercase; transform: rotate(-6deg); }
+}
