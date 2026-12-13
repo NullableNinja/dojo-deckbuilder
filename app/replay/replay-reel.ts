@@ -1,9 +1,11 @@
 // Instant Replay as a bout reel (owner, Dec 6): a finished one-on-one match, replayed in the engine from its setup and
 // decisions, becomes the same beats a Corporate Ladder auto-battle plays, with the fighters' banter before the bell
 // and after the finish (app/mat/fighter-voices.ts) and the announcers' calls on some of the big moments
-// (app/mat/commentary.ts). Pure and deterministic: the same saved match always gives the same reel.
-import { EngineSession, type EngineEvent, type SavedSession } from "../mat/engine-session.ts";
+// (app/mat/commentary.ts). Read from the match's tape (app/replay/replay-tape.ts). Pure and deterministic: the same
+// saved match always gives the same reel.
+import type { EngineEvent, SavedSession } from "../mat/engine-session.ts";
 import { reelBeats, type HpSnapshot, type ReelBeat, type ReelEvent } from "../mat/bout-reel.ts";
+import { replayTape } from "./replay-tape.ts";
 import { commentaryFor, type CommentaryLine } from "../mat/commentary.ts";
 import { faceOff, voiceLine } from "../mat/fighter-voices.ts";
 import { sessionCardName } from "../mat/session-card-name.ts";
@@ -17,16 +19,12 @@ export type Reel = { beats: ReelBeat[]; start: [number, number]; fighters: [Reel
 /** At most this share of strikes get a call, and never two beats in a row: the big moments, not a running commentary. */
 const CALL_GAP = 3;
 export function buildReel(saved: SavedSession): Reel | null {
-  const session = EngineSession.restore({ ...saved, decisions: [] });
-  if (!session || session.game.players.length !== 2) return null;
-  const { game } = session;
-  const hp = (): [number, number] => [Math.max(0, game.players[0].hp), Math.max(0, game.players[1].hp)];
-  const start = hp();
-  const snapshots: HpSnapshot[] = [];
-  for (const decision of saved.decisions) {
-    if (!(decision.kind === "choice" ? session.choose(decision.optionId) : session.act(decision.action))) return null;
-    snapshots.push({ events: game.events.length, hp: hp() });
-  }
+  const played = replayTape(saved);
+  if (!played || played.game.players.length !== 2) return null;
+  const { game, tape } = played;
+  const hp = (seats: number[]): [number, number] => [Math.max(0, seats[0]), Math.max(0, seats[1])];
+  const start = hp(tape.start.hp);
+  const snapshots: HpSnapshot[] = tape.records.map((record) => ({ events: record.eventsAfter, hp: hp(record.hp) }));
   if (game.winner === null) return null;
   const events = game.events as unknown as ReelEvent[];
   const beats = reelBeats({ events, snapshots, start, winner: game.winner, reason: String((game as unknown as { reason?: string }).reason ?? "knockout") });

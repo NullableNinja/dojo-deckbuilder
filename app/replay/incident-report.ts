@@ -1,8 +1,9 @@
-// The Incident Report: the story of a finished match, read by replaying it decision by decision. HP at the end
+// The Incident Report: the story of a finished match, read from its tape (app/replay/replay-tape.ts). HP at the end
 // of every round, the biggest hit, the turning point, the card that did the most damage, per-seat totals, and
 // damage broken down by round, by zone and (for the human) by card.
 // Pure apart from the engine it replays; the result screen and the replay archive both use it.
-import { EngineSession, type EngineEvent, type SavedSession } from "../mat/engine-session.ts";
+import type { EngineEvent, SavedSession } from "../mat/engine-session.ts";
+import { replayTape } from "./replay-tape.ts";
 import { carePackageUsed } from "../play/care-package.ts";
 import { sessionCardName } from "../mat/session-card-name.ts";
 
@@ -39,21 +40,14 @@ export type IncidentReport = {
 
 const blankTotals = (): SeatTotals => ({ dealt: 0, hits: 0, blocks: 0, purchases: 0, promotions: 0, combos: 0 });
 
-/** Replays the match and samples HP at the end of every round. Null if the match no longer replays. */
+/** Reads the match's tape and takes HP at the end of every round. Null if the match no longer replays. */
 export function incidentReport(saved: SavedSession, human = saved.setup.humanSeats[0] ?? 0): IncidentReport | null {
-  const session = EngineSession.restore({ ...saved, decisions: [] });
-  if (!session) return null;
-  const { game } = session;
+  const played = replayTape(saved);
+  if (!played) return null;
+  const { game, session, tape } = played;
   const seats = game.players.map((seat) => ({ id: seat.id, fighterId: seat.character.catalogId ?? "", maxHp: seat.maxHp }));
-  const hpNow = () => game.players.map((seat) => Math.max(0, seat.hp));
   const byRound = new Map<number, number[]>([[0, seats.map((seat) => seat.maxHp)]]);
-  const sample = () => byRound.set(game.round, hpNow());
-  sample();
-  for (const decision of saved.decisions) {
-    const ok = decision.kind === "choice" ? session.choose(decision.optionId) : session.act(decision.action);
-    if (!ok) return null;
-    sample();
-  }
+  for (const { status, hp } of [tape.start, ...tape.records]) byRound.set(status.round, hp.map((value) => Math.max(0, value)));
   const timeline = [...byRound].sort(([a], [b]) => a - b).map(([round, hp]) => ({ round, hp }));
   const summary = summarise(game.events, seats.length, human, timeline, game.winner, game.round);
   const mentioned = [summary.biggestHit?.card, summary.mvp?.card, ...summary.cardDamage.map((entry) => entry.card)].filter((card): card is string => Boolean(card));
