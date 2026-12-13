@@ -17,6 +17,7 @@ import { PUNCHES_PER_CARD, tallyJobs, TRUST_JOBS } from "./job-progress";
 import { COSMETICS, requirementLabel } from "../collection/cosmetics";
 import { OFFERS_AUTO, queueLaunch } from "../play/launch-queue";
 import { jobCardName } from "./job-cards";
+import { isQuotaContract, QUOTA_LABEL, QUOTA_TERMS } from "./quota-contract";
 import { settleRetiredDispatches } from "./job-settle";
 import { navigate } from "../shell/routing";
 import "./job-board.css";
@@ -36,7 +37,7 @@ function feeLabel(tier: string) {
   return [fee.merit ? `${fee.merit} Merit` : "", fee["booster-ticket"] ? "a Booster Ticket" : "", fee["ticket-stub"] ? "a Ticket Stub" : ""].filter(Boolean).join(" + ") || "No fee";
 }
 // Contracts are dealt in the printing the edition policy names for them (content/edition-policy.json).
-const TABLE = () => matchTable("contract", { tempo: true, locations: false, balancedMarket: true, houseRules: [] as string[] });
+const TABLE = (houseRules: string[]) => matchTable("contract", { tempo: true, locations: false, balancedMarket: true, houseRules });
 const LONG_DAY = new Intl.DateTimeFormat(undefined, { weekday: "long", month: "long", day: "numeric" });
 const WEEKDAY = new Intl.DateTimeFormat(undefined, { weekday: "short" });
 /** "Tue": the weekday a posted day ("2026-12-08") fell on, in the player's own calendar. */
@@ -66,7 +67,7 @@ function ContractRow({ posting, today, fighterId, reroll }: RowProps) {
   const carried = day !== today;
   const take = () => {
     const setup = contractSetup(day, contract, fighterId);
-    queueLaunch({ mode: "quick-duel", fighterId: setup.fighterId, opponentId: setup.opponentId, seed: setup.seed, table: TABLE(), difficulty: setup.difficulty, event: setup.event, position: setup.position, auto: OFFERS_AUTO });
+    queueLaunch({ mode: "quick-duel", fighterId: setup.fighterId, opponentId: setup.opponentId, seed: setup.seed, table: TABLE(setup.houseRules), difficulty: setup.difficulty, event: setup.event, position: setup.position, auto: OFFERS_AUTO });
     navigate({ page: "playtest" });
   };
   const titleId = titleIdOf(posting);
@@ -82,6 +83,7 @@ function ContractRow({ posting, today, fighterId, reroll }: RowProps) {
         <p className="job-row-meta">
           <span className="job-tier">{tier.label}</span>
           <span className="job-fee">{feeLabel(contract.tier)}</span>
+          {isQuotaContract(contract) && <span className="job-posted">{QUOTA_LABEL}</span>}
           {isEpilogue(contract) && <span className="job-posted">Story follow-up</span>}
           {carried && <span className="job-posted">Posted {weekdayOf(day)}</span>}
           {done && <span className="job-paid">Paid</span>}
@@ -101,6 +103,7 @@ function ContractRow({ posting, today, fighterId, reroll }: RowProps) {
         <div className="job-target"><Portrait id={contract.opponent} className="job-face job-face--target" /><span><small>The job</small>Beat {shortName(contract.opponent)}</span></div>
         <ul className="job-terms">
           <li>{tier.label} · {tier.difficulty} opponent</li>
+          {isQuotaContract(contract) && <li>{QUOTA_LABEL}: {QUOTA_TERMS}</li>}
           {twists.map((line) => <li key={line}>{line}</li>)}
           <li>Fee: {feeLabel(contract.tier)}{done ? " (paid)" : ""}</li>
           {bonus && <li>{bonus}</li>}
