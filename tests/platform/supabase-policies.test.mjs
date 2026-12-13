@@ -20,6 +20,7 @@ import { cloudSaveOf, mergeSaves } from "../../app/platform/cloud-sync.ts";
 import { listRecords, readStamps, runSaveMigrations } from "../../app/platform/save-store.ts";
 import { boundarySaves } from "../fixtures/cloud-database.mjs";
 import { memoryStorage, veteranStorageEntries } from "../fixtures/veteran-device.mjs";
+import NAMES from "../../content/agent-names.json" with { type: "json" };
 import { COMMUNITY_LIMITS, RIVALRY_SEASON_DAYS, RIVALRY_SEASON_START, rivalrySeasonOf } from "../../app/platform/cloud-community.ts";
 
 const doc = readFileSync(new URL("../../docs/supabase-setup.md", import.meta.url), "utf8");
@@ -27,6 +28,8 @@ const SQL = doc.match(/```sql\n([\s\S]*?)```/)[1];
 const statements = (pattern) => SQL.split(";").filter((statement) => pattern.test(statement));
 const PROFILE_SQL = doc.match(/```sql\n(-- Migration 2 \(agent profiles\)[\s\S]*?)```/)[1];
 const COMMUNITY_SQL = doc.match(/```sql\n(-- Migration 3 \(community\)[\s\S]*?)```/)[1];
+/** Migration 4 (step 2d, hardening): its own file, which the owner pastes as it is. */
+const HARDENING_SQL = readFileSync(new URL("../../docs/supabase-migration-4.sql", import.meta.url), "utf8");
 const COMMUNITY_TABLES = ["ladder_ghosts", "pack_pull_cards", "rivalry_contributions"];
 
 test("the save table denies by default: row-level security on and forced, nothing for signed-out visitors", () => {
@@ -153,7 +156,11 @@ test("community: every column the site asks for is one the database grants", () 
   const client = readFileSync(new URL("../../app/platform/cloud-community.ts", import.meta.url), "utf8");
   const granted = (table) => new Set((COMMUNITY_SQL.match(new RegExp(`grant select \\(([^)]*)\\) on table public\\.${table} to authenticated`)) ?? [, ""])[1].split(",").map((name) => name.trim()));
   const ghostRead = client.match(/\/rest\/v1\/ladder_ghosts\?select=([a-z_,]+)&[^`]*order=([a-z_]+)\./);
-  for (const column of [...ghostRead[1].split(","), ghostRead[2]]) assert.ok(granted("ladder_ghosts").has(column), `ladder_ghosts.${column}`);
+  // Migration 4 grants the ghosts' columns again (the day filed, never the time): the site reads what it grants.
+  const ghostGrant = new Set(HARDENING_SQL.match(/grant select \(([^)]*)\) on table public\.ladder_ghosts to authenticated/)[1].split(",").map((name) => name.trim()));
+  for (const column of [...ghostRead[1].split(","), ghostRead[2]]) assert.ok(ghostGrant.has(column), `ladder_ghosts.${column}`);
+  assert.equal(ghostGrant.has("created_at"), false, "never the exact time");
+  assert.ok(granted("ladder_ghosts").size > 0);
   assert.doesNotMatch(client, /agent_profiles|user_id=|select=\*/, "the site never reads profiles, filters by account id or asks for every column");
 });
 
@@ -209,6 +216,7 @@ create function auth.uid() returns uuid language sql stable as $$ select (auth.j
 alter function auth.jwt() owner to policy_owner; alter function auth.uid() owner to policy_owner;
 grant execute on function auth.jwt(), auth.uid() to anon, authenticated, service_role;
 grant all on schema public to policy_owner; grant usage on schema public to anon, authenticated, service_role;
+create schema extensions; grant all on schema extensions to policy_owner; grant create on database ${DB} to policy_owner;
 ${autoGrant ? `alter default privileges for role policy_owner in schema public grant all on tables to anon, authenticated, service_role;
 alter default privileges for role policy_owner in schema public grant all on functions to anon, authenticated, service_role;` : `alter default privileges for role policy_owner in schema public revoke execute on functions from public;`}
 insert into auth.users values ('${A}', 'a@example.test'), ('${B}', 'b@example.test'), ('${GHOST}', null);`;
@@ -243,7 +251,7 @@ const COMMUNITY_CHECKS = [
   ["community ghosts: filed with the profile's nameplate, read by other players without any user id", () => {
     assert.match(fileGhost(A).out, /^[0-9a-f-]{36}$/);
     assert.equal(player(B, "select handle || '|' || floor || '|' || fighter || '|' || cardinality(deck) || '|' || run_seed from public.ladder_ghosts").out, `José Núñez|3|${FIGHTER}|2|42`, "the current profile name, word-list checked");
-    assert.equal(player(B, "select count(*) from (select id, handle, floor, fighter, deck, run_seed from public.ladder_ghosts where floor = 3 order by created_at desc limit 20) as page").out, "1", "the site's own read (app/platform/cloud-community.ts) works");
+    assert.equal(player(B, "select count(*) from (select id, handle, floor, fighter, deck, run_seed from public.ladder_ghosts where floor = 3 order by filed_on desc, id limit 20) as page").out, "1", "the site's own read (app/platform/cloud-community.ts) works");
     for (const sql of ["select user_id from public.ladder_ghosts", "select * from public.ladder_ghosts", "select count(*) from public.ladder_ghosts where user_id is not null"]) {
       assert.match(player(B, sql).error ?? "", /permission denied/, sql);
     }
@@ -337,8 +345,45 @@ const COMMUNITY_CHECKS = [
   }],
 ];
 
+// ---------- Live: Migration 4 (hardening), after migration 3's checks ----------
+const HARDENING_CHECKS = [
+  ["hardening: the fold keys handles and feeds the word lists", () => {
+    const named = (sub, name, number) => player(sub, `update public.agent_profiles set display_name = ${quote(name)}, discriminator = ${number} returning discriminator`);
+    const root = NAMES.moderation.blockedRoots[0];
+    for (const name of [root.split("").join("."), `Ink ${root.replace(/i/g, "1").replace(/o/g, "0")}`, NAMES.moderation.reservedNames[0].split("").join(" ")]) {
+      age();
+      assert.match(named(A, name, 12).error ?? "", /paper_fu_name_refused/, name);
+    }
+    age();
+    assert.equal(named(A, "Ink Wolf", 555).out, "555");
+    age();
+    const lookAlike = named(B, "1nk.W0lf", 555);
+    assert.equal(lookAlike.error, null);
+    assert.notEqual(lookAlike.out, "555", "a look-alike spelling of a taken handle is given another number");
+  }],
+  ["hardening: a blocked number is never given", () => {
+    age();
+    const answer = player(A, "update public.agent_profiles set discriminator = 69 returning discriminator");
+    assert.equal(answer.error, null);
+    assert.notEqual(answer.out, "69");
+  }],
+  ["hardening: ghost decks are sized and capped per card, and a player keeps a few per floor", () => {
+    age();
+    assert.match(fileGhost(A, { deck: `array_fill('${CARD}'::text, array[${COMMUNITY_LIMITS.ghostCopiesMax + 1}])` }).error ?? "", /paper_fu_ghost_invalid/);
+    age();
+    assert.match(fileGhost(A, { deck: "array[]::text[]" }).error ?? "", /paper_fu_ghost_invalid/);
+    for (let n = 0; n < COMMUNITY_LIMITS.ghostsPerFloorPerPlayer + 2; n += 1) { age(); assert.equal(fileGhost(A, { floor: 6, seed: 900 + n }).error, null); }
+    assert.equal(psql(`select count(*) from public.ladder_ghosts where user_id = '${A}' and floor = 6`).out, String(COMMUNITY_LIMITS.ghostsPerFloorPerPlayer));
+    assert.equal(psql(`select max(run_seed) from public.ladder_ghosts where user_id = '${A}' and floor = 6`).out, String(900 + COMMUNITY_LIMITS.ghostsPerFloorPerPlayer + 1), "the newest stay");
+  }],
+  ["hardening: ghosts show the day filed, never the time", () => {
+    assert.match(player(B, "select created_at from public.ladder_ghosts").error ?? "", /permission denied/);
+    assert.match(player(B, "select filed_on from public.ladder_ghosts limit 1").out, /^\d{4}-\d{2}-\d{2}$/);
+  }],
+];
+
 /** The setup SQL and the migrations, in the order the owner runs them. */
-const MIGRATIONS = [["setup", SQL], ["migration 2", PROFILE_SQL], ["migration 3", COMMUNITY_SQL]];
+const MIGRATIONS = [["setup", SQL], ["migration 2", PROFILE_SQL], ["migration 3", COMMUNITY_SQL], ["migration 4", HARDENING_SQL]];
 
 const SCENARIOS = [
   { name: "automatic grants on, owner without BYPASSRLS", autoGrant: true, ownerBypassesRls: false },
@@ -434,7 +479,7 @@ for (const scenario of SCENARIOS) test(`live (${scenario.name}): the setup SQL h
     assert.equal(second.error, null);
     assert.notEqual(second.out, "4821", "a taken handle is given a free number");
     assert.ok(Number(second.out) >= 1 && Number(second.out) <= 9999 && ![69, 420, 1488, 6969, 8008].includes(Number(second.out)));
-    assert.equal(player(B, "select display_name || '#' || discriminator from public.agent_profiles where name_key = 'laminated tiger' and discriminator = 4821").out, "Laminated Tiger#4821", "friend search reads other handles");
+    assert.equal(player(B, "select display_name || '#' || discriminator from public.agent_profiles where name_key = 'laminatedtiger' and discriminator = 4821").out, "Laminated Tiger#4821", "friend search reads other handles");
     for (const sql of ["select user_id from public.agent_profiles", "select * from public.agent_profiles", "select updated_at from public.agent_profiles", `select 1 from public.agent_profiles where user_id = '${A}'`]) {
       assert.match(player(B, sql).error ?? "", /permission denied/, `no account id or times for other players: ${sql}`);
     }
@@ -464,6 +509,7 @@ for (const scenario of SCENARIOS) test(`live (${scenario.name}): the setup SQL h
   });
 
   for (const [name, check] of COMMUNITY_CHECKS) await t.test(name, check);
+  for (const [name, check] of HARDENING_CHECKS) await t.test(name, check);
 
   await t.test("delete_my_account deletes the caller's save and sign-in, and nobody else's", () => {
     assert.equal(player(A, "select public.delete_my_account()").error, null);
@@ -474,4 +520,20 @@ for (const scenario of SCENARIOS) test(`live (${scenario.name}): the setup SQL h
     communityLeftWithTheAccount();
     assert.match(as("authenticated", {}, "select public.delete_my_account()").error, /not signed in/, "a token without a player id deletes nothing");
   });
+});
+
+test("migration 4: its word lists are the site's own (content/agent-names.json), and it keeps the rules it names", () => {
+  const listOf = (name) => {
+    const body = HARDENING_SQL.match(new RegExp(`${name} text\\[\\] := array\\[([^\\]]*)\\];`))[1];
+    return [...body.matchAll(/'((?:[^']|'')*)'/g)].map((match) => match[1].replace(/''/g, "'"));
+  };
+  const lists = { blocked_words: "blockedWords", blocked_roots: "blockedRoots", blocked_numbers: "blockedNumbers", reserved_words: "reservedWords", reserved_roots: "reservedRoots", reserved_names: "reservedNames" };
+  for (const [sqlName, contentName] of Object.entries(lists)) assert.deepEqual(listOf(sqlName), NAMES.moderation[contentName], sqlName);
+  for (const fn of HARDENING_SQL.match(/create or replace function[\s\S]*?\$\$;/g)) assert.match(fn, /set search_path = ''/, fn.slice(0, 60));
+  assert.match(HARDENING_SQL, new RegExp(`cardinality\\(ghost_deck\\) < ${COMMUNITY_LIMITS.ghostDeckMin} `));
+  assert.match(HARDENING_SQL, new RegExp(`having count\\(\\*\\) > ${COMMUNITY_LIMITS.ghostCopiesMax}\\)`));
+  assert.match(HARDENING_SQL, new RegExp(`mine\\.floor = ghost_floor\\n\\s+order by mine\\.created_at desc, mine\\.id offset ${COMMUNITY_LIMITS.ghostsPerFloorPerPlayer}\\)`));
+  assert.match(HARDENING_SQL, /check \(discriminator <> all \(array\[69, 420, 1488, 8008, 6969\]\)\)/);
+  assert.deepEqual(HARDENING_SQL.match(/\bgrant\b[^;]*\bto\s+anon\b/g) ?? [], [], "nothing to anon");
+  assert.ok(doc.includes("docs/supabase-migration-4.sql"), "the setup guide points to it");
 });

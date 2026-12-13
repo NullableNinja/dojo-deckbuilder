@@ -555,6 +555,29 @@ select id, handle, floor, fighter, created_at from public.ladder_ghosts order by
 delete from public.ladder_ghosts where id = '00000000-0000-0000-0000-000000000000';
 ```
 
+### 2d. Migration 4: hardening (names, numbers, ghosts)
+
+**SQL Editor, New query**: paste the whole of `docs/supabase-migration-4.sql`, **Run**. Run it after step 2 and
+migrations 2 and 3. It is safe to run again. What it changes:
+
+- **One fold for names.** Handles are keyed and word-checked on a fold of the name: lower case, accents removed (the
+  `unaccent` extension, in the `extensions` schema), the dotless i, digits read as letters as the site reads them
+  (`app/platform/screen-name.ts`), separators stripped. Look-alike spellings neither slip past the word lists nor take
+  a handle someone already holds; existing profiles are keyed again, and any two that now share a handle get a free
+  number.
+- **The four-digit number** never takes 69, 420, 1488, 8008 or 6969 (a check constraint, and the profile check gives
+  a free number instead).
+- **Ghosts:** a deck of 1 to 40 cards with at most 8 copies of any card, and at most 3 ghosts per player on one floor
+  (the oldest goes), so one player never fills a floor's newest ghosts. Other players see the day a ghost was filed
+  (`filed_on`), never the exact time.
+- **Cheap checks first:** the owner, rate and size checks run before any scan of a save's JSON or a ghost's deck.
+
+The word lists in it are `content/agent-names.json`'s; `tests/platform/supabase-policies.test.mjs` fails if they
+differ. Until it runs, the site's ghost read (ordered by `filed_on`) answers no ghosts, and the game plays on with its
+own; nothing else depends on it.
+
+Then rerun the **Security Advisor**: there should be no new warning.
+
 ### 3. Lock down the API surface
 
 1. **Project Settings, Data API**: *Exposed schemas* only `public`. Leave *Extra search path* as is.

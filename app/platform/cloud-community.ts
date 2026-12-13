@@ -24,6 +24,8 @@ import { validateScreenName } from "./screen-name.ts";
 /** The database's caps (docs/supabase-setup.md, step 2c). */
 export const COMMUNITY_LIMITS = Object.freeze({
   ghostsPerPlayer: 50, ghostEverySeconds: 30, pullsPerCall: 15, pullsPerDay: 40, pullDaysKept: 30, pullDaysShown: 7, rivalryKosPerDay: 10,
+  /** Migration 4 (docs/supabase-migration-4.sql): a ghost's deck size, copies of one card, and ghosts per player per floor. */
+  ghostDeckMin: 1, ghostCopiesMax: 8, ghostsPerFloorPerPlayer: 3,
 });
 /** Seasons are two weeks, numbered from this Monday (UTC), as `paper_fu_rivalry_season` counts them. */
 export const RIVALRY_SEASON_START = "2026-01-05";
@@ -207,7 +209,7 @@ export function createCommunityCloud(config: CloudConfig | null, deps: Deps) {
     /** Real players' legal, unreported ghosts for a floor (newest first), or none. */
     async ghosts(floor: number, pool: GhostPool, limit = 20): Promise<CommunityGhost[]> {
       if (!Number.isInteger(floor) || floor < 1 || floor > 7) return [];
-      const rows = await read(`/rest/v1/ladder_ghosts?select=id,handle,floor,fighter,deck,run_seed&floor=eq.${floor}&order=created_at.desc&limit=${Math.min(Math.max(1, limit), 50)}`);
+      const rows = await read(`/rest/v1/ladder_ghosts?select=id,handle,floor,fighter,deck,run_seed&floor=eq.${floor}&order=filed_on.desc,id&limit=${Math.min(Math.max(1, limit), 50)}`);
       return ghostsFromCloud(rows, pool, hiddenGhosts.get());
     },
     /** File this player's ghost (a legal ghost from engine/run/ghosts.mjs fileGhost). The nameplate is their profile's. */
