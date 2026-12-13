@@ -25,6 +25,7 @@ import "./daily-bout.css";
 import "./today-page.css";
 
 const NightShift = lazyWithRetry(() => import("./today-night-shift"));
+const MemoBuilder = lazyWithRetry(() => import("../play/office-memos/memo-builder"));
 const sentence = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 const LONG_DAY = new Intl.DateTimeFormat(undefined, { weekday: "long", month: "long", day: "numeric" });
 
@@ -36,13 +37,17 @@ function Face({ catalogId }: { catalogId: string }) {
   return <span className="today-face" aria-hidden="true">{art && <img src={art} alt="" loading="lazy" decoding="async" {...facingProps(art)} />}</span>;
 }
 
-function MemoOfTheDay({ now }: { now: Date }) {
+/** The Memo of the Day, and the door to Office Memos (app/play/office-memos) when Quick Duel or the Friends desk is open. */
+function MemoOfTheDay({ now, tables }: { now: Date; tables: { quickDuel: boolean; friends: boolean } }) {
   const memo = memoOfTheDay(now);
+  const [writing, setWriting] = useState(false);
   if (!memo.id) return null;
   return <aside className="today-memo" aria-labelledby="today-memo-title">
     <span className="eyebrow" id="today-memo-title">Memo of the Day · {memo.title}</span>
     <p>{sentence(memo.line.replace(/^Today: [^-]+ - /, ""))}</p>
     <small>The Corporate Ladder runs under it today.</small>
+    {(tables.quickDuel || tables.friends) && <div className="today-memo-actions"><button type="button" className="button ghost" aria-haspopup="dialog" onClick={() => setWriting(true)}>Write a house memo</button></div>}
+    {writing && <Suspense fallback={null}><MemoBuilder open={writing} onClose={() => setWriting(false)} tables={tables} /></Suspense>}
   </aside>;
 }
 
@@ -133,7 +138,7 @@ export default function TodayPage() {
       <h1 id="today-title">Today.</h1>
       <p>{remaining ? `${remaining} thing${remaining === 1 ? "" : "s"} still open today.` : "All caught up for today."}</p>
     </header>
-    <MemoOfTheDay now={new Date(now)} />
+    <MemoOfTheDay now={new Date(now)} tables={{ quickDuel: open("playtest"), friends: open("duel") }} />
     {!tab && <p className="today-note">Today's work opens as your career grows: the Daily Bout, the Job Board and the Quarterly Review each arrive with your Clearance Level. <a href={serializeRoute({ page: "campaigns", story: {} })}>Story Mode</a> is open now.</p>}
     {tab && <PageTabs id="today" label="Today's work" className="today-tabs" tabs={tabs} value={tab} onChange={setChosen}>
       {tab === "contract" && <ContractOfTheDay now={now} nightShift={open("campaigns")} />}

@@ -79,13 +79,16 @@ export function sanitizeMemo(value, definition, edition = memosJson.edition, sco
 /** The preset memos on file (content/memos.json), the daily one included as filed (see dailyMemo for today's). */
 export const MEMO_PRESETS = memosJson.presets;
 
-/** The Memo of the Day as a memo: the day's building memo on the daily preset's table, with the day's goal. */
+/**
+ * The Memo of the Day as a memo: the day's building memo by title, the daily preset's line and table, and the day's
+ * goal. The day's seat twist (HP, Focus) is a Ladder twist, not a table option, so it stays with Ladder runs.
+ */
 export function dailyMemo(date = new Date(), doc = memosJson, scoring = scoringJson) {
   const preset = doc.presets.find((entry) => entry.daily);
   const day = memoOfTheDay(date);
   const goals = doc.dailyGoals.filter((id) => memoGoals(scoring).some((clause) => clause.id === id));
   const goal = goals.length ? goals[hashText(`memo-goal:${localDateKey(date)}`) % goals.length] : undefined;
-  return { ...preset, title: day.title || preset.title, line: day.line || preset.line, table: { ...preset.table }, ...(goal ? { goal } : {}) };
+  return { ...preset, title: day.title || preset.title, line: preset.line, table: { ...preset.table }, ...(goal ? { goal } : {}) };
 }
 
 /** Every preset as offered today: the daily preset replaced by today's Memo of the Day. */

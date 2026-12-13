@@ -4,7 +4,7 @@
   "edition": "second-printing",
   "dailyGoals": ["win-with-10-hp", "win-within-6-rounds", "no-market-buys", "win-with-a-6-damage-strike"],
   "presets": [
-    { "id": "memo-of-the-day", "daily": true, "title": "Memo of the Day", "line": "The building's memo for today, on a standard table.", "table": {} },
+    { "id": "memo-of-the-day", "daily": true, "title": "Memo of the Day", "line": "Today's memo on a standard table. Its seat twist stays with the Corporate Ladder; here it brings the day's goal.", "table": {} },
     { "id": "quarterly-targets", "title": "Quarterly Targets", "line": "Every fighter keeps a quota and picks a Perk between quarters.", "table": { "houseRules": ["quota"] } },
     { "id": "market-shake-up", "title": "Market Shake-Up", "line": "A balanced opening row, and the whole Market is replaced every round.", "table": { "balancedMarket": true, "houseRules": ["market-scramble"] } },
     { "id": "fast-track", "title": "Fast Track", "line": "Promotions come sooner. Win quickly to prove it.", "table": { "houseRules": ["fast-belts"] }, "goal": "win-within-6-rounds" },
