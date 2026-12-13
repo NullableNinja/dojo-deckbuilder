@@ -5,7 +5,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import "../helpers/tsx-hooks.mjs";
-const { autopilotMode, autopilotPrefs } = await import("../../app/story/story-autopilot.tsx");
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+const { Autopilot, autopilotMode, autopilotPrefs } = await import("../../app/story/story-autopilot.tsx");
 
 test("three modes map to the saved preferences and back: Off, Roll, Roll + path", () => {
   for (const mode of ["off", "roll", "steer"]) assert.equal(autopilotMode(autopilotPrefs(mode)), mode);
@@ -24,10 +26,20 @@ test("the control is mounted by the dock for every decision, never by the dice, 
   assert.doesNotMatch(dice, /Auto-roll|Auto-steer|StopAuto|AutoControls/);
 });
 
-test("modes are native radio buttons, 44px, and a tap does not hold the run it just started", () => {
+test("modes are three native radio buttons in one labelled group, the saved mode checked, and the line says what it does", () => {
+  const render = (mode, running) => renderToStaticMarkup(createElement(Autopilot, { mode, running, onChange: () => {}, onHold: () => {} }));
+  const html = render("roll", false);
+  assert.match(html, /^<fieldset[^>]*><legend>Autopilot<\/legend>/);
+  assert.equal(html.match(/type="radio"/g)?.length, 3);
+  assert.equal(html.match(/checked=""/g)?.length, 1);
+  assert.match(html, /checked="" value="roll"/);
+  assert.match(html, /Waits for you at anything that matters\./);
+  assert.match(render("steer", true), /class="saga-autopilot is-running"[\s\S]*Rolling and choosing the path until something matters\./);
+  assert.match(render("off", false), /You roll and choose every move\./);
+});
+
+test("modes are 44px, and a tap does not hold the run it just started", () => {
   const control = readFileSync("app/story/story-autopilot.tsx", "utf8");
-  assert.match(control, /<fieldset[\s\S]*<legend>Autopilot<\/legend>/);
-  assert.match(control, /type="radio"/);
   assert.match(control, /matches\(":focus-visible"\)/, "only keyboard focus holds");
   const css = readFileSync("app/story/story.css", "utf8");
   assert.match(css, /\.saga-autopilot-mode \{[^}]*min-height: 44px/);
