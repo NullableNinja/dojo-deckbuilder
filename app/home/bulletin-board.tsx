@@ -9,7 +9,8 @@ import { localDayNumber } from "../today/local-day.ts";
 import { KATA_POOL } from "../learn/kata-catalog.ts";
 import { allRivalries } from "../mat/fighter-voices.ts";
 import { launchKata } from "../learn/kata-launch.ts";
-import { OFFERS_AUTO, queueLaunch } from "../play/launch-queue.ts";
+import { OFFERS_AUTO } from "../play/launch-queue.ts";
+import { launch } from "../play/launch.ts";
 import { withMatchTable } from "../result/match-tables";
 import { navigate } from "../shell/routing";
 import { useModeAccess } from "../play/mode-gate";
@@ -61,27 +62,17 @@ export function BulletinBoard({ inFolder = false }: { inFolder?: boolean }) {
   const [poolOpen, setPoolOpen] = useState(false);
   const poolButton = useRef<HTMLButtonElement>(null);
   const closePool = () => { setPoolOpen(false); poolButton.current?.focus(); };
-  const [pinned, setPinned] = useState(() => pinnedBulletins() as { id: string; headline: string; body: string }[]);
+  const [pinned, setPinned] = useState(() => pinnedBulletins() as PinnedNotice[]);
   const read = (id: string) => { markBulletinRead(id); setPinned((now) => now.filter((entry) => entry.id !== id)); };
   const answer = () => withMatchTable((matchTable) => {
-    queueLaunch({ mode: "quick-duel", fighterId: you.catalogId, opponentId: them.catalogId, seed: board.seed, table: matchTable("incident", board.incident.table), difficulty: "certified", event: { kind: "incident", id: `${board.incident.id}-${board.week}` }, auto: OFFERS_AUTO });
-    navigate({ page: "playtest" });
+    launch({ mode: "quick-duel", fighterId: you.catalogId, opponentId: them.catalogId, seed: board.seed, table: matchTable("incident", board.incident.table), difficulty: "certified", event: { kind: "incident", id: `${board.incident.id}-${board.week}` }, auto: OFFERS_AUTO });
   });
   const head = <header className="bulletin-head"><span className="home-block-tab" aria-hidden="true" /><div><h2 id="bulletin-title">Department Bulletin</h2><p>Week of {dayLabel(board.startDay)}. New notices every Monday, the same for every agent.</p></div></header>;
   return <section className={inFolder ? "bulletin is-in-folder" : "shell bulletin"} aria-labelledby={inFolder ? undefined : "bulletin-title"} aria-label={inFolder ? `Department Bulletin, week of ${dayLabel(board.startDay)}` : undefined}>
     {!inFolder && head}
     <BulletinSteps cork={cork} />
     <div ref={cork} className="bulletin-cork" data-pager-ignore={inFolder ? "" : undefined}>
-      {pinned.map((notice) => <article key={notice.id} className="bulletin-notice bulletin-notice--world">
-        <i className="bulletin-pin" aria-hidden="true" />
-        <span className="bulletin-kicker">Story Mode · the world changed</span>
-        <h3>{notice.headline}</h3>
-        {notice.body && <p>{notice.body}</p>}
-        <div className="bulletin-world-actions">
-          <button type="button" className="button ghost" onClick={() => navigate({ page: "campaigns", story: {} })}>What changed</button>
-          <button type="button" className="button ghost" onClick={() => read(notice.id)}>Got it</button>
-        </div>
-      </article>)}
+      {pinned.map((notice) => <WorldNotice key={notice.id} notice={notice} onRead={() => read(notice.id)} />)}
       <article className="bulletin-notice bulletin-notice--incident">
         <i className="bulletin-pin" aria-hidden="true" />
         <span className="bulletin-kicker">Incident of the week</span>
@@ -93,33 +84,62 @@ export function BulletinBoard({ inFolder = false }: { inFolder?: boolean }) {
       </article>
       <OfficePoolNotice week={board.week} roster={POOL_ROSTER} open={poolOpen} onToggle={() => (poolOpen ? closePool() : setPoolOpen(true))} buttonRef={poolButton} />
       <RivalryNotice />
-      {problem && <article className="bulletin-notice bulletin-notice--kata">
-        <i className="bulletin-pin" aria-hidden="true" />
-        <span className="bulletin-kicker">Practice form of the week</span>
-        <h3>No. {problem.number}: {problem.title}</h3>
-        <p>{problem.brief}</p>
-        <button type="button" className="button ghost" onClick={() => launchKata(problem)}>Solve it</button>
-      </article>}
-      {featured && <article className="bulletin-notice bulletin-notice--fighter">
-        <i className="bulletin-pin" aria-hidden="true" />
-        <span className="bulletin-kicker">Employee of the week</span>
-        <img src={fighterIllustrationUrl(featured)} alt="" loading="lazy" />
-        <h3>{featured.name}</h3>
-        {featured.flavorText && <p>“{featured.flavorText}”</p>}
-        {filesOpen && <button type="button" className="button ghost" onClick={() => navigate({ page: "personnel", fighterId: featured.catalogId })}>Read their file</button>}
-      </article>}
-      {rivalry && <article className="bulletin-notice bulletin-notice--rivalry">
-        <i className="bulletin-pin" aria-hidden="true" />
-        <span className="bulletin-kicker">Grievance on file</span>
-        <h3>{rivalry.name}</h3>
-        <p><b>{byId.get(rivalry.fighters[0])?.name}</b>: “{rivalry.lines[0]}”</p>
-        <p><b>{byId.get(rivalry.fighters[1])?.name}</b>: “{rivalry.lines[1]}”</p>
-      </article>}
+      {problem && <KataNotice problem={problem} />}
+      {featured && <FighterNotice fighter={featured} filesOpen={filesOpen} />}
+      {rivalry && <GrievanceNotice rivalry={rivalry} />}
     </div>
     {poolOpen && <div id="office-pool-sheet"><Suspense fallback={<p className="bulletin-loading" role="status">Opening the pool…</p>}>
       <OfficePoolSheet week={board.week} roster={POOL_ROSTER} table={board.incident.table} onClose={closePool} />
     </Suspense></div>}
   </section>;
+}
+
+type PinnedNotice = { id: string; headline: string; body: string };
+type Rivalry = ReturnType<typeof allRivalries>[number];
+
+/** A Story Mode World Change, pinned until it is read. */
+function WorldNotice({ notice, onRead }: { notice: PinnedNotice; onRead: () => void }) {
+  return <article className="bulletin-notice bulletin-notice--world">
+    <i className="bulletin-pin" aria-hidden="true" />
+    <span className="bulletin-kicker">Story Mode · the world changed</span>
+    <h3>{notice.headline}</h3>
+    {notice.body && <p>{notice.body}</p>}
+    <div className="bulletin-world-actions">
+      <button type="button" className="button ghost" onClick={() => navigate({ page: "campaigns", story: {} })}>What changed</button>
+      <button type="button" className="button ghost" onClick={onRead}>Got it</button>
+    </div>
+  </article>;
+}
+
+function KataNotice({ problem }: { problem: (typeof KATA_POOL)[number] }) {
+  return <article className="bulletin-notice bulletin-notice--kata">
+    <i className="bulletin-pin" aria-hidden="true" />
+    <span className="bulletin-kicker">Practice form of the week</span>
+    <h3>No. {problem.number}: {problem.title}</h3>
+    <p>{problem.brief}</p>
+    <button type="button" className="button ghost" onClick={() => launchKata(problem)}>Solve it</button>
+  </article>;
+}
+
+function FighterNotice({ fighter, filesOpen }: { fighter: Fighter; filesOpen: boolean }) {
+  return <article className="bulletin-notice bulletin-notice--fighter">
+    <i className="bulletin-pin" aria-hidden="true" />
+    <span className="bulletin-kicker">Employee of the week</span>
+    <img src={fighterIllustrationUrl(fighter)} alt="" loading="lazy" />
+    <h3>{fighter.name}</h3>
+    {fighter.flavorText && <p>“{fighter.flavorText}”</p>}
+    {filesOpen && <button type="button" className="button ghost" onClick={() => navigate({ page: "personnel", fighterId: fighter.catalogId })}>Read their file</button>}
+  </article>;
+}
+
+function GrievanceNotice({ rivalry }: { rivalry: Rivalry }) {
+  return <article className="bulletin-notice bulletin-notice--rivalry">
+    <i className="bulletin-pin" aria-hidden="true" />
+    <span className="bulletin-kicker">Grievance on file</span>
+    <h3>{rivalry.name}</h3>
+    <p><b>{byId.get(rivalry.fighters[0])?.name}</b>: “{rivalry.lines[0]}”</p>
+    <p><b>{byId.get(rivalry.fighters[1])?.name}</b>: “{rivalry.lines[1]}”</p>
+  </article>;
 }
 
 /**

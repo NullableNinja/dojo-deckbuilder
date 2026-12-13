@@ -20,7 +20,10 @@ import { ideaPay } from "../../engine/economy/earn-rules.mjs";
 import { saveStorage } from "../platform/save-store.ts";
 import { softFailure } from "../platform/soft-failure.ts";
 import { recordSaveOutcome } from "../platform/save-health.ts";
-import { filedDate, laterDay, localDay, setDayFloor } from "../today/local-day.ts";
+export { onSaveTrouble, recordSaveOutcome, retryAllSaves, saveTroubles, type SaveTrouble } from "../platform/save-health.ts";
+import { calendarDay, filedDate, laterDay } from "./filed-day.ts";
+// Save health and the filed-day rules travel with the career (one shell chunk): other modules read them from here.
+export { calendarDay, dayStart, filedDate, laterDay } from "./filed-day.ts";
 import { idWasPaid, readPaidIds, withPaidIds, writePaidIds } from "../../engine/economy/paid-ids.mjs";
 import { canCompress, codeWithinLimit, crc32, decodeCardSet, encodeCardSet, fromBase64Url, LIMITS, pipeBytes, toBase64Url } from "./career-codec.ts";
 import { SAVE_PREFIX } from "../platform/save-manifest.ts";
@@ -456,7 +459,7 @@ type StoreOptions = { storage: () => StorageLike | null; now?: () => Date; rando
 export type IdeaUsage = { units?: number; unitsToday?: number; fullPaidToday?: number; practice?: boolean };
 
 /** The day a change is filed on: the clock's, never before the career's latest day filed (app/today/local-day.ts). */
-const filedDay = (state: CareerState, date: Date) => localDay(filedDate(date, state.latestDay));
+const filedDay = (state: CareerState, date: Date) => calendarDay(filedDate(date, state.latestDay));
 
 export function createCareerStore({ storage, now = () => new Date(), random = Math.random, earnRules = packsJson.earnRules }: StoreOptions) {
   let snapshot: CareerSnapshot | null = null;
@@ -806,8 +809,6 @@ const browserStorage = () => (saveStorage.available ? saveStorage : null);
 
 /** The browser's career store. */
 export const careerStore = createCareerStore({ storage: browserStorage });
-// Every daily gate reads "today" no earlier than the latest day this career has filed (app/today/local-day.ts).
-setDayFloor(() => careerStore.get().state?.latestDay);
 
 if (typeof window !== "undefined") {
   window.addEventListener("storage", (event) => { if (event.key === CAREER_KEY) careerStore.reload(); });

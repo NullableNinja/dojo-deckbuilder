@@ -24,7 +24,7 @@ export type Twist = { opponentHp?: number; yourHp?: number; yourFocus?: number; 
  */
 export type Contract = { id: string; title: string; tier: Tier; kind?: string; client: string; opponent: string; brief: string; twist?: Twist; requires?: { worldFlag?: string | string[] }; bonus?: string | null };
 /** A bonus clause (content/scoring.json clauses): an objective engine/scoring.mjs judgeClause tests over a finished bout. */
-export type BonusClause = { id: string; label: string } & Record<string, unknown>;
+type BonusClause = { id: string; label: string } & Record<string, unknown>;
 export const BOARD = config;
 /** The board file's contracts plus every contract dropped in content/additions/job-board/. */
 const ALL_CONTRACTS = mergeById(config.contracts, contractDropIns) as Contract[];
@@ -59,7 +59,7 @@ export const shiftDay = (day: string, offset: number) => dayAt(dayIndex(day) + o
 /** The tiers, in board order (Routine first). */
 export const TIERS = Object.keys(config.tiers) as Tier[];
 export const IN_TRAY_DAYS = config.board.inTrayDays;
-export const REROLLS_PER_DAY = config.board.rerollsPerDay;
+const REROLLS_PER_DAY = config.board.rerollsPerDay;
 // A contract never comes back while it can still be on the board: today's and the in-tray days' are all different.
 const SPACING = IN_TRAY_DAYS + 1;
 

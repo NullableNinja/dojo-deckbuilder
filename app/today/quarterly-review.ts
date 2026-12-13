@@ -7,11 +7,9 @@ import { seedFromText } from "../ladder/run-seeds.ts";
 import { FIGHTER_CARDS, SECOND_PRINTING_RUNTIME_CARDS } from "../cards/card-index.ts";
 import { Rng } from "../../engine/rng.mjs";
 import type { Edition } from "../play/editions.ts";
-import { saveStorage } from "../platform/save-store.ts";
+import { asObject, defineRecord } from "../platform/save-record.ts";
+import { recordSaveOutcome } from "../career/career.ts";
 import { filedToday, localDay } from "./local-day.ts";
-import { recordSaveOutcome } from "../platform/save-health.ts";
-import { softFailure } from "../platform/soft-failure.ts";
-
 import { saveKey } from "../platform/save-manifest.ts";
 /**
  * The Managers a week can draw: every fighter present that week. A fighter dropped in later (content/additions/fighters,
@@ -67,21 +65,20 @@ export function reviewSetup(week: string, fighterId: string, edition: Edition = 
 
 // ---------- Store ----------
 type ReviewRecord = { week: string; best: number; bestFighter: string | null; attempts: Record<string, number>; lastWeek: { week: string; best: number } | null };
-const KEY = saveKey("paper-fu-quarterly-review-v1");
 const blank = (week: string): ReviewRecord => ({ week, best: 0, bestFighter: null, attempts: {}, lastWeek: null });
+const reviewRecord = defineRecord<Partial<ReviewRecord>>({
+  key: saveKey("paper-fu-quarterly-review-v1"),
+  version: 1,
+  parse: asObject,
+  empty: () => ({}),
+});
 
 /** The record for `week`: a new week starts fresh and keeps the previous week's best as last week's. */
 export function readReview(week = weekKey()): ReviewRecord {
-  try {
-    const saved = JSON.parse(saveStorage.getItem(KEY) ?? "null") as ReviewRecord | null;
-    if (saved && saved.week === week) return { ...blank(week), ...saved };
-    if (saved && typeof saved.week === "string") return { ...blank(week), lastWeek: { week: saved.week, best: saved.best } };
-  } catch { /* unreadable: start the week fresh */ }
+  const saved = reviewRecord.read(); // unreadable: start the week fresh
+  if (saved.week === week) return { ...blank(week), ...saved };
+  if (typeof saved.week === "string") return { ...blank(week), lastWeek: { week: saved.week, best: saved.best as number } };
   return blank(week);
-}
-/** Store the record; false when storage refused it (full or blocked). */
-function storeReview(record: ReviewRecord): boolean {
-  try { saveStorage.setItem(KEY, JSON.stringify(record)); return true; } catch (error) { softFailure("quarterly-review-save", error); return false; }
 }
 /**
  * Store a week's best, merged into the record as it is stored at that moment: newer attempts are kept, a better score
@@ -90,7 +87,7 @@ function storeReview(record: ReviewRecord): boolean {
 function storeBest(week: string, damage: number, fighterId: string): boolean {
   if ((readReview(week).lastWeek?.week ?? "") > week) return true;
   const current = readReview(week);
-  return damage <= current.best || storeReview({ ...current, best: damage, bestFighter: fighterId });
+  return damage <= current.best || reviewRecord.write({ ...current, best: damage, bestFighter: fighterId });
 }
 /** Store a score; a refused write is shown with a retry, which merges again at retry time (app/platform/save-health.ts). */
 function writeBest(week: string, damage: number, fighterId: string) {
@@ -109,7 +106,7 @@ export function spendAttempt(week = weekKey(), today = dayKey()) {
   const record = readReview(week);
   if (attemptsLeft(record, today) < 1) return null;
   const spent = { ...record, attempts: { ...record.attempts, [today]: (record.attempts[today] ?? 0) + 1 } };
-  return storeReview(spent) ? spent : null;
+  return reviewRecord.write(spent) ? spent : null;
 }
 /** Whether a refused spend (rather than a used-up day) is why spendAttempt returned null. */
 export const unsavedSpend = (week = weekKey(), today = dayKey()) => attemptsLeft(readReview(week), today) > 0;
