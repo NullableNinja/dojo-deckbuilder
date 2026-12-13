@@ -22,6 +22,7 @@ import { LevelMeter } from "../career/level-meter";
 import { useModalDialog } from "../ui/modal-dialog";
 import { ShellIcon } from "../shell/shell-icons";
 import type { ThemeChoice } from "./user-preferences";
+import type { RivalryStamp } from "../home/rivalry";
 import "./agent-card.css";
 
 type AgentCardProps = {
@@ -56,6 +57,8 @@ type AgentCardProps = {
   onClose: () => void;
   /** The change-name form (app/platform/agent-name-form.tsx): roll a new handle or file your own. */
   nameForm?: ReactNode;
+  /** Department Rivalry seasons your side won (app/home/rivalry.ts), stamped on the card; display only. */
+  wonSeasons?: readonly RivalryStamp[];
   /** More of the Field Agent's own things: the Timesheet, Before you go, While you were out (decision 263). */
   extras?: ReactNode;
   /** Which face is up, and the back's content (the Badge Office) with the word stamped on its mini photo. */
@@ -115,6 +118,7 @@ function FrontC(props: FrontProps) {
           {/* The simple meter: "265 / 450 Merit to Level 3", the bar, the next reward. Merit only is in the Merit slip. */}
           {props.career && <LevelMeter state={props.career} simple />}
         </>}
+        <WonSeasonStamp won={props.wonSeasons ?? []} />
       </div>
     </div>
     {props.nameForm && <details className="agent-card-rename"><summary>Change your name</summary>{props.nameForm}</details>}
@@ -124,6 +128,14 @@ function FrontC(props: FrontProps) {
     <Lighting choice={props.themeChoice} onChoice={props.onThemeChoice} />
     <i className="agent-card-barcode" aria-hidden="true" />
   </>;
+}
+
+/** The newest Department Rivalry season your side won, as a stamp; nothing until you have won one. */
+function WonSeasonStamp({ won }: { won: readonly RivalryStamp[] }) {
+  const newest = won.at(-1);
+  if (!newest) return null;
+  const count = won.length > 1 ? ` · ${won.length} seasons` : "";
+  return <p className="agent-card-rivalry"><span className="agent-card-rivalry-stamp" aria-hidden="true">Won</span><span>Department Rivalry won for <b>{newest.side}</b>{count}</span></p>;
 }
 
 /** Variants A and B render the same content; until the owner picks one of them, they show variant C. */
