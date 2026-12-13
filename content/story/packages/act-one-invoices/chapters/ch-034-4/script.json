@@ -17,7 +17,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Entry. Late. The Board called for the Rebooter's log to compare with the sale register. I checked the drawer twice.",
+          "text": "Entry. Late. The transaction log is with the Board. The dated receipt is in my drawer. I checked that twice, too.",
           "delivery": "night_book"
         }
       ]
@@ -60,7 +60,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Sir Hammer, shall we practice one more round? I can take the score on paper. Nobody needs to price the belts at the end.",
+          "text": "One more round, Sir Hammer? Give me the score on plain paper. I can put these belts back without pricing them first.",
           "speaker": "DDB-CHR-CORE-034"
         },
         {
@@ -122,13 +122,18 @@
         {
           "id": "v03-the-house-offer",
           "kind": "action",
-          "text": "A renewal offer arrives at the night desk. The retention bonus is on top. The confidentiality clause is under the fold."
+          "text": "The renewal offer lists the retention bonus beside next month's pay. The confidentiality clause is under the fold."
         },
         {
           "id": "v03-the-house-refusal",
           "kind": "caption",
           "delivery": "night_book",
-          "text": "I read the fold. I returned the offer unsigned and entered both books on the evidence list."
+          "text": "I added up what that money would cover. I returned the offer unsigned, then wrote both books onto the evidence list."
+        },
+        {
+          "id": "v05-witness-keeps-list",
+          "kind": "action",
+          "text": "She slides the offer into the return envelope. The evidence list stays on her side of the desk."
         }
       ]
     },

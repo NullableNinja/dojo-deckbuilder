@@ -31,7 +31,7 @@
         {
           "id": "b3",
           "kind": "action",
-          "text": "The Recruit stands at the edge of the mat with a black belt they did not earn and an envelope they have not opened."
+          "text": "You stand at the edge of the mat in the issued black belt. Your white one is folded beside the unopened envelope."
         }
       ]
     },
@@ -143,23 +143,23 @@
         {
           "id": "b2",
           "kind": "action",
-          "text": "The Recruit is already standing in the guard Steve showed them for the Department. Steve sees it, and does not correct a thing."
+          "text": "You're already standing in the guard Steve showed you for the Department. He sees your hands and leaves them where they are."
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "I'm Steve. I'm a beginner. I refuse the black belt and the executive class. There. Can you write exactly that?",
+          "text": "I'm Steve. I'm a beginner. I refuse the black belt and the executive class. Thanks. Please leave the thanks off.",
           "speaker": "DDB-CHR-CORE-033"
         },
         {
           "id": "b4",
           "kind": "action",
-          "text": "The Recruit looks at the envelope, then at Steve."
+          "text": "Steve waits as you look down at the envelope. He takes a step back from the stool."
         },
         {
           "id": "b5",
           "kind": "action",
-          "text": "They untie the black belt, fold it, tie the white one back on, and hand the envelope back unopened."
+          "text": "You untie the black belt, put the white one back on and hand over the offer unopened."
         },
         {
           "id": "b6",

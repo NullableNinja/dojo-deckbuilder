@@ -23,7 +23,7 @@
         {
           "id": "b2",
           "kind": "caption",
-          "text": "Sensei sat at my desk with his toolbox. He took the lid off the tin where he keeps old parts.",
+          "text": "Sensei sat at my desk with his toolbox and opened the tin where he keeps old parts. He had brought nothing to put back in the copier.",
           "delivery": "night_book"
         }
       ]
@@ -45,7 +45,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "I have work to do tomorrow. Tonight I'm making a list of what has to be handed over, and who's agreed to take it.",
+          "text": "I'm writing down what needs doing and who said they'd take it. The line with my name on it has room for one job.",
           "speaker": "DDB-CHR-CORE-030"
         }
       ]
@@ -77,7 +77,7 @@
         {
           "id": "b3",
           "kind": "line",
-          "text": "Joe, one agreed round before we close? I want to practice stopping with a job still undone.",
+          "text": "One round, Joe? If the bell goes with work still left, I'd like to see if I can leave it till morning.",
           "speaker": "DDB-CHR-CORE-030"
         },
         {
@@ -139,7 +139,7 @@
         {
           "id": "b2",
           "kind": "caption",
-          "text": "Sensei puts down the unopened tape, opens the manual at page one, and reads.",
+          "text": "Sensei sets the unopened tape beside the manual. He puts a finger on the first line and reads.",
           "delivery": "narrator_caption"
         }
       ]

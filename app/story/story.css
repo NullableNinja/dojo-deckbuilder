@@ -300,7 +300,7 @@
 .saga-stage-head .saga-eyebrow { color: var(--pf-brass-on-ink); }
 .saga-skip { min-height: 44px; padding: 0 14px; color: var(--saga-on-ink); background: color-mix(in srgb, var(--pf-stage-deep) 70%, transparent); border: 1.5px solid color-mix(in srgb, var(--saga-on-ink) 60%, transparent); border-radius: 999px; font: 800 13px/1 var(--pf-label) !important; letter-spacing: .08em; text-transform: uppercase; }
 .saga-cast { pointer-events: none; }
-.saga-actor { position: absolute; bottom: 0; width: 48%; height: 100%; margin: 0; display: grid; align-items: end; justify-items: center; transition: filter .2s ease, transform .2s ease; }
+.saga-actor { position: absolute; bottom: 0; width: 48%; height: 100%; margin: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; transition: filter .2s ease, transform .2s ease; }
 .saga-actor.is-left { left: 0; }
 .saga-actor.is-right { right: 0; }
 .saga-actor img, .saga-actor .saga-silhouette { width: 100%; height: min(46dvh, 100%); object-fit: contain; object-position: 50% 100%; }
@@ -314,6 +314,7 @@
 .saga-bubble::after { content: ""; position: absolute; top: -12px; width: 18px; height: 12px; background: inherit; border: solid var(--pf-ink); border-width: 2px 2px 0 0; clip-path: polygon(0 100%, 100% 0, 100% 100%); }
 .saga-bubble.from-left::after { left: 22%; transform: scaleX(-1); }
 .saga-bubble.from-right::after { right: 22%; }
+.saga-bubble.from-off-stage::after { display: none; }
 .saga-caption { margin: 0; padding: 12px 14px; color: var(--saga-on-ink); background: color-mix(in srgb, var(--pf-ink-panel) 94%, transparent); border-left: 4px solid var(--pf-brass-on-ink); border-radius: var(--pf-radius-small); font-size: 15px; line-height: 1.45; }
 .saga-caption b { display: block; margin-bottom: 3px; color: var(--pf-brass-on-ink); font: 800 10px/1.2 var(--pf-label); letter-spacing: .14em; text-transform: uppercase; }
 .saga-caption.is-night_book { font-style: italic; }

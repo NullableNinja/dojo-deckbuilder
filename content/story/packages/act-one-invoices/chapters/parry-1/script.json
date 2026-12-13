@@ -25,7 +25,7 @@
           "id": "v03-act-open",
           "kind": "caption",
           "delivery": "night_book",
-          "text": "The bell rang once after closing. I opened the Night Book to a clean page."
+          "text": "The bell rang once at the start of my shift. I opened the Night Book to a clean page."
         },
         {
           "id": "b1",
@@ -42,7 +42,7 @@
         {
           "id": "b3",
           "kind": "line",
-          "text": "Rescue of one Steve, from a falling drill. Rescue of one Steve, from a vending machine. Rescue of one Steve, from his own shoelaces.",
+          "text": "Rescue of one Steve from a falling drill. Rescue of one Steve from a vending machine. Rescue of one Steve from both his shoelaces.",
           "speaker": "DDB-CHR-CORE-001"
         },
         {
@@ -54,19 +54,13 @@
         {
           "id": "b5",
           "kind": "line",
-          "text": "Someone's started charging for a hand up. They can come and explain that to my casserole dish.",
+          "text": "Steve gets help and supper when he needs them. Whoever priced the help can bring one of these to dinner.",
           "speaker": "DDB-CHR-CORE-001"
         },
         {
           "id": "b6",
           "kind": "action",
           "text": "The note, in Gramma's hand: 'Dish returned. Lid held until you stop hovering over the boy. Class at seven. G.'"
-        },
-        {
-          "id": "b7",
-          "kind": "line",
-          "text": "Nobody gets billed for being looked after. Not Steve, not the kids, not the strays. I feed them and I fight for them, in that order.",
-          "speaker": "DDB-CHR-CORE-001"
         },
         {
           "id": "b8",
@@ -77,13 +71,7 @@
         {
           "id": "b9",
           "kind": "caption",
-          "text": "Entry. Seven in the evening. Mrs. Parry carried the dish into Mrs. Gramma's falling class.",
-          "delivery": "night_book"
-        },
-        {
-          "id": "b10",
-          "kind": "caption",
-          "text": "Mrs. Gramma has the lid in her knitting bag. Twelve students are pretending not to watch.",
+          "text": "Entry. Seven in the evening. Mrs. Parry reached falling class with the dish. Twelve students pretended not to watch.",
           "delivery": "night_book"
         },
         {
@@ -101,10 +89,10 @@
         {
           "id": "c1",
           "kind": "choice",
-          "prompt": "What does Parry promise Gramma?",
+          "prompt": "What does Parry tell Gramma?",
           "options": [
             {
-              "label": "To stand back and let Steve fall",
+              "label": "Promise to give Steve room",
               "effects": [
                 {
                   "kind": "flag.set",
@@ -117,7 +105,7 @@
               ]
             },
             {
-              "label": "Nothing, yet",
+              "label": "Stay close and make no promise",
               "effects": [
                 {
                   "kind": "flag.set",
@@ -150,13 +138,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "I want the lid back, and I want Steve to learn to block. Show me how you teach a beginner to fall.",
+          "text": "I've seen you teach the drill, Gramma. Let me stand where Steve stands. I want to see how the floor helps.",
           "speaker": "DDB-CHR-CORE-001"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "If I can stand there and watch without catching anybody, the lid comes home.",
+          "text": "You tell me when it's my turn, and I'll see what my hands do.",
           "speaker": "DDB-CHR-CORE-001"
         },
         {
@@ -184,12 +172,12 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "Parry holds up one of Steve's invoices. Gramma knits faster. The navy yarn takes Parry back ten years."
+          "text": "The orange lid peeks out of Gramma's bag. She tucks it under the knitting before she looks at Steve's invoice."
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "You put mustard in my potato salad, dear. Ten years, and I still remember the judge's spoon.",
+          "text": "You put mustard in my potato salad, dear. I can still see the yellow streak across the good platter.",
           "speaker": "DDB-CHR-CORE-001"
         }
       ]
@@ -241,13 +229,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "The Grand Reopening, the night we hosted the 19th Family Wellness Exhibition. My potato salad. Your mustard. A judge saying 'store-bought'.",
+          "text": "The nineteenth Family Wellness Exhibition. Our reopening. I remember the judge's spoon in my potato salad.",
           "speaker": "DDB-CHR-CORE-001"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "A gravy boat. A chair through the roof. And you called it innovation.",
+          "text": "Then a gravy boat, then a chair through the roof. You called the mustard innovation.",
           "speaker": "DDB-CHR-CORE-001"
         },
         {
@@ -276,14 +264,75 @@
         {
           "id": "b7",
           "kind": "caption",
-          "text": "Mrs. Parry noticed. For now, she let it go. Mrs. Gramma handed back the lid.",
+          "text": "Mrs. Parry set the invoice beside the dish. Mrs. Gramma held out the lid. Mrs. Parry took it by the edge.",
           "delivery": "night_book"
         },
         {
-          "id": "b8",
+          "id": "v05-parry-room",
           "kind": "caption",
-          "text": "Mrs. Parry agreed to let Steve try his guard before stepping in. Noted.",
-          "delivery": "night_book"
+          "delivery": "night_book",
+          "text": "Mrs. Parry set the lid on the dish. She said she'd let Steve try his guard, then ask if he wanted a hand.",
+          "when": {
+            "allOf": [
+              {
+                "flag": "arc.parry-stands-back"
+              },
+              {
+                "notFlag": "arc.parry-hovering"
+              }
+            ]
+          }
+        },
+        {
+          "id": "v05-parry-close",
+          "kind": "caption",
+          "delivery": "night_book",
+          "text": "Mrs. Parry held the lid against her chest. She still couldn't say what she'd do if she saw Steve falling.",
+          "when": {
+            "allOf": [
+              {
+                "flag": "arc.parry-hovering"
+              },
+              {
+                "notFlag": "arc.parry-stands-back"
+              }
+            ]
+          }
+        },
+        {
+          "id": "v05-parry-undecided",
+          "kind": "caption",
+          "delivery": "night_book",
+          "text": "I noted that the lid was returned. What Mrs. Parry would do the next time Steve fell was still unwritten.",
+          "when": {
+            "anyOf": [
+              {
+                "allOf": [
+                  {
+                    "flag": "arc.parry-stands-back"
+                  },
+                  {
+                    "flag": "arc.parry-hovering"
+                  }
+                ]
+              },
+              {
+                "allOf": [
+                  {
+                    "notFlag": "arc.parry-stands-back"
+                  },
+                  {
+                    "notFlag": "arc.parry-hovering"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "v05-i-parry-file-wx19",
+          "kind": "action",
+          "text": "You steady the invoice with the casserole dish while you copy WX-19 into your file."
         }
       ]
     },

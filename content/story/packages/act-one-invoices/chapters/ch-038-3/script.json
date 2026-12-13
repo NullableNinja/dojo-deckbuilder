@@ -19,7 +19,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Seven p.m. The Board meets by the side door. Bobby has been asked whether a single post can guard three public routes.",
+          "text": "Seven p.m. The Board meets by the side door to test whether Bobby can watch three public routes from one post.",
           "delivery": "minutes"
         },
         {
@@ -74,7 +74,7 @@
         {
           "id": "b2",
           "kind": "line",
-          "text": "Let's demonstrate that you can guard the public entrance without restricting everybody to one gate. Then the key stays at the desk.",
+          "text": "You've got a clear view of all three gates, Bobby. Let's show the Board. The spare goes back to the desk when we're done.",
           "speaker": "DDB-CHR-CORE-038"
         }
       ]
@@ -120,7 +120,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Keep the three gates open. Now take down the booth's rule and see what somebody fastened behind it.",
+          "text": "Leave all three gates open. Look at those corners behind the booth's rate notice. Can you lift that paper?",
           "speaker": "DDB-CHR-CORE-038"
         },
         {
@@ -136,13 +136,13 @@
         {
           "id": "b4",
           "kind": "caption",
-          "text": "Stapled behind the plan, a carbon of Clause 12: if the license lapses, the lease goes to Foldwell, and so does every registration on the",
+          "text": "The carbon of Clause 12 transfers the lease to Foldwell if the license lapses.",
           "delivery": "minutes"
         },
         {
           "id": "b5",
           "kind": "caption",
-          "text": "Dojo's books. The Board's rulings lapse with it.",
+          "text": "Every registration on the Dojo's books transfers too. The Board's rulings lapse with the license.",
           "delivery": "minutes"
         },
         {
@@ -154,7 +154,7 @@
         {
           "id": "b7",
           "kind": "action",
-          "text": "On the Recruit's record, a new line: 'Registered party, assignable under cl. 12.' Tia hangs the spare side key on the front desk hook."
+          "text": "Your record gains a line, ‘Registered party, assignable under cl. 12.’ Tia hangs the spare side key on the front-desk hook."
         }
       ]
     },

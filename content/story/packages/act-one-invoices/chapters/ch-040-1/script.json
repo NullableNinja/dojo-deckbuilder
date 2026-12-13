@@ -58,13 +58,13 @@
         {
           "id": "b6",
           "kind": "line",
-          "text": "[creak] I want three things. My spring. My own practice hours. And credit for the rebound. First class, I put a student in the shoe rack.",
+          "text": "[creak] I'd like my spring, my own practice hours and a rebound with my name on it.",
           "speaker": "DDB-CHR-CORE-040"
         },
         {
           "id": "b7",
           "kind": "line",
-          "text": "They blamed the student.",
+          "text": "[thump] First class, a student landed in the shoe rack. The clipboard put 'bad footwork' under his name.",
           "speaker": "DDB-CHR-CORE-040"
         },
         {
@@ -109,13 +109,13 @@
         {
           "id": "b2",
           "kind": "line",
-          "text": "[creak] That one wasn't a sentence. That one was a reflex. I'm working on it. [thump] Item nine objects.",
+          "text": "[creak] That's a reflex. [thump] This is the objection. Please put it in the other box.",
           "speaker": "DDB-CHR-CORE-040"
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "Item nine has been objecting for a year. Nobody reads the caption.",
+          "text": "[thump] Item nine has been trying to get the other box ticked for a year.",
           "speaker": "DDB-CHR-CORE-040"
         }
       ]
@@ -237,7 +237,7 @@
         {
           "id": "b7",
           "kind": "line",
-          "text": "Well, look at that. They put our field clerk in the cage with us.",
+          "text": "Well, baby. That's our field clerk they've shelved beside the spring oil.",
           "speaker": "DDB-CHR-CORE-009"
         },
         {
@@ -245,6 +245,11 @@
           "kind": "line",
           "text": "[thump] Welcome to the cage, field clerk. Rule one: nobody hits you without asking. Rule two: see rule one.",
           "speaker": "DDB-CHR-CORE-040"
+        },
+        {
+          "id": "v05-ii-davey-clerk-card",
+          "kind": "action",
+          "text": "You hold Davey's dated form against the register and put a finger beside 'field clerk'. Both entries are under Equipment."
         }
       ]
     },

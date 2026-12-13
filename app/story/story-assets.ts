@@ -57,7 +57,7 @@ export const sagaPortrait = (id: string | null | undefined) => {
 export const sagaBackdrop = (id: string | null | undefined) => (id && !NO_ART ? BACKDROPS[`../assets/locations/backdrops/${id}.webp`] : undefined);
 
 /** The Story art folders a picture can be dropped in (app/assets/story/<kind>/<id>.webp). */
-export type StoryArtKind = "covers" | "boards" | "events" | "vignettes" | "stamps" | "pegs" | "pieces" | "backdrops";
+export type StoryArtKind = "covers" | "boards" | "events" | "vignettes" | "stamps" | "pegs" | "pieces" | "backdrops" | "acting";
 /** A Story picture by kind and id (an arc's cover by arc id, a board by chapter or board id, an event's art by event
  * id…), or undefined for the screen's placeholder. */
 export const sagaStoryArt = (kind: StoryArtKind, id: string | null | undefined) => (id && !NO_ART ? CHAPTER_ART[`../assets/story/${kind}/${id}.webp`] : undefined);

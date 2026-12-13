@@ -120,7 +120,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Three hundred complaints about cups are mine. Keep one and withdraw the rest. There. The queue has moved.",
+          "text": "Three hundred complaints about cups are mine. Keep the one with the ring from my own cup. I withdraw the rest.",
           "speaker": "DDB-CHR-CORE-005"
         },
         {
@@ -156,14 +156,19 @@
         {
           "id": "b7",
           "kind": "caption",
-          "text": "At seven the bell rang by itself. The secretary left for the hall. When I went to look, the hall was empty. Noted.",
+          "text": "At seven the bell rang by itself. The secretary left for the hall. Her chair was empty when I went to look. Noted.",
           "delivery": "night_book"
         },
         {
           "id": "b8",
           "kind": "caption",
-          "text": "The Board sits without her and appoints the night receptionist acting recording secretary. The Minutes are headed: 'Recorded by: TEMP'.",
+          "text": "At the first sitting the Board appoints the night receptionist acting recording secretary. The Minutes are headed: 'Recorded by: TEMP'.",
           "delivery": "minutes"
+        },
+        {
+          "id": "v05-i-karen-appeal",
+          "kind": "action",
+          "text": "You carry the joint petition to the witness table. The Night Receptionist turns to the first clean page of the Minutes."
         }
       ]
     },

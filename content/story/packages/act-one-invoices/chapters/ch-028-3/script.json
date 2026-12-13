@@ -120,13 +120,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Mimen finished the bout and the audience stayed to listen. I didn't have to fill the silence.",
+          "text": "You can use the whole minute, Mimen.",
           "speaker": "DDB-CHR-CORE-028"
         },
         {
           "id": "b2",
           "kind": "action",
-          "text": "Mimen holds the stage for a full minute without a sound. Pete stands beside him and says nothing at all. Nobody laughs. Nobody leaves."
+          "text": "Mimen holds the stage for a minute. Pete lifts the microphone halfway, puts it back, and waits. The audience keeps its seats."
         },
         {
           "id": "b3",
@@ -137,19 +137,13 @@
         {
           "id": "b4",
           "kind": "action",
-          "text": "The Recruit turns the script Pete refused to its last page. It is a press release, dated renewal day."
+          "text": "You turn the last page. A press release. You hold it flat against the lectern to read the date. Renewal day."
         },
         {
           "id": "b5",
           "kind": "caption",
           "text": "'Dojo License Lapses; Foldwell Steps In to Save Beloved Community Space.'",
           "delivery": "narrator_caption"
-        },
-        {
-          "id": "b6",
-          "kind": "line",
-          "text": "Somebody has already written the ending. And they didn't even leave room for a joke.",
-          "speaker": "DDB-CHR-CORE-028"
         }
       ]
     },

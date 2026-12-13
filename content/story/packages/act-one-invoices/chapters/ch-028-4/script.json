@@ -116,8 +116,31 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "He attempts a post-credits joke. The imaginary applause sign turns itself off. Pete bows anyway.",
+          "text": "Pete bows to the guest stool and puts the microphone away. The light at the night desk is still on.",
           "delivery": "narrator_caption"
+        },
+        {
+          "id": "v05-iii-night-desk-memo",
+          "kind": "action",
+          "text": "The night desk receives a memo telling the Receptionist to stop editorializing. A cassette is clipped to it."
+        },
+        {
+          "id": "v05-iii-night-desk-transcript",
+          "kind": "caption",
+          "delivery": "narrator_caption",
+          "text": "Cassette transcript. '…and thank the night desk for her enthusiasm, full stop. Dictated but not read.'"
+        },
+        {
+          "id": "v05-iii-night-desk-recopy",
+          "kind": "caption",
+          "delivery": "night_book",
+          "text": "After my shift I opened a notebook I'd bought myself. I started writing out each entry by hand. I called it the second copy."
+        },
+        {
+          "id": "v05-iii-night-desk-originals",
+          "kind": "caption",
+          "delivery": "night_book",
+          "text": "I moved the original memos into my notebook. The book with the coffee ring stayed on the desk."
         }
       ]
     },

@@ -31,7 +31,7 @@
         {
           "id": "b3",
           "kind": "caption",
-          "text": "The receipts have a column for ‘profitable failures’. The dates in that column are the dates in his book.",
+          "text": "The sale receipts put the cut ranks in a column headed ‘profitable failures.’ Its dates match the entries in his book.",
           "delivery": "minutes"
         }
       ]
@@ -75,13 +75,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "I bought from a division with clean stationery. I took the stationery for proof.",
+          "text": "Clean stationery. I checked the letterhead for smudges. I ought to have checked who was underneath it.",
           "speaker": "DDB-CHR-CORE-034"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "They mailed their full sale register after my first order. It was meant to encourage a second order.",
+          "text": "After my first order they mailed the full register. They were making it very easy to ask for somebody else's belt.",
           "speaker": "DDB-CHR-CORE-034"
         },
         {
@@ -150,7 +150,7 @@
         {
           "id": "b3",
           "kind": "action",
-          "text": "On the Corkboard, four letterheads slide together. All four remit to account -0606, registered at Room 6."
+          "text": "You line up four letterheads on the Corkboard. All four remit to account -0606, registered at Room 6."
         },
         {
           "id": "b4",
@@ -161,7 +161,7 @@
         {
           "id": "b5",
           "kind": "caption",
-          "text": "D. Clipwell. D.C. I used to file those initials under office codes.",
+          "text": "D.C. I used to file those memos under Correspondence. There was a person on the other end of the stamp.",
           "delivery": "night_book"
         },
         {
@@ -173,13 +173,8 @@
         {
           "id": "b7",
           "kind": "line",
-          "text": "I kept every receipt for every belt they sold me. Put the whole building's receipts in the exhibit pile too.",
+          "text": "I kept the receipts to prove what I owned. Put them with the exhibits. They can prove what was sold.",
           "speaker": "DDB-CHR-CORE-034"
-        },
-        {
-          "id": "v03-assets-custody",
-          "kind": "action",
-          "text": "The Recruit lays the four letterheads beside the transaction log. The Board checks the account number against each sheet."
         },
         {
           "id": "v03-assets-entered",

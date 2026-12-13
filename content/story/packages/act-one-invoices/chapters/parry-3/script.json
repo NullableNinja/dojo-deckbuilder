@@ -87,13 +87,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Let's try a practice bout, sweetheart. I'll attack. You choose what to do. Then show our visitor how you kept your guard.",
+          "text": "Let's try a practice bout, sweetheart. I'll attack. Then show the Recruit a guard you've practised.",
           "speaker": "DDB-CHR-CORE-001"
         },
         {
           "id": "b2",
           "kind": "action",
-          "text": "The visitor is the Recruit: newly certified, white belt, sitting very straight at the edge of the mat."
+          "text": "You sit straight at the edge of the mat. Your new white belt is still creased from the packet."
         },
         {
           "id": "b3",
@@ -144,13 +144,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "You kept your guard without my help. Now show that beginner what you did. I'll stay here.",
+          "text": "Steve, show our beginner one guard you can explain in your own words. I'll stay here.",
           "speaker": "DDB-CHR-CORE-001"
         },
         {
           "id": "b2",
           "kind": "action",
-          "text": "Steve shows the Recruit one guard, slowly, twice. Parry keeps both hands behind her back the entire time."
+          "text": "Steve shows you the guard twice, slowly. Parry keeps both hands behind her back."
         },
         {
           "id": "b3",

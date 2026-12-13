@@ -31,7 +31,7 @@
         {
           "id": "b3",
           "kind": "caption",
-          "text": "The acting recording secretary enters it in the Minutes and hands Joe the order. The key is his own.",
+          "text": "The acting recording secretary enters the order in the Minutes and hands it to Joe. His key stays on his own ring.",
           "delivery": "minutes"
         }
       ]
@@ -53,7 +53,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Every room. They actually put that in writing.",
+          "text": "Every room. Could you read that bit again? I want to hear it before I put the order in my pocket.",
           "speaker": "DDB-CHR-CORE-017"
         },
         {
@@ -65,7 +65,7 @@
         {
           "id": "b3",
           "kind": "line",
-          "text": "We won't ask you to use the key alone.",
+          "text": "You open it when you're ready. I'll be there either way.",
           "speaker": "DDB-CHR-CORE-039"
         }
       ]
@@ -143,7 +143,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "I carried this key for six years. Val, Kwon, I'd like you both to come with me when I use it.",
+          "text": "Val. Kwon. I carried this key for six years. Wait on the landing with me while I use it.",
           "speaker": "DDB-CHR-CORE-017"
         },
         {
@@ -171,7 +171,7 @@
         {
           "id": "b6",
           "kind": "caption",
-          "text": "Joe leads Val, Kwon, the Recruit and the night desk in. First Dojo entry since Foldwell took Room 6. Its desk is still here.",
+          "text": "After a pause, Joe leads Val, Kwon, the Field Agent and the night desk in. First Dojo entry since Foldwell took Room 6.",
           "delivery": "minutes"
         },
         {
@@ -189,12 +189,12 @@
         {
           "id": "b9",
           "kind": "action",
-          "text": "The Recruit lifts the original slip from the in-tray. On “Service deferral authorized by,” a faint signature sits off the line."
+          "text": "You lift the original slip by its clean corner. A faint signature sits just off the ‘Service deferral authorized by’ line."
         },
         {
           "id": "b10",
           "kind": "action",
-          "text": "The Warranty Void arrives for its first service visit. It sees the deferrals and thinks the clean-up means scrapping it too."
+          "text": "The Warranty Void reaches the landing with its first service ticket. It reads ‘clean-up’ and asks whether that means it, too."
         }
       ]
     },
