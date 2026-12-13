@@ -119,7 +119,7 @@ test("a grudge match is off the clock: a loss limps on and spends no Spare Unifo
 
 test("a grudge match files 0 Merit and is never charged to the Timesheet, on auto or by hand", () => {
   let filed = 0;
-  const filers = { recordMatch: () => { filed += 1; return { merit: 99 }; }, recordPersonnel: () => {} };
+  const filers = { fileResult: () => { filed += 1; return { merit: 99 }; }, recordPersonnel: () => {} };
   const session = { save: () => ({ decisions: [] }), setup: { mode: "quick-duel", seed: 1, fighters: ["a", "b"] }, game: { events: [], winner: 0, round: 6 } };
   const receipt = { matchId: "grudge-1", mode: "quick-duel", table: "auto-battle", result: "win", rounds: 6, difficulty: "certified", promotions: 0, opponents: 1, event: GRUDGE_EVENT_KIND };
   assert.equal(fileChainBout({ receipt, session }, false, filers, AT), 0);

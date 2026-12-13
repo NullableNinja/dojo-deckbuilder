@@ -18,7 +18,8 @@ export function ChainReel({ run, chain }: { run: FieldRun; chain: AutoContinue }
     ticker={<ChainTicker compact entries={logBeforeReel(run.orderLog ?? [])} view={chain.view} handBack={chain.handBack} onStop={chain.stopNow} onHandBack={chain.toggleHandBack} />} />;
 }
 
-/** The bout the player auto-battled from its stop, told as a reel, with the switch that carries on into auto-continue. */
-export function BoutReel({ run, reel, place, chain, after, onClose }: { run: FieldRun; reel: Reel; place: string; chain: AutoContinue; after: ReturnType<typeof useChainAfter>; onClose: () => void }) {
-  return <><p className="field-flavor">The bout is under way…</p><BoutReelDialog beats={reel.beats} start={reel.start} place={place || reel.place} cardName={cardName} fighters={[reelFighter(reel, 0), reelFighter(reel, 1)]} onClose={onClose} finishLabel={after.on ? "Carry on" : undefined} closeAfterMs={after.on ? 1400 : undefined} ticker={<ChainAfterSwitch on={after.on} onToggle={after.toggle} closed={chain.handFloor < (currentStop(after.run() ?? run)?.floor ?? 0) + 1 ? handFloorNote(shortName(run.fighterId), chain.handFloor) : null} />} /></>;
+/** The bout the player auto-battled from its stop, told as a reel, with the switch that carries on into auto-continue and
+ * Take over (the bout is filed when the reel closes, so taking over files it on the mat instead). */
+export function BoutReel({ run, reel, place, chain, after, onClose, onTakeOver }: { run: FieldRun; reel: Reel; place: string; chain: AutoContinue; after: ReturnType<typeof useChainAfter>; onClose: () => void; onTakeOver: (eventIndex: number) => void }) {
+  return <><p className="field-flavor">The bout is under way…</p><BoutReelDialog beats={reel.beats} start={reel.start} place={place || reel.place} cardName={cardName} fighters={[reelFighter(reel, 0), reelFighter(reel, 1)]} onClose={onClose} onTakeOver={onTakeOver} finishLabel={after.on ? "Carry on" : undefined} closeAfterMs={after.on ? 1400 : undefined} ticker={<ChainAfterSwitch on={after.on} onToggle={after.toggle} closed={chain.handFloor < (currentStop(after.run() ?? run)?.floor ?? 0) + 1 ? handFloorNote(shortName(run.fighterId), chain.handFloor) : null} />} /></>;
 }

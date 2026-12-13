@@ -261,7 +261,8 @@ test("a bout played unpaid pays 0 Merit and earns 0 Seniority (no Personnel fili
     const personnel = [];
     let receipt = null;
     const merit = fileChainBout(bout, unpaid, {
-      recordMatch: (filed) => { receipt = filed; const paid = economy.applyMatchResult(state, { ...filed, day: DAY, at: `${DAY}T10:00:00Z` }); state = paid.state; return paid.payroll; },
+      // careerStore.fileResult stamps the Timesheet source on the receipt (app/career/career.ts).
+      fileResult: (given, source, options) => { const filed = { ...given, timesheet: { source, ...(options.unpaid ? { unpaid: true } : {}) } }; receipt = filed; const paid = economy.applyMatchResult(state, { ...filed, day: DAY, at: `${DAY}T10:00:00Z` }); state = paid.state; return paid.payroll; },
       recordPersonnel: (entry) => personnel.push(entry),
     }, `${DAY}T10:00:00Z`);
     assert.equal(receipt.timesheet.source, "auto-continue");
