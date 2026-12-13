@@ -1,5 +1,8 @@
 # Boss encounter contract (UNI-10)
 
+This is the original (revision 1) contract. Boss rules revision 2, the readable Boss Turn with one stored plan and five
+verbs, is opt-in and documented in `docs/boss-encounter-v2.md`.
+
 The engine side of personal Boss encounters (owner decision 159). Authors of Boss designs (UNI-09) write **data** in
 this shape; the engine runs it without new code per Boss and never branches on a Boss's name or ID. A Boss Blitz stage
 without an encounter plays exactly as before, so nothing changes until an encounter is approved and wired to a stage.

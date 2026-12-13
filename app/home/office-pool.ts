@@ -7,7 +7,7 @@ import { ideaPay } from "../../engine/economy/earn-rules.mjs";
 import { seedFromText } from "../ladder/run-seeds.ts";
 import { agentNameFor, formatHandle } from "../platform/agent-name.ts";
 
-export const POOL_SIZE = 8;
+const POOL_SIZE = 8;
 export const ROUND_NAMES = ["Quarterfinals", "Semifinals", "Final"] as const;
 /** Points for each right pick, by round: a perfect bracket is 4 × 1 + 2 × 2 + 1 × 4 = 12. */
 export const ROUND_POINTS = [1, 2, 4] as const;
@@ -75,7 +75,7 @@ export function isOut(field: readonly string[], results: Bracket, fighter: strin
 export const isPerfect = (picks: Bracket, results: Bracket) => bracketComplete(results) && poolScore(picks, results) === MAX_POINTS;
 
 /** A seeded coworker's bracket: a handle and a pick for every bout, made from their own picks round by round. */
-export type StaffEntry = { handle: string; picks: Bracket };
+type StaffEntry = { handle: string; picks: Bracket };
 export function staffEntries(pool: PoolWeek): StaffEntry[] {
   return Array.from({ length: STAFF_COUNT }, (_, index) => {
     const seed = seedFromText(`office-pool:${pool.week}:staff:${index}`);
@@ -99,7 +99,7 @@ export function standings(pool: PoolWeek, picks: Bracket, results: Bracket) {
  * What a perfect bracket pays: the Office Pool's rule in content/packs.json earnRules.ideas (lane 21, F5), read only
  * through engine/economy/earn-rules.mjs. Off or zero, the pool pays nothing. Paid once a week: the receipt id is the week's.
  */
-export const POOL_RULE_ID = "office-pool";
+const POOL_RULE_ID = "office-pool";
 export const poolReceiptId = (pool: PoolWeek) => `office-pool:${pool.week}`;
 export function poolPayout(earnRules: unknown, picks: Bracket, results: Bracket): { kind: string; count: number }[] {
   if (!isPerfect(picks, results)) return [];

@@ -5,7 +5,7 @@
 import config from "../../content/quarterly-review.json" with { type: "json" };
 import { watcherSpec } from "../mat/auto-styles.ts";
 
-export type GamePlan = { id: string; name: string; call: string; habits: Record<string, unknown> };
+type GamePlan = { id: string; name: string; call: string; habits: Record<string, unknown> };
 export const COACHING = config.coaching;
 export const PLANS = COACHING.plans as GamePlan[];
 /** A plan by id; an unknown id is the first plan, as an unknown Auto style plays the default. */

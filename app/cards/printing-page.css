@@ -32,8 +32,6 @@
   .sp-page { padding: 22px 16px 88px; }
   .sp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px 12px; }
   .sp-detail-face { max-width: 320px; margin: 0 auto; }
-  .sp-families { flex: none; min-width: 0; max-width: 100%; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; }
-  .sp-families button { flex: 0 0 auto; }
 }
 @media (prefers-reduced-motion: reduce) { .sp-tile { transition: none; } .sp-tile:hover { transform: none; } }
 .sp-style-pick { margin: 0 0 18px; padding: 12px 14px; background: var(--pf-surface-raised); border: 1px solid var(--pf-line); border-radius: var(--pf-radius-small); }
@@ -63,19 +61,33 @@
   .sp-page.is-embedded .sp-head { margin-bottom: 10px; }
   .sp-page.is-embedded .sp-head .eyebrow, .sp-page.is-embedded .sp-head h2 { display: none; }
   .sp-page.is-embedded .sp-head p { margin: 0; font-size: 13.5px; line-height: 1.45; }
-  .sp-filters { position: sticky; top: var(--library-sticky-top, 70px); z-index: 20; flex-wrap: nowrap; flex-direction: column; align-items: stretch; gap: 8px; margin-inline: -4px; padding: 8px 4px; background: var(--pf-canvas); box-shadow: 0 6px 10px -8px rgba(0, 0, 0, .35); }
-  .sp-search { min-width: 0; flex: none; }
-  /* The family, playable and ownership chips share one sideways row, so the sticky block is the search plus one row
-     (232px -> about 110px at 390; mobile audit collection-4). */
-  .sp-filter-row { display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; min-width: 0; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
-  .sp-filter-row::-webkit-scrollbar { display: none; }
-  .sp-filter-row > * { flex: 0 0 auto; }
-  .sp-filter-row > div { flex-wrap: nowrap; }
+  /* UX-09: the sticky block is the search and one 44px Filters button (with how many are on); the filters themselves
+     open in a bottom sheet. */
+  .sp-filters { position: sticky; top: var(--library-sticky-top, 70px); z-index: 20; flex-wrap: nowrap; align-items: stretch; gap: 8px; margin-inline: -4px; padding: 8px 4px; background: var(--pf-canvas); box-shadow: 0 6px 10px -8px rgba(0, 0, 0, .35); }
+  .sp-search { min-width: 0; flex: 1 1 auto; }
   .sp-search > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .sp-families { flex: none; min-width: 0; flex-wrap: nowrap; }
-  .sp-families::-webkit-scrollbar { display: none; }
-  .sp-families button { flex: 0 0 auto; }
+  .sp-filters-open { flex: none; display: inline-flex; align-items: center; gap: 6px; min-width: 44px; min-height: 44px; padding: 0 14px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 1.5px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); font: 800 14px/1 var(--pf-sans); cursor: pointer; }
+  .sp-filters-open.is-active { border-color: var(--pf-blue); box-shadow: inset 0 0 0 1px var(--pf-blue); }
+  .sp-filter-count { display: grid; place-items: center; min-width: 22px; height: 22px; padding: 0 5px; color: var(--pf-on-blue); background: var(--pf-blue); border-radius: 999px; font: 800 12px/1 var(--pf-mono); }
+  .sp-filters-open:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 3px; }
 }
+
+/* The phone's filter sheet: paper on a scrim, one titled group a filter, Clear filters at the foot. */
+.sp-filter-sheet { width: 100%; max-width: 640px; max-height: 92dvh; margin: auto auto 0; padding: 0; border: 0; color: var(--pf-ink); background: transparent; }
+.sp-filter-sheet::backdrop { background: var(--pf-scrim); }
+.sp-filter-sheet__paper { display: grid; grid-template-rows: auto minmax(0, 1fr); max-height: 92dvh; border: 2px solid var(--pf-ink); border-bottom: 0; border-radius: 10px 10px 0 0; background: var(--pf-surface-raised); }
+.sp-filter-sheet__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 8px 8px 16px; border-bottom: 2px solid var(--pf-line-strong); }
+.sp-filter-sheet__head h2 { margin: 0; font: 400 22px/1 var(--pf-display); text-transform: uppercase; }
+.sp-filter-sheet__done { min-width: 72px; min-height: 44px; color: var(--pf-ink); background: var(--pf-surface); border: 2px solid var(--pf-ink); border-radius: 4px; font: 700 15px/1 var(--pf-sans); cursor: pointer; }
+.sp-filter-sheet__body { display: grid; gap: 16px; overflow-y: auto; padding: 14px 16px calc(24px + env(safe-area-inset-bottom, 0px)); overscroll-behavior: contain; }
+.sp-filter-sheet__body h3 { margin: 0 0 8px; color: var(--pf-ink-soft); font: 800 12px/1.2 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; }
+.sp-filter-sheet__body .sp-families { flex-wrap: wrap; }
+.sp-filter-sheet :is(button):focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+.sp-filter-clear { justify-self: start; min-height: 44px; }
+.sp-filter-clear:disabled { opacity: .5; cursor: default; }
+/* No card matches: say so, with the way back. */
+.sp-empty { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 8px 0 20px; color: var(--pf-ink-soft); font-weight: 700; }
+.sp-empty .button { min-height: 44px; }
 
 /* Wider than a phone the row is no box of its own: its chips sit in the filters' wrapping flex row as before. */
 @media (min-width: 761px) { .sp-filter-row { display: contents; } }

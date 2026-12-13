@@ -48,6 +48,9 @@ export const MATCH_EVENTS: Record<string, EventSpec> = {
   exam: { label: "The Fundamentals", pays: true, auto: false },
   personnel: { label: "Personnel Files", pays: false },
   kata: { label: "Kata Problems", pays: false, shared: true, auto: false },
+  /** "Try the new Bosses (preview)" (app/play/boss-preview-panel.tsx): Boss rules revision 2 for QA. Off the clock, no
+   * Merit and no Case progress; the result files through careerStore.fileResult like any other match. */
+  "boss-preview": { label: "Boss preview", pays: false, offClock: true, returnTo: { label: "Back to Boss Blitz", hash: "#play/boss-blitz" } },
   /** Redo the Meeting (app/result/redo.ts): a finished match cut at one decision and played on from there. A detached
    * copy of its match: never filed into the Ladder, Story or the Daily Bout it came from. */
   redo: { label: "Redo", pays: false, practice: true, returnTo: { label: "Your redos", hash: "#kata/second-printing/redos" } },

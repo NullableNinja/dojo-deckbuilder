@@ -22,7 +22,7 @@ rename script; keep it current by hand when a folder is added.
 | Saves, cloud, accounts, profile, avatars | `app/platform/` |
 | Shared UI primitives and tokens (globals.css) | `app/ui/` |
 | Design Lab, K.O. Comic Lab, dev pages (never in production navigation) | `app/labs/` |
-| The game rules runtime | `engine/game.mjs (engine/game-base.mjs underneath), engine/effects/, engine/combos/, engine/bosses/` |
+| The game rules runtime | `engine/game.mjs (engine/game-base.mjs underneath), engine/effects/, engine/combos/, engine/bosses/` (Boss rules revision 2: `engine/bosses/boss-v2-*.mjs`, data in `content/bosses/`, docs/boss-encounter-v2.md) |
 | Bots and difficulty | `engine/bots/` |
 | Economy: packs, wallet, stamps, Timesheet, PTO | `engine/economy/` |
 | Scripts | `scripts/build/, scripts/check/, scripts/measure/, scripts/story/, scripts/lib/, scripts/probes/` |

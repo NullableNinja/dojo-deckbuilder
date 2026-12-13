@@ -1,0 +1,1028 @@
+{
+  "revision": 2,
+  "encounters": [
+    {
+      "id": "archive-mini-boss",
+      "profile": "DDB-BPR-CORE-001",
+      "stage": "mini-boss",
+      "phases": [
+        {
+          "id": "indexing",
+          "name": "Indexing",
+          "turns": [
+            [
+              {
+                "verb": "status",
+                "status": "Barrier",
+                "stacks": 1,
+                "target": "boss"
+              },
+              {
+                "verb": "strike",
+                "zone": "Mid"
+              }
+            ],
+            [
+              {
+                "verb": "strike",
+                "zone": "High"
+              }
+            ],
+            [
+              {
+                "verb": "strike",
+                "zone": "Low"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "closed-files",
+          "name": "Closed Files",
+          "trigger": {
+            "hpFractionAtMost": 0.5
+          },
+          "turns": [
+            [
+              {
+                "verb": "status",
+                "status": "Barrier",
+                "stacks": 1,
+                "target": "boss"
+              },
+              {
+                "verb": "strike",
+                "zone": "Low"
+              }
+            ],
+            [
+              {
+                "verb": "guardUp",
+                "zone": "High"
+              },
+              {
+                "verb": "strike",
+                "zone": "Mid"
+              }
+            ],
+            [
+              {
+                "verb": "strike",
+                "zone": "High"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "archive-final-boss",
+      "profile": "DDB-BPR-CORE-001",
+      "stage": "final-boss",
+      "phases": [
+        {
+          "id": "core-curriculum",
+          "name": "Core Curriculum",
+          "turns": [
+            [
+              {
+                "verb": "strike",
+                "zone": "Mid"
+              }
+            ],
+            [
+              {
+                "verb": "status",
+                "status": "Barrier",
+                "stacks": 1,
+                "target": "boss"
+              },
+              {
+                "verb": "strike",
+                "zone": "High"
+              }
+            ],
+            [
+              {
+                "verb": "strike",
+                "zone": "Low"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "cross-reference",
+          "name": "Cross-Reference",
+          "trigger": {
+            "hpFractionAtMost": 0.6
+          },
+          "turns": [
+            [
+              {
+                "verb": "guardUp",
+                "zone": "Mid"
+              },
+              {
+                "verb": "strike",
+                "zone": "Low"
+              }
+            ],
+            [
+              {
+                "verb": "status",
+                "status": "Barrier",
+                "stacks": 1,
+                "target": "boss"
+              },
+              {
+                "verb": "strike",
+                "zone": "High"
+              }
+            ],
+            [
+              {
+                "verb": "strike",
+                "zone": "Mid"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "the-sequel",
+          "name": "The Sequel",
+          "trigger": {
+            "hpFractionAtMost": 0.3
+          },
+          "turns": [
+            [
+              {
+                "verb": "strike",
+                "zone": "High"
+              },
+              {
+                "verb": "strike",
+                "zone": "Low"
+              }
+            ],
+            [
+              {
+                "verb": "status",
+                "status": "Barrier",
+                "stacks": 1,
+                "target": "boss"
+              },
+              {
+                "verb": "strike",
+                "zone": "Mid"
+              }
+            ],
+            [
+              {
+                "verb": "strike",
+                "zone": "Low"
+              },
+              {
+                "verb": "strike",
+                "zone": "High"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "captain-cone-rival",
+      "profile": "DDB-BPR-CORE-002",
+      "stage": "rival",
+      "phases": [
+        {
+          "id": "reroute",
+          "name": "Mandatory Reroute",
+          "turns": [
+            [
+              {
+                "verb": "guardUp",
+                "zone": "Low"
+              },
+              {
+                "verb": "strike",
+                "zone": "High"
+              }
+            ],
+            [
+              {
+                "verb": "guardUp",
+                "zone": "High"
+              },
+              {
+                "verb": "strike",
+                "zone": "Mid"
+              }
+            ],
+            [
+              {
+                "verb": "guardUp",
+                "zone": "Mid"
+              },
+              {
+                "verb": "strike",
+                "zone": "Low"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "double-parked",
+          "name": "Double-Parked",
+          "trigger": {
+            "hpFractionAtMost": 0.5
+          },
+          "attackBonus": 1,
+          "turns": [
+            [
+              {
+                "verb": "strike",
+                "zone": "Low"
+              }
+            ],
+            [
+              {
+                "verb": "strike",
+                "zone": "Mid"
+              }
+            ],
+            [
+              {
+                "verb": "strike",
+                "zone": "High"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "foldwell-final-boss",
+      "profile": "DDB-BPR-CORE-003",
+      "stage": "final-boss",
+      "phases": [
+        {
+          "id": "seating-plan",
+          "name": "Seating Plan",
+          "turns": [
+            [
+              {
+                "verb": "guardUp",
+                "zone": "High"
+              },
+              {
+                "verb": "strike",
+                "zone": "Mid"
+              }
+            ],
+            [
+              {
+                "verb": "guardUp",
+                "zone": "Low"
+              },
+              {
+                "verb": "strike",
+                "zone": "High"
+              }
+            ],
+            [
+              {
+                "verb": "guardUp",
+                "zone": "Mid"
+              },
+              {
+                "verb": "strike",
+                "zone": "Low"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "second-vote",
+          "name": "Second Vote",
+          "trigger": {
+            "hpFractionAtMost": 0.6
+          },
+          "turns": [
+            [
+              {
+                "verb": "guardUp",
+                "zone": "Mid"
+              },
+              {
+                "verb": "strike",
+                "zone": "High"
+              }
+            ],
+            [
+              {
+                "verb": "strike",
+                "zone": "Low"
+              }
+            ],
+            [
+              {
+                "verb": "guardUp",
+                "zone": "High"
+              },
+              {
+                "verb": "strike",
+                "zone": "Mid"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "head-of-the-table",
+          "name": "Head of the Table",
+          "trigger": {
+            "hpFractionAtMost": 0.3
+          },
+          "turns": [
+            [
+              {
+                "verb": "guardUp",
+                "zone": "Low"
+              },
+              {
+                "verb": "strike",
+                "zone": "High"
+              },
+              {
+                "verb": "strike",
+                "zone": "Mid"
+              }
+            ],
+            [
+              {
+                "verb": "strike",
+                "zone": "Low"
+              },
+              {
+                "verb": "strike",
+                "zone": "High"
+              }
+            ],
+            [
+              {
+                "verb": "guardUp",
+                "zone": "Mid"
+              },
+              {
+                "verb": "strike",
+                "zone": "Low"
+              },
+              {
+                "verb": "strike",
+                "zone": "Mid"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "buffer-rival",
+      "profile": "DDB-BPR-CORE-004",
+      "stage": "rival",
+      "phases": [
+        {
+          "id": "inspection",
+          "name": "Wet Floor Inspection",
+          "turns": [
+            [
+              {
+                "verb": "strike",
+                "zone": "Low"
+              }
+            ],
+            [
+              {
+                "verb": "status",
+                "status": "Wet Floor",
+                "stacks": 1,
+                "target": "player"
+              },
+              {
+                "verb": "strike",
+                "zone": "Mid"
+              }
+            ],
+            [
+              {
+                "verb": "strike",
+                "zone": "High"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "buffer-mini-boss",
+      "profile": "DDB-BPR-CORE-004",
+      "stage": "mini-boss",
+      "phases": [
+        {
+          "id": "inspection",
+          "name": "Wet Floor Inspection",
+          "turns": [
+            [
+              {
+                "verb": "strike",
+                "zone": "Low"
+              }
+            ],
+            [
+              {
+                "verb": "status",
+                "status": "Wet Floor",
+                "stacks": 1,
+                "target": "player"
+              },
+              {
+                "verb": "strike",
+                "zone": "Mid"
+              }
+            ],
+            [
+              {
+                "verb": "strike",
+                "zone": "High"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "second-opinion",
+          "name": "Second Opinion",
+          "trigger": {
+            "hpFractionAtMost": 0.5
+          },
+          "turns": [
+            [
+              {
+                "verb": "status",
+                "status": "Wet Floor",
+                "stacks": 1,
+                "target": "player"
+              },
+              {
+                "verb": "strike",
+                "zone": "Low"
+              }
+            ],
+            [
+              {
+                "verb": "guardUp",
+                "zone": "Mid"
+              },
+              {
+                "verb": "strike",
+                "zone": "High"
+              }
+            ],
+            [
+              {
+                "verb": "strike",
+                "zone": "Mid"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "clipwell-rival",
+      "profile": "DDB-BPR-CORE-005",
+      "stage": "rival",
+      "phases": [
+        {
+          "id": "filing-window",
+          "name": "Filing Window",
+          "start": [
+            {
+              "verb": "deadline",
+              "id": "filing",
+              "turns": 3,
+              "postpone": {
+                "damage": 3,
+                "times": 1
+              },
+              "due": {
+                "nextStrikePower": 1
+              },
+              "repeat": true
+            }
+          ],
+          "turns": [
+            [
+              {
+                "verb": "strike",
+                "zone": "Mid"
+              }
+            ],
+            [
+              {
+                "verb": "strike",
+                "zone": "High"
+              }
+            ],
+            [
+              {
+                "verb": "strike",
+                "zone": "Low"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "clipwell-mini-boss",
+      "profile": "DDB-BPR-CORE-005",
+      "stage": "mini-boss",
+      "phases": [
+        {
+          "id": "filing-window",
+          "name": "Filing Window",
+          "start": [
+            {
+              "verb": "deadline",
+              "id": "filing",
+              "turns": 2,
+              "postpone": {
+                "damage": 3,
+                "times": 1
+              },
+              "due": {
+                "nextStrikePower": 2
+              },
+              "repeat": true
+            }
+          ],
+          "turns": [
+            [
+              {
+                "verb": "strike",
+                "zone": "Mid"
+              }
+            ],
+            [
+              {
+                "verb": "strike",
+                "zone": "High"
+              }
+            ],
+            [
+              {
+                "verb": "strike",
+                "zone": "Low"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "overdue",
+          "name": "Overdue",
+          "trigger": {
+            "deadlineFired": "filing"
+          },
+          "turns": [
+            [
+              {
+                "verb": "guardUp",
+                "zone": "Mid"
+              },
+              {
+                "verb": "strike",
+                "zone": "Low"
+              }
+            ],
+            [
+              {
+                "verb": "guardUp",
+                "zone": "Low"
+              },
+              {
+                "verb": "strike",
+                "zone": "High"
+              }
+            ],
+            [
+              {
+                "verb": "guardUp",
+                "zone": "High"
+              },
+              {
+                "verb": "strike",
+                "zone": "Mid"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "leasehold-mini-boss",
+      "profile": "DDB-BPR-CORE-006",
+      "stage": "mini-boss",
+      "phases": [
+        {
+          "id": "lease-terms",
+          "name": "Lease Terms",
+          "turns": [
+            [
+              {
+                "verb": "strike",
+                "zone": "Mid"
+              }
+            ],
+            [
+              {
+                "verb": "strike",
+                "zone": "Low"
+              }
+            ],
+            [
+              {
+                "verb": "strike",
+                "zone": "High"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "rent-review",
+          "name": "Rent Review",
+          "trigger": {
+            "hpFractionAtMost": 0.5
+          },
+          "attackBonus": 1,
+          "turns": [
+            [
+              {
+                "verb": "guardUp",
+                "zone": "High"
+              },
+              {
+                "verb": "strike",
+                "zone": "Low"
+              }
+            ],
+            [
+              {
+                "verb": "strike",
+                "zone": "Mid"
+              }
+            ],
+            [
+              {
+                "verb": "guardUp",
+                "zone": "Low"
+              },
+              {
+                "verb": "strike",
+                "zone": "High"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "misdemeanor-final-boss",
+      "profile": "DDB-BPR-CORE-007",
+      "stage": "final-boss",
+      "phases": [
+        {
+          "id": "trolley-rounds",
+          "name": "Trolley Rounds",
+          "turns": [
+            [
+              {
+                "verb": "strike",
+                "zone": "Low"
+              }
+            ],
+            [
+              {
+                "verb": "strike",
+                "zone": "Mid"
+              }
+            ],
+            [
+              {
+                "verb": "strike",
+                "zone": "High"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "meter-running",
+          "name": "Meter Running",
+          "trigger": {
+            "hpFractionAtMost": 0.6
+          },
+          "turns": [
+            [
+              {
+                "verb": "guardUp",
+                "zone": "Mid"
+              },
+              {
+                "verb": "strike",
+                "zone": "High"
+              }
+            ],
+            [
+              {
+                "verb": "strike",
+                "zone": "Low"
+              }
+            ],
+            [
+              {
+                "verb": "guardUp",
+                "zone": "High"
+              },
+              {
+                "verb": "strike",
+                "zone": "Mid"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "last-stop",
+          "name": "Last Stop",
+          "trigger": {
+            "hpFractionAtMost": 0.3
+          },
+          "turns": [
+            [
+              {
+                "verb": "strike",
+                "zone": "High"
+              },
+              {
+                "verb": "strike",
+                "zone": "Low"
+              }
+            ],
+            [
+              {
+                "verb": "strike",
+                "zone": "Mid"
+              }
+            ],
+            [
+              {
+                "verb": "strike",
+                "zone": "Low"
+              },
+              {
+                "verb": "strike",
+                "zone": "Mid"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cinder-mini-boss",
+      "profile": "DDB-BPR-CORE-008",
+      "stage": "mini-boss",
+      "phases": [
+        {
+          "id": "opening-statement",
+          "name": "Opening Statement",
+          "turns": [
+            [
+              {
+                "verb": "strike",
+                "zone": "Mid"
+              }
+            ],
+            [
+              {
+                "verb": "strike",
+                "zone": "High"
+              }
+            ],
+            [
+              {
+                "verb": "strike",
+                "zone": "Low"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "heated-footnotes",
+          "name": "Heated Footnotes",
+          "trigger": {
+            "hpFractionAtMost": 0.5
+          },
+          "turns": [
+            [
+              {
+                "verb": "status",
+                "status": "Scorch",
+                "stacks": 1,
+                "target": "player"
+              },
+              {
+                "verb": "strike",
+                "zone": "Low"
+              }
+            ],
+            [
+              {
+                "verb": "strike",
+                "zone": "Mid"
+              }
+            ],
+            [
+              {
+                "verb": "guardUp",
+                "zone": "Low"
+              },
+              {
+                "verb": "strike",
+                "zone": "High"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "snack-fu-rival",
+      "profile": "DDB-BPR-CORE-009",
+      "stage": "rival",
+      "phases": [
+        {
+          "id": "refund-denied",
+          "name": "Refund Denied",
+          "turns": [
+            [
+              {
+                "verb": "guardUp",
+                "zone": "Mid"
+              },
+              {
+                "verb": "strike",
+                "zone": "High"
+              }
+            ],
+            [
+              {
+                "verb": "guardUp",
+                "zone": "High"
+              },
+              {
+                "verb": "strike",
+                "zone": "Low"
+              }
+            ],
+            [
+              {
+                "verb": "guardUp",
+                "zone": "Low"
+              },
+              {
+                "verb": "strike",
+                "zone": "Mid"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "warranty-void-final",
+      "profile": "DDB-BPR-CORE-010",
+      "stage": "final-boss",
+      "phases": [
+        {
+          "id": "assembly",
+          "name": "Some Assembly Required",
+          "start": [
+            {
+              "verb": "armorPart",
+              "id": "plating",
+              "hp": 8,
+              "reduction": 2
+            }
+          ],
+          "turns": [
+            [
+              {
+                "verb": "strike",
+                "zone": "Mid"
+              }
+            ],
+            [
+              {
+                "verb": "strike",
+                "zone": "High"
+              }
+            ],
+            [
+              {
+                "verb": "strike",
+                "zone": "Low"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "void",
+          "name": "Warranty Void",
+          "trigger": {
+            "partBroken": "plating"
+          },
+          "turns": [
+            [
+              {
+                "verb": "guardUp",
+                "zone": "Mid"
+              },
+              {
+                "verb": "strike",
+                "zone": "High"
+              }
+            ],
+            [
+              {
+                "verb": "guardUp",
+                "zone": "High"
+              },
+              {
+                "verb": "strike",
+                "zone": "Low"
+              }
+            ],
+            [
+              {
+                "verb": "guardUp",
+                "zone": "Low"
+              },
+              {
+                "verb": "strike",
+                "zone": "Mid"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "wear-and-tear",
+          "name": "Normal Wear and Tear",
+          "trigger": {
+            "hpFractionAtMost": 0.5
+          },
+          "turns": [
+            [
+              {
+                "verb": "strike",
+                "zone": "High"
+              },
+              {
+                "verb": "strike",
+                "zone": "Low"
+              }
+            ],
+            [
+              {
+                "verb": "strike",
+                "zone": "Mid"
+              },
+              {
+                "verb": "strike",
+                "zone": "High"
+              }
+            ],
+            [
+              {
+                "verb": "strike",
+                "zone": "Low"
+              },
+              {
+                "verb": "strike",
+                "zone": "Mid"
+              }
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

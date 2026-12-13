@@ -17,7 +17,7 @@ const LAST_DAY_KEY = saveKey("reminder-last-day-v1");
 type BadgeNavigator = Navigator & { setAppBadge?: (count?: number) => Promise<void>; clearAppBadge?: () => Promise<void> };
 
 /** The app icon's badge: the number of open tasks, cleared at zero. Skipped where the browser has no Badging API. */
-export function showAppBadge(count: number) {
+function showAppBadge(count: number) {
   const nav = navigator as BadgeNavigator;
   if (typeof nav.setAppBadge !== "function") return;
   const done = count > 0 ? nav.setAppBadge(count) : nav.clearAppBadge?.();
@@ -42,7 +42,7 @@ async function deliver(title: string, options: NotificationOptions): Promise<boo
 }
 
 /** Shows today's reminder once, if it is due and the app is in view; the day is filed only once the reminder is delivered. */
-export async function maybeRemind(tasks: readonly OpenTask[], now = new Date()) {
+async function maybeRemind(tasks: readonly OpenTask[], now = new Date()) {
   const dayKey = localDay(now);
   if (document.visibilityState !== "visible") return;
   if (!reminderDue({ on: remindersEnabled.get(), granted: notificationsGranted(), openCount: tasks.length, lastDay: readLastDay(), dayKey })) return;

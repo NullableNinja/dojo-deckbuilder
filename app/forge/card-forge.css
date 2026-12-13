@@ -267,6 +267,8 @@ body:has(main.forge-page) { --pf-tour-chip-lift: calc(var(--pf-thumb-bar-space, 
 .forge-kind-copy { display: grid; gap: 3px; padding-right: 32px; }
 .forge-kind-copy b { font: 400 22px/1.05 var(--pf-display); text-transform: uppercase; }
 .forge-kind-copy span { color: var(--pf-ink-soft); font-size: 15px; line-height: 1.35; }
+/* The picked type's line, said once under a phone's compact row of types (UX-20); each type's own button says it wider. */
+.forge-kind-line { display: none; }
 .forge-zone-row { display: grid; grid-template-columns: 54px minmax(0, 1fr); align-items: start; gap: 16px; }
 .forge-zone-figure { width: 54px; height: auto; }
 .forge-zone-figure :is(circle, rect) { fill: var(--pf-line-strong); }
@@ -572,6 +574,19 @@ body:has(main.forge-page) { --pf-tour-chip-lift: calc(var(--pf-thumb-bar-space, 
   .forge-bench.is-mini .forge-bench-name { font-size: 18px; }
   .forge-bench.is-mini .forge-bench-copy .text-link { min-height: 44px; }
   .forge-dock.is-fixed .forge-dock-why { padding-top: 6px; }
+  /* UX-20: Type and Aim both sit above the dock on a phone. The three types share one row of compact tiles (badge and
+     name; each button's label still reads its full line) and the picked type's line is written once underneath. */
+  .forge-builder[data-mode="steps"] .forge-kinds { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .forge-builder[data-mode="steps"] .forge-kinds button { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 6px; min-height: 76px; padding: 8px 4px; text-align: center; }
+  .forge-builder[data-mode="steps"] .forge-kind-badge { width: 40px; height: 32px; font-size: 15px; }
+  .forge-builder[data-mode="steps"] .forge-kind-copy { padding-right: 0; }
+  .forge-builder[data-mode="steps"] .forge-kind-copy b { font-size: 18px; }
+  .forge-builder[data-mode="steps"] .forge-kind-copy span { display: none; }
+  .forge-builder[data-mode="steps"] .forge-kinds button[aria-checked="true"]::after { top: 4px; right: 4px; width: 20px; height: 20px; }
+  .forge-builder[data-mode="steps"] .forge-kinds button[aria-checked="true"]::before { top: 10px; right: 9px; width: 9px; height: 5px; }
+  .forge-builder[data-mode="steps"] .forge-kind-line { display: block; margin: 6px 0 0; }
+  .forge-builder[data-mode="steps"] .forge-step-body { gap: 10px; }
+  .forge-builder[data-mode="steps"] .forge-zones button { min-height: 52px; }
   /* The how-to's paused and waiting chip floats just above the fixed dock (app/learn/tour/spotlight.css, .tour-chip.is-bottom). */
   body:has(main.forge-page .forge-dock.is-fixed) { --pf-tour-chip-lift: 80px; }
   /* The fixed Back/Next dock is the bottom of the visible page: scrolling a control into view (the tour lighting the

@@ -173,7 +173,7 @@ export function BoutReelDialog({ beats, fighters, start, place, cardName, onClos
       {!finished && speeds && rate === 0 && <button type="button" className="button primary" onClick={stepOn}>Next beat</button>}
       {!finished && onTakeOver && <button type="button" className={`button ${bigMoment ? "primary" : "ghost"} bout-reel__takeover`} onClick={takeOverAt}>Take over</button>}
       {bigMoment && <p className="bout-reel__nudge">{bigMoment === "yours" ? `${fighters[0].name} is in trouble: take over?` : `${fighters[1].name} is nearly down: finish it yourself?`}</p>}
-      {!finished && <button type="button" className="button ghost bout-reel__skip" onClick={skip}>Skip to the end</button>}
+      {!finished && <button type="button" className="button ghost bout-reel__skip" onClick={skip}>{beats[last]?.kind === "break" ? "Skip to coaching break" : "Skip to the end"}</button>}
       {onBreak && between}
       {finished && !onBreak && <button type="button" ref={finishRef} className="button primary" onClick={onClose}>{finishLabel} <span aria-hidden="true">→</span></button>}
     </footer>

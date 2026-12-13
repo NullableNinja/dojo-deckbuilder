@@ -69,12 +69,19 @@
   .qr-manager h2 { font-size: clamp(24px, 3.5vw, 30px); }
   .qr-attempts { margin-top: 6px; }
   .qr-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; }
+  .qr-actions .qr-rules { grid-column: 1 / -1; }
 }
 
 /* The corner's call inside the bout reel (a coached Quarterly Review): three game plans as paper cards; the plan in
    force is outlined in brass. The reel's panel is paper in both themes, so these use the paper tokens. */
 .qr-call { display: grid; gap: 10px; width: 100%; }
 .qr-call > p { margin: 0; color: var(--pf-ink); font-size: 14px; line-height: 1.4; }
+/* UX-10: where the bout stands, at the head of the call in both themes: Round, your HP, the Manager's HP. */
+.qr-call-score { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr); gap: 6px; margin: 0; }
+.qr-call-score > div { display: flex; align-items: baseline; gap: 6px; min-width: 0; padding: 4px 8px; color: var(--pf-ink); background: var(--pf-surface); border: 1.5px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); }
+.qr-call-score dt { overflow: hidden; color: var(--pf-ink-soft); font: 800 12px/1.2 var(--pf-label); letter-spacing: .06em; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap; }
+.qr-call-score dd { flex: none; margin: 0 0 0 auto; font: 800 15px/1.2 var(--pf-mono); }
+.qr-rules { flex-basis: 100%; margin: 0; color: var(--pf-ink-soft); font-size: 14px; line-height: 1.35; }
 .qr-call-plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .qr-plan { display: grid; align-content: start; gap: 4px; min-height: 44px; padding: 10px 12px; text-align: left; border: 2px solid var(--pf-line-strong); border-radius: 4px 10px 6px 4px; color: var(--pf-ink); background: var(--pf-surface); box-shadow: 3px 3px 0 var(--pf-line-strong); cursor: pointer; }
 .qr-plan b { font: 400 17px/1.05 var(--pf-display); text-transform: uppercase; }
