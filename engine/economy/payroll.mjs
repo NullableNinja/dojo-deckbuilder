@@ -5,6 +5,7 @@
 import { chargeTimesheet, readTimesheet, timesheetExempt, timesheetStatus } from "./timesheet.mjs";
 import { creditPaidTimeOff, readPaidTimeOff, spendPaidTimeOff } from "./paid-time-off.mjs";
 import { earnGate, ideaPay, ideaRule, stakeBonus } from "./earn-rules.mjs";
+import { effortAttendance, effortParts } from "./effort.mjs";
 import { STUB, TICKET, addWallet, alreadyPaid, creditMerit, tally, unwatchedParts, wholeMerit } from "./wallet.mjs";
 
 /** `total` split over `weights` in proportion, in whole numbers that add up to it (largest remainder, ties to the earlier). */
@@ -282,19 +283,6 @@ function stakeLine(earn, receipt, result) {
   return { id: "stake", merit: 0, tickets: 0, stubs: 0, stake, forfeited };
 }
 
-/**
- * The share of a match's effort bonus its player earned (packs.json earnRules.autoPlay.unwatchedEffortShare): each
- * Auto turn finished unwatched earns that share of its part of the bonus (the bonus pays for effort; Story Mode is
- * never charged to the Timesheet, so a bout skipped to its result would otherwise keep all of it). 1 when the rule is
- * unset or no turn was finished unwatched.
- */
-function effortAttendance(earn, autoShare) {
-  const keep = earn.autoPlay?.unwatchedEffortShare;
-  const unwatched = autoShare.line?.unwatchedTurns ?? 0;
-  if (keep === undefined || !unwatched) return 1;
-  return 1 - (unwatched / autoShare.line.turns) * (1 - Math.min(1, Math.max(0, keep)));
-}
-
 export function applyMatchResult(e, state, receipt) {
   const { autoPlayShare, chargeLines, controlShares, countLines, earn, levelOf, modeRule, paidTimeOffLine, qualifyingBonuses, replayShare, settle, stampPlays, tableEntry, tableRule, tableShare, timesheetRules, unattendedSource, unlockEverything, unlockedRoster } = e;
   const tableRewards = tableRule(receipt.table);
@@ -328,7 +316,7 @@ export function applyMatchResult(e, state, receipt) {
   // A match played wholly without its player pays the same way, whatever table it names: no bonuses, Merit only.
   const extras = tableEntry(receipt.table).bonuses !== false && !unattended;
   const effort = extras ? Math.max(1, mode.effortMeritMultiplier ?? 1) * Math.max(1, earn.eventMeritMultipliers?.[receipt.event] ?? 1) : 1;
-  const autoShare = autoPlayShare(receipt.control), attended = effortAttendance(earn, autoShare);
+  const autoShare = autoPlayShare(receipt.control), attended = effortAttendance(e, autoShare);
   if (effort > 1) lines.push({ id: "effort", merit: wholeMerit(lines[0].merit * (effort - 1) * attended), tickets: 0, stubs: 0, multiplier: { kind: "effort", key: receipt.event && earn.eventMeritMultipliers?.[receipt.event] ? receipt.event : receipt.mode, value: effort }, ...(attended < 1 ? { rate: attended } : {}) });
   if (extras && (!won || mode.extraMeritOnWin) && mode.extraMeritPerOpponent && Number(receipt.opponents) > 1) lines.push({ id: "extra-opponents", merit: mode.extraMeritPerOpponent * (Number(receipt.opponents) - 1), tickets: 0, stubs: 0, times: Number(receipt.opponents) - 1 });
   const streakCurrent = !extras ? state.streak.current : won ? state.streak.current + 1 : 0;
@@ -353,7 +341,7 @@ export function applyMatchResult(e, state, receipt) {
   // unwatched. Turns Auto played while you watched are never charged.
   const day = receipt.day ?? null;
   const shares = unattended ? { hand: 0, watched: 0, unwatched: 1 } : controlShares(autoShare);
-  const parts = unwatchedParts(lines, shares);
+  const parts = effortParts(earn, lines, unwatchedParts(lines, shares), autoShare);
   const before = lines.map((line) => line.merit);
   const source = unattended ?? "unwatched";
   // An exempt event (earnRules.timesheet.exempt, Story Mode) pays every line in full and leaves the Timesheet alone;
