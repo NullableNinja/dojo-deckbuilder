@@ -13,7 +13,7 @@ export type TodayRowStatus = { shown: boolean; done: boolean; label: string; not
 export type TodayRow = { id: string; route: SiteRoute; status: (now: Date) => TodayRowStatus };
 
 export const TODAY_ROWS: readonly TodayRow[] = [
-  lostAndFoundRow,
+  lostAndFoundRow(),
 ];
 
 /** The rows to list today: shown by their own status and open to this player. */

@@ -8,7 +8,8 @@ import { foundPack, localDay, peekRecord, picksPerDay, todayStatus, type LostAnd
 const opener = economy as unknown as LostAndFoundEconomy<CareerState>;
 const OFF = { shown: false, done: false, label: "Lost & Found", note: "" };
 
-export const lostAndFoundRow: TodayRow = {
+/** The row, built when the registry is read. */
+export const lostAndFoundRow = (): TodayRow => ({
   id: "lost-and-found",
   route: { page: "collection" },
   status(now) {
@@ -20,4 +21,4 @@ export const lostAndFoundRow: TodayRow = {
     // Before the first visit there is no salt yet: any salt answers "is there anything left to find?".
     return todayStatus(record, foundPack(opener, career.state, day, record?.salt ?? 1), day, picks);
   },
-};
+});
