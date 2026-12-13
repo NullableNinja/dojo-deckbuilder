@@ -6,10 +6,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { timesheetExempt, validateTimesheetRules } from "../../engine/economy/timesheet.mjs";
-import { economy } from "../../app/career/career.ts";
+import { createCareerStore, economy } from "../../app/career/career.ts";
 import { meritOnlyReasons } from "../../app/career/clearance-words.ts";
 import { timesheetExemptWords } from "../../app/career/timesheet-words.ts";
-import { autoReceipt, playSagaBout, playToEnd, quickFileSagaBout, sagaBoutSession } from "../../app/story/story-bout-play.ts";
+import { storyReceipt, playSagaBout, playToEnd, quickFileSagaBout, sagaBoutSession } from "../../app/story/story-bout-play.ts";
 import { payNote, payStoryAuto } from "../../app/story/story-pay.ts";
 import { withEdition } from "../../app/play/editions.ts";
 
@@ -97,14 +97,14 @@ test("Story v2 Quick-file and Watch file a receipt: all Auto, unwatched or watch
   assert.deepEqual(quickFileSagaBout(BOUT, TABLE), quick, "deterministic");
   const { session, game } = sagaBoutSession(BOUT, TABLE, { kind: "saga", id: "watch" });
   playToEnd(session, game);
-  const watched = autoReceipt(session, game, "watched");
+  const watched = storyReceipt(session);
   assert.equal(watched.control.unwatchedTurns, undefined);
   assert.equal(watched.matchId, quick.receipt.matchId, "one bout, one id: it never pays twice");
 });
 
 test("Story v2 Quick-file and Watch pay Merit, leave the Timesheet untouched, and pay once", () => {
   let state = fresh();
-  const store = { get: () => ({ status: "career" }), recordMatch(entry) { const result = economy.applyMatchResult(state, { ...entry, day: DAY, at: `${DAY}T10:00:00Z` }); state = result.state; return result.payroll; } };
+  const store = { fileResult(entry) { const result = economy.applyMatchResult(state, { ...entry, day: DAY, at: `${DAY}T10:00:00Z` }); state = result.state; return result.payroll; } };
   const { receipt: quick } = quickFileSagaBout(BOUT, TABLE);
   const paid = payStoryAuto(quick, store);
   assert.ok(paid.merit > 0, "Quick-file pays");
@@ -113,9 +113,12 @@ test("Story v2 Quick-file and Watch pay Merit, leave the Timesheet untouched, an
   assert.equal(payStoryAuto(quick, store).reason, "already-paid", "a result filed twice pays once");
   const { session, game } = sagaBoutSession({ ...BOUT, seed: 10 }, TABLE);
   playToEnd(session, game);
-  const watched = payStoryAuto(autoReceipt(session, game, "watched"), store);
+  const watched = payStoryAuto(storyReceipt(session), store);
   assert.ok(watched.merit > 0, "Watch pays");
   assert.equal(used(state), 0);
   assert.equal(payNote(watched), `+${watched.merit} Merit`, "watched Auto is never charged, so there is nothing to exempt");
-  assert.equal(payStoryAuto(quick, { get: () => ({ status: "none" }) }), null, "no career, nothing filed");
+  const noCareer = payStoryAuto(quick, createCareerStore({ storage: () => null }));
+  assert.equal(noCareer.eligible, false, "no career, nothing filed: the reward door is the career gate");
+  assert.equal(payNote(noCareer), null);
+  assert.equal(payStoryAuto(null, store), null, "no receipt, nothing filed");
 });

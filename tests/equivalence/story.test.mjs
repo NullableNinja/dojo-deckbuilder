@@ -2,7 +2,7 @@
 // gets) and handed back (played out on Auto, receipt keeping the hand-played turns), each filed for Merit; and a whole
 // chapter board run on the auto policy (engine/story/sim.mjs).
 import "./base-roster-pin.mjs"; // first: pins the roster before any app module copies it
-import { autoReceipt, handBackReceipt, handBackSession, playToEnd, quickFileSagaBout, sagaBoutSession, takeOverSave } from "../../app/story/story-bout-play.ts";
+import { handBackToRingside, playOnTape, quickFileSagaBout, sagaBoutSession, storyReceipt, takeOverAtBeat } from "../../app/story/story-bout-play.ts";
 import { EngineSession } from "../../app/mat/engine-session.ts";
 import { withEdition } from "../../app/play/editions.ts";
 import { simulateChapter } from "../../engine/story/sim.mjs";
@@ -17,16 +17,16 @@ const cases = (play) => Object.fromEntries(SEEDS.map((seed) => [`seed-${seed}`, 
 
 function watchedBout(seed) {
   const { session, game } = sagaBoutSession(boutFor(seed), TABLE, EVENT);
-  playToEnd(session, game);
-  return { session, game };
+  const tape = playOnTape(session, game);
+  return { session, game, tape };
 }
 
 /** The strike halfway through a watched bout: where the digests take over. */
 const midStrike = (game) => game.events.findIndex((event, index) => event.type === "attack" && index > game.events.length / 2);
 
 function takeOverAt(seed) {
-  const { session, game } = watchedBout(seed);
-  const save = takeOverSave(session, midStrike(game), { speed: 2, event: EVENT });
+  const { session, game, tape } = watchedBout(seed);
+  const save = takeOverAtBeat(session, tape, midStrike(game), { speed: 2, event: EVENT });
   return { save, session };
 }
 
@@ -44,8 +44,8 @@ function playTwoTurnsByHand(save) {
 }
 
 digestRunner("story-watch", "a Story bout watched to the end at 2x, filed for Merit", cases((seed) => {
-  const { session, game } = watchedBout(seed);
-  return { ...sessionDigest(session), ...paid(seed, autoReceipt(session, game, "watched", { speed: 2 })) };
+  const { session } = watchedBout(seed);
+  return { ...sessionDigest(session), ...paid(seed, storyReceipt(session, { speed: 2 })) };
 }));
 
 digestRunner("story-quick-file", "a Story bout quick-filed (unwatched), filed for Merit", cases((seed) => {
@@ -64,10 +64,11 @@ digestRunner("story-hand-back", "taken over, two turns played by hand, handed ba
   const { save } = takeOverAt(seed);
   if (!save) return { save: null };
   const onMat = playTwoTurnsByHand(save);
-  const back = handBackSession(onMat.save());
+  const handTurns = onMat.turnSplit(0).turns - onMat.turnSplit(0).autoTurns;
+  const back = handBackToRingside(onMat.save());
   if (!back) return { handBack: null, ...sessionDigest(onMat) };
-  playToEnd(back.session, back.game);
-  return { handTurns: back.handTurns, fromEvent: back.fromEvent, ...sessionDigest(back.session), ...paid(seed, handBackReceipt(back.session, back.game, back.handTurns, { speed: 2 })) };
+  playOnTape(back.session, back.game);
+  return { handTurns, fromEvent: back.fromEvent, ...sessionDigest(back.session), ...paid(seed, storyReceipt(back.session, { speed: 2 })) };
 }));
 
 const ENV = demoEnv();

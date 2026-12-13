@@ -85,7 +85,8 @@ A spec is plain data:
 ## 5. The ledger and the reward hook
 
 - `controlSummary(session, seat, watch?)` → `{ turns, autoTurns, unwatchedTurns?, watchedSpeeds? }`. A turn is an
-  Auto turn when anyone but a person decided in it. For a mat bout it is exactly the turn split the mat filed before.
+  Auto turn when anyone but a person decided in it. A decision's own mark agrees: on a seat a person owns, the computer
+  playing it (a watched seat taken over from, or handed back to) marks it Auto, as an Auto style does. For a mat bout it is exactly the turn split the mat filed before.
 - `watch = { speed, skippedShare }` describes a precomputed tape watched in a reel (the fastest speed, the share of
   beats skipped past).
 - `fileAutoBout(session, { source, watch })` files the receipt once per match id. `source` (`mat`, `pop-up`, `story`,
@@ -134,7 +135,11 @@ the same decisions for the same judgement (200 Quick Duel seeds in the slow tier
 
 ## Still to do (other lanes)
 
-- Story Ringside, the Ladder reel and auto-continue, the Quarterly Review: onto the host and the reward hook (M3–M5).
+- Story Ringside (M3, lane 16) is on the tape and the one contract: `playOnTape`, `takeOverAtBeat` (the cut is
+  `cutForEvent`; the log keeps the real watcher, `computer {level: "master"}`), `handBackToRingside` (`handBackSaved`) and
+  `storyReceipt` (`autoBoutReceipt`, source `story`), filed through `careerStore.fileResult`. Its reel still plays in
+  `BoutReelDialog`: the host has no `"dialog"` presentation yet.
+- The Ladder reel and auto-continue, the Quarterly Review: onto the host and the reward hook (M4–M5).
   The Quarterly's coaching calls become `auto {style, plan}` entries there (today: `computer {spec}` steers).
 - Away reports, Forge sparring and the Story odds: `playOut` in one bout worker (M6).
 - Instant Replay, Incident Report, Sensei's Review and the K.O. poster read the tape (M7).
