@@ -431,6 +431,13 @@
           "art": "clipwell-presents-clause-challenge",
           "side": "left"
         }
+      ],
+      "v1": [
+        {
+          "actor": "STORY-CLIPWELL",
+          "art": "clipwell-presents-clause-challenge",
+          "side": "left"
+        }
       ]
     },
     "ch-hearing-3.won": {
@@ -439,6 +446,30 @@
           "actor": "NPC-NIGHT-RECEPTIONIST",
           "art": "ida-holloway-signs-the-minutes",
           "side": "left"
+        }
+      ],
+      "w4": [
+        {
+          "actor": "NPC-NIGHT-RECEPTIONIST",
+          "art": "ida-holloway-signs-the-minutes",
+          "side": "left"
+        },
+        {
+          "actor": "STORY-RECORDING-SECRETARY",
+          "art": "secretary-steps-out-with-notebook",
+          "side": "right"
+        }
+      ],
+      "w5": [
+        {
+          "actor": "NPC-NIGHT-RECEPTIONIST",
+          "art": "ida-holloway-signs-the-minutes",
+          "side": "left"
+        },
+        {
+          "actor": "STORY-RECORDING-SECRETARY",
+          "art": "secretary-steps-out-with-notebook",
+          "side": "right"
         }
       ]
     },
