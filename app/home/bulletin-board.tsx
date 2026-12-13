@@ -15,6 +15,7 @@ import { useModeAccess } from "../play/mode-gate";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { markBulletinRead, pinnedBulletins } from "../story/world-state.ts";
 import { Term } from "../ui/term";
+import { paperScrollBehavior } from "../ui/paper-toast-context";
 import { OfficePoolNotice } from "./office-pool-notice";
 import { RivalryNotice } from "./rivalry-notice";
 
@@ -140,7 +141,7 @@ function BulletinSteps({ cork }: { cork: React.RefObject<HTMLDivElement | null> 
     strip.addEventListener("scroll", read, { passive: true });
     return () => strip.removeEventListener("scroll", read);
   }, [cork]);
-  const go = (index: number) => (cork.current?.children[index] as HTMLElement | undefined)?.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
+  const go = (index: number) => (cork.current?.children[index] as HTMLElement | undefined)?.scrollIntoView({ inline: "center", block: "nearest", behavior: paperScrollBehavior() });
   if (count < 2) return null;
   return <div className="bulletin-steps">
     <button type="button" onClick={() => go(at - 1)} disabled={at <= 0} aria-label="Previous notice">‹</button>

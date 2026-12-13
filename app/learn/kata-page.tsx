@@ -43,7 +43,7 @@ function RewardLadder({ progress }: { progress: KataProgress }) {
         <i role="meter" aria-label={`${item.name} progress`} aria-valuemin={0} aria-valuemax={need} aria-valuenow={Math.min(have, need)}><em style={{ width: `${Math.min(1, have / need) * 100}%` }} /></i>
       </li>;
     })}</ol>
-    <button type="button" className="button ghost kata-ladder-go" onClick={() => navigate({ page: "collection" })}>Open the Wardrobe <span aria-hidden="true">→</span></button>
+    <button type="button" className="button ghost kata-ladder-go" onClick={() => navigate({ page: "collection", tab: "wardrobe" })}>Open the Wardrobe <span aria-hidden="true">→</span></button>
   </section>;
 }
 
