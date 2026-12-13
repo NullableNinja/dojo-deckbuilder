@@ -39,7 +39,8 @@ export function createChapterRun(env, { arcId, chapterId, seed, protagonistTags,
   const { rules } = pkg;
   const state = {
     version: RUN_VERSION, packageId: pkg.id, packageVersion: pkg.version, arcId, chapterId, protagonistId: arc.protagonistId,
-    seed: seed >>> 0 || 1, replay: Boolean(replay), outcomeScenes: carry.outcomeScenes === true, counters: {}, peg: chapter.board.start, lapsDone: 0, rolls: 0, actions: 0,
+    seed: seed >>> 0 || 1, replay: Boolean(replay), counters: {}, peg: chapter.board.start, lapsDone: 0, rolls: 0, actions: 0,
+    ...(carry.outcomeScenes === true ? { outcomeScenes: true } : {}),
     hp: rules.startingHp, maxHp: rules.startingHp, xp: 0, level: 0, levelUps: 0, receipts: rules.startingReceipts,
     tokens: { nudge: 0, reroll: rules.rerolls, pocket: rules.pocketSlots, spareUniform: rules.spareUniforms, offerRerolls: rules.offerRerolls },
     pocket: [], tray: [...rules.startingTray, ...(carry.dice ?? []).filter((id) => id === "d6" || pkg.dice.has(id))], deck: { added: carry.card && catalogDeals(env, carry.card) ? [carry.card] : [], removed: [] }, deskItems: [], perks: [], perksOffered: [],
