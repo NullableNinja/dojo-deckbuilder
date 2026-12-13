@@ -5,7 +5,7 @@
       "id": "archive-mini-boss",
       "profile": "DDB-BPR-CORE-001",
       "stage": "mini-boss",
-      "hp": 70,
+      "hp": 75,
       "phases": [
         {
           "id": "indexing",
@@ -106,7 +106,7 @@
       "id": "archive-final-boss",
       "profile": "DDB-BPR-CORE-001",
       "stage": "final-boss",
-      "hp": 120,
+      "hp": 105,
       "phases": [
         {
           "id": "core-curriculum",
@@ -225,7 +225,7 @@
       "id": "captain-cone-rival",
       "profile": "DDB-BPR-CORE-002",
       "stage": "rival",
-      "hp": 50,
+      "hp": 40,
       "phases": [
         {
           "id": "reroute",
@@ -322,7 +322,7 @@
       "id": "foldwell-final-boss",
       "profile": "DDB-BPR-CORE-003",
       "stage": "final-boss",
-      "hp": 95,
+      "hp": 90,
       "phases": [
         {
           "id": "seating-plan",
@@ -451,7 +451,7 @@
       "id": "buffer-rival",
       "profile": "DDB-BPR-CORE-004",
       "stage": "rival",
-      "hp": 45,
+      "hp": 50,
       "phases": [
         {
           "id": "inspection",
@@ -663,7 +663,7 @@
       "id": "clipwell-mini-boss",
       "profile": "DDB-BPR-CORE-005",
       "stage": "mini-boss",
-      "hp": 70,
+      "hp": 75,
       "phases": [
         {
           "id": "filing-window",
@@ -868,7 +868,7 @@
       "id": "misdemeanor-final-boss",
       "profile": "DDB-BPR-CORE-007",
       "stage": "final-boss",
-      "hp": 115,
+      "hp": 120,
       "phases": [
         {
           "id": "trolley-rounds",
@@ -973,7 +973,7 @@
       "id": "cinder-mini-boss",
       "profile": "DDB-BPR-CORE-008",
       "stage": "mini-boss",
-      "hp": 80,
+      "hp": 85,
       "phases": [
         {
           "id": "opening-statement",
@@ -1068,7 +1068,7 @@
       "id": "snack-fu-rival",
       "profile": "DDB-BPR-CORE-009",
       "stage": "rival",
-      "hp": 70,
+      "hp": 60,
       "phases": [
         {
           "id": "refund-denied",
