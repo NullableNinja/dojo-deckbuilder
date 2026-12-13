@@ -30,7 +30,7 @@ export type MatSlot = { id: string; area: MatSlotArea; component: LazyExoticComp
 export const slot = (id: string, area: MatSlotArea, load: () => Promise<{ default: ComponentType<MatSlotProps> }>): MatSlot => ({ id, area, component: lazy(load) });
 
 export const MAT_SLOTS: MatSlot[] = [
-  // slot("quota", "hud", () => import("../quota/quota-hud")),
+  slot("quota", "hud", () => import("./quota-hud")),
 ];
 
 export const slotsIn = (area: MatSlotArea, slots: readonly MatSlot[] = MAT_SLOTS) => slots.filter((entry) => entry.area === area);

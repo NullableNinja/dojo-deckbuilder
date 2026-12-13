@@ -1,0 +1,24 @@
+/* Hit Your Numbers' quota meter (app/mat/quota-hud.tsx), in the mat's HUD slot strip. Board tokens only, so it follows
+   the mat's surface in both themes: the board surface and ink, ember (the action colour) for a quarter in progress and
+   brass (certification) once it is met. Never green: meeting a quota is certification, not a guard. No controls, so it
+   takes no touch target from the mat. */
+.quota-hud {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-width: 0; padding: 4px 10px;
+  color: var(--pf-board-ink); background: var(--pf-board-surface); border: 1px solid var(--pf-board-line-strong);
+  border-radius: var(--pf-radius-small, 2px); font: 700 12px/1.3 var(--pf-sans);
+}
+.quota-hud__badge { flex: none; padding: 1px 6px; color: var(--pf-board-ink); border: 1px solid var(--pf-board-line-strong); border-radius: 2px; font: 800 10px/1.3 var(--pf-mono); letter-spacing: .08em; text-transform: uppercase; }
+.quota-hud.is-met .quota-hud__badge { color: var(--pf-brass-text); border-color: var(--pf-brass); }
+.quota-hud__meter { position: relative; flex: 1 1 72px; min-width: 56px; max-width: 180px; height: 8px; overflow: hidden; background: var(--pf-board-line); border: 1px solid var(--pf-board-line-strong); border-radius: 1px; }
+.quota-hud__fill { position: absolute; inset-block: 0; inset-inline-start: 0; background: var(--pf-action); transition: inline-size .3s ease-out; }
+.quota-hud.is-met .quota-hud__fill { background: var(--pf-brass); }
+.quota-hud__count { font: 800 13px/1 var(--pf-mono); }
+.quota-hud__note, .quota-hud__filed { color: var(--pf-board-ink-soft); font-size: 11px; }
+.quota-hud.is-met .quota-hud__note { color: var(--pf-brass-text); }
+.quota-hud__perks { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.quota-hud__perks li { padding: 1px 6px; color: var(--pf-board-ink); border: 1px dashed var(--pf-board-line-strong); border-radius: 2px; font: 700 10px/1.3 var(--pf-mono); }
+/* On a phone the strip keeps to one line: the filed tally and Perks give way to the meter. */
+.quota-hud--phone { flex-wrap: nowrap; }
+.quota-hud--phone .quota-hud__filed, .quota-hud--phone .quota-hud__perks { display: none; }
+.quota-hud.is-still .quota-hud__fill { transition: none; }
+@media (prefers-reduced-motion: reduce) { .quota-hud__fill { transition: none; } }
