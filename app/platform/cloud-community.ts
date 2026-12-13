@@ -36,7 +36,7 @@ const CATALOG_PATTERN = /^[A-Z0-9][A-Z0-9-]{0,31}$/;
 const SIDE_PATTERN = /^[a-z0-9-]{1,32}$/;
 const DAY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
-/** Why the last community read or write fell back (for the console and tests); the player is never shown it. */
+/** Why the last community read or write fell back (for debugging and tests). Never logged, never shown to the player. */
 let lastProblem: string | null = null;
 export const lastCommunityProblem = () => lastProblem;
 /** A fallback that keeps the reason it was needed. */

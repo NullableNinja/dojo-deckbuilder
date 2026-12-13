@@ -128,3 +128,20 @@ test("the database's refusals read as plain reasons", () => {
   assert.equal(communityFailureOf(503, ""), "offline");
   assert.equal(communityFailureOf(400, "new row violates check constraint"), "refused");
 });
+
+test("before the owner runs Migration 3: missing tables and functions read as empty, writes fail quietly, no console", async (t) => {
+  const quiet = ["log", "info", "warn", "error", "debug"].map((level) => t.mock.method(console, level));
+  // What the Data API answers for a table or function that does not exist yet (PGRST205 / PGRST202, HTTP 404).
+  const missing = (url) => new Response(JSON.stringify(url.includes("/rpc/")
+    ? { code: "PGRST202", message: "Could not find the function in the schema cache" }
+    : { code: "PGRST205", message: "Could not find the table in the schema cache" }), { status: 404 });
+  const community = createCommunityCloud(config, { fetch: async (url) => missing(String(url)), accessToken: async () => "token" });
+  assert.deepEqual(await community.ghosts(4, pool), []);
+  assert.deepEqual(await community.packPulls(new Set([fighter])), []);
+  assert.deepEqual(await community.rivalryStandings(new Set(["day-shift"])), []);
+  assert.deepEqual(await community.fileGhost({ handle: "x", fighter, deck, floor: 4, seed: 1 }), { ok: false, reason: "refused" });
+  assert.deepEqual(await community.filePackPulls([fighter]), { ok: false, reason: "refused" });
+  assert.deepEqual(await community.fileRivalryKos("day-shift", 1), { ok: false, reason: "refused" });
+  assert.deepEqual(mixCloudGhosts(["local"], await community.ghosts(4, pool)), ["local"], "the local game, unchanged");
+  assert.equal(quiet.reduce((sum, spy) => sum + spy.mock.callCount(), 0), 0, "nothing in the console");
+});
