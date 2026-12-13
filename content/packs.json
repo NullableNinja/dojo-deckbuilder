@@ -457,7 +457,7 @@
           "enabled": false,
           "summary": "Pay Grades: pay for the first clear of each grade, per fighter. Zero until the idea's seeded sim sets it.",
           "grants": {
-            "merit": 0
+            "merit": 15
           }
         },
         {
