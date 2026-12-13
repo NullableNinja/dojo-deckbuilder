@@ -68,6 +68,15 @@ agrees with the printed words; a test checks it). Each Profile's own rule still 
 | 009 Snack-Fu 5000 | Rival | A Guard before every strike, in a rotating zone. |
 | 010 The Warranty Void (pilot) | Final Boss | 8-HP warranty plating (core strikes lose up to 2); breaking it starts phase 2; phase 3 at half core HP strikes twice. |
 
+## Tuning (Milestone B)
+
+Each encounter names its own `hp` (revision 2 only) and its phases carry an `attackBonus`, tuned against the shipped
+Auto judgement (Certified) toward a clear rate of **Rival 65–80%, Mini-Boss 50–65%, Final Boss 35–55%**, one stage
+from a full three-fighter team, solo, seeds 1..40. Rival and Mini-Boss turns strike twice: with one strike a turn no
+value of HP or ATK threatened a three-fighter team at all. Every value passes the fairness check. The curves are
+steep (a few HP move a Boss 10–25 points), so 40 seeds carry roughly ±8 points of noise; re-tune with
+`scripts/measure/boss-v2-sim.mjs` after any rules change.
+
 ## Fairness
 
 `fairnessProblems` reads the data alone. No Boss Turn may K.O. a fighter from full HP in the unblocked worst case

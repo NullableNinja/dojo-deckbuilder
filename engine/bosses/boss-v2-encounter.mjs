@@ -5,7 +5,9 @@
  * A roster entry: { profile, stageFit: [stage ids], encounters: { [stage id]: encounter id } }. The stageFit array is
  * the V2 answer to "does this Profile fit this stage?" (the legacy game reads the printed "Stage Fit:" words instead).
  *
- * An encounter: { id, profile, stage, phases: [phase, ...] }
+ * An encounter: { id, profile, stage, hp?, coopHp?, phases: [phase, ...] }
+ *   hp, coopHp: the Boss's HP on this stage (solo, co-op), replacing the Stage card's numbers for revision 2 only. Left
+ *   out, the Stage card decides; coopHp left out scales hp by the Stage card's co-op ratio.
  *   phase: { id, name, trigger?, attackBonus?, defenseBonus?, start?: [standing step], turns: [[turn step, ...], ...] }
  *   trigger (every phase but the first): exactly one of
  *     { hpAtMost: n } | { hpFractionAtMost: 0..1 } | { partBroken: part id } | { deadlineFired: deadline id } | { round: n }
@@ -14,7 +16,7 @@
  */
 import { STEP_VERBS, VERBS } from "./boss-v2-verbs.mjs";
 
-const ENCOUNTER_KEYS = new Set(["id", "profile", "stage", "phases"]);
+const ENCOUNTER_KEYS = new Set(["id", "profile", "stage", "hp", "coopHp", "phases"]);
 const PHASE_KEYS = new Set(["id", "name", "trigger", "attackBonus", "defenseBonus", "start", "turns"]);
 const TRIGGER_KEYS = ["hpAtMost", "hpFractionAtMost", "partBroken", "deadlineFired", "round"];
 const ROSTER_KEYS = new Set(["profile", "stageFit", "encounters"]);
@@ -48,6 +50,7 @@ export function validateEncounterV2(encounter, context = {}) {
   if (!encounter || typeof encounter !== "object") return ["encounter: not an object"];
   const errors = unknownKeys(encounter, ENCOUNTER_KEYS, `encounter ${encounter.id ?? "?"}`);
   for (const key of ["id", "profile", "stage"]) if (typeof encounter[key] !== "string" || !encounter[key]) errors.push(`encounter: ${key} is required`);
+  for (const key of ["hp", "coopHp"]) if (encounter[key] !== undefined && !(isInt(encounter[key]) && encounter[key] >= 10 && encounter[key] <= 200)) errors.push(`encounter ${encounter.id}: ${key} must be 10 to 200`);
   if (!Array.isArray(encounter.phases) || !encounter.phases.length) return [...errors, "encounter: phases are required"];
   const named = { parts: new Set(), deadlines: new Set() };
   encounter.phases.forEach((phase, index) => {
@@ -56,7 +59,7 @@ export function validateEncounterV2(encounter, context = {}) {
     if (typeof phase.id !== "string" || typeof phase.name !== "string") errors.push(`${label}: id and name are required`);
     if (index === 0 && phase.trigger) errors.push(`${label}: the first phase starts the stage and takes no trigger`);
     if (index > 0) errors.push(...triggerErrors(phase.trigger, label, named));
-    for (const key of ["attackBonus", "defenseBonus"]) if (phase[key] !== undefined && !(isInt(phase[key]) && phase[key] >= -3 && phase[key] <= 3)) errors.push(`${label}: ${key} must be -3 to 3`);
+    for (const key of ["attackBonus", "defenseBonus"]) if (phase[key] !== undefined && !(isInt(phase[key]) && phase[key] >= -3 && phase[key] <= 6)) errors.push(`${label}: ${key} must be -3 to 6`);
     errors.push(...stepErrors(phase.start ?? [], new Set(["armorPart", "deadline"]), `${label}.start`, context));
     for (const step of phase.start ?? []) (step.verb === "armorPart" ? named.parts : named.deadlines).add(step.id);
     if (!Array.isArray(phase.turns) || !phase.turns.length) { errors.push(`${label}: at least one turn is required`); return; }

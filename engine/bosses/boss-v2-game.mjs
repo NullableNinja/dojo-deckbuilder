@@ -60,6 +60,15 @@ export class SecondPrintingBossV2Game extends SecondPrintingBossGame {
     this.announce();
   }
 
+  /** An encounter that names its HP replaces the Stage card's (co-op: its coopHp, else hp at the Stage card's ratio).
+   * Read from the roster by the stage's planned Profile, so it holds from the first stage the seat loads (before this
+   * game's own fields exist) and is what the stage log and the boss-stage event record. */
+  stageHp(index, rules) {
+    const encounter = encounterFor(this.bossProfiles[index].catalogId, this.stages[index].id);
+    if (!encounter?.hp) return super.stageHp(index, rules);
+    return this.coop ? encounter.coopHp ?? Math.round((encounter.hp * rules.coopHp) / rules.hp) : encounter.hp;
+  }
+
   enterV2Phase(index) {
     const v2 = this.v2; const phase = this.v2Encounter().phases[index];
     Object.assign(v2, { phase: index, turns: 0 });
