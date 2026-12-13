@@ -11,7 +11,7 @@ import type { RunStartProps } from "../run-starts";
 import { watchRecord } from "../../result/watched-record";
 import { localDayNumber } from "../../today/local-day";
 import {
-  boutDifficulty, closeContract, contractFighters, contractOver, contractStatus, fightBout, fileFinishedBout, hireMerit, hiresOf,
+  boutDifficulty, closeContract, contractFighters, contractOver, contractStatus, fightBout, fileFinishedBout, hirePay, hiresOf,
   opponentAt, readTempContracts, signContract, signedOn, signsAtFullPay, slipsOf, takePick, TEMP_CONTRACT_KEY, TEMP_PAY, tempData,
   walkOut, type TempContract, type TempContractSave,
 } from "./temp-contract-store";
@@ -198,7 +198,7 @@ function Interviews({ contract, onWalkOut }: { contract: TempContract; onWalkOut
 
 function ContractEnd({ contract, onClose }: { contract: TempContract; onClose: () => void }) {
   const cleared = contractStatus(contract) === "won";
-  const perHire = hireMerit(TEMP_PAY, contract);
+  const perHire = hirePay(contract);
   return <>
     <p className={`temp-stamp temp-stamp--big ${cleared ? "is-hire" : "is-slip"}`}>{cleared ? "Hired" : "Two slips"}</p>
     <Record contract={contract} />

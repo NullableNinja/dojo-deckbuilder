@@ -78,20 +78,22 @@ test("walking out is a warning slip and ends the contract, drafting or fighting"
   assert.equal(abandonTempContract(walked), walked);
 });
 
-test("pay: off by default; the rule is data; the daily cap picks full or reduced pay when the contract is signed", () => {
+test("pay: read through the one earn-rule reader; off pays nothing; the daily cap picks full or reduced pay at signing", () => {
   assert.deepEqual(tempPayRule(undefined), NO_TEMP_PAY);
-  assert.deepEqual(tempPayRule({ hiringRound: { enabled: false, perHireMerit: 90 } }), NO_TEMP_PAY);
-  const rule = tempPayRule({ hiringRound: { perHireMerit: 90, fullPayContractsPerDay: 2, overCapShare: 0.5 } });
+  const rules = (enabled) => ({ ideas: { rules: [{ id: "hiring-round", enabled, grants: { merit: 90 }, fullPayPerDay: 2, afterFullPayShare: 0.5 }] } });
+  assert.deepEqual(tempPayRule(rules(false)), NO_TEMP_PAY);
+  assert.equal(hireMerit(rules(false), { fullPay: true }), 0, "a switched-off rule pays nothing");
+  const rule = tempPayRule(rules(true));
   assert.deepEqual(rule, { perHireMerit: 90, fullPayContractsPerDay: 2, overCapShare: 0.5 });
   assert.equal(signsAtFullPay(rule, 0), true);
   assert.equal(signsAtFullPay(rule, 2), false);
-  assert.equal(hireMerit(rule, { fullPay: true }), 90);
-  assert.equal(hireMerit(rule, { fullPay: false }), 45);
-  assert.equal(hireMerit(NO_TEMP_PAY, { fullPay: true }), 0);
-  // The one packs.json value line (lane 21's block): whatever it holds, the reader accepts it.
+  assert.equal(hireMerit(rules(true), { fullPay: true }), 90);
+  assert.equal(hireMerit(rules(true), { fullPay: false }), 45);
+  // The live rule in content/packs.json: on, and the per-hire Merit scripts/measure/temp-contract-measure.mjs measured.
   const packs = JSON.parse(readFileSync(new URL("../../content/packs.json", import.meta.url), "utf8"));
   const live = tempPayRule(packs.earnRules);
-  assert.ok(live.perHireMerit >= 0 && live.overCapShare >= 0 && live.overCapShare <= 1);
+  assert.ok(live.perHireMerit >= 80 && live.perHireMerit <= 90, `per hire ${live.perHireMerit}`);
+  assert.ok(live.fullPayContractsPerDay >= 1 && live.overCapShare < 1, "a daily full-pay cap, so it never out-earns Story");
 });
 
 test("the saved record: versioned, malformed parts dropped, the day's count and the career record kept once", () => {

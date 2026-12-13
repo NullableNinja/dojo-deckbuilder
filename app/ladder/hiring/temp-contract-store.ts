@@ -34,7 +34,7 @@ export const TEMP_CONTRACT_KEY = saveKey("paper-fu-temp-contract-v1");
 /** The Second Printing's engine data: the cards a temp is offered and the Market decks they come from. */
 export const tempData = (): TempData => EngineSession.secondPrintingData() as TempData;
 
-/** The hire pay rule: content/packs.json earnRules.hiringRound (lane 21, F5), off until it is set. */
+/** The hire pay rule: content/packs.json earnRules.ideas "hiring-round" (lane 21, F5), off while it is switched off. */
 export const TEMP_PAY = tempPayRule(packsJson.earnRules);
 
 type Store = Pick<Storage, "getItem" | "setItem">;
@@ -68,8 +68,11 @@ export const walkOut = (contract: TempContract) => saveContract(abandonTempContr
 export const closeContract = () => saveContract(null);
 
 /** The Merit one hire pays: the career's grant, once per hire (its receipt id). Null when the rule pays nothing. */
+/** The Merit one hire pays on this contract. */
+export const hirePay = (contract: TempContract) => hireMerit(packsJson.earnRules, contract);
+
 export function payHire(contract: TempContract, at: number): Payroll | null {
-  const merit = hireMerit(TEMP_PAY, contract);
+  const merit = hirePay(contract);
   if (merit <= 0) return null;
   return careerStore.grantRewards({ receiptId: hireReceiptId(contract, at), mode: TEMP_CONTRACT_EVENT_KIND, rewards: [{ kind: packsJson.levelTrack.currency, count: merit }] });
 }

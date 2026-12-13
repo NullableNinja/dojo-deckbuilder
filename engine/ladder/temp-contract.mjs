@@ -8,6 +8,7 @@
 // pool is a data filter and the opponents' picks are judged on printed data (Fighting Points cost, rarity).
 import { abandonDraftRun, createDraftRun, draftPool, draftRunProblems, draftSeatPosition, marketDraftFilter, offerFor, pickCard, recordBout as recordDraftBout } from "../run/draft.mjs";
 import { stepRng } from "../run/seeds.mjs";
+import { ideaPay, ideaRule } from "../economy/earn-rules.mjs";
 
 export const TEMP_CONTRACT_VERSION = 1;
 /** The match event kind a Temp contract bout is filed under (app/result/match-events.ts). */
@@ -132,23 +133,29 @@ export const abandonTempContract = (contract) => (contractOver(contract) ? contr
 
 // ---------- Pay ----------
 
-/** The pay rule with everything off: the default until content/packs.json earnRules.hiringRound sets it. */
+/** The idea's id in content/packs.json earnRules.ideas (lane 21, F5): the one earn-rule reader pays it. */
+export const HIRING_ROUND_RULE = "hiring-round";
+
+/** The pay rule with everything off: what a missing or switched-off rule reads as. */
 export const NO_TEMP_PAY = Object.freeze({ perHireMerit: 0, fullPayContractsPerDay: 0, overCapShare: 0 });
 
-/** The pay rule as data: content/packs.json earnRules.hiringRound, or NO_TEMP_PAY when it is missing or off. */
+/** The hire pay rule in words-ready numbers, read through the one earn-rule reader (engine/economy/earn-rules.mjs). */
 export function tempPayRule(earnRules) {
-  const rule = earnRules?.hiringRound;
-  if (!rule || rule.enabled === false) return NO_TEMP_PAY;
+  const rule = ideaRule(earnRules, HIRING_ROUND_RULE);
+  if (!rule) return NO_TEMP_PAY;
   const whole = (value) => (Number.isFinite(value) && value > 0 ? Math.floor(value) : 0);
-  const share = Number.isFinite(rule.overCapShare) ? Math.min(1, Math.max(0, rule.overCapShare)) : 0;
-  return { perHireMerit: whole(rule.perHireMerit), fullPayContractsPerDay: whole(rule.fullPayContractsPerDay), overCapShare: share };
+  const share = Number.isFinite(rule.afterFullPayShare) ? Math.min(1, Math.max(0, rule.afterFullPayShare)) : 0;
+  return { perHireMerit: whole(rule.grants?.merit), fullPayContractsPerDay: whole(rule.fullPayPerDay), overCapShare: share };
 }
 
 /** Whether a contract signed now pays in full: the first `fullPayContractsPerDay` contracts signed on a day do. */
 export const signsAtFullPay = (rule, contractsSignedToday) => contractsSignedToday < rule.fullPayContractsPerDay;
 
-/** The Merit one hire pays on this contract: the full rate under the daily cap, its share past it. */
-export const hireMerit = (rule, contract) => Math.floor(rule.perHireMerit * (contract.fullPay ? 1 : rule.overCapShare));
+/**
+ * The Merit one hire pays on this contract, from the one earn-rule reader: the full rate for a contract signed under
+ * the day's full-pay cap, its afterFullPayShare past it, nothing for a rule that is off.
+ */
+export const hireMerit = (earnRules, contract) => ideaPay(earnRules, HIRING_ROUND_RULE, { fullPaidToday: contract.fullPay ? 0 : Number.POSITIVE_INFINITY }).merit ?? 0;
 
 /** The receipt id of one hire's pay, so a hire is paid once however often it is filed. */
 export const hireReceiptId = (contract, at) => `temp-contract:${contract.id}:${at}`;
