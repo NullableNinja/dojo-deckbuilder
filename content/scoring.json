@@ -13,6 +13,8 @@
   "clauses": [
     { "id": "win-with-10-hp", "label": "Win with 10+ HP", "won": true, "minHp": 10 },
     { "id": "win-within-6-rounds", "label": "Win within 6 rounds", "won": true, "maxRounds": 6 },
-    { "id": "no-market-buys", "label": "Win without buying from the Market", "won": true, "counts": [{ "on": "purchase", "max": 0 }] }
+    { "id": "no-market-buys", "label": "Win without buying from the Market", "won": true, "counts": [{ "on": "purchase", "max": 0 }] },
+    { "id": "win-with-15-hp", "label": "Win with 15+ HP", "won": true, "minHp": 15 },
+    { "id": "win-with-a-6-damage-strike", "label": "Win with a strike of 6+ damage", "won": true, "counts": [{ "on": "attack", "where": { "minDamage": 6 }, "min": 1 }] }
   ]
 }

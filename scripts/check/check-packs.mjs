@@ -218,7 +218,7 @@ function checkEarnRules(ctx, fail) {
 }
 
 /** Every Idea Lab idea named in F5 (docs/cleanup/pages-combo-ideas.md) has its one pay rule in earnRules.ideas. */
-const IDEA_RULES = ["hiring-round", "quota", "pay-grades", "escalate", "lost-and-found", "office-pool", "rivalry", "job-board-full-board", "job-board-punch-card"];
+const IDEA_RULES = ["hiring-round", "quota", "pay-grades", "escalate", "lost-and-found", "office-pool", "rivalry", "job-board-full-board", "job-board-punch-card", "job-board-bonus-clause"];
 
 function checkIdeaRules(ctx, fail) {
   const { earnRules } = ctx.packs;
@@ -241,9 +241,11 @@ function checkIdeaRules(ctx, fail) {
 /** Guards on the measured numbers (scripts/measure/earn-rules-measure.mjs), so a later edit cannot drift the economy. */
 function checkMeasuredIdeaRules(ctx, rules, fail) {
   const byId = new Map(rules.map((rule) => [rule.id, rule]));
-  const routine = ctx.packs.earnRules.jobBoard?.fees?.routine?.merit;
-  const fullBoard = byId.get("job-board-full-board")?.grants?.merit;
-  if (routine != null && fullBoard != null && (fullBoard < routine / 2 || fullBoard > routine * 1.5)) fail(`idea rule "job-board-full-board" pays ${fullBoard} Merit; it is about one Routine fee (${routine}), within half to one and a half`);
+  // The Job Board's fees alone sit at the Ladder's Merit an hour (scripts/measure/job-board-measure.mjs), so its bonuses
+  // pay no Merit: re-run that measure before giving one Merit.
+  for (const id of ["job-board-full-board", "job-board-bonus-clause"]) {
+    if (byId.get(id)?.grants?.merit) fail(`idea rule "${id}" pays Merit; the Job Board would pay more than the Ladder an hour (run scripts/measure/job-board-measure.mjs)`);
+  }
   const punch = byId.get("job-board-punch-card");
   const foil = ctx.packs.boosterRules.foil?.draw?.currency ?? "foil-sheet";
   if (punch && Object.keys(punch.grants ?? {}).some((id) => id !== foil)) fail(`idea rule "job-board-punch-card" pays a Foil Sheet ("${foil}") only`);

@@ -381,7 +381,7 @@
       "summary": "The Job Board: a contract you win pays its tier's fee once per contract per day, as one more line of the bout's own pay: the bout's autoPlay share, ticketsNeedSelfShare and Clearance weights apply to it (decision 268). Every ten contracts fill a punch card, which pays punchCard once. The bout itself is paid as a match on top.",
       "fees": {
         "routine": {
-          "merit": 40
+          "merit": 35
         },
         "standard": {
           "merit": 70
@@ -494,9 +494,17 @@
         {
           "id": "job-board-full-board",
           "enabled": true,
-          "summary": "Job Board: finishing all three of a day's contracts pays a small bonus once (measured: one Routine fee).",
+          "summary": "Job Board: finishing all three of a day's contracts pays a small bonus once: a Ticket Stub, no Merit, so the Job Board stays at or below the Ladder's Merit an hour (lane 34, scripts/measure/job-board-measure.mjs).",
           "grants": {
-            "merit": 40
+            "ticket-stub": 1
+          }
+        },
+        {
+          "id": "job-board-bonus-clause",
+          "enabled": true,
+          "summary": "Job Board Phase 3: a contract's bonus clause (content/job-board.json, judged by engine/scoring.mjs) met on the bout that paid the fee, played by hand, pays this once per contract per posted day. A Ticket Stub, no Merit, so the Job Board stays at or below the Ladder's Merit an hour (scripts/measure/job-board-measure.mjs).",
+          "grants": {
+            "ticket-stub": 1
           }
         },
         {

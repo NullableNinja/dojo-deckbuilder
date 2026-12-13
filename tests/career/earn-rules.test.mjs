@@ -10,8 +10,8 @@ import { measureEarnRules } from "../../scripts/measure/earn-rules-measure.mjs";
 const packs = JSON.parse(readFileSync(new URL("../../content/packs.json", import.meta.url), "utf8"));
 const earn = packs.earnRules;
 const ids = earn.ideas.rules.map((rule) => rule.id);
-/** Rules whose idea has shipped, switched on by its lane (lane 24: Job Board Phase 2). */
-const SHIPPED = new Set(["job-board-full-board", "job-board-punch-card"]);
+/** Rules whose idea has shipped, switched on by its lane (lane 24: Job Board Phase 2; lane 34: its bonus clauses). */
+const SHIPPED = new Set(["job-board-full-board", "job-board-punch-card", "job-board-bonus-clause"]);
 /** The same rules with every idea switched on. */
 const switchedOn = { ...earn, ideas: { ...earn.ideas, rules: earn.ideas.rules.map((rule) => ({ ...rule, enabled: true })) } };
 
@@ -37,7 +37,8 @@ test("practice: true never changes Merit, stamps, records or runs", () => {
 test("a switched-on rule pays per unit, within its daily caps", () => {
   assert.deepEqual(ideaPay(switchedOn, "hiring-round", { units: 2 }), { merit: 170 });
   assert.deepEqual(ideaPay(switchedOn, "hiring-round", { units: 2, fullPaidToday: 3 }), { merit: 85 });
-  assert.deepEqual(ideaPay(switchedOn, "job-board-full-board"), { merit: 40 });
+  assert.deepEqual(ideaPay(switchedOn, "job-board-full-board"), { "ticket-stub": 1 });
+  assert.deepEqual(ideaPay(switchedOn, "job-board-bonus-clause"), { "ticket-stub": 1 });
   assert.deepEqual(ideaPay(switchedOn, "job-board-punch-card"), { "foil-sheet": 1 });
   assert.deepEqual(ideaPay(switchedOn, "quota", { units: 3 }), {}, "zero until measured");
   assert.equal(stakeBonus(switchedOn, "escalate", { baseMerit: 80 }), 80);
@@ -53,7 +54,7 @@ test("the measured numbers in packs.json match the measurement", () => {
   const measured = measureEarnRules();
   const rule = (id) => earn.ideas.rules.find((entry) => entry.id === id);
   assert.equal(rule("hiring-round").grants.merit, measured.meritPerHire);
-  assert.equal(rule("job-board-full-board").grants.merit, measured.fullBoardMerit);
+  assert.equal(rule("job-board-full-board").grants.merit ?? 0, measured.fullBoardMerit);
 });
 
 test("packs:check rejects a missing idea rule and an unknown currency", () => {
@@ -65,5 +66,5 @@ test("packs:check rejects a missing idea rule and an unknown currency", () => {
   const unknown = checkPacks(withRules(earn.ideas.rules.map((rule) => (rule.id === "pay-grades" ? { ...rule, grants: { gems: 1 } } : rule)))).errors;
   assert.ok(unknown.some((error) => error.includes('unknown currency "gems"')), unknown.join("\n"));
   const drifted = checkPacks(withRules(earn.ideas.rules.map((rule) => (rule.id === "job-board-full-board" ? { ...rule, grants: { merit: 400 } } : rule)))).errors;
-  assert.ok(drifted.some((error) => error.includes("about one Routine fee")), drifted.join("\n"));
+  assert.ok(drifted.some((error) => error.includes("would pay more than the Ladder")), drifted.join("\n"));
 });

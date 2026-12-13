@@ -7,7 +7,7 @@
 import { fileCaseResult } from "../play/case-files.ts";
 import { readFieldTest, recordBout, writeFieldTest } from "../ladder/ladder-run.ts";
 import { parseContractEvent } from "../today/job-board.ts";
-import { settleContract, unsettled, type Settled } from "../today/job-settle.ts";
+import { settleContract, unsettled, type BoutRecord, type Settled } from "../today/job-settle.ts";
 import { careerStore, type MatchReceipt, type Payroll } from "../career/career.ts";
 type TurnControl = NonNullable<MatchReceipt["control"]>;
 import packsJson from "../../content/packs.json" with { type: "json" };
@@ -21,6 +21,8 @@ export type FinishedEvent = {
   foughtYourself?: boolean;
   /** Who played the player's seat, as the match receipt carries it (absent when they played every turn). */
   control?: TurnControl;
+  /** The finished bout as the engine reports it, for a scoring clause (engine/scoring.mjs); absent from older filings. */
+  record?: BoutRecord;
 };
 
 /** The Ladder bout's outcome for its verdict: won, lost the run, cleared the top floor, saved by a Spare Uniform, or not this run's. */
@@ -46,11 +48,11 @@ const fileCaseBout = ({ id, won, stagesCleared }: FinishedEvent): CaseFiling => 
 
 /**
  * A Job Board contract: on a win, the completion, the fee (once per contract per day, at the bout's own Auto share and
- * Clearance weights) and any punch card it fills.
+ * Clearance weights), its bonus clause, judged over the bout's log, and any punch card it fills.
  */
-function fileContractBout({ id, won, fighterId, control }: FinishedEvent): ContractFiling {
+function fileContractBout({ id, won, fighterId, control, record, foughtYourself = true }: FinishedEvent): ContractFiling {
   const parsed = parseContractEvent(id);
-  return parsed && won ? settleContract(parsed.day, parsed.contract, [fighterId], control) : unsettled();
+  return parsed && won ? settleContract(parsed.day, parsed.contract, [fighterId], { control, record, byHand: foughtYourself }) : unsettled();
 }
 
 type OrientationRule = { receiptId: string; welcomeMerit: number };

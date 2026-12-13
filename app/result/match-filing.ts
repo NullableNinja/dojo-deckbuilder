@@ -83,6 +83,7 @@ function finishedEvent(session: EngineSession, seat: number): FinishedEvent {
     stagesCleared: game.winner === seat ? 3 : Math.max(0, Number((game as unknown as { stageIndex?: number }).stageIndex ?? 0)),
     foughtYourself: foughtYourself(session.turnSplit(seat)),
     ...(session.turnSplit(seat).autoTurns > 0 ? { control: session.turnSplit(seat) } : {}),
+    record: { seat, events: game.events, winner: game.winner, rounds: game.round, players: game.players.map((player, id) => ({ id, hp: player.hp ?? 0 })) },
   };
 }
 
