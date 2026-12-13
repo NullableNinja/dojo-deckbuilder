@@ -4,25 +4,27 @@
 import { NEEDS_THE_PLAYER, queueLaunch } from "../play/launch-queue.ts";
 import { withMatchTable } from "../result/match-tables";
 import { navigate } from "../shell/routing";
-import { saveStorage } from "../platform/save-store.ts";
-
+import { defineRecord } from "../platform/save-record.ts";
 import { saveKey } from "../platform/save-manifest.ts";
-const KEY = saveKey("paper-fu-orientation-v1");
+
 type OrientationStatus = { completed: boolean; won: boolean };
 
-export function orientationStatus(): OrientationStatus {
-  try {
-    const saved = JSON.parse(saveStorage.getItem(KEY) ?? "null") as Partial<OrientationStatus> | null;
+export const orientationRecord = defineRecord<OrientationStatus>({
+  key: saveKey("paper-fu-orientation-v1"),
+  version: 1,
+  parse: (value) => {
+    const saved = value as Partial<OrientationStatus> | null;
     return { completed: Boolean(saved?.completed), won: Boolean(saved?.won) };
-  } catch { /* storage blocked or the record unreadable: use the fallback */
-    return { completed: false, won: false };
-  }
-}
+  },
+  empty: () => ({ completed: false, won: false }),
+});
+
+export const orientationStatus = (): OrientationStatus => orientationRecord.read();
 
 export function completeOrientation(won: boolean) {
   const before = orientationStatus();
   if (before.completed && (before.won || !won)) return; // already filed: write once
-  try { saveStorage.setItem(KEY, JSON.stringify({ completed: true, won: before.won || won })); } catch { /* storage blocked */ }
+  orientationRecord.write({ completed: true, won: before.won || won }); // false when storage is blocked
 }
 
 /** Orientation Day: the seeded first match, with Auto hidden (decision 249) and the spotlight tour from its first step. */
@@ -38,5 +40,5 @@ export function launchOrientation() {
 export function skipOrientation() {
   const before = orientationStatus();
   if (before.completed) return;
-  try { saveStorage.setItem(KEY, JSON.stringify({ completed: true, won: false })); } catch { /* storage blocked */ }
+  orientationRecord.write({ completed: true, won: false }); // false when storage is blocked
 }

@@ -6,7 +6,7 @@ import catalog from "../../content/cosmetics.json" with { type: "json" };
 import { kataTally, type KataTally } from "../learn/kata-progress.ts";
 import { jobTally, type JobTally } from "../today/job-progress.ts";
 import { examsPassed } from "../learn/fundamentals-progress.ts";
-import { saveStorage } from "../platform/save-store.ts";
+import { asObject, defineRecord } from "../platform/save-record.ts";
 import { seriesName, seriesTally, type SeriesTally } from "./series-progress.ts";
 import { entitlements, hasEntitlement } from "../platform/account-identity.ts";
 
@@ -83,18 +83,13 @@ export function cosmeticLabel(id: string) {
   return found ? `${SLOT_NAME[found.slot]}: ${found.item.name}` : id;
 }
 
-const KEY = saveKey("paper-fu-cosmetics-v1");
+export const cosmeticsRecord = defineRecord<Record<string, unknown>>({ key: saveKey("paper-fu-cosmetics-v1"), version: 1, parse: asObject, empty: () => ({}) });
 /** The record's list of entitlements whose items were put on once already (see wearNewEntitlements). */
 const WORN_GRANTS = "wornGrants";
 const listeners = new Set<() => void>();
 let cached: Equipped | null = null;
 
-function readRecord(): Record<string, unknown> {
-  try {
-    const record = JSON.parse(saveStorage.getItem(KEY) ?? "{}");
-    return record && typeof record === "object" && !Array.isArray(record) ? record : {};
-  } catch { /* storage blocked or the record unreadable: use the fallback */ return {}; }
-}
+const readRecord = (): Record<string, unknown> => cosmeticsRecord.read();
 
 function wornGrants(): string[] {
   const listed = readRecord()[WORN_GRANTS];
@@ -110,7 +105,7 @@ export function equipped(): Equipped {
 
 function store(next: Equipped, grants = wornGrants()) {
   cached = next;
-  try { saveStorage.setItem(KEY, JSON.stringify(grants.length ? { ...next, [WORN_GRANTS]: grants } : next)); } catch { /* storage blocked */ }
+  cosmeticsRecord.write(grants.length ? { ...next, [WORN_GRANTS]: grants } : next); // false when storage is blocked
   for (const listener of listeners) listener();
 }
 

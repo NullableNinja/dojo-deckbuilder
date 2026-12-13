@@ -8,7 +8,7 @@
 import { EngineSession, type BotPolicy, type SavedSession, type SessionSetup } from "../mat/engine-session.ts";
 import { withEdition } from "../play/editions.ts";
 import { autoStyleById } from "../mat/auto-styles.ts";
-import { coachedPolicy, difficultyPolicy } from "../../engine/bots/difficulty.mjs";
+import { policyFor, seatedPolicy } from "../../engine/bout/policy.mjs";
 
 /** One report to play: the sheet's fighter, style and printing, and this report's number, seed and partner. */
 export type ReportSpec = { n: number; seed: number; fighterId: string; opponentId: string; style: string; edition: string; difficulty: string };
@@ -33,15 +33,13 @@ export function sparringSetup(spec: ReportSpec): SessionSetup {
   return { mode: "quick-duel", seed: spec.seed, fighters: [spec.fighterId, spec.opponentId], humanSeats: [], rulesVersion: "sparring", difficulty: spec.difficulty, table, career: false };
 }
 
-/** Seat 0 plays the drilled fighter's style at the away difficulty; seat 1 is the sparring partner at that difficulty. */
+/**
+ * Seat 0 plays the drilled fighter's style at the away difficulty; seat 1 is the sparring partner at that difficulty.
+ * Handed in as the session's computer policy (not `setup.controllers`), so a report's stored save stays format 1.
+ */
 function sparringPolicy(spec: Pick<ReportSpec, "style" | "difficulty">): BotPolicy {
-  const mine = coachedPolicy(spec.difficulty, autoStyleById(spec.style).habits, { peeksAtHand: false }) as BotPolicy;
-  const theirs = difficultyPolicy(spec.difficulty) as BotPolicy;
-  const seatOf = (game: { pendingChoice?: { playerId: number } | null; activePlayer: number }) => (game.pendingChoice ? game.pendingChoice.playerId : game.activePlayer);
-  return {
-    chooseAction: (game, legal) => (seatOf(game as never) === 0 ? mine : theirs).chooseAction(game, legal),
-    chooseChoice: (game, pending) => ((pending as { playerId: number }).playerId === 0 ? mine : theirs).chooseChoice(game, pending),
-  };
+  const seats = [policyFor({ level: spec.difficulty, habits: autoStyleById(spec.style).habits, peeksAtHand: false }), policyFor({ level: spec.difficulty })];
+  return seatedPolicy((seat: number) => seats[seat === 0 ? 0 : 1]) as BotPolicy;
 }
 
 /** Play a report to its end on Auto. Throws only on an engine fault (the caller skips that report). */

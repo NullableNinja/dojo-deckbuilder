@@ -7,6 +7,7 @@ import { dealEvent } from "./events.mjs";
 import { gateOpen, gateText, kindOf, storyStopAt, storyStopWaiting, tileOf } from "./board.mjs";
 import { cardPool, enqueue } from "./run-state.mjs";
 import { nextRng, sampleWeighted } from "./streams.mjs";
+import { fileSpaceResolvers } from "./types.mjs";
 
 const chapterOf = (env, state) => env.pkg.chapters.get(state.chapterId);
 const walkAway = (label = "Walk away") => ({ label, walkAway: true });
@@ -315,3 +316,5 @@ export function spaceInfo(env, state, id) {
     lap: kind === "start",
   };
 }
+
+fileSpaceResolvers({ landOn, passOver, enterStart, queueBout });

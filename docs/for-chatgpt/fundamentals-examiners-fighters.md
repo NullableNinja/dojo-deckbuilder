@@ -9,6 +9,8 @@ The owner: "since we have so many poses, I think we should release Alice/Bob/Dum
 (at level 30) with the best starting stats of any character. This means that we'll need to build full personnel files
 for them."
 
+> **Where to drop it:** One folder per fighter: `content/additions/fighters/<card-name-slug>/fighter.json`, with `portrait.png` and `sprites/NN-<pose>.png` in the same folder (no IDs, no `effects`). Then run `npm run content:check`. The full map is [docs/content/README.md](../content/README.md); the table in [PROMPT-round-2.md](PROMPT-round-2.md) §5 says what to send for each kind.
+
 ## What we need back
 
 Send **one block per fighter**, four in all, in the order Dummy, Alice, Bob, Formless. Use the same fields and format

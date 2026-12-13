@@ -200,7 +200,6 @@ export function restingPose(seat: { hp: number; maxHp: number; id: number }, gam
   return "ready-stance";
 }
 
-export { poseSequence } from "./pose-sequence.ts";
 
 /** Whether a fighter's own sheet has this pose drawn (not a stand-in or the portrait). */
 export const hasPoseDrawn = (card: ArtCard | null | undefined, pose: PoseId) => Boolean(card) && resolveSprite(card as ArtCard, pose).source === "sprite";

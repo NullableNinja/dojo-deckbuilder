@@ -25,7 +25,7 @@ test("every avatar option resolves to a real, non-empty image file", () => {
 });
 
 test("every key the save accepts is an option, and every option is a key", () => {
-  const keys = read("app/platform/user-preferences.ts").match(/export type AvatarKey = ([^;]+);/)[1].match(/"([\w-]+)"/g).map((key) => key.slice(1, -1)).sort();
+  const keys = read("app/platform/avatar-catalog.ts").match(/export type AvatarKey = ([^;]+);/)[1].match(/"([\w-]+)"/g).map((key) => key.slice(1, -1)).sort();
   assert.deepEqual(options.map((option) => option.id).sort(), keys);
   assert.deepEqual([...images.keys()].sort(), keys);
 });

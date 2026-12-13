@@ -9,7 +9,7 @@ import { AUTO_FINISHED_EVENT, LIVE_RETURN_EVENT, finishedFacts, readFinishedAway
 import { AutoFinishedCard, AutoReelLayer, FINISHED_WORDS, openFinishedResult } from "./auto-finished-card";
 import { CURRENT_RULES, finishSavedDuel } from "./auto-runner.ts";
 import { BEAT_MS, captionFor, posesFor } from "./bout-reel.ts";
-import { ReelSide } from "./bout-reel-stage";
+import { BoutReel } from "./bout-reel-stage";
 import { fighterIllustrationUrl } from "../cards/card-art";
 import { cardMotionDisabled } from "../cards/card-motion";
 import { sessionCardName, type CardNameSource } from "./session-card-name.ts";
@@ -274,10 +274,9 @@ export default function LiveBoutDock({ onPlay }: { onPlay: boolean }) {
         {!over && <span className="bout-reel__round">Round {state.round}</span>}
         <button type="button" className="live-bout__small" aria-label={LIVE_WORDS.minimise} aria-expanded="true" aria-controls={popupId} onClick={minimise}><span aria-hidden="true">–</span></button>
       </header>
-      {fighters && poses && <div className="bout-reel__stage live-bout__stage">
-        {([0, 1] as const).map((side) => <ReelSide key={side} which={side} fighter={fighters[side]} pose={poses[side]} beat={beat} impact={impact} hp={hp[side]} beatKey={state.beatKey} hpWord={healthTierWord(hp[side], fighters[side].maxHp)} />)}
-        {over && beat?.kind === "finish" && <span className={`bout-reel__stamp${beat.winner === 0 ? " is-won" : " is-lost"}`} aria-hidden="true">{beat.winner === 0 ? "Won" : "Lost"}</span>}
-      </div>}
+      {fighters && poses && <BoutReel className="live-bout__stage" fighters={fighters} poses={poses} beat={beat} impact={impact} hp={hp} beatKey={state.beatKey}
+        hpWords={[healthTierWord(hp[0], fighters[0].maxHp), healthTierWord(hp[1], fighters[1].maxHp)]}
+        stamp={over && beat?.kind === "finish" ? (beat.winner === 0 ? "Won" : "Lost") : null} />}
       {state.crowd.length > 0 && <ul className="live-bout__crowd" aria-label="The other fighters">
         {state.crowd.map((entry) => <li key={entry.seat} className={entry.out ? "is-out" : undefined}><b>{entry.name}</b> {entry.out ? "out" : `${entry.hp}/${entry.maxHp} HP`}</li>)}
       </ul>}

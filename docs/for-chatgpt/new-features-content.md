@@ -10,6 +10,8 @@ their words. Most of these features are **being built**, not on main yet: their 
 link to these files returns 404. They are internal prototypes, not shipped screens: their wording and placeholders
 ("claim slip", "Perks", "Your memo") are not final, so improve on them freely.
 
+> **Where to drop it:** "Exists" rows go in the drop-in folder for their kind when there is one: `content/additions/ladder-events/<id>.json` (Memo of the Day), `content/additions/job-board/<id>.json` (contracts), `content/additions/banter/<id>.json` (banter). "Brief" rows have no folder: send the YAML brief headed with its brief id. Then run `npm run content:check`. The full map is [docs/content/README.md](../content/README.md); the table in [PROMPT-round-2.md](PROMPT-round-2.md) §5 says what to send for each kind.
+
 ## 1. What we need back, and in what format
 
 Sixteen items, each sent as its own message (6 and 7 may go together). Two delivery shapes:

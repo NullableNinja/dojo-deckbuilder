@@ -76,13 +76,36 @@ test("a crossroads shows the next three spaces down each branch", () => {
   }
 });
 
-test("an elite won with every Desk Item held and every rare perk seen queues no empty reward: the run can go on", () => {
+test("an elite won with every Desk Item held and every rare perk taken queues no empty reward: the run can go on", () => {
   const state = structuredClone(createChapterRun(ENV, { arcId: "arc-parry", chapterId: "parry-1", seed: 5 }));
   state.deskItems = [...ENV.pkg.deskItems.values()].filter((item) => !item.liability).map((item) => item.id);
-  state.perksOffered.push(...[...ENV.pkg.perks.values()].filter((perk) => perk.rarity === "rare").map((perk) => perk.id));
+  state.perks.push(...[...ENV.pkg.perks.values()].filter((perk) => perk.rarity === "rare").map((perk) => perk.id));
   fileBout(ENV, state, { kind: "bout", boutKind: "elite", tile: null, attempt: 0, opponentId: "DDB-CHR-CORE-006" }, { won: true, hpAfter: state.hp, how: "hand" }, [], settleIous);
   assert.ok(!state.queue.some((pending) => pending.kind === "choice" && !pending.options.length), "no choice with nothing to choose");
   assert.ok(legalActions(ENV, state).length > 0, "something can be done");
+});
+
+/** Files a won elite on a copy of `state` and returns the rare perk its reward offers (or undefined). */
+function eliteRareAfter(state) {
+  const next = structuredClone(state);
+  fileBout(ENV, next, { kind: "bout", boutKind: "elite", tile: null, attempt: 0, opponentId: "DDB-CHR-CORE-006" }, { won: true, hpAfter: next.hp, how: "hand" }, [], settleIous);
+  return next.queue.find((pending) => pending.source === "eliteReward")?.options.find((option) => option.perk && option.rarity === "rare")?.perk;
+}
+
+test("an elite still offers a rare perk that a level-up only showed: offered is not taken (gameplay-notes b)", () => {
+  const start = createChapterRun(ENV, { arcId: "arc-parry", chapterId: "parry-1", seed: 5 });
+  const rares = [...ENV.pkg.perks.values()].filter((perk) => perk.rarity === "rare" && !perk.unlock).map((perk) => perk.id);
+  assert.ok(rares.length >= 2, "the fixture has rare perks to offer");
+  const allSeen = structuredClone(start);
+  allSeen.level = 3;
+  allSeen.perksOffered.push(...rares);
+  assert.ok(rares.includes(eliteRareAfter(allSeen)), "every rare seen but none taken: the elite still offers one");
+  const oneFresh = structuredClone(allSeen);
+  oneFresh.perksOffered = rares.slice(1);
+  assert.equal(eliteRareAfter(oneFresh), rares[0], "a rare never offered this chapter comes first");
+  const takenButOne = structuredClone(allSeen);
+  takenButOne.perks.push(...rares.slice(1));
+  assert.equal(eliteRareAfter(takenButOne), rares[0], "only taken rares are ruled out");
 });
 
 test("an elite won offers two Desk Items and a rare perk; Quick-file is for routine fights at the package's odds, for half XP", () => {

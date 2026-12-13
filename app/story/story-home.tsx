@@ -11,7 +11,6 @@ import { cardMotionDisabled } from "../cards/card-motion";
 import { navigate, replaceRoute } from "../shell/routing";
 import { newRunSeed } from "../ladder/run-seeds";
 import { loadSagaChapters, sagaChapterReady, sagaEnv } from "./story-package";
-import { nightShiftFor } from "../../engine/story/night-shift.mjs";
 import { SagaArcPicker, type SagaShelf, type SpineArc } from "./story-arc";
 import { SagaArcComplete, type ArcCompleteView } from "./story-arc-complete";
 import { KeepsakePicker } from "./story-keepsake";
@@ -24,10 +23,9 @@ import { SagaChapterPlay, type BoutResult } from "./story-play";
 import { boutContext, boutOnMat, launchSagaBout, takeOverSagaBout, resumeSagaBout, sagaBoutResult, type SagaBout } from "./story-launch";
 import {
   absorbV1, boutKey, fileChapterWin, commitSaga, fileBoutResult, finishRun, forgeMaterialIn, holdsLog, pickKeepsake, readSaga, reconcileSaga, runState, sagaProgress,
-  chapterInPlay, playChapter, startHandoff, startNight, withActions, withBoutOut, type Saga, type SagaRun, type WorldBulletin as WorldBulletinRecord,
+  chapterInPlay, playChapter, startHandoff, withActions, withBoutOut, type Saga, type SagaRun, type WorldBulletin as WorldBulletinRecord,
 } from "./story-store";
 import type { RunAction, RunEnv, RunState } from "./story-view.ts";
-import { NightShift } from "./story-night";
 import { replayMeritLine } from "../replay/replay-merit";
 import { sagaHaptic } from "./story-foley";
 import type { SavedSession } from "../mat/engine-session";
@@ -197,14 +195,6 @@ function SagaHomeReady({ board, ledger = false, env, ensure }: { board: boolean;
     navigate({ page: "campaigns", story: { view: "board" } });
   }, [ensure, saga]);
 
-  /** A Night Shift (SM2-157): the day's board, with the arc run parked beside it. */
-  const workNight = async (day: string) => {
-    const ready = await ensure([nightShiftFor(env.pkg, day)?.chapterId]);
-    const next = commitSaga((stored) => startNight(ready, stored, day));
-    if (next) setState({ saga: next, finished: null });
-    navigate({ page: "campaigns", story: { view: "board" } });
-  };
-
   /** The hand-off (S14): the next lead's chapter, opened with the perspective switch. */
   const meetNext = async (arcId: string) => {
     const ready = await ensure([arcHandoff(env.pkg, saga, arcId)?.chapterId]);
@@ -297,7 +287,7 @@ function SagaHomeReady({ board, ledger = false, env, ensure }: { board: boolean;
   return <div className="saga-page">
     <SagaArcPicker env={env} progress={sagaProgress(saga)} shelf={shelfOf(env, saga)} initialArc={(saga.run?.night ? saga.parkedRun : saga.run)?.arcId} onPlay={play} />
     <div className="saga-footer">
-      <NightShift env={env} saga={saga} now={new Date()} onWork={workNight} />
+      <p><button type="button" className="saga-link" onClick={() => navigate({ page: "today" })}>The Night Shift</button> One board a night on weekends, on Today.</p>
       <p><button type="button" className="saga-link" onClick={() => navigate({ page: "campaigns", story: { view: "ledger" } })}>Arc Ledger</button> Every arc's chapters, the Gold Stars they paid and your best runs.</p>
     </div>
   </div>;

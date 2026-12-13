@@ -403,8 +403,8 @@
       "cases": {
         "seed-1": {
           "codeRoundTrip": {
-            "backHash": "c7f92679e7c9a608",
-            "codeLength": 747
+            "backHash": "b66798b490070042",
+            "codeLength": 798
           },
           "level": 1410,
           "merit": 1302,
@@ -495,8 +495,8 @@
         },
         "seed-13": {
           "codeRoundTrip": {
-            "backHash": "31108b2a8266ce8f",
-            "codeLength": 735
+            "backHash": "95d6da67e7ff3c50",
+            "codeLength": 782
           },
           "level": 1320,
           "merit": 1212,
@@ -587,8 +587,8 @@
         },
         "seed-2": {
           "codeRoundTrip": {
-            "backHash": "07f03537b8fc1640",
-            "codeLength": 755
+            "backHash": "d153c582fe3b750c",
+            "codeLength": 803
           },
           "level": 1584,
           "merit": 1508,
@@ -679,8 +679,8 @@
         },
         "seed-3": {
           "codeRoundTrip": {
-            "backHash": "e0c6224ef8c2d486",
-            "codeLength": 736
+            "backHash": "5057738b676c195c",
+            "codeLength": 784
           },
           "level": 1159,
           "merit": 1083,
@@ -771,8 +771,8 @@
         },
         "seed-5": {
           "codeRoundTrip": {
-            "backHash": "e278ca928db66a49",
-            "codeLength": 759
+            "backHash": "886d3e164c5f8028",
+            "codeLength": 806
           },
           "level": 1519,
           "merit": 1443,
@@ -863,8 +863,8 @@
         },
         "seed-8": {
           "codeRoundTrip": {
-            "backHash": "f79a897fab325815",
-            "codeLength": 735
+            "backHash": "1bc9248f421845ac",
+            "codeLength": 783
           },
           "level": 1219,
           "merit": 1143,

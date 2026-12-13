@@ -6,42 +6,48 @@
 // Presentation-only: the files are only fetched early (modulepreload for scripts, preload for stylesheets, so the
 // cascade order is untouched). The page still loads them through its own lazy import.
 
+import { existsSync, readFileSync } from "node:fs";
+import { dirname, join, relative as relativePath } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = fileURLToPath(new URL("../../", import.meta.url));
+const ROUTE_TABLE = "app/shell/routes.ts";
+
+/** A row's import path ("../cards/card-pages", from app/shell) as a repository file ("app/cards/card-pages.tsx"). */
+function moduleFile(specifier) {
+  const path = relativePath(ROOT, join(ROOT, dirname(ROUTE_TABLE), specifier)).replaceAll("\\", "/");
+  return [".tsx", ".ts"].map((extension) => `${path}${extension}`).find((file) => existsSync(join(ROOT, file))) ?? `${path}.tsx`;
+}
+
 /**
- * The first part of a hash (#cards/..., #ladder) and the module the shell's route switch loads lazily for it
- * (app/shell/companion-app.tsx). Home is the shell itself; a hash missing here simply preloads nothing.
+ * The route table's rows (app/shell/routes.ts), read from its source: one route per line, so each line holds a row's
+ * hash, its lazily imported module, its gate and its preload aliases. Rows with no module (Home is the shell itself)
+ * have no `module`.
  */
-export const ROUTE_MODULES = {
-  play: "app/play/play-setup.tsx",
-  playtest: "app/play/play-setup.tsx",
-  campaigns: "app/story/story-home.tsx",
-  cards: "app/cards/card-pages.tsx",
-  card: "app/cards/card-pages.tsx",
-  printing: "app/cards/card-pages.tsx",
-  collection: "app/cards/card-pages.tsx",
-  forge: "app/forge/card-forge-page.tsx",
-  ladder: "app/ladder/ladder-page.tsx",
-  fieldtest: "app/ladder/ladder-page.tsx",
-  settings: "app/shell/settings-page.tsx",
-  save: "app/shell/settings-page.tsx",
-  rules: "app/learn/rules-reader.tsx",
-  manual: "app/learn/field-manual-page.tsx",
-  // The Glossary and Rulings addresses (and #house-rules) open the Field Manual (decision 281).
-  glossary: "app/learn/field-manual-page.tsx",
-  rulings: "app/learn/field-manual-page.tsx",
-  "house-rules": "app/learn/field-manual-page.tsx",
-  quickstart: "app/learn/reference-pages.tsx",
-  story: "app/learn/reference-pages.tsx",
-  search: "app/shell/search-page.tsx",
-  daily: "app/today/daily-bout-ui.tsx",
-  replay: "app/replay/replay-page.tsx",
-  duel: "app/play/friends-page.tsx",
-  kata: "app/learn/kata-page.tsx",
-  personnel: "app/career/personnel-page.tsx",
-  cases: "app/play/cases-page.tsx",
-  jobs: "app/today/job-board-page.tsx",
-  fundamentals: "app/learn/fundamentals-page.tsx",
-  review: "app/today/quarterly-review-page.tsx",
-};
+export function routeTableRows(source = readFileSync(join(ROOT, ROUTE_TABLE), "utf8")) {
+  return source.split("\n").filter((line) => /^\s*row\(\{ hash: "/.test(line)).map((line) => {
+    const specifier = line.match(/import\("([^"]+)"\)/)?.[1];
+    const preload = line.match(/preload: \[([^\]]*)\]/)?.[1] ?? "";
+    return {
+      hash: line.match(/hash: "([^"]+)"/)[1],
+      id: line.match(/id: "([^"]+)"/)?.[1],
+      module: specifier ? moduleFile(specifier) : undefined,
+      gate: line.match(/gate: "([^"]+)"/)?.[1],
+      preload: [...preload.matchAll(/"([^"]+)"/g)].map((match) => match[1]),
+    };
+  });
+}
+
+/**
+ * The first part of a hash (#cards/..., #ladder) and the module the shell loads lazily for it, from the route table
+ * (app/shell/routes.ts): each row's hash and its `preload` aliases. Home is the shell itself and internal pages (gate
+ * "dev") never ship, so they have none; a hash missing here simply preloads nothing.
+ */
+export function routeModules(rows = routeTableRows()) {
+  return Object.fromEntries(rows.filter((row) => row.module && !row.gate).flatMap((row) => [row.hash, ...row.preload].map((key) => [key, row.module])));
+}
+
+export const ROUTE_MODULES = routeModules();
 
 /**
  * For each hash key, the files its page loads: the chunk holding the module and everything that chunk imports

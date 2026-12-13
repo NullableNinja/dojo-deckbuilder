@@ -80,8 +80,9 @@ test("a fighter's Personnel File has its own address", () => {
 
 test("the shell mounts Story Mode's home for every #campaigns address: no Classic page is left to choose", () => {
   const shell = readFileSync(new URL("../../app/shell/companion-app.tsx", import.meta.url), "utf8");
-  assert.match(shell, /route\.page === "campaigns" && <Suspense fallback=\{<MatLoading \/>\}><SagaHome board=\{route\.story\.view === "board"\} ledger=\{route\.story\.view === "ledger"\} \/><\/Suspense>/);
-  assert.doesNotMatch(shell, /StoryModePage|isClassicStory|classicPage/);
+  const routes = readFileSync(new URL("../../app/shell/routes.ts", import.meta.url), "utf8");
+  assert.match(routes, /row\(\{ hash: "campaigns", id: "campaigns", loading: "mat", page: lazyWithRetry\(\(\) => import\("\.\.\/story\/story-home"\)\), props: \(route\) => \(\{ board: route\.story\.view === "board", ledger: route\.story\.view === "ledger" \}\) \}\),/);
+  for (const source of [shell, routes]) assert.doesNotMatch(source, /StoryModePage|isClassicStory|classicPage/);
 });
 
 test("every Settings tab has its own address; #save stays the Your saves tab", () => {

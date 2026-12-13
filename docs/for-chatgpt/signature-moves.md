@@ -13,6 +13,8 @@ learned this way" (through each fighter's career ranks).
 
 ---
 
+> **Where to drop it:** No drop-in folder yet: these moves need a new engine rule first. Send the JSON blocks in a reply, headed with the fighter's name; Claude places them. Then run `npm run content:check`. The full map is [docs/content/README.md](../content/README.md); the table in [PROMPT-round-2.md](PROMPT-round-2.md) §5 says what to send for each kind.
+
 ## 1. What we need back
 
 Work in **waves**. Send one wave per reply, in this order:

@@ -7,21 +7,7 @@ import { arcGrantKey, chapterGrantKey, sagaSpine } from "./saga.mjs";
 /** The Gold Stars a reward list pays (its forgeMaterial rewards). */
 const starsIn = (rewards) => (rewards ?? []).filter((reward) => reward.kind === "forgeMaterial").reduce((sum, reward) => sum + (reward.amount ?? 0), 0);
 
-/**
- * Which of two winning receipts is the better one to keep: fewer rolls, then a higher level, then fewer bouts lost, then
- * fewer laps. The first wins a tie, so a later run of the same quality does not replace the record.
- */
-export function betterReceipt(kept, candidate) {
-  if (!kept) return candidate ?? null;
-  if (!candidate) return kept;
-  const lost = (receipt) => (receipt.bouts ?? []).filter((bout) => !bout.won).length;
-  const order = [(receipt) => receipt.rolls, (receipt) => -receipt.level, lost, (receipt) => receipt.laps];
-  for (const measure of order) {
-    const difference = (measure(candidate) ?? 0) - (measure(kept) ?? 0);
-    if (difference) return difference < 0 ? candidate : kept;
-  }
-  return kept;
-}
+export { betterReceipt } from "./types.mjs";
 
 /** A receipt as the Ledger prints it: its case number, rolls, laps, level, bouts won of fought and how they were played. */
 export function receiptLine(receipt) {

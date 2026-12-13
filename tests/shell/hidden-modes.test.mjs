@@ -64,7 +64,7 @@ test("reward lines to come fold modes into one unnamed 'Something new opens'", (
   assert.match(labels, /export const SURPRISE_LABEL = "Something new opens";/);
   assert.match(read("app/career/level-meter.tsx"), /surpriseLabels\(milestone\.rewards/, "the level meter and Home's Coming up");
   assert.match(read("app/career/career-payroll.tsx"), /surpriseLabels\(entry\.rewards\)/, "the payroll slip's level-up");
-  assert.match(read("app/collection/collection-page.tsx"), /rewardChips\(entry\.rewards, state === "locked"\)/, "the level track, for levels ahead only");
+  assert.match(read("app/collection/collection-record.tsx"), /rewardChips\(entry\.rewards, state === "locked"\)/, "the level track, for levels ahead only");
   const ceremony = read("app/career/level-up-ceremony.tsx");
   assert.ok(!ceremony.includes("modeName"), "the level-up names no mode: the reveal does");
   assert.match(ceremony, /It's waiting for you on Home\./);

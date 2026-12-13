@@ -139,18 +139,28 @@ function enqueueReward(state, reward) {
 
 /**
  * An elite's reward (framework §3.6, SM2-089): two Desk Items to choose from and one rare perk, drawn on the offers
- * stream. Taking the perk counts as a perk pick (its Mastery tags count); a run with every rare perk taken is offered the
- * Desk Items alone, and one with nothing left to offer gets no reward step at all.
+ * stream. Taking the perk counts as a perk pick (its Mastery tags count); a rare offered before but not taken may come back,
+ * so only a run with every rare perk taken is offered the Desk Items alone, and one with nothing left to offer gets no reward step at all.
  */
 function eliteReward(env, state) {
   const rng = nextRng(state, "offers");
   const items = sampleWeighted(rng, [...env.pkg.deskItems.values()].filter((item) => !item.liability && !state.deskItems.includes(item.id)).map((item) => item.id), ELITE_DESK_ITEMS);
-  const rares = [...env.pkg.perks.values()].filter((perk) => perk.rarity === "rare" && !perk.unlock && !state.perks.includes(perk.id) && !state.perksOffered.includes(perk.id));
-  const perk = rares.length ? rng.pick(rares) : null;
+  const perk = pickEliteRare(rng, env, state);
   if (perk) state.perksOffered.push(perk.id);
   const options = items.map((id) => ({ label: env.pkg.deskItems.get(id).name, text: env.pkg.deskItems.get(id).text, deskItem: id, effects: [{ kind: "deskItem.add", id }] }));
   if (perk) options.push({ label: perk.name, text: perk.text, perk: perk.id, effects: perk.effects, board: Boolean(perk.board), tags: perk.tags ?? [], rarity: "rare" });
   return { kind: "choice", source: "eliteReward", title: "Elite beaten: take one", text: "Two Desk Items, or a rare perk.", options };
+}
+
+/**
+ * The elite's rare perk: one never offered this chapter when there is one, else one offered before but not taken. Only a
+ * perk the run has taken is ruled out; a level-up showing a rare (from level 3) must not empty the elite's offer.
+ */
+function pickEliteRare(rng, env, state) {
+  const untaken = [...env.pkg.perks.values()].filter((perk) => perk.rarity === "rare" && !perk.unlock && !state.perks.includes(perk.id));
+  const fresh = untaken.filter((perk) => !state.perksOffered.includes(perk.id));
+  const pool = fresh.length ? fresh : untaken;
+  return pool.length ? rng.pick(pool) : null;
 }
 
 /**

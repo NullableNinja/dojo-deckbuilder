@@ -5,44 +5,51 @@
 import { useSyncExternalStore } from "react";
 import { careerStore, economy, type StampRung } from "../career/career";
 import { nextStamp, stampOf, stampsOf } from "../../engine/economy/card-stamps.mjs";
-import { saveStorage } from "../platform/save-store.ts";
+import { defineRecord } from "../platform/save-record.ts";
 import { CARD_PRINTS, faceUnlocked, migrateFaceRecord, parseFaceRecord, printOf, wornFace, type CardFaceStyle, type CardPrint, type FaceAccess, type FaceRecord } from "./card-style-rules.ts";
 
 import { saveKey } from "../platform/save-manifest.ts";
 export { CARD_FACES, CARD_PRINTS, faceIdOf, faceRequirement, faceUnlocked, printOf, type CardFaceStyle, type CardPrint } from "./card-style-rules.ts";
 
-const FACE_KEY = saveKey("paper-fu-card-face-v1");
-/** Kept from the one-tier setting: it now holds the default print ("proof" stays the plain print, for older builds). */
-const PRINT_KEY = saveKey("paper-fu-card-layout-v1");
-const PICK_KEY = saveKey("paper-fu-card-picks-v1");
 /** What each print is written as, so an older build that reads the same save still understands it. */
 const STORED: Record<CardPrint, string> = { plain: "proof", index: "index", comic: "comic", poster: "poster" };
+const asText = (text: string) => text;
+
+export const faceRecord = defineRecord<FaceRecord>({ key: saveKey("paper-fu-card-face-v1"), version: 1, deserialize: asText, parse: (text) => parseFaceRecord(text as string), empty: () => migrateFaceRecord(null, false) });
+/** Kept from the one-tier setting: it now holds the default print ("proof" stays the plain print, for older builds). */
+export const defaultPrintRecord = defineRecord<CardPrint>({ key: saveKey("paper-fu-card-layout-v1"), version: 1, deserialize: asText, serialize: (print) => STORED[print], parse: printOf, empty: () => "plain" });
+/** Per-card picks, written in their stored spelling; unknown prints are dropped on read. */
+export const picksRecord = defineRecord<Record<string, CardPrint>>({
+  key: saveKey("paper-fu-card-picks-v1"),
+  version: 1,
+  parse: (saved) => Object.fromEntries(Object.entries(saved as Record<string, unknown>).flatMap(([key, value]) => { const print = printOf(value); return print ? [[key, print]] : []; })),
+  serialize: (picks) => JSON.stringify(Object.fromEntries(Object.entries(picks).map(([card, value]) => [card, STORED[value]]))),
+  empty: () => ({}),
+});
 
 const listeners = new Set<() => void>();
 const notify = () => { for (const listener of listeners) listener(); };
 const subscribe = (listener: () => void) => { listeners.add(listener); const off = careerStore.subscribe(listener); return () => { listeners.delete(listener); off(); }; };
-const read = (key: string) => { try { return saveStorage.getItem(key); } catch { /* storage blocked or the record unreadable: use the fallback */ return null; } };
-const write = (key: string, value: string) => { try { saveStorage.setItem(key, value); } catch { /* storage blocked: lasts this visit */ } };
 
 // ---------- The face (account-wide) ----------
 
-let faceRecord: FaceRecord | null = null;
+let faceCache: FaceRecord | null = null;
 /** A save with history keeps today's face open: a career with Merit, a saved default style or saved per-card picks. */
 function hasHistory() {
   const state = careerStore.get().state;
-  return Boolean(read(PRINT_KEY) || read(PICK_KEY) || (state && state.merit > 0));
+  return Boolean(defaultPrintRecord.raw() || picksRecord.raw() || (state && state.merit > 0));
 }
 /** The face record, migrating the save once (app/cards/card-style-rules.ts, migrateFaceRecord). */
 function readFaceRecord(): FaceRecord {
-  if (faceRecord) return faceRecord;
-  const stored = parseFaceRecord(read(FACE_KEY));
-  faceRecord = migrateFaceRecord(stored, stored ? false : hasHistory());
-  if (!stored) write(FACE_KEY, JSON.stringify(faceRecord));
-  return faceRecord;
+  if (faceCache) return faceCache;
+  const stored = faceRecord.peek();
+  faceCache = migrateFaceRecord(stored, stored ? false : hasHistory());
+  if (!stored) faceRecord.write(faceCache); // false when storage is blocked: lasts this visit
+  return faceCache;
 }
 function saveFaceRecord(next: FaceRecord) {
-  faceRecord = next;
-  write(FACE_KEY, JSON.stringify(next));
+  faceCache = next;
+  faceRecord.write(next); // false when storage is blocked: lasts this visit
   notify();
 }
 
@@ -84,11 +91,11 @@ export function useFaceChoice() {
 
 let defaultPrint: CardPrint | null = null;
 function readDefaultPrint(): CardPrint {
-  return defaultPrint ??= printOf(read(PRINT_KEY)) ?? "plain";
+  return defaultPrint ??= defaultPrintRecord.read();
 }
 export function saveDefaultPrint(print: CardPrint) {
   defaultPrint = print;
-  write(PRINT_KEY, STORED[print]);
+  defaultPrintRecord.write(print); // false when storage is blocked: lasts this visit
   notify();
 }
 export function useDefaultPrint(): CardPrint {
@@ -98,16 +105,12 @@ export function useDefaultPrint(): CardPrint {
 let picks: Record<string, CardPrint> | null = null;
 function readPicks() {
   if (picks) return picks;
-  try {
-    const saved = JSON.parse(read(PICK_KEY) ?? "{}") as Record<string, unknown>;
-    picks = Object.fromEntries(Object.entries(saved).flatMap(([key, value]) => { const print = printOf(value); return print ? [[key, print]] : []; }));
-  } catch { picks = {}; }
-  return picks;
+  return picks = picksRecord.read();
 }
 /** Choose the print for one card (by stamp key). */
 export function pickCardPrint(key: string, print: CardPrint) {
   picks = { ...readPicks(), [key]: print };
-  write(PICK_KEY, JSON.stringify(Object.fromEntries(Object.entries(picks).map(([card, value]) => [card, STORED[value]]))));
+  picksRecord.write(picks); // false when storage is blocked: lasts this visit
   notify();
 }
 

@@ -4,6 +4,7 @@
 // passed when the file was last open, so a new pass can be told apart from an old one.
 import { certified, EXAMINERS, examOpen, type FundamentalsProgress } from "./fundamentals.ts";
 import { visitStorage } from "../platform/save-store.ts";
+import { defineRecord } from "../platform/save-record.ts";
 
 import { saveKey } from "../platform/save-manifest.ts";
 /** Page ids, in order: the four examiners, then the certificate. */
@@ -54,16 +55,16 @@ export function shiftAnnouncement(to: number) {
 
 // ---------- The visit's note (sessionStorage; lost when the tab closes, which is the point) ----------
 
-const SEEN_KEY = saveKey("fundamentals-file-seen");
+export const seenPassedRecord = defineRecord<string[]>({
+  key: saveKey("fundamentals-file-seen"),
+  version: 1,
+  parse: (seen) => Array.isArray(seen) ? seen.filter((id): id is string => typeof id === "string") : null,
+  empty: () => [],
+});
 
 /** The exams that were passed when the file was last open this visit, or null when it was not open yet. */
-export function readSeenPassed(): string[] | null {
-  try {
-    const seen: unknown = JSON.parse(visitStorage.getItem(SEEN_KEY) ?? "null");
-    return Array.isArray(seen) ? seen.filter((id): id is string => typeof id === "string") : null;
-  } catch { /* storage blocked or the record unreadable: use the fallback */ return null; }
-}
+export const readSeenPassed = (): string[] | null => seenPassedRecord.peek(visitStorage);
 
 export function rememberSeenPassed(progress: FundamentalsProgress) {
-  try { visitStorage.setItem(SEEN_KEY, JSON.stringify(Object.keys(progress.passed))); } catch { /* storage blocked: no turn next time */ }
+  seenPassedRecord.write(Object.keys(progress.passed), visitStorage); // false when storage is blocked: no turn next time
 }

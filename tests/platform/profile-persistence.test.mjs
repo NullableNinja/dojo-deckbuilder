@@ -75,9 +75,9 @@ test("the shell keeps no copy of the profile or theme, and never files a choice 
     assert.doesNotMatch(body, /updateUserPreferences|writeUserPreferences|saveThemeChoice/, `an effect files a choice:\n${body.slice(0, 200)}`);
   }
   for (const handler of ["onAccentChange", "onAvatarChange"]) {
-    assert.match(app, new RegExp(`${handler}=\\{\\([^)]*\\) => \\{ updateUserPreferences\\(\\{ (accent|avatar): next \\}\\)`), `${handler} files the choice itself`);
+    assert.match(app, new RegExp(`${handler}: \\([^)]*\\) => \\{ updateUserPreferences\\(\\{ (accent|avatar): next \\}\\)`), `${handler} files the choice itself`);
   }
-  assert.match(app, /onPictureChange=\{\(next: AvatarPicture\) => \{ pictureStore\.set\(next\)/, "the picture is filed by its handler, in its own record");
+  assert.match(app, /onPictureChange: \(next: AvatarPicture\) => \{ pictureStore\.set\(next\)/, "the picture is filed by its handler, in its own record");
 });
 
 test("filing a name, avatar and accent survives a later presentation change and a fresh read", () => {

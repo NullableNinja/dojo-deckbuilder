@@ -3,13 +3,14 @@
 // picked up like a cloud merge or a loaded save: the cached copy is dropped and read again.
 import { useSyncExternalStore } from "react";
 import { BINDER_KEY, BINDER_V1_KEY, emptyBinder, readBinderFrom, writeBinderTo, type Binder } from "./forge-binder.ts";
-import { saveKey } from "../platform/save-store.ts";
+import { saveKey, saveStorage } from "../platform/save-store.ts";
 import { watchRecord } from "../result/watched-record.ts";
 
 const listeners = new Set<() => void>();
 let cached: Binder | null = null;
 
-const storage = () => { try { return window.localStorage; } catch { /* storage blocked or the record unreadable: use the fallback */ return null; } };
+// Through the storage adapter, so the record carries its change time and sends the change notice cloud sync hears.
+const storage = () => saveStorage;
 const notify = () => { for (const listener of listeners) listener(); };
 const forget = () => { cached = null; notify(); };
 for (const name of [BINDER_KEY, BINDER_V1_KEY]) watchRecord(saveKey(name), forget);
