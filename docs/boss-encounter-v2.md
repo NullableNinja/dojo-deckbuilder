@@ -49,14 +49,23 @@ Standing verbs start when their phase begins:
 trigger holds. A phase may add `attackBonus`/`defenseBonus` (−3..3) and `start` standing steps; its `turns` repeat in
 order. The Boss Profile's own rule still runs as printed (Captain Cone's −2 for a repeated zone, for one).
 
-## Pilots
+## Roster
 
-- **002 Captain Cone** (Rival): rotates announced zones High → Mid → Low with a Guard on the lane it just used; at
-  half HP, Double-Parked (+1 ATK, Low → Mid → High, no Guard). Its −2 first-strike rule is the Profile's, unchanged.
-- **005 Director Clipwell** (Mini-Boss): a 2-Boss-turn filing deadline; 3 actual damage postpones it once; expiry gives
-  the next strike +2 Power and moves to Overdue (a Guard before every strike).
-- **010 The Warranty Void** (Final Boss): 8-HP warranty plating reduces core damage by up to 2 per strike; breaking it
-  starts phase 2 (Guard then strike); phase 3 at half core HP strikes twice a turn.
+Every Boss Profile on file has a V2 encounter on each stage its printed Stage Fit names (the roster's `stageFit` array
+agrees with the printed words; a test checks it). Each Profile's own rule still runs as printed.
+
+| Profile | Stages | Shape |
+|---|---|---|
+| 001 Archive of Practical Fighting Wisdom | Mini-Boss, Final Boss | Strikes with announced Barrier on itself (`status`, target boss); a Guard in later phases; the Final Boss's last phase strikes twice. |
+| 002 Captain Cone (pilot) | Rival | Rotates announced zones High → Mid → Low with a Guard on the lane it just used; at half HP, Double-Parked (+1 ATK, no Guard). |
+| 003 Chairman Foldwell | Final Boss | Guard-heavy (its rule pays off Guard replacements): a Guard before most strikes; phase 3 strikes twice. |
+| 004 Chief Inspector Buffer | Rival, Mini-Boss | Announced Wet Floor on the target; the Mini-Boss adds a Guard and a second Wet Floor turn at half HP. |
+| 005 Director Clipwell (pilot) | Rival, Mini-Boss | Filing deadline: Rival 3 Boss turns, due +1 Power; Mini-Boss 2 Boss turns, due +2 and phase 2 when it fires. 3 actual damage postpones it once. |
+| 006 Lord Leasehold | Mini-Boss | Plain strikes, then Rent Review at half HP (+1 ATK, Guards). |
+| 007 Madam Misdemeanor | Final Boss | Plain strikes, Guards from 60% HP, two strikes on some turns from 30%. |
+| 008 Sister Cinder | Mini-Boss | Plain strikes, then announced Scorch at half HP. |
+| 009 Snack-Fu 5000 | Rival | A Guard before every strike, in a rotating zone. |
+| 010 The Warranty Void (pilot) | Final Boss | 8-HP warranty plating (core strikes lose up to 2); breaking it starts phase 2; phase 3 at half core HP strikes twice. |
 
 ## Fairness
 
