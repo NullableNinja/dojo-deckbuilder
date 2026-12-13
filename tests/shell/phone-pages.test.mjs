@@ -190,7 +190,7 @@ test("mobile audit batch 7: the phone mat, reference pages and Collection keep r
   assert.match(read("app/learn/fundamentals.css"), /\.exam-file \.page-tabs button small \{ display: block; color: currentColor; opacity: \.8; font-size: 12px;/);
   assert.match(read("app/collection/cosmetics.css"), /\.wardrobe-item\.is-locked > :first-child \{ opacity: \.45; filter: grayscale\(1\); \}/);
   assert.doesNotMatch(read("app/collection/cosmetics.css"), /\.wardrobe-item\.is-locked \{[^}]*opacity/, "locked text keeps full contrast (collection-9)");
-  assert.match(read("app/cards/printing-page.tsx"), /<div className="sp-filter-row">/, "the Library's chips share one sideways row (collection-4)");
+  assert.match(read("app/cards/library-filters.tsx"), /\{phone \? <>\n\s*<button type="button" className=\{`sp-filters-open/, "on a phone the sticky block is the search and one Filters button (collection-4, then UX-09)");
   assert.match(read("app/forge/forge-builder.tsx"), /window\.scrollTo\(\{ top: 0, behavior: "instant" \}\);/, "the step jump ends before the how-to scrolls (collection-1)");
   assert.match(read("app/forge/card-forge.css"), /html:has\(main\.forge-page \.forge-dock\.is-fixed\) \{ scroll-padding-bottom: 80px; \}/, "scrolled controls stop above the one-row dock (LP-3 shrank it to ~64px)");
 });
@@ -419,4 +419,13 @@ test("UX-11: a Job Board row names who you fight, opens with Read brief, and sta
   const css = read("app/today/job-board.css");
   assert.match(css, /\.job-more \{[^}]*min-height: 44px;/);
   assert.match(css, /\.job-start \{ min-height: 44px; \}/);
+});
+
+test("UX-09: the phone Card Library filters open from a 44px counted Filters button, and clear from the sheet or the empty grid", () => {
+  const filters = read("app/cards/library-filters.tsx");
+  for (const group of ["Card type", "Ownership", "Playable"]) assert.match(filters, new RegExp(`<h3 id=[^>]+>${group}</h3>`));
+  assert.match(filters, /<b className="sp-filter-count" aria-hidden="true">\{on\}<\/b>/);
+  assert.match(filters, /className="button ghost sp-filter-clear"[^>]*onClick=\{\(\) => clearFilters\(props\)\}>Clear filters/);
+  assert.match(read("app/cards/printing-page.tsx"), /<p className="sp-empty">No cards match\. \{activeFilters\(filters\) > 0 && <button[^>]*onClick=\{\(\) => clearFilters\(filters\)\}>Clear filters<\/button>\}/);
+  assert.match(read("app/cards/printing-page.css"), /\.sp-filters-open \{[^}]*min-height: 44px;/);
 });
