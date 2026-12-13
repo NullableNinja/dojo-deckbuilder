@@ -1,0 +1,115 @@
+{
+  "version": 1,
+  "corridorOutcomeLines": [
+    "Kept {die}. Next stop is {stop}.",
+    "{die} kept. The route sheet sends you to {stop}.",
+    "You kept {die}. The corridor opens onto {stop}.",
+    "Kept {die}. The next door leads to {stop}.",
+    "{die} on the die. {stop} on the route sheet.",
+    "Kept {die}. Follow the taped arrow to {stop}.",
+    "Kept {die}. The lift directory points to {stop}.",
+    "You kept {die}. Your route slip reads {stop}.",
+    "{die} kept. Next on the shift is {stop}.",
+    "Kept {die}. The next stop is {stop}. The previous arrow has been retired.",
+    "Kept {die}. Proceed to {stop}. The corridor has acknowledged the form.",
+    "You kept {die}. You're headed to {stop}. The lift has accepted the paperwork."
+  ],
+  "gamblePrompts": [
+    {
+      "id": "locker-raffle",
+      "title": "Locker Raffle",
+      "costHpMin": 1,
+      "costHpMax": 6,
+      "costFirst": "Pay {costHp} HP.",
+      "body": "Draw for an office perk. The raffle drum has a staff badge.",
+      "oddsAndPayout": "Keep {target} or higher to win {payout}. Your chance is {odds}.",
+      "rollLabel": "Roll the dice",
+      "declineLabel": "Walk away",
+      "declineCostHp": 0
+    },
+    {
+      "id": "parcel-draw",
+      "title": "Unclaimed Parcel",
+      "costHpMin": 1,
+      "costHpMax": 6,
+      "costFirst": "Pay {costHp} HP.",
+      "body": "Enter the draw for the unclaimed parcel. Its tracking history starts here.",
+      "oddsAndPayout": "Keep {target} or higher to win {payout}. Your chance is {odds}.",
+      "rollLabel": "Roll the dice",
+      "declineLabel": "Walk away",
+      "declineCostHp": 0
+    },
+    {
+      "id": "copier-audit",
+      "title": "Copier Audit",
+      "costHpMin": 1,
+      "costHpMax": 6,
+      "costFirst": "Pay {costHp} HP.",
+      "body": "Roll for the tray marked ORIGINAL. The copier has logged its own objection.",
+      "oddsAndPayout": "Keep {target} or higher to win {payout}. Your chance is {odds}.",
+      "rollLabel": "Roll the dice",
+      "declineLabel": "Walk away",
+      "declineCostHp": 0
+    },
+    {
+      "id": "canteen-ticket",
+      "title": "Canteen Draw",
+      "costHpMin": 1,
+      "costHpMax": 6,
+      "costFirst": "Pay {costHp} HP.",
+      "body": "Try the canteen draw. Today's winning ticket is warmer than the soup.",
+      "oddsAndPayout": "Keep {target} or higher to win {payout}. Your chance is {odds}.",
+      "rollLabel": "Roll the dice",
+      "declineLabel": "Walk away",
+      "declineCostHp": 0
+    },
+    {
+      "id": "supply-closet-seal",
+      "title": "Supply Closet Seal",
+      "costHpMin": 1,
+      "costHpMax": 6,
+      "costFirst": "Pay {costHp} HP.",
+      "body": "Roll to open the marked supply crate. The seal has a seal of its own.",
+      "oddsAndPayout": "Keep {target} or higher to win {payout}. Your chance is {odds}.",
+      "rollLabel": "Roll the dice",
+      "declineLabel": "Walk away",
+      "declineCostHp": 0
+    },
+    {
+      "id": "shift-swap",
+      "title": "Shift Swap Draw",
+      "costHpMin": 1,
+      "costHpMax": 6,
+      "costFirst": "Pay {costHp} HP.",
+      "body": "Enter the shift swap draw. The notice has been initialled by a clock.",
+      "oddsAndPayout": "Keep {target} or higher to win {payout}. Your chance is {odds}.",
+      "rollLabel": "Roll the dice",
+      "declineLabel": "Walk away",
+      "declineCostHp": 0
+    },
+    {
+      "id": "lift-express",
+      "title": "Express Lift Drawing",
+      "costHpMin": 1,
+      "costHpMax": 6,
+      "costFirst": "Pay {costHp} HP.",
+      "body": "Try the express lift drawing. The lift calls this a competitive tender.",
+      "oddsAndPayout": "Keep {target} or higher to win {payout}. Your chance is {odds}.",
+      "rollLabel": "Roll the dice",
+      "declineLabel": "Walk away",
+      "declineCostHp": 0
+    },
+    {
+      "id": "expense-envelope",
+      "title": "Expense Envelope",
+      "costHpMin": 1,
+      "costHpMax": 6,
+      "costFirst": "Pay {costHp} HP.",
+      "body": "Roll for the sealed expense envelope. Accounting has charged it for the seal.",
+      "oddsAndPayout": "Keep {target} or higher to win {payout}. Your chance is {odds}.",
+      "rollLabel": "Roll the dice",
+      "declineLabel": "Walk away",
+      "declineCostHp": 0
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "caseId": "refund-denial",
+  "caseTitle": "The Vending Incident",
+  "evidenceIntervals": [
+    {
+      "afterStage": "rival",
+      "nextStage": "mini-boss",
+      "nextProfileId": "DDB-BPR-CORE-008",
+      "options": [
+        {
+          "id": "permit-clip-diagram",
+          "title": "Permit Clip Diagram",
+          "flavour": "Snack-Fu prints a service diagram instead of a receipt. Counsel's heat shield is held on by a clip approved for indoor use only.",
+          "tacticalEffect": "Cinder's permit clip is targetable from your first turn.",
+          "effect": {
+            "type": "exposePart",
+            "partId": "cinder-permit-clip"
+          }
+        },
+        {
+          "id": "extension-stub",
+          "title": "Extension Stub",
+          "flavour": "Snack-Fu has swallowed an extension request. The approval stamp is still legible under a very small price sticker.",
+          "tacticalEffect": "Cinder's objection deadline starts with 1 extra Boss turn.",
+          "effect": {
+            "type": "addDeadlineTurns",
+            "deadlineId": "cinder-objection-deadline",
+            "turns": 1
+          }
+        }
+      ]
+    },
+    {
+      "afterStage": "mini-boss",
+      "nextStage": "final-boss",
+      "nextProfileId": "DDB-BPR-CORE-010",
+      "options": [
+        {
+          "id": "service-hatch-diagram",
+          "title": "Service Hatch Diagram",
+          "flavour": "Cinder's copy of the warranty has a foldout diagram. It shows the plating fastened from the outside, where all repairs are expressly forbidden.",
+          "tacticalEffect": "Warranty plating is targetable from your first turn.",
+          "effect": {
+            "type": "exposePart",
+            "partId": "warranty-plating"
+          }
+        },
+        {
+          "id": "filed-refund-receipt",
+          "title": "Filed Refund Receipt",
+          "flavour": "Cinder saved a copy of the refund request. The Received stamp predates the fee for receiving it.",
+          "tacticalEffect": "The claim deadline starts with 1 extra Boss turn.",
+          "effect": {
+            "type": "addDeadlineTurns",
+            "deadlineId": "warranty-claim-deadline",
+            "turns": 1
+          }
+        }
+      ]
+    }
+  ],
+  "finalBriefing": "Snack-Fu denied the refund. Cinder found the receipt. Now the Warranty Void is guarding the claim itself. Your evidence gives you an early shot at the plating or more time before the claim deadline.",
+  "verdict": {
+    "win": "Case closed. The third-floor tray pays a refund. The Department files the receipt as proof the machine can.",
+    "loss": "Case remains open. The receipt is on file, and you can choose your evidence again on the next attempt."
+  }
+}
