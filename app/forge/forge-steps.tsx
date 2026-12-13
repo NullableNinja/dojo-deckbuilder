@@ -60,6 +60,7 @@ export function TypeStep({ design, onChange }: { design: ForgeDesign; onChange: 
     <RadioSegment<ForgeKind> label="Type" options={FORGE_KINDS} value={design.kind} onChange={(kind) => onChange({ kind })} className="forge-kinds" tour="forge-type"
       optionLabel={(kind) => `${kind}: ${KIND_LINES[kind].line}`}
       render={(kind) => <><span className="forge-kind-badge" data-kind={kind} aria-hidden="true">{KIND_LINES[kind].badge}</span><span className="forge-kind-copy"><b>{kind}</b><span>{KIND_LINES[kind].line}</span></span></>} />
+    <p className="forge-hint forge-kind-line" aria-hidden="true">{KIND_LINES[design.kind].line}</p>
     {range.zone ? <div className="forge-zone">
       <h3 className="forge-group-title">{design.kind === "Defense" ? "What does it block?" : "Where does it aim?"}</h3>
       <div className="forge-zone-row">

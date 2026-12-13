@@ -385,3 +385,12 @@ test("UX-21: Escape leaves a watch-it-back reel, playback keys stay on the repla
   assert.doesNotMatch(replay, /<div className="replay-viewer" onKeyDown/, "Space and the arrows never leak from the speed radios or buttons");
   for (const source of [reel, replay]) assert.match(source, /role="radiogroup"[^>]*onKeyDown=\{radioArrowKeys\}/);
 });
+
+test("UX-20: a phone's Forge Type step keeps Type and Aim above the dock and names the pick beside Next", () => {
+  const css = read("app/forge/card-forge.css");
+  assert.match(css, /\.forge-builder\[data-mode="steps"\] \.forge-kinds \{ grid-template-columns: repeat\(3, minmax\(0, 1fr\)\);/);
+  assert.match(css, /\.forge-builder\[data-mode="steps"\] \.forge-kind-line \{ display: block;/);
+  const builder = read("app/forge/forge-builder.tsx");
+  assert.match(builder, /`\$\{design\.kind\} · \$\{design\.zone\}`/);
+  assert.match(builder, />Next <small>\{pick \?\? STEP_TITLES\[next\]\}<\/small>/);
+});
