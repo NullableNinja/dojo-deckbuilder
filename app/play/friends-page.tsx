@@ -51,9 +51,10 @@ function OrdersChoice({ value, onChange, name }: { value: Orders; onChange: (ord
 
 /** The Escalate to HR house rule (engine/table-rules/stakes.mjs): either friend may double the stakes; the other signs or settles. */
 function EscalateChoice({ checked, onChange, name }: { checked: boolean; onChange: (on: boolean) => void; name: string }) {
-  return <fieldset className="friend-orders"><legend>House rule</legend>
-    <label><input type="checkbox" name={name} checked={checked} onChange={(event) => onChange(event.target.checked)} /><span><b>Escalate to HR</b> At the start of your turn, double the stakes. Your friend signs the memo and plays on, or settles and concedes. Bragging rights only: friendlies file no payroll.</span></label>
-  </fieldset>;
+  return <label className="friend-house-rule-toggle">
+    <input type="checkbox" name={name} checked={checked} onChange={(event) => onChange(event.target.checked)} />
+    <span><b>Escalate to HR</b> · double the stakes</span>
+  </label>;
 }
 
 function launchFriends(saved: SavedSession, meta: FriendMeta, viewSeat: number) {
