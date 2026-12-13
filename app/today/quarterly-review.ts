@@ -8,6 +8,8 @@ import { FIGHTER_CARDS, SECOND_PRINTING_RUNTIME_CARDS } from "../cards/card-inde
 import { Rng } from "../../engine/rng.mjs";
 import type { Edition } from "../play/editions.ts";
 import { saveStorage } from "../platform/save-store.ts";
+import { recordSaveOutcome } from "../platform/save-health.ts";
+import { softFailure } from "../platform/soft-failure.ts";
 
 import { saveKey } from "../platform/save-manifest.ts";
 /**
@@ -75,16 +77,32 @@ export function readReview(week = weekKey()): ReviewRecord {
   } catch { /* unreadable: start the week fresh */ }
   return blank(week);
 }
-const writeReview = (record: ReviewRecord) => { try { saveStorage.setItem(KEY, JSON.stringify(record)); } catch { /* storage blocked: lasts this visit */ } return record; };
+/** Store the record; false when storage refused it (full or blocked). */
+function storeReview(record: ReviewRecord): boolean {
+  try { saveStorage.setItem(KEY, JSON.stringify(record)); return true; } catch (error) { softFailure("quarterly-review-save", error); return false; }
+}
+/** Store a score; a refused write is shown to the player with a retry until one works (app/platform/save-health.ts). */
+const writeReview = (record: ReviewRecord) => {
+  const retry = (): boolean => recordSaveOutcome(storeReview(record), { area: "quarterly-review", label: "Your Quarterly Review score", retry });
+  retry();
+  return record;
+};
 
 export const attemptsLeft = (record: ReviewRecord, today = dayKey()) => Math.max(0, config.attemptsPerDay - (record.attempts[today] ?? 0));
 
-/** Spend one of today's attempts (when the bout starts, so leaving it halfway still counts). */
+/**
+ * Spend one of today's attempts (when the bout starts, so leaving it halfway still counts). Null when none is left, or
+ * when the spend could not be stored (storage full or blocked): an attempt that is not on record never starts, so a
+ * refused write can never make attempts unlimited. `unsavedSpend` tells the two apart.
+ */
 export function spendAttempt(week = weekKey(), today = dayKey()) {
   const record = readReview(week);
   if (attemptsLeft(record, today) < 1) return null;
-  return writeReview({ ...record, attempts: { ...record.attempts, [today]: (record.attempts[today] ?? 0) + 1 } });
+  const spent = { ...record, attempts: { ...record.attempts, [today]: (record.attempts[today] ?? 0) + 1 } };
+  return storeReview(spent) ? spent : null;
 }
+/** Whether a refused spend (rather than a used-up day) is why spendAttempt returned null. */
+export const unsavedSpend = (week = weekKey(), today = dayKey()) => attemptsLeft(readReview(week), today) > 0;
 
 /** File an attempt's damage: it becomes the week's best when it beats it. */
 export function fileDamage(week: string, damage: number, fighterId: string) {

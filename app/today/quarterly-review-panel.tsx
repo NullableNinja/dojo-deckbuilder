@@ -19,7 +19,7 @@ import { matchTable, useMatchEdition } from "../result/match-edition";
 import { editionOf } from "../play/editions";
 import type { TableOptions } from "../mat/engine-session";
 import { NEEDS_THE_PLAYER } from "../play/launch-queue";
-import { attemptsLeft, fileDamage, readReview, REVIEW, reviewCardName, reviewFor, reviewSetup, spendAttempt, weekKey } from "./quarterly-review";
+import { attemptsLeft, fileDamage, readReview, REVIEW, reviewCardName, reviewFor, reviewSetup, spendAttempt, unsavedSpend, weekKey } from "./quarterly-review";
 import { navigate } from "../shell/routing";
 import "./quarterly-review.css";
 import { FoldPay, LeadOn } from "../result/result-primary";
@@ -63,10 +63,12 @@ export function QuarterlyReview() {
   const setup = fighterId ? reviewSetup(week, fighterId, edition) : null;
   const [attempt, setAttempt] = useState<Attempt | null>(null);
   const [report, setReport] = useState<Report | null>(null);
+  const [spendRefused, setSpendRefused] = useState(false);
   const start = () => {
     if (!setup) return;
     const spent = spendAttempt(week);
     setRecord(readReview(week));
+    setSpendRefused(!spent && unsavedSpend(week));
     if (!spent) return;
     setReport(null);
     // The Equipment comes from the printing this table deals, whatever the page showed a render ago.
@@ -123,7 +125,7 @@ export function QuarterlyReview() {
         </label>
         <button type="button" className="button primary" onClick={start} disabled={!left || !setup}>{left ? "Start the review" : "Back tomorrow"} <span aria-hidden="true">→</span></button>
       </div>
-      {report && <ReviewReport report={report} />}
+      {spendRefused && <SpendRefused />}{report && <ReviewReport report={report} />}
       <div className="qr-scorecard">
         <h3>This week's damage</h3>
         <dl className="qr-stats">
@@ -152,6 +154,9 @@ type Report = Filed & { damage: number; rounds: number; calls: string[]; matchPa
 
 /** File a finished attempt once: the week's damage, its milestones, and the bout through the one reward door. */
 const filedAttempts = new Map<string, Report>();
+/** The attempt could not be put on record, so it did not start: the Start button is the retry. */
+const SpendRefused = () => <p className="qr-save-trouble" role="alert"><b>The review didn't start.</b> This browser refused to record the attempt (storage full or blocked). Free some space, then press Start again.</p>;
+
 function fileAttempt(week: string, attempt: Attempt): Report {
   const known = filedAttempts.get(attempt.resultId);
   if (known) return known;

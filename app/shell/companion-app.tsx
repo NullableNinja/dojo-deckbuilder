@@ -11,6 +11,7 @@ import { pictureStore, usePicture } from "../platform/picture-store";
 import { AVATAR_IMAGES } from "../platform/avatar-catalog";
 import { FIGHTER_CARDS, SECOND_PRINTING_RUNTIME_CARDS, type IndexedFighter } from "../cards/card-index.ts";
 import { PAPER_FU_TOAST_EVENT, type PaperFuToastDetail } from "../platform/paper-fu-events";
+import { SaveTroubleNotices } from "../platform/save-trouble";
 import { paperScrollBehavior, ToastContext, type ToastInput, type ToastKind } from "../ui/paper-toast-context";
 import { MobileDojoHome } from "../home/mobile-dojo-home";
 import { ModeGate, packsLockedAt, useModeAccess } from "../play/mode-gate";
@@ -119,7 +120,6 @@ const MatLoading = () => <div className="mat-loading" role="status"><b>Unfolding
 const PageLoading = () => <div className="mat-loading" role="status"><b>Pulling the file…</b><span>The clerk is checking the cabinet.</span></div>;
 /** The Card Forge's own words while its page loads (the mat's would promise a match). */
 const ForgeLoading = () => <div className="mat-loading" role="status"><b>Opening the Forge…</b><span>Laying out the requisition forms.</span></div>;
-
 type ViewId = Exclude<SitePage, "search">;
 type Theme = "light" | "dark";
 export type { ToastKind, ToastInput };
@@ -197,7 +197,7 @@ const toastWaitsForOverlay = (toast: PaperToast) => toast.kind !== "warning" && 
 function PaperToastStack({ toasts, onDismiss }: { toasts: PaperToast[]; onDismiss: (id: number) => void }) {
   const overlay = useShellOverlay();
   const shown = overlay ? toasts.filter((toast) => !toastWaitsForOverlay(toast)) : toasts;
-  return <aside className="paper-toast-stack" aria-label="Dojo notifications" aria-live="polite" data-held={overlay && shown.length < toasts.length ? "true" : undefined}>{shown.map((toast) => <PaperToastItem key={toast.id} toast={toast} onDismiss={onDismiss} />)}</aside>;
+  return <aside className="paper-toast-stack" aria-label="Dojo notifications" aria-live="polite" data-held={overlay && shown.length < toasts.length ? "true" : undefined}><SaveTroubleNotices />{shown.map((toast) => <PaperToastItem key={toast.id} toast={toast} onDismiss={onDismiss} />)}</aside>;
 }
 
 const fighterCutoutModules = import.meta.glob<string>(["../assets/fighters/*/portrait.webp", "../../content/additions/fighters/*/portrait.webp"], { eager: true, query: "?url", import: "default" });

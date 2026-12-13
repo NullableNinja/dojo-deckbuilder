@@ -19,6 +19,7 @@ import { readPaidTimeOff } from "../../engine/economy/paid-time-off.mjs";
 import { ideaPay } from "../../engine/economy/earn-rules.mjs";
 import { saveStorage } from "../platform/save-store.ts";
 import { softFailure } from "../platform/soft-failure.ts";
+import { recordSaveOutcome } from "../platform/save-health.ts";
 import { canCompress, crc32, decodeCardSet, encodeCardSet, fromBase64Url, pipeBytes, toBase64Url } from "./career-codec.ts";
 import { SAVE_PREFIX } from "../platform/save-manifest.ts";
 import { modesEvidenced } from "../play/mode-unlocks.ts";
@@ -137,6 +138,8 @@ export type Payroll = {
   merit: number; tickets: number; stubs: number;
   /** Of `merit`, what counted toward the Clearance Level and what was filed as Merit only (absent: all of it counted). */
   counted?: number; meritOnly?: number;
+  /** The career could not be written (storage full or blocked): shown, but a reload loses it until a retry saves it. */
+  unsaved?: boolean;
   levelBefore: number; levelAfter: number;
   levels: { level: number; bonus?: number; quarter?: number; rewards: Reward[] }[];
   stubsExchanged: number; ticketsConverted: number; meritFromTickets: number;
@@ -430,6 +433,8 @@ export type CareerSnapshot = {
   status: "career" | "read-only" | "unavailable" | "everything"; state: CareerState | null; restoredFromBackup: boolean;
   /** "import": the last change merged another copy of the career (a save file or code), not something played here. */
   changedBy?: "import";
+  /** The last change is held in memory only: its write failed (storage full or blocked) and waits for a retry. */
+  unsaved?: boolean;
 };
 type StorageLike = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 type StoreOptions = { storage: () => StorageLike | null; now?: () => Date; random?: () => number; earnRules?: unknown };
@@ -561,44 +566,54 @@ export function createCareerStore({ storage, now = () => new Date(), random = Ma
     const changed = change(current.state);
     if (changed === current.state) return changed;
     const next = onThisDevice(changed);
-    writeRecord(next);
-    snapshot = { status: "career", state: next, restoredFromBackup: false, ...(changedBy ? { changedBy } : {}) };
+    const saved = writeRecord(next);
+    snapshot = { status: "career", state: next, restoredFromBackup: false, ...(changedBy ? { changedBy } : {}), ...(saved ? {} : { unsaved: true }) };
+    recordSaveOutcome(saved, saveTrouble);
     notify();
     return next;
   }
 
-  /** File a match receipt as it is (fileResult and the deprecated recordMatch both come here). */
-  function fileReceipt(receipt: Omit<MatchReceipt, "day" | "at">): Payroll {
-    const date = now();
+  /** Write a career held in memory only (its last write failed) again; true once it is stored. */
+  function retrySave(): boolean {
+    const current = snapshot;
+    if (!current?.unsaved || !current.state) return recordSaveOutcome(true, saveTrouble);
+    const saved = recordSaveOutcome(writeRecord(current.state), saveTrouble);
+    if (saved) { snapshot = { status: current.status, state: current.state, restoredFromBackup: current.restoredFromBackup, ...(current.changedBy ? { changedBy: current.changedBy } : {}) }; notify(); }
+    return saved;
+  }
+  const saveTrouble = { area: "career", label: "Your career", retry: retrySave };
+
+  /**
+   * Apply a paying change to a working career and return its payroll: the one path every payer below goes through. No
+   * career (or everything unlocked) files nothing; a payroll whose write failed is marked `unsaved`, never shown as saved.
+   */
+  function filePaid(apply: (state: CareerState, date: Date) => { state: CareerState; payroll: Payroll }): Payroll {
     const current = get();
     if (current.status !== "career" || !current.state) return emptyPayroll(current.status === "everything" ? "unlock-everything" : "no-career");
-    // Off the clock (a Ladder grudge match): no Merit, never charged to the Timesheet, nothing filed.
-    if (eventOffClock(receipt.event)) return emptyPayroll("off-the-clock");
+    const date = now();
     let payroll = emptyPayroll("no-career");
     update((state) => {
-      const paid = economy.applyMatchResult(state, { ...receipt, day: localDay(date), at: date.toISOString() });
+      const paid = apply(state, date);
       payroll = paid.payroll;
       return paid.state;
     });
-    return payroll;
+    return snapshot?.unsaved && payroll.eligible ? { ...payroll, unsaved: true } : payroll;
   }
 
+  /** File a match receipt as it is (fileResult and the deprecated recordMatch both come here). */
+  function fileReceipt(receipt: Omit<MatchReceipt, "day" | "at">): Payroll {
+    // Off the clock (a Ladder grudge match): no Merit, never charged to the Timesheet, nothing filed.
+    return filePaid((state, date) => eventOffClock(receipt.event) ? { state, payroll: emptyPayroll("off-the-clock") } : economy.applyMatchResult(state, { ...receipt, day: localDay(date), at: date.toISOString() }));
+  }
 
   /** An event's rewards, paid once per receipt id: the one grant path behind grantRewards and fileIdeaPay. */
   function grantEventRewards(grant: { receiptId: string; mode: string; rewards: Reward[] }): Payroll {
-    const current = get();
-    if (current.status !== "career" || !current.state) return emptyPayroll(current.status === "everything" ? "unlock-everything" : "no-career");
-    let payroll = emptyPayroll("no-career");
-    update((state) => {
-      const paid = economy.grantRewards(state, { ...grant, at: now().toISOString() });
-      payroll = paid.payroll;
-      return paid.state;
-    });
-    return payroll;
+    return filePaid((state, date) => economy.grantRewards(state, { ...grant, at: date.toISOString() }));
   }
   return {
     get,
     ledgerSource,
+    retrySave,
     subscribe(listener: () => void) { listeners.add(listener); return () => { listeners.delete(listener); }; },
     /** Drop the cached snapshot (another tab wrote the record) and tell subscribers. */
     reload() { snapshot = null; notify(); },
@@ -681,16 +696,7 @@ export function createCareerStore({ storage, now = () => new Date(), random = Ma
     },
     /** File a finished Field Test run's commendation once (packs.json earnRules.fieldTestRun). */
     recordFieldTestRun(run: FieldRunFiling): Payroll {
-      const current = get();
-      if (current.status !== "career" || !current.state) return emptyPayroll(current.status === "everything" ? "unlock-everything" : "no-career");
-      let payroll = emptyPayroll("no-career");
-      update((state) => {
-        const date = now();
-        const paid = economy.applyFieldTestRun(state, { ...run, day: localDay(date), at: date.toISOString() });
-        payroll = paid.payroll;
-        return paid.state;
-      });
-      return payroll;
+      return filePaid((state, date) => economy.applyFieldTestRun(state, { ...run, day: localDay(date), at: date.toISOString() }));
     },
     /** Today's Timesheet (the brass meter), or null without a career. */
     timesheet(): TimesheetStatus | null {
@@ -717,50 +723,25 @@ export function createCareerStore({ storage, now = () => new Date(), random = Ma
       const current = get();
       const none = (reason: Payroll["reason"]) => ({ payroll: emptyPayroll(reason), perReport: sheet.reports.map(() => 0) });
       if (current.status !== "career" || !current.state) return none(current.status === "everything" ? "unlock-everything" : "no-career");
-      let filed = none("no-career");
-      update((state) => {
-        const date = now();
+      let perReport = sheet.reports.map(() => 0);
+      const payroll = filePaid((state, date) => {
         const paid = economy.applySparringSheet(state, { ...sheet, day: localDay(date), at: date.toISOString() });
-        filed = { payroll: paid.payroll, perReport: paid.perReport };
-        return paid.state;
+        perReport = paid.perReport;
+        return paid;
       });
-      return filed;
+      return { payroll, perReport };
     },
     /** File the Quarterly Review milestones this week's damage reaches, once each (packs.json earnRules.weeklyBoss). */
     recordWeeklyBoss(result: { week: string; damage: number }): Payroll {
-      const current = get();
-      if (current.status !== "career" || !current.state) return emptyPayroll(current.status === "everything" ? "unlock-everything" : "no-career");
-      let payroll = emptyPayroll("no-career");
-      update((state) => {
-        const paid = economy.applyWeeklyBoss(state, { ...result, at: now().toISOString() });
-        payroll = paid.payroll;
-        return paid.state;
-      });
-      return payroll;
+      return filePaid((state, date) => economy.applyWeeklyBoss(state, { ...result, at: date.toISOString() }));
     },
     /** File a won Job Board contract's fee, once per contract per day (packs.json earnRules.jobBoard). */
     recordContract(result: { day: string; contractId: string; tier: string; dispatched?: boolean; control?: MatchReceipt["control"] }): Payroll {
-      const current = get();
-      if (current.status !== "career" || !current.state) return emptyPayroll(current.status === "everything" ? "unlock-everything" : "no-career");
-      let payroll = emptyPayroll("no-career");
-      update((state) => {
-        const paid = economy.applyJobBoard(state, { ...result, at: now().toISOString() });
-        payroll = paid.payroll;
-        return paid.state;
-      });
-      return payroll;
+      return filePaid((state, date) => economy.applyJobBoard(state, { ...result, at: date.toISOString() }));
     },
     /** File a filled Job Board punch card's prize, once per card (packs.json earnRules.jobBoard.punchCard). */
     recordPunchCard(card: number): Payroll {
-      const current = get();
-      if (current.status !== "career" || !current.state) return emptyPayroll(current.status === "everything" ? "unlock-everything" : "no-career");
-      let payroll = emptyPayroll("no-career");
-      update((state) => {
-        const paid = economy.applyPunchCard(state, { card, at: now().toISOString() });
-        payroll = paid.payroll;
-        return paid.state;
-      });
-      return payroll;
+      return filePaid((state, date) => economy.applyPunchCard(state, { card, at: date.toISOString() }));
     },
     /** Buy one Supply Cabinet item (engine/economy/shop.mjs): the receipt is saved before anything animates. */
     buy(itemId: string, shop: { buy(state: CareerState, itemId: string, receipt: { id: string; at: string | null }): { state: CareerState; error: string | null } }) {
