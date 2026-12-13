@@ -69,3 +69,10 @@ test("a stamped session saves and replays exactly; an unstamped one is the origi
   assert.equal(bossV2Header(original.game), null);
   assert.ok(!original.game.events.some((event) => event.type === "boss-plan"));
 });
+
+test("a status the Boss gives itself names the Boss on the memo (the Archive's Barrier)", () => {
+  const session = new EngineSession(setup(2, { humanSeats: [0], bossStages: ["mini-boss"], bossProfiles: ["DDB-BPR-CORE-001"] }));
+  const line = bossV2Header(session.game).memo.find((entry) => entry.verb === "status");
+  assert.ok(line, "the Archive's first turn announces Barrier");
+  assert.match(line.rule, /give Archive of Practical Fighting Wisdom 1 Barrier/);
+});

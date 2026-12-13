@@ -87,7 +87,7 @@ function memoLine(copy: ProfileCopy | undefined, verb: MemoVerb, fields: Record<
 function targetName(game: V2Game, targetId: number | null | undefined) {
   const seat = targetId === null || targetId === undefined ? null : game.players?.[targetId];
   if (!seat) return "no one";
-  if (seat.isBoss) return "itself";
+  if (seat.isBoss) return shortName(seat.character?.name ?? "the Boss");
   const fighter = shortName(seat.character?.name ?? `Player ${seat.id + 1}`);
   return game.coop ? `${fighter} (Player ${seat.id + 1})` : fighter;
 }
@@ -100,7 +100,7 @@ function stepLine(game: V2Game, copy: ProfileCopy | undefined, step: PlannedStep
 function stepRule(game: V2Game, copy: ProfileCopy | undefined, step: PlannedStep): MemoLine {
   if (step.verb === "strike") return memoLine(copy, "strike", { zone: step.zone ?? "Any", power: step.power ?? 0, target: targetName(game, step.targetId) }, step.zone ?? null);
   if (step.verb === "guardUp") return memoLine(copy, "guardUp", { zone: step.zone ?? "Any", power: step.reduction ?? 0, condition: step.zone ? `on the next Attack in the ${step.zone} zone` : "on the next Attack in its zone" }, step.zone ?? null);
-  return memoLine(copy, "status", { target: targetName(game, step.targetId), stacks: step.stacks ?? 1, status: step.status ?? "", duration: step.duration ?? "", condition: "the Boss turn comes" });
+  return memoLine(copy, "status", { target: targetName(game, step.targetId), stacks: step.stacks ?? 1, status: step.status ?? "", duration: step.duration ?? "", condition: "its next turn comes" });
 }
 
 const partState = (part: Part): PartView["state"] => (part.broken ? "broken" : part.hp * 2 <= part.maxHp ? "cracked" : "intact");
