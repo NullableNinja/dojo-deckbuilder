@@ -603,21 +603,6 @@
 .saga-screen.is-fast .saga-actor { transition-duration: .1s; }
 .saga-screen.is-fast .saga-beat { animation-duration: .09s; }
 
-/* The Night Shift (SM2-157): an ink-panel card under the chapters, like a shift sheet pinned after hours. */
-.saga-night { display: grid; gap: 10px; margin: 0 0 12px; padding: 14px var(--saga-gutter, 12px); color: var(--saga-on-ink, #fffaf0); background: var(--pf-ink-panel); border-top: 3px solid var(--pf-brass); border-radius: var(--pf-radius-small); }
-.saga-night h2 { margin: 2px 0 4px; font: 400 20px/1.15 var(--pf-display); }
-.saga-night .saga-eyebrow { color: var(--pf-brass-on-ink); }
-.saga-night .saga-note { margin: 0; color: color-mix(in srgb, var(--saga-on-ink, #fffaf0) 82%, transparent); font-size: 13px; line-height: 1.4; }
-.saga-night-filed { margin: 0; font-size: 14px; }
-.saga-night-filed b { color: var(--pf-brass-on-ink); font: 800 11px/1.2 var(--pf-label); letter-spacing: .12em; text-transform: uppercase; margin-right: 6px; }
-.saga-night-archive summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 700; }
-.saga-night-archive summary:focus-visible { outline: 3px solid var(--pf-action); outline-offset: 2px; }
-.saga-night-archive ol { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.saga-night-archive li { display: grid; gap: 6px; padding-top: 8px; border-top: 1px solid color-mix(in srgb, var(--saga-on-ink, #fffaf0) 25%, transparent); font-size: 13px; }
-.saga-night-archive li b { font-family: var(--pf-mono); margin-right: 6px; }
-.saga-night-archive small { color: color-mix(in srgb, var(--saga-on-ink, #fffaf0) 80%, transparent); }
-.saga-night .saga-ghost { color: var(--saga-on-ink, #fffaf0); border-color: color-mix(in srgb, var(--saga-on-ink, #fffaf0) 60%, transparent); }
-
 /* Phone landscape: the docked "Play chapter" bar stays in reach but slim (mobile audit story-5). */
 @media (max-width: 1099px) and (max-height: 500px) and (orientation: landscape) {
   .saga-sheet-actions.is-docked { padding-block: 6px calc(6px + env(safe-area-inset-bottom)); border-top-width: 2px; }

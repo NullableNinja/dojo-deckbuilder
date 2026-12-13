@@ -1,0 +1,73 @@
+/* Today (#today, app/today/today-page.tsx): a paper desk of the day's work. Tokens only; light and dark read the same
+   tokens, so both themes are designed together. Brass marks the memo and the weekend Night Shift (certified notices);
+   ember stays the action colour; green is never used here. */
+@layer components {
+  .today-page { display: grid; align-content: start; gap: 14px; }
+  .today-head { display: grid; gap: 2px; }
+  .today-head h1 { margin: 0; font: 400 clamp(30px, 6vw, 44px)/1.05 var(--pf-display); color: var(--pf-ink); }
+  .today-head p { margin: 0; color: var(--pf-ink-soft); }
+
+  .today-memo { padding: 10px 14px; border: 1px solid var(--pf-line-strong); border-left: 6px solid var(--pf-brass); border-radius: var(--pf-radius-small); background: var(--pf-surface-raised); box-shadow: 3px 4px 0 var(--pf-line-strong); }
+  .today-memo .eyebrow { color: var(--pf-brass-text); }
+  .today-memo p { margin: 2px 0 0; color: var(--pf-ink); font-size: 15px; line-height: 1.4; }
+  .today-memo small { color: var(--pf-muted); font-size: 12px; }
+
+  .today-contract { display: grid; gap: 10px; padding: 14px; border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); background: var(--pf-surface-raised); }
+  .today-contract + .today-contract { margin-top: 12px; }
+  .today-contract h2 { margin: 0; font: 400 clamp(19px, 4.6vw, 24px)/1.15 var(--pf-display); color: var(--pf-ink); }
+  .today-contract.is-streak { padding-block: 10px; background: var(--pf-surface); }
+  .today-contract.is-streak h2 { font-size: 17px; }
+  .today-night { border-top: 4px solid var(--pf-brass); }
+  .today-contract > .button { justify-self: start; min-height: 44px; }
+  .today-contract.is-streak { grid-template-columns: 1fr auto; align-items: center; gap: 6px 12px; }
+  .today-contract.is-streak > .eyebrow, .today-contract.is-streak > h2 { grid-column: 1 / -1; }
+  .today-contract.is-streak .today-actions { justify-self: end; }
+
+  .today-bout { display: flex; align-items: center; gap: 10px; }
+  .today-bout > span:nth-child(2) { flex: 1; min-width: 0; }
+  .today-bout small { color: var(--pf-muted); font: 800 12px/1 var(--pf-label); letter-spacing: .1em; text-transform: uppercase; }
+  .today-face { display: block; flex: none; width: 48px; height: 48px; overflow: hidden; border: 1px solid var(--pf-line-strong); border-radius: 50%; background: var(--pf-surface-dim); }
+  .today-face img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  .today-contract.is-streak .today-face { width: 36px; height: 36px; }
+
+  .today-status, .today-note, .today-filed { margin: 0; color: var(--pf-ink-soft); font-size: 14px; line-height: 1.4; }
+  .today-status b, .today-filed b { color: var(--pf-ink); }
+  .today-note a { color: var(--pf-action-text); font-weight: 700; }
+  .today-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+  .today-actions .button { min-height: 44px; }
+  .today-actions small { color: var(--pf-muted); font-size: 13px; }
+
+  .today-record summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 700; color: var(--pf-ink); }
+  .today-record summary:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+  .today-record[open] > :not(summary) { margin-top: 8px; }
+
+  .today-night-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .today-night-list li { display: grid; gap: 6px; padding-top: 8px; border-top: 1px solid var(--pf-line); font-size: 13px; color: var(--pf-ink-soft); }
+  .today-night-list b { margin-right: 6px; font-family: var(--pf-mono); color: var(--pf-ink); }
+  .today-night-list .button { justify-self: start; min-height: 44px; }
+
+  .today-jobs { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .today-jobs li { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 6px 0; border-top: 1px solid var(--pf-line); }
+  .today-jobs li:first-child { border-top: 0; }
+  .today-jobs li > span:nth-child(2) { display: grid; flex: 1; gap: 2px; min-width: 0; }
+  .today-jobs b { color: var(--pf-ink); font-size: 15px; }
+  .today-jobs small { color: var(--pf-ink-soft); font-size: 13px; }
+  .today-jobs .today-face { width: 40px; height: 40px; }
+  .today-jobs .is-done b { color: var(--pf-ink-soft); text-decoration: line-through; text-decoration-color: var(--pf-muted); }
+  .today-paid { padding: 3px 8px; border: 2px solid var(--pf-action-deep); border-radius: 3px; color: var(--pf-action-text); font: 800 11px/1 var(--pf-label); letter-spacing: .12em; text-transform: uppercase; transform: rotate(-4deg); }
+
+  .today-rows { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+  .today-rows a { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 14px; border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); color: var(--pf-ink); background: var(--pf-surface-raised); text-decoration: none; }
+  .today-rows a:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 3px; }
+  .today-rows a > span:nth-child(2) { display: grid; flex: 1; gap: 2px; }
+  .today-rows small { color: var(--pf-ink-soft); font-size: 13px; }
+  .today-rows i { color: var(--pf-muted); font-style: normal; }
+  .today-tick { display: grid; flex: none; place-items: center; width: 24px; height: 24px; border: 2px solid var(--pf-line-strong); border-radius: 50%; color: var(--pf-on-action); font-weight: 800; }
+  .today-rows .is-done .today-tick { border-color: var(--pf-action-deep); background: var(--pf-action-deep); }
+
+  .today-tabs .daily-review-link { margin: 0; }
+
+  @media (min-width: 900px) {
+    .today-page { max-width: 880px; margin-inline: auto; }
+  }
+}

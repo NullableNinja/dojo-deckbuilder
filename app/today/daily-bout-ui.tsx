@@ -2,7 +2,7 @@
 // from app/today/daily-bout.ts and the engine's event log; nothing here decides a rule.
 import { useEffect, useMemo, useState } from "react";
 import { artistUrl, facingProps, fighterIllustrationUrl } from "../cards/card-art";
-import { dailyNumber, dailyResultOf, dayLabel, shareText, streaks, type DailyMark, type DailyResult } from "./daily-bout.ts";
+import { dailyNumber, dailyResultOf, dayLabel, shareText, streaks, type DailyMark, type DailyRecord, type DailyResult } from "./daily-bout.ts";
 import { localDayNumber, untilLocalMidnight } from "./local-day.ts";
 import { fileDailyResult, useDailyRecord } from "./daily-store.ts";
 import { fighterById as byId, fighterName, launchDailyBout, todaysBout } from "./daily-launch.ts";
@@ -20,7 +20,7 @@ export { dailyResultOf };
 
 const MARK_LABEL: Record<DailyMark, string> = { hit: "You out-hit them", hurt: "They out-hit you", even: "Even round", ko: "Knockout", down: "You went down" };
 
-function Strip({ marks }: { marks: DailyMark[] }) {
+export function Strip({ marks }: { marks: DailyMark[] }) {
   return <ol className="daily-strip" aria-label={`Round by round: ${marks.map((mark, index) => `round ${index + 1}, ${MARK_LABEL[mark]}`).join("; ")}`}>
     {marks.map((mark, index) => <li key={index} className={`is-${mark}`} title={`Round ${index + 1}: ${MARK_LABEL[mark]}`}><span aria-hidden="true">{mark === "ko" ? "★" : mark === "down" ? "✕" : ""}</span></li>)}
   </ol>;
@@ -44,7 +44,7 @@ async function shareResult(result: DailyResult): Promise<"shared" | "copied" | "
 }
 
 /** The Assisted stamp beside a Daily Bout score Auto played part of (docs/auto-battle-plan.md §3.8): ink on paper. */
-function AssistedStamp({ result }: { result: Pick<DailyResult, "assisted"> | undefined }) {
+export function AssistedStamp({ result }: { result: Pick<DailyResult, "assisted"> | undefined }) {
   return result?.assisted ? <span className="daily-assisted" title="Auto played some of the turns">Assisted</span> : null;
 }
 
@@ -85,7 +85,7 @@ export function DailyReceipt({ game, setup, assisted = false, official: filedOff
   </section>;
 }
 
-function untilNextBout(now: number) {
+export function untilNextBout(now: number) {
   const left = untilLocalMidnight(now);
   const hours = Math.floor(left / 3_600_000);
   const minutes = Math.floor((left % 3_600_000) / 60_000);
@@ -102,7 +102,7 @@ function Standee({ catalogId, side }: { catalogId: string; side: "left" | "right
   </figure>;
 }
 
-function WeeklyReviewLink() {
+export function WeeklyReviewLink() {
   const edition = useMatchEdition("weekly");
   const record = readReview();
   const { bossId } = reviewFor(record.week, edition);
@@ -120,6 +120,18 @@ function WeeklyReviewLink() {
   </a>;
 }
 
+/** The Daily Bout's attendance record: the streak facts and the last 14 days (the Daily Bout page and Today share it). */
+export function AttendanceRecord({ record, today }: { record: DailyRecord; today: number }) {
+  const streak = streaks(record, today);
+  const history = Array.from({ length: 14 }, (_, index) => today - 13 + index);
+  return <>
+    <dl className="daily-receipt-facts"><div><dt>Win streak</dt><dd>{streak.wins}</dd></div><div><dt>Bouts filed</dt><dd>{streak.total}</dd></div><div><dt>Wins</dt><dd>{streak.totalWins}</dd></div></dl>
+    <ol className="daily-calendar" aria-label="The last 14 days">
+      {history.map((day) => { const entry = record.results[day]; return <li key={day} className={entry ? (entry.won ? "is-won" : "is-lost") : day === today ? "is-today" : "is-empty"}><small>{dayLabel(day)}</small><b>{entry ? (entry.won ? "WON" : "LOST") : day === today ? "TODAY" : "—"}</b>{entry?.assisted && <i className="daily-assisted-mark" title="Assisted: Auto played some of the turns">A<span className="sr-only">, assisted</span></i>}</li>; })}
+    </ol>
+  </>;
+}
+
 export default function DailyBoutPage() {
   const [now, setNow] = useState(Date.now());
   useEffect(() => { const timer = window.setInterval(() => setNow(Date.now()), 30_000); return () => window.clearInterval(timer); }, []);
@@ -129,7 +141,6 @@ export default function DailyBoutPage() {
   const record = useDailyRecord();
   const result = record.results[today];
   const streak = streaks(record, today);
-  const history = Array.from({ length: 14 }, (_, index) => today - 13 + index);
   // A duel playing in the live bout pop-up is not "a game in progress" on the mat (docs/auto-battle-reel-plan.md §3.6).
   const savedGame = storedDuelToResume();
   return <main className="page-shell shell daily-page" aria-labelledby="daily-title">
@@ -172,10 +183,7 @@ export default function DailyBoutPage() {
       <section className="daily-panel" aria-labelledby="daily-streak-title">
         <span className="eyebrow">Attendance record</span>
         <h2 id="daily-streak-title">{streak.played}-day streak</h2>
-        <dl className="daily-receipt-facts"><div><dt>Win streak</dt><dd>{streak.wins}</dd></div><div><dt>Bouts filed</dt><dd>{streak.total}</dd></div><div><dt>Wins</dt><dd>{streak.totalWins}</dd></div></dl>
-        <ol className="daily-calendar" aria-label="The last 14 days">
-          {history.map((day) => { const entry = record.results[day]; return <li key={day} className={entry ? (entry.won ? "is-won" : "is-lost") : day === today ? "is-today" : "is-empty"}><small>{dayLabel(day)}</small><b>{entry ? (entry.won ? "WON" : "LOST") : day === today ? "TODAY" : "—"}</b>{entry?.assisted && <i className="daily-assisted-mark" title="Assisted: Auto played some of the turns">A<span className="sr-only">, assisted</span></i>}</li>; })}
-        </ol>
+        <AttendanceRecord record={record} today={today} />
       </section>
     </div>
   </main>;

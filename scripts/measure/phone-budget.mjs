@@ -34,7 +34,7 @@ const BUDGETS = { task: 1.5, hub: 1.5, reference: 2.5, reading: 4 };
 const HARD_CAP = 4;
 /** Every route the budget walks, with its kind. Paged routes are measured tab by tab as well. */
 const ROUTES = [
-  ["home", "hub"], ["play", "task"], ["daily", "task"], ["duel", "task"], ["jobs", "task"], ["review", "task"],
+  ["home", "hub"], ["today", "hub"], ["play", "task"], ["daily", "task"], ["duel", "task"], ["jobs", "task"], ["review", "task"],
   ["replay", "task"], ["search", "task"], ["ladder", "hub"], ["campaigns/story", "hub"], ["cases", "hub"],
   ["collection", "hub"], ["personnel", "hub"], ["kata", "hub"], ["forge", "hub"], ["forge/binder", "hub"],
   ["forge/improve", "hub"], ["settings", "hub"], ["save", "hub"], ["fundamentals", "hub"], ["quickstart", "hub"],

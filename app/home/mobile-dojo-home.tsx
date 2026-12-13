@@ -100,7 +100,7 @@ function Today({ storyUrl, storyFighterId }: { storyUrl: string; storyFighterId:
   const shown = (page: string) => access.forPage(page)?.open !== false;
 
   return <section className="mobile-dojo-today" aria-labelledby="mobile-dojo-today-title">
-    <h2 id="mobile-dojo-today-title">Today</h2>
+    <h2 id="mobile-dojo-today-title"><a href={serializeRoute({ page: "today" })}>Today <span aria-hidden="true">→</span></a></h2>
     <div className="mobile-dojo-today-grid">
       {shown("daily") && <a className="mobile-dojo-today-card" href={serializeRoute({ page: "daily" })}>
         <div className="mobile-dojo-today-art mobile-dojo-today-art--duel" aria-hidden="true">

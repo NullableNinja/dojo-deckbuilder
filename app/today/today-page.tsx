@@ -1,0 +1,147 @@
+// Today (#today; docs/cleanup/plan.md §2.6-§2.7, overlap M4): about ten minutes of daily work in one place. The Memo of
+// the Day on top (engine/run/memo.mjs), then three tabs: the Contract of the Day (the Daily Bout on weekdays, keeping
+// `paper-fu-daily-v1` and its streak; the Night Shift on weekends), today's contracts (the Job Board) and the week's
+// Quarterly Review. Rows other pages register in app/today/today-rows.ts follow the tabs. Every record is read where it
+// already lives; nothing here files a result or decides a rule. Each tab keeps its record behind a "Your record"
+// disclosure (LP-8), so the page stays inside the phone budget.
+import { Suspense, useEffect, useState } from "react";
+import { artistUrl, facingProps, fighterIllustrationUrl } from "../cards/card-art";
+import { memoOfTheDay } from "../../engine/run/memo.mjs";
+import { lazyWithRetry } from "../shell/lazy-with-retry";
+import { navigate, serializeRoute } from "../shell/routing";
+import { useModeAccess } from "../play/mode-gate";
+import { PageTabs, type PageTab } from "../ui/page-tabs";
+import { currentWorldFlags } from "../story/world-state.ts";
+import { dailyNumber, streaks } from "./daily-bout.ts";
+import { AssistedStamp, AttendanceRecord, Strip, untilNextBout, WeeklyReviewLink } from "./daily-bout-ui";
+import { useDailyRecord } from "./daily-store.ts";
+import { fighterById, fighterName, launchDailyBout, todaysBout } from "./daily-launch.ts";
+import { BOARD, boardFor, completedOn, tierOf } from "./job-board";
+import { attemptsLeft, readReview, REVIEW } from "./quarterly-review";
+import { localDayNumber } from "./local-day.ts";
+import { contractOfTheDay } from "./today-day.ts";
+import { todayRows } from "./today-rows.ts";
+import "./daily-bout.css";
+import "./today-page.css";
+
+const NightShift = lazyWithRetry(() => import("./today-night-shift"));
+const sentence = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+const LONG_DAY = new Intl.DateTimeFormat(undefined, { weekday: "long", month: "long", day: "numeric" });
+
+type TabId = "contract" | "contracts" | "weekly";
+
+function Face({ catalogId }: { catalogId: string }) {
+  const card = fighterById.get(catalogId);
+  const art = card && (fighterIllustrationUrl(card) ?? artistUrl(card));
+  return <span className="today-face" aria-hidden="true">{art && <img src={art} alt="" loading="lazy" decoding="async" {...facingProps(art)} />}</span>;
+}
+
+function MemoOfTheDay({ now }: { now: Date }) {
+  const memo = memoOfTheDay(now);
+  if (!memo.id) return null;
+  return <aside className="today-memo" aria-labelledby="today-memo-title">
+    <span className="eyebrow" id="today-memo-title">Memo of the Day · {memo.title}</span>
+    <p>{sentence(memo.line.replace(/^Today: [^-]+ - /, ""))}</p>
+    <small>The Corporate Ladder runs under it today.</small>
+  </aside>;
+}
+
+/** The Daily Bout as the Contract of the Day; `streakOnly` on weekends, when the Night Shift leads and the bout keeps the streak. */
+function DailyContract({ now, streakOnly = false }: { now: number; streakOnly?: boolean }) {
+  const today = localDayNumber(now);
+  const bout = todaysBout(today);
+  const record = useDailyRecord();
+  const result = record.results[today];
+  const streak = streaks(record, today);
+  const status = result ? `${result.won ? "Won" : "Lost"} in ${result.rounds} ${result.rounds === 1 ? "round" : "rounds"}` : "Not filed yet";
+  return <section className={`today-contract${streakOnly ? " is-streak" : ""}`} aria-labelledby="today-daily-title">
+    <span className="eyebrow">{streakOnly ? "Keep your streak" : "Contract of the Day"} · Daily #{dailyNumber(today)}</span>
+    <h2 id="today-daily-title" className="today-bout">
+      <Face catalogId={bout.fighterId} /><span>{fighterName(bout.fighterId)} <small>vs</small> {fighterName(bout.opponentId)}</span><Face catalogId={bout.opponentId} />
+    </h2>
+    <p className="today-status"><b>{status}</b> <AssistedStamp result={result} />{streak.played > 0 && <span> · {streak.played}-day streak</span>}</p>
+    {result && !streakOnly && <Strip marks={result.strip} />}
+    <div className="today-actions">
+      <button type="button" className={`button ${result ? "ghost" : "primary"}`} onClick={() => launchDailyBout(bout)}>{result ? "Practice today's bout" : "Fight today's bout"} <span aria-hidden="true">→</span></button>
+      {!streakOnly && <small>Next bout in {untilNextBout(now)}</small>}
+    </div>
+    {!streakOnly && <details className="reference-disclosure today-record">
+      <summary>Your record · {streak.played}-day streak</summary>
+      <AttendanceRecord record={record} today={today} />
+      <p className="today-note">The first bout you finish each day is your official result; everyone plays the same shuffle. <a href={serializeRoute({ page: "daily" })}>The Daily Bout desk</a></p>
+    </details>}
+  </section>;
+}
+
+function ContractOfTheDay({ now, nightShift }: { now: number; nightShift: boolean }) {
+  if (contractOfTheDay(new Date(now), nightShift) === "daily-bout") return <DailyContract now={now} />;
+  return <>
+    <Suspense fallback={<p className="today-note" role="status">Opening the Night Shift…</p>}><NightShift now={new Date(now)} /></Suspense>
+    <DailyContract now={now} streakOnly />
+  </>;
+}
+
+function Contracts() {
+  const board = boardFor(undefined, currentWorldFlags());
+  const done = completedOn();
+  return <section className="today-contract" aria-labelledby="today-jobs-title">
+    <span className="eyebrow">{BOARD.title} · new contracts at midnight</span>
+    <h2 id="today-jobs-title">{board.length - board.filter((contract) => done.has(contract.id)).length} of {board.length} contracts open</h2>
+    <ul className="today-jobs">{board.map((contract) => <li key={contract.id} className={done.has(contract.id) ? "is-done" : ""}>
+      <Face catalogId={contract.client} />
+      <span><b>{contract.title}</b><small>{tierOf(contract).label} · beat {fighterName(contract.opponent)}</small></span>
+      {done.has(contract.id) && <span className="today-paid">Paid</span>}
+    </li>)}</ul>
+    <div className="today-actions"><button type="button" className="button primary" onClick={() => navigate({ page: "jobs" })}>Open the Job Board <span aria-hidden="true">→</span></button></div>
+  </section>;
+}
+
+function Weekly() {
+  return <section className="today-contract" aria-labelledby="today-weekly-title">
+    <span className="eyebrow">This week</span>
+    <h2 id="today-weekly-title" className="sr-only">{REVIEW.title}</h2>
+    <WeeklyReviewLink />
+  </section>;
+}
+
+export default function TodayPage() {
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => { const timer = window.setInterval(() => setNow(Date.now()), 30_000); return () => window.clearInterval(timer); }, []);
+  const access = useModeAccess();
+  const open = (page: string) => access.forPage(page)?.open !== false;
+  const today = localDayNumber(now);
+  const daily = useDailyRecord();
+  const board = boardFor(undefined, currentWorldFlags());
+  const done = completedOn();
+  const jobsOpen = board.filter((contract) => !done.has(contract.id)).length;
+  const left = attemptsLeft(readReview());
+  const rows = todayRows(new Date(now), open);
+
+  const tabs: (PageTab<TabId> & { open: boolean; finished: boolean })[] = [
+    { id: "contract" as const, label: "Contract of the Day", hint: daily.results[today] ? "Filed" : "Open", open: open("daily"), finished: Boolean(daily.results[today]) },
+    { id: "contracts" as const, label: "Contracts", hint: jobsOpen ? `${jobsOpen} of ${board.length} open` : "All done", open: open("jobs"), finished: !jobsOpen },
+    { id: "weekly" as const, label: "Weekly", hint: left ? `${left} ${left === 1 ? "attempt" : "attempts"} left` : "Back tomorrow", open: open("review"), finished: !left },
+  ].filter((tab) => tab.open);
+  const [chosen, setChosen] = useState<TabId | null>(null);
+  const tab = tabs.find((entry) => entry.id === chosen)?.id ?? tabs.find((entry) => !entry.finished)?.id ?? tabs[0]?.id;
+  const counted = [...tabs.filter((entry) => entry.id !== "weekly").map((entry) => entry.finished), ...rows.map(({ status }) => status.done)];
+  const remaining = counted.filter((finished) => !finished).length;
+
+  return <main className="page-shell shell today-page" aria-labelledby="today-title">
+    <header className="today-head">
+      <span className="eyebrow">{LONG_DAY.format(new Date(now))}</span>
+      <h1 id="today-title">Today.</h1>
+      <p>{remaining ? `${remaining} thing${remaining === 1 ? "" : "s"} still open today.` : "All caught up for today."}</p>
+    </header>
+    <MemoOfTheDay now={new Date(now)} />
+    {!tab && <p className="today-note">Today's work opens as your career grows: the Daily Bout, the Job Board and the Quarterly Review each arrive with your Clearance Level. <a href={serializeRoute({ page: "campaigns", story: {} })}>Story Mode</a> is open now.</p>}
+    {tab && <PageTabs id="today" label="Today's work" className="today-tabs" tabs={tabs} value={tab} onChange={setChosen}>
+      {tab === "contract" && <ContractOfTheDay now={now} nightShift={open("campaigns")} />}
+      {tab === "contracts" && <Contracts />}
+      {tab === "weekly" && <Weekly />}
+    </PageTabs>}
+    {rows.length > 0 && <ul className="today-rows" aria-label="Also today">{rows.map(({ row, status }) => <li key={row.id} className={status.done ? "is-done" : ""}>
+      <a href={serializeRoute(row.route)}><span className="today-tick" aria-hidden="true">{status.done ? "✓" : ""}</span><span><b>{status.label}</b><small>{status.note}</small></span><i aria-hidden="true">→</i></a>
+    </li>)}</ul>}
+  </main>;
+}

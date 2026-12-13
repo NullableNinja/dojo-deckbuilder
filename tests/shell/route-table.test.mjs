@@ -43,7 +43,7 @@ test("every row's hash and preload aliases open its page, and its page's own add
 
 test("the route preload map is derived from the table and covers every shipped page", () => {
   assert.deepEqual(ROUTE_MODULES, routeModules(rows));
-  assert.deepEqual(Object.keys(ROUTE_MODULES).sort(), ["campaigns", "card", "cards", "cases", "collection", "daily", "duel", "fieldtest", "forge", "fundamentals", "glossary", "house-rules", "jobs", "kata", "ladder", "manual", "personnel", "play", "playtest", "printing", "quickstart", "replay", "review", "rules", "rulings", "save", "search", "settings", "story"].sort());
+  assert.deepEqual(Object.keys(ROUTE_MODULES).sort(), ["campaigns", "card", "cards", "cases", "collection", "daily", "duel", "fieldtest", "forge", "fundamentals", "glossary", "house-rules", "jobs", "kata", "ladder", "manual", "personnel", "play", "playtest", "printing", "quickstart", "replay", "review", "rules", "rulings", "save", "search", "settings", "story", "today"].sort());
   assert.equal(ROUTE_MODULES.lab, undefined, "the Design Lab never ships, so it has no preload");
   assert.equal(ROUTE_MODULES.home, undefined, "Home is the shell");
 });
