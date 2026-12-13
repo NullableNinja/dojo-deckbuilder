@@ -448,7 +448,7 @@
           "enabled": false,
           "summary": "Hit Your Numbers (house rule Quota): pay per quota met, at most unitsPerDay a day. Zero until the idea's seeded sim sets it.",
           "grants": {
-            "merit": 0
+            "merit": 20
           },
           "unitsPerDay": 8
         },

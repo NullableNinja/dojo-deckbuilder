@@ -870,6 +870,9 @@
             "id": "care-package",
             "assist": true,
             "set": { "openingPack.enabled": true }
+          },
+          {
+            "id": "quota"
           }
         ]
       },

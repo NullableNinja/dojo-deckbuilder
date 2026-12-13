@@ -6,6 +6,7 @@ import { playsSecondPrinting, type EngineSession } from "../mat/engine-session.t
 import { eventPays } from "../result/match-events.ts";
 import { forgedCardIds, marketForged } from "../forge/forge-five.ts";
 import { CARE_PACKAGE, carePackageUsed, loanedInstanceIds } from "../play/care-package.ts";
+import { QUOTA_RULE_ID, quotaReceipt } from "../../engine/table-rules/quota.mjs";
 import { isPractice } from "../result/redo.ts";
 
 type SeatFacts = { id: number; team?: number | string; isBoss?: boolean };
@@ -17,6 +18,15 @@ type BossFacts = { stageIndex?: number; stages?: { id: string }[]; bossRules?: {
  */
 export const isTestBench = (table: SessionSetupTable) => Boolean(table?.customCards?.length) && !marketForged(table);
 type SessionSetupTable = EngineSession["setup"]["table"];
+/** A match receipt, plus Hit Your Numbers' quarters (house rule Quota) when the table played it: paid per quarter met. */
+export type FiledMatchReceipt = Omit<MatchReceipt, "day" | "at"> & { quota?: { quarters: number; met: number; missed: number } };
+
+/** The player's quarters at a Quota table (engine/table-rules/quota.mjs), or null at any other table. */
+function quotaFiled(session: EngineSession, seat: number): FiledMatchReceipt["quota"] | null {
+  if (!session.setup.table?.houseRules?.includes(QUOTA_RULE_ID)) return null;
+  const { quarters, met, missed } = quotaReceipt(session.game.events, seat);
+  return { quarters, met, missed };
+}
 
 /**
  * The cards a seat played in this match (Attacks and support cards; not the starter deck), by card-stamp key. Care
@@ -53,7 +63,7 @@ function autoControl(session: EngineSession): { turns: number; autoTurns: number
  * of the Merit and no tickets, and stamps no cards, since you did not play them. A match on the mat where the player
  * handed their seat to Auto for some turns files as usual with its `control` split (docs/auto-battle-plan.md §3.8).
  */
-export function matchReceipt(session: EngineSession, { auto = false }: { auto?: boolean } = {}): Omit<MatchReceipt, "day" | "at"> | null {
+export function matchReceipt(session: EngineSession, { auto = false }: { auto?: boolean } = {}): FiledMatchReceipt | null {
   const { game, setup } = session;
   const result = matchOutcome(session, { auto });
   if (!result) return null;
@@ -62,6 +72,7 @@ export function matchReceipt(session: EngineSession, { auto = false }: { auto?: 
   const won = result === "win";
   const boss = game as unknown as BossFacts;
   const control = auto ? null : autoControl(session);
+  const quota = auto ? null : quotaFiled(session, humans[0] ?? 0);
   return {
     matchId: matchIdFor(setup),
     mode: setup.mode,
@@ -77,6 +88,7 @@ export function matchReceipt(session: EngineSession, { auto = false }: { auto?: 
     // A Care Package match pays like any other; the receipt only notes it, so it never counts as a clean win.
     ...(carePackageUsed(setup) ? { assist: CARE_PACKAGE } : {}),
     ...(control ? { control } : {}),
+    ...(quota ? { quota } : {}),
     result: won ? "win" : "loss",
     rounds: game.round,
     difficulty: setup.difficulty,
