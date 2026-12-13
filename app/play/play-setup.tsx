@@ -292,7 +292,7 @@ export default function PlaytestView({ goTo }: { goTo: (view: "rules" | "cards" 
     if (route.page !== "playtest") return;
     if (!route.format) { replaceRoute(playRouteOf(modeRef.current, tabRef.current)); return; }
     if (CANONICAL_GAME_MODES.some((entry) => entry.id === route.format)) setMode(route.format as GameModeId);
-    setBossTab(playTabOf(route));
+    setBossTab((current) => (current === "preview" && playTabOf(route) === "ladder" ? current : playTabOf(route))); // Preview has no address of its own
   }), []);
   const modeRef = useRef(mode); modeRef.current = mode;
   const tabRef = useRef(bossTab); tabRef.current = bossTab;
