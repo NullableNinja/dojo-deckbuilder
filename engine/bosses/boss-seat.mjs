@@ -134,11 +134,11 @@ export function withBossSeat(Base, printing) {
 
     stage() { return this.stages[this.stageIndex]; }
     /** The current stage's numbers, as the printing reads them (its Stage card, or the ladder's definition). */
-    stageRules() { return this.stageRuleList[this.stageIndex]; }
+    stageRules() { return this.stageRuleList[this.stageIndex]; } stageHp(index, rules) { return this.coop ? rules.coopHp : rules.hp; } /* a stage's Boss HP (a ruleset may name its own) */
 
     loadStage(index) {
       const stage = this.stages[index]; const rules = this.stageRuleList[index]; const profile = this.bossProfiles[index]; const boss = this.boss;
-      const hp = this.coop ? rules.coopHp : rules.hp;
+      const hp = this.stageHp(index, rules);
       Object.assign(boss, { character: profile, hp, maxHp: hp, atk: number(profile.stats?.ATK) + number(rules.attackBonus), def: number(profile.stats?.DEF), speed: number(profile.stats?.Speed), tempSpeed: 0, statuses: [], nextAttackPower: 0, tempo: false, defeated: false, lastDamagedBy: null, guardCard: null });
       // A fresh, fully shuffled Arsenal at the start of every stage.
       const everyArsenalCard = [...boss.arsenal];
