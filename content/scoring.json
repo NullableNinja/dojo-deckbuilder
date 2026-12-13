@@ -8,8 +8,28 @@
     { "id": "heavy-damage", "label": "Damage dealt", "on": "attack", "where": { "minDamage": 3 }, "add": { "ofDamage": 0.5, "floor": true }, "cap": { "perQuarter": 6 } },
     { "id": "full-block", "label": "Full block", "on": "block", "where": { "blocked": true }, "add": { "perEvent": 1 }, "cap": { "perQuarter": 3 } },
     { "id": "closing-bell", "label": "Last strike of the round", "on": "attack", "where": { "lastOfRound": true, "minDamage": 1 }, "add": { "perEvent": 1 } },
-    { "id": "knockout-filed", "label": "K.O. filed", "on": "knockout", "add": { "perEvent": 1 }, "cap": { "perDay": 5 } }
+    { "id": "knockout-filed", "label": "K.O. filed", "on": "knockout", "add": { "perEvent": 1 }, "cap": { "perDay": 5 } },
+    { "id": "perk-overhead", "label": "Overhead: every swing files 1", "on": "attack", "add": { "perEvent": 1 }, "cap": { "perQuarter": 2 } },
+    { "id": "perk-low-ball", "label": "Low Ball: a Low strike that lands files 1", "on": "attack", "where": { "zone": "Low", "minDamage": 1 }, "add": { "perEvent": 1 }, "cap": { "perQuarter": 2 } },
+    { "id": "perk-top-shelf", "label": "Top Shelf: a High strike that lands files 1", "on": "attack", "where": { "zone": "High", "minDamage": 1 }, "add": { "perEvent": 1 }, "cap": { "perQuarter": 2 } },
+    { "id": "perk-stonewall", "label": "Stonewall: a full block files 1 more", "on": "block", "where": { "blocked": true }, "add": { "perEvent": 1 }, "cap": { "perQuarter": 2 } },
+    { "id": "perk-commission", "label": "Commission: a Market buy files 1", "on": "purchase", "add": { "perEvent": 1 }, "cap": { "perQuarter": 2 } },
+    { "id": "perk-closer", "label": "Closer: the round's last strike files 2", "on": "attack", "where": { "lastOfRound": true, "minDamage": 1 }, "add": { "perEvent": 2 }, "cap": { "perQuarter": 2 } }
   ],
+  "quota": {
+    "summary": "Hit Your Numbers (house rule Quota, engine/table-rules/quota.mjs). A quarter is quarterRounds rounds. Each seat's quarter is scored by the `rules` listed here plus the Perks it has taken, every rule held to its own per-quarter cap; it meets the quarter's target from `targets` (the last target repeats). Between quarters each seat is offered `offer` Perks it does not hold yet, seeded; a Perk names one scoring rule above. A missed quota is a scored loss on the receipt; the bout plays on to the K.O.",
+    "rules": ["clean-hit", "heavy-damage", "full-block"],
+    "targets": [3, 4, 5],
+    "offer": 3,
+    "perks": [
+      { "id": "overhead", "rule": "perk-overhead" },
+      { "id": "low-ball", "rule": "perk-low-ball" },
+      { "id": "top-shelf", "rule": "perk-top-shelf" },
+      { "id": "stonewall", "rule": "perk-stonewall" },
+      { "id": "commission", "rule": "perk-commission" },
+      { "id": "closer", "rule": "perk-closer" }
+    ]
+  },
   "clauses": [
     { "id": "win-with-10-hp", "label": "Win with 10+ HP", "won": true, "minHp": 10 },
     { "id": "win-within-6-rounds", "label": "Win within 6 rounds", "won": true, "maxRounds": 6 },

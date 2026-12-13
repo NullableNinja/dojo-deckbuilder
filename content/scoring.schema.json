@@ -231,6 +231,69 @@
           }
         }
       }
+    },
+    "quota": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rules",
+        "targets",
+        "offer",
+        "perks"
+      ],
+      "description": "Hit Your Numbers (house rule Quota): the rules that score a quarter, each quarter's target, and the Perks offered between quarters. Read by engine/table-rules/quota.mjs.",
+      "properties": {
+        "summary": {
+          "type": "string"
+        },
+        "rules": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+          },
+          "description": "ids of rules above that score every quarter"
+        },
+        "targets": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "description": "points to meet per quarter, in order; the last repeats"
+        },
+        "offer": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "how many Perks a seat is offered between quarters"
+        },
+        "perks": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "rule"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                "description": "a kebab-case id, never a card id or name"
+              },
+              "rule": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                "description": "the id of the scoring rule above the Perk adds"
+              }
+            }
+          }
+        }
+      }
     }
   }
 }

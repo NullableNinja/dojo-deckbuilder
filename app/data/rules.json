@@ -3070,6 +3070,19 @@
         "status": "planned",
         "reason": "Three-card Combo selection needs a new acquisition choice surface and matching AI policy before it can be automated safely."
       }
+    },
+    {
+      "name": "Quota",
+      "category": "Scoring",
+      "summary": "Hit your numbers every quarter, pick a Perk between quarters.",
+      "rule": "Every two rounds is a quarter. Each fighter has a quota of points to file that quarter (content/scoring.json quota), scored from clean hits, damage dealt and full blocks, each capped per quarter. When a quarter closes, a fighter who met their quota is filed as met; one who missed it is filed as missed. Then each fighter picks one Perk from a seeded offer: a Perk is one more scoring rule for their later quarters. Scoring never changes damage, HP or any other rule, and the bout plays on to the K.O. either way.",
+      "notes": "Hit Your Numbers (docs/cleanup/pages-combo-ideas.md idea 3). A missed quota is a scored loss on the receipt, never a soft-lock.",
+      "id": "quota",
+      "quickDuel": {
+        "status": "supported",
+        "reason": "The shared engine runs it as a table rule (engine/table-rules/quota.mjs); the mat shows a quota meter and the Perk offer on its choice sheet.",
+        "classicMat": false
+      }
     }
   ]
 }
