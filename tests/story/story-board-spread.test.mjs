@@ -30,3 +30,34 @@ test("a dense column comes apart vertically", () => {
   assert.equal(overlaps(spots, nudges, 336, 597, 44), 0);
   assert.ok([...nudges.values()].every(({ dx }) => dx === 0));
 });
+
+test("every chapter's board, at 360 and 390 wide: every target wholly on the board and no two overlapping", async () => {
+  const { readdirSync, readFileSync, existsSync } = await import("node:fs");
+  const root = new URL("../../content/story/packages/", import.meta.url);
+  const boards = readdirSync(root, { withFileTypes: true }).filter((entry) => entry.isDirectory()).flatMap((pkg) => {
+    const chapters = new URL(`${pkg.name}/chapters/`, root);
+    return existsSync(chapters) ? readdirSync(chapters).map((id) => new URL(`${id}/board.json`, chapters)).filter((file) => existsSync(file)) : [];
+  });
+  assert.ok(boards.length > 100, `found ${boards.length} boards`);
+  const size = 44;
+  for (const file of boards) {
+    const tiles = JSON.parse(readFileSync(file, "utf8")).tiles;
+    for (const [width, height] of [[336, 597], [366, 651]]) {
+      const nudges = spreadTargets(tiles, width, height, size);
+      const at = tiles.map((tile) => ({ id: tile.id, x: tile.x / 100 * width + (nudges.get(tile.id)?.dx ?? 0), y: tile.y / 100 * height + (nudges.get(tile.id)?.dy ?? 0) }));
+      for (const spot of at) {
+        assert.ok(spot.x - size / 2 >= 0 && spot.x + size / 2 <= width && spot.y - size / 2 >= 0 && spot.y + size / 2 <= height,
+          `${file.pathname.split("/chapters/")[1]} ${spot.id} at ${width}x${height} pokes off the board (${spot.x.toFixed(1)}, ${spot.y.toFixed(1)})`);
+      }
+      assert.equal(overlaps(tiles, nudges, width, height, size), 0, `${file.pathname.split("/chapters/")[1]} at ${width}x${height} still has overlapping targets`);
+    }
+  }
+});
+
+test("a pair held by an edge parts by moving the free target (ch-029-3's t20 case)", () => {
+  const spots = [{ id: "inner", x: 85, y: 50 }, { id: "edge", x: 93, y: 50 }];
+  const nudges = spreadTargets(spots, 336, 597);
+  const edge = 93 / 100 * 336 + (nudges.get("edge")?.dx ?? 0);
+  assert.ok(edge + 22 <= 336, "the edge target never goes past the edge");
+  assert.equal(overlaps(spots, nudges, 336, 597, 44), 0);
+});

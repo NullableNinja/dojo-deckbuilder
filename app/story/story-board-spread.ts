@@ -6,26 +6,55 @@
 export type Spot = { id: string; x: number; y: number };
 export type Nudge = { dx: number; dy: number };
 
-/** Pixel nudges (by space id) that keep every pair of `size`-pixel targets on a `width` x `height` board apart. */
-export function spreadTargets(spots: readonly Spot[], width: number, height: number, size = 44, rounds = 8): Map<string, Nudge> {
-  const at = spots.map((spot) => ({ id: spot.id, x: (spot.x / 100) * width, y: (spot.y / 100) * height, dx: 0, dy: 0 }));
+type Placed = { id: string; x: number; y: number; dx: number; dy: number };
+type Axis = "x" | "y";
+
+/**
+ * Pixel nudges (by space id) that keep every pair of `size`-pixel targets on a `width` x `height` board apart, each
+ * target still wholly on the board (the board clips what pokes out, so a nudge never pushes a target past an edge).
+ * A pair moves apart along the axis it is already furthest apart on; where one target is held by an edge the other
+ * takes the whole move, and where both are held, they part along the other axis.
+ */
+export function spreadTargets(spots: readonly Spot[], width: number, height: number, size = 44, rounds = 24): Map<string, Nudge> {
+  const at: Placed[] = spots.map((spot) => ({ id: spot.id, x: (spot.x / 100) * width, y: (spot.y / 100) * height, dx: 0, dy: 0 }));
+  const half = size / 2;
+  const where = (spot: Placed, axis: Axis) => (axis === "x" ? spot.x + spot.dx : spot.y + spot.dy);
+  /** Moves a target along an axis, as far as the board allows; returns how far it went. */
+  const shift = (spot: Placed, axis: Axis, by: number) => {
+    const edge = axis === "x" ? width : height;
+    const now = where(spot, axis);
+    // A target already over an edge (not in the package's data today) may stay there, but is never pushed further out.
+    const next = Math.min(Math.max(now + by, Math.min(now, half)), Math.max(now, edge - half));
+    if (axis === "x") spot.dx += next - now; else spot.dy += next - now;
+    return Math.abs(next - now);
+  };
+  // Half a pixel of slack, so rounding the nudges to a tenth (at most 0.2px between two targets) never re-opens a pair.
+  const clear = size + 0.5;
+  const apart = (a: Placed, b: Placed) => Math.abs(where(b, "x") - where(a, "x")) >= clear || Math.abs(where(b, "y") - where(a, "y")) >= clear;
+  const part = (a: Placed, b: Placed, axis: Axis) => {
+    const gap = where(b, axis) - where(a, axis);
+    const need = size + 1 - Math.abs(gap);
+    if (need <= 0) return;
+    const sign = gap < 0 ? -1 : 1;
+    let left = need - shift(a, axis, -sign * need / 2) - shift(b, axis, sign * need / 2);
+    if (left > 0.01) left -= shift(b, axis, sign * left);
+    if (left > 0.01) shift(a, axis, -sign * left);
+  };
   for (let round = 0; round < rounds; round += 1) {
     let moved = false;
     for (let i = 0; i < at.length; i += 1) for (let j = i + 1; j < at.length; j += 1) {
       const a = at[i], b = at[j];
-      const gapX = (b.x + b.dx) - (a.x + a.dx), gapY = (b.y + b.dy) - (a.y + a.dy);
-      if (Math.abs(gapX) >= size || Math.abs(gapY) >= size) continue;
-      // Push along the axis they are further apart on: the smaller move that separates them.
-      const horizontal = Math.abs(gapX) >= Math.abs(gapY);
-      const gap = horizontal ? gapX : gapY;
-      const push = (size - Math.abs(gap)) / 2 + 1;
-      const sign = gap < 0 ? -1 : 1;
-      if (horizontal) { a.dx -= sign * push; b.dx += sign * push; } else { a.dy -= sign * push; b.dy += sign * push; }
+      if (apart(a, b)) continue;
+      const first: Axis = Math.abs(where(b, "x") - where(a, "x")) >= Math.abs(where(b, "y") - where(a, "y")) ? "x" : "y";
+      part(a, b, first);
+      if (!apart(a, b)) part(a, b, first === "x" ? "y" : "x");
       moved = true;
     }
     if (!moved) break;
   }
-  return new Map(at.filter((spot) => spot.dx || spot.dy).map((spot) => [spot.id, { dx: Math.round(spot.dx * 10) / 10, dy: Math.round(spot.dy * 10) / 10 }]));
+  // Rounded toward the package's spot, so rounding never carries a target over an edge.
+  const tenth = (value: number) => Math.trunc(value * 10) / 10;
+  return new Map(at.filter((spot) => spot.dx || spot.dy).map((spot) => [spot.id, { dx: tenth(spot.dx), dy: tenth(spot.dy) }]));
 }
 
 /**
