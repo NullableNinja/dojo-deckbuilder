@@ -76,7 +76,7 @@ export function QuarterlyReview() {
     const dealt = reviewSetup(week, setup.fighterId, editionOf({ mode: "quick-duel", table }));
     const coached = startReview({ mode: "quick-duel", seed: dealt.seed, fighters: [dealt.fighterId, dealt.opponentId], table, difficulty: dealt.difficulty, event: dealt.event, position: dealt.position });
     const game = coached.session.game as unknown as { players: { hp: number; maxHp: number }[] };
-    const opening: Attempt = { review: coached, fighterId: setup.fighterId, bossId: setup.opponentId, beats: [], start: [game.players[0].hp, game.players[1].hp], maxHp: [game.players[0].maxHp, game.players[1].maxHp], resultId: `${week}:${Date.now()}` };
+    const opening: Attempt = { review: coached, fighterId: setup.fighterId, bossId: setup.opponentId, beats: [], start: [game.players[0].hp, game.players[1].hp], maxHp: [game.players[0].maxHp, game.players[1].maxHp], resultId: `${week}:${Date.now()}`, week };
     setAttempt(play(opening));
   };
   /** Play the next stretch and add its beats, each numbered by the game's own event index (Take over cuts by it). */
@@ -91,18 +91,18 @@ export function QuarterlyReview() {
   // or when the page closes on a finished bout nobody took over.
   const unfiled = useRef<Attempt | null>(null);
   unfiled.current = attempt;
-  useEffect(() => () => { const left = unfiled.current; if (left && reviewDone(left.review)) fileAttempt(week, left); }, [week]);
+  useEffect(() => () => { const left = unfiled.current; if (left && reviewDone(left.review)) fileAttempt(left); }, [week]);
   const close = () => {
-    if (attempt && reviewDone(attempt.review)) { setReport(fileAttempt(week, attempt)); setRecord(readReview(week)); }
+    if (attempt && reviewDone(attempt.review)) { setReport(fileAttempt(attempt)); setRecord(readReview(week)); }
     setAttempt(null);
   };
   /** Take over: the bout continues on the mat from the beat on screen (or the call's pause), hand-played from there. */
   const takeOver = (eventIndex: number | null) => {
     if (!attempt) return;
-    const saved = takeOverReview(attempt.review, eventIndex, week);
+    const saved = takeOverReview(attempt.review, eventIndex, attempt.week);
     unfiled.current = null;
     setAttempt(null);
-    launch({ mode: "quick-duel", fighterId: attempt.fighterId, opponentId: attempt.bossId, seed: saved.setup.seed, table: saved.setup.table as TableOptions, difficulty: saved.setup.difficulty ?? REVIEW.difficulty, event: { kind: "weekly", id: week }, restore: saved, auto: NEEDS_THE_PLAYER });
+    launch({ mode: "quick-duel", fighterId: attempt.fighterId, opponentId: attempt.bossId, seed: saved.setup.seed, table: saved.setup.table as TableOptions, difficulty: saved.setup.difficulty ?? REVIEW.difficulty, event: { kind: "weekly", id: attempt.week }, restore: saved, auto: NEEDS_THE_PLAYER });
   };
   const boss = setup?.opponentId ?? review.bossId;
   const bossArt = portrait(boss);
@@ -150,7 +150,8 @@ export function QuarterlyReview() {
 }
 
 /** An attempt in progress: the coached review and every beat played so far. */
-type Attempt = { review: CoachedReview; fighterId: string; bossId: string; beats: ReelBeat[]; start: [number, number]; maxHp: [number, number]; resultId: string };
+/** `week`: the week the attempt started in, which it is filed under even when it ends after Monday's turnover. */
+type Attempt = { review: CoachedReview; fighterId: string; bossId: string; beats: ReelBeat[]; start: [number, number]; maxHp: [number, number]; resultId: string; week: string };
 type Report = Filed & { damage: number; rounds: number; calls: string[]; matchPayroll: Payroll | null };
 
 /** File a finished attempt once: the week's damage, its milestones, and the bout through the one reward door. */
@@ -158,7 +159,8 @@ const filedAttempts = new Map<string, Report>();
 /** The attempt could not be put on record, so it did not start: the Start button is the retry. */
 const SpendRefused = () => <p className="qr-save-trouble" role="alert"><b>The review didn't start.</b> This browser refused to record the attempt (storage full or blocked). Free some space, then press Start again.</p>;
 
-function fileAttempt(week: string, attempt: Attempt): Report {
+function fileAttempt(attempt: Attempt): Report {
+  const { week } = attempt;
   const known = filedAttempts.get(attempt.resultId);
   if (known) return known;
   const { review } = attempt;

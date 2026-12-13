@@ -1,14 +1,15 @@
 // Department Rivalry's notice on the Bulletin's cork (app/home/bulletin-board.tsx): the season meter, your side against
 // the rival department's seeded pace, its staff's latest filings and the stamps you have won. Light: no engine.
 import { useState } from "react";
-import { dayLabel, utcDay } from "../today/daily-bout.ts";
+import { dayLabel } from "../today/daily-bout.ts";
+import { localDayNumber } from "../today/local-day.ts";
 import { DAILY_CAP, rivalPosts, rivalSeason, rivalSide, rivalTotal, SEASON_DAYS, seasonDayIndex, seasonOfDay, seasonStartDay, yourTotal } from "./rivalry.ts";
 import { chooseSide, readRivalry } from "./rivalry-store.ts";
 import "./rivalry.css";
 
 const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? "" : "s"}`;
 
-export function RivalryNotice({ day = utcDay() }: { day?: number }) {
+export function RivalryNotice({ day = localDayNumber() }: { day?: number }) {
   const [entry, setEntry] = useState(() => readRivalry(day));
   const season = seasonOfDay(day);
   const rival = rivalSeason(season);

@@ -3,7 +3,7 @@
 // The match filing (app/result/match-filing.ts) hands every finished match's log here, once per result id.
 import { defineRecord } from "../platform/save-record.ts";
 import { saveKey } from "../platform/save-manifest.ts";
-import { utcDay } from "../today/daily-bout.ts";
+import { localDayNumber } from "../today/local-day.ts";
 import { fileKnockouts, parseRivalry, pickSide, rivalryFor, seasonOfDay, type RivalryEntry } from "./rivalry.ts";
 
 export const RIVALRY_RECORD = defineRecord<RivalryEntry | null>({
@@ -14,17 +14,17 @@ export const RIVALRY_RECORD = defineRecord<RivalryEntry | null>({
 });
 
 /** This season's record (settling a finished season's stamp first). */
-export const readRivalry = (day = utcDay()) => rivalryFor(RIVALRY_RECORD.read(), seasonOfDay(day));
+export const readRivalry = (day = localDayNumber()) => rivalryFor(RIVALRY_RECORD.read(), seasonOfDay(day));
 
 /** Pick your department for this season. */
-export function chooseSide(side: string, day = utcDay()): RivalryEntry {
+export function chooseSide(side: string, day = localDayNumber()): RivalryEntry {
   const next = pickSide(readRivalry(day), side);
   RIVALRY_RECORD.write(next);
   return next;
 }
 
 /** File a finished match's K.O.s for your side (capped per day; once per result id). */
-export function fileRivalryKnockouts(match: { events: readonly object[]; seat: number; resultId: string }, day = utcDay()) {
+export function fileRivalryKnockouts(match: { events: readonly object[]; seat: number; resultId: string }, day = localDayNumber()) {
   const before = readRivalry(day);
   const next = fileKnockouts(before, { ...match, day });
   if (next !== before) RIVALRY_RECORD.write(next);

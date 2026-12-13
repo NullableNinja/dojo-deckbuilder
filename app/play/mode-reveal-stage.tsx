@@ -8,6 +8,7 @@
 //      lights up as it lands: the mode only appears there now. Several reveals queue; Skip all files the rest at once.
 //   Reduced motion: no drop, shake, tear or flight; a calm card "New: <mode>" with Go and Later.
 //   Screen readers: one polite announcement per reveal; the card is a labelled modal dialog with focus kept inside.
+import { haptic } from "../ui/haptics.ts";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useCareer } from "../career/use-career";
 import { fighterPortraitUrl } from "../mat/fighter-art";
@@ -45,7 +46,7 @@ const TIMING = { drop: 450, shake: 750, tear: 650, fly: 650 } as const;
 const placeOfMode = (id: string) => PLACES.find((place) => place.mode === id) ?? null;
 const artOf = (id: string) => { const art = placeOfMode(id)?.art; return art ? fighterPortraitUrl(art) : null; };
 const routeOf = (id: string): SiteRoute => { const place = placeOfMode(id); return place ? placeRoute(place) : { page: "home" }; };
-const vibrate = (pattern: number[]) => { try { if (typeof navigator.vibrate === "function") navigator.vibrate(pattern); } catch (error) { softFailure("reveal-vibrate", error); /* not offered */ } };
+const vibrate = (pattern: number[]) => { haptic(pattern); };
 
 /** Every mode's access for this career, for the reveal's bookkeeping. */
 function useModeAccessList(): ModeAccess[] {

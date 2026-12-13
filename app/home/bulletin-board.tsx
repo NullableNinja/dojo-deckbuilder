@@ -4,7 +4,8 @@
 import { FIGHTER_CARDS } from "../cards/card-index.ts";
 import { fighterIllustrationUrl } from "../mat/fighter-art";
 import { bulletinFor } from "./bulletin.ts";
-import { dayLabel, utcDay } from "../today/daily-bout.ts";
+import { dayLabel } from "../today/daily-bout.ts";
+import { localDayNumber } from "../today/local-day.ts";
 import { KATA_POOL } from "../learn/kata-catalog.ts";
 import { allRivalries } from "../mat/fighter-voices.ts";
 import { launchKata } from "../learn/kata-launch.ts";
@@ -32,7 +33,7 @@ const byId = new Map(FIGHTERS.map((card) => [card.catalogId, card]));
 /** This week's board (the same for every agent). */
 function thisWeek() {
   const rivalries = allRivalries();
-  return { rivalries, board: bulletinFor(utcDay(), { fighters: FIGHTERS.length, problems: KATA_POOL.length, rivalries: rivalries.length }) };
+  return { rivalries, board: bulletinFor(localDayNumber(), { fighters: FIGHTERS.length, problems: KATA_POOL.length, rivalries: rivalries.length }) };
 }
 
 /** The Bulletin's folder-tab note on a phone's Home: a pinned World Change first, else the week it covers. */

@@ -1,5 +1,6 @@
 "use client";
 
+import { haptic } from "../ui/haptics.ts";
 import { CoffeeLink, CoffeeSlip } from "../platform/support-links";
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentProps, type CSSProperties, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
 import { lazyWithRetry } from "./lazy-with-retry";
@@ -127,9 +128,7 @@ export type { ToastKind, ToastInput };
 type PaperToast = ToastInput & { id: number };
 
 let toastSequence = 0;
-const paperHaptic = (pattern: number | number[] = 8) => {
-  if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") navigator.vibrate(pattern);
-};
+const paperHaptic = (pattern: number | number[] = 8) => { haptic(pattern); };
 
 /* An internal route (gate "dev" in app/shell/routes.ts, the Design Lab: AGENTS.md) is never rendered or named by a
    production build, so its address opens Home there, with Home's title, tab, route attribute and aria-current. */
