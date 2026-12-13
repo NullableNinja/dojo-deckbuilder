@@ -2,6 +2,7 @@
 // (engine/world-flags.mjs). Modes outside Story Mode import this, never the Saga or the story engine.
 import { worldAllows, worldFlags, worldState, worldVariant } from "../../engine/world-flags.mjs";
 import { saveStorage } from "../platform/save-store.ts";
+import { softFailure } from "../platform/soft-failure.ts";
 
 import { saveKey } from "../platform/save-manifest.ts";
 /** The Saga's save record (engine/story/saga.mjs SAGA_KEY). */
@@ -29,5 +30,5 @@ export function markBulletinRead(id: string) {
     saga.world.pinned = saga.world.pinned.filter((entry: string) => entry !== id);
     saga.revision = (Number(saga.revision) || 0) + 1;
     saveStorage.setItem(SAGA_RECORD, JSON.stringify(saga));
-  } catch { /* storage blocked or the save unreadable: it stays pinned */ }
+  } catch (error) { softFailure("saga-bulletin-read", error); /* storage blocked or the save unreadable: it stays pinned */ }
 }

@@ -48,7 +48,10 @@ type Finished = { run: SagaRun; granted: number; won: boolean; arcComplete: ArcC
 type Watching = { bout: SagaBout; key: string; file: (result: BoutResult) => void; from?: SavedSession | null };
 
 /** Files whatever is waiting: a bout result the mat noted, then a run that has ended. Idempotent. */
-function settle(env: RunEnv): { saga: Saga; finished: Finished | null } {
+/** The Saga on screen, and the run just finished (its receipt) when there is one. */
+type Settled = { saga: Saga; finished: Finished | null };
+
+function settle(env: RunEnv): Settled {
   let saga = readSaga();
   const loaded = reconcileSaga(env, absorbV1(env, saga));
   if (loaded !== saga) saga = commitSaga((stored) => reconcileSaga(env, absorbV1(env, stored))) ?? loaded;
@@ -163,29 +166,12 @@ function SagaHomeReady({ board, ledger = false, env, ensure }: { board: boolean;
   const [{ saga, finished }, setState] = useState(() => settle(env));
   const [watching, setWatching] = useState<Watching | null>(null);
   const [celebrating, setCelebrating] = useState<ArcCompleteView | null>(null);
-  // Bumped when another tab's save replaces this tab's view of the run, so the board replays from the stored log.
-  const [synced, setSynced] = useState(0);
-  const toast = usePaperToast();
+  const { synced, takeStored } = useOtherTabSaga(ensure, setState);
   const still = cardMotionDisabled();
   const run = finished?.run ?? saga.run;
 
-  /** Takes the stored Saga in place of this tab's (another tab moved it on, SM2-254) and says so. */
-  const takeStored = useCallback(async () => {
-    const stored = readSaga();
-    const ready = await ensure([stored.run?.chapterId, stored.parkedRun?.chapterId]);
-    setState((now) => (now.finished ? now : settle(ready)));
-    setSynced((count) => count + 1);
-    toast({ kind: "note", eyebrow: "Story Mode", title: "Updated from another tab", message: "The run continues where the other tab left it.", duration: 3600 });
-  }, [ensure, toast]);
-
   // A board address with no run (an old link, a run finished in another tab) shows the picker instead.
   useEffect(() => { if (board && !run && !celebrating) replaceRoute({ page: "campaigns", story: {} }); }, [board, run, celebrating]);
-  // Another tab moved the Saga on: take its save.
-  useEffect(() => {
-    const onStorage = (event: StorageEvent) => { if (event.key === SAGA_KEY) takeStored(); };
-    window.addEventListener("storage", onStorage);
-    return () => window.removeEventListener("storage", onStorage);
-  }, [takeStored]);
 
   const play = useCallback(async (arcId: string, chapterId: string) => {
     const ready = await ensure([chapterId]);
@@ -244,11 +230,10 @@ function SagaHomeReady({ board, ledger = false, env, ensure }: { board: boolean;
   };
 
   if (celebrating) {
-    const foilNote = finished?.foil ? <p className="saga-note saga-foil-note"><b>First completion</b> A foil {finished.foil} card is in your collection.</p> : null;
     return <div className="saga-page is-board">
       <main className={`saga-screen is-receipt${still ? " is-still" : ""}`}>
         <SagaArcComplete view={celebrating} onMeet={() => meetNext(celebrating.arcId)} onForge={() => navigate({ page: "forge" })} onChapters={toChapters} />
-        {foilNote}
+        <FoilNote foil={finished?.foil} />
       </main>
     </div>;
   }
@@ -261,11 +246,10 @@ function SagaHomeReady({ board, ledger = false, env, ensure }: { board: boolean;
     const offer = finished?.won && after ? (saga.arcs as Record<string, { offer?: { deskItems: string[]; cards: string[] }; keepsake?: string | null; card?: string | null }>)[run.arcId] : null;
     const keepsake = offer?.offer && after ? <KeepsakePicker env={env} offer={offer.offer} chosen={{ keepsake: offer.keepsake ?? null, card: offer.card ?? null }} nextChapter={after.label.replace(/^Play /, "")}
       onChoose={(pick) => { const next = commitSaga((stored) => pickKeepsake(stored, run.arcId, pick)); if (next) setState((now) => ({ ...now, saga: next })); }} /> : null;
-    const foilNote = finished?.foil ? <p className="saga-note saga-foil-note"><b>First completion</b> A foil {finished.foil} card is in your collection.</p> : null;
     return <div className="saga-page is-board">
       <SagaChapterPlay key={`${run.chapterId}:${run.seed}:${synced}`} env={env} arcId={run.arcId} chapterId={run.chapterId} seed={run.seed} actions={run.actions} carry={run.carry}
         still={still} granted={finished ? finished.granted : null} shardFiled={finished ? finished.shardFiled : null} onChange={onChange} onBout={onBout} onExit={toChapters}
-        stamp={run.carry?.introScene ? chapterStamp(saga, run.chapterId) : null} receiptExtra={<>{foilNote}<WorldBulletins bulletins={finished?.worldChanges ?? []} />{keepsake}{finished && <DocketNote env={env} saga={saga} />}</>}
+        stamp={run.carry?.introScene ? chapterStamp(saga, run.chapterId) : null} receiptExtra={<><FoilNote foil={finished?.foil} /><WorldBulletins bulletins={finished?.worldChanges ?? []} />{keepsake}{finished && <DocketNote env={env} saga={saga} />}</>}
         nextLabel={arcComplete ? "Arc complete" : after?.label} onNext={arcComplete ? () => setCelebrating(arcComplete) : after ? () => play(after.arcId, after.chapterId) : undefined}
         boutOnMat={Boolean(saga.run?.bout && boutOnMat(key))} onResumeBout={resumeSagaBout}
         />
@@ -286,9 +270,41 @@ function SagaHomeReady({ board, ledger = false, env, ensure }: { board: boolean;
 
   return <div className="saga-page">
     <SagaArcPicker env={env} progress={sagaProgress(saga)} shelf={shelfOf(env, saga)} initialArc={(saga.run?.night ? saga.parkedRun : saga.run)?.arcId} onPlay={play} />
-    <div className="saga-footer">
-      <p><button type="button" className="saga-link" onClick={() => navigate({ page: "today" })}>The Night Shift</button> One board a night on weekends, on Today.</p>
-      <p><button type="button" className="saga-link" onClick={() => navigate({ page: "campaigns", story: { view: "ledger" } })}>Arc Ledger</button> Every arc's chapters, the Gold Stars they paid and your best runs.</p>
-    </div>
+    <PickerFooter />
+  </div>;
+}
+
+/**
+ * Another tab moved the Saga on (SM2-254): take the stored Saga in place of this tab's and say so. `synced` is bumped
+ * each time, so the board replays from the stored log.
+ */
+function useOtherTabSaga(ensure: Ensure, setState: (change: (now: Settled) => Settled) => void) {
+  const [synced, setSynced] = useState(0);
+  const toast = usePaperToast();
+  const takeStored = useCallback(async () => {
+    const stored = readSaga();
+    const ready = await ensure([stored.run?.chapterId, stored.parkedRun?.chapterId]);
+    setState((now) => (now.finished ? now : settle(ready)));
+    setSynced((count) => count + 1);
+    toast({ kind: "note", eyebrow: "Story Mode", title: "Updated from another tab", message: "The run continues where the other tab left it.", duration: 3600 });
+  }, [ensure, setState, toast]);
+  useEffect(() => {
+    const onStorage = (event: StorageEvent) => { if (event.key === SAGA_KEY) takeStored(); };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, [takeStored]);
+  return { synced, takeStored };
+}
+
+/** The first completion's foil card, on the receipt. */
+function FoilNote({ foil }: { foil: string | null | undefined }) {
+  return foil ? <p className="saga-note saga-foil-note"><b>First completion</b> A foil {foil} card is in your collection.</p> : null;
+}
+
+/** Under the chapter picker: the Night Shift (on Today) and the Arc Ledger. */
+function PickerFooter() {
+  return <div className="saga-footer">
+    <p><button type="button" className="saga-link" onClick={() => navigate({ page: "today" })}>The Night Shift</button> One board a night on weekends, on Today.</p>
+    <p><button type="button" className="saga-link" onClick={() => navigate({ page: "campaigns", story: { view: "ledger" } })}>Arc Ledger</button> Every arc's chapters, the Gold Stars they paid and your best runs.</p>
   </div>;
 }

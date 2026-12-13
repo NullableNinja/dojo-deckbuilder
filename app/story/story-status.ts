@@ -1,6 +1,7 @@
 // What the rest of the site shows about Story Mode (Home, the Desk, Play, Today) without loading Story Mode: the run in
 // progress, read from the Saga save's small snapshot (app/story/story-store.ts snapshotOf). Pure `sagaStatusFrom` for tests.
 import { saveStorage } from "../platform/save-store.ts";
+import { softFailure } from "../platform/soft-failure.ts";
 
 import { saveKey } from "../platform/save-manifest.ts";
 const SAGA_RECORD = saveKey("paper-fu-story-saga-v1");
@@ -23,13 +24,14 @@ export function sagaStatusFrom(raw: string | null): SagaStatus {
       chapterId: run.chapterId, night: Boolean(run.night), lap: count(snap.lap) || 1, hp: count(snap.hp), maxHp: count(snap.maxHp), level: count(snap.level) || 1,
       fighterId: typeof snap.fighterId === "string" ? snap.fighterId : null,
     } };
-  } catch {
+  } catch (error) {
+    softFailure("saga-status", error);
     return NONE;
   }
 }
 
 /** This device's Story Mode status. */
-export const sagaStatus = (): SagaStatus => { try { return sagaStatusFrom(saveStorage.getItem(SAGA_RECORD)); } catch { /* storage blocked or the record unreadable: use the fallback */ return NONE; } };
+export const sagaStatus = (): SagaStatus => { try { return sagaStatusFrom(saveStorage.getItem(SAGA_RECORD)); } catch { /* storage blocked: no run to show */ return NONE; } };
 
 /** The run's short line ("Lap 2 · 31/37 HP"), for a card's caption. */
 export const sagaRunLine = (active: NonNullable<SagaStatus["active"]>) => `${active.night ? "Night Shift · " : ""}Lap ${active.lap} · ${active.hp}/${active.maxHp} HP`;

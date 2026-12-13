@@ -1,10 +1,10 @@
 // The Highlight Binder (framework §6.2, SM2-159): up to ten Story bouts kept as replay codes, chosen from the bouts this
 // device has archived (app/replay/replay-archive.ts: hand-played and taken-over bouts from the mat, and watched ones from
 // Ringside), each replayable in Instant Replay. The binder stays within 64 KB; a code that would not fit is refused.
-import { saveStorage } from "../platform/save-store.ts";
+import { defineRecord } from "../platform/save-record.ts";
 import type { ArchivedMatch } from "../replay/replay-archive.ts";
-
 import { saveKey } from "../platform/save-manifest.ts";
+
 export type Highlight = { id: string; at: string; keptAt: string; code: string; fighters: string[]; human: number; winner: number | null; rounds: number; label: string };
 export const BINDER_KEY = saveKey("paper-fu-highlight-binder-v1");
 export const BINDER_LIMIT = 10;
@@ -12,13 +12,18 @@ export const BINDER_BYTES = 64 * 1024;
 /** The archive's event kinds that are Story bouts (v2 and the Classic boards). */
 const STORY_EVENTS: readonly string[] = ["saga", "story", "story-mode"];
 
+const isHighlight = (entry: unknown): entry is Highlight => Boolean(entry) && typeof (entry as Highlight).id === "string" && typeof (entry as Highlight).code === "string";
+
+/** The binder's record: a list of highlights, newest first; anything unreadable is an empty binder. */
+const binderRecord = defineRecord<Highlight[]>({
+  key: BINDER_KEY,
+  version: 1,
+  parse: (value) => (Array.isArray(value) ? value.filter(isHighlight) : []),
+  empty: () => [],
+});
+
 /** The kept highlights, newest first; anything unreadable is an empty binder. */
-export function readBinder(): Highlight[] {
-  try {
-    const parsed = JSON.parse(saveStorage.getItem(BINDER_KEY) ?? "[]");
-    return Array.isArray(parsed) ? parsed.filter((entry) => entry && typeof entry.id === "string" && typeof entry.code === "string") : [];
-  } catch { return []; }
-}
+export const readBinder = (): Highlight[] => binderRecord.read();
 
 const sizeOf = (entries: Highlight[]) => new TextEncoder().encode(JSON.stringify(entries)).length;
 
@@ -39,14 +44,13 @@ export function keepHighlight(match: ArchivedMatch, label: string, now = new Dat
   const binder = readBinder();
   if (keepBlocker(binder, match)) return binder;
   const next = [toHighlight(match, label, now), ...binder];
-  try { saveStorage.setItem(BINDER_KEY, JSON.stringify(next)); } catch { /* storage blocked or the record unreadable: use the fallback */ return binder; }
-  return next;
+  return binderRecord.write(next) ? next : binder;
 }
 
 /** Takes a highlight out of the binder. */
 export function removeHighlight(id: string): Highlight[] {
   const next = readBinder().filter((entry) => entry.id !== id);
-  try { saveStorage.setItem(BINDER_KEY, JSON.stringify(next)); } catch { /* storage blocked: kept this visit */ }
+  binderRecord.write(next); // storage blocked: kept this visit
   return next;
 }
 
