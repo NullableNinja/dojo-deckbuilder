@@ -55,7 +55,7 @@ export function ForgeSparring({ design }: { design: ForgeDesign }) {
 
   const start = (pairs: number) => {
     stop();
-    const next = new Worker(new URL("./forge-sparring.worker.ts", import.meta.url), { type: "module" });
+    const next = new Worker(new URL("../mat/bout.worker.ts", import.meta.url), { type: "module" });
     worker.current = next;
     setRun({ status: "running", done: 0, total: pairs * 2 });
     next.onmessage = (event: MessageEvent<{ type: string; done?: number; total?: number; report?: SparringReport }>) => {
@@ -65,7 +65,7 @@ export function ForgeSparring({ design }: { design: ForgeDesign }) {
       if (message.type === "failed") { setRun({ status: "failed" }); stop(); }
     };
     next.onerror = () => { setRun({ status: "failed" }); stop(); };
-    next.postMessage({ spec: specOf(design), pairs });
+    next.postMessage({ job: "forge-sparring", spec: specOf(design), pairs });
   };
   const cancel = () => { stop(); setRun({ status: "idle" }); };
 

@@ -64,7 +64,7 @@ rename script; keep it current by hand when a folder is added.
 - `app/saga-ledger.tsx` -> `app/story/story-ledger.tsx`
 - `app/saga-night.tsx` -> `app/story/story-night.tsx`
 - `app/saga-odds.ts` -> `app/story/story-odds.ts`
-- `app/saga-odds.worker.ts` -> `app/story/story-odds.worker.ts`
+- `app/saga-odds.worker.ts` -> `app/mat/bout.worker.ts` (job `story-odds` / `story-play`; lane 19)
 - `app/saga-package.ts` -> `app/story/story-package.ts`
 - `app/saga-pay.ts` -> `app/story/story-pay.ts`
 - `app/saga-play.tsx` -> `app/story/story-play.tsx`

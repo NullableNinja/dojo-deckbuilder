@@ -16,6 +16,8 @@ The owner's words: *"One shared auto-play system, with Take over everywhere"* an
 | Take over, hand back, ledger | `engine/bout/control.mjs` | `cutAt`, `handBack`, `controlSummary` |
 | Headless runner | `engine/bout/play-out.mjs` | `playOut()`: a bout played to its end with nobody watching |
 | App session | `app/mat/engine-session.ts` | the setup normaliser around the engine session (same public API as before) |
+| App runner | `app/mat/play-out.ts` | `playOut(setup, { computer, limit })`: the headless runner through the normaliser |
+| Bout worker | `app/mat/bout.worker.ts` | the one worker: sparring reports, Forge sparring, Story odds and Quick-file |
 | Host | `app/mat/live-bout.ts` (`AutoBoutHost`) | holds the session, the pace, the speed, the grace clock and filing-once |
 | Mode adapter | `app/mat/auto-bout-host.ts` (`BoutMode`) | what each mode plugs into the host |
 | Reel | `app/mat/bout-reel-stage.tsx` (`<BoutReel>`) | the one stage the modal reel and the pop-up both draw |
@@ -123,6 +125,12 @@ type BoutMode = {
 the finished session. `Game.run` stays the raw loop for the simulators; a test pins that `playOut` and `Game.run` make
 the same decisions for the same judgement (200 Quick Duel seeds in the slow tier, 20 in the fast tier).
 
+In the browser, every unwatched bout runs in the one bout worker (`app/mat/bout.worker.ts`, M6): the sparring reports
+(`away`), the Card Forge's sparring study (`forge-sparring`) and the Story odds and Quick-file (`story-odds`,
+`story-play`). Each request names its job; the reports and Forge sparring play through the app's `playOut`
+(`app/mat/play-out.ts`). The Story jobs still call `playSagaBout` / `quickFileSagaBout`, which move onto `playOut` with
+Story Ringside (M3).
+
 ## 8. Moving a mode onto the runtime (for lanes 16, 18, 19, 20, 23)
 
 1. Seat the bout with `setup.controllers` (or `policyFor` specs); delete any hand-written seat wrapper.
@@ -136,6 +144,5 @@ the same decisions for the same judgement (200 Quick Duel seeds in the slow tier
 
 - Story Ringside, the Ladder reel and auto-continue, the Quarterly Review: onto the host and the reward hook (M3–M5).
   The Quarterly's coaching calls become `auto {style, plan}` entries there (today: `computer {spec}` steers).
-- Away reports, Forge sparring and the Story odds: `playOut` in one bout worker (M6).
 - Instant Replay, Incident Report, Sensei's Review and the K.O. poster read the tape (M7).
 - "Your agent" as the player's own Auto style everywhere (a measured balance change, plan §2.4).

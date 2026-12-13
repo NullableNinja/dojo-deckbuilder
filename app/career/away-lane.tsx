@@ -36,7 +36,7 @@ const names = { fighter: fighterShortName, card: (id: string) => catalogCardName
 
 /** Workers to play a sheet with: one per spare core, at most four, at least one. */
 const workerCount = () => Math.max(1, Math.min(4, (typeof navigator !== "undefined" ? navigator.hardwareConcurrency || 2 : 2) - 1));
-const newWorker = () => new Worker(new URL("./away.worker.ts", import.meta.url), { type: "module" });
+const newWorker = () => new Worker(new URL("../mat/bout.worker.ts", import.meta.url), { type: "module" });
 
 /**
  * Play `specs` across a few workers. `onReport` hears each one as it finishes. Resolves with every report played
@@ -55,7 +55,7 @@ function playInWorkers(specs: ReportSpec[], onReport: (facts: ReportFacts) => vo
       if (event.data.type === "done") { worker.terminate(); resolve(); }
     };
     worker.onerror = () => { worker.terminate(); reject(new Error("worker failed")); };
-    worker.postMessage({ specs: share });
+    worker.postMessage({ job: "away", specs: share });
   }))).then(() => played);
   return { done, cancel: () => workers.forEach((worker) => worker.terminate()) };
 }
@@ -69,7 +69,7 @@ function replayInWorker(spec: ReportSpec): Promise<SavedSession | null> {
       if (event.data.type === "done" || event.data.type === "skipped") { worker.terminate(); resolve(null); }
     };
     worker.onerror = () => { worker.terminate(); resolve(null); };
-    worker.postMessage({ specs: [spec], saved: true });
+    worker.postMessage({ job: "away", specs: [spec], saved: true });
   });
 }
 

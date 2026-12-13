@@ -3,9 +3,10 @@
 // style's habits (what it buys, when it blocks) on an even footing. Not the mat's Master-judged Auto, which looks ahead
 // and costs several times more to play: 24 reports must be ready in seconds on a phone, not a minute. The same report always
 // plays the same bout: its seed, fighters, style and printing are fixed on the sheet (engine/economy/away.mjs), and nothing
-// here reads the clock, the career or browser storage. The worker (app/career/away.worker.ts) plays a sheet off the main
+// here reads the clock, the career or browser storage. The one bout worker (app/mat/bout.worker.ts) plays a sheet off the main
 // thread; "Watch it back" plays one report again to get its decisions for the bout reel; Node tests call it directly.
-import { EngineSession, type BotPolicy, type SavedSession, type SessionSetup } from "../mat/engine-session.ts";
+import type { BotPolicy, SavedSession, SessionSetup } from "../mat/engine-session.ts";
+import { playOut } from "../mat/play-out.ts";
 import { withEdition } from "../play/editions.ts";
 import { autoStyleById } from "../mat/auto-styles.ts";
 import { policyFor, seatedPolicy } from "../../engine/bout/policy.mjs";
@@ -44,8 +45,7 @@ function sparringPolicy(spec: Pick<ReportSpec, "style" | "difficulty">): BotPoli
 
 /** Play a report to its end on Auto. Throws only on an engine fault (the caller skips that report). */
 export function playReport(spec: ReportSpec): PlayedReport {
-  const session = new EngineSession(sparringSetup(spec), sparringPolicy(spec));
-  session.runToEnd();
+  const session = playOut(sparringSetup(spec), { computer: sparringPolicy(spec) });
   return { facts: reportFacts(spec, session.game as unknown as GameView), saved: session.save() };
 }
 
