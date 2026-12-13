@@ -5,20 +5,21 @@ import type { OwnershipLook } from "./collection";
 import { visitStorage } from "../platform/save-store.ts";
 
 import { saveKey } from "../platform/save-manifest.ts";
+import { defineRecord } from "../platform/save-record.ts";
+
 export type OwnershipFilter = "all" | "filed" | "unfiled" | "foil";
 export const OWNERSHIP_FILTERS: { id: OwnershipFilter; label: string }[] = [
   { id: "all", label: "All" }, { id: "filed", label: "Filed" }, { id: "unfiled", label: "Unfiled" }, { id: "foil", label: "Foil" },
 ];
 const KEY = saveKey("paper-fu-collection-filter");
 
-function readFilter(): OwnershipFilter {
-  try {
-    const stored = visitStorage.getItem(KEY);
-    return OWNERSHIP_FILTERS.some((entry) => entry.id === stored) ? stored as OwnershipFilter : "all";
-  } catch {
-    return "all";
-  }
-}
+const isOwnershipFilter = (value: unknown): value is OwnershipFilter => OWNERSHIP_FILTERS.some((entry) => entry.id === value);
+/** The filter kept for this visit, stored as its bare id (no JSON). Blocked storage: the filter applies for this page. */
+const filterRecord = defineRecord<OwnershipFilter>({
+  key: KEY, version: 1, empty: () => "all",
+  deserialize: (text) => text, serialize: (filter) => filter, parse: (value) => isOwnershipFilter(value) ? value : null,
+});
+const readFilter = () => filterRecord.read(visitStorage);
 
 // One value for the whole page: the Series tab's binder and the sheet opened from it show the same filter.
 let current: OwnershipFilter | null = null;
@@ -36,7 +37,7 @@ export function subscribeOwnershipFilter(listener: () => void) {
 /** Choose a filter: kept for the visit, and every view of it follows. */
 export function chooseOwnershipFilter(next: OwnershipFilter) {
   current = next;
-  try { visitStorage.setItem(KEY, next); } catch { /* the filter still applies for this page */ }
+  filterRecord.write(next, visitStorage);
   listeners.forEach((listener) => listener());
 }
 

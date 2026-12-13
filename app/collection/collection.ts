@@ -12,7 +12,7 @@
 // Pages call readCollection() and never learn where ownership came from.
 import packsJson from "../../content/packs.json";
 import { FIGHTER_CARDS, SECOND_PRINTING_RUNTIME_CARDS } from "../cards/card-index.ts";
-import { economyCards } from "../../engine/economy/collection.mjs";
+import { economyCards } from "../../engine/index.mjs";
 import { economy, type CareerSnapshot, type CareerState, type SeriesStatus, type SeriesLook } from "../career/career";
 
 type UnlockSourceKind = "starter" | "booster" | "roster";

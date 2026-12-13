@@ -16,6 +16,7 @@ import { visitStorage } from "../platform/save-store.ts";
 import { shortRewardLabel } from "./series-certificates";
 import { BLOCKER_TEXT, buyItem, cashLabel, shop } from "./shop";
 import { saveKey } from "../platform/save-manifest.ts";
+import { defineRecord } from "../platform/save-record.ts";
 import "./pack-counter.css";
 
 const SERIES_KEY = saveKey("paper-fu-pack-counter-series");
@@ -29,8 +30,13 @@ type CounterAction =
   | { kind: "earn"; label: string; note: string }
   | { kind: "none"; label: string; note: string };
 
-function readSeries() { try { return visitStorage.getItem(SERIES_KEY); } catch { /* storage blocked or the record unreadable: use the fallback */ return null; } }
-function keepSeries(id: string) { try { visitStorage.setItem(SERIES_KEY, id); } catch { /* chosen for this page only */ } }
+/** The series last chosen this visit, stored as its bare id (no JSON). Blocked storage: chosen for this page only. */
+const chosenSeriesRecord = defineRecord<string | null>({
+  key: SERIES_KEY, version: 1, empty: () => null,
+  deserialize: (text) => text, serialize: (id) => id ?? "", parse: (value) => typeof value === "string" ? value : null,
+});
+const readSeries = () => chosenSeriesRecord.peek(visitStorage);
+const keepSeries = (id: string) => { chosenSeriesRecord.write(id, visitStorage); };
 
 /** What the counter's one button does for this series right now. */
 function counterAction(state: CareerState, series: SeriesStatus, readOnly: boolean): CounterAction {
@@ -75,19 +81,10 @@ function SeriesPicker({ series, chosen, onChoose }: { series: SeriesStatus[]; ch
   </div>;
 }
 
-export function PackCounter({ series, state, readOnly }: { series: SeriesStatus[]; state: CareerState; readOnly: boolean }) {
-  const [chosenId, setChosenId] = useState(readSeries);
+/** Opening a pack (buying one first when asked): the pack is filed, then its ceremony is shown; a refusal is a toast. */
+function usePackOpening() {
   const [opened, setOpened] = useState<Opened | null>(null);
-  const faces = useCollectionFaces();
   const toast = usePaperToast();
-  // The pack that finishes a series disables the Open button, so closing hands focus to the chosen series instead.
-  const counterRef = useRef<HTMLElement>(null);
-  const fallback = series.find((entry) => entry.unlocked && !entry.complete) ?? series.find((entry) => !entry.complete) ?? series[0];
-  const chosen = series.find((entry) => entry.id === chosenId) ?? fallback;
-  if (!chosen) return null;
-  const action = counterAction(state, chosen, readOnly);
-  const choose = (id: string) => { setChosenId(id); keepSeries(id); };
-  const name = collectionSeriesName(chosen.name), unlock = nextUnlock(chosen);
 
   function open(seriesId: string) {
     const claimedBefore = careerStore.get().state?.claimedSeries ?? [];
@@ -107,6 +104,40 @@ export function PackCounter({ series, state, readOnly }: { series: SeriesStatus[
     open(seriesId);
   }
 
+  return { opened, open, buyAndOpen, close: () => setOpened(null) };
+}
+
+/** The chosen series: its name, filed count, next unlock, the counter's one button and the paper-bag booster. */
+function CounterHero({ chosen, action, onAct }: { chosen: SeriesStatus; action: CounterAction; onAct: () => void }) {
+  const name = collectionSeriesName(chosen.name), unlock = nextUnlock(chosen);
+  return <div className="pack-counter-hero">
+    <div className="pack-counter-copy">
+      <span className="eyebrow">Pack Counter</span>
+      <h2 id="pack-counter-title">{name}</h2>
+      <p className="pack-counter-count"><b>{chosen.owned} / {chosen.total}</b> filed{chosen.foils ? ` · ${plural(chosen.foils, "foil")}` : ""}</p>
+      <SegmentedBar owned={chosen.owned} total={chosen.total} label={`${name}: ${chosen.owned} of ${chosen.total} filed`} />
+      {unlock && <p className="pack-counter-next">{chosen.complete ? "Paid" : "Next unlock"} · <b>{unlock}</b></p>}
+      <button type="button" className="button primary pack-counter-open" onClick={onAct} disabled={action.kind === "none"}>
+        <span>{action.label} {action.kind !== "none" && <span aria-hidden="true">→</span>}</span>
+        <small>{action.note}</small>
+      </button>
+    </div>
+    <div className="pack-counter-bag"><PaperBag name={name} note={`${chosen.cardsPerPack} cards you do not own`} look={chosen.look} /></div>
+  </div>;
+}
+
+export function PackCounter({ series, state, readOnly }: { series: SeriesStatus[]; state: CareerState; readOnly: boolean }) {
+  const [chosenId, setChosenId] = useState(readSeries);
+  const { opened, open, buyAndOpen, close } = usePackOpening();
+  const faces = useCollectionFaces();
+  // The pack that finishes a series disables the Open button, so closing hands focus to the chosen series instead.
+  const counterRef = useRef<HTMLElement>(null);
+  const fallback = series.find((entry) => entry.unlocked && !entry.complete) ?? series.find((entry) => !entry.complete) ?? series[0];
+  const chosen = series.find((entry) => entry.id === chosenId) ?? fallback;
+  if (!chosen) return null;
+  const action = counterAction(state, chosen, readOnly);
+  const choose = (id: string) => { setChosenId(id); keepSeries(id); };
+
   const act = () => {
     if (action.kind === "open") open(chosen.id);
     else if (action.kind === "buy") buyAndOpen(chosen.id);
@@ -116,20 +147,7 @@ export function PackCounter({ series, state, readOnly }: { series: SeriesStatus[
   const source = opened ? economy.boosters.find((pack) => pack.id === opened.seriesId) : null;
 
   return <section className="pack-counter" aria-labelledby="pack-counter-title" ref={counterRef}>
-    <div className="pack-counter-hero">
-      <div className="pack-counter-copy">
-        <span className="eyebrow">Pack Counter</span>
-        <h2 id="pack-counter-title">{name}</h2>
-        <p className="pack-counter-count"><b>{chosen.owned} / {chosen.total}</b> filed{chosen.foils ? ` · ${plural(chosen.foils, "foil")}` : ""}</p>
-        <SegmentedBar owned={chosen.owned} total={chosen.total} label={`${name}: ${chosen.owned} of ${chosen.total} filed`} />
-        {unlock && <p className="pack-counter-next">{chosen.complete ? "Paid" : "Next unlock"} · <b>{unlock}</b></p>}
-        <button type="button" className="button primary pack-counter-open" onClick={act} disabled={action.kind === "none"}>
-          <span>{action.label} {action.kind !== "none" && <span aria-hidden="true">→</span>}</span>
-          <small>{action.note}</small>
-        </button>
-      </div>
-      <div className="pack-counter-bag"><PaperBag name={name} note={`${chosen.cardsPerPack} cards you do not own`} look={chosen.look} /></div>
-    </div>
+    <CounterHero chosen={chosen} action={action} onAct={act} />
     <SeriesPicker series={series} chosen={chosen.id} onChoose={choose} />
     <LostAndFound state={state} readOnly={readOnly} />
     {opened && source && live && <PackCeremony key={opened.serial}
@@ -139,7 +157,7 @@ export function PackCounter({ series, state, readOnly }: { series: SeriesStatus[
       tickets={careerStore.get().state?.wallet[TICKET] ?? 0} foils={opened.foils} plan={opened.plan} completion={opened.completion}
       imageUrlFor={(card) => imageFor(card.catalogId)}
       faceFor={(card) => faces ? <CollectionCardArt cardKey={card.catalogId} faces={faces} size="md" /> : null}
-      onKeepGoing={() => open(opened.seriesId)} onDone={() => setOpened(null)}
+      onKeepGoing={() => open(opened.seriesId)} onDone={close}
       returnFocus={() => counterRef.current?.querySelector<HTMLElement>(".pack-counter-open:not(:disabled), .pack-counter-picker [aria-checked=\"true\"]") ?? null} />}
   </section>;
 }

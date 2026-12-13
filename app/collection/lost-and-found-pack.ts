@@ -7,8 +7,7 @@
 // Whether it is on is data: the `lost-and-found` rule in content/packs.json earnRules.ideas (read through the one
 // earn-rule reader, engine/economy/earn-rules.mjs). Off (`enabled: false`) shows nothing; on, `freeClaimsPerDay` (1)
 // free blind picks a day. The rule's `cost` (a Ticket Stub for a further claim) is not offered yet: one pick a day.
-import { ideaRule } from "../../engine/economy/earn-rules.mjs";
-import { Rng } from "../../engine/rng.mjs";
+import { Rng, ideaRule } from "../../engine/index.mjs";
 import livingIndex from "../data/living-dojo/index.json" with { type: "json" };
 import { saveKey } from "../platform/save-manifest.ts";
 import { softFailure } from "../platform/soft-failure.ts";
@@ -25,9 +24,9 @@ export type LostAndFoundEconomy<S> = {
 type CareerLike = { rngSeed: number; packSerial: number; wallet: Record<string, number> };
 
 /** A day's tray: whose locker, which series, and the cards in their face-down order. */
-export type FoundPack = { day: string; owner: string; seriesId: string; cards: string[] };
+type FoundPack = { day: string; owner: string; seriesId: string; cards: string[] };
 /** What this install keeps: its salt and the last day's claim (the tray as it was, and the slot taken). */
-export type LostAndFoundRecord = { version: 1; salt: number; claimed: { day: string; owner: string; seriesId: string; cards: string[]; picked: number } | null };
+type LostAndFoundRecord = { version: 1; salt: number; claimed: { day: string; owner: string; seriesId: string; cards: string[]; picked: number } | null };
 type Store = Pick<Storage, "getItem" | "setItem">;
 
 /** Free picks a day from packs.json earnRules.ideas `lost-and-found`: 0 while the rule is missing or off. */
@@ -96,7 +95,7 @@ function randomSalt(): number {
 /** True once today's pick is taken. */
 export const claimedToday = (record: LostAndFoundRecord, day: string) => record.claimed?.day === day;
 
-export type ClaimError = "off" | "claimed" | "empty" | "bad-slot" | "not-filed";
+type ClaimError = "off" | "claimed" | "empty" | "bad-slot" | "not-filed";
 /**
  * Take the card in face-down `slot` of today's tray. `file` files it into the career (careerStore.claimCard) and says
  * whether it landed; only then is the day marked, so a refused filing never costs the day's pick.
