@@ -16,7 +16,7 @@ import { withEdition } from "../../play/editions.ts";
 import { EDITION_POLICY, editionFor } from "../../play/edition-policy.ts";
 import {
   abandonTempContract, contractStatus, draftPick, EMPTY_TEMP_SAVE, fileTempBout, hireMerit, hireReceiptId, newTempContract,
-  readTempSave, signedOn, signsAtFullPay, TEMP_CONTRACT_EVENT_KIND, TEMP_CONTRACT_VERSION, tempBoutSetup, tempPayRule, withContract, withSigned,
+  readTempSave, signedOn, signsAtFullPay, HIRING_ROUND_RULE, TEMP_CONTRACT_EVENT_KIND, TEMP_CONTRACT_VERSION, tempBoutSetup, tempPayRule, withContract, withSigned,
   type TempContract, type TempContractSave, type TempData,
 } from "../../../engine/ladder/temp-contract.mjs";
 
@@ -67,15 +67,15 @@ export const walkOut = (contract: TempContract) => saveContract(abandonTempContr
 /** Clears a finished contract off the desk, keeping the record. */
 export const closeContract = () => saveContract(null);
 
-/** The Merit one hire pays: the career's grant, once per hire (its receipt id). Null when the rule pays nothing. */
-/** The Merit one hire pays on this contract. */
+/** The Merit one hire pays on this contract (for the end card's words; the door below is what pays). */
 export const hirePay = (contract: TempContract) => hireMerit(packsJson.earnRules, contract);
 
-export function payHire(contract: TempContract, at: number): Payroll | null {
-  const merit = hirePay(contract);
-  if (merit <= 0) return null;
-  return careerStore.grantRewards({ receiptId: hireReceiptId(contract, at), mode: TEMP_CONTRACT_EVENT_KIND, rewards: [{ kind: packsJson.levelTrack.currency, count: merit }] });
-}
+/**
+ * Pays one hire through the career's reward door for idea pay (careerStore.fileIdeaPay): the rule, its daily full-pay
+ * cap and the practice gate are applied there, once per hire (its receipt id).
+ */
+export const payHire = (contract: TempContract, at: number): Payroll =>
+  careerStore.fileIdeaPay(HIRING_ROUND_RULE, hireReceiptId(contract, at), { fullPaidToday: contract.fullPay ? 0 : Number.POSITIVE_INFINITY });
 
 /**
  * Files the open bout if the mat finished it (app/result/finished-bouts.ts notes every special match the moment it

@@ -116,3 +116,9 @@ test("the rules never name a card or a fighter", () => {
   const source = readFileSync(new URL("../../engine/ladder/temp-contract.mjs", import.meta.url), "utf8");
   assert.doesNotMatch(source, /DDB-[A-Z]{3}-/);
 });
+
+test("hires are paid through the career's idea-pay door (careerStore.fileIdeaPay), never with an amount of their own", () => {
+  const store = readFileSync(new URL("../../app/ladder/hiring/temp-contract-store.ts", import.meta.url), "utf8");
+  assert.match(store, /careerStore\.fileIdeaPay\(HIRING_ROUND_RULE,/);
+  assert.doesNotMatch(store, /\.grantRewards\(/);
+});
