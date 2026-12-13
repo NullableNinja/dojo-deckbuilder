@@ -1,11 +1,11 @@
 // The chapter board as the whole phone screen (framework S4/S5, SM2-018/039/040/058/060/061/179/196): the run strip on
-// top, the board drawn in ink from the package's percentages (no art needed), the peg travelling space by space, and
+// top, the illustrated board aligned to the package's percentages, the peg travelling space by space, and
 // the dice in the thumb zone with each die's result beside it. Spaces are real buttons (44 px, keyboard-reachable) that
 // name what they are and how they stand (ahead, passed, landed). Every fact comes from the engine's describe(); the
 // board draws, it never decides.
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
-import { boardEdges, boardSpaces, type RunEnv } from "./story-view.ts";
-import { sagaPortrait } from "./story-assets";
+import { boardEdges, boardSpaces, type RunEnv, type RunState } from "./story-view.ts";
+import { sagaBoardArt, sagaPeg, sagaPortrait, sagaStoryArt } from "./story-assets";
 
 export type BoardLight = { id: string; die: number | string; stop: string; focus: boolean };
 
@@ -39,6 +39,7 @@ export function SpaceGlyph({ kind }: { kind: string }) {
 type SagaBoardProps = {
   env: RunEnv;
   described: any; // eslint-disable-line @typescript-eslint/no-explicit-any
+  state: RunState;
   /** Where the peg is drawn now (a space id): the engine's peg, or a space on the journey while it travels. */
   pegAt: string;
   /** Hop length in ms for the peg's move (0 under reduced motion). */
@@ -51,8 +52,22 @@ type SagaBoardProps = {
 
 const MARK_WORDS = { here: "the peg is here", landed: "landed", passed: "passed", ahead: "not yet reached" } as const;
 
-/** The board: an SVG layer of ink paths under a layer of space buttons placed by percentage, and the peg on top. */
-export function SagaBoard({ env, described, pegAt, hopMs, lights, protagonistId, onSpace }: SagaBoardProps) {
+type StampName = "won" | "seen" | "paid" | "rested" | "filed";
+type BoardSpace = ReturnType<typeof boardSpaces>[number];
+type Stock = { effects?: { kind: string; amount?: number }[] };
+
+function stampFor(space: BoardSpace, state: RunState): StampName | undefined {
+  if (!space.visited) return undefined;
+  if (state.bouts.some((bout: { tile: string; won: boolean }) => bout.tile === space.id && bout.won)) return "won";
+  const { bought, stock } = (state.tiles[space.id] ?? {}) as { bought?: number[]; stock?: Stock[] };
+  if (bought?.some((item) => stock?.[item]?.effects?.some((effect) => effect.kind === "receipts" && (effect.amount ?? 0) < 0))) return "paid";
+  if (space.kind === "rest" && space.id !== state.peg) return "rested";
+  if (space.story?.scene && state.seenScenes.includes(space.story.scene)) return "filed";
+  return space.mark === "landed" ? "seen" : undefined;
+}
+
+/** Illustration, ink paths, operable spaces and peg share one percentage box. */
+export function SagaBoard({ env, described, state, pegAt, hopMs, lights, protagonistId, onSpace }: SagaBoardProps) {
   const spaces = useMemo(() => boardSpaces({ ...described, peg: pegAt }), [described, pegAt]);
   const byId = useMemo(() => new Map(spaces.map((space) => [space.id, space])), [spaces]);
   const edges = useMemo(() => boardEdges(env, described.chapterId), [env, described.chapterId]);
@@ -69,6 +84,9 @@ export function SagaBoard({ env, described, pegAt, hopMs, lights, protagonistId,
     return { ahead: next, behind: previous };
   }, [edges]);
   const board = env.pkg.chapters.get(described.chapterId)?.board;
+  const art = sagaBoardArt(described.chapterId, board?.art);
+  const [failedImage, setFailedImage] = useState<string>();
+  const illustrated = Boolean(art.image && failedImage !== art.image);
   const moveFocus = (id: string | undefined) => {
     if (!id || !byId.has(id)) return;
     setFocusId(id);
@@ -82,7 +100,8 @@ export function SagaBoard({ env, described, pegAt, hopMs, lights, protagonistId,
     event.preventDefault();
     moveFocus(to);
   };
-  const portrait = sagaPortrait(protagonistId);
+  const standee = sagaPeg(protagonistId);
+  const portrait = standee ?? sagaPortrait(protagonistId);
   // Where the board is taller than its window (a phone held sideways), the window follows the peg, so where you are and
   // the spaces the dice light stay in view without scrolling for them (mobile audit story-3).
   const boardRef = useRef<HTMLDivElement>(null);
@@ -91,10 +110,16 @@ export function SagaBoard({ env, described, pegAt, hopMs, lights, protagonistId,
     const element = boardRef.current;
     const frame = element?.parentElement;
     if (!element || !frame || pegY === undefined || frame.scrollHeight <= frame.clientHeight + 1) return;
-    const top = (pegY / 100) * element.offsetHeight - frame.clientHeight / 2;
+    const top = element.offsetTop + (pegY / 100) * element.offsetHeight - frame.clientHeight / 2;
     frame.scrollTo({ top: Math.max(0, top), behavior: hopMs ? "smooth" : "auto" });
-  }, [pegY, hopMs]);
-  return <div ref={boardRef} className="saga-board" role="group" aria-label={`The board: ${spaces.length} spaces`}>
+  }, [pegAt, pegY, hopMs, illustrated]);
+  return <div ref={boardRef} className={`saga-board${illustrated ? " is-illustrated" : ""}`} role="group" aria-label={`The board: ${spaces.length} spaces`}>
+    {illustrated && <img className="saga-board-art" src={art.image} srcSet={art.compact ? `${art.compact} 540w, ${art.image} 1080w` : undefined}
+      sizes="(max-width: 440px) calc(100vw - 24px), 420px" width={1080} height={1920} alt="" onError={() => setFailedImage(art.image)} />}
+    {illustrated && art.landmarks.length > 0 && <ul className="saga-board-landmarks" aria-label="Chapter landmarks">
+      {art.landmarks.map(([label, x, y, width]) => <li className="saga-board-landmark" key={label}
+        style={{ "--x": `${x}%`, "--y": `${y}%`, "--plate-width": `${width}%` } as CSSProperties}>{label}</li>)}
+    </ul>}
     <svg className="saga-board-ink" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
       {edges.map(([from, to]) => {
         const a = byId.get(from), b = byId.get(to);
@@ -106,12 +131,15 @@ export function SagaBoard({ env, described, pegAt, hopMs, lights, protagonistId,
     <ol className="saga-spaces" ref={list} onKeyDown={onKey} aria-label="Spaces: arrow keys walk the road, Home and End jump to the Front Desk and the boss gate">
       {spaces.map((space) => {
         const light = lit.get(space.id);
-        const objective = env.pkg.chapters.get(described.chapterId)?.board?.tiles?.get(space.id)?.objective;
-        const label = `${space.name}${space.wing ? `, ${env.pkg.chapters.get(described.chapterId)?.board?.wings?.[space.wing]?.label ?? space.wing}` : ""}${space.story ? ", story stop" : ""}${objective ? ", goal space" : ""}${space.fresh ? ", new this lap" : ""}: ${MARK_WORDS[space.mark as keyof typeof MARK_WORDS]}${light ? `. A ${light.die} lands here${light.stop === "halt" ? " (the story stops the move here)" : ""}` : ""}`;
+        const objective = board?.tiles?.get(space.id)?.objective;
+        const stamp = stampFor(space, state);
+        const stampArt = sagaStoryArt("stamps", stamp);
+        const label = `${space.name}${space.wing ? `, ${board?.wings?.[space.wing]?.label ?? space.wing}` : ""}${space.story ? ", story stop" : ""}${objective ? ", goal space" : ""}${space.fresh ? ", new this lap" : ""}: ${MARK_WORDS[space.mark as keyof typeof MARK_WORDS]}${stamp && stamp !== "seen" ? `, ${stamp}` : ""}${light ? `. A ${light.die} lands here${light.stop === "halt" ? " (the story stops the move here)" : ""}` : ""}`;
         return <li key={space.id} className={`saga-space is-${space.kind} mark-${space.mark}${light ? " is-lit" : ""}${light?.focus ? " is-lit-focus" : ""}${objective ? " is-objective" : ""}${space.fresh ? " is-fresh" : ""}`} style={{ "--x": `${space.x}%`, "--y": `${space.y}%` } as CSSProperties}>
           <button type="button" aria-label={label} onClick={() => onSpace?.(space.id)} data-space={space.id} tabIndex={space.id === roving ? 0 : -1} onFocus={() => setFocusId(space.id)}>
             <SpaceGlyph kind={space.kind} />
-            {space.mark === "landed" && <i className="saga-stamp" aria-hidden="true" />}
+            {stampArt ? <img className="saga-board-stamp" data-board-piece={stamp} src={stampArt} alt="" width={400} height={400} />
+              : space.mark === "landed" && <i className="saga-stamp" aria-hidden="true" />}
             {space.mark === "passed" && <i className="saga-tick" aria-hidden="true" />}
             {space.fresh && <i className="saga-fresh" aria-hidden="true">New</i>}
           </button>
@@ -120,7 +148,7 @@ export function SagaBoard({ env, described, pegAt, hopMs, lights, protagonistId,
       })}
     </ol>
     {peg && <span className="saga-peg" aria-hidden="true" style={{ "--x": `${peg.x}%`, "--y": `${peg.y}%`, "--hop": `${hopMs}ms` } as CSSProperties}>
-      {portrait ? <img src={portrait} alt="" decoding="async" /> : <i />}
+      {portrait ? <img className={standee ? "saga-standee" : undefined} data-board-piece="peg" src={portrait} alt="" decoding="async" /> : <i />}
     </span>}
     {/* Announced once the move ends (the engine's peg), not on every hop. */}
     <p className="sr-only" role="status" aria-live="polite">{byId.get(described.peg) ? `The peg is on ${byId.get(described.peg)!.name}.` : ""}</p>

@@ -8,8 +8,8 @@
     {
       "id": "t00",
       "kind": "start",
-      "x": 50,
-      "y": 93,
+      "x": 49.07,
+      "y": 92.74,
       "exact": {
         "effects": [
           {
@@ -21,39 +21,39 @@
     {
       "id": "t01",
       "kind": "boss-gate",
-      "x": 36.4,
-      "y": 93
+      "x": 35.74,
+      "y": 92.56
     },
     {
       "id": "t02",
       "kind": "event",
-      "x": 22.7,
-      "y": 93
+      "x": 22.43,
+      "y": 92.96
     },
     {
       "id": "t03",
       "kind": "bout",
-      "x": 12.2,
-      "y": 89.2
+      "x": 11.15,
+      "y": 88.96
     },
     {
       "id": "t04",
       "kind": "story",
-      "x": 8,
-      "y": 81.1,
+      "x": 7.5,
+      "y": 81.12,
       "scene": "bento-4.open"
     },
     {
       "id": "t05",
       "kind": "treasure",
-      "x": 8,
-      "y": 72.1
+      "x": 7.5,
+      "y": 72.13
     },
     {
       "id": "t06",
       "kind": "event",
-      "x": 8,
-      "y": 63.1,
+      "x": 7.5,
+      "y": 63.14,
       "label": "Staff room corkboard",
       "passing": [
         {
@@ -64,64 +64,64 @@
     {
       "id": "t07",
       "kind": "hazard",
-      "x": 8,
-      "y": 54.1,
+      "x": 7.5,
+      "y": 54.14,
       "label": "Wet floor"
     },
     {
       "id": "t08",
       "kind": "event",
-      "x": 8,
-      "y": 45.1
+      "x": 7.5,
+      "y": 45.33
     },
     {
       "id": "t09",
       "kind": "crossroads",
-      "x": 8,
-      "y": 36.1
+      "x": 7.5,
+      "y": 37.84
     },
     {
       "id": "t10",
       "kind": "witness",
-      "x": 8,
-      "y": 27.1,
+      "x": 7.5,
+      "y": 27.13,
       "objective": true
     },
     {
       "id": "t11",
       "kind": "rest",
-      "x": 8,
-      "y": 18.1
+      "x": 7.5,
+      "y": 18.12
     },
     {
       "id": "t12",
       "kind": "bout",
-      "x": 12.5,
-      "y": 9.9
+      "x": 11.34,
+      "y": 10
     },
     {
       "id": "t13",
       "kind": "event",
-      "x": 22.7,
-      "y": 6
+      "x": 22.2,
+      "y": 5.65
     },
     {
       "id": "t14",
       "kind": "shop",
-      "x": 36.4,
-      "y": 6
+      "x": 35.53,
+      "y": 5.63
     },
     {
       "id": "t15",
       "kind": "treasure",
-      "x": 50,
-      "y": 6
+      "x": 48.88,
+      "y": 5.77
     },
     {
       "id": "t16",
       "kind": "event",
-      "x": 63.6,
-      "y": 6,
+      "x": 62.58,
+      "y": 6.1,
       "label": "Staff room corkboard",
       "passing": [
         {
@@ -132,46 +132,46 @@
     {
       "id": "t17",
       "kind": "witness",
-      "x": 77.3,
-      "y": 6,
+      "x": 76.14,
+      "y": 6.08,
       "objective": true
     },
     {
       "id": "t18",
       "kind": "event",
-      "x": 87.5,
-      "y": 9.9
+      "x": 87.15,
+      "y": 10.32
     },
     {
       "id": "t19",
       "kind": "rest",
-      "x": 92,
-      "y": 18.1
+      "x": 90.95,
+      "y": 18.36
     },
     {
       "id": "t20",
       "kind": "event",
-      "x": 92,
-      "y": 27.1
+      "x": 90.35,
+      "y": 27.46
     },
     {
       "id": "t21",
       "kind": "story",
-      "x": 92,
-      "y": 36.1,
+      "x": 89.95,
+      "y": 36.54,
       "scene": "bento-4.mid"
     },
     {
       "id": "t22",
       "kind": "crossroads",
-      "x": 92,
-      "y": 45.1
+      "x": 89.91,
+      "y": 45.58
     },
     {
       "id": "t23",
       "kind": "shortcut",
-      "x": 92,
-      "y": 54.1,
+      "x": 90.19,
+      "y": 54.58,
       "exit": "t26",
       "cost": 3,
       "label": "Pneumatic tube"
@@ -179,102 +179,102 @@
     {
       "id": "t24",
       "kind": "rest",
-      "x": 92,
-      "y": 63.1
+      "x": 90.66,
+      "y": 63.54
     },
     {
       "id": "t25",
       "kind": "event",
-      "x": 92,
-      "y": 72.1
+      "x": 91.12,
+      "y": 72.47
     },
     {
       "id": "t26",
       "kind": "bout",
-      "x": 92,
-      "y": 81.1
+      "x": 91.45,
+      "y": 81.37
     },
     {
       "id": "t27",
       "kind": "story",
-      "x": 87.8,
-      "y": 89.2,
+      "x": 87.61,
+      "y": 89.36,
       "scene": "bento-4.pre-boss"
     },
     {
       "id": "t28",
       "kind": "event",
-      "x": 77.3,
-      "y": 93
+      "x": 76.38,
+      "y": 93.4
     },
     {
       "id": "t29",
       "kind": "witness",
-      "x": 63.6,
-      "y": 93
+      "x": 62.75,
+      "y": 93.12
     },
     {
       "id": "a1",
       "kind": "event",
-      "x": 22,
-      "y": 36.1,
+      "x": 18.7,
+      "y": 33.78,
       "wing": "kitchen"
     },
     {
       "id": "a2",
       "kind": "witness",
-      "x": 36,
-      "y": 36.1,
+      "x": 32.01,
+      "y": 33.34,
       "wing": "kitchen"
     },
     {
       "id": "a3",
       "kind": "hazard",
-      "x": 50,
-      "y": 36.1,
+      "x": 44.86,
+      "y": 35.34,
       "wing": "kitchen",
       "label": "Wet floor"
     },
     {
       "id": "a4",
       "kind": "event",
-      "x": 64,
-      "y": 36.1,
+      "x": 57.94,
+      "y": 36.79,
       "wing": "kitchen"
     },
     {
       "id": "a5",
       "kind": "rest",
-      "x": 78,
-      "y": 36.1,
+      "x": 72.75,
+      "y": 37.27,
       "wing": "kitchen"
     },
     {
       "id": "b1",
       "kind": "event",
-      "x": 79.7,
-      "y": 51.1,
+      "x": 75.07,
+      "y": 52.36,
       "wing": "front-desk"
     },
     {
       "id": "b2",
       "kind": "elite",
-      "x": 70.4,
-      "y": 58.8,
+      "x": 65.33,
+      "y": 59.89,
       "wing": "front-desk"
     },
     {
       "id": "b3",
       "kind": "training",
-      "x": 70.1,
-      "y": 68.4,
+      "x": 66.66,
+      "y": 69.34,
       "wing": "front-desk"
     },
     {
       "id": "b4",
       "kind": "rest",
-      "x": 79.4,
-      "y": 75.8,
+      "x": 77.63,
+      "y": 76.67,
       "wing": "front-desk"
     }
   ],

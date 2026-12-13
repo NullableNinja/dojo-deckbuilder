@@ -8,59 +8,59 @@
     {
       "id": "t00",
       "kind": "start",
-      "x": 50,
-      "y": 93
+      "x": 51.95,
+      "y": 92.52
     },
     {
       "id": "t01",
       "kind": "boss-gate",
-      "x": 32.5,
-      "y": 92.3
+      "x": 34.32,
+      "y": 92.06
     },
     {
       "id": "t02",
       "kind": "event",
-      "x": 17.2,
-      "y": 88
+      "x": 18.82,
+      "y": 88.16
     },
     {
       "id": "t03",
       "kind": "crossroads",
-      "x": 7.1,
-      "y": 79.5
+      "x": 8.09,
+      "y": 79.75
     },
     {
       "id": "t04",
       "kind": "key",
-      "x": 7.8,
-      "y": 67.9,
+      "x": 8.95,
+      "y": 68.28,
       "objective": true,
       "sets": "run.ch-039-2-key"
     },
     {
       "id": "t05",
       "kind": "bout",
-      "x": 17.7,
-      "y": 59.1
+      "x": 19.96,
+      "y": 59.49
     },
     {
       "id": "t06",
       "kind": "story",
-      "x": 31.5,
-      "y": 52.2,
+      "x": 34.81,
+      "y": 51.31,
       "scene": "ch-039-2.open"
     },
     {
       "id": "t07",
       "kind": "crossroads",
-      "x": 47.2,
-      "y": 46.9
+      "x": 51.08,
+      "y": 44.73
     },
     {
       "id": "t08",
       "kind": "event",
-      "x": 39.1,
-      "y": 39.8,
+      "x": 42.92,
+      "y": 38.16,
       "label": "Maintenance Window",
       "passing": [
         {
@@ -71,70 +71,70 @@
     {
       "id": "t09",
       "kind": "hazard",
-      "x": 24,
-      "y": 34,
+      "x": 26.94,
+      "y": 33.95,
       "label": "Wet floor"
     },
     {
       "id": "t10",
       "kind": "treasure",
-      "x": 12.4,
-      "y": 25.9
+      "x": 14.08,
+      "y": 26.29
     },
     {
       "id": "t11",
       "kind": "event",
-      "x": 12.3,
-      "y": 15.8
+      "x": 13.68,
+      "y": 16.05
     },
     {
       "id": "t12",
       "kind": "witness",
-      "x": 23.5,
+      "x": 24.93,
       "y": 7.9
     },
     {
       "id": "t13",
       "kind": "bout",
-      "x": 40.4,
-      "y": 5
+      "x": 41.73,
+      "y": 4.71
     },
     {
       "id": "t14",
       "kind": "rest",
-      "x": 58,
-      "y": 5
+      "x": 59.35,
+      "y": 4.73
     },
     {
       "id": "t15",
       "kind": "event",
-      "x": 74.9,
-      "y": 7.6
+      "x": 76.36,
+      "y": 7.63
     },
     {
       "id": "t16",
       "kind": "shop",
-      "x": 86.9,
-      "y": 14.9
+      "x": 88.31,
+      "y": 15.2
     },
     {
       "id": "t17",
       "kind": "story",
-      "x": 88.4,
-      "y": 24.9,
+      "x": 89.97,
+      "y": 25.35,
       "scene": "ch-039-2.mid"
     },
     {
       "id": "t18",
       "kind": "event",
-      "x": 77.5,
-      "y": 33.5
+      "x": 80.3,
+      "y": 33.82
     },
     {
       "id": "t19",
       "kind": "shortcut",
-      "x": 64.9,
-      "y": 39.5,
+      "x": 68.53,
+      "y": 38.55,
       "exit": "t22",
       "cost": 3,
       "label": "Pneumatic tube"
@@ -142,33 +142,33 @@
     {
       "id": "t20",
       "kind": "event",
-      "x": 71.6,
-      "y": 50.2
+      "x": 74.65,
+      "y": 50.01
     },
     {
       "id": "t21",
       "kind": "rest",
-      "x": 82.3,
-      "y": 59.1
+      "x": 84.56,
+      "y": 59.69
     },
     {
       "id": "t22",
       "kind": "bout",
-      "x": 92.2,
-      "y": 67.9
+      "x": 92.5,
+      "y": 68.32
     },
     {
       "id": "t23",
       "kind": "story",
-      "x": 92.9,
-      "y": 79.5,
+      "x": 92.5,
+      "y": 79.77,
       "scene": "ch-039-2.pre-boss"
     },
     {
       "id": "t24",
       "kind": "event",
-      "x": 82.8,
-      "y": 88,
+      "x": 84.42,
+      "y": 88.23,
       "label": "Hall Turnaround Log",
       "passing": [
         {
@@ -179,14 +179,14 @@
     {
       "id": "t25",
       "kind": "treasure",
-      "x": 67.5,
-      "y": 92.3
+      "x": 69.32,
+      "y": 92.14
     },
     {
       "id": "a1",
       "kind": "door",
-      "x": 20.6,
-      "y": 79.4,
+      "x": 23.31,
+      "y": 79.54,
       "wing": "locked-cupboard",
       "opensWhen": {
         "flag": "run.ch-039-2-key"
@@ -195,52 +195,52 @@
     {
       "id": "a2",
       "kind": "witness",
-      "x": 32.6,
-      "y": 76.5,
+      "x": 36.63,
+      "y": 75.81,
       "wing": "locked-cupboard",
       "objective": true
     },
     {
       "id": "a3",
       "kind": "elite",
-      "x": 38.1,
-      "y": 68.8,
+      "x": 42.55,
+      "y": 67.44,
       "wing": "locked-cupboard"
     },
     {
       "id": "a4",
       "kind": "witness",
-      "x": 36.2,
-      "y": 60.2,
+      "x": 40.15,
+      "y": 58.84,
       "wing": "locked-cupboard",
       "objective": true
     },
     {
       "id": "b1",
       "kind": "event",
-      "x": 52.1,
-      "y": 37.4,
+      "x": 56.24,
+      "y": 35.43,
       "wing": "queue"
     },
     {
       "id": "b2",
       "kind": "rest",
-      "x": 54.7,
-      "y": 28,
+      "x": 59.09,
+      "y": 26.45,
       "wing": "queue"
     },
     {
       "id": "b3",
       "kind": "treasure",
-      "x": 48.6,
-      "y": 18.9,
+      "x": 52.64,
+      "y": 17.67,
       "wing": "queue"
     },
     {
       "id": "b4",
       "kind": "event",
-      "x": 36.4,
-      "y": 13.2,
+      "x": 39.35,
+      "y": 12.61,
       "wing": "queue"
     }
   ],

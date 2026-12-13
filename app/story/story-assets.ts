@@ -4,9 +4,10 @@
 // IDs for different cards, so a card is always looked up in that printing's game data, never in app/data/cards.json.
 // Fighters are the same in both.
 import sagaCardIndex from "virtual:saga-cards";
-import { artistUrl, fighterIllustrationUrl, type ArtCard } from "../cards/card-art";
+import { artistUrl, fighterIllustrationUrl, presentationSlug, type ArtCard } from "../cards/card-art";
 import { resolveSprite, type PoseId, type ResolvedSprite } from "../mat/fighter-sprites";
 import type { Names } from "./story-view.ts";
+import landmarkLabels from "../assets/story/boards/landmark-labels.json" with { type: "json" };
 
 type CatalogCard = ArtCard & { cardType?: string; subtype?: string | null; fpCost?: number | null; focusValue?: number | null; zone?: string | null; timing?: string | null; rulesText?: string | null; flavorText?: string | null; stats?: Record<string, unknown> | null };
 /** Story Mode's cards by catalog ID: the faces of the Second Printing game data its bouts are dealt from (fighters
@@ -56,7 +57,7 @@ export const sagaPortrait = (id: string | null | undefined) => {
 export const sagaBackdrop = (id: string | null | undefined) => (id && !NO_ART ? BACKDROPS[`../assets/locations/backdrops/${id}.webp`] : undefined);
 
 /** The Story art folders a picture can be dropped in (app/assets/story/<kind>/<id>.webp). */
-export type StoryArtKind = "covers" | "boards" | "events" | "vignettes" | "stamps" | "pegs" | "backdrops";
+export type StoryArtKind = "covers" | "boards" | "events" | "vignettes" | "stamps" | "pegs" | "pieces" | "backdrops";
 /** A Story picture by kind and id (an arc's cover by arc id, a board by chapter or board id, an event's art by event
  * id…), or undefined for the screen's placeholder. */
 export const sagaStoryArt = (kind: StoryArtKind, id: string | null | undefined) => (id && !NO_ART ? CHAPTER_ART[`../assets/story/${kind}/${id}.webp`] : undefined);
@@ -64,6 +65,20 @@ export const sagaStoryArt = (kind: StoryArtKind, id: string | null | undefined) 
 /** A chapter's title art by its path under app/assets/story ("campaigns/001/001-chapter-1", "covers/arc-parry"), or
  * undefined for the placeholder. */
 export const sagaChapterArt = (id: string | null | undefined) => (id && !NO_ART ? CHAPTER_ART[`../assets/story/${id}.webp`] : undefined);
+
+type BoardLandmark = [label: string, x: number, y: number, width: number];
+const boardLandmarks = landmarkLabels as unknown as Record<string, BoardLandmark[]>;
+
+export function sagaBoardArt(chapter: string, path: string | undefined) {
+  const image = sagaChapterArt(path);
+  const compact = path ? sagaChapterArt(`${path}-540`) : undefined;
+  return { image, compact, landmarks: image ? boardLandmarks[chapter] ?? [] : [] };
+}
+
+export function sagaPeg(protagonist: string) {
+  const fighter = sagaCard(protagonist);
+  return (fighter && sagaStoryArt("pegs", presentationSlug(fighter.name))) || sagaStoryArt("pegs", "neutral");
+}
 
 /** A location id as words, for a placeholder or a caption ("first-aid-classroom" → "First aid classroom"). */
 export const sagaPlaceName = (id: string) => id.replace(/-/g, " ").replace(/^./, (letter) => letter.toUpperCase());
