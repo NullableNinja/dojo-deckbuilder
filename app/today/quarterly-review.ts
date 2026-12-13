@@ -8,7 +8,7 @@ import { FIGHTER_CARDS, SECOND_PRINTING_RUNTIME_CARDS } from "../cards/card-inde
 import { Rng } from "../../engine/rng.mjs";
 import type { Edition } from "../play/editions.ts";
 import { asObject, defineRecord } from "../platform/save-record.ts";
-import { recordSaveOutcome } from "../platform/save-health.ts";
+import { recordSaveOutcome } from "../career/career.ts";
 import { filedToday, localDay } from "./local-day.ts";
 import { saveKey } from "../platform/save-manifest.ts";
 /**

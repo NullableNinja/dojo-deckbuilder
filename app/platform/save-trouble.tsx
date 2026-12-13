@@ -2,7 +2,7 @@
 // Retry button. It stays until a write works or the player dismisses it, never blocks the page, and reuses the toast
 // lane's styles (both themes, 44px targets, no motion when reduced motion is asked for).
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { onSaveTrouble, saveTroubles, type SaveTrouble } from "./save-health";
+import { onSaveTrouble, saveTroubles, type SaveTrouble } from "../career/career";
 
 let shown = saveTroubles();
 const subscribe = (listener: () => void) => onSaveTrouble(() => { shown = saveTroubles(); listener(); });
