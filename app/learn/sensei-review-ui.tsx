@@ -25,7 +25,7 @@ export function SenseiReviewPanel({ saved, onJump, onRedo }: { saved: SavedSessi
           {onRedo && <button type="button" className="button ghost" onClick={() => onRedo(note.at)}>Try this moment again</button>}
         </span>}
       </li>)}
-      {review.praise && <li className="sensei-note is-praise"><b>{review.praise.title}</b><span>{review.praise.text}</span>{onJump && <button type="button" className="button ghost" onClick={() => onJump(review.praise!.at)}>Watch it again</button>}</li>}
+      {review.praise && <li className="sensei-note is-praise"><b>{review.praise.title}</b><span>{review.praise.text}</span>{(onJump || onRedo) && <span className="sensei-note-actions">{onJump && <button type="button" className="button ghost" onClick={() => onJump(review.praise!.at)}>Watch it again</button>}{onRedo && <button type="button" className="button ghost" onClick={() => onRedo(review.praise!.at)}>Try this moment again</button>}</span>}</li>}
     </ol>
   </section>;
 }
