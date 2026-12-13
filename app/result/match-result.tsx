@@ -6,7 +6,8 @@
 // Top to bottom: the mode line and case number; a short headline and one sentence (app/result/result-view-model.ts); the
 // player's own fighter on the Character card (decision 283), win or lose, wearing the outcome stamp beside it; HP left
 // and the opponent; the winner's line or, on a loss, Sensei's tip; the Incident Report folder with what decided it;
-// the payroll receipt with Merit stated once; two tiles; the dock. A level-up is one "Promoted" line on the receipt:
+// the payroll receipt with Merit stated once and the receipt lines ideas add (app/result/receipt-lines.ts); the tiles,
+// with Redo the Meeting's "Redo a moment" (app/result/redo.ts, practice: pays nothing); the dock. A level-up is one "Promoted" line on the receipt:
 // its ceremony waits until the player has left the result (app/collection/deferred-ceremony.ts).
 // Presentation only: every number comes from the engine's finished game, the filed payroll and the match replay.
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from "react";
@@ -39,6 +40,10 @@ import { SenseiReviewPanel } from "../learn/sensei-review-ui";
 import { fighterIllustrationUrl } from "../cards/card-art";
 import { Term, TermScope } from "../ui/term";
 import { LAYER, TopLayer } from "../shell/top-layer";
+import { receiptLines, type ReceiptLine } from "./receipt-lines.ts";
+import { isPractice } from "./redo.ts";
+import { launchRedo } from "./redo-launch.ts";
+import { RedoPicker } from "./redo-picker";
 import "./match-result.css";
 
 const SENSEI_ART = fighterIllustrationUrl({ name: "Sensei Ducktape", catalogId: "" });
@@ -115,7 +120,12 @@ function ResultSheetPage({ game, session, human, saved, filed, friendly = false,
   const split = session.turnSplit(human);
   const allAuto = autoPlayed || (split.turns > 0 && split.autoTurns >= split.turns);
   const report = useMemo(() => (reportable && saved ? incidentReport(saved, human) : null), [reportable, saved, human]);
-  const code = useReplayArchive(reportable ? saved : null, report);
+  // A practice redo files nothing, the Incident Archive included (it would take its match's place there).
+  const practice = isPractice(session.setup) || Boolean(filed?.practice);
+  const code = useReplayArchive(reportable && !practice ? saved : null, report);
+  // Redo the Meeting: any finished match one person played, cut at any decision (never a match between friends).
+  const redoable = Boolean(saved && saved.decisions.length > 1 && !friendly && session.setup.humanSeats.length <= 1);
+  const onRedo = redoable && saved ? (at: number) => { launchRedo(saved, at); } : undefined;
   const review = useMemo(() => (reviewable && reportable && saved && !allAuto ? senseiReview(saved, human) : null), [reviewable, reportable, saved, human, allAuto]);
   const hasReview = Boolean(review && (review.notes.length || review.praise));
   const banter = usePostMatchBanter({ matchId, mode: banterMode, game, humanSeat: human, personnelId });
@@ -136,6 +146,7 @@ function ResultSheetPage({ game, session, human, saved, filed, friendly = false,
   }), []);
   const extras = Object.values(folded);
   const total = useMemo(() => combinePayrolls([payroll(filed, kind), ...extras.map((extra) => extra.payroll)]), [filed, kind, folded]); // eslint-disable-line react-hooks/exhaustive-deps
+  const notesOnReceipt = receiptLines({ kind, won, practice, payroll: payroll(filed, kind), event: filed?.event });
   useEffect(() => { for (const extra of extras) oweCeremony(extra.payroll); }, [folded]); // eslint-disable-line react-hooks/exhaustive-deps
   const actions = withClaimedPrimary(view, claimed);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -222,11 +233,15 @@ function ResultSheetPage({ game, session, human, saved, filed, friendly = false,
                 <span className="mr-folder-open" aria-hidden="true">Open <span>›</span></span>
               </button>}
               <Receipt kind={view.receipt} payroll={total} includes={extras.map((extra) => extra.label)} onOpen={(from) => open("pay", from)} />
+              <ReceiptNotes lines={notesOnReceipt} />
               {(verdict || notes) && <ResultPrimaryScope onClaim={setClaimed} onFold={fold}><div className="mr-verdict">{verdict}{notes}</div></ResultPrimaryScope>}
-              {view.tiles.length > 0 && <nav className="mr-tiles" aria-label="More from this match">
+              {(view.tiles.length > 0 || redoable) && <nav className="mr-tiles" aria-label="More from this match">
                 {view.tiles.map((which) => <button key={which} type="button" className="mr-tile" onClick={(event) => tile(which, event.currentTarget)}>
                   <TileIcon tile={which} /><span>{TILE_WORDS[which].label}<small>{TILE_WORDS[which].sub}</small></span>
                 </button>)}
+                {redoable && <button type="button" className="mr-tile" onClick={(event) => open("redo", event.currentTarget)}>
+                  <RedoIcon /><span>Redo a moment<small>Practice: take over from any turn</small></span>
+                </button>}
               </nav>}
             </div>
           </div>
@@ -248,11 +263,14 @@ function ResultSheetPage({ game, session, human, saved, filed, friendly = false,
     {sheet === "ir" && report && <ResultSheet kind="ir" eyebrow={`Form IR-7 · Case ${caseNumber(matchId)} · ${game.round} rounds`} title="Incident Report" onClose={close}
       foot={(onWatch || code) && <ReplayFoot code={code} saved={saved} onWatch={onWatch} />}>
       <IncidentCaseFile report={report} labels={game.players.map((seat) => seat.character.name)} human={human} decided={decided}
-        review={allAuto ? <p className="mr-sheet-note">Auto played every turn, so Sensei has nothing to say about your play this time.</p> : hasReview && saved ? <SenseiReviewPanel saved={saved} /> : null}
+        review={allAuto ? <p className="mr-sheet-note">Auto played every turn, so Sensei has nothing to say about your play this time.</p> : hasReview && saved ? <SenseiReviewPanel saved={saved} onRedo={onRedo} /> : null}
         onRecord={winnerLine ? { text: winnerLine, by: game.players[game.winner ?? 0].character.name } : null} bestFace={bestFace} />
     </ResultSheet>}
     {sheet === "sensei" && saved && <ResultSheet kind="sensei" eyebrow="Sensei's Review" title="Notes on your play" onClose={close}>
-      <SenseiReviewPanel saved={saved} />
+      <SenseiReviewPanel saved={saved} onRedo={onRedo} />
+    </ResultSheet>}
+    {sheet === "redo" && saved && <ResultSheet kind="redo" eyebrow="Redo the Meeting · practice" title="Try a moment again" onClose={close}>
+      <RedoPicker saved={saved} human={human} />
     </ResultSheet>}
     {sheet === "comic" && story && <TopLayer rank={LAYER.sheet}><KoComic game={game} story={story} still={still} onDone={close} saved={saved} human={human} mode={eventLabel(kind) ?? plainModeName(session.setup.mode, "Quick Duel")} auto={split.autoTurns > 0} onWatch={onWatch ? () => { close(); onWatch(); } : undefined} /></TopLayer>}
   </TopLayer>;
@@ -316,6 +334,21 @@ function Receipt({ kind, payroll: pay, includes = [], onOpen }: { kind: string; 
     {timesheet && <p className="mr-receipt-note"><Term id="timesheet">Timesheet</Term>: {timesheet.used ?? 0} / {timesheet.allowance ?? 0} today.</p>}
     {more("How it adds up")}
   </section>;
+}
+
+/** The lines ideas add to the receipt (app/result/receipt-lines.ts): a stamp word and one sentence each. */
+function ReceiptNotes({ lines }: { lines: ReceiptLine[] }) {
+  if (!lines.length) return null;
+  return <section className="mr-receipt mr-receipt-lines" aria-label="Receipt notes">
+    {lines.map((line) => <div key={line.id} className="mr-receipt-line">
+      <p className="mr-receipt-row"><span className="mr-receipt-label">{line.label}</span></p>
+      <p className="mr-receipt-note">{line.text}</p>
+    </div>)}
+  </section>;
+}
+
+function RedoIcon() {
+  return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.6" /><path d="M4 4v4.5h4.5" /></svg>;
 }
 
 /** The level meter after this match: brass up to before, this match's gain hatched; a level-up is one Promoted line. */

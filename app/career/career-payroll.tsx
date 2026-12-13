@@ -71,6 +71,7 @@ const REFUSALS: Record<string, { stamp: string; text: () => string }> = {
   "too-short": { stamp: "Not filed", text: () => `Payroll needs at least ${economy.packs.earnRules.eligibility.minimumCompletedRounds} rounds. Play a longer match to earn Merit and tickets.` },
   "no-career": { stamp: "No record", text: () => "This browser is not keeping records, so nothing could be paid." },
   "already-paid": { stamp: "Paid", text: () => "This match has already been paid." },
+  "practice": { stamp: "Practice", text: () => "A redo is practice: it pays nothing and changes no record, stamp or run." },
   "forge": { stamp: "Test bench", text: () => "Forged cards were on the table, so this match is a test: no Merit, tickets or card stamps." },
 };
 

@@ -13,6 +13,7 @@ import { foughtYourself } from "./merit-split.ts";
 import { recordPersonnel } from "../career/personnel.ts";
 import { saveStorage } from "../platform/save-store.ts";
 import { knockoutHp } from "../career/spare-uniform.ts";
+import { isPractice, noteRedoResult } from "./redo.ts";
 
 import { saveKey } from "../platform/save-manifest.ts";
 /** The calls these records need; app/platform/save-store.ts provides them in the browser, a test hands in its own. */
@@ -25,7 +26,7 @@ type FiledForge = { lines: unknown[]; awarded: unknown[] };
  * What filing a match did: its payroll (null without a career or for a match that does not pay), the Forge Five's
  * record, for the Daily Bout whether it was official, and the special match's own filing (app/result/match-kind-filers.ts).
  */
-export type FiledMatch = { resultId: string; payroll: Payroll | null; forge?: FiledForge; daily?: { official: boolean; assisted: boolean }; event?: unknown };
+export type FiledMatch = { resultId: string; payroll: Payroll | null; forge?: FiledForge; daily?: { official: boolean; assisted: boolean }; event?: unknown; practice?: true };
 
 /** The stores a filing writes to. The browser's are the defaults; Node tests hand in their own. */
 type FilingDeps = {
@@ -36,14 +37,19 @@ type FilingDeps = {
   fileDaily: (result: NonNullable<ReturnType<typeof dailyResultOf>>) => boolean;
   /** A special match's own filing by kind; left out, none (Node tests that do not exercise it). */
   fileEvent?: (kind: string, event: FinishedEvent) => unknown;
+  /** How a practice redo ended, for the Kata list (app/result/redo.ts); left out, not noted. */
+  noteRedo?: (id: string, resultId: string, won: boolean) => void;
 };
 
 const LEDGER_KEY = saveKey("filed-matches-v1");
 const KEEP = 30;
 const filedNow = new Map<string, FiledMatch>();
 
-/** A stable id for this result of this match: a rematch with the same seed is a different result. */
-export const resultIdOf = (session: EngineSession) => `${matchIdFor(session.setup)}:${session.decisions.length}`;
+/**
+ * A stable id for this result of this match: a rematch with the same seed is a different result, and a practice redo
+ * never shares an id with the match it was cut from.
+ */
+export const resultIdOf = (session: EngineSession) => `${isPractice(session.setup) ? "redo:" : ""}${matchIdFor(session.setup)}:${session.decisions.length}`;
 
 function readLedger(storage: Store | null): FiledMatch[] {
   try {
@@ -101,6 +107,7 @@ export function fileFinishedMatch(session: EngineSession, deps: FilingDeps = bro
   const known = filedMatch(resultId, deps.storage);
   if (known) return known;
   const { seat, assisted } = ownSeat(session);
+  if (isPractice(session.setup)) return filePractice(session, resultId, seat, deps);
   const payroll = pays ? deps.recordResult(session) : null;
   const forge = pays ? deps.recordForge(session) : undefined;
   const bout = finishedBoutOf(session.setup.event, session.game, seat);
@@ -115,6 +122,17 @@ export function fileFinishedMatch(session: EngineSession, deps: FilingDeps = bro
     ...(daily ? { daily: { official: deps.fileDaily(daily), assisted } } : {}),
     ...(event !== undefined ? { event } : {}),
   };
+  remember(deps.storage, filed);
+  return filed;
+}
+
+/**
+ * A practice redo (the earn gate, engine/economy/earn-rules.mjs): no payroll, Forge stamps, noted bout, Personnel, Daily
+ * score or mode filing. Only the Kata list hears how the try went.
+ */
+function filePractice(session: EngineSession, resultId: string, seat: number, deps: FilingDeps): FiledMatch {
+  deps.noteRedo?.(session.setup.event?.id ?? "", resultId, session.game.winner === seat);
+  const filed: FiledMatch = { resultId, payroll: null, practice: true };
   remember(deps.storage, filed);
   return filed;
 }
@@ -135,6 +153,7 @@ export function browserDeps(overrides: Partial<FilingDeps> = {}): FilingDeps {
     recordPersonnel: (session, resultId) => recordPersonnel({ id: resultId, saved: session.save(), events: session.game.events, winner: session.game.winner, rounds: session.game.round, seat: session.setup.humanSeats[0] ?? 0, at: new Date().toISOString() }),
     fileDaily: fileDailyResult,
     fileEvent: (kind, event) => KIND_FILERS[kind]?.(event),
+    noteRedo: (id, resultId, won) => noteRedoResult(id, resultId, won),
     ...overrides,
   };
 }

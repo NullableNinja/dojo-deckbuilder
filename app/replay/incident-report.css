@@ -139,6 +139,11 @@
   .replay-desk b { margin-right: 6px; color: var(--pf-brass-text); font: 700 12px/1.2 var(--pf-mono); font-style: normal; letter-spacing: .08em; text-transform: uppercase; }
   :root[data-theme="dark"] .replay-desk b { color: var(--pf-brass); }
   .replay-transport { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  /* Redo the Meeting: take over at the scrubbed move (app/result/redo.ts). */
+  .replay-redo { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 10px; }
+  .replay-redo .button { min-height: 44px; }
+  .replay-redo .button:disabled { cursor: not-allowed; opacity: .55; }
+  .replay-redo small { font-size: 14px; color: var(--pf-ink-soft); }
   .replay-transport button { min-width: 44px; min-height: 44px; padding: 0 12px; border: 2px solid var(--pf-line-strong); border-radius: 6px; color: var(--pf-ink); background: var(--pf-surface-raised); font: 700 14px/1 var(--pf-label); cursor: pointer; }
   .replay-transport button.is-play { color: var(--pf-on-action); border-color: var(--pf-stage-edge); background: var(--pf-action); }
   .replay-transport button:focus-visible, .replay-archive button:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }

@@ -4,6 +4,7 @@
  */
 import { chargeTimesheet, readTimesheet, timesheetExempt, timesheetStatus } from "./timesheet.mjs";
 import { creditPaidTimeOff, readPaidTimeOff, spendPaidTimeOff } from "./paid-time-off.mjs";
+import { earnGate } from "./earn-rules.mjs";
 import { STUB, TICKET, addWallet, alreadyPaid, creditMerit, tally, unwatchedParts, wholeMerit } from "./wallet.mjs";
 
 /** `total` split over `weights` in proportion, in whole numbers that add up to it (largest remainder, ties to the earlier). */
@@ -255,6 +256,8 @@ export function applyMatchResult(e, state, receipt) {
   const tableRewards = tableRule(receipt.table);
   const none = (reason) => ({ state, payroll: { eligible: false, reason, lines: [], merit: 0, counted: 0, meritOnly: 0, tickets: 0, stubs: 0, levelBefore: levelOf(state), levelAfter: levelOf(state), levels: [], stubsExchanged: 0, ticketsConverted: 0, meritFromTickets: 0, unlocked: { characters: [], bosses: [] } } });
   if (unlockEverything) return none("unlock-everything");
+  // A practice bout (a Redo the Meeting cut, receipt.practice) pays nothing and changes no record: the one earn gate decides.
+  if (!earnGate({ practice: receipt.practice === true }).pays) return none("practice");
   if (tableRewards === "none") return none("open-dojo");
   if ((Number(receipt.rounds) || 0) < earn.eligibility.minimumCompletedRounds) return none("too-short");
   if (alreadyPaid(state, receipt.matchId)) return none("already-paid");
