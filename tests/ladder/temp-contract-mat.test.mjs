@@ -1,0 +1,72 @@
+// The Temp contract's bouts are played on the REAL shared mat (lane 28): the launch the panel queues is an ordinary
+// EngineSession setup with both drafted decks as seat positions; Auto and Take over come from the one host; the mat's
+// finished-bout note is what files the hire or the warning slip.
+import "../equivalence/base-roster-pin.mjs"; // first: pins the roster before any app module copies it
+import assert from "node:assert/strict";
+import test from "node:test";
+import { EngineSession } from "../../app/mat/engine-session.ts";
+import { takeOverAt } from "../../app/mat/auto-bout-host.ts";
+import { finishedBoutOf, noteFinishedBout } from "../../app/result/finished-bouts.ts";
+import { eventAllowsAuto, eventPays, eventReturn } from "../../app/result/match-events.ts";
+import { readFileSync } from "node:fs";
+import { autoController } from "../../engine/seat-control.mjs";
+import { boutLaunch, draftPick, fileFinishedBout, readTempContracts, saveContract, signContract, contractStatus, TEMP_TABLE, tempData } from "../../app/ladder/hiring/temp-contract-store.ts";
+
+import { setSaveBackend } from "../../app/platform/save-store.ts";
+
+// The browser's storage, in memory: the contract's record and the mat's finished-bout note live here.
+const memory = () => { const data = new Map(); return { getItem: (key) => data.get(key) ?? null, setItem: (key, value) => data.set(key, String(value)), removeItem: (key) => data.delete(key), key: (index) => [...data.keys()][index] ?? null, get length() { return data.size; } }; };
+const local = memory();
+setSaveBackend("local", () => local);
+EngineSession.cardPoolSource = () => null;
+EngineSession.careerSource = () => false;
+
+function draftedContract() {
+  let contract = signContract("DDB-CHR-CORE-001").contract;
+  while (contractStatus(contract) === "drafting") contract = draftPick(contract, tempData(), contract.draft.offer[0]);
+  saveContract(contract);
+  return contract;
+}
+
+/** The mat's session for a queued launch, the way the play page builds it. */
+const sessionFor = (launch, controllers) => new EngineSession({ mode: launch.mode, seed: launch.seed, fighters: [launch.fighterId, launch.opponentId], humanSeats: [0], ...(controllers ? { controllers } : {}), rulesVersion: "temp-contract-test", table: launch.table, difficulty: launch.difficulty, position: launch.position, event: launch.event });
+
+test("the Temp contract is a registered run start, its event kind pays, allows Auto and leads back to the Ladder", () => {
+  const registry = readFileSync(new URL("../../app/ladder/run-starts.ts", import.meta.url), "utf8");
+  assert.match(registry, /^  \{ id: "temp-contract", Panel: TempContractPanel \},$/m);
+  assert.equal(eventPays("temp-contract"), true);
+  assert.equal(eventAllowsAuto("temp-contract"), true);
+  assert.equal(eventReturn("temp-contract")?.hash, "#ladder");
+});
+
+test("a bout on the real mat: drafted decks in both seats, played out on Auto, filed from the mat's note once", () => {
+  const contract = draftedContract();
+  const launch = boutLaunch(contract, { onAuto: true });
+  assert.equal(launch.table, TEMP_TABLE);
+  assert.deepEqual(launch.auto, { offer: true, start: {} });
+  const session = sessionFor(launch, [autoController("balanced"), null]);
+  const owned = [...session.game.players[0].deck, ...session.game.players[0].hand].map((card) => card.catalogId);
+  for (const id of contract.draft.picks) assert.ok(owned.includes(id), `${id} was shuffled into your deck`);
+  const theirs = [...session.game.players[1].deck, ...session.game.players[1].hand].map((card) => card.catalogId);
+  for (const id of launch.position.seats[1].deck) assert.ok(theirs.includes(id), `${id} was shuffled into their deck`);
+  session.runToEnd();
+  assert.notEqual(session.game.winner, null);
+  noteFinishedBout(finishedBoutOf(session.setup.event, session.game, 0));
+  const filed = fileFinishedBout();
+  assert.equal(filed.contract.bouts.length, 1);
+  assert.equal(filed.contract.bouts[0].won, session.game.winner === 0);
+  assert.deepEqual(fileFinishedBout(), filed, "a second visit files nothing more");
+  assert.deepEqual(readTempContracts(), filed);
+});
+
+test("Take over: the bout cut mid-way keeps its Temp contract event, so it files the same way", () => {
+  const contract = readTempContracts().contract ?? draftedContract();
+  const launch = boutLaunch(contract);
+  const session = sessionFor(launch, [autoController("balanced"), null]);
+  session.stepBots(40);
+  const taken = takeOverAt(session);
+  assert.deepEqual(taken.setup.event, launch.event);
+  assert.deepEqual(taken.setup.position, launch.position);
+  const resumed = EngineSession.restore(taken);
+  assert.ok(resumed, "the cut save replays on the mat");
+});

@@ -30,7 +30,10 @@ test("run starts: one registry, one entry per line, and the page shows them thro
   const registry = read("app/ladder/run-starts.ts");
   const list = registry.slice(registry.indexOf("export const RUN_STARTS"));
   const entries = list.split("\n").filter((line) => /^\s+\{ id: "/.test(line));
-  assert.deepEqual(entries.map((line) => line.match(/id: "([^"]+)"/)[1]), ["fighter"]);
+  // Later lanes append run starts (the Temp contract, Pay Grades); choosing a fighter stays first, and ids stay unique.
+  const ids = entries.map((line) => line.match(/id: "([^"]+)"/)[1]);
+  assert.equal(ids[0], "fighter");
+  assert.equal(new Set(ids).size, ids.length);
   for (const line of entries) assert.match(line, /^\s+\{ id: "[a-z-]+", Panel: [A-Z]\w+ \},$/, "each run start is one line");
   assert.match(read("app/ladder/ladder-run-start.tsx"), /RUN_STARTS\.map\(/);
   assert.match(read("app/ladder/ladder-page.tsx"), /<RunStartPanel /);
