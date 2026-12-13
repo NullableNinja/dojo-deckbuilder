@@ -1,0 +1,870 @@
+{
+  "parry-1": {
+    "parry-1.open": {
+      "choiceCopy": {
+        "c1": {
+          "prompt": "What does Parry tell Gramma?",
+          "labels": [
+            "Promise to give Steve room",
+            "Stay close and make no promise"
+          ]
+        }
+      },
+      "lines": {
+        "v03-act-open": "The bell rang once at the start of my shift. I opened the Night Book to a clean page.",
+        "b3": "Rescue of one Steve from a falling drill. Rescue of one Steve from a vending machine. Rescue of one Steve from both his shoelaces.",
+        "b9": "Entry. Seven in the evening. Mrs. Parry reached falling class with the dish. Twelve students pretended not to watch.",
+        "b5": "Steve gets help and supper when he needs them. Whoever priced the help can bring one of these to dinner."
+      },
+      "omit": [
+        "b7",
+        "b10"
+      ],
+      "before": [],
+      "after": []
+    },
+    "parry-1.won": {
+      "omit": [
+        "b8"
+      ],
+      "after": [
+        {
+          "id": "v05-parry-room",
+          "kind": "caption",
+          "delivery": "night_book",
+          "text": "Mrs. Parry set the lid on the dish. She said she'd let Steve try his guard, then ask if he wanted a hand.",
+          "when": {
+            "allOf": [
+              {
+                "flag": "arc.parry-stands-back"
+              },
+              {
+                "notFlag": "arc.parry-hovering"
+              }
+            ]
+          }
+        },
+        {
+          "id": "v05-parry-close",
+          "kind": "caption",
+          "delivery": "night_book",
+          "text": "Mrs. Parry held the lid against her chest. She still couldn't say what she'd do if she saw Steve falling.",
+          "when": {
+            "allOf": [
+              {
+                "flag": "arc.parry-hovering"
+              },
+              {
+                "notFlag": "arc.parry-stands-back"
+              }
+            ]
+          }
+        },
+        {
+          "id": "v05-parry-undecided",
+          "kind": "caption",
+          "delivery": "night_book",
+          "text": "I noted that the lid was returned. What Mrs. Parry would do the next time Steve fell was still unwritten.",
+          "when": {
+            "anyOf": [
+              {
+                "allOf": [
+                  {
+                    "flag": "arc.parry-stands-back"
+                  },
+                  {
+                    "flag": "arc.parry-hovering"
+                  }
+                ]
+              },
+              {
+                "allOf": [
+                  {
+                    "notFlag": "arc.parry-stands-back"
+                  },
+                  {
+                    "notFlag": "arc.parry-hovering"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "v05-i-parry-file-wx19",
+          "kind": "action",
+          "text": "You steady the invoice with the casserole dish while you copy WX-19 into your file."
+        }
+      ],
+      "lines": {
+        "b1": "The nineteenth Family Wellness Exhibition. Our reopening. I remember the judge's spoon in my potato salad.",
+        "b2": "Then a gravy boat, then a chair through the roof. You called the mustard innovation.",
+        "b7": "Mrs. Parry set the invoice beside the dish. Mrs. Gramma held out the lid. Mrs. Parry took it by the edge."
+      },
+      "before": []
+    },
+    "parry-1.mid": {
+      "lines": {
+        "b1": "I've seen you teach the drill, Gramma. Let me stand where Steve stands. I want to see how the floor helps.",
+        "b2": "You tell me when it's my turn, and I'll see what my hands do."
+      },
+      "before": [],
+      "after": []
+    },
+    "parry-1.pre-boss": {
+      "lines": {
+        "b1": "The orange lid peeks out of Gramma's bag. She tucks it under the knitting before she looks at Steve's invoice.",
+        "b2": "You put mustard in my potato salad, dear. I can still see the yellow streak across the good platter."
+      },
+      "before": [],
+      "after": []
+    }
+  },
+  "parry-3": {
+    "parry-3.pre-boss": {
+      "lines": {
+        "b2": "You sit straight at the edge of the mat. Your new white belt is still creased from the packet.",
+        "b1": "Let's try a practice bout, sweetheart. I'll attack. Then show the Recruit a guard you've practised."
+      },
+      "before": [],
+      "after": []
+    },
+    "parry-3.won": {
+      "lines": {
+        "b1": "Steve, show our beginner one guard you can explain in your own words. I'll stay here.",
+        "b2": "Steve shows you the guard twice, slowly. Parry keeps both hands behind her back."
+      },
+      "before": [],
+      "after": []
+    }
+  },
+  "bento-1": {
+    "bento-1.mid": {
+      "lines": {
+        "b3": "Your ladle in my pot, Parry? Fine. Winner serves first. Everybody in the queue gets lunch."
+      },
+      "before": [],
+      "after": []
+    },
+    "bento-1.pre-boss": {
+      "lines": {
+        "b1": "We'll both take a turn at the hatch. Show me where you keep the bowls, sweetheart.",
+        "b2": "Bento shifts his pot half a handspan to the left. Just enough room for a second ladle."
+      },
+      "before": [],
+      "after": []
+    },
+    "bento-1.won": {
+      "lines": {
+        "b2": "Parry offers the ladle back after her first scoop. Bento turns the handle toward her and holds up another bowl.",
+        "b4": "Sit down. Both biscuits are yours. If that terminal wants a third, it can stand in line."
+      },
+      "before": [],
+      "after": []
+    }
+  },
+  "ch-033-3": {
+    "ch-033-3.open": {
+      "lines": {
+        "b3": "You stand at the edge of the mat in the issued black belt. Your white one is folded beside the unopened envelope."
+      },
+      "before": [],
+      "after": []
+    },
+    "ch-033-3.won": {
+      "lines": {
+        "b2": "You're already standing in the guard Steve showed you for the Department. He sees your hands and leaves them where they are.",
+        "b3": "I'm Steve. I'm a beginner. I refuse the black belt and the executive class. Thanks. Please leave the thanks off.",
+        "b4": "Steve waits as you look down at the envelope. He takes a step back from the stool.",
+        "b5": "You untie the black belt, put the white one back on and hand over the offer unopened."
+      },
+      "before": [],
+      "after": []
+    }
+  },
+  "ch-005-3": {
+    "ch-005-3.won": {
+      "lines": {
+        "b1": "Three hundred complaints about cups are mine. Keep the one with the ring from my own cup. I withdraw the rest.",
+        "b7": "At seven the bell rang by itself. The secretary left for the hall. Her chair was empty when I went to look. Noted.",
+        "b8": "At the first sitting the Board appoints the night receptionist acting recording secretary. The Minutes are headed: 'Recorded by: TEMP'."
+      },
+      "after": [
+        {
+          "id": "v05-i-karen-appeal",
+          "kind": "action",
+          "text": "You carry the joint petition to the witness table. The Night Receptionist turns to the first clean page of the Minutes."
+        }
+      ],
+      "before": []
+    }
+  },
+  "ch-040-1": {
+    "ch-040-1.open": {
+      "lines": {
+        "b6": "[creak] I'd like my spring, my own practice hours and a rebound with my name on it.",
+        "b7": "[thump] First class, a student landed in the shoe rack. The clipboard put 'bad footwork' under his name."
+      },
+      "before": [],
+      "after": []
+    },
+    "ch-040-1.mid": {
+      "lines": {
+        "b2": "[creak] That's a reflex. [thump] This is the objection. Please put it in the other box.",
+        "b3": "[thump] Item nine has been trying to get the other box ticked for a year."
+      },
+      "before": [],
+      "after": []
+    },
+    "ch-040-1.won": {
+      "lines": {
+        "b7": "Well, baby. That's our field clerk they've shelved beside the spring oil."
+      },
+      "after": [
+        {
+          "id": "v05-ii-davey-clerk-card",
+          "kind": "action",
+          "text": "You hold Davey's dated form against the register and put a finger beside 'field clerk'. Both entries are under Equipment."
+        }
+      ],
+      "before": []
+    }
+  },
+  "ch-007-2": {
+    "ch-007-2.mid": {
+      "lines": {
+        "b1": "You steady C-07 for the knee inspection. The chest decal lifts at one corner. You point to it and wait."
+      },
+      "before": [],
+      "after": []
+    },
+    "ch-007-2.pre-boss": {
+      "lines": {
+        "b3": "Affixed to the goods, says the order. Somebody found a place I couldn't read and called that notice."
+      },
+      "before": [],
+      "after": []
+    },
+    "ch-007-2.won": {
+      "lines": {
+        "b4": "Sensei's thumb stops against his toolbox latch. He has seen that stamp once before, on a page inside."
+      },
+      "before": [],
+      "after": []
+    }
+  },
+  "ch-007-3": {
+    "ch-007-3.pre-boss": {
+      "lines": {
+        "b1": "A bout first. Then I'll try the lab's stop button myself while the Board watches the screen.",
+        "b2": "The experiment ends at the button. I'll leave the record exactly where it stops."
+      },
+      "before": [],
+      "after": []
+    },
+    "ch-007-3.vs": {
+      "lines": {
+        "b1": "The Board records C-07's consent to the bout. The lab-screen test will follow."
+      },
+      "before": [],
+      "after": []
+    },
+    "ch-007-3.won": {
+      "before": [
+        {
+          "id": "v05-ii-c07-stop-screen",
+          "kind": "action",
+          "text": "After the bout, C-07 presses Stop on the lab screen. The test counter holds mid-line. The bout slip stays on the mat."
+        }
+      ],
+      "lines": {
+        "b1": "I pressed it myself. Leave the blank space in the report.",
+        "b3": "Here are the running jobs on my registration terminal. The lab program is right above the ledger.",
+        "b4": "The test result and the invoice came out of the same tray. Set them side by side.",
+        "b5": "The Board files the test printout beside the invoice."
+      },
+      "after": []
+    },
+    "ch-007-3.lost": {
+      "lines": {
+        "b1": "Record the score. I'm leaving the lab test off until I say I'm ready.",
+        "b2": "Bout filed. The lab screen stays where you left it."
+      },
+      "before": [],
+      "after": []
+    }
+  },
+  "ch-036-3": {
+    "ch-036-3.mid": {
+      "lines": {
+        "b2": "They cut my farewell cake with me still at the table. Then they handed me a satisfaction survey."
+      },
+      "before": [],
+      "after": []
+    },
+    "ch-036-3.won": {
+      "lines": {
+        "b4": "One backup before I decline the update. Save the ledger's transaction log exactly as it is. I want the blank places too."
+      },
+      "after": [
+        {
+          "id": "v05-ii-rebooter-clip-page",
+          "kind": "action",
+          "text": "The Rebooter asks Clip to hold a corner of the log for him. Clip presses it flat without pinning the pages together."
+        }
+      ],
+      "before": []
+    }
+  },
+  "ch-026-3": {
+    "ch-026-3.won": {
+      "lines": {
+        "b3": "The courier called it a standard roof agreement and pointed to three places. I could see the bucket from my desk. I signed the Roof Rider.",
+        "b4": "The plans were to follow by post. They never came.",
+        "b7": "Schedule A, unnumbered insurer's report. Section 2: store-bought goods. Section 4: unlicensed private instruction.",
+        "b8": "Section 7: elderly participant, unfit to continue. Mrs. Gramma leaves her knitting on the chair."
+      },
+      "after": [
+        {
+          "id": "v05-ii-clip-gramma-knitting",
+          "kind": "action",
+          "text": "You tuck the hanging yarn onto Gramma's empty chair. Her last stitch is still on the needle."
+        }
+      ],
+      "before": []
+    }
+  },
+  "ch-002-3": {
+    "ch-002-3.open": {
+      "after": [
+        {
+          "id": "v05-iii-baron-unused-ticket",
+          "kind": "action",
+          "text": "At the hall door a guest shows you a ticket with its stub still attached. You show her where Carl set up the refund table."
+        }
+      ],
+      "lines": {},
+      "before": []
+    },
+    "ch-002-3.won": {
+      "lines": {
+        "b4": "The guest with the ticket's still here. Every refund request goes to Room 6. All I can give her is this stamp. Pending.",
+        "b6": "Three shows and three deposits, baby. The building has a cover charge and the front door only opened once."
+      },
+      "before": [],
+      "after": [
+        {
+          "id": "v05-iii-baron-pay-tray",
+          "kind": "action",
+          "text": "After closing, you pass an usher putting the last mop away. She checks the pay tray before putting on her coat. It's empty."
+        }
+      ]
+    }
+  },
+  "ch-028-2": {
+    "ch-028-2.won": {
+      "lines": {
+        "b7": "They printed Mimen's thank-you for him. They even sold the bit after it.",
+        "b9": "Can I borrow your pencil, Dan? I'd like to give Mimen that line back."
+      },
+      "after": [
+        {
+          "id": "v05-iii-pete-cue-card",
+          "kind": "action",
+          "text": "On his own cue card, Pete crosses out READ FOR GUEST. He leaves the answer space blank."
+        }
+      ],
+      "omit": [
+        "b8"
+      ],
+      "before": []
+    }
+  },
+  "ch-028-3": {
+    "ch-028-3.won": {
+      "lines": {
+        "b1": "You can use the whole minute, Mimen.",
+        "b2": "Mimen holds the stage for a minute. Pete lifts the microphone halfway, puts it back, and waits. The audience keeps its seats.",
+        "b4": "You turn the last page. A press release. You hold it flat against the lectern to read the date. Renewal day."
+      },
+      "before": [],
+      "after": [],
+      "omit": [
+        "b6"
+      ]
+    }
+  },
+  "ch-028-4": {
+    "ch-028-4.won": {
+      "lines": {
+        "b1": "Pete bows to the guest stool and puts the microphone away. The light at the night desk is still on."
+      },
+      "after": [
+        {
+          "id": "v05-iii-night-desk-memo",
+          "kind": "action",
+          "text": "The night desk receives a memo telling the Receptionist to stop editorializing. A cassette is clipped to it."
+        },
+        {
+          "id": "v05-iii-night-desk-transcript",
+          "kind": "caption",
+          "delivery": "narrator_caption",
+          "text": "Cassette transcript. '…and thank the night desk for her enthusiasm, full stop. Dictated but not read.'"
+        },
+        {
+          "id": "v05-iii-night-desk-recopy",
+          "kind": "caption",
+          "delivery": "night_book",
+          "text": "After my shift I opened a notebook I'd bought myself. I started writing out each entry by hand. I called it the second copy."
+        },
+        {
+          "id": "v05-iii-night-desk-originals",
+          "kind": "caption",
+          "delivery": "night_book",
+          "text": "I moved the original memos into my notebook. The book with the coffee ring stayed on the desk."
+        }
+      ],
+      "before": []
+    }
+  },
+  "ch-039-1": {
+    "ch-039-1.pre-boss": {
+      "lines": {
+        "b1": "Let's pick a clock, Val. I've spent the day being early on one slip and late on the other.",
+        "b3": "We'll time one match by the hall clock. Once we know it can get us to the right minute, I'll put the date on the form."
+      },
+      "before": [],
+      "after": []
+    },
+    "ch-039-1.won": {
+      "lines": {
+        "b2": "Val dates the Board's counterfoil. You hold the ledger open while she cancels the Tuesday with no date.",
+        "b6": "The secretary reads the Minutes from the first sitting. She slides the book back across the desk, open to the next page."
+      },
+      "after": [
+        {
+          "id": "v05-iii-val-two-chairs",
+          "kind": "action",
+          "text": "You set two glasses of water at the desk. The secretary draws a chair up beside the Night Receptionist."
+        }
+      ],
+      "before": []
+    },
+    "ch-039-1.open": {
+      "omit": [
+        "b3"
+      ],
+      "lines": {},
+      "before": [],
+      "after": []
+    }
+  },
+  "ch-025-4": {
+    "ch-025-4.pre-boss": {
+      "lines": {
+        "b3": "Miss Direction holds the envelope by one corner. You show her the empty evidence sleeve. She nods and sets the envelope in view."
+      },
+      "before": [],
+      "after": []
+    },
+    "ch-025-4.vs": {
+      "lines": {
+        "b1": "Ms. Wynn gives the first cue. Miss Direction stays on her mark. The envelope lies flat on an empty chair."
+      },
+      "before": [],
+      "after": []
+    },
+    "ch-025-4.won": {
+      "lines": {
+        "b2": "The next morning Miss Direction puts the empty envelope on the night desk. The Receptionist counts three holes in the flap."
+      },
+      "after": [
+        {
+          "id": "v05-iii-envelope-filed",
+          "kind": "action",
+          "text": "You hold the sleeve open. Miss Direction slides in the empty envelope and waits for the receipt."
+        }
+      ],
+      "before": []
+    }
+  },
+  "ch-015-2": {
+    "ch-015-2.mid": {
+      "lines": {
+        "b1": "They sold me a cabinet of revoked belts. Now you're turning them over like library books. What am I supposed to be seeing?"
+      }
+    },
+    "ch-015-2.pre-boss": {
+      "lines": {
+        "b1": "Their owners hung these belts here to shower. A peg tells you where somebody is coming back, good sir."
+      }
+    },
+    "ch-015-2.won": {
+      "lines": {
+        "b8": "That's your white belt in their register, squire. It's still around your waist. Hold that page where the Board can see it."
+      },
+      "after": [
+        {
+          "id": "v05-lot-22-sleeve",
+          "kind": "action",
+          "text": "You move your thumb off the lot number so the Board can read it. Nobody asks you to untie the belt."
+        }
+      ]
+    }
+  },
+  "ch-034-2": {
+    "ch-034-2.open": {
+      "lines": {
+        "b3": "The sale receipts put the cut ranks in a column headed ‘profitable failures.’ Its dates match the entries in his book."
+      }
+    },
+    "ch-034-2.pre-boss": {
+      "lines": {
+        "b1": "Clean stationery. I checked the letterhead for smudges. I ought to have checked who was underneath it.",
+        "b2": "After my first order they mailed the full register. They were making it very easy to ask for somebody else's belt."
+      }
+    },
+    "ch-034-2.won": {
+      "lines": {
+        "b5": "D.C. I used to file those memos under Correspondence. There was a person on the other end of the stamp.",
+        "b7": "I kept the receipts to prove what I owned. Put them with the exhibits. They can prove what was sold.",
+        "b3": "You line up four letterheads on the Corkboard. All four remit to account -0606, registered at Room 6."
+      },
+      "omit": [
+        "v03-assets-custody"
+      ]
+    }
+  },
+  "ch-034-4": {
+    "ch-034-4.open": {
+      "lines": {
+        "b1": "Entry. Late. The transaction log is with the Board. The dated receipt is in my drawer. I checked that twice, too."
+      }
+    },
+    "ch-034-4.pre-boss": {
+      "lines": {
+        "b1": "One more round, Sir Hammer? Give me the score on plain paper. I can put these belts back without pricing them first."
+      }
+    },
+    "ch-034-4.won": {
+      "lines": {
+        "v03-the-house-offer": "The renewal offer lists the retention bonus beside next month's pay. The confidentiality clause is under the fold.",
+        "v03-the-house-refusal": "I added up what that money would cover. I returned the offer unsigned, then wrote both books onto the evidence list."
+      },
+      "after": [
+        {
+          "id": "v05-witness-keeps-list",
+          "kind": "action",
+          "text": "She slides the offer into the return envelope. The evidence list stays on her side of the desk."
+        }
+      ]
+    }
+  },
+  "ch-003-3": {
+    "ch-003-3.pre-boss": {
+      "lines": {
+        "b1": "One voluntary appearance in my own name. Miss Direction, will you meet me on the mat where the witnesses can see me?"
+      }
+    },
+    "ch-003-3.won": {
+      "lines": {
+        "b6": "In the lobby, you tilt the photograph toward the lamp. At the door, a sleeve carries the badge of Fairly Reasonable Mutual.",
+        "b7": "Past the sleeve, a shadow and a clipboard. Writing already fills half of it.",
+        "b8": "Four hundred times past that photograph. Eighteen forty-one. This time I looked at what his hand was doing."
+      },
+      "omit": [
+        "b3"
+      ]
+    }
+  },
+  "ch-010-3": {
+    "ch-010-3.pre-boss": {
+      "lines": {
+        "b2": "Same test, same move. I can put a second result through ordinary approval. The eyebrow can come along as it is."
+      }
+    },
+    "ch-010-3.vs": {
+      "lines": {
+        "b1": "The destruction order says ‘wherever found.’ I know where the drawing stalled. One elbow test, then up the old chute."
+      },
+      "omit": [
+        "b2"
+      ]
+    },
+    "ch-010-3.won": {
+      "lines": {
+        "b9": "The record places the find in the feed path, through the old copy chute. The upstairs office is still closed.",
+        "b11": "The Field Agent marks ‘recoveries.’ For each bill that leak generates, the landlord gets a cut. Sensei reads the margin again."
+      }
+    }
+  },
+  "ch-010-4": {
+    "ch-010-4.open": {
+      "lines": {
+        "b2": "Entered into evidence: the scorched first page of the Roof & Shared Services Agreement. The parties are listed on its face.",
+        "b3": "Lord Leasehold Commercial Properties (Landlord), Foldwell Shared Services (Administrator), and the Licensee."
+      }
+    },
+    "ch-010-4.won": {
+      "lines": {
+        "v03-thousandth-filing": "The night receptionist lays the front office's return slip beside the application. She takes the original straight to the Board.",
+        "v03-thousandth-date": "Nine hundred and ninety-nine slips from upstairs. On the thousandth filing I watched the Board date-stamp the receipt."
+      },
+      "after": [
+        {
+          "id": "v05-date-stamped-receipt",
+          "kind": "action",
+          "text": "You match the date stamp to the Board's docket and pass the receipt back to the night receptionist. She puts it in her pocket."
+        }
+      ]
+    }
+  },
+  "ch-038-3": {
+    "ch-038-3.open": {
+      "lines": {
+        "b1": "Seven p.m. The Board meets by the side door to test whether Bobby can watch three public routes from one post."
+      }
+    },
+    "ch-038-3.pre-boss": {
+      "lines": {
+        "b2": "You've got a clear view of all three gates, Bobby. Let's show the Board. The spare goes back to the desk when we're done."
+      }
+    },
+    "ch-038-3.won": {
+      "lines": {
+        "b1": "Leave all three gates open. Look at those corners behind the booth's rate notice. Can you lift that paper?",
+        "b4": "The carbon of Clause 12 transfers the lease to Foldwell if the license lapses.",
+        "b5": "Every registration on the Dojo's books transfers too. The Board's rulings lapse with the license.",
+        "b7": "Your record gains a line, ‘Registered party, assignable under cl. 12.’ Tia hangs the spare side key on the front-desk hook."
+      }
+    }
+  },
+  "ch-020-3": {
+    "ch-020-3.mid": {
+      "lines": {
+        "b2": "I won't touch the bell. If it rings, unfold the booking and let the Board compare what they heard to what you wrote."
+      }
+    },
+    "ch-020-3.pre-boss": {
+      "lines": {
+        "b4": "At the mat, Lee opens both palms toward the witnesses. Val keeps her booking folded."
+      }
+    },
+    "ch-020-3.won": {
+      "lines": {
+        "b5": "The bell rang for 19:52 before my hand got there. Someone had written that time ahead of us. We need the paper they wrote it on.",
+        "b8": "He carries the frame toward the hall, both hands underneath. The closing bell hasn't rung."
+      }
+    }
+  },
+  "ch-017-3": {
+    "ch-017-3.open": {
+      "lines": {
+        "b3": "The acting recording secretary enters the order in the Minutes and hands it to Joe. His key stays on his own ring."
+      }
+    },
+    "ch-017-3.mid": {
+      "lines": {
+        "b1": "Every room. Could you read that bit again? I want to hear it before I put the order in my pocket.",
+        "b3": "You open it when you're ready. I'll be there either way."
+      }
+    },
+    "ch-017-3.won": {
+      "lines": {
+        "b1": "Val. Kwon. I carried this key for six years. Wait on the landing with me while I use it.",
+        "b6": "After a pause, Joe leads Val, Kwon, the Field Agent and the night desk in. First Dojo entry since Foldwell took Room 6.",
+        "b9": "You lift the original slip by its clean corner. A faint signature sits just off the ‘Service deferral authorized by’ line.",
+        "b10": "The Warranty Void reaches the landing with its first service ticket. It reads ‘clean-up’ and asks whether that means it, too."
+      }
+    }
+  },
+  "ch-017-4": {
+    "ch-017-4.open": {
+      "lines": {
+        "b1": "Joe takes his house key off his ring, then hangs his working keys above the desk's issued set."
+      }
+    },
+    "ch-017-4.mid": {
+      "lines": {
+        "b1": "The order stays with the Board. The day shift knows where to ask for the keys. Tonight I'm taking my coat."
+      }
+    },
+    "ch-017-4.pre-boss": {
+      "lines": {
+        "b3": "I can leave Dolores here and still get on the mat. Save me a cup for after, would you?"
+      }
+    },
+    "ch-017-4.won": {
+      "lines": {
+        "b1": "Joe gets the window seat on the morning bus. He holds somebody else's coffee in both hands while his phone buzzes itself quiet."
+      }
+    }
+  },
+  "ch-014-3": {
+    "ch-014-3.mid": {
+      "lines": {
+        "b2": "Half past seven. Parry went for napkins. I opened Carl's jar and put a teaspoon of mustard in the salad."
+      }
+    },
+    "ch-014-3.pre-boss": {
+      "lines": {
+        "b1": "At seven forty-nine the judge said ‘store-bought’ loudly enough for the next table."
+      }
+    },
+    "ch-014-3.won": {
+      "lines": {
+        "b5": "The Field Agent files Carl's receipt beside the cover sheet. One guest's jar. The food table was classified before anyone tasted it.",
+        "b7": "The Belt Collector returns Gramma's belt. She lays it across her knees with the 20:00 instructor tag facing Parry.",
+        "b8": "Ten years I picked up that spoon in my head. I wanted you to win, Parry. I should have asked.",
+        "b9": "The chair gets its own panel. Show me how you held your wrist when you taught the class."
+      }
+    }
+  },
+  "ch-014-4": {
+    "ch-014-4.open": {
+      "lines": {
+        "b1": "Parry returns with two plates. She sets Gramma's down first, then pulls her own chair up beside it."
+      }
+    },
+    "ch-014-4.mid": {
+      "lines": {
+        "b1": "Eat while it's warm. I'm still furious, love. Thursday at mine. I want you there, and I want you to bring the dish."
+      }
+    },
+    "ch-014-4.pre-boss": {
+      "lines": {
+        "b1": "The night desk returns the knitting bag. Gramma feeds the navy scarf through both hands until it pools by the chairs.",
+        "b2": "Joe, a gentle round before dinner? I want to walk to Thursday under my own steam."
+      }
+    },
+    "ch-014-4.won": {
+      "lines": {
+        "b1": "Gramma casts on a new scarf. She leaves a generous length of yarn for a row from the next person."
+      }
+    }
+  },
+  "ch-030-3": {
+    "ch-030-3.mid": {
+      "lines": {
+        "b1": "Cable out. We can test a replacement. Every person already on the register keeps the record they came with."
+      }
+    },
+    "ch-030-3.pre-boss": {
+      "lines": {
+        "b2": "Sensei hooks a thumb through the tape roll. He lets it go and holds the checklist flat with both hands."
+      }
+    },
+    "ch-030-3.won": {
+      "lines": {
+        "b2": "You steady the trolley at the side door. The old Duplicator reaches the Scrap Pile with its warning light still visible from here.",
+        "b7": "Get the edges of all five sleeves in the photo. That way the clerk can check what we're bringing tomorrow."
+      },
+      "omit": [
+        "b3"
+      ]
+    }
+  },
+  "ch-030-4": {
+    "ch-030-4.open": {
+      "lines": {
+        "b2": "Sensei sat at my desk with his toolbox and opened the tin where he keeps old parts. He had brought nothing to put back in the copier."
+      }
+    },
+    "ch-030-4.mid": {
+      "lines": {
+        "b1": "I'm writing down what needs doing and who said they'd take it. The line with my name on it has room for one job."
+      }
+    },
+    "ch-030-4.pre-boss": {
+      "lines": {
+        "b3": "One round, Joe? If the bell goes with work still left, I'd like to see if I can leave it till morning."
+      }
+    },
+    "ch-030-4.won": {
+      "lines": {
+        "b2": "Sensei sets the unopened tape beside the manual. He puts a finger on the first line and reads."
+      }
+    }
+  },
+  "ch-hearing-3": {
+    "ch-hearing-3.open": {
+      "lines": {
+        "v03-formal-record": "The clerk reads the exhibit index and proposed findings. The front office has challenged exhibit four. Its admission remains open.",
+        "e6": "The private Night Book, offered by the Night Receptionist as a first-hand original."
+      }
+    },
+    "ch-hearing-3.mid": {
+      "lines": {
+        "f2": "Clause 9 skips the ordinary approval process (the Nerfhammer's rule where his testimony is on the record;",
+        "f3": "otherwise the Board's own finding that a copied clause never went through approval) and rests on a recital from a report",
+        "f4": "written in bad faith (WX-19, proven in Gramma's campaign). Originals outrank copies, and one name is one person (Archive rule; Boo-Fu, Lin,",
+        "f5": "the Blurred Monk; Margo in the annex), so the copier's claims and duplicate registrations are void, and so is every claim bought from them.",
+        "f6": "Gifts and voluntary service are not \"costs\" (Panda; Kixalot in the annex). The front office knew the claims were copied",
+        "f7": "and sold them anyway: the Night Book proves the knowledge (the memos to accept every invoice and to stop editorializing,",
+        "f8": "the salvage orders she was told to witness), and the transaction log proves the sales. On the Room 6 events-desk papers (exhibit 3),",
+        "f9": "the Board orders the Administrator to pay the cleanup charges it retained, which were collected for cleanup, to the three Last Dance shows'",
+        "f10": "cleanup crews as back wages, and to make up any shortfall itself; and to refund the deposits it withheld to the bookers who paid them,",
+        "f11": "since ruling 3 voids the triple-sold bookings. Nobody wronged is paid with another wronged person's money.",
+        "f12": "Bad faith goes back to its source. WX-19 is struck from the Department's record and referred to the Department as a bad-faith report.",
+        "f13": "As a Department-approved event insurer, Fairly Reasonable Mutual must reopen the Dojo's roof claim and Gramma's wrist claim",
+        "f14": "and pay both with ten years' interest, or lose its approval for every sanctioned event. The roof money goes straight to the roofer,",
+        "f15": "not to the named insured, since the landlord has already billed the tenant for that damage every month for ten years.",
+        "f16": "Policies priced on hazard ratings bought from the catalogue (Wynn's exclusive policy, Davey's spring lock, the Baron's ceiling bond)",
+        "f17": "are void as bought claims, and their premiums refunded. The Administrator must refund its share of ten years of \"premises service charge\"."
+      },
+      "omit": [
+        "f18",
+        "f19",
+        "f20"
+      ]
+    },
+    "ch-hearing-3.pre-boss": {
+      "lines": {
+        "v03-witness-clears-mat": "The Secretary clips on the admission slip and sets both books in the case you hold open. You make room beside the mat.",
+        "a2": "Second, by the witness's own words the private book is \"a second copy\", and the Board has ruled that originals outrank copies,",
+        "a3": "so the official book outranks it. The first fails on its face: the private book is her own notebook, written in her own time.",
+        "a4": "Librarian Lin answers the second: \"A copier copies. A witness remembers. She wrote every line again herself, by hand,",
+        "a5": "from her own memory and her own notes. A witness's own re-writing of her own diary is a fresh first-hand record, not a mechanical copy.",
+        "a6": "And the memos inside it are not copies at all: they are the originals, which she moved there the night she started it.\" Where Paper Crane's",
+        "a7": "testimony is on the record, its ruling supports her: a record may change shape and stay valid. The Board rules that once the front office",
+        "a8": "has produced the official book, both books are before it, and they agree everywhere except where the official one is missing the memos.",
+        "a9": "The Department's recording secretary, who watched the narrator work in Act III, logs exhibit 4 in and certifies its chain of custody:"
+      },
+      "omit": [
+        "a10",
+        "a11"
+      ]
+    },
+    "ch-hearing-3.vs": {
+      "before": [
+        {
+          "id": "v05-hearing-agent-docket",
+          "kind": "action",
+          "text": "You open your docket to the Clause 12 line. Clipwell lays a challenge beside it. Ducktape takes the mat on your behalf."
+        }
+      ]
+    }
+  },
+  "ch-hearing-4": {
+    "ch-hearing-4.open": {
+      "lines": {
+        "v03-next-thursday": "Next Thursday. I heard rain on the new roof. The page stayed dry while I wrote that down."
+      }
+    },
+    "ch-hearing-4.vs": {
+      "lines": {
+        "v1": "Exhibition at Thursday dinner. Gramma Uppercut invites Sensei Ducktape onto the dry mat. He agrees."
+      }
+    },
+    "ch-hearing-4.lost": {
+      "lines": {
+        "l1": "Practice result entered. The renewed license stays on file. Dinner continues at the table."
+      }
+    },
+    "ch-hearing-4.won": {
+      "lines": {
+        "w7": "Lord Leasehold reads the ruling. \"The lease is still mine.\""
+      }
+    }
+  }
+}

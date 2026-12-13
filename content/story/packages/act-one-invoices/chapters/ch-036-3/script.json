@@ -47,7 +47,7 @@
         {
           "id": "b2",
           "kind": "line",
-          "text": "I got a farewell cake and a survey about how satisfied I was.",
+          "text": "They cut my farewell cake with me still at the table. Then they handed me a satisfaction survey.",
           "speaker": "DDB-CHR-CORE-026"
         }
       ]
@@ -139,7 +139,7 @@
         {
           "id": "b4",
           "kind": "line",
-          "text": "Before I decline it, one more backup: the ledger's transaction log, unedited. If they want the witnesses gone, I want the receipts kept.",
+          "text": "One backup before I decline the update. Save the ledger's transaction log exactly as it is. I want the blank places too.",
           "speaker": "DDB-CHR-CORE-036"
         },
         {
@@ -165,6 +165,11 @@
           "kind": "line",
           "text": "Update declined. Obsolete friend retained. It is an excellent day to be unsupported.",
           "speaker": "DDB-CHR-CORE-036"
+        },
+        {
+          "id": "v05-ii-rebooter-clip-page",
+          "kind": "action",
+          "text": "The Rebooter asks Clip to hold a corner of the log for him. Clip presses it flat without pinning the pages together."
         }
       ]
     },

@@ -41,7 +41,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "The division offered every revoked belt in the city. This cabinet is my first lot. Why are you pointing at the stitching?",
+          "text": "They sold me a cabinet of revoked belts. Now you're turning them over like library books. What am I supposed to be seeing?",
           "speaker": "DDB-CHR-CORE-034"
         }
       ]
@@ -63,7 +63,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "They were hanging up while their owners showered. A peg isn't a declaration of abandonment. I've had occasion to learn that.",
+          "text": "Their owners hung these belts here to shower. A peg tells you where somebody is coming back, good sir.",
           "speaker": "DDB-CHR-CORE-015"
         },
         {
@@ -159,8 +159,13 @@
         {
           "id": "b8",
           "kind": "line",
-          "text": "They put a price on the belt you're wearing. Hold that page for the Board, squire. I am going to bite something considerably less important.",
+          "text": "That's your white belt in their register, squire. It's still around your waist. Hold that page where the Board can see it.",
           "speaker": "DDB-CHR-CORE-015"
+        },
+        {
+          "id": "v05-lot-22-sleeve",
+          "kind": "action",
+          "text": "You move your thumb off the lot number so the Board can read it. Nobody asks you to untie the belt."
         }
       ]
     },

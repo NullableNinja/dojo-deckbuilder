@@ -17,7 +17,7 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "Parry leaves the hall. She comes back with two plates, sets one in front of Gramma and sits down."
+          "text": "Parry returns with two plates. She sets Gramma's down first, then pulls her own chair up beside it."
         }
       ]
     },
@@ -38,7 +38,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Have something to eat. I'm still furious. Thursday at mine, both things can be true. Bring the dish.",
+          "text": "Eat while it's warm. I'm still furious, love. Thursday at mine. I want you there, and I want you to bring the dish.",
           "speaker": "DDB-CHR-CORE-001"
         }
       ]
@@ -60,12 +60,12 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "The night desk returns Gramma's bag. The navy scarf reaches the floor before she finds the scissors."
+          "text": "The night desk returns the knitting bag. Gramma feeds the navy scarf through both hands until it pools by the chairs."
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "Time to share it out. Joe, one last agreed round before we sit down? I want to walk to Thursday under my own steam.",
+          "text": "Joe, a gentle round before dinner? I want to walk to Thursday under my own steam.",
           "speaker": "DDB-CHR-CORE-014"
         },
         {
@@ -121,7 +121,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Gramma starts a new scarf with one row. She leaves room for the next person before she measures it.",
+          "text": "Gramma casts on a new scarf. She leaves a generous length of yarn for a row from the next person.",
           "delivery": "narrator_caption"
         },
         {

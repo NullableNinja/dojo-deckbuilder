@@ -47,7 +47,7 @@
         {
           "id": "b2",
           "kind": "line",
-          "text": "The bell's across the room. If it rings at your time, the Board can compare it to your paper.",
+          "text": "I won't touch the bell. If it rings, unfold the booking and let the Board compare what they heard to what you wrote.",
           "speaker": "DDB-CHR-CORE-020"
         }
       ]
@@ -86,7 +86,7 @@
         {
           "id": "b4",
           "kind": "action",
-          "text": "He puts his hands where the Board can see them."
+          "text": "At the mat, Lee opens both palms toward the witnesses. Val keeps her booking folded."
         }
       ]
     },
@@ -153,7 +153,7 @@
         {
           "id": "b5",
           "kind": "line",
-          "text": "If it rang first, somebody wrote 19:52 first. My log tells you when it rang. We still need the paper that set it going.",
+          "text": "The bell rang for 19:52 before my hand got there. Someone had written that time ahead of us. We need the paper they wrote it on.",
           "speaker": "DDB-CHR-CORE-020"
         },
         {
@@ -171,7 +171,7 @@
         {
           "id": "b8",
           "kind": "caption",
-          "text": "He carries it toward the hall with both hands. Nobody has rung closing yet.",
+          "text": "He carries the frame toward the hall, both hands underneath. The closing bell hasn't rung.",
           "delivery": "minutes"
         }
       ]

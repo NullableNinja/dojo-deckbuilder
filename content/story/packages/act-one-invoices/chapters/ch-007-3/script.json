@@ -75,13 +75,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Let's test my stop button in a bout I choose to enter. The trial must end when I ask, whatever the score says.",
+          "text": "A bout first. Then I'll try the lab's stop button myself while the Board watches the screen.",
           "speaker": "DDB-CHR-CORE-007"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "Confirmed. The button ends the experiment, not you. I cannot believe that required clarification.",
+          "text": "The experiment ends at the button. I'll leave the record exactly where it stops.",
           "speaker": "DDB-CHR-CORE-036"
         }
       ]
@@ -103,7 +103,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "The Board records C-07's consent to the trial. The score will be entered at the moment C-07 calls stop.",
+          "text": "The Board records C-07's consent to the bout. The lab-screen test will follow.",
           "delivery": "minutes"
         }
       ]
@@ -125,9 +125,14 @@
       ],
       "beats": [
         {
+          "id": "v05-ii-c07-stop-screen",
+          "kind": "action",
+          "text": "After the bout, C-07 presses Stop on the lab screen. The test counter holds mid-line. The bout slip stays on the mat."
+        },
+        {
           "id": "b1",
           "kind": "line",
-          "text": "Termination successful. Nobody gets to buckle me in again.",
+          "text": "I pressed it myself. Leave the blank space in the report.",
           "speaker": "DDB-CHR-CORE-007"
         },
         {
@@ -139,19 +144,19 @@
         {
           "id": "b3",
           "kind": "line",
-          "text": "One more thing. The lab's program isn't running inside you. It's running on the Dojo's registration terminal. My terminal.",
+          "text": "Here are the running jobs on my registration terminal. The lab program is right above the ledger.",
           "speaker": "DDB-CHR-CORE-036"
         },
         {
           "id": "b4",
           "kind": "line",
-          "text": "The one the ledger lives on.",
+          "text": "The test result and the invoice came out of the same tray. Set them side by side.",
           "speaker": "DDB-CHR-CORE-036"
         },
         {
           "id": "b5",
           "kind": "caption",
-          "text": "Noted: the lab's software and the ledger that issues the Dojo's invoices run on one machine, the registration terminal at the front desk.",
+          "text": "The Board files the test printout beside the invoice.",
           "delivery": "minutes"
         },
         {
@@ -181,13 +186,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Stop. That's my decision, not a malfunction.",
+          "text": "Record the score. I'm leaving the lab test off until I say I'm ready.",
           "speaker": "DDB-CHR-CORE-007"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "Trial halted. Subject remains authorized to refuse the next one.",
+          "text": "Bout filed. The lab screen stays where you left it.",
           "speaker": "DDB-CHR-CORE-036"
         }
       ]

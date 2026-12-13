@@ -23,13 +23,13 @@
         {
           "id": "b2",
           "kind": "caption",
-          "text": "Entered as evidence: the scorched first page of the 'Roof & Shared Services Agreement, between Lord Leasehold Commercial Properties",
+          "text": "Entered into evidence: the scorched first page of the Roof & Shared Services Agreement. The parties are listed on its face.",
           "delivery": "minutes"
         },
         {
           "id": "b3",
           "kind": "caption",
-          "text": "(Landlord), Foldwell Shared Services (Administrator) and the Licensee.'",
+          "text": "Lord Leasehold Commercial Properties (Landlord), Foldwell Shared Services (Administrator), and the Licensee.",
           "delivery": "minutes"
         }
       ]
@@ -140,13 +140,18 @@
         {
           "id": "v03-thousandth-filing",
           "kind": "action",
-          "text": "The renewal application comes back upstairs. The Night Receptionist takes the original down to the Board."
+          "text": "The night receptionist lays the front office's return slip beside the application. She takes the original straight to the Board."
         },
         {
           "id": "v03-thousandth-date",
           "kind": "caption",
           "delivery": "night_book",
-          "text": "Nine hundred and ninety-nine returns. On the thousandth filing, I asked for a date-stamped copy and watched them stamp it."
+          "text": "Nine hundred and ninety-nine slips from upstairs. On the thousandth filing I watched the Board date-stamp the receipt."
+        },
+        {
+          "id": "v05-date-stamped-receipt",
+          "kind": "action",
+          "text": "You match the date stamp to the Board's docket and pass the receipt back to the night receptionist. She puts it in her pocket."
         }
       ]
     },

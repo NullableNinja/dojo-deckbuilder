@@ -32,9 +32,23 @@ export function scriptWithCopy(script, edits) {
   const scenes = Object.fromEntries(Object.entries(script.scenes).map(([id, scene]) => {
     const copy = edits[id];
     if (!copy) return [id, scene];
-    const { lines = {}, before = [], after = [] } = copy;
+    const { lines = {}, before = [], after = [], omit = [], choiceCopy = {} } = copy;
     checkIds(lines, scene.beats.filter((beat) => typeof beat.text === "string").map((beat) => beat.id), `beat in ${id}`);
-    const beats = scene.beats.map((beat) => lines[beat.id] === undefined ? beat : { ...beat, text: lines[beat.id] });
+    const plain = scene.beats.filter((beat) => ["line", "action", "caption"].includes(beat.kind)
+      && Object.keys(beat).every((key) => ["id", "kind", "text", "speaker", "delivery", "side"].includes(key)));
+    const omitted = new Set(omit);
+    checkIds(Object.fromEntries(omit.map((beat) => [beat, true])), plain.map((beat) => beat.id), `removable beat in ${id}`);
+    checkIds(choiceCopy, scene.beats.filter((beat) => beat.kind === "choice").map((beat) => beat.id), `choice in ${id}`);
+    const beats = scene.beats.filter((beat) => !omitted.has(beat.id)).map((beat) => {
+      const choice = choiceCopy[beat.id];
+      if (!choice) return lines[beat.id] === undefined ? beat : { ...beat, text: lines[beat.id] };
+      if (choice.labels && choice.labels.length !== beat.options.length) throw new Error(`Story copy changes the number of options for ${id}/${beat.id}`);
+      return {
+        ...beat,
+        prompt: choice.prompt ?? beat.prompt,
+        options: choice.labels ? beat.options.map((option, index) => ({ ...option, label: choice.labels[index] })) : beat.options,
+      };
+    });
     return [id, { ...scene, beats: [...before, ...beats, ...after] }];
   }));
   return { ...script, scenes };

@@ -41,7 +41,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Connection removed. We can test a replacement without putting any existing registration through a reset.",
+          "text": "Cable out. We can test a replacement. Every person already on the register keeps the record they came with.",
           "speaker": "DDB-CHR-CORE-036"
         }
       ]
@@ -69,7 +69,7 @@
         {
           "id": "b2",
           "kind": "action",
-          "text": "Sensei reaches for the tape on his belt. He puts both hands on the checklist instead."
+          "text": "Sensei hooks a thumb through the tape roll. He lets it go and holds the checklist flat with both hands."
         }
       ]
     },
@@ -120,12 +120,7 @@
         {
           "id": "b2",
           "kind": "action",
-          "text": "The old Duplicator leaves by the side door on a trolley. Its warning light is still on."
-        },
-        {
-          "id": "b3",
-          "kind": "action",
-          "text": "On the Scrap Pile, the little red lamp is visible all the way from the door."
+          "text": "You steady the trolley at the side door. The old Duplicator reaches the Scrap Pile with its warning light still visible from here."
         },
         {
           "id": "b4",
@@ -148,7 +143,7 @@
         {
           "id": "b7",
           "kind": "line",
-          "text": "Take a picture of those five sleeves. Tomorrow we'll bring the whole board.",
+          "text": "Get the edges of all five sleeves in the photo. That way the clerk can check what we're bringing tomorrow.",
           "speaker": "DDB-CHR-CORE-030"
         }
       ]

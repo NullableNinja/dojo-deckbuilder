@@ -17,7 +17,7 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "Joe adds his own ring to the front-desk hook. He hangs it high so it cannot be confused with the desk's issued keys."
+          "text": "Joe takes his house key off his ring, then hangs his working keys above the desk's issued set."
         }
       ]
     },
@@ -38,7 +38,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "That's my ring up there. The order stays with the Board, and tonight I get to take the coat.",
+          "text": "The order stays with the Board. The day shift knows where to ask for the keys. Tonight I'm taking my coat.",
           "speaker": "DDB-CHR-CORE-017"
         }
       ]
@@ -72,7 +72,7 @@
         {
           "id": "b3",
           "kind": "line",
-          "text": "A round without the mop. That's a first. Pass me the coffee when we're done.",
+          "text": "I can leave Dolores here and still get on the mat. Save me a cup for after, would you?",
           "speaker": "DDB-CHR-CORE-017"
         },
         {
@@ -128,7 +128,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Joe rides the morning bus with coffee somebody else made. He lets the phone buzz until it stops.",
+          "text": "Joe gets the window seat on the morning bus. He holds somebody else's coffee in both hands while his phone buzzes itself quiet.",
           "delivery": "narrator_caption"
         }
       ]
