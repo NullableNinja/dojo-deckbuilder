@@ -379,7 +379,7 @@ test("UX-07: the Desk's close leaves the tab order where its head is only read; 
 test("UX-21: Escape leaves a watch-it-back reel, playback keys stay on the replay stage, radios take arrows", () => {
   const reel = read("app/mat/bout-reel-dialog.tsx");
   assert.match(reel, /onCancel=\{\(event\) => \{ event\.preventDefault\(\); if \(onDismiss\) onDismiss\(\);/);
-  assert.match(reel, /className="button ghost bout-reel__skip" onClick=\{skip\}>Skip to the end</);
+  assert.match(reel, /className="button ghost bout-reel__skip" onClick=\{skip\}>\{[^}]*"Skip to the end"\}</);
   const replay = read("app/replay/replay-page.tsx");
   assert.match(replay, /<div className="replay-stage" tabIndex=\{0\}[^>]*onKeyDown=\{onKey\}>/);
   assert.doesNotMatch(replay, /<div className="replay-viewer" onKeyDown/, "Space and the arrows never leak from the speed radios or buttons");
@@ -402,4 +402,11 @@ test("UX-05: the phone Play ticket shows a two-line power with a 44px info contr
   const phone = read("app/play/play-phone.tsx");
   assert.match(phone, /className="play-ticket-phone__info" aria-expanded=\{powerOpen\} aria-controls="play-phone-power"/);
   assert.match(phone, /<small className="play-phone-row__extra">\{props\.difficulty\} opponent<\/small>/);
+});
+
+test("UX-10: the Quarterly Review sums up its rules above Start, keeps the score in the coaching call, names the skip", () => {
+  const panel = read("app/today/quarterly-review-panel.tsx");
+  assert.match(panel, /<p className="qr-rules">Coach every \{COACHING\.every\} rounds · score = damage<\/p>\n\s*<button type="button" className="button primary" onClick=\{start\}/);
+  assert.match(panel, /<dl className="qr-call-score"[^>]*><div><dt>Round<\/dt>.*<dt>\{names\[0\]\}<\/dt>.*<dt>\{names\[1\]\}<\/dt>/);
+  assert.match(read("app/mat/bout-reel-dialog.tsx"), /beats\[last\]\?\.kind === "break" \? "Skip to coaching break" : "Skip to the end"/);
 });
