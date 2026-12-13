@@ -364,8 +364,6 @@
 /* ---------- Arcs and chapters ---------- */
 .saga-arcs { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; max-width: 560px; min-height: 100dvh; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 14px) var(--saga-gutter) calc(env(safe-area-inset-bottom) + 96px); color: var(--pf-ink); background: var(--pf-canvas); }
 .saga-covers { display: flex; gap: 8px; margin-top: 8px; overflow-x: auto; scrollbar-width: none; }
-/* The act a run of covers belongs to: a stamp before its first arc, so 41 arcs read as six acts. */
-.saga-covers-act { display: grid; flex: 0 0 auto; place-items: center; width: 28px; color: var(--pf-ink-soft); font: 800 11px/1 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; writing-mode: vertical-rl; transform: rotate(180deg); border-inline-start: 2px solid var(--pf-line-strong); }
 .saga-cover { display: grid; flex: 0 0 auto; justify-items: center; gap: 4px; width: 92px; min-height: 44px; padding: 6px; color: var(--pf-ink); background: var(--pf-surface); border: 1.5px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); }
 .saga-cover img, .saga-cover .saga-silhouette { width: 64px; height: 64px; object-fit: cover; object-position: 50% 15%; border-radius: 4px; background: var(--pf-stage); }
 .saga-cover b { font: 800 11px/1.2 var(--pf-label); letter-spacing: .04em; text-align: center; text-transform: uppercase; }
@@ -518,6 +516,18 @@
 .saga-cover.is-locked { border-style: dashed; }
 .saga-cover.is-locked b { color: var(--pf-muted); }
 .saga-cover.is-complete small { color: var(--pf-brass-text); }
+/* UX-13: later arcs are filed one disclosure an act under the strip; each opens to its covers, wrapping, not sideways. */
+.saga-acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.saga-act-fold { flex: 1 1 auto; min-width: 0; }
+.saga-act-fold > summary { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; color: var(--pf-ink); background: var(--pf-surface); border: 1.5px dashed var(--pf-line-strong); border-radius: var(--pf-radius-small); font: 800 12px/1.2 var(--pf-label); letter-spacing: .06em; text-transform: uppercase; cursor: pointer; }
+.saga-act-fold > summary small { color: var(--pf-muted); font: 700 12px/1.2 var(--pf-mono); letter-spacing: 0; text-transform: none; }
+.saga-act-fold > summary { list-style: none; }
+.saga-act-fold > summary::-webkit-details-marker { display: none; }
+.saga-act-fold > summary::after { content: "+"; margin-left: auto; color: var(--pf-ink-soft); font: 700 18px/1 var(--pf-mono); }
+.saga-act-fold[open] > summary::after { content: "−"; }
+.saga-act-fold > summary:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+.saga-act-fold[open] { flex-basis: 100%; }
+.saga-covers.is-filed { flex-wrap: wrap; overflow: visible; }
 .saga-lead.is-locked { background: var(--pf-surface); color: var(--pf-ink); border: 1.5px dashed var(--pf-line-strong); }
 .saga-lead.is-locked .saga-note { color: var(--pf-ink-soft); }
 .saga-kept { margin-top: 4px; }

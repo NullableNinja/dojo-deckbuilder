@@ -10,8 +10,15 @@ const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "
 test("arc covers are a group of pressed/unpressed buttons, not an incomplete tab widget", () => {
   const source = read("app/story/story-arc.tsx");
   assert.doesNotMatch(source, /role="tablist"|role="tab"|aria-selected/);
-  assert.match(source, /<div className="saga-covers" role="group" aria-label="Arcs">/);
-  assert.match(source, /className=\{`saga-cover[^`]*`\}[^>]*aria-pressed=\{entry\.id === arc\.id\}|aria-pressed=\{entry\.id === arc\.id\}[^>]*className=\{`saga-cover/);
+  assert.match(source, /<div className="saga-covers" role="group" aria-label="Arcs open now">/);
+  assert.match(source, /<button key=\{entry\.id\} type="button" aria-pressed=\{entry\.id === arcId\} className=\{`saga-cover/);
+});
+
+test("UX-13: later arcs wait under one disclosure an act, and every cover has a unique spoken name", () => {
+  const source = read("app/story/story-arc.tsx");
+  assert.match(source, /shown: entry\.open \|\| entry\.id === lit \|\| index === lastOpen \+ 1/);
+  assert.match(source, /<details key=\{act\} className="saga-act-fold"/);
+  assert.match(source, /aria-label=\{`\$\{act \? `Act \$\{act\}, arc` : "Arc"\} \$\{number\}: /);
 });
 
 test("the chosen cover keeps its look in both themes (one semantic-token rule, keyed on aria-pressed)", () => {
