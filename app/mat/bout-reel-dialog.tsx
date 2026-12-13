@@ -18,6 +18,7 @@ import { BoutReel, captionFor, posesFor, type ReelFighter } from "./bout-reel-st
 import { ANNOUNCERS, type CommentaryLine } from "./commentary";
 import { AVATAR_IMAGES } from "../platform/avatar-catalog";
 import type { AvatarKey } from "../platform/user-preferences";
+import { radioArrowKeys } from "../ui/radio-keys";
 import "./bout-reel-dialog.css";
 
 const IMPACT = 0.45;
@@ -40,7 +41,8 @@ export function BoutReelDialog({ beats, fighters, start, place, cardName, onClos
   beats: ReelBeat[]; fighters: [Fighter, Fighter]; start: [number, number]; place: string; cardName: (id: string) => string; onClose: () => void;
   /**
    * A watch-it-back reel (nothing waits on its result) can be left at any moment: a close button in the header and a
-   * tap on the backdrop (mobile audit mat-2). Reels whose result is filed (Story, Ladder, the Review) leave it unset.
+   * tap on the backdrop (mobile audit mat-2), and Escape (UX-21; Skip to the end stays its own button). Reels whose
+   * result is filed (Story, Ladder, the Review) leave it unset: there Escape skips to the end, as before.
    */
   onDismiss?: () => void;
   /** Shown while the reel waits on a break (a coached bout's call). */
@@ -142,7 +144,7 @@ export function BoutReelDialog({ beats, fighters, start, place, cardName, onClos
   const talk = index < 0 ? opening : finished && beat?.kind === "finish" ? closing : undefined;
   const called = index >= 0 ? calls?.[index] : undefined;
 
-  return <dialog ref={dialogRef} className={`bout-reel${still ? " is-still" : ""}${fast ? " is-fast" : ""}`} aria-labelledby="bout-reel-title" onCancel={(event) => { event.preventDefault(); if (onBreak) return; if (finished) onClose(); else skip(); }}
+  return <dialog ref={dialogRef} className={`bout-reel${still ? " is-still" : ""}${fast ? " is-fast" : ""}`} aria-labelledby="bout-reel-title" onCancel={(event) => { event.preventDefault(); if (onDismiss) onDismiss(); else if (onBreak) return; else if (finished) onClose(); else skip(); }}
     onClick={onDismiss ? (event) => { if (event.target === event.currentTarget) onDismiss(); } : undefined}>
     <header className="bout-reel__head">
       <span className="eyebrow">{eyebrow ?? `Auto-battle · ${place}`}</span>
@@ -165,13 +167,13 @@ export function BoutReelDialog({ beats, fighters, start, place, cardName, onClos
     {ticker && <div className="bout-reel__ticker">{ticker}</div>}
     <footer className="bout-reel__controls">
       {!finished && !speeds && <button type="button" className="button ghost" aria-pressed={fast} onClick={() => setFast((value) => !value)}>{fast ? "Normal speed" : "2× speed"}</button>}
-      {!finished && speeds && <div className="bout-reel__speeds" role="radiogroup" aria-label="Playback speed">
-        {REEL_SPEEDS.map((value) => <button key={value} type="button" role="radio" aria-checked={rate === value} className="button ghost" onClick={() => pickRate(value)}>{SPEED_WORDS[value]}</button>)}
+      {!finished && speeds && <div className="bout-reel__speeds" role="radiogroup" aria-label="Playback speed" onKeyDown={radioArrowKeys}>
+        {REEL_SPEEDS.map((value) => <button key={value} type="button" role="radio" aria-checked={rate === value} tabIndex={rate === value ? 0 : -1} className="button ghost" onClick={() => pickRate(value)}>{SPEED_WORDS[value]}</button>)}
       </div>}
       {!finished && speeds && rate === 0 && <button type="button" className="button primary" onClick={stepOn}>Next beat</button>}
       {!finished && onTakeOver && <button type="button" className={`button ${bigMoment ? "primary" : "ghost"} bout-reel__takeover`} onClick={takeOverAt}>Take over</button>}
       {bigMoment && <p className="bout-reel__nudge">{bigMoment === "yours" ? `${fighters[0].name} is in trouble: take over?` : `${fighters[1].name} is nearly down: finish it yourself?`}</p>}
-      {!finished && <button type="button" className="button ghost" onClick={skip}>Skip to the end</button>}
+      {!finished && <button type="button" className="button ghost bout-reel__skip" onClick={skip}>Skip to the end</button>}
       {onBreak && between}
       {finished && !onBreak && <button type="button" ref={finishRef} className="button primary" onClick={onClose}>{finishLabel} <span aria-hidden="true">→</span></button>}
     </footer>
