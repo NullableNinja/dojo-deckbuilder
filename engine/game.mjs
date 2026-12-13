@@ -99,6 +99,8 @@ function engineCard(card) {
     ...(card.fpCostByHouseRule ? { fpCostByHouseRule: { ...card.fpCostByHouseRule } } : {}),
     // What an opening pack (the Care Package house rule) draws by: Common, Rare (engine/economy/opening-pack.mjs).
     ...(card.rarity ? { rarity: card.rarity } : {}),
+    // A Boss Profile written for a later Boss rules revision, dealt only under it (engine/bosses/boss-seat.mjs dealsProfile).
+    ...(card.bossRevision ? { bossRevision: card.bossRevision } : {}),
     zone: zone || "Any", timing: card.timing, tags: [...(card.tags ?? [])], stats, rulesText: card.rulesText, flavorText: card.flavorText,
     quality: card.stats?.Quality ?? null, edition: "second-printing", ...(activation ? { comboWindow: activation } : {}),
     // Presentation only (the digital card face): no rule reads these.

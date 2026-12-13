@@ -48,7 +48,13 @@ test("a part and a clock show on the header, and the aim picker sends the aimed 
   assert.ok(header.standing.some((line) => line.verb === "armorPart" && line.rule.includes("up to 2 damage")));
   const clockSession = new EngineSession(setup(5, { bossStages: ["mini-boss"], bossProfiles: [PILOT[1]] }));
   const clock = bossV2Header(clockSession.game).clocks[0];
-  assert.deepEqual([clock.name, clock.left, clock.duePower, clock.damageToPostpone], ["Filing deadline", 2, 2, 3]);
+  assert.deepEqual([clock.name, clock.left, clock.duePower, clock.toPostpone], ["Filing deadline", 2, 2, "deal 3 more damage"]);
+  // A zones clock (the Backlog Registrar) and a part that guards one zone (the Acting Lock), each read from their data.
+  const queue = bossV2Header(new EngineSession(setup(5, { bossStages: ["mini-boss"], bossProfiles: ["DDB-BPR-CORE-012"] })).game).clocks[0];
+  assert.deepEqual([queue.name, queue.toPostpone], ["Queue deadline", "land hits in 2 more zones"]);
+  const lock = bossV2Header(new EngineSession(setup(5, { bossStages: ["final-boss"], bossProfiles: ["DDB-BPR-CORE-014"] })).game);
+  assert.deepEqual(lock.parts.map((part) => [part.name, part.hp, part.zone]), [["Acting lock", 8, "Mid"]]);
+  assert.match(lock.standing.find((line) => line.verb === "armorPart").rule, /It protects the core in Mid against up to 3 damage per strike/);
   // Aiming: a play-attack becomes the engine's legal action aimed at the part, when there is one.
   const game = session.game;
   const plain = { type: "play-attack", playerId: 0, cardId: "x" };

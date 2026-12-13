@@ -40,8 +40,8 @@ export function bossTelegraph(game: unknown): BossTelegraph | null {
 
 export type MemoVerb = "strike" | "guardUp" | "status" | "deadline" | "armorPart";
 type PlannedStep = { verb: "strike" | "guardUp" | "status"; cardId?: string; cardName?: string; rulesText?: string | null; zone?: string; power?: number; bonus?: number; due?: number; reduction?: number; targetId?: number | null; status?: string; stacks?: number; cap?: number; duration?: string; conditional?: boolean };
-type Part = { id: string; hp: number; maxHp: number; reduction: number; broken: boolean };
-type Clock = { id: string; left: number; turns: number; damage: number; postponeDamage: number; postponesLeft: number; duePower: number; fired: number; done: boolean };
+type Part = { id: string; hp: number; maxHp: number; reduction: number; zone?: string | null; broken: boolean };
+type Clock = { id: string; left: number; turns: number; damage: number; postponeDamage: number | null; postponeZones?: number | null; zones?: string[]; postponesLeft: number; duePower: number; fired: number; done: boolean };
 type V2View = { encounter: string; profile: string; stage: string; hp: number; maxHp: number; defeated: boolean; phase: { index: number; count: number; id: string; name: string }; parts: Part[]; clocks: Clock[]; plan: { turn: number; cursor: number; steps: PlannedStep[] } | null };
 type V2Game = { bossV2View?: () => V2View | null; players?: { id: number; isBoss?: boolean; character?: { name?: string } | null }[]; coop?: boolean };
 type ProfileCopy = { name: string; stages?: Record<string, { stageIntro?: string; phaseLines?: string[] }>; intentTemplates?: Partial<Record<MemoVerb, string>>; counterHints?: Partial<Record<MemoVerb, string>>; deadlineName?: string; partName?: string; defeatLine?: string };
@@ -51,7 +51,18 @@ const COPY = bossCopy as unknown as Record<string, ProfileCopy>;
 /** `card`: the reserved Arsenal card a strike or Guard plays, with its printed rules (its riders apply as it is played). */
 export type MemoLine = { verb: MemoVerb; rule: string; joke: string | null; hint: string | null; zone: string | null; done?: boolean; card?: { id: string; name: string; rules: string | null } };
 export type PartView = Part & { name: string; state: "intact" | "cracked" | "broken" };
-export type ClockView = { id: string; name: string; left: number; duePower: number; postponesLeft: number; damageToPostpone: number };
+/** `toPostpone`: what still postpones it once, in words ("deal 2 more damage", "hit 1 more zone"), or null. */
+export type ClockView = { id: string; name: string; left: number; duePower: number; postponesLeft: number; toPostpone: string | null };
+
+/** What still postpones a clock, from its own data (damage dealt, or zones hit), or null when it can no longer move. */
+function toPostpone(clock: Clock): string | null {
+  if (clock.postponesLeft <= 0) return null;
+  if (clock.postponeZones) { const left = clock.postponeZones - (clock.zones?.length ?? 0); return `land hits in ${left} more zone${left === 1 ? "" : "s"}${clock.zones?.length ? ` (not ${clock.zones.join(" or ")})` : ""}`; }
+  return `deal ${Math.max(0, (clock.postponeDamage ?? 0) - clock.damage)} more damage`;
+}
+
+/** What a holding part does to strikes on the core, from its own data (every strike, or one zone's). */
+const partCondition = (part: Part) => part.zone ? `against up to ${part.reduction} damage per strike` : `each strike on the core loses up to ${part.reduction} damage`;
 export type BossV2Header = {
   encounter: string; name: string; fullName: string; stage: string; hp: number; maxHp: number;
   phase: { index: number; count: number; name: string; line: string | null };
@@ -120,10 +131,10 @@ export function bossV2Header(game: unknown): BossV2Header | null {
   const copy = COPY[view.profile];
   const partName = copy?.partName ?? "Armor part";
   const parts = view.parts.map((part) => ({ ...part, name: partName, state: partState(part) }));
-  const clocks = view.clocks.filter((clock) => !clock.done).map((clock) => ({ id: clock.id, name: copy?.deadlineName ?? "Deadline", left: clock.left, duePower: clock.duePower, postponesLeft: clock.postponesLeft, damageToPostpone: clock.postponesLeft > 0 ? Math.max(0, clock.postponeDamage - clock.damage) : 0 }));
+  const clocks = view.clocks.filter((clock) => !clock.done).map((clock) => ({ id: clock.id, name: copy?.deadlineName ?? "Deadline", left: clock.left, duePower: clock.duePower, postponesLeft: clock.postponesLeft, toPostpone: toPostpone(clock) }));
   const lines = copy?.stages?.[view.stage]?.phaseLines ?? [];
   const standing = [
-    ...parts.filter((part) => !part.broken).map((part) => memoLine(copy, "armorPart", { part: part.name, hp: part.hp, condition: `each strike on the core loses up to ${part.reduction} damage` })),
+    ...parts.filter((part) => !part.broken).map((part) => memoLine(copy, "armorPart", { part: part.name, hp: part.hp, zone: part.zone ?? "every zone", condition: partCondition(part) })),
     ...clocks.map((clock) => memoLine(copy, "deadline", { name: clock.name, turns: clock.left, condition: `the next strike gets +${clock.duePower} Power` })),
   ];
   return {

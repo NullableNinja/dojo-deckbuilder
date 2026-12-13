@@ -96,6 +96,46 @@
       "encounters": {
         "final-boss": "warranty-void-final"
       }
+    },
+    {
+      "profile": "DDB-BPR-CORE-011",
+      "stageFit": [
+        "rival"
+      ],
+      "rotation": false,
+      "encounters": {
+        "rival": "custodian-rival"
+      }
+    },
+    {
+      "profile": "DDB-BPR-CORE-012",
+      "stageFit": [
+        "mini-boss"
+      ],
+      "rotation": false,
+      "encounters": {
+        "mini-boss": "backlog-mini-boss"
+      }
+    },
+    {
+      "profile": "DDB-BPR-CORE-013",
+      "stageFit": [
+        "mini-boss"
+      ],
+      "rotation": false,
+      "encounters": {
+        "mini-boss": "deputy-mini-boss"
+      }
+    },
+    {
+      "profile": "DDB-BPR-CORE-014",
+      "stageFit": [
+        "final-boss"
+      ],
+      "rotation": false,
+      "encounters": {
+        "final-boss": "acting-lock-final-boss"
+      }
     }
   ],
   "ladders": [
@@ -106,6 +146,15 @@
         "DDB-BPR-CORE-002",
         "DDB-BPR-CORE-005",
         "DDB-BPR-CORE-010"
+      ]
+    },
+    {
+      "id": "v2-new-bosses",
+      "title": "New Bosses",
+      "profiles": [
+        "DDB-BPR-CORE-011",
+        "DDB-BPR-CORE-012",
+        "DDB-BPR-CORE-014"
       ]
     }
   ]

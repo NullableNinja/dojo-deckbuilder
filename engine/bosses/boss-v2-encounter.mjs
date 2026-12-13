@@ -2,7 +2,8 @@
  * Boss encounters, revision 2 (docs/boss-encounter-v2.md): plain data under content/bosses/, validated strictly and read
  * by the V2 Boss game (engine/bosses/boss-v2-game.mjs). Nothing here names a Boss or a card.
  *
- * A roster entry: { profile, stageFit: [stage ids], encounters: { [stage id]: encounter id } }. The stageFit array is
+ * A roster entry: { profile, stageFit: [stage ids], rotation?, encounters: { [stage id]: encounter id } }. `rotation:
+ * false` keeps a Profile out of random draws (a named ladder may still play it) until its tuning is signed off. The stageFit array is
  * the V2 answer to "does this Profile fit this stage?" (the legacy game reads the printed "Stage Fit:" words instead).
  *
  * An encounter: { id, profile, stage, hp?, coopHp?, phases: [phase, ...] }
@@ -19,7 +20,7 @@ import { STEP_VERBS, VERBS } from "./boss-v2-verbs.mjs";
 const ENCOUNTER_KEYS = new Set(["id", "profile", "stage", "hp", "coopHp", "phases"]);
 const PHASE_KEYS = new Set(["id", "name", "trigger", "attackBonus", "defenseBonus", "start", "turns"]);
 const TRIGGER_KEYS = ["hpAtMost", "hpFractionAtMost", "partBroken", "deadlineFired", "round"];
-const ROSTER_KEYS = new Set(["profile", "stageFit", "encounters"]);
+const ROSTER_KEYS = new Set(["profile", "stageFit", "rotation", "encounters"]);
 
 const isInt = (value) => Number.isInteger(value);
 const unknownKeys = (object, allowed, label) => Object.keys(object ?? {}).filter((key) => !allowed.has(key)).map((key) => `${label}: unknown field "${key}"`);
@@ -78,6 +79,7 @@ export function validateRosterV2(roster, encounters) {
     const label = `roster[${index}] ${entry?.profile ?? "?"}`;
     const errors = unknownKeys(entry, ROSTER_KEYS, label);
     if (!Array.isArray(entry.stageFit) || !entry.stageFit.length) errors.push(`${label}: stageFit must list at least one stage`);
+    if (entry.rotation !== undefined && typeof entry.rotation !== "boolean") errors.push(`${label}: rotation must be true or false`);
     for (const [stage, id] of Object.entries(entry.encounters ?? {})) {
       const encounter = byId.get(id);
       if (!encounter) errors.push(`${label}: no encounter ${id}`);

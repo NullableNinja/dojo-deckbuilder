@@ -67,6 +67,10 @@ export function withBossSeat(Base, printing) {
 
     // ---- Setup --------------------------------------------------------------------------
     stageFits(profile, stage) { return stageFits(profile, stage); }
+    /** Whether these rules deal this Profile: one written for a later Boss rules revision (`bossRevision`) never here. */
+    dealsProfile(card) { return !card.bossRevision; }
+    /** The Boss rules revision these rules are (the original: 1). */
+    bossRulesRevision() { return 1; }
 
     /** The planned stages: ids from the dojo-drama definition, in ladder order, non-empty, no repeats. Default: all. */
     planStages(plan = null) {
@@ -83,7 +87,7 @@ export function withBossSeat(Base, printing) {
 
     chooseProfiles(requested = null) {
       // The card pool decides which Boss Profiles may be drawn (the union of the seated players' unlocks).
-      const profiles = this.data.cards.filter((card) => card.subtype === "Boss Profile" && this.inCardPool(card));
+      const profiles = this.data.cards.filter((card) => card.subtype === "Boss Profile" && this.inCardPool(card) && this.dealsProfile(card));
       const unfilled = this.bossRules.stages.find((stage) => !profiles.some((card) => this.stageFits(card, stage)));
       if (unfilled) throw new Error(`Card pool leaves no Boss Profile for ${unfilled.title}`);
       // Always draw the random ladder first so the seeded RNG stream is identical whether or not
@@ -94,6 +98,7 @@ export function withBossSeat(Base, printing) {
         chosen.forEach((card, index) => {
           const stage = this.stages[index]?.title ?? `planned stage ${index + 1}`;
           if (!card) throw new Error(`Boss Profile ${requested[index]} is not dealt in this printing (planned for ${stage})`);
+          if ((card.bossRevision ?? 1) > this.bossRulesRevision()) throw new Error(`Boss Profile ${card.catalogId} is written for Boss rules revision ${card.bossRevision} (planned for ${stage})`);
           if (!this.stages[index] || !this.stageFits(card, this.stages[index])) throw new Error(`Boss Profile ${card.catalogId} does not fit ${stage}`);
         });
         return chosen;

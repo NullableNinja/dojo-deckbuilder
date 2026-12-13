@@ -1241,6 +1241,392 @@
           ]
         }
       ]
+    },
+    {
+      "id": "custodian-rival",
+      "profile": "DDB-BPR-CORE-011",
+      "stage": "rival",
+      "hp": 40,
+      "phases": [
+        {
+          "id": "stamp-drawer",
+          "name": "The Stamp Drawer",
+          "attackBonus": 4,
+          "turns": [
+            [
+              {
+                "verb": "guardUp",
+                "zone": "High"
+              },
+              {
+                "verb": "strike",
+                "zone": "Mid"
+              },
+              {
+                "verb": "strike",
+                "zone": "Low"
+              }
+            ],
+            [
+              {
+                "verb": "guardUp",
+                "zone": "Low"
+              },
+              {
+                "verb": "strike",
+                "zone": "High"
+              },
+              {
+                "verb": "strike",
+                "zone": "Mid"
+              }
+            ],
+            [
+              {
+                "verb": "guardUp",
+                "zone": "Mid"
+              },
+              {
+                "verb": "strike",
+                "zone": "Low"
+              },
+              {
+                "verb": "strike",
+                "zone": "High"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "backlog-mini-boss",
+      "profile": "DDB-BPR-CORE-012",
+      "stage": "mini-boss",
+      "hp": 80,
+      "phases": [
+        {
+          "id": "now-serving",
+          "name": "Now Serving",
+          "attackBonus": 2,
+          "start": [
+            {
+              "verb": "deadline",
+              "id": "queue",
+              "turns": 2,
+              "postpone": {
+                "zones": 2,
+                "times": 1
+              },
+              "due": {
+                "nextStrikePower": 2
+              },
+              "repeat": true
+            }
+          ],
+          "turns": [
+            [
+              {
+                "verb": "strike",
+                "zone": "Mid"
+              },
+              {
+                "verb": "strike",
+                "zone": "Low"
+              }
+            ],
+            [
+              {
+                "verb": "strike",
+                "zone": "High"
+              },
+              {
+                "verb": "strike",
+                "zone": "Mid"
+              }
+            ],
+            [
+              {
+                "verb": "strike",
+                "zone": "Low"
+              },
+              {
+                "verb": "strike",
+                "zone": "High"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "the-backlog",
+          "name": "The Backlog",
+          "trigger": {
+            "deadlineFired": "queue"
+          },
+          "attackBonus": 2,
+          "turns": [
+            [
+              {
+                "verb": "guardUp",
+                "zone": "Low"
+              },
+              {
+                "verb": "strike",
+                "zone": "High"
+              },
+              {
+                "verb": "strike",
+                "zone": "Mid"
+              }
+            ],
+            [
+              {
+                "verb": "guardUp",
+                "zone": "High"
+              },
+              {
+                "verb": "strike",
+                "zone": "Low"
+              },
+              {
+                "verb": "strike",
+                "zone": "High"
+              }
+            ],
+            [
+              {
+                "verb": "guardUp",
+                "zone": "Mid"
+              },
+              {
+                "verb": "strike",
+                "zone": "Mid"
+              },
+              {
+                "verb": "strike",
+                "zone": "Low"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "deputy-mini-boss",
+      "profile": "DDB-BPR-CORE-013",
+      "stage": "mini-boss",
+      "hp": 80,
+      "phases": [
+        {
+          "id": "return-to-sender",
+          "name": "Return to Sender",
+          "attackBonus": 3,
+          "turns": [
+            [
+              {
+                "verb": "strike",
+                "zone": "High"
+              },
+              {
+                "verb": "strike",
+                "zone": "Mid"
+              }
+            ],
+            [
+              {
+                "verb": "strike",
+                "zone": "Low"
+              },
+              {
+                "verb": "strike",
+                "zone": "High"
+              }
+            ],
+            [
+              {
+                "verb": "strike",
+                "zone": "Mid"
+              },
+              {
+                "verb": "strike",
+                "zone": "Low"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "postage-due",
+          "name": "Postage Due",
+          "trigger": {
+            "hpFractionAtMost": 0.5
+          },
+          "attackBonus": 3,
+          "turns": [
+            [
+              {
+                "verb": "status",
+                "status": "Paper Cut",
+                "stacks": 1,
+                "target": "player"
+              },
+              {
+                "verb": "strike",
+                "zone": "Low"
+              },
+              {
+                "verb": "strike",
+                "zone": "Mid"
+              }
+            ],
+            [
+              {
+                "verb": "guardUp",
+                "zone": "Mid"
+              },
+              {
+                "verb": "strike",
+                "zone": "High"
+              },
+              {
+                "verb": "strike",
+                "zone": "Low"
+              }
+            ],
+            [
+              {
+                "verb": "strike",
+                "zone": "Mid"
+              },
+              {
+                "verb": "strike",
+                "zone": "High"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "acting-lock-final-boss",
+      "profile": "DDB-BPR-CORE-014",
+      "stage": "final-boss",
+      "hp": 115,
+      "phases": [
+        {
+          "id": "locked",
+          "name": "Locked Cabinet",
+          "attackBonus": 2,
+          "start": [
+            {
+              "verb": "armorPart",
+              "id": "lock",
+              "hp": 8,
+              "reduction": 3,
+              "zone": "Mid"
+            }
+          ],
+          "turns": [
+            [
+              {
+                "verb": "strike",
+                "zone": "Mid"
+              }
+            ],
+            [
+              {
+                "verb": "strike",
+                "zone": "High"
+              }
+            ],
+            [
+              {
+                "verb": "strike",
+                "zone": "Low"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "picked",
+          "name": "Lock Picked",
+          "trigger": {
+            "partBroken": "lock"
+          },
+          "attackBonus": 2,
+          "turns": [
+            [
+              {
+                "verb": "guardUp",
+                "zone": "High"
+              },
+              {
+                "verb": "strike",
+                "zone": "Low"
+              }
+            ],
+            [
+              {
+                "verb": "guardUp",
+                "zone": "Low"
+              },
+              {
+                "verb": "strike",
+                "zone": "Mid"
+              }
+            ],
+            [
+              {
+                "verb": "guardUp",
+                "zone": "Mid"
+              },
+              {
+                "verb": "strike",
+                "zone": "High"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "open-drawer",
+          "name": "Open Drawer",
+          "trigger": {
+            "hpFractionAtMost": 0.3
+          },
+          "attackBonus": 2,
+          "turns": [
+            [
+              {
+                "verb": "strike",
+                "zone": "High"
+              },
+              {
+                "verb": "strike",
+                "zone": "Low"
+              }
+            ],
+            [
+              {
+                "verb": "strike",
+                "zone": "Mid"
+              },
+              {
+                "verb": "strike",
+                "zone": "High"
+              }
+            ],
+            [
+              {
+                "verb": "strike",
+                "zone": "Low"
+              },
+              {
+                "verb": "strike",
+                "zone": "Mid"
+              }
+            ]
+          ]
+        }
+      ]
     }
   ]
 }
