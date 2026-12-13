@@ -2,6 +2,7 @@
 import { currencyName, economy, type CareerState, type Reward } from "./career";
 import modesJson from "../../content/modes.json";
 import { cosmeticLabel } from "../collection/cosmetics";
+import { isAbsorbedMode } from "../play/mode-unlocks";
 
 export const titleCase = (key: string) => key.split(/[-:\s]+/).filter(Boolean).map((word) => word[0].toUpperCase() + word.slice(1)).join(" ");
 export const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? "" : "s"}`;
@@ -29,8 +30,13 @@ export function rewardLabel(reward: Reward) {
  *  before it opens. It arrives as a surprise, with the unlock reveal on Home (app/mode-reveal.tsx). */
 export const SURPRISE_LABEL = "Something new opens";
 
+/** A level's rewards without the unlock of a retired mode folded into another (Job Board into Today, Case Files into
+ *  Boss Blitz): the level track still lists it (content/packs.json), but it opens nothing new, so it is never announced. */
+export const announcedRewards = (rewards: readonly Reward[]) => rewards.filter((reward) => !(reward.kind === "unlock-mode" && isAbsorbedMode(reward.mode)));
+
 /** Reward labels with the modes folded into one unnamed "Something new opens" (first, where the modes were). */
-export function surpriseLabels(rewards: readonly Reward[]): string[] {
+export function surpriseLabels(all: readonly Reward[]): string[] {
+  const rewards = announcedRewards(all);
   const modes = rewards.some((reward) => reward.kind === "unlock-mode");
   return [...(modes ? [SURPRISE_LABEL] : []), ...rewards.filter((reward) => reward.kind !== "unlock-mode").map(rewardLabel)];
 }
