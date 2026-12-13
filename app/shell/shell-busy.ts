@@ -63,7 +63,7 @@ export function subscribeShellBusy(listener: Listener): () => void {
 /** The safety net for a dialog that forgot to hold the shell: an open <dialog> or an aria-modal element. */
 export function domModalOpen(root: Pick<ParentNode, "querySelector"> | null | undefined): boolean {
   if (!root) return false;
-  try { return Boolean(root.querySelector("dialog[open], [aria-modal='true']")); } catch { return false; }
+  try { return Boolean(root.querySelector("dialog[open], [aria-modal='true']")); } catch (error) { softFailure("shell-busy-modal-query", error); return false; }
 }
 
 /**

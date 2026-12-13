@@ -8,6 +8,7 @@
 // The number does not depend on the word lists, so adding words never changes anyone's number.
 import namesJson from "../../content/agent-names.json" with { type: "json" };
 import { isBlockedNumber, moderationProblem, validateScreenName } from "./screen-name.ts";
+import { softFailure } from "./soft-failure.ts";
 
 type AgentNameData = { adjectives: string[]; nouns: string[]; awkwardPairs: [string, string][] };
 const DATA = namesJson as unknown as AgentNameData;
@@ -68,7 +69,8 @@ export const formatHandle = ({ name, discriminator }: AgentHandle) => `${name} #
 export function newAgentSeed(): number {
   try {
     return globalThis.crypto.getRandomValues(new Uint32Array(1))[0];
-  } catch {
+  } catch (error) {
+    softFailure("agent-seed-crypto", error);
     return Math.floor(Math.random() * 2 ** 32);
   }
 }

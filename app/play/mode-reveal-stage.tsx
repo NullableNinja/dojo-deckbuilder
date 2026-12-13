@@ -25,6 +25,7 @@ import { PLACES, SHELL_TABS, placeRoute } from "../shell/site-navigation";
 import type { SiteRoute } from "../shell/routing";
 import "./mode-reveal.css";
 import { LAYER, TopLayer } from "../shell/top-layer";
+import { softFailure } from "../platform/soft-failure.ts";
 
 const readRecord = () => { try { return parseRevealRecord(saveStorage.getItem(REVEAL_KEY)); } catch { /* storage blocked or the record unreadable: use the fallback */ return null; } };
 const writeRecord = (record: RevealRecord) => {
@@ -44,7 +45,7 @@ const TIMING = { drop: 450, shake: 750, tear: 650, fly: 650 } as const;
 const placeOfMode = (id: string) => PLACES.find((place) => place.mode === id) ?? null;
 const artOf = (id: string) => { const art = placeOfMode(id)?.art; return art ? fighterPortraitUrl(art) : null; };
 const routeOf = (id: string): SiteRoute => { const place = placeOfMode(id); return place ? placeRoute(place) : { page: "home" }; };
-const vibrate = (pattern: number[]) => { try { if (typeof navigator.vibrate === "function") navigator.vibrate(pattern); } catch { /* not offered */ } };
+const vibrate = (pattern: number[]) => { try { if (typeof navigator.vibrate === "function") navigator.vibrate(pattern); } catch (error) { softFailure("reveal-vibrate", error); /* not offered */ } };
 
 /** Every mode's access for this career, for the reveal's bookkeeping. */
 function useModeAccessList(): ModeAccess[] {
@@ -231,7 +232,7 @@ async function flyTo(tile: HTMLElement, home: HTMLElement) {
     { transform: `translate(${dx * .55}px, ${dy * .35 - 40}px) scale(${(1 + scale) / 2}) rotate(-8deg)`, opacity: 1, offset: .5 },
     { transform: `translate(${dx}px, ${dy}px) scale(${scale}) rotate(4deg)`, opacity: .15 },
   ], { duration: TIMING.fly, easing: "cubic-bezier(.45, 0, .25, 1)", fill: "forwards" });
-  try { await flight.finished; } catch { /* cancelled: land anyway */ }
+  try { await flight.finished; } catch (error) { softFailure("reveal-flight", error); /* cancelled: land anyway */ }
 }
 
 /** The tab the tile landed on lights up for a moment (a steady ring under reduced motion). */

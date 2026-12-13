@@ -236,7 +236,7 @@ const readMarker = (backend: StorageBackend) => { try { return backend.getItem(S
 /** True (and every watcher told) when another tab changed whose records are in use since this tab looked. */
 function switchedElsewhere(backend: StorageBackend) {
   if (slotsSeen === undefined || readMarker(backend) === slotsSeen) return false;
-  for (const listener of switchListeners) { try { listener(); } catch { /* a listener never breaks a save */ } }
+  for (const listener of switchListeners) { try { listener(); } catch (error) { softFailure("save-switch-listener", error); /* a listener never breaks a save */ } }
   return true;
 }
 /** A write this tab makes to the marker is its own switch, not another tab's. */

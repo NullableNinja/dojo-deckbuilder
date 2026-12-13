@@ -1,5 +1,6 @@
 import { lazy, type ComponentType } from "react";
 import { claimStaleBuildReload, sessionStoreOrNull } from "./stale-build.ts";
+import { softFailure } from "../platform/soft-failure.ts";
 
 /** Reload once to pick up the newest deploy. Returns false when it already tried (or cannot track that safely). */
 export function reloadForNewVersion(): boolean {
@@ -22,7 +23,8 @@ export function lazyWithRetry<T extends ComponentType<any>>(load: () => Promise<
   return lazy(async () => {
     try {
       return await load();
-    } catch {
+    } catch (error) {
+      softFailure("lazy-page-load", error);
       if (reloadForNewVersion()) return new Promise<{ default: T }>(() => undefined); // the fallback stays up while the page reloads
       return { default: NewVersionNotice as unknown as T };
     }

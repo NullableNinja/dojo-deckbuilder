@@ -15,6 +15,7 @@ import { navigate, replaceRoute, serializeRoute } from "../shell/routing";
 import { PLACES, placeById, placeRoute } from "../shell/site-navigation";
 import { TermScope } from "../ui/term";
 import "./field-manual-page.css";
+import { softFailure } from "../platform/soft-failure.ts";
 
 const TABS: PageTab<ManualTab>[] = MANUAL_TABS.map((tab) => ({ id: tab.id, label: tab.label, hint: `${tabEntries(tab.id).length} entries` }));
 const tabLabel = (tab: ManualTab) => MANUAL_TABS.find((entry) => entry.id === tab)?.label ?? "";
@@ -171,7 +172,7 @@ function EntrySheet({ entry, onOpen, onClose }: Opens & { entry: ManualEntry | n
     if (!entry) return;
     const url = `${window.location.origin}${window.location.pathname}${serializeRoute({ page: "manual", tab: entry.tab, entry: entry.id })}`;
     try { await navigator.clipboard.writeText(url); toast({ kind: "success", eyebrow: "Field Manual", title: "Link copied", message: entry.term, duration: 2400 }); }
-    catch { toast({ kind: "note", eyebrow: "Copy this link", title: entry.term, message: url, duration: 6000 }); }
+    catch (error) { softFailure("manual-copy-link", error); toast({ kind: "note", eyebrow: "Copy this link", title: entry.term, message: url, duration: 6000 }); }
   };
   return <FileSheet open={Boolean(entry)} onClose={onClose} eyebrow={entry ? `Field Manual · ${tabLabel(entry.tab)} · ${entry.topic}` : ""} title={entry?.term ?? ""}
     stamp={entry?.draft ? <i className="manual-draft-stamp is-sheet" title="New wording, waiting for the owner's approval">Draft</i> : undefined}

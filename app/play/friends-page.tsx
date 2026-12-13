@@ -19,6 +19,7 @@ import "../ui/paste-field.css";
 import { HeroIntro } from "../home/hero-intro";
 import { useMediaQuery } from "../ui/use-media-query";
 import type { KeyboardEvent as ReactKeyboardEvent } from "react";
+import { softFailure } from "../platform/soft-failure.ts";
 
 type Fighter = { catalogId: string; name: string; cardType: string; stats?: Record<string, string | number>; image?: string | null };
 const FIGHTERS = (cardsJson as unknown as { cards: Fighter[] }).cards.filter((card) => card.cardType === "Character").sort((a, b) => a.name.localeCompare(b.name));
@@ -69,7 +70,7 @@ async function shareLink(link: string, text: string) {
     await navigator.clipboard.writeText(link); return "Link copied. Paste it to your friend in any chat.";
   } catch (error) {
     if ((error as Error)?.name === "AbortError") return "";
-    try { await navigator.clipboard.writeText(link); return "Link copied."; } catch { return "Copy the link below by hand."; }
+    try { await navigator.clipboard.writeText(link); return "Link copied."; } catch (copyError) { softFailure("friend-link-copy", copyError); return "Copy the link below by hand."; }
   }
 }
 
