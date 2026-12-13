@@ -19,7 +19,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Two p.m. The spring lock order is entered with a date: Friday. Item: one flexible stem, to be fixed upright. Reason given: 'hazard review'.",
+          "text": "Two p.m. Friday's hazard order is on file. It calls Davey's spring one flexible stem and directs that it be fixed upright.",
           "delivery": "minutes"
         }
       ]
@@ -41,13 +41,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "[creak] Here's what nobody read. The caption runs on my thumps. Lock the spring: no thumps. No thumps: no words.",
+          "text": "[creak] Lock the spring and I can't thump. No thumps means the caption screen stays blank.",
           "speaker": "DDB-CHR-CORE-040"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "I'd be a post with a blank screen.",
+          "text": "[thump] That's the part I'd like them to read before Friday.",
           "speaker": "DDB-CHR-CORE-040"
         }
       ]
@@ -69,7 +69,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "I've been a post with opinions for twelve years. Nobody noticed the opinions. Don't let them make you the quiet kind.",
+          "text": "They've spent twelve years treating my post as a thing. I can stay and testify while you keep your spring unlocked.",
           "speaker": "DDB-CHR-CORE-031"
         },
         {
@@ -109,7 +109,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Agreed. I'd shake on it, but let's not reopen that particular anatomical discussion.",
+          "text": "Agreed. Your signal, my signal. The record can do the work of a handshake.",
           "speaker": "DDB-CHR-CORE-031"
         }
       ]

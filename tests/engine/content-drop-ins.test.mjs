@@ -221,11 +221,16 @@ test("card errata are laid over the published model by the printing build: only 
 
 // ---------- Story packages and art ----------
 
-test("a Story package's drop-in folders (perks/, deskItems/, dice/, events/sets/) are read and checked", async () => {
+test("a Story package's drop-in folders (perks/, deskItems/, dice/, events/sets/) are read and checked", async (t) => {
   const { loadPackageDir } = await import("../../scripts/lib/story-package-fs.mjs");
   const { checkContent } = await import("../../scripts/check/content-check.mjs");
   const packages = join(TMP, "packages");
   cpSync(new URL("../../content/story/packages/act-one-invoices", import.meta.url), join(packages, "act-one-invoices"), { recursive: true });
+  const storyAdditions = join(TMP, "story-additions");
+  cpSync(ADDITIONS, storyAdditions, { recursive: true });
+  cpSync(new URL("../../content/additions/job-board", import.meta.url), join(storyAdditions, "job-board"), { recursive: true });
+  process.env.PAPERFU_ADDITIONS_DIR = storyAdditions;
+  t.after(() => { process.env.PAPERFU_ADDITIONS_DIR = ADDITIONS; });
   const pkg = join(packages, "act-one-invoices");
   mkdirSync(join(pkg, "perks"), { recursive: true }); mkdirSync(join(pkg, "dice"), { recursive: true }); mkdirSync(join(pkg, "events", "sets"), { recursive: true });
   writeFileSync(join(pkg, "perks", "zz-batch.json"), JSON.stringify([{ id: "perk-zz-filing", name: "Filing Habit", text: "+2 max HP.", rarity: "common", tags: ["guard"], effects: [{ kind: "maxHp", amount: 2 }] }]));
@@ -233,11 +238,11 @@ test("a Story package's drop-in folders (perks/, deskItems/, dice/, events/sets/
   const raw = loadPackageDir(pkg);
   assert.ok(raw.perks.some((perk) => perk.id === "perk-zz-filing"), "the dropped perk is read after perks.json");
   assert.ok(raw.dice.some((die) => die.id === "zz-steady"));
-  const clean = await checkContent({ additionsDir: ADDITIONS, storyPackagesDir: packages, art: false });
+  const clean = await checkContent({ additionsDir: storyAdditions, storyPackagesDir: packages, art: false });
   assert.ok(textOf(clean, "content/story/packages/act-one-invoices").startsWith("ok:"), textOf(clean, "content/story/packages/act-one-invoices"));
   const global = JSON.parse(readFileSync(join(pkg, "events", "global.json"), "utf8"));
   writeFileSync(join(pkg, "events", "sets", "zz-broken.json"), JSON.stringify({ id: "zz-broken", label: "Broken set", events: [{ ...global[0], id: "zz-no-walk", options: global[0].options.filter((option) => !option.walkAway) }] }));
-  const broken = await checkContent({ additionsDir: ADDITIONS, storyPackagesDir: packages, art: false });
+  const broken = await checkContent({ additionsDir: storyAdditions, storyPackagesDir: packages, art: false });
   assert.match(textOf(broken, "content/story/packages/act-one-invoices"), /error: .*zz-no-walk/);
 });
 

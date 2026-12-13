@@ -41,22 +41,32 @@ test("a cut chapter's boss is its Classic opponent, at its act's chapter difficu
   }
 });
 
-test("acts open as they did on the Classic boards: Act I from Parry's arc, a later act once the act before is filed", () => {
+test("key testimony opens in order without requiring side arcs", () => {
   const spine = (saga) => new Map(sagaSpine(PKG, saga).map((arc) => [arc.id, arc.open]));
   const fresh = spine(emptySaga(PKG));
   assert.deepEqual([...fresh].filter(([, open]) => open).map(([id]) => id), ["arc-parry"]);
-  // Winning every chapter of Act I's key arcs opens Act II; Act III stays shut.
   let saga = emptySaga(PKG);
-  for (const campaign of STORY.campaigns.filter((entry) => entry.act === "I" && entry.path === "key")) {
-    const arc = arcOf(campaign.id);
+  const keyArcs = STORY.campaigns.filter((campaign) => campaign.path === "key").map((campaign) => arcOf(campaign.id));
+  for (const [index, arc] of keyArcs.entries()) {
+    const open = spine(saga);
+    assert.equal(open.get(arc.id), true, arc.id);
+    assert.ok(keyArcs.slice(index + 1).every((later) => !open.get(later.id)), `${arc.id}: later testimony stays locked`);
     for (const chapterId of arc.chapters) saga = recordChapterResult(PKG, saga, { arcId: arc.id, chapterId, won: true }).saga;
   }
-  const after = spine(saga);
-  for (const campaign of STORY.campaigns) {
-    const open = after.get(arcOf(campaign.id).id);
-    if (campaign.act === "II") assert.equal(open, true, campaign.id);
-    if (campaign.act === "III") assert.equal(open, false, campaign.id);
-  }
+  assert.equal(spine(saga).get("arc-hearing"), true);
+});
+
+test("a previously started testimony can still be resumed or replayed", () => {
+  const actTwo = STORY.campaigns.filter((campaign) => campaign.act === "II" && campaign.path === "key");
+  const arc = arcOf(actTwo.at(-1).id);
+  const chapterId = arc.chapters[0];
+  const empty = emptySaga(PKG);
+  const open = (saga) => sagaSpine(PKG, saga).find((entry) => entry.id === arc.id);
+  assert.equal(open(empty).open, false);
+  assert.equal(open({ ...empty, run: { arcId: arc.id, chapterId } }).chapters[0].open, true);
+  assert.equal(open({ ...empty, parkedRun: { arcId: arc.id, chapterId } }).chapters[0].open, true);
+  const won = recordChapterResult(PKG, empty, { arcId: arc.id, chapterId, won: true }).saga;
+  assert.equal(open(won).chapters[1].open, true);
 });
 
 test("the plan names no fighter, card or chapter: every choice is read from the data or taken by position", () => {

@@ -17,9 +17,20 @@
       ],
       "beats": [
         {
+          "id": "v03-field-agent",
+          "kind": "action",
+          "text": "You turn to Librarian Lin’s testimony. You have a copy in the file. The question is where to find the original."
+        },
+        {
+          "id": "v03-act-open",
+          "kind": "caption",
+          "delivery": "night_book",
+          "text": "I knocked at the Archive with a clean copy. Lin asked if I had brought the paper somebody actually signed."
+        },
+        {
           "id": "b1",
           "kind": "caption",
-          "text": "Entry. Nine fifteen p. m. A destruction order came down the stairs for the Archive's restricted cabinet.",
+          "text": "Entry. Nine fifteen p.m. A destruction order arrived for the Archive's restricted cabinet. I checked that the address was ours.",
           "delivery": "night_book"
         },
         {
@@ -95,7 +106,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "The order allows the disposal of inactive files. It does not allow the disposal of a borrower's record. Are you an active borrower?",
+          "text": "The destruction order covers inactive files. Boo-Fu, does the borrower named on this waiver still use the Archive?",
           "speaker": "DDB-CHR-CORE-021"
         },
         {
@@ -123,7 +134,7 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "Boo-Fu peers through the cabinet rather than opening it. The waiver is still there. So is the tag."
+          "text": "Boo-Fu peers through the glass at his waiver. Lin sets the destruction tag beside the sign-in ledger."
         },
         {
           "id": "b2",
@@ -150,7 +161,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Gladly. If my elbow goes through you, please don't send me a fine for improper shelving.",
+          "text": "One supervised bout, under my own name. If my elbow goes through you, please waive the shelving fine.",
           "speaker": "DDB-CHR-CORE-004"
         }
       ]
@@ -174,7 +185,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Your name is preserved. You are not an accident of the catalog.",
+          "text": "Boo-Fu, the bout proves you use this Archive. Your name and your waiver stay together.",
           "speaker": "DDB-CHR-CORE-021"
         },
         {
@@ -227,7 +238,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "You can have the original in supervised custody. No haunting the shredder.",
+          "text": "The waiver remains in supervised custody, Boo-Fu. Take a minute. We can try again.",
           "speaker": "DDB-CHR-CORE-021"
         },
         {

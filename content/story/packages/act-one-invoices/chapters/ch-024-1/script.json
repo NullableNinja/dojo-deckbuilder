@@ -19,7 +19,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Entry. Monday. The Board has ruled that nobody can be made to testify.",
+          "text": "Entry. Monday after the Board's ruling on interviews. Witnesses may speak voluntarily and may choose silence.",
           "delivery": "night_book"
         },
         {
@@ -31,13 +31,13 @@
         {
           "id": "b3",
           "kind": "caption",
-          "text": "Clause 4(b): 'The performer agrees to give one spoken interview to the hearing's contracted host.",
+          "text": "The new Clause 4(b) calls for one spoken interview with the hearing's contracted host.",
           "delivery": "narrator_caption"
         },
         {
           "id": "b4",
           "kind": "caption",
-          "text": "Should he decline, he agrees that the host may answer on his behalf. Billable.'",
+          "text": "It adds that if the performer declines, the host may answer for him. The interview is billable either way.",
           "delivery": "narrator_caption"
         },
         {
@@ -72,13 +72,13 @@
         {
           "id": "b10",
           "kind": "line",
-          "text": "It isn't compelled, it's contracted! He agreed to it, see? Clause 4(b), page four. The press would love a quote. If he'd rather not, Mr.",
+          "text": "Oh, the recording is in his contract! Page four, Clause 4(b). The press would love a quote.",
           "speaker": "NPC-TEMP-AUDITOR"
         },
         {
           "id": "b11",
           "kind": "line",
-          "text": "Pete reads it for him. Same fee. Just reconciling!",
+          "text": "If Master Mimen would prefer silence, Mr. Pete can read the answer for him. Same fee. Just reconciling!",
           "speaker": "NPC-TEMP-AUDITOR"
         }
       ]
@@ -100,7 +100,7 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "The auditor holds his payment terminal out toward Mimen, then, hopefully, toward Pete."
+          "text": "Beside the interview stools, the auditor offers his payment terminal to Mimen, then to Pete."
         },
         {
           "id": "b2",
@@ -133,7 +133,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "(holds a card reading I WILL ANSWER FOR MYSELF, then points to the mat and offers a bow)",
+          "text": "(Master Mimen holds a card reading I WILL ANSWER FOR MYSELF, points from the guest stool to the mat, and bows.)",
           "speaker": "DDB-CHR-CORE-024"
         },
         {

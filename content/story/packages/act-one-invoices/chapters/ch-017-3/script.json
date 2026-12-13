@@ -19,19 +19,19 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Ten forty-five p.m. Ms. Val books the hall for nobody, from closing until morning. The building is closed, so the booking holds.",
+          "text": "10:45 p.m. Val books the closed hall for nobody until morning. This booking holds.",
           "delivery": "minutes"
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "Eleven p. m. The Board's closure order covers every space, leased space included.",
+          "text": "At 11, the Board issues a written closure order covering every room, leased space included.",
           "delivery": "minutes"
         },
         {
           "id": "b3",
           "kind": "caption",
-          "text": "The acting recording secretary minutes it and hands it to Mr. Joe. Not a key. Permission.",
+          "text": "The acting recording secretary enters it in the Minutes and hands Joe the order. The key is his own.",
           "delivery": "minutes"
         }
       ]
@@ -53,19 +53,19 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Leased space included. Every room. Even that one.",
+          "text": "Every room. They actually put that in writing.",
           "speaker": "DDB-CHR-CORE-017"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "One last demonstration of the closing procedure. We fight, the bout ends on time, and then you lock every door in this building.",
+          "text": "We can test the lock-up on the marked mat first. One agreed round, then I'll go upstairs with you.",
           "speaker": "DDB-CHR-CORE-039"
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "Every door, Joe.",
+          "text": "We won't ask you to use the key alone.",
           "speaker": "DDB-CHR-CORE-039"
         }
       ]
@@ -87,17 +87,17 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "Val writes 'Attendees: none' on the booking and underlines it twice. Joe folds the closure order into his top pocket, next to the pencil."
+          "text": "Val underlines “Attendees: none.” Joe pockets the order beside his pencil."
         },
         {
           "id": "b2",
           "kind": "action",
-          "text": "Kwon waits by the stairs with his clipboard, to witness the lock-up."
+          "text": "Kwon takes his place at the foot of the stairs with his clipboard."
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "Good. One final bout to prove the closing procedure works. Then you leave and I lock up.",
+          "text": "One final round. Then we check the door upstairs together. That's the last job on the sheet.",
           "speaker": "DDB-CHR-CORE-017"
         }
       ]
@@ -119,7 +119,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Agreed. I have finally found a client who won't request an extension: absolutely nobody.",
+          "text": "Agreed. Nobody has booked an extension. That's the soundest promise I've had from an empty hall.",
           "speaker": "DDB-CHR-CORE-039"
         }
       ]
@@ -143,58 +143,58 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Kwon. Val. Six years I've carried the Room 6 key and never used it. I'm not going up there alone. I'm asking.",
+          "text": "I carried this key for six years. Val, Kwon, I'd like you both to come with me when I use it.",
           "speaker": "DDB-CHR-CORE-017"
         },
         {
           "id": "b2",
           "kind": "action",
-          "text": "Kwon and Val climb the stairs beside him. Joe takes the key off his ring. The door opens."
+          "text": "They climb together. Joe takes the Room 6 key off his own ring and turns it for the first time."
         },
         {
           "id": "b3",
           "kind": "action",
-          "text": "The acting recording secretary opens the Night Book at its first week, a year ago."
+          "text": "As the door opens, the night desk unpacks one old entry: “My fourth night. Eleven forty p.m.”"
         },
         {
           "id": "b4",
           "kind": "caption",
-          "text": "Entry. My fourth night. Eleven forty p. m. Paper came down the stairs, more than there was upstairs. Toner through the ceiling. Mr.",
+          "text": "Upstairs sounded like a printer clearing its throat. Paper down the stairs, toner through the ceiling. The phones rang on empty lines.",
           "delivery": "night_book"
         },
         {
           "id": "b5",
           "kind": "caption",
-          "text": "Joe stood below and did not go up. Upstairs said: plumbing. Quiet night.",
+          "text": "Joe stood at the foot of the stairs with his keys. In the morning they said plumbing. I wrote down plumbing. Quiet night.",
           "delivery": "night_book"
         },
         {
           "id": "b6",
           "kind": "caption",
-          "text": "Tonight Mr. Joe goes up. Room 6.",
+          "text": "Joe leads Val, Kwon, the Recruit and the night desk in. First Dojo entry since Foldwell took Room 6. Its desk is still here.",
           "delivery": "minutes"
         },
         {
           "id": "b7",
           "kind": "caption",
-          "text": "Inside: the Foldwell desk; the copier, its warning light taped; five years of deferral forms; the events desk's unpaid cleanup file and",
+          "text": "Tape covers the copier's warning light. Five years of service forms are marked deferred.",
           "delivery": "minutes"
         },
         {
           "id": "b8",
           "kind": "caption",
-          "text": "withheld deposits.",
+          "text": "The events file holds unpaid cleanup invoices, retained cleanup charges and withheld deposits from all three Last Dance shows.",
           "delivery": "minutes"
         },
         {
           "id": "b9",
           "kind": "action",
-          "text": "In the in-tray, the Recruit finds a maintenance slip. On 'Service deferral authorized by': a signature nobody remembers."
+          "text": "The Recruit lifts the original slip from the in-tray. On “Service deferral authorized by,” a faint signature sits off the line."
         },
         {
           "id": "b10",
           "kind": "action",
-          "text": "In the corner the copier's service robot whirs awake: the Warranty Void, arriving at last for its first visit."
+          "text": "The Warranty Void arrives for its first service visit. It sees the deferrals and thinks the clean-up means scrapping it too."
         }
       ]
     },
@@ -217,13 +217,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Okay, your schedule works. My shift is still over.",
+          "text": "My shift still has an end. The door upstairs can wait until we can both finish this.",
           "speaker": "DDB-CHR-CORE-017"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "The booking is still valid. Let's demonstrate the closing procedure again.",
+          "text": "The booking holds. We'll try another round, then take the stairs together.",
           "speaker": "DDB-CHR-CORE-039"
         }
       ]

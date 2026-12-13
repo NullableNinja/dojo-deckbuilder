@@ -19,43 +19,43 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Entry. Nine days to the Renewal. Eleven p. m. Mr. Kwon cleaned a coffee ring off the front desk.",
+          "text": "Entry. Nine days to Renewal. At eleven, I watched Mr. Kwon wipe one coffee ring off my desk.",
           "delivery": "night_book"
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "A copied inspection slip came down the stairs, and two more rings arrived. Neither had a cup. Noted.",
+          "text": "A slip slid down the stairs. Two grey rings appeared where there had been one. No cups. Noted.",
           "delivery": "night_book"
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "Every citation has spawned another mess. I am going to have words with the copier. Several. In writing.",
+          "text": "The first ring was somebody's coffee. The other two are citations. Now I have to clean the citations.",
           "speaker": "DDB-CHR-CORE-008"
         },
         {
           "id": "b4",
           "kind": "line",
-          "text": "An empty building would pass inspection. No feet, no cups, no Joe. I have thought about it more often than is healthy.",
+          "text": "An empty building would be easier to inspect. I've put that sentence in pencil.",
           "speaker": "DDB-CHR-CORE-008"
         },
         {
           "id": "b5",
           "kind": "caption",
-          "text": "Then he swept the lobby anyway, around Mr. Joe, asleep upright on Dolores, and did not cite either of them.",
+          "text": "Then he swept around Mr. Joe and Dolores. He let both of them sleep.",
           "delivery": "night_book"
         },
         {
           "id": "b6",
           "kind": "caption",
-          "text": "The grey rings were back by midnight. Quiet night.",
+          "text": "By midnight the rings were back. I put the cups down on them. Quiet night.",
           "delivery": "night_book"
         },
         {
           "id": "b7",
           "kind": "caption",
-          "text": "Ten p.m. The main corridor. Mr. Joe rolls in his mop bucket and counts the stains. Eleven. Yesterday there were six.",
+          "text": "The next evening, at ten, Mr. Joe brings a bucket to the corridor. Eleven stains. Yesterday there were six.",
           "delivery": "minutes"
         }
       ]
@@ -77,7 +77,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "I cleaned the same spill twice and it came back. It's reproducing. I'm not paid to be a father.",
+          "text": "I cleaned this spill twice. Unless there's a third mop in the budget, I'd like to know how it keeps coming back.",
           "speaker": "DDB-CHR-CORE-017"
         }
       ]
@@ -99,18 +99,18 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "They are grey, Joe. No smell. No footprints. Nobody made them. That is not dirt. That is paperwork, on the floor.",
+          "text": "No smell. No track from a shoe. When the paper calls it dirt, the dirt appears.",
           "speaker": "DDB-CHR-CORE-008"
         },
         {
           "id": "b2",
           "kind": "action",
-          "text": "Kwon reads a slip aloud: 'Finding: coffee ring, front desk.' Behind him, on the front desk, a grey coffee ring appears."
+          "text": "Kwon reads “coffee ring, front desk.” A grey ring forms beside the real one."
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "The copied checklist is creating the mess, Joe. Let's settle our cleaning methods on the mat, then retrieve the original.",
+          "text": "A friendly bout for which checklist we use. I want the one that can't make more work.",
           "speaker": "DDB-CHR-CORE-008"
         }
       ]
@@ -132,7 +132,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Fine. Winner gets the proper checklist. Loser does not get any extra unpaid work. We're both too old for this.",
+          "text": "Deal. Winner chooses the checklist. The loser still goes home on time, if the building ever lets us.",
           "speaker": "DDB-CHR-CORE-017"
         }
       ]
@@ -156,42 +156,42 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "We use the original checklist. One spill, one cleanup, and one signature. No more magical photocopies.",
+          "text": "Original checklist. We clean the spill once, then mark it once. Leave the duplicates to me.",
           "speaker": "DDB-CHR-CORE-008"
         },
         {
           "id": "b2",
           "kind": "action",
-          "text": "They lay the copied slips out on the mat in rows. Every one carries the same file mark: 'Issued: premises file, Room 6.'"
+          "text": "Every copy bears the same routing line: premises file, Room 6."
         },
         {
           "id": "b3",
           "kind": "caption",
-          "text": "Also noted: Chief Inspector Buffer, Keeper of the Wet Floor, has been patrolling the phantom messes after hours, citing each one the slips",
+          "text": "Chief Inspector Buffer follows the copied slips after hours and cites the resulting marks.",
           "delivery": "minutes"
         },
         {
           "id": "b4",
           "kind": "caption",
-          "text": "call up. Nobody sent for him.",
+          "text": "There is no corresponding inspection request on file.",
           "delivery": "minutes"
         },
         {
           "id": "b5",
           "kind": "line",
-          "text": "I asked in writing to inspect Room 6. It came back stamped 'leased space'. I have not set foot in it since they took it. Six years.",
+          "text": "I filed to inspect Room 6. Leased space, they wrote back. I haven't been inside since they took it.",
           "speaker": "DDB-CHR-CORE-008"
         },
         {
           "id": "b6",
           "kind": "line",
-          "text": "Me neither. Not since they took it. Don't ask about the key.",
+          "text": "Neither have I. The key makes a nice noise on my ring. That's all it's done.",
           "speaker": "DDB-CHR-CORE-017"
         },
         {
           "id": "b7",
           "kind": "line",
-          "text": "We will present a unified front. We will not share a mop head.",
+          "text": "Two signatures on the request, then. The mops may remain separate.",
           "speaker": "DDB-CHR-CORE-008"
         }
       ]
@@ -215,13 +215,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "I concede the method, not the quality of your bucket.",
+          "text": "Your bucket wins. I reserve the right to inspect the wheel.",
           "speaker": "DDB-CHR-CORE-008"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "You can win the next round. The stain will still be here. It's apparently management.",
+          "text": "We'll give it another go. The stain has made arrangements to be here.",
           "speaker": "DDB-CHR-CORE-017"
         }
       ]

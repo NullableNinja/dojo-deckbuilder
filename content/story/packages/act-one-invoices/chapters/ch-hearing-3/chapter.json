@@ -13,7 +13,7 @@
   "objective": {
     "kind": "collect",
     "count": 3,
-    "label": "Draft: file three statements before closing",
+    "label": "File three statements before the contest",
     "reward": [
       {
         "kind": "hp",
@@ -40,7 +40,7 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "Draft: closing time is called",
+        "label": "The Board calls a recess",
         "effects": [
           {
             "kind": "board.plant",
@@ -161,8 +161,8 @@
   "consolation": {
     "tornPage": {
       "id": "torn-ch-hearing-3",
-      "title": "Draft: the Minutes, page 3",
-      "text": "Draft: a page of the Minutes. Somebody has underlined 'renewed' in pencil."
+      "title": "Signature Pending",
+      "text": "At the bottom of the statement there is room for a full name. Nobody has filled it in."
     }
   },
   "worldChanges": [],

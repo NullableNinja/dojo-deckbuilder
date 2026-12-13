@@ -19,7 +19,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Entry. A man named Steve has been invited to teach executives karate. He was trying to redeem a coffee voucher.",
+          "text": "Entry. Mr. Steve tried to redeem a coffee voucher. The voucher has booked him to teach executives karate.",
           "delivery": "night_book"
         },
         {
@@ -31,25 +31,25 @@
         {
           "id": "b3",
           "kind": "line",
-          "text": "Apparently I'm teaching an advanced class. I learned the guard on Tuesday.",
+          "text": "The notice says advanced class. I learned one guard on Tuesday. Is the course on a Tuesday?",
           "speaker": "DDB-CHR-CORE-033"
         },
         {
           "id": "b4",
           "kind": "line",
-          "text": "I tapped 'black coffee'. The printer gave me a black belt. I've been trying to return it for months.",
+          "text": "I selected black coffee. The printer issued a black belt. I've been trying to give it back for months.",
           "speaker": "DDB-CHR-CORE-033"
         },
         {
           "id": "b5",
           "kind": "line",
-          "text": "Now it's been billed, upgraded and offered a salary.",
+          "text": "Now the belt has been billed, upgraded and offered a salary. I'd settle for a coffee with just my name on it.",
           "speaker": "DDB-CHR-CORE-033"
         },
         {
           "id": "b6",
           "kind": "line",
-          "text": "I would like the paperwork fixed, my coffee warm and nobody's bones to be my responsibility. In that order. The coffee is already lukewarm.",
+          "text": "I'd like my rank corrected and my coffee warm. We can start with the rank. The coffee has already gone lukewarm.",
           "speaker": "DDB-CHR-CORE-033"
         },
         {
@@ -60,7 +60,7 @@
         {
           "id": "b8",
           "kind": "line",
-          "text": "I rolled you a two. I propose we accept it and see how well you actually fight, without borrowing someone else's luck.",
+          "text": "I rolled you a two. Keep it. Then we'll see how you fight in practice without borrowing anybody else's luck.",
           "speaker": "DDB-CHR-CORE-029"
         }
       ]
@@ -82,7 +82,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Okay. For the record, my guard is slightly better than my understanding of the dice.",
+          "text": "For the record, Ronin, my guard is a little better than my grasp of the dice. Can we start with the guard?",
           "speaker": "DDB-CHR-CORE-033"
         },
         {
@@ -109,7 +109,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "No wagers. One honest result. The dojo says you're lucky. The ledger says you're a master. I would like to know which one is lying.",
+          "text": "The Dojo calls you lucky. The ledger calls you a master. We'll put one actual bout on the record. No wagers.",
           "speaker": "DDB-CHR-CORE-029"
         },
         {
@@ -137,7 +137,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "A practice bout, no stakes, logged at Mr. Steve's request. He asked me to spell his name 'Steve, just Steve'. Noted.",
+          "text": "Mr. Steve asked me to log one practice bout against Ronin. He gave his name as 'Steve, just Steve'. Noted.",
           "delivery": "night_book"
         }
       ]
@@ -161,7 +161,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Hey, I did a thing without falling over. That's new.",
+          "text": "Did you see that? I kept my feet and my guard. I was expecting to choose one.",
           "speaker": "DDB-CHR-CORE-033"
         },
         {
@@ -208,7 +208,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "See? That's the normal amount of luck I have.",
+          "text": "For the record, that's the normal amount of luck I have.",
           "speaker": "DDB-CHR-CORE-033"
         },
         {

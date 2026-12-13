@@ -17,7 +17,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Margo walks out wearing both mismatched shoes. The clerk asks which one is official. Margo keeps walking.",
+          "text": "Margo presents the approved unified application. The clerk looks down at her mismatched shoes. She leaves him to sort that out.",
           "delivery": "narrator_caption"
         }
       ]
@@ -39,7 +39,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Unified application approved. The uniform stays exactly like this.",
+          "text": "One enrollment in both forms. Crane, want one more bout before someone asks me to choose which shoe to certify?",
           "speaker": "DDB-CHR-CORE-022"
         }
       ]
@@ -61,7 +61,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Entry. Late. One sheet, two seals. I have drawn Ms. Margo's fold in the back of my own book, step by step, in case anyone ever needs it.",
+          "text": "Entry. One sheet, two seals. I copied Ms. Margo's fold into the back of my book so I can do it again if the Dojo asks.",
           "delivery": "night_book"
         },
         {
@@ -95,7 +95,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Pens courtesy of Ms. Margo: two identical pens, in case one form felt left out. I used both. Same handwriting. Quiet night.",
+          "text": "Crane accepted. Pens courtesy of Ms. Margo. She lent me two. I wrote the bout notice in the same hand with both. Quiet night.",
           "delivery": "night_book"
         }
       ]
@@ -117,7 +117,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "An official offers a third form for the unified application. Margo turns it over and uses the blank side as a grocery list.",
+          "text": "A clerk offers a third form. Margo writes this week's groceries on its blank side and tucks it in the pocket she happens to reach first.",
           "delivery": "narrator_caption"
         }
       ]
@@ -139,7 +139,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Draft: Entry. Not tonight. The file stays open on the desk.",
+          "text": "Entry. I filed the score once. Ms. Margo asked for another bout once. The uniform did not need a second reading.",
           "delivery": "night_book"
         }
       ]

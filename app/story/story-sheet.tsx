@@ -4,7 +4,7 @@
 // stays visible above the sheet. A sheet is a decision, so Escape does not dismiss it.
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useModalDialog } from "../ui/modal-dialog";
-import { sagaNames, sagaPortrait, sagaSprite } from "./story-assets";
+import { sagaNames, sagaPortrait, sagaSprite, sagaStoryArt } from "./story-assets";
 import { choiceTitle, deckRows, optionView, spaceName, spaceRows, type BoutPay, type Decision, type Option, type SpaceInfo } from "./story-view.ts";
 import { useOddsList, type Odds } from "./story-odds";
 import { sagaTable } from "./story-launch";
@@ -13,6 +13,11 @@ import { SagaCardInspect, SagaCardPages } from "./story-card";
 
 const DELIVERY: Record<string, string> = { night_book: "Night Book", memo: "Memo", sticky_note: "Sticky note", overheard: "Overheard", cast: "", minutes: "Minutes", bulletin: "Bulletin", narrator_caption: "Narrator", receipt: "Receipt" };
 const SOURCE: Record<string, string> = { event: "Event", space: "Space", offer: "Pick one", levelUp: "Level up" };
+
+function SpaceVignette({ kind }: { kind?: string }) {
+  const image = sagaStoryArt("vignettes", kind);
+  return image ? <img className="saga-space-vignette" data-board-piece="vignette" src={image} alt="" width={1080} height={720} /> : null;
+}
 
 /** The sheet itself: a native modal dialog at the bottom of the screen, its first control focused. Escape dismisses only
  * a sheet that is not a decision (`onDismiss`). */
@@ -60,6 +65,7 @@ export function ChoiceSheet({ decision, onChoose }: { decision: Extract<Decision
       <span className="saga-eyebrow">{SOURCE[pending.source] ?? "Choice"}{pending.rarity && pending.rarity !== "common" ? ` · ${pending.rarity}` : ""}{voice ? ` · ${voice}` : ""}</span>
       <h2>{title ?? "Choose"}</h2>
     </header>
+    <SpaceVignette kind={pending.space} />
     {lines.map((line, index) => <p key={index} className={`saga-voice is-${line.delivery ?? pending.delivery ?? "plain"}`}>{line.text}</p>)}
     {cards.length > 0 && <SagaCardPages label="Cards on offer" autoFocus offers={cards.map(({ option, index, legal }) => {
       const view = optionView(option, sagaNames);
@@ -266,6 +272,7 @@ export function SpaceSheet({ info, wingLabel, onClose }: { info: SpaceInfo; wing
   const name = info.label ?? spaceName(info.kind);
   return <Sheet label={`${name}: what this space does`} onDismiss={onClose}>
     <header className="saga-sheet-head saga-space-head"><span className="saga-space-badge" aria-hidden="true"><SpaceGlyph kind={info.kind} /></span><span className="saga-eyebrow">{spaceName(info.kind)}</span><h2>{name}</h2></header>
+    <SpaceVignette kind={info.kind} />
     <dl className="saga-space-rows">{spaceRows(info, sagaNames, wingLabel).map((row) => <div key={row.heading}><dt>{row.heading}</dt>{row.lines.map((line) => <dd key={line}>{line}</dd>)}</div>)}</dl>
     <div className="saga-sheet-actions"><button type="button" className="saga-ghost" data-autofocus="" onClick={onClose}>Close</button></div>
   </Sheet>;

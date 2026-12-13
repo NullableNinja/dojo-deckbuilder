@@ -9,20 +9,7 @@
   "cover": "covers/arc-025",
   "tease": "Miss Direction has an envelope. It has three staple holes. I know that stamp.",
   "opensAfter": {
-    "allOf": [
-      {
-        "arcComplete": "arc-040"
-      },
-      {
-        "arcComplete": "arc-007"
-      },
-      {
-        "arcComplete": "arc-036"
-      },
-      {
-        "arcComplete": "arc-026"
-      }
-    ]
+    "arcComplete": "arc-039"
   },
   "introducedIn": null,
   "chapters": [

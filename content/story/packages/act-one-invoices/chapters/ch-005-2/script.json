@@ -19,7 +19,7 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "Carl fans out coupons like a priest preparing a very cheap exorcism."
+          "text": "Carl lays the membership coupons out for Karen. On top is a copy with an extra box labelled DISPUTED."
         }
       ]
     },
@@ -40,7 +40,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "The fee cancels itself if you dispute it in the correct box. I found the cancellation clause.",
+          "text": "This is the cancellation box, Coach. Dispute the fee here and the charge cancels itself. I almost missed it.",
           "speaker": "DDB-CHR-CORE-006"
         }
       ]
@@ -62,13 +62,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "You've been selling these coupons for years. Prove you can defend your terms, and I'll use the original clause in my appeal.",
+          "text": "The cancellation goes in my appeal after I test it. Will you demonstrate it with me, Carl?",
           "speaker": "DDB-CHR-CORE-005"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "A challenge, then. If you win, I'll show you page six, where they charge you for disagreeing with page five.",
+          "text": "A challenge, then. Afterward I'll show you page six. They bill you for disagreeing with page five.",
           "speaker": "DDB-CHR-CORE-006"
         }
       ]
@@ -90,7 +90,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Entry. Another notice at my desk. Coach Karen will not file a loophole she has not personally tested. She is testing it now.",
+          "text": "I filed Coach Karen's notice challenging the fee. If the cancellation terms hold up, she'll attach them to the appeal.",
           "delivery": "night_book"
         },
         {
@@ -120,7 +120,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Fine print upheld. I hate how much I enjoyed that.",
+          "text": "The cancellation box holds. I hate how much I enjoyed reading that small print.",
           "speaker": "DDB-CHR-CORE-005"
         },
         {
@@ -138,7 +138,7 @@
         {
           "id": "b4",
           "kind": "action",
-          "text": "Sensei, reading over her shoulder, goes quiet. He says nothing. He finishes his tea."
+          "text": "Sensei reads the clause over her shoulder. He finishes his tea without saying a word."
         },
         {
           "id": "b5",
@@ -149,7 +149,7 @@
         {
           "id": "b6",
           "kind": "line",
-          "text": "Night desk. 'The Agreement.' Which agreement is that?",
+          "text": "Night desk. It says 'the Agreement'. Which agreement?",
           "speaker": "DDB-CHR-CORE-030"
         },
         {
@@ -179,7 +179,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "I can't believe I'm saying this: show me the rest of the receipt.",
+          "text": "I lost the bout. The printed terms still say what they say. Show me the rest of the receipt, Carl.",
           "speaker": "DDB-CHR-CORE-005"
         },
         {

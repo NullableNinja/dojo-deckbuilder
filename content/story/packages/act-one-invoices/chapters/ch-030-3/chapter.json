@@ -13,7 +13,7 @@
   "objective": {
     "kind": "collect",
     "count": 3,
-    "label": "Draft: file three statements before closing",
+    "label": "File three shutdown statements",
     "reward": [
       {
         "kind": "hp",
@@ -40,7 +40,7 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "Draft: closing time is called",
+        "label": "The service team clears a rest space",
         "effects": [
           {
             "kind": "board.plant",
@@ -114,8 +114,8 @@
   "consolation": {
     "tornPage": {
       "id": "torn-ch-030-3",
-      "title": "Draft: The Fix That Stuck Too Long, page 3",
-      "text": "Draft: a page torn from The Fix That Stuck Too Long. The rest of it is still on file."
+      "title": "Connection lost",
+      "text": "The terminal asks to retry. The Rebooter leaves it unplugged."
     }
   },
   "worldChanges": [],

@@ -13,7 +13,7 @@
   "objective": {
     "kind": "collect",
     "count": 3,
-    "label": "Draft: take three witness statements",
+    "label": "Collect 3 witness statements for the exhibition",
     "reward": [
       {
         "kind": "maxHp",
@@ -40,7 +40,7 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "Draft: the office fills up",
+        "label": "A hazard at the exhibition entrance",
         "effects": [
           {
             "kind": "board.plant",
@@ -114,8 +114,8 @@
   "consolation": {
     "tornPage": {
       "id": "torn-ch-019-1",
-      "title": "Draft: Fists Are Not for Hire, page 1",
-      "text": "Draft: a page torn from Fists Are Not for Hire. The rest of it is still on file."
+      "title": "A Cheerful Font",
+      "text": "Mr. Knuckleton read the offer at my desk. There was a signature box. I did not put out a pen."
     }
   },
   "worldChanges": [],

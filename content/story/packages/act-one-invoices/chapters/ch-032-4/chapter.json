@@ -1,6 +1,6 @@
 {
   "id": "ch-032-4",
-  "title": "Draft: The Order of the Steel-Toed Foot, the ending",
+  "title": "A Practice Pass",
   "source": "classic",
   "livingDojoNode": null,
   "canonId": "032-ending",
@@ -13,7 +13,7 @@
   "objective": {
     "kind": "collect",
     "count": 3,
-    "label": "Draft: take three witness statements",
+    "label": "File three practice records",
     "reward": [
       {
         "kind": "maxHp",
@@ -40,7 +40,7 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "Draft: the office fills up",
+        "label": "A return trolley crosses the mat",
         "effects": [
           {
             "kind": "board.plant",
@@ -114,8 +114,8 @@
   "consolation": {
     "tornPage": {
       "id": "torn-ch-032-4",
-      "title": "Draft: The Order of the Steel-Toed Foot, page 4",
-      "text": "Draft: a page torn from The Order of the Steel-Toed Foot. The rest of it is still on file."
+      "title": "A Crown with Fries",
+      "text": "The crown has a grease mark. The oath was kept on a separate sheet."
     }
   },
   "worldChanges": [],

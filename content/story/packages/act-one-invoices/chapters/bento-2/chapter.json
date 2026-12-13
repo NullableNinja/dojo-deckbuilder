@@ -12,7 +12,7 @@
   "objective": {
     "kind": "collect",
     "count": 3,
-    "label": "Draft: take three temperature readings",
+    "label": "Take three temperature readings",
     "reward": [
       {
         "kind": "maxHp",
@@ -39,7 +39,7 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "The hob is turned up",
+        "label": "The hob is running hot",
         "effects": [
           {
             "kind": "board.plant",
@@ -113,8 +113,8 @@
   "consolation": {
     "tornPage": {
       "id": "torn-bento-2-envelope",
-      "title": "A Sponsor's Envelope",
-      "text": "Draft: an unopened sponsor envelope, singed at one corner. Broski says it was like that when he got it."
+      "title": "A Sponsor’s Envelope",
+      "text": "The sponsor envelope is still sealed. One corner is singed. Broski has written ARRIVED LIKE THIS beside it."
     }
   },
   "worldChanges": [],

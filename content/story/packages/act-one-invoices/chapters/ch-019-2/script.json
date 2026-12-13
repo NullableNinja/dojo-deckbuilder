@@ -53,13 +53,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Third one. Hard.",
+          "text": "Gate three. Say no where they can hear. Hard.",
           "speaker": "DDB-CHR-CORE-019"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "And the teacup plan? Silence isn't a gate. It's a wall with a contract taped to it. Somebody always walks around a wall.",
+          "text": "You can leave the contract under the teacup. It'll still be a contract tomorrow. Come try the statement out loud.",
           "speaker": "DDB-CHR-CORE-038"
         }
       ]
@@ -81,7 +81,7 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "Knuckleton looks at the three tags for a long time. Then at the door."
+          "text": "Knuckleton looks from the three route tags to the blank statement. He sets the third tag by the door."
         },
         {
           "id": "b2",
@@ -108,7 +108,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Good. Every gate is a move. By the end, pick one. Your answer can be one word.",
+          "text": "By the end of the test, choose your route. The answer on that statement can be one word.",
           "speaker": "DDB-CHR-CORE-038"
         }
       ]

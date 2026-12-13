@@ -19,7 +19,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Six p. m. The front desk. The Nerfhammer holds the last clean copy of the brand standard.",
+          "text": "Six p.m. At the front desk, the Nerfhammer has the clean brand proof. Doodle looks past it at the taped metal hatch.",
           "delivery": "minutes"
         },
         {
@@ -47,7 +47,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Patch review. The brand desk wants your elbow re-tested against its template. I passed it once already.",
+          "text": "Doodle, the brand desk asked me to retest your elbow. I already passed the move. I will enter a second test if you agree.",
           "speaker": "DDB-CHR-CORE-035"
         },
         {
@@ -75,7 +75,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "I'll show you my weird elbow! If it works, the original drawing stays in the exhibit.",
+          "text": "One witnessed elbow, Nerfhammer. If it works again, please put the original drawing in the exhibit.",
           "speaker": "DDB-CHR-CORE-010"
         },
         {
@@ -113,7 +113,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "My first sketch never came out of the machine. I did. It's still up there, and 'wherever found' includes up there. So: win first.",
+          "text": "My original sketch stayed in the machine. If the order says 'wherever found,' I need to get there first. Elbow test, then upstairs.",
           "speaker": "DDB-CHR-CORE-010"
         },
         {
@@ -143,7 +143,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Patch note: being weird is now working as intended.",
+          "text": "Test complete. Patch note: the original move works as intended. Put that on the version you send upstairs.",
           "speaker": "DDB-CHR-CORE-035"
         },
         {
@@ -225,7 +225,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Fine, but I'm drawing myself in the margins of your next patch.",
+          "text": "Keep the first sketch on the list while I try again. I'm redrawing the elbow panel, not the elbow.",
           "speaker": "DDB-CHR-CORE-010"
         },
         {

@@ -1,6 +1,6 @@
 {
   "id": "ch-030-4",
-  "title": "Draft: The Fix That Stuck Too Long, the ending",
+  "title": "Page One",
   "source": "classic",
   "livingDojoNode": null,
   "canonId": "030-ending",
@@ -13,7 +13,7 @@
   "objective": {
     "kind": "collect",
     "count": 3,
-    "label": "Draft: take three witness statements",
+    "label": "Collect three notes on the replacement",
     "reward": [
       {
         "kind": "maxHp",
@@ -40,7 +40,7 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "Draft: the office fills up",
+        "label": "Unfinished maintenance forms crowd the bay",
         "effects": [
           {
             "kind": "board.plant",
@@ -114,10 +114,35 @@
   "consolation": {
     "tornPage": {
       "id": "torn-ch-030-4",
-      "title": "Draft: The Fix That Stuck Too Long, page 4",
-      "text": "Draft: a page torn from The Fix That Stuck Too Long. The rest of it is still on file."
+      "title": "The manual’s first page",
+      "text": "Sensei opens the sleeve and reads before he reaches for tape."
     }
   },
-  "worldChanges": [],
+  "worldChanges": [
+    {
+      "id": "wc-v03-proper-close",
+      "when": "win",
+      "bulletin": {
+        "headline": "The closing order is on file",
+        "body": "The posted closing time governs the building. Lee has put a supervised closing drill on the Job Board."
+      },
+      "effects": [
+        {
+          "kind": "flag.set",
+          "flag": "world.proper-close"
+        },
+        {
+          "kind": "jobBoard.add",
+          "contracts": [
+            "job-v03-proper-close"
+          ],
+          "flag": "world.proper-close"
+        },
+        {
+          "kind": "bulletin.post"
+        }
+      ]
+    }
+  ],
   "retells": []
 }

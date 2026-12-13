@@ -13,7 +13,7 @@
   "objective": {
     "kind": "key",
     "count": 3,
-    "label": "Draft: find the key, then two files behind its door",
+    "label": "Find the key and 2 files behind its door",
     "reward": [
       {
         "kind": "deskItem.add",
@@ -36,7 +36,7 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "Draft: the queue reaches the door",
+        "label": "A new notice at the kitchen door",
         "effects": [
           {
             "kind": "board.plant",
@@ -110,8 +110,8 @@
   "consolation": {
     "tornPage": {
       "id": "torn-ch-012-2",
-      "title": "Draft: Namaste, Please Stop Burning, page 2",
-      "text": "Draft: a page torn from Namaste, Please Stop Burning. The rest of it is still on file."
+      "title": "One Basket",
+      "text": "Mr. Bento sets out one bamboo basket and one timer. The sponsor's finale still has no place on the menu."
     }
   },
   "worldChanges": [],

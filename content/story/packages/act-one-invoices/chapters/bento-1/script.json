@@ -19,7 +19,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Entry. Six forty p. m. Mrs. Parry and Mr. Bento are filing a Demonstration Notice at my desk. A meal is not a purchase.",
+          "text": "Entry. Six forty in the evening. Mrs. Parry and Mr. Bento file a Demonstration Notice at my desk. A meal is not a purchase.",
           "delivery": "night_book"
         },
         {
@@ -57,7 +57,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Rescue invoices for Steve, meal invoices for your queue. Same office, same paper.",
+          "text": "The invoices charge Steve for rescues and your queue for lunch. Same office. Same paper.",
           "speaker": "DDB-CHR-CORE-001"
         },
         {
@@ -118,7 +118,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Fine. You may serve. You may not stir. You may not season. You may look at the dumplings if your hands stay where I can see them.",
+          "text": "Parry, you may serve. You may not stir or season. You may look at the dumplings if both hands stay where I can see them.",
           "speaker": "DDB-CHR-CORE-023"
         }
       ]
@@ -189,13 +189,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Fine. Your casserole wins. The kitchen stays open either way.",
+          "text": "You won the bout. The hatch stays open. I can be outcooked and still feed the queue.",
           "speaker": "DDB-CHR-CORE-023"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "Eat first. We can fight again after your blood sugar stops being a legal argument.",
+          "text": "Eat first, dear. We'll argue the case again once you've had lunch.",
           "speaker": "DDB-CHR-CORE-001"
         }
       ]
@@ -217,24 +217,24 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Crossed Paths. The same afternoon, the same canteen, the other side of the counter.",
+          "text": "Crossed Paths. The same afternoon, from behind the canteen counter.",
           "delivery": "narrator_caption"
         },
         {
           "id": "b2",
           "kind": "action",
-          "text": "The terminal beeps. Master Bento Blitz looks up from a tray of dumplings."
+          "text": "Bento passes a plate across the hatch. The new terminal prints a slip."
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "A customer is paying with a casserole dish. I will need a receipt for a dumpling.",
+          "text": "I gave that dumpling away. Show me what you think they bought.",
           "speaker": "DDB-CHR-CORE-023"
         },
         {
           "id": "b4",
           "kind": "caption",
-          "text": "Entry. Mrs. Parry's afternoon, filed. Master Bento's begins at the same minute.",
+          "text": "Entry. The terminal logged a sale. Mr. Bento logged one lunch. Same minute.",
           "delivery": "night_book"
         }
       ],

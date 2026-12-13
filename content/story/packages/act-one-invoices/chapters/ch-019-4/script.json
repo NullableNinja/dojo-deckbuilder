@@ -17,13 +17,13 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Entry. Late. Mr.",
+          "text": "Entry. Late. There was a teacup on the cheerful contract. Mr. Knuckleton took the cup off it.",
           "delivery": "night_book"
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "Knuckleton took the contract out from under his teacup, tore it in half, then in quarters, and asked me where the recycling goes.",
+          "text": "He tore the contract in half, then in quarters. He asked me where the recycling goes.",
           "delivery": "night_book"
         },
         {
@@ -51,7 +51,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "He eats a sandwich cut in half. Nobody asks him to look angry for a camera.",
+          "text": "He eats a sandwich cut in half. The mat is quiet. Nobody has asked for a picture.",
           "delivery": "narrator_caption"
         }
       ]
@@ -73,7 +73,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "No contract. Good fight. Home.",
+          "text": "No contract. I'll choose my own bout.",
           "speaker": "DDB-CHR-CORE-019"
         }
       ]
@@ -145,7 +145,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Draft: Entry. Not tonight. The file stays open on the desk.",
+          "text": "Entry. Mr. Knuckleton asked to finish his tea. I filed the outcome of the bout. The contract stays in the recycling.",
           "delivery": "night_book"
         }
       ]

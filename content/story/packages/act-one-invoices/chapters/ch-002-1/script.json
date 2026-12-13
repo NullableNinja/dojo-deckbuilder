@@ -17,9 +17,20 @@
       ],
       "beats": [
         {
+          "id": "v03-field-agent",
+          "kind": "action",
+          "text": "You set three bookings side by side in the case file. The dates match. So does the room."
+        },
+        {
+          "id": "v03-act-open",
+          "kind": "caption",
+          "delivery": "night_book",
+          "text": "Three bookings landed in my tray. One room. The office has taken three deposits."
+        },
+        {
           "id": "b1",
           "kind": "caption",
-          "text": "Entry. Monday. The hall has been booked for Saturday three times. Each booking says EXCLUSIVE. Each is sold under the name The Last Dance.",
+          "text": "Entry. Monday, before the show. Three exclusive Saturday bookings. The same hall, sold under the same name each time: The Last Dance.",
           "delivery": "night_book"
         },
         {
@@ -79,7 +90,7 @@
         {
           "id": "b11",
           "kind": "line",
-          "text": "Baby, you sold the same finale to three audiences. The opener's settled. Now we need a closing number before we need a new chandelier.",
+          "text": "Baby, the posters promise three finales. We've made room for an opening number. Let's settle the ending while we still have a chandelier.",
           "speaker": "DDB-CHR-CORE-009"
         }
       ]
@@ -101,13 +112,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "I sold nothing. The events desk sold the hall. I merely promised each audience the finest finale of its life. Three times. With variations.",
+          "text": "The events desk sold the Saturday hall. I promised each audience the finest finale of its life. Three times. With variations.",
           "speaker": "DDB-CHR-CORE-002"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "Val says the copier did it, the night it went strange.",
+          "text": "Val traced the Saturday trouble to the night the copier went strange.",
           "speaker": "DDB-CHR-CORE-009"
         },
         {
@@ -135,7 +146,7 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "The Baron tries to stand on all three posters at once. He nearly manages it."
+          "text": "The Baron spreads Saturday's three posters across the stage and tries to stand on all of them. He nearly manages it."
         },
         {
           "id": "b2",
@@ -162,7 +173,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Deal. And a collision with the drum kit counts as a percussion solo, not a victory.",
+          "text": "Winner closes Saturday's show. Deal. A collision with the drum kit counts as a percussion solo.",
           "speaker": "DDB-CHR-CORE-009"
         }
       ]

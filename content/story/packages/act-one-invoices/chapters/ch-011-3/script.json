@@ -19,13 +19,13 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Seven p. m. The parking lot, roped off. Seven retired mascots stand at ringside in their own heads.",
+          "text": "Seven p.m. Seven retired mascots take their places by the parking-lot ring, each wearing the head they chose to bring.",
           "delivery": "minutes"
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "The company's contract lies folded outside the ring, open at the rematch clause.",
+          "text": "The former employer's rematch clause lies open outside the ropes. Its representative has sent an empty chair.",
           "delivery": "minutes"
         }
       ]
@@ -47,7 +47,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "The rematch clause says I must defend the mask in public. Bueno. Public is here. And tonight it is the first match of our own league.",
+          "text": "They asked for a public defense of the mask. The public are here. I'd like them to witness the first round of our own league.",
           "speaker": "DDB-CHR-CORE-011"
         }
       ]
@@ -69,7 +69,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "One last match to christen the league. No admission royalty, no company mascot, just you and me.",
+          "text": "One bout to open the league, Sir Kixalot. You're going in under your own name. Mine is my business.",
           "speaker": "DDB-CHR-CORE-011"
         }
       ]
@@ -91,7 +91,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Then let our duel be the first entry in an independent record. Guard thy beak, brave rooster!",
+          "text": "Agreed. Two contestants, two names for the bout, and no claim on the masks afterward.",
           "speaker": "DDB-CHR-CORE-032"
         }
       ]
@@ -115,7 +115,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Witnessed! Signed! The rooster has a union card!",
+          "text": "Sign it where they can see it, amigo. The rooster has a union card.",
           "speaker": "DDB-CHR-CORE-011"
         },
         {
@@ -133,13 +133,13 @@
         {
           "id": "b4",
           "kind": "caption",
-          "text": "The Board's form asks for the champion's legal name. Pollo writes it, seals it in an envelope and hands it over.",
+          "text": "The Board asks for the champion's legal name for its own record. Pollo writes it and puts it in a sealed envelope.",
           "delivery": "minutes"
         },
         {
           "id": "b5",
           "kind": "caption",
-          "text": "The Board accepts it sealed.",
+          "text": "The Board accepts the envelope sealed and records the mask by the name Pollo uses in the ring.",
           "delivery": "minutes"
         },
         {
@@ -151,7 +151,7 @@
         {
           "id": "b7",
           "kind": "line",
-          "text": "Bawk! That was the sound of a contract becoming somebody else's problem.",
+          "text": "Bawk. If anybody else asks who's underneath, you can tell them I was extremely busy autographing the outside.",
           "speaker": "DDB-CHR-CORE-011"
         },
         {
@@ -180,13 +180,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "I'll fight another day. But the mask doesn't go back.",
+          "text": "I'll take a second bout. The league can practice if it likes. My mask has no rematch clause.",
           "speaker": "DDB-CHR-CORE-011"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "Thy mask stays on, win or lose. Another pass of arms awaits.",
+          "text": "Thy face remains thine. I'll keep the ring open for the next practice.",
           "speaker": "DDB-CHR-CORE-032"
         }
       ]

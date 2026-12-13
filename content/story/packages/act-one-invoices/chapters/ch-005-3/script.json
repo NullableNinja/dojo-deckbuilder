@@ -19,7 +19,7 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "Margo lays two stamped copies of one complaint on the mat. Each insists the other is the copy."
+          "text": "Margo lays two copies of the same complaint on the mat. Each has a stamp naming the other as the duplicate."
         }
       ]
     },
@@ -40,7 +40,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "This notice says I'm two instructors. The other says you're two complaint officers. It's an impressively expensive misunderstanding.",
+          "text": "According to these forms, I'm two instructors and you're two complaint officers. They're happy to bill all four of us.",
           "speaker": "DDB-CHR-CORE-022"
         }
       ]
@@ -62,13 +62,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "And my petition goes nowhere while there are two of it. I filed that complaint in a temper. Possibly twice.",
+          "text": "I may have filed it twice. The petition won't get anywhere while two copies of my complaint are arguing over which is real.",
           "speaker": "DDB-CHR-CORE-005"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "We're settling which form stands in a practice bout. Then we submit one appeal together, not two competing complaints.",
+          "text": "One practice bout to decide which form we file. One appeal for both of us, whichever way the bout goes.",
           "speaker": "DDB-CHR-CORE-005"
         },
         {
@@ -96,7 +96,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Agreed. Formally: one appeal. Informally: I will not open a third file, even if you defeat both of my theoretical selves.",
+          "text": "One appeal. Even if you beat both of my theoretical selves, I refuse to start a third file.",
           "speaker": "DDB-CHR-CORE-022"
         }
       ]
@@ -120,19 +120,19 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "One appeal. On the record: three hundred of those queued complaints are mine, about cups. Withdraw them. Leave one.",
+          "text": "Three hundred complaints about cups are mine. Keep one and withdraw the rest. There. The queue has moved.",
           "speaker": "DDB-CHR-CORE-005"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "I point the clipboard at whoever is actually responsible: whoever wrote 'the Agreement, cl. 9'.",
+          "text": "Please direct the appeal to whoever wrote 'the Agreement, cl. 9'. I'd like to hear from that person.",
           "speaker": "DDB-CHR-CORE-005"
         },
         {
           "id": "b3",
           "kind": "caption",
-          "text": "Karen's petition reaches the Department.",
+          "text": "The Department received the joint petition.",
           "delivery": "narrator_caption"
         },
         {
@@ -144,19 +144,19 @@
         {
           "id": "b5",
           "kind": "caption",
-          "text": "Six fifty p. m. The Department's recording secretary came ahead of the Board to book the hall.",
+          "text": "Six fifty in the evening. The Department's recording secretary came early to book the Dojo hall.",
           "delivery": "night_book"
         },
         {
           "id": "b6",
           "kind": "caption",
-          "text": "She signed the slip at my desk: Tuesday, seven p. m. No date.",
+          "text": "The booking slip said Tuesday at seven in the evening. The secretary signed it at my desk. The slip carried no date.",
           "delivery": "night_book"
         },
         {
           "id": "b7",
           "kind": "caption",
-          "text": "At seven the bell rang by itself. She went to look at the hall. The hall is empty. Noted.",
+          "text": "At seven the bell rang by itself. The secretary left for the hall. When I went to look, the hall was empty. Noted.",
           "delivery": "night_book"
         },
         {
@@ -186,7 +186,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "That was my mistake. Please record that before I change my mind.",
+          "text": "Put my duplicate filing on the record while I'm still willing to sign it.",
           "speaker": "DDB-CHR-CORE-005"
         },
         {

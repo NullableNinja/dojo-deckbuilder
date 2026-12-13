@@ -1,0 +1,641 @@
+{
+  "id": "halloween-copier",
+  "label": "The Copy Room After Hours",
+  "tease": "The spare copier has put itself on the practice schedule.",
+  "enabled": true,
+  "window": {
+    "from": "10-01",
+    "to": "10-31"
+  },
+  "weight": 0.3,
+  "mode": "add",
+  "events": [
+    {
+      "id": "halloween-copier-e01-extra-copy",
+      "title": "The Extra Copy",
+      "rarity": "common",
+      "kind": "choice",
+      "tags": [
+        "office",
+        "deck",
+        "seasonal"
+      ],
+      "delivery": "night_book",
+      "text": [
+        {
+          "delivery": "night_book",
+          "text": "Entry. The spare copier made one extra sheet. I counted again. It printed another."
+        }
+      ],
+      "options": [
+        {
+          "label": "Choose a card for your next opening hand",
+          "effects": [
+            {
+              "kind": "card.fromDeck",
+              "to": "hand"
+            }
+          ]
+        },
+        {
+          "label": "Recycle a card from your deck",
+          "effects": [
+            {
+              "kind": "card.remove"
+            }
+          ]
+        },
+        {
+          "label": "Walk away",
+          "walkAway": true
+        }
+      ]
+    },
+    {
+      "id": "halloween-copier-e02-out-of-paper",
+      "title": "Out of Paper",
+      "rarity": "common",
+      "kind": "board",
+      "tags": [
+        "office",
+        "shop",
+        "seasonal"
+      ],
+      "delivery": "sticky_note",
+      "text": [
+        {
+          "delivery": "sticky_note",
+          "text": "OUT OF PAPER. SPARE REAMS MAY BE AT LOST PROPERTY. THE STALL IS ALLOWED TO STOCK PAPER AGAIN."
+        }
+      ],
+      "options": [
+        {
+          "label": "Ask the stall to restock",
+          "effects": [
+            {
+              "kind": "board.state",
+              "nearest": "shop",
+              "state": "restock"
+            }
+          ]
+        },
+        {
+          "label": "Check Lost Property",
+          "effects": [
+            {
+              "kind": "move",
+              "to": {
+                "nearest": "treasure"
+              }
+            }
+          ]
+        },
+        {
+          "label": "Walk away",
+          "walkAway": true
+        }
+      ]
+    },
+    {
+      "id": "halloween-copier-e03-glass-timing",
+      "title": "The Face in the Glass",
+      "rarity": "uncommon",
+      "kind": "choice",
+      "tags": [
+        "office",
+        "focus",
+        "seasonal"
+      ],
+      "delivery": "overheard",
+      "text": [
+        {
+          "delivery": "overheard",
+          "text": "“Did it blink first?” “Ask the person behind you. They might have blinked for both of you.”"
+        }
+      ],
+      "options": [
+        {
+          "label": "Hold your gaze until it passes",
+          "effects": [
+            {
+              "kind": "focus",
+              "amount": 1
+            }
+          ]
+        },
+        {
+          "label": "Go and ask a witness",
+          "effects": [
+            {
+              "kind": "move",
+              "to": {
+                "nearest": "witness"
+              }
+            }
+          ]
+        },
+        {
+          "label": "Walk away",
+          "walkAway": true
+        }
+      ]
+    },
+    {
+      "id": "halloween-copier-e04-toner-credit",
+      "title": "A Toner Credit",
+      "rarity": "uncommon",
+      "kind": "gamble",
+      "tags": [
+        "office",
+        "risk",
+        "seasonal"
+      ],
+      "delivery": "receipt",
+      "text": [
+        {
+          "delivery": "receipt",
+          "text": "Test-copy fee, 1 Receipt. Credit may be issued when the toner proves it can stay on the paper."
+        }
+      ],
+      "options": [
+        {
+          "label": "Pay 1 Receipt for a test copy",
+          "effects": [
+            {
+              "kind": "receipts",
+              "amount": -1
+            }
+          ],
+          "gamble": [
+            {
+              "weight": 1,
+              "label": "Clear copy, gain 2 Receipts",
+              "effects": [
+                {
+                  "kind": "receipts",
+                  "amount": 2
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "label": "Toner splash, lose 1 HP",
+              "effects": [
+                {
+                  "kind": "hp",
+                  "amount": -1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Walk away",
+          "walkAway": true
+        }
+      ]
+    },
+    {
+      "id": "halloween-copier-e05-test-page",
+      "title": "The Test Page",
+      "rarity": "uncommon",
+      "kind": "multi",
+      "tags": [
+        "office",
+        "deck",
+        "seasonal"
+      ],
+      "delivery": "memo",
+      "text": [
+        {
+          "delivery": "memo",
+          "text": "The copier will accept a blank original. It will consider any marks on the test page its own work."
+        }
+      ],
+      "options": [
+        {
+          "label": "Print a test page",
+          "then": {
+            "title": "The Printed Corridor",
+            "text": [
+              {
+                "delivery": "narrator_caption",
+                "text": "The page shows the corridor. The chairs are marked with little circles."
+              }
+            ],
+            "options": [
+              {
+                "label": "Keep a card on top for the next bout",
+                "effects": [
+                  {
+                    "kind": "card.fromDeck",
+                    "to": "deckTop"
+                  }
+                ]
+              },
+              {
+                "label": "Follow the page to a place to rest",
+                "effects": [
+                  {
+                    "kind": "move",
+                    "to": {
+                      "nearest": "rest"
+                    }
+                  }
+                ]
+              },
+              {
+                "label": "Walk away",
+                "walkAway": true
+              }
+            ]
+          }
+        },
+        {
+          "label": "Walk away",
+          "walkAway": true
+        }
+      ]
+    },
+    {
+      "id": "halloween-copier-e06-mat-reservation",
+      "title": "The Copier's Mat Reservation",
+      "rarity": "uncommon",
+      "kind": "bout",
+      "tags": [
+        "office",
+        "bout",
+        "seasonal"
+      ],
+      "delivery": "minutes",
+      "text": [
+        {
+          "delivery": "minutes",
+          "text": "The copier booked the mat. A Carbon is waiting to demonstrate on its behalf. The reservation leaves room for a witness."
+        }
+      ],
+      "options": [
+        {
+          "label": "Accept the Carbon bout",
+          "effects": [
+            {
+              "kind": "bout.now",
+              "bout": "carbon"
+            }
+          ]
+        },
+        {
+          "label": "Check the booking with a witness",
+          "effects": [
+            {
+              "kind": "move",
+              "to": {
+                "nearest": "witness"
+              }
+            }
+          ]
+        },
+        {
+          "label": "Walk away",
+          "walkAway": true
+        }
+      ]
+    },
+    {
+      "id": "halloween-copier-e07-paper-trail",
+      "title": "A Paper Trail",
+      "rarity": "common",
+      "kind": "board",
+      "tags": [
+        "office",
+        "board",
+        "seasonal"
+      ],
+      "delivery": "narrator_caption",
+      "text": [
+        {
+          "delivery": "narrator_caption",
+          "text": "A row of sheets across the hall. A small arrow on each one points down the corridor. The final arrow points to a door."
+        }
+      ],
+      "options": [
+        {
+          "label": "Look down the paper trail",
+          "effects": [
+            {
+              "kind": "board.reveal",
+              "ahead": 4
+            }
+          ]
+        },
+        {
+          "label": "Open the door",
+          "effects": [
+            {
+              "kind": "board.door",
+              "state": "open"
+            }
+          ]
+        },
+        {
+          "label": "Walk away",
+          "walkAway": true
+        }
+      ]
+    },
+    {
+      "id": "halloween-copier-e08-quiet-chair",
+      "title": "Please Wait Here",
+      "rarity": "common",
+      "kind": "board",
+      "tags": [
+        "office",
+        "rest",
+        "seasonal"
+      ],
+      "delivery": "night_book",
+      "text": [
+        {
+          "delivery": "night_book",
+          "text": "Entry. A sheet marked PLEASE WAIT HERE came out of the copier. I put it on the empty chair, where it could wait."
+        }
+      ],
+      "options": [
+        {
+          "label": "Set a spare chair out along the hall",
+          "effects": [
+            {
+              "kind": "board.plant",
+              "tileKind": "rest",
+              "ahead": [
+                2,
+                4
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Step over to the practice mat",
+          "effects": [
+            {
+              "kind": "move",
+              "to": {
+                "nearest": "training"
+              }
+            }
+          ]
+        },
+        {
+          "label": "Walk away",
+          "walkAway": true
+        }
+      ]
+    },
+    {
+      "id": "halloween-copier-e09-proof-slip",
+      "title": "The Return Slip",
+      "rarity": "common",
+      "kind": "choice",
+      "tags": [
+        "office",
+        "deck",
+        "seasonal"
+      ],
+      "delivery": "cast",
+      "text": [
+        {
+          "delivery": "cast",
+          "text": "“If you want your test print back, put a slip in the tray. Use a name the machine knows how to spell.”"
+        }
+      ],
+      "options": [
+        {
+          "label": "Ask for the proof next lap",
+          "effects": [
+            {
+              "kind": "flag.set",
+              "flag": "run.halloween-copier-proof-requested"
+            }
+          ]
+        },
+        {
+          "label": "Choose a card to put on top for your next bout",
+          "effects": [
+            {
+              "kind": "card.fromDeck",
+              "to": "deckTop"
+            }
+          ]
+        },
+        {
+          "label": "Walk away",
+          "walkAway": true
+        }
+      ],
+      "next": [
+        {
+          "event": "halloween-copier-e10-proof-returns",
+          "delay": {
+            "laps": 1
+          },
+          "if": {
+            "flag": "run.halloween-copier-proof-requested"
+          }
+        }
+      ]
+    },
+    {
+      "id": "halloween-copier-e10-proof-returns",
+      "title": "The Proof Comes Back",
+      "rarity": "uncommon",
+      "kind": "choice",
+      "tags": [
+        "office",
+        "deck",
+        "seasonal"
+      ],
+      "delivery": "receipt",
+      "text": [
+        {
+          "delivery": "receipt",
+          "text": "Test print returned. One corner reads WITNESS REQUIRED. The other reads PLEASE RECYCLE. Both corners are original."
+        }
+      ],
+      "options": [
+        {
+          "label": "Recycle a card from your deck",
+          "effects": [
+            {
+              "kind": "card.remove"
+            }
+          ]
+        },
+        {
+          "label": "Take the proof to a witness",
+          "effects": [
+            {
+              "kind": "move",
+              "to": {
+                "nearest": "witness"
+              }
+            }
+          ]
+        },
+        {
+          "label": "Walk away",
+          "walkAway": true
+        }
+      ],
+      "chainOnly": true
+    },
+    {
+      "id": "halloween-copier-e11-sticky-label",
+      "title": "The Label That Stuck",
+      "rarity": "common",
+      "kind": "cleanse",
+      "tags": [
+        "office",
+        "shop",
+        "seasonal"
+      ],
+      "delivery": "overheard",
+      "text": [
+        {
+          "delivery": "overheard",
+          "text": "“You've got a label on your cuff.” “What does it say?” “RETURN TO STALL. I think it means the label.”"
+        }
+      ],
+      "options": [
+        {
+          "label": "Peel the label off",
+          "effects": [
+            {
+              "kind": "curse.clear"
+            }
+          ]
+        },
+        {
+          "label": "Follow the label to the stall",
+          "effects": [
+            {
+              "kind": "move",
+              "to": {
+                "nearest": "shop"
+              }
+            }
+          ]
+        },
+        {
+          "label": "Walk away",
+          "walkAway": true
+        }
+      ]
+    },
+    {
+      "id": "halloween-copier-e12-last-sheet",
+      "title": "The Last Sheet",
+      "rarity": "rare",
+      "kind": "trade",
+      "tags": [
+        "office",
+        "deck",
+        "seasonal"
+      ],
+      "delivery": "bulletin",
+      "text": [
+        {
+          "delivery": "bulletin",
+          "text": "The last sheet goes to whoever can explain the paper limit. They may write on both sides."
+        }
+      ],
+      "options": [
+        {
+          "label": "Pay 2 Receipts to copy a card",
+          "effects": [
+            {
+              "kind": "receipts",
+              "amount": -2
+            },
+            {
+              "kind": "card.copy"
+            }
+          ]
+        },
+        {
+          "label": "Trace the route on the back",
+          "effects": [
+            {
+              "kind": "board.reveal",
+              "ahead": 4
+            }
+          ]
+        },
+        {
+          "label": "Walk away",
+          "walkAway": true
+        }
+      ]
+    }
+  ],
+  "perks": [
+    {
+      "id": "halloween-copier-perk-corner-fold",
+      "name": "Corner Fold",
+      "text": "Choose a card to place on top of your deck at your next bout.",
+      "rarity": "common",
+      "tags": [
+        "deck",
+        "seasonal"
+      ],
+      "effects": [
+        {
+          "kind": "card.fromDeck",
+          "to": "deckTop"
+        }
+      ]
+    },
+    {
+      "id": "halloween-copier-perk-paper-shield",
+      "name": "Paper Shield",
+      "text": "+2 max HP. Heal 2 HP.",
+      "rarity": "common",
+      "tags": [
+        "guard",
+        "seasonal"
+      ],
+      "effects": [
+        {
+          "kind": "maxHp",
+          "amount": 2
+        },
+        {
+          "kind": "hp",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "id": "halloween-copier-perk-second-impression",
+      "name": "Second Impression",
+      "text": "Gain 1 reroll and 1 nudge token.",
+      "rarity": "uncommon",
+      "tags": [
+        "dice",
+        "seasonal"
+      ],
+      "board": true,
+      "effects": [
+        {
+          "kind": "token.add",
+          "token": "reroll",
+          "amount": 1
+        },
+        {
+          "kind": "token.add",
+          "token": "nudge",
+          "amount": 1
+        }
+      ]
+    }
+  ]
+}

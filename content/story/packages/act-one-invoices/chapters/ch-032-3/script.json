@@ -19,13 +19,13 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Four p. m. The Open Hearing. Sir Kixalot reads an oath into the record. It is two lines long.",
+          "text": "Four p.m. At the Open Hearing, Sir Kixalot lays a two-line oath in front of the acting recording secretary.",
           "delivery": "minutes"
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "He has removed eleven lines of proclamation, under protest.",
+          "text": "Eleven other lines have been taken out. He asks whether the minutes may note that he brought them voluntarily.",
           "delivery": "minutes"
         }
       ]
@@ -47,7 +47,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "I swear to defend whoever needs defending, for no fee, for as long as I am able. There is no renewal clause. I checked twice.",
+          "text": "I swear to defend whoever needs defending, for no fee, for as long as I am able. I have checked the back. There is no renewal clause.",
           "speaker": "DDB-CHR-CORE-032"
         }
       ]
@@ -69,18 +69,18 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "A short oath! From you! Amigo, are you feeling well?",
+          "text": "Two lines? Amigo, tell me which one has the trumpet.",
           "speaker": "DDB-CHR-CORE-011"
         },
         {
           "id": "b2",
           "kind": "action",
-          "text": "Kixalot removes the second cushion from the mat himself."
+          "text": "Kixalot takes the second cushion off the mat. There is no trumpet underneath."
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "Witness it in a joust, Sir Rojo. No crown shall own the victor, and no fee shall follow the oath. Only my boot, at speed.",
+          "text": "Will you witness the oath in a joust, Sir Rojo? The winner gets a bow. I am leaving every other line blank.",
           "speaker": "DDB-CHR-CORE-032"
         }
       ]
@@ -102,7 +102,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Deal. The winner picks the entrance music, but nobody is licensing my cluck.",
+          "text": "Agreed. The winner picks the music. My cluck is exempt from the arrangement.",
           "speaker": "DDB-CHR-CORE-011"
         }
       ]
@@ -126,7 +126,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Arise, independent champion. The crown shall charge thee nothing.",
+          "text": "Arise, independent champion. Let the desk record the bow and no fee.",
           "speaker": "DDB-CHR-CORE-032"
         },
         {
@@ -144,7 +144,7 @@
         {
           "id": "b4",
           "kind": "caption",
-          "text": "The Board cannot find a heading for the oath.",
+          "text": "The Board cannot find a heading for the oath. There is space in the annex.",
           "delivery": "minutes"
         },
         {
@@ -156,7 +156,7 @@
         {
           "id": "b6",
           "kind": "line",
-          "text": "I would appoint thee Royal Minister of Poultry, but the title implies an ownership interest. Let us simply be friends.",
+          "text": "I was about to offer you a title, but that would come with another form. Would you take a friendship instead?",
           "speaker": "DDB-CHR-CORE-032"
         }
       ]
@@ -180,13 +180,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Thou hast the final bow. The oath is ours regardless.",
+          "text": "Thou hast the final bow. My oath costs exactly what it did before.",
           "speaker": "DDB-CHR-CORE-032"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "The oath stands, amigo, win or lose. Another bout, just for fun.",
+          "text": "Which was nothing. We've got time for another round, amigo.",
           "speaker": "DDB-CHR-CORE-011"
         }
       ]

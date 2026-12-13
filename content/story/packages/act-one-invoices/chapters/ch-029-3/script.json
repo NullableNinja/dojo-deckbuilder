@@ -19,13 +19,13 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Six p. m. Mr. Bento's kitchen. Mr. Steve places one die on the table.",
+          "text": "Six p.m. At Mr. Bento's kitchen table, Steve sets down one die beside one cup.",
           "delivery": "minutes"
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "Ronin has already moved the spare dice out of reach, and slid the contract under the one that is left.",
+          "text": "Ronin puts his contract under the cup and moves the spare dice to the kitchen shelf.",
           "delivery": "minutes"
         }
       ]
@@ -47,7 +47,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "I brought one die. After the bout can we get lunch even if it comes up bad?",
+          "text": "I brought one die. Can we get lunch after the bout even if it does the thing where we lose?",
           "speaker": "DDB-CHR-CORE-033"
         }
       ]
@@ -69,18 +69,18 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "One roll, one match, no replacement outcome. I want to prove I can live with the result.",
+          "text": "One roll, one bout. I want the first result on the slip. If I hesitate, ask me which result we agreed to use.",
           "speaker": "DDB-CHR-CORE-029"
         },
         {
           "id": "b2",
           "kind": "action",
-          "text": "Ronin glances at the stove, then back at the die."
+          "text": "Ronin draws the folded contract out from under the cup and sets it beside the stove."
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "And win or lose, the contract goes in there. I am not waiting to see if I like the number first.",
+          "text": "Afterward I'm putting this in the stove. I'm saying that before I know the result for a reason.",
           "speaker": "DDB-CHR-CORE-029"
         }
       ]
@@ -102,7 +102,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Works for me. And if lunch is terrible, we can order something else tomorrow without rewriting today.",
+          "text": "Okay. We can order something else tomorrow if lunch is bad. Today's lunch doesn't have to disappear.",
           "speaker": "DDB-CHR-CORE-033"
         }
       ]
@@ -126,18 +126,18 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "He lifts the cup. The die shows a one. He looks at it for a long time. Then he feeds the contract to the stove without rolling again."
+          "text": "Ronin lifts the cup. A one. After the bout, he puts the contract in the stove and leaves the die untouched."
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "I won the bout and I didn't need to change the roll. The house is going to hate the new me.",
+          "text": "I won the bout. That one is still a one. I thought I would need longer to get used to seeing it.",
           "speaker": "DDB-CHR-CORE-029"
         },
         {
           "id": "b3",
           "kind": "caption",
-          "text": "Seven ten p. m. The reroll contract is voided and burned. The roll stands: one.",
+          "text": "Seven ten p.m. The house's contract is voided and burned. The original roll stands.",
           "delivery": "minutes"
         },
         {
@@ -161,7 +161,7 @@
         {
           "id": "b7",
           "kind": "line",
-          "text": "One roll. Bad or good, mine. Now let's go buy a lunch that doesn't require a probability table.",
+          "text": "My roll. My result. Mr. Bento, I'll have what you made the first time.",
           "speaker": "DDB-CHR-CORE-029"
         }
       ]
@@ -185,13 +185,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "I lost. Put the dice away. Let's get lunch.",
+          "text": "I lost. The one stays. Hand me the contract before we order lunch, please.",
           "speaker": "DDB-CHR-CORE-029"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "That's the result. We can play again without pretending it never happened.",
+          "text": "Okay. Then after lunch we can practice again. I know where the spare dice are.",
           "speaker": "DDB-CHR-CORE-033"
         }
       ]

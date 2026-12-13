@@ -19,7 +19,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Two p.m. The examiner asks for proof that the costume does not alter the student's technique. Mr. Knuckleton volunteers.",
+          "text": "Two p.m. The examiner asks whether the costume changes the student's technique. Mr. Knuckleton volunteers to help show the answer.",
           "delivery": "minutes"
         }
       ]
@@ -41,7 +41,7 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "Knuckleton crouches to the kid's eye level and offers an extremely serious dinosaur roar."
+          "text": "Knuckleton crouches to the junior's eye level and gives the demonstration a very serious opening roar."
         }
       ]
     },
@@ -62,7 +62,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Rawr. Practice? Gentle.",
+          "text": "Dino guard first? Rawr. Practice gentle.",
           "speaker": "DDB-CHR-CORE-019"
         },
         {
@@ -96,7 +96,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "The junior tests the stop signal before the bout begins. It works. The junior says it works very well.",
+          "text": "Before the costume test begins, the junior tries the stop signal. Knuckleton stops at once. The junior approves.",
           "delivery": "minutes"
         }
       ]

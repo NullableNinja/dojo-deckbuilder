@@ -19,7 +19,7 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "Carl unrolls a voucher long enough to go round Steve twice."
+          "text": "Carl unrolls Steve's coffee voucher. It goes round Steve twice before the part marked MEMBERSHIP."
         }
       ]
     },
@@ -40,7 +40,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "This voucher is wearing my terms, not my coupon. It enrolled you in a premium black-belt package.",
+          "text": "The voucher carries my terms. It used them to enrol you in a premium black-belt package.",
           "speaker": "DDB-CHR-CORE-006"
         },
         {
@@ -68,13 +68,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Can you show me what an honest beginner's match is supposed to look like? Then let's get my real rank back.",
+          "text": "I'd like a practice round as an actual beginner. Put that on the notice, then ask them for my real rank back.",
           "speaker": "DDB-CHR-CORE-033"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "Spar me for it, then we cancel. Keep the coffee. Stop being a recurring charge.",
+          "text": "I'll spar with you, then we'll file the voucher for cancellation. The coffee belongs to you.",
           "speaker": "DDB-CHR-CORE-006"
         }
       ]
@@ -96,7 +96,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "A refund demonstration, filed at my desk. Two witnesses, one coffee. The Department will decide by post.",
+          "text": "I filed the refund demonstration. Two witnesses, one coffee, one premium black-belt charge. The Department will decide by post.",
           "delivery": "night_book"
         }
       ]
@@ -120,7 +120,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "If the Department agrees, I'm a beginner again. Being an executive black belt was exhausting and I hadn't even started.",
+          "text": "If the Department agrees, I'm a beginner again. Being an executive black belt was tiring and I'd never taught a minute of it.",
           "speaker": "DDB-CHR-CORE-033"
         },
         {
@@ -183,7 +183,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Keep the change. I need the mistake corrected.",
+          "text": "Can we go again, Carl? I can lose a bout and still know that rank isn't mine.",
           "speaker": "DDB-CHR-CORE-033"
         },
         {

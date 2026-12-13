@@ -17,7 +17,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Entry. Late. Mr. Boo-Fu's name went into the residents' list in ink. He asked me to read it back to him three times. I did, three times.",
+          "text": "Entry. I added Mr. Boo-Fu to the residents' list in ink. He asked me to read his name back. I read it three times.",
           "delivery": "night_book"
         },
         {
@@ -45,7 +45,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "The Board asked what I was before. I said: resident. They wrote it down. First answer I've ever given that nobody crossed out.",
+          "text": "The Board wrote 'resident' beside my name. I've kept the slip. It's the first answer somebody let me give in ink.",
           "speaker": "DDB-CHR-CORE-004"
         }
       ]
@@ -67,7 +67,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Boo hangs his lease in the archive beside the memorial, where the flowers never seem to wilt. He changes them anyway.",
+          "text": "Boo-Fu hangs his lease by the memorial, changes the flowers, then asks the Blurred Monk to help test the new residents' mat.",
           "delivery": "narrator_caption"
         },
         {
@@ -95,7 +95,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "He asked for help today, out loud, in front of everyone. The shredder has returned to ordinary duties. Pen courtesy of Mr. Boo-Fu.",
+          "text": "Mr. Boo-Fu asked for help. The Monk agreed to a residents' bout. The shredder went back to work. Pen courtesy of Mr. Boo-Fu.",
           "delivery": "night_book"
         },
         {
@@ -123,7 +123,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "A census form asks for household members. Boo checks OTHER, then watches the form develop a tiny ghost of its own.",
+          "text": "The Monk signs the residents' mat sheet. Boo-Fu checks OTHER on the census form. The box develops a tiny ghost of its own.",
           "delivery": "narrator_caption"
         }
       ]
@@ -145,7 +145,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Draft: Entry. Not tonight. The file stays open on the desk.",
+          "text": "Entry. Mr. Boo-Fu asked the Monk for another bout. His name stayed on the list. The shredder waited to be asked.",
           "delivery": "night_book"
         }
       ]

@@ -19,19 +19,19 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Nine a. m. The loading dock. Honorable Trash Panda lays three named belts and a cracked mug before Sir Kixalot like relics.",
+          "text": "Nine a.m. At the dock, Honorable Trash Panda lays three named belts and a cracked mug in front of Sir Kixalot.",
           "delivery": "minutes"
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "Then it points at his breastplate. A small purple belt is tucked behind it.",
+          "text": "Panda points to a small purple belt tucked behind the knight's breastplate. Its salvage tag has rubbed against the metal.",
           "delivery": "minutes"
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "That purple belt has a name sewn underneath, my liege. It is not thy name. What would thy code say of such treasure?",
+          "text": "Turn it over, my liege. The stitched name is clearer than the tag. Which one does thy code ask me to obey?",
           "speaker": "DDB-CHR-CORE-015"
         }
       ]
@@ -53,13 +53,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "I took it into royal protection when the register tagged it! It was alone on a peg. It looked cold.",
+          "text": "I put it in royal protection when the register called it abandoned. It was alone on a peg. I thought it might be lonely.",
           "speaker": "DDB-CHR-CORE-032"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "I know that feeling, sire. It is not a feeling to be trusted.",
+          "text": "That's how I used to find my lunch, sire. The tag gave me permission I had no right to take.",
           "speaker": "DDB-CHR-CORE-015"
         }
       ]
@@ -81,12 +81,12 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "Kixalot looks at the belt, then at the mug, then at the ceiling, which offers no guidance."
+          "text": "Kixalot takes the purple belt out of his armor and lays it beside the other three."
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "The owner has a claim greater than the finder. Come, a ceremonial challenge to establish our salvage code.",
+          "text": "Owner before finder. I want to know whether I can keep that oath when I lose a bout. Will you put it to the test?",
           "speaker": "DDB-CHR-CORE-032"
         }
       ]
@@ -108,7 +108,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "An honorable trial. The treasures remain safe with their names attached, whichever of us prevails.",
+          "text": "Gladly. The owners' names stay right here while we settle who makes the deliveries.",
           "speaker": "DDB-CHR-CORE-015"
         }
       ]
@@ -132,30 +132,30 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Honor upheld. No taking the innocent's things.",
+          "text": "The bout is mine. The belt is not. Fetch me the return list.",
           "speaker": "DDB-CHR-CORE-032"
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "The Board recorded the rule at the Belt Collector's hearing: owner before finder.",
+          "text": "‘Owner before finder’ is entered with Sir Kixalot's return. A copy goes into the hearing file for the disputed belts.",
           "delivery": "minutes"
         },
         {
           "id": "b3",
           "kind": "caption",
-          "text": "Sir Kixalot asks for a copy and writes it into his own code, in ink, under the crown.",
+          "text": "Sir Kixalot writes the words into his own code, in ink, under the crown.",
           "delivery": "minutes"
         },
         {
           "id": "b4",
           "kind": "action",
-          "text": "He takes the purple belt out of his armor and carries it to the name sewn inside: a junior student in the changing room. He bows."
+          "text": "He carries the purple belt to the junior student whose name is stitched inside. He bows."
         },
         {
           "id": "b5",
           "kind": "action",
-          "text": "The student does not know why. He bows anyway."
+          "text": "The student checks the stitching and returns the bow."
         },
         {
           "id": "b6",
@@ -166,13 +166,13 @@
         {
           "id": "b7",
           "kind": "line",
-          "text": "Today I begin doing it the other way round.",
+          "text": "I cannot give that child back the afternoon. I can get this belt back to where it belongs.",
           "speaker": "DDB-CHR-CORE-032"
         },
         {
           "id": "b8",
           "kind": "line",
-          "text": "You have judged fairly, armored friend. Let us return the named treasures.",
+          "text": "The small one first. The one at the bottom of my washing basket can wait for its owner at the desk.",
           "speaker": "DDB-CHR-CORE-015"
         }
       ]
@@ -196,13 +196,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "I accept the little paws' judgment. Return the belt.",
+          "text": "Thy paws have carried the day. May they carry this belt to the name sewn inside.",
           "speaker": "DDB-CHR-CORE-032"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "The question remains honorable. We may settle it without raiding each other's pockets.",
+          "text": "Gladly. We can take another pass after the deliveries.",
           "speaker": "DDB-CHR-CORE-015"
         }
       ]

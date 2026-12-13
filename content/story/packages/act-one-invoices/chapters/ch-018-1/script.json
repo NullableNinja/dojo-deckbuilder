@@ -19,7 +19,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Entry. Sunday. Nine a. m. A junior license came out of the terminal for the student known as Karatesaurus.",
+          "text": "Entry. Sunday, nine a.m. The terminal printed a junior license for the student known as Karatesaurus.",
           "delivery": "night_book"
         },
         {
@@ -83,7 +83,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "A dinosaur can't be graded? Nonsense, dear. Show me your safe fall. We'll do it as a slow bout, and the examiner can watch every bit of it.",
+          "text": "The paper has an opinion about your costume, dear. Show me the safe fall in a slow bout and let the examiner watch the mat.",
           "speaker": "DDB-CHR-CORE-014"
         }
       ]
@@ -105,7 +105,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Okay! I'll tuck my chin and try the fall on the soft mat. Watch the tail!",
+          "text": "I'll show my safe fall on the soft mat. Watch the tail!",
           "speaker": "DDB-CHR-CORE-018"
         },
         {
@@ -139,7 +139,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Entered under the Demonstration Clause: a grading bout in costume. Skill to be examined: the safe fall.",
+          "text": "The Demonstration Clause lets the examiner grade the safe fall in costume. The kid chooses when to begin.",
           "delivery": "minutes"
         }
       ]

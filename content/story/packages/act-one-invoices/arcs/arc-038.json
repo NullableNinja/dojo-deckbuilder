@@ -9,14 +9,7 @@
   "cover": "covers/arc-038",
   "tease": "Tia has found a toll booth on the side door.",
   "opensAfter": {
-    "allOf": [
-      {
-        "arcComplete": "arc-015"
-      },
-      {
-        "arcComplete": "arc-034"
-      }
-    ]
+    "arcComplete": "arc-010"
   },
   "introducedIn": null,
   "chapters": [

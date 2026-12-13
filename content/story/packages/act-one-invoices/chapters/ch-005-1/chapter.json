@@ -13,7 +13,7 @@
   "objective": {
     "kind": "collect",
     "count": 3,
-    "label": "Draft: take three witness statements",
+    "label": "Collect three statements for the petition",
     "reward": [
       {
         "kind": "maxHp",
@@ -40,7 +40,7 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "Draft: the office fills up",
+        "label": "Unfiled notices cover the walkway",
         "effects": [
           {
             "kind": "board.plant",
@@ -114,8 +114,8 @@
   "consolation": {
     "tornPage": {
       "id": "torn-ch-005-1",
-      "title": "Draft: I Am the Manager Now, page 1",
-      "text": "Draft: a page torn from I Am the Manager Now. The rest of it is still on file."
+      "title": "The Witness Box",
+      "text": "The form has a box marked PERSON. Bobby's name fills it and most of the margin."
     }
   },
   "worldChanges": [],

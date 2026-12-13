@@ -17,7 +17,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Entry. Saturday, late. One show out of three went on. Two audiences went home with forms instead of refunds.",
+          "text": "Entry. Late Saturday. One show went on. Two audiences took refund forms. The deposits stayed with the events desk.",
           "delivery": "night_book"
         },
         {
@@ -45,7 +45,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Let the Minutes record a gracious royal abdication. Of the solo spotlight only. The mustache remains sovereign.",
+          "text": "Let the Minutes record a gracious royal abdication of the solo spotlight. The mustache remains sovereign.",
           "speaker": "DDB-CHR-CORE-002"
         }
       ]
@@ -67,7 +67,7 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "He climbs to the lighting booth and lights Dan's last number himself. Dan looks magnificent. The Baron does not leave the floor once."
+          "text": "The Baron lights Dan's last number from the booth. Dan looks magnificent. Both of the Baron's feet stay on the boards."
         },
         {
           "id": "b2",
@@ -100,13 +100,13 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "His lighting credit reads: His Airborne Excellency, temporarily operating below altitude. Pen courtesy of the Baron.",
+          "text": "Before the last bow, Mr. Pete stands in for Dan in one last practice bout below the rig. Pen courtesy of the Baron.",
           "delivery": "night_book"
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "It has a plume, and he wants it back. Quiet night.",
+          "text": "The pen has a plume. The Baron wants it back. Quiet night.",
           "delivery": "night_book"
         }
       ]
@@ -150,7 +150,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Draft: Entry. Not tonight. The file stays open on the desk.",
+          "text": "Entry. The Baron lost the practice bout. He asked Pete to show him that low bow again before the crew turned out the lights.",
           "delivery": "night_book"
         }
       ]

@@ -9,20 +9,7 @@
   "cover": "covers/arc-028",
   "tease": "A Mr. Pete has been hired to interview the hearing. The hearing includes our recruit.",
   "opensAfter": {
-    "allOf": [
-      {
-        "arcComplete": "arc-040"
-      },
-      {
-        "arcComplete": "arc-007"
-      },
-      {
-        "arcComplete": "arc-036"
-      },
-      {
-        "arcComplete": "arc-026"
-      }
-    ]
+    "arcComplete": "arc-002"
   },
   "introducedIn": null,
   "chapters": [

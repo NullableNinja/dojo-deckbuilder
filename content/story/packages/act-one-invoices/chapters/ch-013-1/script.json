@@ -31,13 +31,13 @@
         {
           "id": "b3",
           "kind": "caption",
-          "text": "Each sample jar refills itself whenever the lid opens. Label: SPARKLE. Single use. Licensed. The sparkle is no longer a product.",
+          "text": "Each lid opened refills its jar. The sponsor's label says SPARKLE. Single use. Licensed.",
           "delivery": "narrator_caption"
         },
         {
           "id": "b4",
           "kind": "caption",
-          "text": "It is a species.",
+          "text": "The jars disagree about single use.",
           "delivery": "narrator_caption"
         },
         {
@@ -101,7 +101,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "They want my sparkle without the person it comes with. Fine. We make our own show. No sponsor, no packets, no logo on my face.",
+          "text": "Those sponsor sketches sell my sparkle by the sachet. Let's make one independent show and put the artists' names on the poster.",
           "speaker": "DDB-CHR-CORE-013"
         },
         {
@@ -129,7 +129,7 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "Glitterpunch clears the craft table with one sweep of a star glove. Kwon will find some of it in March."
+          "text": "Glitterpunch clears an art bout space on the craft table. Kwon will find some of the glitter in March."
         },
         {
           "id": "b2",
@@ -202,7 +202,7 @@
         {
           "id": "b5",
           "kind": "caption",
-          "text": "Recorder's note. The letterhead's typeface matches the Salvage Opportunities Bureau's, on C-07's salvage order. The name is different.",
+          "text": "Recorder's note. The rights certificate uses the same typeface as C-07's salvage order. The seller's name is different.",
           "delivery": "minutes"
         },
         {

@@ -19,13 +19,13 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Entry. Mrs. Parry brought Mr. Carl to my desk.",
+          "text": "Entry. Mrs. Parry brought Mr. Carl to the desk. He set the sleeve down but kept a thumb on it.",
           "delivery": "night_book"
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "The Department's reviewer will accept one thing as proof against the copies: his original receipt.",
+          "text": "The Department's reviewer will accept one thing as proof against the copies. The original four-cent receipt.",
           "delivery": "night_book"
         }
       ]
@@ -47,7 +47,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "That receipt is worth four cents and you're clutching it like a dying relative. Send it in and let it go.",
+          "text": "You've kept the receipt safe for years, Carl. The Department needs it in the file, where both sides can see it.",
           "speaker": "DDB-CHR-CORE-001"
         }
       ]
@@ -69,13 +69,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "It's the last original! How about a bout, Auntie? If I win, I'll have the courage to hand it over myself.",
+          "text": "One bout with you, Auntie. I want my hands to stop shaking long enough to put the original in the file myself.",
           "speaker": "DDB-CHR-CORE-006"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "Fine, sweetheart. And if I win, I won't take it. This isn't a lesson about stealing receipts.",
+          "text": "Yes, sweetheart. When the bout is over, you still decide where the receipt goes.",
           "speaker": "DDB-CHR-CORE-001"
         }
       ]
@@ -97,7 +97,7 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "Carl hands the Recruit the PRICELESS sleeve to hold while he counts the copies one last time."
+          "text": "At his request, the Recruit holds Carl's PRICELESS sleeve. Carl counts the duplicate coupons once more before he steps onto the mat."
         }
       ]
     },
@@ -142,7 +142,7 @@
         {
           "id": "b5",
           "kind": "line",
-          "text": "Clearance counter, ten years ago. I was the clerk who sold it. Best markdown I ever rang up. I decline to identify the purchaser.",
+          "text": "I sold it at the clearance counter ten years ago. Best markdown I ever rang up. And that's as far as the receipt goes.",
           "speaker": "DDB-CHR-CORE-006"
         },
         {
@@ -177,7 +177,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "I lost. I thought I'd be ready to let it go by now. Give me a minute, Auntie.",
+          "text": "Give me a minute with the sleeve, Auntie. I'll tell you when I'm ready.",
           "speaker": "DDB-CHR-CORE-006"
         },
         {

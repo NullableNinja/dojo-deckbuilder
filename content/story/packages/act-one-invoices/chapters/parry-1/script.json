@@ -17,6 +17,17 @@
       ],
       "beats": [
         {
+          "id": "v03-field-agent",
+          "kind": "action",
+          "text": "You open your first case as a Field Agent. The Night Receptionist’s shift diary is filed beside Auntie Parry’s testimony."
+        },
+        {
+          "id": "v03-act-open",
+          "kind": "caption",
+          "delivery": "night_book",
+          "text": "The bell rang once after closing. I opened the Night Book to a clean page."
+        },
+        {
           "id": "b1",
           "kind": "caption",
           "text": "Entry. Mrs. Parry has come to collect her orange casserole dish. Mrs. Gramma left it at my desk this evening.",
@@ -43,7 +54,7 @@
         {
           "id": "b5",
           "kind": "line",
-          "text": "Someone's started charging for emergency help. Over my dead casserole.",
+          "text": "Someone's started charging for a hand up. They can come and explain that to my casserole dish.",
           "speaker": "DDB-CHR-CORE-001"
         },
         {
@@ -66,13 +77,13 @@
         {
           "id": "b9",
           "kind": "caption",
-          "text": "Entry. Seven p. m. Mrs. Parry went into Mrs. Gramma's falling class with the dish under one arm. Mrs.",
+          "text": "Entry. Seven in the evening. Mrs. Parry carried the dish into Mrs. Gramma's falling class.",
           "delivery": "night_book"
         },
         {
           "id": "b10",
           "kind": "caption",
-          "text": "Gramma has the lid in her knitting bag. Twelve students are pretending not to watch.",
+          "text": "Mrs. Gramma has the lid in her knitting bag. Twelve students are pretending not to watch.",
           "delivery": "night_book"
         },
         {
@@ -139,7 +150,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Both. Steve can't learn to block if I'm always blocking for him. Show me how you teach a beginner to fall.",
+          "text": "I want the lid back, and I want Steve to learn to block. Show me how you teach a beginner to fall.",
           "speaker": "DDB-CHR-CORE-001"
         },
         {
@@ -173,12 +184,12 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "Parry waves an invoice at her anyway. Gramma knits faster: navy yarn, straight out of the knitting bag."
+          "text": "Parry holds up one of Steve's invoices. Gramma knits faster. The navy yarn takes Parry back ten years."
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "You put MUSTARD in my potato salad, you absolute war criminal.",
+          "text": "You put mustard in my potato salad, dear. Ten years, and I still remember the judge's spoon.",
           "speaker": "DDB-CHR-CORE-001"
         }
       ]
@@ -200,7 +211,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Ten years, and still a war crime. Watching is for people who can, dear. You'll be the beginner. Hands up.",
+          "text": "Ten years since the mustard, dear. If you want to watch a beginner fall, stand where the beginners stand. Hands up.",
           "speaker": "DDB-CHR-CORE-014"
         },
         {
@@ -265,13 +276,13 @@
         {
           "id": "b7",
           "kind": "caption",
-          "text": "Mrs. Parry noticed. She let it go. Mrs. Gramma handed back the lid, and Mrs.",
+          "text": "Mrs. Parry noticed. For now, she let it go. Mrs. Gramma handed back the lid.",
           "delivery": "night_book"
         },
         {
           "id": "b8",
           "kind": "caption",
-          "text": "Parry agreed to let the boy try his guard before she interferes. Noted.",
+          "text": "Mrs. Parry agreed to let Steve try his guard before stepping in. Noted.",
           "delivery": "night_book"
         }
       ]

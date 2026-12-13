@@ -40,6 +40,8 @@
     "story:import": "node scripts/story/story-import.mjs",
     "story:schema": "node scripts/story/story-schema.mjs",
     "story:assets": "node scripts/story/story-asset-inventory.mjs --check",
+    "story:board-art": "python3 scripts/story/render-story-boards.py && python3 scripts/story/render-story-pieces.py",
+    "story:board-art:check": "python3 scripts/story/check-story-board-art.py",
     "measure:story": "node scripts/story/measure-story-mode.mjs",
     "auto:styles": "node --experimental-strip-types scripts/measure/auto-styles-report.mjs",
     "shell:check": "node scripts/check/shell-check.mjs",

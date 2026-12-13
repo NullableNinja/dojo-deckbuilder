@@ -9,26 +9,7 @@
   "cover": "covers/arc-030",
   "tease": "The signature on the slip is still unexplained. Sensei has asked to see it.",
   "opensAfter": {
-    "allOf": [
-      {
-        "arcComplete": "arc-021"
-      },
-      {
-        "arcComplete": "arc-004"
-      },
-      {
-        "arcComplete": "arc-003"
-      },
-      {
-        "arcComplete": "arc-016"
-      },
-      {
-        "arcComplete": "arc-010"
-      },
-      {
-        "arcComplete": "arc-038"
-      }
-    ]
+    "arcComplete": "arc-014"
   },
   "introducedIn": null,
   "chapters": [

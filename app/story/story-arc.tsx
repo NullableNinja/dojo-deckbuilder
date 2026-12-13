@@ -38,6 +38,7 @@ export function SagaArcPicker({ env, progress, shelf, onPlay, initialArc }: { en
   const listId = useId();
   if (!arc) return <section className="saga-arcs"><p>No story package is installed.</p></section>;
   const locked = !spineArc?.open;
+  const arcArt = sagaChapterArt(arc.cover);
   // What opens a locked arc: one arc (the hand-off before it), or every key arc of the act before (an act's gate).
   const gate: string[] = locked ? [arc.opensAfter?.arcComplete, ...(arc.opensAfter?.allOf ?? []).map((entry: { arcComplete?: string }) => entry.arcComplete)].filter(Boolean) : [];
   const opener = gate.length === 1 ? env.pkg.arcs.get(gate[0]) : null;
@@ -45,29 +46,31 @@ export function SagaArcPicker({ env, progress, shelf, onPlay, initialArc }: { en
   const gateDone = gate.filter((arcId) => spine.find((entry) => entry.id === arcId)?.complete).length;
   return <section className="saga-arcs" aria-labelledby={`${listId}-title`}>
     <header className="saga-arcs-head">
-      <span className="saga-eyebrow">The Saga{arc.act ? ` · Act ${arc.act}` : ""}</span>
+      <span className="saga-eyebrow">Your case file{arc.act ? ` · Act ${arc.act}` : ""}</span>
       <div className="saga-covers" role="group" aria-label="Arcs">
         {spine.map((entry, index) => {
           const cover = env.pkg.arcs.get(entry.id);
           const portrait = entry.open ? sagaPortrait(cover?.protagonistId) : undefined;
           const act = cover?.act;
+          const name = entry.open ? sagaNames.fighter(cover?.protagonistId) : "Locked";
+          const progressLabel = `${entry.won}/${entry.chapters.length} ★`;
           const actStart = act && act !== env.pkg.arcs.get(spine[index - 1]?.id ?? "")?.act;
           return <Fragment key={entry.id}>{actStart && <span className="saga-covers-act" aria-hidden="true">Act {act}</span>}<button type="button" aria-pressed={entry.id === arc.id} className={`saga-cover${entry.open ? "" : " is-locked"}${entry.complete ? " is-complete" : ""}`} onClick={() => { setArcId(entry.id); setPicked(null); }}
-            aria-label={`${act ? `Act ${act}, ` : ""}${entry.open ? sagaNames.fighter(cover?.protagonistId) : "Locked arc"}: ${entry.won} of ${entry.chapters.length} chapters won${entry.complete ? ", complete" : ""}`}>
+            aria-label={`${name} ${progressLabel}${entry.open ? "" : `, ${cover?.title ?? "arc"}`}${act ? `, Act ${act}` : ""}${entry.complete ? ", complete" : ""}`}>
             {portrait ? <img src={portrait} alt="" decoding="async" /> : <span className="saga-silhouette" aria-hidden="true" />}
-            <b>{entry.open ? sagaNames.fighter(cover?.protagonistId) : "Locked"}</b>
-            <small>{entry.won}/{entry.chapters.length} ★</small>
+            <b>{name}</b>{" "}<small>{progressLabel}</small>
           </button></Fragment>;
         })}
       </div>
     </header>
     <div className={`saga-lead${locked ? " is-locked" : ""}`}>
-      {!locked && lead?.url ? <img src={lead.url} alt="" decoding="async" /> : <span className="saga-silhouette" aria-hidden="true" />}
+      {arcArt ? <img className="saga-arc-art" src={arcArt} alt="" decoding="async" />
+        : !locked && lead?.url ? <img src={lead.url} alt="" decoding="async" /> : <span className="saga-silhouette" aria-hidden="true" />}
       <div>
         <h1 id={`${listId}-title`}>{arc.title}</h1>
         {arc.tease && <p>{arc.tease}</p>}
         {locked ? <p className="saga-note">{gateAct ? `Opens when Act ${gateAct}'s key arcs are complete: ${gateDone} of ${gate.length} done.` : `Opens when ${opener ? `${sagaNames.fighter(opener.protagonistId)}'s arc` : "an earlier arc"} is complete.`}</p>
-          : <p className="saga-note"><span className="saga-loan">Story loan</span> You play {lead?.name} in this arc.</p>}
+          : <p className="saga-note"><span className="saga-loan">Story loan</span> {arc.path === "finale" ? `You present the evidence. ${lead?.name} fights for your case.` : `Follow ${lead?.name}’s testimony and play their bouts.`}</p>}
         {!locked && (kept.deskItem || kept.card) && <p className="saga-note saga-kept">Carried in: {[kept.deskItem ? `Keepsake ${env.pkg.deskItems.get(kept.deskItem)?.name ?? kept.deskItem}` : "", kept.card ? `card ${sagaNames.card(kept.card)}` : ""].filter(Boolean).join(" · ")}</p>}
       </div>
     </div>

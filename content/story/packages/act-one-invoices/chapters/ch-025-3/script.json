@@ -47,7 +47,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "I'm a genuine ghost, not a theatrical rental. I'd like that established before anyone asks for the fog machine.",
+          "text": "You asked me here to show whose waiver that is. I'd like the room to know who I am before anyone orders a fog machine.",
           "speaker": "DDB-CHR-CORE-004"
         }
       ]
@@ -69,7 +69,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Then you're not my effect tonight. You're my witness. Fight me as yourself, and afterwards the audience sees your waiver.",
+          "text": "Boo-Fu, you are the witness. After our demonstration bout, the audience sees your waiver and you speak for yourself.",
           "speaker": "DDB-CHR-CORE-025"
         },
         {
@@ -97,12 +97,12 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "A waiver lies on the Board's table in the hearing file. Another is somewhere about Miss Direction. Nobody can tell which is which."
+          "text": "One waiver sits on the Board's table. Miss Direction has placed the other in plain sight. The audience has no reason to compare them."
         },
         {
           "id": "b2",
           "kind": "action",
-          "text": "That is the point."
+          "text": "The Board waits for the demonstration before making its finding."
         }
       ]
     },
@@ -125,7 +125,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "The ghost is real. The file is real. The office can find its own way out.",
+          "text": "Keep the lights up, please. The Board should see every part of this effect.",
           "speaker": "DDB-CHR-CORE-025"
         },
         {
@@ -190,7 +190,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "I lost the duel. The document is still going into the record.",
+          "text": "I lost the duel. The original is safe. We'll take the stage again, and the Board can see the evidence then.",
           "speaker": "DDB-CHR-CORE-025"
         },
         {

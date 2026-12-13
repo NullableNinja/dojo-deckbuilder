@@ -13,7 +13,7 @@
   "objective": {
     "kind": "collect",
     "count": 3,
-    "label": "Draft: take three witness statements",
+    "label": "File three witness notes on the vanishing rehearsal",
     "reward": [
       {
         "kind": "maxHp",
@@ -40,7 +40,7 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "Draft: the office fills up",
+        "label": "The second silhouette appears",
         "effects": [
           {
             "kind": "board.plant",
@@ -114,8 +114,8 @@
   "consolation": {
     "tornPage": {
       "id": "torn-ch-025-1",
-      "title": "Draft: Now You See the Evidence, page 1",
-      "text": "Draft: a page torn from Now You See the Evidence. The rest of it is still on file."
+      "title": "A Trapdoor Mark",
+      "text": "One strip of tape for the Monk's place. An afterimage was standing on it when the room emptied."
     }
   },
   "worldChanges": [],

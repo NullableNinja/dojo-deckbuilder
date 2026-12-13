@@ -19,7 +19,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Entry. Wednesday. Nine p. m. A contract arrived for 'Three Squirrels in One Gi'. It offers three memberships.",
+          "text": "Entry. Wednesday, nine p.m. A contract for Three Squirrels in One Gi offers three separate memberships and one line for a signature.",
           "delivery": "night_book"
         },
         {
@@ -99,7 +99,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "I counted you on Monday. Three heads, three tails, one gi. The register counted one gi. Now a contract wants it certified.",
+          "text": "Three tails, one uniform. The register counted the uniform on Monday. Now the contract wants me to certify three memberships.",
           "speaker": "DDB-CHR-CORE-031"
         },
         {
@@ -127,7 +127,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Chairnut: One team! Minutes: Three individuals. Chairnut: Motion to demonstrate in a bout!",
+          "text": "Chairnut: Motion for a bout on our registration. Minutes: One team, three people. We can put that to a vote.",
           "speaker": "DDB-CHR-CORE-037"
         },
         {
@@ -167,13 +167,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Bottom: If we win, are we three people? Minutes: If we lose, we are still three people. Chairnut: Then why are we fighting?",
+          "text": "Bottom: Are we three people if we win? Minutes: We are three now. Chairnut: Then put that on the sheet either way.",
           "speaker": "DDB-CHR-CORE-037"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "Minutes: For the record.",
+          "text": "Minutes: That's what the bout is for. A record.",
           "speaker": "DDB-CHR-CORE-037"
         }
       ]

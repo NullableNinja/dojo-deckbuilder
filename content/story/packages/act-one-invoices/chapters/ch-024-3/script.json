@@ -47,7 +47,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Here's the thing, partner. You're free. You don't have to give them anything. Do the volcano bit and go home. I'd laugh. Quietly.",
+          "text": "You requested this stage, partner. The Board will leave the choice with you. You can finish with the volcano bit and go home.",
           "speaker": "DDB-CHR-CORE-028"
         }
       ]
@@ -69,7 +69,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "(holds up a written statement, then a sign reading PLEASE WAIT FOR MY SIGNAL)",
+          "text": "(Master Mimen holds up his own written statement, then a sign reading PLEASE WAIT FOR MY SIGNAL.)",
           "speaker": "DDB-CHR-CORE-024"
         },
         {
@@ -127,7 +127,7 @@
         {
           "id": "b2",
           "kind": "action",
-          "text": "Mimen does not do the volcano bit. He sweeps. An invisible broom, a floor ankle-deep in Saturday, two in the morning."
+          "text": "Mimen sweeps with an invisible broom. His stage becomes Saturday's hall at two in the morning."
         },
         {
           "id": "b3",

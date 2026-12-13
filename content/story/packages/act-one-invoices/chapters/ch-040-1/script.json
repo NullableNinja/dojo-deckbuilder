@@ -17,9 +17,20 @@
       ],
       "beats": [
         {
+          "id": "v03-field-agent",
+          "kind": "action",
+          "text": "You turn to Wavey Davey’s testimony. Start with the register that lists people under equipment."
+        },
+        {
+          "id": "v03-act-open",
+          "kind": "caption",
+          "delivery": "night_book",
+          "text": "The register has a column for equipment. It also has a place for someone to sign. I copied both headings."
+        },
+        {
           "id": "b1",
           "kind": "caption",
-          "text": "Entry. Monday. Two ten a. m. Something in the equipment cage is thumping in four-four time. I went to look. It was Davey, the striking bag.",
+          "text": "Entry. Monday, two ten a.m. The bag in the equipment cage thumped in four-four time. I stopped at the cage door to count.",
           "delivery": "night_book"
         },
         {
@@ -93,7 +104,7 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "Davey rocks back at the word 'noises' and springs upright. The auditor's clipboard goes into the shoe rack."
+          "text": "The equipment review calls Davey's speech 'noises'. At the word, he rocks back and sends the clipboard into the shoe rack."
         },
         {
           "id": "b2",
@@ -126,7 +137,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "That's not noise, baby, that's a backbeat. Three thumps and a rest. Nobody lands a rest by accident.",
+          "text": "Three thumps and a rest. That's a backbeat, Davey. If the clipboard wants a second opinion, I'll keep time.",
           "speaker": "DDB-CHR-CORE-009"
         },
         {
@@ -166,7 +177,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Understood. You set the beat, darling. Nobody rents you out as a drum tonight.",
+          "text": "Your signal starts us. Yours stops us. Listen for the rest. That's where the groove lives.",
           "speaker": "DDB-CHR-CORE-009"
         }
       ]

@@ -19,13 +19,13 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Six p. m. The loading dock. The cracked mug's salvage tag read: 'Recovery cost charged to holder.'",
+          "text": "Six p.m. At the loading dock, Panda finds a lot tag on a cracked mug: ‘Recovery cost charged to holder’.",
           "delivery": "minutes"
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "On Tuesday Panda carried the mug, tag and all, to the family of the student who fed it one winter.",
+          "text": "Panda carried it to the family of the student who used it to leave a little food by the door all winter.",
           "delivery": "minutes"
         }
       ]
@@ -47,7 +47,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "I could not keep it under a tag that says abandoned. She never abandoned me. Not once, all winter.",
+          "text": "They call her mug abandoned. She put it down every evening and came back the next. So did I.",
           "speaker": "DDB-CHR-CORE-015"
         }
       ]
@@ -69,7 +69,7 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "Sir Kixalot crosses the dock with the mug on a cushion and a folded note beside it."
+          "text": "Sir Kixalot comes down the loading ramp carrying the mug on a cushion. A folded note is tucked under the handle."
         },
         {
           "id": "b2",
@@ -80,7 +80,7 @@
         {
           "id": "b3",
           "kind": "line",
-          "text": "Then I challenge thee to a ceremonial bout of gratitude! I shall accept the cup after our duel, not as the prize of conquest.",
+          "text": "Then let me offer a bout in thanks. Keep the gift off the scorecard, please. I can't thank someone properly while I'm trying to win it.",
           "speaker": "DDB-CHR-CORE-015"
         }
       ]
@@ -102,7 +102,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "A fine distinction, brave raccoon. The cup is thine regardless of the score. Prepare thy tiny paws!",
+          "text": "The gift is thine either way. The bout gives us both something to do with our hands.",
           "speaker": "DDB-CHR-CORE-032"
         }
       ]
@@ -137,13 +137,13 @@
         {
           "id": "b3",
           "kind": "caption",
-          "text": "The register calls the mug a cost to its holder. The family says it was given.",
+          "text": "The salvage tag calls the mug a recovery cost. The family's note says they gave it freely.",
           "delivery": "minutes"
         },
         {
           "id": "b4",
           "kind": "caption",
-          "text": "A thing freely given is not a cost, and Clause 9 recovers only costs. Noted for the Board.",
+          "text": "Clause 9 recovers costs. An item given freely is not a cost. Entered for the Board.",
           "delivery": "minutes"
         },
         {
@@ -155,7 +155,7 @@
         {
           "id": "b6",
           "kind": "line",
-          "text": "Then I accept. Your kingdom may visit my bin, but please knock.",
+          "text": "I accept with thanks. Come to my bin any time. The lid sticks. Knock hard.",
           "speaker": "DDB-CHR-CORE-015"
         }
       ]
@@ -179,13 +179,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "I lost the duel, but I did the right thing. Is this knighthood?",
+          "text": "I lost the duel. I seem to have kept both my honor and my mug. I'm going to need a bigger shelf.",
           "speaker": "DDB-CHR-CORE-015"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "Thy honor is not dependent on the score. Come, another ceremonial pass.",
+          "text": "Thou shalt have another pass when ready. The gift is already thine.",
           "speaker": "DDB-CHR-CORE-032"
         }
       ]

@@ -19,19 +19,19 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Entry. Coach Karen's binder has its own spinal problems. The first complaint in it is about the bill for the previous complaint.",
+          "text": "Entry. The first complaint in Coach Karen's binder is a bill for the complaint that used to be first.",
           "delivery": "night_book"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "They're charging me for complaints about the complaint charge. Somebody has chosen violence.",
+          "text": "They charged me for pointing out the charge. There's a box on the invoice for suggestions.",
           "speaker": "DDB-CHR-CORE-005"
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "The Department's postal queue is two thousand and eleven items long. I am going over their heads. I want this place to answer for real harm.",
+          "text": "The Department's postal queue is two thousand and eleven items long. I'll ask the Board to come here and hear the people in my binder.",
           "speaker": "DDB-CHR-CORE-005"
         },
         {
@@ -49,13 +49,13 @@
         {
           "id": "b6",
           "kind": "caption",
-          "text": "Seven p. m. The bell for the evening class.",
+          "text": "Seven in the evening. The class bell rang before I could give her my name.",
           "delivery": "night_book"
         },
         {
           "id": "b7",
           "kind": "caption",
-          "text": "When I looked back, my second-best pen was clipped to her clipboard and she was halfway to the door, looking for a witness.",
+          "text": "When I looked back, my second-best pen was clipped to her clipboard and she was out looking for a witness.",
           "delivery": "night_book"
         },
         {
@@ -67,7 +67,7 @@
         {
           "id": "b9",
           "kind": "caption",
-          "text": "His statement came back stamped REJECTED: EQUIPMENT.",
+          "text": "His statement came back stamped REJECTED. The stated reason was EQUIPMENT.",
           "delivery": "night_book"
         }
       ]
@@ -89,7 +89,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "They want to know whether the equipment at the entrance saw the fee scam. I saw it. I am the equipment.",
+          "text": "I saw the fee being charged. They asked for a witness name, then sent my form back because my base is tagged as equipment.",
           "speaker": "DDB-CHR-CORE-031"
         }
       ]
@@ -111,7 +111,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Then we need to demonstrate you're a person who can give testimony. Will you join me in a voluntary spar?",
+          "text": "The Demonstration Clause lets a registered party testify. Will you take a voluntary round with me so we can file your statement?",
           "speaker": "DDB-CHR-CORE-005"
         },
         {
@@ -144,7 +144,7 @@
         {
           "id": "b2",
           "kind": "action",
-          "text": "Then she checks the register, and stops."
+          "text": "Karen checks the register against the equipment tag on Bobby's base. She stops at his name."
         }
       ]
     },
@@ -167,7 +167,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Statement admitted. Anyone who calls him furniture answers to me.",
+          "text": "Statement admitted. I want Bobby's name in the witness column and a copy clipped to the petition.",
           "speaker": "DDB-CHR-CORE-005"
         },
         {
@@ -196,7 +196,7 @@
         {
           "id": "b6",
           "kind": "line",
-          "text": "They're charging him for being hit. If the man at the door has better testimony than management, management can wait in line.",
+          "text": "First they charged him for being hit. Then they marked his statement as equipment. Tell management they can wait in line.",
           "speaker": "DDB-CHR-CORE-005"
         }
       ]
@@ -220,7 +220,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Fine, Bobby. I'll write it exactly as you indicated.",
+          "text": "I'll record your statement the way you gave it, Bobby. I'll ask for a second bout on a separate form.",
           "speaker": "DDB-CHR-CORE-005"
         },
         {

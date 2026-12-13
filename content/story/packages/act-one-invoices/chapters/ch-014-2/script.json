@@ -19,13 +19,13 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Ten a. m. The Board asks the instructor named in section 7 to demonstrate that she can teach.",
+          "text": "Ten a.m. The Board asks Gramma to teach her Safe Falls lesson: the same lesson the notice says she cannot teach.",
           "delivery": "minutes"
         },
         {
           "id": "b2",
           "kind": "caption",
-          "text": "Its one condition: she may not catch her student.",
+          "text": "The learner chooses when to try. Gramma agrees to keep her hands off.",
           "delivery": "minutes"
         }
       ]
@@ -47,7 +47,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Gramma! Watch my dinosaur fall! Can we do a practice match so I can try it myself?",
+          "text": "Can I show you a dinosaur fall? I want to say when I'm ready and try it on my own.",
           "speaker": "DDB-CHR-CORE-018"
         }
       ]
@@ -69,13 +69,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Of course, little fossil. We'll go slowly, and I'll let you choose when to demonstrate the fall.",
+          "text": "Of course, little fossil. The mat's clear. We'll start low, and you can stop whenever you like.",
           "speaker": "DDB-CHR-CORE-014"
         },
         {
           "id": "b2",
           "kind": "action",
-          "text": "Gramma tucks her hands into her cardigan pockets, with the yarn and the hard candy, and keeps them there."
+          "text": "Gramma puts both hands in her cardigan pockets and stays outside the marked practice space."
         }
       ]
     },
@@ -96,7 +96,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Yay! I practiced on a pillow. It was a very brave pillow.",
+          "text": "Ready! I practiced on a pillow. It was a very brave pillow.",
           "speaker": "DDB-CHR-CORE-018"
         }
       ]
@@ -120,42 +120,42 @@
         {
           "id": "b1",
           "kind": "action",
-          "text": "The kid tucks, rolls, lands and gets up roaring. Nobody catches anything. Nobody needs to."
+          "text": "Karatesaurus calls ready, tucks, rolls and comes up roaring. Gramma's hands remain in her pockets."
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "Lovely! You don't need me to catch every tail now.",
+          "text": "Lovely. You got all the way around without my hand on your tail.",
           "speaker": "DDB-CHR-CORE-014"
         },
         {
           "id": "b3",
           "kind": "line",
-          "text": "My first class here was the night of the Wellness Exhibition. Chairs in the air, salad on the floor.",
+          "text": "I taught this the night of the Exhibition. Chairs in the air. Salad on the floor.",
           "speaker": "DDB-CHR-CORE-014"
         },
         {
           "id": "b4",
           "kind": "line",
-          "text": "I called the falling drill across the room, and everybody went down the right way.",
+          "text": "I called the steps across the hall. Everybody knew which way to go down.",
           "speaker": "DDB-CHR-CORE-014"
         },
         {
           "id": "b5",
           "kind": "caption",
-          "text": "Entered: at eight p. m. that night she taught her Safe Falls class as booked, with a sprained wrist. Nobody was badly hurt.",
+          "text": "Entered: Gramma taught Safe Falls at 8 p.m. that night with a sprained wrist. Nobody was badly hurt.",
           "delivery": "minutes"
         },
         {
           "id": "b6",
           "kind": "caption",
-          "text": "Section 7 says she was unfit to continue. She continued.",
+          "text": "Her 8 p.m. instructor tag is still on the belt. She taught the lesson section 7 says she could not.",
           "delivery": "minutes"
         },
         {
           "id": "b7",
           "kind": "line",
-          "text": "You taught a class in a food fight? That's the most dinosaur thing I ever heard. Rawr.",
+          "text": "I'll draw a chair in the corner of my practice chart. It can watch.",
           "speaker": "DDB-CHR-CORE-018"
         }
       ]
@@ -179,13 +179,13 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "Look at you, getting better than me. That's the whole point, little fossil.",
+          "text": "That's enough for this go. Have a drink, then tell me when you'd like to try again.",
           "speaker": "DDB-CHR-CORE-014"
         },
         {
           "id": "b2",
           "kind": "line",
-          "text": "We can practice again! I have, like, a million years.",
+          "text": "I want another go with my tail straight. I'm going to check it first.",
           "speaker": "DDB-CHR-CORE-018"
         }
       ]

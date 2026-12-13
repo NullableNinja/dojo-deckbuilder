@@ -14,6 +14,12 @@
       ],
       "beats": [
         {
+          "id": "v03-next-thursday",
+          "kind": "caption",
+          "delivery": "night_book",
+          "text": "Next Thursday. I took the dry way to the desk. There is only one way now."
+        },
+        {
           "id": "k0-1",
           "kind": "caption",
           "delivery": "night_book",

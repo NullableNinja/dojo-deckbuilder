@@ -17,6 +17,11 @@
       ],
       "beats": [
         {
+          "id": "v03-two-books",
+          "kind": "action",
+          "text": "Two books are placed on the table. One has a coffee ring. The other has the memos tucked into its spine."
+        },
+        {
           "id": "c1",
           "kind": "line",
           "speaker": "STORY-CLIPWELL",
@@ -146,6 +151,11 @@
         "finale:claim:claim-roof"
       ],
       "beats": [
+        {
+          "id": "v03-incident-clock",
+          "kind": "action",
+          "text": "You open the evidence sleeves. The Board asks for the report with the original time on it."
+        },
         {
           "id": "c1",
           "kind": "line",

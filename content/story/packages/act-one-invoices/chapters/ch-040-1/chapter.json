@@ -13,7 +13,7 @@
   "objective": {
     "kind": "collect",
     "count": 3,
-    "label": "Draft: take three witness statements",
+    "label": "Collect 3 witness statements about Davey's speech",
     "reward": [
       {
         "kind": "maxHp",
@@ -40,7 +40,7 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "Draft: the office fills up",
+        "label": "A hazard by the equipment cage",
         "effects": [
           {
             "kind": "board.plant",
@@ -114,8 +114,8 @@
   "consolation": {
     "tornPage": {
       "id": "torn-ch-040-1",
-      "title": "Draft: The Right to Bounce Back, page 1",
-      "text": "Draft: a page torn from The Right to Bounce Back. The rest of it is still on file."
+      "title": "The Rest",
+      "text": "Three thumps, then quiet. The form has a box for the thumps. I have added room for the rest."
     }
   },
   "worldChanges": [],

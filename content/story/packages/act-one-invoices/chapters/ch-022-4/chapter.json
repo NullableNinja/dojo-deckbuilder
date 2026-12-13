@@ -1,6 +1,6 @@
 {
   "id": "ch-022-4",
-  "title": "Draft: Form A, Form B, Bite Me, the ending",
+  "title": "The Application Stays Whole",
   "source": "classic",
   "livingDojoNode": null,
   "canonId": "022-ending",
@@ -13,7 +13,7 @@
   "objective": {
     "kind": "collect",
     "count": 3,
-    "label": "Draft: take three witness statements",
+    "label": "Collect 3 witness statements",
     "reward": [
       {
         "kind": "maxHp",
@@ -40,7 +40,7 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "Draft: the office fills up",
+        "label": "Returned forms crowd the aisle",
         "effects": [
           {
             "kind": "board.plant",
@@ -114,8 +114,8 @@
   "consolation": {
     "tornPage": {
       "id": "torn-ch-022-4",
-      "title": "Draft: Form A, Form B, Bite Me, page 4",
-      "text": "Draft: a page torn from Form A, Form B, Bite Me. The rest of it is still on file."
+      "title": "The Blank Side",
+      "text": "An optional form is useful if the back remains blank. Margo has remembered the bread."
     }
   },
   "worldChanges": [],

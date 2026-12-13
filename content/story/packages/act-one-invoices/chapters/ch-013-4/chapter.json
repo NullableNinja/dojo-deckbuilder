@@ -1,6 +1,6 @@
 {
   "id": "ch-013-4",
-  "title": "Draft: Sparkle Is a Hazard Classification, the ending",
+  "title": "Credit Where It's Due",
   "source": "classic",
   "livingDojoNode": null,
   "canonId": "013-ending",
@@ -13,7 +13,7 @@
   "objective": {
     "kind": "collect",
     "count": 3,
-    "label": "Draft: take three witness statements",
+    "label": "File three notes from the final containment test",
     "reward": [
       {
         "kind": "maxHp",
@@ -40,7 +40,7 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "Draft: the office fills up",
+        "label": "The crew takes its bows",
         "effects": [
           {
             "kind": "board.plant",
@@ -114,8 +114,8 @@
   "consolation": {
     "tornPage": {
       "id": "torn-ch-013-4",
-      "title": "Draft: Sparkle Is a Hazard Classification, page 4",
-      "text": "Draft: a page torn from Sparkle Is a Hazard Classification. The rest of it is still on file."
+      "title": "The Small Star",
+      "text": "One star, ordinary pencil. Kwon was able to file it without requesting a second envelope."
     }
   },
   "worldChanges": [],

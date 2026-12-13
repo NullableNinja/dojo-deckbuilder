@@ -13,7 +13,7 @@
   "objective": {
     "kind": "key",
     "count": 3,
-    "label": "Draft: find the key, then two files behind its door",
+    "label": "Find the rehearsal key, then collect two landing records behind its door",
     "reward": [
       {
         "kind": "deskItem.add",
@@ -36,7 +36,7 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "Draft: the queue reaches the door",
+        "label": "The runway becomes a landing square",
         "effects": [
           {
             "kind": "board.plant",
@@ -110,8 +110,8 @@
   "consolation": {
     "tornPage": {
       "id": "torn-ch-002-2",
-      "title": "Draft: The Ceiling Shall Not Have Me, page 2",
-      "text": "Draft: a page torn from The Ceiling Shall Not Have Me. The rest of it is still on file."
+      "title": "One Corner of the Square",
+      "text": "A short length of stage tape. Wynn marked which side belongs on the floor."
     }
   },
   "worldChanges": [],

@@ -17,7 +17,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "He sits in the only chair assigned to him. The attendance clerk watches the seat as if it might become a portal.",
+          "text": "The Blurred Monk takes the one chair left for him. The clerk glances at it, then strikes the other two from the room plan.",
           "delivery": "narrator_caption"
         }
       ]
@@ -39,7 +39,7 @@
         {
           "id": "b1",
           "kind": "line",
-          "text": "I am here. One name. One chair. Please do not schedule a second meeting.",
+          "text": "I need one chair, one name and one more bout. Crane, would you sit here with me until it's our turn?",
           "speaker": "DDB-CHR-CORE-003"
         }
       ]
@@ -61,7 +61,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Entry. Late. He stayed in the chair until the closing bell.",
+          "text": "Entry. Late. The Monk and Crane took their chairs while I put out the attendance sheet.",
           "delivery": "night_book"
         },
         {
@@ -95,7 +95,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Pen courtesy of the Blurred Monk. He lent it before I asked. I have been trying to give it back ever since. Quiet night.",
+          "text": "Crane took the opposite side of the mat. Pen courtesy of the Monk. He lent it before I had remembered to ask. Quiet night.",
           "delivery": "night_book"
         }
       ]
@@ -117,7 +117,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "A photocopy of his signed attendance sheet arrives empty. The monk places the original beside it and pours exactly one cup.",
+          "text": "A photocopy of his signed attendance sheet arrives empty. The Monk puts the signed original beside it and pours exactly one cup.",
           "delivery": "narrator_caption"
         }
       ]
@@ -139,7 +139,7 @@
         {
           "id": "b1",
           "kind": "caption",
-          "text": "Draft: Entry. Not tonight. The file stays open on the desk.",
+          "text": "Entry. The Monk took his chair again after the bout. I left one space by his name for the rematch.",
           "delivery": "night_book"
         }
       ]

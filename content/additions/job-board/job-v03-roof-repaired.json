@@ -1,0 +1,11 @@
+{
+  "id": "job-v03-roof-repaired",
+  "title": "The Dry Mat",
+  "tier": "standard",
+  "client": "DDB-CHR-CORE-001",
+  "opponent": "DDB-CHR-CORE-023",
+  "brief": "The roof is fixed and Thursday dinner is ready. Parry and Bento want an exhibition on the newly dry mat. Either way, there is enough food.",
+  "requires": {
+    "worldFlag": "world.roof-repaired"
+  }
+}

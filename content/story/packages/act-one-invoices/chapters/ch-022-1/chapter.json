@@ -13,7 +13,7 @@
   "objective": {
     "kind": "collect",
     "count": 3,
-    "label": "Draft: take three witness statements",
+    "label": "Collect 3 witness statements",
     "reward": [
       {
         "kind": "maxHp",
@@ -40,7 +40,7 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "Draft: the office fills up",
+        "label": "Clipboards crowd the approach",
         "effects": [
           {
             "kind": "board.plant",
@@ -114,8 +114,8 @@
   "consolation": {
     "tornPage": {
       "id": "torn-ch-022-1",
-      "title": "Draft: Form A, Form B, Bite Me, page 1",
-      "text": "Draft: a page torn from Form A, Form B, Bite Me. The rest of it is still on file."
+      "title": "Both Notices",
+      "text": "Form A and Form B are under one shoe. Margo can still see all three gates from here."
     }
   },
   "worldChanges": [],

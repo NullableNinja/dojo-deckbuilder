@@ -13,7 +13,7 @@
   "objective": {
     "kind": "collect",
     "count": 3,
-    "label": "Draft: file three statements before closing",
+    "label": "File 3 witness statements about the rebound",
     "reward": [
       {
         "kind": "hp",
@@ -40,7 +40,7 @@
     "mutations": [
       {
         "onLap": 2,
-        "label": "Draft: closing time is called",
+        "label": "A rest space opens beside the hearing",
         "effects": [
           {
             "kind": "board.plant",
@@ -114,8 +114,8 @@
   "consolation": {
     "tornPage": {
       "id": "torn-ch-040-3",
-      "title": "Draft: The Right to Bounce Back, page 3",
-      "text": "Draft: a page torn from The Right to Bounce Back. The rest of it is still on file."
+      "title": "Room to Rebound",
+      "text": "The Board set out the spring order. Davey asked for a clear circle. I drew it on the other side of the page."
     }
   },
   "worldChanges": [],

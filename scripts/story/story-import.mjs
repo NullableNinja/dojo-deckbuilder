@@ -10,6 +10,9 @@ import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { DEMO as HAND_PLAN } from "./story-demo-plan.mjs";
 import { classicArcs, hearingArc } from "./story-classic-plan.mjs";
+import { boardWithCopy, chapterWithCopy, scriptWithCopy } from "./story-copy.mjs";
+import { boardLayout, readBoardDesigns } from "./story-board-layout.mjs";
+import storyCopy from "./story-v03-copy.json" with { type: "json" };
 import { splitLine } from "../../engine/story/lines.mjs";
 export { splitLine };
 
@@ -309,19 +312,32 @@ function writerEvents(path) {
 
 function files() {
   const out = new Map();
+  const designs = readBoardDesigns(ROOT);
   const put = (path, value) => out.set(path, `${JSON.stringify(value, null, 2)}\n`);
-  put("package.json", DEMO.package);
+  const curses = Object.fromEntries(Object.entries(DEMO.package.curses).map(([id, curse]) => [
+    id, { ...curse, ...storyCopy.curses?.[id] },
+  ]));
+  put("package.json", { ...DEMO.package, curses });
   for (const arc of DEMO.arcs) {
-    put(`arcs/${arc.id}.json`, arc.file);
-    for (const spec of arc.chapters) {
+    put(`arcs/${arc.id}.json`, { ...arc.file, ...storyCopy.arcs?.[arc.id] });
+    for (const chapter of arc.chapters) {
+      const copy = storyCopy.chapters?.[chapter.id];
+      const spec = chapterWithCopy(chapter, copy);
       put(`chapters/${spec.id}/chapter.json`, chapterFile(spec, arc));
       if (spec.status === "planned") continue;
       // A chapter the plan writes in full (the hearing) brings its own scenes; the others are cut from a Classic script.
-      put(`chapters/${spec.id}/script.json`, spec.script ? { scenes: spec.script } : chapterScript(spec, sourceFor(spec)));
+      const script = spec.script ? { scenes: spec.script } : chapterScript(spec, sourceFor(spec));
+      put(`chapters/${spec.id}/script.json`, scriptWithCopy(script, copy?.scenes));
+      const design = designs.get(spec.id);
+      if (!design) throw new Error(`Missing board design for ${spec.id}`);
+      designs.delete(spec.id);
       // A hand-authored board (`topology: "hand"`) is the designer's file: never generated, never overwritten.
-      if (spec.board.topology !== "hand") put(`chapters/${spec.id}/board.json`, boardFor(spec));
+      if (spec.board.topology !== "hand") {
+        put(`chapters/${spec.id}/board.json`, boardLayout(boardWithCopy(boardFor(spec), copy), spec.id, design));
+      }
     }
   }
+  if (designs.size) throw new Error(`Unused board designs: ${[...designs.keys()].join(", ")}`);
   for (const act of DEMO.acts) put(`events/act-${act}.json`, [...actPool(act, DEMO.arcs.flatMap((arc) => arc.chapters)), ...writerEvents(`events/act-${act}.json`)]);
   return out;
 }
