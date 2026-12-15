@@ -18,7 +18,9 @@ setSaveBackend("local", () => memoryStorage());
 
 const { careerStore } = await import("../../app/career/career.ts");
 const { settleContract } = await import("../../app/today/job-settle.ts");
-const { BOARD, boardFor, bonusClauseOf, contractById, isEpilogue, postings, shiftDay, TIERS } = await import("../../app/today/job-board.ts");
+const { BOARD, boardFor, contractById, isEpilogue, shiftDay, TIERS } = await import("../../app/today/job-board.ts");
+const { postings } = await import("../../app/today/job-support.ts");
+const { bonusClauseOf } = await import("../../app/today/job-bout.ts");
 const { BONUS_CLAUSE_PAY, BONUS_CLAUSE_RULE } = await import("../../app/today/job-pay.ts");
 const { completeContract, emptyJobProgress } = await import("../../app/today/job-progress.ts");
 
