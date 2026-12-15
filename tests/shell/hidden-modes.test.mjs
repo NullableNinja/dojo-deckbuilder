@@ -74,7 +74,8 @@ test("reward lines to come fold modes into one unnamed 'Something new opens'", (
 test("a direct link to a closed mode still opens a kind page, and a friend's invite link always works", () => {
   const gate = read("app/play/mode-gate.tsx");
   assert.match(gate, /You found this one early/);
-  assert.match(gate, /when it opens you'll see it arrive on Home/);
+  assert.match(gate, /The mode appears on Home when it opens/);
+  assert.match(gate, /complete at least \{rounds\} rounds to earn full level credit for eligible match pay/);
   assert.ok(!gate.includes("also brings"), "it names nothing else the level brings");
   assert.match(read("app/play/mode-unlocks.ts"), /if \(mode\?\.invite && "code" in route && route\.code\) return null;/, "invite links skip the gate");
 });

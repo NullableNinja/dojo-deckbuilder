@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { artistUrl, facingProps, fighterIllustrationUrl } from "../cards/card-art";
 import { dailyNumber, dailyResultOf, dayLabel, shareText, streaks, type DailyMark, type DailyRecord, type DailyResult } from "./daily-bout.ts";
 import { filedNow, localDayNumber, untilLocalMidnight } from "./local-day.ts";
+import { dailyFormat, QUOTA_TERMS } from "./quota-contract.ts";
 import { fileDailyResult, useDailyRecord } from "./daily-store.ts";
 import { fighterById as byId, fighterName, launchDailyBout, todaysBout } from "./daily-launch.ts";
 import { useMatchEdition } from "../result/match-edition";
@@ -49,10 +50,10 @@ export function AssistedStamp({ result }: { result: Pick<DailyResult, "assisted"
   return result?.assisted ? <span className="daily-assisted" title="Auto played some of the turns">Assisted</span> : null;
 }
 
-function ShareButton({ result, quiet = false }: { result: DailyResult; quiet?: boolean }) {
+function ShareButton({ result, quiet = false, label = "Share the receipt" }: { result: DailyResult; quiet?: boolean; label?: string }) {
   const [state, setState] = useState<"idle" | "shared" | "copied" | "failed">("idle");
   return <span className="daily-share">
-    <button type="button" className={`button ${quiet ? "ghost" : "primary"}`} onClick={async () => { const outcome = await shareResult(result); setState(outcome); if (outcome !== "failed") playFoley("stamp", 0.8); }}>Share the receipt</button>
+    <button type="button" className={`button ${quiet ? "ghost" : "primary"}`} onClick={async () => { const outcome = await shareResult(result); setState(outcome); if (outcome !== "failed") playFoley("stamp", 0.8); }}>{label}</button>
     <span role="status" aria-live="polite">{state === "copied" ? "Copied to your clipboard." : state === "shared" ? "Sent." : state === "failed" ? "Sharing was cancelled." : ""}</span>
   </span>;
 }
@@ -76,13 +77,14 @@ export function DailyReceipt({ game, setup, assisted = false, official: filedOff
   const record = useDailyRecord();
   if (!result) return null;
   const filed = record.results[result.day] ?? result;
+  const shown = official ? filed : result;
   const streak = streaks(record, localDayNumber());
   return <section className="daily-receipt" aria-labelledby="daily-receipt-title">
-    <header><span className="eyebrow">Paper-Fu Daily #{dailyNumber(result.day)} · {dayLabel(result.day)}</span><h3 id="daily-receipt-title">{official ? "Official result filed" : "Practice run"} <AssistedStamp result={official ? filed : result} /></h3>
+    <header><span className="eyebrow">Paper-Fu Daily #{dailyNumber(result.day)} · {dayLabel(result.day)}</span><h3 id="daily-receipt-title">{official ? "Official result filed" : "Practice run"} <AssistedStamp result={shown} /></h3>
       <p>{official ? "The first finished bout of the day is the one that counts. Everyone played this exact shuffle." : `Today's official result was already filed: ${filed.won ? `a win in ${filed.rounds} rounds` : `a loss in round ${filed.rounds}`}. Replays are practice.`}</p></header>
-    <Strip marks={filed.strip} />
-    <dl className="daily-receipt-facts"><div><dt>Streak</dt><dd>{streak.played} {streak.played === 1 ? "day" : "days"}</dd></div><div><dt>Win streak</dt><dd>{streak.wins}</dd></div><div><dt>Biggest hit</dt><dd>{filed.biggestHit}</dd></div></dl>
-    <div className="daily-receipt-actions"><ShareButton result={filed} quiet /><LeadOn label="Daily Bout desk" onPress={() => navigate({ page: "daily" })} /></div>
+    <Strip marks={shown.strip} />
+    <dl className="daily-receipt-facts"><div><dt>Streak</dt><dd>{streak.played} {streak.played === 1 ? "day" : "days"}</dd></div><div><dt>Win streak</dt><dd>{streak.wins}</dd></div><div><dt>Biggest hit</dt><dd>{shown.biggestHit}</dd></div></dl>
+    <div className="daily-receipt-actions"><ShareButton result={filed} label="Share the official receipt" quiet /><LeadOn label="Daily Bout desk" onPress={() => navigate({ page: "daily" })} /></div>
   </section>;
 }
 
@@ -114,7 +116,7 @@ export function WeeklyReviewLink() {
     <span className="daily-review-copy">
       <span className="eyebrow">{REVIEW.title}</span>
       <strong>{fighterName(bossId)}</strong>
-      <span>{REVIEW.bossHp} HP · {left ? `${left} ${left === 1 ? "attempt" : "attempts"} left` : "Back tomorrow"}</span>
+      <span>{REVIEW.bossHp} HP · {record.active ? "Resume review" : left ? `${left} ${left === 1 ? "attempt" : "attempts"} left` : "Back tomorrow"}</span>
     </span>
     {art && <span className="daily-review-art" aria-hidden="true"><img src={art} alt="" loading="lazy" decoding="async" /></span>}
     <span className="daily-review-arrow" aria-hidden="true">→</span>
@@ -138,6 +140,7 @@ export default function DailyBoutPage() {
   useEffect(() => { const timer = window.setInterval(() => setNow(filedNow()), 30_000); return () => window.clearInterval(timer); }, []);
   const today = localDayNumber(now);
   const bout = todaysBout(today);
+  const format = dailyFormat(today);
   const talk = faceOff(bout.fighterId, bout.opponentId, bout.seed);
   const record = useDailyRecord();
   const result = record.results[today];
@@ -149,7 +152,7 @@ export default function DailyBoutPage() {
       <header className="daily-hero-heading">
         <span className="daily-issue">Paper-Fu Daily #{bout.number}</span>
         <h1 id="daily-title">The Daily Bout</h1>
-        <p className="daily-deckline">Seeded match <span aria-hidden="true">·</span> {dayLabel(today)}</p>
+        <p className="daily-deckline">Seeded match <span aria-hidden="true">·</span> {dayLabel(today)}{format.id === "quota" && <> <span aria-hidden="true">·</span> {format.label}</>}</p>
       </header>
       <div className="daily-ring" role="group" aria-label={`${fighterName(bout.fighterId)} versus ${fighterName(bout.opponentId)}`}>
         <Standee catalogId={bout.fighterId} side="left" />
@@ -164,6 +167,7 @@ export default function DailyBoutPage() {
         <span className="daily-countdown">Next bout in {untilNextBout(now)}</span>
         <details className="daily-hero-details">
           <summary>Bout briefing</summary>
+          {format.id === "quota" && <p><strong>{format.label}.</strong> {QUOTA_TERMS}</p>}
           <p>Everyone gets the same fighters, shuffle, Market and opening scene against a Certified computer with the full catalog.</p>
           {talk.left && <p><strong>{fighterName(bout.fighterId)}</strong> “{talk.left}”</p>}
           {talk.right && <p><strong>{fighterName(bout.opponentId)}</strong> “{talk.right}”</p>}

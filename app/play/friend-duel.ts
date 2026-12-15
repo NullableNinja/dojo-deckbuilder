@@ -68,6 +68,7 @@ export function standingAnswer(pending: EnginePending, absentSeat: number, order
 const DUEL_ID = /^[0-9a-z]{1,16}$/;
 /** A fighter's catalog ID or a rules revision: short plain text. */
 const PLAIN = /^[\w.:-]{1,64}$/;
+const LEGACY_RULES_LABEL = "v2.3 — Official Rules";
 const ORDERS: ReadonlySet<unknown> = new Set<Orders>(["auto", "ask"]);
 const FRIEND_KINDS: ReadonlySet<unknown> = new Set<FriendMeta["kind"]>(["hotseat", "postcard"]);
 const EDITIONS: ReadonlySet<unknown> = new Set<Edition>([LEGACY_EDITION, "second-printing"]);
@@ -78,7 +79,8 @@ const isOrders = (value: unknown): value is [Orders, Orders] => Array.isArray(va
 /** An invite whose every field fits, its host's name cleaned like a typed one; null otherwise. */
 export function validInvite(value: unknown): Invite | null {
   const invite = (value && typeof value === "object" ? value : {}) as Partial<Record<keyof Invite, unknown>>;
-  const fits = isDuelId(invite.id) && Number.isSafeInteger(invite.seed) && isPlain(invite.host) && ORDERS.has(invite.hostOrders) && isPlain(invite.rulesVersion)
+  const validRevision = isPlain(invite.rulesVersion) || invite.rulesVersion === LEGACY_RULES_LABEL;
+  const fits = isDuelId(invite.id) && Number.isSafeInteger(invite.seed) && isPlain(invite.host) && ORDERS.has(invite.hostOrders) && validRevision
     && (invite.edition === undefined || EDITIONS.has(invite.edition)) && (invite.escalate === undefined || invite.escalate === true);
   if (!fits) return null;
   // The house memo arrives from the same link: cleaned like a typed one, dropped when it does not clean.

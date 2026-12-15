@@ -5,7 +5,7 @@
 // use. Practice and techniques come from the printing the exam is dealt in, so a Second Printing exam links Second
 // Printing problems and cards (#cards/second-printing/<id>). Passed exhibits are stamped and stay open to review; the
 // next ones are sealed, not hidden. Which page opens, and the turn after a pass: app/learn/fundamentals-file.ts.
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import cardsJson from "../data/cards.json";
 import { fighterIllustrationUrl } from "../cards/card-art";
 import { CharacterCard } from "../cards/character-card";
@@ -22,7 +22,7 @@ import { readKataProgress } from "./kata-progress";
 import { NEEDS_THE_PLAYER, queueLaunch } from "../play/launch-queue";
 import { PageTabs, type PageAdvance, type PageTab } from "../ui/page-tabs";
 import { paperScrollBehavior, prefersReducedMotion } from "../ui/paper-toast-context";
-import { navigate, serializeRoute } from "../shell/routing";
+import { navigate, serializeRoute, type FundamentalsStudy } from "../shell/routing";
 import "./fundamentals.css";
 import { HeroIntro } from "../home/hero-intro";
 import { useMediaQuery } from "../ui/use-media-query";
@@ -89,9 +89,9 @@ function useShiftAfterPass(shift: FileShift | null) {
   return { advance, cancel: () => setPending(false) };
 }
 
-type ExhibitProps = { examiner: Examiner; index: number; progress: FundamentalsProgress; fighterId: string; edition: Edition; justPassed: boolean };
+type ExhibitProps = { examiner: Examiner; index: number; progress: FundamentalsProgress; fighterId: string; edition: Edition; justPassed: boolean; studyProblem?: string };
 
-function Exhibit({ examiner, index, progress, fighterId, edition, justPassed }: ExhibitProps) {
+function Exhibit({ examiner, index, progress, fighterId, edition, justPassed, studyProblem }: ExhibitProps) {
   const state = exhibitState(progress, index);
   const attempts = progress.attempts[examiner.id] ?? 0;
   const portrait = portraitOf(examiner);
@@ -121,22 +121,34 @@ function Exhibit({ examiner, index, progress, fighterId, edition, justPassed }: 
           {state === "sealed" ? sealedUntil(index) : state === "passed" ? "Take it again" : "Take the exam"} {state !== "sealed" && <span aria-hidden="true">→</span>}
         </button>
       </div>
-      <StudyNotes examiner={examiner} edition={edition} />
+      <StudyNotes examiner={examiner} edition={edition} studyProblem={studyProblem} />
     </div>
   </article>;
 }
 
 /** The examiner's recommended Kata Problems and the cards they use, in the exam's printing. */
-function StudyNotes({ examiner, edition }: { examiner: Examiner; edition: Edition }) {
+function StudyNotes({ examiner, edition, studyProblem }: { examiner: Examiner; edition: Edition; studyProblem?: string }) {
   const solved = readKataProgress();
   const practice = practiceFor(examiner, edition);
   const techniques = techniquesFor(examiner, edition);
   // Phones fold the study notes behind one row, so an exhibit is the examiner and the exam (mobile audit reference-5).
   const phone = useMediaQuery("(max-width: 760px), (max-height: 500px) and (orientation: landscape)");
+  const notesDisclosure = useRef<HTMLDetailsElement>(null);
+  const practiceButton = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!studyProblem) return;
+    const frame = window.requestAnimationFrame(() => {
+      if (!practiceButton.current) return;
+      if (notesDisclosure.current) notesDisclosure.current.open = true;
+      practiceButton.current.scrollIntoView({ block: "center", behavior: "instant" });
+      practiceButton.current.focus({ preventScroll: true });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [studyProblem, phone]);
   const notes = <>
     <div className="exhibit-practice">
       <h3>Recommended practice <small>· Kata Problems</small></h3>
-      <ul>{practice.map((problem) => <li key={problem.id}><button type="button" onClick={() => launchKata(problem)}><span>{solved[problem.id]?.solvedAt ? "✓" : `#${problem.number}`}</span>{problem.title}</button></li>)}</ul>
+      <ul>{practice.map((problem) => <li key={problem.id}><button type="button" ref={problem.id === studyProblem ? practiceButton : undefined} onClick={() => launchKata(problem, serializeRoute({ page: "fundamentals", study: { examinerId: examiner.id, problemId: problem.id } }))}><span>{solved[problem.id]?.solvedAt ? "✓" : `#${problem.number}`}</span>{problem.title}</button></li>)}</ul>
     </div>
     {techniques.length > 0 && <div className="exhibit-techniques">
       <h3>Techniques to study <small>· cards</small></h3>
@@ -144,7 +156,7 @@ function StudyNotes({ examiner, edition }: { examiner: Examiner; edition: Editio
     </div>}
   </>;
   if (!phone) return notes;
-  return <details className="exhibit-study">
+  return <details className="exhibit-study" ref={notesDisclosure}>
     <summary>Study notes <small>{practice.length} Kata {practice.length === 1 ? "Problem" : "Problems"}{techniques.length ? ` · ${techniques.length} ${techniques.length === 1 ? "card" : "cards"}` : ""}</small></summary>
     {notes}
   </details>;
@@ -174,7 +186,7 @@ function Certificate({ progress }: { progress: FundamentalsProgress }) {
   </article>;
 }
 
-export default function FundamentalsPage() {
+export default function FundamentalsPage({ study }: { study?: FundamentalsStudy }) {
   const progress = useMemo(readFundamentals, []);
   const owns = useMemo(() => readCollection("career", careerStore.get()).owns, []);
   const roster = CARDS.filter((card) => card.cardType === "Character" && owns(card.catalogId));
@@ -182,9 +194,11 @@ export default function FundamentalsPage() {
   // The printing the exams are dealt in decides which Kata set and Card Library tab the examiners point to.
   const edition = matchEdition("exam");
   // A pass since the file was last open turns it from that exhibit to the next page; otherwise it opens on the next exam.
-  const [shift] = useState(() => fileShift(progress, readSeenPassed()));
+  const studyPage = FILE_PAGES.find((id) => id === study?.examinerId);
+  const [shift] = useState(() => studyPage ? null : fileShift(progress, readSeenPassed()));
   useEffect(() => rememberSeenPassed(progress), [progress]);
-  const [page, setPage] = useState(() => FILE_PAGES[shift ? shift.from : openingPage(progress)]);
+  const [page, setPage] = useState(() => studyPage ?? FILE_PAGES[shift ? shift.from : openingPage(progress)]);
+  useEffect(() => { if (studyPage) setPage(studyPage); }, [studyPage]);
   const { advance, cancel } = useShiftAfterPass(shift);
   usePortraitsPreloaded();
   const at = FILE_PAGES.indexOf(page);
@@ -205,7 +219,7 @@ export default function FundamentalsPage() {
     <PageTabs id={FILE_ID} label="The Fundamentals case file" className="exam-file" tabs={fileTabs(progress)} value={page} onChange={turn} advance={advance}>
       {at === CERTIFICATE_PAGE
         ? <Certificate progress={progress} />
-        : <Exhibit examiner={EXAMINERS[at]} index={at} progress={progress} fighterId={fighterId} edition={edition} justPassed={shift?.from === at} />}
+        : <Exhibit examiner={EXAMINERS[at]} index={at} progress={progress} fighterId={fighterId} edition={edition} justPassed={shift?.from === at} studyProblem={page === studyPage ? study?.problemId : undefined} />}
     </PageTabs>
   </main>;
 }

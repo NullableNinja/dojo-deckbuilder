@@ -86,8 +86,8 @@ export function playStretch(review: CoachedReview): Stretch {
  * so the ledger still names who played before the cut. Coaching ends at the cut: no call follows it, and the mat
  * offers no Auto, so nothing can hand the seat back to a plan.
  */
-export function takeOverReview(review: CoachedReview, eventIndex: number | null, week: string): SavedSession {
+export function takeOverReview(review: CoachedReview, eventIndex: number | null, week: string, attemptId?: string): SavedSession {
   const tape = eventIndex === null ? null : review.tape;
-  const saved = takeOverAt(review.session, { tape, eventIndex: eventIndex ?? -1, seat: 0, event: { kind: "weekly", id: week } });
+  const saved = takeOverAt(review.session, { tape, eventIndex: eventIndex ?? -1, seat: 0, event: { kind: "weekly", id: week, ...(attemptId ? { attemptId } : {}) } });
   return { ...saved, setup: { ...saved.setup, auto: { allowed: false } } };
 }

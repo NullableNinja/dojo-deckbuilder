@@ -47,14 +47,11 @@ export const plainModeName = (id: string, fallback: string) => PLAIN[id]?.name ?
 
 /** Step 1: pick a game: the four match formats (Quick Duel marked "Start here"), and a row of links to the other ways to play. */
 export function ModeBoard({ formats, value, onChoose, specials }: { formats: FormatCard[]; value: string; onChoose: (id: string) => void; specials: SpecialCard[] }) {
-  // A format still closed by Clearance Level (Boss Fight) is not drawn at all: it arrives with the unlock reveal
-  // (app/mode-reveal.tsx). A choice remembered from before it closed falls back to Quick Duel.
+  // A format still closed by Clearance Level arrives with its unlock reveal.
   const access = useModeAccess();
   const closed = (id: string) => access.forPlayCard(id)?.open === false;
   const ordered = formats.filter((format) => !closed(format.id)).sort((a, b) => (PLAIN[a.id]?.order ?? 9) - (PLAIN[b.id]?.order ?? 9));
   const openSpecials = specials.filter((special) => !closed(special.id));
-  const chosenLocked = closed(value);
-  useEffect(() => { if (chosenLocked) onChoose("quick-duel"); }, [chosenLocked]); // eslint-disable-line react-hooks/exhaustive-deps
   return <div className="play-modes">
     <h3 className="play-modes__group-title" id="play-modes-match">Play a match</h3>
     <div className="play-modes__formats" role="radiogroup" aria-labelledby="play-modes-match">

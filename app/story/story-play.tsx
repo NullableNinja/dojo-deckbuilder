@@ -3,8 +3,9 @@
 // is animated (the throw tumbles, the peg hops space by space, the space is revealed) in under 1.2 s, and at once under
 // reduced motion. The host owns the save (onChange gets the action log; framework §8.3 saves seed + actions) and the
 // bouts (onBout launches the engine's boutSetup as the protagonist and files the result back).
-import { Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Suspense, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { createChapterRun, describe, replay, step } from "../../engine/story/chapter-run.mjs";
+import { aheadOf } from "../../engine/story/board.mjs";
 import { SagaBoard, type BoardLight } from "./story-board";
 import { SagaDice } from "./story-dice";
 import { Autopilot, autopilotMode, autopilotPrefs } from "./story-autopilot";
@@ -96,6 +97,8 @@ export function SagaChapterPlay({ env, arcId, chapterId, seed, actions: savedAct
   /** A finger or the focus is on the Autopilot control: auto-play holds its next move until it lets go. */
   const [autoHeld, setAutoHeld] = useState(false);
   const [menu, setMenu] = useState(false);
+  const [mapExpanded, setMapExpanded] = useState(false);
+  const boardId = useId();
   const [wheel, setWheel] = useState<WheelDraw | null>(null);
   const [quickBusy, setQuickBusy] = useState(false);
   const savePrefs = (next: SagaPrefs) => { window.clearTimeout(autoTimer.current); setPrefs(writeSagaPrefs(next)); };
@@ -132,6 +135,9 @@ export function SagaChapterPlay({ env, arcId, chapterId, seed, actions: savedAct
 
   const pegAt = anim ? (anim.at >= 0 ? anim.path[anim.at] : anim.from) : described.peg;
   const lights = busy ? [] : boardLights(decision, focusKeep);
+  const nameOfSpace = (id: string) => { const space = spaceOf(id); return space?.label ?? spaceName(space?.kind ?? ""); };
+  const paths = lights.length ? [...new Set(lights.map(({ id, die }) => `${die === "→" ? "" : `${die} → `}${nameOfSpace(id)}`))]
+    : aheadOf(env, run.state, 2, pegAt).map(nameOfSpace);
   const dieName = (id: string) => env.pkg.dice.get(id)?.name ?? (id === "d6" ? "Plain die" : id);
   const trayName = (index: number) => dieName(run.state.tray[index]);
   const wingLabel = (id: string) => { const wing = spaceOf(id)?.wing; return wing ? chapter?.board?.wings?.[wing]?.label ?? wing : null; };
@@ -157,7 +163,7 @@ export function SagaChapterPlay({ env, arcId, chapterId, seed, actions: savedAct
   };
   const sheetsOpen = !busy && !menu && !wheel;
   // Auto-play (framework §7): the engine says what it may do; anything it returns null for waits for the player.
-  const autoNext = prefs.autoRoll && sheetsOpen && !peek && !autoHeld && (decision.kind === "roll" || decision.kind === "keep") ? autoPlayStep(env, run.state, { steer: prefs.autoSteer }) : null;
+  const autoNext = prefs.autoRoll && sheetsOpen && !peek && !autoHeld && !mapExpanded && (decision.kind === "roll" || decision.kind === "keep") ? autoPlayStep(env, run.state, { steer: prefs.autoSteer }) : null;
   useEffect(() => {
     if (!autoNext) return;
     const schedule = () => {
@@ -180,10 +186,16 @@ export function SagaChapterPlay({ env, arcId, chapterId, seed, actions: savedAct
       <SagaReceipt env={env} state={run.state} granted={granted} shardFiled={shardFiled} nextLabel={nextLabel ?? "Back to the chapters"} onNext={onNext ?? onExit} onBoard={onNext ? onExit : undefined} extra={receiptExtra} />
     </main>;
   }
-  return <main className={`saga-screen${still ? " is-still" : ""}${prefs.fast ? " is-fast" : ""}`}>
+  return <main className={`saga-screen${still ? " is-still" : ""}${prefs.fast ? " is-fast" : ""}${mapExpanded ? " is-map-expanded" : ""}`}>
     <SagaStrip chapterLabel={`Ch ${chapterNumber} · ${chapter?.title ?? chapterId}`} strip={{ ...described.strip, curses: curseLabels }} objective={described.objective} gate={described.gate} loan={sagaNames.fighter(run.state.protagonistId)} onMenu={() => setMenu(true)} />
     <div className="saga-board-wrap">
-      <SagaBoard env={env} described={described} state={run.state} pegAt={pegAt} hopMs={still ? 0 : paced(ROLL_MS.hop, prefs.fast)} lights={lights} protagonistId={run.state.protagonistId} autopilot={prefs.autoRoll} fast={prefs.fast}
+      <div className="saga-map-overview" role="region" aria-label="Board overview">
+        <div className="saga-map-position"><p><b>Here</b> {nameOfSpace(pegAt)}</p>
+          {paths.length > 0 && <p className="saga-map-paths"><b>{decision.kind === "keep" && lights.length ? "Landing options" : "Ahead"}</b> {paths.join(lights.length ? " · " : " → ")}</p>}
+        </div>
+        <button type="button" aria-expanded={mapExpanded} aria-controls={boardId} onClick={() => setMapExpanded((expanded) => !expanded)}>{mapExpanded ? "Back to dice" : "Expand map"}</button>
+      </div>
+      <SagaBoard id={boardId} env={env} described={described} state={run.state} pegAt={pegAt} hopMs={still ? 0 : paced(ROLL_MS.hop, prefs.fast)} lights={lights} protagonistId={run.state.protagonistId} autopilot={prefs.autoRoll} fast={prefs.fast}
         onSpace={(id) => { if (!busy) setPeek(id); }} />
       {notes.length > 0 && <p className="saga-ticker" aria-live="polite">{notes.join(" · ")}</p>}
     </div>{/* Pinned Stop bar while Autopilot runs (saga-stopbar.tsx). */}<StopAutopilot on={prefs.autoRoll} busy={busy} onStop={() => savePrefs({ ...prefs, autoRoll: false, autoSteer: false })} />

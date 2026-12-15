@@ -14,9 +14,9 @@ import { RetiredMatchNotice } from "./retired-match-notice";
 import { useRetiredCodes } from "../collection/use-retired-codes.ts";
 import { queueLaunch } from "./launch-queue.ts";
 import { newSeed, type SavedSession } from "../mat/engine-session.ts";
-import { navigate, serializeRoute } from "../shell/routing";
+import { navigate, readPastedCode, serializeRoute } from "../shell/routing";
 import { readUserPreferences } from "../platform/user-preferences";
-import rulesData from "../data/rules.json";
+import gameDefinition from "../data/game-definition.json";
 import "./friends.css";
 import "../ui/paste-field.css";
 import { HeroIntro } from "../home/hero-intro";
@@ -27,7 +27,7 @@ import { softFailure } from "../platform/soft-failure.ts";
 type Fighter = { catalogId: string; name: string; cardType: string; stats?: Record<string, string | number>; image?: string | null };
 const FIGHTERS = (cardsJson as unknown as { cards: Fighter[] }).cards.filter((card) => card.cardType === "Character").sort((a, b) => a.name.localeCompare(b.name));
 const byId = new Map(FIGHTERS.map((card) => [card.catalogId, card]));
-const RULES_VERSION = (rulesData as { version?: string }).version ?? "rules";
+const RULES_VERSION = gameDefinition.rulesRevision;
 const art = (card: Fighter) => fighterIllustrationUrl(card) ?? artistUrl(card);
 const randomFighter = (not?: string) => { const pool = FIGHTERS.filter((card) => card.catalogId !== not); return pool[Math.floor(Math.random() * pool.length)].catalogId; };
 
@@ -178,9 +178,9 @@ function Desk({ memo }: { memo: HouseMemo | null }) {
     setInvite({ id: body.id, code });
     fileDuel({ id: body.id, names: [body.hostName, "?"], fighters: [mine, ""], mySeat: 0, code, status: "invited", draft: true, winner: null, updatedAt: new Date().toISOString() });
   };
-  const pasted = paste.trim();
-  const pastedCode = pasted.includes("#duel/") ? decodeURIComponent(pasted.split("#duel/")[1] ?? "") : pasted;
-  const pasteOk = pastedCode.startsWith(`${INVITE_PREFIX}.`) || pastedCode.startsWith(`${POSTCARD_PREFIX}.`);
+  const pastedCode = readPastedCode(paste, "duel");
+  const playableCode = pastedCode && (pastedCode.startsWith(`${INVITE_PREFIX}.`) || pastedCode.startsWith(`${POSTCARD_PREFIX}.`)) ? pastedCode : null;
+  const pasteError = Boolean(paste.trim() && !playableCode);
   // Phones show one way to play at a time under three tabs (owner call LP-8): Pass and play, By link, Open an invite.
   const phone = useMediaQuery("(max-width: 760px), (max-height: 500px) and (orientation: landscape)");
   const [way, setWay] = useState<FriendWay>("table");
@@ -218,9 +218,10 @@ function Desk({ memo }: { memo: HouseMemo | null }) {
       </section>}
     </div>
 
-    {shows("open") && <form className="replay-paste" {...wayPanel(phone, "open")} onSubmit={(event) => { event.preventDefault(); if (pasteOk) navigate({ page: "duel", code: pastedCode }); }}>
+    {shows("open") && <form className="replay-paste" {...wayPanel(phone, "open")} onSubmit={(event) => { event.preventDefault(); if (playableCode) navigate({ page: "duel", code: playableCode }); }}>
       <label htmlFor="duel-paste">Open an invite or a postcard</label>
-      <div><input id="duel-paste" value={paste} onChange={(event) => setPaste(event.target.value)} placeholder="Paste a link or a PFI1 / PFP1 code" /><button type="submit" className="button primary" disabled={!pasteOk}>Open</button></div>
+      <div><input id="duel-paste" value={paste} onChange={(event) => setPaste(event.target.value)} placeholder="Paste a link or a PFI1 / PFP1 code" aria-invalid={pasteError || undefined} aria-describedby={pasteError ? "duel-paste-error" : undefined} /><button type="submit" className="button primary" disabled={!playableCode}>Open</button></div>
+      {pasteError && <p id="duel-paste-error" className="paste-field-error" role="status">Paste the full invite link or a code starting with PFI1 or PFP1.</p>}
     </form>}
 
     <PostcardDuels duels={duels} retired={retired} />

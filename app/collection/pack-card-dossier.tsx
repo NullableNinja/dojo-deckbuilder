@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { CardFace } from "../cards/card-face";
 import { CardInspector } from "../cards/card-inspector";
 import { proofStatus, type ReadTarget } from "./pack-reading";
-import { PERSONAL_STORAGE_KEYS, readStoredList, writeStoredList } from "../career/personal-record";
+import { PERSONAL_STORAGE_KEYS, readBinderCards, writeStoredList } from "../career/personal-record";
 import { dossierEntry, usePrograms, type ProofCard } from "../cards/card-dossier";
 import { PROGRAM_REVISION, PROGRAM_SOURCE, programEntry } from "../cards/program-entry";
 import { softFailure } from "../platform/soft-failure.ts";
@@ -50,10 +50,10 @@ function useProofCard(target: ReadTarget) {
 
 /** The Dojo Binder star, as in the Card Library: saved on this device through the storage adapter. */
 function useBinderStar(key: string) {
-  const [saved, setSaved] = useState(() => readStoredList(PERSONAL_STORAGE_KEYS.binder).includes(key));
-  useEffect(() => setSaved(readStoredList(PERSONAL_STORAGE_KEYS.binder).includes(key)), [key]);
+  const [saved, setSaved] = useState(() => readBinderCards().has(key));
+  useEffect(() => setSaved(readBinderCards().has(key)), [key]);
   const toggle = () => {
-    const ids = new Set(readStoredList(PERSONAL_STORAGE_KEYS.binder));
+    const ids = readBinderCards();
     if (ids.has(key)) ids.delete(key); else ids.add(key);
     writeStoredList(PERSONAL_STORAGE_KEYS.binder, ids);
     setSaved(ids.has(key));

@@ -9,7 +9,17 @@ import { ACTOR_POSES, EXAMINER_ACTORS } from "../../app/mat/examiner-actors.ts";
 import { existsSync } from "node:fs";
 import { KATA_SETS } from "../../app/learn/kata-catalog.ts";
 import { editionFor, withSwitch } from "../../app/play/edition-policy.ts";
-import { serializeRoute } from "../../app/shell/routing.ts";
+import { parseRoute, serializeRoute } from "../../app/shell/routing.ts";
+
+test("a practice return names the exhibit and its recommended Kata", () => {
+  const examiner = EXAMINERS[1];
+  const problem = practiceFor(examiner, editionFor("exam"))[0];
+  const study = { examinerId: examiner.id, problemId: problem.id };
+  const route = { page: "fundamentals", study };
+  assert.equal(serializeRoute(route), `#fundamentals/${examiner.id}/study/${problem.id}`);
+  assert.deepEqual(parseRoute(serializeRoute(route)), route);
+  assert.deepEqual(parseRoute(`#fundamentals/${examiner.id}/study`), { page: "fundamentals" });
+});
 
 test("four examiners, in order, each linking existing Kata Problems in each set, and techniques to study", () => {
   assert.deepEqual(EXAMINERS.map((examiner) => examiner.name), ["The Dummy", "Alice", "Bob", "Formless"]);

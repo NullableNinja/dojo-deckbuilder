@@ -22,7 +22,7 @@ export function HomeRecord() {
 type FolderTab = "bulletin" | "card" | "forge";
 
 /** Bulletin · Card of the day · Forge Five as one folder; the Forge Five tab joins once Home would show it. */
-export function HomeLowerFolder({ oriented, onBrowse }: { oriented: boolean; onBrowse: () => void }) {
+export function HomeLowerFolder({ oriented, onBrowse, focusIncident }: { oriented: boolean; onBrowse: () => void; focusIncident?: boolean }) {
   const forgeShown = useForgeFiveShown(oriented);
   const forgeHint = useForgeFiveHint();
   const tabs: PageTab<FolderTab>[] = [
@@ -30,12 +30,12 @@ export function HomeLowerFolder({ oriented, onBrowse }: { oriented: boolean; onB
     { id: "card", label: "Card of the day", hint: "New today" },
     ...(forgeShown ? [{ id: "forge" as const, label: "Forge Five", hint: forgeHint }] : []),
   ];
-  const [chosen, choose] = usePageTab(tabs, "paper-fu-home-folder");
+  const [chosen, choose] = usePageTab(tabs, "paper-fu-home-folder", focusIncident ? "bulletin" : undefined);
   const tab = tabs.some((entry) => entry.id === chosen) ? chosen : tabs[0].id;
   return <section className="shell home-folder" aria-labelledby="home-folder-title">
     <h2 id="home-folder-title" className="sr-only">Around the dojo</h2>
     <PageTabs id="home-folder" label="Around the dojo" tabs={tabs} value={tab} onChange={choose} className="home-folder-tabs">
-      {tab === "bulletin" && <BulletinBoard inFolder />}
+      {tab === "bulletin" && <BulletinBoard inFolder focusIncident={focusIncident} />}
       {tab === "card" && <HomeCardOfTheDay onBrowse={onBrowse} inFolder />}
       {tab === "forge" && <HomeForgeFive oriented={oriented} inFolder />}
     </PageTabs>

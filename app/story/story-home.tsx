@@ -11,9 +11,8 @@ import { cardMotionDisabled } from "../cards/card-motion";
 import { navigate, replaceRoute } from "../shell/routing";
 import { newRunSeed } from "../ladder/run-seeds";
 import { loadSagaChapters, sagaChapterReady, sagaEnv } from "./story-package";
-import { SagaArcPicker, type SagaShelf, type SpineArc } from "./story-arc";
+import type { SagaShelf, SpineArc } from "./story-arc";
 import type { ArcCompleteView } from "./story-arc-complete";
-import { KeepsakePicker } from "./story-keepsake";
 import { fileCampaignWin } from "../career/campaign-rewards";
 import { WorldBulletins, type Bulletin } from "./story-world";
 import { sagaNames } from "./story-assets";
@@ -40,7 +39,8 @@ const clearMatSave = () => { try { saveStorage.removeItem(ENGINE_DUEL_STORAGE_KE
 import "./story.css";
 import { softFailure } from "../platform/soft-failure.ts";
 const StoryHeroCard = lazyWithRetry(() => import("./story-hero-card"));
-
+const SagaArcPicker = lazyWithRetry(() => import("./story-arc").then((module) => ({ default: module.SagaArcPicker })));
+const KeepsakePicker = lazyWithRetry(() => import("./story-keepsake").then((module) => ({ default: module.KeepsakePicker })));
 const SagaWatch = lazyWithRetry(() => import("./story-watch"));
 const SagaLedger = lazyWithRetry(() => import("./story-ledger"));
 // The arc's finale screen shows once an arc is won: it loads then, so the board's first paint stays in its budget.
@@ -255,8 +255,10 @@ function SagaHomeReady({ board, ledger = false, env, ensure }: { board: boolean;
     const after = finished ? afterReceipt(env, finished.run, finished.won) : null;
     const arcComplete = finished?.arcComplete ?? null;
     const offer = finished?.won && after ? (saga.arcs as Record<string, { offer?: { deskItems: string[]; cards: string[] }; keepsake?: string | null; card?: string | null }>)[run.arcId] : null;
-    const keepsake = offer?.offer && after ? <KeepsakePicker env={env} offer={offer.offer} chosen={{ keepsake: offer.keepsake ?? null, card: offer.card ?? null }} nextChapter={after.label.replace(/^Play /, "")}
-      onChoose={(pick) => { const next = commitSaga((stored) => pickKeepsake(stored, run.arcId, pick)); if (next) setState((now) => ({ ...now, saga: next })); }} /> : null;
+    const keepsake = offer?.offer && after ? <Suspense fallback={<p className="saga-note" role="status">Opening your keepsake choices…</p>}>
+      <KeepsakePicker env={env} offer={offer.offer} chosen={{ keepsake: offer.keepsake ?? null, card: offer.card ?? null }} nextChapter={after.label.replace(/^Play /, "")}
+        onChoose={(pick) => { const next = commitSaga((stored) => pickKeepsake(stored, run.arcId, pick)); if (next) setState((now) => ({ ...now, saga: next })); }} />
+    </Suspense> : null;
     return <div className="saga-page is-board">
       <SagaChapterPlay key={`${run.chapterId}:${run.seed}:${synced}`} env={env} arcId={run.arcId} chapterId={run.chapterId} seed={run.seed} actions={run.actions} carry={run.carry}
         still={still} granted={finished ? finished.granted : null} shardFiled={finished ? finished.shardFiled : null} onChange={onChange} onBout={onBout} onExit={toChapters}
@@ -286,7 +288,10 @@ function SagaHomeReady({ board, ledger = false, env, ensure }: { board: boolean;
   }
 
   return <div className="saga-page">
-    <Suspense fallback={null}><StoryHeroCard env={env} fresh={!saga.run && !sagaProgress(saga).won.length} onPlay={play} /></Suspense><SagaArcPicker env={env} progress={sagaProgress(saga)} shelf={shelfOf(env, saga)} initialArc={(saga.run?.night ? saga.parkedRun : saga.run)?.arcId} onPlay={play} />
+    <Suspense fallback={null}><StoryHeroCard env={env} fresh={!saga.run && !sagaProgress(saga).won.length} onPlay={play} /></Suspense>
+    <Suspense fallback={<p className="saga-watch-loading" role="status">Opening the chapter picker…</p>}>
+      <SagaArcPicker env={env} progress={sagaProgress(saga)} shelf={shelfOf(env, saga)} initialArc={(saga.run?.night ? saga.parkedRun : saga.run)?.arcId} onPlay={play} />
+    </Suspense>
     <PickerFooter />
   </div>;
 }

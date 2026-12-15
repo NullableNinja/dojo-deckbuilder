@@ -67,12 +67,12 @@ const row = <Id extends SitePage, Also extends SitePage = never, Props = object>
 
 export const ROUTES: readonly RouteRow[] = [
   row({ hash: "campaigns", id: "campaigns", loading: "mat", page: lazyWithRetry(() => import("../story/story-home")), props: (route) => ({ board: route.story.view === "board", ledger: route.story.view === "ledger" }) }),
-  row({ hash: "cards", id: "cards", loading: "page", page: lazyWithRetry(() => import("../cards/card-pages").then((module) => ({ default: module.CardsPage }))), props: (route) => ({ cardId: route.cardId, headerArt: headerCardsUrl }), preload: ["card", "printing"] }),
+  row({ hash: "cards", id: "cards", loading: "page", page: lazyWithRetry(() => import("../cards/card-pages").then((module) => ({ default: module.CardsPage }))), props: (route) => ({ cardId: route.cardId, view: route.view, headerArt: headerCardsUrl }), preload: ["card", "printing"] }),
   row({ hash: "collection", id: "collection", loading: "page", page: lazyWithRetry(() => import("../cards/card-pages").then((module) => ({ default: module.CollectionRoute }))), props: (route) => ({ routeTab: route.tab }) }),
   row({ hash: "daily", id: "daily", loading: "mat", page: lazyWithRetry(() => import("../today/daily-bout-ui")) }),
   row({ hash: "duel", id: "duel", loading: "mat", page: lazyWithRetry(() => import("../play/friends-page")), props: (route) => ({ code: route.code }) }),
   row({ hash: "forge", id: "forge", loading: "forge", page: lazyWithRetry(() => import("../forge/card-forge-page")), props: (route) => ({ route }) }),
-  row({ hash: "fundamentals", id: "fundamentals", loading: "mat", page: lazyWithRetry(() => import("../learn/fundamentals-page")) }),
+  row({ hash: "fundamentals", id: "fundamentals", loading: "mat", page: lazyWithRetry(() => import("../learn/fundamentals-page")), props: (route) => ({ study: route.study }) }),
   row({ hash: "home", id: "home", loading: "none", page: "shell", title: "Dojo Deckbuilder — Paper. Fists. Filing." }),
   row({ hash: "jobs", id: "jobs", loading: "mat", page: lazyWithRetry(() => import("../today/job-board-page")) }),
   row({ hash: "kata", id: "kata", loading: "mat", page: lazyWithRetry(() => import("../learn/kata-page")), props: (route) => ({ edition: route.edition, routeTab: route.tab }) }),

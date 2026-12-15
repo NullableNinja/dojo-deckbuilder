@@ -23,8 +23,8 @@ import { KoBeat } from "../mat/ko-beat";
 import { KoComic } from "../replay/ko-comic";
 import type { KoStory } from "../replay/ko-story.ts";
 import { levelMeritOf } from "./payroll-reveal";
-import { eventLabel, eventReturn } from "./match-events";
-import { plainModeName } from "../play/play-stepper";
+import { timesheetUsageWords } from "../career/timesheet-words";
+import { eventReturn, matchLabel } from "./match-events";
 import type { EngineGame, EngineSession, SavedSession } from "../mat/engine-session";
 import type { FiledMatch } from "./match-filing";
 import { initialFlow, resultFlow, skipsBeat, type ResultSheet } from "./result-flow.ts";
@@ -130,8 +130,9 @@ function ResultSheetPage({ game, session, human, saved, filed, friendly = false,
   const hasReview = Boolean(review && (review.notes.length || review.praise));
   const banter = usePostMatchBanter({ matchId, mode: banterMode, game, humanSeat: human, personnelId });
   const returnTo = eventReturn(kind);
+  const label = matchLabel(session.setup.mode, kind);
   const view = resultView({
-    kind, eventName: eventLabel(kind), returnTo, won, friendly, allAuto,
+    kind, eventName: label, returnTo, won, friendly, allAuto,
     // The K.O. Poster draws the knockout's two fighters at any seat count (app/replay/ko-poster-model.ts posterSeats).
     comic: Boolean(story), sensei: hasReview, replay: Boolean(onWatch || code), round: game.round, opponent: them.character.name, caseNo: caseNumber(matchId),
   });
@@ -272,7 +273,7 @@ function ResultSheetPage({ game, session, human, saved, filed, friendly = false,
     {sheet === "redo" && saved && <ResultSheet kind="redo" eyebrow="Redo the Meeting · practice" title="Try a moment again" onClose={close}>
       <RedoPicker saved={saved} human={human} />
     </ResultSheet>}
-    {sheet === "comic" && story && <TopLayer rank={LAYER.sheet}><KoComic game={game} story={story} still={still} onDone={close} saved={saved} human={human} mode={eventLabel(kind) ?? plainModeName(session.setup.mode, "Quick Duel")} auto={split.autoTurns > 0} onWatch={onWatch ? () => { close(); onWatch(); } : undefined} /></TopLayer>}
+    {sheet === "comic" && story && <TopLayer rank={LAYER.sheet}><KoComic game={game} story={story} still={still} onDone={close} saved={saved} human={human} mode={label} auto={split.autoTurns > 0} onWatch={onWatch ? () => { close(); onWatch(); } : undefined} /></TopLayer>}
   </TopLayer>;
 }
 
@@ -331,7 +332,7 @@ function Receipt({ kind, payroll: pay, includes = [], onOpen }: { kind: string; 
     <LevelLine pay={pay} />
     {(pay.meritOnly ?? 0) > 0 && <p className="mr-receipt-note">{pay.meritOnly} of it is <Term id="merit-only">Merit only</Term>.</p>}
     {includes.length > 0 && <p className="mr-receipt-note">Includes the {includes.join(" and the ")}.</p>}
-    {timesheet && <p className="mr-receipt-note"><Term id="timesheet">Timesheet</Term>: {timesheet.used ?? 0} / {timesheet.allowance ?? 0} today.</p>}
+    {timesheet && <p className="mr-receipt-note"><Term id="timesheet">Timesheet</Term>: {timesheetUsageWords(timesheet.used ?? 0, timesheet.allowance ?? 0)}{timesheet.carried ? ` · ${timesheet.carried} banked` : ""}.</p>}
     {more("How it adds up")}
   </section>;
 }

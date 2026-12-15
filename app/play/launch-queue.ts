@@ -17,7 +17,7 @@ import { saveKey } from "../platform/save-manifest.ts";
 export type AutoLaunch = { offer?: boolean; start?: { style?: string } };
 
 /** What kind of special match this is. The mat and the payroll read it; the engine never does. */
-type MatchEvent = { kind: "daily"; day: number } | { kind: string; id?: string; day?: number; carbon?: boolean; context?: EventContext; chapter?: string; finishes?: boolean; finishedBefore?: number; practice?: true; from?: string };
+type MatchEvent = { kind: "daily"; day: number } | { kind: string; id?: string; attemptId?: string; day?: number; carbon?: boolean; context?: EventContext; chapter?: string; finishes?: boolean; finishedBefore?: number; practice?: true; from?: string };
 
 export type LaunchRequest = {
   mode?: SessionMode;
@@ -60,7 +60,7 @@ const KEY = saveKey("paper-fu-launch-v1");
 export const ENGINE_DUEL_STORAGE_KEY = saveKey("ddb-engine-duel");
 
 /** The event of the engine duel the mat has saved mid-bout, if any (a mode offers "Back to the bout" for its own). */
-export function savedDuelEvent(): { kind?: string; id?: string } | null {
+export function savedDuelEvent(): SessionSetup["event"] | null {
   try { return (JSON.parse(saveStorage.getItem(ENGINE_DUEL_STORAGE_KEY) ?? "null") as SavedSession | null)?.setup?.event ?? null; } catch { /* storage blocked or the record unreadable: use the fallback */ return null; }
 }
 /** Fired after a launch is queued, so a #play page that is already open can take it at once. */

@@ -46,7 +46,7 @@ export function bulletinHint() {
  * `inFolder`: inside Home's lower folder on a phone (app/home/home-folder.tsx), where the folder tab names it, so the board
  * drops its own heading and its sideways cork strip keeps swipes from turning the folder.
  */
-export function BulletinBoard({ inFolder = false }: { inFolder?: boolean }) {
+export function BulletinBoard({ inFolder = false, focusIncident = false }: { inFolder?: boolean; focusIncident?: boolean }) {
   const { rivalries, board } = thisWeek();
   const you = FIGHTERS[board.fighterIndex];
   const them = FIGHTERS[board.opponentIndex];
@@ -58,6 +58,16 @@ export function BulletinBoard({ inFolder = false }: { inFolder?: boolean }) {
   const rivalry = rivalries[board.rivalryIndex];
   // A Story Mode World Change pins its Bulletin here until it is read (framework §1.3, home.pin).
   const cork = useRef<HTMLDivElement>(null);
+  const incident = useRef<HTMLElement>(null);
+  const incidentHeading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (!focusIncident) return;
+    const frame = window.requestAnimationFrame(() => {
+      incident.current?.scrollIntoView({ block: "center", inline: "center", behavior: "instant" });
+      incidentHeading.current?.focus({ preventScroll: true });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [focusIncident]);
   const [poolOpen, setPoolOpen] = useState(false);
   const poolButton = useRef<HTMLButtonElement>(null);
   const closePool = () => { setPoolOpen(false); poolButton.current?.focus(); };
@@ -72,10 +82,10 @@ export function BulletinBoard({ inFolder = false }: { inFolder?: boolean }) {
     <BulletinSteps cork={cork} />
     <div ref={cork} className="bulletin-cork" data-pager-ignore={inFolder ? "" : undefined}>
       {pinned.map((notice) => <WorldNotice key={notice.id} notice={notice} onRead={() => read(notice.id)} />)}
-      <article className="bulletin-notice bulletin-notice--incident">
+      <article ref={incident} className="bulletin-notice bulletin-notice--incident" aria-labelledby="bulletin-incident-title">
         <i className="bulletin-pin" aria-hidden="true" />
         <span className="bulletin-kicker">Incident of the week</span>
-        <h3>{board.incident.title}</h3>
+        <h3 ref={incidentHeading} id="bulletin-incident-title" tabIndex={-1}>{board.incident.title}</h3>
         <p>{board.incident.notice}</p>
         <FieldSettings table={board.incident.table} />
         <p className="bulletin-matchup">This week's case: <b>{you.name}</b> vs <b>{them.name}</b>.</p>

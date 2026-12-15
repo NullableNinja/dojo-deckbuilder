@@ -7,7 +7,7 @@ import { useState } from "react";
 import { nightShiftFor, nightsOf } from "../../engine/story/night-shift.mjs";
 import { sagaNames } from "../story/story-assets";
 import { loadSagaChapters, sagaEnv } from "../story/story-package";
-import { commitSaga, readSaga, startNight } from "../story/story-store";
+import { commitSaga, readSaga, startNight, unfinishedNights } from "../story/story-store";
 import { navigate } from "../shell/routing";
 import { softFailure } from "../platform/soft-failure.ts";
 import { localDay } from "./local-day.ts";
@@ -25,7 +25,8 @@ function nightName(pkg: Pkg, night: { arcId: string; chapterId: string }) {
 
 /** Works a night: its chapter is loaded, the arc run is parked beside it (startNight), and the board opens. */
 async function workNight(day: string) {
-  const env = await loadSagaChapters([nightShiftFor(sagaEnv().pkg as never, day)?.chapterId]);
+  const saved = unfinishedNights(readSaga())[day];
+  const env = await loadSagaChapters([saved?.chapterId ?? nightShiftFor(sagaEnv().pkg as never, day)?.chapterId]);
   commitSaga((stored) => startNight(env, stored, day));
   navigate({ page: "campaigns", story: { view: "board" } });
 }
@@ -34,15 +35,15 @@ export default function NightShift({ now = new Date() }: { now?: Date }) {
   const [busy, setBusy] = useState(false);
   const pkg = sagaEnv().pkg;
   const saga = readSaga();
+  const unfinished = unfinishedNights(saga);
   const nights = nightsOf(saga) as { worked: number; archive: Night[] };
   const filed = new Map<string, Night>(nights.archive.map((entry) => [entry.day, entry]));
   const today = localDay(now);
-  const recent = recentNightShiftDays(now).filter((day) => day !== today);
-  const tonight = nightShiftFor(pkg as never, today);
+  const recent = [...new Set([...recentNightShiftDays(now), ...Object.keys(unfinished).filter((day) => !filed.has(day))])].sort().reverse().filter((day) => day !== today);
+  const tonight = unfinished[today] ?? nightShiftFor(pkg as never, today);
   if (!tonight) return null;
   const work = (day: string) => { setBusy(true); workNight(day).catch((error) => { setBusy(false); softFailure("night-shift-start", error); }); };
-  const working = (day: string) => saga.run?.night === day || saga.parkedRun?.night === day;
-  const button = (day: string, label: string, primary: boolean) => <button type="button" className={`button ${primary ? "primary" : "ghost"}`} disabled={busy} onClick={() => work(day)}>{working(day) ? "Continue this night" : label} <span aria-hidden="true">→</span></button>;
+  const button = (day: string, label: string, primary: boolean) => <button type="button" className={`button ${primary ? "primary" : "ghost"}`} disabled={busy} onClick={() => work(day)}>{unfinished[day] ? "Continue this night" : label} <span aria-hidden="true">→</span></button>;
   const older = nights.archive.filter((entry) => entry.day !== today && !recent.includes(entry.day)).reverse();
   return <section className="today-contract today-night" aria-labelledby="today-night-title">
     <span className="eyebrow">The Night Shift · weekend contract</span>
@@ -53,7 +54,7 @@ export default function NightShift({ now = new Date() }: { now?: Date }) {
       <summary>Your record · {nights.worked} night{nights.worked === 1 ? "" : "s"} worked</summary>
       <ol className="today-night-list">
         {recent.map((day) => {
-          const night = nightShiftFor(pkg as never, day)!;
+          const night = unfinished[day] ?? nightShiftFor(pkg as never, day)!;
           const entry = filed.get(day);
           return <li key={day}><span><b>{day}</b> {nightName(pkg, night)}</span>{entry ? <small>{result(entry)}</small> : button(day, "Work this night", false)}</li>;
         })}

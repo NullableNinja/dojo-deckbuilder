@@ -97,7 +97,7 @@ const loadHomeFolder = () => import("../home/home-folder");
 const LazyHomeRecord = lazyWithRetry(() => loadHomeFolder().then((module) => ({ default: module.HomeRecord })));
 const LazyHomeLowerFolder = lazyWithRetry(() => loadHomeFolder().then((module) => ({ default: module.HomeLowerFolder })));
 const HomeRecord = () => <Suspense fallback={null}><LazyHomeRecord /></Suspense>;
-const HomeLowerFolder = (props: { oriented: boolean; onBrowse: () => void }) => <Suspense fallback={null}><LazyHomeLowerFolder {...props} /></Suspense>;
+const HomeLowerFolder = (props: { oriented: boolean; onBrowse: () => void; focusIncident?: boolean }) => <Suspense fallback={null}><LazyHomeLowerFolder {...props} /></Suspense>;
 // The Field Agent ID card and its back (the Badge Office) open on a tap: their own chunk, fetched right after first paint.
 const LazyAgentCard = lazyWithRetry(() => import("../platform/agent-card").then((module) => ({ default: module.AgentCard })));
 const LazyBadgeOffice = lazyWithRetry(() => import("../career/badge-office-view").then((module) => ({ default: module.BadgeOffice })));
@@ -110,7 +110,7 @@ const SeriesCelebrationHost = () => <Suspense fallback={null}><LazySeriesCelebra
 // The stacked Home's Department Bulletin (wide screens) carries the Kata Problem sets and the fighters' rivalries for its
 // notices: its own chunk, below the fold, like the card panels beside it.
 const LazyBulletinBoard = lazyWithRetry(() => import("../home/bulletin-board").then((module) => ({ default: module.BulletinBoard })));
-const BulletinBoard = () => <Suspense fallback={null}><LazyBulletinBoard /></Suspense>;
+const BulletinBoard = (props: { focusIncident?: boolean }) => <Suspense fallback={null}><LazyBulletinBoard {...props} /></Suspense>;
 // "Your cards were reprinted" waits for a quiet Home and is owed only once: its own chunk, mounted right after first paint.
 const LazyReprintedCardsMount = lazyWithRetry(() => import("../cards/reprinted-cards").then((module) => ({ default: module.ReprintedCardsMount })));
 const ReprintedCardsMount = (props: ComponentProps<typeof LazyReprintedCardsMount>) => <Suspense fallback={null}><LazyReprintedCardsMount {...props} /></Suspense>;
@@ -278,7 +278,7 @@ function useLiveBoutChanges() {
   return changes;
 }
 
-function HomeView({ goTo, displayName, avatar, pictureSrc }: { goTo: (view: ViewId) => void; displayName: string; avatar: AvatarKey; pictureSrc: string | null }) {
+function HomeView({ goTo, displayName, avatar, pictureSrc, focusIncident }: { goTo: (view: ViewId) => void; displayName: string; avatar: AvatarKey; pictureSrc: string | null; focusIncident: boolean }) {
   const careerSummary = useCareerSummary();
   const access = useModeAccess();
   const personnel = usePersonnel();
@@ -321,11 +321,11 @@ function HomeView({ goTo, displayName, avatar, pictureSrc }: { goTo: (view: View
     {/* Phones: the Dojo Record said once as one line, then one small folder (docs/design/pages/pages-plan.md, M9). */}
     {compact ? <>
       <HomeRecord />
-      <HomeLowerFolder oriented={oriented} onBrowse={() => goTo("cards")} />
+      <HomeLowerFolder oriented={oriented} onBrowse={() => goTo("cards")} focusIncident={focusIncident} />
     </> : <>
       <TodayChecklist />
 
-      <BulletinBoard />
+      <BulletinBoard focusIncident={focusIncident} />
 
       {careerSummary && <CareerBand summary={careerSummary} onGo={(page) => goTo(page)} />}
 
@@ -667,7 +667,7 @@ export default function CompanionApp() {
     {/* Sparring reports played while you were out, and the sheet that picks who trains (docs/offline-play.md). */}
     <Suspense fallback={null}><AwayLane quiet={route.page === "playtest"} /></Suspense>
     {desk && <Suspense fallback={null}><Desk route={route} focusSearch={desk.search} live={deskLive} summary={careerSummary} sealOf={sealOf} dots={openWork.at} onNavigate={goRoute} onClose={closeDesk} onSignIn={cloudEnabled && !framedPage() && !cloudSignedIn ? () => openCard("back") : undefined} /></Suspense>}
-    <div key={routeKey} ref={stageRef} className="view-stage"><PageGuard onFault={route.page === "playtest" ? clearLaunch : undefined}><ModeGate route={route}>{routed?.page === "shell" ? <HomeView goTo={goTo} displayName={agent.displayName} avatar={avatar} pictureSrc={pictureSrc} /> : routed && <RoutedPage entry={routed} route={route} shell={pageShell} />}</ModeGate></PageGuard></div>
+    <div key={routeKey} ref={stageRef} className="view-stage"><PageGuard onFault={route.page === "playtest" ? clearLaunch : undefined}><ModeGate route={route}>{routed?.page === "shell" ? <HomeView goTo={goTo} displayName={agent.displayName} avatar={avatar} pictureSrc={pictureSrc} focusIncident={route.page === "home" && route.notice === "weekly-incident"} /> : routed && <RoutedPage entry={routed} route={route} shell={pageShell} />}</ModeGate></PageGuard></div>
     {!shellMatch && <ShellBar route={route} deskOpen={deskOpen} brand={<BrandMark />} summary={careerSummary} dots={openWork.at} onNavigate={goRoute} onDesk={toggleDesk} onSearch={openDeskSearch} sealed={(page) => hidden(modeAccessNow.forPage(page))} />}
     {footer && <footer className="site-footer"><div className="shell footer-inner"><div className="brand footer-brand"><BrandMark /><span><b>DOJO</b><em>PAPER-FU // DECKBUILDER</em></span></div><p>{COLOPHON.motto}</p><span>{COLOPHON.filing}</span></div></footer>}
     {scrollProgress > .2 && route.page !== "campaigns" && <button className="back-to-top" onClick={() => window.scrollTo({ top: 0, behavior: paperScrollBehavior() })} aria-label="Back to top"><span aria-hidden="true">↑</span><b>Top</b></button>}

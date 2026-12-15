@@ -126,10 +126,6 @@ function SetupView({ selectedId, setSelectedId, settings, setSettings, begin, mo
   const clashMode = mode === "standard-clash";
   const [opponents, setOpponents] = useState(3);
   const tagMode = mode === "tag-team" || bossMode;
-  // Boss Blitz (and so its Cases tab) still closed by Clearance Level: an address that names it opens Quick Duel, on the
-  // phone as on the desk (the step-1 board does the same for a remembered format).
-  const bossClosed = useModeAccess().forPlayCard("boss-blitz")?.open === false;
-  useEffect(() => { if (bossMode && bossClosed) setMode("quick-duel"); }, [bossMode, bossClosed]); // eslint-disable-line react-hooks/exhaustive-deps
   const [team, setTeam] = useState<string[]>([]);
   const chooseCharacter = (id: string) => {
     setSelectedId(id);
@@ -159,12 +155,16 @@ function SetupView({ selectedId, setSelectedId, settings, setSettings, begin, mo
   const sessionMode = mode === "boss-blitz" ? "dojo-drama" : mode;
   const edition = editionForMode(useMatchEdition("play"), sessionMode);
   const roll = tagMode ? randomTeam : randomize;
-  // "R" rolls the dice, unless you are typing or a dialog is open.
+  const bossSeries = bossMode && bossTab !== "ladder";
+  // Shortcut parity with the visible dice, including the phone fighter picker.
   useEffect(() => {
+    if ((!phone && step !== 2) || bossSeries) return;
     const onKey = (event: globalThis.KeyboardEvent) => {
-      if (event.key.toLowerCase() !== "r" || event.metaKey || event.ctrlKey || event.altKey || event.repeat || step !== 2 || (bossMode && bossTab === "cases")) return;
+      if (event.defaultPrevented || event.key.toLowerCase() !== "r" || event.metaKey || event.ctrlKey || event.altKey || event.repeat) return;
       const target = event.target as HTMLElement | null;
-      if (target?.closest("input, textarea, select, [contenteditable='true'], dialog")) return;
+      if (target?.closest("input, textarea, select, [contenteditable='true']")) return;
+      const dialog = target?.closest("dialog");
+      if (dialog && !dialog.querySelector(".play-fighter-sheet")) return;
       event.preventDefault();
       roll();
     };
@@ -183,11 +183,12 @@ function SetupView({ selectedId, setSelectedId, settings, setSettings, begin, mo
   const fighterSummary = tagMode ? (team.length ? `${team.map((id) => cardFor(id)?.name ?? "").join(", ")}${team.length < 3 ? ` (${team.length} of 3)` : ""}` : "Pick three") : selected.name;
   // Newcomers never need Step 3: until something changes it reads "Standard rules", and then names only what changed.
   const changed = [
-    !bossMode && settings.difficulty !== "certified" && `${DIFFICULTIES[settings.difficulty].label} opponent`,
     !settings.tempo && "Tempo off", !settings.locations && "Locations off", !settings.balancedMarket && "Random Market",
     ...houseNames, !settings.guided && "Coach off", settings.motion !== "full" && (settings.motion === "reduced" ? "Reduced motion" : "Motion off"),
   ].filter(Boolean) as string[];
-  const settingsSummary = `${changed.length ? `Custom: ${changed.join(" · ")}` : "Standard rules · Coach on"}`;
+  const difficulty = bossMode ? null : DIFFICULTIES[settings.difficulty].label;
+  const desktopChanges = !difficulty || settings.difficulty === "certified" ? changed : [`${difficulty} opponent`, ...changed];
+  const settingsSummary = desktopChanges.length ? `Custom: ${desktopChanges.join(" · ")}` : "Standard rules · Coach on";
   const modeName = plainModeName(mode, selectedMode.title);
   // The printing is never named here: there is only one to deal.
   const readySummary = `${modeName} · ${fighterSummary}`;
@@ -199,14 +200,14 @@ function SetupView({ selectedId, setSelectedId, settings, setSettings, begin, mo
   const settingsPanel = <RulesStep mode={mode} sessionMode={sessionMode} edition={edition} fighterId={selected.catalogId} format={selectedMode} about={formatBrief}
     settings={settings} onSettings={setSettings} onReset={resetSettings} onRules={() => goTo("rules")}
     opponents={clashMode ? { value: opponents, onChange: setOpponents } : null} launchLabel={launchLabel} launchDisabled={tagMode && team.length !== 3} onLaunch={launch} />;
-  const previewOpen = bossMode && bossTab === "preview", casesOpen = previewOpen || (bossMode && bossTab === "cases"); // both bring their own launch
+  const previewOpen = bossMode && bossTab === "preview";
   // Phones get one screen: the match as a ticket, each choice a sheet away (app/play/play-phone.tsx). Wider screens keep the desk.
   // Both ask a new player "First match?" once (app/learn/tour/guided-tours.tsx). Boss Blitz's Cases tab replaces the ticket.
   if (phone) {
     const ticket = <PlayPhone formats={formats} mode={mode} onMode={chooseMode} specials={specials}
       fighters={filteredCharacters as never} roster={roster as never} mysteryCount={mystery.length} selected={selected as never} tagMode={tagMode} team={team} isPicked={isPicked} onPick={chooseCharacter} onRoll={roll} onStarter={makeStarter}
       fighterById={(id) => cardFor(id) as never} query={query} onQuery={setQuery} savedTeams={savedTeams} notes={null}
-      rulesChanged={changed} difficulty={bossMode ? null : DIFFICULTIES[settings.difficulty].label}
+      rulesChanged={changed} difficulty={difficulty}
       settingsPanel={settingsPanel} launchLabel={launchLabel} disabled={tagMode && team.length !== 3} onLaunch={launch} onReplays={() => navigate({ page: "replay" })} motion={settings.motion} />;
     return <><FirstMatchOffer />{bossMode ? <BossSeriesTabs tab={bossTab} onTab={setBossTab} phone>{ticket}</BossSeriesTabs> : ticket}</>;
   }
@@ -218,14 +219,14 @@ function SetupView({ selectedId, setSelectedId, settings, setSettings, begin, mo
     <SetupStep id="play-step-mode" number={1} title="Pick a game" summary={modeName} open={step === 1} onOpen={() => setStep(1)}>
       <ModeBoard formats={formats} value={mode} onChoose={(id) => { chooseMode(id); setStep(2); }} specials={specials} />
     </SetupStep>
-    <SetupStep id="play-step-fighter" number={2} title={previewOpen ? "Try the new Bosses" : casesOpen ? "Pick a case" : tagMode ? "Pick your team" : "Pick your fighter"} summary={previewOpen ? "Boss preview" : casesOpen ? "Case Files" : fighterSummary} open={step === 2} onOpen={() => setStep(2)}>
+    <SetupStep id="play-step-fighter" number={2} title={previewOpen ? "Try the new Bosses" : bossSeries ? "Pick a case" : tagMode ? "Pick your team" : "Pick your fighter"} summary={previewOpen ? "Boss preview" : bossSeries ? "Case Files" : fighterSummary} open={step === 2} onOpen={() => setStep(2)}>
       {bossMode ? <BossSeriesTabs tab={bossTab} onTab={setBossTab}>{fighterStep}</BossSeriesTabs> : fighterStep}
     </SetupStep>
-    {!casesOpen && <SetupStep id="play-step-settings" number={3} title="Rules & difficulty" optional summary={settingsSummary} open={step === 3} onOpen={() => setStep(3)}>
+    {!bossSeries && <SetupStep id="play-step-settings" number={3} title="Rules & difficulty" optional summary={settingsSummary} open={step === 3} onOpen={() => setStep(3)}>
       <p className="play-step-settings__lede">Optional. Everything is set to the standard rules; change only what you want.</p>
       {settingsPanel}
     </SetupStep>}
-    {!casesOpen && <ReadyBar summary={readySummary} label={launchLabel} short="Fight" disabled={tagMode && team.length !== 3} onLaunch={launch} onReplays={() => navigate({ page: "replay" })} />}
+    {!bossSeries && <ReadyBar summary={readySummary} label={launchLabel} short="Fight" disabled={tagMode && team.length !== 3} onLaunch={launch} onReplays={() => navigate({ page: "replay" })} />}
     <footer className="play-desk__foot"><span>Progress saves on this device.</span><button type="button" className="text-link" onClick={() => goTo("rules")}>Check the rules →</button></footer>
   </main>;
 }
@@ -233,6 +234,7 @@ function SetupView({ selectedId, setSelectedId, settings, setSettings, begin, mo
 export default function PlaytestView({ goTo }: { goTo: (view: "rules" | "cards" | "quickstart") => void }) {
   // The edition policy decides the table's printing (app/result/match-edition.ts).
   const edition = useMatchEdition("play");
+  const modeAccess = useModeAccess();
   const [selectedId, setSelectedId] = useState(() => characters.find((card) => card.name === "Sensei Ducktape")?.id ?? characters[0].id);
   const [agentName] = useState(() => {
     const name = readUserPreferences().displayName;
@@ -245,7 +247,7 @@ export default function PlaytestView({ goTo }: { goTo: (view: "rules" | "cards" 
     if (route.page === "playtest" && route.format && CANONICAL_GAME_MODES.some((entry) => entry.id === route.format)) return route.format as GameModeId;
     let saved: string | null = null;
     try { saved = saveStorage.getItem(saveKey("ddb-selected-game-mode")); } catch { /* storage blocked: default mode */ }
-    return CANONICAL_GAME_MODES.some((entry) => entry.id === saved) ? saved as GameModeId : "quick-duel";
+    return isPlayFormat(saved) && modeAccess.forPlayCard(saved)?.open !== false ? saved : "quick-duel";
   });
   const [settings, setSettings] = useState<HouseSettings>(() => {
     try {
@@ -321,7 +323,7 @@ export default function PlaytestView({ goTo }: { goTo: (view: "rules" | "cards" 
   };
   /** One bout at a time: the bout taken over from the pop-up opens on the mat instead (app/mat/live-bout-gate.tsx). */
   const resumeDuel = () => setEngineDuel({ start: "resume", key: Date.now() });
-  if (engineDuel && engineDuel.start !== "resume" && engineDuel.start.event?.kind === "kata" && engineDuel.start.event.id) return <OneBoutGate asks onTakeOver={resumeDuel} onBack={() => setEngineDuel(null)}><Suspense fallback={<section className="mat-loading paper-stack" aria-live="polite">Setting up the mat…</section>}><KataMat key={engineDuel.key} problemId={engineDuel.start.event.id} guided={settings.guided} motion={matMotion} /></Suspense></OneBoutGate>;
+  if (engineDuel && engineDuel.start !== "resume" && engineDuel.start.event?.kind === "kata" && engineDuel.start.event.id) return <OneBoutGate asks onTakeOver={resumeDuel} onBack={() => setEngineDuel(null)}><Suspense fallback={<section className="mat-loading paper-stack" aria-live="polite">Setting up the mat…</section>}><KataMat key={engineDuel.key} problemId={engineDuel.start.event.id} from={engineDuel.start.event.from} guided={settings.guided} motion={matMotion} /></Suspense></OneBoutGate>;
   if (engineDuel && engineDuel.start !== "resume" && engineDuel.start.friends && engineDuel.start.restore) return <OneBoutGate asks onTakeOver={resumeDuel} onBack={() => setEngineDuel(null)}><Suspense fallback={<section className="mat-loading paper-stack" aria-live="polite">Setting up the mat…</section>}><FriendMat key={engineDuel.key} saved={engineDuel.start.restore} meta={engineDuel.start.friends} viewSeat={engineDuel.start.viewSeat ?? 0} startKey={engineDuel.key} guided={settings.guided} motion={matMotion} sprites={visualOn(loadExperimentSettings(), "fighter-sprites") ? {} : undefined} /></Suspense></OneBoutGate>;
   if (engineDuel) return <Suspense fallback={<section className="mat-loading paper-stack" aria-live="polite">Setting up the mat…</section>}><QuickDuelMat key={engineDuel.key} start={engineDuel.start} startKey={engineDuel.key} rulesVersion={activeRulesRevision} difficulty={settings.difficulty} table={matTable(engineDuel.start)} agentName={agentName} guided={settings.guided} motion={matMotion} sprites={visualOn(loadExperimentSettings(), "fighter-sprites") ? {} : undefined} onExit={() => setEngineDuel(null)} onRematch={() => engineDuel.start !== "resume" && engineDuel.start.event ? setEngineDuel({ start: { ...engineDuel.start, restore: undefined }, key: Date.now() }) : begin(engineDuel.start === "resume" ? { fighterId: selectedId } : { mode: engineDuel.start.mode === "dojo-drama" ? "boss-blitz" : engineDuel.start.mode ?? "quick-duel", fighterId: engineDuel.start.fighterId, team: engineDuel.start.team, opponents: engineDuel.start.opponents?.length })} /></Suspense>;
   return <SetupView selectedId={selectedId} setSelectedId={setSelectedId} settings={settings} setSettings={setSettings} begin={begin} mode={mode} setMode={setMode} bossTab={bossTab} setBossTab={setBossTab} goTo={goTo} />;

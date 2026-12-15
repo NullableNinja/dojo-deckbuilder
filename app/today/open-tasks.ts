@@ -11,6 +11,7 @@ export type TaskFacts = {
   jobsOpen: number;
   /** Quarterly Review attempts left today, this week. */
   reviewAttemptsLeft: number;
+  reviewInProgress?: boolean;
   /** A weekend: tonight's Night Shift is not filed yet. */
   nightShiftUnfiled: boolean;
   /** A Story Mode chapter run is waiting on the board. */
@@ -28,7 +29,14 @@ const plural = (count: number, word: string) => `${count} ${word}${count === 1 ?
 export const TASK_RULES: readonly TaskRule[] = [
   { id: "daily-bout", place: "daily", open: (facts) => facts.dailyUnplayed, label: () => "Today's Daily Bout is not fought yet" },
   { id: "job-board", place: "jobs", open: (facts) => facts.jobsOpen > 0, label: (facts) => `${plural(facts.jobsOpen, "contract")} open on the Job Board` },
-  { id: "quarterly-review", place: "review", open: (facts) => facts.reviewAttemptsLeft > 0, label: (facts) => `${plural(facts.reviewAttemptsLeft, "Quarterly Review attempt")} left today` },
+  {
+    id: "quarterly-review", place: "review",
+    open: (facts) => facts.reviewAttemptsLeft > 0 || Boolean(facts.reviewInProgress),
+    label: ({ reviewAttemptsLeft, reviewInProgress }) => {
+      const attempts = reviewAttemptsLeft ? `${plural(reviewAttemptsLeft, "Quarterly Review attempt")} left today` : "";
+      return [attempts, reviewInProgress ? "A Quarterly Review attempt is ready to resume" : ""].filter(Boolean).join(". ");
+    },
+  },
   { id: "night-shift", place: "today", open: (facts) => facts.nightShiftUnfiled, label: () => "Tonight's Night Shift is not worked yet" },
   { id: "story-run", place: "campaigns", open: (facts) => facts.storyRunParked, label: () => "A Story Mode run is waiting on the board" },
   { id: "ladder-run", place: "fieldtest", open: (facts) => facts.ladderRunParked, label: () => "A Corporate Ladder run is waiting on its floor" },

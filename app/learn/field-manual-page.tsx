@@ -19,6 +19,7 @@ import { softFailure } from "../platform/soft-failure.ts";
 
 const TABS: PageTab<ManualTab>[] = MANUAL_TABS.map((tab) => ({ id: tab.id, label: tab.label, hint: `${tabEntries(tab.id).length} entries` }));
 const tabLabel = (tab: ManualTab) => MANUAL_TABS.find((entry) => entry.id === tab)?.label ?? "";
+const SEARCH_PAGE_SIZE = 30;
 
 export default function FieldManualPage({ tab: routeTab, entry: routeEntry }: { tab?: string; entry?: string }) {
   const named = manualEntry(routeEntry);
@@ -42,7 +43,7 @@ export default function FieldManualPage({ tab: routeTab, entry: routeEntry }: { 
       <p>Every word the game uses, filed in one folder.</p>
       <label className="search-box manual-search"><span aria-hidden="true">⌕</span><input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search: Merit, Tempo, Guard…" aria-label="Search the Field Manual" />{query && <button type="button" onClick={() => setQuery("")} aria-label="Clear the search">×</button>}</label>
     </header>
-    {query.trim() ? <SearchResults query={query} results={results} onOpen={open} />
+    {query.trim() ? <SearchResults key={query.trim()} query={query} results={results} onOpen={open} />
       : <PageTabs id="manual" label="Field Manual tabs" tabs={TABS} value={tab} onChange={() => undefined} route={(next) => ({ page: "manual", tab: next })} sticky className="manual-folder">
         <TermScope>{tab === "terms" ? <TermsTab onOpen={open} />
           : tab === "house" ? <HouseTab onOpen={open} />
@@ -63,9 +64,21 @@ export default function FieldManualPage({ tab: routeTab, entry: routeEntry }: { 
 type Opens = { onOpen: (entry: ManualEntry) => void };
 
 function SearchResults({ query, results, onOpen }: Opens & { query: string; results: ManualEntry[] }) {
+  const [limit, setLimit] = useState(SEARCH_PAGE_SIZE);
+  const rows = useRef<HTMLDivElement>(null);
+  const nextFocus = useRef<number | null>(null);
+  const shown = Math.min(limit, results.length);
+  const remaining = results.length - shown;
+  const showMore = () => { nextFocus.current = shown; setLimit(limit + SEARCH_PAGE_SIZE); };
+  useEffect(() => {
+    if (nextFocus.current === null) return;
+    (rows.current?.children[nextFocus.current] as HTMLElement | undefined)?.focus();
+    nextFocus.current = null;
+  }, [limit]);
   return <section className="manual-results" aria-labelledby="manual-results-title">
-    <h2 id="manual-results-title" className="manual-section-label" role="status">{results.length ? `${results.length} ${results.length === 1 ? "entry" : "entries"} for “${query.trim()}”` : `Nothing filed under “${query.trim()}”`}</h2>
-    <div className="manual-rows">{results.slice(0, 30).map((entry) => <EntryRow key={entry.id} entry={entry} where onOpen={onOpen} />)}</div>
+    <h2 id="manual-results-title" className="manual-section-label" role="status">{results.length ? `${remaining ? `${shown} of ` : ""}${results.length} ${results.length === 1 ? "entry" : "entries"} for “${query.trim()}”` : `Nothing filed under “${query.trim()}”`}</h2>
+    <div ref={rows} className="manual-rows">{results.slice(0, shown).map((entry) => <EntryRow key={entry.id} entry={entry} where onOpen={onOpen} />)}</div>
+    {remaining > 0 && <button type="button" className="button ghost" onClick={showMore}>Show {Math.min(remaining, SEARCH_PAGE_SIZE)} more</button>}
   </section>;
 }
 

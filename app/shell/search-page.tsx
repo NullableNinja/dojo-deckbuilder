@@ -64,6 +64,7 @@ export default function SearchPage({ query = "" }: { query?: string }) {
   const [opened, setOpened] = useState<SearchResultType[]>([]);
   useEffect(() => { setOpened([]); }, [normalizedQuery]);
   const shownOf = (type: SearchResultType, count: number) => (phone && !opened.includes(type) ? Math.min(count, PHONE_GROUP_CAP) : count);
+  const shownResults = groups.reduce((total, { type, results }) => total + shownOf(type, results.length), 0);
   const allFiltersActive = activeTypes.length === SEARCH_GROUP_ORDER.length;
 
   const updateQuery = (nextQuery: string) => {
@@ -154,7 +155,7 @@ export default function SearchPage({ query = "" }: { query?: string }) {
       <section className="search-page-results" aria-label={`Search results for ${draftQuery.trim()}`}>
         <header className="search-results-heading">
           <div><span className="eyebrow">Search results</span><h2>“{draftQuery.trim()}”</h2></div>
-          <strong>{filteredResults.length} shown</strong>
+          <strong aria-live="polite">{shownResults}{shownResults < filteredResults.length ? ` of ${filteredResults.length}` : ""} shown</strong>
         </header>
 
         {groups.length > 0 ? groups.map((group) => <section className={`search-result-group ${searchTypeClass(group.type)}`} aria-labelledby={searchGroupId(group.type)} key={group.type}>

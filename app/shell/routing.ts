@@ -71,8 +71,10 @@ function manualRoute(tab: ManualTabId, entry: string | undefined): SiteRoute {
 
 const storyPath = (story: StoryRoute) => (story.view ? `/${story.view}` : "");
 
+export type FundamentalsStudy = { examinerId: string; problemId: string };
+
 export type SiteRoute =
-  | { page: "home" }
+  | { page: "home"; notice?: "weekly-incident" }
   /**
    * Play. `format` names the match format being set up (#play/tag-team), so the top bar can say which; `tab` is Boss
    * Blitz's series tab (#play/boss-blitz/cases, where Case Files lives now).
@@ -85,7 +87,7 @@ export type SiteRoute =
   | { page: "rules"; chapterId?: string; sectionId?: string }
   /** The Card Library. `edition` picks the printing tab; without it the Library opens on its main printing, and a bare
    * card ID (every existing #cards/<id> link, the mat's card inspector) opens that card in the First Printing. */
-  | { page: "cards"; cardId?: string; edition?: Edition }
+  | { page: "cards"; cardId?: string; edition?: Edition; view?: "binder" }
   /** The Field Manual: a tab (#manual/rewards) and an entry in it (#manual/rewards/merit), opened as a sheet. */
   | { page: "manual"; tab?: ManualTabId; entry?: string }
   | { page: "lab" }
@@ -114,7 +116,7 @@ export type SiteRoute =
   | { page: "daily" }
   | { page: "jobs" }
   | { page: "today" }
-  | { page: "fundamentals" }
+  | { page: "fundamentals"; study?: FundamentalsStudy }
   | { page: "review" };
 
 const SITE_PAGES = new Set<SitePage>([
@@ -157,6 +159,19 @@ const safeDecode = (value = "") => {
   }
 };
 
+/** Read a pasted share link or its raw code, without letting a bad escape break the form. */
+export function readPastedCode(paste: string, route: "duel" | "replay"): string | null {
+  const value = paste.trim();
+  const prefix = `#${route}/`;
+  const at = value.indexOf(prefix);
+  if (at < 0) return value || null;
+  try {
+    return decodeURIComponent(value.slice(at + prefix.length)).trim() || null;
+  } catch {
+    return null;
+  }
+}
+
 const encodePart = (value: string) => encodeURIComponent(value);
 const nonEmpty = (value: string | undefined) => value?.trim() || undefined;
 
@@ -193,8 +208,9 @@ const isEdition = (value: string | undefined): value is Edition => value === "fi
  * The Card Library's address: #cards (the main printing), #cards/first-printing or #cards/second-printing (a tab),
  * #cards/<id> (a First Printing card, the form every older link uses) and #cards/second-printing/<id>.
  */
-function cardsPath(route: { cardId?: string; edition?: Edition }) {
+function cardsPath(route: Extract<SiteRoute, { page: "cards" }>) {
   const card = route.cardId ? `/${encodePart(route.cardId)}` : "";
+  if (route.view === "binder") return `/binder${card}`;
   if (route.edition === "second-printing" || (route.edition === "first-printing" && !route.cardId)) return `/${route.edition}${card}`;
   return card;
 }
@@ -272,6 +288,10 @@ export function parseRoute(location: string): SiteRoute {
       return chapterId ? { page: "rules", chapterId, ...(sectionId ? { sectionId } : {}) } : { page: "rules" };
     }
     case "cards": {
+      if (parts[0] === "binder") {
+        const cardId = nonEmpty(parts[1]);
+        return { page: "cards", view: "binder", ...(cardId ? { cardId } : {}) };
+      }
       const edition = isEdition(parts[0]) ? parts[0] : undefined;
       const cardId = nonEmpty(edition ? parts[1] : parts[0]);
       return { page: "cards", ...(cardId ? { cardId } : {}), ...(edition ? { edition } : {}) };
@@ -304,13 +324,19 @@ export function parseRoute(location: string): SiteRoute {
     // Today's desks live under #today (the menu, plan §3): #today/daily, #today/jobs, #today/review. Their old addresses
     // (#daily, #jobs, #review) still land on them; readRoute() rewrites the bar.
     case "today": return todayRoute(parts[0]);
-    case "fundamentals": return { page: "fundamentals" };
+    case "fundamentals": {
+      const examinerId = nonEmpty(parts[0]);
+      const problemId = nonEmpty(parts[2]);
+      return examinerId && parts[1] === "study" && problemId
+        ? { page: "fundamentals", study: { examinerId, problemId } }
+        : { page: "fundamentals" };
+    }
     case "review": return { page: "review" };
     case "search": {
       const query = nonEmpty(parts.join("/"));
       return query ? { page: "search", query } : { page: "search" };
     }
-    case "home": return { page: "home" };
+    case "home": return parts[0] === "weekly-incident" ? { page: "home", notice: "weekly-incident" } : { page: "home" };
     case "playtest": return { page: "playtest" };
     case "cases": return CASES_ROUTE;
     case "quickstart": return { page: "quickstart" };
@@ -320,7 +346,7 @@ export function parseRoute(location: string): SiteRoute {
 
 export function serializeRoute(route: SiteRoute): string {
   switch (route.page) {
-    case "home": return "#home";
+    case "home": return route.notice ? `#home/${route.notice}` : "#home";
     case "playtest": return `#${PLAY_HASH_PAGE}${route.format ? `/${route.format}${route.format === "boss-blitz" && route.tab ? `/${route.tab}` : ""}` : ""}`;
     case "quickstart": return "#quickstart";
     case "story": return "#story";
@@ -342,7 +368,9 @@ export function serializeRoute(route: SiteRoute): string {
     case "daily": return "#today/daily";
     case "jobs": return "#today/jobs";
     case "today": return "#today";
-    case "fundamentals": return "#fundamentals";
+    case "fundamentals": return route.study
+      ? `#fundamentals/${encodePart(route.study.examinerId)}/study/${encodePart(route.study.problemId)}`
+      : "#fundamentals";
     case "review": return "#today/review";
     case "search": return `#search${route.query ? `/${encodePart(route.query)}` : ""}`;
   }

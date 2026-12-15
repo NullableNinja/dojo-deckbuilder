@@ -52,6 +52,24 @@
 
 /* ---------- The board ---------- */
 .saga-board-wrap { position: relative; min-height: 0; padding: 10px var(--saga-gutter); }
+.saga-map-overview { display: none; }
+.saga-screen.is-map-expanded > .saga-dock { display: none; }
+.saga-page.is-board .saga-screen.is-map-expanded > .saga-board-wrap { overflow-y: auto; overscroll-behavior: contain; }
+.saga-screen.is-map-expanded .saga-board:not(.is-illustrated) { position: relative; inset: auto; height: max(100%, 560px); }
+.saga-screen.is-map-expanded .saga-map-overview { display: grid; }
+.saga-map-overview {
+  position: sticky; z-index: 2; top: 0; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; align-items: center;
+  margin-bottom: 6px; padding: 2px 6px;
+  color: var(--pf-ink); background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong);
+  border-radius: var(--pf-radius-small); font: 600 13px/1.25 var(--pf-sans);
+}
+.saga-map-overview p { min-width: 0; margin: 0; overflow-wrap: anywhere; }
+.saga-map-overview b { color: var(--pf-ink-soft); }
+.saga-map-overview button {
+  min-height: 44px; padding: 0 6px; border: 0; color: var(--pf-action-text); background: none;
+  font: 800 13px/1 var(--pf-label); text-decoration: underline; text-underline-offset: 3px;
+}
+.saga-map-overview .saga-map-paths { max-height: 3.75em; overflow: auto; }
 .saga-board {
   position: absolute; inset: 10px var(--saga-gutter);
   background: var(--pf-surface-raised); border: 1.5px solid var(--pf-line-strong); border-radius: var(--pf-radius-small);
@@ -403,9 +421,23 @@
 /* Phones held upright (mobile audit story-2): the board keeps at least the 560px it is drawn at sideways, and scrolls
    inside its window (which follows the peg, app/story/story-board.tsx) instead of squeezing its 44px spaces onto each other
    when the run strip, dock and Thumb Tabs leave it less. The Thumb Tabs stay. */
+@media (max-width: 600px), (max-width: 1099px) and (max-height: 560px) and (orientation: landscape) {
+  .saga-strip-title { flex-wrap: wrap; gap: 2px 8px; }
+  .saga-strip-title b { overflow: visible; overflow-wrap: anywhere; white-space: normal; }
+  .saga-strip-facts { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.55fr) repeat(3, minmax(0, 1fr)); }
+  .saga-strip-facts .is-hp dd { overflow: visible; }
+  .saga-strip-facts .is-level dd { overflow: visible; white-space: normal; }
+  .saga-strip-facts .is-level small { font-size: 11px; }
+}
 @media (max-width: 600px) and (orientation: portrait) {
   .saga-page.is-board .saga-screen:not(.is-receipt) > .saga-board-wrap { overflow-y: auto; overscroll-behavior: contain; }
   .saga-page.is-board .saga-screen:not(.is-receipt) > .saga-board-wrap > .saga-board { position: relative; inset: auto; height: max(100%, 560px); }
+}
+@media (max-width: 440px) and (max-height: 740px) and (orientation: portrait), (max-width: 1099px) and (max-height: 560px) and (orientation: landscape) {
+  .saga-map-overview { display: grid; }
+}
+@media (max-width: 440px) and (max-height: 740px) and (orientation: portrait) {
+  .saga-board-wrap { padding-top: 4px; }
 }
 
 /* ---------- Motion, and its still twin ---------- */
@@ -458,6 +490,8 @@
   .saga-page.is-board .saga-screen:not(.is-receipt) > .saga-board-wrap { grid-column: 1; grid-row: 1 / span 2; overflow-y: auto; overscroll-behavior: contain; }
   .saga-page.is-board .saga-screen:not(.is-receipt) > .saga-board-wrap > .saga-board { position: relative; inset: auto; height: 560px; }
   .saga-page.is-board .saga-screen:not(.is-receipt) > .saga-dock { grid-column: 2; grid-row: 2; --saga-dock-room: 0px; align-content: end; border-top: 0; border-left: 3px solid var(--pf-action); }
+  .saga-page.is-board .saga-screen.is-map-expanded { grid-template-columns: minmax(0, 1fr) minmax(200px, 32%); }
+  .saga-page.is-board .saga-screen:has(> .saga-stopbar-space) .saga-map-overview { top: var(--saga-stopbar-reserve); }
 }
 @media (min-width: 861px) and (max-width: 1099px) and (max-height: 500px) and (orientation: landscape) {
   .saga-page.is-board { --saga-chrome-top: var(--pf-mobile-header-space, 0px); }

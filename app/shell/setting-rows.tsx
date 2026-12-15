@@ -12,11 +12,14 @@ export function SettingsRows({ label, children }: { label: string; children: Rea
 export function SettingRow({ label, value, eyebrow, children }: { label: string; value: ReactNode; eyebrow?: string; children: ReactNode }) {
   const [open, setOpen] = useState(false);
   return <>
-    <button type="button" className="settings-row" onClick={() => setOpen(true)} aria-haspopup="dialog"><b>{label}</b><span>{value}</span><i aria-hidden="true">›</i></button>
+    <SettingRowButton label={label} value={value} onOpen={() => setOpen(true)} />
     <FileSheet open={open} onClose={() => setOpen(false)} title={label} eyebrow={eyebrow ? `Settings · ${eyebrow}` : "Settings"} className="settings-sheet">{children}</FileSheet>
   </>;
 }
 
+export function SettingRowButton({ label, value, onOpen }: { label: string; value: ReactNode; onOpen: () => void }) {
+  return <button type="button" className="settings-row" onClick={onOpen} aria-haspopup="dialog"><b>{label}</b><span>{value}</span><i aria-hidden="true">›</i></button>;
+}
 
 /** One choice in a Settings choice grid: a pressed-state button with a label, a detail line and a check when chosen. */
 export function SettingChoice({ label, detail, selected, onClick }: { label: string; detail: string; selected: boolean; onClick: () => void }) {

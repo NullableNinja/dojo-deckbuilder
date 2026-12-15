@@ -179,7 +179,7 @@ export function captionFor(beat: ReelBeat | null, fighters: readonly [ReelNamed,
   }
   if (beat.kind === "promotion") return `${fighters[beat.player].name} is promoted to ${beat.belt} Belt.`;
   if (beat.kind === "status") return statusCaption(fighters[beat.player].name, beat.moment);
-  if (beat.kind === "break") return `Time out after round ${beat.round}. ${fighters[0].name} looks to the corner.`;
+  if (beat.kind === "break") return `Time out before round ${beat.round}. ${fighters[0].name} looks to the corner.`;
   if (beat.winner === null) return "The bout is over.";
   const winner = fighters[beat.winner].name;
   const loser = fighters[1 - beat.winner].name;

@@ -237,3 +237,31 @@ test("take over at a call's pause keeps every decision played so far, and none a
   const taken = EngineSession.restore(saved);
   assert.equal(taken.game.events.length, review.session.game.events.length);
 });
+
+test("coached weekly match receipts identify Review separately in the Timesheet", async () => {
+  const { economy } = await import("../../app/career/career.ts");
+  const { matchReceipt } = await import("../../app/career/career-match.ts");
+  const week = "2026-W49";
+  const { session } = coachedRun(week, "DDB-CHR-CORE-004", ["all-out"], SP);
+  const receipt = { ...matchReceipt(session, { auto: true }), day: "2026-12-05" };
+  const career = economy.newCareer({ profileId: "coaching-test", createdAt: "2026-12-05", rngSeed: 19 });
+  const { payroll, state } = economy.applyMatchResult(career, receipt);
+  const charge = payroll.lines.find((line) => line.id === "timesheet");
+  assert.ok(payroll.merit > 0);
+  assert.equal(charge.source, "quarterly-review");
+  assert.equal(state.timesheet.bySource["quarterly-review"], payroll.merit);
+  assert.equal(state.timesheet.bySource["ladder-auto"], undefined);
+  assert.equal(economy.clearanceWeight("quarterly-review"), economy.clearanceWeight("ladder-auto"));
+});
+
+test("a coaching break is captioned before the next round, at the same tape checkpoint", async () => {
+  const { captionFor } = await import("../../app/mat/bout-reel.ts");
+  const week = "2026-W49";
+  const setup = reviewSetup(week, "DDB-CHR-CORE-004", SP);
+  const review = startReview({ mode: "quick-duel", seed: setup.seed, fighters: [setup.fighterId, setup.opponentId], table: coachTable(SP), difficulty: setup.difficulty, event: setup.event, position: setup.position });
+  const opening = playStretch(review);
+  const beat = opening.beats.at(-1);
+  assert.equal(beat.kind, "break");
+  assert.equal(beat.round, opening.round);
+  assert.equal(captionFor(beat, [{ name: "Fighter", maxHp: 25 }, { name: "Regional Manager", maxHp: 250 }], () => ""), `Time out before round ${opening.round}. Fighter looks to the corner.`);
+});

@@ -3,7 +3,7 @@
 // modal dialog: focus kept inside, Escape closes, focus returns to the button that opened it). A closed mode is never
 // drawn (decision 287): with one game open, Game is a plain row. Presentation only: SetupView (playtest.tsx) owns the
 // choices and starts the match; wider screens keep the three-step desk (app/play/play-stepper.tsx).
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { CharacterCard, type CharacterCardData } from "../cards/character-card";
 import { fighterPowers } from "../mat/fighter-abilities";
 import { useModalDialog } from "../ui/modal-dialog";
@@ -30,14 +30,11 @@ const RECENT = 5;
 const firstName = (fighter?: SetupFighter) => fighter?.name.split(",")[0] ?? "";
 
 /** The open formats in play order, with their plain names. A closed mode is not drawn at all. */
-function useOpenModes(formats: FormatCard[], mode: string, onMode: (id: string) => void): OpenMode[] {
+function useOpenModes(formats: FormatCard[]): OpenMode[] {
   const access = useModeAccess();
   const closed = (id: string) => access.forPlayCard(id)?.open === false;
-  const open = formats.filter((format) => !closed(format.id)).sort((a, b) => (PLAIN[a.id]?.order ?? 9) - (PLAIN[b.id]?.order ?? 9))
+  return formats.filter((format) => !closed(format.id)).sort((a, b) => (PLAIN[a.id]?.order ?? 9) - (PLAIN[b.id]?.order ?? 9))
     .map((format) => ({ id: format.id, name: PLAIN[format.id]?.name ?? format.title, line: PLAIN[format.id]?.line ?? format.hook, who: PLAIN[format.id]?.who ?? format.players, badge: PLAIN[format.id]?.badge }));
-  const chosenClosed = closed(mode);
-  useEffect(() => { if (chosenClosed) onMode("quick-duel"); }, [chosenClosed]); // eslint-disable-line react-hooks/exhaustive-deps
-  return open;
 }
 
 /** The fighters you played most recently (the Incident Archive's matches, newest first), that you can pick now. */
@@ -139,7 +136,7 @@ function Elsewhere({ specials, onReplays }: { specials: SpecialCard[]; onReplays
 
 export function PlayPhone(props: Props) {
   const { mode, onMode, tagMode, team, selected, launchLabel, disabled, onLaunch } = props;
-  const modes = useOpenModes(props.formats, mode, onMode);
+  const modes = useOpenModes(props.formats);
   const recent = useRecentFighters(props.roster).filter((fighter) => fighter.id !== selected.id || tagMode);
   const [sheet, setSheet] = useState<Sheet>(null);
   const close = () => setSheet(null);

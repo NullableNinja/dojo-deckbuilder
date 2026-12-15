@@ -3,8 +3,8 @@
 // the Personnel Files, packs are opened at the Collection's Pack Counter.
 import { Suspense, useEffect, useState } from "react";
 import { lazyWithRetry } from "../shell/lazy-with-retry";
-import { PERSONAL_STORAGE_KEYS, readStoredList, writeStoredList } from "../career/personal-record";
-import { navigate } from "../shell/routing";
+import { PERSONAL_STORAGE_KEYS, readBinderCards, writeStoredList } from "../career/personal-record";
+import { navigate, serializeRoute } from "../shell/routing";
 import { SectionHeader } from "../ui/section-header";
 import { useMediaQuery } from "../ui/use-media-query";
 import "./card-library.css";
@@ -13,7 +13,7 @@ const LibraryCards = lazyWithRetry(() => import("./printing-page"));
 
 /** The Dojo Binder: cards saved on this device, by collection key. */
 function useBinder() {
-  const [savedIds, setSavedIds] = useState<Set<string>>(() => new Set(readStoredList(PERSONAL_STORAGE_KEYS.binder)));
+  const [savedIds, setSavedIds] = useState(readBinderCards);
   useEffect(() => {
     writeStoredList(PERSONAL_STORAGE_KEYS.binder, savedIds);
   }, [savedIds]);
@@ -41,12 +41,16 @@ function PackCounterLink() {
   return <p className="library-pack-counter-link"><button type="button" className="button ghost" onClick={() => navigate({ page: "collection" })}>Open packs at the Pack Counter <span aria-hidden="true">→</span></button></p>;
 }
 
-export function CardLibrary({ cardId = "", headerArt }: { cardId?: string; headerArt: string }) {
+export function CardLibrary({ cardId = "", view, headerArt }: { cardId?: string; view?: "binder"; headerArt: string }) {
   const binder = useBinder();
   const compact = useMediaQuery(COMPACT_MEDIA);
   return <main className="page-shell shell card-library-page">
     <LibraryHeading artwork={headerArt} compact={compact} />
     {!compact && <PackCounterLink />}
-    <Suspense fallback={<p className="sp-loading" aria-live="polite">Loading the cards…</p>}><LibraryCards embedded cardId={cardId || undefined} binder={binder} /></Suspense>
+    <nav className="library-views" aria-label="Card Library views">
+      <a className="button ghost" href={serializeRoute({ page: "cards" })} aria-current={view ? undefined : "page"}>All cards</a>
+      <a className="button ghost" href={serializeRoute({ page: "cards", view: "binder" })} aria-current={view === "binder" ? "page" : undefined}>Dojo Binder</a>
+    </nav>
+    <Suspense fallback={<p className="sp-loading" aria-live="polite">Loading the cards…</p>}><LibraryCards key={view ?? "catalog"} embedded cardId={cardId || undefined} view={view} binder={binder} /></Suspense>
   </main>;
 }

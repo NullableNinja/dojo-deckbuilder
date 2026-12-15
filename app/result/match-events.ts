@@ -4,6 +4,8 @@
 // app/result/match-verdicts.tsx. Add a new kind here (and a verdict there) instead of wiring it through the mat.
 // Framework-free, so the career code and Node tests read it.
 
+import { formatTitle, isPlayFormat } from "../play/play-formats.ts";
+
 type EventSpec = {
   /** What the payroll and other labels call it. */
   label: string;
@@ -29,7 +31,7 @@ export type EventReturn = { label: string; hash: string };
 export const MATCH_EVENTS: Record<string, EventSpec> = {
   daily: { label: "Daily Bout", pays: true, shared: true },
   orientation: { label: "Orientation Day", pays: true, auto: false },
-  incident: { label: "Weekly Incident", pays: true, shared: true },
+  incident: { label: "Weekly Incident", pays: true, shared: true, returnTo: { label: "Back to Weekly Incident", hash: "#home/weekly-incident" } },
   case: { label: "Case Files", pays: true, shared: true },
   /** A fighter's chapter on the retired Classic boards (Story Mode v1): kept so a match saved then, and the career's
    * records of it, still read. It leads back to Story Mode. */
@@ -66,6 +68,11 @@ export const eventIsShared = (kind: string | undefined) => Boolean(kind && MATCH
 /** Whether a match of this kind may be handed to Auto. Every kind allows it unless it needs the player; so does an ordinary match. */
 export const eventAllowsAuto = (kind: string | undefined) => !kind || MATCH_EVENTS[kind]?.auto !== false;
 export const eventLabel = (kind: string | undefined) => (kind && MATCH_EVENTS[kind]?.label) || null;
+
+export function matchLabel(mode: string, eventKind?: string): string {
+  const format = mode === "dojo-drama" ? "boss-blitz" : mode;
+  return eventLabel(eventKind) ?? formatTitle(isPlayFormat(format) ? format : "quick-duel");
+}
 /** Where a finished match of this kind leads back to, if its mode has a home of its own (Story Mode's board). */
 export const eventReturn = (kind: string | undefined) => (kind && MATCH_EVENTS[kind]?.returnTo) || null;
 /** The banter mode around a match: campaign chapters keep their own scripts. */

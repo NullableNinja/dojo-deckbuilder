@@ -37,6 +37,7 @@ export function SpaceGlyph({ kind }: { kind: string }) {
 }
 
 type SagaBoardProps = {
+  id?: string;
   env: RunEnv;
   described: any; // eslint-disable-line @typescript-eslint/no-explicit-any
   state: RunState;
@@ -71,7 +72,7 @@ function stampFor(space: BoardSpace, state: RunState): StampName | undefined {
 }
 
 /** Illustration, ink paths, operable spaces and peg share one percentage box. */
-export function SagaBoard({ env, described, state, pegAt, hopMs, lights, protagonistId, onSpace, autopilot, fast }: SagaBoardProps) {
+export function SagaBoard({ id, env, described, state, pegAt, hopMs, lights, protagonistId, onSpace, autopilot, fast }: SagaBoardProps) {
   const spaces = useMemo(() => boardSpaces({ ...described, peg: pegAt }), [described, pegAt]);
   const byId = useMemo(() => new Map(spaces.map((space) => [space.id, space])), [spaces]);
   const edges = useMemo(() => boardEdges(env, described.chapterId), [env, described.chapterId]);
@@ -110,7 +111,14 @@ export function SagaBoard({ env, described, state, pegAt, hopMs, lights, protago
   // the spaces the dice light stay in view without scrolling for them (mobile audit story-3), never past the paper (UX-04).
   // Neighbouring spaces closer than one target are nudged apart, so their hit areas never overlap (UX-04).
   const boardRef = useRef<HTMLDivElement>(null);
-  useEffect(() => { let stop: (() => void) | undefined; void import("./story-board-spread").then(({ spreadSpaces }) => { stop = list.current ? spreadSpaces(list.current) : undefined; }); return () => stop?.(); }, [spaces]);
+  useEffect(() => {
+    const target = list.current;
+    if (!target) return;
+    let current = true;
+    let stop: (() => void) | undefined;
+    void import("./story-board-spread").then(({ spreadSpaces }) => { if (current) stop = spreadSpaces(target); });
+    return () => { current = false; stop?.(); };
+  }, [described.chapterId]);
   const pegY = peg?.y;
   useEffect(() => {
     const element = boardRef.current;
@@ -119,7 +127,7 @@ export function SagaBoard({ env, described, state, pegAt, hopMs, lights, protago
     const top = element.offsetTop + (pegY / 100) * element.offsetHeight - frame.clientHeight / 2;
     frame.scrollTo({ top: Math.max(0, Math.min(top, element.offsetTop + element.offsetHeight - frame.clientHeight)), behavior: hopMs ? "smooth" : "auto" });
   }, [pegAt, pegY, hopMs, illustrated]);
-  return <div ref={boardRef} className={`saga-board${illustrated ? " is-illustrated" : ""}`} role="group" aria-label={`The board: ${spaces.length} spaces`}>
+  return <div id={id} ref={boardRef} className={`saga-board${illustrated ? " is-illustrated" : ""}`} role="group" aria-label={`The board: ${spaces.length} spaces`}>
     {illustrated && <img className="saga-board-art" src={art.image} srcSet={art.compact ? `${art.compact} 540w, ${art.image} 1080w` : undefined}
       sizes="(max-width: 440px) calc(100vw - 24px), 420px" width={1080} height={1920} alt="" onError={() => setFailedImage(art.image)} />}
     {illustrated && art.landmarks.length > 0 && <ul className="saga-board-landmarks" aria-label="Chapter landmarks">

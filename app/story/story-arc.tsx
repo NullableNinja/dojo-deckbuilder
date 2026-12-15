@@ -6,7 +6,7 @@
 import { useId, useState } from "react";
 import { sagaChapterArt, sagaNames, sagaPortrait, sagaSprite } from "./story-assets";
 import { arcChapters, arcStars, deckRows, starterDeckOf, type RunEnv } from "./story-view.ts";
-import { LeadFile } from "./story-card";
+import { LeadFile } from "./story-lead-file";
 import { WorldSoFar, type Bulletin } from "./story-world";
 
 type SagaProgress = { won: string[]; current: string | null };

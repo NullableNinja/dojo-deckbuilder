@@ -138,7 +138,7 @@ function CatalogTile({ card, look, series, runs, foil, refined, onOpen }: Catalo
   </button>;
 }
 
-function CardCatalogPage({ embedded = false, cardId, binder }: { embedded?: boolean; cardId?: string; binder?: Binder }) {
+function CardCatalogPage({ embedded = false, cardId, view, binder }: { embedded?: boolean; cardId?: string; view?: "binder"; binder?: Binder }) {
   const cards = useProofs();
   const running = useRunning();
   const career = useCareer();
@@ -154,32 +154,37 @@ function CardCatalogPage({ embedded = false, cardId, binder }: { embedded?: bool
   // "Playable in matches" (outside UX review, point 5): only the cards the Second Printing engine runs today.
   const [playableOnly, setPlayableOnly] = useState(false);
   const [shown, setShown] = useState(PAGE);
-  // The open card lives in the address (#cards/second-printing/<id>), so it can be linked to and Back closes it.
+  // The open card lives in the address, so it can be linked to and Back closes it.
   const open = cardId ? byId.get(cardId) ?? null : null;
-  const setOpen = (card: ProofCard | null) => card ? navigate({ page: "cards", edition: "second-printing", cardId: card.catalogId }) : replaceRoute({ page: "cards", edition: "second-printing" });
+  const setOpen = (card: ProofCard | null) => {
+    const route = { page: "cards", edition: "second-printing", view, cardId: card?.catalogId } as const;
+    if (card) navigate(route); else replaceRoute(route);
+  };
   const runs = (card: ProofCard) => running ? running.has(card.catalogId) : null;
+  const savedIds = binder?.savedIds;
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase();
     return (cards ?? []).filter((card) => (family === "all" || (family === STARTER_FILTER ? isStarterCard(card) : familyOf(card.designType) === family))
+      && (view !== "binder" || savedIds?.has(KEY(card.catalogId)))
       && (!playableOnly || running?.has(card.catalogId))
       && passesFilter(ownershipFilter, collection.look(KEY(card.catalogId)), Boolean(foils?.has(KEY(card.catalogId))))
       && (!needle || `${card.name} ${card.rulesText} ${(card.tags ?? []).join(" ")}`.toLowerCase().includes(needle)));
-  }, [cards, family, query, playableOnly, running, ownershipFilter, collection, foils]);
+  }, [cards, family, query, view, savedIds, playableOnly, running, ownershipFilter, collection, foils]);
   useEffect(() => { setShown(PAGE); }, [family, query, playableOnly, ownershipFilter]);
   const collected = owned ? (cards ?? []).filter((card) => owned.has(KEY(card.catalogId))).length : null;
   const filters = { query, setQuery, family, setFamily, playableOnly, setPlayableOnly, ownershipFilter, setOwnershipFilter, canFilterPlayable: Boolean(running) };
   return <section className={`sp-page${embedded ? " is-embedded" : ""}`} aria-labelledby="sp-title">
-    <CatalogHead cards={cards} running={running} collected={collected} embedded={embedded} />
+    {view === "binder" ? <header className="sp-head"><h2 id="sp-title">Dojo Binder</h2><p>Cards you star in a dossier appear here, whether you have collected them or not.</p></header> : <CatalogHead cards={cards} running={running} collected={collected} embedded={embedded} />}
     <CatalogFilters {...filters} />
-    {cards && <p className="sp-count" aria-live="polite">{filtered.length} {filtered.length === 1 ? "card" : "cards"}</p>}
+    {cards && <p className="sp-count" aria-live="polite">{filtered.length} {view === "binder" ? "saved " : ""}{filtered.length === 1 ? "card" : "cards"}</p>}
     <ul className="sp-grid">
       {filtered.slice(0, shown).map((card) => <li key={card.catalogId}>
         <CatalogTile card={card} look={collection.look(KEY(card.catalogId))} series={seriesOf.get(KEY(card.catalogId))} runs={runs(card)} foil={Boolean(foils?.has(KEY(card.catalogId)))} refined={refined} onOpen={setOpen} />
       </li>)}
     </ul>
-    {cards && !filtered.length && <p className="sp-empty">No cards match. {activeFilters(filters) > 0 && <button type="button" className="button ghost" onClick={() => clearFilters(filters)}>Clear filters</button>} {query.trim() && <button type="button" className="button ghost" onClick={() => setQuery("")}>Clear the search</button>}</p>}
+    {cards && !filtered.length && <p className="sp-empty">{view === "binder" && !activeFilters(filters) && !query.trim() ? "Open a card in All cards and tap its star to save it here." : "No cards match."} {activeFilters(filters) > 0 && <button type="button" className="button ghost" onClick={() => clearFilters(filters)}>Clear filters</button>} {query.trim() && <button type="button" className="button ghost" onClick={() => setQuery("")}>Clear the search</button>}</p>}
     {filtered.length > shown && <div className="sp-more"><button type="button" className="button ghost" onClick={() => setShown(shown + PAGE)}>Show {Math.min(PAGE, filtered.length - shown)} more</button></div>}
-    {open && <Dossier card={open} cards={filtered.some((card) => card.catalogId === open.catalogId) ? filtered : cards ?? [open]} runs={runs(open)} series={seriesOf.get(KEY(open.catalogId))} starter={isStarterCard(open)}
+    {open && <Dossier card={open} cards={filtered.some((card) => card.catalogId === open.catalogId) ? filtered : view === "binder" ? [open] : cards ?? [open]} runs={runs(open)} series={seriesOf.get(KEY(open.catalogId))} starter={isStarterCard(open)}
       owned={owned ? owned.has(KEY(open.catalogId)) || collection.look(KEY(open.catalogId)) === "issued" : null} foil={Boolean(foils?.has(KEY(open.catalogId)))} refined={refined} binder={binder} onOpen={setOpen} onClose={() => setOpen(null)} />}
   </section>;
 }

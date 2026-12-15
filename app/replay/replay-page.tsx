@@ -24,7 +24,8 @@ import { incidentReport } from "./incident-report.ts";
 import { CARE_PACKAGE_USED, carePackageUsed } from "../play/care-package.ts";
 import { IncidentFindings, replayLink } from "./incident-report-ui";
 import { SenseiReviewPanel } from "../learn/sensei-review-ui";
-import { navigate } from "../shell/routing";
+import { navigate, readPastedCode } from "../shell/routing";
+import { matchLabel } from "../result/match-events.ts";
 import { forgetResult, resultFor } from "../result/result-return.ts";
 import { openFinishedResult } from "../mat/auto-finished-card";
 import { launchRedo } from "../result/redo-launch.ts";
@@ -34,6 +35,7 @@ import "../ui/paste-field.css";
 import { HeroIntro } from "../home/hero-intro";
 
 const SPEEDS = [1, 2, 4] as const;
+const REPLAY_CODE = new RegExp(`^${REPLAY_PREFIX}\\.[jz]\\.[A-Za-z0-9_-]+$`);
 
 function ReplaySeat({ seat, side, active }: { seat: Seat; side: "left" | "right"; active: boolean }) {
   // A fighter's card, or a Boss seat's Profile (the Second Printing's), pictured by its name.
@@ -95,6 +97,9 @@ function Viewer({ saved, code }: { saved: SavedSession; code: string | null }) {
   const onKey = (event: React.KeyboardEvent) => stageKey(event, () => setPlaying((value) => !value), step);
   const nextBeat = () => { const target = frames.findIndex((entry, at) => at > index && entry.events.some((event) => event.type === "attack" || event.type === "knockout")); setPlaying(false); setIndex(target === -1 ? last : target); };
   const labelsFor = frames[0].seats.map((seat) => seat.name.split(",")[0]);
+  const match = matchLabel(saved.setup.mode, saved.setup.event?.kind);
+  const title = saved.setup.event?.context?.title;
+  const replayMatch = title?.startsWith(`${match} · `) ? title : match;
   // Any one-person match can be taken over at a move before its end (never a match between friends).
   const redoable = saved.setup.humanSeats.length <= 1;
   const closeReel = () => { setWatching(false); refocusWhenLost(watchButton); };
@@ -103,7 +108,7 @@ function Viewer({ saved, code }: { saved: SavedSession; code: string | null }) {
       <button type="button" ref={watchButton} className="button primary" onClick={() => setWatching(true)}>▶ Watch the replay</button>
       <span>{labelsFor[0]} vs {labelsFor[1]} · {frames.at(-1)!.round} rounds · {frames.at(-1)!.winner !== null ? `${labelsFor[frames.at(-1)!.winner!]} won` : "no winner"}{carePackageUsed(saved.setup) && ` · ${CARE_PACKAGE_USED}`}</span>
     </div>}
-    {reel && watching && <BoutReelDialog beats={reel.beats} start={reel.start} fighters={reel.fighters} place="Instant Replay" eyebrow={`Instant Replay · ${saved.setup.mode.replace("-", " ")}${carePackageUsed(saved.setup) ? ` · ${CARE_PACKAGE_USED}` : ""}`}
+    {reel && watching && <BoutReelDialog beats={reel.beats} start={reel.start} fighters={reel.fighters} place="Instant Replay" eyebrow={`Instant Replay · ${replayMatch}${carePackageUsed(saved.setup) ? ` · ${CARE_PACKAGE_USED}` : ""}`}
       cardName={reel.cardName} opening={reel.opening} closing={reel.closing} calls={reel.calls} onClose={closeReel} onDismiss={closeReel} />}
     <details className="replay-steps" open={stepping} onToggle={(event) => setStepping((event.currentTarget as HTMLDetailsElement).open)}>
     <summary>Step through it move by move <small>scrubber, every call, the table after each decision</small></summary>
@@ -146,8 +151,10 @@ function Archive() {
   const matches = useArchivedMatches();
   const retired = useRetiredCodes(matches.map((match) => match.code));
   const [paste, setPaste] = useState("");
-  const pasted = paste.trim();
-  const codeFromPaste = pasted.includes("#replay/") ? decodeURIComponent(pasted.split("#replay/")[1] ?? "") : pasted;
+  const [checkPaste, setCheckPaste] = useState(false);
+  const codeFromPaste = readPastedCode(paste, "replay");
+  const validCode = Boolean(codeFromPaste && REPLAY_CODE.test(codeFromPaste));
+  const invalidPaste = checkPaste && Boolean(paste.trim()) && !validCode;
   return <>
     <section className="replay-archive" aria-labelledby="archive-title">
       <h2 id="archive-title">Incident Archive</h2>
@@ -159,13 +166,14 @@ function Archive() {
         return <li key={match.id}><button type="button" onClick={() => navigate({ page: "replay", code: match.code })}>
           <span className={`replay-result ${won ? "is-won" : "is-lost"}`}>{won ? "WON" : "LOST"}</span>
           <b>{names[match.human]} vs {names.filter((_, seat) => seat !== match.human).join(", ")}</b>
-          <small>{match.event === "daily" ? "Daily Bout · " : match.event === "orientation" ? "Orientation Day · " : ""}{match.mode.replace("-", " ")} · {match.rounds} rounds{match.carePackage ? ` · ${CARE_PACKAGE_USED}` : ""} · {new Date(match.at).toLocaleDateString()}</small>
+          <small>{matchLabel(match.mode, match.event)} · {match.rounds} rounds{match.carePackage ? ` · ${CARE_PACKAGE_USED}` : ""} · {new Date(match.at).toLocaleDateString()}</small>
         </button></li>;
       })}</ol> : <p className="replay-empty">Nothing filed yet. Finish a match on the engine mat and it lands here.</p>}
     </section>
-    <form className="replay-paste" onSubmit={(event) => { event.preventDefault(); if (codeFromPaste.startsWith(REPLAY_PREFIX)) navigate({ page: "replay", code: codeFromPaste }); }}>
+    <form className="replay-paste" onSubmit={(event) => { event.preventDefault(); setCheckPaste(true); if (validCode && codeFromPaste) navigate({ page: "replay", code: codeFromPaste }); }}>
       <label htmlFor="replay-paste-input">Watch a shared replay</label>
-      <div><input id="replay-paste-input" value={paste} onChange={(event) => setPaste(event.target.value)} placeholder="Paste a replay link or a PFR1 code" /><button type="submit" className="button primary" disabled={!codeFromPaste.startsWith(REPLAY_PREFIX)}>Watch</button></div>
+      <div><input id="replay-paste-input" value={paste} onBlur={() => setCheckPaste(true)} onChange={(event) => setPaste(event.target.value)} placeholder="Paste a replay link or a PFR1 code" aria-invalid={invalidPaste || undefined} aria-describedby={invalidPaste ? "replay-paste-error" : undefined} /><button type="submit" className="button primary" disabled={!paste.trim()}>Watch</button></div>
+      {invalidPaste && <p id="replay-paste-error" className="paste-field-error" role="status">Paste a complete replay link or PFR1 code.</p>}
     </form>
   </>;
 }

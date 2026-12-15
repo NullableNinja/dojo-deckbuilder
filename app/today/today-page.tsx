@@ -125,7 +125,8 @@ export default function TodayPage() {
   const board = boardFor(undefined, currentWorldFlags());
   const done = completedOn();
   const jobsOpen = board.filter((contract) => !done.has(contract.id)).length;
-  const left = attemptsLeft(readReview());
+  const review = readReview();
+  const left = attemptsLeft(review);
   const rows = todayRows(new Date(now), open);
   const reachable = useCallback((placeId: string) => { const page = placeById(placeId)?.page; return Boolean(page) && access.forPage(page!)?.open !== false; }, [access]);
   const work = useOpenTasks(reachable);
@@ -135,18 +136,17 @@ export default function TodayPage() {
   const tabs: (PageTab<TabId> & { open: boolean; finished: boolean })[] = [
     { id: "contract" as const, label: "Contract of the Day", hint: daily.results[today] ? "Filed" : "Open", open: open("daily"), finished: Boolean(daily.results[today]), tasks: [...tasksOf("daily"), ...tasksOf("today")] },
     { id: "contracts" as const, label: "Contracts", hint: jobsOpen ? `${jobsOpen} of ${board.length} open` : "All done", open: open("jobs"), finished: !jobsOpen, tasks: tasksOf("jobs") },
-    { id: "weekly" as const, label: "Weekly", hint: left ? `${left} ${left === 1 ? "attempt" : "attempts"} left` : "Back tomorrow", open: open("review"), finished: !left, tasks: tasksOf("review") },
+    { id: "weekly" as const, label: "Weekly", hint: review.active ? "Resume review" : left ? `${left} ${left === 1 ? "attempt" : "attempts"} left` : "Back tomorrow", open: open("review"), finished: !left && !review.active, tasks: tasksOf("review") },
   ].filter((tab) => tab.open);
   const [chosen, setChosen] = useState<TabId | null>(null);
   const tab = tabs.find((entry) => entry.id === chosen)?.id ?? tabs.find((entry) => !entry.finished)?.id ?? tabs[0]?.id;
-  const counted = [...tabs.filter((entry) => entry.id !== "weekly").map((entry) => entry.finished), ...rows.map(({ status }) => status.done)];
-  const remaining = counted.filter((finished) => !finished).length;
+  const remaining = tabs.flatMap((entry) => entry.tasks ?? []).length + rows.filter(({ status }) => !status.done).length;
 
   return <main className="page-shell shell today-page" aria-labelledby="today-title">
     <header className="today-head">
       <span className="eyebrow">{LONG_DAY.format(new Date(now))}</span>
       <h1 id="today-title">Today.</h1>
-      <p>{remaining ? `${remaining} thing${remaining === 1 ? "" : "s"} still open today.` : "All caught up for today."}</p>
+      {work.ready && <p>{remaining ? `${remaining} thing${remaining === 1 ? "" : "s"} still open today.` : "All caught up for today."}</p>}
     </header>
     <MemoOfTheDay now={new Date(now)} tables={{ quickDuel: open("playtest"), friends: open("duel") }} />
     {!tab && <p className="today-note">Today's work opens as your career grows: the Daily Bout, the Job Board and the Quarterly Review each arrive with your Clearance Level. <a href={serializeRoute({ page: "campaigns", story: {} })}>Story Mode</a> is open now.</p>}

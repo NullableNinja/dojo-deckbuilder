@@ -46,8 +46,7 @@ function counterAction(state: CareerState, series: SeriesStatus, readOnly: boole
   if (!series.unlocked) return { kind: "none", label: `Opens at Level ${series.unlockLevel}`, note: "Keep playing to open this series" };
   // A finished series sells no more packs: foils come from Foil Sheets (app/collection/foil-draw.tsx), never from tickets.
   if (series.complete) return { kind: "none", label: "Filed", note: series.gilded ? "Every card filed, every foil too" : "Every card filed" };
-  // UX-15: the button says it in one line, "Open pack · 1 ticket"; its accessible name keeps the full words.
-  if (tickets > 0) return { kind: "open", label: `Open pack · ${plural(tickets, "ticket")}`, note: plural(tickets, "Booster Ticket") };
+  if (tickets > 0) return { kind: "open", label: "Open for 1 ticket", note: `${plural(tickets, "Booster Ticket")} available` };
   if (PACK_ITEM && !shop.buyBlocker(state, PACK_ITEM.id)) return { kind: "buy", label: `Buy a pack · ${cashLabel(PACK_ITEM.price)}`, note: "Opened straight away" };
   return { kind: "earn", label: "Earn a ticket", note: "Win a match for a Booster Ticket" };
 }
@@ -113,6 +112,7 @@ function usePackOpening() {
 /** The chosen series: its name, filed count, next unlock, the counter's one button and the paper-bag booster. */
 function CounterHero({ chosen, action, onAct }: { chosen: SeriesStatus; action: CounterAction; onAct: () => void }) {
   const name = collectionSeriesName(chosen.name), unlock = nextUnlock(chosen), goal = completionGoal(chosen);
+  const packSize = Math.min(chosen.cardsPerPack, chosen.total - chosen.owned);
   return <div className="pack-counter-hero">
     <div className="pack-counter-copy">
       <span className="eyebrow">Pack Counter</span>
@@ -120,9 +120,10 @@ function CounterHero({ chosen, action, onAct }: { chosen: SeriesStatus; action: 
       <p className="pack-counter-count"><b>{chosen.owned} / {chosen.total}</b> filed{chosen.foils ? ` · ${plural(chosen.foils, "foil")}` : ""}</p>
       <SegmentedBar owned={chosen.owned} total={chosen.total} label={`${name}: ${chosen.owned} of ${chosen.total} filed`} />
       {goal ? <p className="pack-counter-next pack-counter-goal">{goal}</p> : unlock && <p className="pack-counter-next">{chosen.complete ? "Paid" : "Next unlock"} · <b>{unlock}</b></p>}
+      {action.kind === "open" && <p className="pack-counter-next" id="pack-counter-ticket-balance">{action.note}</p>}
     </div>
-    <div className="pack-counter-bag"><PaperBag name={name} note={`${chosen.cardsPerPack} cards you do not own`} look={chosen.look} /></div>
-    <button type="button" className={`button primary pack-counter-open${action.kind === "open" ? " is-one-line" : ""}`} onClick={onAct} disabled={action.kind === "none"} aria-label={action.kind === "open" ? `Open pack: ${action.note}` : undefined}>
+    <div className="pack-counter-bag"><PaperBag name={name} note={packSize ? `${plural(packSize, "card")} you do not own` : "Every card filed"} look={chosen.look} /></div>
+    <button type="button" className={`button primary pack-counter-open${action.kind === "open" ? " is-one-line" : ""}`} onClick={onAct} disabled={action.kind === "none"} aria-describedby={action.kind === "open" ? "pack-counter-ticket-balance" : undefined}>
       <span>{action.label} {action.kind !== "none" && <span aria-hidden="true">→</span>}</span>
       {action.kind !== "open" && <small>{action.note}</small>}
     </button>

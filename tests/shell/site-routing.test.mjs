@@ -2,12 +2,30 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { parseRoute, serializeRoute, topLevelRoute } from "../../app/shell/routing.ts";
+import { parseRoute, readPastedCode, serializeRoute, topLevelRoute } from "../../app/shell/routing.ts";
 
 test("the game page is published as #play", () => {
   assert.equal(serializeRoute({ page: "playtest" }), "#play");
   assert.deepEqual(parseRoute("#play"), { page: "playtest" });
   assert.deepEqual(parseRoute("https://example.test/dojo/#play"), { page: "playtest" });
+});
+
+test("both Boss Blitz entry links keep the Boss Blitz access requirement", async () => {
+  const { modeOfRoute } = await import("../../app/play/mode-unlocks.ts");
+  for (const hash of ["#play/boss-blitz", "#play/boss-blitz/cases", "#cases"]) {
+    assert.equal(modeOfRoute(parseRoute(hash))?.id, "boss-blitz", hash);
+  }
+  assert.equal(modeOfRoute(parseRoute("#play"))?.id, "quick-duel");
+  assert.equal(modeOfRoute(parseRoute("#duel/PFI1.valid"))?.id, undefined, "a guest can still accept a friend's invite");
+});
+
+test("share paste reads raw codes or a hash, and rejects malformed escapes", () => {
+  assert.equal(readPastedCode(" PFI1.valid ", "duel"), "PFI1.valid");
+  assert.equal(readPastedCode("https://example.test/dojo/#duel/PFI1%2Evalid", "duel"), "PFI1.valid");
+  assert.equal(readPastedCode("#replay/PFR1%2Evalid", "replay"), "PFR1.valid");
+  assert.equal(readPastedCode("https://example.test/dojo/#duel/100% complete", "duel"), null);
+  assert.equal(readPastedCode("#replay/%", "replay"), null);
+  assert.equal(readPastedCode("#duel/", "duel"), null);
 });
 
 test("legacy #playtest links and deep links land on the game page", () => {
@@ -20,6 +38,15 @@ test("other routes are unchanged", () => {
   assert.equal(serializeRoute({ page: "cards", cardId: "DDB-ATK-CORE-001" }), "#cards/DDB-ATK-CORE-001");
   assert.deepEqual(parseRoute("#rules/8-combat/reversal"), { page: "rules", chapterId: "8-combat", sectionId: "reversal" });
   assert.deepEqual(parseRoute("#players"), { page: "home" });
+});
+
+test("the Dojo Binder and its card dossiers have stable addresses", () => {
+  for (const cardId of [undefined, "DDB-ATK-CORE-001"]) {
+    const route = { page: "cards", view: "binder", ...(cardId ? { cardId } : {}) };
+    const address = cardId ? `#cards/binder/${cardId}` : "#cards/binder";
+    assert.equal(serializeRoute(route), address);
+    assert.deepEqual(parseRoute(address), route);
+  }
 });
 
 test("the retired Test Arena route falls back to home", () => {
@@ -123,4 +150,12 @@ test("the menu (lane 38): every old hash lands on its new home, rewritten with r
   for (const page of ["daily", "jobs", "review"]) assert.deepEqual(parseRoute(serializeRoute({ page })), { page }, `#today/${page} round-trips`);
   assert.deepEqual(parseRoute("#today"), { page: "today" });
   assert.deepEqual(parseRoute("#today/nonsense"), { page: "today" });
+});
+
+test("the Weekly Incident result returns to its own Home notice", async () => {
+  const { eventReturn } = await import("../../app/result/match-events.ts");
+  const notice = { page: "home", notice: "weekly-incident" };
+  assert.deepEqual(parseRoute(eventReturn("incident").hash), notice);
+  assert.equal(serializeRoute(notice), "#home/weekly-incident");
+  assert.deepEqual(topLevelRoute("home"), { page: "home" });
 });

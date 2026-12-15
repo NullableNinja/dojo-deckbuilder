@@ -69,7 +69,11 @@ export function describeBundle(bundle: ProfileBundle) {
 
 // ---------- Save file ----------
 
-export const saveFileName = (now = new Date()) => `paper-fu-save-${now.toISOString().slice(0, 10)}.json`;
+export function saveFileName(now = new Date()) {
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  return `paper-fu-save-${now.getFullYear()}-${month}-${day}.json`;
+}
 export const bundleToFile = (bundle: ProfileBundle) => JSON.stringify(bundle);
 export function bundleFromFile(text: string): ProfileBundle {
   if (text.length > LIMITS.fileBytes) throw new Error("That save file is too large to be a Paper-Fu save.");

@@ -12,13 +12,13 @@ test("Home on a phone says the Dojo Record once, as one line, and files Bulletin
   const home = shell.slice(shell.indexOf("function HomeView"), shell.indexOf("const QUICKSTART_STEPS"));
   assert.match(home, /compact \? <>\s*<HomeRecord \/>\s*<HomeLowerFolder/);
   // Wide screens keep the stacked Home, and only they repeat the hero's call to play.
-  assert.match(home, /: <>\s*<TodayChecklist \/>\s*<BulletinBoard \/>/);
+  assert.match(home, /: <>\s*<TodayChecklist \/>\s*<BulletinBoard focusIncident=\{focusIncident\} \/>/);
   assert.match(home, /\{!compact && <section className="home-final"/);
   const folder = read("app/home/home-folder.tsx");
   assert.match(folder, /\{ id: "bulletin", label: "Bulletin"/);
   assert.match(folder, /\{ id: "card", label: "Card of the day"/);
   assert.match(folder, /forgeShown \? \[\{ id: "forge" as const, label: "Forge Five"/);
-  assert.match(folder, /<BulletinBoard inFolder \/>/);
+  assert.match(folder, /<BulletinBoard inFolder focusIncident=\{focusIncident\} \/>/);
   assert.match(folder, /<HomeCardOfTheDay onBrowse=\{onBrowse\} inFolder \/>/);
   assert.match(folder, /<HomeForgeFive oriented=\{oriented\} inFolder \/>/);
   // The shared career stamp links to the one Dojo Record, the Collection's Record tab; the ticket note shows only while tickets wait.
@@ -159,7 +159,8 @@ test("mobile audit batch 5: Duel and Replay fit a phone, a watched replay can be
   assert.match(read("app/ui/paste-field.css"), /\.replay-paste \{ display: grid; grid-template-columns: minmax\(0, 1fr\);/);
   // mat-2: a watch-it-back reel has a 44px close button and closes on a backdrop tap; filed reels do not.
   const reel = read("app/mat/bout-reel-dialog.tsx");
-  assert.match(reel, /\{onDismiss && <button type="button" className="bout-reel__close" aria-label="Close the replay"/);
+  assert.match(reel, /\{onDismiss && <button type="button" className="bout-reel__close" aria-label=\{dismissLabel\}/);
+  assert.match(reel, /dismissLabel = "Close the replay"/);
   assert.match(reel, /onClick=\{onDismiss \? \(event\) => \{ if \(event\.target === event\.currentTarget\) onDismiss\(\); \} : undefined\}/);
   assert.match(read("app/mat/bout-reel-dialog.css"), /\.bout-reel__close \{[^}]*width: 44px; height: 44px;/);
   assert.match(read("app/replay/replay-page.tsx"), /const closeReel = \(\) => \{ setWatching\(false\);/);
@@ -313,7 +314,7 @@ test("mobile audit batch 18: 44px word and permalink targets, folded study notes
   assert.match(rules, /\.section-permalink \{ flex: 0 0 auto; width: 44px; height: 44px;/, "the ¶ Copy link button is 44px");
   assert.match(rules, /\.gloss-term::after \{ content: ""; position: absolute; inset: -12px -4px; \}/, "glossary words get a 44px hit area without moving the line");
   assert.match(read("app/ui/term.css"), /\.term-word::after \{ content: ""; position: absolute; inset: -14px -4px; \}/, "Clearance Level and Durability words clear 44px");
-  assert.match(read("app/learn/fundamentals-page.tsx"), /<details className="exhibit-study">/, "Fundamentals study notes fold on phones");
+  assert.match(read("app/learn/fundamentals-page.tsx"), /<details className="exhibit-study"(?:\s[^>]*)?>/, "Fundamentals study notes fold on phones");
   assert.match(read("app/career/personnel-page.tsx"), /<details className="personnel-glance"><summary>At a glance<\/summary>\{glance\}<\/details>/, "Personnel At a glance folds on phones");
   assert.doesNotMatch(read("app/career/personnel.css"), /font:[^;]*\b(9\.5|10)px/, "personnel labels at the 12px floor");
   assert.match(read("app/forge/card-forge.css"), /\.forge-builder-main:has\(> \.forge-bench\) \{ display: grid; grid-template-columns: 168px minmax\(0, 1fr\);/, "sideways the Forge bench stands beside the step");
@@ -426,7 +427,7 @@ test("UX-09: the phone Card Library filters open from a 44px counted Filters but
   for (const group of ["Card type", "Ownership", "Playable"]) assert.match(filters, new RegExp(`<h3 id=[^>]+>${group}</h3>`));
   assert.match(filters, /<b className="sp-filter-count" aria-hidden="true">\{on\}<\/b>/);
   assert.match(filters, /className="button ghost sp-filter-clear"[^>]*onClick=\{\(\) => clearFilters\(props\)\}>Clear filters/);
-  assert.match(read("app/cards/printing-page.tsx"), /<p className="sp-empty">No cards match\. \{activeFilters\(filters\) > 0 && <button[^>]*onClick=\{\(\) => clearFilters\(filters\)\}>Clear filters<\/button>\}/);
+  assert.match(read("app/cards/printing-page.tsx"), /<p className="sp-empty">[^\n]*No cards match\.[^\n]*activeFilters\(filters\) > 0 && <button[^>]*onClick=\{\(\) => clearFilters\(filters\)\}>Clear filters<\/button>/);
   assert.match(read("app/cards/printing-page.css"), /\.sp-filters-open \{[^}]*min-height: 44px;/);
 });
 
@@ -448,9 +449,10 @@ test("UX-06: Today's named tabs fit a phone, the shift action sits under the Nig
   assert.match(read("app/home/mobile-dojo-home.css"), /\.mobile-dojo-opens \{[^}]*color: var\(--pf-brass-text\);/);
 });
 
-test("UX-15: the Pack Counter's button runs full width as one line, and the meter says what filing the series unlocks", () => {
+test("the Pack Counter separates the one-ticket price from the balance and shows the series goal", () => {
   const counter = read("app/collection/pack-counter.tsx");
-  assert.match(counter, /label: `Open pack · \$\{plural\(tickets, "ticket"\)\}`/);
+  assert.match(counter, /label: "Open for 1 ticket", note: `\$\{plural\(tickets, "Booster Ticket"\)\} available`/);
+  assert.match(counter, /Math\.min\(chosen\.cardsPerPack, chosen\.total - chosen\.owned\)/);
   assert.match(counter, /`File all \$\{series\.total\} to unlock \$\{shortRewardLabel\(series\.completionReward\)\}`/);
   assert.match(read("app/collection/pack-counter.css"), /\.pack-counter-open \{ grid-column: 1 \/ -1;[^}]*width: 100%;/);
 });

@@ -12,6 +12,7 @@ import { createChapterRun } from "../../engine/story/chapter-run.mjs";
 import { loadSagaChapters } from "./story-package";
 import { lazyWithRetry } from "../shell/lazy-with-retry";
 import { sceneCount, sceneShelf, type SceneChapter, type SceneEntry } from "./story-scenes.ts";
+import { runState, type Saga } from "./story-store.ts";
 import { cardMotionDisabled } from "../cards/card-motion";
 import { useArchivedMatches } from "../replay/replay-archive.ts";
 import { BINDER_LIMIT, keepBlocker, keepHighlight, readBinder, removeHighlight, storyBouts, type Highlight } from "./story-binder.ts";
@@ -21,7 +22,6 @@ import { useRetiredCodes } from "../collection/use-retired-codes.ts";
 
 const SagaStage = lazyWithRetry(() => import("./story-stage"));
 
-type Saga = Parameters<typeof arcLedger>[1];
 type Stars = { paid: number; possible: number };
 type LedgerChapter = { id: string; number: number; title: string; playable: boolean; won: boolean; fromV1: boolean; stars: Stars; shards: number; best: { caseNumber: string | null; rolls: number; laps: number; level: number; boutsWon: number; bouts: number; how: Record<string, number> } | null };
 type LedgerArc = { id: string; title: string; protagonistId: string; open: boolean; complete: boolean; stars: Stars & { arc: number }; chapters: LedgerChapter[] };
@@ -126,7 +126,9 @@ type Reading = { env: RunEnv; state: unknown; chapter: SceneChapter; entry: Scen
  * loads when you open one of its scenes; reading changes nothing (a choice is shown, never filed).
  */
 function SceneShelf({ env, saga }: { env: RunEnv; saga: Saga }) {
-  const shelf = sceneShelf(env.pkg as never, saga as never);
+  // Older saves only noted scenes in the run until the chapter filed.
+  const savedRunScenes = [saga.run, saga.parkedRun].flatMap((run) => run ? runState(env, run)?.seenScenes ?? [] : []);
+  const shelf = sceneShelf(env.pkg as never, saga as never, savedRunScenes);
   const [reading, setReading] = useState<Reading | null>(null);
   const read = async (chapter: SceneChapter, entry: SceneEntry) => {
     const loaded = await loadSagaChapters([chapter.chapterId]);
