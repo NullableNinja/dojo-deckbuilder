@@ -6,6 +6,7 @@ import { EngineSession } from "../../app/mat/engine-session.ts";
 import { reelBeats } from "../../app/mat/bout-reel.ts";
 import { withEdition } from "../../app/play/editions.ts";
 import { buildReel } from "../../app/replay/replay-reel.ts";
+import { buildFrames, replayBookmarks, replayPositions } from "../../app/replay/replay-frames.ts";
 
 function finishedMatch(seed) {
   const table = withEdition({ tempo: true, locations: false, balancedMarket: true, houseRules: [] }, "second-printing");
@@ -35,6 +36,24 @@ test("Instant Replay preserves the target and order of the match's status moment
   const { beats } = buildReel(session.save());
   const statuses = beats.filter((beat) => beat.kind === "status");
   assert.deepEqual(statuses.map((beat) => [beat.at, beat.player, beat.moment.kind, beat.moment.effect]), moments);
+});
+
+test("exchange bookmarks and cinematic beats select the same engine decisions", () => {
+  const saved = finishedMatch(91).save();
+  const { frames } = buildFrames(saved);
+  const { beats } = buildReel(saved);
+  const bookmarks = replayBookmarks(frames);
+  const positions = replayPositions(frames, beats);
+  assert.deepEqual(bookmarks[0], { at: 0, label: "Opening" });
+  assert.deepEqual(bookmarks.at(-1), { at: saved.decisions.length, label: "Finish" });
+  assert.equal(positions.beatAt(0), -1);
+  assert.equal(positions.moveAt(-1), 0);
+  assert.equal(positions.moveAt(beats.length - 1), saved.decisions.length);
+  assert.ok(bookmarks.length > 2);
+  for (const { at } of bookmarks.slice(1, -1)) {
+    assert.ok(frames[at].events.some((event) => event.type === "attack"));
+    assert.equal(positions.moveAt(positions.beatAt(at)), at);
+  }
 });
 
 test("a status beat only shows HP losses that have already happened within the replay checkpoint", () => {

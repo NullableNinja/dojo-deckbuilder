@@ -1,16 +1,12 @@
-// Instant Replay (#replay and #replay/<code>): the Incident Archive of recent matches, and the film room. A one-on-one
-// match plays back in the bout reel, exactly like a Corporate Ladder auto-battle (owner, Dec 6), with the fighters'
-// banter before the bell and after the finish and some of the announcers' calls on the big moments. The step-by-step
-// viewer (scrubber, play/pause, every call, Paper Foley) stays one click away, and the Incident Report underneath.
-// Redo the Meeting (app/result/redo.ts): "Take over from here" cuts the match at the scrubbed move, as practice.
-// Nothing here decides a rule: every frame and beat is the engine's own state after that decision.
-import { useEffect, useMemo, useRef, useState } from "react";
+// Instant Replay (#replay and #replay/<code>): the Incident Archive and a shared decision cursor for the film room,
+// Sensei's Review, and detached practice. The engine tape supplies every move, bookmark and reel beat.
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BoutReelDialog } from "../mat/bout-reel-dialog";
 import { buildReel } from "./replay-reel.ts";
 import { artistUrl, facingProps, fighterIllustrationUrl } from "../cards/card-art";
 import { clashCardByCatalogId } from "../mat/clash-engine.ts";
 import type { SavedSession } from "../mat/engine-session.ts";
-import { buildFrames, type Seat } from "./replay-frames.ts";
+import { buildFrames, replayBookmarks, replayPositions, type Seat } from "./replay-frames.ts";
 import { ANNOUNCERS } from "../mat/commentary.ts";
 import { foleyCuesFor } from "../mat/foley-cues.ts";
 import { playFoleyCues } from "../ui/paper-foley";
@@ -26,7 +22,7 @@ import { IncidentFindings, replayLink } from "./incident-report-ui";
 import { SenseiReviewPanel } from "../learn/sensei-review-ui";
 import { navigate, readPastedCode } from "../shell/routing";
 import { matchLabel } from "../result/match-events.ts";
-import { forgetResult, resultFor } from "../result/result-return.ts";
+import { forgetResult, replayInitialMove, resultFor } from "../result/result-return.ts";
 import { openFinishedResult } from "../mat/auto-finished-card";
 import { launchRedo } from "../result/redo-launch.ts";
 import cardPlaceholderUrl from "../assets/art/card-placeholder-v2.webp";
@@ -59,24 +55,30 @@ function stageKey(event: React.KeyboardEvent, toggle: () => void, step: (delta: 
   if (delta) step(delta); else toggle();
 }
 
-/** Escape or the close button ends the reel; when the reel opened by itself, focus goes back to Watch the replay. */
+/** Return keyboard focus to the reel opener when closing via Escape or the close button. */
 const refocusWhenLost = (target: React.RefObject<HTMLElement | null>) => window.setTimeout(() => { if (document.activeElement === document.body) target.current?.focus({ preventScroll: true }); });
 
 function Viewer({ saved, code }: { saved: SavedSession; code: string | null }) {
   const built = useMemo(() => buildFrames(saved), [saved]);
   const frames = built?.frames ?? null;
   const reel = useMemo(() => buildReel(saved), [saved]);
-  // A one-on-one match opens straight into the reel; the step-by-step viewer is there for a closer look.
-  const [watching, setWatching] = useState(() => Boolean(reel));
-  const [stepping, setStepping] = useState(() => !reel);
+  const positions = useMemo(() => frames && reel ? replayPositions(frames, reel.beats) : null, [frames, reel]);
+  const bookmarks = useMemo(() => frames ? replayBookmarks(frames) : [], [frames]);
+  const [watchingBeat, setWatchingBeat] = useState<number | null>(null);
   const human = saved.setup.humanSeats[0] ?? 0;
   const report = useMemo(() => incidentReport(saved, human), [saved, human]);
-  const [index, setIndex] = useState(0);
+  const [index, setIndex] = useState(() => Math.min(replayInitialMove(code), (frames?.length ?? 1) - 1));
   const [playing, setPlaying] = useState(false);
+  const [reviewing, setReviewing] = useState(false);
   const [speed, setSpeed] = useState<(typeof SPEEDS)[number]>(2);
   const [copied, setCopied] = useState("");
   const watchButton = useRef<HTMLButtonElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  const reviewPanel = useRef<HTMLDivElement>(null);
   const last = (frames?.length ?? 1) - 1;
+  const followReel = useCallback((beat: number) => {
+    if (beat !== watchingBeat && positions) setIndex(Math.max(0, positions.moveAt(beat)));
+  }, [watchingBeat, positions]);
   useEffect(() => {
     if (!playing || !frames) return;
     if (index >= last) { setPlaying(false); return; }
@@ -93,56 +95,72 @@ function Viewer({ saved, code }: { saved: SavedSession; code: string | null }) {
   const attack = frame.attack;
   const attackCard = attack ? built?.card(String(attack.card)) ?? undefined : undefined;
   const labels = frame.seats.map((seat) => seat.name);
-  const step = (delta: number) => { setPlaying(false); setIndex((value) => Math.max(0, Math.min(last, value + delta))); };
-  const onKey = (event: React.KeyboardEvent) => stageKey(event, () => setPlaying((value) => !value), step);
-  const nextBeat = () => { const target = frames.findIndex((entry, at) => at > index && entry.events.some((event) => event.type === "attack" || event.type === "knockout")); setPlaying(false); setIndex(target === -1 ? last : target); };
-  const labelsFor = frames[0].seats.map((seat) => seat.name.split(",")[0]);
+  const seek = (at: number) => { setPlaying(false); setIndex(Math.max(0, Math.min(last, at))); };
+  const step = (delta: number) => seek(index + delta);
+  const toggle = () => { if (index >= last && !playing) setIndex(0); setPlaying(!playing); };
+  const onKey = (event: React.KeyboardEvent) => stageKey(event, toggle, step);
+  const nextBeat = frames.findIndex((entry, at) => at > index && entry.events.some((event) => event.type === "attack" || event.type === "knockout"));
   const match = matchLabel(saved.setup.mode, saved.setup.event?.kind);
   const title = saved.setup.event?.context?.title;
   const replayMatch = title?.startsWith(`${match} · `) ? title : match;
   // Any one-person match can be taken over at a move before its end (never a match between friends).
   const redoable = saved.setup.humanSeats.length <= 1;
-  const closeReel = () => { setWatching(false); refocusWhenLost(watchButton); };
+  const practice = (at: number) => launchRedo(saved, at, frames[at]?.round ?? 1, code ?? undefined);
+  const watch = () => {
+    setPlaying(false);
+    setWatchingBeat(positions?.beatAt(index) ?? -1);
+  };
+  const closeReel = () => { setWatchingBeat(null); refocusWhenLost(watchButton); };
+  const jumpFromReview = (at: number) => { seek(at); stage.current?.focus(); stage.current?.scrollIntoView({ block: "start" }); };
+  const openReview = () => {
+    setPlaying(false);
+    setReviewing(true);
+    requestAnimationFrame(() => { reviewPanel.current?.focus(); reviewPanel.current?.scrollIntoView({ block: "start" }); });
+  };
   return <div className="replay-viewer">
-    {reel && <div className="replay-film">
-      <button type="button" ref={watchButton} className="button primary" onClick={() => setWatching(true)}>▶ Watch the replay</button>
-      <span>{labelsFor[0]} vs {labelsFor[1]} · {frames.at(-1)!.round} rounds · {frames.at(-1)!.winner !== null ? `${labelsFor[frames.at(-1)!.winner!]} won` : "no winner"}{carePackageUsed(saved.setup) && ` · ${CARE_PACKAGE_USED}`}</span>
-    </div>}
-    {reel && watching && <BoutReelDialog beats={reel.beats} start={reel.start} fighters={reel.fighters} place="Instant Replay" eyebrow={`Instant Replay · ${replayMatch}${carePackageUsed(saved.setup) ? ` · ${CARE_PACKAGE_USED}` : ""}`}
-      cardName={reel.cardName} opening={reel.opening} closing={reel.closing} calls={reel.calls} onClose={closeReel} onDismiss={closeReel} />}
-    <details className="replay-steps" open={stepping} onToggle={(event) => setStepping((event.currentTarget as HTMLDetailsElement).open)}>
-    <summary>Step through it move by move <small>scrubber, every call, the table after each decision</small></summary>
-    <div className="replay-stage" tabIndex={0} role="group" aria-label="Replay stage: Space plays or pauses, the arrow keys step one move" aria-keyshortcuts="Space ArrowLeft ArrowRight" onKeyDown={onKey}>
-      <ReplaySeat seat={frame.seats[human]} side="left" active={frame.active === human && frame.winner === null} />
-      <div className="replay-center">
-        <span className="replay-round">{frame.winner !== null ? "Final" : `Round ${frame.round} · ${frame.phase}`}</span>
-        {attack ? <figure className={`replay-exchange is-${Number(attack.damage) > 0 ? "hit" : "block"}`} key={String(attack.round) + String(attack.card) + index}>
-          <img src={attackCard ? artistUrl(attackCard) ?? cardPlaceholderUrl : cardPlaceholderUrl} alt="" />
-          <figcaption><b>{attackCard?.name ?? "Attack"}</b><span>{Number(attack.damage) > 0 ? `${attack.damage} damage` : "Blocked"}{attack.zone ? ` · ${attack.zone}` : ""}</span></figcaption>
-          <i className="replay-stamp" aria-hidden="true">{Number(attack.damage) > 0 ? `−${attack.damage}` : "BLOCK"}</i>
-        </figure> : <p className="replay-quiet">The bell is about to ring.</p>}
-        {frame.winner !== null && <strong className="replay-final">{frame.seats[frame.winner]?.name} wins</strong>}
+    <div className="replay-workspace">
+      <h2 className="replay-match">{replayMatch}{carePackageUsed(saved.setup) && <small>{CARE_PACKAGE_USED}</small>}</h2>
+      <nav className="replay-bookmarks" aria-label="Exchange bookmarks">
+        {bookmarks.map(({ at, label }) => <button key={at} type="button" className="button ghost" aria-current={at === index ? "step" : undefined} title={`Move ${at}`} onClick={() => seek(at)}>{label}</button>)}
+      </nav>
+      {reel && watchingBeat !== null && <BoutReelDialog beats={reel.beats} start={reel.start} fighters={reel.fighters} place="Instant Replay" eyebrow={`${replayMatch} · Move ${index}`}
+        cardName={reel.cardName} opening={reel.opening} closing={reel.closing} calls={reel.calls} initialBeat={watchingBeat} onBeat={followReel}
+        speed={speed} onSpeed={(value) => { if (value !== 0) setSpeed(value); }} onClose={closeReel} onDismiss={closeReel} finishLabel="Back to the moves" />}
+      <div ref={stage} className="replay-stage" tabIndex={0} role="group" aria-label="Replay stage: Space plays or pauses, the arrow keys step one move" aria-keyshortcuts="Space ArrowLeft ArrowRight" onKeyDown={onKey}>
+        <div className="replay-seats">
+          {frame.seats.map((seat, at) => <ReplaySeat key={at} seat={seat} side={at === human ? "left" : "right"} active={frame.active === at && frame.winner === null} />)}
+        </div>
+        <div className="replay-center">
+          <span className="replay-round">{frame.winner !== null ? "Final" : `Round ${frame.round} · ${frame.phase}`}</span>
+          {attack ? <figure className={`replay-exchange is-${Number(attack.damage) > 0 ? "hit" : "block"}`} key={String(attack.round) + String(attack.card) + index}>
+            <img src={attackCard ? artistUrl(attackCard) ?? cardPlaceholderUrl : cardPlaceholderUrl} alt="" />
+            <figcaption><b>{attackCard?.name ?? "Attack"}</b><span>{Number(attack.damage) > 0 ? `${attack.damage} damage` : "Blocked"}{attack.zone ? ` · ${attack.zone}` : ""}</span></figcaption>
+            <i className="replay-stamp" aria-hidden="true">{Number(attack.damage) > 0 ? `−${attack.damage}` : "BLOCK"}</i>
+          </figure> : <p className="replay-quiet">{index === 0 ? "The bell is about to ring." : "Waiting for the first exchange."}</p>}
+          {frame.winner !== null && <strong className="replay-final">{frame.seats[frame.winner]?.name} wins</strong>}
+        </div>
       </div>
-      <ReplaySeat seat={frame.seats[1 - human]} side="right" active={frame.active !== human && frame.winner === null} />
+      <div className="replay-desk" aria-live="off">{calls.map((call) => <p key={call.id} className={`is-${call.voice}`}><b>{ANNOUNCERS[call.voice].name}</b> {call.text}</p>)}</div>
+      <div className="replay-actions" role="group" aria-label={`Actions for move ${index}`}>
+        {reel && <button type="button" ref={watchButton} className="button primary" onClick={watch}>{index === 0 ? "Watch the replay" : "Watch from this move"}</button>}
+        {saved.setup.humanSeats.length === 1 && <button type="button" className="button ghost" aria-expanded={reviewing} aria-controls="replay-review" onClick={openReview}>Review the match</button>}
+        {redoable && <button type="button" className="button ghost" disabled={index >= last} onClick={() => practice(index)}>Practice from here</button>}
+        {redoable && <small className="replay-practice-note">{index >= last ? "Choose an earlier move to practice." : "Practice pays no Merit."}</small>}
+      </div>
+      <div className="replay-speed" role="radiogroup" aria-label="Playback speed" onKeyDown={radioArrowKeys}><span>Speed</span>{SPEEDS.map((value) => <button key={value} type="button" role="radio" aria-checked={speed === value} tabIndex={speed === value ? 0 : -1} onClick={() => setSpeed(value)}>{value}×</button>)}</div>
+      <div className="replay-transport" role="group" aria-label="Replay controls">
+        <button type="button" disabled={index === 0} onClick={() => step(-1)} aria-label="Back one move">◀</button>
+        <button type="button" className="is-play" onClick={toggle} aria-label={index >= last ? "Play again" : undefined} aria-pressed={playing}>{playing ? "Pause" : "Play"}</button>
+        <button type="button" disabled={index >= last} onClick={() => step(1)} aria-label="Forward one move">▶</button>
+        <button type="button" disabled={index >= last} onClick={() => seek(nextBeat < 0 ? last : nextBeat)}>{nextBeat < 0 ? "Finish" : "Next exchange"}</button>
+        <label className="replay-scrub"><span className="sr-only">Replay move</span><input type="range" min={0} max={last} value={index} aria-valuetext={`Move ${index} of ${last}`} onChange={(event) => seek(Number(event.target.value))} /></label>
+        <span className="replay-count" aria-hidden="true">{index}/{last}</span>
+      </div>
     </div>
-    <div className="replay-desk" aria-live="off">{calls.map((call) => <p key={call.id} className={`is-${call.voice}`}><b>{ANNOUNCERS[call.voice].name}</b> {call.text}</p>)}</div>
-    <div className="replay-transport" role="group" aria-label="Replay controls">
-      <button type="button" onClick={() => step(-index)} aria-label="Back to the start">⏮</button>
-      <button type="button" onClick={() => step(-1)} aria-label="Back one move">◀</button>
-      <button type="button" className="is-play" onClick={() => { if (index >= last) setIndex(0); setPlaying((value) => !value); }} aria-pressed={playing}>{playing ? "Pause" : index >= last ? "Play again" : "Play"}</button>
-      <button type="button" onClick={() => step(1)} aria-label="Forward one move">▶</button>
-      <button type="button" onClick={nextBeat}>Next exchange</button>
-      <label className="replay-scrub"><span className="sr-only">Move {index} of {last}</span><input type="range" min={0} max={last} value={index} onChange={(event) => { setPlaying(false); setIndex(Number(event.target.value)); }} /></label>
-      <span className="replay-count">{index}/{last}</span>
-      <div className="replay-speed" role="radiogroup" aria-label="Playback speed" onKeyDown={radioArrowKeys}>{SPEEDS.map((value) => <button key={value} type="button" role="radio" aria-checked={speed === value} tabIndex={speed === value ? 0 : -1} onClick={() => setSpeed(value)}>{value}×</button>)}</div>
-    </div>
-    {redoable && <div className="replay-redo">
-      <button type="button" className="button ghost" disabled={index >= last} onClick={() => launchRedo(saved, index, frame.round)}>Take over from here <span aria-hidden="true">→</span></button>
-      <small>{index >= last ? "Scrub back to a move before the finish to redo it." : `Practice from move ${index}, round ${frame.round}: pays nothing, changes no record.`}</small>
-    </div>}
-    </details>
     {code && <div className="incident-actions"><button type="button" className="button ghost" onClick={async () => { try { await navigator.clipboard.writeText(replayLink(code)); setCopied("Replay link copied."); } catch { setCopied("Copying was blocked by the browser."); } }}>Copy replay link</button><span role="status" aria-live="polite">{copied}</span></div>}
-    {saved.setup.humanSeats.length === 1 && <SenseiReviewPanel saved={saved} onRedo={(at) => { launchRedo(saved, at, frames[Math.min(last, at)]?.round ?? 1); }} onJump={(at) => { setStepping(true); setPlaying(false); setIndex(Math.min(last, at)); window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }} />}
+    {saved.setup.humanSeats.length === 1 && <div id="replay-review" ref={reviewPanel} tabIndex={-1} hidden={!reviewing}>
+      {reviewing && <SenseiReviewPanel saved={saved} onRedo={practice} onJump={jumpFromReview} move={index} />}
+    </div>}
     {report && report.seats.length === 2 && <section className="incident-report" aria-labelledby="replay-report-title"><header><span className="eyebrow">Form IR-7</span><h2 id="replay-report-title">Incident Report</h2></header><IncidentFindings report={report} labels={labels} human={human} /></section>}
   </div>;
 }
@@ -206,11 +224,11 @@ export default function ReplayPage({ code }: { code?: string }) {
     return () => { live = false; };
   }, [code]);
   return <main className="page-shell shell replay-page" aria-labelledby="replay-title">
-    <header className="page-hero"><div><span className="eyebrow">Department film room</span><h1 id="replay-title">Instant Replay</h1><HeroIntro>Every match is its setup plus its moves, so the engine can play any of them back exactly. Watch a one-on-one bout again the way the Corporate Ladder plays it, trash talk and all, or step through it move by move.</HeroIntro></div>{code && <div className="replay-hero-actions">{backTo && <button type="button" className="button primary" onClick={() => { forgetResult(); openFinishedResult(backTo); }}><span aria-hidden="true">‹</span> Back to the result</button>}<button type="button" className="button ghost" onClick={() => navigate({ page: "replay" })}>All replays</button></div>}</header>
+    <header className="page-hero"><div><span className="eyebrow">Department film room</span><h1 id="replay-title">Instant Replay</h1>{!code && <HeroIntro>Browse recent bouts, jump to a key exchange, or practice a move again.</HeroIntro>}</div>{code && <div className="replay-hero-actions">{backTo && <button type="button" className="button primary" onClick={() => { forgetResult(); openFinishedResult(backTo); }}><span aria-hidden="true">‹</span> Back to the result</button>}<button type="button" className="button ghost" onClick={() => navigate({ page: "replay" })}>All replays</button></div>}</header>
     {saved === "loading" && <p className="replay-quiet">Unsealing the evidence…</p>}
     {saved === "retired" && code && <RetiredReplay code={code} />}
     {saved === "invalid" && <p className="replay-error">That replay code could not be read. It may be cut short, or from a different version of the rules.</p>}
-    {saved && typeof saved === "object" && <Viewer saved={saved} code={code ?? null} />}
+    {saved && typeof saved === "object" && <Viewer key={code} saved={saved} code={code ?? null} />}
     {!code && <Archive />}
   </main>;
 }

@@ -1,0 +1,55 @@
+import { filedIncident, weeklyActivity } from "../home/weekly-activity.ts";
+import { bracketComplete, MAX_POINTS, poolScore, roundsPlayed } from "../home/office-pool.ts";
+import { readPoolEntry } from "../home/office-pool-store.ts";
+import { readRivalry } from "../home/rivalry-store.ts";
+import { seasonOfDay, seasonStartDay, SEASON_DAYS, yourTotal } from "../home/rivalry.ts";
+import type { SiteRoute } from "../shell/routing.ts";
+import { currentWorldFlags } from "../story/world-state.ts";
+import { activityIsSaved } from "./event-handoff.ts";
+import { dayLabel, utcDay, type DailyRecord } from "./daily-bout.ts";
+import { boardFor, completedOn } from "./job-board.ts";
+import { localDay, localDayNumber } from "./local-day.ts";
+import { attemptsLeft, readReview, reviewScoreGoal } from "./quarterly-review.ts";
+
+export type ActivityGroup = "Daily" | "Weekend" | "Weekly" | "Seasonal";
+type ActivityState = "open" | "gated" | "started" | "filed";
+export type Activity = { group: ActivityGroup; label: string; state: ActivityState; detail: string; route: SiteRoute };
+
+/** The Bulletin and Today use the same live facts and destinations for their three rotating events. */
+export function bulletinActivities(now = Date.now()): Activity[] {
+  const day = utcDay(now);
+  const incident = weeklyActivity(day);
+  const { board, id } = incident;
+  const pool = readPoolEntry(board.week);
+  const played = roundsPlayed(pool.results);
+  const picks = pool.picks.flat().filter(Boolean).length;
+  const rivalry = readRivalry(day);
+  const end = seasonStartDay(seasonOfDay(day)) + SEASON_DAYS - 1;
+  const incidentSaved = activityIsSaved({ kind: "incident", id });
+  const incidentFiled = filedIncident(incident);
+  return [
+    { group: "Weekly", label: "Weekly Incident", state: incidentSaved ? "started" : incidentFiled ? "filed" : "open", detail: `${board.incident.title}${incidentFiled ? incidentFiled.won ? " · Won" : " · Lost" : ""}`, route: { page: "today", schedule: "weekly-incident" } },
+    { group: "Weekly", label: "Office Pool", state: played === 3 ? "filed" : played || picks ? "started" : "open", detail: played === 3 ? `${poolScore(pool.picks, pool.results)} of ${MAX_POINTS} points` : played ? `${played} of 3 rounds settled` : bracketComplete(pool.picks) ? "Picks ready to lock" : `${picks} of 7 picks`, route: { page: "today", schedule: "office-pool" } },
+    { group: "Seasonal", label: "Department Rivalry", state: rivalry.side ? "started" : "open", detail: rivalry.side ? `${rivalry.side} · ${yourTotal(rivalry)} K.O.s · closes ${dayLabel(end)}` : `Choose a department · closes ${dayLabel(end)}`, route: { page: "today", schedule: "rivalry" } },
+  ];
+}
+
+export function activitySchedule(now: number, daily: DailyRecord, canOpen: (page: SiteRoute["page"]) => boolean): Activity[] {
+  const day = localDayNumber(now);
+  const date = new Date(now);
+  const result = daily.results[day];
+  const jobs = boardFor(localDay(date), currentWorldFlags());
+  const done = completedOn(localDay(date));
+  const jobsOpen = jobs.filter(({ id }) => !done.has(id)).length;
+  const review = readReview();
+  const left = attemptsLeft(review, localDay(date));
+  const gate = (activity: Activity): Activity => canOpen(activity.route.page) ? activity : { ...activity, state: "gated", detail: "View the Clearance requirement" };
+
+  return [
+    gate({ group: "Daily", label: "Daily Bout", state: activityIsSaved({ kind: "daily", day }) ? "started" : result ? "filed" : "open", detail: result ? `${result.won ? "Won" : "Lost"} in ${result.rounds} ${result.rounds === 1 ? "round" : "rounds"}` : "One official seeded bout each day", route: { page: "daily" } }),
+    gate({ group: "Daily", label: "Job Board", state: jobsOpen === 0 ? "filed" : jobsOpen < jobs.length ? "started" : "open", detail: `${jobsOpen} of ${jobs.length} contracts open today`, route: { page: "jobs" } }),
+    gate({ group: "Weekend", label: "Night Shift", state: "open", detail: "Weekend runs and saved shifts", route: { page: "campaigns", story: { view: "night-shift" } } }),
+    gate({ group: "Weekly", label: "Quarterly Review", state: review.active ? "started" : left ? "open" : "filed", detail: review.active ? "Attempt saved" : `${left} ${left === 1 ? "attempt" : "attempts"} left today · ${reviewScoreGoal(review.best)}`, route: { page: "review" } }),
+    ...bulletinActivities(now),
+  ];
+}

@@ -1,6 +1,11 @@
 /* The Job Board (app/today/job-board-page.tsx): contracts pinned to a board, a tier stamp on each. Tokens only, so both
    themes are designed. */
 .jobs-records { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 16px; margin: 0 0 20px; }
+.job-fee-forecast { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0; color: var(--pf-ink); }
+.job-fee-forecast > div { padding: 7px 9px; border: 1px solid var(--pf-line); border-radius: var(--pf-radius-small); }
+.job-fee-forecast dt { color: var(--pf-ink-soft); font-size: 13px; }
+.job-fee-forecast dd { margin: 4px 0 0; }
+.job-fee-forecast small { display: block; color: var(--pf-ink-soft); }
 .jobs-punch, .jobs-ledger { display: grid; gap: 8px; align-content: start; padding: 16px 18px; }
 .jobs-punch ol { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
 .jobs-punch li { aspect-ratio: 1; border: 2px dashed var(--pf-line-strong); border-radius: 50%; }
@@ -83,3 +88,20 @@
   .jobs-page > .page-hero .page-hero-tally span { font-size: 12px; }
 }
 @media (prefers-reduced-motion: reduce) { .job-paid { transform: none; } }
+.jobs-objective { margin: 5px 0 0; color: var(--pf-ink-soft); }
+.job-row-actions { display: grid; justify-items: stretch; gap: 4px; }
+.job-swap { min-height: 44px; padding: 3px 9px; color: var(--pf-ink); background: var(--pf-surface); border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); font: 700 13px/1.2 var(--pf-sans); cursor: pointer; }
+.job-board-guide { display: grid; gap: 10px; margin: 0 0 12px; color: var(--pf-ink-soft); }
+.job-board-guide dt { color: var(--pf-ink); font-weight: 700; }
+.job-board-guide dd { margin: 2px 0 0; }
+.job-client-progress { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.job-client-progress li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 10px; }
+.job-client-progress .button { min-height: 44px; }
+@media (max-width: 600px) {
+  .jobs-page > .page-hero .page-hero-tally { position: static; justify-self: start; }
+  .job-row-main:has(.is-choosing) { grid-template-columns: auto minmax(0, 1fr); }
+  .job-row-actions.is-choosing { grid-column: 1 / -1; grid-auto-flow: column; grid-template-columns: 1fr auto; }
+}
+@media (max-width: 360px) {
+  .job-terms-row { grid-template-columns: minmax(0, 1fr); }
+}

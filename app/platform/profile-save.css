@@ -4,6 +4,8 @@
 .save-card h3 { margin: 0; font-family: var(--pf-display); font-size: 18px; }
 .save-card p, .save-card small { margin: 0; color: var(--pf-muted); line-height: 1.45; }
 .save-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.save-task-actions { margin-bottom: 12px; }
+.save-method-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 12px; }
 .save-actions .button, .save-file-pick { min-height: 44px; }
 .save-file-pick { position: relative; display: inline-flex; align-items: center; cursor: pointer; }
 .save-file-pick input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }

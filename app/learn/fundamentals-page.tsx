@@ -116,6 +116,10 @@ function Exhibit({ examiner, index, progress, fighterId, edition, justPassed, st
       <h2 id={titleId}>{examiner.name}</h2>
       <p className="exhibit-bio">{examiner.bio}</p>
       <p className="exhibit-lesson"><b>Lesson:</b> {examiner.lesson}</p>
+      {state !== "sealed" && <details className="exhibit-objectives"><summary>Optional practice goals</summary>
+        <ul>{examiner.objectives.map((goal) => <li key={goal.id}>{goal.label}</li>)}</ul>
+        <p>Win the fight to pass the exam.</p>
+      </details>}
       <blockquote className="exhibit-intro">{examiner.intro}</blockquote>
       {/* The facts sit above the pinned box, so on a phone only the button rides above the thumb bar (mobile audit reference-3). */}
       <p className="exhibit-facts">{examiner.hp} HP · {examiner.difficulty === "student" ? "Student opponent · Suited to a first fight" : "Certified opponent · Uses more card combinations"}{attempts ? ` · ${attempts} attempt${attempts === 1 ? "" : "s"}` : ""}</p>

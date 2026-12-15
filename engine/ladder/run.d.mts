@@ -93,6 +93,11 @@ export type FieldRun = {
     equipment: string[];
     bouts: BoutRecord[];
     picks: string[];
+    /** Between-stop decisions committed by the player. Older saves start without directed credit. */
+    directedStops?: number[];
+    directedChoiceTimes?: Record<number, number>;
+    /** Repeat awards earned at the moment a qualifying floor cleared with a full Timesheet. */
+    directedRepeatAwards?: { id: string; floor: number; merit: number }[];
     status: "active" | "won" | "lost";
     /** The Story Mode World Changes set when the run began (engine/world-flags.mjs): gated event stops may be dealt. */
     worldFlags?: string[];

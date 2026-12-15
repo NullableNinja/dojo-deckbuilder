@@ -14,6 +14,11 @@ const jsonFiles = (dir) => (existsSync(dir) ? readdirSync(dir).filter((name) => 
 
 export const PACKAGES_DIR = "content/story/packages";
 
+/** The only Classic data the Arc Ledger needs ahead of a replay. */
+export function classicActHeadings(root = ".") {
+  return readJson(join(root, "content/story/story-mode.json")).acts.map(({ id, title }) => ({ id, title }));
+}
+
 /** The package folders under content/story/packages. */
 export const packageIds = (root = ".") => (existsSync(join(root, PACKAGES_DIR)) ? readdirSync(join(root, PACKAGES_DIR), { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name).sort() : []);
 

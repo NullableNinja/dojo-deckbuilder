@@ -75,6 +75,11 @@ test("a loss says so plainly and stamps the case still open", () => {
   assert.equal(caseNumber("match-1"), caseNumber("match-1"));
 });
 
+test("a Daily Bout loss stamps the outcome above the official or practice receipt", () => {
+  const { stamp } = resultView({ ...base, kind: "daily", won: false });
+  assert.deepEqual([stamp.top, stamp.mid, stamp.bottom], ["Bout", "Lost", "Daily Bout"]);
+});
+
 test("after a knockout: one beat, then the result; nothing opens over it by itself", () => {
   assert.equal(KO_BEAT_MS, 1400);
   let flow = resultFlow(initialFlow(), { type: "settled", skipBeat: false });
@@ -227,7 +232,7 @@ test("one receipt: a verdict's own pay folds into the result's total, Merit stat
 
 test("the Instant Replay opened from a result leads back to it", () => {
   const result = read("app/result/match-result.tsx");
-  assert.match(result, /keepResultFor\(code, saved\)/);
+  assert.match(result, /keepResultFor\(code, saved, move\)/);
   const replay = read("app/replay/replay-page.tsx");
   assert.match(replay, /Back to the result/);
   assert.match(replay, /openFinishedResult\(backTo\)/, "the way back reopens the finished save, as the Auto card does: no beat, nothing paid twice");

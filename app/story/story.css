@@ -199,7 +199,6 @@
 .saga-autopilot-mode input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .saga-autopilot-mode.is-on { color: var(--pf-on-action); background: var(--pf-action); }
 .saga-autopilot-mode:has(input:focus-visible) { outline: 3px solid var(--pf-focus-on-stage); outline-offset: -3px; }
-.saga-autopilot-note { grid-column: 1 / -1; margin: 0; color: color-mix(in srgb, var(--saga-on-ink) 80%, transparent); font-size: 12px; line-height: 1.3; }
 /* UX-14: what the two automatic modes hand over, on screen at every width. */
 .saga-autopilot-cue { grid-column: 1 / -1; margin: 0; color: var(--saga-on-ink); font-size: 12px; font-weight: 600; line-height: 1.3; }
 .saga-dice-auto { display: grid; place-items: center; min-height: 52px; margin: 0; color: var(--saga-on-ink); font: 800 13px/1.2 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; }
@@ -746,10 +745,8 @@ details.saga-ledger-act { border-bottom: 2px solid var(--pf-line-strong); paddin
 @media (prefers-reduced-motion: reduce) { .saga-ledger-act > summary h2::before { transition: none; } }
 
 @media (max-width: 600px) {
-  /* The Autopilot is one row: its label beside the three modes; the line under it only while it is moving the run. */
+  /* The label sits beside the three modes with the current control status on one line below it. */
   .saga-autopilot { grid-template-columns: auto minmax(0, 1fr); }
-  .saga-autopilot-note { display: none; }
-  .saga-autopilot.is-running .saga-autopilot-note { display: block; }
   /* The picker: smaller covers and a shorter lead card, so the chapters start on the first screen. */
   .saga-cover { width: 78px; padding: 4px; }
   .saga-cover img, .saga-cover .saga-silhouette { width: 48px; height: 48px; }
@@ -798,8 +795,6 @@ details.saga-ledger-act { border-bottom: 2px solid var(--pf-line-strong); paddin
   .saga-page.is-board .saga-screen:not(.is-receipt) > .saga-dock .saga-roll { min-height: 44px; }
   .saga-page.is-board .saga-screen:not(.is-receipt) > .saga-dock .saga-autopilot { row-gap: 2px; }
   .saga-page.is-board .saga-screen:not(.is-receipt) > .saga-dock .saga-autopilot-cue { font-size: 11px; line-height: 1.2; }
-  /* The Autopilot's status line stays for screen readers; the dice tray already says on screen that it is rolling. */
-  .saga-page.is-board .saga-screen:not(.is-receipt) > .saga-dock .saga-autopilot-note { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   /* As on a short upright phone: the dice hint (the same every roll) gives its line to the Roll button. */
   .saga-dice > .saga-dice-hint:first-child { display: none; }
   .saga-stopbar { inset: var(--pf-mobile-header-space, 0px) max(260px, 42%) auto 0; width: auto; translate: none; border-width: 0 3px 3px 0; border-style: solid; border-color: var(--pf-action); border-radius: 0; box-shadow: none; }

@@ -4,7 +4,7 @@ import { placeById } from "../shell/site-navigation";
 import { useCallback, useEffect, useState } from "react";
 import type { Docket } from "../story/story-docket";
 import { facingProps, fighterIllustrationUrl } from "../mat/fighter-art";
-import { fighterById, fighterName, todaysBout } from "../today/daily-launch";
+import { fighterById, fighterName, todaysBout } from "../today/daily-roster";
 import { useDailyRecord } from "../today/daily-store";
 import { fieldTestStatus } from "../ladder/ladder-status";
 import type { HomeHero } from "./home-hero";

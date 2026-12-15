@@ -8,6 +8,13 @@ export type ContractOfTheDay = "daily-bout" | "night-shift";
 /** Saturday and Sunday, in the player's own calendar. */
 export const isNightShiftDay = (date: Date) => date.getDay() === 0 || date.getDay() === 6;
 
+/** The next shift opens at the start of the next local weekend day. */
+export function nextNightShiftDate(from: Date): Date {
+  const next = new Date(from.getFullYear(), from.getMonth(), from.getDate() + 1);
+  while (!isNightShiftDay(next)) next.setDate(next.getDate() + 1);
+  return next;
+}
+
 /** The day's headline contract; `nightShiftOpen` is false while Story Mode is still closed to this player. */
 export const contractOfTheDay = (date: Date, nightShiftOpen = true): ContractOfTheDay => (nightShiftOpen && isNightShiftDay(date) ? "night-shift" : "daily-bout");
 

@@ -97,7 +97,7 @@ export type CareerState = {
   claimedGrants?: string[];
   /** Story chapter finishes by "<event>:<chapter>" (earnRules.storyReplay): the replay Merit share reads them. */
   storyFinishes?: Record<string, number>;
-  receipts: { matchId: string; mode: string; result: string; merit: number; tickets: number; stubs: number; at: string | null; control?: TurnControl; source?: TimesheetSource }[];
+  receipts: { matchId: string; mode: string; result: string; merit: number; tickets: number; stubs: number; at: string | null; counted?: number; event?: string; control?: TurnControl; source?: TimesheetSource }[];
   /** The player's Open Dojo switch: play with the full catalog, earn nothing. */
   openDojo: boolean;
   /** Before the Timesheet: Merit paid today by the auto-battle table. Read once as today's use, with no carry. */

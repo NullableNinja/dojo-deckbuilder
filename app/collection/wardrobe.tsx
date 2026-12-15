@@ -38,17 +38,21 @@ function unlockGoal(item: Cosmetic) {
   if (item.clean !== undefined) return { href: serializeRoute({ page: "kata" }), name: "Clean Kata solves", progress: kataTally().clean, goal: item.clean };
   return null;
 }
+const SLOT_SCREENS: Record<Slot, string> = { cardBack: "Pack opening", matFrame: "Match mat", boardToken: "Story and Ladder maps", title: "Fighter nameplate" };
 
 /**
  * One slot's items as a radio group: equip what is earned; locked items say what pays them. One Tab stop (the item
  * worn); arrow keys, Home and End move along the earned items and equip as they go, as radio buttons do.
  */
-export function WardrobeRow({ slot, level, withDetails = false }: { slot: Slot; level: number; withDetails?: boolean }) {
+export function WardrobeRow({ slot, level, withPreview = false }: { slot: Slot; level: number; withPreview?: boolean }) {
   useEntitlements(); // an entitlement item (the Founder's) appears as the sign-in session arrives
   const now = worn(useEquipped(), level);
-  const [preview, setPreview] = useState<Cosmetic | null>(null);
   const buttons = useRef(new Map<string, HTMLButtonElement>());
-  const earned = COSMETICS[slot].filter((item) => isUnlocked(item, level));
+  const [preview, setPreview] = useState<Cosmetic | null>(null);
+  const order = (item: Cosmetic) => item.id === now[slot] ? 0 : isUnlocked(item, level) ? 1 : 2;
+  const options = COSMETICS[slot].filter((item) => listedFor(item, level));
+  if (withPreview) options.sort((left, right) => order(left) - order(right));
+  const earned = options.filter((item) => isUnlocked(item, level));
   const wear = (item: Cosmetic) => { if (equip(slot, item.id, level)) playFoley("stamp", 0.7); };
   const move = (event: KeyboardEvent) => {
     if (!(event.target instanceof HTMLElement) || event.target.getAttribute("role") !== "radio") return;
@@ -61,35 +65,52 @@ export function WardrobeRow({ slot, level, withDetails = false }: { slot: Slot; 
     buttons.current.get(item.id)?.focus();
   };
   return <div className="wardrobe-row" data-slot={slot}>
-    <h3>{SLOT_TITLE[slot]}</h3>
-    {withDetails && <p className="wardrobe-use">{COSMETIC_USE[slot]}</p>}
-    <ul role="radiogroup" aria-label={SLOT_TITLE[slot]} onKeyDown={move} data-pager-ignore="">{COSMETICS[slot].filter((item) => listedFor(item, level)).map((item) => {
+    <h3 id={withPreview ? `wardrobe-${slot}` : undefined} tabIndex={withPreview ? -1 : undefined}>{SLOT_TITLE[slot]}</h3>
+    {withPreview && <p className="wardrobe-use">{COSMETIC_USE[slot]}</p>}
+    <ul role="radiogroup" aria-label={SLOT_TITLE[slot]} onKeyDown={move} data-pager-ignore="">{options.map((item) => {
       const locked = !isUnlocked(item, level);
       const on = now[slot] === item.id;
-      const goal = locked && withDetails ? unlockGoal(item) : null;
+      const goal = locked && withPreview ? unlockGoal(item) : null;
       return <li key={item.id} role="none"><button type="button" role="radio" aria-checked={on} tabIndex={on ? 0 : -1} disabled={locked}
         ref={(node) => { if (node) buttons.current.set(item.id, node); else buttons.current.delete(item.id); }}
-        className={`wardrobe-item${on ? " is-on" : ""}${locked ? " is-locked" : ""}`} onClick={() => wear(item)}>
+        aria-haspopup={withPreview ? "dialog" : undefined} className={`wardrobe-item${on ? " is-on" : ""}${locked ? " is-locked" : ""}`} onClick={() => withPreview ? setPreview(item) : wear(item)}>
         <CosmeticSwatch slot={slot} item={item} />
         <b>{item.name}</b>
         <small>{locked ? `Locked · ${requirementLabel(item)}` : on ? "Equipped" : "Available"}</small>
       </button>
         {goal ? <a className="text-link wardrobe-detail" href={goal.href}>{goal.name} · {goal.progress}/{goal.goal}</a>
-          : withDetails && <button type="button" className="text-link wardrobe-detail" aria-haspopup="dialog" aria-label={`Preview ${item.name}`} onClick={() => setPreview(item)}>Preview</button>}
+          : locked && withPreview && <button type="button" className="text-link wardrobe-detail" aria-haspopup="dialog" aria-label={`Preview ${item.name}`} onClick={() => setPreview(item)}>Preview</button>}
       </li>;
     })}</ul>
-    {withDetails && <FileSheet open={Boolean(preview)} onClose={() => setPreview(null)} title={preview?.name} eyebrow={SLOT_TITLE[slot]}>
-      {preview && <div className="wardrobe-preview"><CosmeticSwatch slot={slot} item={preview} /><p>{preview.blurb ?? COSMETIC_USE[slot]}</p></div>}
+    {withPreview && <FileSheet open={Boolean(preview)} onClose={() => setPreview(null)} title={preview?.name} eyebrow={SLOT_SCREENS[slot]}
+      foot={preview && preview.id !== now[slot] && isUnlocked(preview, level) && <button type="button" className="button primary" onClick={() => { wear(preview); setPreview(null); }}>Equip</button>}>
+      {preview && <CosmeticContext slot={slot} item={preview} />}
     </FileSheet>}
   </div>;
 }
 
+function CosmeticContext({ slot, item }: { slot: Slot; item: Cosmetic }) {
+  return <figure className={`wardrobe-context wardrobe-context--${slot}`}>
+    <div className="wardrobe-context-stage"><CosmeticSwatch slot={slot} item={item} /></div>
+    <figcaption>{item.blurb ?? COSMETIC_USE[slot]}</figcaption>
+  </figure>;
+}
+
 export function Wardrobe({ level }: { level: number }) {
   const heading = useRef<HTMLHeadingElement>(null);
+  const equipped = worn(useEquipped(), level);
   useLandFocus(heading); // a link here (Kata Problems' "Open the Wardrobe") removes its button, so focus lands on this heading
   return <section className="collection-block wardrobe" aria-labelledby="wardrobe-title">
     <header><h2 id="wardrobe-title" ref={heading} tabIndex={-1}>The Wardrobe</h2><p>Equip cosmetics you have earned or check how to unlock others.</p></header>
-    {(Object.keys(COSMETICS) as Slot[]).map((slot) => <WardrobeRow key={slot} slot={slot} level={level} withDetails />)}
+    <nav className="wardrobe-equipped" aria-label="What you have equipped">
+      {(Object.keys(COSMETICS) as Slot[]).map((slot) => {
+        const item = COSMETICS[slot].find((option) => option.id === equipped[slot]);
+        return item && <button key={slot} type="button" onClick={() => document.getElementById(`wardrobe-${slot}`)?.focus()}>
+          <CosmeticSwatch slot={slot} item={item} /><span><small>{SLOT_TITLE[slot]}</small><strong>{item.name}</strong></span>
+        </button>;
+      })}
+    </nav>
+    {(Object.keys(COSMETICS) as Slot[]).map((slot) => <WardrobeRow key={slot} slot={slot} level={level} withPreview />)}
   </section>;
 }
 

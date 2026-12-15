@@ -137,7 +137,7 @@ export type DeskMoves = ReturnType<typeof useDeskMoves>;
 /** The draft an earlier visit left: kept while the desk changes, picked back up, or set aside with Undo. */
 export function useDraftOffer(route: ForgeRoute, desk: ForgeDesk, { toast }: ForgeVoice, moves: DeskMoves) {
   const { pending, setPending, setDesk, setAuto, setReached } = desk;
-  const draftPicture = useDraftKeeper({ desk: desk.desk, pending, visitPicture: desk.opening.visitPicture, setDesk, toast });
+  const { draftPicture, flushDraft } = useDraftKeeper({ desk: desk.desk, pending, visitPicture: desk.opening.visitPicture, setDesk, toast });
 
   /** Open a draft on the desk, with its picture (already loaded from IndexedDB, or none). */
   const restoreDraft = (record: DraftRecord, picture: string | null) => {
@@ -157,7 +157,7 @@ export function useDraftOffer(route: ForgeRoute, desk: ForgeDesk, { toast }: For
   };
   // The builder opened straight from an address while an earlier draft waits: that draft is the one to carry on.
   useEffect(() => { if (moves.screen === "build" && pending && !route.code) void resumeDraft(pending); }, [moves.screen]); // eslint-disable-line react-hooks/exhaustive-deps
-  return { draftPicture, resumeDraft, setAsideDraft };
+  return { draftPicture, flushDraft, resumeDraft, setAsideDraft };
 }
 export type DraftOffer = ReturnType<typeof useDraftOffer>;
 

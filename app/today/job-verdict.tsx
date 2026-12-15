@@ -3,7 +3,7 @@
 // settle path, so a verdict never pays anything itself.
 import { jobCardName } from "./job-cards";
 import { PayrollReceipt } from "../career/career-payroll";
-import { BACKUP_LOSSES, RETRY_FOCUS, tierOf } from "./job-board";
+import { BACKUP_LOSSES, RETRY_FOCUS, boardDay, contractDeadline, tierOf } from "./job-board";
 import { parseContractEvent } from "./job-bout";
 import { BONUS_CLAUSE_PAY, grantWords, PUNCH_PRIZE } from "./job-pay";
 import { PUNCHES_PER_CARD } from "./job-progress";
@@ -13,6 +13,7 @@ import { FoldPay, LeadOn } from "../result/result-primary";
 import { VerdictPanel } from "../ui/verdict-panel";
 
 const shortCardName = (id: string) => jobCardName(id).split(",")[0];
+const deadlineLabel = new Intl.DateTimeFormat(undefined, { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
 
 /** The bonus clause's line: met and paid, met by Auto or on a rematch (no pay), or missed. */
 function bonusLine({ label, met, pay, byHand }: BonusFiling) {
@@ -28,11 +29,15 @@ export function JobVerdict({ eventId, won, filed }: { eventId: string; won: bool
   if (!parsed) return null;
   const { contract } = parsed;
   const client = shortCardName(contract.client);
-  return <VerdictPanel label="The Job Board" eyebrow={`The Job Board · ${tierOf(contract).label}`} onward={<LeadOn label="Back to the Job Board" onPress={() => navigate({ page: "jobs" })} />}>
+  const deadline = contractDeadline(parsed.day, contract);
+  const today = boardDay();
+  const expired = deadline !== null && deadline < today;
+  return <VerdictPanel label="The Job Board" eyebrow={`The Job Board · ${tierOf(contract).label}`} onward={<LeadOn label="Back to this contract" onPress={() => navigate({ page: "jobs", posting: { day: parsed.day, contractId: contract.id } })} />}>
     <p><b>{contract.title}</b>: {won
       ? `${client} signs off on the job.${payroll?.eligible ? "" : payroll?.reason === "already-paid" ? " The fee for this contract was already paid today." : ""}`
       : `${client} withholds sign-off.`}</p>
-    {!won && losses > 0 && <p>Retries start with a fresh shuffle and +{RETRY_FOCUS} Focus.{losses >= BACKUP_LOSSES ? " You can also send three fighters to clear this job from the board." : ` After ${BACKUP_LOSSES} losses, you can send a team to clear it.`}</p>}
+    {!won && deadline && <p>{deadline === today ? "This posting ends tonight at local midnight." : `This posting ${expired ? "closed" : "ends"} at the end of ${deadlineLabel.format(new Date(deadline))}.`}</p>}
+    {!won && !expired && losses > 0 && <p>Retries start with a fresh shuffle and +{RETRY_FOCUS} Focus.{losses >= BACKUP_LOSSES ? " You can also send three fighters to clear this job from the board." : ` After ${BACKUP_LOSSES} losses, you can send a team to clear it.`}</p>}
     {won && <p className="job-punch-line">{clearedBoard ? "Full board: all three of the day's contracts are done. " : ""}{filledCard ? `Punch card #${filledCard} is full: ${grantWords(PUNCH_PRIZE, "a prize")}!` : `Punch card: ${punches} of ${PUNCHES_PER_CARD}.`}{trustedNow ? ` ${client} trusts you now: a classified record in their Personnel File is open.` : ""}</p>}
     {won && bonus && <p className="job-bonus-line">{bonusLine(bonus)}</p>}
     <FoldPay id="contract-fee" label="Job Board contract fee" payroll={payroll}>{payroll?.eligible ? <PayrollReceipt payroll={payroll} startDelay={200} /> : null}</FoldPay>

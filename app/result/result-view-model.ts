@@ -53,7 +53,7 @@ type ResultView = {
 };
 
 /** Kinds whose result leads back into a run or board, never to a Rematch. */
-const RUN_KINDS = new Set(["story", "story-mode", "saga", "field-test", "ladder-grudge", "contract"]);
+const RUN_KINDS = new Set(["story", "story-mode", "saga", "field-test", "ladder-grudge", "contract", "daily", "incident", "weekly"]);
 /** The Corporate Ladder's bouts, its grudge matches (app/ladder/ladder-run.ts GRUDGE_EVENT_KIND) included. */
 const LADDER_KINDS = new Set(["field-test", "ladder-grudge"]);
 
@@ -70,6 +70,7 @@ function stampFor(input: ResultInput, story: boolean, ladder: boolean): ResultSt
   if (input.friendly) return { top: "Friendly", mid: input.won ? "Won" : "Lost", bottom: "Not filed", tone: "ink", shape: "round" };
   if (ladder) return input.won ? { top: "Corporate Ladder", mid: "Cleared", bottom: `Round ${input.round}`, tone: "brass", shape: "rect" } : { top: "Corporate Ladder", mid: "Down", bottom: `Round ${input.round}`, tone: "ink", shape: "rect" };
   if (story) return input.won ? { top: "Bout", mid: "Cleared", bottom: "Story Mode", tone: "brass", shape: "rect" } : { top: "Bout", mid: "Lost", bottom: "Story Mode", tone: "ink", shape: "rect" };
+  if (input.kind === "daily" && !input.won) return { top: "Bout", mid: "Lost", bottom: "Daily Bout", tone: "ink", shape: "round" };
   return input.won ? { top: "Victory", mid: "K.O.", bottom: "Certified", tone: "ember", shape: "round" } : { top: "Case still", mid: "Open", bottom: `File ${input.caseNo}`, tone: "ink", shape: "round" };
 }
 

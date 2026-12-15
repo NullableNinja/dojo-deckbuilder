@@ -1,0 +1,4 @@
+@layer components {
+  .reward-amounts { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+  .reward-amounts p { margin: 0; }
+}

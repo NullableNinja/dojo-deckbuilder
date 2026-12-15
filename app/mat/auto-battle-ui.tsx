@@ -351,7 +351,7 @@ function AutoRewardTerms({ setup }: { setup: SessionSetup }) {
   const percent = (share: number) => `${Math.round(share * 100)}%`;
   return <details className="auto-reward-terms">
     <summary>Auto pay and Clearance{!exempt && allowance ? ` · ${allowance.available} Merit in Timesheet` : ""}</summary>
-    {exempt ? <p>Story bouts keep full Merit and leave the Timesheet alone.</p> : <p>All-Auto Merit starts at {percent(allAutoMeritShare)} of hand pay. The share goes up with your hand-played turns. Unwatched pay uses the Timesheet.</p>}
+    {exempt ? <p>Story bouts leave the Timesheet alone. Auto’s Merit share still applies.</p> : <p>All-Auto Merit starts at {percent(allAutoMeritShare)} of hand pay. The share goes up with your hand-played turns. Unwatched pay uses the Timesheet.</p>}
     <p>Play at least {percent(ticketsNeedSelfShare)} of the turns yourself to qualify for Tickets or Stubs. When Auto finishes unwatched and you played under {percent(clearance.handOffFullCreditShare)}, your hand turns also count at the unwatched Clearance rate.</p>
     <p>Clearance credit: by hand {percent(clearance.weights.hand)}, watched at 1× {percent(clearance.watchedBySpeed[1])}, 2× {percent(clearance.watchedBySpeed[2])}, 4× {percent(clearance.watchedBySpeed[4])}, unwatched {percent(clearance.weights.unwatched)}.</p>
   </details>;
@@ -359,11 +359,14 @@ function AutoRewardTerms({ setup }: { setup: SessionSetup }) {
 
 // ---------- While Auto plays: the Take over bar ----------
 
-export function AutoTakeOverBar({ auto, variant }: { auto: AutoSeat; variant: AutoVariant }) {
+export function AutoTakeOverBar({ auto, variant, checkpoint, merit, showEstimate }: { auto: AutoSeat; variant: AutoVariant; checkpoint?: string; merit?: string | null; showEstimate?: boolean }) {
   if (!auto.style) return null;
   return <section className={`auto-bar auto-bar--${variant}`} aria-label="Auto is playing your seat">
-    <p className="auto-tape"><b>Auto</b><span aria-hidden="true">·</span><span>{auto.style.name}</span></p>
-    <button ref={auto.takeOverRef} type="button" className="auto-takeover" aria-haspopup="dialog" onClick={auto.press}>{AUTO_WORDS.takeOver}</button>
+    <div className="auto-tape" role="status"><span><b>Auto has your seat</b><span aria-hidden="true"> · </span>{auto.style.name}</span>
+      {checkpoint && <small>{checkpoint}</small>}
+      {showEstimate && <small>{merit ? `${merit} so far, if this bout pays.` : "Merit estimate updates after the first Auto turn."}</small>}
+    </div>
+    <button ref={auto.takeOverRef} type="button" className="auto-takeover" aria-haspopup={variant === "desk" ? "dialog" : undefined} onClick={variant === "phone" ? auto.takeOverHere : auto.press}>{AUTO_WORDS.takeOver}</button>
     <div className="auto-tools">
       <div className="auto-speed-controls">
         <small aria-hidden="true">Playback speed</small>

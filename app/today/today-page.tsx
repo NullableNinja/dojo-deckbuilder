@@ -8,16 +8,16 @@ import { Suspense, useCallback, useState } from "react";
 import { artistUrl, facingProps, fighterIllustrationUrl } from "../cards/card-art";
 import { memoOfTheDay } from "../../engine/run/memo.mjs";
 import { lazyWithRetry } from "../shell/lazy-with-retry";
-import { serializeRoute } from "../shell/routing";
+import { navigate, serializeRoute, type ScheduleActivity } from "../shell/routing";
 import { useModeAccess } from "../play/mode-gate";
 import { PageTabs, usePageTab, type PageTab } from "../ui/page-tabs";
 import { currentWorldFlags } from "../story/world-state.ts";
 import { dailyNumber, streaks } from "./daily-bout.ts";
-import { AssistedStamp, AttendanceRecord, Strip, untilNextBout, WeeklyReviewLink } from "./daily-bout-ui";
+import { AssistedStamp, AttendanceRecord, Strip, untilNextBout } from "./daily-bout-ui";
 import { useDailyRecord } from "./daily-store.ts";
-import { fighterById, fighterName, launchDailyBout, todaysBout } from "./daily-launch.ts";
+import { dailyBoutAction, fighterById, fighterName, launchDailyBout, todaysBout } from "./daily-launch.ts";
 import { BOARD, boardFor, completedOn, tierOf } from "./job-board";
-import { attemptsLeft, readReview, REVIEW } from "./quarterly-review";
+import { attemptsLeft, readReview } from "./quarterly-review";
 import { localDay, localDayNumber } from "./local-day.ts";
 import { useDailyClock } from "./use-daily-clock";
 import { feeLabel } from "./job-pay";
@@ -25,6 +25,8 @@ import { contractOfTheDay } from "./today-day.ts";
 import { todayRows } from "./today-rows.ts";
 import { useOpenTasks } from "./use-open-tasks";
 import { placeById } from "../shell/site-navigation";
+import { activitySchedule } from "./activity-schedule";
+import { TodayActivity, TodaySchedule } from "./today-schedule";
 import { dailyFormat, isQuotaContract, QUOTA_FORMAT_LABEL, QUOTA_LABEL, QUOTA_TERMS, quotaWeekdayName } from "./quota-contract.ts";
 import "./daily-bout.css";
 import "./today-page.css";
@@ -79,7 +81,7 @@ function DailyContract({ now, streakOnly = false }: { now: number; streakOnly?: 
     {format.id === "quota" && !streakOnly && <p className="today-note">{format.label}: {QUOTA_TERMS}</p>}
     {result && !streakOnly && <Strip marks={result.strip} />}
     <div className="today-actions">
-      <button type="button" className={`button ${result ? "ghost" : "primary"}`} onClick={() => launchDailyBout(bout)}>{result ? "Practice today's bout" : "Fight today's bout"} <span aria-hidden="true">→</span></button>
+      <button type="button" className={`button ${result ? "ghost" : "primary"}`} onClick={() => launchDailyBout(bout, Boolean(result), "#today")}>{dailyBoutAction(bout, Boolean(result))} <span aria-hidden="true">→</span></button>
       <a className="button ghost" href={serializeRoute({ page: "daily" })}>Daily Bout desk</a>
       {!streakOnly && <small>Resets at local midnight · {untilNextBout(now)} left</small>}
     </div>
@@ -92,7 +94,10 @@ function DailyContract({ now, streakOnly = false }: { now: number; streakOnly?: 
 }
 
 function ContractOfTheDay({ now, nightShift }: { now: number; nightShift: boolean }) {
-  if (contractOfTheDay(new Date(now), nightShift) === "daily-bout") return <DailyContract now={now} />;
+  if (contractOfTheDay(new Date(now), nightShift) === "daily-bout") return <>
+    <DailyContract now={now} />
+    {nightShift && <p className="today-note"><a href={serializeRoute({ page: "campaigns", story: { view: "night-shift" } })}>Night Shift schedule and saved runs</a></p>}
+  </>;
   return <>
     <Suspense fallback={<p className="today-note" role="status">Opening the Night Shift…</p>}><NightShift now={new Date(now)} /></Suspense>
     <DailyContract now={now} streakOnly />
@@ -114,15 +119,7 @@ function Contracts({ day }: { day: string }) {
   </section>;
 }
 
-function Weekly() {
-  return <section className="today-contract" aria-labelledby="today-weekly-title">
-    <span className="eyebrow">This week</span>
-    <h2 id="today-weekly-title" className="sr-only">{REVIEW.title}</h2>
-    <WeeklyReviewLink />
-  </section>;
-}
-
-export default function TodayPage() {
+export default function TodayPage({ schedule }: { schedule?: ScheduleActivity | true } = {}) {
   const now = useDailyClock();
   const date = new Date(now);
   const day = localDay(date);
@@ -144,11 +141,11 @@ export default function TodayPage() {
   const tabs: (PageTab<TabId> & { open: boolean; finished: boolean })[] = [
     { id: "contract" as const, label: "Daily", hint: daily.results[today] ? "Filed" : "Open", open: open("daily"), finished: Boolean(daily.results[today]), tasks: [...tasksOf("daily"), ...tasksOf("today")] },
     { id: "contracts" as const, label: "Jobs", hint: jobsOpen ? `${jobsOpen} of ${board.length} open` : "All done", open: open("jobs"), finished: !jobsOpen, tasks: tasksOf("jobs") },
-    { id: "weekly" as const, label: "Weekly", hint: review.active ? "Resume review" : left ? `${left} ${left === 1 ? "attempt" : "attempts"} left` : "Back tomorrow", open: open("review"), finished: !left && !review.active, tasks: tasksOf("review") },
+    { id: "weekly" as const, label: "Schedule", hint: "Daily to seasonal", open: true, finished: !left && !review.active, tasks: tasksOf("review") },
   ].filter((tab) => tab.open);
   const defaultTab = tabs.find((entry) => !entry.finished) ?? tabs[0];
   const [chosen, setChosen] = usePageTab<TabId>(defaultTab ? [defaultTab, ...tabs.filter((entry) => entry !== defaultTab)] : [{ id: "contract", label: "Daily" }], "today-tab");
-  const tab = tabs.find((entry) => entry.id === chosen)?.id ?? defaultTab?.id;
+  const tab = schedule ? "weekly" : tabs.find((entry) => entry.id === chosen)?.id ?? defaultTab?.id;
   const remaining = tabs.flatMap((entry) => entry.tasks ?? []).length + rows.filter(({ status }) => !status.done).length;
   const taskSummary: Record<string, string> = {
     "daily-bout": "Daily Bout · Unfiled",
@@ -158,21 +155,28 @@ export default function TodayPage() {
   };
   const nextTasks = tabs.flatMap((entry) => (entry.tasks ?? []).map((task) => ({ ...task, tab: entry.id }))).slice(0, 3);
 
+  if (typeof schedule === "string") return <TodayActivity activity={schedule} now={now} />;
+  const switchTab = (next: TabId) => {
+    setChosen(next);
+    if (next === "weekly") navigate({ page: "today", schedule: true });
+    else if (schedule) navigate({ page: "today" });
+  };
+
   return <main className="page-shell shell today-page" aria-labelledby="today-title">
     <header className="today-head">
       <span className="eyebrow">{LONG_DAY.format(date)}</span>
       <h1 id="today-title">Today.</h1>
       {work.ready && <p>{remaining ? `${remaining} thing${remaining === 1 ? "" : "s"} still open today.` : "All caught up for today."}</p>}
       {nextTasks.length > 0 && <ul className="today-next-tasks" aria-label="Work still open">{nextTasks.map((task) => <li key={task.id}>
-        <button type="button" aria-label={task.label} onClick={() => { setChosen(task.tab); document.getElementById(`today-tab-${task.tab}`)?.focus(); }}>{taskSummary[task.id] ?? task.label}</button>
+        <button type="button" aria-label={task.label} onClick={() => { switchTab(task.tab); document.getElementById(`today-tab-${task.tab}`)?.focus(); }}>{taskSummary[task.id] ?? task.label}</button>
       </li>)}</ul>}
+      <a className="today-rewards-link" href={serializeRoute({ page: "today", schedule: "rewards" })}>Reward history <span aria-hidden="true">→</span></a>
     </header>
     <MemoOfTheDay now={date} tables={{ quickDuel: open("playtest"), friends: open("duel") }} />
-    {!tab && <p className="today-note">Today's work opens as your career grows: the Daily Bout, the Job Board and the Quarterly Review each arrive with your Clearance Level. <a href={serializeRoute({ page: "campaigns", story: {} })}>Story Mode</a> is open now.</p>}
-    {tab && <PageTabs id="today" label="Today's work" className="today-tabs" tabs={tabs} value={tab} onChange={setChosen}>
+    {tab && <PageTabs id="today" label="Today's work" className="today-tabs" tabs={tabs} value={tab} onChange={switchTab}>
       {tab === "contract" && <ContractOfTheDay now={now} nightShift={open("campaigns")} />}
       {tab === "contracts" && <Contracts day={day} />}
-      {tab === "weekly" && <Weekly />}
+      {tab === "weekly" && <TodaySchedule activities={activitySchedule(now, daily, open)} />}
     </PageTabs>}
     {rows.length > 0 && <ul className="today-rows" aria-label="Also today">{rows.map(({ row, status }) => <li key={row.id} className={status.done ? "is-done" : ""}>
       <a href={serializeRoute(row.route)}><span className="today-tick" aria-hidden="true">{status.done ? "✓" : ""}</span><span><b>{status.label}</b><small>{status.note}</small></span><i aria-hidden="true">→</i></a>

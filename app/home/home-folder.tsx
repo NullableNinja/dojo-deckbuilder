@@ -2,22 +2,10 @@
 // wait), then one small folder of Bulletin · Card of the day · Forge Five, instead of five stacked sections. Larger
 // screens keep the stacked Home.
 import { BulletinBoard, bulletinHint } from "./bulletin-board";
-import { BoosterTicketNote, CareerStamp } from "../career/career-stamp";
 import { HomeForgeFive, useForgeFiveHint, useForgeFiveShown } from "../forge/forge-showcase";
 import { HomeCardOfTheDay } from "./home-card-of-the-day";
 import { PageTabs, usePageTab, type PageTab } from "../ui/page-tabs";
 import "./home-folder.css";
-
-/**
- * The Dojo Record said once (design.md §3): Home shows the shared career stamp, which links to the record in the
- * Collection, and the Booster Ticket note only while tickets wait.
- */
-export function HomeRecord() {
-  return <div className="home-record">
-    <BoosterTicketNote />
-    <CareerStamp />
-  </div>;
-}
 
 type FolderTab = "bulletin" | "card" | "forge";
 

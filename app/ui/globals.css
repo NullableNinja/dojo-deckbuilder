@@ -56,6 +56,7 @@
     --pf-violet: #685582;
     --pf-danger: #b83c39;
     /* Text placed on always-ink surfaces (header, footer, ink cards, stamps). Never a fill. */
+    --pf-on-ink: #fffaf0;
     --pf-brass-on-ink: #f0dca9;
     /* Brass for small text on paper. --pf-brass is a fill/accent and is too light for 8-10px type on cream. */
     --pf-brass-text: #7a5610; /* 4.6:1 on the dimmest paper (was #8a6214, 3.8:1; mobile audit collection-13, story-11) */

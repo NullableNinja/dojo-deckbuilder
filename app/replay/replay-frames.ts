@@ -5,6 +5,7 @@ import { sessionCard, sessionCardName, type CardNameSource } from "../mat/sessio
 import type { EngineEvent, SavedSession } from "../mat/engine-session.ts";
 import { commentaryFor, type CommentaryLine } from "../mat/commentary.ts";
 import { replayTape, type TableRecord } from "./replay-tape.ts";
+import type { ReelBeat } from "../mat/bout-reel.ts";
 
 export type Seat = { name: string; catalogId: string; hp: number; maxHp: number; belt: string; xp: number; focus: number; boss: boolean };
 export type Frame = { round: number; phase: string; active: number; seats: Seat[]; events: EngineEvent[]; calls: CommentaryLine[]; attack: EngineEvent | null; winner: number | null };
@@ -32,4 +33,47 @@ export function buildFrames(saved: SavedSession): { frames: Frame[]; card: (cata
   const frames = [snap(tape.start, 0, tape.start.events)];
   tape.records.forEach((record, index) => frames.push(snap(record, index === 0 ? tape.start.events : tape.records[index - 1].eventsAfter, record.eventsAfter)));
   return { frames, card: (catalogId) => sessionCard(names, catalogId) };
+}
+
+/** Curated shortcuts to concrete decisions, kept in tape order. */
+export function replayBookmarks(frames: Frame[]) {
+  let first = -1;
+  let reversal = -1;
+  let hardest = { at: -1, damage: 0 };
+  for (const [at, frame] of frames.entries()) {
+    for (const event of frame.events) {
+      if (event.type !== "attack") continue;
+      if (first < 0) first = at;
+      if (reversal < 0 && event.reversal) reversal = at;
+      const damage = Number(event.damage);
+      if (damage > hardest.damage) hardest = { at, damage };
+    }
+  }
+  const finish = frames.length - 1;
+  const bookmarks = new Map<number, string>([[0, "Opening"]]);
+  for (const [at, label] of [[first, "First exchange"], [reversal, "First reversal"], [hardest.at, "Biggest hit"], [finish, "Finish"]] as const) {
+    if (at > 0) bookmarks.set(at, label);
+  }
+  return [...bookmarks.entries()].sort(([a], [b]) => a - b).map(([at, label]) => ({ at, label }));
+}
+
+/** Align decision snapshots with the reel's raw engine event indexes. */
+export function replayPositions(frames: Frame[], beats: ReelBeat[]) {
+  let end = 0;
+  const frameEnds = frames.map((frame) => { end += frame.events.length; return end; });
+  const last = frames.length - 1;
+  return {
+    beatAt(move: number) {
+      if (move === 0) return -1;
+      if (move >= last) return beats.length - 1;
+      const start = frameEnds[move - 1];
+      const within = beats.findIndex((beat) => "at" in beat && beat.at >= start);
+      return within < 0 ? beats.length - 1 : within;
+    },
+    moveAt(position: number) {
+      const beat = beats[position];
+      if (!beat) return 0;
+      return "at" in beat ? frameEnds.findIndex((end) => end > beat.at) : last;
+    },
+  };
 }

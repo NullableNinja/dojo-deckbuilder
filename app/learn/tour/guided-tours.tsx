@@ -4,6 +4,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useModalDialog } from "../../ui/modal-dialog";
 import { useModeAccess } from "../../play/mode-gate";
+import { serializeRoute } from "../../shell/routing";
 import { orientationStatus } from "../orientation-launch.ts";
 import { fileTour, readTours, tourEntry, type TourEntry } from "./tour-progress.ts";
 import { offerHeld, releaseOffer } from "./offer-hold.ts";
@@ -25,15 +26,18 @@ export function GuidedToursSettings() {
   const modes = useModeAccess();
   return <section className="settings-section paper-stack" aria-labelledby="guided-tours-title">
     <div className="settings-section-heading"><div><span className="eyebrow">Guided tours</span><h2 id="guided-tours-title">Choose a guided tour</h2><p>Start or replay a step-by-step lesson. You can pause the guide or leave it at any point.</p></div></div>
-    {/* A tour in a mode the player has not opened yet is not listed: it arrives with its mode (decision 257, app/mode-reveal.tsx). */}
-    <ul className="guided-tours">{TOURS.filter((tour) => !TOUR_MODES[tour.id] || modes.forMode(TOUR_MODES[tour.id])?.open !== false).map((tour) => {
+    <ul className="guided-tours">{TOURS.map((tour) => {
+      const modeId = TOUR_MODES[tour.id];
+      const access = modeId ? modes.forMode(modeId) : null;
+      const locked = access?.open === false;
       const start = TOUR_STARTERS[tour.id];
       const status = record[tour.id]?.status ?? "unseen";
       const action = ACTION_WORDS[status];
       return <li key={tour.id}>
         <div className="guided-tour-copy"><b>{tour.title}</b><small>{tour.summary}</small></div>
-        <span className="guided-tour-status">{STATUS_WORDS[status]}</span>
-        {start && <button type="button" className="button ghost" onClick={start} aria-label={`${action}: ${tour.title}`}>{action}</button>}
+        <span className="guided-tour-status">{locked ? `Requires Clearance Level ${access.level}` : STATUS_WORDS[status]}</span>
+        {locked && modeId === "forge" && <a className="button ghost" href={serializeRoute({ page: "forge" })}>View Forge requirement</a>}
+        {!locked && start && <button type="button" className="button ghost" onClick={start} aria-label={`${action}: ${tour.title}`}>{action}</button>}
       </li>;
     })}</ul>
   </section>;

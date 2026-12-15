@@ -32,7 +32,10 @@ import { saveKey } from "../platform/save-manifest.ts";
 import { MatSlotStrip } from "./mat-slot-strip";
 import type { MatSlotProps } from "./mat-slots";
 import { PhoneArena } from "./phone-arena";
+import type { PhoneDecision } from "./phone-decisions";
 import { PhoneHandFan } from "./phone-hand-fan";
+import { PhoneHandList } from "./phone-hand-list";
+import { PhoneStatGlossary } from "./phone-stat-glossary";
 
 // ---------- Which layout ----------
 
@@ -87,16 +90,19 @@ export type PhoneMatProps = {
   them: EngineSeat;
   phase: MatPhase;
   names: { me: string; meKicker?: string; them: string; themKicker?: string };
-  crowd: { on: boolean; attacker: number | null; target: (seat: number) => void };
+  crowd: { on: boolean; selected: number; attacker: number | null; target: (seat: number) => void };
   hand: PhoneHand;
-  dock: { status: string; buttons: MatButton[]; extras: MatExtras; tags: { action: EngineAction; name: string; hp: string | null }[]; tag: (action: EngineAction) => void };
+  dock: { decision: PhoneDecision; manual: boolean; buttons: MatButton[]; extras: MatExtras; tags: EngineAction[]; tag: (action: EngineAction) => void };
   arena: { incoming: EngineCard | null; exchange: Exchange | null; latest: string | null; coach: string | null; takeTheHit: PreviewLine | null; thinking: string | null; vfx: Vfx | null; location: MatCard | null };
-  open: { inspect: (card: MatCard) => void; loadout: (seat: number) => void; /** Known Combos (the strip's Combos chip). */ combos: (seat: number) => void; desk: (view: DeskView) => void; log: () => void; exit: () => void; tableLayout: () => void };
+  open: { inspect: (card: MatCard) => void; loadout: (seat: number) => void; /** Known Combos (the strip's Combos chip). */ combos: (seat: number) => void; desk: (view: DeskView) => void; log: () => void; exit: () => void; tableLayout: () => void; reference?: () => void };
   sound: { on: boolean; toggle: () => void };
   over: boolean;
   still: boolean;
   /** Auto battle for this seat (app/mat/auto-battle-ui.tsx useAutoSeat); absent where Auto is never offered. */
   auto?: AutoSeat;
+  autoMerit?: string | null;
+  autoPays?: boolean;
+  autoCheckpoint?: string;
   /** What the mat's plug-in slots (app/mat/mat-slots.ts) are given; absent on a mat that offers none. */
   slots?: MatSlotProps;
 };
@@ -106,22 +112,28 @@ export type PhoneMatProps = {
 export function PhoneMat(props: PhoneMatProps) {
   const { game, me, them, phase, hand, over, still, auto } = props;
   const [menu, setMenu] = useState<"menu" | "phase" | null>(null);
+  const [listOpen, setListOpen] = useState(false);
+  const [statsSeat, setStatsSeat] = useState<number | null>(null);
   const wearOn = useWearTable() === "on";
   const autoOn = Boolean(auto?.style);
+  const why = handReasons(game, me.id);
+  const nextAutoCard = hand.cards.find((card) => card.instanceId === auto?.pickId);
   const selected = !autoOn && hand.selectedId ? hand.cards.find((card) => card.instanceId === hand.selectedId) ?? null : null;
   return <div className={`phone-mat phase-${phase}${selected ? " has-stand" : ""}${hand.answering && !autoOn ? ` is-answering is-answering--${hand.answering}` : ""}${over ? " is-over" : ""}${still ? " is-still" : ""}${autoOn ? " is-auto" : ""}`}>
     <PhoneTopBar round={game.round} phase={phase} over={over} wear={wearOn} assist={carePackageOn(game.definition)} onMenu={() => setMenu("menu")} onPhase={() => setMenu("phase")} onLog={props.open.log} auto={auto && !over ? <AutoButton auto={auto} variant="phone" /> : null} />
     {props.briefing && <div className="pm-briefing">{props.briefing}</div>}
-    {props.crowd.on && <div className="pm-ring"><OpponentRing game={game} me={me.id} target={them.id} attacker={props.crowd.attacker} onTarget={props.crowd.target} /></div>}
+    {props.crowd.on && <PhoneOpponentRail game={game} seat={me.id} {...props.crowd} />}
     {props.slots && <MatSlotStrip area="hud" {...props.slots} />}
     {props.telegraph}
-    <PhoneHud game={game} seat={them} side="ai" name={props.names.them} kicker={props.names.themKicker} still={still} onLoadout={() => props.open.loadout(them.id)} />
+    <PhoneHud game={game} seat={them} side="ai" name={props.names.them} kicker={props.names.themKicker} still={still} onStats={() => setStatsSeat(them.id)} onLoadout={() => props.open.loadout(them.id)} />
     <PhoneArena {...props.arena} game={game} me={me} them={them} selected={selected} selectedPreview={selected ? hand.preview(selected) : null} still={still} onInspect={props.open.inspect} onLoadout={props.open.loadout} onLog={props.open.log} />
-    <PhoneHud game={game} seat={me} side="player" name={props.names.me} kicker={props.names.meKicker} onLoadout={() => props.open.loadout(me.id)} onCombos={() => props.open.combos(me.id)} />
-    {!over && <PhoneHandFan hand={hand} why={handReasons(game, me.id)} still={still} deck={me.deck.length} discard={me.discard.length} riffle={<DeckRiffle events={game.events} seat={me.id} still={still} />} onInspect={props.open.inspect} auto={autoOn ? { pickId: auto!.pickId } : null} />}
+    <PhoneHud game={game} seat={me} side="player" name={props.names.me} kicker={props.names.meKicker} onStats={() => setStatsSeat(me.id)} onLoadout={() => props.open.loadout(me.id)} onCombos={() => props.open.combos(me.id)} />
+    {!over && <PhoneHandFan hand={hand} why={why} onList={() => setListOpen(true)} still={still} deck={me.deck.length} discard={me.discard.length} riffle={<DeckRiffle events={game.events} seat={me.id} still={still} />} onInspect={props.open.inspect} auto={autoOn ? { pickId: auto!.pickId } : null} />}
     {!over && !autoOn && props.slots && <MatSlotStrip area="actions" {...props.slots} />}
-    {!over && (autoOn ? <footer className="pm-dock pm-dock--auto" aria-label="Auto is playing your seat"><AutoTakeOverBar auto={auto!} variant="phone" /></footer>
-      : <PhoneDock {...props.dock} phase={phase} coach={phase === "ai-ready" || !props.arena.coach ? null : selected ? "Tap Read for the card’s full rule, or swipe sideways to compare." : props.arena.coach} />)}
+    {!over && (autoOn ? <footer className="pm-dock pm-dock--auto" aria-label="Auto is playing your seat"><AutoTakeOverBar auto={auto!} variant="phone" checkpoint={`Round ${game.round} · ${nextAutoCard ? `Next: ${nextAutoCard.name}` : props.autoCheckpoint}`} merit={props.autoMerit} showEstimate={props.autoPays} /></footer>
+      : <PhoneDock {...props.dock} seat={me} game={game} commit={selected ? hand.hint(selected) ?? "Play selected card" : undefined} inspectHint={selected && props.arena.coach ? `Read ${selected.name} for its full rule.` : undefined} />)}
+    <PhoneStatGlossary game={game} seat={statsSeat === null ? null : game.players[statsSeat] ?? null} onClose={() => setStatsSeat(null)} />
+    <PhoneHandList hand={hand} why={why} open={listOpen && !over} onClose={() => setListOpen(false)} readOnly={autoOn} />
     <PhoneMenu open={menu !== null} explain={menu === "phase"} phase={phase} onClose={() => setMenu(null)} {...props.open} sound={props.sound} wear={wearOn} assist={carePackageOn(game.definition)} meId={me.id} themId={them.id} canDesk={phase === "player-ascend"} />
   </div>;
 }
@@ -163,7 +175,7 @@ function PhoneTopBar({ round, phase, over, wear, assist, onMenu, onPhase, onLog,
 
 // ---------- Fighter strips ----------
 
-function PhoneHud({ game, seat, side, name, kicker, still, onLoadout, onCombos }: { game: EngineGame; seat: EngineSeat; side: "player" | "ai"; name: string; kicker?: string; still?: boolean; onLoadout: () => void; onCombos?: () => void }) {
+function PhoneHud({ game, seat, side, name, kicker, still, onStats, onLoadout, onCombos }: { game: EngineGame; seat: EngineSeat; side: "player" | "ai"; name: string; kicker?: string; still?: boolean; onStats: () => void; onLoadout: () => void; onCombos?: () => void }) {
   const fighter = seat.character as MatCard;
   const belt = game.definition.progression.belts[seat.beltIndex];
   const stats = seatStats(game, seat);
@@ -181,7 +193,9 @@ function PhoneHud({ game, seat, side, name, kicker, still, onLoadout, onCombos }
       <small className="pm-portrait-label" aria-hidden="true">Stats</small>
       <b className="pm-belt" data-belt={presentationSlug(belt.name)}>{belt.name}</b>
     </button>
-    <p className="pm-hud-name" title={title}><b>{title}</b>{seatLabel && <small>{seatLabel}</small>}</p>
+    <p className="pm-hud-name" title={title}><b>{title}</b>{seatLabel && <small>{seatLabel}</small>}
+      <button type="button" className="pm-stat-glossary-trigger" onClick={onStats} aria-haspopup="dialog" aria-label={`Stats for ${fighter.name}: Attack ${stats.atk}, Defense ${stats.def}, Speed ${stats.speed}`}>Stats</button>
+    </p>
     <div className="pm-hud-main">
       <div className="pm-hp" role="progressbar" aria-label={`${fighter.name} health`} aria-valuemin={0} aria-valuemax={seat.maxHp} aria-valuenow={seat.hp} aria-valuetext={hpValueText(seat.hp, seat.maxHp)}>
         <i className="pm-hp-trail" style={{ width: `${trail}%` }} />
@@ -196,7 +210,7 @@ function PhoneHud({ game, seat, side, name, kicker, still, onLoadout, onCombos }
         {statuses.length > 2 && <span className="pm-status">{statuses.length} effects</span>}
       </div>
       <MomentumMeter game={game} seat={seat} compact />
-      {seat.roster && <ol className="pm-roster" aria-label="Team">{seat.roster.map((entry, index) => {
+      {side === "ai" && seat.roster && <ol className="pm-roster" aria-label="Team">{seat.roster.map((entry, index) => {
         const active = index === seat.activeIndex;
         const card = entry.character as MatCard;
         const state = entry.knockedOut ? "K.O." : active ? "Active" : "On bench";
@@ -215,14 +229,50 @@ function PhoneHud({ game, seat, side, name, kicker, still, onLoadout, onCombos }
   </section>;
 }
 
-// ---------- Dock ----------
+function PhoneOpponentRail({ game, seat, selected, attacker, target }: PhoneMatProps["crowd"] & { game: EngineGame; seat: number }) {
+  const pick = game.players[selected]?.character.name;
+  const threat = attacker === null ? null : game.players[attacker]?.character.name;
+  return <div className="pm-ring">
+    <div className="pm-crowd-context" role="status">
+      {pick && <span><b>Your target</b> {pick}</span>}
+      {threat && <span className="is-threat"><b>Incoming</b> {threat}</span>}
+    </div>
+    <OpponentRing game={game} me={seat} target={selected} attacker={attacker} onTarget={target} />
+  </div>;
+}
 
-function PhoneDock({ status, buttons, extras, tags, tag, phase, coach }: PhoneMatProps["dock"] & { phase: MatPhase; coach: string | null }) {
+function PhoneLineup({ seat, tags, tag, game }: { seat: EngineSeat; game: EngineGame; tags: EngineAction[]; tag: (action: EngineAction) => void }) {
+  if (!seat.roster?.length) return null;
+  return <ol className="pm-lineup" aria-label="Your team and tag options">
+    {seat.roster.map((member, index) => {
+      const active = index === seat.activeIndex;
+      const action = tags.find((tag) => tag.fighterIndex === index);
+      const name = member.character.name;
+      const hp = active ? `${seat.hp}/${seat.maxHp} HP` : member.hp !== undefined && member.maxHp !== undefined ? `${member.hp}/${member.maxHp} HP` : null;
+      const state = member.knockedOut ? "K.O." : active ? "On mat" : action ? "Tag in" : "Bench";
+      const statuses = member.knockedOut ? [] : active ? statusLabels(seat, game) : [
+        ...statusLabels({ ...seat, tempo: false, arena: undefined, statuses: member.statuses ?? [] }),
+        ...(game.benchedStatusNames?.(seat, index) ?? []),
+      ];
+      const status = statuses.length ? statuses.join(", ") : undefined;
+      const card = <><b>{name}</b><small>{state}{hp && !member.knockedOut ? ` · ${hp}` : ""}</small>{status && <small className="pm-lineup-status" title={status}>{status}</small>}</>;
+      return <li key={index} className={active ? "is-active" : undefined}>{action
+        ? <button type="button" onClick={() => tag(action)} aria-label={["Tag in " + name, hp, status].filter(Boolean).join(", ")}>{card}</button>
+        : <span>{card}</span>}</li>;
+    })}
+  </ol>;
+}
+
+function PhoneDock({ decision, manual, buttons, extras, tags, tag, seat, game, commit, inspectHint }: PhoneMatProps["dock"] & { seat: EngineSeat; game: EngineGame; commit?: string; inspectHint?: string }) {
   const chips = [...extras.answers, ...extras.exhausts];
-  const shown = buttons.filter((button) => button.tone !== "cancel");
+  const shown = buttons.filter((button) => button.tone !== "cancel").map((button) => {
+    if (button.id === "finish") return { ...button, label: "Finish turn", ariaLabel: "Finish turn. Move to Hide and end your turn." };
+    if (button.id === "use" && commit) return { ...button, label: commit === "Attack" ? "Declare attack" : commit, ariaLabel: button.ariaLabel ?? button.label };
+    return button;
+  });
   const railRef = useRef<HTMLDivElement>(null);
   const [more, setMore] = useState(0);
-  const chipCount = chips.length + tags.length + extras.scene.length + extras.combos.length + extras.offers.length;
+  const chipCount = chips.length + extras.scene.length + extras.combos.length + extras.offers.length;
   const updateMore = () => {
     const rail = railRef.current;
     if (!rail) { setMore(0); return; }
@@ -238,23 +288,28 @@ function PhoneDock({ status, buttons, extras, tags, tag, phase, coach }: PhoneMa
     return () => observer.disconnect();
   }, [chipCount]);
   return <footer className="pm-dock" aria-label="Next legal action">
-    {chipCount > 0 && <div ref={railRef} className="pm-chips" onScroll={updateMore} role="group" aria-label="Equipment, Combos, scene and tags you can use now">
-      {tags.map(({ action, name, hp }) => <button type="button" key={`tag-${action.fighterIndex}`} className="is-tag" onClick={() => tag(action)}><span>{hp ? `Tag in · ${hp}` : "Tag in"}</span><b>{name}</b></button>)}
+    <div className={`pm-decision is-${decision.priority}`} role="status" aria-live="polite">
+      <span className="pm-decision-owner">{decision.owner} <small>· Round {game.round}{manual ? " · Manual" : ""}</small></span>
+      <b>{decision.title}</b>
+      {decision.detail && <p>{decision.detail}</p>}
+      {inspectHint && <p className="pm-decision-guide">{inspectHint}</p>}
+      {more > 0 && <small className="pm-chips-more">{more} more actions →</small>}
+    </div>
+    {shown.length > 0 ? <div className={`pm-dock-buttons count-${shown.length}`}>{shown.map((button) => <DockButton key={button.id} button={button} prefix="pm-dock" />)}</div>
+      : decision.priority === "wait" && <span className="pm-thinking" aria-hidden="true"><i /><i /><i /></span>}
+    <PhoneLineup seat={seat} tags={tags} tag={tag} game={game} />
+    {chipCount > 0 && <div ref={railRef} className="pm-chips" onScroll={updateMore} role="group" aria-label="Other legal actions">
       {extras.offers.map((chip) => <OfferChip key={chip.id} chip={chip} />)}
       {extras.combos.map((chip) => <button type="button" key={chip.id} className="is-combo" onClick={chip.run} title={chip.title} aria-label={`Use Combo: ${chip.label}. ${chip.kicker}. ${chip.title ?? ""}`}><span>{chip.kicker}</span><b>{chip.label}</b></button>)}
       {chips.map((chip) => <button type="button" key={chip.id} onClick={chip.run} title={chip.title}><span>{chip.kicker}</span><b>{chip.label}</b></button>)}
       {extras.scene.map((chip) => <button type="button" key={chip.id} className="is-scene" onClick={chip.run} title={chip.title} aria-label={`Use the scene: ${chip.label}. ${chip.title ?? ""}`}><span>{chip.kicker}</span><b>{chip.label}</b></button>)}
     </div>}
-    <p className="pm-dock-status"><span>{PHASE_WORD[phase]}</span>{status}{more > 0 && <small className="pm-chips-more">{more} more →</small>}</p>
-    {coach && <p className="pm-coach">{coach}</p>}
-    {shown.length > 0 ? <div className={`pm-dock-buttons count-${shown.length}`}>{shown.map((button) => <DockButton key={button.id} button={button} prefix="pm-dock" />)}</div>
-      : <div className="pm-dock-buttons is-waiting"><span className="pm-thinking"><i /><i /><i /></span></div>}
   </footer>;
 }
 
 // ---------- Menu ----------
 
-function PhoneMenu({ open, explain, phase, onClose, desk, loadout, log, exit, tableLayout, sound, wear, assist, meId, themId, canDesk }: { open: boolean; explain: boolean; phase: MatPhase; onClose: () => void; sound: PhoneMatProps["sound"]; wear: boolean; assist: boolean; meId: number; themId: number; canDesk: boolean } & PhoneMatProps["open"]) {
+function PhoneMenu({ open, explain, phase, onClose, desk, loadout, log, exit, tableLayout, reference, sound, wear, assist, meId, themId, canDesk }: { open: boolean; explain: boolean; phase: MatPhase; onClose: () => void; sound: PhoneMatProps["sound"]; wear: boolean; assist: boolean; meId: number; themId: number; canDesk: boolean } & PhoneMatProps["open"]) {
   const ref = useRef<HTMLDialogElement>(null);
   useModalDialog(ref, open);
   const then = (run: () => void) => () => { onClose(); run(); };
@@ -271,6 +326,7 @@ function PhoneMenu({ open, explain, phase, onClose, desk, loadout, log, exit, ta
         <button type="button" onClick={then(() => desk("market"))}><b>Market</b><small>{canDesk ? "Buy for your deck" : "Browse now · buy during Ascend"}</small></button>
         <button type="button" onClick={then(() => desk("belt"))}><b>Belt ledger</b><small>Your road to Black</small></button>
         <button type="button" onClick={then(log)}><b>Fight log</b><small>Every filing so far</small></button>
+        {reference && <button type="button" onClick={then(reference)}><b>Look up a rule or card</b><small>Your match stays saved</small></button>}
         <button type="button" onClick={then(() => loadout(meId))}><b>Your loadout</b><small>Gear, Combos, stat sources</small></button>
         <button type="button" onClick={then(() => loadout(themId))}><b>Their loadout</b><small>Know your opponent</small></button>
         <button type="button" aria-pressed={sound.on} onClick={sound.toggle}><b>Sound {sound.on ? "on" : "off"}</b><small>Paper Foley</small></button>

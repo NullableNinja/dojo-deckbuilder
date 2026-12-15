@@ -73,7 +73,7 @@ function fileEffect(effects: Map<string, ArenaEntry>, event: ReelEvent, moment: 
 
 /** The beats of a finished bout, or of a stretch of one (`ongoing`: it ends on a break, not a finish). `start` is both
  *  fighters' HP before the first event. */
-export function reelBeats({ events, snapshots, start, winner, reason, ongoing = false, startArena }: { events: ReelEvent[]; snapshots: HpSnapshot[]; start: [number, number]; winner: number | null; reason: string; ongoing?: boolean; startArena?: ReelArena }): ReelBeat[] {
+export function reelBeats({ events, snapshots, start, winner, reason, ongoing = false, startArena, includeBlocked = false }: { events: ReelEvent[]; snapshots: HpSnapshot[]; start: [number, number]; winner: number | null; reason: string; ongoing?: boolean; startArena?: ReelArena; includeBlocked?: boolean }): ReelBeat[] {
   const snapshotAfter = (index: number) => snapshots.find((snapshot) => snapshot.events > index) ?? snapshots.at(-1);
   const hpAfter = (index: number): [number, number] => snapshotAfter(index)?.hp ?? start;
   const effects = ([0, 1] as const).map((side) => new Map(startArena?.[side]?.effects.map((entry) => [entry.name ?? entry.id, entry])));
@@ -83,7 +83,7 @@ export function reelBeats({ events, snapshots, start, winner, reason, ongoing = 
     ...beat, ...(status && { status }), ...(hasArena && { arena: [currentSeat(0), currentSeat(1)] }),
   });
   const strikes = events.filter((event) => event.type === "attack");
-  const keep = strikes.length > MOST_STRIKES ? new Set(strikes.filter((event) => Number(event.damage) > 0)) : new Set(strikes);
+  const keep = includeBlocked || strikes.length <= MOST_STRIKES ? new Set(strikes) : new Set(strikes.filter((event) => Number(event.damage) > 0));
   const beats: ReelBeat[] = [];
   events.forEach((event, index) => {
     const round = Number(event.round) || 1;

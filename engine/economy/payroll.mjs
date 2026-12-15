@@ -369,7 +369,7 @@ export function applyMatchResult(e, state, receipt) {
     wallet: addWallet(addWallet(state.wallet, TICKET, tickets), STUB, stubs),
     streak: streakWithWinDays(streakCurrent, Math.max(state.streak.best, streakCurrent), winDay, bonusDay),
     stats: { wins: state.stats.wins + (won ? 1 : 0), losses: state.stats.losses + (won ? 0 : 1), byMode: { ...state.stats.byMode, [receipt.mode]: { wins: byMode.wins + (won ? 1 : 0), losses: byMode.losses + (won ? 0 : 1) } } },
-    receipts: [...state.receipts, { matchId: receipt.matchId, mode: receipt.mode, result: receipt.result, merit, tickets, stubs, at: receipt.at ?? null, ...(autoShare.line ? { control: receiptControl(autoShare.line) } : {}), ...(charged.line ? { source: charged.line.source } : {}), ...(quota ? { day: receipt.day ?? null, quotaPaid: quota.times } : {}) }].slice(-100),
+    receipts: [...state.receipts, { matchId: receipt.matchId, mode: receipt.mode, result: receipt.result, merit, counted: totals.counted, tickets, stubs, at: receipt.at ?? null, ...(receipt.event ? { event: receipt.event } : {}), ...(autoShare.line ? { control: receiptControl(autoShare.line) } : {}), ...(charged.line ? { source: charged.line.source } : {}), ...(quota ? { day: receipt.day ?? null, quotaPaid: quota.times } : {}) }].slice(-100),
     ...charged.fields,
     ...(pto ? { pto: pto.pto } : {}),
     ...(replay.key && won && receipt.finishes ? { storyFinishes: { ...(state.storyFinishes ?? {}), [replay.key]: replay.finishes + 1 } } : {}),
@@ -430,7 +430,7 @@ export function applyFieldTestRun(e, state, { runId, floorsCleared, passed, firs
     ...state,
     ...creditMerit(state, totals),
     wallet: addWallet(addWallet(state.wallet, TICKET, tickets), STUB, stubs),
-    receipts: [...state.receipts, { matchId, mode: "field-test", result: passed ? "win" : "loss", merit, tickets, stubs, at, ...(charged.line ? { source: charged.line.source } : {}) }].slice(-100),
+    receipts: [...state.receipts, { matchId, mode: "field-test", result: passed ? "win" : "loss", merit, counted: totals.counted, tickets, stubs, at, ...(charged.line ? { source: charged.line.source } : {}) }].slice(-100),
     ...charged.fields,
   });
   const after = unlockedRoster(settled.state);
@@ -469,7 +469,7 @@ export function applySparringSheet(e, state, { sheetId, reports, difficulty = "c
   const settled = settle({
     ...state,
     ...creditMerit(state, totals),
-    receipts: [...state.receipts, { matchId: receiptId, mode: "sparring", result: `${wins}-${reports.length - wins}`, merit, tickets: 0, stubs: 0, at, ...(charged.line ? { source: "offline" } : {}) }].slice(-100),
+    receipts: [...state.receipts, { matchId: receiptId, mode: "sparring", result: `${wins}-${reports.length - wins}`, merit, counted: totals.counted, tickets: 0, stubs: 0, at, ...(charged.line ? { source: "offline" } : {}) }].slice(-100),
     ...charged.fields,
   });
   const after = unlockedRoster(settled.state);

@@ -35,7 +35,7 @@ import { ForgeBuilder, type SaveAction } from "./forge-builder";
 import { EffectStep, FinishStep, LookStep, PowerStep, TypeStep } from "./forge-steps";
 import { ForgeCardScreen } from "./forge-card-screen";
 import { ForgeBinderScreen, ForgeMissingCard, ForgeRecipesScreen } from "./forge-screens";
-import { launchForgeMatch } from "./forge-match-launch";
+import { launchForgeDraftTrial, launchForgeMatch } from "./forge-match-launch";
 import { LAST_STEP, useChangeFeedback, useDebounced } from "./forge-page-tools";
 import { writeOnePage } from "./forge-layout";
 import { FIRST_MATCH_TOUR, TOURS } from "../learn/tour/tours";
@@ -54,7 +54,7 @@ const FORGE_TOUR = TOURS.find((tour) => tour.surface === "forge")!;
 type Page = {
   route: ForgeRoute; desk: ForgeDesk; voice: ForgeVoice; moves: DeskMoves; plan: SavePlan;
   edits: ReturnType<typeof deskEdits>; fighter: ReturnType<typeof useFighterPick>; starts: ReturnType<typeof startingPoints>;
-  shelf: ReturnType<typeof useBinderAndSharing>; save: (asCopy?: boolean) => Promise<void>;
+  shelf: ReturnType<typeof useBinderAndSharing>; save: (asCopy?: boolean) => Promise<void>; flushDraft: () => void;
 };
 
 /** The practice mat deals only designs that are ready; one that is not says what to fix instead. */
@@ -84,11 +84,13 @@ function saveActionFor({ desk, plan: { plan, unchanged, savedEntry }, save }: Pi
 }
 
 /** The five step bodies of the builder. */
-function stepBodiesFor({ desk, voice, moves, plan, edits, save }: Page): Record<ForgeStep, ReactNode> {
+function stepBodiesFor({ desk, voice, moves, plan, edits, save, fighter, flushDraft }: Page): Record<ForgeStep, ReactNode> {
   const { design, fromShare } = desk.desk;
   const { auto, dest, setDest, setSwapOut, slots, selected, setSelected, history, nameRef } = desk;
   const { update, taken, goStep } = moves;
   const changes = plan.savedEntry ? changeList(plan.savedEntry.design, design).map(changeText) : null;
+  const trialReady = forgeReadiness(design, plan.savedEntry?.uid);
+  const draftTrial = { blocked: trialReady.ready ? null : trialReady.reasons.join(". "), start: () => { flushDraft(); launchForgeDraftTrial(design, fighter.fighterId); } };
   const artDesk = <ForgeArtDesk design={design} onScene={edits.changeScene} onField={(key, value) => update({ [key]: value }, key === "picture" ? { ...auto, art: false } : auto)} onUpload={pictureUpload(desk, voice, moves)} selected={selected} onSelect={setSelected}
     undo={{ can: history.past.length > 0, run: () => edits.stepHistory(undoEdit) }} redo={{ can: history.future.length > 0, run: () => edits.stepHistory(redoEdit) }} />;
   return {
@@ -96,8 +98,8 @@ function stepBodiesFor({ desk, voice, moves, plan, edits, save }: Page): Record<
     power: <PowerStep design={design} onChange={update} />,
     effect: <EffectStep design={design} onToggle={edits.toggleEffect} onAmount={edits.setAmount} say={voice.say} />,
     look: <LookStep design={design} nameRef={nameRef} onName={edits.typeName} onNewName={() => update({ name: freshName(design.kind, taken) })} onPose={(scene) => edits.changeScene(scene)} artDesk={artDesk} onNext={() => goStep("finish")} />,
-    finish: <FinishStep design={design} plan={plan.plan} dest={dest} onDest={(next) => { setDest(next); voice.say(next === "market" ? "Save and add to my Market." : "Just save it to My cards."); }} five={fiveEntries(desk.binder, slots.open)}
-      onSwapOut={setSwapOut} blockedBy={plan.blockedBy} changes={changes} note={fromShare ? "A shared card. Save it to keep it in My cards." : null} onSaveCopy={plan.savedEntry ? () => void save(true) : null} />,
+    finish: <FinishStep design={design} plan={plan.plan} dest={dest} onDest={(next) => { setDest(next); voice.say(next === "market" ? "Save and add to my Market." : "Just save it to My cards."); }} five={fiveEntries(desk.binder, slots.open)} openSlots={slots.open}
+      onSwapOut={setSwapOut} blockedBy={plan.blockedBy} changes={changes} note={fromShare ? "A shared card. Save it to keep it in My cards." : null} onSaveCopy={plan.savedEntry ? () => void save(true) : null} draftTrial={draftTrial} />,
   };
 }
 
@@ -163,7 +165,7 @@ function CardForgePage({ route }: { route: ForgeRoute }) {
   const plan = savePlan(desk);
   const save = deskSaver(desk, voice, moves, offer, shelf.actions.persist, plan);
   const starts = startingPoints(desk, moves, offer);
-  const page: Page = { route, desk, voice, moves, plan, edits, fighter, starts, shelf, save };
+  const page: Page = { route, desk, voice, moves, plan, edits, fighter, starts, shelf, save, flushDraft: offer.flushDraft };
 
   const { design } = desk.desk;
   const cost = costOf(design);

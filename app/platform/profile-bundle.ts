@@ -52,6 +52,7 @@ export function collectBundle(storage: StorageLike, { light = false } = {}, now 
 export function isBundle(value: unknown): value is ProfileBundle {
   const bundle = value as ProfileBundle;
   if (!bundle || bundle.format !== "paper-fu-profile" || bundle.version !== 1 || !bundle.keys || typeof bundle.keys !== "object" || Array.isArray(bundle.keys)) return false;
+  if (typeof bundle.savedAt !== "string" || !Number.isFinite(Date.parse(bundle.savedAt))) return false;
   const entries = Object.entries(bundle.keys);
   if (entries.length > LIMITS.records) return false;
   let total = 0;
@@ -94,6 +95,7 @@ export function previewBundle(bundle: ProfileBundle, storage: Pick<Storage, "get
   const protectedRuns = new Set<string>();
   for (const [name, text] of Object.entries(bundle.keys)) {
     if (!isExported(name)) continue;
+    if (name === CAREER && !parseStoredRecord(text)) continue;
     const previous = storage.getItem(PREFIX + name);
     if (previous === text) continue;
     const group = changeGroup(name);

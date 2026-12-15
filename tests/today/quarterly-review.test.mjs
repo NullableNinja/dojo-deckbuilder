@@ -225,6 +225,26 @@ test("the review's record (paper-fu-quarterly-review-v1) round-trips: attempts, 
   } finally { resetSaveBackends(); }
 });
 
+test("a completed attempt saves its paid report once and an abandoned attempt stays off the report list", async () => {
+  const { closeCoachedAttempt, startCoachedAttempt } = await import("../../app/today/quarterly-review.ts");
+  const storage = memoryStorage();
+  setSaveBackend("local", () => storage);
+  try {
+    const week = "2026-W49";
+    const day = "2026-12-05";
+    const first = startCoachedAttempt(week, "DDB-CHR-CORE-004", SP, day);
+    const report = { id: first.id, damage: 42, rounds: 5, match: { merit: 40, counted: 4, tickets: 0, stubs: 0 }, milestones: null };
+    assert.equal(closeCoachedAttempt(week, first.id, report), true);
+    assert.equal(closeCoachedAttempt(week, first.id, { ...report, damage: 50 }), true);
+    assert.deepEqual(readReview(week).reports, [report]);
+    assert.equal(readReview(week).active, undefined);
+    const second = startCoachedAttempt(week, "DDB-CHR-CORE-004", SP, day);
+    assert.equal(closeCoachedAttempt(week, second.id), true);
+    assert.equal(readReview(week).attempts[day], 2);
+    assert.deepEqual(readReview("2026-W50").reports, [report], "recent reviews survive the next Manager's week");
+  } finally { resetSaveBackends(); }
+});
+
 test("take over at a call's pause keeps every decision played so far, and none after", () => {
   const week = "2026-W50";
   const setup = reviewSetup(week, "DDB-CHR-CORE-001", SP);

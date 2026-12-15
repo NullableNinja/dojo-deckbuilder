@@ -9,6 +9,11 @@
   .fundamentals-page .exam-fighter { margin-block: 12px 6px; }
   .fundamentals-page .exam-shortcut { display: inline-flex; min-height: 44px; margin-block: 4px 10px; }
 }
+.exhibit-objectives { margin-block: 6px; }
+.exhibit-objectives summary { display: flex; align-items: center; min-height: 44px; font-weight: 700; text-decoration: underline; cursor: pointer; }
+.exhibit-objectives summary::before { content: "▸"; margin-inline-end: 7px; }
+.exhibit-objectives[open] summary::before { content: "▾"; }
+.exhibit-objectives ul { margin-block: 0 6px; padding-inline-start: 24px; }
 
 /* ---------- The folder: manila index tabs over the folder's back ---------- */
 .exam-file { --file-edge: color-mix(in srgb, var(--pf-manila-ink) 40%, transparent); scroll-margin-top: 92px; }

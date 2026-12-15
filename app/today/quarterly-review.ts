@@ -79,7 +79,27 @@ export type CoachedAttemptSave = {
   beat: number;
   handoff?: SavedSession;
 };
-type ReviewRecord = { week: string; best: number; bestFighter: string | null; attempts: Record<string, number>; lastWeek: { week: string; best: number } | null; active?: CoachedAttemptSave };
+
+type ReviewPaySave = { merit: number; counted: number; tickets: number; stubs: number };
+export type ReviewReportSave = { id: string; damage: number; rounds: number; match: ReviewPaySave | null; milestones: ReviewPaySave | null };
+type ReviewRecord = { week: string; best: number; bestFighter: string | null; attempts: Record<string, number>; lastWeek: { week: string; best: number } | null; active?: CoachedAttemptSave; reports?: ReviewReportSave[] };
+
+const nonnegative = (value: unknown): value is number => typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
+function readPay(raw: unknown): ReviewPaySave | null {
+  const value = asObject(raw);
+  if (!value) return null;
+  const { merit, counted, tickets, stubs } = value;
+  return nonnegative(merit) && nonnegative(counted) && nonnegative(tickets) && nonnegative(stubs) ? { merit, counted, tickets, stubs } : null;
+}
+
+function readReports(raw: unknown): ReviewReportSave[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.slice(-5).flatMap((item) => {
+    const value = asObject(item);
+    if (!value || typeof value.id !== "string" || !nonnegative(value.damage) || !nonnegative(value.rounds)) return [];
+    return [{ id: value.id, damage: value.damage, rounds: value.rounds, match: readPay(value.match), milestones: readPay(value.milestones) }];
+  });
+}
 
 const planIds = new Set(config.coaching.plans.map((plan) => plan.id));
 function readCoachedAttempt(raw: unknown): CoachedAttemptSave | undefined {
@@ -102,12 +122,13 @@ const reviewRecord = defineRecord<Partial<ReviewRecord>>({
 /** The record for `week`: a new week starts fresh and keeps the previous week's best as last week's. */
 export function readReview(week = weekKey()): ReviewRecord {
   const saved = reviewRecord.read(); // unreadable: start the week fresh
+  const reports = readReports(saved.reports);
   if (saved.week === week) {
-    const { active, ...record } = saved;
+    const { active, reports: _unchecked, ...record } = saved;
     const coached = readCoachedAttempt(active);
-    return { ...blank(week), ...record, ...(coached ? { active: coached } : {}) };
+    return { ...blank(week), ...record, ...(coached ? { active: coached } : {}), ...(reports.length ? { reports } : {}) };
   }
-  if (typeof saved.week === "string") return { ...blank(week), lastWeek: { week: saved.week, best: saved.best as number } };
+  if (typeof saved.week === "string") return { ...blank(week), lastWeek: { week: saved.week, best: saved.best as number }, ...(reports.length ? { reports } : {}) };
   return blank(week);
 }
 /**
@@ -158,11 +179,12 @@ export function saveCoachedAttempt(week: string, previous: CoachedAttemptSave, n
   return reviewRecord.write({ ...record, active: { ...next, beat: Math.max(active.beat, next.beat) } });
 }
 
-export function closeCoachedAttempt(week: string, id: string) {
+export function closeCoachedAttempt(week: string, id: string, report?: ReviewReportSave) {
   const record = readReview(week);
   if (record.active?.id !== id) return true;
   const { active: _closed, ...rest } = record;
-  return reviewRecord.write(rest);
+  const reports = report?.id === id ? [...(rest.reports ?? []).filter((entry) => entry.id !== id), report].slice(-5) : rest.reports;
+  return reviewRecord.write(reports ? { ...rest, reports } : rest);
 }
 /** Whether a refused spend (rather than a used-up day) is why spendAttempt returned null. */
 export const unsavedSpend = (week = weekKey(), today = dayKey()) => attemptsLeft(readReview(week), today) > 0;

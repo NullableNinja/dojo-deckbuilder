@@ -16,7 +16,8 @@ import { QuickstartSetup } from "./quickstart-setup";
 import { StoryPage } from "../story/backstory-page";
 import { launchOrientation } from "./orientation-launch";
 import { ModeCard } from "../play/mode-card";
-import { serializeRoute, type SitePage } from "../shell/routing";
+import { storedDuelToResume } from "../mat/saved-match";
+import { replaceRoute, serializeRoute, type QuickstartTopic, type SitePage } from "../shell/routing";
 
 type ViewId = Exclude<SitePage, "search">;
 type RuleBlock =
@@ -83,38 +84,63 @@ function CombatExample() {
   </article>;
 }
 
-const QUICKSTART_STEPS: PageTab<"modes" | "setup" | "round" | "combat" | "win">[] = [
-  { id: "modes", label: "Modes", hint: "Pick a table" },
-  { id: "setup", label: "Setup", hint: "Before the HIYAH" },
+const QUICKSTART_STEPS: PageTab<QuickstartTopic>[] = [
+  { id: "first-turn", label: "First turn", hint: "Try three actions" },
   { id: "round", label: "Round", hint: "I.Y.A.H." },
   { id: "combat", label: "Combat", hint: "Attack a zone" },
+  { id: "setup", label: "Setup", hint: "Before the HIYAH" },
   { id: "win", label: "Win", hint: "The whole game" },
+  { id: "modes", label: "Modes", hint: "Pick a table" },
+];
+const QUICKSTART_MODES = [...CANONICAL_GAME_MODES].sort((left, right) => Number(right.id === "quick-duel") - Number(left.id === "quick-duel"));
+
+const FIRST_TURN = [
+  { phase: "Initiate", action: "Proceed to Yell", instruction: "Equip a card if you have one. If you're ready to fight, proceed to Yell." },
+  { phase: "Yell", action: "Play Basic Jab", instruction: "Basic Jab attacks High. When you play it, you gain 1 Focus." },
+  { phase: "Ascend", action: "Proceed to Ascend", instruction: "When you’re done fighting, go to Ascend and spend any Focus you saved." },
 ];
 
-function QuickStartView({ goTo }: { goTo: (view: ViewId) => void }) {
+function FirstTurnPractice() {
+  const [action, setAction] = useState(0);
+  const current = FIRST_TURN[action];
+  return <section className="quickstart-first-turn paper-stack" aria-labelledby="first-turn-title">
+    <h2 id="first-turn-title">Your first turn</h2>
+    <div role="status">
+      {current ? <><span className="eyebrow">{current.phase} · {action + 1} of {FIRST_TURN.length}</span><p>{current.instruction}</p></> : <p>You’re in Ascend. In a real match, Finish turn takes you to Hide to draw a fresh hand before your opponent acts.</p>}
+    </div>
+    {current ? <button type="button" className="button primary" onClick={() => setAction(action + 1)}>{current.action}</button> : <button type="button" className="button ghost" onClick={() => setAction(0)}>Try the turn again</button>}
+  </section>;
+}
+
+function QuickStartView({ goTo, topic }: { goTo: (view: ViewId) => void; topic?: QuickstartTopic }) {
   const [selectedMode, setSelectedMode] = useState<(typeof CANONICAL_GAME_MODES)[number] | null>(null);
   const [selectedPhase, setSelectedPhase] = useState(0);
   const setup = SETUP_STEPS;
-  const [step, setStep] = usePageTab(QUICKSTART_STEPS, "paper-fu-quickstart-step");
-  const readBriefing = () => { setStep("setup"); window.requestAnimationFrame(() => document.getElementById("quickstart-briefing")?.scrollIntoView({ behavior: paperScrollBehavior(), block: "start" })); };
+  const [step, setStep] = usePageTab(QUICKSTART_STEPS, undefined, topic ?? "first-turn");
+  const turnTo = (next: QuickstartTopic) => {
+    setStep(next);
+    replaceRoute({ page: "quickstart", topic: next === "first-turn" ? undefined : next });
+  };
+  const readBriefing = () => { turnTo("first-turn"); window.requestAnimationFrame(() => document.getElementById("quickstart-briefing")?.scrollIntoView({ behavior: paperScrollBehavior(), block: "start" })); };
   return <main className="page-shell shell quickstart-v2">
     <section className="quickstart-hero" aria-labelledby="quickstart-title">
       <div className="quickstart-hero-copy">
-        <div className="quickstart-kicker"><span className="quickstart-live-dot" /> Field briefing · 10-minute onboarding</div>
+        <div className="quickstart-kicker"><span className="quickstart-live-dot" /> Quick Start</div>
         <h1 id="quickstart-title">Learn the mat.<br /><em>Make it loud.</em></h1>
-        <p className="quickstart-hero-lede">The fastest way to learn is to play. <span className="quickstart-hero-more">Orientation Day is a guided first match: a real Quick Duel against the Crash Test Dummy, with a trainer from The Fundamentals (Alice, Bob, the Dummy or Formless) lighting up each step as it comes up. Prefer to read first? The briefing below walks one round.</span></p>
-        <div className="quickstart-hero-actions"><button className="button primary" onClick={launchOrientation}>Play Orientation Day →</button><button className="button ghost quickstart-briefing-link" onClick={readBriefing}>Read the briefing</button><button className="button ghost quickstart-rules-link" onClick={() => goTo("rules")}>Keep the full rules nearby</button></div>
+        <p className="quickstart-hero-lede">Try one turn or play a guided fight against the Crash Test Dummy.</p>
+        <div className="quickstart-hero-actions">{storedDuelToResume() ? <a className="button primary" href={serializeRoute({ page: "playtest" })}>Return to your match</a> : <button type="button" className="button primary" onClick={launchOrientation}>Play Orientation Day</button>}<button type="button" className="button ghost quickstart-briefing-link" onClick={readBriefing}>Try your first turn</button><a className="button ghost quickstart-rules-link" href={serializeRoute({ page: "learn" })}>Training path</a></div>
       </div>
       <div className="quickstart-hero-visual"><div className="quickstart-hero-frame"><img src={headerQuickstartUrl} alt="A fighter chases a coupon-carrying ferret while an inspector tries to restore order" fetchPriority="high" decoding="async" /></div></div>
     </section>
 
     {/* The briefing as a stepper: one step a page, left/right (owner: an app moves sideways, not down). */}
     <section className="quickstart-stepper" id="quickstart-briefing" aria-label="The briefing, step by step">
-      <PageTabs id="quickstart" label="Briefing steps" tabs={QUICKSTART_STEPS} value={step} onChange={setStep} nameCurrent>
+      <PageTabs id="quickstart" label="Briefing topics" tabs={QUICKSTART_STEPS} value={step} onChange={turnTo} nameCurrent>
+        {step === "first-turn" && <FirstTurnPractice />}
         {step === "modes" && <>
         <section className="quickstart-mode-section" aria-labelledby="mode-picker-title">
           <div className="quickstart-section-intro"><div><span className="eyebrow">Choose your table</span><h2 id="mode-picker-title">Four ways to start the story.</h2></div><p>Every mode uses the same core language. Pick the amount of chaos your table can responsibly file today.</p></div>
-          <div className="quick-mode-grid">{CANONICAL_GAME_MODES.map((mode) => <ModeCard key={mode.id} mode={mode} action="Open mode brief" onSelect={() => setSelectedMode(mode)} />)}</div>
+          <div className="quick-mode-grid">{QUICKSTART_MODES.map((mode) => <ModeCard key={mode.id} mode={mode} action="Open mode brief" onSelect={() => setSelectedMode(mode)} />)}</div>
         </section>
         </>}
         {step === "setup" && <>
@@ -132,7 +158,7 @@ function QuickStartView({ goTo }: { goTo: (view: ViewId) => void }) {
         </>}
       </PageTabs>
     </section>
-    <p className="quickstart-guide-link"><a href={serializeRoute({ page: "settings", tab: "play" })} className="button ghost">Guided tours in Settings</a></p>
+    <p className="quickstart-guide-link"><a href={serializeRoute({ page: "settings", tab: "play", setting: "guided-tours" })} className="button ghost">Guided tours in Settings</a></p>
     {selectedMode && <DetailModal eyebrow={`${selectedMode.players} · ${selectedMode.fighters}`} title={selectedMode.title} onClose={() => setSelectedMode(null)} accent={selectedMode.id === "tag-team" ? "green" : "red"}><p className="modal-lede">{selectedMode.detail}</p><div className="modal-win"><span>How to win</span><strong>{selectedMode.win}</strong></div>{selectedMode.notes.length > 0 && <ul className="modal-list">{selectedMode.notes.map((note) => <li key={note}>{note}</li>)}</ul>}</DetailModal>}
   </main>;
 }

@@ -7,6 +7,7 @@ import { PERSONAL_STORAGE_KEYS, readBinderCards, writeStoredList } from "../care
 import { navigate, serializeRoute } from "../shell/routing";
 import { SectionHeader } from "../ui/section-header";
 import { useMediaQuery } from "../ui/use-media-query";
+import { ReturnToMatch } from "../learn/reference-links";
 import "./card-library.css";
 
 const LibraryCards = lazyWithRetry(() => import("./printing-page"));
@@ -45,6 +46,7 @@ export function CardLibrary({ cardId = "", view, headerArt }: { cardId?: string;
   const binder = useBinder();
   const compact = useMediaQuery(COMPACT_MEDIA);
   return <main className="page-shell shell card-library-page">
+    <ReturnToMatch />
     <LibraryHeading artwork={headerArt} compact={compact} />
     {!compact && <PackCounterLink />}
     <nav className="library-views" aria-label="Card Library views">

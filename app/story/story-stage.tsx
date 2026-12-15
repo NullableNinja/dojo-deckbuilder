@@ -141,9 +141,9 @@ export function SagaStage({ env, state, sceneId, still, fast, title, checkpoint,
           : <p className={`saga-caption is-${beat.beat.delivery ?? "narrator"}`}>{voice && <b>{voice}</b>}{beat.beat.text}</p>}
       </div>}
       <footer className="saga-stage-foot">
-        <span className="saga-stage-count" aria-label={`Frame ${beatAt + 1} of ${beats.length}`}>{beatAt + 1} / {beats.length}</span>
+        <span className="saga-stage-count"><span className="sr-only">Frame {beatAt + 1} of {beats.length}</span><span aria-hidden="true">{beatAt + 1} / {beats.length}</span></span>
         {canGoBack && <button type="button" className="saga-skip" onClick={previous} aria-label="Previous line">Previous</button>}
-        {!beat?.choice && <button type="button" className="saga-skip" aria-pressed={autoRead} onClick={() => setAutoRead((reading) => !reading)}>{autoRead ? "Pause reading" : "Auto-read"}</button>}
+        {!beat?.choice && <button type="button" className="saga-skip" aria-pressed={autoRead} title="Dialogue advances until your next choice" onClick={() => setAutoRead((reading) => !reading)}>{autoRead ? "Pause reading" : "Auto-read"}</button>}
         {autoRead && !beat?.choice && <select className="saga-stage-pace" aria-label="Auto-read pace" value={readingPace} onChange={(event) => setReadingPace(Number(event.target.value))}>
           <option value={0.75}>Slow</option><option value={1}>Normal</option><option value={1.5}>Fast</option>
         </select>}

@@ -15,6 +15,7 @@ import { PERSONAL_STORAGE_KEYS, readStoredList, writeStoredList } from "../caree
 import { sealedResult, type SealOf } from "./desk-drawers";
 import { useModeAccess } from "../play/mode-gate";
 import { useMediaQuery } from "../ui/use-media-query";
+import { ReturnToMatch } from "../learn/reference-links";
 import "./search-page.css";
 
 const RECENT_LIMIT = 6;
@@ -125,6 +126,7 @@ export default function SearchPage({ query = "" }: { query?: string }) {
         <div><b aria-hidden="true">⌕</b><input id="dojo-search-page-input" ref={searchInput} autoFocus value={draftQuery} onChange={(event) => updateQuery(event.target.value)} placeholder="Card, rule, term, ruling…" /></div>
       </label>
     </header>
+    <ReturnToMatch />
 
     {normalizedQuery.length < 2 ? <section className="search-page-empty paper-stack" aria-live="polite">
       <span className="eyebrow">Search the filing cabinet</span>

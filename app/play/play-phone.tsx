@@ -15,6 +15,7 @@ import { navigate } from "../shell/routing";
 import { DIFFICULTIES, type Difficulty } from "./play-setup-settings";
 import { PLAIN, type FormatCard, type SpecialCard } from "./play-stepper";
 import { useArchivedMatches } from "../replay/replay-archive";
+import { CollectionMode } from "./collection-mode";
 import "./play-phone.css";
 
 type Fighter = PhoneFighter;
@@ -23,7 +24,7 @@ type Props = {
   fighters: Fighter[]; roster: Fighter[]; mysteryCount: number; nextUnlock: string | null; selected: Fighter; tagMode: boolean; team: string[];
   isPicked: (id: string) => boolean; onPick: (id: string) => void; onRoll: () => void; onMove: (index: number, step: -1 | 1) => void;
   fighterById: (id: string) => Fighter | undefined; query: string; onQuery: (query: string) => void;
-  savedTeams: ReactNode; notes: ReactNode;
+  savedTeams: ReactNode; notes: ReactNode; matchBrief?: ReactNode;
   rulesChanged: string[]; difficulty: Difficulty | null; opponents: { value: number; onChange: (value: number) => void } | null; settingsPanel: ReactNode;
   startLabel: string; disabled: boolean; onLaunch: () => void; onReplays: () => void; motion: string;
 };
@@ -189,12 +190,16 @@ export function PlayPhone(props: Props) {
           ? <button type="button" className="play-phone-row" onClick={() => setSheet("game")} aria-haspopup="dialog"><span className="play-phone-label">Game</span><b>{current?.name}</b><span className="play-phone-row__change" aria-hidden="true">Change</span></button>
           : <p className="play-phone-row is-static"><span className="play-phone-label">Game</span><b>{current?.name}</b></p>}
         <button type="button" className="play-phone-row" onClick={() => setSheet("rules")} aria-haspopup="dialog"><span className="play-phone-label">Rules</span><b>{rules}</b>{props.difficulty && <small className="play-phone-row__extra">{DIFFICULTIES[props.difficulty].label} opponent{merit && <span> · {merit.lossMerit}–{merit.winMerit} base Merit</span>}</small>}<span className="play-phone-row__change">Edit rules</span></button>
-        {props.opponents && <div className="play-phone-row play-phone-opponents"><label className="play-phone-label" htmlFor={opponentsLabel}>Opponents</label><select id={opponentsLabel} value={props.opponents.value} onChange={(event) => props.opponents?.onChange(Number(event.target.value))}>{[2, 3, 4, 5].map((count) => <option key={count} value={count}>{count} computer opponents</option>)}</select></div>}
+        {props.opponents && <div className="play-phone-row play-phone-opponents"><label className="play-phone-label" htmlFor={opponentsLabel}>Opponents</label><select id={opponentsLabel} value={props.opponents.value} onChange={(event) => props.opponents?.onChange(Number(event.target.value))}>{[2, 3, 4, 5].map((count) => <option key={count} value={count}>{count} computer opponents</option>)}</select><small className="play-phone-row__extra">{props.opponents.value + 1} fighters including you</small></div>}
       </div>
+      <CollectionMode />
     </section>
-    {disabled
-      ? <button type="button" className="play-phone-fight is-waiting" aria-haspopup="dialog" onClick={() => setSheet("fighter")}>{`Pick ${missing} more fighter${missing === 1 ? "" : "s"}`}</button>
-      : <button type="button" className="button primary play-phone-fight" onClick={onLaunch}>{startLabel} <span aria-hidden="true">→</span></button>}
+    {props.matchBrief}
+    <div className="play-phone-launch">
+      {disabled
+        ? <button type="button" className="play-phone-fight is-waiting" aria-haspopup="dialog" onClick={() => setSheet("fighter")}>{`Pick ${missing} more fighter${missing === 1 ? "" : "s"}`}</button>
+        : <button type="button" className="button primary play-phone-fight" onClick={onLaunch}>{startLabel} <span aria-hidden="true">→</span></button>}
+    </div>
     <Elsewhere specials={props.specials} onReplays={props.onReplays} onAll={() => setSheet("all")} />
     <PhoneSheet title="All modes" open={sheet === "all"} onClose={close}>
       <GameTiles modes={modes} mode={mode} onChoose={(id) => { onMode(id); close(); }} />

@@ -15,10 +15,11 @@ import { TempContractPanel } from "./hiring/temp-contract-panel";
 export type RunStartProps = { best: FieldBest; compact: boolean; onStart: (fighterId: string, patch?: Partial<FieldRun>) => void };
 
 /** One kind of run start: a stable id (for keys and tests) and the panel that starts it. */
-export type RunStartKind = { id: string; Panel: ComponentType<RunStartProps> };
+export type LadderVariant = "climb" | "pay-grades" | "hiring";
+export type RunStartKind = { id: string; variant: LadderVariant; title: string; requirement: string; Panel: ComponentType<RunStartProps> };
 
 export const RUN_STARTS: readonly RunStartKind[] = [
-  { id: "fighter", Panel: FighterPick },
-  { id: "pay-grade", Panel: PayGradePick },
-  { id: "temp-contract", Panel: TempContractPanel },
+  { id: "fighter", variant: "climb", title: "Climb", requirement: "Any fighter · seven floors", Panel: FighterPick },
+  { id: "pay-grade", variant: "pay-grades", title: "Pay Grades", requirement: "Gold Seal · harder climb", Panel: PayGradePick },
+  { id: "temp-contract", variant: "hiring", title: "Hiring Round", requirement: "No collection needed · eight draft picks", Panel: TempContractPanel },
 ];

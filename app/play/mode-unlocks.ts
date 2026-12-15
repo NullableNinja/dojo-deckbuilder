@@ -31,6 +31,8 @@ export const modeOfPlayCard = (id: string) => BY_PLAY.get(id) ?? null;
 /** The mode a route belongs to, or null when the route never locks (reference, a single card, a friend's link). */
 export function modeOfRoute(route: SiteRoute): ModeInfo | null {
   if (route.page === "cards" && route.cardId) return null;
+  // Reward history reads the career record. Opening it must neither require nor grant access to Today activities.
+  if (route.page === "today" && route.schedule === "rewards") return null;
   const format = route.page === "playtest" && route.format ? modeOfPlayCard(route.format) : null;
   const mode = format ?? BY_PAGE.get(route.page) ?? null;
   if (mode?.invite && "code" in route && route.code) return null;

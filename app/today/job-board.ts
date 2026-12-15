@@ -52,6 +52,10 @@ export const shiftDay = (day: string, offset: number) => dayAt(dayIndex(day) + o
 /** The tiers, in board order (Routine first). */
 export const TIERS = Object.keys(config.tiers) as Tier[];
 export const IN_TRAY_DAYS = config.board.inTrayDays;
+/** The final local calendar day on which the posting can be played. Story epilogues stay up until cleared. */
+export const contractDeadline = (postedDay: string, contract: Contract) => isEpilogue(contract) || !/^\d{4}-\d{2}-\d{2}$/.test(postedDay) || !Number.isFinite(Date.parse(postedDay))
+  ? null
+  : shiftDay(postedDay, IN_TRAY_DAYS);
 // A contract never comes back while it can still be on the board: today's and the in-tray days' are all different.
 const SPACING = IN_TRAY_DAYS + 1;
 

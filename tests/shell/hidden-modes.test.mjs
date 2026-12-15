@@ -11,21 +11,23 @@ const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "
 /** Level 1: the Card Library (the Cards tab's page) is closed; everything else on the bar is open. */
 const levelOne = (page) => page === "cards";
 
-test("at Level 1 the bar keeps five tabs: the closed Cards slot reads Learn and opens The Fundamentals", () => {
+test("at Level 1 the bar keeps five tabs: the closed Cards slot opens the Learn curriculum", () => {
   const tabs = barTabs(levelOne);
   assert.deepEqual(tabs.map((tab) => tab.label), ["Home", "Story", "Play", "Learn", "Desk"]);
   const slot = tabs[3];
   assert.equal(slot.id, "cards", "it holds the Cards slot, so the reveal flies Cards into the same place");
-  assert.equal(slot.page, "fundamentals");
+  assert.equal(slot.page, "learn");
   assert.equal(slot.icon, "learn");
   assert.deepEqual(barTabs(() => false).map((tab) => tab.label), ["Home", "Story", "Play", "Cards", "Desk"], "Level 2 and up: Cards");
-  assert.equal(STAND_IN.page, "fundamentals");
+  assert.equal(STAND_IN.page, "learn");
 });
 
 test("exactly one bar tab is current: the stand-in on its own page, never Play beside it", () => {
   const tabs = barTabs(levelOne);
   const on = (route) => tabs.map((tab) => [tab.id, barCurrent(tabs, tab.id, route)]).filter(([, current]) => current);
-  assert.deepEqual(on({ page: "fundamentals" }), [["cards", "page"]], "The Fundamentals: the Learn stand-in alone");
+  assert.deepEqual(on({ page: "learn" }), [["cards", "page"]], "the Learn stand-in owns its curriculum");
+  assert.deepEqual(on({ page: "fundamentals" }), [["cards", "true"]], "the case file is inside Learn");
+  assert.deepEqual(on({ page: "quickstart", topic: "combat" }), [["cards", "true"]], "the briefing is inside Learn");
   assert.deepEqual(on({ page: "playtest" }), [["play", "page"]]);
   assert.deepEqual(on({ page: "kata" }), [["play", "true"]], "a deeper Play page is still inside Play");
   assert.deepEqual(on({ page: "rules" }), [["desk", "true"]]);

@@ -13,6 +13,7 @@
 // Numbers per route (median of the runs):
 //   - JS / CSS / JSON requested before the route was ready, raw and gzip (gzip = what Pages sends);
 //   - first contentful paint; "ready" = the route's page is on screen with content (no loading card);
+//   - first in-view hit-testable action (if offered), and compressed bytes delivered through that moment;
 //   - time to interactive = ready, pushed past every long task until the main thread has been quiet for 1 s;
 //   - total blocking time (the part of each long task over 50 ms) up to time to interactive.
 // Service workers are blocked so a first visit is one load (the worker would otherwise take over mid-measure).
@@ -118,7 +119,7 @@ export function serveDist(dist, { http2 = false } = {}) {
 // ---------- In-page instrumentation ----------
 
 const INSTRUMENT = () => {
-  const perf = { longtasks: [], fcp: 0, ready: 0 };
+  const perf = { longtasks: [], fcp: 0, ready: 0, firstAction: null };
   window.__perf = perf;
   try { new PerformanceObserver((list) => list.getEntries().forEach((entry) => perf.longtasks.push({ start: entry.startTime, end: entry.startTime + entry.duration }))).observe({ type: "longtask", buffered: true }); } catch { /* unsupported */ }
   try { new PerformanceObserver((list) => list.getEntries().forEach((entry) => { if (entry.name === "first-contentful-paint") perf.fcp = entry.startTime; })).observe({ type: "paint", buffered: true }); } catch { /* unsupported */ }
@@ -126,9 +127,25 @@ const INSTRUMENT = () => {
   const check = () => {
     const stage = document.querySelector(".view-stage");
     if (!stage || stage.querySelector(".mat-loading")) return false;
+    if (perf.firstAction === null) {
+      const controls = stage.querySelectorAll("button:not(:disabled), a[href], select:not(:disabled), summary");
+      for (const control of controls) {
+        if (control.closest('[inert], [aria-hidden="true"], [aria-disabled="true"]')) continue;
+        const rect = control.getBoundingClientRect();
+        const x = (Math.max(0, rect.left) + Math.min(innerWidth, rect.right)) / 2;
+        const y = (Math.max(0, rect.top) + Math.min(innerHeight, rect.bottom)) / 2;
+        if (x > 0 && x < innerWidth && y > 0 && y < innerHeight && control.contains(document.elementFromPoint(x, y))) {
+          perf.firstAction = performance.now();
+          break;
+        }
+      }
+    }
     return (stage.textContent ?? "").trim().length > 40;
   };
-  const timer = setInterval(() => { if (!perf.ready && check()) { perf.ready = performance.now(); clearInterval(timer); } }, 25);
+  const timer = setInterval(() => {
+    if (check() && !perf.ready) perf.ready = performance.now();
+    if ((perf.ready && perf.firstAction !== null) || performance.now() > 60_000) clearInterval(timer);
+  }, 25);
 };
 
 function timeToInteractive(ready, longtasks) {
@@ -184,6 +201,8 @@ async function measureRoute(browser, origin, route, dist, save) {
   const sum = (list, ext, key) => list.filter((request) => request.file.endsWith(ext)).reduce((total, request) => total + request[key], 0);
   return {
     fcp: perf.fcp, ready: perf.ready, tti, tbt, longtasks: perf.longtasks.length,
+    firstAction: perf.firstAction,
+    firstActionBytes: perf.firstAction === null ? null : requests.filter((request) => request.wall <= started + perf.firstAction + 50).reduce((total, request) => total + request.gzip, 0),
     js: { raw: sum(beforeReady, ".js", "raw"), gzip: sum(beforeReady, ".js", "gzip"), files: beforeReady.filter((request) => request.file.endsWith(".js")).length },
     css: { raw: sum(beforeReady, ".css", "raw"), gzip: sum(beforeReady, ".css", "gzip") },
     jsTotal: { raw: sum(requests, ".js", "raw"), gzip: sum(requests, ".js", "gzip") },
@@ -198,11 +217,13 @@ const ms = (value) => `${Math.round(value).toLocaleString("en-US")} ms`;
 
 export function markdownTable(results) {
   const lines = [
-    "| Route | JS to ready (gzip) | JS to ready (raw) | JS files | CSS (gzip) | First paint | Ready | Interactive | Blocking |",
-    "|---|---:|---:|---:|---:|---:|---:|---:|---:|",
+    "| Route | JS to ready (gzip) | JS to ready (raw) | JS files | CSS (gzip) | First paint | First action | Bytes to action | Ready | Interactive | Blocking |",
+    "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
   ];
   for (const { label, summary } of results) {
-    lines.push(`| ${label} | ${kb(summary.js.gzip)} | ${kb(summary.js.raw)} | ${summary.js.files} | ${kb(summary.css.gzip)} | ${ms(summary.fcp)} | ${ms(summary.ready)} | **${ms(summary.tti)}** | ${ms(summary.tbt)} |`);
+    const action = summary.firstAction == null ? "—" : ms(summary.firstAction);
+    const actionBytes = summary.firstActionBytes == null ? "—" : kb(summary.firstActionBytes);
+    lines.push(`| ${label} | ${kb(summary.js.gzip)} | ${kb(summary.js.raw)} | ${summary.js.files} | ${kb(summary.css.gzip)} | ${ms(summary.fcp)} | ${action} | ${actionBytes} | ${ms(summary.ready)} | **${ms(summary.tti)}** | ${ms(summary.tbt)} |`);
   }
   return lines.join("\n");
 }
@@ -216,7 +237,7 @@ async function main() {
   const server = await serveDist(dist, { http2: opts.http2 });
   const origin = server.origin;
   const { chromium } = loadPlaywright();
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH });
   const save = opts.profile === "veteran" ? veteranSave() : null;
   const results = [];
   try {
@@ -226,6 +247,8 @@ async function main() {
       const pick = (read) => median(runs.map(read));
       const summary = {
         fcp: pick((run) => run.fcp), ready: pick((run) => run.ready), tti: pick((run) => run.tti), tbt: pick((run) => run.tbt),
+        firstAction: median(runs.map((run) => run.firstAction).filter((value) => value !== null)) ?? null,
+        firstActionBytes: median(runs.map((run) => run.firstActionBytes).filter((value) => value !== null)) ?? null,
         js: { raw: pick((run) => run.js.raw), gzip: pick((run) => run.js.gzip), files: pick((run) => run.js.files) },
         css: { raw: pick((run) => run.css.raw), gzip: pick((run) => run.css.gzip) },
       };

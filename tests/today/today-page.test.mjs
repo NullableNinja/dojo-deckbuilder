@@ -13,7 +13,7 @@ setSaveBackend("local", () => localStorage);
 const { saveKey } = await import("../../app/platform/save-manifest.ts");
 const { readDailyRecord } = await import("../../app/today/daily-store.ts");
 const { streaks } = await import("../../app/today/daily-bout.ts");
-const { contractOfTheDay, isNightShiftDay, recentNightShiftDays } = await import("../../app/today/today-day.ts");
+const { contractOfTheDay, isNightShiftDay, nextNightShiftDate, recentNightShiftDays } = await import("../../app/today/today-day.ts");
 const { todayRows, TODAY_ROWS } = await import("../../app/today/today-rows.ts");
 const { nightShiftFor, nightsOf, fileNight } = await import("../../engine/story/night-shift.mjs");
 const { emptySaga } = await import("../../engine/story/saga.mjs");
@@ -52,6 +52,13 @@ test("the Night Shift deals the same seeded board on weekends as it did on Story
   assert.deepEqual(days, ["2026-12-13", "2026-12-12", "2026-12-06", "2026-12-05"], "the record offers only weekend nights, newest first");
   for (const day of ["2026-12-12", "2026-12-13"]) assert.deepEqual(nightShiftFor(pkg, day), before[day]);
   assert.ok(days.every((day) => isNightShiftDay(new Date(`${day}T12:00:00`))));
+});
+
+test("the Night Shift desk gives the next local midnight across the weekend boundary", () => {
+  assert.deepEqual(nextNightShiftDate(new Date(2026, 11, 11, 18)), new Date(2026, 11, 12));
+  assert.deepEqual(nextNightShiftDate(new Date(2026, 11, 12, 18)), new Date(2026, 11, 13));
+  assert.deepEqual(nextNightShiftDate(new Date(2026, 11, 13, 18)), new Date(2026, 11, 19));
+  assert.deepEqual(nextNightShiftDate(new Date(2026, 11, 14, 18)), new Date(2026, 11, 19));
 });
 
 test("Night Shift history is kept where it was: the Saga record's nights, read the same on Today", () => {

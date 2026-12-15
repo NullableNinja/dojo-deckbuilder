@@ -98,6 +98,28 @@ type RouteLane = { id: string; name: string; stamp: RouteStamp; stops: readonly 
 const STAMP_WORD: Record<RouteStamp, string> = { fight: "Fight", quiet: "Quiet", risk: "Risk" };
 const stopsWords = (count: number) => `${count} stop${count === 1 ? "" : "s"}`;
 
+type RouteResources = { hp: number; maxHp: number; pettyCash: number };
+
+function RouteComparison({ lanes, resources }: { lanes: readonly RouteLane[]; resources?: RouteResources }) {
+  return <details className="lstop-route-compare" onToggle={(event) => { if (event.currentTarget.open) event.currentTarget.scrollIntoView({ block: "start" }); }}>
+    <summary>Compare both routes</summary>
+    {resources && <p className="lstop-route-compare__kit">You carry <b>{resources.hp}/{resources.maxHp} HP</b> and <b>{resources.pettyCash} Petty Cash</b>.</p>}
+    <table aria-label="Route comparison">
+      <thead><tr><td />{lanes.map((lane) => <th scope="col" key={lane.id}>{lane.name}<small>{STAMP_WORD[lane.stamp]}</small></th>)}</tr></thead>
+      <tbody>
+        {Array.from({ length: Math.max(...lanes.map((lane) => lane.stops.length)) }, (_, at) => <tr key={at}>
+          <th scope="row">Stop {at + 1}</th>
+          {lanes.map((lane) => {
+            const stop = lane.stops[at];
+            return <td key={lane.id}>{stop ? <><b>{stop.label}</b>{(stop.text || stop.chip) && <span>{stop.text || stop.chip}</span>}</> : "—"}</td>;
+          })}
+        </tr>)}
+        <tr><th scope="row">Prize</th>{lanes.map((lane) => <td key={lane.id}>{lane.prize}</td>)}</tr>
+      </tbody>
+    </table>
+  </details>;
+}
+
 function RouteCard({ lane, state, onChoose, onDetails }: {
   lane: RouteLane; state: "open" | "chosen" | "passed"; onChoose: () => void; onDetails: () => void;
 }) {
@@ -157,13 +179,14 @@ export function RouteDetailsSheet({ lane, open, onClose, onChoose }: { lane: Rou
  * its name, "2 stops", every stop with its chip, and its prize; Choose takes it and Details opens a sheet about every
  * stop. Once a route is `chosen`, its card is marked and the other is dimmed.
  */
-export function RouteCards({ lanes, onChoose, chosen, label = "Choose a route" }: {
-  lanes: readonly RouteLane[]; onChoose: (id: string) => void; chosen?: string | null; label?: string;
+export function RouteCards({ lanes, onChoose, chosen, label = "Choose a route", resources }: {
+  lanes: readonly RouteLane[]; onChoose: (id: string) => void; chosen?: string | null; label?: string; resources?: RouteResources;
 }) {
   const [details, setDetails] = useState<string | null>(null);
   const shown = lanes.find((lane) => lane.id === details) ?? null;
   const stateOf = (lane: RouteLane) => !chosen ? "open" : lane.id === chosen ? "chosen" : "passed";
   return <div className="lstop-routes">
+    {lanes.length === 2 && <RouteComparison lanes={lanes} resources={resources} />}
     <ol className="lstop-routes__list" aria-label={label}>
       {lanes.map((lane) => <RouteCard key={lane.id} lane={lane} state={stateOf(lane)} onChoose={() => onChoose(lane.id)} onDetails={() => setDetails(lane.id)} />)}
     </ol>

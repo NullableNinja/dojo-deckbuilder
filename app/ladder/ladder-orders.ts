@@ -2,10 +2,25 @@
 // (types in engine/ladder/orders.d.mts), where `decide`, `applyStep` and the words live. This file adds only the saved
 // preference, which needs the save manifest.
 import { saveKey } from "../platform/save-manifest.ts";
-import { defaultOrders, readOrders, type StandingOrders } from "../../engine/ladder/orders.mjs";
+import { applyStep, decide, defaultOrders, readOrders, type OrderContext, type StandingOrders, type StopReason } from "../../engine/ladder/orders.mjs";
 import { softFailure } from "../platform/soft-failure.ts";
+import { placeWords, stopsFor, type FieldRun } from "./ladder-run.ts";
 
 export * from "../../engine/ladder/orders.mjs";
+
+/** The first known handoff or the bout whose result determines what can happen next. */
+export function nextOrderCheckpoint(run: FieldRun, orders: StandingOrders, context: OrderContext): { where: string; reason: StopReason | null } | null {
+  let cursor = run;
+  const limit = stopsFor(run).length + 1; // One additional step for the run's offer reroll.
+  for (let index = 0; index < limit; index += 1) {
+    const step = decide(cursor, orders, context);
+    if (step.kind === "stop" || step.kind === "fight") return { where: placeWords(cursor), reason: step.kind === "stop" ? step.reason : null };
+    const next = applyStep(cursor, step);
+    if (next === cursor) break;
+    cursor = next;
+  }
+  return null;
+}
 
 // ---------- Saved preferences ----------
 

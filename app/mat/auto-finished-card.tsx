@@ -5,7 +5,7 @@
 import { lazy, Suspense, useEffect, useId, useRef, type ReactNode } from "react";
 import type { FinishedAway } from "./auto-finished.ts";
 import { finishedSummary, type FinishedFacts } from "./auto-finished-facts.ts";
-import { queueLaunch, type LaunchRequest } from "../play/launch-queue";
+import { queueLaunch } from "../play/launch-queue";
 import { navigate } from "../shell/routing";
 import "./auto-finished.css";
 
@@ -63,8 +63,10 @@ export function openFinishedResult(saved: FinishedAway["saved"]) {
   queueLaunch({
     mode: setup.mode, fighterId: setup.fighters[0], opponentId: setup.fighters[1] ?? setup.fighters[0],
     ...(setup.rosters ? { team: setup.rosters[0], opponentTeam: setup.rosters[1] } : {}),
+    ...(setup.characterCards ? { characterCards: setup.characterCards } : {}),
     // An ordinary match has no event; its rematch then starts a new Quick Duel as usual.
-    seed: setup.seed, table: setup.table ?? {}, difficulty: setup.difficulty ?? "certified", event: setup.event as LaunchRequest["event"], restore: saved,
+    seed: setup.seed, table: setup.table ?? {}, difficulty: setup.difficulty ?? "certified",
+    ...(setup.event ? { event: setup.event, restore: saved } : { restore: saved }),
   });
   navigate({ page: "playtest" });
 }

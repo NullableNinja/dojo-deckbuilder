@@ -34,5 +34,5 @@ test("the Story chunk carries only the outline; scripts, boards, chapter events 
   for (const start of ["playChapter(ready", "startHandoff(ready"]) assert.ok(home.includes(start), start);
   // The Night Shift starts from Today now (lane 26): its chapter is loaded before the night is dealt.
   const night = readFileSync("app/today/today-night-shift.tsx", "utf8");
-  assert.match(night, /const env = await loadSagaChapters\(\[[^\n]+\n\s+commitSaga\(\(stored\) => startNight\(env, /);
+  assert.match(night, /const env = await loadChapters\(\[[^\n]+\n\s+const started = commitSaga\(\(stored\) => startNight\(env, /);
 });

@@ -11,7 +11,7 @@
           "career": {
             "merit": 5,
             "meritOnly": 43,
-            "receiptsHash": "691413cf3f94d973"
+            "receiptsHash": "511ca8234964c019"
           },
           "merit": 48,
           "paid": {
@@ -71,7 +71,7 @@
           "career": {
             "merit": 5,
             "meritOnly": 43,
-            "receiptsHash": "d602004306ad8c8f"
+            "receiptsHash": "461b4a7b3b1bb0b8"
           },
           "merit": 48,
           "paid": {
@@ -131,7 +131,7 @@
           "career": {
             "merit": 18,
             "meritOnly": 162,
-            "receiptsHash": "ddc67a4aaf724a28"
+            "receiptsHash": "2de8ec749ea375de"
           },
           "merit": 180,
           "paid": {
@@ -208,7 +208,7 @@
           "career": {
             "merit": 2,
             "meritOnly": 22,
-            "receiptsHash": "58aac5b2b5791081"
+            "receiptsHash": "0227a12ecda9b424"
           },
           "merit": 24,
           "paid": {
@@ -251,7 +251,7 @@
           "career": {
             "merit": 7,
             "meritOnly": 65,
-            "receiptsHash": "3da491dd1fb2ddf8"
+            "receiptsHash": "70fbb4438744974a"
           },
           "merit": 72,
           "paid": {
@@ -328,7 +328,7 @@
           "career": {
             "merit": 11,
             "meritOnly": 97,
-            "receiptsHash": "f90af753e637d470"
+            "receiptsHash": "acfccbdc1acda52f"
           },
           "merit": 108,
           "paid": {
@@ -409,7 +409,7 @@
           "level": 1410,
           "merit": 1302,
           "meritOnly": 108,
-          "stateHash": "59df80155641e15f",
+          "stateHash": "79bbf44c7037825c",
           "steps": {
             "boosters": {
               "eligible": null,
@@ -501,7 +501,7 @@
           "level": 1320,
           "merit": 1212,
           "meritOnly": 108,
-          "stateHash": "143eba794b5e56cd",
+          "stateHash": "2595d93f79411fc8",
           "steps": {
             "boosters": {
               "eligible": null,
@@ -593,7 +593,7 @@
           "level": 1584,
           "merit": 1508,
           "meritOnly": 76,
-          "stateHash": "71604dbc4359ee13",
+          "stateHash": "4e927bab0fb46d2b",
           "steps": {
             "boosters": {
               "eligible": null,
@@ -685,7 +685,7 @@
           "level": 1159,
           "merit": 1083,
           "meritOnly": 76,
-          "stateHash": "684b0042aa052170",
+          "stateHash": "6b5184e250937c41",
           "steps": {
             "boosters": {
               "eligible": null,
@@ -777,7 +777,7 @@
           "level": 1519,
           "merit": 1443,
           "meritOnly": 76,
-          "stateHash": "acc70f0ebcbff609",
+          "stateHash": "0c1cee21b6260422",
           "steps": {
             "boosters": {
               "eligible": null,
@@ -869,7 +869,7 @@
           "level": 1219,
           "merit": 1143,
           "meritOnly": 76,
-          "stateHash": "e1fd071be94991e6",
+          "stateHash": "4414de6268f316c1",
           "steps": {
             "boosters": {
               "eligible": null,
@@ -1757,8 +1757,8 @@
     "save-round-trip": {
       "cases": {
         "full": {
-          "bundleHash": "882cab01cf5d18aa",
-          "landedHash": "82b32193f063710c",
+          "bundleHash": "6338cac7dc7750d7",
+          "landedHash": "0ddae48bca1ad527",
           "landedKeys": [
             "paper-fu:auto-finished-v1",
             "paper-fu:auto-speed",
@@ -1804,6 +1804,7 @@
             "paper-fu:paper-fu-job-board-v1-backup",
             "paper-fu:paper-fu-kata-v1",
             "paper-fu:paper-fu-ladder-orders-v1",
+            "paper-fu:paper-fu-library-layout-v1",
             "paper-fu:paper-fu-living-dojo-v1",
             "paper-fu:paper-fu-mat-layout",
             "paper-fu:paper-fu-mode-reveals-v1",
@@ -1834,12 +1835,12 @@
             "paper-fu:save-stamps",
             "paper-fu:signin-reminder-v1"
           ],
-          "records": 72,
+          "records": 73,
           "transferIsLossless": true
         },
         "light": {
-          "bundleHash": "a4a3ab307ccd140c",
-          "landedHash": "e0bfa1b403166b5f",
+          "bundleHash": "72300ff974bf0cb3",
+          "landedHash": "8b1585219f404c00",
           "landedKeys": [
             "paper-fu:auto-speed",
             "paper-fu:auto-style.c985fe8bbc61c3537c78a92e3be4d320",
@@ -1877,6 +1878,7 @@
             "paper-fu:paper-fu-job-board-v1",
             "paper-fu:paper-fu-kata-v1",
             "paper-fu:paper-fu-ladder-orders-v1",
+            "paper-fu:paper-fu-library-layout-v1",
             "paper-fu:paper-fu-living-dojo-v1",
             "paper-fu:paper-fu-mat-layout",
             "paper-fu:paper-fu-mode-reveals-v1",
@@ -1903,7 +1905,7 @@
             "paper-fu:reminders-v1",
             "paper-fu:signin-reminder-v1"
           ],
-          "records": 61,
+          "records": 62,
           "transferIsLossless": true
         }
       },

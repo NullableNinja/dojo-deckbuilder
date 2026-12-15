@@ -18,6 +18,7 @@ import type { SavedSession } from "../mat/engine-session.ts";
 import { BEFORE_YOU_GO_EVENT } from "./away-events";
 import { careerStore, economy } from "./career";
 import { useCareer } from "./use-career";
+import { RewardAmounts } from "./reward-amounts";
 import { catalogCardName, fighterPortrait, fighterShortName, ownedFighters } from "../play/fighter-roster";
 import { reportSeed } from "../../engine/economy/away.mjs";
 import { TimesheetGauge } from "./timesheet-meter";
@@ -167,7 +168,8 @@ function BeforeYouGo({ open, onClose }: { open: boolean; onClose: () => void }) 
 /** The whole sheet: headline, totals, Timesheet and PTO, best moments, every report. */
 function WhileYouWereOut({ slip, open, onClose, onCollect, onDrill }: { slip: AwaySlip; open: boolean; onClose: () => void; onCollect: () => void; onDrill: () => void }) {
   const titleId = useId();
-  useCareer();
+  const { state } = useCareer();
+  const counted = state?.receipts.find((receipt) => receipt.matchId === `away:${slip.id}`)?.counted;
   const summary = useMemo(() => summariseSheet({ fighterName: fighterShortName(slip.fighterId), reports: slip.reports, merit: slip.merit, paid: slip.paid, names }), [slip]);
   const [watching, setWatching] = useState<{ saved: SavedSession; decisive: boolean } | null>(null);
   const [loading, setLoading] = useState<string | null>(null);
@@ -203,8 +205,8 @@ function WhileYouWereOut({ slip, open, onClose, onCollect, onDrill }: { slip: Aw
       <div><dt>Bouts</dt><dd>{summary.played}</dd></div>
       <div><dt>Won</dt><dd>{summary.wins}</dd></div>
       <div><dt>Lost</dt><dd>{summary.losses}</dd></div>
-      <div><dt>Merit already credited</dt><dd>{summary.merit}</dd></div>
     </dl>
+    <RewardAmounts merit={summary.merit} counted={counted} />
     <p className="away-note">{offlineShareWords({ share: OFFLINE_SHARE, short: slip.short })} {sourceShareWords("offline")}</p>
     {status && <TimesheetGauge status={status} />}
     {pto && <p className="away-note away-note--pto">{paidTimeOffWords(pto)}</p>}

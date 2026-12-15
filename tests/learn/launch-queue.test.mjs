@@ -22,6 +22,15 @@ test("a well-formed request is handed over once", () => {
   assert.equal(peekLaunch(), null);
 });
 
+test("a finished ordinary bout can reopen its result without a special event", () => {
+  const { event, ...request } = good;
+  const restore = { format: 1, setup: { fighters: [request.fighterId, request.opponentId] }, decisions: [] };
+  queueLaunch({ ...request, restore });
+  assert.deepEqual(takeLaunch(), { ...request, restore });
+  data.set(KEY, JSON.stringify(request));
+  assert.equal(peekLaunch(), null, "an ordinary fresh launch still requires context or a match to restore");
+});
+
 test("an unreadable request is dropped and cleared, so #play and a reload start clean", () => {
   for (const raw of ["[1]", "42", "\"x\"", "{\"fighterId\":\"nope\",\"mode\":\"nope\"}", JSON.stringify({ ...good, seed: "7" }), JSON.stringify({ ...good, event: null }), "{not json"]) {
     data.set(KEY, raw);

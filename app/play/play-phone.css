@@ -48,7 +48,7 @@
   .play-phone-row.is-static { border-style: dashed; background: none; }
   .play-phone-roll { display: grid; align-content: center; justify-items: center; gap: 3px; min-width: 52px; min-height: 48px; padding: 4px; border: 2px solid var(--pf-line-strong); border-radius: 4px; background: var(--pf-surface); }
   .play-phone-roll > span:last-child { font: 750 10px/1 var(--pf-label); }
-  .play-phone-opponents { display: grid; grid-template-columns: 1fr; grid-template-areas: "label" "value"; }
+  .play-phone-opponents { display: grid; grid-template-columns: 1fr; grid-template-areas: "label" "value" "extra"; }
   .play-phone-opponents select { grid-area: value; max-width: 100%; min-height: 44px; border: 0; color: var(--pf-ink); background: var(--pf-surface); font-size: 16px; }
 
 
@@ -149,4 +149,16 @@
   body:has(.play-phone) .back-to-top { display: none; }
 
   @media (min-width: 400px) { .play-ticket-phone { grid-template-columns: 128px minmax(0, 1fr); } .play-face-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+}
+
+@layer components {
+  .play-phone-launch { position: sticky; z-index: 3; bottom: calc(var(--pf-thumb-bar-space, 0px) + 8px); background: var(--pf-canvas); }
+  .play-phone-launch .play-phone-fight { margin: 4px 0; }
+  @media (min-width: 680px) and (max-height: 520px) and (pointer: coarse) {
+    .play-phone { gap: 10px; padding-bottom: 12px; }
+    .play-ticket-phone { grid-template-columns: minmax(72px, 100px) minmax(0, 1fr) minmax(0, 1fr); }
+    .play-ticket-phone__rows { grid-column: 3; grid-row: 1 / span 2; }
+    .play-ticket-phone__recent { grid-column: 1 / span 2; }
+    .play-phone-launch .play-phone-fight { min-height: 48px; }
+  }
 }

@@ -1,20 +1,21 @@
 // The Corporate Ladder's stop panel, in the run view's stage (app/ladder/ladder-run-view.tsx): the stop the run is on,
 // with its header and its choice (a bout, an incident, finds, the Infirmary, a fork or the merchant). Every stop is
 // drawn from what app/ladder/ladder-run.ts deals; nothing here reads a card, event or layout ID.
-import { useState, type ReactNode, type RefObject } from "react";
+import { useId, useState, type ReactNode, type RefObject } from "react";
 import { facingProps } from "../cards/card-art";
 import { economy } from "../career/career";
 import { opponentHpWords } from "../career/spare-uniform";
 import { useFaceOffBanter } from "../mat/banter-runtime";
 import { FormerEmployeeTag } from "./former-employees.tsx";
 import type { AutoContinue } from "../mat/use-auto-continue";
-import { bossTitle, boutSetup, buyOffer, canAfford, chooseIncident, chooseInfirmary, chooseLane, eliteDrops, flavorFor, FLOORS, forkFor, halfFloorFor, incidentFor, infirmaryFor, isFight, leaveShop, offersFor, passStop, placeWords, rerollOffers, rerollsLeft, rivalFor, shopFor, takeOffer, twistFor, type FieldRun, type Stop } from "./ladder-run";
+import { bossTitle, boutSetup, directLadderChoice, buyOffer, canAfford, chooseIncident, chooseInfirmary, chooseLane, eliteDrops, flavorFor, FLOORS, forkFor, halfFloorFor, incidentFor, infirmaryFor, isFight, leaveShop, offersFor, passStop, pettyCash, placeWords, rerollOffers, rerollsLeft, rivalFor, shopFor, takeOffer, twistFor, type FieldRun, type Stop } from "./ladder-run";
 import { DECK_LABEL, stopLabel } from "./ladder-map";
 import { BossDossier, FloorRules } from "./ladder-floor-ui";
 import { ChoicePanel, GrudgeSheet, MerchantPanel, NoticeSlip, RouteCards, TwistChip } from "./ladder-stops-ui";
 import { IncidentChoices, OfferCard } from "./run-offers";
 import { handFloorNote } from "./ladder-orders-ui";
 import type { useChainAfter } from "./ladder-chain-after";
+import { LadderObjectivePreview, LadderObjectiveProgress, useLadderPayPreview } from "./ladder-objective-preview";
 import { BY_ID, portrait, shortName } from "./ladder-fighters";
 
 const AUTO_TABLE = economy.packs.earnRules.tables.find((table) => table.id === "auto-battle");
@@ -74,12 +75,13 @@ function FieldOffers({ run, kind, compact, onSave }: { run: FieldRun; kind: "boo
   const offers = offersFor(run);
   const selected = selection === null ? undefined : offers[selection];
   const selectedCost = selected?.cost ?? 0;
-  const takeSelected = () => { if (selected && canAfford(run, selected)) onSave(takeOffer(run, selected)); };
+  const take = (offer: Parameters<typeof takeOffer>[1]) => onSave(directLadderChoice(run, takeOffer(run, offer)));
+  const takeSelected = () => { if (selected && canAfford(run, selected)) take(selected); };
   const reroll = () => { setSelection(null); onSave(rerollOffers(run)); };
   const rerolls = rerollsLeft(run);
   return <>
     <h2>{kind === "supply" ? "Take one card for your deck" : kind === "vending" ? "Buy one card with HP" : "Pick one reward"}</h2>
-    <ul className="field-offers">{offers.map((offer, index) => <OfferCard key={`${offer.boon}-${index}`} offer={offer} disabled={!canAfford(run, offer)} selected={compact ? selection === index : undefined} onTake={() => compact ? setSelection(index) : onSave(takeOffer(run, offer))} />)}</ul>
+    <ul className="field-offers">{offers.map((offer, index) => <OfferCard key={`${offer.boon}-${index}`} offer={offer} disabled={!canAfford(run, offer)} selected={compact ? selection === index : undefined} onTake={() => compact ? setSelection(index) : take(offer)} />)}</ul>
     <div className="field-actions">
       <button type="button" className="button ghost field-reroll" onClick={reroll} disabled={rerolls < 1} aria-describedby="field-reroll-how"><span aria-hidden="true">↻</span> {rerolls ? `Reroll all three (${rerolls} left)` : "No rerolls left"}</button>
       <button type="button" className="button ghost field-skip" onClick={() => onSave(passStop(run))}>Leave it</button>
@@ -124,14 +126,20 @@ function BoutPanel({ run, stop, compact, controls, onSkip, briefing }: { run: Fi
   const title = rival ? `${rival.title}: ${opponent?.name ?? ""}` : `${opponent?.name}${stop.kind === "boss" ? `, ${bossTitle(stop.floor) ?? "floor boss"}` : stop.kind === "elite" ? ", elite" : ""}`;
   // On a phone the two long notes fold under one line; the controls they explain stay in view.
   const notes = <BoutNotes run={run} rival={Boolean(rival)} handFloor={chain.handFloor} />;
-  const actions = <div className="field-bout-controls pf-pinned-cta">
-    {onResume ? <button type="button" className="button primary" onClick={onResume}>Resume the bout</button> : <>
-      <button type="button" className="button primary" onClick={onAuto} disabled={battling}>{battling ? "Battling…" : rival ? "Watch the reel" : "Auto-battle"}</button>
-      <button type="button" className="button ghost" onClick={onFightYourself} disabled={battling}>Fight it yourself</button>
-      <button type="button" className="button ghost field-chain-start" onClick={battling ? after.toggle : chain.press} aria-pressed={battling ? after.on : undefined} disabled={chain.handFloor < stop.floor + 1} aria-describedby="field-chain-note">{battling && after.on ? "Starts after this bout" : <>Auto-continue <span aria-hidden="true">⇥</span></>}</button>
-      {rival && <button type="button" className="button ghost" onClick={onSkip} disabled={battling}>Skip grudge</button>}
-    </>}
-  </div>;
+  const payEstimate = useLadderPayPreview(run);
+  const handPayId = useId();
+  const autoPayId = useId();
+  const actions = <>
+    <div className="field-bout-controls pf-pinned-cta">
+      {onResume ? <button type="button" className="button primary" onClick={onResume}>Resume the bout</button> : <>
+        <button type="button" className="button primary" onClick={onAuto} disabled={battling} aria-describedby={payEstimate ? autoPayId : undefined}>{battling ? "Battling…" : rival ? "Watch the reel" : "Auto-battle"}</button>
+        <button type="button" className="button ghost" onClick={onFightYourself} disabled={battling} aria-describedby={payEstimate ? handPayId : undefined}>Fight it yourself</button>
+        <button type="button" className="button ghost field-chain-start" onClick={battling ? after.toggle : chain.press} aria-pressed={battling ? after.on : undefined} disabled={chain.handFloor < stop.floor + 1} aria-describedby="field-chain-note">{battling && after.on ? "Starts after this bout" : <>Auto-continue <span aria-hidden="true">⇥</span></>}</button>
+        {rival && <button type="button" className="button ghost" onClick={onSkip} disabled={battling}>Skip grudge</button>}
+      </>}
+    </div>
+    {!onResume && payEstimate && <LadderObjectivePreview preview={payEstimate} activeId={handPayId} autoId={autoPayId} showMeter={compact} />}
+  </>;
   return <div className={`field-bout${rival ? " field-bout--grudge" : ""}`}>
     <div className="field-versus"><img src={portrait(run.fighterId)} alt="" {...facingProps(portrait(run.fighterId))} /><span aria-hidden="true">vs</span><img src={portrait(setup.opponentId)} alt="" {...facingProps(portrait(setup.opponentId))} /></div>
     {rival && <span className="eyebrow">Grudge match · Off the clock</span>}
@@ -161,7 +169,7 @@ function BoutPanel({ run, stop, compact, controls, onSkip, briefing }: { run: Fi
 function EventPanel({ run, stop, save }: { run: FieldRun; stop: Stop; save: (next: FieldRun) => void }) {
   const incident = incidentFor(run);
   if (!incident) return null;
-  const choose = (index: number) => save(chooseIncident(run, index));
+  const choose = (index: number) => save(directLadderChoice(run, chooseIncident(run, index)));
   const then = incident.beat === 2 ? " · What happens next" : "";
   if (incident.deck !== "office") return <ChoicePanel eyebrow={`${DECK_LABEL[incident.deck] ?? stopLabel(stop)}${then}`} title={incident.title} text={incident.text} choices={incident.choices} onChoose={choose} />;
   return <div className="field-incident">
@@ -175,7 +183,7 @@ function EventPanel({ run, stop, save }: { run: FieldRun; stop: Stop; save: (nex
 function InfirmaryPanel({ run, save }: { run: FieldRun; save: (next: FieldRun) => void }) {
   const infirmary = infirmaryFor(run);
   if (!infirmary) return <div className="field-rest"><h2>Rest for a moment</h2><button type="button" className="button primary pf-pinned-cta" onClick={() => save(passStop(run))}>Rest and move on</button></div>;
-  return <ChoicePanel eyebrow="Infirmary" title={infirmary.title} text={infirmary.text} choices={infirmary.choices} onChoose={(index) => save(chooseInfirmary(run, index))} />;
+  return <ChoicePanel eyebrow="Infirmary" title={infirmary.title} text={infirmary.text} choices={infirmary.choices} onChoose={(index) => save(directLadderChoice(run, chooseInfirmary(run, index)))} />;
 }
 
 /** The stop the run is on: its header, place line, notice and flavour, then its own choice. */
@@ -198,10 +206,12 @@ export function StopPanel({ run, stop, compact, save, controls }: { run: FieldRu
     {stop.kind === "infirmary" && <InfirmaryPanel run={run} save={save} />}
     {stop.kind === "fork" && fork && <section className="field-fork" aria-labelledby="field-fork-title">
       <h2 id="field-fork-title">Choose a route</h2>
-      <p className="field-flavor">Both routes are two stops, and they meet again at the merchant. Details tells you every stop.</p>
-      <RouteCards lanes={fork.lanes} onChoose={(lane) => save(chooseLane(run, lane as "a" | "b"))} />
+      <p className="field-flavor">Both routes meet again at the merchant.</p>
+      <RouteCards lanes={fork.lanes} resources={{ hp: run.hp, maxHp: run.maxHp, pettyCash: pettyCash(run) }}
+        onChoose={(lane) => save(directLadderChoice(run, chooseLane(run, lane as "a" | "b")))} />
     </section>}
     {stop.kind === "shop" && shop && <MerchantPanel name={shop.name} keeper={shop.keeper} text={shop.text} cash={shop.cash} offers={shop.offers}
-      onBuy={(index) => save(buyOffer(run, index))} onLeave={() => save(leaveShop(run))} leaveLabel="Continue up the ladder" />}
+      onBuy={(index) => save(directLadderChoice(run, buyOffer(run, index)))} onLeave={() => save(leaveShop(run))} leaveLabel="Continue up the ladder" />}
+    <LadderObjectiveProgress run={run} />
   </>;
 }

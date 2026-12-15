@@ -66,12 +66,14 @@ test("Tag Team: tag once in Initiate; the fighter's statuses go to the bench wit
   assert.ok(tag && game.applyAction(tag));
   assert.notEqual(player.activeIndex, first);
   assert.equal(game.statusStacks(player, INK), 0, "the incoming fighter is clean");
+  assert.deepEqual(game.benchedStatusNames(player, first), [`${INK} ×2`]);
   assert.ok(!game.getLegalActions(player.id).some((action) => action.type === "tag"), "one tag a turn");
   const hpOnBench = player.roster[first].hp;
   throughHonor(game);
   assert.equal(player.roster[first].hp, hpOnBench, "a benched fighter's Ink Blot does not tick");
   game.swapActive(player, first);
   assert.equal(game.statusStacks(player, INK), 2, "Ink Blot returns with its fighter");
+  assert.deepEqual(game.benchedStatusNames(player, first), []);
 });
 
 test("Tag Team: a knocked-out fighter's statuses leave play with it; the replacement starts clean", () => {

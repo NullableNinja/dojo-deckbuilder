@@ -32,10 +32,10 @@ export function PayGradePick({ onStart }: RunStartProps) {
   const [chosen, setChosen] = useState<number | null>(null);
   const grade = chosen && chosen <= open.length ? chosen : open.length;
 
-  if (!fighter) return closeToGold ? <section className="grade-pick" aria-labelledby="grade-pick-title">
+  if (!fighter) return <section className="grade-pick" aria-labelledby="grade-pick-title">
     <h2 id="grade-pick-title">Pay Grades</h2>
-    <p className="grade-pick-hint">{shortName(closeToGold.card.catalogId)} has a Silver Seal. Their Gold Seal opens Grade 1. {closeToGold.gold?.need}.</p>
-  </section> : null;
+    <p className="grade-pick-hint">{closeToGold ? <>{shortName(closeToGold.card.catalogId)} has a Silver Seal. Their Gold Seal opens Grade 1.{closeToGold.gold?.need && ` ${closeToGold.gold.need}.`}</> : "Earn a Gold Seal on an owned fighter to unlock their first Pay Grade."}</p>
+  </section>;
 
   const name = shortName(fighter.catalogId);
   // The open grades and the next locked one; the rest are one line, so the list stays short on a phone.

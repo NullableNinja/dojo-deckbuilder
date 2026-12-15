@@ -1,10 +1,13 @@
 import { lazy, type ComponentType } from "react";
 import { navigate } from "./routing";
+import { shellQuiet } from "./shell-busy";
 import { buildCheckUrl, claimStaleBuildReload, servedBuildDiffers, sessionStoreOrNull } from "./stale-build.ts";
 import { softFailure } from "../platform/soft-failure.ts";
+import { SavedActivityLinks } from "./saved-activity-links";
 
 /** Reload once to pick up the newest deploy. Returns false when it already tried (or cannot track that safely). */
 export function reloadForNewVersion(): boolean {
+  if (!navigator.onLine || !shellQuiet(document)) return false;
   if (!claimStaleBuildReload(sessionStoreOrNull(), Date.now())) return false;
   window.location.reload();
   return true;
@@ -31,6 +34,7 @@ function NewVersionNotice() {
     <p>This page was opened before the latest update, so part of it can no longer be found. Reloading fetches the new version. {SAVE_IS_SAFE}</p>
     <div className="load-failure-actions">
       <button type="button" className="button primary" onClick={() => window.location.reload()}>Reload the game</button>
+      <SavedActivityLinks />
     </div>
   </section>;
 }
@@ -39,9 +43,10 @@ function LoadFailedNotice() {
   return <section className="mat-loading load-failure paper-stack" role="alert">
     <span className="eyebrow">Filing error</span>
     <h2>This file couldn't be loaded</h2>
-    <p>The connection may have dropped. {SAVE_IS_SAFE}</p>
+    <p>{navigator.onLine ? "The connection may have dropped." : "This page needs files that are not available offline yet."} {SAVE_IS_SAFE}</p>
     <div className="load-failure-actions">
       <button type="button" className="button primary" onClick={() => window.location.reload()}>Try again</button>
+      <SavedActivityLinks />
       <button type="button" className="button" onClick={() => navigate({ page: "home" })}>Back to Home</button>
     </div>
   </section>;

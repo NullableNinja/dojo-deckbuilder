@@ -1,0 +1,9 @@
+@layer components {
+  .reward-history { display: grid; gap: 12px; }
+  .reward-history > p { margin: 0; color: var(--pf-ink-soft); }
+  .reward-history ol { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .reward-history li { display: grid; gap: 4px; padding: 10px 14px; background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); }
+  .reward-history h2 { font: 400 19px/1.2 var(--pf-display); margin: 0; }
+  .reward-history time { font-size: 13px; color: var(--pf-ink-soft); }
+  .reward-history > .button { min-height: 44px; justify-self: start; }
+}

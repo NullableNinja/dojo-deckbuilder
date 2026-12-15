@@ -141,6 +141,7 @@ test("Ladder auto-battles stop paying when the Timesheet is full, and yesterday'
     state = last.state; paid += last.payroll.merit;
   }
   assert.equal(paid, 750, "one day's allowance, exactly");
+  assert.equal(state.receipts.at(-1).counted, 0, "history knows the difference between zero Clearance and an older receipt that lacked the field");
   const full = last.payroll.lines.find((entry) => entry.id === "timesheet");
   assert.ok(full.short > 0);
   assert.match(timesheetLineWords(full), /^Timesheet full · Ladder auto-battle: \d+ Merit not paid/);

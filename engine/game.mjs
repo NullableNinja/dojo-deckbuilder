@@ -312,6 +312,12 @@ export class SecondPrintingGame extends Game {
     Object.assign(seat, returning);
   }
 
+  /** Visible statuses on a tagged-out fighter. Reading the rail never advances their timers. */
+  benchedStatusNames(player, index) {
+    const tokens = this.sp().benchedStatuses?.[`${player.id}:${index}`]?.tokens ?? {};
+    return Object.entries(tokens).map(([name, token]) => token.stacks > 1 ? `${name} ×${token.stacks}` : name);
+  }
+
   processKnockouts() {
     const outcome = super.processKnockouts();
     if (this.statusesStayWithFighter) for (const victim of outcome.eliminated ?? []) this.sp().ledger.seats[victim.id].tokens = {};

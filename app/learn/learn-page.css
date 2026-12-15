@@ -1,0 +1,17 @@
+.learn-page { display: grid; gap: 24px; padding-block: 18px 36px; }
+.learn-heading h1, .learn-page h2, .learn-page h3 { margin: 0; font-family: var(--pf-display); font-weight: 400; line-height: 1.1; }
+.learn-heading h1 { font-size: clamp(30px, 5vw, 56px); text-transform: uppercase; }
+.learn-page h2 { font-size: clamp(22px, 3vw, 34px); }
+.learn-page h3 { font-size: 22px; }
+.learn-page p { margin: 5px 0 0; color: var(--pf-ink-soft); }
+.learn-next, .learn-preferences { display: grid; justify-items: start; gap: 7px; padding: clamp(12px, 4vw, 24px); }
+.learn-next { border-inline-start: 5px solid var(--pf-action); }
+.learn-page .button { min-height: 44px; margin-block-start: 5px; }
+.learn-lessons, .learn-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 12px; margin: 12px 0 0; padding: 0; list-style: none; }
+.learn-lessons > li { min-width: 0; padding: 13px; scroll-margin-block-start: 90px; }
+.learn-lessons summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; color: var(--pf-ink); text-decoration: underline; }
+.learn-lessons summary::before { content: "▸"; margin-inline-end: 7px; }
+.learn-lessons details[open] summary::before { content: "▾"; }
+.learn-lessons details ul { display: grid; gap: 5px; padding-inline-start: 22px; }
+.learn-links .button { width: 100%; }
+.learn-lessons :focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }

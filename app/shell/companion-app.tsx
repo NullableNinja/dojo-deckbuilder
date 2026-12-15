@@ -3,6 +3,7 @@
 import { CoffeeLink, CoffeeSlip } from "../platform/support-links";
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentProps, type CSSProperties, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
 import { lazyWithRetry } from "./lazy-with-retry";
+import { mayPrefetch } from "./prefetch-network";
 import { PageGuard } from "./page-guard";
 import { clearLaunch } from "../play/launch-queue";
 import { AgentAvatar } from "../platform/agent-avatar";
@@ -41,8 +42,10 @@ import { documentTitle, routeOf, samePage, type RouteLoading, type RouteRow, typ
 import type { DeskLive } from "./desk";
 import { applyThemeToDocument, presentationOf, readUserPreferences, readUserProfileText, resolveTheme, saveThemeChoice, storedThemeChoice, updateUserPreferences, watchThemeChoice, watchUserProfile, type AccentKey, type AvatarKey, type PresentationPreferences, type ThemeChoice } from "../platform/user-preferences";
 import { useMediaQuery } from "../ui/use-media-query";
+import { useNearViewport } from "../ui/use-near-viewport";
 import { skipStaleOverlayEntries, useBackCloses } from "./use-back-closes";
 import { saveStorage } from "../platform/save-store.ts";
+import { SaveTroubleNotices } from "../platform/save-trouble";
 import { readSavedMatch } from "../mat/saved-match.ts";
 import { AUTO_FINISHED_EVENT, LIVE_BOUT_EVENT } from "../mat/auto-finished.ts";
 import { startCloud } from "../platform/cloud-runtime.ts";
@@ -87,17 +90,24 @@ const CardOfTheDayLoading = () => <section className="shell home-block cotd" ari
 const loadDesk = () => import("./desk");
 const Desk = lazyWithRetry(() => loadDesk().then((module) => ({ default: module.Desk })));
 const prefetchDesk = () => {
-  const run = () => { loadDesk().catch((error) => softFailure("desk-prefetch", error)); };
+  if (!mayPrefetch(navigator)) return;
+  const run = () => { if (mayPrefetch(navigator)) loadDesk().catch((error) => softFailure("desk-prefetch", error)); };
   if (typeof window.requestIdleCallback === "function") window.requestIdleCallback(run, { timeout: 4000 });
   else window.setTimeout(run, 2000);
 };
 // Home's lower half on a phone (the Dojo Record line and the Bulletin · Card of the day · Forge Five folder) draws card
 // faces and reads the Forge: one chunk of its own, like the stacked Home's card panels (docs/performance-audit.md).
 const loadHomeFolder = () => import("../home/home-folder");
-const LazyHomeRecord = lazyWithRetry(() => loadHomeFolder().then((module) => ({ default: module.HomeRecord })));
+const LazyHomeRecord = lazyWithRetry(() => import("../home/home-record").then((module) => ({ default: module.HomeRecord })));
 const LazyHomeLowerFolder = lazyWithRetry(() => loadHomeFolder().then((module) => ({ default: module.HomeLowerFolder })));
 const HomeRecord = () => <Suspense fallback={null}><LazyHomeRecord /></Suspense>;
-const HomeLowerFolder = (props: { oriented: boolean; onBrowse: () => void; focusIncident?: boolean }) => <Suspense fallback={null}><LazyHomeLowerFolder {...props} /></Suspense>;
+function HomeLowerFolder(props: { oriented: boolean; onBrowse: () => void; focusIncident?: boolean }) {
+  const [focused, setFocused] = useState(false);
+  const [ref, near] = useNearViewport<HTMLDivElement>("240px 0px", focused || props.focusIncident);
+  return <div ref={ref} role="group" aria-label="Around the dojo" tabIndex={near ? undefined : 0} onFocus={() => setFocused(true)}>
+    {near && <Suspense fallback={null}><LazyHomeLowerFolder {...props} /></Suspense>}
+  </div>;
+}
 // The Field Agent ID card and its back (the Badge Office) open on a tap: their own chunk, fetched right after first paint.
 const LazyAgentCard = lazyWithRetry(() => import("../platform/agent-card").then((module) => ({ default: module.AgentCard })));
 const LazyBadgeOffice = lazyWithRetry(() => import("../career/badge-office-view").then((module) => ({ default: module.BadgeOffice })));
@@ -119,8 +129,6 @@ const MatLoading = () => <div className="mat-loading" role="status"><b>Unfolding
 const PageLoading = () => <div className="mat-loading" role="status"><b>Pulling the file…</b><span>The clerk is checking the cabinet.</span></div>;
 /** The Card Forge's own words while its page loads (the mat's would promise a match). */
 const ForgeLoading = () => <div className="mat-loading" role="status"><b>Opening the Forge…</b><span>Laying out the requisition forms.</span></div>;
-/** The "not saved" notices (app/platform/save-trouble.tsx): loaded after first paint, shown only when a save is refused. */
-const SaveTroubleNotices = lazy(() => import("../platform/save-trouble").then((module) => ({ default: module.SaveTroubleNotices })));
 type ViewId = Exclude<SitePage, "search">;
 type Theme = "light" | "dark";
 export type { ToastKind, ToastInput };
@@ -202,7 +210,7 @@ const toastWaits = (toast: PaperToast, overlay: boolean, match: boolean) => (ove
 function PaperToastStack({ toasts, onDismiss }: { toasts: PaperToast[]; onDismiss: (id: number) => void }) {
   const overlay = useShellOverlay(), match = useShellMatch();
   const shown = toasts.filter((toast) => !toastWaits(toast, overlay, match));
-  return <aside className="paper-toast-stack" aria-label="Dojo notifications" aria-live="polite" data-held={shown.length < toasts.length ? "true" : undefined}><Suspense fallback={null}><SaveTroubleNotices /></Suspense>{shown.map((toast) => <PaperToastItem key={toast.id} toast={toast} onDismiss={onDismiss} />)}</aside>;
+  return <aside className="paper-toast-stack" aria-label="Dojo notifications" aria-live="polite" data-held={shown.length < toasts.length ? "true" : undefined}><SaveTroubleNotices />{shown.map((toast) => <PaperToastItem key={toast.id} toast={toast} onDismiss={onDismiss} />)}</aside>;
 }
 
 const fighterCutoutModules = import.meta.glob<string>(["../assets/fighters/*/portrait.webp", "../../content/additions/fighters/*/portrait.webp"], { eager: true, query: "?url", import: "default" });
@@ -661,7 +669,7 @@ export default function CompanionApp() {
           onSettings={() => goTo("settings")} onPacks={() => goTo("collection")} onSaves={() => goTo("save")}
           onAccount={() => setCardFace("back")}
           nameForm={<AgentNameForm agent={agent} onRename={renameAgent} onRoll={rollAgentName} compact />}
-          extras={<><TimesheetMeter className="agent-card-timesheet" /><button type="button" className="agent-card-link" onClick={() => { closeCard(); openBeforeYouGo(); }}>Before you go <small>Set up sparring while you're away</small> <span aria-hidden="true">›</span></button><InstallAppRow /><CoffeeLink variant="card" /></>}
+          extras={<><TimesheetMeter className="agent-card-timesheet" /><a className="agent-card-link" href="#today/schedule/rewards" onClick={closeCard}>Reward history <span aria-hidden="true">›</span></a><button type="button" className="agent-card-link" onClick={() => { closeCard(); openBeforeYouGo(); }}>Before you go <small>Set up sparring while you're away</small> <span aria-hidden="true">›</span></button><InstallAppRow /><CoffeeLink variant="card" /></>}
           face={cardFace} onFront={() => setCardFace("front")} backStamp={OFFICE_STAMP[officeStep]}
           back={<BadgeOffice configured={cloudEnabled} framed={cloudEnabled && framedPage()} status={cloud} signedIn={cloudSignedIn} action={officeAction} onAction={setOfficeAction} onStep={setOfficeStep}
             progress={reminderProgress && reminderProgress.finishedMatches > 0 ? { level: reminderProgress.level, cards: reminderProgress.cards } : null} onSaves={() => goTo("save")} onDone={closeCard} />} />

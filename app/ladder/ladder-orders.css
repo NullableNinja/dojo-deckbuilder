@@ -24,7 +24,7 @@
 .orders-always small { color: var(--pf-muted); }
 .orders-sheet__foot { position: sticky; bottom: -20px; display: grid; grid-template-columns: 1fr auto; gap: 8px; margin: 0 -20px -20px; padding: 12px 20px 20px; background: var(--pf-surface-raised); border-top: 1px solid var(--pf-line); }
 .orders-sheet__foot .button { min-height: 46px; }
-.orders-handoff-preview { grid-column: 1 / -1; }
+.orders-handoff-preview, .orders-sheet__foot .orders-fixed { grid-column: 1 / -1; }
 .orders-handoff-preview summary { min-height: 44px; padding-block: 11px; cursor: pointer; }
 .orders-handoff-preview ul { max-height: 24vh; overflow-y: auto; }
 .orders-sheet :is(button, summary):focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
@@ -47,7 +47,7 @@
 /* ---------- The ticker (on the stage, and inside the bout reel in Watch view) ---------- */
 .chain-ticker { display: grid; gap: 10px; margin: 0 0 14px; padding: 12px; background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong); border-top: 4px solid var(--pf-auto-tape); border-radius: var(--pf-radius-small); box-shadow: var(--pf-shadow-paper); }
 .chain-ticker__head { margin: 0; color: var(--pf-ink-soft); font-size: 13px; }
-.chain-ticker__tape { display: inline-block; padding: 3px 8px; color: var(--pf-auto-tape-ink); background: var(--pf-auto-tape); border: 1px solid var(--pf-auto-tape-edge); font: 800 12px/1.2 var(--pf-label); letter-spacing: .06em; text-transform: uppercase; }
+.chain-ticker__head b { display: inline-block; padding: 3px 8px; color: var(--pf-auto-tape-ink); background: var(--pf-auto-tape); border: 1px solid var(--pf-auto-tape-edge); font: 800 12px/1.2 var(--pf-label); letter-spacing: .06em; text-transform: uppercase; }
 .chain-ticker__controls { display: flex; flex-wrap: wrap; gap: 8px; }
 .chain-ticker__controls .button { min-height: 44px; flex: 1 1 140px; }
 .chain-ticker:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }

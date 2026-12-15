@@ -4,7 +4,13 @@
 import type { EventContext } from "./engine-session";
 import "./event-context-strip.css";
 
-export function EventContextStrip({ context }: { context: EventContext }) {
+export function EventContextStrip({ context, redo = false }: { context: EventContext; redo?: boolean }) {
+  if (redo) return <aside className="event-context event-context--redo" aria-label="Redo practice">
+    <details>
+      <summary className="event-context-title"><b>{context.title}</b><span className="event-context-badge">Practice</span></summary>
+      <p>Earns no Merit. The outcome is saved with your Redos, and the original bout keeps its result.</p>
+    </details>
+  </aside>;
   return <aside className="event-context" aria-label={context.title}>
     <p className="event-context-title"><b>{context.title}</b>{context.badge && <span className="event-context-badge">{context.badge}</span>}</p>
     {context.facts.length > 0 && <dl className="event-context-facts">

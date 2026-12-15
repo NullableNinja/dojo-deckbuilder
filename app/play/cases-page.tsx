@@ -12,6 +12,7 @@ import { matchTable } from "../result/match-edition";
 import { newSeed } from "../mat/engine-session.ts";
 import { navigate } from "../shell/routing";
 import { PageTabs, type PageTab } from "../ui/page-tabs";
+import { BossRunBrief } from "./boss-run-brief";
 import "./cases.css";
 import { useMediaQuery } from "../ui/use-media-query";
 import { careerStore } from "../career/career";
@@ -111,6 +112,7 @@ function Briefing({ file, record, compact }: { file: CaseFile; record: CaseRecor
     <span className="eyebrow">Case {file.number} · {caseStatus(true, record)}</span>
     <h3 id="case-briefing-title" className="case-title">{file.title}</h3>
     {!compact && <p>{file.briefing}</p>}
+    <BossRunBrief style="case" names={file.bosses.map((id) => shortName(secondBosses.get(id)?.name))} />
     <BossLineup file={file} compact={compact} />
     {compact && <details className="case-disclosure"><summary>Read the briefing</summary><p>{file.briefing}</p></details>}
     {compact ? <details className="case-disclosure"><summary>Change task force<span className="case-team-summary">{team.map((id, index) => `${index === 0 ? "Starter: " : ""}${shortName(FIGHTERS_BY_ID.get(id)?.name)}`).join(" · ")}</span></summary>{picker}</details> : picker}

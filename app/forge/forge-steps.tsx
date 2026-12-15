@@ -207,13 +207,19 @@ type FinishProps = {
   changes: string[] | null;
   note: string | null;
   onSaveCopy: (() => void) | null;
+  openSlots: number;
+  draftTrial: { start: () => void; blocked: string | null };
 };
 
-export function FinishStep({ design, plan, dest, onDest, five, onSwapOut, blockedBy, changes, note, onSaveCopy }: FinishProps) {
+export function FinishStep({ design, plan, dest, onDest, five, openSlots, onSwapOut, blockedBy, changes, note, onSaveCopy, draftTrial }: FinishProps) {
   const marketLine = plan.kind === "swap" ? "Pick a full slot to replace before it joins your Market."
-    : "Joins your Market in Quick Duel and other eligible matches.";
+    : `Uses one Forge Five slot. You have ${openSlots} slots unlocked.`;
   return <div className="forge-step-body">
     <ul className="forge-checklist">{finishChecklist(design).map((line) => <li key={line}>{line}</li>)}</ul>
+    <div className="forge-draft-trial">
+      <button type="button" className="button ghost" onClick={draftTrial.start} disabled={Boolean(draftTrial.blocked)}>Try draft for two turns</button>
+      <p className="forge-hint">{draftTrial.blocked ?? "Play two turns with this card in your hand before choosing where to save it."}</p>
+    </div>
     {note && <p className="forge-heads-up">{note}</p>}
     {changes && <div className="forge-changes"><h3 className="forge-group-title">What changed</h3>{changes.length ? <ul>{changes.map((line) => <li key={line}>{line}</li>)}</ul> : <p className="forge-hint">Nothing yet: this is the card as saved.</p>}</div>}
     {plan.kind === "stays" ? <p className="forge-in-market"><span aria-hidden="true">★ </span>It stays in your Market: Forge Five slot {plan.slot}.</p>

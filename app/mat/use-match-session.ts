@@ -94,6 +94,7 @@ export function useMatchSession(start: QuickDuelStart, options: SessionOptions, 
   // How the bout reaches the pop-up when the mat goes: by the Leave sheet, or any other way out (Back, another page).
   const leaving = useRef<LiveOrigin>("back");
   const save = (current: EngineSession) => {
+    if (current.setup.event?.kind === "forge-draft") return;
     try {
       if (current.over) saveStorage.removeItem(DUEL_SAVE_KEY);
       else saveStorage.setItem(DUEL_SAVE_KEY, JSON.stringify(unattended.current ? markUnattended(current.save()) : current.save()));
@@ -125,6 +126,7 @@ export function useMatchSession(start: QuickDuelStart, options: SessionOptions, 
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!session && opening.retired) return;
+    if (!session && start !== "resume" && start.event?.kind === "forge-draft") { goToModeHome("forge-draft"); return; }
     if (!session) { clearSaved(); onExit(); return; }
     // A new duel is saved before its first move, so a reload during the face-off resumes it (a launched special
     // match, such as a Story Mode bout, would otherwise be lost: its launch request is taken on arrival).
@@ -142,8 +144,9 @@ export function useMatchSession(start: QuickDuelStart, options: SessionOptions, 
   const markUnattendedNow = (flag: boolean) => { unattended.current = flag; if (session) save(session); };
   const leave = (fate: "hand-off" | "keep" | "abandon") => {
     const event = session?.setup.event;
+    if (event?.kind === "forge-draft") { decided.current = true; goToModeHome("forge-draft"); return; }
     // Handing it to Auto leaves the match's fate to the pop-up: the mat's unmount moves it there (above).
-    if (fate === "hand-off") { leaving.current = "leave"; goToModeHome(event?.kind, event?.id); return; }
+    if (fate === "hand-off") { leaving.current = "leave"; goToModeHome(event?.kind, event?.from ?? event?.id); return; }
     decided.current = true;
     if (fate === "keep" && session) { save(session); navigate({ page: "home" }); return; }
     clearSaved();
