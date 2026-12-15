@@ -1757,8 +1757,8 @@
     "save-round-trip": {
       "cases": {
         "full": {
-          "bundleHash": "6338cac7dc7750d7",
-          "landedHash": "0ddae48bca1ad527",
+          "bundleHash": "433257d901fb92a1",
+          "landedHash": "6403e3f3674aa122",
           "landedKeys": [
             "paper-fu:auto-finished-v1",
             "paper-fu:auto-speed",
@@ -1800,6 +1800,7 @@
             "paper-fu:paper-fu-forge-workshop-v1",
             "paper-fu:paper-fu-fundamentals-v1",
             "paper-fu:paper-fu-highlight-binder-v1",
+            "paper-fu:paper-fu-hotseat-v1",
             "paper-fu:paper-fu-job-board-v1",
             "paper-fu:paper-fu-job-board-v1-backup",
             "paper-fu:paper-fu-kata-v1",
@@ -1835,7 +1836,7 @@
             "paper-fu:save-stamps",
             "paper-fu:signin-reminder-v1"
           ],
-          "records": 73,
+          "records": 74,
           "transferIsLossless": true
         },
         "light": {
