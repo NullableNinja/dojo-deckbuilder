@@ -117,7 +117,7 @@ test("every place a fighter is shown as a card wears the character face, and the
     "app/career/personnel-page.tsx": "the Personnel Files, where fighters are browsed (the Card Library holds no fighters)",
     "app/ladder/ladder-fighter-pick.tsx": "the Corporate Ladder pick",
     "app/learn/fundamentals-page.tsx": "the Fundamentals examiners",
-    "app/story/story-card.tsx": "Story Mode's Who fights",
+    "app/story/story-lead-file.tsx": "Story Mode's Who fights",
     "app/forge/forge-gold-stars.tsx": "the Forge's fighter upgrade",
     "app/cards/card-face.tsx": "any Second Printing fighter dealt to CardFace",
   };
