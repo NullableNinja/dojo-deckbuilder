@@ -3,7 +3,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { boardFor, canReroll, dayBoard, fullBoardDone, IN_TRAY_DAYS, postings, rerollFor, shiftDay, TIERS } from "../../app/today/job-board.ts";
+import { boardFor, dayBoard, fullBoardDone, IN_TRAY_DAYS, rerollFor, shiftDay, TIERS } from "../../app/today/job-board.ts";
+import { canReroll, postings } from "../../app/today/job-support.ts";
 import { contractSetup, parseContractEvent } from "../../app/today/job-bout.ts";
 import { loadEconomy } from "../../scripts/lib/economy-inputs.mjs";
 

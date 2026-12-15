@@ -3,10 +3,50 @@ import { FIGHTER_CARDS } from "../cards/card-index.ts";
 import { readCollection } from "../collection/collection.ts";
 import { readFinishedBouts } from "../result/finished-bouts.ts";
 import { currentWorldFlags } from "../story/world-state.ts";
-import { BACKUP_LOSSES, BACKUP_TEAM_SIZE, boardDay, jobLossKey, postings, readJobs } from "./job-board.ts";
+import { BACKUP_LOSSES, BACKUP_TEAM_SIZE, BOARD, boardDay, boardFor, dayBoard, IN_TRAY_DAYS, jobLossKey, readJobs, rerollFor, shiftDay, type Contract } from "./job-board.ts";
 import { parseContractEvent } from "./job-bout.ts";
-import { writeJobProgress } from "./job-progress.ts";
+import { completedOnDay, rerollContract, writeJobProgress, type JobProgress } from "./job-progress.ts";
 import { settleContract, settleRetiredDispatches, type Settled } from "./job-settle.ts";
+
+/** One contract on the board, with the day it was posted (its fee and seed belong to that day). */
+export type Posting = { day: string; contract: Contract; done: boolean; losses?: number };
+
+const openPosting = (progress: JobProgress, day: string, contract: Contract): Posting => {
+  const losses = progress.losses?.[jobLossKey(day, contract)]?.length ?? 0;
+  return { day, contract, done: false, ...(losses ? { losses } : {}) };
+};
+
+/**
+ * Everything on the board `today`: today's contracts (done or not), then each earlier in-tray day's unfinished ones,
+ * newest first. A contract older than IN_TRAY_DAYS has dropped off.
+ */
+export function postings(today: string, progress: JobProgress, worldFlags: Set<string> = new Set()): Posting[] {
+  const rerolls = progress.rerolls ?? {};
+  const fresh = boardFor(today, worldFlags, progress);
+  const doneToday = completedOnDay(progress, today);
+  const shown = new Set(fresh.map((contract) => contract.id));
+  const posted: Posting[] = fresh.map((contract) => doneToday.has(contract.id) ? { day: today, contract, done: true } : openPosting(progress, today, contract));
+  for (let back = 1; back <= IN_TRAY_DAYS; back += 1) {
+    const day = shiftDay(today, -back);
+    const done = completedOnDay(progress, day);
+    for (const contract of dayBoard(day, rerolls)) if (!done.has(contract.id) && !shown.has(contract.id)) { shown.add(contract.id); posted.push(openPosting(progress, day, contract)); }
+  }
+  return posted;
+}
+
+/** Whether `today`'s reroll is still unused and `contractId` is one of today's open contracts it may swap. */
+export function canReroll(today: string, progress: JobProgress, contractId: string) {
+  const rerolls = progress.rerolls ?? {};
+  if (Object.keys(rerolls).includes(today) || BOARD.board.rerollsPerDay < 1) return false;
+  return dayBoard(today, rerolls).some((contract) => contract.id === contractId) && !completedOnDay(progress, today).has(contractId) && Boolean(rerollFor(today, contractId));
+}
+
+/** Swap one of today's open contracts for the next unposted one of its tier, once a day. Returns the new progress. */
+export function rerollToday(contractId: string, today = boardDay()) {
+  const before = readJobs();
+  if (!canReroll(today, before, contractId)) return before;
+  return writeJobProgress(rerollContract(before, today, contractId, shiftDay(today, -IN_TRAY_DAYS)));
+}
 
 /** The old log retained at most one result per posting. Recover a loss it can confirm before launching a retry. */
 export function openJobBoard() {

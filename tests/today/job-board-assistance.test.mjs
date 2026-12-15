@@ -8,11 +8,11 @@ import { withEdition } from "../../app/play/editions.ts";
 import { noteFinishedBout } from "../../app/result/finished-bouts.ts";
 import { fileFinishedMatch } from "../../app/result/match-filing.ts";
 import { KIND_FILERS } from "../../app/result/match-kind-filers.ts";
-import { BACKUP_LOSSES, BOARD, dayBoard, postings, readJobs, RETRY_FOCUS, shiftDay } from "../../app/today/job-board.ts";
+import { BACKUP_LOSSES, BOARD, dayBoard, readJobs, RETRY_FOCUS, shiftDay } from "../../app/today/job-board.ts";
 import { contractSetup } from "../../app/today/job-bout.ts";
 import { FULL_BOARD_BONUS, PUNCH_PRIZE } from "../../app/today/job-pay.ts";
 import { emptyJobProgress, jobsByFighter, jobsForClient, writeJobProgress } from "../../app/today/job-progress.ts";
-import { openJobBoard, settleTeamBackup } from "../../app/today/job-support.ts";
+import { postings, openJobBoard, settleTeamBackup } from "../../app/today/job-support.ts";
 import { memoryStorage } from "../fixtures/veteran-device.mjs";
 
 const DAY = "2026-12-14";

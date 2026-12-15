@@ -12,7 +12,7 @@ import { mergeById } from "../../engine/content/drop-ins.mjs";
 import { textRng as rngFor } from "../../engine/run/seeds.mjs";
 import { worldAllows } from "../../engine/world-flags.mjs";
 import { localDay } from "./local-day.ts";
-import { completedOnDay, completeContract, readJobProgress, rerollContract, writeJobProgress, type JobProgress, type Rerolls } from "./job-progress.ts";
+import { completedOnDay, completeContract, readJobProgress, writeJobProgress, type JobProgress, type Rerolls } from "./job-progress.ts";
 
 type Tier = keyof typeof config.tiers;
 export type Twist = { opponentHp?: number; yourHp?: number; yourFocus?: number; opponentEquipment?: string[]; yourEquipment?: string[] };
@@ -52,7 +52,6 @@ export const shiftDay = (day: string, offset: number) => dayAt(dayIndex(day) + o
 /** The tiers, in board order (Routine first). */
 export const TIERS = Object.keys(config.tiers) as Tier[];
 export const IN_TRAY_DAYS = config.board.inTrayDays;
-const REROLLS_PER_DAY = config.board.rerollsPerDay;
 // A contract never comes back while it can still be on the board: today's and the in-tray days' are all different.
 const SPACING = IN_TRAY_DAYS + 1;
 
@@ -123,51 +122,11 @@ export function boardFor(day = boardDay(), worldFlags: Set<string> = new Set(), 
   return posted.sort((a, b) => TIERS.indexOf(a.tier) - TIERS.indexOf(b.tier));
 }
 
-/** One contract on the board, with the day it was posted (its fee and seed belong to that day). */
-export type Posting = { day: string; contract: Contract; done: boolean; losses?: number };
-
 /** The Story posting stays up across midnight, while a rotating contract is a new job each time it comes back. */
 export const jobLossKey = (day: string, contract: Contract) => `${isEpilogue(contract) ? "story" : day}/${contract.id}`;
-export const lossesFor = (progress: JobProgress, day: string, contract: Contract) => progress.losses?.[jobLossKey(day, contract)]?.length ?? 0;
-const openPosting = (progress: JobProgress, day: string, contract: Contract): Posting => {
-  const losses = lossesFor(progress, day, contract);
-  return { day, contract, done: false, ...(losses ? { losses } : {}) };
-};
-
-/**
- * Everything on the board `today`: today's contracts (done or not), then each earlier in-tray day's unfinished ones,
- * newest first. A contract older than IN_TRAY_DAYS has dropped off.
- */
-export function postings(today: string, progress: JobProgress, worldFlags: Set<string> = new Set()): Posting[] {
-  const rerolls = progress.rerolls ?? {};
-  const fresh = boardFor(today, worldFlags, progress);
-  const doneToday = completedOnDay(progress, today);
-  const shown = new Set(fresh.map((contract) => contract.id));
-  const posted: Posting[] = fresh.map((contract) => doneToday.has(contract.id) ? { day: today, contract, done: true } : openPosting(progress, today, contract));
-  for (let back = 1; back <= IN_TRAY_DAYS; back += 1) {
-    const day = shiftDay(today, -back);
-    const done = completedOnDay(progress, day);
-    for (const contract of dayBoard(day, rerolls)) if (!done.has(contract.id) && !shown.has(contract.id)) { shown.add(contract.id); posted.push(openPosting(progress, day, contract)); }
-  }
-  return posted;
-}
 
 /** Every one of `day`'s three contracts is done: the full-board bonus is earned. */
 export const fullBoardDone = (day: string, progress: JobProgress) => { const done = completedOnDay(progress, day); return dayBoard(day, progress.rerolls).every((contract) => done.has(contract.id)); };
-
-/** Whether `today`'s reroll is still unused and `contractId` is one of today's open contracts it may swap. */
-export function canReroll(today: string, progress: JobProgress, contractId: string) {
-  const rerolls = progress.rerolls ?? {};
-  if (Object.keys(rerolls).includes(today) || REROLLS_PER_DAY < 1) return false;
-  return dayBoard(today, rerolls).some((contract) => contract.id === contractId) && !completedOnDay(progress, today).has(contractId) && Boolean(rerollFor(today, contractId));
-}
-
-/** Swap one of today's open contracts for the next unposted one of its tier, once a day. Returns the new progress. */
-export function rerollToday(contractId: string, today = boardDay()) {
-  const before = readJobs();
-  if (!canReroll(today, before, contractId)) return before;
-  return writeJobProgress(rerollContract(before, today, contractId, shiftDay(today, -IN_TRAY_DAYS)));
-}
 
 // ---------- Progress (app/today/job-progress.ts) ----------
 /** Your Job Board progress, reading version 1 saves with each contract's client. */

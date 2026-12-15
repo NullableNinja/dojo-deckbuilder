@@ -10,7 +10,7 @@ import { artistUrl, facingProps, fighterIllustrationUrl } from "../cards/card-ar
 import { economy } from "../career/career";
 import { catalogCardName, fighterShortName, ownedFighters } from "../play/fighter-roster";
 import { matchTable } from "../result/match-edition";
-import { BACKUP_LOSSES, BACKUP_TEAM_SIZE, BOARD, boardDay, canReroll, IN_TRAY_DAYS, isEpilogue, postings, readJobs, rerollFor, rerollToday, RETRY_FOCUS, tierOf, type Posting } from "./job-board";
+import { BACKUP_LOSSES, BACKUP_TEAM_SIZE, BOARD, boardDay, IN_TRAY_DAYS, isEpilogue, readJobs, rerollFor, RETRY_FOCUS, tierOf } from "./job-board";
 import { bonusClauseOf, contractSetup, twistLines } from "./job-bout";
 import { BONUS_CLAUSE_PAY, FULL_BOARD_BONUS, grantWords, PUNCH_PRIZE } from "./job-pay";
 import { PUNCHES_PER_CARD, tallyJobs, TRUST_JOBS } from "./job-progress";
@@ -19,7 +19,7 @@ import { OFFERS_AUTO } from "../play/launch-queue";
 import { launch } from "../play/launch";
 import { jobCardName } from "./job-cards";
 import { isQuotaContract, QUOTA_JOB, QUOTA_LABEL } from "./quota-contract";
-import { openJobBoard, settleTeamBackup } from "./job-support";
+import { canReroll, postings, rerollToday, type Posting, openJobBoard, settleTeamBackup } from "./job-support";
 import "./job-board.css";
 import { HeroIntro } from "../home/hero-intro";
 import { currentWorldFlags } from "../story/world-state.ts";
