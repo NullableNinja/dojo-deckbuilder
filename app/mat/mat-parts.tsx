@@ -13,7 +13,7 @@ import "./mat-momentum.css";
 import type { EngineCard } from "./clash-engine.ts";
 import type { EngineAction, EngineGame, EnginePending, EngineSeat } from "./engine-session.ts";
 import { comboChip, goesFirst, isTempoChip, momentumMeter, standingOfferSheet, statusLabels, windowAnswers, type MatPhase, type PreviewLine, type PreviewTone } from "./mat-view.ts";
-import type { StatusMoment } from "./status-cues";
+import type { ArenaMoment } from "./arena-moment";
 import "../play/goes-first.css";
 
 export type MatCard = EngineCard & { timing?: string | null; flavorText?: string | null; details?: Record<string, string | number> };
@@ -309,7 +309,7 @@ export function DockButton({ button, prefix }: { button: MatButton; prefix: stri
 }
 
 export type VfxKind = "attack" | "hit" | "block" | "ko" | "certified" | "promotion";
-export type Vfx = { id: number; /** How long the moment holds on screen. */ ms?: number; accent?: string; human?: VfxKind; computer?: VfxKind; screen?: "impact" | "scene"; cue: string; cueScale?: number; tone: "attack" | "damage" | "block" | "certified" | "promotion" | "summary" | "boost" | "debuff"; announcement: string; /** A status landing on one fighter (app/mat/status-cues.ts): plays as that fighter's own moment. */ status?: StatusMoment; promotion?: { side: "human" | "computer"; belt: string; previous: string }; impact?: Impact };
+export type Vfx = { id: number; /** How long the moment holds on screen. */ ms?: number; accent?: string; human?: VfxKind; computer?: VfxKind; screen?: "impact" | "scene"; cue: string; cueScale?: number; tone: "attack" | "damage" | "block" | "certified" | "promotion" | "summary" | "boost" | "debuff"; announcement: string; arenaMoments?: ArenaMoment[]; promotion?: { side: "human" | "computer"; belt: string; previous: string }; impact?: Impact };
 export type { DeskView } from "./mat-view.ts";
 
 /** The HP bar's chip trail: after a Hit the lost chunk shows in cream, then drains away; a heal flashes the bar. */

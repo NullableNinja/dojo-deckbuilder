@@ -10,7 +10,7 @@
 // A host can start it at 2×, close it on its own after the finish, and carry a ticker (auto-continue's Watch view on
 // the Corporate Ladder; the floating reel of task #98 can host the same ticker).
 import { closeModal, openModal } from "../ui/modal-dialog";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { cardMotionDisabled } from "../cards/card-motion";
 import { playFoley } from "../ui/paper-foley";
 import { BEAT_MS, type ReelBeat, type ReelStatus } from "./bout-reel";
@@ -144,7 +144,7 @@ export function BoutReelDialog({ beats, fighters, start, place, cardName, onClos
   const talk = index < 0 ? opening : finished && beat?.kind === "finish" ? closing : undefined;
   const called = index >= 0 ? calls?.[index] : undefined;
 
-  return <dialog ref={dialogRef} className={`bout-reel${still ? " is-still" : ""}${fast ? " is-fast" : ""}`} aria-labelledby="bout-reel-title" onCancel={(event) => { event.preventDefault(); if (onDismiss) onDismiss(); else if (onBreak) return; else if (finished) onClose(); else skip(); }}
+  return <dialog ref={dialogRef} className={`bout-reel${still ? " is-still" : ""}${fast ? " is-fast" : ""}`} style={{ "--reel-speed": speeds ? rate || 2 : fast ? 2 : 1 } as CSSProperties} aria-labelledby="bout-reel-title" onCancel={(event) => { event.preventDefault(); if (onDismiss) onDismiss(); else if (onBreak) return; else if (finished) onClose(); else skip(); }}
     onClick={onDismiss ? (event) => { if (event.target === event.currentTarget) onDismiss(); } : undefined}>
     <header className="bout-reel__head">
       <span className="eyebrow">{eyebrow ?? `Auto-battle · ${place}`}</span>

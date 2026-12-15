@@ -52,6 +52,25 @@ test("a step's last beat carries the HP the step really ended on", () => {
   }
 });
 
+test("status beats target the staged seat and preserve remaining stacks through a tick", () => {
+  const arena = { effects: [{ id: "poison", name: "Ink Blot", stacks: 2, turns: null }], armed: null, reimburse: false, lastZone: null };
+  const events = [
+    { type: "promotion", player: 3, belt: "Yellow" },
+    { type: "arena-effect", player: 0, kind: "applied", effect: "wetfloor", effectName: "Wet Floor", stacks: 1 },
+    { type: "arena-effect", player: 3, kind: "tick", effect: "poison", effectName: "Ink Blot", amount: 2 },
+    { type: "status", player: 3, kind: "removed", status: "Ink Blot", left: 1 },
+    { type: "attack", attacker: 3, defender: 1, damage: 3 },
+  ];
+  const beats = liveBeats({ events, from: 1, pair: [1, 3], before: [20, 20], after: [17, 18], startArena: [undefined, arena] });
+  assert.deepEqual(beats.map((beat) => beat.kind), ["status", "attack"]);
+  assert.equal(beats[0].player, 1);
+  assert.equal(beats[0].moment.index, 2);
+  assert.deepEqual(beats[0].hp, [20, 18]);
+  assert.equal(beats[0].arena[1].effects[0].stacks, 2);
+  assert.equal(beats[1].arena[1].effects[0].stacks, 1);
+  assert.equal(arena.effects[0].stacks, 2);
+});
+
 test("key moments: a new round, a promotion, Critical once per fighter; never every strike", () => {
   const fighters = [{ name: "Mira", maxHp: 20 }, { name: "Gus", maxHp: 20 }];
   const strike = { kind: "attack", round: 2, attacker: 0, damage: 3, zone: "High", card: "x", reversal: false, blocked: false, hp: [20, 17], at: 4 };

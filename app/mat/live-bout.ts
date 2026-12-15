@@ -297,11 +297,16 @@ export class AutoBoutHost {
     const from = session.game.events.length;
     const decisions = session.decisions.length;
     const hpBefore = session.game.players.map((player) => Math.max(0, player.hp));
+    const arenaBefore = session.game.players.map((player) => player.arena);
     try { stepPaced(session); } catch (error) { softFailure("live-bout-step", error); this.stall(); return; }
     if (!session.over && session.decisions.length === decisions && session.game.events.length === from) { this.stall(); return; }
     this.pair = stagePair(session.game, this.seat);
-    const before: [number, number] = [hpBefore[this.pair[0]] ?? 0, hpBefore[this.pair[1]] ?? 0];
-    const beats = liveBeats({ events: session.game.events, from, pair: this.pair, before, after: stageHp(session.game, this.pair) });
+    const [left, right] = this.pair;
+    const before: [number, number] = [hpBefore[left] ?? 0, hpBefore[right] ?? 0];
+    const beats = liveBeats({
+      events: session.game.events, from, pair: this.pair, before, after: stageHp(session.game, this.pair),
+      startArena: [arenaBefore[left], arenaBefore[right]], endArena: [session.game.players[left].arena, session.game.players[right].arena],
+    });
     this.writeSave();
     const beatMs = (beat: ReelBeat) => BEAT_MS[beat.kind] / this.state.speed;
     let offset = 0;

@@ -12,6 +12,7 @@ import { CardPicture, GoesFirstNote, cardKind, previewSentence, type MatCard, ty
 import { type Exchange, type PreviewLine } from "./mat-view.ts";
 import cardPlaceholderUrl from "../assets/art/card-placeholder-v2.webp";
 import type { PhoneMatProps } from "./phone-mat";
+import { arenaCardDecor } from "./arena-card-fx";
 
 // ---------- Arena ----------
 
@@ -66,13 +67,13 @@ export function PhoneFighter({ game, seat, side, vfx, still, onInspect }: { game
   const reference = resolveSprite(fighter, "ready-stance");
   const bounds = useSpriteBounds(reference.source === "portrait" ? undefined : reference.url);
   const frame = bounds ? { "--fx-h": STANDING_HEIGHT / (bounds.bottom - bounds.top), "--fx-bottom": bounds.bottom, "--fx-cx": mine ? (bounds.left + bounds.right) / 2 : 1 - (bounds.left + bounds.right) / 2, "--fx-aspect": bounds.aspect } as CSSProperties : undefined;
-  // A status landing on this fighter plays on them: a brass lift for one that helps, an ink wash for one that hurts.
-  const status = vfx?.status && vfx.status.side === (mine ? "human" : "computer") ? vfx.status : null;
-  return <figure className={`pm-fighter pm-fighter--${side}${kind ? ` is-${kind}` : ""}`} data-framed={frame ? "" : undefined} style={frame}>
-    {status && <span key={vfx?.id} className={`pm-status-moment is-${status.polarity}`} data-effect={status.effect} aria-hidden="true"><i /><i /><i /></span>}
+  const moments = vfx?.arenaMoments?.filter((moment) => moment.player === seat.id) ?? [];
+  const decor = arenaCardDecor(seat.arena, moments, mine ? "right" : "left");
+  return <figure className={`pm-fighter pm-fighter--${side}${kind ? ` is-${kind}` : ""}${decor ? ` fx-compact fx-no-tabs ${decor.className}` : ""}`} data-framed={frame ? "" : undefined} style={frame}>
     <button type="button" onClick={() => onInspect(fighter)} aria-label={`Inspect ${fighter.name}`}>
       <FighterSprite card={fighter} pose={pose} alt="" still={still} fallback={fighterIllustrationUrl(fighter) ?? artistUrl(fighter) ?? cardPlaceholderUrl} />
     </button>
+    {decor?.panel}
     <HitFeedback hp={seat.hp} impact={impact} impactKey={vfx?.id} still={still} />
   </figure>;
 }

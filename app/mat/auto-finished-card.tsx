@@ -3,7 +3,8 @@
 // the live bout pop-up (app/mat/live-bout-dock.tsx, docs/auto-battle-reel-plan.md §3.7). See the result opens the result
 // certificate; Watch it back opens the bout reel. Light on purpose: no engine here, and the reel loads only when asked for.
 import { lazy, Suspense, useEffect, useId, useRef, type ReactNode } from "react";
-import { finishedSummary, type FinishedAway, type FinishedFacts } from "./auto-finished.ts";
+import type { FinishedAway } from "./auto-finished.ts";
+import { finishedSummary, type FinishedFacts } from "./auto-finished-facts.ts";
 import { queueLaunch, type LaunchRequest } from "../play/launch-queue";
 import { navigate } from "../shell/routing";
 import "./auto-finished.css";
