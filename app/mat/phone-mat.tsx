@@ -190,7 +190,7 @@ function PhoneHud({ game, seat, side, name, kicker, still, onStats, onLoadout, o
   return <section data-tour={side === "player" ? "hud-self" : "hud-opponent"} className={`pm-hud pm-hud--${side} hp-tier-${healthTier(seat.hp, seat.maxHp)}${seat.isBoss ? " is-boss" : ""}`} aria-label={`${who}: ${fighter.name}, ${hpValueText(seat.hp, seat.maxHp)}, ${seat.focus} Focus, ${belt.name} Belt`}>
     <button type="button" className={`pm-hud-portrait${hurt ? " is-hurt" : ""}`} key={hurt} onClick={onLoadout} aria-haspopup="dialog" aria-label={`${fighter.name}: stats and loadout${statuses.length ? `, ${statuses.length} active effects` : ""}${game.comboRules ? ", Combos known" : ""}`}>
       <img src={portrait} alt="" decoding="async" {...facingProps(portrait)} />
-      <small className="pm-portrait-label" aria-hidden="true">Stats</small>
+      <small className="pm-portrait-label" aria-hidden="true">Kit</small>
       <b className="pm-belt" data-belt={presentationSlug(belt.name)}>{belt.name}</b>
     </button>
     <p className="pm-hud-name" title={title}><b>{title}</b>{seatLabel && <small>{seatLabel}</small>}

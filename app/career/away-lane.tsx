@@ -206,7 +206,10 @@ function WhileYouWereOut({ slip, open, onClose, onCollect, onDrill }: { slip: Aw
       <div><dt>Won</dt><dd>{summary.wins}</dd></div>
       <div><dt>Lost</dt><dd>{summary.losses}</dd></div>
     </dl>
-    <RewardAmounts merit={summary.merit} counted={counted} />
+    <div>
+      <RewardAmounts merit={summary.merit} counted={counted} />
+      <small className="away-note">Merit already credited.</small>
+    </div>
     <p className="away-note">{offlineShareWords({ share: OFFLINE_SHARE, short: slip.short })} {sourceShareWords("offline")}</p>
     {status && <TimesheetGauge status={status} />}
     {pto && <p className="away-note away-note--pto">{paidTimeOffWords(pto)}</p>}

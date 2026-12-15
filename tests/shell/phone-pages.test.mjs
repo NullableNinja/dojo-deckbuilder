@@ -364,7 +364,10 @@ test("UX-17: the phone mat's strip gives the name its own row, HP one value, and
   assert.match(css, /grid-template-areas: "portrait name name" "portrait hp side" "row row row" "meter meter meter" "roster roster roster";/);
   const mat = read("app/mat/phone-mat.tsx");
   assert.match(mat, /<strong>\{seat\.hp\}\/\{seat\.maxHp\} HP<\/strong>/);
-  assert.match(mat, /<p className="pm-hud-name" title=\{title\}>[^\n]*\n\s*<div className="pm-hud-main">/, "the name sits outside the squeezed column");
+  const nameRow = mat.match(/<p className="pm-hud-name" title=\{title\}>([\s\S]*?)<\/p>\s*<div className="pm-hud-main">/);
+  assert.ok(nameRow, "the name sits outside the squeezed column");
+  assert.match(nameRow[1], /<b>\{title\}<\/b>/);
+  assert.match(nameRow[1], /<button[^>]*className="pm-stat-glossary-trigger"[^>]*aria-haspopup="dialog"/);
   const shell = read("app/shell/companion-app.tsx");
   assert.match(shell, /\(match && Boolean\(toast\.cosmetic\)\)/);
   assert.match(shell, /pushToast\(\{ kind: "note", cosmetic: true, eyebrow: "Card faces", title: "New card faces"/);
