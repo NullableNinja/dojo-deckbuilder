@@ -5,6 +5,7 @@ import { softFailure } from "../platform/soft-failure.ts";
 export type SitePage =
   | "home"
   | "playtest"
+  | "learn"
   | "quickstart"
   | "campaigns"
   | "story"
@@ -38,10 +39,10 @@ const MANUAL_TAB_IDS: readonly string[] = ["terms", "house", "rulings", "rewards
 
 /**
  * Story Mode's pages: with no view the chapter picker (#campaigns/story), `board` the chapter board of the run in
- * progress (#campaigns/story/board) and `ledger` the Arc Ledger (#campaigns/story/ledger).
+ * progress (#campaigns/story/board), `ledger` the Arc Ledger and `night-shift` the Night Shift desk.
  */
-type StoryView = "board" | "ledger";
-const STORY_VIEWS: StoryView[] = ["board", "ledger"];
+type StoryView = "board" | "ledger" | "night-shift";
+const STORY_VIEWS: StoryView[] = ["board", "ledger", "night-shift"];
 
 /**
  * Where in Story Mode a #campaigns address points. The retired Classic boards' addresses (#campaigns/story/classic, an
@@ -72,6 +73,13 @@ function manualRoute(tab: ManualTabId, entry: string | undefined): SiteRoute {
 const storyPath = (story: StoryRoute) => (story.view ? `/${story.view}` : "");
 
 export type FundamentalsStudy = { examinerId: string; problemId: string };
+const QUICKSTART_TOPICS = ["first-turn", "round", "combat", "setup", "win", "modes"] as const;
+export type QuickstartTopic = (typeof QUICKSTART_TOPICS)[number];
+const PLAY_SETTINGS = ["collection", "motion", "audio", "hand-layout"] as const;
+export type PlaySetting = (typeof PLAY_SETTINGS)[number];
+
+export const SCHEDULE_ACTIVITIES = ["weekly-incident", "office-pool", "rivalry"] as const;
+export type ScheduleActivity = (typeof SCHEDULE_ACTIVITIES)[number];
 
 export type SiteRoute =
   | { page: "home"; notice?: "weekly-incident" }
@@ -80,7 +88,8 @@ export type SiteRoute =
    * Blitz's series tab (#play/boss-blitz/cases, where Case Files lives now).
    */
   | { page: "playtest"; format?: PlayFormat; tab?: PlaySeriesTab }
-  | { page: "quickstart" }
+  | { page: "learn"; examiner?: string; problem?: string }
+  | { page: "quickstart"; topic?: QuickstartTopic }
   /** Story Mode, at #campaigns/story (the page id outlives the retired Campaigns home so every old link still lands). */
   | { page: "campaigns"; story: StoryRoute }
   | { page: "story" }
@@ -92,7 +101,7 @@ export type SiteRoute =
   | { page: "manual"; tab?: ManualTabId; entry?: string }
   | { page: "lab" }
   /** Settings. `tab` names the open tab (#settings/look); the page checks it against its tabs. */
-  | { page: "settings"; tab?: string }
+  | { page: "settings"; tab?: string; setting?: PlaySetting }
   /** The Collection. `tab` names the open folder tab (#collection/record); the page checks it against its tabs. */
   | { page: "collection"; tab?: string }
   /** Case Files: a retired page id kept so old callers still compile. Its address is Boss Blitz's Cases tab. */
@@ -107,21 +116,22 @@ export type SiteRoute =
    * names the open Form or Rewards (#kata/second-printing/form-2).
    */
   | { page: "kata"; edition?: Edition; tab?: string }
-  | { page: "fieldtest" }
+  | { page: "fieldtest"; view?: "hiring" | "pay-grades" }
   | { page: "forge"; code?: string; screen?: ForgeRouteScreen; step?: ForgeRouteStep; uid?: string; fighterId?: string }
   | { page: "save"; code?: string }
   | { page: "duel"; code?: string }
   | { page: "replay"; code?: string }
   | { page: "search"; query?: string }
   | { page: "daily" }
-  | { page: "jobs" }
-  | { page: "today" }
+  | { page: "jobs"; posting?: { day: string; contractId: string } }
+  | { page: "today"; schedule?: ScheduleActivity | true }
   | { page: "fundamentals"; study?: FundamentalsStudy }
   | { page: "review" };
 
 const SITE_PAGES = new Set<SitePage>([
   "home",
   "playtest",
+  "learn",
   "quickstart",
   "campaigns",
   "story",
@@ -226,7 +236,9 @@ const CASES_ROUTE = { page: "playtest", format: "boss-blitz", tab: "cases" } as 
 /** The desks filed under Today, by their part of the address (#today/jobs). */
 const TODAY_DESKS = ["daily", "jobs", "review"] as const;
 /** #today, or one of its desks; an unknown desk is Today itself. */
-function todayRoute(part: string | undefined): SiteRoute {
+function todayRoute(part: string | undefined, activity: string | undefined, detail: string | undefined): SiteRoute {
+  if (part === "schedule") return { page: "today", schedule: SCHEDULE_ACTIVITIES.find((id) => id === activity) ?? true };
+  if (part === "jobs" && activity && /^\d{4}-\d{2}-\d{2}$/.test(activity) && detail && /^[a-z0-9-]+$/i.test(detail)) return { page: "jobs", posting: { day: activity, contractId: detail } };
   const desk = TODAY_DESKS.find((entry) => entry === nonEmpty(part)?.toLocaleLowerCase());
   return desk ? { page: desk } : { page: "today" };
 }
@@ -277,7 +289,10 @@ export function parseRoute(location: string): SiteRoute {
   if (page === "printing") return { page: "cards", edition: "second-printing" };
 
   // The roguelike run is the Corporate Ladder at #ladder; old #fieldtest links still land on it.
-  if (page === "ladder") return { page: "fieldtest" };
+  if (page === "ladder") {
+    const view = parts[0]?.toLocaleLowerCase();
+    return view === "hiring" || view === "pay-grades" ? { page: "fieldtest", view } : { page: "fieldtest" };
+  }
 
   if (!SITE_PAGES.has(page as SitePage)) return fallbackRoute();
 
@@ -301,7 +316,11 @@ export function parseRoute(location: string): SiteRoute {
       return MANUAL_TAB_IDS.includes(tab ?? "") ? manualRoute(tab as ManualTabId, parts[1]) : { page: "manual" };
     }
     case "lab": return { page: "lab" };
-    case "settings": { const tab = nonEmpty(parts[0])?.toLocaleLowerCase(); return tab ? { page: "settings", tab } : { page: "settings" }; }
+    case "settings": {
+      const tab = nonEmpty(parts[0])?.toLocaleLowerCase();
+      const setting = tab === "play" ? PLAY_SETTINGS.find((name) => name === parts[1]) : undefined;
+      return setting ? { page: "settings", tab, setting } : tab ? { page: "settings", tab } : { page: "settings" };
+    }
     case "collection": { const tab = nonEmpty(parts[0])?.toLocaleLowerCase(); return tab ? { page: "collection", tab } : { page: "collection" }; }
     case "personnel": {
       const first = nonEmpty(parts[0]);
@@ -323,7 +342,7 @@ export function parseRoute(location: string): SiteRoute {
     case "jobs": return { page: "jobs" };
     // Today's desks live under #today (the menu, plan §3): #today/daily, #today/jobs, #today/review. Their old addresses
     // (#daily, #jobs, #review) still land on them; readRoute() rewrites the bar.
-    case "today": return todayRoute(parts[0]);
+    case "today": return todayRoute(parts[0], parts[1], parts[2]);
     case "fundamentals": {
       const examinerId = nonEmpty(parts[0]);
       const problemId = nonEmpty(parts[2]);
@@ -339,7 +358,15 @@ export function parseRoute(location: string): SiteRoute {
     case "home": return parts[0] === "weekly-incident" ? { page: "home", notice: "weekly-incident" } : { page: "home" };
     case "playtest": return { page: "playtest" };
     case "cases": return CASES_ROUTE;
-    case "quickstart": return { page: "quickstart" };
+    case "learn": {
+      const examiner = nonEmpty(parts[0]);
+      const problem = nonEmpty(parts[1]);
+      return examiner && problem ? { page: "learn", examiner, problem } : examiner ? { page: "learn", examiner } : { page: "learn" };
+    }
+    case "quickstart": {
+      const topic = QUICKSTART_TOPICS.find((name) => name === parts[0]);
+      return topic ? { page: "quickstart", topic } : { page: "quickstart" };
+    }
     case "story": return { page: "story" };
   }
 }
@@ -348,26 +375,27 @@ export function serializeRoute(route: SiteRoute): string {
   switch (route.page) {
     case "home": return route.notice ? `#home/${route.notice}` : "#home";
     case "playtest": return `#${PLAY_HASH_PAGE}${route.format ? `/${route.format}${route.format === "boss-blitz" && route.tab ? `/${route.tab}` : ""}` : ""}`;
-    case "quickstart": return "#quickstart";
+    case "learn": return `#learn${route.examiner ? `/${encodePart(route.examiner)}${route.problem ? `/${encodePart(route.problem)}` : ""}` : ""}`;
+    case "quickstart": return `#quickstart${route.topic ? `/${route.topic}` : ""}`;
     case "story": return "#story";
     case "rules": return `#rules${route.chapterId ? `/${encodePart(route.chapterId)}` : ""}${route.chapterId && route.sectionId ? `/${encodePart(route.sectionId)}` : ""}`;
     case "cards": return `#cards${cardsPath(route)}`;
     case "manual": return `#manual${route.tab ? `/${route.tab}${route.entry ? `/${encodePart(route.entry)}` : ""}` : ""}`;
     case "lab": return "#lab";
-    case "settings": return `#settings${route.tab ? `/${encodePart(route.tab)}` : ""}`;
+    case "settings": return `#settings${route.tab ? `/${encodePart(route.tab)}${route.tab === "play" && route.setting ? `/${route.setting}` : ""}` : ""}`;
     case "collection": return `#collection${route.tab ? `/${encodePart(route.tab)}` : ""}`;
     case "cases": return serializeRoute(CASES_ROUTE);
     case "personnel": return `#personnel${route.fighterId ? `/${encodePart(route.fighterId)}` : route.tab ? `/${encodePart(route.tab)}` : ""}`;
     case "campaigns": return `#campaigns/story${storyPath(route.story)}`;
     case "kata": return `#kata${route.edition ? `/${route.edition}${route.tab ? `/${encodePart(route.tab)}` : ""}` : ""}`;
-    case "fieldtest": return "#ladder";
+    case "fieldtest": return route.view ? `#ladder/${route.view}` : "#ladder";
     case "forge": return forgeHash(route);
     case "save": return `#save${route.code ? `/${encodePart(route.code)}` : ""}`;
     case "duel": return `#duel${route.code ? `/${encodePart(route.code)}` : ""}`;
     case "replay": return `#replay${route.code ? `/${encodePart(route.code)}` : ""}`;
     case "daily": return "#today/daily";
-    case "jobs": return "#today/jobs";
-    case "today": return "#today";
+    case "jobs": return route.posting ? `#today/jobs/${route.posting.day}/${route.posting.contractId}` : "#today/jobs";
+    case "today": return route.schedule ? `#today/schedule${route.schedule === true ? "" : `/${route.schedule}`}` : "#today";
     case "fundamentals": return route.study
       ? `#fundamentals/${encodePart(route.study.examinerId)}/study/${encodePart(route.study.problemId)}`
       : "#fundamentals";
@@ -470,6 +498,7 @@ export const topLevelRoute = (page: SitePage): SiteRoute => {
   switch (page) {
     case "home": return { page: "home" };
     case "playtest": return { page: "playtest" };
+    case "learn": return { page: "learn" };
     case "quickstart": return { page: "quickstart" };
     case "story": return { page: "story" };
     case "rules": return { page: "rules" };

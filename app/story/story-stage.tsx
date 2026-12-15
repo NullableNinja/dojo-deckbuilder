@@ -133,7 +133,8 @@ export function SagaStage({ env, state, sceneId, still, fast, title, checkpoint,
       </div>}
       <footer className="saga-stage-foot">
         <span className="saga-stage-count" aria-hidden="true">{beatAt + 1} / {beats.length}</span>
-        {!beat?.choice && <button type="button" className="saga-skip" aria-pressed={autoRead} onClick={() => setAutoRead((reading) => !reading)}>{autoRead ? "Pause" : "Auto-read"}</button>}
+        {beat?.choice && <span className="saga-stage-count">Your choice</span>}
+        {!beat?.choice && <button type="button" className="saga-skip" aria-pressed={autoRead} title="Dialogue advances until your next choice" onClick={() => setAutoRead((reading) => !reading)}>{autoRead ? "Pause reading" : "Auto-read"}</button>}
         {!beat?.choice && <button ref={nextRef} type="button" className="saga-next" onClick={advance}>{beatAt + 1 < beats.length ? "Next" : "Done"} <span aria-hidden="true">▶</span></button>}
       </footer>
     </div>

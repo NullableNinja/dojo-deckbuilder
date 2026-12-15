@@ -61,6 +61,9 @@ test("the Corporate Ladder lives at #ladder, and old #fieldtest links still open
   assert.equal(serializeRoute({ page: "kata" }), "#kata");
   assert.deepEqual(parseRoute("#fieldtest"), { page: "fieldtest" });
   assert.equal(serializeRoute({ page: "fieldtest" }), "#ladder");
+  assert.deepEqual(parseRoute("#ladder/hiring"), { page: "fieldtest", view: "hiring" });
+  assert.deepEqual(parseRoute("#ladder/pay-grades"), { page: "fieldtest", view: "pay-grades" });
+  assert.equal(serializeRoute({ page: "fieldtest", view: "hiring" }), "#ladder/hiring");
 });
 
 test("the retired Campaigns home's links land in Story Mode: #campaigns and #campaigns/<fighter>", () => {
@@ -83,6 +86,8 @@ test("Story Mode's addresses: the picker, the board and the Arc Ledger; the reti
   assert.deepEqual(parseRoute("#campaigns/story/board"), { page: "campaigns", story: { view: "board" } });
   assert.equal(serializeRoute({ page: "campaigns", story: { view: "ledger" } }), "#campaigns/story/ledger");
   assert.deepEqual(parseRoute("#campaigns/Story/Ledger"), { page: "campaigns", story: { view: "ledger" } });
+  assert.equal(serializeRoute({ page: "campaigns", story: { view: "night-shift" } }), "#campaigns/story/night-shift");
+  assert.deepEqual(parseRoute("#campaigns/story/night-shift"), { page: "campaigns", story: { view: "night-shift" } });
   // The Classic boards (v1, retired Dec 12): their home, acts, hearing and Night Book, and anything else under story/.
   for (const old of ["classic", "ii", "VI", "vii", "hearing", "Night-Book"]) assert.deepEqual(parseRoute(`#campaigns/story/${old}`), { page: "campaigns", story: { view: "board" } }, old);
 });
@@ -108,7 +113,7 @@ test("a fighter's Personnel File has its own address", () => {
 test("the shell mounts Story Mode's home for every #campaigns address: no Classic page is left to choose", () => {
   const shell = readFileSync(new URL("../../app/shell/companion-app.tsx", import.meta.url), "utf8");
   const routes = readFileSync(new URL("../../app/shell/routes.ts", import.meta.url), "utf8");
-  assert.match(routes, /row\(\{ hash: "campaigns", id: "campaigns", loading: "mat", page: lazyWithRetry\(\(\) => import\("\.\.\/story\/story-home"\)\), props: \(route\) => \(\{ board: route\.story\.view === "board", ledger: route\.story\.view === "ledger" \}\) \}\),/);
+  assert.match(routes, /row\(\{ hash: "campaigns", id: "campaigns", loading: "mat", page: lazyWithRetry\(\(\) => import\("\.\.\/story\/story-home"\)\), props: \(route\) => \(\{ board: route\.story\.view === "board", ledger: route\.story\.view === "ledger", nightShift: route\.story\.view === "night-shift" \}\) \}\),/);
   for (const source of [shell, routes]) assert.doesNotMatch(source, /StoryModePage|isClassicStory|classicPage/);
 });
 

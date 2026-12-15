@@ -3,6 +3,7 @@
 import { CoffeeLink, CoffeeSlip } from "../platform/support-links";
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentProps, type CSSProperties, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
 import { lazyWithRetry } from "./lazy-with-retry";
+import { mayPrefetch } from "./prefetch-network";
 import { PageGuard } from "./page-guard";
 import { clearLaunch } from "../play/launch-queue";
 import { AgentAvatar } from "../platform/agent-avatar";
@@ -41,6 +42,7 @@ import { documentTitle, routeOf, samePage, type RouteLoading, type RouteRow, typ
 import type { DeskLive } from "./desk";
 import { applyThemeToDocument, presentationOf, readUserPreferences, readUserProfileText, resolveTheme, saveThemeChoice, storedThemeChoice, updateUserPreferences, watchThemeChoice, watchUserProfile, type AccentKey, type AvatarKey, type PresentationPreferences, type ThemeChoice } from "../platform/user-preferences";
 import { useMediaQuery } from "../ui/use-media-query";
+import { useNearViewport } from "../ui/use-near-viewport";
 import { skipStaleOverlayEntries, useBackCloses } from "./use-back-closes";
 import { saveStorage } from "../platform/save-store.ts";
 import { readSavedMatch } from "../mat/saved-match.ts";
@@ -87,17 +89,24 @@ const CardOfTheDayLoading = () => <section className="shell home-block cotd" ari
 const loadDesk = () => import("./desk");
 const Desk = lazyWithRetry(() => loadDesk().then((module) => ({ default: module.Desk })));
 const prefetchDesk = () => {
-  const run = () => { loadDesk().catch((error) => softFailure("desk-prefetch", error)); };
+  if (!mayPrefetch(navigator)) return;
+  const run = () => { if (mayPrefetch(navigator)) loadDesk().catch((error) => softFailure("desk-prefetch", error)); };
   if (typeof window.requestIdleCallback === "function") window.requestIdleCallback(run, { timeout: 4000 });
   else window.setTimeout(run, 2000);
 };
 // Home's lower half on a phone (the Dojo Record line and the Bulletin · Card of the day · Forge Five folder) draws card
 // faces and reads the Forge: one chunk of its own, like the stacked Home's card panels (docs/performance-audit.md).
 const loadHomeFolder = () => import("../home/home-folder");
-const LazyHomeRecord = lazyWithRetry(() => loadHomeFolder().then((module) => ({ default: module.HomeRecord })));
+const LazyHomeRecord = lazyWithRetry(() => import("../home/home-record").then((module) => ({ default: module.HomeRecord })));
 const LazyHomeLowerFolder = lazyWithRetry(() => loadHomeFolder().then((module) => ({ default: module.HomeLowerFolder })));
 const HomeRecord = () => <Suspense fallback={null}><LazyHomeRecord /></Suspense>;
-const HomeLowerFolder = (props: { oriented: boolean; onBrowse: () => void; focusIncident?: boolean }) => <Suspense fallback={null}><LazyHomeLowerFolder {...props} /></Suspense>;
+function HomeLowerFolder(props: { oriented: boolean; onBrowse: () => void; focusIncident?: boolean }) {
+  const [focused, setFocused] = useState(false);
+  const [ref, near] = useNearViewport<HTMLDivElement>("240px 0px", focused || props.focusIncident);
+  return <div ref={ref} role="group" aria-label="Around the dojo" tabIndex={near ? undefined : 0} onFocus={() => setFocused(true)}>
+    {near && <Suspense fallback={null}><LazyHomeLowerFolder {...props} /></Suspense>}
+  </div>;
+}
 // The Field Agent ID card and its back (the Badge Office) open on a tap: their own chunk, fetched right after first paint.
 const LazyAgentCard = lazyWithRetry(() => import("../platform/agent-card").then((module) => ({ default: module.AgentCard })));
 const LazyBadgeOffice = lazyWithRetry(() => import("../career/badge-office-view").then((module) => ({ default: module.BadgeOffice })));

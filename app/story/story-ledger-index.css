@@ -1,0 +1,5 @@
+.saga-ledger-index { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-block: 6px; }
+.saga-ledger-index .saga-ghost { display: grid; align-content: center; gap: 3px; min-height: 48px; padding: 5px 2px; line-height: 1.1; }
+.saga-ledger-index small { color: var(--pf-ink-soft); font: 700 12px/1 var(--pf-sans); text-transform: none; }
+.saga-ledger-filter { display: flex; gap: 8px; align-items: center; min-height: 44px; color: var(--pf-ink); cursor: pointer; }
+.saga-ledger :is(h2[id], #saga-ledger-current-chapter) { scroll-margin-top: calc(var(--pf-mobile-header-space, 0px) + 12px); }

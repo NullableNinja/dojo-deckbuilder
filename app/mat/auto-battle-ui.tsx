@@ -331,11 +331,14 @@ function AutoStyleSheet({ open, purpose = "play", initial, variant, onStart, onC
 
 // ---------- While Auto plays: the Take over bar ----------
 
-export function AutoTakeOverBar({ auto, variant }: { auto: AutoSeat; variant: AutoVariant }) {
+export function AutoTakeOverBar({ auto, variant, checkpoint, merit, showEstimate }: { auto: AutoSeat; variant: AutoVariant; checkpoint?: string; merit?: string | null; showEstimate?: boolean }) {
   if (!auto.style) return null;
   return <section className={`auto-bar auto-bar--${variant}`} aria-label="Auto is playing your seat">
-    <p className="auto-tape"><b>Auto</b><span aria-hidden="true">·</span><span>{auto.style.name}</span></p>
-    <button ref={auto.takeOverRef} type="button" className="auto-takeover" aria-haspopup="dialog" onClick={auto.press}>{AUTO_WORDS.takeOver}</button>
+    <div className="auto-tape" role="status"><span><b>Auto has your seat</b><span aria-hidden="true"> · </span>{auto.style.name}</span>
+      {checkpoint && <small>{checkpoint}</small>}
+      {showEstimate && <small>{merit ? `${merit} so far, if this bout pays.` : "Merit estimate updates after the first Auto turn."}</small>}
+    </div>
+    <button ref={auto.takeOverRef} type="button" className="auto-takeover" aria-haspopup={variant === "desk" ? "dialog" : undefined} onClick={variant === "phone" ? auto.takeOverHere : auto.press}>{AUTO_WORDS.takeOver}</button>
     <div className="auto-tools">
       <div className="auto-speed" role="group" aria-label="Auto speed">
         {AUTO_SPEEDS.map((speed) => <button type="button" key={speed} aria-pressed={auto.speed === speed} aria-label={`${speed}× speed`} onClick={() => auto.setSpeed(speed)}>{speed}×</button>)}

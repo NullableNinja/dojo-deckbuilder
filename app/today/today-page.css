@@ -66,6 +66,14 @@
   .today-rows .is-done .today-tick { border-color: var(--pf-action-deep); background: var(--pf-action-deep); }
 
   .today-tabs .daily-review-link { margin: 0; }
+  .today-schedule { display: grid; gap: 14px; }
+  .today-schedule h2 { margin: 0 0 6px; font: 400 20px/1.15 var(--pf-display); }
+  .today-rows .today-schedule-row { display: grid; flex: 1; min-width: 0; gap: 2px; }
+  .today-schedule-state { color: var(--pf-ink-soft); font: 700 12px/1.2 var(--pf-label); text-align: end; }
+  .today-schedule-state[data-state="filed"] { color: var(--pf-action-text); }
+  .today-activity-detail .today-head .button { min-height: 44px; justify-self: start; }
+  .today-activity-detail .bulletin-notice { inline-size: auto; min-inline-size: 0; }
+  .today-activity-detail h1 { scroll-margin-top: 100px; }
   /* UX-06: on a phone the three named tabs share the row (a long name takes two lines), so they fit and no ‹ n of N ›
      steps are needed beside them. */
   @media (max-width: 430px) {

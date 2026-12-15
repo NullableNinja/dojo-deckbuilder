@@ -6,7 +6,7 @@ import { dailyNumber, dailyResultOf, dayLabel, shareText, streaks, type DailyMar
 import { filedNow, localDayNumber, untilLocalMidnight } from "./local-day.ts";
 import { dailyFormat, QUOTA_TERMS } from "./quota-contract.ts";
 import { fileDailyResult, useDailyRecord } from "./daily-store.ts";
-import { fighterById as byId, fighterName, launchDailyBout, todaysBout } from "./daily-launch.ts";
+import { dailyBoutAction, fighterById as byId, fighterName, launchDailyBout, todaysBout } from "./daily-launch.ts";
 import { useMatchEdition } from "../result/match-edition";
 import { attemptsLeft, readReview, REVIEW, reviewFor } from "./quarterly-review";
 import { navigate, serializeRoute } from "../shell/routing";
@@ -14,7 +14,6 @@ import { faceOff } from "../mat/fighter-voices.ts";
 import { playFoley } from "../ui/paper-foley";
 import type { EngineGame, SessionSetup } from "../mat/engine-session.ts";
 import "./daily-bout.css";
-import { storedDuelToResume } from "../mat/saved-match.ts";
 import { LeadOn } from "../result/result-primary";
 import { softFailure } from "../platform/soft-failure.ts";
 
@@ -67,24 +66,25 @@ const officialFilings = new WeakMap<EngineGame, boolean>();
  */
 export function DailyReceipt({ game, setup, assisted = false, official: filedOfficial }: { game: EngineGame; setup: SessionSetup; assisted?: boolean; official?: boolean }) {
   const result = useMemo(() => dailyResultOf(game, setup, 0, { assisted }), [game, setup, assisted]);
-  const [official, setOfficial] = useState(() => filedOfficial ?? officialFilings.get(game) ?? false);
+  const practice = setup.event?.practice === true;
+  const [official, setOfficial] = useState(() => !practice && (filedOfficial ?? officialFilings.get(game) ?? false));
   useEffect(() => {
-    if (!result || filedOfficial !== undefined || officialFilings.has(game)) return;
+    if (!result || practice || filedOfficial !== undefined || officialFilings.has(game)) return;
     const filed = fileDailyResult(result);
     officialFilings.set(game, filed);
     setOfficial(filed);
-  }, [game, result]);
+  }, [game, result, practice, filedOfficial]);
   const record = useDailyRecord();
   if (!result) return null;
-  const filed = record.results[result.day] ?? result;
-  const shown = official ? filed : result;
+  const filed = record.results[result.day];
+  const shown = official && filed ? filed : result;
   const streak = streaks(record, localDayNumber());
   return <section className="daily-receipt" aria-labelledby="daily-receipt-title">
     <header><span className="eyebrow">Paper-Fu Daily #{dailyNumber(result.day)} · {dayLabel(result.day)}</span><h3 id="daily-receipt-title">{official ? "Official result filed" : "Practice run"} <AssistedStamp result={shown} /></h3>
-      <p>{official ? "The first finished bout of the day is the one that counts. Everyone played this exact shuffle." : `Today's official result was already filed: ${filed.won ? `a win in ${filed.rounds} rounds` : `a loss in round ${filed.rounds}`}. Replays are practice.`}</p></header>
+      <p>{official ? "The first finished bout of the day is the one that counts. Everyone played this exact shuffle." : filed ? `This issue's official result: ${filed.won ? `a win in ${filed.rounds} rounds` : `a loss in round ${filed.rounds}`}. Practice leaves it as filed.` : "This is a practice result."}</p></header>
     <Strip marks={shown.strip} />
     <dl className="daily-receipt-facts"><div><dt>Streak</dt><dd>{streak.played} {streak.played === 1 ? "day" : "days"}</dd></div><div><dt>Win streak</dt><dd>{streak.wins}</dd></div><div><dt>Biggest hit</dt><dd>{shown.biggestHit}</dd></div></dl>
-    <div className="daily-receipt-actions"><ShareButton result={filed} label="Share the official receipt" quiet /><LeadOn label="Daily Bout desk" onPress={() => navigate({ page: "daily" })} /></div>
+    <div className="daily-receipt-actions">{filed && <ShareButton result={filed} label="Share the official receipt" quiet />}{filed && <button type="button" className="button ghost" onClick={() => launchDailyBout(todaysBout(result.day), true, setup.event?.from)}>Retry as practice</button>}<LeadOn label={setup.event?.from === "#today" ? "Back to Today" : "Daily Bout desk"} onPress={() => navigate({ page: setup.event?.from === "#today" ? "today" : "daily" })} /></div>
   </section>;
 }
 
@@ -127,11 +127,16 @@ export function WeeklyReviewLink() {
 export function AttendanceRecord({ record, today }: { record: DailyRecord; today: number }) {
   const streak = streaks(record, today);
   const history = Array.from({ length: 14 }, (_, index) => today - 13 + index);
+  const [selected, setSelected] = useState<number | null>(null);
+  const filing = selected === null ? undefined : record.results[selected];
   return <>
     <dl className="daily-receipt-facts"><div><dt>Win streak</dt><dd>{streak.wins}</dd></div><div><dt>Bouts filed</dt><dd>{streak.total}</dd></div><div><dt>Wins</dt><dd>{streak.totalWins}</dd></div></dl>
     <ol className="daily-calendar" aria-label="The last 14 days">
-      {history.map((day) => { const entry = record.results[day]; return <li key={day} className={entry ? (entry.won ? "is-won" : "is-lost") : day === today ? "is-today" : "is-empty"}><small>{dayLabel(day)}</small><b>{entry ? (entry.won ? "WON" : "LOST") : day === today ? "TODAY" : "—"}</b>{entry?.assisted && <i className="daily-assisted-mark" title="Assisted: Auto played some of the turns">A<span className="sr-only">, assisted</span></i>}</li>; })}
+      {history.map((day) => { const entry = record.results[day]; return <li key={day} className={entry ? (entry.won ? "is-won" : "is-lost") : day === today ? "is-today" : "is-empty"}>
+        {entry ? <button type="button" aria-pressed={selected === day} onClick={() => setSelected(day)}><small>{dayLabel(day)}</small><b>{entry.won ? "WON" : "LOST"}</b>{entry.assisted && <i className="daily-assisted-mark" aria-label="Assisted">A</i>}</button> : <><small>{dayLabel(day)}</small><b>{day === today ? "TODAY" : "—"}</b></>}
+      </li>; })}
     </ol>
+    {filing && <div className="daily-history-filing" aria-live="polite"><strong>{dayLabel(filing.day)} · {filing.won ? "Won" : "Lost"} in {filing.rounds} {filing.rounds === 1 ? "round" : "rounds"}</strong> <AssistedStamp result={filing} /><p>{fighterName(filing.fighterId)} vs {fighterName(filing.opponentId)} · Biggest hit {filing.biggestHit}</p><Strip marks={filing.strip} /></div>}
   </>;
 }
 
@@ -145,8 +150,6 @@ export default function DailyBoutPage() {
   const record = useDailyRecord();
   const result = record.results[today];
   const streak = streaks(record, today);
-  // A duel playing in the live bout pop-up is not "a game in progress" on the mat (docs/auto-battle-reel-plan.md §3.6).
-  const savedGame = storedDuelToResume();
   return <main className="page-shell shell daily-page" aria-labelledby="daily-title">
     <section className="daily-hero" aria-labelledby="daily-title">
       <header className="daily-hero-heading">
@@ -162,8 +165,7 @@ export default function DailyBoutPage() {
       </div>
       <div className="daily-hero-actions">
         {result && <p className="daily-bout-status">{result.won ? "Won" : "Lost"} today's official bout in {result.rounds} {result.rounds === 1 ? "round" : "rounds"} <AssistedStamp result={result} /></p>}
-        {savedGame && <p id="daily-resume-warning" className="daily-warning">Starting the Daily Bout replaces the match you have in progress.</p>}
-        <button type="button" className="bout-fight" aria-describedby={savedGame ? "daily-resume-warning" : undefined} onClick={() => launchDailyBout(bout)}>{result ? "Practice today's bout" : "Fight today's bout"} <span aria-hidden="true">→</span></button>
+        <button type="button" className="bout-fight" onClick={() => launchDailyBout(bout, Boolean(result))}>{dailyBoutAction(bout, Boolean(result))} <span aria-hidden="true">→</span></button>
         <span className="daily-countdown">Next bout in {untilNextBout(now)}</span>
         <details className="daily-hero-details">
           <summary>Bout briefing</summary>
@@ -174,8 +176,6 @@ export default function DailyBoutPage() {
         </details>
       </div>
     </section>
-
-    <WeeklyReviewLink />
 
     <div className="daily-columns">
       <section className="daily-panel" aria-labelledby="daily-today-title">
@@ -191,5 +191,6 @@ export default function DailyBoutPage() {
         <AttendanceRecord record={record} today={today} />
       </section>
     </div>
+    <WeeklyReviewLink />
   </main>;
 }

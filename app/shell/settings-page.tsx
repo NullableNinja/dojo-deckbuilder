@@ -33,7 +33,7 @@ import { careerStore, economy, walletOf } from "../career/career";
 import { CareerRecord } from "../career/career-record";
 import { readPersonalRecord } from "../career/personal-record";
 import { RULE_CHAPTERS } from "../learn/rule-chapters";
-import { navigate, type SiteRoute } from "./routing";
+import { navigate, replaceRoute, type PlaySetting, type SiteRoute } from "./routing";
 import { useCareer } from "../career/use-career";
 import { useCareerSummary } from "../career/career-ui";
 import { WardrobeRow } from "../collection/wardrobe";
@@ -45,10 +45,11 @@ import { AgentHandle, AgentNameForm } from "../platform/agent-name-form";
 import type { AgentIdentity } from "../platform/agent-identity.ts";
 import type { ScreenNameCheck } from "../platform/screen-name.ts";
 import { cloudEnabled } from "../platform/cloud-config";
+import { OfflineSettings } from "./offline-settings";
 
 type Theme = "light" | "dark";
 
-type SettingsPageProps = { /** A transfer code from a #save/<code> link, ready to load. */ saveCode?: string; /** Opened as #save ("Your saves" in the Field Agent menu): start on that tab. */ openSaves?: boolean; /** The tab the address names (#settings/look). */ routeTab?: string;
+type SettingsPageProps = { /** A transfer code from a #save/<code> link, ready to load. */ saveCode?: string; /** Opened as #save ("Your saves" in the Field Agent menu): start on that tab. */ openSaves?: boolean; /** The tab the address names (#settings/look). */ routeTab?: string; routeSetting?: PlaySetting;
   theme: Theme;
   /** What the player picked: a fixed theme, or "system" to follow the device (the default). */
   themeChoice: ThemeChoice;
@@ -101,7 +102,8 @@ const THEME_CHOICE_LABEL: Record<ThemeChoice, string> = { system: "Match this de
 const titleCase = (text: string) => text.replace(/[-_]+/g, " ").replace(/\b\w/g, (letter) => letter.toLocaleUpperCase());
 
 
-export default function SettingsPage({ theme, themeChoice, onThemeChoice, accent, agent, avatar, picture, pictureSrc, signInPhoto, onPictureChange, presentationPreferences, onAccentChange, onRename, onRollName, onAvatarChange, onPresentationPreferencesChange, onToast, saveCode, openSaves, routeTab }: SettingsPageProps) {
+export default function SettingsPage({ theme, themeChoice, onThemeChoice, accent, agent, avatar, picture, pictureSrc, signInPhoto, onPictureChange, presentationPreferences, onAccentChange, onRename, onRollName, onAvatarChange, onPresentationPreferencesChange, onToast, saveCode, openSaves, routeTab, routeSetting }: SettingsPageProps) {
+  const closePlaySetting = () => replaceRoute({ page: "settings", tab: "play" });
   const [savedNotice, setSavedNotice] = useState("Profile loaded from this browser.");
   const handLayout = useHandLayout();
   // One tab at a time instead of eight sections in a row. Every tab has an address (#settings/look); #save (and a
@@ -190,18 +192,15 @@ export default function SettingsPage({ theme, themeChoice, onThemeChoice, accent
       </SettingRow>
       <div className="settings-profile-actions"><button type="button" className="button ghost" onClick={resetPreferences}>Restore style defaults</button></div>
     </SettingsRows>}
-    {tab === "play" && <SettingsRows label="Play">
-      <SettingRow label="Motion" value={presentationPreferences.reducedMotion ? "Quiet technique" : "Full HIYAH!"} eyebrow="Motion protocol">
+    {tab === "play" && <div className="settings-play-groups">
+    <SettingsRows label="Accessibility" heading>
+      <SettingRow label="Motion" value={presentationPreferences.reducedMotion ? "Quiet technique" : "Full HIYAH!"} eyebrow="Motion protocol" addressed={routeSetting === "motion"} onCloseAddress={closePlaySetting}>
         <section className="settings-section paper-stack" aria-labelledby="motion-title">
         <div className="settings-section-heading"><div><span className="eyebrow">Motion protocol</span><h2 id="motion-title">Control the theatrics</h2><p>Keep the meaning, turn down the spectacle. This setting affects the shared interaction language.</p></div></div>
         <div className="settings-choice-grid"><SettingChoice label="Full HIYAH!" detail="Shake, burst, and cannon" selected={!presentationPreferences.reducedMotion} onClick={() => onPresentationPreferencesChange({ reducedMotion: false })} /><SettingChoice label="Quiet technique" detail="No motion theatrics" selected={presentationPreferences.reducedMotion} onClick={() => onPresentationPreferencesChange({ reducedMotion: true })} /></div>
       </section>
       </SettingRow>
-      <SettingRow label="Hand layout" value={HAND_LAYOUT_WORDS[handLayout].label} eyebrow="On the mat"><HandLayoutSettings onChosen={(id) => onToast({ kind: "stamp", eyebrow: "On the mat", title: `${HAND_LAYOUT_WORDS[id].label} filed`, message: "Your hand takes this layout on a phone.", duration: 2400 })} /></SettingRow>
-      <SettingRow label="Breakthrough offers" value={comboAtOnce ? "Open at once" : "Quiet chip"} eyebrow="Learned Combos"><ComboOfferSettings /></SettingRow>
-      {career.status === "career" && career.state && <SettingRow label="My Collection or Open Dojo" value={career.state.openDojo ? "Open Dojo" : "My Collection"} eyebrow="Collection"><OpenDojoSetting onToast={onToast} /></SettingRow>}
-      <SettingRow label="Sound" value={sound.enabled ? `On · ${Math.round(sound.volume * 100)}%` : "Silent filing"} eyebrow="Sound department"><SoundSettings /></SettingRow><ReminderRow />
-      <SettingRow label="Guided tours" value="Replay a tour" eyebrow="Tours"><GuidedToursSettings /></SettingRow>
+      <SettingRow label="Sound" value={sound.enabled ? `On · ${Math.round(sound.volume * 100)}%` : "Silent filing"} eyebrow="Sound department" addressed={routeSetting === "audio"} onCloseAddress={closePlaySetting}><SoundSettings /></SettingRow>
       <SettingRow label="Interface rhythm" value={presentationPreferences.density === "tight" ? "Tight filing" : "Roomy paper"} eyebrow="Interface rhythm">
       <section className="settings-section paper-stack" aria-labelledby="rhythm-title">
         <div className="settings-section-heading"><div><span className="eyebrow">Interface rhythm</span><h2 id="rhythm-title">Tune the tempo</h2><p>These preferences travel with your profile so the website keeps the same rhythm wherever you go.</p></div></div>
@@ -213,7 +212,18 @@ export default function SettingsPage({ theme, themeChoice, onThemeChoice, accent
         </div>
       </section>
       </SettingRow>
-    </SettingsRows>}
+    </SettingsRows>
+    <SettingsRows label="Match controls" heading>
+      <SettingRow label="Hand layout" value={HAND_LAYOUT_WORDS[handLayout].label} eyebrow="On the mat" addressed={routeSetting === "hand-layout"} onCloseAddress={closePlaySetting}><HandLayoutSettings onChosen={(id) => onToast({ kind: "stamp", eyebrow: "On the mat", title: `${HAND_LAYOUT_WORDS[id].label} filed`, message: "Your hand takes this layout on a phone.", duration: 2400 })} /></SettingRow>
+      <SettingRow label="Breakthrough offers" value={comboAtOnce ? "Open at once" : "Quiet chip"} eyebrow="Learned Combos"><ComboOfferSettings /></SettingRow>
+    </SettingsRows>
+    <SettingsRows label="Career and training" heading>
+      {career.status === "career" && career.state && <SettingRow label="My Collection or Open Dojo" value={career.state.openDojo ? "Open Dojo" : "My Collection"} eyebrow="Collection" addressed={routeSetting === "collection"} onCloseAddress={closePlaySetting}><OpenDojoSetting onToast={onToast} /></SettingRow>}
+      <SettingRow label="Guided tours" value="Replay a tour" eyebrow="Tours"><GuidedToursSettings /></SettingRow>
+      <ReminderRow />
+      <OfflineSettings />
+    </SettingsRows>
+    </div>}
     {tab === "save" && <>
       <ProfileSave onToast={onToast} initialCode={saveCode} />
       <SettingsRows label="Career on file">

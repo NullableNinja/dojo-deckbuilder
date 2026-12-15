@@ -6,7 +6,7 @@
 // tagline and the ability in one line), read from 210 px (the ability in full). The account's card face applies:
 // Every face (Case File, Standard Issue, Two Faces) wears this face; the First Printing's printed card art is retired.
 // Presentation only: it reads fighter data and never changes it.
-import type { CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
 import { artistUrl, fighterIllustrationUrl } from "./card-art";
 import { badgeMask, iconMask } from "./card-frame.ts";
 import { characterModel, characterSpeech, type CharacterCardData } from "./character-card-model.ts";
@@ -46,6 +46,7 @@ export function CharacterCard({ fighter, stamps = [], art, face: faceProp, lazy 
   const loading = lazy ? "lazy" : undefined;
   const { frame } = model;
   const portrait = art ?? characterArt(fighter);
+  const [unavailablePortrait, setUnavailablePortrait] = useState<string>();
   const shapes = { "--cf-badge": badgeMask(frame.badge), "--cf-icon": iconMask(frame.icon), ...style } as CSSProperties;
   return <article className={`pf-face ${className}`} data-face="character" data-family="fighter" data-worn={face} data-badge={frame.badge} data-silhouette={frame.silhouette} data-spine={frame.spine} data-colour={frame.colour} data-powers={model.powers.length}
     style={shapes} {...named}>
@@ -59,7 +60,7 @@ export function CharacterCard({ fighter, stamps = [], art, face: faceProp, lazy 
           {model.tagline && <p className="cf-tagline">{model.tagline}</p>}
         </header>
         <div className="cf-art">
-          {portrait ? <img src={portrait} alt="" loading={loading} decoding="async" draggable={false} /> : <i className="cf-art-none" aria-hidden="true" />}
+          {portrait && portrait !== unavailablePortrait ? <img src={portrait} alt="" loading={loading} decoding="async" draggable={false} onError={() => setUnavailablePortrait(portrait)} /> : <i className="cf-art-none" aria-hidden="true" />}
           {stamps.length > 0 && <span className="cf-stamps" aria-hidden="true">{stamps.map((stamp) => <b key={stamp}>{stamp}</b>)}</span>}
         </div>
         {model.stats.length > 0 && <dl className="cf-stats" data-count={model.stats.length}>

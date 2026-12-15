@@ -35,7 +35,7 @@ test("run starts: one registry, one entry per line, and the page shows them thro
   const ids = entries.map((line) => line.match(/id: "([^"]+)"/)[1]);
   assert.equal(ids[0], "fighter");
   assert.equal(new Set(ids).size, ids.length);
-  for (const line of entries) assert.match(line, /^\s+\{ id: "[a-z-]+", Panel: [A-Z]\w+ \},$/, "each run start is one line");
+  for (const line of entries) assert.match(line, /^\s+\{ id: "[a-z-]+", variant: "[a-z-]+", title: "[^"]+", requirement: "[^"]+", Panel: [A-Z]\w+ \},$/, "each run start and its chooser copy are on one line");
   assert.match(read("app/ladder/ladder-run-start.tsx"), /RUN_STARTS\.map\(/);
   assert.match(read("app/ladder/ladder-page.tsx"), /<RunStartPanel /);
 });

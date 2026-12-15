@@ -4,11 +4,15 @@ import { queueLaunch } from "../play/launch-queue.ts";
 import { navigate } from "../shell/routing";
 import type { SavedSession } from "../mat/engine-session.ts";
 import { noteRedoStart, redoSave } from "./redo.ts";
+import { forgetReplayPractice, keepReplayPractice } from "./result-return.ts";
 
 /** Play a saved redo again (the Kata list's "Try again"). */
-export function launchRedoSave(save: SavedSession, round = 1) {
+export function launchRedoSave(save: SavedSession, round = 1, replayCode?: string) {
   const { setup } = save;
   const seat = setup.humanSeats[0] ?? 0;
+  const redoId = setup.event?.id;
+  if (replayCode && redoId) keepReplayPractice(replayCode, save.decisions.length, redoId);
+  else forgetReplayPractice();
   noteRedoStart(save, round);
   queueLaunch({
     mode: setup.mode, fighterId: setup.fighters[seat] ?? setup.fighters[0], opponentId: setup.fighters.find((_, index) => index !== seat) ?? setup.fighters[0],
@@ -19,9 +23,9 @@ export function launchRedoSave(save: SavedSession, round = 1) {
 }
 
 /** Cut a finished match at decision `at` and play it from there. Returns false when it cannot be redone. */
-export function launchRedo(saved: SavedSession, at: number, round = 1): boolean {
+export function launchRedo(saved: SavedSession, at: number, round = 1, replayCode?: string): boolean {
   const save = redoSave(saved, at);
   if (!save) return false;
-  launchRedoSave(save, round);
+  launchRedoSave(save, round, replayCode);
   return true;
 }

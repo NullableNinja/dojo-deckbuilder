@@ -43,6 +43,7 @@ const SagaArcPicker = lazyWithRetry(() => import("./story-arc").then((module) =>
 const KeepsakePicker = lazyWithRetry(() => import("./story-keepsake").then((module) => ({ default: module.KeepsakePicker })));
 const SagaWatch = lazyWithRetry(() => import("./story-watch"));
 const SagaLedger = lazyWithRetry(() => import("./story-ledger"));
+const NightShiftDesk = lazyWithRetry(() => import("../today/today-night-shift").then((module) => ({ default: module.NightShiftDesk })));
 // The arc's finale screen shows once an arc is won: it loads then, so the board's first paint stays in its budget.
 const SagaArcComplete = lazyWithRetry(() => import("./story-arc-complete").then((module) => ({ default: module.SagaArcComplete })));
 
@@ -163,7 +164,9 @@ function neededChapters(): string[] | "all" {
 }
 
 /** Story Mode's home: loads what the stored Saga needs, then shows it; `ensure` loads more before a new run starts. */
-export default function SagaHome(props: { board: boolean; ledger?: boolean }) {
+type SagaHomeProps = { board: boolean; ledger?: boolean; nightShift?: boolean };
+
+export default function SagaHome(props: SagaHomeProps) {
   const [env, setEnv] = useState<RunEnv | null>(() => { const needed = neededChapters(); return needed !== "all" && needed.every((id) => sagaChapterReady(id)) ? sagaEnv() : null; });
   const ensure = useCallback<Ensure>(async (chapterIds) => { const next = await loadSagaChapters(chapterIds); setEnv(next); return next; }, []);
   useEffect(() => { if (!env) loadSagaChapters(neededChapters()).then(setEnv).catch((error) => softFailure("saga-env-load", error)); }, [env]);
@@ -171,7 +174,7 @@ export default function SagaHome(props: { board: boolean; ledger?: boolean }) {
   return <SagaHomeReady {...props} env={env} ensure={ensure} />;
 }
 
-function SagaHomeReady({ board, ledger = false, env, ensure }: { board: boolean; ledger?: boolean; env: RunEnv; ensure: Ensure }) {
+function SagaHomeReady({ board, ledger = false, nightShift = false, env, ensure }: SagaHomeProps & { env: RunEnv; ensure: Ensure }) {
   const [{ saga, finished }, setState] = useState(() => settle(env));
   const [watching, setWatching] = useState<Watching | null>(null);
   const [celebrating, setCelebrating] = useState<ArcCompleteView | null>(null);
@@ -239,6 +242,15 @@ function SagaHomeReady({ board, ledger = false, env, ensure }: { board: boolean;
     setCelebrating(null);
     navigate({ page: "campaigns", story: {} });
   };
+
+  if (nightShift) return <div className="saga-page">
+    <Suspense fallback={<p className="saga-watch-loading" role="status">Opening the Night Shift desk…</p>}>
+      <NightShiftDesk onChapters={toChapters} onResumeChapter={play} loadChapters={ensure} onStarted={(started) => {
+        setState({ saga: started, finished: null });
+        setCelebrating(null);
+      }} />
+    </Suspense>
+  </div>;
 
   if (celebrating) {
     return <div className="saga-page is-board">
@@ -323,10 +335,10 @@ function FoilNote({ foil }: { foil: string | null | undefined }) {
   return foil ? <p className="saga-note saga-foil-note"><b>First completion</b> A foil {foil} card is in your collection.</p> : null;
 }
 
-/** Under the chapter picker: the Night Shift (on Today) and the Arc Ledger. */
+/** Under the chapter picker: the Night Shift desk and the Arc Ledger. */
 function PickerFooter() {
   return <div className="saga-footer">
-    <p><button type="button" className="saga-link" onClick={() => navigate({ page: "today" })}>The Night Shift</button> One board a night on weekends, on Today.</p>
+    <p><button type="button" className="saga-link" onClick={() => navigate({ page: "campaigns", story: { view: "night-shift" } })}>The Night Shift</button> See the weekend schedule or resume a saved shift.</p>
     <p><button type="button" className="saga-link" onClick={() => navigate({ page: "campaigns", story: { view: "ledger" } })}>Arc Ledger</button> Every arc's chapters, the Gold Stars they paid and your best runs.</p>
   </div>;
 }

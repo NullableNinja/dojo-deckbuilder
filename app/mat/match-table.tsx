@@ -3,7 +3,9 @@
 // computer seat play through EngineSession. No rules live here.
 import { Suspense, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { lazyWithRetry } from "../shell/lazy-with-retry";
-import { matchLabel } from "../result/match-events";
+import { openMatchReference } from "../learn/reference-links";
+import { FileSheet } from "../ui/file-sheet";
+import { eventIsPractice, eventOffClock, matchLabel } from "../result/match-events";
 import { artistUrl, locationVariant, fighterIllustrationUrl, hasLocationBackdrop, locationBackdropUrl, locationTheme } from "../cards/card-art";
 import { cardMotionDisabled } from "../cards/card-motion";
 import { SceneReveal } from "../story/scene-reveal";
@@ -15,6 +17,7 @@ import { EngineSession, type TableOptions, type EngineAction, type EngineGame, t
 import { ASCEND_STATIONS, choicePrompt, choiceTitle, draftSheet, standingOfferSheet, fightLog, fightLogEntries, findInstance, incomingAttack, latestExchange, livePreviews, matPhase, type PreviewLine } from "./mat-view.ts";
 import cardPlaceholderUrl from "../assets/art/card-placeholder-v2.webp";
 import { KnownCombosSheet, LoadoutPanel } from "../play/loadout-panel";
+import { LiveBossRun } from "../play/boss-run-brief";
 import { BEAT_GAP_MS, beatLength } from "./pose-sequence.ts";
 import { beltRequirements, stripeStatus } from "../career/belt-progress.ts";
 import { arenaCardDecor } from "./arena-card-fx";
@@ -23,6 +26,7 @@ import { foleyCuesFor } from "./foley-cues";
 import { FaceOff } from "./face-off";
 import { koStory } from "../replay/ko-story.ts";
 import { MatchResult } from "../result/match-result";
+import { meritSplitWords } from "../result/merit-split.ts";
 import { banterMode, useMatchCue } from "./banter-runtime";
 import { titleName, useEquipped } from "../collection/cosmetics";
 import { careerStore, economy } from "../career/career";
@@ -50,6 +54,7 @@ import { aimedAction, BossTelegraphStrip } from "./boss-telegraph";
 import { CharacterCard, type CharacterCardData } from "../cards/character-card";
 import { CardPicture, isDigitalCard, DockButton, OfferChip, type DeskView, TargetChips, dockButtons, dockExtras, PHASE_WORD, SeatContext, actionHint, answerHint, bossTitle, coachLine, dockLabel, handHeading, primaryAction, type MatCard } from "./mat-parts";
 import { PhoneMat, usePhoneMat, type PhoneMatProps } from "./phone-mat";
+import { phoneDecision } from "./phone-decisions.ts";
 import { brokenItems, durabilityOn, wearTableOf } from "./durability";
 import { DurabilityStamp, WearTableContext } from "./durability-parts";
 import { carePackageOf, carePackageOn } from "../play/care-package";
@@ -174,7 +179,7 @@ function QuickDuelMatBody({ start, startKey, rulesVersion, table, difficulty, on
   }
   if (!session) return null;
   return <QuickDuelTable {...props} key={restarts} session={session} sessionKey={startKey + restarts} onSave={save} onExit={() => leave("abandon")}
-    onRestartBout={restartBout} onUnattended={markUnattended} onHandOff={() => leave("hand-off")} onKeep={() => leave("keep")}
+    onRestartBout={restartBout} onUnattended={markUnattended} onHandOff={() => leave("hand-off")} onKeep={session.setup.event?.kind === "forge-draft" ? undefined : () => leave("keep")}
     finishedAway={restarts === 0 && opening.finishedAway} restarted={restarts > 0} returned={restarts === 0 ? opening.returned : undefined} arrivedFinished={restarts === 0 && opening.arrivedFinished} />;
 }
 
@@ -248,6 +253,7 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
   const [awayCard, setAwayCard] = useState(Boolean(finishedAway));
   const [watching, setWatching] = useState<SavedSession | null>(null);
   const [leaveOpen, setLeaveOpen] = useState(false);
+  const [pastDraftTrial, setPastDraftTrial] = useState(false);
   // "See the result" on the finished card showed how the bout ended: the result skips its K.O. beat.
   const [sawEnding, setSawEnding] = useState(arrivedFinished);
   // Story chapters skip the face-off: their own scenes already introduced the fight (campaign scripts take precedence).
@@ -275,6 +281,7 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
   const computer = game.players[COMPUTER];
   const belts = game.definition.progression.belts;
   const over = game.winner !== null;
+  const draftTrialComplete = session.setup.event?.kind === "forge-draft" && !pastDraftTrial && !over && !facingOff && !sceneReveal && !game.pendingChoice && game.activePlayer !== HUMAN && session.turnSplit(HUMAN).turns >= 2;
   const phase = matPhase(game, HUMAN);
   // While Auto plays the seat (app/mat/auto-battle-ui.tsx), nothing on the mat is the player's to answer or play.
   const autoOn = Boolean(autoStyleOf(session, HUMAN));
@@ -287,6 +294,8 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
   const exchange = useMemo(() => latestExchange(game), [tick]); // eslint-disable-line react-hooks/exhaustive-deps
   const log = useMemo(() => fightLog(game, HUMAN), [tick, HUMAN]); // eslint-disable-line react-hooks/exhaustive-deps
   const incoming = incomingAttack(game, HUMAN);
+  const incomingAttacker = game.pendingChoice?.playerId === HUMAN ? game.pendingChoice.attackerId ?? null
+    : declared && declared.playerId !== HUMAN && game.players[declared.playerId]?.targetId === HUMAN ? declared.playerId : null;
 
   const afterMove = () => { onSave(session); rerender(); };
   const auto = useAutoSeat({
@@ -319,15 +328,16 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
   }, [restarted, facingOff, packOpen, sceneReveal]);
   /** "Leave the mat": with the match still on and a save to keep, ask first (hand it to Auto, keep it, abandon). */
   const requestLeave = () => { if (onKeep && !over) setLeaveOpen(true); else onExit(); };
+  const reference = onKeep && !autoOn && !over ? () => { onSave(session); openMatchReference(); } : undefined;
   useEffect(() => { if (autoOn) setSelectedId(null); }, [autoOn]);
   // Free-for-All: the fighter you target is also the one your untargeted effects name (the engine's recorded
   // "set-target" decision), so the pick is told to the engine before each of your own moves. An engine without that
   // decision refuses it and nothing changes.
   const aim = () => {
     const me = game.players[HUMAN];
-    if (crowd && game.activePlayer === HUMAN && !game.pendingChoice && game.winner === null && me.targetId !== COMPUTER) session.act({ type: "set-target", playerId: HUMAN, targetId: COMPUTER });
+    if (crowd && targetSeat >= 0 && game.activePlayer === HUMAN && !game.pendingChoice && game.winner === null && me.targetId !== targetSeat) session.act({ type: "set-target", playerId: HUMAN, targetId: targetSeat });
   };
-  const act = (action: EngineAction) => { if (action.playerId === HUMAN) aim(); const sent = aimedAction(session.game, action); /* aimed where the Boss header says */ if (session.act(crowd && sent.type === "play-attack" ? { ...sent, targetId: COMPUTER } : sent)) { setSelectedId(null); afterMove(); } };
+  const act = (action: EngineAction) => { if (action.playerId === HUMAN) aim(); const sent = aimedAction(session.game, action); /* aimed where the Boss header says */ if (session.act(crowd && sent.type === "play-attack" ? { ...sent, targetId: targetSeat >= 0 ? targetSeat : COMPUTER } : sent)) { setSelectedId(null); afterMove(); } };
   // A promotion is a moment: the desk steps aside so the mat's promotion (and the fighter's Belt Up pose) is seen,
   // then the desk returns to the step you promoted from, where a receipt shows what the new Belt gave you, so the
   // rest of Ascend (and any Focus the Belt granted) is still spent without starting the review over. A question the
@@ -414,10 +424,10 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
       return () => window.clearTimeout(timer);
     }
     // While Auto holds the seat it paces both seats itself (useAutoSeat).
-    if (over || facingOff || packOpen || autoOn || session.humanToAct()) return;
+    if (over || facingOff || packOpen || draftTrialComplete || autoOn || session.humanToAct()) return;
     const timer = window.setTimeout(() => { session.stepBots(); afterMove(); }, wait);
     return () => window.clearTimeout(timer);
-  }, [tick, over, facingOff, packOpen, autoOn]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [tick, over, facingOff, packOpen, autoOn, draftTrialComplete]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // The fight log with Auto's plays marked, once the seat has changed hands.
   const autoLog = useMemo(() => logOpen && auto.switches.length ? autoFightLog(fightLogEntries(game, HUMAN), auto.switches, HUMAN) : null, [logOpen, tick, auto.switches, HUMAN]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -472,7 +482,7 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
   const coach = coachLine(game, phase, legal, selected, handChoice, waiting);
   // Live damage previews: what each playable Attack would do to the opponent, or each answer to you.
   // Computed by the engine on a private copy of the game; nothing here decides a rule.
-  const previews = useMemo(() => livePreviews(game, HUMAN, computer.id), [tick, HUMAN]); // eslint-disable-line react-hooks/exhaustive-deps
+  const previews = useMemo(() => livePreviews(game, HUMAN, targetSeat >= 0 ? targetSeat : computer.id), [tick, HUMAN, targetSeat]); // eslint-disable-line react-hooks/exhaustive-deps
   const selectedPreview = selected?.instanceId ? previews.byCard[selected.instanceId] ?? null : null;
 
   // The hand rests tucked low. A Defense or Reaction window raises it; so does a selected card.
@@ -501,7 +511,7 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
   useEffect(() => {
     if (modalOpen || (!selectedId && !handOpen)) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
+      if (event.key !== "Escape" || event.defaultPrevented || (event.target instanceof Element && event.target.closest("dialog[open]"))) return;
       if (selectedId) setSelectedId(null);
       else setHandOpen(false);
     };
@@ -545,18 +555,26 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
   };
   /** What the mat's plug-in slots (app/mat/mat-slots.ts) are given on both layouts. */
   const slotProps = { session, game, seat: HUMAN, still: reducedMotion, tick, act };
+  const bossProgress = !over && computer.isBoss ? <LiveBossRun game={game} setup={session.setup} human={HUMAN} /> : null;
   const phoneProps: PhoneMatProps = {
-    briefing,
+    briefing: briefing || bossProgress ? <>{briefing}{bossProgress}</> : undefined,
     telegraph: computer.isBoss && !over ? <BossTelegraphStrip game={game} tick={tick} still={reducedMotion} /> : null,
     game, me: human, them: computer, phase, over, still: reducedMotion,
     names: { me: agentName, meKicker: friendly ? undefined : wornTitle !== "Field Agent" ? wornTitle : undefined, them: computer.isBoss ? "Boss" : opponentTitle ?? (crowd ? "Target" : "Computer"), themKicker: opponentTitle ? "Opponent" : undefined },
-    crowd: { on: crowd, attacker: declared && declared.playerId !== HUMAN ? declared.playerId : null, target: setTargetPick },
+    crowd: { on: crowd, selected: targetSeat, attacker: incomingAttacker, target: setTargetPick },
     hand: { cards: human.hand, selectedId, select: setSelectedId, enabled: handCardEnabled, hint: (card) => handChoice ? answerHint(handChoice) : actionHint(primaryAction(legal, card)), preview: (card) => card.instanceId && handCardEnabled(card) ? previews.byCard[card.instanceId] ?? null : null, play: commitHandCard, answering: handChoice?.kind ?? null, heading: handHeading(game, phase, handChoice, human) },
-    dock: { status: dockLabel(game, phase, selected, handChoice, HUMAN), buttons, extras, tags: legal.filter((action) => action.type === "tag").map((action) => ({ action, name: (human.roster?.[action.fighterIndex ?? 0]?.character as MatCard | undefined)?.name ?? "Teammate" })), tag: act },
+    dock: {
+      decision: phoneDecision({ game, phase, viewer: HUMAN, actor: yourTurn ? "Your fighter" : actor,
+        ownsDecision: yourTurn, pending: game.pendingChoice, selectedName: selectedUse?.name ?? null, damage: previews.takeTheHit }),
+      manual: auto.allowed, buttons, extras, tags: legal.filter((action) => action.type === "tag"), tag: act,
+    },
     arena: { incoming, exchange, latest: log[0] ?? null, coach: guided ? coach : null, takeTheHit: previews.takeTheHit, thinking, vfx, location: currentLocation },
-    open: { inspect: setInspected, loadout: setLoadoutSeat, combos: setCombosSeat, desk: setDeskView, log: () => setLogOpen(true), exit: requestLeave, tableLayout: () => layout.setLayout("table") },
+    open: { inspect: setInspected, loadout: setLoadoutSeat, combos: setCombosSeat, desk: setDeskView, log: () => setLogOpen(true), exit: requestLeave, tableLayout: () => layout.setLayout("table"), reference },
     sound: { on: sound.enabled, toggle: () => setFoleySettings({ enabled: !sound.enabled }) },
     auto,
+    autoPays: !resultless && !eventOffClock(session.setup.event?.kind) && !eventIsPractice(session.setup.event?.kind),
+    autoCheckpoint: game.pendingChoice ? choiceTitle(game.pendingChoice) : game.phase,
+    autoMerit: auto.style ? meritSplitWords(session.turnSplit(HUMAN), economy.packs.earnRules.autoPlay.allAutoMeritShare) : null,
     slots: { ...slotProps, layout: "phone" },
   };
   const pill = !over && <nav className={`qd-action-pill pill-${phase}`} aria-label="Next legal action">
@@ -576,6 +594,10 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
     {facingOff && <FaceOff left={human} right={computer} matchId={matchIdFor(session.setup)} mode={banterMode(session.setup.event)} still={reducedMotion} onDone={() => setFacingOff(false)} />}
     {packOpen && !facingOff && <CarePackageReveal game={game} seat={HUMAN} still={reducedMotion} onDone={() => setPackOpen(false)} />}
     {sceneReveal && !over && !facingOff && !packOpen && <SceneReveal key={sceneReveal.key} card={sceneReveal.card} art={artistUrl(sceneReveal.card)} previousName={sceneReveal.previous} round={game.round} opening={sceneReveal.opening} targetSelector=".phone-shell .pm-location, .playtest-shell--live .combat-stage-heading > button" reducedMotion={reducedMotion} onDone={() => setSceneReveal(null)} />}
+    <FileSheet open={draftTrialComplete} title="Two-turn tryout complete" eyebrow="Card Forge" onClose={() => setPastDraftTrial(true)} doneLabel="Keep playing"
+      foot={<button type="button" className="button primary" onClick={onExit}>Back to your draft</button>}>
+      <p>Return to the builder to adjust or save your card, or keep playing this practice bout.</p>
+    </FileSheet>
     {vfx && <><div className="playtest-vfx-layer" aria-hidden="true"><div className={`playtest-vfx-cue playtest-vfx-cue--combat playtest-vfx-cue--${vfx.tone}${vfx.accent ? ` arena-cue arena-cue--${vfx.accent}` : ""}`} style={{ "--cue-scale": vfx.cueScale ?? 1, "--beat-ms": `${vfx.ms ?? 1100}ms` } as CSSProperties} key={vfx.id}><strong>{vfx.cue}</strong><small>{vfx.announcement}</small></div>{vfx.promotion && <div className={`playtest-belt-promotion playtest-belt-promotion--${vfx.promotion.side === "human" ? "player" : "ai"}`} key={`promotion-${vfx.id}`}><span>{vfx.promotion.side === "human" ? "CERTIFICATION APPROVED" : "OPPONENT FILING"}</span><strong>{vfx.promotion.belt} BELT</strong><small>{vfx.promotion.previous} → {vfx.promotion.belt}</small></div>}</div><div className="playtest-vfx-announcer" role="status" aria-live="polite">{vfx.announcement}</div></>}
 
     <h1 ref={headingRef} className="sr-only" tabIndex={-1}>{matHeading(session.setup, game.round)}</h1>
@@ -586,7 +608,7 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
       onWatch={finished && reelable(finished) ? () => setWatching(finished) : undefined} />}
     <AutoReelLayer saved={watching} onClose={() => setWatching(null)} />
     {phone ? <PhoneMat {...phoneProps} /> : <>
-      {briefing}
+      {briefing}{bossProgress}
       <header className="playtest-topbar battle-versus-hud">
         <HudFighter game={game} seat={human} side="player" title={agentName} kicker={friendly ? undefined : wornTitle} />
         <div className="versus-center" aria-label={`Round ${game.round}`}><span>ROUND</span><b>{game.round}</b>{(wearTable === "on" || assisted) && <div className="versus-wear">{wearTable === "on" && <DurabilityStamp size="sm" />}{assisted && <CarePackageStamp size="sm" />}</div>}</div>
@@ -594,7 +616,7 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
         {/* The opponent's draw pile has no box on the table: their riffle hangs under their side of the score bar. */}
         <span className="battle-hud-deck battle-hud-deck--ai"><DeckRiffle events={game.events} seat={computer.id} size="small" still={reducedMotion} /></span>
         {/* Free-for-All: every opponent as a chip hanging under the score bar, always on screen; tap one to target it. */}
-        {crowd && <TargetChips game={game} me={HUMAN} target={COMPUTER} attacker={declared && declared.playerId !== HUMAN ? declared.playerId : null} onTarget={(seat) => setTargetPick(seat)} />}
+        {crowd && <TargetChips game={game} me={HUMAN} target={targetSeat} attacker={incomingAttacker} onTarget={(seat) => setTargetPick(seat)} />}
       </header>
       <MatSlotStrip area="hud" {...slotProps} layout="table" />
     </>}
@@ -605,7 +627,7 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
       matchId={matchIdFor(session.setup)} banterMode={banterMode(session.setup.event)} personnelId={finished ? `${matchIdFor(session.setup)}:${finished.decisions.length}` : ""}
       reportable={game.players.length === 2 && session.setup.mode === "quick-duel"} reviewable={!friendly && !session.setup.position}
       arrivedFinished={sawEnding} still={reducedMotion} motion={motion}
-      verdict={<EventVerdict game={game} setup={session.setup} human={HUMAN} decisions={finished?.decisions.length ?? 0} assisted={session.turnSplit(HUMAN).autoTurns > 0} filed={filed} />}
+      verdict={<>{computer.isBoss && <LiveBossRun game={game} setup={session.setup} human={HUMAN} finished />}<EventVerdict game={game} setup={session.setup} human={HUMAN} decisions={finished?.decisions.length ?? 0} assisted={session.turnSplit(HUMAN).autoTurns > 0} filed={filed} /></>}
       notes={<>{durabilityOn(game.definition) && <p className="result-house-rule"><DurabilityStamp /><span>House rule on: Weapons and Armor wore out with use, could break, and cost their Wear price.</span></p>}{carePackageOn(game.definition) && <CarePackageNote won={game.winner === HUMAN} />}</>}
       onWatch={finished && reelable(finished) ? () => setWatching(finished) : undefined} onRematch={onRematch} onExit={onExit} />}
     {loadoutSeat !== null && <LoadoutPanel game={game} seat={game.players[loadoutSeat]} title={loadoutSeat === HUMAN ? "You" : "Opponent"} onInspect={(card) => { setLoadoutSeat(null); setInspected(card as MatCard); }} onClose={() => setLoadoutSeat(null)} />}
@@ -642,6 +664,7 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
     {/* Mat utilities float as small chips beside the hand toggle (wide screens) or after the mat (phones). */}
     <footer className="qd-mat-utilities" aria-label="Quick Duel utilities">
       <button type="button" onClick={() => setDeskView("market")}>Market</button><button type="button" onClick={requestLeave} aria-haspopup={onKeep && !over ? "dialog" : undefined}>Leave the mat</button>
+      {reference && <button type="button" onClick={reference}>Look up a rule or card</button>}
       {/* The rest of the mat's tools fold into one menu, so the hand has room to breathe. */}
       <details className="qd-mat-more" ref={moreMenu}><summary>More</summary><div className="qd-mat-more__menu"><button type="button" onClick={fromMoreMenu(() => setLogOpen(true))}>Fight log</button><button type="button" onClick={fromMoreMenu(() => setDeskView("belt"))}>Belt ledger</button>{layout.fits && <button type="button" onClick={fromMoreMenu(() => layout.setLayout("auto"))}>Phone layout</button>}</div></details>{!over && <AutoButton auto={auto} variant="desk" />}<button type="button" className="qd-sound-toggle" aria-pressed={sound.enabled} title={sound.enabled ? "Sound on (Paper Foley)" : "Sound off"} onClick={() => setFoleySettings({ enabled: !sound.enabled })}><span className="qd-sound-icon" aria-hidden="true">{sound.enabled ? "♪" : "×"}</span><span className="qd-sound-label">{sound.enabled ? "Sound on" : "Sound off"}</span></button>
       <span className="qd-mat-rules">Rules {game.definition.rulesVersion} · engine</span>

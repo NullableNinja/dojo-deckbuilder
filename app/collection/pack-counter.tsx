@@ -5,18 +5,19 @@
 import { useRef, useState, type KeyboardEvent } from "react";
 import { careerStore, economy, TICKET, type CareerState, type SeriesStatus } from "../career/career";
 import { plural } from "../career/career-labels";
-import { collectionSeriesName, entryFor, imageFor, useCollectionFaces, CollectionCardArt } from "./collection-shelf";
+import { cardName, collectionSeriesName, entryFor, imageFor, libraryRoute, seriesKeys, useCollectionFaces, CollectionCardArt } from "./collection-shelf";
 import { LostAndFound } from "./lost-and-found";
 import { PackCeremony } from "./pack-ceremony";
 import { packReveal, type PackReveal } from "./pack-reveal";
 import { PaperBag } from "./paper-bag";
 import { usePaperToast } from "../ui/paper-toast-context";
-import { navigate } from "../shell/routing";
+import { navigate, serializeRoute } from "../shell/routing";
 import { visitStorage } from "../platform/save-store.ts";
 import { shortRewardLabel } from "./series-certificates";
 import { BLOCKER_TEXT, buyItem, cashLabel, shop } from "./shop";
 import { saveKey } from "../platform/save-manifest.ts";
 import { defineRecord } from "../platform/save-record.ts";
+import { FileSheet } from "../ui/file-sheet";
 import "./pack-counter.css";
 
 const SERIES_KEY = saveKey("paper-fu-pack-counter-series");
@@ -110,7 +111,7 @@ function usePackOpening() {
 }
 
 /** The chosen series: its name, filed count, next unlock, the counter's one button and the paper-bag booster. */
-function CounterHero({ chosen, action, onAct }: { chosen: SeriesStatus; action: CounterAction; onAct: () => void }) {
+function CounterHero({ chosen, action, tickets, cash, onAct }: { chosen: SeriesStatus; action: CounterAction; tickets: number; cash: number; onAct: () => void }) {
   const name = collectionSeriesName(chosen.name), unlock = nextUnlock(chosen), goal = completionGoal(chosen);
   const packSize = Math.min(chosen.cardsPerPack, chosen.total - chosen.owned);
   return <div className="pack-counter-hero">
@@ -120,7 +121,9 @@ function CounterHero({ chosen, action, onAct }: { chosen: SeriesStatus; action: 
       <p className="pack-counter-count"><b>{chosen.owned} / {chosen.total}</b> filed{chosen.foils ? ` · ${plural(chosen.foils, "foil")}` : ""}</p>
       <SegmentedBar owned={chosen.owned} total={chosen.total} label={`${name}: ${chosen.owned} of ${chosen.total} filed`} />
       {goal ? <p className="pack-counter-next pack-counter-goal">{goal}</p> : unlock && <p className="pack-counter-next">{chosen.complete ? "Paid" : "Next unlock"} · <b>{unlock}</b></p>}
-      {action.kind === "open" && <p className="pack-counter-next" id="pack-counter-ticket-balance">{action.note}</p>}
+      <p className="pack-counter-next pack-counter-wallet" aria-label="Collection wallet" id="pack-counter-ticket-balance">
+        <span>{plural(tickets, "Booster Ticket")} available</span><span>{cashLabel(cash)} available</span>
+      </p>
     </div>
     <div className="pack-counter-bag"><PaperBag name={name} note={packSize ? `${plural(packSize, "card")} you do not own` : "Every card filed"} look={chosen.look} /></div>
     <button type="button" className={`button primary pack-counter-open${action.kind === "open" ? " is-one-line" : ""}`} onClick={onAct} disabled={action.kind === "none"} aria-describedby={action.kind === "open" ? "pack-counter-ticket-balance" : undefined}>
@@ -132,6 +135,7 @@ function CounterHero({ chosen, action, onAct }: { chosen: SeriesStatus; action: 
 
 export function PackCounter({ series, state, readOnly }: { series: SeriesStatus[]; state: CareerState; readOnly: boolean }) {
   const [chosenId, setChosenId] = useState(readSeries);
+  const [reviewingMissing, setReviewingMissing] = useState(false);
   const { opened, open, buyAndOpen, close } = usePackOpening();
   const faces = useCollectionFaces();
   // The pack that finishes a series disables the Open button, so closing hands focus to the chosen series instead.
@@ -140,6 +144,11 @@ export function PackCounter({ series, state, readOnly }: { series: SeriesStatus[
   const chosen = series.find((entry) => entry.id === chosenId) ?? fallback;
   if (!chosen) return null;
   const action = counterAction(state, chosen, readOnly);
+  const tickets = state.wallet[TICKET] ?? 0;
+  const cash = shop.balance(state).left;
+  const remaining = Math.max(0, chosen.total - chosen.owned);
+  const ownedCards = reviewingMissing ? economy.ownedCards(state) : null;
+  const missingCards = ownedCards ? seriesKeys(chosen.id).filter((key) => !ownedCards.has(key)) : [];
   const choose = (id: string) => { setChosenId(id); keepSeries(id); };
 
   const act = () => {
@@ -151,7 +160,15 @@ export function PackCounter({ series, state, readOnly }: { series: SeriesStatus[
   const source = opened ? economy.boosters.find((pack) => pack.id === opened.seriesId) : null;
 
   return <section className="pack-counter" aria-labelledby="pack-counter-title" ref={counterRef}>
-    <CounterHero chosen={chosen} action={action} onAct={act} />
+    <CounterHero chosen={chosen} action={action} tickets={tickets} cash={cash} onAct={act} />
+    <div className="pack-counter-next-actions">
+      {remaining > 0 && <button type="button" className="button ghost" aria-haspopup="dialog" onClick={() => setReviewingMissing(true)}>{remaining} missing · View cards</button>}
+      <a className="button ghost" href={serializeRoute({ page: "manual", tab: "rewards", entry: "booster-ticket" })}>How to earn tickets</a>
+    </div>
+    <FileSheet open={reviewingMissing} onClose={() => setReviewingMissing(false)} eyebrow={collectionSeriesName(chosen.name)} title="Missing from your collection">
+      <p>{remaining ? `A pack contains up to ${plural(chosen.cardsPerPack, "new card")} from this list.` : "You have filed every card in this series."}</p>
+      <ul className="pack-counter-missing">{missingCards.map((key) => <li key={key}><a href={serializeRoute(libraryRoute(key))}>{cardName(key)}</a></li>)}</ul>
+    </FileSheet>
     <SeriesPicker series={series} chosen={chosen.id} onChoose={choose} />
     <LostAndFound state={state} readOnly={readOnly} />
     {opened && source && live && <PackCeremony key={opened.serial}

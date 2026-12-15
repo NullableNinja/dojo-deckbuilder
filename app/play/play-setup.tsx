@@ -22,6 +22,7 @@ import { useCareer } from "../career/use-career";
 import { FirstMatchOffer } from "../learn/tour/guided-tours";
 import { PlayPhone } from "./play-phone";
 import { useMediaQuery } from "../ui/use-media-query";
+import { BossRunBrief } from "./boss-run-brief";
 import { useModeAccess } from "./mode-gate";
 import { SavedTeams } from "./play-setup-parts";
 import { FighterStep } from "./play-setup-fighter-step";
@@ -29,6 +30,7 @@ import { RulesStep } from "./play-setup-rules-step";
 import { BossSeriesTabs, type BossTab } from "./play-setup-series";
 import { yourLadderBossRules } from "./boss-rules-flag";
 import { usePlaySpecials } from "./play-setup-specials";
+import { CollectionMode } from "./collection-mode";
 import { DEFAULT_SETTINGS, DIFFICULTIES, type HouseSettings, type MotionMode } from "./play-setup-settings";
 import { isPlayFormat } from "./play-formats";
 import { loadExperimentSettings, saveExperimentSettings, visualOn } from "./experiment-settings";
@@ -145,7 +147,7 @@ function SetupView({ selectedId, setSelectedId, settings, setSettings, begin, mo
     setMode(id as GameModeId);
     if ((id === "tag-team" || id === "boss-blitz") && !tagMode) setTeam((current) => current.length ? current : [selectedId]);
   };
-  const phone = useMediaQuery("(max-width: 760px)");
+  const phone = useMediaQuery("(max-width: 760px), (max-height: 520px) and (pointer: coarse)");
   const isPicked = (id: string) => tagMode ? team.includes(id) : selectedId === id;
   const selectedMode = CANONICAL_GAME_MODES.find((entry) => entry.id === mode) ?? CANONICAL_GAME_MODES[0];
   const [step, setStep] = useState<1 | 2 | 3>(() => bossMode && bossTab === "cases" ? 2 : 1);
@@ -199,7 +201,7 @@ function SetupView({ selectedId, setSelectedId, settings, setSettings, begin, mo
     isPicked={isPicked} onPick={chooseCharacter} onStarter={(id) => { makeStarter(id); setSelectedId(id); }} fighterById={(id) => cardFor(id) as never} savedTeams={savedTeams} onNext={() => setStep(3)} />;
   const settingsPanel = <RulesStep mode={mode} sessionMode={sessionMode} edition={edition} fighterId={selected.catalogId} format={selectedMode} about={formatBrief}
     settings={settings} onSettings={setSettings} onReset={resetSettings} onRules={() => goTo("rules")}
-    opponents={clashMode ? { value: opponents, onChange: setOpponents } : null} launchLabel={launchLabel} launchDisabled={tagMode && team.length !== 3} onLaunch={launch} />;
+    opponents={clashMode && !phone ? { value: opponents, onChange: setOpponents } : null} launchLabel={launchLabel} launchDisabled={tagMode && team.length !== 3} onLaunch={launch} />;
   const previewOpen = bossMode && bossTab === "preview";
   // Phones get one screen: the match as a ticket, each choice a sheet away (app/play/play-phone.tsx). Wider screens keep the desk.
   // Both ask a new player "First match?" once (app/learn/tour/guided-tours.tsx). Boss Blitz's Cases tab replaces the ticket.
@@ -207,7 +209,7 @@ function SetupView({ selectedId, setSelectedId, settings, setSettings, begin, mo
     const ticket = <PlayPhone formats={formats} mode={mode} onMode={chooseMode} specials={specials}
       fighters={filteredCharacters as never} roster={roster as never} mysteryCount={mystery.length} selected={selected as never} tagMode={tagMode} team={team} isPicked={isPicked} onPick={chooseCharacter} onRoll={roll} onStarter={makeStarter}
       fighterById={(id) => cardFor(id) as never} query={query} onQuery={setQuery} savedTeams={savedTeams} notes={null}
-      rulesChanged={changed} difficulty={difficulty}
+      matchBrief={bossMode ? <BossRunBrief style="random" /> : undefined} rulesChanged={changed} difficulty={difficulty} opponentCount={clashMode ? { value: opponents, change: setOpponents } : undefined}
       settingsPanel={settingsPanel} launchLabel={launchLabel} disabled={tagMode && team.length !== 3} onLaunch={launch} onReplays={() => navigate({ page: "replay" })} motion={settings.motion} />;
     return <><FirstMatchOffer />{bossMode ? <BossSeriesTabs tab={bossTab} onTab={setBossTab} phone>{ticket}</BossSeriesTabs> : ticket}</>;
   }
@@ -215,6 +217,7 @@ function SetupView({ selectedId, setSelectedId, settings, setSettings, begin, mo
     <FirstMatchOffer />
     <header className="play-desk__bar">
       <div className="play-desk__title"><span className="play-label">Play · {characters.length} fighters on file</span><h1>Choose your fight</h1><p className="play-desk__lede">Pick a game, pick a fighter, and go. The rules are already set.</p></div>
+      {!bossSeries && <CollectionMode />}
     </header>
     <SetupStep id="play-step-mode" number={1} title="Pick a game" summary={modeName} open={step === 1} onOpen={() => setStep(1)}>
       <ModeBoard formats={formats} value={mode} onChoose={(id) => { chooseMode(id); setStep(2); }} specials={specials} />

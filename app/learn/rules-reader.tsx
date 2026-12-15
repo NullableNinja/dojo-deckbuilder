@@ -14,6 +14,7 @@ import { HovercardContext } from "./rules-glossary";
 import { MAX_SEARCH_RESULTS, searchRules, type SearchHit } from "./rules-search";
 import { useCertifiedChapters } from "./rules-certified";
 import { PocketReference } from "./pocket-reference";
+import { ReturnToMatch, SearchAllReferences } from "./reference-links";
 import { introParts, PAGED_MEDIA, partOf, sectionView } from "./rules-paging";
 import "./rules-reader.css";
 import { softFailure } from "../platform/soft-failure.ts";
@@ -123,6 +124,7 @@ function RulesTools({ query, onQuery, selected, certified, onChapter }: { query:
   const certifiedCount = RULE_CHAPTERS.filter((chapter) => certified.has(chapter.id)).length;
   return <div className="reference-tools rules-tools">
     <div className="rules-toolbar"><label className="search-box large"><span aria-hidden="true">⌕</span><input type="search" value={query} onChange={(event) => onQuery(event.target.value)} placeholder="Search all rules" aria-label="Search all rules" />{query && <button type="button" onClick={() => onQuery("")} aria-label="Clear rules search">×</button>}</label><span className="source-badge">{RULE_CHAPTERS.length} chapters</span></div>
+    <div className="reference-lookup-actions"><SearchAllReferences query={query} /><ReturnToMatch /></div>
     {!query && <label className="mobile-chapter-picker"><span>Jump to a chapter · {certifiedCount} of {RULE_CHAPTERS.length} certified</span><select value={selected.id} onChange={(event) => onChapter(event.target.value)}>{RULE_CHAPTERS.map((chapter) => <option value={chapter.id} key={chapter.id}>{chapterNumber(chapter)} · {chapter.title}{certified.has(chapter.id) ? " ✓" : ""}</option>)}</select></label>}
   </div>;
 }

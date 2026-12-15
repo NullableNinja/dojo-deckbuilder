@@ -8,8 +8,9 @@
 // No account and no server: cloud sync can later upload exactly this package.
 import { CAREER_BACKUP_KEY, CAREER_KEY, careerLevel, careerRecordText, careerStore, crc32, parseStoredRecord, pipeBytes, type CareerState } from "../career/career.ts";
 import { exportableRecords, saveStorage } from "./save-store.ts";
-import { autoStyleRecord, isExported, legacyAutoStyleRecord, SAVE_PREFIX } from "./save-manifest.ts";
+import { autoStyleRecord, isExported, legacyAutoStyleRecord, recordSpec, SAVE_PREFIX } from "./save-manifest.ts";
 import { isNewerCareer } from "./cloud-sync.ts";
+import { asObject } from "./save-record.ts";
 
 export const PREFIX = SAVE_PREFIX;
 // What a bundle carries is decided by the record list (app/platform/save-manifest.ts): bookkeeping (the career's own backup,
@@ -51,6 +52,7 @@ export function collectBundle(storage: StorageLike, { light = false } = {}, now 
 export function isBundle(value: unknown): value is ProfileBundle {
   const bundle = value as ProfileBundle;
   if (!bundle || bundle.format !== "paper-fu-profile" || bundle.version !== 1 || !bundle.keys || typeof bundle.keys !== "object" || Array.isArray(bundle.keys)) return false;
+  if (typeof bundle.savedAt !== "string" || !Number.isFinite(Date.parse(bundle.savedAt))) return false;
   const entries = Object.entries(bundle.keys);
   if (entries.length > LIMITS.records) return false;
   let total = 0;
@@ -65,6 +67,48 @@ export function isBundle(value: unknown): value is ProfileBundle {
 export function describeBundle(bundle: ProfileBundle) {
   const career = parseStoredRecord(bundle.keys[CAREER]);
   return { savedAt: bundle.savedAt, items: Object.keys(bundle.keys).length, level: career ? careerLevel(career) : null, merit: career?.merit ?? null, wins: career?.stats.wins ?? null };
+}
+
+function changeGroup(name: string) {
+  if (name === CAREER) return "Career";
+  if (name.startsWith("paper-fu-story-") && recordSpec(name)?.policy !== "setting") return "Story Mode";
+  if (name === "paper-fu-field-test-v1") return "Corporate Ladder";
+  if (name.startsWith("paper-fu-forge-")) return "Card Forge";
+  if (name === "ddb-engine-duel" || name === "ddb-field-match") return "Saved matches";
+  if (name === "paper-fu-replays-v1" || name === "paper-fu-postcards-v1") return "Replays and postcards";
+  return recordSpec(name)?.policy === "setting" ? "Settings" : "Other progress";
+}
+
+function inProgress(name: string, raw: string) {
+  if (name === "ddb-engine-duel" || name === "ddb-field-match") return true;
+  try {
+    const record = asObject(JSON.parse(raw));
+    if (name === "paper-fu-story-saga-v1") return Boolean(record?.run || record?.parkedRun || Object.keys(asObject(record?.parkedNights) ?? {}).length);
+    if (name === "paper-fu-field-test-v1") return asObject(record?.run)?.status === "active";
+  } catch { return false; }
+  return false;
+}
+
+/** Show only records the import will add, merge or replace. Missing bundle records stay on this device. */
+export function previewBundle(bundle: ProfileBundle, storage: Pick<Storage, "getItem"> = saveStorage) {
+  const groups = new Map<string, { name: string; added: number; replaced: number; merged: number }>();
+  const protectedRuns = new Set<string>();
+  for (const [name, text] of Object.entries(bundle.keys)) {
+    if (!isExported(name)) continue;
+    if (name === CAREER && !parseStoredRecord(text)) continue;
+    const previous = storage.getItem(PREFIX + name);
+    if (previous === text) continue;
+    const group = changeGroup(name);
+    const count = groups.get(group) ?? { name: group, added: 0, replaced: 0, merged: 0 };
+    groups.set(group, count);
+    if (previous === null) count.added += 1;
+    else if (name === CAREER) count.merged += 1;
+    else {
+      count.replaced += 1;
+      if (inProgress(name, previous)) protectedRuns.add(group);
+    }
+  }
+  return { groups: [...groups.values()], protectedRuns: [...protectedRuns] };
 }
 
 // ---------- Save file ----------

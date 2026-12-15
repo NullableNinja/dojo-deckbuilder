@@ -54,17 +54,17 @@ export const ROUTE_MODULES = routeModules();
  * statically, with their stylesheets, minus what the shell (`shell`, the entry's own closure) already loads.
  * `bundle` is Rollup's output bundle; module ids are matched by their path relative to `root`.
  */
-export function routePreloads(bundle, root, entryName = "main") {
+export function routePreloads(bundle, root, entryName = "main", { includeDeferred = false } = {}) {
   const chunks = Object.values(bundle).filter((output) => output.type === "chunk");
   const byFile = new Map(chunks.map((chunk) => [chunk.fileName, chunk]));
-  const closure = (start) => {
+  const closure = (start, { deferred = false, alreadyLoaded = new Set() } = {}) => {
     const files = new Set(), queue = [start];
     while (queue.length) {
       const chunk = queue.pop();
-      if (!chunk || files.has(chunk.fileName)) continue;
+      if (!chunk || files.has(chunk.fileName) || alreadyLoaded.has(chunk.fileName)) continue;
       files.add(chunk.fileName);
       for (const css of chunk.viteMetadata?.importedCss ?? []) files.add(css);
-      for (const next of chunk.imports) queue.push(byFile.get(next));
+      for (const next of deferred ? [...chunk.imports, ...chunk.dynamicImports] : chunk.imports) queue.push(byFile.get(next));
     }
     return files;
   };
@@ -77,7 +77,7 @@ export function routePreloads(bundle, root, entryName = "main") {
   for (const [key, module] of Object.entries(ROUTE_MODULES)) {
     const chunk = chunkOf(module);
     if (!chunk) continue;
-    map[key] = [...closure(chunk)].filter((file) => !shell.has(file)).sort();
+    map[key] = [...closure(chunk, { deferred: includeDeferred, alreadyLoaded: shell })].filter((file) => !shell.has(file)).sort();
   }
   return map;
 }

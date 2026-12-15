@@ -28,9 +28,6 @@ export type LaunchRequest = {
   seed: number;
   table: TableOptions;
   difficulty: string;
-  event: MatchEvent;
-  /** Continue this match (a postcard) instead of starting a new one. */
-  restore?: SavedSession;
   /** The seat this device plays (a postcard), or the first seat to show (pass-and-play). */
   viewSeat?: number;
   /** Boss Blitz: the Bosses to face, in ladder order (a Case File). */
@@ -48,7 +45,7 @@ export type LaunchRequest = {
   characterCards?: SessionSetup["characterCards"];
   /** Auto battle for this bout: offered (the default against the computer), hidden, or started on Auto. */
   auto?: AutoLaunch;
-};
+} & ({ event: MatchEvent; restore?: SavedSession } | { event?: undefined; restore: SavedSession });
 
 /** The launch option every mode that offers Auto battle sends (docs/auto-battle-plan.md §3.9). */
 export const OFFERS_AUTO: AutoLaunch = { offer: true };
@@ -88,7 +85,12 @@ function knownFighters(value: Record<string, unknown>): (id: unknown) => boolean
  * damaged or hand-edited record, or one an older build queued, may not be).
  */
 function isLaunchRequest(value: unknown): value is LaunchRequest {
-  if (!isRecord(value) || !Number.isFinite(value.seed) || !isRecord(value.table) || !isRecord(value.event) || typeof value.event.kind !== "string") return false;
+  if (!isRecord(value) || !Number.isFinite(value.seed) || !isRecord(value.table)) return false;
+  const { event, restore } = value;
+  const hasEvent = isRecord(event) && typeof event.kind === "string";
+  // Ordinary bouts have no special event. An already recorded bout still has a full setup and tape to reopen.
+  const savedBout = event === undefined && isRecord(restore) && (restore.format === 1 || restore.format === 2) && isRecord(restore.setup) && Array.isArray(restore.decisions);
+  if (!hasEvent && !savedBout) return false;
   const known = knownFighters(value);
   const teams = [value.team, value.opponentTeam].filter((team) => team !== undefined);
   return known(value.fighterId) && known(value.opponentId) && teams.every((team) => Array.isArray(team) && team.every(known))

@@ -22,7 +22,9 @@ test("Home on a phone says the Dojo Record once, as one line, and files Bulletin
   assert.match(folder, /<HomeCardOfTheDay onBrowse=\{onBrowse\} inFolder \/>/);
   assert.match(folder, /<HomeForgeFive oriented=\{oriented\} inFolder \/>/);
   // The shared career stamp links to the one Dojo Record, the Collection's Record tab; the ticket note shows only while tickets wait.
-  assert.match(folder, /<BoosterTicketNote \/>\s*<CareerStamp \/>/);
+  const record = read("app/home/home-record.tsx");
+  assert.match(record, /<BoosterTicketNote \/>\s*<CareerStamp \/>/);
+  assert.match(shell, /useNearViewport<HTMLDivElement>\("240px 0px", focused \|\| props.focusIncident\)/);
   assert.match(read("app/career/career-stamp.tsx"), /DOJO_RECORD_ROUTE: SiteRoute = \{ page: "collection", tab: "record" \}/);
 });
 
@@ -163,7 +165,7 @@ test("mobile audit batch 5: Duel and Replay fit a phone, a watched replay can be
   assert.match(reel, /dismissLabel = "Close the replay"/);
   assert.match(reel, /onClick=\{onDismiss \? \(event\) => \{ if \(event\.target === event\.currentTarget\) onDismiss\(\); \} : undefined\}/);
   assert.match(read("app/mat/bout-reel-dialog.css"), /\.bout-reel__close \{[^}]*width: 44px; height: 44px;/);
-  assert.match(read("app/replay/replay-page.tsx"), /const closeReel = \(\) => \{ setWatching\(false\);/);
+  assert.match(read("app/replay/replay-page.tsx"), /const closeReel = \(\) => \{ setWatchingBeat\(null\); refocusWhenLost\(watchButton\);/);
   assert.match(read("app/replay/replay-page.tsx"), /onDismiss=\{closeReel\}/);
   assert.doesNotMatch(read("app/story/story-watch.tsx"), /onDismiss/, "a Story watch files its result: no early close");
   // modes-4 and ladder-1: two classes beat the inheriting rule, so the text keeps its on-action colour.
@@ -298,7 +300,7 @@ test("mobile audit batch 16: owner calls LP-2, LP-3 and LP-5 (compact Library, f
   const rules = read("app/learn/rules-reader.tsx");
   assert.match(rules, /const view = sectionView\(selected\.sections, activeSectionId, paged, mark\?\.scope === INTRO_KEY\);/, "the reader pages with the tested rule (LP-5)");
   assert.match(rules, /const openedAt = chapterOpenedAt\.current\.at;/, "reading time counts from opening the chapter");
-  assert.match(read("app/learn/reference-pages.tsx"), /<span className="quickstart-hero-more">/, "Quick Start hero keeps one line on phones (LP-5)");
+  assert.match(read("app/learn/reference-pages.tsx"), /Try one turn or play a guided fight against the Crash Test Dummy/, "Quick Start has a short mobile-first introduction");
   assert.match(read("app/shell/mobile-pages.css"), /\.quickstart-v2 \.quickstart-hero-visual, \.quickstart-v2 \.quickstart-hero-more, \.quickstart-v2 \.quickstart-rules-link/);
 });
 
@@ -333,8 +335,8 @@ test("mobile-fix-19: selected tab and chip text holds its paper-on-ink pair what
 test("mobile-fix-21 (Job Board Phase 2): compact contract rows, 44px Manual chips and Play search", () => {
   const css = read("app/today/job-board.css");
   assert.match(css, /\.jobs-board \{ display: grid; gap: 12px;/, "contracts are compact rows, one under another (4.4 -> about 1.5 screens)");
-  assert.match(css, /\.job-row-main \{ display: grid; grid-template-columns: auto minmax\(0, 1fr\) auto;/, "client face, title, tier and fee, Read brief and Take share a row (UX-11)");
-  assert.match(css, /\.job-take \{ min-width: 76px; min-height: 44px; \}/, "Take is a 44px target");
+  assert.match(css, /\.job-row-main \{ display: grid; grid-template-columns: auto minmax\(0, 1fr\) auto;/, "client face, title, tier and fee, Read brief and the fight controls share a row (UX-11)");
+  assert.match(css, /\.job-take \{ min-width: 76px; min-height: 44px; \}/, "Fight is a 44px target");
   assert.match(css, /\.job-more \{[^}]*min-height: 44px;/, "the brief opens from a 44px toggle");
   assert.match(read("app/learn/field-manual-page.css"), /\.manual-chip \{ min-width: 44px; min-height: 44px;/, "short Manual chips (Hit, KO, XP) are 44px wide");
   assert.match(read("app/play/play-setup.css"), /\.play-search input \{ flex: 1; align-self: stretch; min-width: 0; min-height: 44px;/, "the fighter search field is 44px tall");
@@ -382,7 +384,7 @@ test("UX-21: Escape leaves a watch-it-back reel, playback keys stay on the repla
   assert.match(reel, /onCancel=\{\(event\) => \{ event\.preventDefault\(\); if \(onDismiss\) onDismiss\(\);/);
   assert.match(reel, /className="button ghost bout-reel__skip" onClick=\{skip\}>\{[^}]*"Skip to the end"\}</);
   const replay = read("app/replay/replay-page.tsx");
-  assert.match(replay, /<div className="replay-stage" tabIndex=\{0\}[^>]*onKeyDown=\{onKey\}>/);
+  assert.match(replay, /<div[^>]*className="replay-stage" tabIndex=\{0\}[^>]*onKeyDown=\{onKey\}>/);
   assert.doesNotMatch(replay, /<div className="replay-viewer" onKeyDown/, "Space and the arrows never leak from the speed radios or buttons");
   for (const source of [reel, replay]) assert.match(source, /role="radiogroup"[^>]*onKeyDown=\{radioArrowKeys\}/);
 });
@@ -407,16 +409,16 @@ test("UX-05: the phone Play ticket shows a two-line power with a 44px info contr
 
 test("UX-10: the Quarterly Review sums up its rules above Start, keeps the score in the coaching call, names the skip", () => {
   const panel = read("app/today/quarterly-review-panel.tsx");
-  assert.match(panel, /<p className="qr-rules">Coach every \{COACHING\.every\} rounds · score = damage<\/p>\n\s*<button type="button" className="button primary" onClick=\{start\}/);
+  assert.match(panel, /<p className="qr-rules">Coach every \{COACHING\.every\} rounds · score = damage<\/p>\n\s*\{record\.active && [^\n]+Resuming uses no extra attempt\.<\/p>\}\n\s*<button type="button" className="button primary" onClick=\{start\}/);
   assert.match(panel, /<dl className="qr-call-score"[^>]*><div><dt>Round<\/dt>.*<dt>\{names\[0\]\}<\/dt>.*<dt>\{names\[1\]\}<\/dt>/);
-  assert.match(read("app/mat/bout-reel-dialog.tsx"), /beats\[last\]\?\.kind === "break" \? "Skip to coaching break" : "Skip to the end"/);
+  assert.match(read("app/mat/bout-reel-dialog.tsx"), /"Skip to coaching break"\s*:\s*"Skip to the end"/);
 });
 
 test("UX-11: a Job Board row names who you fight, opens with Read brief, and starts beside its terms", () => {
   const page = read("app/today/job-board-page.tsx");
   assert.match(page, /<span className="job-vs">vs \{shortName\(contract\.opponent\)\}<\/span>/);
   assert.match(page, /\{open \? "Hide brief" : "Read brief"\}/);
-  assert.match(page, /<\/ul>\n\s*<button type="button" className="button primary job-start" onClick=\{take\}/);
+  assert.match(page, /<\/ul>\n\s*<button type="button" className="button primary job-start" onClick=\{needsFighter \? chooseFighter : take\}/);
   const css = read("app/today/job-board.css");
   assert.match(css, /\.job-more \{[^}]*min-height: 44px;/);
   assert.match(css, /\.job-start \{ min-height: 44px; \}/);
@@ -442,7 +444,11 @@ test("UX-12: sign-in puts the e-mail field and its 48px button under the title, 
 
 test("UX-06: Today's named tabs fit a phone, the shift action sits under the Night Shift title, Home stamps the opening level", () => {
   assert.match(read("app/today/today-page.css"), /@media \(max-width: 430px\) \{\n\s*\.today-tabs \.page-tabs button \{ flex: 1 1 0; min-width: 0;/);
-  assert.match(read("app/today/today-night-shift.tsx"), /<h2 id="today-night-title">[^\n]*\n\s*\{filed\.has\(today\)[^\n]*"Work tonight's shift", true\)\}\n\s*<p className="today-note">/);
+  const shift = read("app/today/today-night-shift.tsx");
+  assert.match(shift, /<h2 id="today-night-title">[^\n]*\n\s*\{filed\.has\(today\)[^\n]*\(open \|\| unfinished\[today\]\) && button\(today, "Work tonight's shift", true\)\}/);
+  assert.match(shift, /const open = canStart && isNightShiftDay\(now\)/, "new shifts stay on the weekend schedule");
+  assert.match(shift, /night-shift-saved-title">Saved shifts<\/h3>/, "the dedicated desk exposes unfinished dates separately");
+  assert.match(read("app/today/today-page.tsx"), /view: "night-shift" \}\s*\}\)\}>Night Shift schedule and saved runs<\/a>/);
   const home = read("app/home/mobile-dojo-home.tsx");
   assert.match(home, /const opensAt = dailyAccess && !dailyAccess\.open \? dailyAccess\.level : null;/);
   assert.match(home, /<small className="mobile-dojo-opens">Opens at L\{opensAt\}<\/small>/);

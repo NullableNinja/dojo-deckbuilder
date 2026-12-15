@@ -128,3 +128,19 @@
 
   @media (min-width: 400px) { .play-ticket-phone { grid-template-columns: 128px minmax(0, 1fr); } .play-face-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 }
+
+@layer components {
+  .play-phone-launch { position: sticky; z-index: 3; bottom: calc(var(--pf-thumb-bar-space, 0px) + 8px); background: var(--pf-canvas); }
+  .play-phone-launch .play-phone-fight { margin: 4px 0; }
+  .play-phone-count { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 5px 9px 5px 12px; border: 2px solid var(--pf-line-strong); border-radius: 4px; background: var(--pf-surface); }
+  .play-phone-count span { display: grid; gap: 2px; }
+  .play-phone-count small { color: var(--pf-ink-soft); }
+  .play-phone-count select { min-height: 44px; min-width: 54px; padding-inline: 7px; border: 1px solid var(--pf-line-strong); border-radius: 4px; color: var(--pf-ink); background: var(--pf-surface-raised); font: inherit; }
+  @media (min-width: 680px) and (max-height: 520px) and (pointer: coarse) {
+    .play-phone { gap: 10px; padding-bottom: 12px; }
+    .play-ticket-phone { grid-template-columns: minmax(72px, 100px) minmax(0, 1fr) minmax(0, 1fr); }
+    .play-ticket-phone__rows { grid-column: 3; grid-row: 1 / span 2; }
+    .play-ticket-phone__recent { grid-column: 1 / span 2; }
+    .play-phone-launch .play-phone-fight { min-height: 48px; }
+  }
+}

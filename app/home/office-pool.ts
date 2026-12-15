@@ -119,7 +119,7 @@ export function filePoolPrize<Payroll>(door: { fileIdeaPay(ruleId: string, recei
 // ---------- The saved week ----------
 
 /** Your entry for one week: your picks and the results the engine has settled (stored as `paper-fu-office-pool-v1`). */
-export type PoolEntry = { week: number; picks: Bracket; results: Bracket };
+export type PoolEntry = { week: number; picks: Bracket; results: Bracket; view?: number };
 export const freshEntry = (week: number): PoolEntry => ({ week, picks: emptyBracket(), results: emptyBracket() });
 
 const isBracket = (value: unknown): value is Bracket => Array.isArray(value) && value.length === ROUND_NAMES.length
@@ -129,7 +129,8 @@ const isBracket = (value: unknown): value is Bracket => Array.isArray(value) && 
 export function parseEntry(value: unknown): PoolEntry | null {
   const entry = value as Partial<PoolEntry> | null;
   if (!entry || typeof entry.week !== "number" || !isBracket(entry.picks) || !isBracket(entry.results)) return null;
-  return { week: entry.week, picks: entry.picks, results: entry.results };
+  const view = entry.view;
+  return { week: entry.week, picks: entry.picks, results: entry.results, ...(typeof view === "number" && Number.isInteger(view) && view >= 0 && view < ROUND_NAMES.length ? { view } : {}) };
 }
 
 /** The entry for `week`: a stored entry from another week starts fresh. */

@@ -108,3 +108,12 @@
 @media (max-width: 760px), (max-height: 500px) and (orientation: landscape) {
   .friend-columns { gap: 0; }
 }
+
+.friend-duel-history { padding: 0 10px 8px; }
+.friend-duel-history summary { display: flex; align-items: center; min-height: 44px; color: var(--pf-action-text); font-weight: 750; cursor: pointer; }
+.friend-duel-history summary::before { content: "▸"; margin-inline-end: 6px; }
+.friend-duel-history[open] summary::before { content: "▾"; }
+.friend-duel-history ol { padding: 0 0 0 10px; border-inline-start: 2px solid var(--pf-line-strong); list-style: none; }
+.friend-duel-history li { display: grid; gap: 2px; margin-block-end: 6px; padding-inline-start: 8px; color: var(--pf-ink); }
+.friend-duel-history time, .friend-duel-history li small, .friend-duel-history p { color: var(--pf-ink-soft); font-size: 12px; }
+.friend-duel-history p { margin: 8px 0 0; }

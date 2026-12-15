@@ -22,8 +22,9 @@ export default function KataMat({ problemId, from, guided, motion }: { problemId
   const problem = kataProblemById(problemId) ?? KATA_PROBLEMS[0];
   const origin = from ? parseRoute(from) : null;
   const study = origin?.page === "fundamentals" && origin.study ? origin : null;
-  const exitPractice = () => navigate(study ?? { page: "kata", edition: problem.edition });
-  const exitLabel = study ? "Back to Study notes" : "All problems";
+  const training = origin?.page === "learn" && origin.examiner ? origin : null;
+  const exitPractice = () => navigate(study ?? training ?? { page: "kata", edition: problem.edition });
+  const exitLabel = study ? "Back to Study notes" : training ? "Back to training" : "All problems";
   const [attempt, setAttempt] = useState(0);
   const session = useMemo(() => startProblem(problem), [problem, attempt]);
   const [status, setStatus] = useState(problemStatus(session));

@@ -4,7 +4,9 @@ import { saveStorage } from "../platform/save-store.ts";
 import { watchRecord } from "../result/watched-record.ts";
 
 import { saveKey } from "../platform/save-manifest.ts";
-type DuelEntry = { id: string; names: [string, string]; fighters: [string, string]; mySeat: number; code: string; status: "your-move" | "their-move" | "finished" | "invited"; winner: number | null; updatedAt: string; draft?: true };
+type DuelStatus = "your-move" | "their-move" | "finished" | "invited";
+type HandoffStep = { at: string; status: DuelStatus; moves?: number; shared?: true };
+type DuelEntry = { id: string; names: [string, string]; fighters: [string, string]; mySeat: number; code: string; status: DuelStatus; winner: number | null; updatedAt: string; draft?: true; moves?: number; shared?: true; history?: HandoffStep[] };
 // `draft` marks an invite written but not yet shared or copied. Older records never carry it, so they read as sent.
 const KEY = saveKey("paper-fu-postcards-v1");
 const listeners = new Set<() => void>();
@@ -25,15 +27,39 @@ function store(entries: DuelEntry[]) {
   for (const listener of listeners) listener();
 }
 
+function handoffStep(entry: DuelEntry): HandoffStep {
+  return { at: entry.updatedAt, status: entry.status, moves: entry.moves, shared: entry.shared ?? (entry.status === "invited" && !entry.draft ? true : undefined) };
+}
+
+export function duelHandoffs(entry: DuelEntry): HandoffStep[] {
+  return entry.history?.length ? entry.history : [handoffStep(entry)];
+}
+
 export function fileDuel(entry: DuelEntry) {
-  store([entry, ...duelEntries().filter((duel) => duel.id !== entry.id)].slice(0, 20));
+  const entries = duelEntries();
+  const previous = entries.find((duel) => duel.id === entry.id);
+  if (previous?.code === entry.code && previous.status === entry.status && previous.draft === entry.draft) return;
+  const history = [...(previous ? duelHandoffs(previous) : []), handoffStep(entry)].slice(-8);
+  store([{ ...entry, history }, ...entries.filter((duel) => duel.id !== entry.id)].slice(0, 20));
 }
 
 /** The invite left this device (shared or copied): the draft becomes a sent invite, in place on the list. */
 export function markInviteSent(id: string) {
   const entries = duelEntries();
   if (!entries.some((duel) => duel.id === id && duel.draft)) return;
-  store(entries.map((duel) => (duel.id === id ? { ...duel, draft: undefined } : duel)));
+  store(entries.map((duel) => duel.id === id ? sharedEntry({ ...duel, draft: undefined }) : duel));
+}
+
+function sharedEntry(duel: DuelEntry): DuelEntry {
+  const history = duelHandoffs(duel);
+  return { ...duel, shared: true, history: [...history.slice(0, -1), { ...history[history.length - 1], shared: true }] };
+}
+
+/** A link is handed off only after the share sheet or clipboard succeeds. */
+export function markPostcardShared(id: string, code: string) {
+  const entries = duelEntries();
+  if (!entries.some((duel) => duel.id === id && duel.code === code && !duel.shared)) return;
+  store(entries.map((duel) => duel.id === id && duel.code === code ? sharedEntry(duel) : duel));
 }
 
 /** What a duel's row says about it. */

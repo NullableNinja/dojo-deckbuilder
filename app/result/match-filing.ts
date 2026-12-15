@@ -52,7 +52,7 @@ const filedNow = new Map<string, FiledMatch>();
  * A stable id for this result of this match: a rematch with the same seed is a different result, and a practice redo
  * never shares an id with the match it was cut from.
  */
-export const resultIdOf = (session: EngineSession) => `${isPractice(session.setup) ? "redo:" : ""}${matchIdFor(session.setup)}:${session.decisions.length}`;
+export const resultIdOf = (session: EngineSession) => `${isPractice(session.setup) ? session.setup.event?.kind === "daily" ? "daily-practice:" : "redo:" : ""}${matchIdFor(session.setup)}:${session.decisions.length}`;
 
 function readLedger(storage: Store | null): FiledMatch[] {
   try {
@@ -116,7 +116,7 @@ export function fileFinishedMatch(session: EngineSession, deps: FilingDeps = bro
   const forge = pays ? deps.recordForge(session) : undefined;
   const bout = finishedBoutOf(session.setup.event, session.game, seat);
   if (bout) {
-    const pay = bout.kind === "saga" ? boutMerit(payroll) : undefined;
+    const pay = bout.kind === "saga" || bout.kind === "incident" ? boutMerit(payroll) : undefined;
     const how = bout.kind === "saga" && !foughtYourself(session.turnSplit(seat)) ? "watched" : undefined;
     noteFinishedBout({ ...bout, ...(pay ? { pay } : {}), ...(how ? { how } : {}) }, deps.storage);
   }
@@ -140,8 +140,10 @@ export function fileFinishedMatch(session: EngineSession, deps: FilingDeps = bro
  * score or mode filing. Only the Kata list hears how the try went.
  */
 function filePractice(session: EngineSession, resultId: string, seat: number, deps: FilingDeps): FiledMatch {
-  deps.noteRedo?.(session.setup.event?.id ?? "", resultId, session.game.winner === seat);
-  const filed: FiledMatch = { resultId, payroll: null, practice: true };
+  const kind = session.setup.event?.kind;
+  if (kind === "redo") deps.noteRedo?.(session.setup.event?.id ?? "", resultId, session.game.winner === seat);
+  const daily = kind === "daily" ? { official: false, assisted: ownSeat(session).assisted } : undefined;
+  const filed: FiledMatch = { resultId, payroll: null, practice: true, ...(daily ? { daily } : {}) };
   remember(deps.storage, filed);
   return filed;
 }

@@ -37,7 +37,7 @@ export type EngineSeat = {
   arena?: ArenaSeatState;
   comboAttemptedThisTurn?: boolean; practiceUsed?: boolean; badHabitFocusUsed?: boolean; attackCount?: number;
   completedTasks: number[]; trainingStripes?: unknown; purchases?: number; plays?: number;
-  roster?: { character: EngineCard; hp?: number; maxHp?: number; knockedOut: boolean }[] | null; activeIndex?: number; isBoss?: boolean;
+  roster?: { character: EngineCard; hp?: number; maxHp?: number; knockedOut: boolean; statuses?: EngineStatus[] }[] | null; activeIndex?: number; isBoss?: boolean;
   /** Free-for-All: the opponent this seat's untargeted effects name this turn (null: the engine's default). */
   targetId?: number | null;
 };
@@ -50,6 +50,7 @@ export type EngineGame = {
   defaultAction(legal: EngineAction[]): EngineAction; defaultChoice(): { optionId: string };
   legalTargets(player: EngineSeat): EngineSeat[]; purchaseCost(player: EngineSeat, card: EngineCard): number;
   canPromote(player: EngineSeat): boolean; statusValue(player: EngineSeat, action: string): number;
+  benchedStatusNames?(player: EngineSeat, index: number): string[];
   /** Second Printing Learned Combos (engine/combos/learned-combos.mjs): the Combos a player knows, their Momentum meter, a
    * known or offered Combo by instance, and the learning rules (null at a table without Combo learning). */
   knownCombos?(player: EngineSeat): EngineCard[]; momentum?(player: EngineSeat): number; comboCard?(instanceId: string): EngineCard | null;

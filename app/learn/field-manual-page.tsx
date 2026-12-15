@@ -14,6 +14,7 @@ import { usePaperToast } from "../ui/paper-toast-context";
 import { navigate, replaceRoute, serializeRoute } from "../shell/routing";
 import { PLACES, placeById, placeRoute } from "../shell/site-navigation";
 import { TermScope } from "../ui/term";
+import { ReturnToMatch, SearchAllReferences } from "./reference-links";
 import "./field-manual-page.css";
 import { softFailure } from "../platform/soft-failure.ts";
 
@@ -42,6 +43,7 @@ export default function FieldManualPage({ tab: routeTab, entry: routeEntry }: { 
       <h1 id="manual-title">Field Manual</h1>
       <p>Every word the game uses, filed in one folder.</p>
       <label className="search-box manual-search"><span aria-hidden="true">⌕</span><input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search: Merit, Tempo, Guard…" aria-label="Search the Field Manual" />{query && <button type="button" onClick={() => setQuery("")} aria-label="Clear the search">×</button>}</label>
+      <div className="reference-lookup-actions"><SearchAllReferences query={query} /><ReturnToMatch /></div>
     </header>
     {query.trim() ? <SearchResults key={query.trim()} query={query} results={results} onOpen={open} />
       : <PageTabs id="manual" label="Field Manual tabs" tabs={TABS} value={tab} onChange={() => undefined} route={(next) => ({ page: "manual", tab: next })} sticky className="manual-folder">

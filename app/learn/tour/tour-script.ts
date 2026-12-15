@@ -26,6 +26,9 @@ export type Condition =
  */
 export type TourTarget = { tour: string; card?: string; kind?: string; value?: string; look?: boolean; when?: Condition };
 
+/** A substep's current instruction, selected by the same facts as the spotlight targets. */
+type TourCue = { when: Condition; title: string; text: string; brief: string };
+
 export type TourStep = {
   id: string;
   title: string;
@@ -35,6 +38,7 @@ export type TourStep = {
    * leaves no room for the full note), so the player never has to open "More" to learn what to press.
    */
   brief?: string;
+  cues?: TourCue[];
   /** No targets: a centred note. Several: any of them. */
   targets: TourTarget[];
   /** "next": an explain step (a Next button). A condition: a do step, which moves on when the condition holds. */
@@ -79,7 +83,8 @@ export type Tour = {
 
 // ---------- Checking a tour file ----------
 
-const STEP_KEYS = new Set(["id", "title", "text", "brief", "target", "advance", "waitFor", "waitText", "showIf", "optional", "branch", "nextLabel"]);
+const STEP_KEYS = new Set(["id", "title", "text", "brief", "cues", "target", "advance", "waitFor", "waitText", "showIf", "optional", "branch", "nextLabel"]);
+const CUE_KEYS = new Set(["when", "title", "text", "brief"]);
 /**
  * `match`: the surface's own data (the first match's table); `offer`: the words of the surface's one-time offer. Both
  * are carried in `extra` and never read here.
@@ -125,6 +130,13 @@ function targetErrors(value: Json, path: string): string[] {
   return errors;
 }
 
+function cueErrors(value: Json, path: string): string[] {
+  if (!isObject(value)) return [`${path}: a cue is an object`];
+  const errors = Object.keys(value).filter((key) => !CUE_KEYS.has(key)).map((key) => `${path}: unknown field "${key}"`);
+  for (const key of ["title", "text", "brief"]) if (!isText(value[key])) errors.push(`${path}.${key}: required`);
+  return [...errors, ...conditionErrors(value.when, `${path}.when`)];
+}
+
 function stepErrors(value: Json, path: string): string[] {
   if (!isObject(value)) return [`${path}: a step is an object`];
   const errors = Object.keys(value).filter((key) => !STEP_KEYS.has(key)).map((key) => `${path}: unknown field "${key}"`);
@@ -132,6 +144,10 @@ function stepErrors(value: Json, path: string): string[] {
   if (!isText(value.title)) errors.push(`${path}.title: required`);
   if (!isText(value.text)) errors.push(`${path}.text: required`);
   if (value.brief !== undefined && !isText(value.brief)) errors.push(`${path}.brief: a short line`);
+  if (value.cues !== undefined) {
+    if (!Array.isArray(value.cues) || !value.cues.length) errors.push(`${path}.cues: a non-empty list of cues`);
+    else errors.push(...value.cues.flatMap((cue, index) => cueErrors(cue, `${path}.cues[${index}]`)));
+  }
   if (value.target !== undefined) {
     const targets = Array.isArray(value.target) ? value.target : [value.target];
     errors.push(...targets.flatMap((target, index) => targetErrors(target, `${path}.target[${index}]`)));
@@ -239,7 +255,7 @@ export function fillText(text: string, facts: Facts): string {
 
 /** Every {fact.path} a tour's copy uses, so a test can check the provider gives each one. */
 export const placeholders = (tour: Tour) => {
-  const copy = [...tour.steps.flatMap((step) => [step.text, step.waitText ?? "", step.brief ?? ""]), ...tour.guides.flatMap((guide) => Object.values(guide.say ?? {}))];
+  const copy = [...tour.steps.flatMap((step) => [step.text, step.waitText ?? "", step.brief ?? "", ...(step.cues ?? []).flatMap(({ title, text, brief }) => [title, text, brief])]), ...tour.guides.flatMap((guide) => Object.values(guide.say ?? {}))];
   return [...new Set(copy.flatMap((text) => [...text.matchAll(/\{([\w.]+)\}/g)].map((match) => match[1])))];
 };
 

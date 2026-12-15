@@ -3,7 +3,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { boardFor, dayBoard, fullBoardDone, IN_TRAY_DAYS, rerollFor, shiftDay, TIERS } from "../../app/today/job-board.ts";
+import { boardFor, contractDeadline, dayBoard, fullBoardDone, IN_TRAY_DAYS, rerollFor, shiftDay, TIERS } from "../../app/today/job-board.ts";
 import { canReroll, postings } from "../../app/today/job-support.ts";
 import { contractSetup, parseContractEvent } from "../../app/today/job-bout.ts";
 import { loadEconomy } from "../../scripts/lib/economy-inputs.mjs";
@@ -16,6 +16,14 @@ const ids = new Set(read("content/editions/second-printing/runtime.json").cards.
 const SP_RUNS = ids;
 const fighters = new Set(cards.filter((card) => card.cardType === "Character").map((card) => card.catalogId));
 const day = (offset) => new Date(Date.UTC(2026, 11, 1) + offset * 86_400_000).toISOString().slice(0, 10);
+
+test("a contract deadline follows its posting across the calendar and epilogues have no deadline", () => {
+  const regular = board.contracts.find((contract) => !contract.requires);
+  const epilogue = board.contracts.find((contract) => contract.requires);
+  assert.equal(contractDeadline("2026-12-31", regular), "2027-01-02");
+  assert.equal(contractDeadline("2026-12-31", epilogue), null);
+  assert.equal(contractDeadline("missing-date", regular), null);
+});
 
 test("every contract names real fighters and cards, and a known tier", () => {
   const seen = new Set();

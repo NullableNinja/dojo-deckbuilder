@@ -119,6 +119,12 @@
   .daily-calendar li { display: grid; gap: 2px; min-height: 52px; align-content: center; justify-items: center; border: 1.5px dashed var(--pf-line-strong); border-radius: 3px; text-align: center; }
   .daily-calendar small { color: var(--pf-ink-soft); font: 600 10px/1 var(--pf-mono); }
   .daily-calendar b { font: 400 13px/1 var(--pf-display); letter-spacing: .04em; }
+  .daily-calendar li:has(button) { display: block; }
+  .daily-calendar button { display: grid; place-content: center; gap: 2px; inline-size: 100%; min-block-size: 48px; padding: 0; border: 0; background: transparent; color: inherit; cursor: pointer; }
+  .daily-calendar button[aria-pressed="true"] { background: var(--pf-surface-dim); }
+  .daily-calendar button:focus-visible { outline: 2px solid var(--pf-focus); outline-offset: 2px; }
+  .daily-history-filing { display: grid; gap: 6px; margin-block: 10px; padding: 10px; border: 1px solid var(--pf-line-strong); }
+  .daily-history-filing p { margin: 0; }
   .daily-calendar .is-won { border: 2px solid var(--pf-action); color: var(--pf-action); transform: rotate(-2deg); }
   .daily-calendar .is-lost { border: 2px solid var(--pf-ink-soft); color: var(--pf-ink-soft); transform: rotate(1.5deg); }
   .daily-calendar .is-today { border: 2px solid var(--pf-brass); color: var(--pf-brass-text); }

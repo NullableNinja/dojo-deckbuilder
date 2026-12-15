@@ -75,6 +75,10 @@ type SagaPlayProps = {
 type Anim = { from: string; path: string[]; at: number; tumbling: boolean } | null;
 /** How long auto-play leaves the board still between its moves, so the player can read it and press Stop. */
 const AUTO_PAUSE_MS = 600;
+const WAIT_FOR_DECISION: Partial<Record<Decision["kind"], string>> = {
+  keep: "Choose a die to keep.", branch: "Choose the next route.", scene: "Finish the scene to continue.",
+  bout: "Choose how to play the bout.", choice: "Make the event choice.", levelUp: "Choose your level-up perk.",
+};
 
 export function SagaChapterPlay({ env, arcId, chapterId, seed, actions: savedActions = [], carry, still, onChange, canFileBout, sceneCheckpoint, onSceneCheckpoint, onBout, onExit, onNext, nextLabel, granted = null, shardFiled = null, receiptExtra, stamp = null, boutOnMat = false, onResumeBout }: SagaPlayProps) {
   const start = useMemo(() => createChapterRun(env, { arcId, chapterId, seed, carry }), [env, arcId, chapterId, seed]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -187,21 +191,23 @@ export function SagaChapterPlay({ env, arcId, chapterId, seed, actions: savedAct
     </main>;
   }
   return <main className={`saga-screen${still ? " is-still" : ""}${prefs.fast ? " is-fast" : ""}${mapExpanded ? " is-map-expanded" : ""}`}>
-    <SagaStrip chapterLabel={`Ch ${chapterNumber} · ${chapter?.title ?? chapterId}`} strip={{ ...described.strip, curses: curseLabels }} objective={described.objective} gate={described.gate} loan={sagaNames.fighter(run.state.protagonistId)} onMenu={() => setMenu(true)} />
+    <SagaStrip chapterLabel={`Ch ${chapterNumber} · ${chapter?.title ?? chapterId}`} strip={{ ...described.strip, curses: curseLabels }} objective={described.objective} gate={described.gate} loan={sagaNames.fighter(run.state.protagonistId)}
+      onMenu={() => { window.clearTimeout(autoTimer.current); setMenu(true); }} />
     <div className="saga-board-wrap">
       <div className="saga-map-overview" role="region" aria-label="Board overview">
         <div className="saga-map-position"><p><b>Here</b> {nameOfSpace(pegAt)}</p>
           {paths.length > 0 && <p className="saga-map-paths"><b>{decision.kind === "keep" && lights.length ? "Landing options" : "Ahead"}</b> {paths.join(lights.length ? " · " : " → ")}</p>}
         </div>
-        <button type="button" aria-expanded={mapExpanded} aria-controls={boardId} onClick={() => setMapExpanded((expanded) => !expanded)}>{mapExpanded ? "Back to dice" : "Expand map"}</button>
+        <button type="button" aria-expanded={mapExpanded} aria-controls={boardId} onClick={() => { window.clearTimeout(autoTimer.current); setMapExpanded((expanded) => !expanded); }}>{mapExpanded ? "Back to dice" : "Expand map"}</button>
       </div>
       <SagaBoard id={boardId} env={env} described={described} state={run.state} pegAt={pegAt} hopMs={still ? 0 : paced(ROLL_MS.hop, prefs.fast)} lights={lights} protagonistId={run.state.protagonistId} autopilot={prefs.autoRoll} fast={prefs.fast}
-        onSpace={(id) => { if (!busy) setPeek(id); }} />
+        onSpace={(id) => { if (!busy) { window.clearTimeout(autoTimer.current); setPeek(id); } }} />
       {notes.length > 0 && <p className="saga-ticker" aria-live="polite">{notes.join(" · ")}</p>}
     </div>{/* Pinned Stop bar while Autopilot runs (saga-stopbar.tsx). */}<StopAutopilot on={prefs.autoRoll} busy={busy} onStop={() => savePrefs({ ...prefs, autoRoll: false, autoSteer: false })} />
     <footer className="saga-dock">
       {/* Always mounted while the run is on the board: rolls, hops and sheets never take it away (owner, Dec 12). */}
-      <Autopilot mode={autopilotMode({ roll: prefs.autoRoll, steer: prefs.autoSteer })} running={Boolean(autoNext) || (prefs.autoRoll && busy)} onHold={setAutoHeld}
+      <Autopilot mode={autopilotMode({ roll: prefs.autoRoll, steer: prefs.autoSteer })} running={Boolean(autoNext) || (prefs.autoRoll && busy)} waitsFor={WAIT_FOR_DECISION[decision.kind]}
+        onHold={(held) => { if (held) window.clearTimeout(autoTimer.current); setAutoHeld(held); }}
         onChange={(mode) => { const next = autopilotPrefs(mode); savePrefs({ ...prefs, autoRoll: next.roll, autoSteer: next.steer }); }} />
       {(decision.kind === "roll" || decision.kind === "keep") ? <SagaDice decision={decision} pocket={described.strip.pocket} dieName={dieName} trayName={trayName} space={spaceOf} tumbling={Boolean(anim?.tumbling)} busy={busy && !anim?.tumbling} onAct={act} onFocusKeep={setFocusKeep}
           auto={{ steer: prefs.autoSteer, running: Boolean(autoNext) }} />

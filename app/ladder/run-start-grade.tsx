@@ -24,9 +24,10 @@ export function PayGradePick({ onStart }: RunStartProps) {
   const [chosen, setChosen] = useState<number | null>(null);
   const grade = chosen && chosen <= open.length ? chosen : open.length;
 
-  // Nobody qualifies yet: nothing here (the Ladder stays short on a phone); the Personnel File's Pay grade row says
-  // what opens it.
-  if (!fighter) return null;
+  if (!fighter) return <section className="grade-pick" aria-labelledby="grade-pick-title">
+    <h2 id="grade-pick-title">Pay Grades</h2>
+    <p>Earn a Gold Seal on an owned fighter to unlock their first Pay Grade.</p>
+  </section>;
 
   const name = shortName(fighter.catalogId);
   // The open grades and the next locked one; the rest are one line, so the list stays short on a phone.

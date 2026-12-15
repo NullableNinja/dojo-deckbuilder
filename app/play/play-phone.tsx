@@ -11,6 +11,7 @@ import { useModeAccess } from "./mode-gate";
 import { fighterArt, type SetupFighter } from "./play-setup-parts";
 import { PLAIN, type FormatCard, type SpecialCard } from "./play-stepper";
 import { useArchivedMatches } from "../replay/replay-archive";
+import { CollectionMode } from "./collection-mode";
 import "./play-phone.css";
 
 type Fighter = SetupFighter & { catalogId?: string };
@@ -19,8 +20,9 @@ type Props = {
   fighters: Fighter[]; roster: Fighter[]; mysteryCount: number; selected: Fighter; tagMode: boolean; team: string[];
   isPicked: (id: string) => boolean; onPick: (id: string) => void; onRoll: () => void; onStarter: (id: string) => void;
   fighterById: (id: string) => Fighter | undefined; query: string; onQuery: (query: string) => void;
-  savedTeams: ReactNode; notes: ReactNode;
+  savedTeams: ReactNode; notes: ReactNode; matchBrief?: ReactNode;
   rulesChanged: string[]; difficulty: string | null; settingsPanel: ReactNode;
+  opponentCount?: { value: number; change: (count: number) => void };
   launchLabel: string; disabled: boolean; onLaunch: () => void; onReplays: () => void; motion: string;
 };
 type Sheet = "game" | "fighter" | "rules" | null;
@@ -176,12 +178,17 @@ export function PlayPhone(props: Props) {
         {modes.length > 1
           ? <button type="button" className="play-phone-row" onClick={() => setSheet("game")} aria-haspopup="dialog"><span className="play-phone-label">Game</span><b>{current?.name}</b><span className="play-phone-row__change" aria-hidden="true">Change</span></button>
           : <p className="play-phone-row is-static"><span className="play-phone-label">Game</span><b>{current?.name}</b></p>}
+        {props.opponentCount && <label className="play-phone-count"><span><b>Computer opponents</b><small>{props.opponentCount.value + 1} fighters including you</small></span><select value={props.opponentCount.value} onChange={(event) => props.opponentCount?.change(Number(event.target.value))}>{[2, 3, 4, 5].map((count) => <option value={count} key={count}>{count}</option>)}</select></label>}
         <button type="button" className="play-phone-row" onClick={() => setSheet("rules")} aria-haspopup="dialog"><span className="play-phone-label">Rules</span><b>{rules}</b>{props.difficulty && <small className="play-phone-row__extra">{props.difficulty} opponent</small>}<span className="play-phone-row__change" aria-hidden="true">Change</span></button>
       </div>
+      <CollectionMode />
     </section>
+    {props.matchBrief}
+    <div className="play-phone-launch">
     {disabled
       ? <button type="button" className="play-phone-fight is-waiting" disabled>{`Pick ${missing} more fighter${missing === 1 ? "" : "s"}`}</button>
       : <button type="button" className="button primary play-phone-fight" onClick={onLaunch}>Fight <span aria-hidden="true">→</span><span className="sr-only">: {launchLabel}</span></button>}
+    </div>
     <Elsewhere specials={props.specials} onReplays={props.onReplays} />
     <PhoneSheet title="Pick a game" open={sheet === "game"} onClose={close}><GameTiles modes={modes} mode={mode} onChoose={(id) => { onMode(id); close(); }} /></PhoneSheet>
     <PhoneSheet title={tagMode ? "Pick your team" : "Pick your fighter"} open={sheet === "fighter"} onClose={close}><FighterSheet {...props} /></PhoneSheet>

@@ -21,6 +21,7 @@ import { useRefinedCards, goldStarStatus, type RefinedCards } from "./use-refine
 import { useWorkshop } from "../forge/workshop-store";
 import "./printing-page.css";
 import { Term } from "../ui/term";
+import { CatalogLayoutChoices, CatalogListRow, useCatalogLayout } from "./catalog-list";
 
 /** The Dojo Binder, shared with the First Printing tab; Second Printing cards are saved under `SP:<id>`. */
 export type Binder = { savedIds: Set<string>; toggle: (key: string) => void };
@@ -140,6 +141,8 @@ function CatalogTile({ card, look, series, runs, foil, refined, onOpen }: Catalo
 
 function CardCatalogPage({ embedded = false, cardId, view, binder }: { embedded?: boolean; cardId?: string; view?: "binder"; binder?: Binder }) {
   const cards = useProofs();
+  const { layout, chooseLayout } = useCatalogLayout();
+  const listPrograms = usePrograms(layout === "list");
   const running = useRunning();
   const career = useCareer();
   const owned = useMemo(() => (career.state && !career.state.openDojo ? economy.ownedCards(career.state) : null), [career.state]);
@@ -168,7 +171,7 @@ function CardCatalogPage({ embedded = false, cardId, view, binder }: { embedded?
       && (view !== "binder" || savedIds?.has(KEY(card.catalogId)))
       && (!playableOnly || running?.has(card.catalogId))
       && passesFilter(ownershipFilter, collection.look(KEY(card.catalogId)), Boolean(foils?.has(KEY(card.catalogId))))
-      && (!needle || `${card.name} ${card.rulesText} ${(card.tags ?? []).join(" ")}`.toLowerCase().includes(needle)));
+      && (!needle || `${card.catalogId} ${card.id ?? ""} ${card.name} ${card.rulesText} ${(card.tags ?? []).join(" ")}`.toLowerCase().includes(needle)));
   }, [cards, family, query, view, savedIds, playableOnly, running, ownershipFilter, collection, foils]);
   useEffect(() => { setShown(PAGE); }, [family, query, playableOnly, ownershipFilter]);
   const collected = owned ? (cards ?? []).filter((card) => owned.has(KEY(card.catalogId))).length : null;
@@ -176,10 +179,12 @@ function CardCatalogPage({ embedded = false, cardId, view, binder }: { embedded?
   return <section className={`sp-page${embedded ? " is-embedded" : ""}`} aria-labelledby="sp-title">
     {view === "binder" ? <header className="sp-head"><h2 id="sp-title">Dojo Binder</h2><p>Cards you star in a dossier appear here, whether you have collected them or not.</p></header> : <CatalogHead cards={cards} running={running} collected={collected} embedded={embedded} />}
     <CatalogFilters {...filters} />
+    <CatalogLayoutChoices layout={layout} onChange={chooseLayout} />
     {cards && <p className="sp-count" aria-live="polite">{filtered.length} {view === "binder" ? "saved " : ""}{filtered.length === 1 ? "card" : "cards"}</p>}
-    <ul className="sp-grid">
+    <ul className={layout === "list" ? "catalog-list" : "sp-grid"}>
       {filtered.slice(0, shown).map((card) => <li key={card.catalogId}>
-        <CatalogTile card={card} look={collection.look(KEY(card.catalogId))} series={seriesOf.get(KEY(card.catalogId))} runs={runs(card)} foil={Boolean(foils?.has(KEY(card.catalogId)))} refined={refined} onOpen={setOpen} />
+        {layout === "list" ? <CatalogListRow card={card} look={collection.look(KEY(card.catalogId))} rules={listPrograms?.[card.catalogId]} playable={runs(card)} saved={Boolean(savedIds?.has(KEY(card.catalogId)))} onOpen={() => setOpen(card)} />
+          : <CatalogTile card={card} look={collection.look(KEY(card.catalogId))} series={seriesOf.get(KEY(card.catalogId))} runs={runs(card)} foil={Boolean(foils?.has(KEY(card.catalogId)))} refined={refined} onOpen={setOpen} />}
       </li>)}
     </ul>
     {cards && !filtered.length && <p className="sp-empty">{view === "binder" && !activeFilters(filters) && !query.trim() ? "Open a card in All cards and tap its star to save it here." : "No cards match."} {activeFilters(filters) > 0 && <button type="button" className="button ghost" onClick={() => clearFilters(filters)}>Clear filters</button>} {query.trim() && <button type="button" className="button ghost" onClick={() => setQuery("")}>Clear the search</button>}</p>}

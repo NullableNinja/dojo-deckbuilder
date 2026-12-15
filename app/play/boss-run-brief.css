@@ -1,0 +1,10 @@
+.boss-run-brief { min-width: 0; padding: 7px 9px; border: 1px solid var(--pf-line-strong); border-radius: 4px; color: var(--pf-ink); background: var(--pf-surface-raised); }
+.boss-run-brief > b { font: 800 12px/1.2 var(--pf-label); }
+.boss-run-brief ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin: 4px 0; padding: 0; list-style: none; }
+.boss-run-brief li { display: grid; gap: 2px; min-width: 0; padding: 4px; border-inline-start: 2px solid var(--pf-line-strong); background: var(--pf-surface); }
+.boss-run-brief li.is-current { border-color: var(--pf-action); }
+.boss-run-brief li.is-cleared { border-color: var(--pf-blue); }
+.boss-run-brief li span { font: 800 11px/1.1 var(--pf-label); }
+.boss-run-brief li small, .boss-run-brief p { color: var(--pf-ink-soft); font: 600 11px/1.25 var(--pf-sans); overflow-wrap: anywhere; }
+.boss-run-brief p { margin: 0; }
+.phone-mat .boss-run-brief { margin-inline: var(--pm-gutter); }

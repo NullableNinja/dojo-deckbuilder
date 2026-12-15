@@ -8,6 +8,7 @@ import { useEffect, useId, useRef, useState, type ReactNode, type RefObject } fr
 import { autoStyles } from "../mat/auto-styles";
 import { careerStore } from "../career/career";
 import { useModalDialog } from "../ui/modal-dialog";
+import { CampaignControlStatus } from "../ui/campaign-control-status.tsx";
 import { AUTO_CONTINUE, logStopLabel, STOP_WORDS, type OrderLogEntry, type OrdersView, type StandingOrders, type StopReason } from "./ladder-orders";
 import { chainTally } from "../mat/auto-continue";
 import { FLOORS, type FieldRun } from "./ladder-run";
@@ -39,7 +40,7 @@ export function OrdersSheet({ open, orders, view, fighterName, handFloor, onStar
       <header className="orders-sheet__head">
         <span className="eyebrow">Auto-continue · Corporate Ladder</span>
         <h2 id={titleId}>Standing Orders</h2>
-        <p>Set them once. Your agent plays stop after stop on these orders and hands the run back when a stop below comes up. {handFloorNote(fighterName, handFloor)}</p>
+        <p>These orders control the run until a handoff checked below. {handFloorNote(fighterName, handFloor)}</p>
         {status && <TimesheetGauge status={status} />}
       </header>
       <fieldset className="orders-row">
@@ -108,7 +109,7 @@ export function ChainTicker({ entries, view, handBack, onStop, onHandBack, compa
   focusRef?: RefObject<HTMLDivElement | null>;
 }) {
   return <div className={`chain-ticker${compact ? " chain-ticker--compact" : ""}`} ref={focusRef} tabIndex={focusRef ? -1 : undefined} role={focusRef ? "group" : undefined} aria-label={focusRef ? "Auto-continue" : undefined}>
-    <p className="chain-ticker__head"><span className="chain-ticker__tape">Auto-continue · {view === "watch" ? "Watch" : "Brief"}</span>{handBack && <small> · stopping before the next bout</small>}</p>
+    <CampaignControlStatus className="chain-ticker__head" owner="orders" next={handBack ? "You take the next bout." : view === "watch" ? "Watch view." : "Brief view."} />
     {/* The controls come before the log: the log grows a line a step, and controls below it would slide down the
         screen (and under the bottom bar) while auto-play runs. Here they stay where the thumb found them. */}
     <div className="chain-ticker__controls">
@@ -134,7 +135,7 @@ export function StopCard({ reason, headingRef, onResume, onUnpaid, onDismiss, ch
   return <section className={`chain-stop is-${reason}`} aria-labelledby="chain-stop-title">
     <span className="chain-stop__stamp" aria-hidden="true">Handed back</span>
     <h2 id="chain-stop-title" ref={headingRef} tabIndex={-1}>{words.title}</h2>
-    <p>{words.text}</p>
+    <CampaignControlStatus owner="player" next={words.text} />
     {children && <div className="chain-stop__choice">{children}</div>}
     <div className="chain-stop__actions">
       {reason === "timesheet-full" && <button type="button" className="button primary" onClick={onUnpaid}>Keep going unpaid</button>}

@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { contentSecurityPolicy, fillServiceWorker, inlineScriptHashes, shellAssets, supabaseHost, withContentSecurityPolicy } from "../../scripts/lib/app-shell.mjs";
+import { mayPrefetch } from "../../app/shell/prefetch-network.ts";
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
 
@@ -63,9 +64,14 @@ test("the worker keeps every file the game page can load, and only those", () =>
   };
   const assets = shellAssets(bundle);
   assert.deepEqual(assets, ["assets/main.css", "assets/main.js", "assets/playtest.css", "assets/playtest.js", "assets/react.js"]);
-  const worker = fillServiceWorker(read("public/sw.js"), assets);
+  const essential = shellAssets(bundle, "main", false);
+  assert.deepEqual(essential, ["assets/main.css", "assets/main.js", "assets/react.js"]);
+  const packs = { play: ["assets/playtest.css", "assets/playtest.js"] };
+  const worker = fillServiceWorker(read("public/sw.js"), assets, { essential, packs });
   assert.doesNotMatch(worker, /__SW_/);
   assert.match(worker, /const ASSETS = \["assets\/main\.css",/);
+  assert.ok(worker.includes(`const ESSENTIAL = ${JSON.stringify(essential)};`));
+  assert.ok(worker.includes(`const PACKS = ${JSON.stringify(packs)};`));
   const other = fillServiceWorker(read("public/sw.js"), [...assets, "assets/new.js"]);
   assert.notEqual(worker.match(/const BUILD = "(\w+)"/)[1], other.match(/const BUILD = "(\w+)"/)[1], "a new build gets a new cache");
 });
@@ -73,15 +79,29 @@ test("the worker keeps every file the game page can load, and only those", () =>
 test("the worker never touches saves, never keeps an old build, and leaves build checks to the network", () => {
   const worker = read("public/sw.js");
   assert.doesNotMatch(worker, /localStorage|indexedDB/);
-  assert.match(worker, /key !== CACHE_NAME && key !== ASSET_CACHE/, "older page caches are deleted on activate");
+  assert.match(worker, /key !== CACHE_NAME && key !== ASSET_CACHE/, "the current shell and shared assets are preserved");
+  assert.match(worker, /const previous = older\.pop\(\)/, "one previous build is kept for open tabs");
   assert.match(worker, /build\\\.json\|sw\\\.js/);
   assert.match(worker, /if \(url\.searchParams\.has\("build-check"\)\) return;/, "the page's build check skips every cache");
   assert.match(worker, /request\.mode === "navigate"\) \{ event\.respondWith\(navigation/);
   assert.match(read("src/main.tsx"), /updateViaCache: "none"/);
 });
 
-test("a first visit's worker taking control never reloads the page; only a replaced worker does", () => {
+test("the worker loads the essential shell and only updates an open game on request", () => {
   const main = read("src/main.tsx");
-  assert.match(main, /const updatingWorker = Boolean\(navigator\.serviceWorker\.controller\);/);
-  assert.match(main, /addEventListener\("controllerchange", \(\) => \{\s*if \(!updatingWorker \|\| refreshingForWorker\) return;/);
+  const worker = read("public/sw.js");
+  const settings = read("app/shell/offline-settings.tsx");
+  assert.doesNotMatch(main, /controllerchange/, "the main entry never reloads an open game on worker activation");
+  assert.match(worker, /downloadFiles\(assets, ESSENTIAL, "low"\)/);
+  assert.match(worker, /request\?\.type === "ACTIVATE_UPDATE"/);
+  assert.match(settings, /waiting\.postMessage\(\{ type: "ACTIVATE_UPDATE" \}\)/);
+  assert.match(settings, /OFFLINE_DOWNLOAD/);
+});
+
+test("optional prefetch yields to offline, data-saving and constrained connections", () => {
+  assert.equal(mayPrefetch({ onLine: true }), true);
+  assert.equal(mayPrefetch({ onLine: false }), false);
+  assert.equal(mayPrefetch({ onLine: true, connection: { saveData: true, effectiveType: "4g" } }), false);
+  assert.equal(mayPrefetch({ onLine: true, connection: { effectiveType: "3g" } }), false);
+  assert.equal(mayPrefetch({ onLine: true, connection: { effectiveType: "4g" } }), true);
 });

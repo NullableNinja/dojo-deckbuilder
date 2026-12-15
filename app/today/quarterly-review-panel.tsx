@@ -11,21 +11,23 @@ import type { ReelBeat } from "../mat/bout-reel";
 import { matchReceipt } from "../career/career-match";
 import { COACHING, PLANS, coach, currentPlan, planById, playStretch, reviewDamage, reviewDone, startReview, takeOverReview, type CoachedReview } from "./quarterly-coaching";
 import { careerStore, economy, type Payroll } from "../career/career";
-import { launch } from "../play/launch";
 import { PayrollReceipt } from "../career/career-payroll";
 import { readCollection } from "../collection/collection";
 import { fighterShortName } from "../play/fighter-roster";
 import { matchTable, useMatchEdition } from "../result/match-edition";
 import { editionOf, type Edition } from "../play/editions";
 import type { SavedSession, TableOptions } from "../mat/engine-session";
-import { NEEDS_THE_PLAYER, savedDuelEvent } from "../play/launch-queue";
+import { ENGINE_DUEL_STORAGE_KEY, NEEDS_THE_PLAYER, savedDuelEvent } from "../play/launch-queue";
 import { attemptsLeft, closeCoachedAttempt, fileDamage, readReview, REVIEW, reviewCardName, reviewFor, reviewSetup, saveCoachedAttempt, startCoachedAttempt, weekKey, type CoachedAttemptSave } from "./quarterly-review";
 import { navigate } from "../shell/routing";
 import "./quarterly-review.css";
 import { FoldPay, LeadOn } from "../result/result-primary";
 import { VerdictPanel } from "../ui/verdict-panel";
 import { softFailure } from "../platform/soft-failure";
-import { storedDuelToResume } from "../mat/saved-match";
+import { openActivityBout } from "./event-handoff";
+import { activityHandoff } from "../result/match-events.ts";
+import { readSavedMatch, storedDuelToResume } from "../mat/saved-match";
+import { saveStorage } from "../platform/save-store.ts";
 
 type Card = { catalogId: string; name: string; cardType: string };
 const CARDS = (cardsJson as unknown as { cards: Card[] }).cards;
@@ -86,8 +88,9 @@ export function QuarterlyReview() {
           <select value={selectedFighter} disabled={Boolean(record.active)} onChange={(event) => setFighterId(event.target.value)}>{roster.map((card) => <option key={card.catalogId} value={card.catalogId}>{card.name}</option>)}</select>
         </label>
         <p className="qr-rules">Coach every {COACHING.every} rounds · score = damage</p>
-        <button type="button" className="button primary" onClick={start} disabled={!record.active && (!left || !setup)}>{record.active ? "Resume your review" : left ? "Start the review" : "Back tomorrow"} <span aria-hidden="true">→</span></button>
-        {record.active && !record.active.handoff && <button type="button" className="button ghost" onClick={abandon}>Abandon this attempt</button>}
+        {record.active && <p className="qr-rules qr-checkpoint" role="status">{record.active.handoff ? "Saved on the mat. Finish this review by hand." : `Review paused. ${record.active.plans.length} coaching ${record.active.plans.length === 1 ? "call" : "calls"} saved.`} Resuming uses no extra attempt.</p>}
+        <button type="button" className="button primary" onClick={start} disabled={!record.active && (!left || !setup)}>{record.active?.handoff ? "Resume on the mat" : record.active ? "Resume your review" : left ? "Start the review" : "Back tomorrow"} <span aria-hidden="true">→</span></button>
+        {record.active && <button type="button" className="button ghost" onClick={abandon}>Abandon this attempt</button>}
       </div>
       {issue && <p className="qr-save-trouble" role="alert">{issue}</p>}{report && <ReviewReport report={report} />}
       <div className="qr-scorecard">
@@ -121,17 +124,15 @@ function useReviewAttempt(week: string, selectedFighter: string | undefined, ref
   const [issue, setIssue] = useState("");
   const checkpoint = useRef<CoachedAttemptSave | null>(null);
 
-  const canOpenMat = (id: string) => savedDuelEvent()?.attemptId === id || !storedDuelToResume()
-    || window.confirm("Taking over the review replaces the other match saved on the mat. Continue?");
-  const openMat = (saved: SavedSession, id: string) => {
-    if (savedDuelEvent()?.attemptId === id) { navigate({ page: "playtest" }); return; }
+  const handoffEvent = (id: string) => ({ kind: "weekly", id: week, attemptId: id, from: "#today/review", context: { title: REVIEW.title, facts: [] } });
+  const openMat = (saved: SavedSession, id: string, allowReplace = false) => {
     const [fighterId, opponentId] = saved.setup.fighters;
-    launch({ mode: "quick-duel", fighterId, opponentId, seed: saved.setup.seed, table: saved.setup.table as TableOptions, difficulty: saved.setup.difficulty ?? REVIEW.difficulty, event: { kind: "weekly", id: week, attemptId: id }, restore: saved, auto: NEEDS_THE_PLAYER });
+    openActivityBout({ mode: "quick-duel", fighterId, opponentId, seed: saved.setup.seed, table: saved.setup.table as TableOptions, difficulty: saved.setup.difficulty ?? REVIEW.difficulty, event: handoffEvent(id), restore: saved, auto: NEEDS_THE_PLAYER }, allowReplace);
   };
   const start = () => {
     setIssue("");
     const saved = readReview(week).active;
-    if (saved?.handoff) { if (canOpenMat(saved.id)) openMat(saved.handoff, saved.id); return; }
+    if (saved?.handoff) { openMat(saved.handoff, saved.id); return; }
     const fighterId = saved?.fighterId ?? selectedFighter;
     if (!fighterId) return;
     try {
@@ -183,17 +184,23 @@ function useReviewAttempt(week: string, selectedFighter: string | undefined, ref
   };
   const abandon = () => {
     const saved = readReview(week).active;
-    if (!saved || saved.handoff || !window.confirm("Abandon this review? The attempt you used will stay spent.")) return;
+    if (!saved || !window.confirm("Abandon this review? The attempt you used will stay spent.")) return;
+    if (saved.handoff && activityHandoff(handoffEvent(saved.id), savedDuelEvent(), storedDuelToResume()) === "resume") {
+      try { saveStorage.removeItem(ENGINE_DUEL_STORAGE_KEY); }
+      catch { setIssue("This browser couldn't remove the review saved on the mat. Try again."); return; }
+    }
     if (!closeCoachedAttempt(week, saved.id)) setIssue("The saved review couldn't be removed. Try again.");
     reset();
   };
   const takeOver = (eventIndex: number | null) => {
     const previous = checkpoint.current;
-    if (!attempt || !previous || !canOpenMat(previous.id)) return;
+    if (!attempt || !previous) return;
+    const replacing = activityHandoff(handoffEvent(previous.id), savedDuelEvent(), storedDuelToResume()) === "replace";
+    if (replacing && !window.confirm(`Taking over replaces the ${readSavedMatch()?.label ?? "other"} match saved on the mat. Keep going?`)) return;
     const saved = takeOverReview(attempt.review, eventIndex, week, previous.id);
     if (!save({ ...previous, handoff: saved })) return;
     reset();
-    openMat(saved, previous.id);
+    openMat(saved, previous.id, replacing);
   };
   return { attempt, report, issue, start, call, close, takeOver, saveBeat, pause: reset, abandon };
 }

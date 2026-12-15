@@ -10,12 +10,13 @@ import { useAutoBattle } from "./ladder-auto-battle";
 import { useChainAfter } from "./ladder-chain-after";
 import { fightBoutByHand, ladderBoutPaused, resumeLadderBout } from "./ladder-launch";
 import { liveLine, OrdersLog, StopCard, ChainTicker } from "./ladder-orders-ui";
-import { cardName, chooseLane, currentStop, floorsCleared, forkFor, isFight, pettyCash, rerollsLeft, type FieldBest, type FieldRun } from "./ladder-run";
+import { directLadderChoice, cardName, chooseLane, currentStop, floorsCleared, forkFor, isFight, pettyCash, rerollsLeft, type FieldBest, type FieldRun } from "./ladder-run";
 import { CashChip, RouteCards } from "./ladder-stops-ui";
 import { RunKitPanel } from "./run-kit-panel";
 import { BY_ID, portrait, TABLE } from "./ladder-fighters";
 import { FloorMap } from "./ladder-floor-map";
 import { FiledBoutReport, RunReport, type Report } from "./ladder-reports";
+import { LadderObjectiveAwards } from "./ladder-objective-preview";
 import { StopPanel, type BoutControls } from "./ladder-stop-panel";
 import { BoutReel, ChainReel } from "./ladder-reel-slot";
 
@@ -138,13 +139,16 @@ export function RunView({ run, best, compact, chain, save, freshRun }: {
       {/* While a Watch reel plays its bout, the bout's line waits for the reel to finish (no spoiler). */}
       <p className="sr-only" aria-live="polite">{chain.running && !chain.reel ? liveLine(run.orderLog?.at(-1)) : ""}</p>
       {halted && <StopCard reason={chain.stop!} headingRef={chain.stopHeading} onResume={chain.resume} onUnpaid={chain.keepGoingUnpaid} onDismiss={chain.dismiss}>
-        {chain.stop === "fork" && fork ? <RouteCards lanes={fork.lanes} onChoose={(lane) => save(chooseLane(run, lane as "a" | "b"))} label="Pick the route yourself" /> : null}
+        {chain.stop === "fork" && fork ? <RouteCards lanes={fork.lanes} label="Pick the route yourself"
+          resources={{ hp: run.hp, maxHp: run.maxHp, pettyCash: pettyCash(run) }}
+          onChoose={(lane) => save(directLadderChoice(run, chooseLane(run, lane as "a" | "b")))} /> : null}
       </StopCard>}
       {halted && <OrdersLog entries={run.orderLog ?? []} limit={5} label="Last steps on orders" />}
       {chain.failed && <p className="field-auto-error" role="alert">Auto-continue could not finish that step. Nothing more was filed: try again, or take it from here.</p>}
       <ChainReel run={run} chain={chain} />
       {reel && <BoutReel run={run} reel={reel} place={reelPlace} chain={chain} after={after} onClose={reelClosed} onTakeOver={takeOver} />}
       {report && !reel && run.status === "active" && !chain.running && <button type="button" className="button primary field-chain-from-report" onClick={() => { setReport(null); chain.beginWith(run); }}>Auto-continue from here <span aria-hidden="true">⇥</span></button>}
+      {!reel && !chain.running && <LadderObjectiveAwards run={run} />}
       {report && !reel && <FiledBoutReport report={report} onContinue={() => setReport(null)} />}
       {!report && run.status !== "active" && <RunReport compact={compact} run={run} best={best} commendation={commendation} onNew={() => { setCommendation(null); save(null); }} onRunItBack={runItBack} />}
       {!report && !reel && !chain.running && run.status === "active" && stop && <StopPanel run={run} stop={stop} compact={compact} save={save} controls={controls} />}

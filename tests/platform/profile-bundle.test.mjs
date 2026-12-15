@@ -1,7 +1,7 @@
 // The profile bundle (app/platform/profile-bundle.ts): one portable package of everything this browser keeps.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { bundleFromFile, bundleToFile, collectBundle, decodeTransfer, describeBundle, encodeTransfer, isBundle, LIMITS, loadBundle, PREFIX } from "../../app/platform/profile-bundle.ts";
+import { bundleFromFile, bundleToFile, collectBundle, decodeTransfer, describeBundle, encodeTransfer, isBundle, LIMITS, loadBundle, PREFIX, previewBundle } from "../../app/platform/profile-bundle.ts";
 import { createCareerStore, economy, exportCode, parseCode } from "../../app/career/career.ts";
 
 function fakeStorage(entries = {}) {
@@ -38,6 +38,23 @@ test("loading a bundle on a fresh browser writes every record back", async () =>
   assert.equal(target.getItem(`${PREFIX}paper-fu-career-v1`), source.getItem(`${PREFIX}paper-fu-career-v1`));
 });
 
+test("restore previews replacements and protects only local runs that the backup changes", () => {
+  const story = "paper-fu-story-saga-v1";
+  const ladder = "paper-fu-field-test-v1";
+  const theme = "paper-fu-theme";
+  const previousStory = JSON.stringify({ run: null, parkedNights: { intro: { seed: 7 } } });
+  const stored = fakeStorage({ [`${PREFIX}${story}`]: previousStory, [`${PREFIX}${ladder}`]: '{"run":{"status":"active"}}', [`${PREFIX}${theme}`]: "dark" });
+  const incoming = collectBundle(fakeStorage({ [`${PREFIX}${story}`]: '{"run":null}', [`${PREFIX}${ladder}`]: '{"run":null}', [`${PREFIX}${theme}`]: "dark", [`${PREFIX}paper-fu-replays-v1`]: "[]" }));
+  const preview = previewBundle(incoming, stored);
+  assert.deepEqual(preview.protectedRuns, ["Story Mode", "Corporate Ladder"]);
+  assert.deepEqual(preview.groups, [
+    { name: "Story Mode", added: 0, replaced: 1, merged: 0 },
+    { name: "Corporate Ladder", added: 0, replaced: 1, merged: 0 },
+    { name: "Replays and postcards", added: 1, replaced: 0, merged: 0 },
+  ]);
+  assert.equal(stored.getItem(`${PREFIX}${story}`), previousStory);
+});
+
 test("the Dojo Record code now keeps foils and card stamps", async () => {
   const state = career();
   const back = await parseCode(await exportCode(state));
@@ -68,6 +85,7 @@ test("a save is untrusted: odd record names, oversized records and too many reco
   assert.ok(isBundle(bundle({ "paper-fu-career-v1": "{}" })));
   assert.ok(!isBundle(bundle({ "../evil": "x" })), "a record name outside the site's pattern");
   assert.ok(!isBundle(bundle({ "paper-fu-kata-v1": 7 })), "a record that is not text");
+  assert.ok(!isBundle({ ...bundle({}), savedAt: "yesterday" }), "an unreadable saved date");
   assert.ok(!isBundle(bundle({ "paper-fu-kata-v1": "x".repeat(LIMITS.recordBytes + 1) })), "one record too large");
   assert.ok(!isBundle(bundle(Object.fromEntries(Array.from({ length: LIMITS.records + 1 }, (_, index) => [`record-${index}`, "x"])))), "too many records");
   assert.throws(() => bundleFromFile("x".repeat(LIMITS.fileBytes + 1)), /too large/);

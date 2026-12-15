@@ -8,7 +8,7 @@ import { isRetiredSave } from "./retired-match.ts";
 import { RetiredMatchNotice } from "./retired-match-notice";
 import { difficultyPolicy } from "../../engine/bots/difficulty.mjs";
 import { encodePostcard, seatToMove, standingAnswer, type FriendMeta } from "./friend-duel.ts";
-import { fileDuel } from "./friend-store.ts";
+import { fileDuel, markPostcardShared } from "./friend-store.ts";
 import { navigate, serializeRoute } from "../shell/routing";
 import { playFoley } from "../ui/paper-foley";
 import "./friends.css";
@@ -60,7 +60,7 @@ export default function FriendMat({ saved, meta, viewSeat: firstSeat, startKey, 
         sealing.current = false;
         if (!code) return;
         setOutgoing({ code, to, final: over });
-        fileDuel({ id: meta.id, names: meta.names, fighters: current.setup.fighters as [string, string], mySeat: firstSeat, code, status: over ? "finished" : "their-move", winner: current.game.winner, updatedAt: new Date().toISOString() });
+        fileDuel({ id: meta.id, names: meta.names, fighters: current.setup.fighters as [string, string], mySeat: firstSeat, code, status: over ? "finished" : "their-move", winner: current.game.winner, moves: current.decisions.length, updatedAt: new Date().toISOString() });
       });
     }
   };
@@ -80,20 +80,21 @@ export default function FriendMat({ saved, meta, viewSeat: firstSeat, startKey, 
         <button type="button" className="bout-fight" autoFocus onClick={() => { playFoley("slide"); setViewSeat(handoff); setHandoff(null); }}>I'm {names[handoff]}, show my hand</button>
       </div>
     </div>}
-    {outgoing && <PostcardSend code={outgoing.code} to={names[outgoing.to]} final={outgoing.final} onDone={() => navigate({ page: "duel" })} />}
+    {outgoing && <PostcardSend id={meta.id} code={outgoing.code} to={names[outgoing.to]} final={outgoing.final} onDone={() => navigate({ page: "duel" })} />}
   </>;
 }
 
-function PostcardSend({ code, to, final, onDone }: { code: string; to: string; final: boolean; onDone: () => void }) {
+function PostcardSend({ id, code, to, final, onDone }: { id: string; code: string; to: string; final: boolean; onDone: () => void }) {
   const [status, setStatus] = useState("");
   const link = postcardLink(code);
+  const delivered = () => markPostcardShared(id, code);
   useEffect(() => { playFoley("stamp"); }, []);
   const share = async () => {
     try {
-      if (typeof navigator.share === "function") { await navigator.share({ title: "A Paper-Fu postcard", text: final ? "The match is over. See how it ended:" : "Your move in our Paper-Fu duel:", url: link }); setStatus("Sent."); return; }
-      await navigator.clipboard.writeText(link); setStatus("Link copied. Paste it to your friend in any chat.");
+      if (typeof navigator.share === "function") { await navigator.share({ title: "A Paper-Fu postcard", text: final ? "The match is over. See how it ended:" : "Your move in our Paper-Fu duel:", url: link }); delivered(); setStatus("Link shared."); return; }
+      await navigator.clipboard.writeText(link); delivered(); setStatus("Link copied. Paste it to your friend in any chat.");
     } catch (error) {
-      if ((error as Error)?.name !== "AbortError") { try { await navigator.clipboard.writeText(link); setStatus("Link copied."); } catch (copyError) { softFailure("friend-postcard-copy", copyError); setStatus("Copy the link below by hand."); } }
+      if ((error as Error)?.name !== "AbortError") { try { await navigator.clipboard.writeText(link); delivered(); setStatus("Link copied."); } catch (copyError) { softFailure("friend-postcard-copy", copyError); setStatus("Copy the link below by hand."); } }
     }
   };
   return <div className="friend-postcard" role="dialog" aria-modal="true" aria-labelledby="postcard-title">
@@ -103,7 +104,7 @@ function PostcardSend({ code, to, final, onDone }: { code: string; to: string; f
       <h2 id="postcard-title">{final ? `Send ${to} the result` : `Your move is filed. Send it to ${to}.`}</h2>
       <p>{final ? "The match is over. The postcard lets them watch how it ended." : "The postcard holds the whole match so far. When they open it, their browser plays your moves back and it is their turn."}</p>
       <div className="friend-postcard-actions"><button type="button" className="button primary" autoFocus onClick={share}>Send the postcard</button><button type="button" className="button ghost" onClick={onDone}>Back to the Friends desk</button></div>
-      <label className="friend-postcard-link"><span>Or copy the link</span><input readOnly value={link} onFocus={(event) => event.currentTarget.select()} /></label>
+      <label className="friend-postcard-link"><span>Or copy the link</span><input readOnly value={link} onFocus={(event) => event.currentTarget.select()} onCopy={delivered} /></label>
       <p role="status" aria-live="polite">{status}</p>
     </div>
   </div>;

@@ -52,5 +52,5 @@ export function useDraftKeeper({ desk, pending, visitPicture, setDesk, toast }: 
       if (url) setDesk((current) => current.design.picture ? current : { ...current, design: { ...current.design, picture: url } });
     });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  return draftPicture;
+  return { draftPicture, flushDraft: () => writeDraft.current() };
 }

@@ -9,7 +9,7 @@ import cardsJson from "../data/cards.json";
 import { artistUrl, fighterIllustrationUrl } from "../cards/card-art";
 import { cleanName, decodeInvite, decodePostcardOutcome, encodeInvite, inviteRetired, friendSetup, newDuelId, INVITE_PREFIX, POSTCARD_PREFIX, type FriendMeta, type Invite, type Orders, type Postcard } from "./friend-duel.ts";
 import { keptMatchOtherThan, type SavedMatch } from "../mat/saved-match.ts";
-import { duelLabel, fileDuel, markInviteSent, removeDuel, useDuelEntries } from "./friend-store.ts";
+import { duelEntries, duelHandoffs, duelLabel, fileDuel, markInviteSent, removeDuel, useDuelEntries } from "./friend-store.ts";
 import { RetiredMatchNotice } from "./retired-match-notice";
 import { useRetiredCodes } from "../collection/use-retired-codes.ts";
 import { queueLaunch } from "./launch-queue.ts";
@@ -133,6 +133,21 @@ function PostcardDuels({ duels, retired }: { duels: ReturnType<typeof useDuelEnt
         <b>{title}</b>
         <small>{duel.fighters.map((id) => byId.get(id)?.name ?? "?").join(" vs ")} · {new Date(duel.updatedAt).toLocaleDateString()}</small>
       </button>
+      <details className="friend-duel-history">
+        <summary>Handoff history</summary>
+        <ol>{duelHandoffs(duel).map((step, index) => <li key={`${step.at}-${index}`}>
+          <time dateTime={step.at}>{new Date(step.at).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}</time>
+          <span>{step.status === "invited" ? step.shared ? "Invite link copied or shared" : "Invite drafted"
+            : step.status === "your-move" ? "Postcard received · your move"
+            : step.status === "finished" ? step.shared ? "Result link copied or shared" : "Result ready"
+            : step.shared ? "Move link copied or shared" : "Move ready to send"}</span>
+          {step.moves !== undefined && <small>{step.moves} decisions recorded</small>}
+        </li>)}</ol>
+        <p>{duel.status === "your-move" ? "Open the latest postcard to make your move."
+          : duel.status === "their-move" ? duel.shared ? `Waiting for ${duel.names[1 - duel.mySeat]}’s reply.` : `Open the latest postcard and send it to ${duel.names[1 - duel.mySeat]}.`
+          : duel.status === "finished" ? "The latest postcard contains the result."
+          : duel.draft ? "Send the invite link to start the duel." : "Wait for your friend’s first postcard."}</p>
+      </details>
       {duel.draft && <div className="friend-duel-actions">
         <button type="button" className="button primary" aria-label={`Share invite: ${title}`} onClick={() => handOff(duel.id, shareLink(linkFor(duel.code), inviteText(duel.names[duel.mySeat])), setRowStatus, duelRowId(duel.id))}>Share invite</button>
         <button type="button" className="button" aria-label={`Copy link: ${title}`} onClick={() => handOff(duel.id, copyLink(linkFor(duel.code)), setRowStatus, duelRowId(duel.id))}>Copy link</button>
@@ -278,8 +293,7 @@ function ReplaceKeptMatch({ kept, onOpen }: { kept: SavedMatch; onOpen: () => vo
 }
 
 export default function FriendsPage({ code }: { code?: string }) {
-  const [state, setState] = useState<{ kind: "invite"; invite: Invite } | { kind: "replace"; card: Postcard; seat: number; kept: SavedMatch } | { kind: "bad" } | { kind: "retired" } | { kind: "loading" } | null>(code ? { kind: "loading" } : null);
-  const duels = useDuelEntries();
+  const [state, setState] = useState<{ kind: "invite"; invite: Invite } | { kind: "replace"; card: Postcard; seat: number; kept: SavedMatch } | { kind: "older"; latest: string; moves: number | null } | { kind: "bad" } | { kind: "retired" } | { kind: "loading" } | null>(code ? { kind: "loading" } : null);
   useEffect(() => {
     if (!code) { setState(null); return; }
     let live = true;
@@ -289,7 +303,12 @@ export default function FriendsPage({ code }: { code?: string }) {
         const invite = await decodeInvite(code);
         if (!live) return;
         // Your own invite: nothing to accept, go back to the desk.
-        if (invite && duels.some((duel) => duel.id === invite.id && duel.status === "invited" && duel.mySeat === 0)) { navigate({ page: "duel" }); return; }
+        const known = invite && duelEntries().find((duel) => duel.id === invite.id);
+        if (known?.status === "invited" && known.mySeat === 0) { navigate({ page: "duel" }); return; }
+        if (known?.code.startsWith(`${POSTCARD_PREFIX}.`)) {
+          setState({ kind: "older", latest: known.code, moves: known.moves ?? null });
+          return;
+        }
         setState(!invite ? { kind: "bad" } : inviteRetired(invite) ? { kind: "retired" } : { kind: "invite", invite });
         return;
       }
@@ -298,9 +317,16 @@ export default function FriendsPage({ code }: { code?: string }) {
       if (card === "retired") { setState({ kind: "retired" }); return; }
       if (!card) { setState({ kind: "bad" }); return; }
       // The device that sent this card keeps its own seat; anyone else takes the seat it is addressed to.
-      const known = duels.find((duel) => duel.id === card.meta.id);
+      const known = duelEntries().find((duel) => duel.id === card.meta.id);
+      const moves = card.saved.decisions.length;
+      if (known && known.code !== code && known.code.startsWith(`${POSTCARD_PREFIX}.`)) {
+        const previous = known.moves === undefined ? await decodePostcardOutcome(known.code) : null;
+        if (!live) return;
+        const localMoves = known.moves ?? (previous && previous !== "retired" ? previous.saved.decisions.length : 0);
+        if (localMoves > moves) { setState({ kind: "older", latest: known.code, moves: localMoves }); return; }
+      }
       const seat = known && known.status !== "invited" ? known.mySeat : card.to;
-      fileDuel({ id: card.meta.id, names: card.meta.names, fighters: card.saved.setup.fighters as [string, string], mySeat: seat, code, status: seat === card.to ? "your-move" : "their-move", winner: null, updatedAt: new Date().toISOString() });
+      if (known?.code !== code || known.status !== "finished") fileDuel({ id: card.meta.id, names: card.meta.names, fighters: card.saved.setup.fighters as [string, string], mySeat: seat, code, status: seat === card.to ? "your-move" : "their-move", winner: null, moves, updatedAt: new Date().toISOString() });
       const kept = keptMatchOtherThan(card.meta.id);
       if (kept) setState({ kind: "replace", card, seat, kept }); else launchFriends(card.saved, card.meta, seat);
     })();
@@ -311,6 +337,10 @@ export default function FriendsPage({ code }: { code?: string }) {
     <header className="page-hero"><div><span className="eyebrow">Friendly bouts · no payroll, all glory</span><h1 id="friends-title">Fight a friend</h1><HeroIntro>{intro}</HeroIntro></div>{code && <button type="button" className="button ghost" onClick={() => navigate({ page: "duel" })}>Friends desk</button>}</header>
     {state?.kind === "loading" && <p className="replay-quiet">Opening the envelope…</p>}
     {state?.kind === "bad" && <p className="replay-error" role="alert">This postcard can't be opened. The link may be cut short or changed, or come from a different version of the rules.</p>}
+    {state?.kind === "older" && <section className="friend-panel" aria-labelledby="postcard-older">
+      <h2 id="postcard-older">A newer postcard is on this device</h2>{state.moves !== null && <p>Your latest postcard has {state.moves} recorded decisions.</p>}
+      <button type="button" className="button primary" onClick={() => navigate({ page: "duel", code: state.latest })}>Open the latest postcard</button>
+    </section>}
     {state?.kind === "replace" && <ReplaceKeptMatch kept={state.kept} onOpen={() => launchFriends(state.card.saved, state.card.meta, state.seat)} />}
     {state?.kind === "retired" && <RetiredPostcard code={code!} />}
     {state?.kind === "invite" && <Challenge invite={state.invite} code={code!} />}

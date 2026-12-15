@@ -23,6 +23,17 @@
 
 /* The Wardrobe and the Diploma wall (Collection page). */
 .wardrobe-row { display: grid; gap: 8px; }
+.wardrobe-equipped { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.wardrobe-equipped button { display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 8px; border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); color: var(--pf-ink); background: var(--pf-surface-raised); text-align: start; cursor: pointer; }
+.wardrobe-equipped button > :first-child { display: grid; place-items: center; width: 28px; height: 28px; flex: none; overflow: hidden; }
+.wardrobe-equipped button :is(.cosmetic-back, .wardrobe-title) { font-size: 0; }
+.wardrobe-equipped .cosmetic-back :is(b, small) { display: none; }
+.wardrobe-equipped button > span:last-child { display: grid; gap: 2px; }
+.wardrobe-context { display: grid; justify-items: center; gap: 12px; margin: 0; }
+.wardrobe-context-stage { display: grid; place-items: center; width: 100%; min-height: 120px; padding: 14px; background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); }
+.wardrobe-context--boardToken .wardrobe-context-stage { background: repeating-linear-gradient(90deg, var(--pf-line-strong) 0 1px, var(--pf-surface) 1px 25%); }
+.wardrobe-context-stage .cosmetic-back { width: min(140px, 45vw); aspect-ratio: 5 / 7; }
+.wardrobe-row h3[tabindex] { scroll-margin-top: 5rem; }
 .wardrobe-row h3 { margin: 6px 0 0; font: 700 13px/1.2 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; color: var(--pf-ink); }
 .wardrobe-row ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
 .wardrobe-item { width: 100%; height: 100%; min-height: 44px; display: grid; justify-items: center; align-content: start; gap: 6px; padding: 10px; border: 2px solid var(--pf-line-strong); border-radius: 4px; color: var(--pf-ink); background: var(--pf-surface-raised); text-align: center; cursor: pointer; }

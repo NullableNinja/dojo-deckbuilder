@@ -171,3 +171,11 @@
 }
 @keyframes lstop-stamp { from { transform: scale(1.8) rotate(-12deg); opacity: 0; } to { transform: rotate(-4deg); opacity: 1; } }
 @keyframes lstop-slip { from { transform: translateY(-10px) rotate(-3deg); opacity: 0; } to { transform: rotate(-.6deg); opacity: 1; } }
+.lstop-route-compare { margin-block: 0 12px; scroll-margin-top: calc(var(--pf-mobile-header-space, 0px) + 8px); border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); background: var(--pf-surface-raised); }
+.lstop-route-compare summary { display: list-item; min-height: 44px; padding: 11px 10px; color: var(--pf-ink); font: 800 16px/1.3 var(--pf-label); cursor: pointer; }
+.lstop-route-compare__kit { margin: 0 10px 8px; color: var(--pf-ink-soft); font-size: 13px; }
+.lstop-route-compare table { width: 100%; table-layout: fixed; border-collapse: collapse; color: var(--pf-ink); font-size: 13px; line-height: 1.3; }
+.lstop-route-compare :is(th, td) { padding: 6px; border-top: 1px solid var(--pf-line-strong); text-align: start; vertical-align: top; overflow-wrap: anywhere; }
+.lstop-route-compare :is(th, td):first-child { width: 54px; }
+.lstop-route-compare thead th { color: var(--pf-on-ink); background: var(--pf-ink-panel); }
+.lstop-route-compare th small, .lstop-route-compare td span { display: block; margin-top: 3px; }
