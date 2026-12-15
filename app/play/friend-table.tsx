@@ -44,7 +44,11 @@ export default function FriendMat({ saved, meta, viewSeat: firstSeat, hotseatExp
   const staleAtEntry = !postcard && !matchesHotseatOpening(savedFriendly, saved, hotseatExpectedId);
   const [staleAfterEntry, setStaleAfterEntry] = useState(false);
   const [viewSeat, setViewSeat] = useState(firstSeat);
-  const [handoff, setHandoff] = useState<number | null>(() => resumed && session && !session.over ? seatToMove(session.game) ?? firstSeat : null);
+  const [handoff, setHandoff] = useState<number | null>(() => {
+    if (postcard || !session || session.over) return null;
+    const seat = seatToMove(session.game);
+    return resumed ? seat ?? firstSeat : seat !== firstSeat ? seat : null;
+  });
   const [saveFailed, setSaveFailed] = useState(false);
   const [outgoing, setOutgoing] = useState<{ code: string; to: number; final: boolean } | null>(null);
   const sealing = useRef(false);
