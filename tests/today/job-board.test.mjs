@@ -3,7 +3,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { boardFor, canReroll, contractSetup, dayBoard, fullBoardDone, IN_TRAY_DAYS, parseContractEvent, postings, rerollFor, shiftDay, TIERS } from "../../app/today/job-board.ts";
+import { boardFor, canReroll, dayBoard, fullBoardDone, IN_TRAY_DAYS, postings, rerollFor, shiftDay, TIERS } from "../../app/today/job-board.ts";
+import { contractSetup, parseContractEvent } from "../../app/today/job-bout.ts";
 import { loadEconomy } from "../../scripts/lib/economy-inputs.mjs";
 
 const read = (path) => JSON.parse(readFileSync(new URL(`../../${path}`, import.meta.url), "utf8"));
@@ -191,7 +192,7 @@ test("a filled punch card pays once", () => {
 import { EngineSession } from "../../app/mat/engine-session.ts";
 import { withEdition } from "../../app/play/editions.ts";
 import { jobCardName } from "../../app/today/job-cards.ts";
-import { twistLines } from "../../app/today/job-board.ts";
+import { twistLines } from "../../app/today/job-bout.ts";
 
 test("every contract deals the Second Printing: its twist's Equipment is dealt, and the card names come from the Second Printing", () => {
   const spNames = new Map(read("content/editions/second-printing/runtime.json").cards.map((card) => [card.catalogId, card.name]));

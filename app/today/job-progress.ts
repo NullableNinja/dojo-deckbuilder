@@ -11,7 +11,7 @@ type Completion = { day: string; contractId: string; client: string; fighters: s
  * Version 3 (Job Board Phase 1): Dispatch retired, so the record holds completions. Phase 2 adds `rerolls`, optional so
  * every earlier version 3 record still reads: the contract swapped out on each day it was used (`{ "2026-12-05": "job-07" }`).
  */
-export type JobProgress = { version: 3; completions: Completion[]; rerolls?: Rerolls };
+export type JobProgress = { version: 3; completions: Completion[]; rerolls?: Rerolls; losses?: Record<string, string[]> };
 export type Rerolls = Record<string, string>;
 /** A crew sent under version 2 whose win was never paid: settled once by app/today/job-settle.ts settleRetiredDispatches. */
 type UnpaidDispatch = { day: string; contractId: string; crew: string[] };
@@ -34,6 +34,15 @@ function parseRerolls(raw: unknown): Rerolls {
 }
 const withRerolls = (rerolls: Rerolls) => (Object.keys(rerolls).length ? { rerolls } : {});
 
+function parseLosses(raw: unknown): Record<string, string[]> {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
+  return Object.fromEntries(Object.entries(raw).flatMap(([key, ids]) => {
+    if (!Array.isArray(ids)) return [];
+    const results = [...new Set(ids.filter((id): id is string => typeof id === "string" && id.length > 0))];
+    return results.length ? [[key, results]] : [];
+  }));
+}
+
 const isCompletion = (entry: unknown): entry is Completion => Boolean(entry && typeof (entry as Completion).day === "string" && typeof (entry as Completion).contractId === "string");
 
 /**
@@ -43,7 +52,10 @@ const isCompletion = (entry: unknown): entry is Completion => Boolean(entry && t
 export function parseJobProgress(raw: unknown, clientOf: (contractId: string) => string = () => ""): JobProgress {
   if (!raw || typeof raw !== "object") return emptyJobProgress();
   const value = raw as { version?: unknown; completions?: unknown } & Record<string, unknown>;
-  if ((value.version === 2 || value.version === 3) && Array.isArray(value.completions)) return { version: 3, completions: value.completions.filter(isCompletion), ...withRerolls(parseRerolls(value.rerolls)) };
+  if ((value.version === 2 || value.version === 3) && Array.isArray(value.completions)) {
+    const losses = parseLosses(value.losses);
+    return { version: 3, completions: value.completions.filter(isCompletion), ...withRerolls(parseRerolls(value.rerolls)), ...(Object.keys(losses).length ? { losses } : {}) };
+  }
   const days = Object.entries(value).filter(([day, ids]) => DAY.test(day) && Array.isArray(ids));
   return { version: 3, completions: days.flatMap(([day, ids]) => (ids as string[]).map((contractId) => ({ day, contractId, client: clientOf(contractId), fighters: [], at: `${day}T00:00:00.000Z` }))) };
 }

@@ -53,7 +53,7 @@ type ResultView = {
 };
 
 /** Kinds whose result leads back into a run or board, never to a Rematch. */
-const RUN_KINDS = new Set(["story", "story-mode", "saga", "field-test", "ladder-grudge"]);
+const RUN_KINDS = new Set(["story", "story-mode", "saga", "field-test", "ladder-grudge", "contract"]);
 /** The Corporate Ladder's bouts, its grudge matches (app/ladder/ladder-run.ts GRUDGE_EVENT_KIND) included. */
 const LADDER_KINDS = new Set(["field-test", "ladder-grudge"]);
 

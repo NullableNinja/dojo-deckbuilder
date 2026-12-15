@@ -79,10 +79,11 @@ function ownSeat(session: EngineSession) {
 }
 
 /** What a kind's own filer reads of the finished match. */
-function finishedEvent(session: EngineSession, seat: number): FinishedEvent {
+function finishedEvent(session: EngineSession, seat: number, resultId: string): FinishedEvent {
   const { game, setup } = session;
   return {
     id: setup.event?.id ?? "",
+    resultId,
     won: game.winner === seat,
     hpAfter: game.players[seat]?.hp ?? 0,
     opponentHpAfter: knockoutHp(game.players as { hp?: number; isBoss?: boolean }[], seat),
@@ -123,7 +124,7 @@ export function fileFinishedMatch(session: EngineSession, deps: FilingDeps = bro
   const daily = dailyResultOf(session.game, session.setup, seat, { assisted });
   const kind = session.setup.event?.kind;
   if (pays) deps.fileRivalry?.({ events: session.game.events, seat, resultId });
-  const event = kind && (session.setup.event?.id || FILED_WITHOUT_ID.has(kind)) && deps.fileEvent ? deps.fileEvent(kind, finishedEvent(session, seat)) : undefined;
+  const event = kind && (session.setup.event?.id || FILED_WITHOUT_ID.has(kind)) && deps.fileEvent ? deps.fileEvent(kind, finishedEvent(session, seat, resultId)) : undefined;
   const filed: FiledMatch = {
     resultId, payroll,
     ...(forge && forge.lines.length ? { forge } : {}),

@@ -10,10 +10,10 @@
 //     record from a newer version) it becomes a free preview of a brand-new profile, never saved.
 //   - "open-dojo": the full catalog is on loan. Everything is owned and matches earn nothing.
 // Pages call readCollection() and never learn where ownership came from.
-import packsJson from "../../content/packs.json";
+import packsJson from "../../content/packs.json" with { type: "json" };
 import { FIGHTER_CARDS, SECOND_PRINTING_RUNTIME_CARDS } from "../cards/card-index.ts";
 import { economyCards } from "../../engine/economy/collection.mjs";
-import { economy, type CareerSnapshot, type CareerState, type SeriesStatus, type SeriesLook } from "../career/career";
+import { economy, type CareerSnapshot, type CareerState, type SeriesStatus, type SeriesLook } from "../career/career.ts";
 
 type UnlockSourceKind = "starter" | "booster" | "roster";
 export type UnlockSource = {

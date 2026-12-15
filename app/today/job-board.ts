@@ -6,14 +6,12 @@
 // day (content/packs.json earnRules.jobBoard), and clearing a day's three pays the full-board bonus. Each contract may
 // carry a bonus clause (a clause from content/scoring.json, judged over the bout's event log), and a Story chapter can
 // post an epilogue contract through `requires.worldFlag`: it stays up until it is done once.
-import scoring from "../../content/scoring.json" with { type: "json" };
 import config from "../../content/job-board.json" with { type: "json" };
 import contractDropIns from "#drop-ins/job-board";
 import { mergeById } from "../../engine/content/drop-ins.mjs";
-import { hashText as seedOf, textRng as rngFor } from "../../engine/run/seeds.mjs";
+import { textRng as rngFor } from "../../engine/run/seeds.mjs";
 import { worldAllows } from "../../engine/world-flags.mjs";
 import { localDay } from "./local-day.ts";
-import { contractHouseRules } from "./quota-contract.ts";
 import { completedOnDay, completeContract, readJobProgress, rerollContract, writeJobProgress, type JobProgress, type Rerolls } from "./job-progress.ts";
 
 type Tier = keyof typeof config.tiers;
@@ -23,9 +21,10 @@ export type Twist = { opponentHp?: number; yourHp?: number; yourFocus?: number; 
  * rotation. `kind: "quota"`: fought at a Quota table (app/today/quota-contract.ts). `bonus`: the id of the contract's bonus clause in content/scoring.json; absent, its tier's; null, none.
  */
 export type Contract = { id: string; title: string; tier: Tier; kind?: string; client: string; opponent: string; brief: string; twist?: Twist; requires?: { worldFlag?: string | string[] }; bonus?: string | null };
-/** A bonus clause (content/scoring.json clauses): an objective engine/scoring.mjs judgeClause tests over a finished bout. */
-type BonusClause = { id: string; label: string } & Record<string, unknown>;
 export const BOARD = config;
+export const RETRY_FOCUS = config.retrySupport.startingFocus;
+export const BACKUP_LOSSES = config.retrySupport.teamAfterLosses;
+export const BACKUP_TEAM_SIZE = config.retrySupport.teamSize;
 /** The board file's contracts plus every contract dropped in content/additions/job-board/. */
 const ALL_CONTRACTS = mergeById(config.contracts, contractDropIns) as Contract[];
 // The shared rotation never includes a World Change's contract, so every player's daily board stays the same; a
@@ -39,12 +38,6 @@ const DAY_MS = 86_400_000;
 
 export const contractById = (id: string) => BY_ID.get(id);
 export const tierOf = (contract: Contract) => config.tiers[contract.tier];
-const CLAUSES = new Map((scoring.clauses as BonusClause[]).map((clause) => [clause.id, clause]));
-/** The contract's bonus clause: its own, else its tier's; null when it has none. */
-export function bonusClauseOf(contract: Contract): BonusClause | null {
-  const id = contract.bonus === undefined ? (tierOf(contract) as { bonus?: string }).bonus : contract.bonus;
-  return (id && CLAUSES.get(id)) || null;
-}
 /** A Story epilogue: a contract a World Change posts. */
 export const isEpilogue = (contract: Contract) => Boolean(contract.requires);
 
@@ -131,7 +124,15 @@ export function boardFor(day = boardDay(), worldFlags: Set<string> = new Set(), 
 }
 
 /** One contract on the board, with the day it was posted (its fee and seed belong to that day). */
-export type Posting = { day: string; contract: Contract; done: boolean };
+export type Posting = { day: string; contract: Contract; done: boolean; losses?: number };
+
+/** The Story posting stays up across midnight, while a rotating contract is a new job each time it comes back. */
+export const jobLossKey = (day: string, contract: Contract) => `${isEpilogue(contract) ? "story" : day}/${contract.id}`;
+export const lossesFor = (progress: JobProgress, day: string, contract: Contract) => progress.losses?.[jobLossKey(day, contract)]?.length ?? 0;
+const openPosting = (progress: JobProgress, day: string, contract: Contract): Posting => {
+  const losses = lossesFor(progress, day, contract);
+  return { day, contract, done: false, ...(losses ? { losses } : {}) };
+};
 
 /**
  * Everything on the board `today`: today's contracts (done or not), then each earlier in-tray day's unfinished ones,
@@ -142,11 +143,11 @@ export function postings(today: string, progress: JobProgress, worldFlags: Set<s
   const fresh = boardFor(today, worldFlags, progress);
   const doneToday = completedOnDay(progress, today);
   const shown = new Set(fresh.map((contract) => contract.id));
-  const posted: Posting[] = fresh.map((contract) => ({ day: today, contract, done: doneToday.has(contract.id) }));
+  const posted: Posting[] = fresh.map((contract) => doneToday.has(contract.id) ? { day: today, contract, done: true } : openPosting(progress, today, contract));
   for (let back = 1; back <= IN_TRAY_DAYS; back += 1) {
     const day = shiftDay(today, -back);
     const done = completedOnDay(progress, day);
-    for (const contract of dayBoard(day, rerolls)) if (!done.has(contract.id) && !shown.has(contract.id)) { shown.add(contract.id); posted.push({ day, contract, done: false }); }
+    for (const contract of dayBoard(day, rerolls)) if (!done.has(contract.id) && !shown.has(contract.id)) { shown.add(contract.id); posted.push(openPosting(progress, day, contract)); }
   }
   return posted;
 }
@@ -168,25 +169,6 @@ export function rerollToday(contractId: string, today = boardDay()) {
   return writeJobProgress(rerollContract(before, today, contractId, shiftDay(today, -IN_TRAY_DAYS)));
 }
 
-/** The Quick Duel for a contract: your fighter against its opponent, the twist as an engine position, its kind's house rules. */
-export function contractSetup(day: string, contract: Contract, fighterId: string) {
-  const twist = contract.twist ?? {};
-  const you = { ...(twist.yourHp ? { hp: twist.yourHp } : {}), ...(twist.yourFocus ? { focus: twist.yourFocus } : {}), ...(twist.yourEquipment ? { equipment: twist.yourEquipment } : {}) };
-  const them = { ...(twist.opponentHp ? { maxHp: twist.opponentHp, hp: twist.opponentHp } : {}), ...(twist.opponentEquipment ? { equipment: twist.opponentEquipment } : {}) };
-  return {
-    fighterId, opponentId: contract.opponent, seed: seedOf(`job-board:${day}:${contract.id}`), difficulty: tierOf(contract).difficulty,
-    position: { seats: [you, them] }, houseRules: contractHouseRules(contract),
-    event: { kind: "contract", id: `${day}/${contract.id}` },
-  };
-}
-
-/** The day and contract from a contract bout's event id ("2026-12-05/job-07"). */
-export function parseContractEvent(id: string) {
-  const [day, contractId] = id.split("/");
-  const contract = contractById(contractId ?? "");
-  return day && contract ? { day, contract } : null;
-}
-
 // ---------- Progress (app/today/job-progress.ts) ----------
 /** Your Job Board progress, reading version 1 saves with each contract's client. */
 export const readJobs = () => readJobProgress((contractId) => contractById(contractId)?.client ?? "");
@@ -197,16 +179,4 @@ export function fileCompletion(day: string, contract: Contract, fighters: string
   const before = readJobs();
   const after = writeJobProgress(completeContract(before, { day, contractId: contract.id, client: contract.client, fighters, ...(dispatched ? { dispatched } : {}), at: new Date().toISOString() }));
   return { before, after };
-}
-
-/** A twist in words, for the contract card. */
-export function twistLines(contract: Contract, nameOf: (id: string) => string) {
-  const twist = contract.twist ?? {};
-  return [
-    twist.opponentHp && `Opponent has ${twist.opponentHp} HP`,
-    twist.opponentEquipment?.length && `Opponent carries ${twist.opponentEquipment.map(nameOf).join(", ")}`,
-    twist.yourHp && `You start at ${twist.yourHp} HP`,
-    twist.yourFocus && `You start with ${twist.yourFocus} Focus`,
-    twist.yourEquipment?.length && `You carry ${twist.yourEquipment.map(nameOf).join(", ")}`,
-  ].filter(Boolean) as string[];
 }

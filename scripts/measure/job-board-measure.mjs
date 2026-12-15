@@ -12,7 +12,8 @@
 import { Rng } from "../../engine/rng.mjs";
 import { loadEconomy } from "../lib/economy-inputs.mjs";
 import { modeRates, SESSION } from "./progression-measure.mjs";
-import { bonusClauseOf, dayBoard, postings, shiftDay, TIERS } from "../../app/today/job-board.ts";
+import { dayBoard, postings, shiftDay, TIERS } from "../../app/today/job-board.ts";
+import { bonusClauseOf } from "../../app/today/job-bout.ts";
 import { BONUS_CLAUSE_PAY, FULL_BOARD_BONUS } from "../../app/today/job-pay.ts";
 import { judgeClause } from "../../engine/scoring.mjs";
 import { loadSecondPrintingGameData } from "../../engine/rules-loader.mjs";
