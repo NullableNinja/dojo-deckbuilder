@@ -85,13 +85,17 @@ const CardOfTheDayLoading = () => <section className="shell home-block cotd" ari
   <div className="cotd-card"><div className="cotd-print cotd-print--pending" aria-hidden="true"><i /><i /><i /><i /></div><span className="cotd-pin" aria-hidden="true" /></div>
   <div className="cotd-copy"><span className="home-block-tab" aria-hidden="true" /><h2 id="cotd-title">Card of the day<span className="sr-only">: loading today's card</span></h2><p className="cotd-skeleton" aria-hidden="true"><i /><i /></p></div>
 </section>;
-// The Desk (the one menu and its search) opens on a tap: its own chunk, fetched once the page is idle so the tap finds
-// it ready, and never part of Home's first paint (docs/performance-audit.md).
+// The Desk and Field Agent ID open on a tap. Warm their chunks when the page is idle and the connection allows it.
 const loadDesk = () => import("./desk");
+const loadAgentCard = () => import("../platform/agent-card");
 const Desk = lazyWithRetry(() => loadDesk().then((module) => ({ default: module.Desk })));
-const prefetchDesk = () => {
+const prefetchShellMenus = () => {
   if (!mayPrefetch(navigator)) return;
-  const run = () => { if (mayPrefetch(navigator)) loadDesk().catch((error) => softFailure("desk-prefetch", error)); };
+  const run = () => {
+    if (!mayPrefetch(navigator)) return;
+    loadDesk().catch((error) => softFailure("desk-prefetch", error));
+    loadAgentCard().catch((error) => softFailure("agent-card-prefetch", error));
+  };
   if (typeof window.requestIdleCallback === "function") window.requestIdleCallback(run, { timeout: 4000 });
   else window.setTimeout(run, 2000);
 };
@@ -108,10 +112,10 @@ function HomeLowerFolder(props: { oriented: boolean; onBrowse: () => void; focus
     {near && <Suspense fallback={null}><LazyHomeLowerFolder {...props} /></Suspense>}
   </div>;
 }
-// The Field Agent ID card and its back (the Badge Office) open on a tap: their own chunk, fetched right after first paint.
-const LazyAgentCard = lazyWithRetry(() => import("../platform/agent-card").then((module) => ({ default: module.AgentCard })));
+// A closed badge must not put a file-load notice in the header when the ID card was never downloaded.
+const LazyAgentCard = lazyWithRetry(() => loadAgentCard().then((module) => ({ default: module.AgentCard })));
 const LazyBadgeOffice = lazyWithRetry(() => import("../career/badge-office-view").then((module) => ({ default: module.BadgeOffice })));
-const AgentCard = (props: ComponentProps<typeof LazyAgentCard>) => <Suspense fallback={null}><LazyAgentCard {...props} /></Suspense>;
+const AgentCard = (props: ComponentProps<typeof LazyAgentCard>) => props.open ? <Suspense fallback={null}><LazyAgentCard {...props} /></Suspense> : null;
 const BadgeOffice = (props: ComponentProps<typeof LazyBadgeOffice>) => <Suspense fallback={null}><LazyBadgeOffice {...props} /></Suspense>;
 // The page-wide series celebration (certificates, confetti) waits for a completed series: its own chunk, mounted right
 // after first paint.
@@ -452,7 +456,7 @@ export default function CompanionApp() {
     startCloud(pushToast);
     // Home's launch buttons build their match table at the tap; fetch the builder once the page is idle.
     prefetchMatchTables();
-    prefetchDesk();
+    prefetchShellMenus();
     // The shape-language card face became standard (docs/card-faces-plan.md, 4.3): once, point players who had the
     // old face to it. Settings keeps the way back; the toast is never the only route.
     // card-style.ts carries the face rules and the stamp ladder: read the one-time notice once the page is up.

@@ -5,6 +5,7 @@ import { specOf, type ForgeDesign } from "./card-forge";
 import { matchTable } from "../result/match-edition";
 import { newSeed } from "../mat/engine-session";
 import { launch } from "../play/launch";
+import { openActivityBout } from "../today/event-handoff";
 import { defineRecord } from "../platform/save-record";
 import { saveKey } from "../platform/save-manifest";
 import { visitStorage } from "../platform/save-store";
@@ -30,8 +31,7 @@ export function launchForgeMatch(designs: ForgeDesign[], copies: number, fighter
   const specs = designs.map((design, index) => specOf(design, index + 1));
   const opponents = FIGHTERS.filter((card) => card.catalogId !== fighterId);
   const opponentId = (opponents.find((fighter) => fighter.catalogId === previousOpponent) ?? opponents[Math.floor(Math.random() * opponents.length)]).catalogId;
-  practiceOpponent.write(opponentId, visitStorage);
-  launch({
+  openActivityBout({
     mode: "quick-duel", fighterId, opponentId, seed: newSeed(), difficulty: "certified",
     // Dealt in the printing the edition policy names for the Forge (the Second Printing) with the forged cards on the
     // table, each played as its effect program (engine/custom-cards.mjs); they go into your deck and the opening hand is
@@ -39,7 +39,7 @@ export function launchForgeMatch(designs: ForgeDesign[], copies: number, fighter
     table: forgeTestTable(specs),
     position: { seats: [{ deck: specs.flatMap((spec) => Array.from({ length: copies }, () => spec.catalogId)), redeal: true }] },
     event: { kind: "forge", id: cardUid ? `test.${cardUid}` : "test", context: { title: "Forge practice", badge: "No Merit", facts: [{ label: "Trying", value: designs.map((design) => design.name).join(", ") }] } },
-  });
+  }, { beforeOpen: () => { practiceOpponent.write(opponentId, visitStorage); } });
 }
 
 /** The same card rules and fighters give the same two-turn opening every time. */

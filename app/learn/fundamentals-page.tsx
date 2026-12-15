@@ -19,7 +19,8 @@ import { EXAMINERS, examSetup, FUNDAMENTALS, passedCount, practiceFor, readFunda
 import { CERTIFICATE_PAGE, exhibitLetter, exhibitState, FILE_PAGES, fileShift, openingPage, readSeenPassed, rememberSeenPassed, sealedUntil, shiftAnnouncement, type ExhibitState, type FileShift } from "./fundamentals-file";
 import { launchKata } from "./kata-launch";
 import { readKataProgress } from "./kata-progress";
-import { NEEDS_THE_PLAYER, queueLaunch } from "../play/launch-queue";
+import { NEEDS_THE_PLAYER } from "../play/launch-queue";
+import { openActivityBout } from "../today/event-handoff.ts";
 import { PageTabs, type PageAdvance, type PageTab } from "../ui/page-tabs";
 import { paperScrollBehavior, prefersReducedMotion } from "../ui/paper-toast-context";
 import { navigate, serializeRoute, type FundamentalsStudy } from "../shell/routing";
@@ -95,8 +96,7 @@ type ExhibitProps = { examiner: Examiner; index: number; progress: FundamentalsP
 
 function launchExam(examiner: Examiner, fighterId: string, edition: Edition) {
   const setup = examSetup(examiner, fighterId, newSeed());
-  queueLaunch({ ...setup, table: withEdition(EXAM_TABLE, edition), auto: NEEDS_THE_PLAYER });
-  navigate({ page: "playtest" });
+  openActivityBout({ ...setup, table: withEdition(EXAM_TABLE, edition), auto: NEEDS_THE_PLAYER });
 }
 
 function Exhibit({ examiner, index, progress, fighterId, edition, justPassed, studyProblem }: ExhibitProps) {

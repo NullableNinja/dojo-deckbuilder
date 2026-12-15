@@ -8,10 +8,10 @@ import bossCopy from "../../content/bosses/boss-v2-copy.json";
 import { BOSS_LADDERS } from "../../engine/bosses/boss-v2-content.mjs";
 import { CASE_FILES } from "./case-files.ts";
 import { BossRunBrief } from "./boss-run-brief";
-import { OFFERS_AUTO, queueLaunch } from "./launch-queue.ts";
+import { OFFERS_AUTO } from "./launch-queue.ts";
 import { matchTable } from "../result/match-edition";
 import { newSeed } from "../mat/engine-session.ts";
-import { navigate } from "../shell/routing";
+import { openActivityBout } from "../today/event-handoff.ts";
 import "./cases.css";
 
 type Card = { catalogId: string; name: string; cardType: string };
@@ -24,8 +24,7 @@ const LADDERS = BOSS_LADDERS as readonly Ladder[];
 const shortName = (name = "") => name.split(/[,:]/)[0];
 
 function launchPreview(ladder: Ladder, team: string[]) {
-  queueLaunch({ mode: "dojo-drama", fighterId: team[0], opponentId: team[0], team, seed: newSeed(), table: matchTable("case", { tempo: true, locations: false, balancedMarket: true }, "dojo-drama"), difficulty: "certified", event: { kind: "boss-preview", id: ladder.id }, bossProfiles: [...ladder.profiles], bossRevision: 2, auto: OFFERS_AUTO });
-  navigate({ page: "playtest" });
+  openActivityBout({ mode: "dojo-drama", fighterId: team[0], opponentId: team[0], team, seed: newSeed(), table: matchTable("case", { tempo: true, locations: false, balancedMarket: true }, "dojo-drama"), difficulty: "certified", event: { kind: "boss-preview", id: ladder.id }, bossProfiles: [...ladder.profiles], bossRevision: 2, auto: OFFERS_AUTO });
 }
 
 export default function BossPreviewPanel() {

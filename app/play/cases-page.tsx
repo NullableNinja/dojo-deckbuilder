@@ -7,10 +7,10 @@ import cardsJson from "../data/cards.json";
 import secondPrinting from "../../content/editions/second-printing/runtime.json";
 import { artistUrl, fighterIllustrationUrl, type ArtCard } from "../cards/card-art";
 import { CASE_FILES, caseOpen, readCaseProgress, type CaseFile, type CaseProgress } from "./case-files.ts";
-import { OFFERS_AUTO, queueLaunch } from "./launch-queue.ts";
+import { OFFERS_AUTO } from "./launch-queue.ts";
 import { matchTable } from "../result/match-edition";
 import { newSeed } from "../mat/engine-session.ts";
-import { navigate } from "../shell/routing";
+import { openActivityBout } from "../today/event-handoff.ts";
 import { PageTabs, type PageTab } from "../ui/page-tabs";
 import { BossRunBrief } from "./boss-run-brief";
 import "./cases.css";
@@ -37,8 +37,7 @@ const shortName = (name = "") => name.split(/[,:]/)[0];
 const CASE_ART: Record<string, string> = { "refund-denial": vendingArt, "traffic-court": trafficArt, "seating-chart": seatingArt, "the-cabinet": archiveArt };
 
 function openCase(file: CaseFile, team: string[]) {
-  queueLaunch({ mode: "dojo-drama", fighterId: team[0], opponentId: team[0], team, seed: newSeed(), table: matchTable("case", { ...file.table }, "dojo-drama"), difficulty: "certified", event: { kind: "case", id: file.id }, bossProfiles: file.bosses, auto: OFFERS_AUTO });
-  navigate({ page: "playtest" });
+  openActivityBout({ mode: "dojo-drama", fighterId: team[0], opponentId: team[0], team, seed: newSeed(), table: matchTable("case", { ...file.table }, "dojo-drama"), difficulty: "certified", event: { kind: "case", id: file.id }, bossProfiles: file.bosses, auto: OFFERS_AUTO });
 }
 
 type CaseRecord = CaseProgress[string] | undefined;

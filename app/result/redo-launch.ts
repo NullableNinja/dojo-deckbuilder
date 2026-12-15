@@ -1,8 +1,7 @@
 // Starting a redo (app/result/redo.ts) from the result, Sensei's Review, Instant Replay or the Kata list: note it on the
 // list, queue it for #play with its cut save, and go there. The mat resumes the save with the player's seat in hand.
-import { queueLaunch } from "../play/launch-queue.ts";
-import { navigate } from "../shell/routing";
 import type { SavedSession } from "../mat/engine-session.ts";
+import { openActivityBout } from "../today/event-handoff.ts";
 import { noteRedoStart, redoSave } from "./redo.ts";
 import { forgetReplayPractice, keepReplayPractice } from "./result-return.ts";
 
@@ -11,27 +10,25 @@ export function launchRedoSave(save: SavedSession, round = 1, replayCode?: strin
   const { setup } = save;
   const seat = setup.humanSeats[0] ?? 0;
   const redoId = setup.event?.id;
-  if (replayCode && redoId) keepReplayPractice(replayCode, save.decisions.length, redoId);
-  else forgetReplayPractice();
-  noteRedoStart(save, round);
   const event: NonNullable<SavedSession["setup"]["event"]> = {
     ...setup.event,
     kind: "redo",
     context: { title: `Practice redo · round ${round}`, badge: "Practice", facts: [{ label: "Rewards", value: "Practice bouts earn no Merit." }] },
   };
   const restored: SavedSession = { ...save, setup: { ...setup, event } };
-  queueLaunch({
+  return openActivityBout({
     mode: setup.mode, fighterId: setup.fighters[seat] ?? setup.fighters[0], opponentId: setup.fighters.find((_, index) => index !== seat) ?? setup.fighters[0],
     seed: setup.seed, table: setup.table ?? {}, difficulty: setup.difficulty ?? "certified", event,
     ...(setup.characterCards ? { characterCards: setup.characterCards } : {}), restore: restored,
-  });
-  navigate({ page: "playtest" });
+  }, { beforeOpen: () => {
+    if (replayCode && redoId) keepReplayPractice(replayCode, save.decisions.length, redoId);
+    else forgetReplayPractice();
+    noteRedoStart(save, round);
+  } });
 }
 
-/** Cut a finished match at decision `at` and play it from there. Returns false when it cannot be redone. */
+/** Cut a finished match at decision `at` and play it from there. Returns whether the mat opened. */
 export function launchRedo(saved: SavedSession, at: number, round = 1, replayCode?: string): boolean {
   const save = redoSave(saved, at);
-  if (!save) return false;
-  launchRedoSave(save, round, replayCode);
-  return true;
+  return save ? launchRedoSave(save, round, replayCode) : false;
 }

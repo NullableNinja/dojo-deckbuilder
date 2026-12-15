@@ -2,12 +2,8 @@
 // the request once on arrival (app/play/launch-queue.ts). The request's `event` names the mode; this module knows no
 // mode, no rule and no card.
 //
-// Adopt where the shape is equal (Simple Design rule 4; Clean Code sweep lanes 41-46, one folder at a time): every
-// launcher that ends `queueLaunch(request); navigate({ page: "playtest" })`:
-// - app/learn/kata-launch.ts, app/ladder/ladder-launch.ts, app/story/story-launch.ts (launchSagaBout, takeOverSagaBout)
-// - app/today/daily-launch.ts and app/learn/orientation-launch.ts, inside their `withMatchTable` callback
-//   (the table still has to load first; only the last two lines become `launch(request)`)
-// Not a launcher: app/play/launch-queue.ts is the queue itself; this module sits on top of it.
+// Event launches that persist to the shared mat use openActivityBout (app/today/event-handoff.ts) to ask about a
+// saved match first. Kata and the Forge's draft tryout play on their own temporary mats.
 import { queueLaunch, type LaunchRequest } from "./launch-queue.ts";
 import { navigate } from "../shell/routing.ts";
 

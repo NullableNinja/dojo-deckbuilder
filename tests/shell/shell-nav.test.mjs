@@ -174,3 +174,9 @@ test("the phone's Back closes the Desk and the ID card instead of changing the p
   assert.match(app, /useBackCloses\("agent-card", userMenuOpen, closeCard\);/);
   assert.match(app, /useEffect\(\(\) => skipStaleOverlayEntries\(\), \[\]\);/);
 });
+
+test("the shell only renders the ID card's lazy boundary when the badge is open", () => {
+  const app = read("app/shell/companion-app.tsx");
+  assert.match(app, /const AgentCard = .*=> props\.open \? <Suspense fallback=\{null\}><LazyAgentCard \{\.\.\.props\} \/><\/Suspense> : null;/);
+  assert.match(app, /<AgentCard open=\{userMenuOpen\}/);
+});

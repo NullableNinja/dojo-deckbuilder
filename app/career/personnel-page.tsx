@@ -22,7 +22,8 @@ const payGradeWords = (cleared: number, seals: Seal[]) => cleared ? `Grade ${cle
 import { voiceLine } from "../mat/fighter-voices.ts";
 import { fighterPowers } from "../mat/fighter-abilities";
 import { clashCardByCatalogId } from "../mat/clash-engine.ts";
-import { OFFERS_AUTO, queueLaunch } from "../play/launch-queue.ts";
+import { OFFERS_AUTO } from "../play/launch-queue.ts";
+import { openActivityBout } from "../today/event-handoff.ts";
 import { matchTable } from "../result/match-edition";
 import { navigate, replaceRoute } from "../shell/routing";
 import { campaignDone, caseAccess, recordOpen, unlockHint, useLivingSave, type CaseFile, type Dossier, type Facts, type LivingSave } from "./living-dojo";
@@ -58,8 +59,7 @@ function fightAs(fighter: Fighter) {
   const others = FIGHTERS.filter((card) => card.catalogId !== fighter.catalogId);
   const opponent = others[Math.floor(Math.random() * others.length)];
   // No card pool named, so the table uses your collection and pays like any match.
-  queueLaunch({ mode: "quick-duel", fighterId: fighter.catalogId, opponentId: opponent.catalogId, seed: Math.floor(Math.random() * 2 ** 31) || 1, table: matchTable("personnel", { tempo: true, locations: true, balancedMarket: true, houseRules: [] as string[] }), difficulty: "certified", event: { kind: "personnel", id: fighter.catalogId }, auto: OFFERS_AUTO });
-  navigate({ page: "playtest" });
+  openActivityBout({ mode: "quick-duel", fighterId: fighter.catalogId, opponentId: opponent.catalogId, seed: Math.floor(Math.random() * 2 ** 31) || 1, table: matchTable("personnel", { tempo: true, locations: true, balancedMarket: true, houseRules: [] as string[] }), difficulty: "certified", event: { kind: "personnel", id: fighter.catalogId }, auto: OFFERS_AUTO }, { fighterName: fighter.name.split(",")[0] });
 }
 
 const factsFor = (save: LivingSave, personnel: Personnel, jobs: JobProgress = readJobProgress()): Facts => ({
