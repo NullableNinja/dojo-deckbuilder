@@ -6,6 +6,8 @@ const choiceType = (stop) => config.choiceTypes[stop?.kind];
 const floorAwardId = (index) => `${config.revision}:floor:${FLOORS[index].id}`;
 const passAwardId = `${config.revision}:first-pass`;
 const directedStops = (run) => Array.isArray(run.directedStops) ? run.directedStops.filter((index) => Number.isSafeInteger(index) && index >= 0) : [];
+const repeatPair = (endFloor) => [endFloor - 2, endFloor - 1];
+const inRepeatWindow = (stop, endFloor) => stop && stop.floor + 1 >= endFloor - 1 && stop.floor + 1 <= endFloor;
 
 /** Called for committed player choices, never for a Standing Orders transition. */
 export function fileDirectedChoice(before, after, at) {
@@ -70,6 +72,10 @@ export function currentDirectedFloor(run, claimedGrants = []) {
       merit: config.repeat.merit,
       choices: config.repeat.minimumDecisions,
       types: config.repeat.distinctChoiceTypes,
+      firstClearsReady: repeatPair(window.endFloor).every((floor) => claimedGrants.includes(floorAwardId(floor))),
+      minimumSeconds: config.repeat.minimumSeconds,
+      maximumGap: config.repeat.maxSecondsBetweenChoices,
+      ...repeatActivity(run, stopsFor(run), window.endFloor),
     } : undefined,
   };
 }
@@ -80,6 +86,16 @@ function activitySeconds(times, endedAt) {
   return turns.slice(1).reduce((seconds, at, index) => (
     seconds + Math.min(config.repeat.maxSecondsBetweenChoices, Math.max(0, (at - turns[index]) / 1000))
   ), 0);
+}
+
+function repeatActivity(run, stops, endFloor, endedAt) {
+  const choices = directedStops(run).filter((index) => inRepeatWindow(stops[index], endFloor) && Number.isFinite(run.directedChoiceTimes?.[index]));
+  const times = choices.map((index) => run.directedChoiceTimes[index]);
+  return {
+    decisionsMade: choices.length,
+    typesUsed: new Set(choices.map((index) => choiceType(stops[index]))).size,
+    seconds: times.length ? activitySeconds(times, endedAt ?? times.at(-1)) : 0,
+  };
 }
 
 function receiptFor(run, stop, bout) {
@@ -93,32 +109,32 @@ export function prepareDirectedRepeat(before, after, { timesheet, claimedGrants 
   const endFloor = floorsCleared(after);
   const window = config.repeat.windows.find((entry) => entry.endFloor === endFloor);
   if (!window || floorsCleared(before) >= endFloor) return after;
-  const inside = (stop) => stop && stop.floor + 1 >= endFloor - 1 && stop.floor + 1 <= endFloor;
-  const floors = directedFloors(after);
-  const pair = [endFloor - 2, endFloor - 1];
-  if (!pair.every((floor) => floors.includes(floor) && claimedGrants.includes(floorAwardId(floor)))) return after;
+  const pair = repeatPair(endFloor);
+  if (!pair.every((floor) => claimedGrants.includes(floorAwardId(floor)))) return after;
   const prefix = `${config.revision}:repeat:${timesheet.day}:${endFloor}:`;
   const id = `${prefix}${after.id}`;
   const pending = after.directedRepeatAwards ?? [];
   if (claimedGrants.includes(id) || pending.some((award) => award.id === id)) return after;
   const stops = stopsFor(after);
-  const choices = directedStops(after).filter((index) => inside(stops[index]) && Number.isFinite(after.directedChoiceTimes?.[index]));
-  if (choices.length < config.repeat.minimumDecisions || new Set(choices.map((index) => choiceType(stops[index]))).size < config.repeat.distinctChoiceTypes) return after;
-  const seconds = activitySeconds(choices.map((index) => after.directedChoiceTimes[index]), now);
-  if (seconds < config.repeat.minimumSeconds) return after;
+  const activity = repeatActivity(after, stops, endFloor, now);
+  const missed = (reason) => ({ ...after, directedRepeatMiss: { atStop: after.stop, endFloor, reason, ...activity } });
+  const floors = directedFloors(after);
+  if (!pair.every((floor) => floors.includes(floor))) return missed("directed-floors");
+  if (activity.decisionsMade < config.repeat.minimumDecisions || activity.typesUsed < config.repeat.distinctChoiceTypes) return missed("choices");
+  if (activity.seconds < config.repeat.minimumSeconds) return missed("time");
 
   const receiptById = new Map(receipts.map((receipt) => [receipt.matchId, receipt]));
   const boutReceipts = after.bouts
-    .filter((bout) => inside(stops[bout.stop]) && stops[bout.stop].segment === "floor")
+    .filter((bout) => inRepeatWindow(stops[bout.stop], endFloor) && stops[bout.stop].segment === "floor")
     .map((bout) => receiptById.get(receiptFor(after, stops[bout.stop], bout)));
   // Missing or older rolls cannot establish the total. Count each ticket or stub at its full possible Merit value.
-  if (boutReceipts.some((receipt) => !receipt)) return after;
+  if (boutReceipts.some((receipt) => !receipt)) return missed("receipts");
   const paid = boutReceipts.reduce((total, receipt) => total + receipt.merit + (receipt.tickets + receipt.stubs) * ticketMerit, 0);
-  const ceiling = Math.floor(config.repeat.handReferencePerHour * config.repeat.targetShare * seconds / 3600);
+  const ceiling = Math.floor(config.repeat.handReferencePerHour * config.repeat.targetShare * activity.seconds / 3600);
   const repeated = claimedGrants.filter((key) => key.startsWith(prefix)).length;
   const taper = Math.max(1, Math.round(config.repeat.merit * window.retention ** repeated));
   const merit = Math.min(taper, ceiling - paid);
-  return merit > 0 ? { ...after, directedRepeatAwards: [...pending, { id, floor: endFloor, merit }] } : after;
+  return merit > 0 ? { ...after, directedRepeatAwards: [...pending, { id, floor: endFloor, merit }] } : missed("bout-pay");
 }
 
 export function directedRepeatAwards(run, claimedGrants = []) {

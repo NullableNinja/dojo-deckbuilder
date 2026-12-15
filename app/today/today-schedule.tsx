@@ -10,7 +10,7 @@ const OfficePoolSheet = lazyWithRetry(() => import("../home/office-pool-sheet"))
 const RivalryNotice = lazyWithRetry(() => import("../home/rivalry-notice").then((module) => ({ default: module.RivalryNotice })));
 const RewardHistory = lazyWithRetry(() => import("../career/reward-history"));
 const groups: ActivityGroup[] = ["Daily", "Weekend", "Weekly", "Seasonal"];
-const statusText = { open: "Open", gated: "Locked", started: "In progress", filed: "Filed" };
+const statusText = { open: "Open", gated: "Locked", started: "In progress", filed: "Filed", upcoming: "Scheduled" };
 
 export function TodaySchedule({ activities }: { activities: Activity[] }) {
   return <div className="today-schedule">{groups.map((group) => <section key={group} aria-labelledby={`schedule-${group}`}>

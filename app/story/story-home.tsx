@@ -19,7 +19,7 @@ import { sagaNames } from "./story-assets";
 import { SAGA_KEY, V1_KEY, arcGrantKey, arcHandoff, chapterStamp, nextOnDocket, sagaSpine } from "../../engine/story/saga.mjs";
 import { usePaperToast } from "../ui/paper-toast-context";
 import { SagaChapterPlay, type BoutResult } from "./story-play";
-import { boutContext, boutOnMat, launchSagaBout, takeOverSagaBout, resumeSagaBout, sagaBoutResult, type SagaBout } from "./story-launch";
+import { boutContext, boutOnMat, launchSagaBout, takeOverSagaBout, resumeSagaBout, sagaBoutResult, SAGA_EVENT, type SagaBout } from "./story-launch";
 import {
   absorbV1, atRunStep, boutKey, fileChapterWin, commitSaga, fileBoutResult, finishRun, forgeMaterialIn, holdsLog, pickKeepsake, readSaga, reconcileSaga, runState, sagaProgress, withSceneCheckpoint,
   chapterInPlay, playChapter, startHandoff, withActions, withBoutOut, type Saga, type SagaRun, type WorldBulletin as WorldBulletinRecord,
@@ -32,10 +32,19 @@ import { ENGINE_DUEL_STORAGE_KEY } from "../play/launch-queue";
 import { saveStorage } from "../platform/save-store.ts";
 
 /** The bout the mat holds (a Story bout taken over and left there), for a hand-back. */
-function matSave(): SavedSession | null {
-  try { return JSON.parse(saveStorage.getItem(ENGINE_DUEL_STORAGE_KEY) ?? "null") as SavedSession | null; } catch { /* storage blocked or the record unreadable: use the fallback */ return null; }
+function matSave(key: string) {
+  const raw = saveStorage.getItem(ENGINE_DUEL_STORAGE_KEY);
+  if (!raw) return null;
+  try {
+    const save = JSON.parse(raw) as SavedSession | null;
+    return save?.setup.event?.kind === SAGA_EVENT && save.setup.event.id === key ? { raw, save } : null;
+  } catch { return null; }
 }
-const clearMatSave = () => { try { saveStorage.removeItem(ENGINE_DUEL_STORAGE_KEY); } catch { /* storage blocked: the mat keeps it */ } };
+const isSameMatSave = (raw: string) => saveStorage.getItem(ENGINE_DUEL_STORAGE_KEY) === raw;
+function clearMatSave(raw: string) {
+  if (!isSameMatSave(raw)) return;
+  try { saveStorage.removeItem(ENGINE_DUEL_STORAGE_KEY); } catch { /* storage blocked: the mat keeps it */ }
+}
 import "./story.css";
 import { softFailure } from "../platform/soft-failure.ts";
 const StoryHeroCard = lazyWithRetry(() => import("./story-hero-card"));
@@ -49,7 +58,7 @@ const SagaArcComplete = lazyWithRetry(() => import("./story-arc-complete").then(
 
 /** A run that has just ended, kept on screen for its receipt after the Saga has filed it; `arcComplete` when it won the arc. */
 type Finished = { run: SagaRun; granted: number; won: boolean; arcComplete: ArcCompleteView | null; shardFiled: boolean; foil: string | null; worldChanges: WorldBulletinRecord[] };
-type Watching = { bout: SagaBout; key: string; file: (result: BoutResult) => void; from?: SavedSession | null };
+type Watching = { bout: SagaBout; key: string; file: (result: BoutResult) => void; from?: NonNullable<ReturnType<typeof matSave>> };
 
 /** Files whatever is waiting: a bout result the mat noted, then a run that has ended. Idempotent. */
 /** The Saga on screen, and the run just finished (its receipt) when there is one. */
@@ -209,32 +218,41 @@ function SagaHomeReady({ board, ledger = false, ledgerChapter, nightShift = fals
     setState(finishIfOver(env, next, state));
   };
 
-  const onBout = (bout: SagaBout, how: "hand" | "watched" | "handback", file: (result: BoutResult) => void) => {
+  const markBoutOut = (key: string) => {
+    if (saveStorage.available && !atRunStep(readSaga(), key)) { void takeStored(); return false; }
+    commitSaga((stored) => withBoutOut(stored, "hand", key));
+    return true;
+  };
+
+  const onBout = (bout: SagaBout, how: "hand" | "restart" | "watched" | "handback", file: (result: BoutResult) => void) => {
     if (!saga.run) return;
     const key = boutKey(saga.run);
     if (saveStorage.available && !atRunStep(readSaga(), key)) { void takeStored(); return; }
     if (how === "watched") { setWatching({ bout, key, file }); return; }
     // Hand back: the bout taken over and left on the mat finishes in Ringside from where it stands; the mat lets it go.
     if (how === "handback") {
-      const from = boutOnMat(key) ? matSave() : null;
+      const from = matSave(key);
       if (!from) { setWatching({ bout, key, file }); return; }
-      setWatching({ bout, key, from, file: (result) => { clearMatSave(); file(result); } });
+      setWatching({ bout, key, from, file: (result) => { clearMatSave(from.raw); file(result); } });
       return;
     }
     const state = runState(env, saga.run);
-    commitSaga((stored) => withBoutOut(stored, "hand", key));
-    if (state) launchSagaBout(bout, key, boutContext(env, state, bout));
+    if (state) launchSagaBout(bout, key, boutContext(env, state, bout), { resumeSaved: how !== "restart", beforeOpen: () => markBoutOut(key) });
   };
 
   /** Take over (SM2-133, SM2-176): the watched bout goes to the mat at the beat on screen, a short haptic marking it. */
   const takeOver = (watched: Watching, save: SavedSession) => {
     const state = saga.run ? runState(env, saga.run) : null;
-    setWatching(null);
     if (!state) return;
-    if (saveStorage.available && !atRunStep(readSaga(), watched.key)) { void takeStored(); return; }
-    sagaHaptic(still, [10, 40, 10]);
-    commitSaga((stored) => withBoutOut(stored, "hand", watched.key));
-    takeOverSagaBout(watched.bout, watched.key, boutContext(env, state, watched.bout), save);
+    takeOverSagaBout(watched.bout, watched.key, boutContext(env, state, watched.bout), save, {
+      resumeSaved: !watched.from || !isSameMatSave(watched.from.raw),
+      beforeOpen: () => {
+        const marked = markBoutOut(watched.key);
+        setWatching(null);
+        if (marked) sagaHaptic(still, [10, 40, 10]);
+        return marked;
+      },
+    });
   };
 
   const toChapters = () => {
@@ -282,11 +300,11 @@ function SagaHomeReady({ board, ledger = false, ledgerChapter, nightShift = fals
         sceneCheckpoint={run.scene} onSceneCheckpoint={(checkpoint) => commitSaga((stored) => withSceneCheckpoint(stored, key, checkpoint))}
         stamp={run.carry?.introScene ? chapterStamp(saga, run.chapterId) : null} receiptExtra={<><FoilNote foil={finished?.foil} /><WorldBulletins bulletins={finished?.worldChanges ?? []} />{keepsake}{finished && <DocketNote env={env} saga={saga} />}</>}
         nextLabel={arcComplete ? "Arc complete" : after?.label} onNext={arcComplete ? () => setCelebrating(arcComplete) : after ? () => play(after.arcId, after.chapterId) : undefined}
-        boutOnMat={Boolean(saga.run?.bout && boutOnMat(key))} onResumeBout={resumeSagaBout}
+        boutOnMat={Boolean(saga.run?.bout && boutOnMat(key))} onResumeBout={() => resumeSagaBout(key)}
         />
       {watching && <Suspense fallback={<p className="saga-watch-loading" role="status">Setting up the bout…</p>}>
         <SagaWatch bout={watching.bout} boutKey={watching.key} place={chapterPlace} onDone={(result) => { const { file } = watching; setWatching(null); file({ ...result, how: "watched" }); }}
-          onTakeOver={(save) => takeOver(watching, save)} from={watching.from ?? null} />
+          onTakeOver={(save) => takeOver(watching, save)} from={watching.from?.save ?? null} />
       </Suspense>}
     </div>;
   }

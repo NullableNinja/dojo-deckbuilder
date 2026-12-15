@@ -168,7 +168,7 @@ export function BoutSheet({ decision, scene, pay, prizes = null, onFight, onWatc
   pay: BoutPay;
   /** What a win hands over, by name (an elite's Desk Items and perk, a pick's cards), or null. */
   prizes?: string | null;
-  onFight: () => void;
+  onFight: (restart?: true) => void;
   onWatch?: () => void;
   /** Quick-file with the odds that allowed it. */
   onQuick?: (odds: Odds) => void;
@@ -215,11 +215,11 @@ export function BoutSheet({ decision, scene, pay, prizes = null, onFight, onWatc
       : "Choose how to play this bout. Board Autopilot waits here."} />
     {onResume && <details className="saga-decks"><summary>Restart options</summary>
       <p className="saga-note">Restarting replaces the current round with a new bout from the first bell.</p>
-      <button type="button" className="saga-ghost" onClick={onFight}>Restart from round 1</button>
+      <button type="button" className="saga-ghost" onClick={() => onFight(true)}>Restart from round 1</button>
     </details>}
     <div className="saga-sheet-actions is-ways">
       {onResume ? <button type="button" className="saga-primary" data-autofocus="" onClick={onResume}>Resume saved round</button>
-        : <button type="button" className="saga-primary saga-way" data-autofocus="" disabled={quickBusy} onClick={onFight}><b>Fight it myself</b><small>{merit.replay ? "Replay Merit rate" : "Full Merit rate"} · {pay.fight}</small></button>}
+        : <button type="button" className="saga-primary saga-way" data-autofocus="" disabled={quickBusy} onClick={() => onFight()}><b>Fight it myself</b><small>{merit.replay ? "Replay Merit rate" : "Full Merit rate"} · {pay.fight}</small></button>}
       {onResume && onHandBack && <button type="button" className="saga-ghost" onClick={onHandBack}>Hand back to Ringside</button>}
       {onWatch && !onResume && <button type="button" className="saga-ghost saga-way" disabled={quickBusy} onClick={onWatch}><b>Watch in Ringside</b><small>{merit.autoPercent}% Auto rate · {pay.watch}</small></button>}
       {!onResume && onQuick && <button type="button" className="saga-ghost saga-way" disabled={Boolean(blocked) || quickBusy} onClick={() => odds && onQuick(odds)}>

@@ -12,6 +12,7 @@
 // Presentation only: every number comes from the engine's finished game, the filed payroll and the match replay.
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from "react";
 import { careerStore, economy, type Payroll } from "../career/career";
+import { clearanceGoalLabel } from "../career/clearance-words";
 import { plural } from "../career/career-labels";
 import { ClearanceEarned } from "../career/reward-amounts";
 import { CharacterCard, characterArt, type CharacterCardData } from "../cards/character-card";
@@ -372,11 +373,11 @@ function LevelLine({ pay }: { pay: Payroll }) {
   const after = ((now - progress.floor) / progress.span) * 100;
   return <div className="mr-meter">
     <p className="mr-meter-label"><b><Term id="clearance-level">Clearance Level</Term> {progress.level}</b><span>{now.toLocaleString()} / {progress.next.toLocaleString()}</span></p>
-    <p className="mr-receipt-note">{Math.max(0, progress.next - now).toLocaleString()} points to Clearance Level {progress.level + 1}.</p>
-    <span className="mr-meter-bar" role="img" aria-label={`${Math.round(after)} per cent of the way to Level ${progress.level + 1}`}>
+    <p className="mr-receipt-note">{Math.max(0, progress.next - now).toLocaleString()} points to {clearanceGoalLabel(progress)}.</p>
+    <span className="mr-meter-bar" role="img" aria-label={`${Math.round(after)} per cent of the way to ${clearanceGoalLabel(progress, true)}`}>
       <span className="was" style={{ width: `${was}%` }} />
       <span className="gain" style={{ left: `${was}%`, width: `${Math.max(0, after - was)}%` }} />
-      {[25, 50, 75].map((tick) => <span key={tick} className="tick" style={{ left: `${tick}%` }} />)}
+      {!progress.maxed && [25, 50, 75].map((tick) => <span key={tick} className="tick" style={{ left: `${tick}%` }} />)}
     </span>
   </div>;
 }

@@ -54,7 +54,7 @@ type SagaPlayProps = {
   onSceneCheckpoint?: (checkpoint: SceneCheckpoint) => void;
   /** A bout to fight or watch as the protagonist; call `file` with the result when it is over. */
   /** `handback`: the bout taken over and left on the mat goes back to Ringside to finish (SM2-134). */
-  onBout: (bout: any, how: "hand" | "watched" | "handback", file: (result: BoutResult) => void) => void; // eslint-disable-line @typescript-eslint/no-explicit-any
+  onBout: (bout: any, how: "hand" | "restart" | "watched" | "handback", file: (result: BoutResult) => void) => void; // eslint-disable-line @typescript-eslint/no-explicit-any
   onExit: () => void;
   /** Where the receipt's main button goes (the next chapter, or the chapter list). */
   onNext?: () => void;
@@ -221,7 +221,7 @@ export function SagaChapterPlay({ env, arcId, chapterId, seed, actions: savedAct
     {sheetsOpen && decision.kind === "bout" && <BoutSheet key={run.actions.length} decision={decision} scene={boutScene(env, chapterId, decision.bout?.scene)}
       pay={boutPay(decision.bout, goldStarsOf(chapter))} prizes={namedPrizes(env, decision.bout?.named, sagaNames)} quickBusy={quickBusy} onQuick={quickFile}
       onResume={boutOnMat ? onResumeBout : undefined}
-      onFight={() => onBout(decision.bout, "hand", (result) => act({ type: "boutResult", how: "hand", ...result }))}
+      onFight={(restart) => onBout(decision.bout, restart ? "restart" : "hand", (result) => act({ type: "boutResult", how: "hand", ...result }))}
       onWatch={() => onBout(decision.bout, "watched", (result) => fileAuto(result, "watched"))}
       onHandBack={boutOnMat ? () => onBout(decision.bout, "handback", (result) => fileAuto(result, "watched")) : undefined} />}
     {sheetsOpen && decision.kind === "scene" && <Suspense fallback={<p className="saga-note" role="status">Opening scene…</p>}><SagaStage key={run.actions.length} env={env} state={run.state} sceneId={decision.scene} still={still} fast={prefs.fast} title={sceneTitle}

@@ -4,16 +4,30 @@ import { readPoolEntry } from "../home/office-pool-store.ts";
 import { readRivalry } from "../home/rivalry-store.ts";
 import { seasonOfDay, seasonStartDay, SEASON_DAYS, yourTotal } from "../home/rivalry.ts";
 import type { SiteRoute } from "../shell/routing.ts";
+import { readSavedNightStatus } from "../story/story-status.ts";
 import { currentWorldFlags } from "../story/world-state.ts";
 import { activityIsSaved } from "./event-handoff.ts";
 import { dayLabel, utcDay, type DailyRecord } from "./daily-bout.ts";
 import { boardFor, completedOn } from "./job-board.ts";
 import { localDay, localDayNumber } from "./local-day.ts";
 import { attemptsLeft, readReview, reviewScoreGoal } from "./quarterly-review.ts";
+import { isNightShiftDay, nextNightShiftDate } from "./today-day.ts";
 
 export type ActivityGroup = "Daily" | "Weekend" | "Weekly" | "Seasonal";
-type ActivityState = "open" | "gated" | "started" | "filed";
+type ActivityState = "open" | "gated" | "started" | "filed" | "upcoming";
 export type Activity = { group: ActivityGroup; label: string; state: ActivityState; detail: string; route: SiteRoute };
+const shiftDateLabel = new Intl.DateTimeFormat(undefined, { weekday: "long", month: "short", day: "numeric" });
+
+function nightShiftActivity(date: Date): Activity {
+  const route = { page: "campaigns", story: { view: "night-shift" } } as const;
+  const row = { group: "Weekend", label: "Night Shift", route } as const;
+  const { filedToday, resumable } = readSavedNightStatus(localDay(date));
+  const saved = resumable === 1 ? "1 saved shift to resume" : `${resumable} saved shifts to resume`;
+  if (filedToday) return { ...row, state: "filed", detail: resumable ? `Today's shift filed · ${saved}` : "Today's shift filed" };
+  if (resumable) return { ...row, state: "started", detail: saved };
+  if (isNightShiftDay(date)) return { ...row, state: "open", detail: "A new shift is available today" };
+  return { ...row, state: "upcoming", detail: `Next shift ${shiftDateLabel.format(nextNightShiftDate(date))}` };
+}
 
 /** The Bulletin and Today use the same live facts and destinations for their three rotating events. */
 export function bulletinActivities(now = Date.now()): Activity[] {
@@ -48,7 +62,7 @@ export function activitySchedule(now: number, daily: DailyRecord, canOpen: (page
   return [
     gate({ group: "Daily", label: "Daily Bout", state: activityIsSaved({ kind: "daily", day }) ? "started" : result ? "filed" : "open", detail: result ? `${result.won ? "Won" : "Lost"} in ${result.rounds} ${result.rounds === 1 ? "round" : "rounds"}` : "One official seeded bout each day", route: { page: "daily" } }),
     gate({ group: "Daily", label: "Job Board", state: jobsOpen === 0 ? "filed" : jobsOpen < jobs.length ? "started" : "open", detail: `${jobsOpen} of ${jobs.length} contracts open today`, route: { page: "jobs" } }),
-    gate({ group: "Weekend", label: "Night Shift", state: "open", detail: "Weekend runs and saved shifts", route: { page: "campaigns", story: { view: "night-shift" } } }),
+    gate(nightShiftActivity(date)),
     gate({ group: "Weekly", label: "Quarterly Review", state: review.active ? "started" : left ? "open" : "filed", detail: review.active ? "Attempt saved" : `${left} ${left === 1 ? "attempt" : "attempts"} left today · ${reviewScoreGoal(review.best)}`, route: { page: "review" } }),
     ...bulletinActivities(now),
   ];

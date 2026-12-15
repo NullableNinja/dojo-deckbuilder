@@ -96,6 +96,7 @@ export function activitySaveKey(event: SessionSetup["event"] | null): string | n
   if (event.kind === "weekly" && event.attemptId) return `weekly:${event.attemptId}`;
   if (event.kind === "contract" && event.id) return `contract:${event.id.split("/").slice(0, 2).join("/")}`;
   if (event.kind === "incident" && event.id) return `incident:${event.id}`;
+  if (event.id && (event.kind === "saga" || event.kind === "field-test" || event.kind === "ladder-grudge" || event.kind === "temp-contract")) return `${event.kind}:${event.id}`;
   return null;
 }
 

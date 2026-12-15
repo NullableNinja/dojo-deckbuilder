@@ -66,7 +66,7 @@
 .saga-map-overview p { min-width: 0; margin: 0; overflow-wrap: anywhere; }
 .saga-map-overview b { color: var(--pf-ink-soft); }
 .saga-map-overview button {
-  min-height: 44px; padding: 0 6px; border: 0; color: var(--pf-action-text); background: none;
+  min-width: 44px; min-height: 44px; padding: 0 6px; border: 0; color: var(--pf-action-text); background: none;
   font: 800 13px/1 var(--pf-label); text-decoration: underline; text-underline-offset: 3px;
 }
 .saga-map-overview .saga-map-paths { max-height: 3.75em; overflow: auto; }
@@ -436,8 +436,9 @@
 @media (max-width: 600px) and (orientation: portrait) {
   .saga-page.is-board .saga-screen:not(.is-receipt) > .saga-board-wrap { overflow-y: auto; overscroll-behavior: contain; }
   .saga-page.is-board .saga-screen:not(.is-receipt) > .saga-board-wrap > .saga-board { position: relative; inset: auto; height: max(100%, 560px); }
+  .saga-map-overview { display: grid; }
 }
-@media (max-width: 440px) and (max-height: 740px) and (orientation: portrait), (max-width: 1099px) and (max-height: 560px) and (orientation: landscape) {
+@media (max-width: 1099px) and (max-height: 560px) and (orientation: landscape) {
   .saga-map-overview { display: grid; }
 }
 @media (max-width: 440px) and (max-height: 740px) and (orientation: portrait) {

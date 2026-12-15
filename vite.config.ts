@@ -55,7 +55,7 @@ function appShell(connectHost: string | null): Plugin {
       const routes = routePreloads(bundle, root, "main", { includeDeferred: true }) as Record<string, string[]>;
       const group = (...hashes: string[]) => [...new Set(hashes.flatMap((hash) => routes[hash] ?? []))].sort();
       const packs = {
-        matches: group("play", "replay", "today", "daily", "jobs", "review"),
+        matches: group("play", "duel", "replay", "today", "daily", "jobs", "review"),
         story: group("campaigns"),
         ladder: group("ladder"),
         training: group("learn", "fundamentals", "kata", "quickstart"),

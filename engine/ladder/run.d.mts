@@ -98,6 +98,15 @@ export type FieldRun = {
     directedChoiceTimes?: Record<number, number>;
     /** Repeat awards earned at the moment a qualifying floor cleared with a full Timesheet. */
     directedRepeatAwards?: { id: string; floor: number; merit: number }[];
+    /** The last repeat award missed, shown beside the checkpoint receipt. */
+    directedRepeatMiss?: {
+        atStop: number;
+        endFloor: number;
+        reason: "directed-floors" | "choices" | "time" | "receipts" | "bout-pay";
+        decisionsMade: number;
+        typesUsed: number;
+        seconds: number;
+    };
     status: "active" | "won" | "lost";
     /** The Story Mode World Changes set when the run began (engine/world-flags.mjs): gated event stops may be dealt. */
     worldFlags?: string[];

@@ -129,7 +129,7 @@ export function RunView({ run, best, compact, chain, save, freshRun }: {
   const controls: BoutControls = {
     chain, after, battling, autoError, watch, boutHeading,
     onWatch: (on) => { setWatch(on); writeWatch(on); }, onAuto: auto, onFightYourself: fightYourself,
-    onResume: isFight(stop?.kind) && ladderBoutPaused(run) ? resumeLadderBout : undefined,
+    onResume: isFight(stop?.kind) && ladderBoutPaused(run) ? () => resumeLadderBout(run) : undefined,
     grudgeOpen: grudgeClosed !== grudgeKey, onGrudgeClosed: () => setGrudgeClosed(grudgeKey),
   };
   const halted = chain.stop && chain.stop !== "run-over" && run.status === "active" && !report;

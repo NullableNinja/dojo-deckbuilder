@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { directedFirstAwards, fileDirectedChoice } from "../../engine/ladder/directed-progress.mjs";
+import { currentDirectedFloor, directedFirstAwards, fileDirectedChoice } from "../../engine/ladder/directed-progress.mjs";
 import { newRun, stopsFor } from "../../engine/ladder/run.mjs";
 
 const fixture = () => newRun("DDB-CHR-CORE-004", 17, "2026-12-14T18:00:00.000Z");
@@ -97,9 +97,21 @@ test("a repeat needs an empty Timesheet, recorded wins and real decisions on two
   assert.equal(prepareDirectedRepeat(before, after, { ...context, timesheet: { ...context.timesheet, full: false } }), after);
   assert.equal(prepareDirectedRepeat(before, after, { ...context, claimedGrants: [] }), after, "first clears and repeats do not stack at the same checkpoint");
   assert.equal(prepareDirectedRepeat(before, { ...after, directedChoiceTimes: undefined }, context).directedRepeatAwards, undefined);
-  assert.equal(prepareDirectedRepeat(before, after, { ...context, receipts: receipts.slice(0, 1) }), after, "a missing bout receipt cannot earn a repeat");
+  const missingReceipt = prepareDirectedRepeat(before, after, { ...context, receipts: receipts.slice(0, 1) });
+  assert.equal(missingReceipt.directedRepeatAwards, undefined, "a missing bout receipt cannot earn a repeat");
+  assert.equal(missingReceipt.directedRepeatMiss.reason, "receipts");
   assert.equal(prepareDirectedRepeat(after, after, context), after, "cleared floors cannot become eligible later");
-  assert.equal(prepareDirectedRepeat(before, after, { ...context, receipts: [{ ...receipts[0], merit: 19 }, receipts[1]] }), after, "bout earnings already use the activity budget");
+  const paidBouts = prepareDirectedRepeat(before, after, { ...context, receipts: [{ ...receipts[0], merit: 19 }, receipts[1]] });
+  assert.equal(paidBouts.directedRepeatAwards, undefined, "bout earnings already use the activity budget");
+  assert.equal(paidBouts.directedRepeatMiss.reason, "bout-pay");
+
+  const quick = { ...after, directedChoiceTimes: Object.fromEntries(choices.map((index, order) => [index, start + order * 3_000])) };
+  const opened = currentDirectedFloor({ ...quick, stop: bosses[1] }, initial).repeat;
+  assert.deepEqual([opened.firstClearsReady, opened.decisionsMade, opened.typesUsed, opened.seconds], [true, 6, 3, 15]);
+  assert.deepEqual([opened.minimumSeconds, opened.maximumGap], [120, 90]);
+  const missedTime = prepareDirectedRepeat(before, quick, { ...context, now: start + 18_000 });
+  assert.equal(missedTime.directedRepeatAwards, undefined);
+  assert.deepEqual(missedTime.directedRepeatMiss, { atStop: quick.stop, endFloor: 3, reason: "time", decisionsMade: 6, typesUsed: 3, seconds: 18 });
 
   const longer = { ...after, directedChoiceTimes: Object.fromEntries(choices.map((index, order) => [index, start + order * 70_000])) };
   const slow = { ...context, now: start + 420_000 };

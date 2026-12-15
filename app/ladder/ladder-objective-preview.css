@@ -17,6 +17,10 @@
     cursor: pointer;
   }
 
+  details.ladder-objective-preview > p + p {
+    margin-block-start: 6px;
+  }
+
   .ladder-objective-preview__entries {
     display: grid;
     gap: 4px;

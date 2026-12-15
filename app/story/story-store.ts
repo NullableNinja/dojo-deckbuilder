@@ -15,6 +15,7 @@ import { fileNight, nightShiftFor } from "../../engine/story/night-shift.mjs";
 import { softFailure } from "../platform/soft-failure.ts";
 import type { BoutMerit } from "../result/finished-bouts.ts";
 import type { SceneCheckpoint } from "./scene-playback.ts";
+import { savedStoryRun } from "./story-run-save.ts";
 
 import { saveKey } from "../platform/save-manifest.ts";
 /** A local date as "YYYY-MM-DD". */
@@ -44,8 +45,7 @@ type Grant = { key: string; rewards: { kind: string; id?: string; amount?: numbe
 /** The calls the Saga save needs: the storage adapter (app/platform/save-store.ts) in the browser, a test hands in its own. */
 type SagaStore = Pick<Storage, "getItem" | "setItem">;
 
-const isRun = (run: any): run is SagaRun => Boolean(run) && typeof run.arcId === "string" && typeof run.chapterId === "string"
-  && Number.isInteger(run.seed) && Array.isArray(run.actions);
+const isRun = (run: unknown): run is SagaRun => savedStoryRun(run) !== null;
 
 function readRun(run: unknown): SagaRun | null {
   if (!isRun(run)) return null;

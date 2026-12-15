@@ -115,7 +115,7 @@ function ContractRow({ posting, today, fighterId, chooseFighter, expanded, rerol
   const againstSelf = fighterId === contract.opponent;
   const carried = day !== today;
   const endsToday = carried && !isEpilogue(contract) && !done && shiftDay(day, IN_TRAY_DAYS) === today;
-  const take = () => openActivityBout({ mode: "quick-duel", fighterId: setup.fighterId, opponentId: setup.opponentId, seed: setup.seed, table: TABLE(setup.houseRules), difficulty: setup.difficulty, event, position: setup.position, auto: OFFERS_AUTO }, false, shortName(fighterId));
+  const take = () => openActivityBout({ mode: "quick-duel", fighterId: setup.fighterId, opponentId: setup.opponentId, seed: setup.seed, table: TABLE(setup.houseRules), difficulty: setup.difficulty, event, position: setup.position, auto: OFFERS_AUTO }, { fighterName: shortName(fighterId) });
   const needsFighter = !resume && (!fighterId || againstSelf);
   const titleId = titleIdOf(posting);
   const swapIn = reroll ? rerollFor(today, contract.id) : undefined;

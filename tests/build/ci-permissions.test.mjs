@@ -33,3 +33,25 @@ test("Pages and OIDC writes belong to the deploy job alone, on main", () => {
   const elsewhere = text.replace(deploy, "");
   assert.doesNotMatch(elsewhere, /pages: write|id-token: write/);
 });
+
+test("only a successful Pages deployment can automatically dispatch the read-only performance workflow", () => {
+  const { text } = workflows.find(({ name }) => name === "deploy-pages.yml");
+  const dispatch = jobBlock(text, "dispatch-performance");
+  assert.match(dispatch, /needs: deploy/);
+  assert.match(dispatch, /github\.event_name == 'push' && github\.ref == 'refs\/heads\/main'/);
+  assert.match(dispatch, /continue-on-error: true/);
+  assert.match(dispatch, /permissions:\n      actions: write\n    steps:/);
+  assert.match(dispatch, /gh workflow run mobile-performance\.yml --repo "\$GITHUB_REPOSITORY" --ref main/);
+  assert.match(dispatch, /--field "pages_run_id=\$GITHUB_RUN_ID"/);
+  assert.doesNotMatch(dispatch, /checkout|pages: write|id-token: write/);
+  assert.doesNotMatch(text.replace(dispatch, ""), /actions: write/);
+
+  const benchmark = workflows.find(({ name }) => name === "mobile-performance.yml").text;
+  assert.match(benchmark, /permissions:\n  actions: read\n  contents: read\n/);
+  assert.doesNotMatch(benchmark, /permissions:\s*write-all|\bactions: write\b/);
+  assert.match(benchmark, /SOURCE_RUN: \$\{\{ inputs\.pages_run_id \}\}/);
+  assert.match(benchmark, /\.path == "\.github\/workflows\/deploy-pages\.yml" and \.event == "push" and \.head_branch == "main"/);
+  assert.match(benchmark, /\.name == "deploy" and \.conclusion == "success"/);
+  assert.match(benchmark, /gh run download "\$SOURCE_RUN" .* --name github-pages/);
+  assert.match(benchmark, /build=\$\(node -p 'require\(process\.argv\[1\]\)\.build' "\$RUNNER_TEMP\/mobile-dist\/build\.json"\)/);
+});

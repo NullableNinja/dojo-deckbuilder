@@ -195,7 +195,7 @@ function useReviewAttempt(week: string, selectedFighter: string | undefined, ref
   const handoffEvent = (id: string) => ({ kind: "weekly", id: week, attemptId: id, from: "#today/review", context: { title: REVIEW.title, facts: [] } });
   const openMat = (saved: SavedSession, id: string, allowReplace = false) => {
     const [fighterId, opponentId] = saved.setup.fighters;
-    openActivityBout({ mode: "quick-duel", fighterId, opponentId, seed: saved.setup.seed, table: saved.setup.table as TableOptions, difficulty: saved.setup.difficulty ?? REVIEW.difficulty, event: handoffEvent(id), restore: saved, auto: NEEDS_THE_PLAYER }, allowReplace);
+    openActivityBout({ mode: "quick-duel", fighterId, opponentId, seed: saved.setup.seed, table: saved.setup.table as TableOptions, difficulty: saved.setup.difficulty ?? REVIEW.difficulty, event: handoffEvent(id), restore: saved, auto: NEEDS_THE_PLAYER }, { replaceConfirmed: allowReplace });
   };
   const start = () => {
     setIssue("");

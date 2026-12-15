@@ -101,7 +101,7 @@ const dropWords = (keys: string[]) => keys.length ? `drops ${keys.length > 1 ? `
 /** How a bout is played from its stop: auto-battled here, fought on the mat, or handed to auto-continue. */
 export type BoutControls = {
   chain: AutoContinue; after: ChainAfter; battling: boolean; autoError: boolean;
-  watch: boolean; onWatch: (on: boolean) => void; onAuto: () => void; onFightYourself: () => void; onResume?: () => void;
+  watch: boolean; onWatch: (on: boolean) => void; onAuto: () => void; onFightYourself: () => boolean; onResume?: () => void;
   /** The bout card's heading: where focus lands when a grudge match's sheet (opened on arrival) closes. */
   boutHeading: RefObject<HTMLHeadingElement | null>;
   grudgeOpen: boolean; onGrudgeClosed: () => void;
@@ -161,7 +161,7 @@ function BoutPanel({ run, stop, compact, controls, onSkip, briefing }: { run: Fi
       {autoError && <p className="field-auto-error" role="alert">That auto-battle could not finish. Nothing was filed: try again, or fight it yourself.</p>}
     </div>
     {rival && !onResume && <GrudgeSheet open={grudgeOpen && !battling} title={rival.title} text={rival.text} opponentName={opponent?.name ?? ""} stakes={rival.stakes}
-      onWatch={() => { onGrudgeClosed(); onAuto(); }} onFight={() => { onGrudgeClosed(); onFightYourself(); }} onSkip={onSkip} onClose={onGrudgeClosed} returnFocus={boutHeading} />}
+      onWatch={() => { onGrudgeClosed(); onAuto(); }} onFight={() => { if (onFightYourself()) onGrudgeClosed(); }} onSkip={onSkip} onClose={onGrudgeClosed} returnFocus={boutHeading} />}
   </div>;
 }
 

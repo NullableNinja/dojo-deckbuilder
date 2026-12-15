@@ -10,8 +10,9 @@ import { BY_ID as FIGHTER_BY_ID, shortName } from "../ladder-fighters";
 import type { RunStartProps } from "../run-starts";
 import { watchRecord } from "../../result/watched-record";
 import { localDayNumber } from "../../today/local-day";
+import { activityIsSaved } from "../../today/event-handoff";
 import {
-  boutDifficulty, closeContract, contractFighters, contractOver, contractStatus, fightBout, fileFinishedBout, hirePay, hiresOf,
+  boutDifficulty, boutEvent, closeContract, contractFighters, contractOver, contractStatus, fightBout, fileFinishedBout, hirePay, hiresOf,
   opponentAt, readTempContracts, signContract, signedOn, signsAtFullPay, slipsOf, takePick, TEMP_CONTRACT_KEY, TEMP_PAY, tempData,
   walkOut, type TempContract, type TempContractSave,
 } from "./temp-contract-store";
@@ -187,6 +188,7 @@ function Interviews({ contract, onWalkOut }: { contract: TempContract; onWalkOut
   const opponentId = useMemo(() => opponentAt(contract, tempData()), [contract]);
   const level = LEVEL_NAMES[boutDifficulty(contract)] ?? boutDifficulty(contract);
   const bout = contract.bouts.length + 1;
+  const savedBout = activityIsSaved(boutEvent(contract));
   const hiresLeft = contract.draft.rules.winsNeeded - hiresOf(contract);
   const slipsLeft = contract.draft.rules.strikesAllowed - slipsOf(contract);
   const last = contract.bouts.at(-1);
@@ -196,8 +198,8 @@ function Interviews({ contract, onWalkOut }: { contract: TempContract; onWalkOut
     <p className="temp-contract-note">{hiresLeft === 1 ? "One more hire clears this contract" : `${hiresLeft} more hires clear this contract`}. {slipsLeft === 1 ? "Your next slip ends it." : `${slipsLeft} more slips end it.`}</p>
     {last?.won && <p className="temp-contract-note">Last interview hired. The current contract rate is {hirePay(contract)} Merit per eligible hire, and the next interview uses {level} judgement.</p>}
     <div className="temp-contract-actions">
-      <button type="button" className="button primary" onClick={() => fightBout(contract)}>Fight bout {bout} on the mat <span aria-hidden="true">→</span></button>
-      <button type="button" className="button" onClick={() => fightBout(contract, { onAuto: true })}>Start it on Auto</button>
+      <button type="button" className="button primary" onClick={() => fightBout(contract)}>{savedBout ? "Resume" : "Fight"} bout {bout} on the mat <span aria-hidden="true">→</span></button>
+      {!savedBout && <button type="button" className="button" onClick={() => fightBout(contract, { onAuto: true })}>Start it on Auto</button>}
       <WalkOut onWalkOut={onWalkOut} />
     </div>
     <p className="temp-contract-note">On the mat you can hand any bout to Auto, or take it back, whenever you like.</p>

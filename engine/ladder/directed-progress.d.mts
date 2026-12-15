@@ -1,6 +1,19 @@
 import type { FieldRun } from "./run.mjs";
 
 export type DirectedAward = { id: string; kind: "floor"; floor: number; merit: number } | { id: string; kind: "pass"; merit: number };
+export type DirectedRepeatProgress = {
+  firstFloor: number;
+  lastFloor: number;
+  merit: number;
+  choices: number;
+  types: number;
+  firstClearsReady: boolean;
+  minimumSeconds: number;
+  maximumGap: number;
+  decisionsMade: number;
+  typesUsed: number;
+  seconds: number;
+};
 
 export function fileDirectedChoice(before: FieldRun, after: FieldRun, at?: number): FieldRun;
 export function directedFloors(run: FieldRun): number[];
@@ -17,7 +30,7 @@ export function currentDirectedFloor(run: FieldRun, claimedGrants?: string[]): {
   passClaimed: boolean;
   qualified: number;
   totalFloors: number;
-  repeat?: { firstFloor: number; lastFloor: number; merit: number; choices: number; types: number };
+  repeat?: DirectedRepeatProgress;
 } | null;
 
 export type DirectedRepeatAward = { id: string; floor: number; merit: number };

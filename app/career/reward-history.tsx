@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { eventLabel, matchLabel } from "../result/match-events.ts";
 import { economy, type CareerState } from "./career.ts";
+import { clearanceGoalLabel } from "./clearance-words";
 import { RewardAmounts } from "./reward-amounts";
 import { useCareer } from "./use-career";
 import "./reward-history.css";
@@ -27,9 +28,9 @@ export default function RewardHistory() {
   const [expanded, setExpanded] = useState(false);
   const receipts = state ? [...state.receipts].reverse() : [];
   const progress = state && economy.progressOf(state);
-  const remaining = progress && progress.next !== null && state ? Math.max(0, progress.next - state.merit) : null;
+  const remaining = progress && progress.next !== null ? Math.max(0, progress.span - progress.into) : null;
   return <section className="reward-history" aria-label="Recent rewards">
-    {progress && <p><b>Clearance Level {progress.level}</b>{remaining !== null && ` · ${remaining.toLocaleString()} points to Level ${progress.level + 1}`}</p>}
+    {progress && <p><b>Clearance Level {progress.level}</b>{remaining !== null && ` · ${remaining.toLocaleString()} points to ${clearanceGoalLabel(progress, true)}`}</p>}
     {receipts.length === 0 ? <p>No rewards filed yet. Finish an eligible career activity to see its pay here.</p> : <>
       <p>Clearance shows points from each reward. Ticket exchanges appear on the bout’s full receipt.</p>
       <ol>{receipts.slice(0, expanded ? receipts.length : 8).map((receipt) => {

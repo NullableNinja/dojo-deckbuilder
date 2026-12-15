@@ -78,8 +78,8 @@ export function SagaBoard({ id, env, described, state, pegAt, hopMs, lights, pro
   const edges = useMemo(() => boardEdges(env, described.chapterId), [env, described.chapterId]);
   const lit = new Map(lights.map((light) => [light.id, light]));
   const peg = byId.get(pegAt);
-  // The board is one tab stop (SM2-188): the space under focus, else the peg's. Arrows walk the road (right and down to
-  // the next space, left and up to the one before), Home is the Front Desk, End the boss gate, Enter opens the sheet.
+  // The board is one tab stop (SM2-188): the space under focus, else the peg's. Left and Right follow the road.
+  // Up and Down browse all spaces in list order, including side paths.
   const [focusId, setFocusId] = useState<string | null>(null);
   const list = useRef<HTMLOListElement>(null);
   const roving = focusId && byId.has(focusId) ? focusId : described.peg;
@@ -100,10 +100,18 @@ export function SagaBoard({ id, env, described, state, pegAt, hopMs, lights, pro
   const onKey = (event: KeyboardEvent<HTMLOListElement>) => {
     const at = (event.target as HTMLElement).closest<HTMLElement>("[data-space]")?.dataset.space;
     if (!at) return;
-    const to = ({ ArrowRight: ahead.get(at), ArrowDown: ahead.get(at), ArrowLeft: behind.get(at), ArrowUp: behind.get(at), Home: board?.start, End: board?.bossGate } as Record<string, string | undefined>)[event.key];
-    if (to === undefined && !["ArrowRight", "ArrowDown", "ArrowLeft", "ArrowUp", "Home", "End"].includes(event.key)) return;
+    const index = spaces.findIndex((space) => space.id === at);
+    const destinations: Record<string, string | undefined> = {
+      ArrowRight: ahead.get(at),
+      ArrowLeft: behind.get(at),
+      ArrowDown: spaces[index + 1]?.id,
+      ArrowUp: spaces[index - 1]?.id,
+      Home: board?.start,
+      End: board?.bossGate,
+    };
+    if (!Object.hasOwn(destinations, event.key)) return;
     event.preventDefault();
-    moveFocus(to);
+    moveFocus(destinations[event.key]);
   };
   const standee = sagaPeg(protagonistId);
   const portrait = standee ?? sagaPortrait(protagonistId);
@@ -142,7 +150,7 @@ export function SagaBoard({ id, env, described, state, pegAt, hopMs, lights, pro
         return <line key={`${from}-${to}`} className={walked ? "is-walked" : undefined} x1={a.x} y1={a.y} x2={b.x} y2={b.y} vectorEffect="non-scaling-stroke" />;
       })}
     </svg>
-    <ol className="saga-spaces" ref={list} onKeyDown={onKey} aria-label="Spaces: arrow keys walk the road, Home and End jump to the Front Desk and the boss gate">
+    <ol className="saga-spaces" ref={list} onKeyDown={onKey} aria-label="Board spaces. Left and Right follow the road. Up and Down browse every space, including side paths. Home goes to the Front Desk and End goes to the boss gate.">
       {spaces.map((space) => {
         const light = lit.get(space.id);
         const objective = board?.tiles?.get(space.id)?.objective;

@@ -16,6 +16,16 @@ test("event handoff matches an exact date and intent, old Job IDs, and a Review 
   assert.notEqual(activitySaveKey({ kind: "weekly", id: "2026-W51", attemptId: "a" }), activitySaveKey({ kind: "weekly", id: "2026-W51", attemptId: "b" }));
 });
 
+test("campaign handoffs resume only the exact saved bout", () => {
+  for (const kind of ["saga", "field-test", "ladder-grudge", "temp-contract"]) {
+    const event = { kind, id: "run:1" };
+    assert.equal(activityHandoff(event, { ...event, context: { title: "Bout 1" } }, true), "resume");
+    assert.equal(activityHandoff(event, { ...event, id: "run:2" }, true), "replace");
+    assert.equal(activityHandoff(event, { ...event, kind: "daily" }, true), "replace");
+    assert.equal(activityHandoff(event, event, false), "start");
+  }
+});
+
 test("a new agent may read reward history without opening Today or its event activities", () => {
   assert.equal(modeOfRoute(parseRoute("#today/schedule/rewards")), null);
   for (const hash of ["#today", "#today/schedule", "#today/schedule/weekly-incident", "#today/schedule/office-pool", "#today/schedule/rivalry"]) {
