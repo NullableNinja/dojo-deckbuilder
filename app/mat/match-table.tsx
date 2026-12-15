@@ -17,7 +17,8 @@ import cardPlaceholderUrl from "../assets/art/card-placeholder-v2.webp";
 import { KnownCombosSheet, LoadoutPanel } from "../play/loadout-panel";
 import { BEAT_GAP_MS, beatLength } from "./pose-sequence.ts";
 import { beltRequirements, stripeStatus } from "../career/belt-progress.ts";
-import { arenaCardDecor, arenaMomentsFor, type ArenaSeatState } from "./arena-card-fx";
+import { arenaCardDecor } from "./arena-card-fx";
+import { arenaMomentsIn } from "./arena-moment";
 import { foleyCuesFor } from "./foley-cues";
 import { FaceOff } from "./face-off";
 import { koStory } from "../replay/ko-story.ts";
@@ -41,7 +42,7 @@ import { DUEL_SAVE_KEY, playsToEnd } from "./auto-runner";
 import { liveBout, type ReleaseMode } from "./live-bout.ts";
 import { OneBoutGate } from "./live-bout-gate";
 import { fileFinishedMatch, type FiledMatch } from "../result/match-filing";
-import { finishedFacts, reelable } from "./auto-finished";
+import { finishedFacts, reelable } from "./auto-finished-facts";
 import { AutoReelLayer } from "./auto-finished-card";
 import { EventContextStrip } from "./event-context-strip";
 import { playFoleyCues, setFoleySettings, useFoleySettings } from "../ui/paper-foley";
@@ -198,11 +199,6 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
   const declared = (game as EngineGame & { declaredAttack?: { playerId: number } | null }).declaredAttack;
   const targetSeat = targetPick !== null && living(targetPick) ? targetPick : game.players.findIndex((_, seat) => living(seat));
   const COMPUTER = !crowd ? 1 - viewSeat : declared && declared.playerId !== viewSeat && game.pendingChoice?.playerId === viewSeat ? declared.playerId : Math.max(0, targetSeat === -1 ? (viewSeat === 0 ? 1 : 0) : targetSeat);
-  // With the Status effects experiment on, fighters wear their statuses the way the experimental status-effects feature shows them.
-  const statusDecor = (game as EngineGame & { statusEffectsEnabled?: boolean }).statusEffectsEnabled
-    ? (seat: EngineSeat) => arenaCardDecor((seat as EngineSeat & { arena?: ArenaSeatState }).arena, arenaMomentsFor(game, seat.id), seat.id === HUMAN ? "right" : "left")
-    : undefined;
-  const seatDecor = hostDecor ?? statusDecor;
   if (import.meta.env.DEV) (window as unknown as { __ddbSession?: EngineSession }).__ddbSession = session;
   const [tick, setTick] = useState(0);
   const rerender = () => setTick((value) => value + 1);
@@ -400,10 +396,12 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
     }
     const moment = vfxFor(fresh, game, belts, HUMAN);
     if (!moment) return null;
+    const arenaMoments = arenaMomentsIn(fresh, firstIndex);
     const full = Math.max(beatLength({ kinds: [moment.human, moment.computer], damage: moment.impact?.damage, cue: true }, reducedMotion), moment.promotion && !reducedMotion ? PROMOTION_CEREMONY_MS : 0);
     // At 2x and 4x the beats Auto watches play faster too (docs/auto-battle-plan.md §3.6).
-    return { moment, ms: autoOn ? beatAtSpeed(full, auto.speed) : full };
+    return { moment: { ...moment, arenaMoments }, ms: autoOn ? beatAtSpeed(full, auto.speed) : full };
   } });
+  const seatDecor = hostDecor ?? ((seat: EngineSeat) => arenaCardDecor(seat.arena, vfx?.arenaMoments?.filter((moment) => moment.player === seat.id) ?? [], seat.id === HUMAN ? "right" : "left"));
   const settled = game.winner !== null && lastBeatDone && !awayCard;
 
   // The computer seat (and automatic Honor) moves one visible beat at a time, and never before the moment on screen
@@ -567,7 +565,7 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
     <MatSlotStrip area="actions" {...slotProps} layout="table" />
   </nav>;
 
-  return <SeatContext.Provider value={{ me: HUMAN, them: COMPUTER }}><WearTableContext.Provider value={wearTable}><main ref={shellRef} className={`playtest-shell playtest-shell--live playtest-shell--engine mat-v3 location-${locationTheme(currentLocation)} motion-${motion}${guided ? " playtest-shell--guided" : ""}${over ? " playtest-shell--finished" : ""}${vfx?.screen === "impact" ? ` ddb-vfx-screen-impact ddb-vfx-screen-v${vfx.id % 5}` : ""}${vfx?.screen === "scene" ? " ddb-vfx-scene" : ""}${phone ? " phone-shell" : " shell"}`}><ShellHold reason="match" />
+  return <SeatContext.Provider value={{ me: HUMAN, them: COMPUTER }}><WearTableContext.Provider value={wearTable}><main ref={shellRef} style={{ "--reel-speed": autoOn ? auto.speed : 1 } as CSSProperties} className={`playtest-shell playtest-shell--live playtest-shell--engine mat-v3 location-${locationTheme(currentLocation)} motion-${motion}${guided ? " playtest-shell--guided" : ""}${over ? " playtest-shell--finished" : ""}${vfx?.screen === "impact" ? ` ddb-vfx-screen-impact ddb-vfx-screen-v${vfx.id % 5}` : ""}${vfx?.screen === "scene" ? " ddb-vfx-scene" : ""}${phone ? " phone-shell" : " shell"}`}><ShellHold reason="match" />
     {cue && !over && <MatchCue key={cue.id} said={cue} name={game.players.find((seat) => seat.character.catalogId === cue.speakerId)?.character.name ?? ""} side={game.players[HUMAN]?.character.catalogId === cue.speakerId ? "player" : "ai"} still={reducedMotion} />}
     {facingOff && <FaceOff left={human} right={computer} matchId={matchIdFor(session.setup)} mode={banterMode(session.setup.event)} still={reducedMotion} onDone={() => setFacingOff(false)} />}
     {packOpen && !facingOff && <CarePackageReveal game={game} seat={HUMAN} still={reducedMotion} onDone={() => setPackOpen(false)} />}

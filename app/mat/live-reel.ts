@@ -3,17 +3,18 @@
 // did (its new events and both fighters' HP) and turn it into the same beats the Corporate Ladder's reel plays, a
 // caption for a step without a strike, the chip's words and the few key moments a screen reader hears. Who is on the
 // stage comes from the seats and the latest exchange, never from a card or fighter ID.
-import { reelBeats, type ReelBeat, type ReelEvent, type ReelSideIndex } from "./bout-reel.ts";
+import { reelBeats, type ReelArena, type ReelBeat, type ReelEvent, type ReelSideIndex } from "./bout-reel.ts";
 import { healthTierWord } from "../ui/hp-words.ts";
+import type { ArenaSeatState } from "./arena-moment.ts";
 
 /** What these functions read of the game: the seats, the round, the result and the event log. */
-type StageSeat = { hp: number; maxHp: number; eliminated?: boolean; character: { name: string; catalogId: string; image?: string | null } };
+type StageSeat = { hp: number; maxHp: number; eliminated?: boolean; arena?: ArenaSeatState; character: { name: string; catalogId: string; image?: string | null } };
 type LiveTable = { players: readonly StageSeat[]; round: number; winner: number | null; reason?: string; events: readonly { type: string; [key: string]: unknown }[] };
 
 /** The seats on the stage, left then right: the player's seat always on the left. */
 export type StagePair = [number, number];
 /** A fighter on the stage as the pop-up draws them (the card is the seat's current fighter). */
-export type StageFighter = { card: StageSeat["character"]; name: string; maxHp: number };
+export type StageFighter = { card: StageSeat["character"]; name: string; maxHp: number; arena?: ArenaSeatState };
 
 // ---------- Who is on the stage ----------
 
@@ -38,7 +39,7 @@ export function stagePair(table: LiveTable, seat: number): StagePair {
 /** The fighter a seat shows on the stage: its current fighter's short name and full HP. */
 export function stageFighter(table: LiveTable, seat: number): StageFighter {
   const player = table.players[seat];
-  return { card: player.character, name: player.character.name.split(",")[0], maxHp: player.maxHp };
+  return { card: player.character, name: player.character.name.split(",")[0], maxHp: player.maxHp, arena: player.arena };
 }
 
 export const stageHp = (table: LiveTable, pair: StagePair): [number, number] => [Math.max(0, table.players[pair[0]].hp), Math.max(0, table.players[pair[1]].hp)];
@@ -59,7 +60,7 @@ function onStage(event: LiveTable["events"][number], pair: StagePair): ReelEvent
     const defender = side(event.defender);
     return attacker < 0 || defender < 0 || attacker === defender ? { type: "off-stage" } : { ...(event as ReelEvent), attacker, defender };
   }
-  if (event.type === "promotion") {
+  if (event.type === "promotion" || event.type === "arena-effect" || event.type === "status") {
     const player = side(event.player);
     return player < 0 ? { type: "off-stage" } : { ...(event as ReelEvent), player };
   }
@@ -67,19 +68,26 @@ function onStage(event: LiveTable["events"][number], pair: StagePair): ReelEvent
 }
 
 /**
- * The beats of one paced step: its strikes and promotions on the stage, each with both fighters' HP once it landed
+ * The beats of one paced step: its strikes, status moments and promotions, each with both staged fighters' HP
  * (`before` is the HP before the step, `after` the HP once it was over), and `at` as the event's place in the whole log.
  */
-export function liveBeats({ events, from, pair, before, after }: { events: LiveTable["events"]; from: number; pair: StagePair; before: [number, number]; after: [number, number] }): ReelBeat[] {
+export function liveBeats({ events, from, pair, before, after, startArena, endArena }: { events: LiveTable["events"]; from: number; pair: StagePair; before: [number, number]; after: [number, number]; startArena?: ReelArena; endArena?: ReelArena }): ReelBeat[] {
   const step = events.slice(from).map((event) => onStage(event, pair));
-  const beats = reelBeats({ events: step, snapshots: [], start: before, winner: null, reason: "", ongoing: true }).filter((beat) => beat.kind !== "break");
+  const beats = reelBeats({ events: step, snapshots: [], start: before, winner: null, reason: "", ongoing: true, startArena }).filter((beat) => "at" in beat);
   // Several strikes in one step (a Combo's hits): each takes its own damage off the HP before it; the last shows the
   // HP the step really ended on (heals and other changes included).
   const running: [number, number] = [...before];
   return beats.map((beat, index) => {
     if (beat.kind === "attack") running[(1 - beat.attacker) as ReelSideIndex] = Math.max(0, running[(1 - beat.attacker) as ReelSideIndex] - beat.damage);
-    const hp: [number, number] = index === beats.length - 1 ? [...after] : [...running];
-    return { ...beat, hp, at: (beat as { at: number }).at + from } as ReelBeat;
+    if (beat.kind === "status" && ["tick", "cut", "jolt"].includes(beat.moment.kind)) {
+      running[beat.player] = Math.max(0, running[beat.player] - (beat.moment.amount ?? 0));
+    }
+    const last = index === beats.length - 1;
+    const hp: [number, number] = last ? [...after] : [...running];
+    const arena = last && endArena ? endArena : beat.arena;
+    const at = beat.at + from;
+    if (beat.kind === "status") return { ...beat, hp, at, arena, moment: { ...beat.moment, index: at } };
+    return { ...beat, hp, at, arena };
   });
 }
 

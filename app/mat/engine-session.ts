@@ -20,6 +20,7 @@ import { coachingPlanSpec } from "../today/quarterly-plans.ts";
 import { eventAllowsAuto } from "../result/match-events.ts";
 import { AUTO_SPEEDS, readAutoSpeed } from "./auto-battle-controls.ts";
 import { softFailure } from "../platform/soft-failure.ts";
+import type { ArenaSeatState } from "./arena-moment.ts";
 
 /** `cardId` and `forgetId`: the card an option uses (a Combo draft names the Combo learned and the one it replaces). */
 type EngineOption = { id: string; label: string; cardId?: string; forgetId?: string };
@@ -33,6 +34,7 @@ export type EngineSeat = {
   atk: number; def: number; speed: number; tempSpeed: number; eliminated?: boolean;
   hand: EngineCard[]; deck: EngineCard[]; discard: EngineCard[]; played: EngineCard[]; equipment: EngineCard[]; destroyed: EngineCard[];
   exhaustedEquipment: string[]; statuses: EngineStatus[]; learnedCombos: EngineCard[];
+  arena?: ArenaSeatState;
   comboAttemptedThisTurn?: boolean; practiceUsed?: boolean; badHabitFocusUsed?: boolean; attackCount?: number;
   completedTasks: number[]; trainingStripes?: unknown; purchases?: number; plays?: number;
   roster?: { character: EngineCard; hp?: number; maxHp?: number; knockedOut: boolean }[] | null; activeIndex?: number; isBoss?: boolean;

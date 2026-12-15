@@ -5,11 +5,13 @@
 // once. It reads the one live bout (app/mat/live-bout.ts) and draws; it never plays a move of its own.
 import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { AUTO_SPEEDS, autoTape } from "./auto-battle-controls.ts";
-import { AUTO_FINISHED_EVENT, LIVE_RETURN_EVENT, finishedFacts, readFinishedAway, reelable, reelSaveWaiting, unattendedSaveWaiting, DUEL_SAVE_KEY } from "./auto-finished.ts";
+import { AUTO_FINISHED_EVENT, LIVE_RETURN_EVENT, readFinishedAway, reelSaveWaiting, unattendedSaveWaiting, DUEL_SAVE_KEY } from "./auto-finished.ts";
+import { finishedFacts, reelable } from "./auto-finished-facts.ts";
 import { AutoFinishedCard, AutoReelLayer, FINISHED_WORDS, openFinishedResult } from "./auto-finished-card";
 import { CURRENT_RULES, finishSavedDuel } from "./auto-runner.ts";
 import { BEAT_MS, captionFor, posesFor } from "./bout-reel.ts";
 import { BoutReel } from "./bout-reel-stage";
+import { autoBattleScene } from "./auto-battle-scenes";
 import { fighterIllustrationUrl } from "../cards/card-art";
 import { cardMotionDisabled } from "../cards/card-motion";
 import { sessionCardName, type CardNameSource } from "./session-card-name.ts";
@@ -22,6 +24,7 @@ import { saveStorage } from "../platform/save-store.ts";
 import type { SavedSession } from "./engine-session.ts";
 import "./bout-reel-dialog.css";
 import "./live-bout.css";
+import "./live-bout-scene.css";
 
 /** The hit lands this far through a strike, as in the modal reel. */
 const IMPACT = 0.45;
@@ -255,6 +258,7 @@ export default function LiveBoutDock({ onPlay }: { onPlay: boolean }) {
 
   const { fighters, beat, status } = state;
   const over = status === "finished";
+  const scene = autoBattleScene(bout.live?.setup.seed ?? state.finished?.saved.setup.seed);
   const hp = beat?.kind === "attack" && !impact ? state.hpBefore : state.hp;
   const poses = fighters ? posesFor(beat, impact, [hp[0], hp[1]], fighters) : null;
   const caption = state.stalled ? LIVE_WORDS.stalled : beat && fighters ? captionFor(beat, fighters, cardName) : state.caption;
@@ -276,7 +280,11 @@ export default function LiveBoutDock({ onPlay }: { onPlay: boolean }) {
       </header>
       {fighters && poses && <BoutReel className="live-bout__stage" fighters={fighters} poses={poses} beat={beat} impact={impact} hp={hp} beatKey={state.beatKey}
         hpWords={[healthTierWord(hp[0], fighters[0].maxHp), healthTierWord(hp[1], fighters[1].maxHp)]}
-        stamp={over && beat?.kind === "finish" ? (beat.winner === 0 ? "Won" : "Lost") : null} />}
+        stamp={over && beat?.kind === "finish" ? (beat.winner === 0 ? "Won" : "Lost") : null}>
+        {scene && <span className="live-bout__scene" data-scene={scene.id} aria-hidden="true">
+          <img src={scene.url} alt="" draggable={false} loading="lazy" decoding="async" />
+        </span>}
+      </BoutReel>}
       {state.crowd.length > 0 && <ul className="live-bout__crowd" aria-label="The other fighters">
         {state.crowd.map((entry) => <li key={entry.seat} className={entry.out ? "is-out" : undefined}><b>{entry.name}</b> {entry.out ? "out" : `${entry.hp}/${entry.maxHp} HP`}</li>)}
       </ul>}

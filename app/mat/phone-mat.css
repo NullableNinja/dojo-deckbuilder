@@ -507,32 +507,6 @@ html:has(.phone-shell), html:has(.phone-shell) body { overflow: hidden; overscro
 .phone-mat .pm-hand[data-hand="rail"] .pm-slot.is-digital.is-unplayable { translate: 0 8px; }
 .phone-mat .pm-hand[data-hand="rail"] .pm-piles { top: 2px; }
 
-/* A status landing on a fighter plays on that fighter (app/mat/status-cues.ts reads its polarity from the status data):
-   one that helps lifts them with a brass ring and rising chevrons, one that hurts washes them in ink with falling
-   drops. Visible as a still mark when motion is reduced (the moment clears when the mat's beat ends). */
-.phone-mat .pm-status-moment { position: absolute; z-index: 3; inset: 18% 14% 0; pointer-events: none; }
-.phone-mat .pm-status-moment::before { content: ""; position: absolute; left: 8%; right: 8%; bottom: 0; height: 16%; border-radius: 50%; border: 3px solid var(--pf-status-ink); box-shadow: 0 0 0 3px color-mix(in srgb, var(--pf-status-ink) 28%, transparent); }
-.phone-mat .pm-status-moment i { position: absolute; width: 18%; aspect-ratio: 1; background: var(--pf-status-ink); filter: drop-shadow(1px 2px 0 var(--pf-shadow-ink-color)); }
-.phone-mat .pm-status-moment i:nth-child(1) { left: 10%; top: 30%; }
-.phone-mat .pm-status-moment i:nth-child(2) { left: 41%; top: 10%; }
-.phone-mat .pm-status-moment i:nth-child(3) { right: 10%; top: 36%; }
-.phone-mat .pm-status-moment.is-positive { --pf-status-ink: var(--pf-brass); }
-.phone-mat .pm-status-moment.is-positive i { clip-path: polygon(50% 0, 100% 60%, 72% 60%, 72% 100%, 28% 100%, 28% 60%, 0 60%); }
-.phone-mat .pm-status-moment.is-negative { --pf-status-ink: var(--pf-danger); }
-.phone-mat .pm-status-moment.is-negative::after { content: ""; position: absolute; inset: 0 0 8%; border-radius: 40% 40% 12% 12%; background: color-mix(in srgb, var(--pf-ink) 22%, transparent); mix-blend-mode: multiply; }
-.phone-mat .pm-status-moment.is-negative i { width: 12%; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); }
-:root[data-theme="dark"] .phone-mat .pm-status-moment.is-negative::after { background: color-mix(in srgb, var(--pf-canvas-deep) 45%, transparent); mix-blend-mode: normal; }
-@media (prefers-reduced-motion: no-preference) {
-  :root:not([data-motion="reduced"]) .phone-mat:not(.is-still) .pm-status-moment { animation: pm-status-fade 1s ease-out both; }
-  :root:not([data-motion="reduced"]) .phone-mat:not(.is-still) .pm-status-moment.is-positive i { animation: pm-status-rise .9s ease-out both; }
-  :root:not([data-motion="reduced"]) .phone-mat:not(.is-still) .pm-status-moment.is-negative i { animation: pm-status-drip .9s ease-in both; }
-  :root:not([data-motion="reduced"]) .phone-mat:not(.is-still) .pm-status-moment i:nth-child(2) { animation-delay: .12s; }
-  :root:not([data-motion="reduced"]) .phone-mat:not(.is-still) .pm-status-moment i:nth-child(3) { animation-delay: .24s; }
-}
-@keyframes pm-status-fade { 0% { opacity: 0; } 15% { opacity: 1; } 75% { opacity: 1; } 100% { opacity: 0; } }
-@keyframes pm-status-rise { from { opacity: 0; translate: 0 60%; } 30% { opacity: 1; } to { opacity: 0; translate: 0 -90%; } }
-@keyframes pm-status-drip { from { opacity: 0; translate: 0 -40%; } 30% { opacity: 1; } to { opacity: 0; translate: 0 120%; } }
-
 /* Spotlight: the cards behind show only their outer edge, so each one's name runs down that edge on a paper strip. */
 .phone-mat .pm-card-name { position: absolute; z-index: 3; top: 6px; bottom: 26%; display: block; max-height: calc(100% - 32px); padding: 4px 2px; overflow: hidden; color: var(--pf-ink); background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong); border-radius: 3px; font: 800 13px/1.05 var(--pf-label); letter-spacing: .03em; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap; writing-mode: vertical-rl; pointer-events: none; }
 .phone-mat .pm-card-name.is-right { right: 2px; }

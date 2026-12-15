@@ -11,7 +11,7 @@ import { recordTape } from "../../engine/bout/tape.mjs";
 import { EngineSession, type Controller, type SavedSession, type SessionSetup } from "../mat/engine-session.ts";
 import { takeOverAt, type Tape } from "../mat/auto-bout-host.ts";
 import { autoStyleById } from "../mat/auto-styles.ts";
-import { reelBeats, type HpSnapshot, type ReelBeat, type ReelEvent } from "../mat/bout-reel.ts";
+import { reelBeats, type HpSnapshot, type ReelArena, type ReelBeat, type ReelEvent } from "../mat/bout-reel.ts";
 import { COACHING, planById } from "./quarterly-plans.ts";
 import { REVIEW } from "./quarterly-review.ts";
 
@@ -64,6 +64,7 @@ export function playStretch(review: CoachedReview): Stretch {
   const game = gameOf(review);
   const from = review.shown;
   const start = review.snapshots.at(-1)?.hp ?? hpOf(game);
+  const startArena: ReelArena = [review.session.game.players[0].arena, review.session.game.players[1].arena];
   const next = callRounds().find((round) => round > game.round);
   for (let guard = 0; guard < 3000 && !reviewDone(review); guard += 1) {
     review.session.stepBots(200);
@@ -74,7 +75,7 @@ export function playStretch(review: CoachedReview): Stretch {
   const events = game.events.slice(from);
   const snapshots = review.snapshots.filter((snapshot) => snapshot.events > from).map((snapshot) => ({ events: snapshot.events - from, hp: snapshot.hp }));
   const done = reviewDone(review);
-  const beats = reelBeats({ events, snapshots, start, winner: game.winner, reason: game.reason, ongoing: !done });
+  const beats = reelBeats({ events, snapshots, start, winner: game.winner, reason: game.reason, ongoing: !done, startArena });
   return { beats, done, round: game.round, damage: reviewDamage(review), hp: hpOf(game) };
 }
 

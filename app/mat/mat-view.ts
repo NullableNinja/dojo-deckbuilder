@@ -167,7 +167,7 @@ export function statusLabels(seat: EngineSeat, game?: EngineGame): string[] {
   });
   // Status effects read as ordinary status chips: Second Printing statuses arrive by the ids of the retired v1.7
   // draft, with their own names (Crumpled, Laminate) and no round counter.
-  for (const entry of (seat as EngineSeat & { arena?: { effects: { id: string; name?: string; stacks: number; turns: number | null }[] } }).arena?.effects ?? []) {
+  for (const entry of seat.arena?.effects ?? []) {
     const rule = ARENA_EFFECTS.find((effect) => effect.id === entry.id);
     labels.push(`${entry.name ?? rule?.name ?? entry.id}${entry.stacks > 1 ? ` ×${entry.stacks}` : ""}${entry.turns !== null ? ` · ${entry.turns} ${rule?.durationUnit === "ownTurns" ? "turn" : "rd"}` : ""}`);
   }
