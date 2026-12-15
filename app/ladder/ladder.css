@@ -304,3 +304,4 @@
 .field-chain-after .button[aria-pressed="true"] { color: var(--pf-on-action); background: var(--pf-action); border-color: var(--pf-action-deep); }
 .field-chain-after small { color: var(--pf-ink-soft); font-size: 13px; }
 .field-chain-from-report { min-height: 44px; margin: 0 0 10px; }
+.field-bout-talk .field-briefing-preview { -webkit-line-clamp: 1; line-clamp: 1; }

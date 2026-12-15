@@ -31,6 +31,10 @@
   .pack-counter-open small { font: 700 12px/1.2 var(--pf-label); letter-spacing: .12em; text-transform: uppercase; opacity: .9; }
   .pack-counter-open:disabled { opacity: .7; }
   .pack-counter-bag { transform: rotate(6deg); }
+  .pack-counter-series { display: grid; gap: 8px; }
+  .pack-counter-series > .button { justify-self: start; min-height: 44px; }
+  .pack-counter-picker.is-list { grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: 1fr; }
+  .pack-counter-picker.is-list button { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; text-align: start; }
 
   /* The series row: small bags, a radio group. Swipe sideways on a phone. */
   .pack-counter-picker { display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px 8px; scroll-snap-type: x proximity; overscroll-behavior-x: contain; }

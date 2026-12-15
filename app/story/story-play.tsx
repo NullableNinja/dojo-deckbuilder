@@ -124,7 +124,8 @@ export function SagaChapterPlay({ env, arcId, chapterId, seed, actions: savedAct
     setRun(next);
     onChange?.(actions, result.state);
     const pay = action.type === "boutResult" ? meritNote(action.pay as BoutMerit | undefined) : null;
-    setNotes([...(pay ? [pay] : []), ...logNotes(result.log, env)]);
+    const recorded = action.type === "sceneDone" && Array.isArray(action.picks) && action.picks.length ? ["Choice recorded"] : [];
+    setNotes([...(pay ? [pay] : []), ...recorded, ...logNotes(result.log, env)]);
     const drawn = result.log.find((entry) => entry.kind === "gamble");
     if (drawn && Array.isArray(drawn.shares)) setWheel({ label: String(drawn.label), index: Number(drawn.index), shares: drawn.shares as WheelDraw["shares"] });
     setFocusKeep(null);
@@ -140,6 +141,7 @@ export function SagaChapterPlay({ env, arcId, chapterId, seed, actions: savedAct
     : aheadOf(env, run.state, 2, pegAt).map(nameOfSpace);
   const dieName = (id: string) => env.pkg.dice.get(id)?.name ?? (id === "d6" ? "Plain die" : id);
   const trayName = (index: number) => dieName(run.state.tray[index]);
+  const trayText = (index: number) => env.pkg.dice.get(run.state.tray[index])?.text;
   const wingLabel = (id: string) => { const wing = spaceOf(id)?.wing; return wing ? chapter?.board?.wings?.[wing]?.label ?? wing : null; };
   const curseLabels = described.strip.curses.map((id: string) => env.pkg.curses?.[id]?.label ?? id);
 
@@ -203,7 +205,7 @@ export function SagaChapterPlay({ env, arcId, chapterId, seed, actions: savedAct
       {/* Always mounted while the run is on the board: rolls, hops and sheets never take it away (owner, Dec 12). */}
       <Autopilot mode={autopilotMode({ roll: prefs.autoRoll, steer: prefs.autoSteer })} running={Boolean(autoNext) || (prefs.autoRoll && busy)} onHold={setAutoHeld}
         onChange={(mode) => { const next = autopilotPrefs(mode); savePrefs({ ...prefs, autoRoll: next.roll, autoSteer: next.steer }); }} />
-      {(decision.kind === "roll" || decision.kind === "keep") ? <SagaDice decision={decision} pocket={described.strip.pocket} dieName={dieName} trayName={trayName} space={spaceOf} tumbling={Boolean(anim?.tumbling)} busy={busy && !anim?.tumbling} onAct={act} onFocusKeep={setFocusKeep}
+      {(decision.kind === "roll" || decision.kind === "keep") ? <SagaDice decision={decision} pocket={described.strip.pocket} pocketNames={run.state.pocket.map((entry: { die: string }) => dieName(entry.die))} dieName={dieName} trayName={trayName} trayText={trayText} space={spaceOf} tumbling={Boolean(anim?.tumbling)} busy={busy && !anim?.tumbling} onAct={act} onFocusKeep={setFocusKeep}
           auto={{ steer: prefs.autoSteer, running: Boolean(autoNext) }} />
         : <p className="saga-dock-wait">{busy ? "Moving…" : decision.kind === "bout" ? "A bout is waiting." : "Your decision is open."}</p>}
     </footer>
@@ -221,7 +223,7 @@ export function SagaChapterPlay({ env, arcId, chapterId, seed, actions: savedAct
       onDone={(picks: ScenePick[]) => act({ type: "sceneDone", picks })} /></Suspense>}
     {wheel && !busy && <GambleWheel draw={wheel} still={still} fast={prefs.fast} onDone={() => setWheel(null)} />}
     {peek && !busy && <SpaceSheet info={spaceInfo(env, run.state, peek)} wingLabel={wingLabel(peek)} onClose={() => { const at = peek; setPeek(null); window.requestAnimationFrame(() => document.querySelector<HTMLElement>(`[data-space="${CSS.escape(at)}"]`)?.focus()); }} />}
-    {menu && <MenuSheet chapterTitle={chapter?.title ?? chapterId} onResume={() => { setMenu(false); window.requestAnimationFrame(() => document.querySelector<HTMLElement>(".saga-strip .saga-icon-button")?.focus()); }} onExit={onExit} fast={prefs.fast} onFast={(fast) => savePrefs({ ...prefs, fast })}
+    {menu && <MenuSheet chapterTitle={chapter?.title ?? chapterId} loan={sagaNames.fighter(run.state.protagonistId)} onResume={() => { setMenu(false); window.requestAnimationFrame(() => document.querySelector<HTMLElement>(".saga-strip .saga-icon-button")?.focus()); }} onExit={onExit} fast={prefs.fast} onFast={(fast) => savePrefs({ ...prefs, fast })}
       inventory={<DeskItems env={env} ids={described.strip.deskItems} capacity={described.strip.deskItemCap} />} />}
   </main>;
 }

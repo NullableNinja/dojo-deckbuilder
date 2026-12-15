@@ -41,7 +41,7 @@ export const PLAIN: Record<string, { name: string; line: string; who: string; or
   "quick-duel": { name: "Quick Duel", line: "You against the computer, one fighter each. The best place to start.", who: "You vs. 1 computer", order: 0, badge: "Start here" },
   "tag-team": { name: "Tag Team", line: "Bring three fighters and swap between them mid-fight.", who: "Teams of 3", order: 1 },
   "standard-clash": { name: "Free-for-All", line: "Up to six fighters on one mat, everyone for themselves.", who: "You vs. 2 to 5 computers", order: 2 },
-  "boss-blitz": { name: "Boss Fight", line: "Your team of three climbs a ladder of Bosses: Rival, Mini-Boss, Final Boss.", who: "Your team vs. Bosses", order: 3 },
+  "boss-blitz": { name: "Boss Blitz", line: "Your team of three climbs a ladder of Bosses: Rival, Mini-Boss, Final Boss.", who: "Your team vs. Bosses", order: 3 },
 };
 export const plainModeName = (id: string, fallback: string) => PLAIN[id]?.name ?? fallback;
 

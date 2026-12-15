@@ -15,6 +15,11 @@
 .save-qr svg { display: block; width: 100%; height: auto; }
 .save-confirm { padding: 16px 18px; background: color-mix(in srgb, var(--pf-brass) 14%, var(--pf-surface)); border-left: 5px solid var(--pf-action); border-radius: 0 var(--pf-radius-small) var(--pf-radius-small) 0; }
 .save-confirm p { margin: 0; line-height: 1.5; }
+.save-change-list { display: grid; gap: 5px; margin: 0 0 10px; }
+.save-change-list div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; }
+.save-change-list dt { font-weight: 700; }
+.save-change-list dd { margin: 0; color: var(--pf-ink-soft); }
+.save-replace-confirm { display: flex; align-items: center; gap: 10px; min-height: 44px; }
 :is(.profile-save, .profile-save-sheet) :is(button, textarea):focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
 .save-confirm-title:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
 

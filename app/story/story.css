@@ -391,6 +391,11 @@
 .saga-lead { display: grid; grid-template-columns: 112px minmax(0, 1fr); align-items: end; gap: 12px; padding: 12px; background: radial-gradient(ellipse at 30% 80%, var(--pf-stage-glow), var(--pf-stage) 70%); color: var(--saga-on-ink); border-radius: var(--pf-radius-small); }
 .saga-lead img, .saga-lead .saga-silhouette { width: 112px; height: 150px; object-fit: contain; object-position: 50% 100%; }
 .saga-lead .saga-arc-art { object-fit: cover; object-position: center; border-radius: var(--pf-radius-small); }
+.saga-act-nav { display: flex; gap: 8px; justify-content: space-between; align-items: center; }
+.saga-act-nav select { min-height: 44px; padding-inline: 6px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); }
+.saga-cover.is-locked b { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; white-space: normal; }
+.saga-primary.saga-chapter-go, .saga-sheet-actions .saga-return { text-align: center; overflow-wrap: anywhere; }
+.saga-ledger-stars small { display: block; font: 700 11px/1.2 var(--pf-label); }
 .saga-lead h1 { margin: 0 0 4px; font: 400 24px/1.05 var(--pf-display); }
 .saga-lead p { margin: 0 0 6px; font-size: 14px; line-height: 1.35; }
 .saga-lead .saga-note { color: color-mix(in srgb, var(--saga-on-ink) 85%, transparent); }

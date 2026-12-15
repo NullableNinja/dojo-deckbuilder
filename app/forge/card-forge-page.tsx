@@ -40,7 +40,6 @@ import { LAST_STEP, useChangeFeedback, useDebounced } from "./forge-page-tools";
 import { writeOnePage } from "./forge-layout";
 import { FIRST_MATCH_TOUR, TOURS } from "../learn/tour/tours";
 import { holdOffer } from "../learn/tour/offer-hold";
-import { TourOffer } from "../learn/tour/guided-tours";
 import { ForgeHowToOverlay, useForgeHowTo } from "./forge-how-to";
 import {
   deskEdits, deskSaver, pictureUpload, savePlan, startingPoints, useBinderAndSharing, useDeskMoves, useDraftOffer, useFighterPick,
@@ -49,8 +48,6 @@ import {
 import "./card-forge.css";
 
 const ANNOUNCE_DELAY_MS = 400;
-/** How many recipes the home lists before "All recipes". */
-const HOME_RECIPES = 3;
 /** The Forge's how-to (content/tours/forge-first-card.json): the tour file for the Forge's surface. */
 const FORGE_TOUR = TOURS.find((tour) => tour.surface === "forge")!;
 
@@ -64,7 +61,7 @@ type Page = {
 function practiceMatches({ desk, voice, fighter }: Pick<Page, "desk" | "voice" | "fighter">) {
   const testDesign = (card: ForgeDesign, uid: string) => {
     const ready = forgeReadiness(card, uid);
-    if (ready.ready) launchForgeMatch([card], 3, fighter.fighterId);
+    if (ready.ready) launchForgeMatch([card], 3, fighter.fighterId, { previousOpponent: fighter.previousOpponent, cardUid: uid });
     else voice.toast({ kind: "warning", title: "Fix this first", message: `${ready.reasons.join(". ")}.`, duration: 4200 });
   };
   const playBinder = () => {
@@ -99,7 +96,7 @@ function stepBodiesFor({ desk, voice, moves, plan, edits, save }: Page): Record<
     power: <PowerStep design={design} onChange={update} />,
     effect: <EffectStep design={design} onToggle={edits.toggleEffect} onAmount={edits.setAmount} say={voice.say} />,
     look: <LookStep design={design} nameRef={nameRef} onName={edits.typeName} onNewName={() => update({ name: freshName(design.kind, taken) })} onPose={(scene) => edits.changeScene(scene)} artDesk={artDesk} onNext={() => goStep("finish")} />,
-    finish: <FinishStep design={design} plan={plan.plan} dest={dest} onDest={(next) => { setDest(next); voice.say(next === "market" ? "Save and add to my Market." : "Just save it to My cards."); }} five={fiveEntries(desk.binder, slots.open)} openSlots={slots.open}
+    finish: <FinishStep design={design} plan={plan.plan} dest={dest} onDest={(next) => { setDest(next); voice.say(next === "market" ? "Save and add to my Market." : "Just save it to My cards."); }} five={fiveEntries(desk.binder, slots.open)}
       onSwapOut={setSwapOut} blockedBy={plan.blockedBy} changes={changes} note={fromShare ? "A shared card. Save it to keep it in My cards." : null} onSaveCopy={plan.savedEntry ? () => void save(true) : null} />,
   };
 }
@@ -116,6 +113,7 @@ function cardScreen(page: Page, back: ReactNode) {
   const playQuickDuel = () => { holdOffer(FIRST_MATCH_TOUR.id); navigate({ page: "playtest" }); };
   return <ForgeCardScreen entry={shownEntry} pictures={pictures} slot={slot >= 0 ? slot + 1 : null} filled={fiveEntries(binder, slots.open).length} sitsOut={sitsOut} fresh={justSaved === shownEntry.uid}
     roster={fighter.roster} fighterId={fighter.fighterId} onFighter={fighter.setFighterId} onPlay={playQuickDuel} onAddToMarket={() => actions.toggleStar(shownEntry)}
+    repeatOpponent={fighter.repeatable ? { name: fighter.repeatable.name, enabled: fighter.repeatOpponent, onChange: fighter.setRepeatOpponent } : undefined}
     onTest={() => practiceMatches(page).testDesign(shownEntry.design, shownEntry.uid)} onEdit={() => starts.editSaved(shownEntry)} onNew={starts.startNew} onCards={() => moves.goHomeTo("binder")}
     share={shareActions!} sparring={<ForgeSparring design={shownEntry.design} />} />;
 }
@@ -140,10 +138,10 @@ function screenFor({ page, draft, howTo, saveAction, feedback }: Screens) {
       onOpen={(entry) => moves.openCard(entry.uid)} onRemove={actions.removeSaved} onUndo={() => { if (actions.removal) actions.undo(actions.removal); }} onToggleFive={actions.toggleStar} onMoveFive={actions.moveStar} onPlay={practiceMatches(page).playBinder}
       onExport={actions.exportNow} onImport={(file) => void actions.importFile(file)} />;
     case "recipes": return <ForgeRecipesScreen back={back} pictures={pictures} onPick={starts.startRecipe} />;
-    case "improve": return <ForgeImproveScreen report={goldReport} header={goldHeader} />;
+    case "improve": return <ForgeImproveScreen report={goldReport} header={goldHeader} key={route.cardId ?? "all"} cardId={route.cardId} />;
     case "fighter": return <ForgeFighterScreen fighterId={route.fighterId} report={goldReport} header={goldHeader} />;
-    default: return <ForgeHome binder={binder} slots={slots} pictures={pictures} draft={draft} recipes={RECIPES} recipesShown={HOME_RECIPES} showMeHow={showMeHow}
-      onNew={starts.startNew} onContinue={() => void starts.continueDraft()} onRecipe={starts.startRecipe} onAllRecipes={() => moves.goHomeTo("recipes")}
+    default: return <ForgeHome binder={binder} slots={slots} pictures={pictures} draft={draft} recipes={RECIPES} showMeHow={showMeHow}
+      onNew={starts.startNew} onContinue={() => void starts.continueDraft()} onRecipe={starts.startRecipe}
       onCards={() => moves.goHomeTo("binder")} onCard={moves.openCard} onImprove={() => moves.goHomeTo("improve")} onFighter={() => moves.goHomeTo("fighter")} />;
   }
 }
@@ -186,7 +184,6 @@ function CardForgePage({ route }: { route: ForgeRoute }) {
   return <main className="page-shell shell forge-page" data-screen={moves.screen} aria-label="Card Forge">
     {screenFor({ page, draft, howTo, saveAction, feedback })}
     {actions.swapFor && <ForgeFiveSwapSheet binder={desk.binder} slots={desk.slots} incoming={actions.swapFor} onSwap={actions.swapIn} onClose={actions.closeSwap} />}
-    {moves.screen === "home" && howTo.controls.view.status === "ended" && <TourOffer tour={FORGE_TOUR} onAccept={howTo.start} />}
     <ForgeHowToOverlay tour={FORGE_TOUR} howTo={howTo} />
     <p className="sr-only" aria-live="polite">{announcement}</p>
     <p className="sr-only" role="status">{voice.message}</p>

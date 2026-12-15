@@ -3,7 +3,7 @@
 import { useState } from "react";
 import config from "../../content/field-test.json";
 import { facingProps } from "../cards/card-art";
-import { currentStop, FLOORS, halfFloorFor, type FieldRun } from "./ladder-run";
+import { currentStop, FLOORS, floorPlace, halfFloorFor, type FieldRun } from "./ladder-run";
 import { LadderMap } from "./ladder-map";
 import { portrait, shortName } from "./ladder-fighters";
 import { useMediaQuery } from "../ui/use-media-query";
@@ -42,9 +42,10 @@ export function FloorMap({ run, compact }: { run: FieldRun; compact: boolean }) 
   const active = run.status === "active";
   const half = stop?.segment === "half";
   const foldMap = active && (shortPortrait || (compact && half));
+  const place = floorPlace(run);
   const map = <LadderMap run={run} portrait={portrait} />;
   return <>
     {compact && stop && active && <RunStatusStrip run={run} floor={stop.floor} />}
-    {foldMap ? <details className="field-map-fold" open={mapOpen} onToggle={(event) => setMapOpen(event.currentTarget.open)}><summary>{half ? "Half-floor map" : "Floor map"}</summary>{mapOpen && map}</details> : map}
+    {foldMap ? <details className="field-map-fold" open={mapOpen} onToggle={(event) => setMapOpen(event.currentTarget.open)}><summary>{half ? "Half-floor map" : "Floor map"} · Stop {place.at} of {place.of}</summary>{mapOpen && map}</details> : map}
   </>;
 }

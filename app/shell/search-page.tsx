@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   SEARCH_GROUP_LABELS,
   SEARCH_GROUP_NOTES,
@@ -43,6 +43,7 @@ const searchTypeClass = (type: SearchResultType) => type.replace(/\s+/g, "-");
 export default function SearchPage({ query = "" }: { query?: string }) {
   const [draftQuery, setDraftQuery] = useState(query);
   const [activeTypes, setActiveTypes] = useState<SearchResultType[]>(SEARCH_GROUP_ORDER);
+  const searchInput = useRef<HTMLInputElement>(null);
   const [recent, setRecent] = useState<string[]>(() => readStoredList(PERSONAL_STORAGE_KEYS.recentSearches).slice(0, RECENT_LIMIT));
 
   useEffect(() => setDraftQuery(query), [query]);
@@ -57,10 +58,14 @@ export default function SearchPage({ query = "" }: { query?: string }) {
     return counts;
   }, { place: 0, card: 0, rule: 0, manual: 0 }), [results]);
   const filteredResults = useMemo(() => results.filter((result) => activeTypes.includes(result.type)), [activeTypes, results]);
-  const groups = useMemo(() => groupSearchResults(filteredResults), [filteredResults]);
+  const phone = useMediaQuery("(max-width: 600px)");
+  const isExactManual = (result: SearchResult) => result.type === "manual" && normalizeSearchQuery(result.title) === normalizedQuery;
+  const groups = groupSearchResults(filteredResults);
+  if (phone && filteredResults.some(isExactManual)) groups.sort((a, b) => Number(b.type === "manual") - Number(a.type === "manual"));
+  const matchingTypes = phone ? SEARCH_GROUP_ORDER.filter((type) => typeCounts[type] > 0) : SEARCH_GROUP_ORDER;
+  const emptyTypes = phone ? SEARCH_GROUP_ORDER.filter((type) => typeCounts[type] === 0) : [];
   // On a phone each group shows its first few results with a "Show all" button, so a common word is not 20 screens of
   // scroll (mobile audit shell-2). The cap resets when the query changes.
-  const phone = useMediaQuery("(max-width: 600px)");
   const [opened, setOpened] = useState<SearchResultType[]>([]);
   useEffect(() => { setOpened([]); }, [normalizedQuery]);
   const shownOf = (type: SearchResultType, count: number) => (phone && !opened.includes(type) ? Math.min(count, PHONE_GROUP_CAP) : count);
@@ -77,6 +82,15 @@ export default function SearchPage({ query = "" }: { query?: string }) {
     setActiveTypes((current) => current.includes(type)
       ? current.filter((entry) => entry !== type)
       : SEARCH_GROUP_ORDER.filter((entry) => entry === type || current.includes(entry)));
+  };
+
+  const filterButton = (type: SearchResultType) => {
+    const selected = activeTypes.includes(type);
+    const count = typeCounts[type];
+    return <button type="button" className={`${searchTypeClass(type)}${selected ? " active" : ""}`} aria-pressed={selected} onClick={() => toggleType(type)} key={type}>
+      <span aria-hidden="true">{SEARCH_GROUP_ICONS[type]}</span>
+      <div><b>{SEARCH_GROUP_LABELS[type]}</b><small>{count} {count === 1 ? "result" : "results"}</small></div>
+    </button>;
   };
 
   // A search counts as "filed" once it led somewhere: opening a result remembers the query.
@@ -107,8 +121,8 @@ export default function SearchPage({ query = "" }: { query?: string }) {
         </div>
       </div>
       <label className="search-page-input" htmlFor="dojo-search-page-input">
-        <span>Search everything</span>
-        <div><b aria-hidden="true">⌕</b><input id="dojo-search-page-input" autoFocus value={draftQuery} onChange={(event) => updateQuery(event.target.value)} placeholder="Card, rule, term, ruling…" /></div>
+        <span>Search cards, rules and the Field Manual</span>
+        <div><b aria-hidden="true">⌕</b><input id="dojo-search-page-input" ref={searchInput} autoFocus value={draftQuery} onChange={(event) => updateQuery(event.target.value)} placeholder="Card, rule, term, ruling…" /></div>
       </label>
     </header>
 
@@ -122,6 +136,10 @@ export default function SearchPage({ query = "" }: { query?: string }) {
       <span className="eyebrow">Nothing in the drawer</span>
       <h2>No results for “{draftQuery.trim()}”.</h2>
       <p>Try a shorter phrase, a catalog ID, or a more general rules term.</p>
+      <div className="search-chip-row" role="group" aria-label="Try another search">
+        <button type="button" className="search-chip" onClick={() => { updateQuery(""); searchInput.current?.focus(); }}>Clear search</button>
+        <button type="button" className="search-chip" onClick={() => updateQuery("Merit")}>Search for Merit</button>
+      </div>
     </section> : <>
       <aside className="search-page-summary paper-stack" aria-label="Search result filters">
         <div className="search-dashboard-total" aria-live="polite">
@@ -135,21 +153,11 @@ export default function SearchPage({ query = "" }: { query?: string }) {
           <button type="button" className={allFiltersActive ? "active" : ""} onClick={() => setActiveTypes([...SEARCH_GROUP_ORDER])}>All</button>
         </div>
 
-        <div className="search-dashboard-filters">
-          {SEARCH_GROUP_ORDER.map((type) => {
-            const selected = activeTypes.includes(type);
-            return <button
-              type="button"
-              className={`${searchTypeClass(type)}${selected ? " active" : ""}`}
-              aria-pressed={selected}
-              onClick={() => toggleType(type)}
-              key={type}
-            >
-              <span aria-hidden="true">{SEARCH_GROUP_ICONS[type]}</span>
-              <div><b>{SEARCH_GROUP_LABELS[type]}</b><small>{typeCounts[type]} result{typeCounts[type] === 1 ? "" : "s"}</small></div>
-            </button>;
-          })}
-        </div>
+        <div className="search-dashboard-filters">{matchingTypes.map(filterButton)}</div>
+        {emptyTypes.length > 0 && <details className="search-empty-filters">
+          <summary>More filters <small>{emptyTypes.length} without matches</small></summary>
+          <div className="search-dashboard-filters">{emptyTypes.map(filterButton)}</div>
+        </details>}
       </aside>
 
       <section className="search-page-results" aria-label={`Search results for ${draftQuery.trim()}`}>
@@ -166,7 +174,9 @@ export default function SearchPage({ query = "" }: { query?: string }) {
           <div className="search-result-list">
             {group.results.slice(0, shownOf(group.type, group.results.length)).map((result) => <button type="button" className="search-result-card paper-stack interactive-paper" onClick={() => openResult(result)} key={`${result.type}-${result.title}-${result.detail}`}>
               <span className="search-result-kind">{SEARCH_GROUP_LABELS[result.type]}</span>
-              <div><h4><Highlighted text={result.title} query={markTerm} /></h4><p><Highlighted text={result.detail} query={markTerm} /></p></div>
+              <div><h4><Highlighted text={result.title} query={markTerm} /></h4><p><Highlighted text={result.detail} query={markTerm} /></p>
+                {phone && isExactManual(result) && result.body && <p className="search-result-definition">{result.body}</p>}
+              </div>
               <span className="search-result-open" aria-hidden="true">→</span>
             </button>)}
           </div>

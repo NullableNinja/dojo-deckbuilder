@@ -6,11 +6,15 @@
   .today-head { display: grid; gap: 2px; }
   .today-head h1 { margin: 0; font: 400 clamp(30px, 6vw, 44px)/1.05 var(--pf-display); color: var(--pf-ink); }
   .today-head p { margin: 0; color: var(--pf-ink-soft); }
+  .today-next-tasks { display: flex; flex-wrap: wrap; gap: 4px 8px; list-style: none; margin: 2px 0 0; padding: 0; }
+  .today-next-tasks button { min-height: 44px; padding: 4px 8px; color: var(--pf-action-text); background: var(--pf-surface-raised); border: 1px solid var(--pf-line); border-radius: var(--pf-radius-small); font: 700 12px/1.25 var(--pf-sans); text-align: left; }
 
   .today-memo { padding: 10px 14px; border: 1px solid var(--pf-line-strong); border-left: 6px solid var(--pf-brass); border-radius: var(--pf-radius-small); background: var(--pf-surface-raised); box-shadow: 3px 4px 0 var(--pf-line-strong); }
   .today-memo .eyebrow { color: var(--pf-brass-text); }
   .today-memo p { margin: 2px 0 0; color: var(--pf-ink); font-size: 15px; line-height: 1.4; }
   .today-memo small { color: var(--pf-muted); font-size: 12px; }
+  .today-memo-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; margin-top: 4px; }
+  .today-memo-actions .button { min-height: 44px; }
 
   .today-contract { display: grid; gap: 10px; padding: 14px; border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); background: var(--pf-surface-raised); }
   .today-contract + .today-contract { margin-top: 12px; }
@@ -22,6 +26,9 @@
   .today-contract.is-streak { grid-template-columns: 1fr auto; align-items: center; gap: 6px 12px; }
   .today-contract.is-streak > .eyebrow, .today-contract.is-streak > h2 { grid-column: 1 / -1; }
   .today-contract.is-streak .today-actions { justify-self: end; }
+  @media (max-width: 375px) {
+    .today-contract.is-streak .today-actions { grid-column: 1 / -1; justify-self: start; }
+  }
 
   .today-bout { display: flex; align-items: center; gap: 10px; }
   .today-bout > span:nth-child(2) { flex: 1; min-width: 0; }

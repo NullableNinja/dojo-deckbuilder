@@ -1891,7 +1891,11 @@
   /* The Field settings an incident changes (app/home/bulletin-board.tsx). The notice is paper in both themes, so its term
      underlines use the paper's own ember. */
   .bulletin-notice p.bulletin-field { font-size: 13px; }
-  .bulletin-field b { color: #17263a; }
+  .bulletin-field-rules summary { display: flex; align-items: center; min-width: 44px; min-height: 44px; width: max-content; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+  .bulletin-field-rules summary::-webkit-details-marker { display: none; }
+  .bulletin-field-rules summary:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+  .bulletin-field-rules ul { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; margin: 0; list-style: none; }
+  .bulletin-field-rules .term-word { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding-inline: 6px; }
   .bulletin-notice .term-word { border-bottom-color: #a8392a; }
   @media (max-width: 980px) { .bulletin-cork { grid-template-columns: 1fr 1fr; } }
   /* Phones: the notices sit side by side on the cork and swipe sideways, one at a time, instead of a long stack. */
@@ -1904,7 +1908,9 @@
   .bulletin-steps button { min-width: 44px; min-height: 44px; border: 1.5px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); color: var(--pf-ink); background: var(--pf-surface); font: 700 22px/1 var(--pf-sans); cursor: pointer; }
   .bulletin-steps button:disabled { opacity: .45; cursor: default; }
   .bulletin-steps button:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
-  .bulletin-steps span { color: var(--pf-ink-soft); font: 700 13px/1 var(--pf-mono); }
+  .bulletin-steps span { display: grid; gap: 3px; min-width: 0; max-width: min(55vw, 240px); color: var(--pf-ink-soft); font: 700 13px/1.2 var(--pf-mono); text-align: center; }
+  .bulletin-steps strong { color: var(--pf-ink); overflow-wrap: anywhere; }
+  .bulletin-steps small { font-size: 11px; }
   @media (prefers-reduced-motion: reduce) { .bulletin-notice, .bulletin-notice:nth-child(n) { transform: none; } }
 }
 

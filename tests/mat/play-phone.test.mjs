@@ -43,8 +43,9 @@ test("the fighter is the Character card (decision 283), and no printing is chose
   assert.match(setup, /const readySummary = `\$\{modeName\} · \$\{fighterSummary\}`;/, "the desk's ready bar no longer names the printing");
 });
 
-test("Fight's accessible name starts with its visible word, and a waiting team says what is missing", () => {
-  assert.match(phone, />Fight <span aria-hidden="true">→<\/span><span className="sr-only">/);
+test("the ticket has a format-specific match action and opens the picker for an incomplete team", () => {
+  assert.match(phone, /onClick=\{onLaunch\}>\{startLabel\} <span aria-hidden="true">/);
+  assert.match(phone, /is-waiting" aria-haspopup="dialog" onClick=\{\(\) => setSheet\("fighter"\)\}/);
   assert.match(phone, /Pick \$\{missing\} more fighter/);
 });
 

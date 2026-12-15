@@ -117,9 +117,9 @@ function RouteCard({ lane, state, onChoose, onDetails }: {
     <p className="lstop-route__prize"><span>Prize</span> {lane.prize}</p>
     <div className="lstop-route__actions">
       {state === "open"
-        ? <button type="button" className="button primary" onClick={onChoose}>Choose<span className="sr-only"> {lane.name}</span></button>
-        : <span className="lstop-route__picked" aria-hidden="true">{state === "chosen" ? "Your route" : "Not taken"}</span>}
-      <button type="button" className="button ghost" aria-haspopup="dialog" onClick={onDetails}>Details<span className="sr-only"> of {lane.name}</span></button>
+        ? <button type="button" className="button primary" onClick={onChoose}>Take {lane.name}</button>
+        : <span className="lstop-route__picked" aria-hidden="true">{state === "chosen" ? "Your route" : "Route skipped"}</span>}
+      <button type="button" className="button ghost" aria-haspopup="dialog" onClick={onDetails}>See stops<span className="sr-only"> on {lane.name}</span></button>
     </div>
   </li>;
 }
@@ -145,7 +145,7 @@ export function RouteDetailsSheet({ lane, open, onClose, onChoose }: { lane: Rou
       </ol>
       <p className="lstop-route__prize"><span>Prize</span> {lane.prize}</p>
       <footer className="lstop-sheet__foot">
-        {onChoose && <button type="button" className="button primary" onClick={onChoose}>Take this route</button>}
+        {onChoose && <button type="button" className="button primary" onClick={onChoose}>Take {lane.name}</button>}
         <button type="button" className="button ghost" onClick={onClose}>Close</button>
       </footer>
     </>}
@@ -185,7 +185,7 @@ export function CashChip({ amount }: { amount: number }) {
 type MerchantOffer = { label: string; text: string; price: number; affordable: boolean; sold?: boolean };
 
 /** The merchant: offer cards priced in Petty Cash (an offer you cannot afford is shown, and disabled), and Leave. */
-export function MerchantPanel({ name, keeper, text, cash, offers, onBuy, onLeave, leaveLabel = "Leave" }: {
+export function MerchantPanel({ name, keeper, text, cash, offers, onBuy, onLeave, leaveLabel = "Leave merchant" }: {
   name: string; keeper: string; text: string; cash: number; offers: readonly MerchantOffer[];
   onBuy: (index: number) => void; onLeave: () => void; leaveLabel?: string;
 }) {
@@ -201,18 +201,19 @@ export function MerchantPanel({ name, keeper, text, cash, offers, onBuy, onLeave
     <p className="lstop-shop__text">{text}</p>
     <ul className="lstop-shop__offers">
       {offers.map((offer, index) => {
-        const short = offer.price - cash;
-        const why = offer.sold ? "Sold" : !offer.affordable ? `Need ${short > 0 ? short : offer.price} more` : null;
+        const short = Math.max(0, offer.price - cash);
+        const why = !offer.sold && !offer.affordable ? `Need ${short} more Petty Cash` : null;
         return <li key={index}>
           <button type="button" className={`lstop-offer${offer.sold ? " is-sold" : ""}`} disabled={offer.sold || !offer.affordable} onClick={() => onBuy(index)}>
             <b className="lstop-offer__label">{offer.label}</b>
             <span className="lstop-offer__text">{offer.text}</span>
-            <span className="lstop-offer__price">{offer.sold ? "Sold" : `Buy · ${cashWords(offer.price)}`}</span>
-            {why && !offer.sold && <small className="lstop-offer__why">{why}</small>}
+            <span className="lstop-offer__price">{offer.sold ? "Sold this run" : `Buy · ${cashWords(offer.price)}`}</span>
+            {why && <small className="lstop-offer__why">{why}</small>}
           </button>
         </li>;
       })}
     </ul>
+    <p className="lstop-shop__text">Unspent Petty Cash stays with you for the next merchant.</p>
     <div className="lstop-actions"><button type="button" className="button ghost" onClick={onLeave}>{leaveLabel}</button></div>
   </section>;
 }

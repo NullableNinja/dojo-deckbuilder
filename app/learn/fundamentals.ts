@@ -48,7 +48,7 @@ export function examSetup(examiner: Examiner, fighterId: string, seed: number) {
   return {
     mode: "quick-duel" as const, fighterId, opponentId: card.catalogId, seed, difficulty: examiner.difficulty,
     characterCards: [card], position: { seats: [{}, { maxHp: examiner.hp, hp: examiner.hp }] },
-    event: { kind: "exam", id: examiner.id },
+    event: { kind: "exam", id: examiner.id, context: { title: `Exam · ${examiner.name}`, facts: [{ label: "Lesson", value: examiner.lesson }] } },
   };
 }
 

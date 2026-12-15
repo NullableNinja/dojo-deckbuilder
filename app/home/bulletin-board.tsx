@@ -84,11 +84,11 @@ export function BulletinBoard({ inFolder = false, focusIncident = false }: { inF
       {pinned.map((notice) => <WorldNotice key={notice.id} notice={notice} onRead={() => read(notice.id)} />)}
       <article ref={incident} className="bulletin-notice bulletin-notice--incident" aria-labelledby="bulletin-incident-title">
         <i className="bulletin-pin" aria-hidden="true" />
-        <span className="bulletin-kicker">Incident of the week</span>
+        <span className="bulletin-kicker">Play · Incident of the week</span>
         <h3 ref={incidentHeading} id="bulletin-incident-title" tabIndex={-1}>{board.incident.title}</h3>
         <p>{board.incident.notice}</p>
         <FieldSettings table={board.incident.table} />
-        <p className="bulletin-matchup">This week's case: <b>{you.name}</b> vs <b>{them.name}</b>.</p>
+        <p className="bulletin-matchup">You play <b>{you.name}</b> against <b>{them.name}</b> (computer). Finish the bout to file this week’s incident.</p>
         <button type="button" className="button primary" onClick={answer}>Answer the incident</button>
       </article>
       <OfficePoolNotice week={board.week} roster={POOL_ROSTER} open={poolOpen} onToggle={() => (poolOpen ? closePool() : setPoolOpen(true))} buttonRef={poolButton} />
@@ -159,13 +159,13 @@ function GrievanceNotice({ rivalry }: { rivalry: Rivalry }) {
  */
 function BulletinSteps({ cork }: { cork: React.RefObject<HTMLDivElement | null> }) {
   const [at, setAt] = useState(0);
-  const [count, setCount] = useState(0);
+  const [labels, setLabels] = useState<string[]>([]);
   useEffect(() => {
     const strip = cork.current;
     if (!strip) return;
     const read = () => {
       const notes = Array.from(strip.children) as HTMLElement[];
-      setCount(notes.length);
+      setLabels(notes.map((note) => note.querySelector("h3")?.textContent?.trim() ?? "Notice"));
       const centre = strip.scrollLeft + strip.clientWidth / 2;
       setAt(Math.max(0, notes.findIndex((note) => note.offsetLeft + note.offsetWidth > centre)));
     };
@@ -175,16 +175,18 @@ function BulletinSteps({ cork }: { cork: React.RefObject<HTMLDivElement | null> 
       if (note && box && (box.left < frame.left || box.right > frame.right)) note.scrollIntoView({ inline: "center", block: "nearest", behavior: paperScrollBehavior() });
     };
     read();
+    const observer = new MutationObserver(read);
+    observer.observe(strip, { childList: true });
     strip.addEventListener("scroll", read, { passive: true });
     strip.addEventListener("focusin", reveal);
-    return () => { strip.removeEventListener("scroll", read); strip.removeEventListener("focusin", reveal); };
+    return () => { observer.disconnect(); strip.removeEventListener("scroll", read); strip.removeEventListener("focusin", reveal); };
   }, [cork]);
   const go = (index: number) => (cork.current?.children[index] as HTMLElement | undefined)?.scrollIntoView({ inline: "center", block: "nearest", behavior: paperScrollBehavior() });
-  if (count < 2) return null;
+  if (labels.length < 2) return null;
   return <div className="bulletin-steps">
-    <button type="button" onClick={() => go(at - 1)} disabled={at <= 0} aria-label="Previous notice">‹</button>
-    <span aria-live="polite">{at + 1} of {count}</span>
-    <button type="button" onClick={() => go(at + 1)} disabled={at >= count - 1} aria-label="Next notice">›</button>
+    <button type="button" onClick={() => go(at - 1)} disabled={at <= 0} aria-label={at ? `Previous notice: ${labels[at - 1]}` : "Previous notice"}>‹</button>
+    <span aria-live="polite"><strong>{labels[at]}</strong> <small>{at + 1} of {labels.length}</small></span>
+    <button type="button" onClick={() => go(at + 1)} disabled={at >= labels.length - 1} aria-label={at < labels.length - 1 ? `Next notice: ${labels[at + 1]}` : "Next notice"}>›</button>
   </div>;
 }
 
@@ -193,7 +195,16 @@ function BulletinSteps({ cork }: { cork: React.RefObject<HTMLDivElement | null> 
  * rule (whoever goes first holds a once-a-round bonus) is off at that table. Speed still decides who goes first.
  */
 function FieldSettings({ table }: { table: { tempo: boolean; locations: boolean } }) {
-  const off = [!table.tempo && <span key="tempo">No <Term id="tempo-advantage">Tempo</Term> (going first still happens; the bonus for it is off)</span>, !table.locations && <span key="locations">No <Term id="location">Locations</Term></span>].filter(Boolean);
-  if (!off.length) return null;
-  return <p className="bulletin-field"><b>Field settings:</b> {off.flatMap((item, index) => (index ? [<span key={`sep-${index}`}> · </span>, item] : [item]))}</p>;
+  const disabledRules = [
+    ...(!table.tempo ? [{ id: "tempo-advantage", label: "Tempo", summary: "No Tempo bonus. Speed still decides who goes first." }] : []),
+    ...(!table.locations ? [{ id: "location", label: "Locations", summary: "No Locations." }] : []),
+  ];
+  if (!disabledRules.length) return null;
+  return <>
+    <p className="bulletin-field">{disabledRules.map(({ summary }) => summary).join(" ")}</p>
+    <details className="bulletin-field-rules">
+      <summary>Field rules</summary>
+      <ul>{disabledRules.map(({ id, label }) => <li key={id}><Term id={id}>{label}</Term></li>)}</ul>
+    </details>
+  </>;
 }

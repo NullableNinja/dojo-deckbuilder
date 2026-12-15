@@ -124,10 +124,17 @@ function WalkOut({ onWalkOut }: { onWalkOut: () => void }) {
   </div>;
 }
 
+function offerSummary(rules: string) {
+  const lead = rules.split(/(?<=[.!?])\s+/, 1)[0];
+  if (lead.length <= 95) return lead;
+  return `${lead.slice(0, 92).replace(/\s+\S*$/, "")}…`;
+}
+
 function Draft({ contract, onPick, onWalkOut }: { contract: TempContract; onPick: (catalogId: string) => void; onWalkOut: () => void }) {
   const byId = useMemo(() => new Map((tempData().cards as DraftCard[]).map((card) => [card.catalogId, card])), []);
   const [chosen, setChosen] = useState<string | null>(null);
   useEffect(() => setChosen(null), [contract.draft.picks.length]);
+  const position = contract.draft.picks.length + 1;
   const offer = contract.draft.offer.map((id) => byId.get(id)).filter((card): card is DraftCard => Boolean(card));
   return <>
     <p className="temp-contract-lede" id="temp-draft-hint">Take one card for {shortName(contract.fighterId)}'s deck; the other two go back in the pile. Your picks are shuffled into the starter deck.</p>
@@ -139,12 +146,13 @@ function Draft({ contract, onPick, onWalkOut }: { contract: TempContract; onPick
           {url ? <img src={url} alt="" loading="lazy" /> : <span className="temp-offer-mark" aria-hidden="true">✦</span>}
           <b>{card.name}</b>
           <span className="temp-offer-meta">{[card.subtype || card.cardType, Number.isFinite(card.fpCost) ? `${card.fpCost} FP` : null, card.rarity].filter(Boolean).join(" · ")}</span>
-          {card.rulesText && <span className="temp-offer-text">{card.rulesText}</span>}
-        </button></li>;
+          {card.rulesText && <span className="temp-offer-text">{offerSummary(card.rulesText)}</span>}
+        </button>{card.rulesText && card.rulesText !== offerSummary(card.rulesText) && <details className="temp-offer-rules"><summary>Full rules for {card.name}</summary><p>{card.rulesText}</p></details>}</li>;
       })}
     </ul>
     {/* Pinned once a card is chosen, so the confirm stays on screen above the phone's bottom bar (as the Ladder's clock-in). */}
     <div className={`temp-contract-actions${chosen ? " pf-pinned-cta" : ""}`}>
+      <span className="temp-draft-position">Pick {position} of {contract.draft.rules.picks}</span>
       <button type="button" className="button primary" disabled={!chosen} onClick={() => chosen && onPick(chosen)}>{chosen ? <>Hire {byId.get(chosen)?.name ?? "this card"} <span aria-hidden="true">→</span></> : "Pick a card to hire"}</button>
     </div>
     <div className="temp-contract-actions"><WalkOut onWalkOut={onWalkOut} /></div>
@@ -154,8 +162,14 @@ function Draft({ contract, onPick, onWalkOut }: { contract: TempContract; onPick
 
 function TempDeck({ contract, byId }: { contract: TempContract; byId: Map<string, DraftCard> }) {
   if (!contract.draft.picks.length) return null;
+  const roleCounts = new Map<string, number>();
+  for (const id of contract.draft.picks) {
+    const role = byId.get(id)?.cardType ?? "Card";
+    roleCounts.set(role, (roleCounts.get(role) ?? 0) + 1);
+  }
   return <details className="temp-deck">
     <summary>Your picks ({contract.draft.picks.length} of {contract.draft.rules.picks})</summary>
+    <p>{[...roleCounts].map(([role, count]) => `${role} ${count}`).join(" · ")}</p>
     <ul>{contract.draft.picks.map((id, index) => <li key={`${id}-${index}`}>{byId.get(id)?.name ?? id}</li>)}</ul>
   </details>;
 }
@@ -182,9 +196,14 @@ function Interviews({ contract, onWalkOut }: { contract: TempContract; onWalkOut
   const opponentId = useMemo(() => opponentAt(contract, tempData()), [contract]);
   const level = LEVEL_NAMES[boutDifficulty(contract)] ?? boutDifficulty(contract);
   const bout = contract.bouts.length + 1;
+  const hiresLeft = contract.draft.rules.winsNeeded - hiresOf(contract);
+  const slipsLeft = contract.draft.rules.strikesAllowed - slipsOf(contract);
+  const last = contract.bouts.at(-1);
   return <>
     <Record contract={contract} />
-    <p className="temp-contract-lede">Bout {bout}: {shortName(contract.fighterId)} against {shortName(opponentId)}, who drafted a temp deck of their own ({level} judgement). Each hire makes the next interview harder.</p>
+    <p className="temp-contract-lede">Bout {bout}: {shortName(contract.fighterId)} against {shortName(opponentId)}, who drafted a temp deck of their own ({level} judgement).</p>
+    <p className="temp-contract-note">{hiresLeft === 1 ? "One more hire clears this contract" : `${hiresLeft} more hires clear this contract`}. {slipsLeft === 1 ? "Your next slip ends it." : `${slipsLeft} more slips end it.`}</p>
+    {last?.won && <p className="temp-contract-note">Last interview hired. The current contract rate is {hirePay(contract)} Merit per eligible hire, and the next interview uses {level} judgement.</p>}
     <div className="temp-contract-actions">
       <button type="button" className="button primary" onClick={() => fightBout(contract)}>Fight bout {bout} on the mat <span aria-hidden="true">→</span></button>
       <button type="button" className="button" onClick={() => fightBout(contract, { onAuto: true })}>Start it on Auto</button>

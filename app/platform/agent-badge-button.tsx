@@ -12,7 +12,7 @@ type Props = { name: string; avatarSrc: string; pictureSrc?: string | null; leve
 export const AgentBadge = forwardRef<HTMLButtonElement, Props>(function AgentBadge({ name, avatarSrc, pictureSrc = null, level, ticketsWaiting = 0, open, controls, onToggle }, ref) {
   const cloud = useCloudStatus();
   const account = badgeAccount({ configured: cloudEnabled, framed: cloudEnabled && framedPage(), state: cloud.state });
-  const word = badgeWord(account, cloud.state);
+  const word = account === "out" ? "Guest" : badgeWord(account, cloud.state);
   const waiting = ticketsWaiting > 0 ? ` ${ticketsWaiting} Booster ${ticketsWaiting === 1 ? "Ticket" : "Tickets"} waiting.` : "";
   const label = `Your Field Agent ID card. ${name}${level !== null ? `, Clearance Level ${level}` : ""}. ${badgeSentence(account, cloud.state)}.${waiting}`;
   return <button ref={ref} type="button" className="agent-badge" data-account={account} onClick={onToggle} aria-haspopup="dialog" aria-expanded={open} aria-controls={controls} aria-label={label}>

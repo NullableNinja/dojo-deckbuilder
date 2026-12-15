@@ -11,7 +11,7 @@ import { pictureStore, usePicture } from "../platform/picture-store";
 import { AVATAR_IMAGES } from "../platform/avatar-catalog";
 import { FIGHTER_CARDS, SECOND_PRINTING_RUNTIME_CARDS, type IndexedFighter } from "../cards/card-index.ts";
 import { PAPER_FU_TOAST_EVENT, type PaperFuToastDetail } from "../platform/paper-fu-events";
-import { paperScrollBehavior, ToastContext, type ToastInput, type ToastKind } from "../ui/paper-toast-context";
+import { paperScrollBehavior, ToastContext, usePaperToast, type ToastInput, type ToastKind } from "../ui/paper-toast-context";
 import { MobileDojoHome } from "../home/mobile-dojo-home";
 import { ModeGate, packsLockedAt, useModeAccess } from "../play/mode-gate";
 import { awaitingReveal } from "../play/mode-reveal";
@@ -32,7 +32,7 @@ import { fieldTestStatus } from "../ladder/ladder-status";
 import { applyCosmetics, COSMETICS, equipped, useEquipped, worn } from "../collection/cosmetics";
 import { useEntitlements } from "../career/use-entitlements";
 import "../collection/cosmetics.css";
-import { launchOrientation, orientationStatus, skipOrientation } from "../learn/orientation-launch";
+import { launchOrientation, orientationStatus, skipOrientation, undoOrientationSkip } from "../learn/orientation-launch";
 import { CareerBand, useCareerSummary } from "../career/career-ui";
 import { navigate, readRoute, replaceRoute, subscribeToRoute, topLevelRoute, type SitePage, type SiteRoute } from "./routing";
 import { COLOPHON, SHELL_RAIL_QUERY, type Place } from "./site-navigation";
@@ -164,7 +164,8 @@ function BrandMark() {
 function PaperToastItem({ toast, onDismiss }: { toast: PaperToast; onDismiss: (id: number) => void }) {
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
-  const paused = hovered || focused;
+  const [touchPaused, setTouchPaused] = useState(false);
+  const paused = hovered || focused || touchPaused;
   const duration = toast.duration ?? 4200;
   const remainingRef = useRef(duration);
   const startedAtRef = useRef<number | null>(null);
@@ -183,7 +184,10 @@ function PaperToastItem({ toast, onDismiss }: { toast: PaperToast; onDismiss: (i
   }, [duration, onDismiss, paused, toast.id]);
 
   const toastStyle = { "--toast-duration": `${duration}ms` } as CSSProperties;
-  return <article className={`paper-toast paper-toast--${toast.kind ?? "note"} paper-toast--variant-${toast.variant ?? 1}`} data-paused={paused ? "true" : undefined} role={toast.kind === "warning" || toast.kind === "critical" ? "alert" : "status"} style={toastStyle} onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)} onFocus={() => setFocused(true)} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocused(false); }} onKeyDown={(event) => { if (event.key === "Escape") onDismiss(toast.id); }}>
+  return <article className={`paper-toast paper-toast--${toast.kind ?? "note"} paper-toast--variant-${toast.variant ?? 1}`} data-paused={paused ? "true" : undefined} role={toast.kind === "warning" || toast.kind === "critical" ? "alert" : "status"} style={toastStyle}
+    onPointerEnter={(event) => { if (event.pointerType !== "touch") setHovered(true); }} onPointerLeave={() => setHovered(false)}
+    onPointerUp={(event) => { if (event.pointerType === "touch" && !(event.target as Element).closest("button, a")) setTouchPaused((value) => !value); }}
+    onFocus={() => setFocused(true)} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocused(false); }} onKeyDown={(event) => { if (event.key === "Escape") onDismiss(toast.id); }}>
     <i className="paper-toast-tape" aria-hidden="true" />
     <div className="paper-toast-mark" aria-hidden="true">{toast.kind === "success" ? "✓" : toast.kind === "warning" || toast.kind === "critical" ? "!" : toast.kind === "stamp" ? "✦" : "•"}</div>
     <div className="paper-toast-copy"><span>{toast.eyebrow ?? "Dojo Desk"}</span><strong>{toast.title}</strong>{toast.message && <p>{toast.message}</p>}{toast.action && <button type="button" className="paper-toast-action" onClick={() => { toast.action?.onAct(); onDismiss(toast.id); }}>{toast.action.label}</button>}</div>
@@ -239,7 +243,7 @@ function deskLiveStrip(): DeskLive {
   if (match) return { eyebrow: "Pick up where you left off", title: `${match.label} · your match is waiting`, artUrl: HOME_FIGHTER_BY_ID.get(match.fighterId)?.art, route: { page: "playtest" } };
   const story = sagaStatus().active;
   if (story) return { eyebrow: "Pick up where you left off", title: `Story Mode · ${sagaRunLine(story)}`, artUrl: story.fighterId ? HOME_FIGHTER_BY_ID.get(story.fighterId)?.art : undefined, route: { page: "campaigns", story: { view: "board" } } };
-  if (!orientationStatus().completed) return { eyebrow: "Start here", title: "Your first match", artUrl: HOME_FIGHTERS[0]?.art, route: { page: "playtest" } };
+  if (!orientationStatus().completed) return { eyebrow: "Start here", title: "Your first match", introductory: true, route: { page: "playtest" } };
   return null;
 }
 
@@ -279,6 +283,7 @@ function useLiveBoutChanges() {
 }
 
 function HomeView({ goTo, displayName, avatar, pictureSrc, focusIncident }: { goTo: (view: ViewId) => void; displayName: string; avatar: AvatarKey; pictureSrc: string | null; focusIncident: boolean }) {
+  const notify = usePaperToast();
   const careerSummary = useCareerSummary();
   const access = useModeAccess();
   const personnel = usePersonnel();
@@ -291,11 +296,17 @@ function HomeView({ goTo, displayName, avatar, pictureSrc, focusIncident }: { go
   const fighter = HOME_FIGHTER_BY_ID.get(hero.faceOff.fighterId)!;
   const opponent = hero.faceOff.opponentId ? HOME_FIGHTER_BY_ID.get(hero.faceOff.opponentId) : undefined;
   const resumeFirst = compact && (hero.kind !== "play" || Boolean(fieldTestStatus().active));
+  const dismissOrientation = () => {
+    setOriented(true);
+    skipOrientation();
+    notify({ group: "orientation", title: "Orientation skipped", message: "You can start Orientation again from Quick Start.", duration: 7000,
+      action: { label: "Undo", onAct: () => { undoOrientationSkip(); setOriented(orientationStatus().completed); } } });
+  };
   // A first visit leads with Orientation. On a phone with saved play, the active game gets the first screen.
   const orientationBand = !oriented && <section className="shell orientation-band" aria-labelledby="orientation-band-title">
       <span className="orientation-band-stamp" aria-hidden="true">NEW<br />AGENT</span>
-      <div><span className="eyebrow">First day at the Department?</span><h2 id="orientation-band-title">Orientation Day: learn by fighting.</h2><p>A guided first match against the Crash Test Dummy. A trainer from The Fundamentals (Alice, Bob, the Dummy or Formless) lights up what to press and explains each part of the round as you do it. About two minutes, and it pays Merit.</p></div>
-      <div className="orientation-band-actions"><button type="button" className="button primary" onClick={launchOrientation}>Start Orientation Day</button><button type="button" className="button ghost" onClick={() => { setOriented(true); skipOrientation(); }}>I know the drill</button></div>
+      <div><span className="eyebrow">First day at the Department?</span><h2 id="orientation-band-title">Orientation Day</h2><p>Learn the turn in one guided fight with the Crash Test Dummy. About two minutes.</p></div>
+      <div className="orientation-band-actions"><button type="button" className="button primary" onClick={launchOrientation}>Start Orientation Day</button><button type="button" className="button ghost" onClick={dismissOrientation}>I know the drill</button></div>
     </section>;
   return <main className="home-v3">
     {!resumeFirst && orientationBand}

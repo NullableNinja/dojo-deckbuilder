@@ -13,7 +13,10 @@ import type { Tour } from "./tour-script.ts";
 import "./guided-tours.css";
 
 const STATUS_WORDS: Record<TourEntry["status"] | "unseen", string> = {
-  unseen: "Not taken yet", "in-progress": "In progress", completed: "Completed", skipped: "Skipped", "offered-declined": "Not taken yet",
+  unseen: "Not taken yet", "in-progress": "In progress", completed: "Completed", skipped: "Skipped", "offered-declined": "Invitation declined",
+};
+const ACTION_WORDS: Record<TourEntry["status"] | "unseen", string> = {
+  unseen: "Start", "in-progress": "Restart", completed: "Replay", skipped: "Replay", "offered-declined": "Start",
 };
 
 /** Settings → Play: every tour, where it stands, and "Show me again". */
@@ -21,14 +24,16 @@ export function GuidedToursSettings() {
   const [record] = useState(readTours);
   const modes = useModeAccess();
   return <section className="settings-section paper-stack" aria-labelledby="guided-tours-title">
-    <div className="settings-section-heading"><div><span className="eyebrow">Guided tours</span><h2 id="guided-tours-title">Show me again</h2><p>Step-by-step tours light up what to press and explain it as you go. Replay one any time; you can pause or skip it at every step.</p></div></div>
+    <div className="settings-section-heading"><div><span className="eyebrow">Guided tours</span><h2 id="guided-tours-title">Choose a guided tour</h2><p>Start or replay a step-by-step lesson. You can pause the guide or leave it at any point.</p></div></div>
     {/* A tour in a mode the player has not opened yet is not listed: it arrives with its mode (decision 257, app/mode-reveal.tsx). */}
     <ul className="guided-tours">{TOURS.filter((tour) => !TOUR_MODES[tour.id] || modes.forMode(TOUR_MODES[tour.id])?.open !== false).map((tour) => {
       const start = TOUR_STARTERS[tour.id];
+      const status = record[tour.id]?.status ?? "unseen";
+      const action = ACTION_WORDS[status];
       return <li key={tour.id}>
         <div className="guided-tour-copy"><b>{tour.title}</b><small>{tour.summary}</small></div>
-        <span className="guided-tour-status">{STATUS_WORDS[record[tour.id]?.status ?? "unseen"]}</span>
-        {start && <button type="button" className="button ghost" onClick={start} aria-label={`Show me again: ${tour.title}`}>Show me again</button>}
+        <span className="guided-tour-status">{STATUS_WORDS[status]}</span>
+        {start && <button type="button" className="button ghost" onClick={start} aria-label={`${action}: ${tour.title}`}>{action}</button>}
       </li>;
     })}</ul>
   </section>;
@@ -42,14 +47,14 @@ type OfferWords = { eyebrow: string; title: string; text: string; accept: string
 
 /**
  * A one-time offer as a small modal sheet: accept starts the tour, decline is remembered on this device
- * (offered-declined) and the sheet is not shown again. Escape declines.
+ * (offered-declined) and the sheet is not shown again. Escape dismisses this visit's offer.
  */
-function OfferSheet({ id, words, onAccept, onDecline }: { id: string; words: OfferWords; onAccept: () => void; onDecline: () => void }) {
+function OfferSheet({ id, words, onAccept, onDecline, onDismiss }: { id: string; words: OfferWords; onAccept: () => void; onDecline: () => void; onDismiss: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   const accept = useRef<HTMLButtonElement>(null);
   useModalDialog(ref, true);
   useEffect(() => { accept.current?.focus(); }, []);
-  return <dialog ref={ref} className="tour-offer" aria-labelledby={`${id}-title`} aria-describedby={`${id}-text`} onCancel={(event) => { event.preventDefault(); onDecline(); }}>
+  return <dialog ref={ref} className="tour-offer" aria-labelledby={`${id}-title`} aria-describedby={`${id}-text`} onCancel={(event) => { event.preventDefault(); onDismiss(); }}>
     <div className="tour-offer__sheet">
       <span className="eyebrow">{words.eyebrow}</span>
       <h2 id={`${id}-title`}>{words.title}</h2>
@@ -75,7 +80,7 @@ export function FirstMatchOffer() {
     accept: "Take the guided match", decline: "Play normally",
   };
   const decline = () => { fileTour(FIRST_MATCH_TOUR.id, { status: "offered-declined", version: FIRST_MATCH_TOUR.version }); setOpen(false); };
-  return <OfferSheet id="first-match-offer" words={words} onDecline={decline} onAccept={() => { setOpen(false); TOUR_STARTERS[FIRST_MATCH_TOUR.id]?.(); }} />;
+  return <OfferSheet id="first-match-offer" words={words} onDecline={decline} onDismiss={() => setOpen(false)} onAccept={() => { setOpen(false); TOUR_STARTERS[FIRST_MATCH_TOUR.id]?.(); }} />;
 }
 
 /**
@@ -87,5 +92,5 @@ export function TourOffer({ tour, onAccept }: { tour: Tour; onAccept: () => void
   const [open, setOpen] = useState(() => Boolean(words) && !tourEntry(tour.id));
   if (!open || !words) return null;
   const decline = () => { fileTour(tour.id, { status: "offered-declined", version: tour.version }); setOpen(false); };
-  return <OfferSheet id={`${tour.id}-offer`} words={words} onDecline={decline} onAccept={() => { setOpen(false); onAccept(); }} />;
+  return <OfferSheet id={`${tour.id}-offer`} words={words} onDecline={decline} onDismiss={() => setOpen(false)} onAccept={() => { setOpen(false); onAccept(); }} />;
 }

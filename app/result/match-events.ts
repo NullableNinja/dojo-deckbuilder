@@ -49,6 +49,7 @@ export const MATCH_EVENTS: Record<string, EventSpec> = {
   "temp-contract": { label: "Temp contract", pays: true, returnTo: { label: "Back to the Temp contract", hash: "#ladder" } },
   exam: { label: "The Fundamentals", pays: true, auto: false },
   personnel: { label: "Personnel Files", pays: false },
+  forge: { label: "Forge practice", pays: false },
   kata: { label: "Kata Problems", pays: false, shared: true, auto: false },
   /** "Try the new Bosses (preview)" (app/play/boss-preview-panel.tsx): Boss rules revision 2 for QA. Off the clock, no
    * Merit and no Case progress; the result files through careerStore.fileResult like any other match. */
@@ -74,7 +75,13 @@ export function matchLabel(mode: string, eventKind?: string): string {
   return eventLabel(eventKind) ?? formatTitle(isPlayFormat(format) ? format : "quick-duel");
 }
 /** Where a finished match of this kind leads back to, if its mode has a home of its own (Story Mode's board). */
-export const eventReturn = (kind: string | undefined) => (kind && MATCH_EVENTS[kind]?.returnTo) || null;
+export function eventReturn(kind: string | undefined, id?: string): EventReturn | null {
+  if (kind === "forge") {
+    const cardUid = id?.startsWith("test.") ? id.slice(5) : "";
+    return cardUid ? { label: "Back to your card", hash: `#forge/card/${encodeURIComponent(cardUid)}` } : { label: "Back to the Forge", hash: "#forge/binder" };
+  }
+  return (kind && MATCH_EVENTS[kind]?.returnTo) || null;
+}
 /** The banter mode around a match: campaign chapters keep their own scripts. */
 const eventBanterMode = (kind: string | undefined): "campaign" | "match" => kind && MATCH_EVENTS[kind]?.banter === "campaign" ? "campaign" : "match";
 

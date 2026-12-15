@@ -1,7 +1,7 @@
 // The profile bundle (app/platform/profile-bundle.ts): one portable package of everything this browser keeps.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { bundleFromFile, bundleToFile, collectBundle, decodeTransfer, describeBundle, encodeTransfer, isBundle, LIMITS, loadBundle, PREFIX } from "../../app/platform/profile-bundle.ts";
+import { bundleFromFile, bundleToFile, collectBundle, decodeTransfer, describeBundle, encodeTransfer, isBundle, LIMITS, loadBundle, previewBundle, PREFIX } from "../../app/platform/profile-bundle.ts";
 import { createCareerStore, economy, exportCode, parseCode } from "../../app/career/career.ts";
 
 function fakeStorage(entries = {}) {
@@ -28,6 +28,28 @@ test("a transfer code and a save file round-trip exactly; damaged input is refus
   await assert.rejects(decodeTransfer(code.slice(0, -3) + "000"), /checksum|damaged/);
   await assert.rejects(decodeTransfer("hello"), /not a Paper-Fu transfer code/);
   assert.throws(() => bundleFromFile("{\"format\":\"other\"}"), /not a Paper-Fu save/);
+});
+
+test("the import preview names changed records and marks this device's active runs for confirmation", () => {
+  const storage = fakeStorage({
+    [`${PREFIX}paper-fu-story-saga-v1`]: '{"run":{"chapterId":"old-story"}}',
+    [`${PREFIX}paper-fu-field-test-v1`]: '{"run":{"status":"active"}}',
+    [`${PREFIX}paper-fu-theme`]: "dark",
+  });
+  const bundle = collectBundle(fakeStorage({
+    [`${PREFIX}paper-fu-story-saga-v1`]: '{"run":null}',
+    [`${PREFIX}paper-fu-field-test-v1`]: '{"run":{"status":"won"}}',
+    [`${PREFIX}paper-fu-forge-v3`]: "{}",
+    [`${PREFIX}paper-fu-theme`]: "dark",
+  }));
+  assert.deepEqual(previewBundle(bundle, storage), {
+    groups: [
+      { name: "Story Mode", added: 0, replaced: 1, merged: 0 },
+      { name: "Corporate Ladder", added: 0, replaced: 1, merged: 0 },
+      { name: "Card Forge", added: 1, replaced: 0, merged: 0 },
+    ],
+    protectedRuns: ["Story Mode", "Corporate Ladder"],
+  });
 });
 
 test("loading a bundle on a fresh browser writes every record back", async () => {

@@ -288,7 +288,7 @@ function SagaHomeReady({ board, ledger = false, env, ensure }: { board: boolean;
   }
 
   return <div className="saga-page">
-    <Suspense fallback={null}><StoryHeroCard env={env} fresh={!saga.run && !sagaProgress(saga).won.length} onPlay={play} /></Suspense>
+    <Suspense fallback={null}><StoryHeroCard fresh={!saga.run && !sagaProgress(saga).won.length} /></Suspense>
     <Suspense fallback={<p className="saga-watch-loading" role="status">Opening the chapter picker…</p>}>
       <SagaArcPicker env={env} progress={sagaProgress(saga)} shelf={shelfOf(env, saga)} initialArc={(saga.run?.night ? saga.parkedRun : saga.run)?.arcId} onPlay={play} />
     </Suspense>

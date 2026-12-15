@@ -69,14 +69,14 @@ function useBossAim(game: unknown): AimProps {
   return { aim, onAim: (part) => { setBossAim(game, part); setAim(part); } };
 }
 
-export function BossTelegraphStrip({ game, tick, still }: { game: unknown; tick: number; still: boolean }) {
+export function BossTelegraphStrip({ game, tick, still, compact = false }: { game: unknown; tick: number; still: boolean; compact?: boolean }) {
   const { aim, onAim } = useBossAim(game);
   const header = bossV2Header(game);
   const telegraph = header ? null : bossTelegraph(game);
   const phaseKey = header ? `${header.encounter}:${header.phase.index}` : telegraph ? `${telegraph.encounter}:${telegraph.phase.index}` : null;
   const phase = header ? { ...header.phase, transition: header.phase.line } : telegraph?.phase ?? null;
   const card = usePhaseCard(phaseKey, phase, tick);
-  if (header) return <BossHeader header={header} still={still} aim={aim} onAim={onAim} card={card} />;
+  if (header) return <BossHeader header={header} still={still} compact={compact} aim={aim} onAim={onAim} card={card} />;
   if (!telegraph) return null;
   const { intent } = telegraph;
   return <div className={`boss-telegraph${still ? " is-still" : ""}`}>
@@ -95,8 +95,14 @@ const Memo = ({ line }: { line: MemoLine }) => <li className={`boss-memo-line is
     {line.card && <span className="boss-memo-card"><i>{line.card.name}</i>{line.card.rules ? ` ${line.card.rules}` : ""}</span>}</p>
 </li>;
 
-function BossHeader({ header, still, aim, onAim, card }: { header: BossV2Header; still: boolean; card: PhaseCard | null } & AimProps) {
+function BossHeader({ header, still, compact, aim, onAim, card }: { header: BossV2Header; still: boolean; compact: boolean; card: PhaseCard | null } & AimProps) {
   const hpShare = header.maxHp ? Math.max(0, Math.min(100, (header.hp / header.maxHp) * 100)) : 0;
+  const incoming = header.memo.find((line) => !line.done && line.verb === "strike") ?? header.memo.find((line) => !line.done);
+  const memo = <>
+    <h3>Intent memo · next Boss turn <span>Power is the Boss’s base. Card effects and defenses can change it.</span></h3>
+    <ol>{header.memo.map((line, index) => <Memo key={`${index}:${line.verb}:${line.rule}`} line={line} />)}</ol>
+    {header.standing.length > 0 && <ol className="boss-v2-standing">{header.standing.map((line) => <Memo key={`${line.verb}:${line.rule}`} line={line} />)}</ol>}
+  </>;
   return <section className={`boss-telegraph boss-v2${still ? " is-still" : ""}`} aria-label={`Boss: ${header.fullName}`}>
     <header className="boss-v2-head">
       <div className="boss-v2-title">
@@ -119,11 +125,10 @@ function BossHeader({ header, still, aim, onAim, card }: { header: BossV2Header;
         <span><b>{clock.name}</b> {clock.left} Boss turn{clock.left === 1 ? "" : "s"}{clock.toPostpone ? ` · ${clock.toPostpone} to postpone` : " · no postponement left"}</span>
       </div>)}
     </header>
-    <div className="boss-v2-memo" role="status" aria-live="polite">
-      <h3>Intent memo · next Boss turn <span>Power is the Boss's base: the card's own riders and your answers apply as it is played</span></h3>
-      <ol>{header.memo.map((line, index) => <Memo key={`${index}:${line.verb}:${line.rule}`} line={line} />)}</ol>
-      {header.standing.length > 0 && <ol className="boss-v2-standing">{header.standing.map((line) => <Memo key={`${line.verb}:${line.rule}`} line={line} />)}</ol>}
-    </div>
+    {compact ? <details className="boss-v2-memo boss-v2-memo--compact">
+      <summary><span role="status" aria-live="polite">{incoming?.rule ?? "No action announced"}</span><small>Full Boss memo</small></summary>
+      {memo}
+    </details> : <div className="boss-v2-memo" role="status" aria-live="polite">{memo}</div>}
     <AimPicker parts={aimableParts(header)} aim={aim} onAim={onAim} />
     {card && <PhaseCardView card={card} />}
   </section>;

@@ -221,6 +221,13 @@
 
   .play-desk__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 18px; color: var(--pf-muted); font-size: 11px; }
 
+  .play-device-rules { display: grid; gap: 8px; padding-top: 10px; border-top: 1px solid var(--pf-line-strong); }
+  .play-device-rules .text-link { justify-self: start; min-height: 44px; }
+  .play-choice-cards__estimate { color: var(--pf-ink); font-weight: 700; }
+  .play-boss-stages { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 126px), 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .play-boss-stages li { display: grid; gap: 4px; align-content: start; padding: 8px; border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); background: var(--pf-surface); color: var(--pf-ink); font-size: 13px; }
+  .play-boss-stages small { color: var(--pf-ink-soft); }
+
   /* ---- Tablet and phone ----------------------------------------------------------------------------------- */
   @media (max-width: 960px) {
     .play-desk__grid { grid-template-columns: 1fr; }

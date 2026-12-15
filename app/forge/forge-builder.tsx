@@ -88,15 +88,16 @@ function LiveCard({ design, pictures, narrow, mini = false, pulse, fresh, onCard
   const face = <CardFace card={faceFor(design, pictures)} finish={design.foil ? "foil" : "plain"} size={narrow ? "sm" : "md"} />;
   const cardButton = <button type="button" className="forge-live-card" data-tour="forge-card" aria-haspopup="dialog" onClick={onCard} aria-label={`${design.name}: show the card big and change any part`}>{face}</button>;
   if (narrow) return <section className={`forge-bench${mini ? " is-mini" : ""}`} aria-label="Your card" data-pulse={pulse} data-fresh={fresh || undefined}>
-    {cardButton}
-    <div className="forge-bench-copy">
-      <span className="eyebrow">Your card</span>
-      <b className="forge-bench-name">{design.name}</b>
-      <span className="forge-bench-kind">{kindLine(design)}</span>
-      <span className="forge-bench-cost"><span className="forge-coin" aria-hidden="true">{costOf(design)}</span>Costs {costOf(design)} to buy</span>
-      <button type="button" className="text-link" aria-haspopup="dialog" onClick={onWhy}>Why this price?</button>
-      <small>Tap the card to change any part.</small>
-    </div>
+    <button type="button" className="forge-bench-preview" data-tour="forge-card" aria-haspopup="dialog" onClick={onCard} aria-label={`View ${design.name}, ${kindLine(design)}, ${costOf(design)} Focus to buy`}>
+      <span className="forge-live-card" aria-hidden="true">{face}</span>
+      <span className="forge-bench-copy">
+        <b className="forge-bench-name">{design.name}</b>
+        <span className="forge-bench-kind">{kindLine(design)}</span>
+        <span className="forge-bench-cost">{costOf(design)} Focus</span>
+        <span className="forge-bench-view">View card <span aria-hidden="true">›</span></span>
+      </span>
+    </button>
+    <button type="button" className="text-link forge-bench-price-help" aria-haspopup="dialog" onClick={onWhy}>Why this price?</button>
   </section>;
   return <aside className="forge-side" aria-label="Your card, live" data-pulse={pulse} data-fresh={fresh || undefined}>
     <span className="eyebrow">Your card, live</span>
@@ -132,6 +133,7 @@ function Progress({ step, reached, onStep }: Pick<BuilderProps, "step" | "reache
         <i aria-hidden="true" /><span>{STEP_TITLES[entry]}</span>
       </button>
     </li>)}</ol>
+    {reached < FORGE_STEPS.length - 1 && <p className="forge-note">Next unlocks {STEP_TITLES[FORGE_STEPS[reached + 1]]}</p>}
   </nav>;
 }
 
@@ -139,7 +141,7 @@ function Progress({ step, reached, onStep }: Pick<BuilderProps, "step" | "reache
 function DockPrice({ design }: { design: ForgeDesign }) {
   const cost = costOf(design);
   return <span className="forge-dock-price" data-tour="forge-price" role="img" aria-label={`Costs ${cost} Focus to buy: a fair price. The Forge's top price is ${FORGE_MENU.maxCost}.`}>
-    <span className="forge-coin" aria-hidden="true">{cost}</span><small aria-hidden="true">Cost</small>
+    <span className="forge-coin" aria-hidden="true">{cost}</span><small aria-hidden="true">Focus</small>
   </span>;
 }
 

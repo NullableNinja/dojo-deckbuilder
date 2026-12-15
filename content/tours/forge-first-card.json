@@ -9,7 +9,7 @@
     {
       "name": "Alice",
       "say": {
-        "start": "I make cards the way I fight: one clean decision at a time. Five steps. Tap {startLabel}.",
+        "start": "I make cards the way I fight: one clean decision at a time. Tap {startLabel}.",
         "done": "Better. {name} is in the Market of your next Quick Duel. The computer can buy it too, so take it first.",
         "done-cards": "{name} is saved in My cards. A card in a drawer wins nothing: once it can join your Market, add it there."
       },
@@ -18,7 +18,7 @@
     {
       "name": "Bob",
       "say": {
-        "start": "I have nowhere else to be until Thursday, so let's make you a card. Five steps. Tap {startLabel}.",
+        "start": "I have nowhere else to be until Thursday, so let's make you a card. Tap {startLabel}.",
         "done": "There it is. {name} is in the Market of your next Quick Duel. The computer can buy it too. I would.",
         "done-cards": "{name} is saved in My cards, like armor in a cupboard. Once it is in your Market, you will see it fight."
       },
@@ -27,7 +27,7 @@
     {
       "name": "The Dummy",
       "say": {
-        "start": "(The clipboard on the Dummy reads: \"Card making. Five steps. Tap {startLabel}.\") Squeak.",
+        "start": "(The clipboard on the Dummy reads: \"Card making. Tap {startLabel}.\") Squeak.",
         "done": "(Squeak of approval.) {name} is in the Market of your next Quick Duel. The computer can buy it too, so buy it first.",
         "done-cards": "(Squeak.) {name} is saved in My cards. Once it is in your Market, it plays in your matches."
       },
@@ -36,7 +36,7 @@
     {
       "name": "Formless",
       "say": {
-        "start": "A card is a question you bring to a match. Let's write yours: five steps. Tap {startLabel}.",
+        "start": "A card is a question you bring to a match. Let's write yours. Tap {startLabel}.",
         "done": "The question is asked. {name} waits in the Market of your next Quick Duel. The computer may answer it first.",
         "done-cards": "{name} is saved in My cards. A question nobody hears is not yet a question: in your Market, it is heard."
       },

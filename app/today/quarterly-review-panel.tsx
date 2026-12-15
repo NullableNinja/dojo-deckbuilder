@@ -3,8 +3,15 @@
 // bout reel, stopping every few rounds for your call (app/today/quarterly-coaching.ts), and is filed once the reel has
 // shown its end. Take over (plan §2.4) plays on from the beat on screen on the #play mat: the week's score then counts
 // as played by hand, coaching ends at the cut, and the mat files it through QuarterlyVerdict.
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import cardsJson from "../data/cards.json";
+import runtime from "../../content/editions/second-printing/runtime.json";
+import { CharacterCard } from "../cards/character-card";
+import { FIGHTER_CARDS, type IndexedFighter } from "../cards/card-index";
+import { RosterStrip } from "../play/roster-strip";
+import { DetailModal } from "../ui/detail-modal";
+import { lazyWithRetry } from "../shell/lazy-with-retry";
+import { filedToday } from "./local-day";
 import { artistUrl, facingProps, fighterIllustrationUrl, type ArtCard } from "../cards/card-art";
 import { BoutReelDialog } from "../mat/bout-reel-dialog";
 import type { ReelBeat } from "../mat/bout-reel";
@@ -19,7 +26,7 @@ import { matchTable, useMatchEdition } from "../result/match-edition";
 import { editionOf, type Edition } from "../play/editions";
 import type { SavedSession, TableOptions } from "../mat/engine-session";
 import { NEEDS_THE_PLAYER, savedDuelEvent } from "../play/launch-queue";
-import { attemptsLeft, closeCoachedAttempt, fileDamage, readReview, REVIEW, reviewCardName, reviewFor, reviewSetup, saveCoachedAttempt, startCoachedAttempt, weekKey, type CoachedAttemptSave } from "./quarterly-review";
+import { attemptsLeft, closeCoachedAttempt, fileDamage, readReview, REVIEW, REVIEW_MILESTONES, reviewFor, reviewSetup, saveCoachedAttempt, startCoachedAttempt, weekKey, type CoachedAttemptSave } from "./quarterly-review";
 import { navigate } from "../shell/routing";
 import "./quarterly-review.css";
 import { FoldPay, LeadOn } from "../result/result-primary";
@@ -33,25 +40,63 @@ const BY_ID = new Map(CARDS.map((card) => [card.catalogId, card]));
 const portrait = (id: string) => { const card = BY_ID.get(id); return card ? fighterIllustrationUrl(card) ?? artistUrl(card) : undefined; };
 const shortName = fighterShortName;
 const cardName = (id: string) => BY_ID.get(id)?.name ?? "a card";
-const MILESTONES = economy.packs.earnRules.weeklyBoss?.milestones ?? [];
 const paidMilestone = (week: string, damage: number) => Boolean(careerStore.get().state?.receipts.some((entry) => entry.matchId === `weekly:${week}:${damage}`));
 // The review is dealt in the printing the edition policy names for it (content/edition-policy.json): the same table for
 // everyone. Its Equipment is drawn from the printing the table deals (app/today/quarterly-review.ts).
 const REVIEW_TABLE: TableOptions = { tempo: true, locations: false, balancedMarket: true, houseRules: [] };
 const TABLE = (edition?: Edition) => matchTable("weekly", REVIEW_TABLE, undefined, undefined, undefined, edition);
 
+const PackCardDossier = lazyWithRetry(() => import("../collection/pack-card-dossier"));
+const weekDates = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" });
+const rewardLabel = (milestone: { merit?: number; "booster-ticket"?: number; "ticket-stub"?: number }) => [milestone.merit ? `${milestone.merit} Merit` : "", milestone["booster-ticket"] ? "a Booster Ticket" : "", milestone["ticket-stub"] ? "a Ticket Stub" : ""].filter(Boolean).join(" + ");
+const reached = (week: string, best: number, damage: number) => best >= damage || paidMilestone(week, damage);
+const nextMilestone = (week: string, best: number) => REVIEW_MILESTONES.find((milestone) => !reached(week, best, milestone.damage));
+
+function dateRange(week: string) {
+  const [year, number] = week.split("-W").map(Number);
+  const monday = new Date(year, 0, 4);
+  monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7) + (number - 1) * 7);
+  const sunday = new Date(monday);
+  sunday.setDate(sunday.getDate() + 6);
+  return weekDates.formatRange(monday, sunday);
+}
+
+function nextReset() {
+  const date = filedToday();
+  date.setHours(24, 0, 0, 0);
+  return `Attempts reset at local midnight on ${weekDates.format(date)}.`;
+}
+
 function Milestones({ week, best }: { week: string; best: number }) {
-  const top = MILESTONES.at(-1)?.damage ?? 1;
-  return <ol className="qr-milestones" aria-label="This week's damage milestones">
-    <i className="qr-milestones-fill" style={{ width: `${Math.min(100, (best / top) * 100)}%` }} aria-hidden="true" />
-    {MILESTONES.map((milestone) => {
-      const reached = best >= milestone.damage || paidMilestone(week, milestone.damage);
-      const reward = [milestone.merit ? `${milestone.merit} Merit` : "", milestone["booster-ticket"] ? "a Booster Ticket" : "", milestone["ticket-stub"] ? "a Ticket Stub" : ""].filter(Boolean).join(" + ");
-      return <li key={milestone.damage} className={reached ? "is-reached" : ""} style={{ left: `${(milestone.damage / top) * 100}%` }}>
-        <b>{milestone.damage}</b><span className="sr-only">{` damage: ${reward}${reached ? ", reached" : ""}`}</span>
-      </li>;
-    })}
-  </ol>;
+  const next = nextMilestone(week, best);
+  return <>
+    {next ? <label className="qr-next-reward">
+      <span>Next reward at {next.damage} damage · {rewardLabel(next)}</span>
+      <progress max={next.damage} value={Math.min(best, next.damage)} />
+    </label> : <p>All weekly milestones reached.</p>}
+    <details className="qr-details">
+      <summary>All damage milestones</summary>
+      <ul className="qr-rewards">{REVIEW_MILESTONES.map((milestone) => <li key={milestone.damage}>
+        {milestone.damage} damage · {rewardLabel(milestone)}{reached(week, best, milestone.damage) && " · Reached"}
+      </li>)}</ul>
+    </details>
+  </>;
+}
+
+function FighterPicker({ roster, selected, onPick, onClose }: { roster: IndexedFighter[]; selected: string; onPick: (id: string) => void; onClose: () => void }) {
+  const [search, setSearch] = useState("");
+  const fighters = roster.filter(({ name }) => name.toLowerCase().includes(search.trim().toLowerCase()));
+  return <DetailModal eyebrow="Quarterly Review" title="Choose your fighter" variant="sheet" accent="gold" onClose={onClose}>
+    <label className="qr-search">Find a fighter <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} /></label>
+    {fighters.length ? <RosterStrip label="Fighters you can send to the review" items={fighters} itemKey={(card) => card.catalogId} wrapWide className="qr-roster" renderItem={(card) => <button type="button" aria-pressed={card.catalogId === selected} onClick={() => onPick(card.catalogId)}>
+      <CharacterCard fighter={card} />
+    </button>} /> : <p role="status">No fighters match that search.</p>}
+  </DetailModal>;
+}
+
+function RewardGap({ week, best, paid }: { week: string; best: number; paid: boolean }) {
+  const next = nextMilestone(week, best);
+  return <p className="qr-reward-gap">{!paid && "No milestone reached this time. "}{next ? `Next milestone: ${next.damage - best} more damage for ${rewardLabel(next)}.` : "All weekly milestones reached."}</p>;
 }
 
 export function QuarterlyReview() {
@@ -60,7 +105,12 @@ export function QuarterlyReview() {
   const review = reviewFor(week, edition);
   const [record, setRecord] = useState(() => readReview(week));
   const owns = useMemo(() => readCollection("career", careerStore.get()).owns, []);
-  const roster = CARDS.filter((card) => card.cardType === "Character" && owns(card.catalogId));
+  const roster = FIGHTER_CARDS.filter((card) => owns(card.catalogId));
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [equipmentOpen, setEquipmentOpen] = useState(false);
+  const equipmentButton = useRef<HTMLButtonElement>(null);
+  const equipment = runtime.cards.find((card) => card.catalogId === review.equipment);
+  const closeEquipment = () => { setEquipmentOpen(false); equipmentButton.current?.focus({ preventScroll: true }); };
   const [fighterId, setFighterId] = useState(() => record.bestFighter && roster.some((card) => card.catalogId === record.bestFighter) ? record.bestFighter : roster[0]?.catalogId ?? "");
   const left = attemptsLeft(record);
   const selectedFighter = record.active?.fighterId ?? fighterId;
@@ -70,26 +120,31 @@ export function QuarterlyReview() {
   const bossArt = portrait(boss);
   return <section className="qr-panel" aria-labelledby="qr-title">
     <header className="qr-header">
-      <span className="eyebrow">Weekly boss · New Manager every Monday</span>
+      <span className="eyebrow">Weekly boss challenge · {dateRange(week)}</span>
       <h1 id="review-title">{REVIEW.title}</h1>
     </header>
     <div className="qr-manager">
-      <span className="eyebrow">{REVIEW.bossTitle} · {week.replace("-W", ", week ")}</span>
+      <span className="eyebrow">{REVIEW.bossTitle}</span>
       <h2 id="qr-title">{shortName(boss)}</h2>
       <p className="qr-facts">{REVIEW.bossHp} HP · {REVIEW.difficulty} difficulty</p>
+      {equipment && <div className="qr-equipment">
+        <button type="button" className="button ghost" ref={equipmentButton} aria-haspopup="dialog" onClick={() => setEquipmentOpen(true)}>{equipment.name}</button>
+        <p>{equipment.rulesText?.replace(/^\d+ Hands?\.\s*/, "").split(". ")[0]?.replace(/\.?$/, ".")}</p>
+      </div>}
       <p className="qr-attempts">{left ? `${left} ${left === 1 ? "attempt" : "attempts"} left today` : "No attempts left today"}</p>
     </div>
     {bossArt && <div className="qr-boss" aria-hidden="true"><img src={bossArt} alt="" decoding="async" {...facingProps(bossArt)} /></div>}
     <div className="qr-body">
       <div className="qr-actions">
-        <label className="qr-fighter"><span>Your fighter</span>
-          <select value={selectedFighter} disabled={Boolean(record.active)} onChange={(event) => setFighterId(event.target.value)}>{roster.map((card) => <option key={card.catalogId} value={card.catalogId}>{card.name}</option>)}</select>
-        </label>
+        <div className="qr-fighter"><span>Your fighter</span>
+          <button type="button" className="button ghost" aria-haspopup="dialog" disabled={Boolean(record.active)} onClick={() => setPickerOpen(true)}>{selectedFighter ? shortName(selectedFighter) : "Choose a fighter"}</button>
+        </div>
         <p className="qr-rules">Coach every {COACHING.every} rounds · score = damage</p>
-        <button type="button" className="button primary" onClick={start} disabled={!record.active && (!left || !setup)}>{record.active ? "Resume your review" : left ? "Start the review" : "Back tomorrow"} <span aria-hidden="true">→</span></button>
+        {(record.active || left > 0) && <button type="button" className="button primary" aria-describedby={!record.active ? "qr-attempt-cost" : undefined} onClick={start} disabled={!record.active && !setup}>{record.active ? "Resume your review" : "Start the review"} <span aria-hidden="true">→</span></button>}
+        {!record.active && <p className="qr-rules" id="qr-attempt-cost">{left ? "Uses one attempt." : nextReset()}</p>}
         {record.active && !record.active.handoff && <button type="button" className="button ghost" onClick={abandon}>Abandon this attempt</button>}
       </div>
-      {issue && <p className="qr-save-trouble" role="alert">{issue}</p>}{report && <ReviewReport report={report} />}
+      {issue && <p className="qr-save-trouble" role="alert">{issue}</p>}{report && <ReviewReport report={report} week={week} />}
       <div className="qr-scorecard">
         <h3>This week's damage</h3>
         <dl className="qr-stats">
@@ -101,10 +156,14 @@ export function QuarterlyReview() {
       <details className="qr-details">
         <summary>Review briefing</summary>
         <p className="qr-briefing">{review.briefing}</p>
-        <p>The Manager carries {reviewCardName(review.equipment) ?? "something heavy"}. Your agent fights on its own, and you call the plan every {COACHING.every} rounds, or take over and fight the rest yourself. Your score is the damage you deal before you go down. Milestones pay once a week.</p>
+        <p>Your agent fights on its own, and you call the plan every {COACHING.every} rounds, or take over and fight the rest yourself. Your score is the damage you deal before you go down. Milestones pay once a week.</p>
         <p>Coached reviews use the Timesheet and count {Math.round(economy.clearanceWeight("quarterly-review") * 100)}% of their paid Merit toward Clearance, whether you watch or skip. If you take over, the mat tracks the turns you play yourself.</p>
       </details>
     </div>
+    {pickerOpen && <FighterPicker roster={roster} selected={selectedFighter} onPick={(id) => { setFighterId(id); setPickerOpen(false); }} onClose={() => setPickerOpen(false)} />}
+    {equipmentOpen && equipment && <Suspense fallback={<p role="status">Opening equipment details…</p>}><PackCardDossier
+      target={{ key: `${economy.packs.secondPrinting.keyPrefix}${equipment.catalogId}`, printing: "second-printing", catalogId: equipment.catalogId, foil: false }}
+      from="Regional Manager equipment" note="" positionLabel="" still onClose={closeEquipment} /></Suspense>}
     {attempt && <BoutReelDialog beats={attempt.beats} start={attempt.start} place={REVIEW.title} cardName={cardName} onClose={close}
       fighters={[{ card: BY_ID.get(attempt.fighterId) as unknown as ArtCard, name: shortName(attempt.fighterId), maxHp: attempt.maxHp[0] }, { card: BY_ID.get(attempt.bossId) as unknown as ArtCard, name: shortName(attempt.bossId), maxHp: attempt.maxHp[1] }]}
       stamp={reviewDone(attempt.review) ? `${reviewDamage(attempt.review)} dmg` : undefined}
@@ -247,20 +306,24 @@ function CoachCall({ review, beats, names, onCall, onTakeOver }: { review: Coach
   // The round and both HP values head the call (UX-10): on a short landscape screen the stage above has scrolled away.
   return <div className="qr-call" role="group" aria-labelledby="qr-call-title">
     <dl className="qr-call-score" aria-label="Where the bout stands"><div><dt>Round</dt><dd>{last?.round ?? 1}</dd></div><div><dt>{names[0]}</dt><dd>{hp} HP</dd></div><div><dt>{names[1]}</dt><dd>{last?.hp[1] ?? 0} HP</dd></div></dl>
-    <p id="qr-call-title"><b>Your call, coach.</b> {reviewDamage(review)} damage dealt, {hp} HP left. How should your agent fight the next {COACHING.every} rounds?</p>
-    <div className="qr-call-plans">{PLANS.map((plan) => <button key={plan.id} type="button" ref={plan.id === current ? currentRef : undefined} className={`qr-plan${plan.id === current ? " is-current" : ""}`} onClick={() => onCall(plan.id)}>
-      <b>{plan.name}{plan.id === current ? <small> · current plan</small> : null}</b><span>{plan.call}</span>
-    </button>)}</div>
+    <p id="qr-call-title"><b>Call {Math.min(review.calls.length, COACHING.calls)} of {COACHING.calls}.</b> {reviewDamage(review)} damage dealt. Current plan: {planById(current).name}.</p>
+    <div className="qr-call-plans">
+      <button type="button" ref={currentRef} className="qr-plan is-current" onClick={() => onCall(current)}><b>Keep current plan</b><span>{planById(current).call}</span></button>
+      {PLANS.filter((plan) => plan.id !== current).map((plan) => <button key={plan.id} type="button" className="qr-plan" onClick={() => onCall(plan.id)}>
+        <b>{plan.name}</b><span>{plan.call}</span>
+      </button>)}
+    </div>
     <p className="qr-call-takeover"><button type="button" className="button ghost" onClick={onTakeOver}>Take over</button> <span>Fight the rest yourself on the mat. Your score then counts as played by hand, and the coaching stops.</span></p>
   </div>;
 }
 
 /** Under the panel after an attempt: the score, the week's best, the calls and what it paid. */
-function ReviewReport({ report }: { report: Report }) {
+function ReviewReport({ report, week }: { report: Report; week: string }) {
   return <section className="qr-verdict" aria-label="Review report">
     <span className="eyebrow">Review filed · {report.rounds} rounds</span>
     <p><b>{report.damage} damage</b> to the {REVIEW.bossTitle}. {report.improved ? (report.previous ? `A new best this week (up from ${report.previous}).` : "Your first score this week.") : `Your best this week is still ${report.best}.`}</p>
     <p className="qr-calls">Your calls: {report.calls.map((id) => planById(id).name).join(" → ")}</p>
+    <RewardGap week={week} best={report.best} paid={Boolean(report.payroll?.eligible)} />
     {report.payroll?.eligible ? <PayrollReceipt payroll={report.payroll} startDelay={200} /> : null}
     {report.matchPayroll?.eligible ? <PayrollReceipt payroll={report.matchPayroll} startDelay={400} /> : null}
   </section>;
@@ -287,6 +350,7 @@ export function QuarterlyVerdict({ week, damage, fighterId, resultId, attemptId 
   }, [week, attemptId]);
   return <VerdictPanel label={REVIEW.title} eyebrow={REVIEW.title} onward={<LeadOn label="Back to the review" onPress={() => navigate({ page: "review" })} />}>
     <p><b>{damage} damage</b> to the {REVIEW.bossTitle}. {improved ? (previous ? `A new best this week (up from ${previous}).` : "Your first score this week.") : `Your best this week is still ${best}.`}</p>
+    <RewardGap week={week} best={best} paid={Boolean(payroll?.eligible)} />
     <FoldPay id="quarterly-milestone" label="Quarterly Review milestone" payroll={payroll}>{payroll?.eligible ? <PayrollReceipt payroll={payroll} startDelay={200} /> : null}</FoldPay>
   </VerdictPanel>;
 }

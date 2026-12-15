@@ -31,7 +31,7 @@ export function Autopilot({ mode, running, onChange, onHold }: {
         <span>{entry.label}</span>
       </label>)}
     </div>
-    <p className="saga-autopilot-cue">Auto-path also chooses your route. Both pause for decisions.</p>
-    <p className="saga-autopilot-note" aria-live="polite">{mode === "off" ? "You roll and choose every move." : running ? (mode === "steer" ? "Rolling and choosing the path until something matters." : "Rolling until something matters.") : "Waits for you at anything that matters."}</p>
+    <p className="saga-autopilot-cue">Auto-path also picks a die. You choose at crossroads.</p>
+    <p className="saga-autopilot-note" aria-live="polite">{mode === "off" ? "You roll and choose every move." : running ? (mode === "steer" ? "Rolling and choosing a landing." : "Rolling. You choose which die to keep.") : "Waiting for your next decision."}</p>
   </fieldset>;
 }

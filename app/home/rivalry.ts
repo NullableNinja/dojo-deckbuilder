@@ -67,7 +67,7 @@ export function rivalPosts(rival: RivalSeason, dayIndex: number, count = 3) {
 
 // ---------- Your record ----------
 
-export type RivalryStamp = { season: number; side: string };
+export type RivalryStamp = { season: number; side: string; score?: number; rivalScore?: number };
 export type RivalryEntry = { season: number; side: string | null; kos: Record<string, number>; filed: string[]; stamps: RivalryStamp[] };
 
 export const freshRivalry = (season: number, stamps: RivalryStamp[] = []): RivalryEntry => ({ season, side: null, kos: {}, filed: [], stamps });
@@ -110,7 +110,7 @@ export function rivalryFor(stored: RivalryEntry | null, season: number): Rivalry
   if (stored?.season === season) return stored;
   if (!stored) return freshRivalry(season);
   const stamps = wonSeason(stored) && !stored.stamps.some((stamp) => stamp.season === stored.season)
-    ? [...stored.stamps, { season: stored.season, side: stored.side! }] : stored.stamps;
+    ? [...stored.stamps, { season: stored.season, side: stored.side!, score: yourTotal(stored), rivalScore: rivalTotal(rivalSeason(stored.season), SEASON_DAYS - 1) }] : stored.stamps;
   return freshRivalry(season, stamps);
 }
 

@@ -9,6 +9,6 @@ export const DEFAULT_SETTINGS: HouseSettings = { tempo: true, locations: true, g
 
 export const DIFFICULTIES: Record<Difficulty, { label: string; eyebrow: string; detail: string }> = {
   student: { label: "Student", eyebrow: "Learn the mat", detail: "A shorter duel with a less ruthless opponent." },
-  certified: { label: "Certified", eyebrow: "Core test", detail: "The intended Quick Duel pressure with the complete hand economy." },
+  certified: { label: "Certified", eyebrow: "Core test", detail: "This opponent blocks efficiently, reacts to openings, and buys cards for a balanced deck." },
   master: { label: "Grandmaster", eyebrow: "Bad decision", detail: "More HP, sharper stats, and no sympathy from the clipboard." },
 };

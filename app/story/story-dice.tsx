@@ -24,13 +24,15 @@ const stopWords = (stop: string) => (stop === "halt" ? "story stop first" : stop
  * Autopilot (app/story/story-autopilot.tsx), which stays in the dock whatever the dice show. */
 type DockAuto = { steer: boolean; running: boolean };
 
-export function SagaDice({ decision, pocket: pocketed = [], dieName, trayName, space, tumbling, busy, onAct, onFocusKeep, auto }: {
+export function SagaDice({ decision, pocket: pocketed = [], pocketNames = [], dieName, trayName, trayText, space, tumbling, busy, onAct, onFocusKeep, auto }: {
   decision: Extract<Decision, { kind: "roll" } | { kind: "keep" }>;
   /** The pocketed dice's values (describe().strip.pocket), by pocket index. */
   pocket?: (number | null)[];
+  pocketNames?: string[];
   /** A die's printed name by id, and the die at a tray position. */
   dieName: (id: string) => string;
   trayName: (index: number) => string;
+  trayText?: (index: number) => string | undefined;
   space: (id: string) => Space | undefined;
   /** The dice are tumbling (the throw is shown, its faces not yet): nothing can be pressed. */
   tumbling: boolean;
@@ -41,6 +43,7 @@ export function SagaDice({ decision, pocket: pocketed = [], dieName, trayName, s
   auto?: DockAuto;
 }) {
   const [pocket, setPocket] = useState(false);
+  const [pocketReset, setPocketReset] = useState(false);
   const dock = useRef<HTMLElement>(null);
   useKeepFocusInDock(dock, !busy && !tumbling, decision.kind);
   if (decision.kind === "roll") {
@@ -49,13 +52,14 @@ export function SagaDice({ decision, pocket: pocketed = [], dieName, trayName, s
         ? `Roll two dice; your ${decision.companions.map((index) => trayName(index)).join(" and ")} lands with them. Keep one. Nothing can be pocketed this turn.`
         : "Roll two dice, then keep one. Both landing spaces light up before you choose."}</p>
       {decision.pockets.length > 0 && <div className="saga-dice-row">{decision.pockets.map((index) => <button key={index} type="button" className="saga-ghost saga-pocketed" disabled={busy} onClick={() => onAct({ type: "usePocket", index })}>
-        <DieFace die="pocket" value={pocketed[index] ?? null} label="?" small />Use the pocketed {pocketed[index] ?? "die"}
+        <DieFace die="pocket" value={pocketed[index] ?? null} label="?" small />Use saved {pocketNames[index] ?? "die"}{pocketed[index] !== null && pocketed[index] !== undefined ? ` (${pocketed[index]})` : ""}
       </button>)}</div>}
-      {auto?.running ? <p className="saga-dice-auto" role="status">Autopilot is rolling…</p> : <PairPicker pairs={decision.pairs} busy={busy} dieName={trayName} onRoll={(pair) => onAct({ type: "roll", pair })} />}
+      {auto?.running ? <p className="saga-dice-auto" role="status">Autopilot is rolling…</p> : <PairPicker pairs={decision.pairs} busy={busy} dieName={trayName} dieText={trayText} onRoll={(pair) => { setPocketReset(false); onAct({ type: "roll", pair }); }} />}
     </section>;
   }
   const keepAction = (keep: KeepChoice, action = keep.action) => {
     setPocket(false);
+    setPocketReset(false);
     onAct({ ...action, pocket: pocket && keep.canPocket });
   };
   return <section ref={dock} className="saga-dice" aria-label="Pick a die to keep">
@@ -65,20 +69,22 @@ export function SagaDice({ decision, pocket: pocketed = [], dieName, trayName, s
         const at = keep.landing.at ? space(keep.landing.at) : undefined;
         const where = at ? at.label ?? spaceName(at.kind) : "no move";
         const extra = stopWords(keep.landing.stop);
+        const saved = pocket && keep.canPocket ? decision.keeps.find(({ index }) => index !== keep.index) : undefined;
         if (keep.faces.length && !tumbling) return <FacePicker key={keep.index} keep={keep} dieName={dieName} space={space} busy={busy} onKeep={(action) => keepAction(keep, action)} onFocusKeep={onFocusKeep} />;
         return <div className="saga-keep" key={keep.index} onPointerEnter={() => onFocusKeep(keep.index)} onPointerLeave={() => onFocusKeep(null)}>
           <button type="button" className="saga-keep-main" disabled={busy || tumbling} onFocus={() => onFocusKeep(keep.index)} onBlur={() => onFocusKeep(null)} onClick={() => keepAction(keep)}
-            aria-label={tumbling ? "Rolling" : `Keep the ${dieName(keep.die)}: ${keep.steps ?? keep.label ?? ""}, lands on ${where}${extra ? `, ${extra}` : ""}`}>
+            aria-label={tumbling ? "Rolling" : `Keep the ${dieName(keep.die)}: ${keep.steps ?? keep.label ?? ""}, lands on ${where}${extra ? `, ${extra}` : ""}${saved ? `. Save the ${dieName(saved.die)} (${saved.steps ?? ""}) for later` : ""}`}>
             <DieFace die={keep.die} value={keep.steps} label={keep.label} tumbling={tumbling} />
-            {!tumbling && <span className="saga-keep-to"><small>→</small>{at && <SpaceGlyph kind={at.kind} />}<b>{where}</b>{extra && <em>{extra}</em>}</span>}
+            {!tumbling && <span className="saga-keep-to"><b>{where}</b><small>{dieName(keep.die)}{extra && ` · ${extra}`}</small></span>}
           </button>
           {keep.nudged.length > 0 && !tumbling && <span className="saga-nudges">
             {keep.nudged.map(({ amount, landing }) => {
               const at = landing.at ? space(landing.at) : undefined;
               const destination = at ? at.label ?? spaceName(at.kind) : stopWords(landing.stop) || "no move";
+              const kept = keep.steps === null ? keep.label : keep.steps + amount;
               return <button key={amount} type="button" disabled={busy} onClick={() => keepAction(keep, { ...keep.action, nudge: amount })}
-                aria-label={`Nudge ${amount < 0 ? "down" : "up"} one and keep. ${destination}.`}>
-                <b>{amount < 0 ? "−1" : "+1"}</b><small>{destination}</small>
+                aria-label={`Nudge ${amount < 0 ? "down" : "up"} one and keep ${kept}. ${destination}.`}>
+                <b>{amount < 0 ? "−1" : "+1"} · Keep {kept}</b><small>{destination}</small>
               </button>;
             })}
           </span>}
@@ -87,8 +93,9 @@ export function SagaDice({ decision, pocket: pocketed = [], dieName, trayName, s
       })}
     </div>
     <div className="saga-dice-row">
-      {decision.reroll && <button type="button" className="saga-ghost" disabled={busy || tumbling} onClick={() => { setPocket(false); onAct({ type: "reroll" }); }}>Reroll</button>}
-      {decision.pocketRoom && <label className="saga-check"><input type="checkbox" checked={pocket} disabled={busy || tumbling} onChange={(event) => setPocket(event.target.checked)} /><span>Pocket the other die</span></label>}
+      {decision.reroll && <button type="button" className="saga-ghost" disabled={busy || tumbling} aria-label="Reroll both dice, 1 token" onClick={() => { setPocketReset(pocket); setPocket(false); onAct({ type: "reroll" }); }}>Reroll · 1 token</button>}
+      {decision.pocketRoom && <label className="saga-check"><input type="checkbox" checked={pocket} disabled={busy || tumbling} onChange={(event) => { setPocketReset(false); setPocket(event.target.checked); }} /><span>Save the other die for later</span></label>}
+      {pocketReset && <span className="sr-only" role="status">Both dice rerolled. The save-for-later selection was cleared.</span>}
     </div>
   </section>;
 }
@@ -130,13 +137,19 @@ function useKeepFocusInDock(dock: RefObject<HTMLElement | null>, ready: boolean,
 }
 
 /** Roll, and which two dice of the tray to throw when the tray holds more than two kinds. */
-function PairPicker({ pairs, busy, dieName, onRoll }: { pairs: number[][]; busy: boolean; dieName: (index: number) => string; onRoll: (pair: number[]) => void }) {
+function PairPicker({ pairs, busy, dieName, dieText, onRoll }: { pairs: number[][]; busy: boolean; dieName: (index: number) => string; dieText?: (index: number) => string | undefined; onRoll: (pair: number[]) => void }) {
   const [picked, setPicked] = useState(0);
   const pair = pairs[Math.min(picked, pairs.length - 1)] ?? pairs[0];
   return <>
     {pairs.length > 1 && <div className="saga-tray" role="radiogroup" aria-label="Which two dice to throw">
       {pairs.map((entry, index) => <button key={entry.join("+")} type="button" role="radio" aria-checked={index === picked} onClick={() => setPicked(index)}>{entry.map((at) => dieName(at)).join(" + ")}</button>)}
     </div>}
+    {pairs.length > 1 && dieText && <details className="saga-die-guide"><summary>What each die does</summary>
+      <ul>{[...new Set(pairs.flat().map(dieName))].map((name) => {
+        const index = pairs.flat().find((entry) => dieName(entry) === name)!;
+        return <li key={name}><b>{name}</b> {dieText(index) ?? "Move by the number you roll."}</li>;
+      })}</ul>
+    </details>}
     <button type="button" className="saga-roll" disabled={busy || !pair} onClick={() => pair && onRoll(pair)}>
       <span className="saga-die is-idle" aria-hidden="true"><i>⚂</i></span>Roll dice
     </button>

@@ -21,6 +21,7 @@
 .kata-goal-actions { display: flex; gap: 6px; }
 .kata-goal-actions button { min-width: 44px; min-height: 44px; padding: 0 10px; border: 2px solid var(--pf-line-strong); border-radius: 6px; color: var(--pf-ink); background: var(--pf-surface); font: 700 12px/1 var(--pf-label); text-transform: uppercase; cursor: pointer; }
 .kata-goal-actions button[aria-pressed="true"] { border-color: var(--pf-brass); }
+.kata-goal-actions button small { display: block; color: var(--pf-ink-soft); font-size: 11px; }
 .kata-goal-actions button:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
 @media (max-width: 860px) {
   .kata-goal { top: 104px; grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 8px 10px; }
@@ -46,6 +47,7 @@
 .phone-mat .kata-goal em { max-block-size: 3.9em; overflow: auto; font-size: 12px; }
 .phone-mat .kata-goal-actions { gap: 3px; }
 .phone-mat .kata-goal-actions button { max-width: 60px; padding: 0 4px; font-size: 11px; }
+.kata-printing-note { margin: 0; color: var(--pf-ink-soft); }
 
 .kata-sheet { --kata-scrim: color-mix(in srgb, var(--pf-stage-deep) 80%, transparent); position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 16px; border: 0; color: inherit; background: transparent; }
 .kata-sheet[open] { display: grid; place-items: center; }

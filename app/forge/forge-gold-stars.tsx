@@ -139,7 +139,7 @@ function compareView({ id, header, choice, cap, balance, price, level, onBack, o
 }
 
 /** Improve a card: pick one of your Market cards, then compare it with its improved copy and spend one Gold Star. */
-export function ForgeImproveScreen({ report, header }: { report: (notice: GoldNotice) => void; header: Header }) {
+export function ForgeImproveScreen({ cardId, report, header }: { cardId?: string; report: (notice: GoldNotice) => void; header: Header }) {
   const id = useId();
   const { workshop, wallet, level } = useGoldStars();
   const career = useCareer();
@@ -147,7 +147,7 @@ export function ForgeImproveScreen({ report, header }: { report: (notice: GoldNo
   const owns = useMemo(() => readCollection("career", careerStore.get()).owns, [career]); // eslint-disable-line react-hooks/exhaustive-deps
   const [query, setQuery] = useState("");
   const [shown, setShown] = useState(LIST_CHUNK);
-  const [picked, setPicked] = useState<string | null>(null);
+  const [picked, setPicked] = useState<string | null>(cardId ?? null);
   const refined = workshop.refinements.flatMap((record) => { const entry = cardRefinement(workshop, record.catalogId); return entry ? [entry] : []; });
   const candidates = useMemo(() => refinableCards().filter((entry) => owns(refinementKey(entry.card.catalogId)) && !workshop.refinements.some((record) => record.catalogId === entry.card.catalogId)), [owns, workshop.refinements]);
   const words = query.trim().toLowerCase();

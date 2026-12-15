@@ -13,6 +13,8 @@ import { attemptsLeft, readReview, REVIEW, reviewFor } from "../today/quarterly-
 import { serializeRoute, type SiteRoute } from "../shell/routing";
 import { sagaRunLine, sagaStatus } from "../story/story-status";
 import { useModeAccess } from "../play/mode-gate";
+import { economy } from "../career/career";
+import { useCareerSummary } from "../career/career-ui";
 import mailroomArt from "../assets/locations/backdrops/pneumatic-records-transfer-room.webp";
 import officeArt from "../assets/locations/backdrops/office-cubicle-maze.webp";
 import storyArt from "../assets/locations/backdrops/corporate-conference-room.webp";
@@ -54,7 +56,7 @@ function homeLead(hero: HomeHero, ladder: ReturnType<typeof fieldTestStatus>): H
     action: "Continue Story Mode", artwork: storyArt, fighterId, stamp: "Run in progress",
   };
   return {
-    route: { page: "fieldtest" }, title: "The Corporate Ladder", detail: `${ladder.floors} floors · One stop at a time`,
+    route: { page: "fieldtest" }, title: "The Corporate Ladder", detail: `Pick a fighter · ${ladder.floors} floors`,
     action: "Start a run", artwork: mailroomArt, fighterId,
   };
 }
@@ -82,13 +84,14 @@ function useSagaDocket(): Docket | null {
 /** Story Mode's card in Today until the docket has loaded: the run in progress, else the way in. */
 function storyCaption(): string {
   const { active } = sagaStatus();
-  return active ? sagaRunLine(active) : "Pick a chapter";
+  return active ? sagaRunLine(active) : "Follow a fighter’s chapters";
 }
 
 /** Today: four even cards (owner's mockup; outside UX review, points 6 and 13), so Story Mode and the Job Board are
  * one tap from Home without a fifth tab in the bottom bar. */
 function Today({ storyUrl, storyFighterId }: { storyUrl: string; storyFighterId: string }) {
   const docket = useSagaDocket();
+  const storyLine = storyCaption();
   const bout = todaysBout();
   const daily = useDailyRecord();
   const review = readReview();
@@ -105,10 +108,13 @@ function Today({ storyUrl, storyFighterId }: { storyUrl: string; storyFighterId:
   // UX-06: below the level the day's work opens at, the Today link carries a brass stamp naming that level.
   const dailyAccess = access.forPage("daily");
   const opensAt = dailyAccess && !dailyAccess.open ? dailyAccess.level : null;
+  const summary = useCareerSummary();
+  const openingLevel = economy.levels.find(({ level }) => level === opensAt);
+  const meritLeft = openingLevel && summary ? Math.max(0, openingLevel.meritTotal - summary.merit) : null;
   const dot = (...places: string[]) => <TaskDot tasks={work.tasks.filter((task) => places.includes(task.place))} />;
 
   return <section className="mobile-dojo-today" aria-labelledby="mobile-dojo-today-title">
-    <h2 id="mobile-dojo-today-title"><a href={serializeRoute({ page: "today" })}>Today <span aria-hidden="true">→</span></a>{opensAt && <small className="mobile-dojo-opens">Opens at L{opensAt}</small>}</h2>
+    <h2 id="mobile-dojo-today-title"><a href={serializeRoute({ page: "today" })}>Today <span aria-hidden="true">→</span></a>{opensAt && <small className="mobile-dojo-opens">Daily Bout at L{opensAt}{meritLeft !== null && <span>{meritLeft.toLocaleString()} Merit to go</span>}</small>}</h2>
     <div className="mobile-dojo-today-grid">
       {shown("daily") && <a className="mobile-dojo-today-card" href={serializeRoute({ page: "daily" })}>
         <div className="mobile-dojo-today-art mobile-dojo-today-art--duel" aria-hidden="true">
@@ -124,7 +130,7 @@ function Today({ storyUrl, storyFighterId }: { storyUrl: string; storyFighterId:
       </a>}
       <a className="mobile-dojo-today-card" href={docket ? serializeRoute(docket.route) : storyUrl}>
         <div className="mobile-dojo-today-art mobile-dojo-today-art--story" aria-hidden="true"><img className="mobile-dojo-today-venue" src={storyArt} alt="" loading="lazy" decoding="async" /><FighterArt fighterId={docket?.fighterId ?? storyFighterId} /></div>
-        <span className="mobile-dojo-today-caption"><strong>Story Mode</strong><small>{docket ? docket.line : storyCaption()}</small></span>
+        <span className="mobile-dojo-today-caption"><strong>Story Mode</strong><small>{storyLine}</small>{docket && docket.line !== storyLine && <small>{docket.line}</small>}</span>
         {dot("campaigns")}
       </a>
       {shown("jobs") && <a className="mobile-dojo-today-card" href={serializeRoute({ page: "jobs" })}>

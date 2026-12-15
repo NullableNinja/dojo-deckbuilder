@@ -160,10 +160,10 @@ export const SAVE_RECORDS: readonly SaveRecordSpec[] = [
   // for now: a local record would change the save round-trip digest (tests/equivalence), a lane of its own.
   ...visit(["cloud-hidden-ghosts-v1"]),
   ...visit([
-    "paper-fu-launch-v1", "ddb-stale-build-retry-at", "ddb-ticket-toast", "fundamentals-file-seen",
-    "paper-fu-quickstart-setup", "paper-fu-quickstart-step", "paper-fu-library-tab", "paper-fu-settings-tab",
+    "paper-fu-launch-v1", "ddb-stale-build-retry-at", "ddb-ticket-toast", "fundamentals-file-seen", "fundamentals-exam-fighter",
+    "paper-fu-quickstart-setup", "paper-fu-quickstart-step", "paper-fu-library-tab", "paper-fu-settings-tab", "paper-fu-save-imported", "paper-fu-today-tab",
     "paper-fu-collection-printing", "paper-fu-collection-tab", "paper-fu-forge-draft",
-    "paper-fu-forge-desk-v2", "paper-fu-collection-filter", "paper-fu-pack-counter-series",
+    "paper-fu-forge-desk-v2", "paper-fu-forge-practice-opponent", "paper-fu-collection-filter", "paper-fu-pack-counter-series",
     "dojo-backstory-chapter", "ddb-dev-service-worker-cleared", "live-bout-view",
     // When this visit began, so the "Coffee break?" slip never shows in a profile's first visit (app/platform/support-links.tsx).
     "coffee-visit-start",

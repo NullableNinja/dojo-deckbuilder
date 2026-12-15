@@ -7,12 +7,11 @@
 import { useEffect, useState } from "react";
 import cardsJson from "../data/cards.json";
 import { artistUrl, facingProps, fighterIllustrationUrl } from "../cards/card-art";
-import { economy } from "../career/career";
 import { catalogCardName, fighterShortName, ownedFighters } from "../play/fighter-roster";
 import { matchTable } from "../result/match-edition";
 import { BACKUP_LOSSES, BACKUP_TEAM_SIZE, BOARD, boardDay, IN_TRAY_DAYS, isEpilogue, readJobs, rerollFor, RETRY_FOCUS, tierOf } from "./job-board";
 import { bonusClauseOf, contractSetup, twistLines } from "./job-bout";
-import { BONUS_CLAUSE_PAY, FULL_BOARD_BONUS, grantWords, PUNCH_PRIZE } from "./job-pay";
+import { BONUS_CLAUSE_PAY, feeLabel, FULL_BOARD_BONUS, grantWords, PUNCH_PRIZE } from "./job-pay";
 import { PUNCHES_PER_CARD, tallyJobs, TRUST_JOBS } from "./job-progress";
 import { COSMETICS, requirementLabel } from "../collection/cosmetics";
 import { OFFERS_AUTO } from "../play/launch-queue";
@@ -31,12 +30,6 @@ const BY_ID = new Map(CARDS.map((card) => [card.catalogId, card]));
 const portrait = (id: string) => { const card = BY_ID.get(id); return card ? fighterIllustrationUrl(card) ?? artistUrl(card) : undefined; };
 export const shortName = fighterShortName;
 const cardName = jobCardName;
-type Fee = { merit?: number; "booster-ticket"?: number; "ticket-stub"?: number };
-const FEES = (economy.packs.earnRules as { jobBoard?: { fees: Record<string, Fee> } }).jobBoard?.fees ?? {};
-function feeLabel(tier: string) {
-  const fee = FEES[tier] ?? {};
-  return [fee.merit ? `${fee.merit} Merit` : "", fee["booster-ticket"] ? "a Booster Ticket" : "", fee["ticket-stub"] ? "a Ticket Stub" : ""].filter(Boolean).join(" + ") || "No fee";
-}
 // Contracts are dealt in the printing the edition policy names for them (content/edition-policy.json).
 const TABLE = (houseRules: string[]) => matchTable("contract", { tempo: true, locations: false, balancedMarket: true, houseRules });
 const LONG_DAY = new Intl.DateTimeFormat(undefined, { weekday: "long", month: "long", day: "numeric" });

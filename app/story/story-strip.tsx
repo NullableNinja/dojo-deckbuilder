@@ -18,8 +18,8 @@ export function SagaStrip({ chapterLabel, strip, objective, gate, loan, onMenu }
   return <header className="saga-strip" aria-label="Run">
     <div className="saga-strip-top">
       <p className="saga-strip-title"><b>{chapterLabel}</b><span>Lap {strip.lap}/{strip.lapsMax}</span></p>
-      {loan && <span className="saga-loan" title={`Story lends you ${loan} for this arc; it does not join your collection.`}>Story loan</span>}
-      {onMenu && <button type="button" className="saga-icon-button" onClick={onMenu} aria-label="Chapter menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg></button>}
+      {loan && <span className="saga-loan" aria-label={`Story loan: ${loan}`}>Story loan</span>}
+      {onMenu && <button type="button" className="saga-icon-button" onClick={onMenu} aria-label="Chapter menu and map legend"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg></button>}
     </div>
     <dl className="saga-strip-facts">
       <div className={`is-hp${hpShare <= 0.35 ? " is-low" : ""}`} style={{ "--share": hpShare } as CSSProperties}><dt>HP</dt><dd>{strip.hp}<small>/{strip.maxHp}</small></dd></div>

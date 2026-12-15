@@ -159,7 +159,7 @@ const humanize = (value: string) => value.replace(/([a-z])([A-Z])/g, "$1 $2").re
  * A seat's chips. "Tempo ready" shows only on a fighter who holds unspent Tempo this round (the engine deals it at Honor
  * to whoever goes first); with the game, it names a bigger bonus ("Tempo +2 ready") when a Speed lead grows it.
  */
-export function statusLabels(seat: EngineSeat, game?: EngineGame): string[] {
+export function statusLabels(seat: EngineSeat, game?: EngineGame, limit = 6): string[] {
   const labels = (seat.statuses ?? []).map((status: EngineStatus) => {
     const label = STATUS_LABEL[status.action]?.(Number(status.amount ?? 0), status.value) ?? humanize(status.action);
     const duration = status.duration ? DURATION_LABEL[status.duration] : null;
@@ -172,7 +172,7 @@ export function statusLabels(seat: EngineSeat, game?: EngineGame): string[] {
     labels.push(`${entry.name ?? rule?.name ?? entry.id}${entry.stacks > 1 ? ` ×${entry.stacks}` : ""}${entry.turns !== null ? ` · ${entry.turns} ${rule?.durationUnit === "ownTurns" ? "turn" : "rd"}` : ""}`);
   }
   if (seat.tempo) labels.unshift(tempoChip(seat, game));
-  return [...new Set(labels)].slice(0, 6);
+  return [...new Set(labels)].slice(0, limit);
 }
 
 /** Tempo's chip: its size against the opposing fighter, named only when it is more than +1. */

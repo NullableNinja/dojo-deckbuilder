@@ -123,6 +123,7 @@ type TableProps = {
   friendly?: boolean;
   /** No result certificate or payroll (a Kata Problem shows its own sheet). */
   resultless?: boolean;
+  logNote?: string;
   /** An activity's current objective, reserved in the phone layout above the fighters. */
   briefing?: ReactNode;
   /** Answers a decision for a human seat that is not here (a postcard friend's standing orders), or null to wait. */
@@ -185,7 +186,7 @@ const PROMOTION_CEREMONY_MS = 1900;
 const matHeading = (setup: EngineSession["setup"], round: number) => `${matchLabel(setup.mode, setup.event?.kind)} mat, round ${round}`;
 
 /** The engine-driven game mat. Exported for the experimental status-effects feature, which hosts it with the arena rule variant. */
-export function QuickDuelTable({ session, sessionKey, agentName, guided, motion, onSave, onExit, onRematch, seatOverlay, seatDecor: hostDecor, nudge, sprites, viewSeat = 0, opponentTitle, friendly, autoChoice, resultless, briefing: hostBriefing, onRestartBout, onUnattended, onHandOff, onKeep, finishedAway, restarted, returned, arrivedFinished = false }: TableProps) {
+export function QuickDuelTable({ session, sessionKey, agentName, guided, motion, onSave, onExit, onRematch, seatOverlay, seatDecor: hostDecor, nudge, sprites, viewSeat = 0, opponentTitle, friendly, autoChoice, resultless, logNote, briefing: hostBriefing, onRestartBout, onUnattended, onHandOff, onKeep, finishedAway, restarted, returned, arrivedFinished = false }: TableProps) {
   usePreloadInspector();
   // A mode's run context (a Story Mode run strip) rides on the match's event, so it survives a reload mid-bout.
   const eventContext = session.setup.event?.context;
@@ -526,6 +527,11 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
   const dockState = { game, phase, human, legal, selected, selectedUse, handChoice, takeTheHit: previews.takeTheHit, act, choose, deskAct, commit: commitHandCard, deselect: () => setSelectedId(null), openDesk: (view: "market" | "belt") => setDeskView((current) => current ?? view), stripeHeal: () => stripeStatus(game, human, true).healHp, findCard: (id: string) => findInstance(game, id), openOffer: () => setOfferOpen(true) };
   const buttons = dockButtons(dockState);
   const extras = dockExtras(dockState);
+  const tags = legal.filter((action) => action.type === "tag").map((action) => {
+    const fighter = human.roster?.[action.fighterIndex ?? 0];
+    const hp = fighter?.hp === undefined || fighter.maxHp === undefined ? null : `${fighter.hp}/${fighter.maxHp} HP`;
+    return { action, name: fighter?.character.name ?? "Teammate", hp };
+  });
   /** The Ascend desk as the phone shows it; the Combo and Belt steps are the table's own stations. */
   const phoneDeskProps = (view: DeskView): PhoneDeskProps => {
     const promote = phase === "player-ascend" ? legal.find((action) => action.type === "promote") : undefined;
@@ -547,12 +553,12 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
   const slotProps = { session, game, seat: HUMAN, still: reducedMotion, tick, act };
   const phoneProps: PhoneMatProps = {
     briefing,
-    telegraph: computer.isBoss && !over ? <BossTelegraphStrip game={game} tick={tick} still={reducedMotion} /> : null,
+    telegraph: computer.isBoss && !over ? <BossTelegraphStrip game={game} tick={tick} still={reducedMotion} compact /> : null,
     game, me: human, them: computer, phase, over, still: reducedMotion,
     names: { me: agentName, meKicker: friendly ? undefined : wornTitle !== "Field Agent" ? wornTitle : undefined, them: computer.isBoss ? "Boss" : opponentTitle ?? (crowd ? "Target" : "Computer"), themKicker: opponentTitle ? "Opponent" : undefined },
     crowd: { on: crowd, attacker: declared && declared.playerId !== HUMAN ? declared.playerId : null, target: setTargetPick },
     hand: { cards: human.hand, selectedId, select: setSelectedId, enabled: handCardEnabled, hint: (card) => handChoice ? answerHint(handChoice) : actionHint(primaryAction(legal, card)), preview: (card) => card.instanceId && handCardEnabled(card) ? previews.byCard[card.instanceId] ?? null : null, play: commitHandCard, answering: handChoice?.kind ?? null, heading: handHeading(game, phase, handChoice, human) },
-    dock: { status: dockLabel(game, phase, selected, handChoice, HUMAN), buttons, extras, tags: legal.filter((action) => action.type === "tag").map((action) => ({ action, name: (human.roster?.[action.fighterIndex ?? 0]?.character as MatCard | undefined)?.name ?? "Teammate" })), tag: act },
+    dock: { status: dockLabel(game, phase, selected, handChoice, HUMAN), buttons, extras, tags, tag: act },
     arena: { incoming, exchange, latest: log[0] ?? null, coach: guided ? coach : null, takeTheHit: previews.takeTheHit, thinking, vfx, location: currentLocation },
     open: { inspect: setInspected, loadout: setLoadoutSeat, combos: setCombosSeat, desk: setDeskView, log: () => setLogOpen(true), exit: requestLeave, tableLayout: () => layout.setLayout("table") },
     sound: { on: sound.enabled, toggle: () => setFoleySettings({ enabled: !sound.enabled }) },
@@ -573,14 +579,14 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
 
   return <SeatContext.Provider value={{ me: HUMAN, them: COMPUTER }}><WearTableContext.Provider value={wearTable}><main ref={shellRef} style={{ "--reel-speed": autoOn ? auto.speed : 1 } as CSSProperties} className={`playtest-shell playtest-shell--live playtest-shell--engine mat-v3 location-${locationTheme(currentLocation)} motion-${motion}${guided ? " playtest-shell--guided" : ""}${over ? " playtest-shell--finished" : ""}${vfx?.screen === "impact" ? ` ddb-vfx-screen-impact ddb-vfx-screen-v${vfx.id % 5}` : ""}${vfx?.screen === "scene" ? " ddb-vfx-scene" : ""}${phone ? " phone-shell" : " shell"}`}><ShellHold reason="match" />
     {cue && !over && <MatchCue key={cue.id} said={cue} name={game.players.find((seat) => seat.character.catalogId === cue.speakerId)?.character.name ?? ""} side={game.players[HUMAN]?.character.catalogId === cue.speakerId ? "player" : "ai"} still={reducedMotion} />}
-    {facingOff && <FaceOff left={human} right={computer} matchId={matchIdFor(session.setup)} mode={banterMode(session.setup.event)} still={reducedMotion} onDone={() => setFacingOff(false)} />}
+    {facingOff && <FaceOff left={human} right={computer} matchId={matchIdFor(session.setup)} mode={banterMode(session.setup.event)} still={reducedMotion} briefing={session.setup.event?.kind === "exam" ? session.setup.event.context : undefined} onDone={() => setFacingOff(false)} />}
     {packOpen && !facingOff && <CarePackageReveal game={game} seat={HUMAN} still={reducedMotion} onDone={() => setPackOpen(false)} />}
     {sceneReveal && !over && !facingOff && !packOpen && <SceneReveal key={sceneReveal.key} card={sceneReveal.card} art={artistUrl(sceneReveal.card)} previousName={sceneReveal.previous} round={game.round} opening={sceneReveal.opening} targetSelector=".phone-shell .pm-location, .playtest-shell--live .combat-stage-heading > button" reducedMotion={reducedMotion} onDone={() => setSceneReveal(null)} />}
     {vfx && <><div className="playtest-vfx-layer" aria-hidden="true"><div className={`playtest-vfx-cue playtest-vfx-cue--combat playtest-vfx-cue--${vfx.tone}${vfx.accent ? ` arena-cue arena-cue--${vfx.accent}` : ""}`} style={{ "--cue-scale": vfx.cueScale ?? 1, "--beat-ms": `${vfx.ms ?? 1100}ms` } as CSSProperties} key={vfx.id}><strong>{vfx.cue}</strong><small>{vfx.announcement}</small></div>{vfx.promotion && <div className={`playtest-belt-promotion playtest-belt-promotion--${vfx.promotion.side === "human" ? "player" : "ai"}`} key={`promotion-${vfx.id}`}><span>{vfx.promotion.side === "human" ? "CERTIFICATION APPROVED" : "OPPONENT FILING"}</span><strong>{vfx.promotion.belt} BELT</strong><small>{vfx.promotion.previous} → {vfx.promotion.belt}</small></div>}</div><div className="playtest-vfx-announcer" role="status" aria-live="polite">{vfx.announcement}</div></>}
 
     <h1 ref={headingRef} className="sr-only" tabIndex={-1}>{matHeading(session.setup, game.round)}</h1>
     <ShuffleAnnouncer events={game.events} human={HUMAN} name={(seat) => game.players[seat]?.character.name ?? "The opponent"} />
-    <AutoSeatLayer auto={auto} variant={phone ? "phone" : "desk"} />
+    <AutoSeatLayer auto={auto} setup={session.setup} variant={phone ? "phone" : "desk"} position={{ round: game.round, fighter: human.character.name, hp: `${human.hp}/${human.maxHp}`, prompt: phase === "ai-ready" ? "The opponent moves before your next choice." : PHASE_WORD[phase] }} />
     {onKeep && <LeaveMatSheet open={leaveOpen} variant={phone ? "phone" : "desk"} auto={auto} onKeep={() => { setLeaveOpen(false); onKeep(); }} onAbandon={() => { setLeaveOpen(false); onExit(); }} onClose={() => setLeaveOpen(false)} />}
     {awayCard && auto.finished && over && <AutoFinishedCard facts={finishedFacts(game, HUMAN, filed?.payroll)} placement="mat" onSee={() => { setSawEnding(true); setAwayCard(false); auto.dismissFinished(); }}
       onWatch={finished && reelable(finished) ? () => setWatching(finished) : undefined} />}
@@ -643,7 +649,7 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
     <footer className="qd-mat-utilities" aria-label="Quick Duel utilities">
       <button type="button" onClick={() => setDeskView("market")}>Market</button><button type="button" onClick={requestLeave} aria-haspopup={onKeep && !over ? "dialog" : undefined}>Leave the mat</button>
       {/* The rest of the mat's tools fold into one menu, so the hand has room to breathe. */}
-      <details className="qd-mat-more" ref={moreMenu}><summary>More</summary><div className="qd-mat-more__menu"><button type="button" onClick={fromMoreMenu(() => setLogOpen(true))}>Fight log</button><button type="button" onClick={fromMoreMenu(() => setDeskView("belt"))}>Belt ledger</button>{layout.fits && <button type="button" onClick={fromMoreMenu(() => layout.setLayout("auto"))}>Phone layout</button>}</div></details>{!over && <AutoButton auto={auto} variant="desk" />}<button type="button" className="qd-sound-toggle" aria-pressed={sound.enabled} title={sound.enabled ? "Sound on (Paper Foley)" : "Sound off"} onClick={() => setFoleySettings({ enabled: !sound.enabled })}><span className="qd-sound-icon" aria-hidden="true">{sound.enabled ? "♪" : "×"}</span><span className="qd-sound-label">{sound.enabled ? "Sound on" : "Sound off"}</span></button>
+      <details className="qd-mat-more" ref={moreMenu}><summary>More</summary><div className="qd-mat-more__menu"><button type="button" onClick={fromMoreMenu(() => setLogOpen(true))}>Fight log</button><button type="button" onClick={fromMoreMenu(() => setDeskView("belt"))}>Belt ledger</button>{layout.fits && <button type="button" onClick={fromMoreMenu(() => layout.setLayout("auto"))}>Back to phone mat</button>}</div></details>{!over && <AutoButton auto={auto} variant="desk" />}<button type="button" className="qd-sound-toggle" aria-pressed={sound.enabled} title={sound.enabled ? "Sound on (Paper Foley)" : "Sound off"} onClick={() => setFoleySettings({ enabled: !sound.enabled })}><span className="qd-sound-icon" aria-hidden="true">{sound.enabled ? "♪" : "×"}</span><span className="qd-sound-label">{sound.enabled ? "Sound on" : "Sound off"}</span></button>
       <span className="qd-mat-rules">Rules {game.definition.rulesVersion} · engine</span>
     </footer>
     </>}
@@ -665,7 +671,7 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
       ? <ComboOfferSheet key={dialogChoice.options.map((option) => option.id).join()} sheet={draftSheet(game, dialogChoice)} eyebrow="Your decision · one free Combo" title={choiceTitle(dialogChoice)} prompt={choicePrompt(game, dialogChoice, HUMAN)} onAnswer={choose} />
       : <ChoiceDialog game={game} pending={dialogChoice} zones={zonePreview.current} onChoose={choose} />)}
     {offerSheetOpen && <ComboOfferSheet key={offerSheet.offers[0]?.instanceId} sheet={offerSheet} eyebrow="Breakthrough · offered once this match" title="Breakthrough!" prompt={`You performed the pattern of ${offerSheet.offers[0]?.name ?? "a Combo"}. Learn it free now, or close this and open the chip again before it lapses. Once it passes, it is not offered again this match.`} onAnswer={(action) => { setOfferOpen(false); act(action); }} onLater={() => setOfferOpen(false)} />}
-    {logOpen && <FightLogDialog transcript={<CommentaryTranscript lines={commentary} />} onClose={() => setLogOpen(false)}>{autoLog ? <AutoLogLines lines={autoLog} /> : log.map((line, index) => <li key={`${index}-${line}`}>{line}</li>)}</FightLogDialog>}
+    {logOpen && <FightLogDialog transcript={<CommentaryTranscript lines={commentary} />} onClose={() => setLogOpen(false)}>{logNote && <li>{logNote}</li>}{autoLog ? <AutoLogLines lines={autoLog} /> : log.map((line, index) => <li key={`${index}-${line}`}>{line}</li>)}</FightLogDialog>}
     {inspected && <Suspense fallback={null}><CardInspector card={inspected as never} imageUrl={artistUrl(inspected) ?? cardPlaceholderUrl} face={isDigitalCard(inspected) ? <CardPicture card={inspected} lazy={false} price /> : inspected.cardType === "Character" ? <CharacterCard fighter={inspected as unknown as CharacterCardData} lazy={false} /> : undefined} edition={isDigitalCard(inspected) ? "second-printing" : undefined} {...inspectedProgram} saved={false} positionLabel="Quick Duel card" onToggleSaved={() => undefined} onClose={() => setInspected(null)} /></Suspense>}
   </main></WearTableContext.Provider></SeatContext.Provider>;
 }

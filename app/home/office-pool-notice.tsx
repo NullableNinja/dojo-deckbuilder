@@ -19,7 +19,7 @@ export function OfficePoolNotice({ week, roster, open, onToggle, buttonRef }: { 
   const field = poolFor(week, roster).field.slice(0, 2).map((id) => nameOf.get(id) ?? id);
   return <article className="bulletin-notice bulletin-notice--pool">
     <i className="bulletin-pin" aria-hidden="true" />
-    <span className="bulletin-kicker">Office Pool</span>
+    <span className="bulletin-kicker">Pick · Office Pool</span>
     <h3>This week's bracket</h3>
     <p>{status}</p>
     {played === 0 && <p>Opening bout: <b>{field[0]}</b> vs <b>{field[1]}</b>.</p>}

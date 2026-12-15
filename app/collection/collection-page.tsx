@@ -76,10 +76,10 @@ function CollectionHeading({ level, score, onShowEarning }: { level: number; sco
 }
 
 /** The Packs tab: the Open Dojo note, the Pack Counter and the cards filed lately (behind More on phones). */
-function PacksTab({ series, state, readOnly, phone, faces }: { series: SeriesEntry[]; state: CareerState; readOnly: boolean; phone: boolean; faces: CollectionFaces }) {
+function PacksTab({ series, state, readOnly, phone, faces, seriesId }: { series: SeriesEntry[]; state: CareerState; readOnly: boolean; phone: boolean; faces: CollectionFaces; seriesId?: string }) {
   return <>
     {state.openDojo && <aside className="collection-note" role="note"><p><b>Open Dojo is on.</b> The full catalog is on loan and matches pay nothing. Your record is safe.</p><button type="button" className="button ghost" onClick={() => careerStore.setOpenDojo(false)}>Back to My Collection</button></aside>}
-    <PackCounter series={series} state={state} readOnly={readOnly} />
+    <PackCounter series={series} state={state} readOnly={readOnly} seriesId={seriesId} />
     {phone
       ? <details className="collection-more"><summary>More <small>Recently filed</small></summary><RecentCards opened={state.opened} faces={faces} /></details>
       : <RecentCards opened={state.opened} faces={faces} />}
@@ -105,7 +105,7 @@ function SeriesTab({ series, chosen, tally, state, onChoose }: { series: SeriesE
   </>;
 }
 
-export default function CollectionPage({ routeTab }: { routeTab?: string }) {
+export default function CollectionPage({ routeTab, seriesId }: { routeTab?: string; seriesId?: string }) {
   const career = useCareer();
   const summary = useCareerSummary();
   // Phones fold the recent cards behind one More row, so the Pack Counter tab is the counter (owner call LP-3).
@@ -138,7 +138,7 @@ export default function CollectionPage({ routeTab }: { routeTab?: string }) {
   return <main className="page-shell shell collection-page" aria-labelledby="collection-title">
     <CollectionHeading level={summary.level} score={score} onShowEarning={showEarning} />
     <PageTabs id="collection" label="Collection" tabs={tabs} value={tab} onChange={setTab} route={tabRoute} sticky className="collection-folder">
-      {tab === "packs" && <PacksTab series={shownSeries} state={state} readOnly={summary.readOnly} phone={phone} faces={faces} />}
+      {tab === "packs" && <PacksTab series={shownSeries} state={state} readOnly={summary.readOnly} phone={phone} faces={faces} seriesId={seriesId} />}
       {tab === "supply" && <>
         {!summary.readOnly && <SupplyCabinet state={state} />}
         <FoilDrawDesk />

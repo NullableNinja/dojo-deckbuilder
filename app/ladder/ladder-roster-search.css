@@ -17,3 +17,7 @@
   border-radius: var(--pf-radius-small);
   font: 400 16px/1.25 var(--pf-sans);
 }
+.field-pick-search .button, .field-roster-filter .button { min-height: 44px; }
+.field-roster-filter { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 7px; }
+.field-roster-filter .button[aria-pressed="true"] { border-color: var(--pf-action); color: var(--pf-action-text); }
+.field-roster-count, .field-chosen-note { margin: 4px 0; color: var(--pf-ink-soft); font-size: 13px; line-height: 1.2; }

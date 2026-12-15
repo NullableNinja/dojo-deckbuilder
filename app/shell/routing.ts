@@ -94,7 +94,7 @@ export type SiteRoute =
   /** Settings. `tab` names the open tab (#settings/look); the page checks it against its tabs. */
   | { page: "settings"; tab?: string }
   /** The Collection. `tab` names the open folder tab (#collection/record); the page checks it against its tabs. */
-  | { page: "collection"; tab?: string }
+  | { page: "collection"; tab?: string; seriesId?: string }
   /** Case Files: a retired page id kept so old callers still compile. Its address is Boss Blitz's Cases tab. */
   | { page: "cases" }
   /**
@@ -106,9 +106,9 @@ export type SiteRoute =
    * Kata Problems. `edition` picks the printing's set; without it the page opens on the printing matches deal. `tab`
    * names the open Form or Rewards (#kata/second-printing/form-2).
    */
-  | { page: "kata"; edition?: Edition; tab?: string }
+  | { page: "kata"; edition?: Edition; tab?: string; problem?: string }
   | { page: "fieldtest" }
-  | { page: "forge"; code?: string; screen?: ForgeRouteScreen; step?: ForgeRouteStep; uid?: string; fighterId?: string }
+  | { page: "forge"; code?: string; screen?: ForgeRouteScreen; step?: ForgeRouteStep; uid?: string; fighterId?: string; cardId?: string }
   | { page: "save"; code?: string }
   | { page: "duel"; code?: string }
   | { page: "replay"; code?: string }
@@ -186,7 +186,8 @@ function forgeRoute(parts: string[]): ForgeRoute {
   const [first, second] = [parts[0], nonEmpty(parts[1] ?? "")];
   if (first === "build") return second && FORGE_ROUTE_STEPS.includes(second) ? { page: "forge", screen: "build", step: second as ForgeRouteStep } : { page: "forge", screen: "build" };
   if (first === "card") return second ? { page: "forge", screen: "card", uid: second } : { page: "forge" };
-  if (first === "binder" || first === "recipes" || first === "improve") return { page: "forge", screen: first };
+  if (first === "improve") return { page: "forge", screen: "improve", ...(second ? { cardId: second } : {}) };
+  if (first === "binder" || first === "recipes") return { page: "forge", screen: first };
   if (first === "fighter") return second ? { page: "forge", screen: "fighter", fighterId: second } : { page: "forge", screen: "fighter" };
   const code = nonEmpty(parts.join("/"));
   return code ? { page: "forge", code } : { page: "forge" };
@@ -196,6 +197,7 @@ function forgeHash(route: ForgeRoute): string {
   if (route.screen === "build") return `#forge/build${route.step ? `/${route.step}` : ""}`;
   if (route.screen === "card") return route.uid ? `#forge/card/${encodePart(route.uid)}` : "#forge";
   if (route.screen === "fighter") return `#forge/fighter${route.fighterId ? `/${encodePart(route.fighterId)}` : ""}`;
+  if (route.screen === "improve") return `#forge/improve${route.cardId ? `/${encodePart(route.cardId)}` : ""}`;
   return route.screen ? `#forge/${route.screen}` : "#forge";
 }
 
@@ -231,11 +233,12 @@ function todayRoute(part: string | undefined): SiteRoute {
   return desk ? { page: desk } : { page: "today" };
 }
 
-/** #play, #play/<format> and #play/boss-blitz/cases. An unknown format is plain #play. */
+/** #play, #play/<format> and Boss Blitz's named tabs. An unknown format is plain #play. */
 function playRoute(parts: string[]): SiteRoute {
   const format = nonEmpty(parts[0])?.toLocaleLowerCase();
   if (!isPlayFormat(format)) return { page: "playtest" };
-  return format === "boss-blitz" && nonEmpty(parts[1])?.toLocaleLowerCase() === "cases" ? CASES_ROUTE : { page: "playtest", format };
+  const tab = nonEmpty(parts[1])?.toLocaleLowerCase();
+  return format === "boss-blitz" && (tab === "cases" || tab === "preview") ? { page: "playtest", format, tab } : { page: "playtest", format };
 }
 
 export function parseRoute(location: string): SiteRoute {
@@ -302,7 +305,11 @@ export function parseRoute(location: string): SiteRoute {
     }
     case "lab": return { page: "lab" };
     case "settings": { const tab = nonEmpty(parts[0])?.toLocaleLowerCase(); return tab ? { page: "settings", tab } : { page: "settings" }; }
-    case "collection": { const tab = nonEmpty(parts[0])?.toLocaleLowerCase(); return tab ? { page: "collection", tab } : { page: "collection" }; }
+    case "collection": {
+      const tab = nonEmpty(parts[0])?.toLocaleLowerCase();
+      const seriesId = tab === "packs" ? nonEmpty(parts[1]) : undefined;
+      return tab ? { page: "collection", tab, ...(seriesId ? { seriesId } : {}) } : { page: "collection" };
+    }
     case "personnel": {
       const first = nonEmpty(parts[0]);
       if (first && PERSONNEL_TABS.has(first.toLocaleLowerCase())) return { page: "personnel", tab: first.toLocaleLowerCase() };
@@ -312,7 +319,8 @@ export function parseRoute(location: string): SiteRoute {
     case "kata": {
       if (!isEdition(parts[0])) return { page: "kata" };
       const tab = nonEmpty(parts[1])?.toLocaleLowerCase();
-      return tab ? { page: "kata", edition: parts[0], tab } : { page: "kata", edition: parts[0] };
+      const problem = tab?.startsWith("form-") ? nonEmpty(parts[2]) : undefined;
+      return problem ? { page: "kata", edition: parts[0], tab, problem } : tab ? { page: "kata", edition: parts[0], tab } : { page: "kata", edition: parts[0] };
     }
     case "fieldtest": return { page: "fieldtest" };
     case "forge": return forgeRoute(parts);
@@ -355,11 +363,11 @@ export function serializeRoute(route: SiteRoute): string {
     case "manual": return `#manual${route.tab ? `/${route.tab}${route.entry ? `/${encodePart(route.entry)}` : ""}` : ""}`;
     case "lab": return "#lab";
     case "settings": return `#settings${route.tab ? `/${encodePart(route.tab)}` : ""}`;
-    case "collection": return `#collection${route.tab ? `/${encodePart(route.tab)}` : ""}`;
+    case "collection": return `#collection${route.tab ? `/${encodePart(route.tab)}` : ""}${route.tab === "packs" && route.seriesId ? `/${encodePart(route.seriesId)}` : ""}`;
     case "cases": return serializeRoute(CASES_ROUTE);
     case "personnel": return `#personnel${route.fighterId ? `/${encodePart(route.fighterId)}` : route.tab ? `/${encodePart(route.tab)}` : ""}`;
     case "campaigns": return `#campaigns/story${storyPath(route.story)}`;
-    case "kata": return `#kata${route.edition ? `/${route.edition}${route.tab ? `/${encodePart(route.tab)}` : ""}` : ""}`;
+    case "kata": return `#kata${route.edition ? `/${route.edition}${route.tab ? `/${encodePart(route.tab)}${route.problem ? `/${encodePart(route.problem)}` : ""}` : ""}` : ""}`;
     case "fieldtest": return "#ladder";
     case "forge": return forgeHash(route);
     case "save": return `#save${route.code ? `/${encodePart(route.code)}` : ""}`;

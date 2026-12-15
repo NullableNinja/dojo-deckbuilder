@@ -71,7 +71,7 @@ export default function FriendMat({ saved, meta, viewSeat: firstSeat, startKey, 
   const names = meta.names;
   return <>
     <QuickDuelTable key={startKey} session={session} sessionKey={startKey} agentName={names[viewSeat]} opponentTitle={names[other]} viewSeat={viewSeat} friendly guided={guided} motion={motion} sprites={sprites as never}
-      autoChoice={autoChoice} onSave={afterMove} onExit={() => navigate({ page: "duel" })} onRematch={() => navigate({ page: "duel" })} />
+      autoChoice={autoChoice} logNote={postcard ? `Postcard defenses: ${meta.orders[firstSeat] === "auto" ? "standing orders answer while you are away." : "every defense is sent to you for a decision."}` : undefined} onSave={afterMove} onExit={() => navigate({ page: "duel" })} onRematch={() => navigate({ page: "duel" })} />
     {handoff !== null && <div className="friend-handoff" role="dialog" aria-modal="true" aria-labelledby="handoff-title">
       <div className="friend-handoff-card">
         <span className="eyebrow">Pass and play · eyes off the other hand</span>
@@ -80,20 +80,25 @@ export default function FriendMat({ saved, meta, viewSeat: firstSeat, startKey, 
         <button type="button" className="bout-fight" autoFocus onClick={() => { playFoley("slide"); setViewSeat(handoff); setHandoff(null); }}>I'm {names[handoff]}, show my hand</button>
       </div>
     </div>}
-    {outgoing && <PostcardSend code={outgoing.code} to={names[outgoing.to]} final={outgoing.final} onDone={() => navigate({ page: "duel" })} />}
+    {outgoing && <PostcardSend code={outgoing.code} to={names[outgoing.to]} final={outgoing.final} orders={meta.orders[firstSeat]} onDone={() => navigate({ page: "duel" })} />}
   </>;
 }
 
-function PostcardSend({ code, to, final, onDone }: { code: string; to: string; final: boolean; onDone: () => void }) {
+function PostcardSend({ code, to, final, orders, onDone }: { code: string; to: string; final: boolean; orders: FriendMeta["orders"][number]; onDone: () => void }) {
   const [status, setStatus] = useState("");
   const link = postcardLink(code);
   useEffect(() => { playFoley("stamp"); }, []);
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(link); setStatus("Link copied. Paste it to your friend in any chat."); }
+    catch (error) { softFailure("friend-postcard-copy", error); setStatus("Copy the link below by hand."); }
+  };
   const share = async () => {
+    if (typeof navigator.share !== "function") { await copy(); return; }
     try {
-      if (typeof navigator.share === "function") { await navigator.share({ title: "A Paper-Fu postcard", text: final ? "The match is over. See how it ended:" : "Your move in our Paper-Fu duel:", url: link }); setStatus("Sent."); return; }
-      await navigator.clipboard.writeText(link); setStatus("Link copied. Paste it to your friend in any chat.");
+      await navigator.share({ title: "A Paper-Fu postcard", text: final ? "The match is over. See how it ended:" : "Your move in our Paper-Fu duel:", url: link });
+      setStatus("Shared.");
     } catch (error) {
-      if ((error as Error)?.name !== "AbortError") { try { await navigator.clipboard.writeText(link); setStatus("Link copied."); } catch (copyError) { softFailure("friend-postcard-copy", copyError); setStatus("Copy the link below by hand."); } }
+      if ((error as Error)?.name !== "AbortError") await copy();
     }
   };
   return <div className="friend-postcard" role="dialog" aria-modal="true" aria-labelledby="postcard-title">
@@ -102,7 +107,8 @@ function PostcardSend({ code, to, final, onDone }: { code: string; to: string; f
       <span className="eyebrow">Postcard duel</span>
       <h2 id="postcard-title">{final ? `Send ${to} the result` : `Your move is filed. Send it to ${to}.`}</h2>
       <p>{final ? "The match is over. The postcard lets them watch how it ended." : "The postcard holds the whole match so far. When they open it, their browser plays your moves back and it is their turn."}</p>
-      <div className="friend-postcard-actions"><button type="button" className="button primary" autoFocus onClick={share}>Send the postcard</button><button type="button" className="button ghost" onClick={onDone}>Back to the Friends desk</button></div>
+      {!final && <p>{orders === "auto" ? "Your standing orders cover defenses while you wait." : "Your friend will send you each defense decision."}</p>}
+      <div className="friend-postcard-actions"><button type="button" className="button primary" autoFocus onClick={share}>Send the postcard</button><button type="button" className="button" onClick={copy}>Copy link</button><button type="button" className="button ghost" onClick={onDone}>Back to the Friends desk</button></div>
       <label className="friend-postcard-link"><span>Or copy the link</span><input readOnly value={link} onFocus={(event) => event.currentTarget.select()} /></label>
       <p role="status" aria-live="polite">{status}</p>
     </div>

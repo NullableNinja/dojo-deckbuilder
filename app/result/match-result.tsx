@@ -129,7 +129,7 @@ function ResultSheetPage({ game, session, human, saved, filed, friendly = false,
   const review = useMemo(() => (reviewable && reportable && saved && !allAuto ? senseiReview(saved, human) : null), [reviewable, reportable, saved, human, allAuto]);
   const hasReview = Boolean(review && (review.notes.length || review.praise));
   const banter = usePostMatchBanter({ matchId, mode: banterMode, game, humanSeat: human, personnelId });
-  const returnTo = eventReturn(kind);
+  const returnTo = eventReturn(kind, session.setup.event?.id);
   const label = matchLabel(session.setup.mode, kind);
   const view = resultView({
     kind, eventName: label, returnTo, won, friendly, allAuto,
@@ -150,6 +150,7 @@ function ResultSheetPage({ game, session, human, saved, filed, friendly = false,
   const notesOnReceipt = receiptLines({ kind, won, practice, payroll: payroll(filed, kind), event: filed?.event });
   useEffect(() => { for (const extra of extras) oweCeremony(extra.payroll); }, [folded]); // eslint-disable-line react-hooks/exhaustive-deps
   const actions = withClaimedPrimary(view, claimed);
+  const actionLabel = (action: { id: string; label: string }) => action.id === "rematch" && !kind ? "New bout" : action.label;
   const headingRef = useRef<HTMLHeadingElement>(null);
   const openers = useRef(new Map<ResultSheet, HTMLElement | null>());
   useEffect(() => { headingRef.current?.focus({ preventScroll: true }); }, []);
@@ -202,6 +203,11 @@ function ResultSheetPage({ game, session, human, saved, filed, friendly = false,
             <div className="mr-headline">
               <h1 id="mr-title" ref={headingRef} tabIndex={-1}>{view.h1}</h1>
               <p className="mr-sentence">{view.sentence}</p>
+              {report && decided && <button type="button" className="mr-folder mr-headline-takeaway" onClick={(event) => open("ir", event.currentTarget)} aria-label={`Incident Report. What decided it: ${decided} Open the report.`}>
+                <span className="mr-folder-tab" aria-hidden="true">Incident Report</span>
+                <span className="mr-folder-body" aria-hidden="true"><span className="mr-folder-label">What decided it</span><span className="mr-folder-text">{decided}</span></span>
+                <span className="mr-folder-open" aria-hidden="true">Open <span>›</span></span>
+              </button>}
             </div>
             <section className="mr-hero" aria-label="Your fighter">
               <div className="mr-card">
@@ -228,11 +234,6 @@ function ResultSheetPage({ game, session, human, saved, filed, friendly = false,
               </figure> : winnerLine && <figure className="mr-quote">
                 <div><blockquote>“{winnerLine}”</blockquote><figcaption>{game.players[game.winner ?? 0].character.name}</figcaption></div>
               </figure>}
-              {report && decided && <button type="button" className="mr-folder" onClick={(event) => open("ir", event.currentTarget)} aria-label={`Incident Report. What decided it: ${decided} Open the report.`}>
-                <span className="mr-folder-tab" aria-hidden="true">Incident Report</span>
-                <span className="mr-folder-body" aria-hidden="true"><span className="mr-folder-label">What decided it</span><span className="mr-folder-text">{decided}</span></span>
-                <span className="mr-folder-open" aria-hidden="true">Open <span>›</span></span>
-              </button>}
               <Receipt kind={view.receipt} payroll={total} includes={extras.map((extra) => extra.label)} onOpen={(from) => open("pay", from)} />
               <ReceiptNotes lines={notesOnReceipt} />
               {(verdict || notes) && <ResultPrimaryScope onClaim={setClaimed} onFold={fold}><div className="mr-verdict">{verdict}{notes}</div></ResultPrimaryScope>}
@@ -247,8 +248,8 @@ function ResultSheetPage({ game, session, human, saved, filed, friendly = false,
             </div>
           </div>
           <footer className="mr-dock">
-            {actions.secondary && <button type="button" className="mr-btn mr-btn-secondary" onClick={() => press(actions.secondary!.id)}>{actions.secondary.label}</button>}
-            <button type="button" className="mr-btn mr-btn-primary" onClick={() => press(actions.primary.id)}>{actions.primary.label}{actions.primary.id !== "rematch" && <span aria-hidden="true"> →</span>}</button>
+            {actions.secondary && <button type="button" className="mr-btn mr-btn-secondary" onClick={() => press(actions.secondary!.id)}>{actionLabel(actions.secondary)}</button>}
+            <button type="button" className="mr-btn mr-btn-primary" onClick={() => press(actions.primary.id)}>{actionLabel(actions.primary)}{actions.primary.id !== "rematch" && <span aria-hidden="true"> →</span>}</button>
           </footer>
         </TermScope>
       </section>

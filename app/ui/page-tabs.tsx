@@ -157,11 +157,11 @@ export function usePager({ labels, at, onTurn, enabled = true }: { labels: strin
  * The ‹ 2 of 5 › buttons, at every width (beside the tabs on wide screens, a row of their own on narrow ones), from
  * `minPages` pages: with fewer, every tab fits on one row and already says where you are (swipes still work).
  */
-export function PagerSteps({ labels, at, onStep, minPages = 5 }: { labels: string[]; at: number; onStep: (index: number) => void; minPages?: number }) {
+export function PagerSteps({ labels, at, onStep, minPages = 5, nameCurrent }: { labels: string[]; at: number; onStep: (index: number) => void; minPages?: number; nameCurrent?: boolean }) {
   if (labels.length < Math.max(2, minPages)) return null;
   return <div className="page-tabs-pager">
     <button type="button" className="page-tabs-step" onClick={() => onStep(at - 1)} disabled={at === 0} aria-label={at > 0 ? `Previous: ${labels[at - 1]}` : "Previous"}><span aria-hidden="true">‹</span></button>
-    <span className="page-tabs-count" aria-hidden="true">{at + 1} of {labels.length}</span>
+    <span className="page-tabs-count" aria-hidden="true">{nameCurrent && `${labels[at]} · `}{at + 1} of {labels.length}</span>
     <button type="button" className="page-tabs-step" onClick={() => onStep(at + 1)} disabled={at === labels.length - 1} aria-label={at < labels.length - 1 ? `Next: ${labels[at + 1]}` : "Next"}><span aria-hidden="true">›</span></button>
   </div>;
 }
@@ -180,7 +180,7 @@ export type PageAdvance<T extends string> = { to: T; announce: string };
  * under the top bar on phones, with the ‹ n of N › steps at its ends from five tabs (or whenever it overflows); the
  * row snaps whole tabs to its start, so a label is never cut mid-word there.
  */
-export function PageTabs<T extends string>({ id, label, tabs, value, onChange, children, pager = true, className = "", advance = null, route, sticky = false }: { id: string; label: string; tabs: PageTab<T>[]; value: T; onChange: (tab: T) => void; children: ReactNode; pager?: boolean; className?: string; advance?: PageAdvance<T> | null; route?: (tab: T) => SiteRoute; sticky?: boolean }) {
+export function PageTabs<T extends string>({ id, label, tabs, value, onChange, children, pager = true, className = "", advance = null, route, sticky = false, nameCurrent }: { id: string; label: string; tabs: PageTab<T>[]; value: T; onChange: (tab: T) => void; children: ReactNode; pager?: boolean; className?: string; advance?: PageAdvance<T> | null; route?: (tab: T) => SiteRoute; sticky?: boolean; nameCurrent?: boolean }) {
   const at = Math.max(0, tabs.findIndex((entry) => entry.id === value));
   const labels = tabs.map((entry) => entry.label);
   const change = (tab: T) => { onChange(tab); if (route) replaceRoute(route(tab)); };
@@ -226,13 +226,13 @@ export function PageTabs<T extends string>({ id, label, tabs, value, onChange, c
 
   // The folder strip counts its tabs from five on phones only; wide screens show every tab in full.
   const phoneStrip = useMediaQuery("(max-width: 860px)");
-  const steps = pager && showsSteps(tabs.length, overflowing, sticky && phoneStrip);
+  const steps = pager && showsSteps(tabs.length, overflowing, (sticky || Boolean(nameCurrent)) && phoneStrip);
   return <div className={`page-tabs-shell${pager ? " is-pager" : ""}${sticky ? " is-sticky" : ""}${className ? ` ${className}` : ""}`}>
     <div className="page-tabs-bar">
       <div ref={rowRef} className="page-tabs" role="tablist" aria-label={label} style={{ ["--tab-count" as string]: tabs.length }}>{tabs.map((entry, index) => <button key={entry.id} type="button" role="tab" id={`${id}-tab-${entry.id}`} aria-selected={value === entry.id} aria-controls={`${id}-panel`} tabIndex={value === entry.id ? 0 : -1} className={value === entry.id ? "is-on" : ""} onClick={() => turnTo(index, false)} onKeyDown={move}>
         <b>{entry.label}</b>{entry.hint && <small>{entry.hint}</small>}{entry.tasks && <TaskDot tasks={entry.tasks} />}
       </button>)}</div>
-      {steps && <PagerSteps labels={labels} at={at} onStep={(index) => turnTo(index, true)} minPages={2} />}
+      {steps && <PagerSteps labels={labels} at={at} onStep={(index) => turnTo(index, true)} minPages={2} nameCurrent={nameCurrent} />}
     </div>
     <div {...panelProps} key={value} className={`page-tabpanel${slideClass}`} role="tabpanel" id={`${id}-panel`} aria-labelledby={`${id}-tab-${value}`} tabIndex={-1}>{children}</div>
     {pager && announcement}

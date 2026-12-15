@@ -34,6 +34,8 @@ export function OrdersSheet({ open, orders, view, fighterName, handFloor, onStar
   const status = open ? careerStore.timesheet() : null;
   const choose = (row: string, option: string) => setDraft((current) => ({ ...current, choices: { ...current.choices, [row]: option } }));
   const toggle = (row: string, on: boolean) => setDraft((current) => ({ ...current, stops: { ...current.stops, [row]: on } }));
+  const manual = [...AUTO_CONTINUE.orders.filter((row) => draft.choices[row.id] === "ask").map((row) => row.label),
+    ...AUTO_CONTINUE.stops.filter((row) => draft.stops[row.id]).map((row) => row.label)];
   return <dialog ref={ref} className="orders-sheet" aria-labelledby={titleId} onCancel={(event) => { event.preventDefault(); onClose(); }} onClose={() => { if (open) onClose(); }} onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
     <form className="orders-sheet__paper" onSubmit={(event) => { event.preventDefault(); onStart(draft, pickedView); }}>
       <header className="orders-sheet__head">
@@ -74,6 +76,10 @@ export function OrdersSheet({ open, orders, view, fighterName, handFloor, onStar
         </div>
       </fieldset>
       <footer className="orders-sheet__foot">
+        <details className="orders-handoff-preview"><summary>What can stop this run?</summary>
+          <p>The first matching checkpoint hands the run back to you.</p>
+          <ul>{[...AUTO_CONTINUE.fixedStops, ...manual].map((item) => <li key={item}>{item}</li>)}</ul>
+        </details>
         <button type="submit" className="button primary">Start auto-continue <span aria-hidden="true">→</span></button>
         <button type="button" className="button ghost" onClick={onClose}>Cancel</button>
       </footer>

@@ -18,6 +18,7 @@ import { FloorMap } from "./ladder-floor-map";
 import { FiledBoutReport, RunReport, type Report } from "./ladder-reports";
 import { StopPanel, type BoutControls } from "./ladder-stop-panel";
 import { BoutReel, ChainReel } from "./ladder-reel-slot";
+import { floorCopy } from "./ladder-floor-copy";
 
 const WATCH_KEY = saveKey("paper-fu-field-test-watch");
 const readWatch = () => { try { return saveStorage.getItem(WATCH_KEY) !== "off"; } catch { /* storage blocked or the record unreadable: use the fallback */ return true; } };
@@ -38,7 +39,9 @@ function Kit({ run }: { run: FieldRun }) {
   const forge = run.forge?.specs.length ? [{ term: "Forge Five", text: `Forge Five on this run: ${run.forge.specs.length} (${run.forge.specs.map((spec) => spec.name).join(", ")}), in every bout's Market` }] : [];
   const references = (run.references ?? 0) > 0 ? [{ term: "References", text: `+${run.references} Max HP from fighters who vouched for you` }] : [];
   const cash = [{ term: "Petty Cash", text: <><CashChip amount={pettyCash(run)} /> <small className="field-kit-note">won fights pay it; the half floors' merchants take it</small></> }];
-  return <RunKitPanel kit={run} fighterName={BY_ID.get(run.fighterId)?.name ?? ""} portrait={portrait(run.fighterId)} rerolls={rerollsLeft(run)} rerollText="swap all three finds at a stop for new ones" rows={[...cash, ...forge, ...references]} nameOf={cardName} />;
+  return <><RunKitPanel kit={run} fighterName={BY_ID.get(run.fighterId)?.name ?? ""} portrait={portrait(run.fighterId)} rerolls={rerollsLeft(run)} rerollText="swap all three finds at a stop for new ones" rows={[...cash, ...forge, ...references]} nameOf={cardName} />
+    <details className="field-briefing-compact"><summary>First day rules</summary><p>{floorCopy(0)?.briefing}</p></details>
+  </>;
 }
 
 /** Abandoning takes two presses; moving focus away disarms it. */

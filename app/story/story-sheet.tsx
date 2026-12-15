@@ -133,11 +133,12 @@ export function BranchSheet({ decision, space, onPick }: { decision: Extract<Dec
     <div className="saga-options">{decision.options.map((to, index) => {
       const next = space(to);
       const ahead = decision.ahead[to] ?? [{ id: to, kind: next?.kind ?? "" }];
+      const nameOf = (entry: { id: string; kind: string }) => space(entry.id)?.label ?? spaceName(entry.kind);
       return <button key={to} type="button" className="saga-option is-way" data-autofocus={index === 0 ? "" : undefined} onClick={() => onPick(to)}
-        aria-label={`${next?.label ?? spaceName(next?.kind ?? "")}${next?.wing ? `, into the ${next.wing} wing` : ""}. Then: ${ahead.slice(1).map((entry) => spaceName(entry.kind)).join(", ") || "nothing yet"}`}>
+        aria-label={`${next?.label ?? spaceName(next?.kind ?? "")}, ${spaceName(next?.kind ?? "")}${next?.wing ? `, into the ${next.wing} wing` : ""}. Then ${ahead.slice(1).map(nameOf).join(", ") || "nothing yet"}`}>
         <b>{next?.label ?? spaceName(next?.kind ?? "")}</b>
-        {next?.wing && <span className="saga-option-text">Into the {next.wing} wing</span>}
-        <span className="saga-way-ahead" aria-hidden="true">{ahead.map((entry, at) => <span key={`${entry.id}-${at}`} className="saga-way-step"><SpaceGlyph kind={entry.kind} /><small>{spaceName(entry.kind)}</small></span>)}</span>
+        <span className="saga-option-text">{spaceName(next?.kind ?? "")}{next?.wing && ` · ${next.wing} wing`}</span>
+        <span className="saga-way-ahead" aria-hidden="true">{ahead.map((entry, at) => <span key={`${entry.id}-${at}`} className="saga-way-step"><SpaceGlyph kind={entry.kind} /><small>{nameOf(entry)}</small></span>)}</span>
       </button>;
     })}</div>
   </Sheet>;
@@ -208,14 +209,17 @@ export function BoutSheet({ decision, scene, pay, prizes = null, onFight, onWatc
       <summary><b>Career Merit</b> <span>{merit.replay ?? "Paid per eligible bout"}</span></summary>
       <p className="saga-note">Win or lose, a bout earns Merit after {merit.minRounds} completed rounds. Hand play earns the full rate. Watch and Quick-file use the {merit.autoPercent}% Auto rate. Take over to raise the rate for the turns you play. Story bouts are exempt from the Timesheet.</p>
     </details>
+    {onResume && <details className="saga-decks"><summary>Restart options</summary>
+      <p className="saga-note">Restarting replaces the current round with a new bout from the first bell.</p>
+      <button type="button" className="saga-ghost" onClick={onFight}>Restart from round 1</button>
+    </details>}
     <div className="saga-sheet-actions is-ways">
-      {onResume ? <button type="button" className="saga-primary" data-autofocus="" onClick={onResume}>Back to the bout</button>
-        : <button type="button" className="saga-primary saga-way" data-autofocus="" disabled={quickBusy} onClick={onFight}><b>Fight it myself</b><small>{pay.fight}</small></button>}
+      {onResume ? <button type="button" className="saga-primary" data-autofocus="" onClick={onResume}>Resume saved round</button>
+        : <button type="button" className="saga-primary saga-way" data-autofocus="" disabled={quickBusy} onClick={onFight}><b>Fight it myself</b><small>{merit.replay ? "Replay Merit rate" : "Full Merit rate"} · {pay.fight}</small></button>}
       {onResume && onHandBack && <button type="button" className="saga-ghost" onClick={onHandBack}>Hand back to Ringside</button>}
-      {onResume && <button type="button" className="saga-ghost" onClick={onFight}>Start the bout again</button>}
-      {onWatch && !onResume && <button type="button" className="saga-ghost saga-way" disabled={quickBusy} onClick={onWatch}><b>Watch</b><small>{pay.watch}</small></button>}
+      {onWatch && !onResume && <button type="button" className="saga-ghost saga-way" disabled={quickBusy} onClick={onWatch}><b>Watch in Ringside</b><small>{merit.autoPercent}% Auto rate · {pay.watch}</small></button>}
       {!onResume && onQuick && <button type="button" className="saga-ghost saga-way" disabled={Boolean(blocked) || quickBusy} onClick={() => odds && onQuick(odds)}>
-        <b>{quickBusy ? "Filing…" : "Quick-file"}</b><small>{blocked ?? pay.quick ?? ""}</small>
+        <b>{quickBusy ? "Filing…" : "Quick-file"}</b><small>{blocked ?? `${merit.autoPercent}% Auto rate · ${pay.quick ?? ""}`}</small>
       </button>}
     </div>
   </Sheet>;
@@ -233,7 +237,7 @@ function BoutDecks({ decks, added, you, them }: { decks?: string[][]; added: str
   return <details className="saga-decks">
     <summary><b>Decks</b> <span>{them}: {decks[1]?.length ?? 0} cards · {you}: {decks[0]?.length ?? 0}</span></summary>
     <div className="saga-decks-tabs" role="tablist" aria-label="Whose deck">
-      {([1, 0] as const).map((at) => <button key={at} type="button" role="tab" aria-selected={seat === at} className={seat === at ? "is-on" : ""} onClick={() => setSeat(at)}>{at === 1 ? `${them}'s deck` : "Your deck"}</button>)}
+      {([1, 0] as const).map((at) => <button key={at} type="button" role="tab" aria-selected={seat === at} className={seat === at ? "is-on" : ""} onClick={() => setSeat(at)}>{at === 1 ? `${them}'s deck` : "Your deck"} · {decks[at]?.length ?? 0} cards</button>)}
     </div>
     <ul className="saga-deck-list" role="tabpanel" aria-label={seat === 1 ? `${them}'s deck` : "Your deck"}>
       {rows.map((row) => <li key={row.cardId}><button type="button" onClick={() => setInspect(row.cardId)}>
@@ -258,16 +262,23 @@ function Fighter({ sprite, portrait, name, hp, side }: { sprite: string | undefi
  * The chapter menu (the strip's menu button): back to the board, or back to the chapters with the run kept. A short
  * reminder of how the board works sits under the buttons.
  */
-export function MenuSheet({ chapterTitle, onResume, onExit, fast = false, onFast, inventory }: { chapterTitle: string; onResume: () => void; onExit: () => void; fast?: boolean; onFast?: (fast: boolean) => void; inventory?: ReactNode }) {
+export function MenuSheet({ chapterTitle, loan, onResume, onExit, fast = false, onFast, inventory }: { chapterTitle: string; loan?: string; onResume: () => void; onExit: () => void; fast?: boolean; onFast?: (fast: boolean) => void; inventory?: ReactNode }) {
   return <Sheet label={`Chapter menu: ${chapterTitle}`} onDismiss={onResume}>
     <header className="saga-sheet-head"><span className="saga-eyebrow">Chapter menu</span><h2>{chapterTitle}</h2></header>
     {onFast && <label className="saga-check saga-menu-check"><input type="checkbox" checked={fast} onChange={(event) => onFast(event.target.checked)} /><span>Fast animations <small>(dice, hops and sheets at twice the speed)</small></span></label>}
     {inventory}
     <div className="saga-sheet-actions">
-      <button type="button" className="saga-primary" data-autofocus="" onClick={onResume}>Back to the board</button>
-      <button type="button" className="saga-ghost" onClick={onExit}>Back to the chapters</button>
+      <button type="button" className="saga-primary" data-autofocus="" onClick={onResume}>Resume board</button>
+      <button type="button" className="saga-ghost" onClick={onExit}>Save and view chapters</button>
     </div>
     <p className="saga-note">Your run is saved after every move, so you can leave and pick it up again. Roll two dice, keep one: both landing spaces light up first. Story stops halt the peg; the boss gate opens after the laps and the story are done.</p>
+    {loan && <p className="saga-note"><b>Story loan</b> You play as {loan} for this arc. A loan leaves your collection as it is.</p>}
+    <details className="saga-decks"><summary><b>Map legend</b></summary>
+      <p className="saga-note">A dotted brass ring marks a board-bonus space. <SpaceGlyph kind="story" /> Story stops advance the case. <SpaceGlyph kind="boss-gate" /> The boss gate waits for the required laps and story stops.</p>
+    </details>
+    <details className="saga-decks"><summary><b>When Autopilot pauses</b></summary>
+      <p className="saga-note">Auto-roll throws the only available pair. Auto-path also chooses a die to keep. Both wait for you at crossroads, events, scenes, shops and bouts.</p>
+    </details>
   </Sheet>;
 }
 

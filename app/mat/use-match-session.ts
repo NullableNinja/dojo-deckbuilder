@@ -62,8 +62,8 @@ export function openingSession(start: QuickDuelStart, options: SessionOptions): 
 }
 
 /** Where "Hand it to Auto and go" takes the player: the mode's home when it has one (Story Mode, the Ladder), else Home. */
-function goToModeHome(kind: string | undefined) {
-  const returnTo = eventReturn(kind);
+function goToModeHome(kind: string | undefined, id?: string) {
+  const returnTo = eventReturn(kind, id);
   if (returnTo) window.location.hash = returnTo.hash;
   else navigate({ page: "home" });
 }
@@ -141,11 +141,13 @@ export function useMatchSession(start: QuickDuelStart, options: SessionOptions, 
   };
   const markUnattendedNow = (flag: boolean) => { unattended.current = flag; if (session) save(session); };
   const leave = (fate: "hand-off" | "keep" | "abandon") => {
+    const event = session?.setup.event;
     // Handing it to Auto leaves the match's fate to the pop-up: the mat's unmount moves it there (above).
-    if (fate === "hand-off") { leaving.current = "leave"; goToModeHome(session?.setup.event?.kind); return; }
+    if (fate === "hand-off") { leaving.current = "leave"; goToModeHome(event?.kind, event?.id); return; }
     decided.current = true;
     if (fate === "keep" && session) { save(session); navigate({ page: "home" }); return; }
     clearSaved();
+    if (event?.kind === "forge") { goToModeHome(event.kind, event.id); return; }
     onExit();
   };
   return { session, opening, restarts, save, restartBout, markUnattended: markUnattendedNow, leave };

@@ -85,3 +85,9 @@
     .manual-search { grid-column: 2; grid-row: 1 / span 3; }
   }
 }
+
+@media (max-width: 600px) {
+  .manual-folder .page-tabs-bar { display: none; }
+  .manual-folder-select { display: grid; gap: 6px; margin-bottom: 12px; color: var(--pf-ink-soft); font-weight: 700; }
+  .manual-folder-select select { min-height: 44px; padding: 6px 10px; color: var(--pf-ink); background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong); border-radius: var(--pf-radius-small); font: inherit; }
+}

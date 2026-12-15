@@ -30,6 +30,7 @@
 .tour-guide img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 10%; }
 .tour-note-copy { display: grid; gap: 6px; min-width: 0; }
 .tour-eyebrow { color: var(--pf-brass-text); font: 700 11px/1.2 var(--pf-mono); letter-spacing: .08em; text-transform: uppercase; }
+.tour-count { white-space: nowrap; }
 .tour-note h2 { margin: 0; font: 400 21px/1.05 var(--pf-display); text-transform: uppercase; }
 .tour-note h2:focus { outline: none; }
 .tour-note h2:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 3px; }
@@ -48,6 +49,7 @@
 }
 .tour-next:hover, .tour-chip-action:hover { background: var(--pf-action-deep); }
 .tour-quiet { min-width: 44px; min-height: 44px; padding: 0 6px; border: 0; cursor: pointer; color: var(--pf-ink-soft); background: none; font: 700 12px/1 var(--pf-label); letter-spacing: .06em; text-decoration: underline; text-transform: uppercase; }
+.tour-quit { margin-inline-start: 4px; border-inline-start: 1px solid var(--pf-line-strong); padding-inline-start: 10px; }
 .tour-do-hint { color: var(--pf-ink-soft); font: 700 12px/1.2 var(--pf-label); letter-spacing: .05em; text-transform: uppercase; }
 .tour-next:focus-visible, .tour-quiet:focus-visible, .tour-chip-action:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
 
@@ -63,7 +65,7 @@
 .tour-note.is-folded .tour-dots { display: none; }
 /* Folded, the note keeps the step's action in one line (its brief) and puts its buttons on one row. */
 .tour-note p.tour-brief { font-weight: 600; line-height: 1.3; }
-.tour-note.is-folded:has(.tour-brief) .tour-actions { flex-wrap: nowrap; gap: 0 4px; }
+.tour-note.is-folded:has(.tour-brief) .tour-actions { gap: 0 4px; }
 
 /* The chip while the tour waits for the match, or while it is paused. The page stays live around it. */
 /* Between two steps while a hit plays out: clear, but it takes every tap (app/learn/tour/spotlight-overlay.tsx TourShield). */

@@ -18,7 +18,7 @@ const LABELS: Record<string, string> = { open: "Opening", mid: "Midway", "pre-bo
 /** The scenes a chapter can replay, in the order they play. */
 function chapterScenes(chapter: Outline): SceneEntry[] {
   const ids = [...(chapter.storyStops ?? []).map((stop) => stop.scene), chapter.bouts?.boss?.scene, chapter.bouts?.boss?.onWin].filter((id): id is string => Boolean(id));
-  return [...new Set(ids)].map((sceneId) => ({ sceneId, label: LABELS[sceneId.split(".").at(-1) ?? ""] ?? "Scene" }));
+  return [...new Set(ids)].map((sceneId, index) => ({ sceneId, label: LABELS[sceneId.split(".").at(-1) ?? ""] ?? `Scene ${index + 1}` }));
 }
 
 /** Every arc with a scene seen, each chapter with the scenes seen in it. */

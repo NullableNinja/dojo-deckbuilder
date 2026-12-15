@@ -254,7 +254,7 @@ test("mobile audit batch 11: the tour holds the page between steps, the FFA ring
 test("mobile audit batch 12: coach call fits, Boss named, slimmer landscape bars, one clear button, Top steps aside", () => {
   assert.match(read("app/today/quarterly-review.css"), /\.bout-reel:has\(\.qr-call\) \.reel-standee img \{ height: clamp\(80px, 13vh, 120px\); \}/, "the three plans fit a short phone (ladder-5)");
   assert.match(read("app/today/quarterly-review.css"), /@media \(max-height: 500px\) and \(orientation: landscape\) \{\n  \.qr-call-plans \{ grid-template-columns: repeat\(3, minmax\(0, 1fr\)\); \}/, "sideways, the plans sit side by side");
-  assert.match(phoneMatSource(), /const seatLabel = seat\.isBoss \? bossTitle\(game\) : name === title \? kicker : name;/, "the Boss's strip names the Boss (modes-13)");
+  assert.match(phoneMatSource(), /const seatLabel = seat\.isBoss \? bossTitle\(game\) : side === "player"/, "the Boss keeps its stage line, with a separate identity for each other seat");
   assert.match(read("app/play/play-stepper.css"), /body \.play-ready \{ padding-block: 4px; gap: 10px; \}/, "a slim ready bar sideways (mat-6)");
   assert.match(read("app/ui/globals.css"), /\.search-box input\[type="search"\]::-webkit-search-cancel-button \{ -webkit-appearance: none; appearance: none; \}/, "one clear button (reference-10)");
   assert.match(read("app/ui/globals.css"), /:root\[data-app-route="jobs"\] \.back-to-top \{ display: none; \}/, "Top stays off the Job Board's buttons (ladder-7)");
@@ -346,8 +346,8 @@ test("mobile-fix-22: Fight a Friend tabs, compact Forge home, short hub hero tal
   assert.match(friends, /role="tablist" aria-label="Ways to play a friend"/);
   assert.match(friends, /\{shows\("open"\) && <form className="replay-paste"/);
   assert.match(read("app/play/friends.css"), /\.friend-ways button\[aria-selected="true"\] \{ color: var\(--pf-canvas\); background: var\(--pf-ink\); \}/);
-  assert.match(read("app/forge/forge-home.tsx"), /<ul className="forge-recipes" data-pager-ignore="">/, "Forge recipes are a sideways row on phones");
-  assert.match(read("app/forge/card-forge.css"), /\.forge-recipes \{ grid-auto-flow: column; grid-auto-columns: min\(82%, 300px\);/);
+  assert.match(read("app/forge/forge-home.tsx"), /<ul className="forge-recipes is-compact" data-pager-ignore="">/, "all Forge recipes share a compact shelf on phones");
+  assert.match(read("app/forge/card-forge.css"), /\.forge-recipes\.is-compact \{[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/);
   assert.match(read("app/shell/mobile-pages.css"), /:is\(\.fundamentals-page, \.kata-page, \.cases-page, \.personnel-page\) > \.page-hero \.page-hero-tally \{ display: flex;/, "hub hero tallies are one line on phones");
 });
 
@@ -396,13 +396,13 @@ test("UX-20: a phone's Forge Type step keeps Type and Aim above the dock and nam
   assert.match(builder, />Next <small>\{pick \?\? STEP_TITLES\[next\]\}<\/small>/);
 });
 
-test("UX-05: the phone Play ticket shows a two-line power with a 44px info control, and the difficulty on its own line", () => {
+test("UX-05: the phone Play ticket shows a two-line power with a labelled 44px control and a separate difficulty line", () => {
   const css = read("app/play/play-phone.css");
   assert.match(css, /\.play-ticket-phone__power \{[^}]*-webkit-line-clamp: 2;/);
-  assert.match(css, /\.play-ticket-phone__info \{[^}]*width: 44px; height: 44px;/);
+  assert.match(css, /\.play-ticket-phone__info \{[^}]*min-width: 44px; min-height: 44px;/);
   const phone = read("app/play/play-phone.tsx");
   assert.match(phone, /className="play-ticket-phone__info" aria-expanded=\{powerOpen\} aria-controls="play-phone-power"/);
-  assert.match(phone, /<small className="play-phone-row__extra">\{props\.difficulty\} opponent<\/small>/);
+  assert.match(phone, /<small className="play-phone-row__extra">\{DIFFICULTIES\[props\.difficulty\]\.label\} opponent/);
 });
 
 test("UX-10: the Quarterly Review sums up its rules above Start, keeps the score in the coaching call, names the skip", () => {
@@ -445,7 +445,7 @@ test("UX-06: Today's named tabs fit a phone, the shift action sits under the Nig
   assert.match(read("app/today/today-night-shift.tsx"), /<h2 id="today-night-title">[^\n]*\n\s*\{filed\.has\(today\)[^\n]*"Work tonight's shift", true\)\}\n\s*<p className="today-note">/);
   const home = read("app/home/mobile-dojo-home.tsx");
   assert.match(home, /const opensAt = dailyAccess && !dailyAccess\.open \? dailyAccess\.level : null;/);
-  assert.match(home, /<small className="mobile-dojo-opens">Opens at L\{opensAt\}<\/small>/);
+  assert.match(home, /<small className="mobile-dojo-opens">Daily Bout at L\{opensAt\}/);
   assert.match(read("app/home/mobile-dojo-home.css"), /\.mobile-dojo-opens \{[^}]*color: var\(--pf-brass-text\);/);
 });
 
@@ -453,6 +453,6 @@ test("the Pack Counter separates the one-ticket price from the balance and shows
   const counter = read("app/collection/pack-counter.tsx");
   assert.match(counter, /label: "Open for 1 ticket", note: `\$\{plural\(tickets, "Booster Ticket"\)\} available`/);
   assert.match(counter, /Math\.min\(chosen\.cardsPerPack, chosen\.total - chosen\.owned\)/);
-  assert.match(counter, /`File all \$\{series\.total\} to unlock \$\{shortRewardLabel\(series\.completionReward\)\}`/);
+  assert.match(counter, /reward\.kind === "unlock-character" \? `File all \$\{series\.total\} to unlock fighter \$\{name\}` : `File all \$\{series\.total\} to unlock \$\{name\}`/);
   assert.match(read("app/collection/pack-counter.css"), /\.pack-counter-open \{ grid-column: 1 \/ -1;[^}]*width: 100%;/);
 });

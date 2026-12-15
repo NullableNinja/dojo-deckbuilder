@@ -189,7 +189,7 @@
     {
       "id": "throw-card",
       "title": "Throw it",
-      "text": "Tap it again to throw it. The tag on the card shows the damage before you commit.",
+      "text": "Tap again to throw it. The printed Power is the card's contribution. The opponent's HP preview shows the result after ATK and DEF.",
       "brief": "Tap the standing card again to throw it.",
       "target": [
         {
@@ -495,7 +495,7 @@
         "fact": "pendingKind",
         "is": "defense"
       },
-      "waitText": "The Dummy is taking its turn. Watch the mat…",
+      "waitText": "Dummy’s turn. You can act when your Defense lights up.",
       "advance": {
         "when": {
           "fact": "attacksTaken",

@@ -69,7 +69,7 @@ function ArcCard({ arc, opens }: { arc: LedgerArc; opens: ReadonlyMap<string, bo
         <b>{arc.title}</b>
         <small>{arc.open ? sagaNames.fighter(arc.protagonistId) : "Locked"} · {won} of {plural(arc.chapters.length, "chapter")} won{arc.complete ? " · complete" : ""}</small>
       </span>
-      <span className="saga-ledger-stars" aria-label={`${arc.stars.paid} of ${arc.stars.possible} Gold Stars paid`}><b>{arc.stars.paid}</b>/{arc.stars.possible} ★</span>
+      <span className="saga-ledger-stars" aria-label={`${arc.stars.paid} of ${arc.stars.possible} Gold Stars earned`}><b>{arc.stars.paid}</b>/{arc.stars.possible} ★<small>Stars earned</small></span>
     </header>
     {/* A locked arc is its header alone: its chapters are listed once it opens. */}
     {arc.open && <ol className="saga-ledger-chapters">{arc.chapters.map((chapter) => <ChapterRow key={chapter.id} chapter={chapter} open={arc.open && (opens.get(chapter.id) ?? false)} />)}</ol>}
@@ -97,14 +97,14 @@ function HighlightBinder() {
   const retired = useRetiredCodes([...binder.map((entry) => entry.code), ...storyBouts(archive).map((match) => match.code)]);
   const recent = storyBouts(archive).filter((match) => !binder.some((entry) => entry.id === match.id) && !retired.has(match.code)).slice(0, 5);
   return <section className="saga-ledger-act saga-binder" aria-labelledby="saga-binder-title">
-    <h2 id="saga-binder-title"><span>Highlight Binder</span> {binder.length} of {BINDER_LIMIT} kept</h2>
+    <h2 id="saga-binder-title"><span>Highlight Binder</span> <span aria-live="polite">{binder.length} of {BINDER_LIMIT} saved for replay</span></h2>
     {binder.length ? <ul className="saga-binder-list">{binder.map((entry) => retired.has(entry.code) ? <li key={entry.id} className="is-retired">
       <span><b>{entry.label || boutLine(entry)}</b>{entry.label && <small>{boutLine(entry)}</small>}</span>
-      <RetiredMatchNotice action={{ label: "Take out", onClick: () => setBinder(removeHighlight(entry.id)), ariaLabel: `Take out: ${boutLine(entry)}` }} />
+      <RetiredMatchNotice action={{ label: "Remove highlight", onClick: () => setBinder(removeHighlight(entry.id)), ariaLabel: `Remove highlight: ${boutLine(entry)}` }} />
     </li> : <li key={entry.id}>
       <span><b>{entry.label || boutLine(entry)}</b>{entry.label && <small>{boutLine(entry)}</small>}</span>
       <a className="saga-ghost" href={serializeRoute({ page: "replay", code: entry.code })}>Replay</a>
-      <button type="button" className="saga-ghost" onClick={() => setBinder(removeHighlight(entry.id))} aria-label={`Take out: ${boutLine(entry)}`}>Take out</button>
+      <button type="button" className="saga-ghost" onClick={() => setBinder(removeHighlight(entry.id))} aria-label={`Remove highlight: ${boutLine(entry)}`}>Remove highlight</button>
     </li>)}</ul> : <p className="saga-note">Keep your best Story bouts here to watch again in Instant Replay.</p>}
     {recent.length > 0 && <>
       <h3 className="saga-binder-sub">Recent Story bouts</h3>
@@ -112,7 +112,7 @@ function HighlightBinder() {
         const blocked = keepBlocker(binder, match);
         return <li key={match.id}>
           <span><b>{boutLine(match)}</b>{blocked && <small>{blocked}</small>}</span>
-          <button type="button" className="saga-ghost" disabled={Boolean(blocked)} onClick={() => setBinder(keepHighlight(match, ""))}>Keep</button>
+          <button type="button" className="saga-ghost" disabled={Boolean(blocked)} onClick={() => setBinder(keepHighlight(match, ""))}>Save highlight</button>
         </li>;
       })}</ul>
     </>}

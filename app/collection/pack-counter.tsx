@@ -11,7 +11,7 @@ import { PackCeremony } from "./pack-ceremony";
 import { packReveal, type PackReveal } from "./pack-reveal";
 import { PaperBag } from "./paper-bag";
 import { usePaperToast } from "../ui/paper-toast-context";
-import { navigate } from "../shell/routing";
+import { navigate, replaceRoute } from "../shell/routing";
 import { visitStorage } from "../platform/save-store.ts";
 import { shortRewardLabel } from "./series-certificates";
 import { BLOCKER_TEXT, buyItem, cashLabel, shop } from "./shop";
@@ -48,13 +48,18 @@ function counterAction(state: CareerState, series: SeriesStatus, readOnly: boole
   if (series.complete) return { kind: "none", label: "Filed", note: series.gilded ? "Every card filed, every foil too" : "Every card filed" };
   if (tickets > 0) return { kind: "open", label: "Open for 1 ticket", note: `${plural(tickets, "Booster Ticket")} available` };
   if (PACK_ITEM && !shop.buyBlocker(state, PACK_ITEM.id)) return { kind: "buy", label: `Buy a pack · ${cashLabel(PACK_ITEM.price)}`, note: "Opened straight away" };
-  return { kind: "earn", label: "Earn a ticket", note: "Win a match for a Booster Ticket" };
+  return { kind: "earn", label: "Earn in Quick Duel", note: "Play your own turns and win to earn a Booster Ticket" };
 }
 
 /** The first reward a series pays, in a few words: "The Nerfhammer", "1 Gold Star". */
 const nextUnlock = (series: SeriesStatus) => (series.rewards[0] ? shortRewardLabel(series.rewards[0]) : null);
 /** What filing the whole series unlocks, said as the goal under the meter (UX-15): "File all 62 to unlock Mr. Clip". */
-const completionGoal = (series: SeriesStatus) => (series.completionReward && !series.complete ? `File all ${series.total} to unlock ${shortRewardLabel(series.completionReward)}` : null);
+const completionGoal = (series: SeriesStatus) => {
+  const reward = series.completionReward;
+  if (!reward || series.complete) return null;
+  const name = shortRewardLabel(reward);
+  return reward.kind === "unlock-character" ? `File all ${series.total} to unlock fighter ${name}` : `File all ${series.total} to unlock ${name}`;
+};
 
 function SegmentedBar({ owned, total, label }: { owned: number; total: number; label: string }) {
   const lit = total ? Math.round((owned / total) * SEGMENTS) : 0;
@@ -65,6 +70,7 @@ function SegmentedBar({ owned, total, label }: { owned: number; total: number; l
 
 /** The small bags: a radio group, arrow keys move and choose. */
 function SeriesPicker({ series, chosen, onChoose }: { series: SeriesStatus[]; chosen: string; onChoose: (id: string) => void }) {
+  const [isList, setList] = useState(false);
   const move = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
     const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
     if (!step) return;
@@ -73,13 +79,16 @@ function SeriesPicker({ series, chosen, onChoose }: { series: SeriesStatus[]; ch
     onChoose(next.id);
     (event.currentTarget.parentElement?.querySelector(`[data-series="${next.id}"]`) as HTMLElement | null)?.focus();
   };
-  return <div className="pack-counter-picker" role="radiogroup" aria-label="Choose a series">
+  return <div className="pack-counter-series">
+    <button type="button" className="button ghost" aria-pressed={isList} onClick={() => setList(!isList)}>Series list</button>
+    <div className={`pack-counter-picker${isList ? " is-list" : ""}`} role="radiogroup" aria-label="Choose a series">
     {series.map((entry, index) => <button key={entry.id} type="button" role="radio" data-series={entry.id} aria-checked={entry.id === chosen} tabIndex={entry.id === chosen ? 0 : -1}
       className={`${entry.unlocked ? "" : "is-locked"}${entry.complete ? " is-complete" : ""}`} onClick={() => onChoose(entry.id)} onKeyDown={(event) => move(event, index)}>
-      <PaperBag name={collectionSeriesName(entry.name)} size="sm" look={entry.look} />
+      {!isList && <PaperBag name={collectionSeriesName(entry.name)} size="sm" look={entry.look} />}
       <b>{collectionSeriesName(entry.name)}</b>
-      <small>{!entry.unlocked ? `Level ${entry.unlockLevel}` : entry.complete ? "Filed" : `${entry.owned}/${entry.total}`}</small>
+      <small>{!entry.unlocked ? `Locked · Level ${entry.unlockLevel}` : entry.complete ? "Complete" : `${entry.owned}/${entry.total} filed`}</small>
     </button>)}
+    </div>
   </div>;
 }
 
@@ -130,22 +139,22 @@ function CounterHero({ chosen, action, onAct }: { chosen: SeriesStatus; action: 
   </div>;
 }
 
-export function PackCounter({ series, state, readOnly }: { series: SeriesStatus[]; state: CareerState; readOnly: boolean }) {
+export function PackCounter({ series, state, readOnly, seriesId }: { series: SeriesStatus[]; state: CareerState; readOnly: boolean; seriesId?: string }) {
   const [chosenId, setChosenId] = useState(readSeries);
   const { opened, open, buyAndOpen, close } = usePackOpening();
   const faces = useCollectionFaces();
   // The pack that finishes a series disables the Open button, so closing hands focus to the chosen series instead.
   const counterRef = useRef<HTMLElement>(null);
   const fallback = series.find((entry) => entry.unlocked && !entry.complete) ?? series.find((entry) => !entry.complete) ?? series[0];
-  const chosen = series.find((entry) => entry.id === chosenId) ?? fallback;
+  const chosen = series.find((entry) => entry.id === (seriesId ?? chosenId)) ?? fallback;
   if (!chosen) return null;
   const action = counterAction(state, chosen, readOnly);
-  const choose = (id: string) => { setChosenId(id); keepSeries(id); };
+  const choose = (id: string) => { setChosenId(id); keepSeries(id); if (seriesId) replaceRoute({ page: "collection", tab: "packs", seriesId: id }); };
 
   const act = () => {
     if (action.kind === "open") open(chosen.id);
     else if (action.kind === "buy") buyAndOpen(chosen.id);
-    else if (action.kind === "earn") navigate({ page: "playtest" });
+    else if (action.kind === "earn") navigate({ page: "playtest", format: "quick-duel" });
   };
   const live = opened ? economy.seriesStatus(careerStore.get().state ?? state).find((entry) => entry.id === opened.seriesId) : null;
   const source = opened ? economy.boosters.find((pack) => pack.id === opened.seriesId) : null;

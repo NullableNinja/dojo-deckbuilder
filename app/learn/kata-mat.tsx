@@ -3,7 +3,7 @@
 // (try again, or see a winning line from the solver). A problem belongs to its set: the next problem comes from the same set, and "All problems" returns to that set's tab.
 import { useEffect, useMemo, useRef, useState } from "react";
 import { QuickDuelTable } from "../mat/match-table";
-import { KATA_PROBLEMS, kataProblemById, nextOpenProblem, problemStatus, solveProblem, startProblem, type KataProblem } from "./kata-problems.ts";
+import { KATA_PROBLEMS, kataProblemById, kataSet, nextOpenProblem, problemStatus, solveProblem, startProblem, type KataProblem } from "./kata-problems.ts";
 import { readKataProgress, recordAttempt, tallyKata } from "./kata-progress.ts";
 import { countsAsClean } from "../play/care-package.ts";
 import { KATA_REWARDS, SLOT_NAME, isUnlocked, type Cosmetic, type Slot } from "../collection/cosmetics";
@@ -22,7 +22,8 @@ export default function KataMat({ problemId, from, guided, motion }: { problemId
   const problem = kataProblemById(problemId) ?? KATA_PROBLEMS[0];
   const origin = from ? parseRoute(from) : null;
   const study = origin?.page === "fundamentals" && origin.study ? origin : null;
-  const exitPractice = () => navigate(study ?? { page: "kata", edition: problem.edition });
+  const form = kataSet(problem.edition).forms.find((entry) => entry.problems.includes(problem));
+  const exitPractice = () => navigate(study ?? { page: "kata", edition: problem.edition, tab: form ? `form-${form.number}` : undefined, problem: problem.id });
   const exitLabel = study ? "Back to Study notes" : "All problems";
   const [attempt, setAttempt] = useState(0);
   const session = useMemo(() => startProblem(problem), [problem, attempt]);
@@ -38,16 +39,18 @@ export default function KataMat({ problemId, from, guided, motion }: { problemId
   const [hint, setHint] = useState(false);
   // Once the hint has been shown for this problem, a solve is no longer clean (even after hiding it again).
   const [hinted, setHinted] = useState(false);
+  const [cleanSolve, setCleanSolve] = useState(false);
   const [solution, setSolution] = useState<string[] | null>(null);
   const [unlocked, setUnlocked] = useState<{ slot: Slot; item: Cosmetic }[]>([]);
   const [progress, setProgress] = useState(readKataProgress);
-  const reset = () => { setAttempt((value) => value + 1); setStatus("solving"); setSolution(null); setUnlocked([]); };
+  const reset = () => { setAttempt((value) => value + 1); setStatus("solving"); setHint(false); setCleanSolve(false); setSolution(null); setUnlocked([]); };
   const afterMove = (current: EngineSession) => {
     const next = problemStatus(current);
     if (next !== status && next !== "solving") {
       const before = tallyKata(progress);
       // A hint or an assist (a Care Package; Kata tables never deal one) means the solve is not clean.
       const after = recordAttempt(problem.id, next === "solved", hinted || !countsAsClean(current.setup));
+      setCleanSolve(Boolean(after[problem.id]?.clean) && !progress[problem.id]?.solvedAt);
       setProgress(after);
       setUnlocked(KATA_REWARDS.filter(({ item }) => !isUnlocked(item, 0, before) && isUnlocked(item, 0, tallyKata(after))));
       playFoley(next === "solved" ? "fanfare" : "defeat");
@@ -56,22 +59,22 @@ export default function KataMat({ problemId, from, guided, motion }: { problemId
   };
   const solvedHere = (id: string) => Boolean(progress[id]?.solvedAt);
   const nextProblem = nextOpenProblem(problem, solvedHere);
-  const clean = Boolean(progress[problem.id]?.clean);
   const opponent = session.game.players[1];
+  const playerAttacked = session.game.events.some((event) => event.type === "attack" && event.attacker === 0);
   const briefing = <aside className="kata-goal" aria-label={`Kata Problem ${problem.number}: ${problem.title}`}>
       <span className="kata-goal-number">No. {problem.number}</span>
       <div><b>{problem.title}</b><span>Knock out {opponent.character.name} before your Yell ends. {opponent.hp} HP left. <span aria-label={`Difficulty ${problem.difficulty} of 3`}>{stars(problem.difficulty)}</span></span>{hint && <em>{problem.hint}</em>}</div>
-      <div className="kata-goal-actions"><button type="button" onClick={() => { setHint((value) => !value); setHinted(true); }} aria-pressed={hint}>Hint</button><button ref={resetButton} type="button" onClick={reset}>Reset</button><button type="button" onClick={exitPractice} aria-label={exitLabel}>{study ? "Back to notes" : exitLabel}</button></div>
+      <div className="kata-goal-actions"><button type="button" onClick={() => { setHint((value) => !value); setHinted(true); }} aria-pressed={hint} aria-label={hinted ? "Hint already used" : "Show hint. This counts as an assisted solve."}>Hint <small>{hinted ? "Used" : "Assisted"}</small></button><button ref={resetButton} type="button" aria-label="Restart attempt" onClick={reset}>Restart</button><button type="button" onClick={exitPractice} aria-label={exitLabel}>{study ? "Notes" : "Problems"}</button></div>
     </aside>;
   return <>
     <QuickDuelTable key={attempt} session={session} sessionKey={attempt} agentName="You" guided={guided} motion={motion} resultless briefing={briefing}
       onSave={afterMove} onExit={exitPractice} onRematch={reset} />
     <dialog ref={resultDialog} className="kata-sheet" aria-modal="true" aria-labelledby="kata-sheet-title" aria-describedby="kata-sheet-summary" onCancel={(event) => event.preventDefault()}>
       {finished && <div className={`kata-sheet-card is-${status}`}>
-        <span className="kata-stamp" aria-hidden="true">{status === "solved" ? clean ? "CLEAN" : "SOLVED" : "NOT YET"}</span>
+        <span className="kata-stamp" aria-hidden="true">{status === "solved" ? cleanSolve ? "CLEAN" : "SOLVED" : "NOT YET"}</span>
         <span className="eyebrow">Kata Problem No. {problem.number}</span>
-        <h2 id="kata-sheet-title">{status === "solved" ? `${problem.title}: solved` : "Your Yell ended without the knockout"}</h2>
-        <p id="kata-sheet-summary">{status === "solved" ? problem.lesson : "Reset and try another order. The hint points at what matters."}</p>
+        <h2 id="kata-sheet-title">{status === "solved" ? `${problem.title}: ${cleanSolve ? "solved clean" : "solved"}` : "Your Yell ended without the knockout"}</h2>
+        <p id="kata-sheet-summary">{status === "solved" ? problem.lesson : `${opponent.character.name} has ${opponent.hp} HP left. ${playerAttacked ? "Try a different order to finish the knockout." : "Try attacking before you end Yell."}`}</p>
         {status === "solved" && unlocked.length > 0 && <ul className="kata-unlocks" aria-label="Unlocked">{unlocked.map(({ slot, item }) => <li key={item.id}><CosmeticSwatch slot={slot} item={item} /><span><small>Unlocked · {SLOT_NAME[slot]}</small><b>{item.name}</b></span></li>)}</ul>}
         {status === "failed" && solution && <ol className="kata-solution" aria-label="One winning line">{solution.map((step, index) => <li key={index}>{step}</li>)}</ol>}
         <div className="kata-sheet-actions">

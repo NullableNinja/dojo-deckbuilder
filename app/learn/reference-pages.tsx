@@ -16,7 +16,7 @@ import { QuickstartSetup } from "./quickstart-setup";
 import { StoryPage } from "../story/backstory-page";
 import { launchOrientation } from "./orientation-launch";
 import { ModeCard } from "../play/mode-card";
-import type { SitePage } from "../shell/routing";
+import { serializeRoute, type SitePage } from "../shell/routing";
 
 type ViewId = Exclude<SitePage, "search">;
 type RuleBlock =
@@ -110,7 +110,7 @@ function QuickStartView({ goTo }: { goTo: (view: ViewId) => void }) {
 
     {/* The briefing as a stepper: one step a page, left/right (owner: an app moves sideways, not down). */}
     <section className="quickstart-stepper" id="quickstart-briefing" aria-label="The briefing, step by step">
-      <PageTabs id="quickstart" label="Briefing steps" tabs={QUICKSTART_STEPS} value={step} onChange={setStep}>
+      <PageTabs id="quickstart" label="Briefing steps" tabs={QUICKSTART_STEPS} value={step} onChange={setStep} nameCurrent>
         {step === "modes" && <>
         <section className="quickstart-mode-section" aria-labelledby="mode-picker-title">
           <div className="quickstart-section-intro"><div><span className="eyebrow">Choose your table</span><h2 id="mode-picker-title">Four ways to start the story.</h2></div><p>Every mode uses the same core language. Pick the amount of chaos your table can responsibly file today.</p></div>
@@ -132,6 +132,7 @@ function QuickStartView({ goTo }: { goTo: (view: ViewId) => void }) {
         </>}
       </PageTabs>
     </section>
+    <p className="quickstart-guide-link"><a href={serializeRoute({ page: "settings", tab: "play" })} className="button ghost">Guided tours in Settings</a></p>
     {selectedMode && <DetailModal eyebrow={`${selectedMode.players} · ${selectedMode.fighters}`} title={selectedMode.title} onClose={() => setSelectedMode(null)} accent={selectedMode.id === "tag-team" ? "green" : "red"}><p className="modal-lede">{selectedMode.detail}</p><div className="modal-win"><span>How to win</span><strong>{selectedMode.win}</strong></div>{selectedMode.notes.length > 0 && <ul className="modal-list">{selectedMode.notes.map((note) => <li key={note}>{note}</li>)}</ul>}</DetailModal>}
   </main>;
 }

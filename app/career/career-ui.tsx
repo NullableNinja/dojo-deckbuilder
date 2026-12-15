@@ -68,18 +68,21 @@ export function CareerBand({ summary, onGo }: { summary: CareerSummary; onGo: (p
   </section>;
 }
 
-/** Setup: what this table pays, before you sit down. Mirrors the engine's pay rules (engine/economy/collection.mjs) for display only. */
-export function SetupPayroll({ mode, difficulty }: { mode: string; difficulty: string }) {
-  const summary = useCareerSummary();
-  if (!summary) return null;
+/** Read the configured win/close amounts used by both the fight ticket and difficulty choices. */
+export function setupMeritPreview(mode: string, difficulty: string) {
   const earn = economy.packs.earnRules;
   const win = earn.matchResults.win as Record<string, number>;
   const loss = earn.matchResults.loss as Record<string, number>;
   const stages = (earn.modes.find((entry) => entry.mode === mode) as { stageMeritMultipliers?: Record<string, number> } | undefined)?.stageMeritMultipliers;
   const multiplier = stages ? 1 : (earn.difficultyMeritMultipliers as Record<string, number>)[difficulty] ?? 1;
-  const whole = (value: number) => Math.round(value);
-  const winMerit = whole((win.merit ?? 0) * multiplier);
-  const lossMerit = whole((loss.merit ?? 0) * multiplier);
+  return { win, loss, stages, multiplier, winMerit: Math.round((win.merit ?? 0) * multiplier), lossMerit: Math.round((loss.merit ?? 0) * multiplier) };
+}
+
+/** Setup: what this table pays, before you sit down. */
+export function SetupPayroll({ mode, difficulty }: { mode: string; difficulty: string }) {
+  const summary = useCareerSummary();
+  if (!summary) return null;
+  const { win, loss, stages, multiplier, winMerit, lossMerit } = setupMeritPreview(mode, difficulty);
   if (summary.openDojo) return <div className="setup-payroll is-off"><b>Open Dojo is on</b><p>The full catalog is on loan, so this match pays nothing. Switch back to My Collection in the Collection to earn Merit.</p></div>;
   const afterWin = summary.merit + winMerit;
   const winLevel = Math.max(summary.level, economy.levelFor(afterWin));

@@ -123,7 +123,7 @@ function RulesTools({ query, onQuery, selected, certified, onChapter }: { query:
   const certifiedCount = RULE_CHAPTERS.filter((chapter) => certified.has(chapter.id)).length;
   return <div className="reference-tools rules-tools">
     <div className="rules-toolbar"><label className="search-box large"><span aria-hidden="true">⌕</span><input type="search" value={query} onChange={(event) => onQuery(event.target.value)} placeholder="Search all rules" aria-label="Search all rules" />{query && <button type="button" onClick={() => onQuery("")} aria-label="Clear rules search">×</button>}</label><span className="source-badge">{RULE_CHAPTERS.length} chapters</span></div>
-    {!query && <label className="mobile-chapter-picker"><span>Jump to a chapter · {certifiedCount} of {RULE_CHAPTERS.length} certified</span><select value={selected.id} onChange={(event) => onChapter(event.target.value)}>{RULE_CHAPTERS.map((chapter) => <option value={chapter.id} key={chapter.id}>{chapterNumber(chapter)} · {chapter.title}{certified.has(chapter.id) ? " ✓" : ""}</option>)}</select></label>}
+    {!query && <label className="mobile-chapter-picker"><span>Jump to a chapter · {certifiedCount} of {RULE_CHAPTERS.length} read</span><select value={selected.id} onChange={(event) => onChapter(event.target.value)}>{RULE_CHAPTERS.map((chapter) => <option value={chapter.id} key={chapter.id}>{chapterNumber(chapter)} · {chapter.title}{certified.has(chapter.id) ? " ✓" : ""}</option>)}</select><small>Read through a chapter to file it as certified.</small></label>}
   </div>;
 }
 
@@ -134,7 +134,7 @@ function SearchResults({ query, hits, onHit }: { query: string; hits: SearchHit[
       <span>Chapter {chapterNumber(hit.chapter)} · {hit.chapter.title}</span>
       <h3>{hit.section?.title ?? "Chapter overview"}</h3>
       <p>{hit.before}<mark>{hit.hit}</mark>{hit.after}</p>
-    </button>) : query.trim().length >= 2 && <div className="empty-state"><strong>No rule found.</strong><p>Try a shorter term or search the Card Library for printed card text.</p></div>}
+    </button>) : query.trim().length >= 2 && <div className="empty-state"><strong>No rule found.</strong><p>Try a shorter term or look in the cards and Field Manual.</p><button type="button" className="button ghost" onClick={() => navigate({ page: "search", query: query.trim() })}>Search the dojo</button></div>}
   </section>;
 }
 

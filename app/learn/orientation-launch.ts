@@ -7,14 +7,14 @@ import { navigate } from "../shell/routing";
 import { defineRecord } from "../platform/save-record.ts";
 import { saveKey } from "../platform/save-manifest.ts";
 
-type OrientationStatus = { completed: boolean; won: boolean };
+type OrientationStatus = { completed: boolean; won: boolean; declined?: true };
 
 export const orientationRecord = defineRecord<OrientationStatus>({
   key: saveKey("paper-fu-orientation-v1"),
   version: 1,
   parse: (value) => {
     const saved = value as Partial<OrientationStatus> | null;
-    return { completed: Boolean(saved?.completed), won: Boolean(saved?.won) };
+    return { completed: Boolean(saved?.completed), won: Boolean(saved?.won), ...(saved?.declined === true ? { declined: true as const } : {}) };
   },
   empty: () => ({ completed: false, won: false }),
 });
@@ -23,7 +23,7 @@ export const orientationStatus = (): OrientationStatus => orientationRecord.read
 
 export function completeOrientation(won: boolean) {
   const before = orientationStatus();
-  if (before.completed && (before.won || !won)) return; // already filed: write once
+  if (before.completed && !before.declined && (before.won || !won)) return; // already filed: write once
   orientationRecord.write({ completed: true, won: before.won || won }); // false when storage is blocked
 }
 
@@ -40,5 +40,9 @@ export function launchOrientation() {
 export function skipOrientation() {
   const before = orientationStatus();
   if (before.completed) return;
-  orientationRecord.write({ completed: true, won: false }); // false when storage is blocked
+  orientationRecord.write({ completed: true, won: false, declined: true }); // false when storage is blocked
+}
+
+export function undoOrientationSkip() {
+  if (orientationStatus().declined) orientationRecord.write({ completed: false, won: false });
 }

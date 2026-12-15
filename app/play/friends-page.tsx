@@ -21,6 +21,7 @@ import "./friends.css";
 import "../ui/paste-field.css";
 import { HeroIntro } from "../home/hero-intro";
 import { useMediaQuery } from "../ui/use-media-query";
+import { PhoneSheet } from "./play-phone";
 import type { KeyboardEvent as ReactKeyboardEvent } from "react";
 import { softFailure } from "../platform/soft-failure.ts";
 
@@ -33,16 +34,28 @@ const randomFighter = (not?: string) => { const pool = FIGHTERS.filter((card) =>
 
 function FighterPicker({ label, value, onChange, idPrefix }: { label: string; value: string; onChange: (id: string) => void; idPrefix: string }) {
   const [query, setQuery] = useState("");
-  const shown = FIGHTERS.filter((card) => card.name.toLocaleLowerCase().includes(query.toLocaleLowerCase()));
+  const [open, setOpen] = useState(false);
+  const compact = useMediaQuery("(max-width: 760px), (max-height: 500px) and (orientation: landscape)");
+  const shown = FIGHTERS.filter((card) => card.name.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
   const chosen = byId.get(value);
-  return <fieldset className="friend-picker">
-    <legend>{label}: <b>{chosen?.name ?? "choose"}</b></legend>
-    <div className="friend-picker-tools"><input type="search" aria-label={`Find a fighter for ${label}`} placeholder="Find a fighter" value={query} onChange={(event) => setQuery(event.target.value)} /><button type="button" className="button ghost" onClick={() => onChange(randomFighter(value))}>Random</button></div>
+  const pick = (id: string) => { onChange(id); setOpen(false); };
+  const choices = <>
+    <div className="friend-picker-tools"><input type="search" aria-label={`Find a fighter for ${label}`} placeholder="Find a fighter" value={query} onChange={(event) => setQuery(event.target.value)} /><button type="button" className="button ghost" onClick={() => pick(randomFighter(value))}>Random</button></div>
+    {!shown.length && <p role="status">No fighters match your search.</p>}
     <div className="friend-picker-grid" role="radiogroup" aria-label={label}>
-      {shown.map((card) => <button key={card.catalogId} id={`${idPrefix}-${card.catalogId}`} type="button" role="radio" aria-checked={card.catalogId === value} className={card.catalogId === value ? "is-chosen" : ""} onClick={() => onChange(card.catalogId)}>
+      {shown.map((card) => <button key={card.catalogId} id={`${idPrefix}-${card.catalogId}`} type="button" role="radio" aria-checked={card.catalogId === value} className={card.catalogId === value ? "is-chosen" : ""} onClick={() => pick(card.catalogId)}>
         <img src={art(card)} alt="" loading="lazy" decoding="async" /><span>{card.name}</span>
       </button>)}
     </div>
+  </>;
+  return <fieldset className="friend-picker">
+    <legend>{label}</legend>
+    {compact ? <>
+      <button type="button" className="friend-picker-current" aria-haspopup="dialog" onClick={() => { setQuery(""); setOpen(true); }}>
+        {chosen && <img src={art(chosen)} alt="" />}<b>{chosen?.name ?? "Choose a fighter"}</b><span>Change</span>
+      </button>
+      <PhoneSheet title={label} open={open} onClose={() => setOpen(false)}>{choices}</PhoneSheet>
+    </> : choices}
   </fieldset>;
 }
 
@@ -123,9 +136,10 @@ const linkFor = (code: string) => `${window.location.origin}${window.location.pa
 function PostcardDuels({ duels, retired }: { duels: ReturnType<typeof useDuelEntries>; retired: ReadonlySet<string> }) {
   const [rowStatus, setRowStatus] = useState("");
   if (!duels.length) return null;
-  return <section className="friend-duels" aria-labelledby="duels-title">
-    <h2 id="duels-title">Your postcard duels</h2>
-    <ol>{duels.map((duel) => {
+  const order = { "your-move": 0, invited: 1, "their-move": 2, finished: 3 };
+  const active = duels.filter((duel) => duel.status !== "finished").sort((first, next) => order[first.status] - order[next.status]);
+  const history = duels.filter((duel) => duel.status === "finished");
+  const row = (duel: (typeof duels)[number]) => {
       if (retired.has(duel.code)) return <li key={duel.id}><RetiredMatchNotice action={{ label: "Remove", onClick: () => removeDuel(duel.id), ariaLabel: `Remove the duel ${duel.names[0]} vs ${duel.names[1]}` }} /></li>;
       const title = `${duel.names[0]} vs ${duel.names[1]}`;
       return <li key={duel.id}><button type="button" id={duelRowId(duel.id)} onClick={() => navigate({ page: "duel", code: duel.code })}>
@@ -137,7 +151,11 @@ function PostcardDuels({ duels, retired }: { duels: ReturnType<typeof useDuelEnt
         <button type="button" className="button primary" aria-label={`Share invite: ${title}`} onClick={() => handOff(duel.id, shareLink(linkFor(duel.code), inviteText(duel.names[duel.mySeat])), setRowStatus, duelRowId(duel.id))}>Share invite</button>
         <button type="button" className="button" aria-label={`Copy link: ${title}`} onClick={() => handOff(duel.id, copyLink(linkFor(duel.code)), setRowStatus, duelRowId(duel.id))}>Copy link</button>
       </div>}</li>;
-    })}</ol>
+  };
+  return <section className="friend-duels" aria-labelledby="duels-title">
+    <h2 id="duels-title">Your postcard duels</h2>
+    {active.length > 0 && <ol>{active.map(row)}</ol>}
+    {history.length > 0 && <details><summary>Finished duels ({history.length})</summary><ol>{history.map(row)}</ol></details>}
     <p className="friend-duels-status" role="status" aria-live="polite">{rowStatus}</p>
   </section>;
 }
@@ -187,6 +205,7 @@ function Desk({ memo }: { memo: HouseMemo | null }) {
   const shows = (id: FriendWay) => !phone || way === id;
   return <>
     {phone && <FriendWays value={way} onChange={setWay} />}
+    <PostcardDuels duels={duels} retired={retired} />
     <div className="friend-columns">
       {shows("table") && <section className="friend-panel" aria-labelledby="hotseat-title" {...wayPanel(phone, "table")}>
         <span className="eyebrow">One device</span>
@@ -196,22 +215,26 @@ function Desk({ memo }: { memo: HouseMemo | null }) {
           <div className="friend-slip"><label className="friend-name">Player 1<input value={names[0]} maxLength={24} onChange={(event) => setNames([event.target.value, names[1]])} /></label><FighterPicker label="Player 1 fights as" value={p1} onChange={setP1} idPrefix="p1" /></div>
           <div className="friend-slip"><label className="friend-name">Player 2<input value={names[1]} maxLength={24} onChange={(event) => setNames([names[0], event.target.value])} /></label><FighterPicker label="Player 2 fights as" value={p2} onChange={setP2} idPrefix="p2" /></div>
         </div>
+        {p1 === p2 && <p className="friend-mirror" role="status">Mirror match · both players picked the same fighter.</p>}
         {!memo && <EscalateChoice checked={escalateHere} onChange={setEscalateHere} name="hotseat-escalate" />}
-        <button type="button" className="bout-fight" onClick={startHotseat}>Start the friendly <span aria-hidden="true">→</span></button>
+        <button type="button" className="bout-fight friend-start" onClick={startHotseat}>Start the friendly <span aria-hidden="true">→</span></button>
       </section>}
 
       {shows("link") && <section className="friend-panel" aria-labelledby="postcard-title" {...wayPanel(phone, "link")}>
         <span className="eyebrow">Any distance · no account</span>
         <h2 id="postcard-title">Postcard duel</h2>
         <p>Play by link, over minutes or days. Send an invite in any chat; after that, each move comes back as a postcard link that holds the whole match.</p>
-        <label className="friend-name">Your name on the postcard<input value={myName} maxLength={24} onChange={(event) => setMyName(event.target.value)} /></label>
-        <FighterPicker label="You fight as" value={mine} onChange={setMine} idPrefix="me" />
-        <OrdersChoice value={orders} onChange={setOrders} name="host-orders" />
-        {!invite && !memo && <EscalateChoice checked={escalateByLink} onChange={setEscalateByLink} name="host-escalate" />}
+        {!invite && <>
+          <label className="friend-name">Your name on the postcard<input value={myName} maxLength={24} onChange={(event) => setMyName(event.target.value)} /></label>
+          <FighterPicker label="You fight as" value={mine} onChange={setMine} idPrefix="me" />
+          <OrdersChoice value={orders} onChange={setOrders} name="host-orders" />
+          {!memo && <EscalateChoice checked={escalateByLink} onChange={setEscalateByLink} name="host-escalate" />}
+        </>}
         {!invite ? <button type="button" className="bout-fight" onClick={createInvite}>Write the invite <span aria-hidden="true">→</span></button>
           : <div className="friend-invite">
-            <p><b>Invite ready.</b> Send it to your friend. When they accept, their first postcard comes back to you.</p>
-            <div className="friend-postcard-actions"><button type="button" className="button primary" onClick={() => handOff(invite.id, shareLink(linkFor(invite.code), inviteText(myName)), setStatus)}>Share invite</button><button type="button" className="button" onClick={() => handOff(invite.id, copyLink(linkFor(invite.code)), setStatus)}>Copy link</button><button type="button" className="button ghost" onClick={() => { setInvite(null); setStatus(""); }}>Write another</button></div>
+            <p><b>Invite ready.</b> {cleanName(myName, "Field Agent")} fights as {byId.get(mine)?.name}. {orders === "auto" ? "Standing orders answer your defenses." : "Your friend sends back each defense decision."}</p>
+            <p>When your friend accepts, their first postcard comes back to you.</p>
+            <div className="friend-postcard-actions"><button type="button" className="button primary" onClick={() => handOff(invite.id, shareLink(linkFor(invite.code), inviteText(myName)), setStatus)}>Share invite</button><button type="button" className="button" onClick={() => handOff(invite.id, copyLink(linkFor(invite.code)), setStatus)}>Copy link</button><button type="button" className="button ghost" onClick={() => { setInvite(null); setStatus(""); }}>Edit and make a new link</button></div>
             <label className="friend-postcard-link"><span>Or copy the link</span><input readOnly value={linkFor(invite.code)} onFocus={(event) => event.currentTarget.select()} onCopy={() => markInviteSent(invite.id)} /></label>
             <p role="status" aria-live="polite">{status}</p>
           </div>}
@@ -224,7 +247,6 @@ function Desk({ memo }: { memo: HouseMemo | null }) {
       {pasteError && <p id="duel-paste-error" className="paste-field-error" role="status">Paste the full invite link or a code starting with PFI1 or PFP1.</p>}
     </form>}
 
-    <PostcardDuels duels={duels} retired={retired} />
   </>;
 }
 
@@ -244,6 +266,7 @@ function Challenge({ invite, code }: { invite: Invite; code: string }) {
     <span className="eyebrow">A postcard has arrived</span>
     <h2 id="challenge-title">{invite.hostName} challenges you</h2>
     {host && <figure className="friend-host"><img src={art(host)} alt="" /><figcaption>They fight as <b>{host.name}</b></figcaption></figure>}
+    <p>{invite.hostName} {invite.hostOrders === "auto" ? "uses standing orders to answer defenses while away." : "asks for a postcard for each defense."}</p>
     <label className="friend-name">Your name on the postcard<input value={myName} maxLength={24} onChange={(event) => setMyName(event.target.value)} /></label>
     <FighterPicker label="You fight as" value={mine} onChange={setMine} idPrefix="guest" />
     <OrdersChoice value={orders} onChange={setOrders} name="guest-orders" />

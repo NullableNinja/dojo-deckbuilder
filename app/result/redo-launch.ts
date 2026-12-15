@@ -10,10 +10,16 @@ export function launchRedoSave(save: SavedSession, round = 1) {
   const { setup } = save;
   const seat = setup.humanSeats[0] ?? 0;
   noteRedoStart(save, round);
+  const event: NonNullable<SavedSession["setup"]["event"]> = {
+    ...setup.event,
+    kind: "redo",
+    context: { title: `Practice redo · round ${round}`, badge: "Practice", facts: [{ label: "Rewards", value: "Practice bouts earn no Merit." }] },
+  };
+  const restored: SavedSession = { ...save, setup: { ...setup, event } };
   queueLaunch({
     mode: setup.mode, fighterId: setup.fighters[seat] ?? setup.fighters[0], opponentId: setup.fighters.find((_, index) => index !== seat) ?? setup.fighters[0],
-    seed: setup.seed, table: setup.table ?? {}, difficulty: setup.difficulty ?? "certified", event: setup.event ?? { kind: "redo" },
-    ...(setup.characterCards ? { characterCards: setup.characterCards } : {}), restore: save,
+    seed: setup.seed, table: setup.table ?? {}, difficulty: setup.difficulty ?? "certified", event,
+    ...(setup.characterCards ? { characterCards: setup.characterCards } : {}), restore: restored,
   });
   navigate({ page: "playtest" });
 }

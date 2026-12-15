@@ -8,7 +8,7 @@ import { nightShiftFor, nightsOf } from "../../engine/story/night-shift.mjs";
 import { sagaNames } from "../story/story-assets";
 import { loadSagaChapters, sagaEnv } from "../story/story-package";
 import { commitSaga, readSaga, startNight, unfinishedNights } from "../story/story-store";
-import { navigate } from "../shell/routing";
+import { navigate, serializeRoute } from "../shell/routing";
 import { softFailure } from "../platform/soft-failure.ts";
 import { localDay } from "./local-day.ts";
 import { recentNightShiftDays } from "./today-day.ts";
@@ -44,22 +44,23 @@ export default function NightShift({ now = new Date() }: { now?: Date }) {
   if (!tonight) return null;
   const work = (day: string) => { setBusy(true); workNight(day).catch((error) => { setBusy(false); softFailure("night-shift-start", error); }); };
   const button = (day: string, label: string, primary: boolean) => <button type="button" className={`button ${primary ? "primary" : "ghost"}`} disabled={busy} onClick={() => work(day)}>{unfinished[day] ? "Continue this night" : label} <span aria-hidden="true">→</span></button>;
-  const older = nights.archive.filter((entry) => entry.day !== today && !recent.includes(entry.day)).reverse();
+  const past = recent.filter((day) => !filed.has(day));
+  const worked = nights.archive.filter((entry) => entry.day !== today).reverse();
   return <section className="today-contract today-night" aria-labelledby="today-night-title">
     <span className="eyebrow">The Night Shift · weekend contract</span>
     <h2 id="today-night-title">{nightName(pkg, tonight)}</h2>
     {filed.has(today) ? <p className="today-filed"><b>Filed tonight</b> {result(filed.get(today)!)}</p> : button(today, "Work tonight's shift", true)}
-    <p className="today-note">One Story board a night, the same for everyone. It costs nothing: your arc run waits where you left it.</p>
+    <p className="today-note">Your regular Story chapter stays saved. Eligible bouts can earn Merit. Finishing the shift adds a record here.</p>
     <details className="reference-disclosure today-record">
       <summary>Your record · {nights.worked} night{nights.worked === 1 ? "" : "s"} worked</summary>
-      <ol className="today-night-list">
-        {recent.map((day) => {
+      {past.length > 0 && <><h3>Past shifts you can play</h3><p className="today-note">Recent weekend shifts and any unfinished shift stay available here.</p>
+        <ol className="today-night-list">{past.map((day) => {
           const night = unfinished[day] ?? nightShiftFor(pkg as never, day)!;
-          const entry = filed.get(day);
-          return <li key={day}><span><b>{day}</b> {nightName(pkg, night)}</span>{entry ? <small>{result(entry)}</small> : button(day, "Work this night", false)}</li>;
-        })}
-        {older.map((entry) => <li key={entry.day}><span><b>{entry.day}</b> {pkg.chapters.get(entry.chapterId)?.title ?? entry.chapterId}</span><small>{result(entry)}</small></li>)}
-      </ol>
+          return <li key={day}><span><b>{day}</b> {nightName(pkg, night)}</span>{button(day, "Work this night", false)}</li>;
+        })}</ol></>}
+      {worked.length > 0 && <><h3>Filed to Night Shift record</h3><ol className="today-night-list">
+        {worked.map((entry) => <li key={entry.day}><span><b>{entry.day}</b> {pkg.chapters.get(entry.chapterId)?.title ?? entry.chapterId}</span><small>{result(entry)}</small></li>)}
+      </ol><p className="today-note">Story chapter progress lives in the <a href={serializeRoute({ page: "campaigns", story: { view: "ledger" } })}>Arc Ledger</a>.</p></>}
     </details>
   </section>;
 }

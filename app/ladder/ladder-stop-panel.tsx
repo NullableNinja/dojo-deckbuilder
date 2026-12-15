@@ -35,13 +35,13 @@ function BoutTalk({ matchId, left, right, compact }: { matchId: string; left: st
       <img src={portrait(line.speakerId)} alt="" {...facingProps(portrait(line.speakerId))} /><p><b>{shortName(line.speakerId)}</b>{line.text}</p>
     </li>)}
   </ul>;
-  return compact ? <details className="field-briefing-compact"><summary>Before the bell</summary>{linesByFighter}</details> : linesByFighter;
+  return compact ? <details className="field-briefing-compact field-bout-talk"><summary>Read all banter <span className="field-briefing-preview">{shortName(lines[0].speakerId)}: {lines[0].text}</span></summary>{linesByFighter}</details> : linesByFighter;
 }
 
 /** A floor's opening page: shown at its first stop. */
 function FloorBriefing({ floorIndex, compact }: { floorIndex: number; compact: boolean }) {
   const floor = FLOORS[floorIndex];
-  if (compact) return <><CompactBriefing label="Floor briefing" intro={floor.intro} />{floorIndex === 0 && <FloorRules floorIndex={0} />}</>;
+  if (compact) return <><CompactBriefing label="Floor briefing" intro={floor.intro} preview={bossTitle(floorIndex) ? `Boss ahead · ${bossTitle(floorIndex)}` : floor.name} />{floorIndex === 0 && <FloorRules floorIndex={0} />}</>;
   return <header className="field-briefing">
     <span className="field-briefing-number">Floor {floorIndex + 1}</span>
     <h2>{floor.name}</h2>
@@ -50,10 +50,10 @@ function FloorBriefing({ floorIndex, compact }: { floorIndex: number; compact: b
   </header>;
 }
 
-function CompactBriefing({ label, intro }: { label: string; intro?: string }) {
+function CompactBriefing({ label, intro, preview }: { label: string; intro?: string; preview: string }) {
   if (!intro) return null;
   return <details className="field-briefing-compact">
-    <summary>{label}<span className="field-briefing-preview" aria-hidden="true">{intro}</span></summary>
+    <summary>{label}<span className="field-briefing-preview">{preview}</span></summary>
     <p>{intro}</p>
   </details>;
 }
@@ -63,7 +63,7 @@ function StopHeader({ run, stop, compact }: { run: FieldRun; stop: Stop; compact
   const half = halfFloorFor(run);
   if (stop.segment === "floor" && stop.index === 0) return <FloorBriefing floorIndex={stop.floor} compact={compact} />;
   if (half && stop.part === "head") return compact
-    ? <CompactBriefing label={`Half floor ${half.number} · ${half.name}`} intro={half.intro} />
+    ? <CompactBriefing label={`Half floor ${half.number} · ${half.name}`} intro={half.intro} preview="Two routes meet at the merchant" />
     : <header className="field-briefing field-briefing--half"><span className="field-briefing-number">Floor {half.number} · half floor</span><h2>{half.name}</h2><p>{half.intro}</p></header>;
   if (compact) return null;
   return <span className="eyebrow">{half ? `${half.name}, Floor ${half.number}` : `${FLOORS[stop.floor].name}, Floor ${stop.floor + 1}`}</span>;
@@ -73,6 +73,7 @@ function FieldOffers({ run, kind, compact, onSave }: { run: FieldRun; kind: "boo
   const [selection, setSelection] = useState<number | null>(null);
   const offers = offersFor(run);
   const selected = selection === null ? undefined : offers[selection];
+  const selectedCost = selected?.cost ?? 0;
   const takeSelected = () => { if (selected && canAfford(run, selected)) onSave(takeOffer(run, selected)); };
   const reroll = () => { setSelection(null); onSave(rerollOffers(run)); };
   const rerolls = rerollsLeft(run);
@@ -80,12 +81,15 @@ function FieldOffers({ run, kind, compact, onSave }: { run: FieldRun; kind: "boo
     <h2>{kind === "supply" ? "Take one card for your deck" : kind === "vending" ? "Buy one card with HP" : "Pick one reward"}</h2>
     <ul className="field-offers">{offers.map((offer, index) => <OfferCard key={`${offer.boon}-${index}`} offer={offer} disabled={!canAfford(run, offer)} selected={compact ? selection === index : undefined} onTake={() => compact ? setSelection(index) : onSave(takeOffer(run, offer))} />)}</ul>
     <div className="field-actions">
-      <button type="button" className="button ghost field-reroll" onClick={reroll} disabled={rerolls < 1}><span aria-hidden="true">↻</span> {rerolls ? `Reroll all three (${rerolls} left this run)` : "Reroll used this run"}</button>
+      <button type="button" className="button ghost field-reroll" onClick={reroll} disabled={rerolls < 1} aria-describedby="field-reroll-how"><span aria-hidden="true">↻</span> {rerolls ? `Reroll all three (${rerolls} left)` : "No rerolls left"}</button>
       <button type="button" className="button ghost field-skip" onClick={() => onSave(passStop(run))}>Leave it</button>
     </div>
+    <p className="field-briefing-preview" id="field-reroll-how">One reroll per run replaces all three offers. Save it for any offer stop.</p>
     {/* The audit's phone overlap: the button pins to the thumb only once an offer is picked, so before that it sits under
         the three offers instead of over the third one's text. */}
-    {compact && <button type="button" className={`button primary field-reward-accept${selected ? " pf-pinned-cta" : ""}`} onClick={takeSelected} disabled={!selected || !canAfford(run, selected)}>{kind === "vending" ? "Buy card" : "Take reward"} <span aria-hidden="true">→</span></button>}
+    {compact && <button type="button" className={`button primary field-reward-accept${selected ? " pf-pinned-cta" : ""}`} onClick={takeSelected} disabled={!selected || !canAfford(run, selected)}>{selected
+      ? `${kind === "vending" ? "Buy" : "Take"} ${selected.label}${selectedCost ? ` · ${run.hp - selectedCost} HP left` : ""}`
+      : kind === "vending" ? "Pick a card" : "Pick a reward"} <span aria-hidden="true">→</span></button>}
   </>;
 }
 
@@ -198,6 +202,6 @@ export function StopPanel({ run, stop, compact, save, controls }: { run: FieldRu
       <RouteCards lanes={fork.lanes} onChoose={(lane) => save(chooseLane(run, lane as "a" | "b"))} />
     </section>}
     {stop.kind === "shop" && shop && <MerchantPanel name={shop.name} keeper={shop.keeper} text={shop.text} cash={shop.cash} offers={shop.offers}
-      onBuy={(index) => save(buyOffer(run, index))} onLeave={() => save(leaveShop(run))} leaveLabel="Leave the counter" />}
+      onBuy={(index) => save(buyOffer(run, index))} onLeave={() => save(leaveShop(run))} leaveLabel="Continue up the ladder" />}
   </>;
 }

@@ -3,6 +3,7 @@
 // every attempt that week starts from the same table. Your score is the damage dealt before you go down. The
 // Equipment is drawn from the cards the Second Printing deals (content `bossEquipment`).
 import config from "../../content/quarterly-review.json" with { type: "json" };
+import packs from "../../content/packs.json" with { type: "json" };
 import { seedFromText } from "../ladder/run-seeds.ts";
 import { FIGHTER_CARDS, SECOND_PRINTING_RUNTIME_CARDS } from "../cards/card-index.ts";
 import { Rng } from "../../engine/rng.mjs";
@@ -22,6 +23,11 @@ export const fightersIn = (week: string, roster: { catalogId: string; addedWeek?
 const EQUIPMENT = SECOND_PRINTING_RUNTIME_CARDS.filter((card) => config.bossEquipment.subtypes.includes(card.subtype)).map((card) => card.catalogId);
 const NAMES = new Map(SECOND_PRINTING_RUNTIME_CARDS.map((card) => [card.catalogId, card.name]));
 export const REVIEW = config;
+export const REVIEW_MILESTONES = packs.earnRules.weeklyBoss.milestones;
+export function reviewScoreGoal(best: number) {
+  const next = REVIEW_MILESTONES.find((entry) => entry.damage > best);
+  return next ? `Deal damage to set your weekly score. ${next.damage - best} more to the next milestone.` : "All weekly damage milestones reached.";
+}
 /** A dealt card's name (the Equipment's, on the review page), or null when the Second Printing does not deal it. */
 export const reviewCardName = (catalogId: string) => NAMES.get(catalogId) ?? null;
 
