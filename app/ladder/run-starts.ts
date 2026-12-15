@@ -3,9 +3,11 @@
 // line to RUN_STARTS and keeps its panel in its own file. Each entry on its own line.
 import type { ComponentType } from "react";
 import type { FieldBest, FieldRun } from "./ladder-run";
+import { lazyWithRetry } from "../shell/lazy-with-retry";
 import { FighterPick } from "./ladder-fighter-pick";
-import { PayGradePick } from "./run-start-grade";
-import { TempContractPanel } from "./hiring/temp-contract-panel";
+
+const PayGradePick = lazyWithRetry(() => import("./run-start-grade").then(({ PayGradePick }) => ({ default: PayGradePick })));
+const TempContractPanel = lazyWithRetry(() => import("./hiring/temp-contract-panel").then(({ TempContractPanel }) => ({ default: TempContractPanel })));
 
 /**
  * What every run-start panel is given: the Ladder's record, whether the page is on a phone, and `onStart`, which

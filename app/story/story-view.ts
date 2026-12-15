@@ -2,7 +2,7 @@
 // Node. Every rule stays in engine/story: this file only names things (space kinds, effect words), classifies the
 // decision the engine is waiting on, and asks the engine itself where a die would land (by stepping a copy of the run:
 // `step` is pure), so nothing here prices, scores or moves anything. It never branches on a story, chapter or fighter id.
-import { bossPreview, describe, legalActions, runReceipt, step } from "../../engine/story/chapter-run.mjs";
+import { bossPreview, choiceBlockedReason, describe, legalActions, runReceipt, step } from "../../engine/story/chapter-run.mjs";
 import { companionsOf } from "../../engine/story/dice.mjs";
 import { gambleShares } from "../../engine/story/events.mjs";
 import { sceneTree } from "../../engine/story/scenes.mjs";
@@ -197,6 +197,15 @@ export function spaceRows(info: SpaceInfo, names?: Names, wingLabel?: string | n
 
 // ---------- What the engine is waiting on ----------
 
+type ListedOption = { option: Option; index: number; legal: boolean; unavailable: string | null };
+
+const CHOICE_UNAVAILABLE: Record<string, string> = {
+  receipts: "Not enough Receipts",
+  rerolls: "No offer rerolls left",
+  "desk-items-full": "Desk Item slots full",
+  "desk-item-owned": "Already in your Desk Items",
+};
+
 export type Decision =
   | { kind: "over"; status: string }
   /** `companions`: tray positions thrown with every pair (a Third die). */
@@ -208,8 +217,8 @@ export type Decision =
   | { kind: "scene"; scene: string; vs: boolean; halt: boolean; intro: boolean; outcome?: "won" | "lost" }
   | { kind: "bout"; bout: any }
   /** `more`: level-ups queued behind this one (a big XP gain can cross two thresholds at once). */
-  | { kind: "levelUp"; pending: any; options: { option: Option; index: number; legal: boolean }[]; more: number }
-  | { kind: "choice"; pending: any; options: { option: Option; index: number; legal: boolean }[] };
+  | { kind: "levelUp"; pending: any; options: ListedOption[]; more: number }
+  | { kind: "choice"; pending: any; options: ListedOption[] };
 
 /** `faces`: a die whose face the player picks (a Loaded die, a wheel's "any 1-6"): each face with where it lands. */
 export type KeepChoice = {
@@ -229,7 +238,10 @@ export function decisionOf(env: RunEnv, state: RunState): Decision {
   if (pending?.kind === "bout") return { kind: "bout", bout: describe(env, state).bout };
   if (pending?.kind === "choice") {
     const legalIndex = new Set(legal.filter((action) => action.type === "choose").map((action) => action.option as number));
-    const options = pending.options.map((option: Option, index: number) => ({ option, index, legal: legalIndex.has(index) }));
+    const options = pending.options.map((option: Option, index: number) => {
+      const legal = legalIndex.has(index);
+      return { option, index, legal, unavailable: legal ? null : CHOICE_UNAVAILABLE[choiceBlockedReason(env, state, option) ?? ""] ?? "Unavailable" };
+    });
     if (pending.source !== "levelUp") return { kind: "choice", pending, options };
     const more = state.queue.slice(1).filter((queued: { source?: string }) => queued.source === "levelUp").length;
     return { kind: "levelUp", pending, options, more };

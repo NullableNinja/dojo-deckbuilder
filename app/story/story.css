@@ -52,13 +52,11 @@
 
 /* ---------- The board ---------- */
 .saga-board-wrap { position: relative; min-height: 0; padding: 10px var(--saga-gutter); }
-.saga-map-overview { display: none; }
 .saga-screen.is-map-expanded > .saga-dock { display: none; }
 .saga-page.is-board .saga-screen.is-map-expanded > .saga-board-wrap { overflow-y: auto; overscroll-behavior: contain; }
 .saga-screen.is-map-expanded .saga-board:not(.is-illustrated) { position: relative; inset: auto; height: max(100%, 560px); }
-.saga-screen.is-map-expanded .saga-map-overview { display: grid; }
 .saga-map-overview {
-  position: sticky; z-index: 2; top: 0; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; align-items: center;
+  display: grid; position: sticky; z-index: 2; top: 0; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; align-items: center;
   margin-bottom: 6px; padding: 2px 6px;
   color: var(--pf-ink); background: var(--pf-surface-raised); border: 1px solid var(--pf-line-strong);
   border-radius: var(--pf-radius-small); font: 600 13px/1.25 var(--pf-sans);
@@ -436,10 +434,6 @@
 @media (max-width: 600px) and (orientation: portrait) {
   .saga-page.is-board .saga-screen:not(.is-receipt) > .saga-board-wrap { overflow-y: auto; overscroll-behavior: contain; }
   .saga-page.is-board .saga-screen:not(.is-receipt) > .saga-board-wrap > .saga-board { position: relative; inset: auto; height: max(100%, 560px); }
-  .saga-map-overview { display: grid; }
-}
-@media (max-width: 1099px) and (max-height: 560px) and (orientation: landscape) {
-  .saga-map-overview { display: grid; }
 }
 @media (max-width: 440px) and (max-height: 740px) and (orientation: portrait) {
   .saga-board-wrap { padding-top: 4px; }
@@ -495,7 +489,12 @@
   .saga-page.is-board .saga-screen:not(.is-receipt) > .saga-board-wrap { grid-column: 1; grid-row: 1 / span 2; overflow-y: auto; overscroll-behavior: contain; }
   .saga-page.is-board .saga-screen:not(.is-receipt) > .saga-board-wrap > .saga-board { position: relative; inset: auto; height: 560px; }
   .saga-page.is-board .saga-screen:not(.is-receipt) > .saga-dock { grid-column: 2; grid-row: 2; --saga-dock-room: 0px; align-content: end; border-top: 0; border-left: 3px solid var(--pf-action); }
-  .saga-page.is-board .saga-screen.is-map-expanded { grid-template-columns: minmax(0, 1fr) minmax(200px, 32%); }
+  .saga-page.is-board .saga-screen.is-map-expanded:not(.is-receipt) { grid-template-columns: minmax(0, 1fr) minmax(200px, 32%); }
+  .saga-page.is-board .saga-screen.is-map-expanded:not(.is-receipt) > .saga-board-wrap > .saga-board.is-illustrated { width: min(100%, 500px); }
+  /* The shell's centered notices leave the leading edge of the map clear in landscape. */
+  .saga-map-overview { grid-template-columns: auto minmax(0, 1fr); }
+  .saga-map-overview button { grid-row: 1; grid-column: 1; }
+  .saga-map-position { grid-row: 1; grid-column: 2; }
   .saga-page.is-board .saga-screen:has(> .saga-stopbar-space) .saga-map-overview { top: var(--saga-stopbar-reserve); }
 }
 @media (min-width: 861px) and (max-width: 1099px) and (max-height: 500px) and (orientation: landscape) {

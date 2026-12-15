@@ -83,7 +83,7 @@ import { HandFan } from "./mat-hand-fan";
 import { CombatStage, SeatPanel, type MatSprites } from "./mat-arena";
 import { AscendDesk, BeltCheck } from "./mat-ascend-desk";
 import { ChoiceDialog } from "./mat-choice-dialog";
-import { clearSaved, matFilingDeps, useMatchSession, type QuickDuelStart } from "./use-match-session";
+import { matFilingDeps, useMatchSession, type QuickDuelStart } from "./use-match-session";
 import { useMatTimers } from "./use-mat-timers";
 import { MatSlotStrip } from "./mat-slot-strip";
 import { PhoneDesk, type PhoneDeskProps } from "./phone-desk";
@@ -172,11 +172,11 @@ export default function QuickDuelMat(props: QuickDuelMatProps) {
 
 /** Starts (or resumes) a Quick Duel session and keeps its save up to date (app/mat/use-match-session.ts). */
 function QuickDuelMatBody({ start, startKey, rulesVersion, table, difficulty, onExit, ...props }: QuickDuelMatProps) {
-  const { session, opening, restarts, save, restartBout, markUnattended, leave } = useMatchSession(start, { rulesVersion, table, difficulty }, onExit);
+  const { session, opening, restarts, save, restartBout, markUnattended, leave, removeRetiredSave } = useMatchSession(start, { rulesVersion, table, difficulty }, onExit);
   if (!session && opening.retired) {
     const { kept } = opening.retired;
     return <main className="page-shell shell retired-match-page">
-      <RetiredMatchNotice action={kept ? { label: "Remove", onClick: () => { clearSaved(); onExit(); }, ariaLabel: "Remove this saved match" } : { label: "Back", onClick: onExit }} />
+      <RetiredMatchNotice action={kept ? { label: "Remove", onClick: removeRetiredSave, ariaLabel: "Remove this saved match" } : { label: "Back", onClick: onExit }} />
     </main>;
   }
   if (!session) return null;

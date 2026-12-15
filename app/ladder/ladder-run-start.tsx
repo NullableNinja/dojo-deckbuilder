@@ -1,5 +1,6 @@
+import { Suspense } from "react";
 import { serializeRoute } from "../shell/routing";
-import { contractOver, contractStatus, hiresOf, type TempContract } from "./hiring/temp-contract-store";
+import { contractOver, contractStatus, hiresOf, type TempContract } from "../../engine/ladder/temp-contract.mjs";
 import { RUN_STARTS, type LadderVariant, type RunStartProps } from "./run-starts";
 import type { FieldRun } from "./ladder-run";
 
@@ -25,7 +26,9 @@ export function RunStartPanel({ variant, hiring, run, ...props }: RunStartProps 
       <h2 id="field-variant-locked-title">Your climb is still on the desk</h2>
       <p>Finish your run or leave it from its own screen before starting another climb.</p>
       <a className="button primary" href={address("climb")}>{resumeClimb}</a>
-    </section> : <Panel key={selected.id} {...props} />}
+    </section> : <Suspense fallback={<p className="mat-loading paper-stack" role="status">Opening {selected.title}…</p>}>
+      <Panel key={selected.id} {...props} />
+    </Suspense>}
   </>;
 }
 

@@ -6,22 +6,22 @@ import { careerStore, type Payroll } from "../../career/career.ts";
 import { EngineSession } from "../../mat/engine-session.ts";
 import { OFFERS_AUTO, type LaunchRequest } from "../../play/launch-queue.ts";
 import { saveStorage } from "../../platform/save-store.ts";
-import { defineRecord } from "../../platform/save-record.ts";
 import { finishedBout } from "../../result/finished-bouts.ts";
 import { filedNow, localDayNumber } from "../../today/local-day.ts";
 import { openActivityBout } from "../../today/event-handoff.ts";
 import { newRunSeed } from "../run-seeds.ts";
 import { withEdition } from "../../play/editions.ts";
 import { EDITION_POLICY, editionFor } from "../../play/edition-policy.ts";
-import { heldTempContract, holdTempContract, TEMP_CONTRACT_KEY } from "./temp-contract-record.ts";
+import { readTempContracts, writeTempContracts } from "./temp-contract-save.ts";
 import {
-  abandonTempContract, contractStatus, draftPick, EMPTY_TEMP_SAVE, fileTempBout, hireMerit, hireReceiptId, newTempContract,
-  readTempSave, signedOn, signsAtFullPay, HIRING_ROUND_RULE, TEMP_CONTRACT_EVENT_KIND, TEMP_CONTRACT_VERSION, tempBoutSetup, tempPayRule, withContract, withSigned,
+  abandonTempContract, contractStatus, draftPick, fileTempBout, hireMerit, hireReceiptId, newTempContract,
+  signedOn, signsAtFullPay, HIRING_ROUND_RULE, TEMP_CONTRACT_EVENT_KIND, tempBoutSetup, tempPayRule, withContract, withSigned,
   type TempContract, type TempContractSave, type TempData,
 } from "../../../engine/ladder/temp-contract.mjs";
 
 export * from "../../../engine/ladder/temp-contract.mjs";
 export { TEMP_CONTRACT_KEY } from "./temp-contract-record.ts";
+export { readTempContracts } from "./temp-contract-save.ts";
 
 /**
  * The table every Temp contract bout is dealt on: the Ladder's table in the printing the policy deals the Ladder, with
@@ -36,17 +36,6 @@ export const tempData = (): TempData => EngineSession.secondPrintingData() as Te
 export const TEMP_PAY = tempPayRule(packsJson.earnRules);
 
 type Store = Pick<Storage, "getItem" | "setItem">;
-
-const record = defineRecord<TempContractSave>({
-  key: TEMP_CONTRACT_KEY, version: TEMP_CONTRACT_VERSION, parse: readTempSave, empty: () => EMPTY_TEMP_SAVE,
-});
-
-export const readTempContracts = (store: Store = saveStorage): TempContractSave => heldTempContract ?? record.read(store);
-
-function writeTempContracts(save: TempContractSave, store: Store = saveStorage): TempContractSave {
-  holdTempContract(record.write(save, store) ? null : save);
-  return save;
-}
 
 /** Signs a new contract for `fighterId`; its hires pay in full while today's full-pay cap has room. */
 export function signContract(fighterId: string, now = filedNow(), store: Store = saveStorage): TempContractSave {

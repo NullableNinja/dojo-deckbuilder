@@ -3,7 +3,7 @@
 // is animated (the throw tumbles, the peg hops space by space, the space is revealed) in under 1.2 s, and at once under
 // reduced motion. The host owns the save (onChange gets the action log; framework §8.3 saves seed + actions) and the
 // bouts (onBout launches the engine's boutSetup as the protagonist and files the result back).
-import { Suspense, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
+import { Suspense, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createChapterRun, describe, replay, step } from "../../engine/story/chapter-run.mjs";
 import { aheadOf } from "../../engine/story/board.mjs";
 import { SagaBoard, type BoardLight } from "./story-board";
@@ -80,6 +80,32 @@ const WAIT_FOR_DECISION: Partial<Record<Decision["kind"], string>> = {
   bout: "Choose how to play the bout.", choice: "Make the event choice.", levelUp: "Choose your level-up perk.",
 };
 
+function useBoardClipping(active: boolean) {
+  const frameRef = useRef<HTMLDivElement>(null);
+  const [clipped, setClipped] = useState(false);
+  useLayoutEffect(() => {
+    const frame = frameRef.current;
+    const board = frame?.querySelector<HTMLElement>(".saga-board");
+    if (!active || !frame || !board) return;
+    const measure = () => {
+      const { paddingTop, paddingBottom } = getComputedStyle(frame);
+      const room = frame.clientHeight - parseFloat(paddingTop) - parseFloat(paddingBottom);
+      // Measure the board against the empty window so adding the overview cannot create its own overflow.
+      setClipped(board.offsetHeight > room + 1);
+    };
+    measure();
+    if (typeof ResizeObserver === "undefined") {
+      window.addEventListener("resize", measure);
+      return () => window.removeEventListener("resize", measure);
+    }
+    const observer = new ResizeObserver(measure);
+    observer.observe(frame);
+    observer.observe(board);
+    return () => observer.disconnect();
+  }, [active]);
+  return { frameRef, clipped };
+}
+
 export function SagaChapterPlay({ env, arcId, chapterId, seed, actions: savedActions = [], carry, still, onChange, canFileBout, sceneCheckpoint, onSceneCheckpoint, onBout, onExit, onNext, nextLabel, granted = null, shardFiled = null, receiptExtra, stamp = null, boutOnMat = false, onResumeBout }: SagaPlayProps) {
   const start = useMemo(() => createChapterRun(env, { arcId, chapterId, seed, carry }), [env, arcId, chapterId, seed]); // eslint-disable-line react-hooks/exhaustive-deps
   const [run, setRun] = useState<{ state: RunState; actions: RunAction[] }>(() => {
@@ -102,6 +128,7 @@ export function SagaChapterPlay({ env, arcId, chapterId, seed, actions: savedAct
   const [autoHeld, setAutoHeld] = useState(false);
   const [menu, setMenu] = useState(false);
   const [mapExpanded, setMapExpanded] = useState(false);
+  const [mapToggleFocused, setMapToggleFocused] = useState(false);
   const boardId = useId();
   const [wheel, setWheel] = useState<WheelDraw | null>(null);
   const [quickBusy, setQuickBusy] = useState(false);
@@ -115,6 +142,8 @@ export function SagaChapterPlay({ env, arcId, chapterId, seed, actions: savedAct
   const chapterNumber = (env.pkg.arcs.get(arcId)?.chapters ?? []).indexOf(chapterId) + 1;
   const spaceOf = (id: string) => described.spaces.find((space: { id: string }) => space.id === id);
   const busy = anim !== null;
+  const onBoard = decision.kind !== "over" || busy;
+  const { frameRef, clipped } = useBoardClipping(onBoard);
 
   /** Plays one engine action and animates what its log says happened. */
   const act = (action: RunAction) => {
@@ -187,7 +216,7 @@ export function SagaChapterPlay({ env, arcId, chapterId, seed, actions: savedAct
   }); // eslint-disable-line react-hooks/exhaustive-deps
   // After every hook (the auto-play effect above): returning earlier changes the hook count when a watched or
   // quick-filed bout ends the run, and React blanks the whole app (mobile audit story-1).
-  if (decision.kind === "over" && !busy) {
+  if (!onBoard) {
     return <main className={`saga-screen is-receipt${still ? " is-still" : ""}`}>
       <SagaReceipt env={env} state={run.state} granted={granted} shardFiled={shardFiled} nextLabel={nextLabel ?? "Back to the chapters"} onNext={onNext ?? onExit} onBoard={onNext ? onExit : undefined} extra={receiptExtra} />
     </main>;
@@ -195,13 +224,14 @@ export function SagaChapterPlay({ env, arcId, chapterId, seed, actions: savedAct
   return <main className={`saga-screen${still ? " is-still" : ""}${prefs.fast ? " is-fast" : ""}${mapExpanded ? " is-map-expanded" : ""}`}>
     <SagaStrip chapterLabel={`Ch ${chapterNumber} · ${chapter?.title ?? chapterId}`} strip={{ ...described.strip, curses: curseLabels }} objective={described.objective} gate={described.gate} loan={sagaNames.fighter(run.state.protagonistId)}
       onMenu={() => { window.clearTimeout(autoTimer.current); setMenu(true); }} />
-    <div className="saga-board-wrap">
-      <div className="saga-map-overview" role="region" aria-label="Board overview">
+    <div className="saga-board-wrap" ref={frameRef}>
+      {(clipped || mapExpanded || mapToggleFocused) && <div className="saga-map-overview" role="region" aria-label="Board overview">
         <div className="saga-map-position"><p><b>Here</b> {nameOfSpace(pegAt)}</p>
           {paths.length > 0 && <p className="saga-map-paths"><b>{decision.kind === "keep" && lights.length ? "Landing options" : "Ahead"}</b> {paths.join(lights.length ? " · " : " → ")}</p>}
         </div>
-        <button type="button" aria-expanded={mapExpanded} aria-controls={boardId} onClick={() => { window.clearTimeout(autoTimer.current); setMapExpanded((expanded) => !expanded); }}>{mapExpanded ? "Back to dice" : "Expand map"}</button>
-      </div>
+        <button type="button" aria-expanded={mapExpanded} aria-controls={boardId} onFocus={() => setMapToggleFocused(true)} onBlur={() => setMapToggleFocused(false)}
+          onClick={() => { window.clearTimeout(autoTimer.current); setMapExpanded((expanded) => !expanded); }}>{mapExpanded ? "Back to dice" : "Expand map"}</button>
+      </div>}
       <SagaBoard id={boardId} env={env} described={described} state={run.state} pegAt={pegAt} hopMs={still ? 0 : paced(ROLL_MS.hop, prefs.fast)} lights={lights} protagonistId={run.state.protagonistId} autopilot={prefs.autoRoll} fast={prefs.fast}
         onSpace={(id) => { if (!busy) { window.clearTimeout(autoTimer.current); setPeek(id); } }} />
       {notes.length > 0 && <p className="saga-ticker" aria-live="polite">{notes.join(" · ")}</p>}

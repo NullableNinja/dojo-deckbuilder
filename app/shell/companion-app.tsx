@@ -1,7 +1,7 @@
 "use client";
 
 import { CoffeeLink, CoffeeSlip } from "../platform/support-links";
-import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentProps, type CSSProperties, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentProps, type ComponentType, type CSSProperties, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
 import { lazyWithRetry } from "./lazy-with-retry";
 import { mayPrefetch } from "./prefetch-network";
 import { PageGuard } from "./page-guard";
@@ -71,10 +71,21 @@ import { prefetchMatchTables } from "../result/match-tables";
 import { softFailure } from "../platform/soft-failure.ts";
 
 import { saveKey } from "../platform/save-manifest.ts";
-// Every page's own chunk is listed in the route table (app/shell/routes.ts).
-// "While you were out" and "Before you go" (docs/offline-play.md): a background helper, loaded after the page paints.
-// A failed load shows nothing rather than the new-version notice: the reports simply wait for the next visit.
-const AwayLane = lazy(() => import("../career/away-lane").catch((error) => { softFailure("away-reports-load", error); return ({ default: (_props: { quiet?: boolean }) => null }); }));
+// An automatic notice can wait for the next visit if its files are unavailable. Views the player opens still use
+// lazyWithRetry and offer recovery when their files cannot be loaded.
+function lazyOptional<Props>(label: string, load: () => Promise<ComponentType<Props>>) {
+  return lazy<ComponentType<Props>>(async () => {
+    try {
+      return { default: await load() };
+    } catch (error) {
+      softFailure(label, error);
+      return { default: () => null };
+    }
+  });
+}
+
+// "While you were out" and "Before you go" (docs/offline-play.md) load after the page paints.
+const AwayLane = lazyOptional("away-reports-load", async () => (await import("../career/away-lane")).default);
 /** The Saga's save record (engine/story/saga.mjs SAGA_KEY), read only to see whether a run is waiting. */
 const SAGA_SAVE_KEY = saveKey("paper-fu-story-saga-v1");
 // Home's two card panels sit below the fold and draw card faces (the face renderer, the Forge's art): their own chunks.
@@ -119,15 +130,21 @@ const AgentCard = (props: ComponentProps<typeof LazyAgentCard>) => props.open ? 
 const BadgeOffice = (props: ComponentProps<typeof LazyBadgeOffice>) => <Suspense fallback={null}><LazyBadgeOffice {...props} /></Suspense>;
 // The page-wide series celebration (certificates, confetti) waits for a completed series: its own chunk, mounted right
 // after first paint.
-const LazySeriesCelebrationHost = lazyWithRetry(() => import("../collection/series-celebration-host").then((module) => ({ default: module.SeriesCelebrationHost })));
+const LazySeriesCelebrationHost = lazyOptional("series-celebration-load", async () => (await import("../collection/series-celebration-host")).SeriesCelebrationHost);
 const SeriesCelebrationHost = () => <Suspense fallback={null}><LazySeriesCelebrationHost /></Suspense>;
 // The stacked Home's Department Bulletin (wide screens) carries the Kata Problem sets and the fighters' rivalries for its
 // notices: its own chunk, below the fold, like the card panels beside it.
 const LazyBulletinBoard = lazyWithRetry(() => import("../home/bulletin-board").then((module) => ({ default: module.BulletinBoard })));
 const BulletinBoard = (props: { focusIncident?: boolean }) => <Suspense fallback={null}><LazyBulletinBoard {...props} /></Suspense>;
-// "Your cards were reprinted" waits for a quiet Home and is owed only once: its own chunk, mounted right after first paint.
-const LazyReprintedCardsMount = lazyWithRetry(() => import("../cards/reprinted-cards").then((module) => ({ default: module.ReprintedCardsMount })));
-const ReprintedCardsMount = (props: ComponentProps<typeof LazyReprintedCardsMount>) => <Suspense fallback={null}><LazyReprintedCardsMount {...props} /></Suspense>;
+// "Your cards were reprinted" waits for a quiet Home. Once it can open, keep it mounted as the route changes so
+// a note that appeared can record that it was seen when the player leaves.
+const LazyReprintedCardsMount = lazyOptional("reprinted-cards-load", async () => (await import("../cards/reprinted-cards")).ReprintedCardsMount);
+function ReprintedCardsMount({ route }: ComponentProps<typeof LazyReprintedCardsMount>) {
+  const onHome = route.page === "home";
+  const [visitedHome, setVisitedHome] = useState(onHome);
+  useEffect(() => { if (onHome) setVisitedHome(true); }, [onHome]);
+  return onHome || visitedHome ? <Suspense fallback={null}><LazyReprintedCardsMount route={route} /></Suspense> : null;
+}
 const MatLoading = () => <div className="mat-loading" role="status"><b>Unfolding the mat…</b><span>Filing your fighter paperwork.</span></div>;
 /** A reference page's words while its file loads. */
 const PageLoading = () => <div className="mat-loading" role="status"><b>Pulling the file…</b><span>The clerk is checking the cabinet.</span></div>;

@@ -133,7 +133,7 @@ export const SAVE_RECORDS: readonly SaveRecordSpec[] = [
   // code never hands another device this install's tray. The picked card itself lives in the career and travels with it.
   ...local("internal", ["paper-fu-lost-and-found-v1"]),
   // Matches in progress and the Forge's unfinished draft: this player's play, so they move with the account slot.
-  ...local("device", ["ddb-engine-duel", "ddb-field-match", "paper-fu-forge-draft-v2"], { heavy: true, player: true }),
+  ...local("device", ["ddb-engine-duel", "ddb-field-match", "paper-fu-forge-draft-v2", "paper-fu-hotseat-v1"], { heavy: true, player: true }),
   // A bout Auto finished while its player was away (its card waits), and the ledger that files each result once.
   ...local("device", ["auto-finished-v1", "filed-matches-v1"], { heavy: true, player: true }),
   // Redo the Meeting (app/result/redo.ts): the moments the player took over again, listed under Kata Problems. Practice only.
@@ -164,7 +164,7 @@ export const SAVE_RECORDS: readonly SaveRecordSpec[] = [
     "paper-fu-quickstart-setup", "paper-fu-quickstart-step", "job-board-fighter", "paper-fu-library-tab", "paper-fu-settings-tab", "paper-fu-save-imported", "paper-fu-today-tab",
     "paper-fu-collection-printing", "paper-fu-collection-tab", "paper-fu-forge-draft",
     "paper-fu-forge-desk-v2", "paper-fu-forge-practice-opponent", "paper-fu-collection-filter", "paper-fu-pack-counter-series",
-    "dojo-backstory-chapter", "ddb-dev-service-worker-cleared", "live-bout-view", "paper-fu-reference-match",
+    "dojo-backstory-chapter", "ddb-dev-service-worker-cleared", "live-bout-view", "paper-fu-reference-match", "paper-fu-hotseat-on-mat-v1",
     // When this visit began, so the "Coffee break?" slip never shows in a profile's first visit (app/platform/support-links.tsx).
     "coffee-visit-start",
     // The Desk drawer the player had open (app/shell/desk.tsx), for the rest of the visit.

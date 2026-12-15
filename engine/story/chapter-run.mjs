@@ -74,29 +74,38 @@ const normalise = (action) => Object.fromEntries(Object.entries(action).filter((
 
 /** Whether the run can afford an option now (its Receipts cost). */
 const affordable = (state, option) => receiptCost(option.effects) <= state.receipts;
-/**
- * Whether an option can be taken now: affordable, and a reroll of the offer only while the chapter has one left (two
- * level-ups queued at once both list it, but they share the one token).
- */
-const available = (state, option) => affordable(state, option) && (option.internal !== "rerollOffer" || state.tokens.offerRerolls > 0);
+function originalChoiceBlock(state, option) {
+  if (!affordable(state, option)) return "receipts";
+  if (option.internal === "rerollOffer" && !(state.tokens.offerRerolls > 0)) return "rerolls";
+  return null;
+}
+
+/** What prevents a player from taking this choice. A shop purchase must fit before it can charge Receipts. */
+export function choiceBlockedReason(env, state, option) {
+  if (option.keepOpen && option.deskItem) {
+    if (state.deskItems.includes(option.deskItem)) return "desk-item-owned";
+    if (state.deskItems.length >= env.pkg.rules.deskItemCap) return "desk-items-full";
+  }
+  return originalChoiceBlock(state, option);
+}
 
 /**
  * What the player may do now. Bout results and scene picks are templates (the app fills `won`/`hpAfter` and the
  * picks); every other action is listed exactly. An empty list means the chapter is over.
  */
 export function legalActions(env, state) {
+  return listedActions(env, state, (option) => choiceBlockedReason(env, state, option) === null);
+}
+
+function listedActions(env, state, canChoose) {
   if (state.status !== "active") return [];
   const pending = state.queue[0];
   if (pending?.kind === "branch") return pending.options.map((to) => ({ type: "branch", to }));
   if (pending?.kind === "scene") return [{ type: "sceneDone", picks: [] }];
   if (pending?.kind === "bout") return [{ type: "boutResult", won: true, hpAfter: state.hp }, { type: "boutResult", won: false, hpAfter: 0 }];
-  if (pending?.kind === "choice") return pending.options.map((option, index) => ({ option, index })).filter(({ option }) => available(state, option)).map(({ index }) => ({ type: "choose", option: index }));
+  if (pending?.kind === "choice") return pending.options.map((option, index) => ({ option, index })).filter(({ option }) => canChoose(option)).map(({ index }) => ({ type: "choose", option: index }));
   if (state.thrown) return [...keepActions(env, state), ...(state.tokens.reroll > 0 ? [{ type: "reroll" }] : [])];
   return [...throwablePairs(env, state).map((pair) => ({ type: "roll", pair })), ...state.pocket.map((_, index) => ({ type: "usePocket", index }))];
-}
-
-function requireListed(env, state, action) {
-  if (!legalActions(env, state).some((legal) => sameAction(legal, action))) throw new Error(`Illegal action ${JSON.stringify(action)}`);
 }
 
 /** Carries the run on until it needs the player: moves resume once nothing is waiting. */
@@ -179,10 +188,15 @@ const ACTIONS = {
 
 /** Plays one action. Throws on an action that is not legal now; the state passed in is never changed. */
 export function step(env, state, action) {
+  return playAction(env, state, action, legalActions);
+}
+
+function playAction(env, state, action, allowedActions) {
   const handler = ACTIONS[action?.type];
   if (!handler) throw new Error(`Unknown action ${JSON.stringify(action)}`);
-  if (action.type !== "boutResult" && action.type !== "sceneDone") requireListed(env, state, action);
-  else if (state.queue[0]?.kind !== (action.type === "boutResult" ? "bout" : "scene")) throw new Error(`Illegal action ${action.type}`);
+  if (action.type !== "boutResult" && action.type !== "sceneDone") {
+    if (!allowedActions(env, state).some((legal) => sameAction(legal, action))) throw new Error(`Illegal action ${JSON.stringify(action)}`);
+  } else if (state.queue[0]?.kind !== (action.type === "boutResult" ? "bout" : "scene")) throw new Error(`Illegal action ${action.type}`);
   const next = clone(state);
   const log = [];
   next.actions += 1;
@@ -193,7 +207,9 @@ export function step(env, state, action) {
 
 /** Replays a run from its start and its action log; the result is the same state every time. */
 export function replay(env, start, actions) {
-  return actions.reduce((state, action) => step(env, state, action).state, start);
+  // Keep replaying old purchases at their original price and stock index, including purchases made with a full case.
+  const historicalActions = (runEnv, state) => listedActions(runEnv, state, (option) => originalChoiceBlock(state, option) === null);
+  return actions.reduce((state, action) => playAction(env, state, action, historicalActions).state, start);
 }
 
 /**

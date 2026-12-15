@@ -5,7 +5,8 @@
 // BoutMode adapter (app/mat/auto-bout-host.ts): how the result files and whether Take over and Hand back are offered. Framework-free: the clock, the stores and the filing are handed in, so Node tests drive it
 // without timers, and React reads it with useSyncExternalStore (subscribe / snapshot).
 import { autoStyleOf, autoWait, personToAct, readAutoSpeed, skipToResult, speedWords, stepPaced, takeSeatBack, writeAutoSpeed, type AutoSpeed, type AutoStyle } from "./auto-battle-controls.ts";
-import { clearFinishedAway, DUEL_SAVE_KEY, keepFinishedAway, LIVE_BOUT_EVENT, type FinishedAway } from "./auto-finished.ts";
+import { clearFinishedAway, keepFinishedAway, LIVE_BOUT_EVENT, type FinishedAway } from "./auto-finished.ts";
+import { readDuelSave, updateDuelSave } from "./duel-save.ts";
 import { AWAY_GRACE_MS, AwayClock, finishedAwayOf, markUnattended, playsToEnd } from "./auto-runner.ts";
 import { BEAT_MS, type ReelBeat } from "./bout-reel.ts";
 import { EngineSession, type SavedSession } from "./engine-session.ts";
@@ -126,6 +127,7 @@ export class AutoBoutHost {
   private hiddenNow = false;
   private spoken = 0;
   private released: { session: EngineSession; mode: ReleaseMode } | null = null;
+  private lastSaved: string | null = null;
   private readonly listeners = new Set<() => void>();
   private state: LiveSnapshot;
 
@@ -142,6 +144,10 @@ export class AutoBoutHost {
   /** The session the pop-up is playing (for tests and the One bout at a time check), or null. */
   get live(): EngineSession | null { return this.state.status === "playing" ? this.session : null; }
   get playing() { return this.state.status === "playing"; }
+  get replacementSave(): string | null {
+    const saved = readDuelSave(this.deps.storage);
+    return saved !== this.lastSaved ? saved : null;
+  }
 
   // ---------- Into the pop-up ----------
 
@@ -149,10 +155,11 @@ export class AutoBoutHost {
    * Take over pacing a match the mat stopped pacing: the same object, mid-bout. Refused (false) when a bout is already
    * playing here, when the match is over, or when a person would have to act (an owned seat is not on Auto).
    */
-  adopt(session: EngineSession, origin: LiveOrigin): boolean {
+  adopt(session: EngineSession, origin: LiveOrigin, rawSave = readDuelSave(this.deps.storage)): boolean {
     if (this.playing || session.over || !session.allOnAuto()) return false;
     this.cancelTimers();
     this.session = session;
+    this.lastSaved = rawSave;
     this.seat = session.setup.humanSeats[0] ?? 0;
     this.pair = stagePair(session.game, this.seat);
     this.told = { ...NOTHING_TOLD, round: session.game.round };
@@ -170,10 +177,10 @@ export class AutoBoutHost {
   }
 
   /** A save the pop-up was playing when the page reloaded (marked `reel`, not unattended): pick it up on Auto. */
-  resumeSaved(saved: SavedSession): boolean {
+  resumeSaved(saved: SavedSession, rawSave: string | null = null): boolean {
     if (this.playing || !saved?.reel || saved.unattended) return false;
     const session = EngineSession.restore(saved);
-    return Boolean(session && this.adopt(session, "boot"));
+    return Boolean(session && readDuelSave(this.deps.storage) === rawSave && this.adopt(session, "boot", rawSave));
   }
 
   // ---------- Back to the mat ----------
@@ -182,9 +189,12 @@ export class AutoBoutHost {
    * Hand the bout back to the mat: stop pacing, give the seat to the player (Take over) or leave Auto on it (Watch on
    * the mat), save it as an ordinary duel, and keep the very object for the mat to claim. Null when nothing plays here.
    */
-  release(mode: ReleaseMode): EngineSession | null {
+  release(mode: ReleaseMode, confirmedSave: string | null = null): EngineSession | null {
     const session = this.live;
     if (!session || (mode === "take-over" && !this.mode.allowTakeOver)) return null;
+    const saved = readDuelSave(this.deps.storage);
+    if (saved !== null && saved !== this.lastSaved && saved !== confirmedSave) return null;
+    this.lastSaved = saved;
     this.cancelTimers();
     this.cancelAway();
     if (mode === "take-over") takeSeatBack(session, this.seat);
@@ -347,7 +357,7 @@ export class AutoBoutHost {
     this.cancelTimers();
     this.cancelAway();
     const finished = finishedAwayOf(session, this.mode.file(session, summaryOf(session)));
-    try { this.deps.storage?.removeItem(DUEL_SAVE_KEY); } catch { /* storage blocked: the result was still filed */ }
+    updateDuelSave(this.lastSaved, null, this.deps.storage);
     keepFinishedAway(finished, this.deps.storage);
     const facts = finished.facts;
     this.update({
@@ -390,7 +400,8 @@ export class AutoBoutHost {
     const session = this.session;
     if (!session || session.over) return;
     const saved: SavedSession = { ...session.save(), ...(reel ? { reel: true as const } : {}) };
-    try { this.deps.storage?.setItem(DUEL_SAVE_KEY, JSON.stringify(unattended ? markUnattended(saved) : saved)); } catch { /* storage blocked: the bout plays on unsaved */ }
+    const next = JSON.stringify(unattended ? markUnattended(saved) : saved);
+    if (updateDuelSave(this.lastSaved, next, this.deps.storage)) this.lastSaved = next;
   }
 
   private setView(view: LiveView) {

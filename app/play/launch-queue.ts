@@ -20,6 +20,8 @@ export type AutoLaunch = { offer?: boolean; start?: { style?: string } };
 type MatchEvent = { kind: "daily"; day: number } | { kind: string; id?: string; attemptId?: string; day?: number; carbon?: boolean; context?: EventContext; chapter?: string; finishes?: boolean; finishedBefore?: number; practice?: true; from?: string };
 
 export type LaunchRequest = {
+  /** Open a completed bout's result without taking the active match slot. */
+  resultOnly?: true;
   mode?: SessionMode;
   fighterId: string;
   opponentId: string;
@@ -39,6 +41,8 @@ export type LaunchRequest = {
   bossRevision?: SessionSetup["bossRevision"];
   /** A match between friends: pass-and-play or a postcard duel. */
   friends?: FriendMeta;
+  /** An explicitly approved prior same-phone save. Null means the slot was empty. */
+  hotseatExpectedId?: string | null;
   /** Start mid-run (a Field Test bout): the run's HP, deck changes, Focus and Equipment (engine/positions.mjs). */
   position?: SessionSetup["position"];
   /** Fighters not in the catalog (The Fundamentals' examiners), carried in the setup so saves rebuild them. */

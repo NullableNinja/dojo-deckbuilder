@@ -5,9 +5,10 @@
 // once. It reads the one live bout (app/mat/live-bout.ts) and draws; it never plays a move of its own.
 import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { AUTO_SPEEDS, autoTape } from "./auto-battle-controls.ts";
-import { AUTO_FINISHED_EVENT, LIVE_RETURN_EVENT, readFinishedAway, reelSaveWaiting, unattendedSaveWaiting, DUEL_SAVE_KEY } from "./auto-finished.ts";
+import { AUTO_FINISHED_EVENT, LIVE_RETURN_EVENT, readFinishedAway, reelSaveWaiting, unattendedSaveWaiting } from "./auto-finished.ts";
 import { finishedFacts, reelable } from "./auto-finished-facts.ts";
 import { AutoFinishedCard, AutoReelLayer, FINISHED_WORDS, openFinishedResult } from "./auto-finished-card";
+import { confirmSavedMatchReplacement } from "../today/event-handoff";
 import { CURRENT_RULES, finishSavedDuel } from "./auto-runner.ts";
 import { BEAT_MS, captionFor, posesFor } from "./bout-reel.ts";
 import { BoutReel } from "./bout-reel-stage";
@@ -20,7 +21,7 @@ import { LIVE_WORDS, liveBout, type LiveSnapshot } from "./live-bout.ts";
 import { chipLine, chipName, type StageFighter } from "./live-reel.ts";
 import { playFoley } from "../ui/paper-foley";
 import { navigate } from "../shell/routing";
-import { saveStorage } from "../platform/save-store.ts";
+import { readDuelSave } from "./duel-save.ts";
 import type { SavedSession } from "./engine-session.ts";
 import "./bout-reel-dialog.css";
 import "./live-bout.css";
@@ -47,8 +48,10 @@ function focusPageHeading() {
   heading.focus({ preventScroll: true });
 }
 
-function readDuel(): SavedSession | null {
-  try { return JSON.parse(saveStorage.getItem(DUEL_SAVE_KEY) ?? "null") as SavedSession | null; } catch { /* storage blocked or the record unreadable: use the fallback */ return null; }
+function readDuel(): { saved: SavedSession; raw: string } | null {
+  const raw = readDuelSave();
+  if (raw === null) return null;
+  try { return { saved: JSON.parse(raw) as SavedSession, raw }; } catch { return null; }
 }
 
 /**
@@ -58,7 +61,10 @@ function readDuel(): SavedSession | null {
 function pickUp(onPlay: boolean) {
   const bout = liveBout();
   if (bout.playing) return;
-  if (reelSaveWaiting()) { const saved = readDuel(); if (saved && bout.resumeSaved(saved)) return; }
+  if (reelSaveWaiting()) {
+    const duel = readDuel();
+    if (duel && bout.resumeSaved(duel.saved, duel.raw)) return;
+  }
   if (!onPlay && unattendedSaveWaiting()) finishSavedDuel(undefined, undefined, { rulesVersion: CURRENT_RULES });
   const waiting = readFinishedAway();
   if (waiting && waiting.at !== bout.snapshot().finished?.at) bout.showFinished(waiting);
@@ -214,7 +220,9 @@ export default function LiveBoutDock({ onPlay }: { onPlay: boolean }) {
     window.setTimeout(focusPageHeading, 30);
   };
   const backToMat = (mode: "take-over" | "watch") => {
-    if (!bout.release(mode)) return;
+    const replacement = bout.replacementSave;
+    if (replacement !== null && !confirmSavedMatchReplacement("Return to the Auto bout")) return;
+    if (!bout.release(mode, replacement)) return;
     // Play already open on its setup is not remounted by a navigation: it opens the mat on the bout when told.
     if (onPlay) window.dispatchEvent(new Event(LIVE_RETURN_EVENT));
     else navigate({ page: "playtest" });

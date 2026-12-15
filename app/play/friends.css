@@ -9,7 +9,7 @@
   .friend-panel > p { margin: 0; color: var(--pf-ink-soft); line-height: 1.5; }
   .friend-panel .bout-fight { justify-self: start; }
   /* Asking before a postcard replaces the match on the mat: two full-size buttons that wrap on phones. */
-  .friend-replace-actions { display: flex; flex-wrap: wrap; gap: 10px 14px; }
+  .friend-resume { display: grid; justify-items: start; gap: 8px; }
   .friend-replace h2:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 3px; }
   /* Pass and play: one slip per player, its name field paired with its fighter (UX-02). */
   .friend-slips { display: grid; gap: 14px; min-inline-size: 0; }
@@ -77,6 +77,9 @@
 
 /* Overlays on the mat (outside layers so they sit above the mat's own rules). */
 .friend-handoff, .friend-postcard { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; padding: 16px; background: var(--pf-stage-deep); }
+.friend-mat-view:not([hidden]) { display: contents; }
+.friend-handoff { width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; border: 0; }
+.friend-handoff:not([open]) { display: none; }
 .friend-postcard { background: color-mix(in srgb, var(--pf-stage-deep) 88%, transparent); backdrop-filter: blur(6px); }
 .friend-handoff-card, .friend-postcard-card { position: relative; display: grid; gap: 14px; width: min(560px, 100%); padding: 28px; border: 3px solid var(--pf-stage-edge); border-radius: 6px; color: var(--pf-ink); background: var(--pf-surface-raised); box-shadow: 8px 9px 0 var(--pf-action); }
 .friend-handoff-card .eyebrow, .friend-postcard-card .eyebrow { color: var(--pf-brass-text); }

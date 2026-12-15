@@ -39,9 +39,9 @@ function textOf(text: unknown): { delivery: string | null; text: string }[] {
 }
 
 /** One option as a button: what it is, what it costs (first) and what it gives. */
-function OptionButton({ option, legal, details = [], onPick, autoFocus }: { option: Option; legal: boolean; details?: string[]; onPick: () => void; autoFocus?: boolean }) {
+function OptionButton({ option, unavailable, details = [], onPick, autoFocus }: { option: Option; unavailable: string | null; details?: string[]; onPick: () => void; autoFocus?: boolean }) {
   const view = optionView(option, sagaNames);
-  return <button type="button" className={`saga-option${view.walkAway ? " is-quiet" : ""}`} disabled={!legal} onClick={onPick} data-autofocus={autoFocus ? "" : undefined}>
+  return <button type="button" className={`saga-option${view.walkAway ? " is-quiet" : ""}`} disabled={unavailable !== null} onClick={onPick} data-autofocus={autoFocus ? "" : undefined}>
     <b>{view.label}</b>
     {view.text && <span className="saga-option-text">{view.text}</span>}
     <span className="saga-option-terms">
@@ -50,7 +50,7 @@ function OptionButton({ option, legal, details = [], onPick, autoFocus }: { opti
       {details.map((detail) => <i key={detail}>{detail}</i>)}
       {view.gamble.length > 0 && <i className="is-gamble">Could be: {view.gamble.join(" / ")}</i>}
       {view.nothing && <i className="is-none">Nothing</i>}
-      {!legal && <i className="is-cost">Not enough Receipts</i>}
+      {unavailable && <i className="is-cost">{unavailable}</i>}
     </span>
   </button>;
 }
@@ -70,11 +70,11 @@ export function ChoiceSheet({ decision, env, onChoose }: { decision: Extract<Dec
     </header>
     <SpaceVignette kind={pending.space} />
     {lines.map((line, index) => <p key={index} className={`saga-voice is-${line.delivery ?? pending.delivery ?? "plain"}`}>{line.text}</p>)}
-    {cards.length > 0 && <SagaCardPages label="Cards on offer" autoFocus offers={cards.map(({ option, index, legal }) => {
+    {cards.length > 0 && <SagaCardPages label="Cards on offer" autoFocus offers={cards.map(({ option, index, unavailable }) => {
       const view = optionView(option, sagaNames);
-      return { key: index, cardId: option.card!, take: { label: view.costs.length ? "Buy" : "Take", terms: [...view.costs, ...view.gains.filter((gain) => !gain.startsWith("Add "))], disabled: legal ? null : "Not enough Receipts", onTake: () => onChoose(index) } };
+      return { key: index, cardId: option.card!, take: { label: view.costs.length ? "Buy" : "Take", terms: [...view.costs, ...view.gains.filter((gain) => !gain.startsWith("Add "))], disabled: unavailable, onTake: () => onChoose(index) } };
     })} />}
-    <div className="saga-options">{rest.map(({ option, index, legal }, at) => <OptionButton key={index} option={option} legal={legal} details={option.deskItem ? deskItemView(env, option.deskItem, sagaNames).effects : []} autoFocus={!cards.length && at === 0} onPick={() => onChoose(index)} />)}</div>
+    <div className="saga-options">{rest.map(({ option, index, unavailable }, at) => <OptionButton key={index} option={option} unavailable={unavailable} details={option.deskItem ? deskItemView(env, option.deskItem, sagaNames).effects : []} autoFocus={!cards.length && at === 0} onPick={() => onChoose(index)} />)}</div>
   </Sheet>;
 }
 

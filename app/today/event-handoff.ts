@@ -18,14 +18,18 @@ export type ActivityHandoffOptions = {
   beforeOpen?: () => boolean | void;
 };
 
+export function confirmSavedMatchReplacement(action: string): boolean {
+  const kept = readSavedMatch();
+  return window.confirm(`${action} and replace ${kept ? `the saved ${kept.label} match` : "the match saved on the mat"}? Cancel to keep the saved match.`);
+}
+
 /** Cancel keeps the old match and leaves the event brief open. This reads the slot at the time the launch is queued. */
 export function openActivityBout(request: LaunchRequest & { event: Event }, { replaceConfirmed, fighterName, resumeSaved = true, beforeOpen }: ActivityHandoffOptions = {}) {
   const choice = activityHandoff(request.event, savedDuelEvent(), storedDuelToResume());
   if (choice === "replace" && !replaceConfirmed) {
-    const kept = readSavedMatch();
     const name = request.event.context?.title ?? eventLabel(request.event.kind) ?? "this event";
     const fighter = fighterName ? ` as ${fighterName}` : "";
-    if (!window.confirm(`Start ${name}${fighter} and replace ${kept ? `the saved ${kept.label} match` : "the match saved on the mat"}? Cancel to keep the saved match.`)) return false;
+    if (!confirmSavedMatchReplacement(`Start ${name}${fighter}`)) return false;
   }
   if (beforeOpen?.() === false) return false;
   if (choice === "resume" && resumeSaved) navigate({ page: "playtest" });

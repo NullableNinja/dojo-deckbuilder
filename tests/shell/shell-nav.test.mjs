@@ -180,3 +180,11 @@ test("the shell only renders the ID card's lazy boundary when the badge is open"
   assert.match(app, /const AgentCard = .*=> props\.open \? <Suspense fallback=\{null\}><LazyAgentCard \{\.\.\.props\} \/><\/Suspense> : null;/);
   assert.match(app, /<AgentCard open=\{userMenuOpen\}/);
 });
+
+test("automatic reprint and series notices stay quiet after a failed import", () => {
+  const app = read("app/shell/companion-app.tsx");
+  assert.match(app, /catch \(error\) \{\s*softFailure\(label, error\);\s*return \{ default: \(\) => null \};/);
+  assert.match(app, /lazyOptional\("reprinted-cards-load", async \(\) => \(await import\("\.\.\/cards\/reprinted-cards"\)\)/);
+  assert.match(app, /lazyOptional\("series-celebration-load", async \(\) => \(await import\("\.\.\/collection\/series-celebration-host"\)\)/);
+  assert.match(read("app/shell/routes.ts"), /id: "cards", loading: "page", page: lazyWithRetry\(/);
+});

@@ -211,6 +211,47 @@ test("a bout is filed exactly once, whoever else tries", () => {
   assert.equal(readFinishedAway(storage), null);
 });
 
+test("a running Auto bout cannot overwrite or delete a newer saved match", () => {
+  const { bout, clock, storage, filings } = setup();
+  const session = handedToAuto(68);
+  bout.adopt(session, "leave");
+  const other = handedToAuto(69).restart();
+  const parked = JSON.stringify(other.save());
+  storage.setItem(DUEL_SAVE_KEY, parked);
+
+  bout.pageHidden(clock.now());
+  clock.advance(1200);
+  bout.pageShown(clock.now());
+  assert.equal(storage.getItem(DUEL_SAVE_KEY), parked);
+  assert.equal(bout.replacementSave, parked);
+  assert.equal(bout.release("take-over"), null);
+  assert.equal(bout.live, session);
+
+  bout.skip();
+  assert.equal(bout.snapshot().status, "finished");
+  assert.deepEqual(filings, [resultIdOf(session)]);
+  assert.equal(readFinishedAway(storage)?.saved.setup.seed, session.setup.seed);
+  assert.equal(storage.getItem(DUEL_SAVE_KEY), parked);
+});
+
+test("an explicit replacement releases the Auto bout at its current decision", () => {
+  const { bout, storage } = setup();
+  const session = handedToAuto(70);
+  bout.adopt(session, "leave");
+  const parked = JSON.stringify(handedToAuto(71).restart().save());
+  storage.setItem(DUEL_SAVE_KEY, parked);
+  const decisions = session.decisions.length;
+
+  assert.equal(bout.release("watch"), null);
+  assert.equal(storage.getItem(DUEL_SAVE_KEY), parked);
+  assert.equal(bout.release("watch", parked), session);
+  const saved = JSON.parse(storage.getItem(DUEL_SAVE_KEY));
+  assert.equal(saved.setup.seed, session.setup.seed);
+  assert.equal(saved.decisions.length, decisions);
+  assert.equal(saved.reel, undefined);
+  assert.equal(bout.peekReleased(saved)?.session, session);
+});
+
 test("hidden three seconds or more, the bout is finished at once and filed once", () => {
   let hidden = false;
   const { bout, clock, storage, filings } = setup({ hidden: () => hidden });
@@ -262,7 +303,13 @@ test("reload: a pop-up save picks up on Auto; one left unattended is finished an
   assert.equal(savedMatchFrom(JSON.stringify(saved), "test"), null, "Home does not offer it as a kept match");
 
   const reloaded = setup();
-  assert.equal(reloaded.bout.resumeSaved(saved), true);
+  const rawSave = JSON.stringify(saved);
+  const parked = JSON.stringify(handedToAuto(76).restart().save());
+  reloaded.storage.setItem(DUEL_SAVE_KEY, parked);
+  assert.equal(reloaded.bout.resumeSaved(saved, rawSave), false, "a late reload cannot claim a newer match");
+  assert.equal(reloaded.storage.getItem(DUEL_SAVE_KEY), parked);
+  reloaded.storage.setItem(DUEL_SAVE_KEY, rawSave);
+  assert.equal(reloaded.bout.resumeSaved(saved, rawSave), true);
   assert.equal(reloaded.bout.live.decisions.length, saved.decisions.length);
   reloaded.clock.drain();
   assert.equal(reloaded.bout.snapshot().status, "finished");
