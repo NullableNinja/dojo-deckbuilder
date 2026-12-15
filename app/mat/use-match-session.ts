@@ -98,15 +98,15 @@ export function useMatchSession(start: QuickDuelStart, options: SessionOptions, 
   // How the bout reaches the pop-up when the mat goes: by the Leave sheet, or any other way out (Back, another page).
   const leaving = useRef<LiveOrigin>("back");
   const replaceSaved = (next: string | null) => {
-    if (updateDuelSave(lastSaved.current, next)) lastSaved.current = next;
+    if (!updateDuelSave(lastSaved.current, next)) return false;
+    lastSaved.current = next;
+    return true;
   };
   const save = (current: EngineSession) => {
-    if (opening.arrivedFinished || current.setup.event?.kind === "forge-draft") return;
-    if (current.over) replaceSaved(null);
-    else {
-      const saved = current.save();
-      replaceSaved(JSON.stringify(unattended.current ? markUnattended(saved) : saved));
-    }
+    if (opening.arrivedFinished || current.setup.event?.kind === "forge-draft") return false;
+    if (current.over) return replaceSaved(null);
+    const saved = current.save();
+    return replaceSaved(JSON.stringify(unattended.current ? markUnattended(saved) : saved));
   };
   /**
    * Auto holds every seat its person owns: the bout moves to the pop-up and plays on. If the pop-up cannot take it (it
@@ -163,8 +163,20 @@ export function useMatchSession(start: QuickDuelStart, options: SessionOptions, 
     if (event?.kind === "forge-draft") { decided.current = true; goToModeHome("forge-draft"); return; }
     // Handing it to Auto leaves the match's fate to the pop-up: the mat's unmount moves it there (above).
     if (fate === "hand-off") { leaving.current = "leave"; goToModeHome(event?.kind, event?.from ?? event?.id); return; }
+    if (fate === "keep" && session) {
+      if (!save(session)) {
+        const slotChanged = readDuelSave() !== lastSaved.current;
+        toast({
+          kind: "warning", title: "Match save failed", duration: 6000,
+          message: slotChanged ? "The match save changed while you played. Your current bout is open." : "Your current bout is open. Try saving it again.",
+        });
+        return;
+      }
+      decided.current = true;
+      navigate({ page: "home" });
+      return;
+    }
     decided.current = true;
-    if (fate === "keep" && session) { save(session); navigate({ page: "home" }); return; }
     if (!opening.arrivedFinished) replaceSaved(null);
     if (event?.kind === "forge") { goToModeHome(event.kind, event.id); return; }
     onExit();
