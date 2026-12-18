@@ -28,6 +28,7 @@ import { spawn } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join, resolve } from "node:path";
+import { reconcileBouts } from "./audit-story-reconcile.mjs";
 
 const args = process.argv.slice(2);
 const flag = (name) => args.includes(name);
@@ -268,29 +269,32 @@ async function receiptMerit(page) {
 const GAME_RECEIPT = (key) => {
   try {
     const saga = JSON.parse(localStorage.getItem(key) ?? "null");
-    return (saga?.data ?? saga)?.receipts?.at(-1) ?? null;
+    return (saga?.data ?? saga)?.receipts?.findLast((receipt) => receipt.caseNumber && Array.isArray(receipt.bouts)) ?? null;
   } catch (error) { console.error(`audit: the Story record is unreadable: ${error.message}`); return null; }
 };
 
 const sum = (receipts) => receipts.reduce((total, receipt) => total + receipt.merit, 0);
 
 /**
- * The chapter's pay, checked through the one reward door: the Story bouts the career filed during the run must add up
- * to the receipt's Career Merit, each filed once, and a reload must neither file them again nor lose them.
+ * The chapter's pay, checked through the one reward door: each bout on the engine receipt reconciled with the career's
+ * Story filings (reconcileBouts), the receipt's printed Career Merit equal to what was filed, each bout filed once, and a
+ * reload neither filing them again nor losing them.
  */
-async function checkPayout(page, before) {
+async function checkPayout(page, before, receipt) {
   const failures = [];
   const shown = await receiptMerit(page);
   const stored = await page.evaluate(STORY_RECEIPTS, CAREER_KEY);
   if (!stored || !before) return { payout: null, failures: ["the career record could not be read, so the payout is unchecked"] };
   const filed = stored.slice(before.length);
+  const reconciled = reconcileBouts(receipt.bouts ?? [], filed);
+  failures.push(...reconciled.failures);
   await page.reload({ waitUntil: "networkidle" });
   await page.waitForTimeout(1500);
   const reloaded = (await page.evaluate(STORY_RECEIPTS, CAREER_KEY) ?? []).slice(before.length);
-  const payout = { shown, bouts: filed.length, filed: sum(filed), reloadedBouts: reloaded.length, reloaded: sum(reloaded) };
-  if (shown === null || Number.isNaN(shown)) failures.push("the receipt shows no Career Merit line");
+  const payout = { shown, bouts: filed.length, filed: sum(filed), reloadedBouts: reloaded.length, reloaded: sum(reloaded), ineligible: reconciled.ineligible };
+  if (shown === null || Number.isNaN(shown)) { if (filed.length) failures.push("the receipt shows no Career Merit line"); }
   else if (payout.filed !== shown) failures.push(`the receipt says +${shown} Merit but the career filed ${payout.filed} for ${filed.length} Story bouts`);
-  if (new Set(filed.map((receipt) => receipt.id)).size !== filed.length) failures.push("a Story bout was filed twice");
+  if (new Set(filed.map((filing) => filing.id)).size !== filed.length) failures.push("a Story bout was filed twice");
   if (JSON.stringify(reloaded) !== JSON.stringify(filed)) failures.push(`a reload changed the filed Story bouts from ${filed.length} (${payout.filed} Merit) to ${reloaded.length} (${payout.reloaded} Merit)`);
   return { payout, failures };
 }
@@ -307,9 +311,13 @@ async function complete(browser, run) {
     let receipt = null;
     if (result.end === "receipt" || result.end === "arc-complete") {
       receipt = await page.evaluate(GAME_RECEIPT, SAGA_KEY);
-      const checked = await checkPayout(page, before);
-      payout = checked.payout;
-      failures.push(...checked.failures);
+      // The receipt screen without a saved engine receipt is a failure, never a pass with nothing compared.
+      if (!receipt) failures.push("the receipt screen showed, but the Story save holds no receipt for the run");
+      else {
+        const checked = await checkPayout(page, before, receipt);
+        payout = checked.payout;
+        failures.push(...checked.failures);
+      }
     } else failures.push(`no receipt: ${result.end} after ${result.steps} steps${result.stalledOn ? ` on ${result.stalledOn}` : ""} (last: ${result.path.slice(-3).join(" | ")})`);
     failures.push(...new Set(errors));
     return { id, kind: "complete", steps: result.steps, end: result.end, path: result.path, receipt, payout, screens: Object.fromEntries(result.seen), failures };
@@ -336,7 +344,7 @@ function firstDifference(light, dark) {
 
 function report(result) {
   const tail = result.kind === "complete"
-    ? `${result.end}${result.receipt ? ` (${result.receipt.status})` : ""} in ${result.steps} steps${result.payout ? `; receipt +${result.payout.shown} Merit, ${result.payout.bouts} Story bouts filed for ${result.payout.filed}, after a reload ${result.payout.reloadedBouts} for ${result.payout.reloaded}` : ""}`
+    ? `${result.end}${result.receipt ? ` (${result.receipt.status})` : ""} in ${result.steps} steps${result.payout ? `; receipt +${result.payout.shown} Merit, ${result.payout.bouts} Story bouts filed for ${result.payout.filed}, after a reload ${result.payout.reloadedBouts} for ${result.payout.reloaded}${result.payout.ineligible.length ? `; not filed: ${result.payout.ineligible.join("; ")}` : ""}` : ""}`
     : `${Object.keys(result.screens).length} screens in ${result.steps} steps`;
   console.log(`${result.failures.length ? "FAIL" : "ok  "} ${result.id}: ${tail}`);
   for (const line of result.failures.slice(0, 8)) console.log(`     ${line}`);
@@ -360,7 +368,12 @@ try {
       const line = `light and dark file different receipts (${divergence.field}: light ${divergence.light}, dark ${divergence.dark})${divergence.decision ? `; the first different decision is #${divergence.decision.at}: light "${divergence.decision.light}", dark "${divergence.decision.dark}"` : ""}`;
       pair[1].failures.push(line);
       console.log(`FAIL same seed, two themes: ${line}`);
-    } else console.log(pair[0].receipt && pair[1].receipt ? `ok   same seed, two themes: the same receipt (case ${pair[0].receipt.caseNumber}, ${pair[0].receipt.status})` : "--   same seed, two themes: no pair of receipts to compare");
+    } else if (pair[0].receipt && pair[1].receipt) console.log(`ok   same seed, two themes: the same receipt (case ${pair[0].receipt.caseNumber}, ${pair[0].receipt.status})`);
+    else {
+      // Both runs must have saved a receipt; without them the comparison never happened, and that is a failure.
+      for (const result of pair) if (!result.receipt) result.failures.push("no saved receipt, so light and dark were not compared");
+      console.log("FAIL same seed, two themes: not compared, a run saved no receipt");
+    }
   }
 } finally {
   await browser.close();
