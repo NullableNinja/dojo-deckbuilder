@@ -181,8 +181,9 @@ export const SAVE_RECORDS: readonly SaveRecordSpec[] = [
     "paper-fu-home-folder", "paper-fu-personnel-tab",
     // A level-up a match result owes its ceremony, played once the player leaves the result (app/collection/deferred-ceremony.ts).
     "paper-fu-ceremony-owed-v1", "paper-fu-ceremony-level-v1",
-    // The match result the Instant Replay was opened from, for its "‹ Back to the result" (app/result/result-return.ts).
-    "paper-fu-result-return-v1", "paper-fu-replay-practice-return-v1",
+    // The match result the Instant Replay was opened from, for its "‹ Back to the result", and the result on screen, for
+    // a reload (app/result/result-return.ts).
+    "paper-fu-result-return-v1", "paper-fu-replay-practice-return-v1", "paper-fu-result-shown-v1",
   ]),
   ...visit(["ddb-reloaded-"], { family: true }),
 ];
