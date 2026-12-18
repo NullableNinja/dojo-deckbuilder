@@ -30,8 +30,8 @@ import { koStory } from "../replay/ko-story.ts";
 import { MatchResult } from "../result/match-result";
 import { meritSplitWords } from "../result/merit-split.ts";
 import { banterMode, useMatchCue } from "./banter-runtime";
-import { titleName, useEquipped } from "../collection/cosmetics";
 import { careerStore, economy } from "../career/career";
+import { useWornTitle } from "./worn-title";
 import { matchIdFor } from "../career/career";
 import { commentaryFor, type CommentaryLine } from "./commentary";
 import { CommentaryDesk, CommentaryTranscript } from "./commentary-desk";
@@ -250,11 +250,7 @@ export function QuickDuelTable({ session, sessionKey, agentName, guided, motion,
   const layout = usePhoneMat();
   const phone = layout.phone;
   const sound = useFoleySettings();
-  const cosmetics = useEquipped();
-  // The title reads the career's level and the kata record from storage; a tap changes neither, so it is worked out
-  // again only when the career or the outfit does.
-  const careerState = careerStore.get().state;
-  const wornTitle = useMemo(() => titleName(cosmetics, economy.trackPosition(careerState)), [cosmetics, careerState]);
+  const wornTitle = useWornTitle();
   // The Face-off plays once, before the first bell of a new two-fighter match (not on a resumed save).
   // The K.O. Comic Strip plays once when a match ends on a knockout, before the result and payroll.
   const story = useMemo(() => game.winner !== null ? koStory(game) : null, [game.winner !== null]); // eslint-disable-line react-hooks/exhaustive-deps
