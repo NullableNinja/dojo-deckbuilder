@@ -42,3 +42,7 @@ test("the probe runs at the house sizes on request, and CI keeps its two default
   assert.match(probe, /--sizes/);
   assert.doesNotMatch(job("accessibility"), /--sizes/, "CI runs the default sizes");
 });
+
+test("the probe audits the Pack Counter (redesigned as a phone game screen in #186)", () => {
+  assert.match(read("scripts/probes/a11y-axe.mjs"), /\{ key: "packs", hash: "#collection\/packs", ready: "h1, h2" \}/);
+});
