@@ -366,7 +366,7 @@ export default function PlaytestView({ goTo }: { goTo: (view: "rules" | "cards" 
     if (start === "resume") {
       const next = resumedRematch(saved);
       if (!("launch" in next)) begin({ ...next.begin, mode: next.begin.mode as GameModeId });
-      else if (canStartNewMatch()) setEngineDuel({ start: next.launch, key: Date.now() });
+      else if (canStartNewMatch()) setEngineDuel({ start: rematchLaunch(next.launch), key: Date.now() });
     } else if (start.event) {
       if (canStartNewMatch()) setEngineDuel({ start: rematchLaunch(start), key: Date.now() });
     } else {

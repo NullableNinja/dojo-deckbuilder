@@ -68,6 +68,7 @@ test("every start Play hands the mat is built fresh, never a kept launch object"
     /^\{ mode:/, // begin(): a new literal for every match
     /^start \(shorthand\)$/, // withBossRules(literal, (start) => ...): begin's literal, or a copy of it with the Boss rules
     /^rematchLaunch\(start\)$/, // Play again on an event match: a copy
+    /^rematchLaunch\(next\.launch\)$/, // Rematch after a bout resumed from its save: a copy of a launch rebuilt from that save (app/play/rematch-start.ts)
   ];
   assert.ok(starts.length >= 5, `found ${starts.length} starts`);
   for (const start of starts) assert.ok(fresh.some((pattern) => pattern.test(start)), `a start kept elsewhere could replay a bout: ${start}`);
