@@ -29,8 +29,6 @@ function canonical(value) {
   return JSON.stringify(value);
 }
 
-/** Every perk effect a Personnel Track level prints, one level's choices included (cosmetic levels print none). */
-export const trackEffects = (rules) => (rules?.fighterTrack?.levels ?? []).flatMap((level) => [level, ...(level.choices ?? [])]).map((entry) => entry.effect).filter(Boolean);
 const refinementOptions = (rules) => rules?.cardRefinement?.options ?? [];
 const maxRefinements = (rules) => Number(rules?.cardRefinement?.maxPerMatch ?? 0);
 
@@ -41,21 +39,28 @@ function knownEffect(effects, effect) {
   return match ? structuredClone(match) : null;
 }
 
+/** Each track level, as the perks it may give: its effect, or any one of its choices (a level gives one perk at most). */
+const trackSlots = (rules) => (rules?.fighterTrack?.levels ?? []).map((level) => [level.effect, ...(level.choices ?? []).map((choice) => choice.effect)].filter(Boolean)).filter((slot) => slot.length);
+
 function normaliseTrack(rules, requested) {
   if (requested === undefined) return [];
   if (!Array.isArray(requested) || requested.length > MAX_FIGHTERS) throw new Error(`Table option seatUpgrades track must be an array of up to ${MAX_FIGHTERS}`);
   const characters = new Set();
-  const offered = trackEffects(rules);
+  const slots = trackSlots(rules);
   return requested.map((entry) => {
     const character = String(entry?.character ?? "");
     if (!CATALOG_ID.test(character)) throw new Error("Table option seatUpgrades track must name its fighter's catalog ID");
     if (characters.has(character)) throw new Error(`Table option seatUpgrades files two tracks for ${character}`);
     characters.add(character);
     if (!Array.isArray(entry?.effects) || entry.effects.length > MAX_TRACK_EFFECTS) throw new Error(`Table option seatUpgrades track effects must be an array of up to ${MAX_TRACK_EFFECTS}`);
+    // Every perk takes a level of its own, so a track carries no more of a perk than the levels that print it (two
+    // Conditionings, one Specialty pick): a repeated or extra perk would bypass the measured size limits.
+    const used = new Set();
     const effects = entry.effects.map((requestedEffect) => {
-      const effect = knownEffect(offered, requestedEffect);
-      if (!effect) throw new Error(`Table option seatUpgrades track effect is not one the upgrade rules offer: ${canonical(requestedEffect)}`);
-      return effect;
+      const index = slots.findIndex((slot, at) => !used.has(at) && knownEffect(slot, requestedEffect));
+      if (index < 0) throw new Error(`Table option seatUpgrades track effect is not one the upgrade rules offer, or one too many: ${canonical(requestedEffect)}`);
+      used.add(index);
+      return knownEffect(slots[index], requestedEffect);
     });
     return { character, effects };
   }).filter((entry) => entry.effects.length);

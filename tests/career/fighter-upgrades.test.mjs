@@ -163,6 +163,20 @@ test("anything the upgrade rules do not offer is refused, never guessed", () => 
   for (const table of bad) assert.throws(() => game(table), /seatUpgrades/, JSON.stringify(table));
 });
 
+test("a track can only carry what its levels print, each level once: no repeated perk, one Specialty pick", () => {
+  const conditioning = perkOf("conditioning");
+  assert.equal(game(upgraded(FIGHTERS[0], [conditioning, conditioning])).players[0].maxHp, 27, "the two Conditioning levels print the same perk, so two copies are legal");
+  const impossible = [
+    Array.from({ length: 16 }, () => conditioning),
+    [conditioning, conditioning, conditioning],
+    Array.from({ length: 16 }, () => perkOf("quick-start")),
+    [perkOf("opening-strike"), perkOf("opening-guard")],
+    [perkOf("promotion"), perkOf("promotion")],
+  ];
+  for (const perks of impossible) assert.throws(() => game(upgraded(FIGHTERS[0], perks)), /seatUpgrades/, JSON.stringify(perks.map((perk) => perk.kind)));
+  assert.doesNotThrow(() => game(upgraded(FIGHTERS[0], trackPerks(LEVELS.length, "Speed"))), "the whole track is legal");
+});
+
 test("the setup records the upgrades, so a replay rebuilds the same match", () => {
   const table = upgraded(FIGHTERS[3], trackPerks(LEVELS.length, "Attack"), [{ catalogId: DEFENSE.catalogId, stat: "Guard", amount: 1 }]);
   const first = game(table, [FIGHTERS[3], FIGHTERS[4]], 41);
