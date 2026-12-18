@@ -106,9 +106,7 @@ export function SceneReveal({ card, art, previousName, round, opening, targetSel
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-    // dismiss reads refs only; binding once is intentional.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- dismiss reads refs only; binding once is intentional.
 
   const titleId = `scene-reveal-title-${card.catalogId}`;
   const ruleId = `scene-reveal-rule-${card.catalogId}`;
@@ -124,7 +122,9 @@ export function SceneReveal({ card, art, previousName, round, opening, targetSel
         {previousName && !opening && <p className="scene-reveal-previous">Leaving <s>{previousName}</s></p>}
         <div className="scene-reveal-rule" id={ruleId}><span>Scene rule · applies to both fighters</span><p>{card.rulesText || "The Department finds no reason to intervene."}</p></div>
         {card.flavorText && <p className="scene-reveal-flavor">{card.flavorText}</p>}
-        <button type="button" ref={buttonRef} className="scene-reveal-dismiss" onClick={dismiss} disabled={leaving}>Got it. Back to the mat <span aria-hidden="true">→</span></button>
+        {/* aria-disabled, not disabled: dismiss() already ignores a second press, and a disabled button would drop focus to
+            the page mid-flight and leave the scrolling overlay with nothing tabbable (axe scrollable-region-focusable). */}
+        <button type="button" ref={buttonRef} className="scene-reveal-dismiss" onClick={dismiss} aria-disabled={leaving || undefined}>Got it. Back to the mat <span aria-hidden="true">→</span></button>
         <small className="scene-reveal-hint" aria-hidden="true">The card files itself under Current Scene. Tap it there any time to reread.</small>
       </div>
     </div>

@@ -350,7 +350,7 @@ test("a save left to Auto with no pop-up to play it is still finished and shows 
 test("the mat resumes a save left to Auto where it was, instead of finishing it at launch (owner, Dec 17)", () => {
   const source = readFileSync(new URL("../../app/mat/use-match-session.ts", import.meta.url), "utf8");
   const opening = source.slice(source.indexOf("export function openingSession"), source.indexOf("/** Where \"Hand it to Auto and go\""));
-  assert.match(opening, /return \{ session: EngineSession\.restore\(saved\) \};/);
+  assert.match(opening, /const session = EngineSession\.restore\(saved\);\n  return session \? \{ session \}/, "the save itself is restored, as it was");
   assert.doesNotMatch(opening, /unattended && session\?\.allOnAuto\(\)/, "no longer opened finished");
 });
 
