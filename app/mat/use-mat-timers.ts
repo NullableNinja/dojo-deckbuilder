@@ -7,6 +7,11 @@ import type { Vfx } from "./mat-parts";
 export const FINAL_HIT_MS = 900;
 export const FINAL_HIT_STILL_MS = 400;
 
+/** While the match's last strike lands (after the K.O., before the result), the mat takes no input: a stray tap must not
+ *  open a card, a sheet or Leave over the knockout. The inline Auto "finished" card stays usable. */
+export const matHeldAfterKnockout = ({ over, lastBeatDone, awayCard }: { over: boolean; lastBeatDone: boolean; awayCard: boolean }) =>
+  over && !lastBeatDone && !awayCard;
+
 /** A new moment to show and how long it holds (ms), or null when the latest move brought none. */
 export type NextMoment = () => { moment: Omit<Vfx, "id" | "ms">; ms: number } | null;
 
