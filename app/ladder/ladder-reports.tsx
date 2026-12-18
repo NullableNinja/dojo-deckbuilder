@@ -20,6 +20,7 @@ import { ReferencesNote } from "./ladder-references";
 import { shortName } from "./ladder-fighters";
 import { seedFromText } from "./run-seeds";
 import { RunBadge } from "./ladder-floor-ui";
+import { filedMeritStamp } from "./ladder-merit-stamp";
 
 /** An auto-battled bout, filed: its finished session (the result page reads the match from it), pay and what comes next.
  *  A grudge match (Ladder v2, off the clock) keeps its own short result: who won, the rounds and the HP left. */
@@ -48,9 +49,10 @@ function BoutReport({ report, onContinue }: { report: Report; onContinue: () => 
   const saved = useMemo(() => session.save(), [session]);
   const story = useMemo(() => koStory(session.game), [session]);
   const next = outcome === "spare" ? "Change into the Spare Uniform" : outcome === "over" || outcome === "lost" ? "See the run report" : "Back to the run";
+  const merit = filedMeritStamp(report.payroll);
   return <MatchResult game={session.game} session={session} human={0} saved={saved} filed={{ resultId: matchIdFor(session.setup), payroll: report.payroll, forge: report.forge }}
     story={story} matchId={matchIdFor(session.setup)} banterMode="match" personnelId="" reportable reviewable={false} autoPlayed
-    arrivedFinished={report.watched} still={cardMotionDisabled()} verdict={<LeadOn label={next} onPress={onContinue} />}
+    arrivedFinished={report.watched} still={cardMotionDisabled()} verdict={<>{merit !== null && <p className="ladder-merit-stamp"><b>+{merit.toLocaleString("en-US")}</b> Merit<span className="sr-only"> filed for this bout</span></p>}<LeadOn label={next} onPress={onContinue} /></>}
     onRematch={onContinue} onExit={onContinue} />;
 }
 
