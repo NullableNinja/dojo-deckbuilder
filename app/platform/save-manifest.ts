@@ -73,6 +73,8 @@ export const SAVE_RECORDS: readonly SaveRecordSpec[] = [
   ...local("progress", ["paper-fu-rivalry-v1"]),
   // How Story Mode v2 plays here (app/story/story-prefs.ts): Auto-roll, Auto-steer and Fast animations.
   ...local("setting", ["paper-fu-story-play-v1"]),
+  // How fast this player watches a Ladder bout reel (app/ladder/ladder-reel-speed.ts, W1-10).
+  ...local("setting", ["paper-fu-ladder-reel-speed-v1"]),
   // Guided tours (docs/spotlight-tutorial-plan.md §3.4): where each spotlight tour stands (in progress at a step,
   // declined, skipped or completed).
   ...local("progress", ["paper-fu-tours-v1"]),
