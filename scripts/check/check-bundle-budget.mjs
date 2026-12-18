@@ -8,7 +8,8 @@
 // "The shell" is what every page downloads before anything renders: index.html's entry script, every module it
 // imports statically (the modulepreload list), and the stylesheets index.html links. Home renders from the shell
 // alone, so the shell is Home's first-paint JS. Sizes are gzip -9, what GitHub Pages sends.
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+// The whole published site has a size guard too, well under Pages' 1 GB cap (docs/decisions/sprites-mat-avif-twins.md).
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
@@ -20,6 +21,8 @@ export const BUDGETS = {
   shellCssGzip: 130 * 1024,
   /** No single file in the shell may be bigger than this (raw): a sign a database was inlined. */
   shellFileRaw: 700 * 1024,
+  /** The whole published site, raw. Pages caps a site at 1 GB; this trips first so the next big jump is seen. */
+  siteRaw: 600 * 1024 * 1024,
 };
 
 /**
@@ -136,6 +139,20 @@ export function checkStoryRoutes(shell, assets, readAsset, routes = STORY_ROUTES
 }
 
 const kb = (bytes) => `${(bytes / 1024).toFixed(1)} KB`;
+const mb = (bytes) => `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+
+/** Bytes of every file under `dir`, the site Pages publishes. */
+export function siteBytes(dir) {
+  return readdirSync(dir, { withFileTypes: true }).reduce((sum, entry) => {
+    const path = join(dir, entry.name);
+    return sum + (entry.isDirectory() ? siteBytes(path) : statSync(path).size);
+  }, 0);
+}
+
+/** A breach of the whole-site guard, as a sentence (empty when within it). */
+export function checkSite(bytes) {
+  return bytes > BUDGETS.siteRaw ? [`The published site is ${mb(bytes)}, over the ${BUDGETS.siteRaw / 1024 / 1024} MB guard (Pages caps a site at 1 GB).`] : [];
+}
 
 function report(dist, shell) {
   const assets = readdirSync(join(dist, "assets")).filter((file) => /\.(js|css)$/.test(file));
@@ -159,6 +176,9 @@ function main() {
   if (args.includes("--report")) console.log(`${report(dist, shell)}\n`);
   const { jsGzip, cssGzip, problems } = checkShell(shell, readAsset);
   console.log(`Shell (Home's first paint): ${shell.js.length} JS files, ${kb(jsGzip)} gzip (budget ${kb(BUDGETS.shellJsGzip)}); CSS ${kb(cssGzip)} gzip (budget ${kb(BUDGETS.shellCssGzip)}).`);
+  const site = siteBytes(dist);
+  console.log(`Published site: ${mb(site)} (guard ${mb(BUDGETS.siteRaw)}).`);
+  problems.push(...checkSite(site));
   const assets = readdirSync(join(dist, "assets"));
   for (const result of checkStoryRoutes(shell, assets, readAsset)) {
     console.log(`${result.route.name}: ${result.files?.js.length ?? 0} more JS files, ${kb(result.jsGzip)} gzip (budget ${kb(result.route.jsGzip)}); CSS ${kb(result.cssGzip)} gzip (budget ${kb(result.route.cssGzip)}).`);

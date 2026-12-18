@@ -61,3 +61,18 @@ test("a Story route counts only what it adds on top of the shell and the routes 
   assert.match(strict, /structured card effects/);
   assert.match(checkStoryRoutes(shell, assets, read, [{ ...routes[0], entry: "gone" }])[0].problems[0], /no chunk named gone/);
 });
+
+test("the published site is summed file by file, and passing the 600 MB guard fails", async () => {
+  const { checkSite, siteBytes } = await import("../../scripts/check/check-bundle-budget.mjs");
+  const { mkdtempSync, mkdirSync, writeFileSync } = await import("node:fs");
+  const { join } = await import("node:path");
+  const { tmpdir } = await import("node:os");
+  const dist = mkdtempSync(join(tmpdir(), "site-"));
+  mkdirSync(join(dist, "assets"));
+  writeFileSync(join(dist, "index.html"), "x".repeat(10));
+  writeFileSync(join(dist, "assets", "a.avif"), "y".repeat(25));
+  assert.equal(siteBytes(dist), 35);
+  assert.equal(BUDGETS.siteRaw, 600 * 1024 * 1024);
+  assert.deepEqual(checkSite(BUDGETS.siteRaw), []);
+  assert.match(checkSite(BUDGETS.siteRaw + 1)[0], /published site is 600\.0 MB, over the 600 MB guard/);
+});
