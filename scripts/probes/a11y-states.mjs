@@ -1,8 +1,9 @@
 // The screens no address opens, for the accessibility probe (scripts/probes/a11y-axe.mjs): a player reaches them only
 // by playing. Each starts from a save made here with the engine's own seeded players, so the page opens straight onto
 // it: a Story chapter mid-board, a case's receipt (won and lost), the arc-complete screen after a won arc, a Corporate
-// Ladder run's report (passed and out), a finished match's result and the pack ceremony's summary. A route-only probe
-// missed a light-mode regression on the Story receipt (#236, fixed in #257).
+// Ladder run's report (passed and out), a finished match's result, today's Daily Bout result, the Quarterly Review's
+// coaching call and the pack ceremony's summary. A route-only probe missed a light-mode regression on the Story receipt
+// (#236, fixed in #257).
 import { loadCatalog, loadPackage } from "../lib/story-package-fs.mjs";
 import { indexPackage } from "../../engine/story/package.mjs";
 import { createChapterRun, step } from "../../engine/story/chapter-run.mjs";
@@ -12,6 +13,9 @@ import { newRun, opponentFor } from "../../engine/ladder/run.mjs";
 import { applyStep, decide, defaultOrders } from "../../engine/ladder/orders.mjs";
 import { newMatSession } from "../../app/mat/mat-session.ts";
 import { handToAuto, skipToResult } from "../../app/mat/auto-battle-controls.ts";
+import { challengeStart, challengeTable, dailyChallenge } from "../../app/today/daily-challenge.ts";
+import { DAILY_DIFFICULTY } from "../../app/today/daily-bout.ts";
+import { localDayNumber } from "../../app/today/local-day.ts";
 import gameDefinition from "../../app/data/game-definition.json" with { type: "json" };
 
 /** Where #play takes a queued launch from (app/play/launch-queue.ts). */
@@ -51,15 +55,31 @@ function storySaveEndingIn(outcome, share = 1) {
 /** A Quick Duel the engine's bot played to a win for the player's seat, queued to open on its result. */
 function finishedMatchLaunch() {
   for (let seed = 11; seed < MAX_SEED; seed += 1) {
-    const start = { mode: "quick-duel", fighterId: "DDB-CHR-CORE-014", opponentId: "DDB-CHR-CORE-031", seed, table: {}, difficulty: "certified" };
-    const session = newMatSession(start, { rulesVersion: gameDefinition.rulesRevision, table: {}, difficulty: "certified", player: "" });
-    handToAuto(session, 0, "balanced");
-    skipToResult(session);
-    // Handed back once over, so the result reads as the player's own match.
-    session.setController(0, { kind: "person" });
-    if (session.over && session.game.winner === 0) return { [LAUNCH_KEY]: JSON.stringify({ ...start, restore: session.save() }) };
+    const launch = finishedLaunch({ mode: "quick-duel", fighterId: "DDB-CHR-CORE-014", opponentId: "DDB-CHR-CORE-031", seed, table: {}, difficulty: "certified" });
+    if (launch) return launch;
   }
   throw new Error(`no seed under ${MAX_SEED} wins the probe's Quick Duel`);
+}
+
+/** Today's Daily Bout (app/today/daily-launch.ts), played to its end by the engine's bot, queued to open on its result.
+ *  The day is the probe's own, so the page reads it as today's official bout. */
+function finishedDailyLaunch() {
+  const bout = dailyChallenge(localDayNumber());
+  const launch = finishedLaunch({ mode: "quick-duel", fighterId: bout.fighterId, opponentId: bout.opponentId, seed: bout.seed, table: challengeTable(bout), position: challengeStart(bout), difficulty: DAILY_DIFFICULTY, event: { kind: "daily", day: bout.day, from: "#today/daily" } }, { wonOnly: false });
+  if (!launch) throw new Error(`the probe's Daily Bout for day ${bout.day} did not finish`);
+  return launch;
+}
+
+/** `start` played to its end by the engine's bot for the player's seat, as a queued launch that opens on the result; null
+ *  when it does not finish, or (with `wonOnly`) when the player's seat lost. */
+function finishedLaunch(start, { wonOnly = true } = {}) {
+  const session = newMatSession(start, { rulesVersion: gameDefinition.rulesRevision, table: {}, difficulty: start.difficulty, player: "" });
+  handToAuto(session, 0, "balanced");
+  skipToResult(session);
+  // Handed back once over, so the result reads as the player's own match.
+  session.setController(0, { kind: "person" });
+  if (!session.over || (wonOnly && session.game.winner !== 0)) return null;
+  return { [LAUNCH_KEY]: JSON.stringify({ ...start, restore: session.save() }) };
 }
 
 /** A Corporate Ladder run played on the default standing orders to its end: every bout won, or the first one lost
@@ -88,6 +108,12 @@ async function openArcComplete(page) {
   await button(page, "Back to the Saga").waitFor({ timeout: 15_000 });
 }
 
+/** Starts this week's Quarterly Review and waits for its first coaching call (keep the plan, change it, or take over). */
+async function openCoachingCall(page) {
+  await button(page, /^(Start the review|Resume your review)/).click({ timeout: 10_000 });
+  await page.locator(".qr-call").waitFor({ timeout: 60_000 });
+}
+
 /** Opens a pack at the Pack Counter and reveals it, stopping on the summary. */
 async function openPackToSummary(page) {
   await button(page, /^Open for 1 ticket/).click({ timeout: 10_000 });
@@ -108,5 +134,7 @@ export const PLAYED_STATES = [
   { key: "ladder-run-passed", hash: "#ladder", ready: ".field-end.is-won", local: () => ladderSaveEndingIn("won") },
   { key: "ladder-run-out", hash: "#ladder", ready: ".field-end.is-lost", local: () => ladderSaveEndingIn("lost") },
   { key: "match-result", hash: "#play", ready: ".mr", session: finishedMatchLaunch },
+  { key: "daily-result", hash: "#play", ready: ".mr", session: finishedDailyLaunch },
+  { key: "review-coaching-call", hash: "#review", ready: ".qr-start", act: openCoachingCall },
   { key: "pack-summary", hash: "#collection/packs", ready: ".pack-counter-open", act: openPackToSummary },
 ];
