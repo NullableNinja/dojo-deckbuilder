@@ -11,7 +11,7 @@ import { V3_LIVE } from "../play/boss-rules-switch.ts";
 import { launchFromSave } from "../play/launch-from-save.ts";
 import { NEEDS_THE_PLAYER, type LaunchRequest } from "../play/launch-queue.ts";
 import type { Edition } from "../play/editions.ts";
-import { reviewBossRevision, reviewFor, reviewSetup } from "./quarterly-review.ts";
+import { reviewBossRevision, reviewFor, reviewMilestones, reviewSetup } from "./quarterly-review.ts";
 
 const TEAM_SIZE = 3;
 
@@ -42,6 +42,12 @@ export function weeklySetup(week: string, lead: string, owned: string[], edition
  * never changes the rules of an attempt in progress; a new attempt by the switch.
  */
 export const attemptLive = (active: { bossRevision?: number } | undefined, live = V3_LIVE) => (active ? active.bossRevision === 3 : live);
+
+/**
+ * The milestone table an attempt is paid on: a paused attempt's by the Boss rules it was dealt, a new one's by the switch,
+ * so "Next milestone" never shows thresholds the attempt won't be paid on.
+ */
+export const attemptMilestones = (edition: Edition, active: { bossRevision?: number } | undefined, live = V3_LIVE) => reviewMilestones(reviewBossRevision(edition, attemptLive(active, live)));
 
 /**
  * An attempt's setup: a saved attempt (`saved`) on the rules, printing and team it was dealt, a new one on the switch
