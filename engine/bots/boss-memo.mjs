@@ -33,7 +33,9 @@ export function memoAttack(game, legal, chosen) {
   if (aimed) return aimed;
   const guardZone = memo.guard?.breakable ? memo.guard.zone : null;
   if (!guardZone || attackZone(game, chosen) === guardZone) return chosen;
-  return attacks.find((action) => !action.part && attackZone(game, action) === guardZone) ?? chosen;
+  // Only an Attack as strong as the one chosen: breaking the Guard must not cost the turn's damage.
+  const power = (action) => Number.parseInt(String(handCard(game, action)?.stats?.["Attack Power"] ?? 0), 10) || 0;
+  return attacks.find((action) => !action.part && attackZone(game, action) === guardZone && power(action) >= power(chosen)) ?? chosen;
 }
 
 /** Is this Defense window against a strike the memo says a Block answers? */
@@ -44,15 +46,18 @@ function answerableStrike(game, pending) {
   return Boolean(memo.plan?.steps.some((step) => step.verb === "strike" && step.answerable && !step.answered && step.cardId === card?.catalogId));
 }
 
-/** The Defense to play instead of `chosen` ("pass" included), against an answerable strike. */
+/** The Defense to play instead of `chosen` ("pass" included), against an answerable strike: when the policy would
+ * pass, the smallest Defense whose Guard alone covers the strike's announced Power over the defender's DEF. */
 export function memoDefense(game, pending, chosen) {
   if (!answerableStrike(game, pending) || (chosen?.optionId && chosen.optionId !== "pass")) return chosen;
   const defender = game.players[pending.playerId];
   const offered = new Set(pending.options.map((option) => option.id));
-  const defenses = defender.hand.filter((card) => offered.has(card.instanceId));
-  if (!defenses.length) return chosen;
   const guard = (card) => Number.parseInt(String(card.stats?.Guard ?? 0), 10) || 0;
-  return { optionId: defenses.reduce((best, card) => (guard(card) > guard(best) ? card : best)).instanceId };
+  const card = game.cardByInstance?.(pending.attackerId, pending.cardId);
+  const step = memoOf(game).plan.steps.find((entry) => entry.verb === "strike" && entry.cardId === card?.catalogId);
+  const needed = (step?.power ?? 0) - (defender.def ?? 0);
+  const blocking = defender.hand.filter((entry) => offered.has(entry.instanceId) && guard(entry) >= needed).sort((left, right) => guard(left) - guard(right));
+  return blocking.length ? { optionId: blocking[0].instanceId } : chosen;
 }
 
 /** `policy` following the answerMemo habit `probability` of the time. */
