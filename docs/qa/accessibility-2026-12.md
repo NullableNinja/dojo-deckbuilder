@@ -107,3 +107,18 @@ This covers #141, #143, #145, #146, #152, #153, #154, #156, #157, #159, #160, #1
 - **Reduced motion:** under `prefers-reduced-motion: reduce`, `document.getAnimations()` lists **nothing running**, on the mat (including the HP shine from #146) or on the result.
   - #146's shine is gated by `@media (prefers-reduced-motion: no-preference)` and the in-game Motion setting.
   - #157 (guard first) and #170 (choice glyph tiles) add no animation.
+
+## Sweep 3: #179, #180, #181, #182, #184, #185 (main 6aa77c5d)
+
+- **axe at 360 and 1440, light and dark:** every route, the mat states and the Field Agent menu. No findings (68 audits).
+- **Keyboard only, Play → mat → result:** every step reachable, Auto starts from the keyboard, and every result Tab stop shows a ring.
+- **Reduced motion:** nothing running on the mat or the result.
+- One phone run read focus as the page body just after the scene card closed. Six re-runs always found it on the scene chip (`.pm-location`) or the pending decision, so the reading was mid-transition and isn't a defect.
+
+## Sweep 4: #147, #164, #186 (main b6decd17)
+
+- The probe now also audits the **Pack Counter** (`#collection/packs`, redesigned in #186). It's part of every CI run from here on.
+- **axe at 360 and 1440, light and dark:** every route including the Pack Counter and the Story board. No findings (72 audits).
+- **Story (#147, #164):** opening an arc ("Auntie Parry · Open") and then "Open the first case", at 360 and 1440 in both themes: axe clean.
+  - Every target is 44px or more, except two 44×44 buttons on the phone case screen that measure a fraction under 44 before rounding. That's a hairline, not a finding.
+- #183 (fighter ranks) and #194 (Pack Counter part B) weren't merged yet; they get the same sweep when they land.

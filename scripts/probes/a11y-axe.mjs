@@ -38,6 +38,7 @@ export const A11Y_ROUTES = [
   { key: "ladder", hash: "#ladder", ready: "button" },
   { key: "today", hash: "#today", ready: "h1, h2" },
   { key: "collection", hash: "#collection", ready: "h1, h2" },
+  { key: "packs", hash: "#collection/packs", ready: "h1, h2" },
   { key: "cards", hash: "#cards", ready: "h1, h2" },
   { key: "forge", hash: "#forge", ready: "h1, h2" },
   { key: "learn", hash: "#learn", ready: "h1, h2" },
