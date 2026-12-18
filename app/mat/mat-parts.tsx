@@ -3,17 +3,19 @@
 // ring). The table (app/mat/match-table.tsx) and the phone mat (app/mat/phone-mat.tsx) both draw from here. No rules
 // live here: everything reads the engine's state and legal actions.
 import { faceOfDealt } from "../forge/card-forge";
-import { createContext, useContext, useEffect, useRef, useState } from "react";
+import { createContext, memo, useContext, useEffect, useRef, useState } from "react";
 import type { Impact } from "./hit-feedback";
 import { artistUrl, fighterIllustrationUrl } from "../cards/card-art";
 import { CardFace, type FaceCard } from "../cards/card-face";
-import type { PlayState } from "./why-chip.ts";
+import { samePlayState, type PlayState } from "./why-chip.ts";
 import { faceModel } from "../cards/card-face-model.ts";
 import "./mat-momentum.css";
 import type { EngineCard } from "./clash-engine.ts";
 import { cardKind, isAttackCard, isDefenseCard, num } from "./card-kind.ts";
 import type { EngineAction, EngineGame, EnginePending, EngineSeat } from "./engine-session.ts";
 import { legalGuards } from "./guard-choice.ts";
+import { primaryAction } from "./hand-action.ts";
+export { primaryAction } from "./hand-action.ts";
 import { comboChip, goesFirst, isTempoChip, momentumMeter, standingOfferSheet, statusLabels, windowAnswers, type MatPhase, type PreviewLine, type PreviewTone } from "./mat-view.ts";
 import type { ArenaMoment } from "./arena-moment";
 import "../play/goes-first.css";
@@ -26,7 +28,6 @@ export type MatCard = EngineCard & { timing?: string | null; flavorText?: string
 export const SeatContext = createContext({ me: 0, them: 1 });
 export const useSeats = () => useContext(SeatContext);
 export const PHASE_WORD: Record<MatPhase, string> = { "player-initiate": "INITIATE", "player-yell": "YELL", "player-ascend": "ASCEND", "defense-window": "REACTION", "reversal-window": "REVERSAL", "ai-ready": "OPPONENT" };
-export const HAND_PRIORITY = ["play-attack", "play-card", "practice", "bad-habit-focus"];
 export { cardKind, isAttackCard, isDefenseCard, num } from "./card-kind.ts";
 const HP_BANDS = [80, 60, 40, 20]; // above 80% band 5 … below 20% band 1
 export const hpBand = (percent: number) => 5 - HP_BANDS.filter((edge) => percent <= edge).length;
@@ -44,11 +45,6 @@ export function bossTitle(game: EngineGame) {
   const count = boss.stages?.length ?? 3;
   // A one-stage plan (a Story Mode act elite) is a single fight, not a ladder.
   return stage ? count > 1 ? `${stage.title} · stage ${(boss.stageIndex ?? 0) + 1} of ${count}` : stage.title : "Boss";
-}
-
-export function primaryAction(legal: EngineAction[], card: EngineCard) {
-  const actions = legal.filter((action) => action.cardId === card.instanceId);
-  return HAND_PRIORITY.map((type) => actions.find((action) => action.type === type)).find(Boolean) ?? actions[0] ?? null;
 }
 
 export function actionHint(action: EngineAction | null) {
@@ -334,13 +330,17 @@ export const isDigitalCard = (card: EngineCard) => (card as { edition?: string }
  * A card as the mat shows it: the digital face for Second Printing, the printed card image for the First Printing.
  * `price` shows the buy price (a Market, the inspector); `state` says whether a hand card can be played now, and why not.
  */
-export function CardPicture({ card, lazy = true, price = false, state }: { card: EngineCard; lazy?: boolean; price?: boolean; state?: PlayState }) {
+/**
+ * A card's picture. Memoised: a tap that only picks or moves a card re-renders the hand around it, never the face, as
+ * long as the card (the engine's object, replaced when the game changes) and its flags are the same.
+ */
+export const CardPicture = memo(function CardPicture({ card, lazy = true, price = false, state }: { card: EngineCard; lazy?: boolean; price?: boolean; state?: PlayState }) {
   if (isDigitalCard(card)) return <CardFace card={card as unknown as FaceCard} size="sm" stampKey={`SP:${card.catalogId}`} price={price} state={state} />;
   // A forged card (the Card Forge's test bench) wears the same face it has in the Forge.
   if ((card as { custom?: boolean }).custom) return <CardFace card={faceOfDealt(card as never) as unknown as FaceCard} size="sm" price={price} state={state} />;
   const art = artistUrl(card as MatCard);
   return art ? <img src={art} alt="" loading={lazy ? "lazy" : undefined} decoding="async" draggable={false} /> : <NativeCardArt card={card as MatCard} />;
-}
+}, (before, after) => before.card === after.card && before.lazy === after.lazy && before.price === after.price && samePlayState(before.state, after.state));
 
 /**
  * Who goes first this round, and why ("Kixalot goes first · Speed 4 vs 3", "Speed tied: first seat alternates"). It
