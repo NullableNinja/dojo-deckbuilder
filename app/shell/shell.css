@@ -111,11 +111,11 @@
   .shell-tab:hover { color: var(--pf-ink); }
   .shell-tab:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: -3px; }
   /* Its own page: filled ink-blue with a brass tick. A deeper page it owns: outlined. */
-  .shell-tab[aria-current="page"] { color: var(--pf-on-blue); background: var(--pf-blue); }
-  .shell-tab[aria-current="page"]::before { content: ""; position: absolute; top: 0; left: 50%; width: 18px; height: 4px; background: var(--pf-brass); transform: translateX(-50%); }
-  .shell-tab[aria-current="true"] { color: var(--pf-ink); border-color: var(--pf-blue); }
-  :root[data-theme="dark"] .shell-tab[aria-current="true"] { border-color: var(--pf-line-strong); }
-  .shell-tab[aria-expanded="true"] { color: var(--pf-on-blue); background: var(--pf-ink-panel); border-color: var(--pf-ink-panel); }
+  .shell-tab[aria-current="page"] { color: var(--pf-on-blue-fill); background: var(--pf-blue-fill); }
+  .shell-tab:is([aria-current="page"], [aria-current="true"])::before { content: ""; position: absolute; top: 0; left: 50%; width: 18px; height: 4px; background: var(--pf-brass); transform: translateX(-50%); }
+  /* A deeper page it owns: the same brass tick on a firm 2px ink outline (W1-16), so it reads as "in here", not "off". */
+  .shell-tab[aria-current="true"] { color: var(--pf-ink); border: 2px solid var(--pf-blue); }
+  .shell-tab[aria-expanded="true"] { color: var(--pf-on-blue-fill); background: var(--pf-blue-fill); border-color: var(--pf-blue-fill); }
   .shell-tab[aria-current="page"]:focus-visible, .shell-tab[aria-expanded="true"]:focus-visible { outline-color: var(--pf-focus-on-stage); }
   /* PLAY: the only ember control in the chrome, a stamped tab raised above the bar. */
   .shell-tab--play {
@@ -126,7 +126,7 @@
   .shell-tab--play b { font: 400 17px/1 var(--pf-display); letter-spacing: .06em; }
   .shell-tab--play:hover { color: var(--pf-on-action); }
   .shell-tab--play:is([aria-current="page"], [aria-current="true"]) { color: var(--pf-on-action); background: var(--pf-action); border-color: var(--pf-ink); box-shadow: 3px 4px 0 var(--pf-action-deep), inset 0 0 0 2px var(--pf-on-action); }
-  .shell-tab--play[aria-current="page"]::before { top: -8px; }
+  .shell-tab--play:is([aria-current="page"], [aria-current="true"])::before { top: -8px; }
   .shell-tab--play:active { transform: translateY(-10px); box-shadow: 1px 2px 0 var(--pf-action-deep); }
 
   /* ---------- The Desk: the one menu, on ledger-grid paper ---------- */
@@ -187,7 +187,7 @@
   .page-tabs--desk .page-tabs [role="tab"] b { font: 400 17px/1 var(--pf-display); letter-spacing: 0; text-transform: none; }
   .page-tabs--desk .page-tabs [role="tab"] small { overflow: hidden; max-width: 100%; color: var(--pf-muted); font: 700 10px/1 var(--pf-label); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; text-overflow: ellipsis; }
   .page-tabs--desk .page-tabs [role="tab"][aria-selected="true"] { margin-bottom: -2px; border-color: var(--pf-ink); border-bottom: 2px solid var(--pf-canvas); color: var(--pf-ink); background: var(--pf-canvas); }
-  .page-tabs--desk .page-tabs [role="tab"][aria-selected="true"]::before { content: ""; position: absolute; inset: 0 0 auto; height: 4px; background: var(--pf-blue); }
+  .page-tabs--desk .page-tabs [role="tab"][aria-selected="true"]::before { content: ""; position: absolute; inset: 0 0 auto; height: 4px; background: var(--pf-blue-fill); }
   .page-tabs--desk .page-tabs [role="tab"]:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: -4px; }
   .page-tabs--desk .page-tabpanel { display: grid; align-content: start; gap: 12px; padding: 14px 0 4px; touch-action: pan-y; border: 0; background: none; box-shadow: none; }
   .page-tabs--desk .page-tabpanel:focus { outline: none; }
@@ -203,7 +203,7 @@
   .desk-tile-copy { position: relative; display: grid; align-content: start; gap: 4px; padding: 72px 12px 12px; }
   .desk-tile-copy b { font: 400 18px/.98 var(--pf-display); text-transform: uppercase; hyphens: auto; overflow-wrap: break-word; }
   .desk-tile-copy small { display: -webkit-box; overflow: hidden; color: var(--pf-ink-soft); font: 700 13px/1.15 var(--pf-label); letter-spacing: .03em; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-  .desk-tile-tag { position: absolute; top: 8px; left: 8px; z-index: 2; padding: 2px 7px; color: var(--pf-on-blue); background: var(--pf-blue); font: 400 12px/1.3 var(--pf-impact); letter-spacing: .12em; text-transform: uppercase; transform: rotate(-4deg); }
+  .desk-tile-tag { position: absolute; top: 8px; left: 8px; z-index: 2; padding: 2px 7px; color: var(--pf-on-blue-fill); background: var(--pf-blue-fill); font: 400 12px/1.3 var(--pf-impact); letter-spacing: .12em; text-transform: uppercase; transform: rotate(-4deg); }
   .desk-tile[aria-current="page"] .desk-tile-paper { border-width: 3px; border-color: var(--pf-blue); }
   /* Quick Duel leads the Play drawer: the Desk's one ember tile. */
   .desk-tile--lead { grid-column: 1 / -1; min-height: 96px; color: var(--pf-on-action); }
@@ -263,8 +263,8 @@
 
   /* While the Desk is open it is "where you are": the Desk tab fills and the page's own tab steps back to an outline. */
   :root:has(.desk) .shell-tab[aria-current="page"]:not(.shell-tab--play) { color: var(--pf-ink); background: transparent; border-color: var(--pf-blue); }
-  :root:has(.desk) .shell-tab[aria-current="page"]::before { display: none; }
-  .shell-tab--desk[aria-expanded="true"] { color: var(--pf-on-blue); background: var(--pf-blue); border-color: var(--pf-blue); }
+  :root:has(.desk) .shell-tab:is([aria-current="page"], [aria-current="true"])::before { display: none; }
+  .shell-tab--desk[aria-expanded="true"] { color: var(--pf-on-blue-fill); background: var(--pf-blue-fill); border-color: var(--pf-blue-fill); }
 
   /* ---------- The toast lane: under the top bar, at every width ----------
      The bottom lane belongs to the bar and the auto-battle pop-up, so notes drop in at the top, centred over the page
