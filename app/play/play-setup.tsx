@@ -359,11 +359,8 @@ export default function PlaytestView({ goTo }: { goTo: (view: "rules" | "cards" 
   /** One bout at a time: the bout taken over from the pop-up opens on the mat instead (app/mat/live-bout-gate.tsx). */
   const resumeDuel = () => setEngineDuel({ start: "resume", key: Date.now() });
   const rematch = (start: QuickDuelStart, saved: SavedSession) => {
-    if (start === "resume") {
-      const next = resumedRematch(saved);
-      if (!("launch" in next)) begin({ ...next.begin, mode: next.begin.mode as GameModeId });
-      else if (canStartNewMatch()) setEngineDuel({ start: next.launch, key: Date.now() });
-    } else if (start.event) {
+    if (start === "resume") { const next = resumedRematch(saved); if (!("launch" in next)) begin({ ...next.begin, mode: next.begin.mode as GameModeId }); else if (canStartNewMatch()) setEngineDuel({ start: next.launch, key: Date.now() }); }
+    else if (start.event) {
       if (canStartNewMatch()) setEngineDuel({ start: rematchLaunch(start), key: Date.now() });
     } else {
       begin({ mode: start.mode === "dojo-drama" ? "boss-blitz" : start.mode ?? "quick-duel", fighterId: start.fighterId, team: start.team, opponents: start.opponents?.length });

@@ -106,9 +106,7 @@ export function SceneReveal({ card, art, previousName, round, opening, targetSel
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-    // dismiss reads refs only; binding once is intentional.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- dismiss reads refs only; binding once is intentional.
 
   const titleId = `scene-reveal-title-${card.catalogId}`;
   const ruleId = `scene-reveal-rule-${card.catalogId}`;
