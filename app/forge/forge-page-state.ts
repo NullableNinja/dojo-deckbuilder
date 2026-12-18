@@ -238,12 +238,15 @@ export function deskSaver(desk: ForgeDesk, { say, toast }: ForgeVoice, moves: De
   const { design, openUid } = desk.desk;
   return async (asCopy = false) => {
     if (!asCopy && unchanged && savedEntry && plan.kind !== "room" && plan.kind !== "swap") { setMade(savedEntry.uid); moves.openCard(savedEntry.uid); return; }
+    // The binder holds only a reference to a picture (one is about 400 KB as text): a new one is stored in
+    // IndexedDB under the saved card's uid once the write is kept (storePicture below).
     const keepsPicture = !asCopy && savedEntry && design.picture === pictureRef(savedEntry.uid);
     const { binder: filed, entry, created } = saveDesign(binder, { ...design, picture: keepsPicture ? design.picture : null }, { openUid, asCopy, origin: desk.desk.origin, now: new Date().toISOString(), random: cryptoRandom });
     let next = filed;
     if (!asCopy && plan.kind === "room") next = toggleFive(next, entry.uid, slots.open).binder;
     if (!asCopy && plan.kind === "swap" && plan.out) next = swapFive(next, plan.out, entry.uid);
     if (!persist(next)) return;
+    // A draft from an earlier visit still on offer is not this desk's draft, so saving leaves it for the player.
     if (!pending) { clearDraftFrom(storageOf("local")); offer.draftPicture.current = null; void deleteDraftPicture(); }
     const kept = cleanDesign(design);
     setDesk((current) => ({ ...current, openUid: entry.uid, fromShare: false, origin: undefined, original: kept }));

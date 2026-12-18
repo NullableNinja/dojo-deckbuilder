@@ -33,7 +33,7 @@ export const MATCH_EVENTS: Record<string, EventSpec> = {
   daily: { label: "Daily Bout", pays: true, shared: true, returnTo: { label: "Daily Bout desk", hash: "#today/daily" } },
   orientation: { label: "Orientation Day", pays: true, auto: false },
   incident: { label: "Weekly Incident", pays: true, shared: true, returnTo: { label: "Back to Weekly Incident", hash: "#home/weekly-incident" } },
-  case: { label: "Case Files", pays: true, shared: true },
+  case: { label: "Boss Blitz Cases", pays: true, shared: true },
   /** A fighter's chapter on the retired Classic boards (Story Mode v1): kept so a match saved then, and the career's
    * records of it, still read. It leads back to Story Mode. */
   story: { label: "Story Mode chapter", pays: true, banter: "campaign", returnTo: { label: "Back to Story Mode", hash: "#campaigns/story" } },
@@ -53,7 +53,7 @@ export const MATCH_EVENTS: Record<string, EventSpec> = {
   forge: { label: "Forge practice", pays: false },
   "forge-draft": { label: "Forge draft tryout", pays: false, practice: true, auto: false, quickReturn: true, returnTo: { label: "Back to your draft", hash: "#forge/build/finish" } },
   kata: { label: "Kata Problems", pays: false, shared: true, auto: false },
-  /** "Try the new Bosses (preview)" (app/play/boss-preview-panel.tsx): Boss rules revision 2 for QA. Off the clock, no
+  /** "Try the new Bosses (preview)" (app/play/boss-preview-panel.tsx): Bosses V3 before it is live. Off the clock, no
    * Merit and no Case progress; the result files through careerStore.fileResult like any other match. */
   "boss-preview": { label: "Boss preview", pays: false, offClock: true, returnTo: { label: "Back to Boss Blitz", hash: "#play/boss-blitz" } },
   /** Redo the Meeting (app/result/redo.ts): a finished match cut at one decision and played on from there. A detached

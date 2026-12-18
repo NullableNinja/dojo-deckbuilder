@@ -108,7 +108,7 @@ export function memoAnnouncement(header: BossV3Header) {
   const line = header.memo[0];
   if (!line) return `${header.name}: nothing announced.`;
   const when = header.composure.flustered ? "" : ", next turn";
-  return `${header.name}${when}: ${line.rule.replace(/·/g, ",").replace("→", "at")}.${line.answer ? ` Answer: ${line.answer}.` : ""}`;
+  return `${header.name}${when}: ${line.rule.replace(/\s*·\s*/g, ", ").replace("→", "at")}.${line.answer ? ` Answer: ${line.answer}.` : ""}`;
 }
 
 /** Whether this game shows the V3 header (so the older strips stay out of its way). */

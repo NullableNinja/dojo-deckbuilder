@@ -149,6 +149,11 @@
       "ticketConvertsToMerit": 50
     },
     "randomness": "seeded-per-profile",
+    "firstPack": {
+      "summary": "A new career's first pack, opened in its first session with a Booster Ticket it already holds, before the Pack Counter opens (docs/design/monetisation-readiness-2026-12.md, option A). Offered once per career: grantId joins claimedGrants. Turning it on is the enabled line.",
+      "enabled": false,
+      "grantId": "first-pack"
+    },
     "foil": {
       "chance": 0.02,
       "draw": {

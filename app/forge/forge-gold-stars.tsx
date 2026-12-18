@@ -226,6 +226,6 @@ export function ForgeFighterScreen({ fighterId, report, header }: { fighterId?: 
       <CharacterCard fighter={fighter} className="forge-fighter-card" lazy={false} />
       <FighterTrack key={fighter.catalogId} fighter={fighter} workshop={workshop} wallet={wallet} seals={seals} onChange={keep} />
     </div>
-    <p className="workshop-note">Upgrades never count in the Daily Bout, the Weekly Incident, the Quarterly Review, Case Files, Kata Problems, Orientation Day, Story Mode's board bouts, The Fundamentals, the Forge's practice mat, or friend and online duels, and the computer never carries one.</p>
+    <p className="workshop-note">Upgrades never count in the Daily Bout, the Weekly Incident, the Quarterly Review, Boss Blitz Cases, Kata Problems, Orientation Day, Story Mode's board bouts, The Fundamentals, the Forge's practice mat, or friend and online duels, and the computer never carries one.</p>
   </div>;
 }
