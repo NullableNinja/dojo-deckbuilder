@@ -1,0 +1,79 @@
+
+> dojo-deckbuilder@2.0.0-dev.0 shots:compare
+> node scripts/probes/shots-compare.mjs /tmp/claude-0/s/567888848672/scratchpad/w202-before /tmp/claude-0/s/567888848672/scratchpad/w202-after
+
+✗ cards-veteran-phone-360-dark.png: size 720x4068 -> 720x4010
+✗ cards-veteran-phone-360-light.png: size 720x4068 -> 720x4010
+✗ cards-veteran-phone-390-dark.png: size 780x4060 -> 780x4002
+✗ cards-veteran-phone-390-light.png: size 780x4060 -> 780x4002
+✗ cards-veteran-phone-412-dark.png: size 824x4046 -> 824x3986
+✗ cards-veteran-phone-412-light.png: size 824x4046 -> 824x3986
+✗ fundamentals-veteran-phone-360-dark.png: size 720x3404 -> 720x3334
+✗ fundamentals-veteran-phone-360-light.png: size 720x3404 -> 720x3334
+✗ fundamentals-veteran-phone-390-dark.png: size 780x3336 -> 780x3264
+✗ fundamentals-veteran-phone-390-light.png: size 780x3336 -> 780x3264
+✗ fundamentals-veteran-phone-412-dark.png: size 824x3342 -> 824x3268
+✗ fundamentals-veteran-phone-412-light.png: size 824x3342 -> 824x3268
+✗ jobs-veteran-phone-360-dark.png: size 720x3110 -> 720x3042
+✗ jobs-veteran-phone-360-light.png: size 720x3110 -> 720x3042
+✗ jobs-veteran-phone-390-dark.png: size 780x2898 -> 780x2826
+✗ jobs-veteran-phone-390-light.png: size 780x2898 -> 780x2826
+✗ jobs-veteran-phone-412-dark.png: size 824x2862 -> 824x2788
+✗ jobs-veteran-phone-412-light.png: size 824x2862 -> 824x2788
+✗ kata-veteran-phone-360-dark.png: size 720x2958 -> 720x2844
+✗ kata-veteran-phone-360-light.png: size 720x2958 -> 720x2844
+✗ kata-veteran-phone-390-dark.png: size 780x2960 -> 780x2844
+✗ kata-veteran-phone-390-light.png: size 780x2960 -> 780x2844
+✗ kata-veteran-phone-412-dark.png: size 824x2964 -> 824x2844
+✗ kata-veteran-phone-412-light.png: size 824x2964 -> 824x2844
+✗ ladder-veteran-phone-360-dark.png: size 720x3502 -> 720x3318
+✗ ladder-veteran-phone-360-light.png: size 720x3502 -> 720x3318
+✗ ladder-veteran-phone-390-dark.png: size 780x3324 -> 780x3136
+✗ ladder-veteran-phone-390-light.png: size 780x3324 -> 780x3136
+✗ ladder-veteran-phone-412-dark.png: size 824x3330 -> 824x3136
+✗ ladder-veteran-phone-412-light.png: size 824x3330 -> 824x3136
+✗ ladder-veteran-phone-landscape-dark.png: 9448 of 5286816 pixels differ, in 996x45 at 245,1398
+✗ ladder-veteran-phone-landscape-light.png: 9448 of 5286816 pixels differ, in 996x45 at 245,1398
+✗ manual-veteran-phone-360-dark.png: size 720x3592 -> 720x3514
+✗ manual-veteran-phone-360-light.png: size 720x3592 -> 720x3514
+✗ manual-veteran-phone-390-dark.png: size 780x3556 -> 780x3476
+✗ manual-veteran-phone-390-light.png: size 780x3556 -> 780x3476
+✗ manual-veteran-phone-412-dark.png: size 824x3460 -> 824x3378
+✗ manual-veteran-phone-412-light.png: size 824x3460 -> 824x3378
+✗ personnel-veteran-phone-360-dark.png: size 720x2076 -> 720x1962
+✗ personnel-veteran-phone-360-light.png: size 720x2076 -> 720x1962
+✗ personnel-veteran-phone-390-dark.png: size 780x2078 -> 780x1988
+✗ personnel-veteran-phone-390-light.png: size 780x2078 -> 780x1988
+✗ personnel-veteran-phone-412-dark.png: 635697 of 1755120 pixels differ, in 716x1252 at 54,284
+✗ personnel-veteran-phone-412-light.png: 636506 of 1755120 pixels differ, in 716x1252 at 54,284
+✗ replay-veteran-phone-360-dark.png: 260311 of 1368000 pixels differ, in 612x1288 at 54,277
+✗ replay-veteran-phone-360-light.png: 261044 of 1368000 pixels differ, in 612x1288 at 54,277
+✗ replay-veteran-phone-390-dark.png: 275805 of 1550640 pixels differ, in 672x1344 at 54,299
+✗ replay-veteran-phone-390-light.png: 276924 of 1550640 pixels differ, in 672x1344 at 54,299
+✗ replay-veteran-phone-412-dark.png: 294109 of 1755120 pixels differ, in 716x1452 at 54,321
+✗ replay-veteran-phone-412-light.png: 294672 of 1755120 pixels differ, in 716x1452 at 54,321
+✗ rules-veteran-phone-360-dark.png: size 720x6308 -> 720x6222
+✗ rules-veteran-phone-360-light.png: size 720x6308 -> 720x6222
+✗ rules-veteran-phone-390-dark.png: size 780x5900 -> 780x5840
+✗ rules-veteran-phone-390-light.png: size 780x5900 -> 780x5840
+✗ rules-veteran-phone-412-dark.png: size 824x5532 -> 824x5460
+✗ rules-veteran-phone-412-light.png: size 824x5532 -> 824x5460
+✗ search-veteran-phone-360-dark.png: size 720x2124 -> 720x2028
+✗ search-veteran-phone-360-light.png: size 720x2124 -> 720x2028
+✗ search-veteran-phone-390-dark.png: size 780x2092 -> 780x1988
+✗ search-veteran-phone-390-light.png: size 780x2092 -> 780x1988
+✗ search-veteran-phone-412-dark.png: 734363 of 1755120 pixels differ, in 824x1447 at 0,112
+✗ search-veteran-phone-412-light.png: 713999 of 1755120 pixels differ, in 824x1434 at 0,112
+✗ settings-veteran-phone-360-dark.png: size 720x2504 -> 720x2436
+✗ settings-veteran-phone-360-light.png: size 720x2504 -> 720x2436
+✗ settings-veteran-phone-390-dark.png: size 780x2474 -> 780x2402
+✗ settings-veteran-phone-390-light.png: size 780x2474 -> 780x2402
+✗ settings-veteran-phone-412-dark.png: size 824x2440 -> 824x2402
+✗ settings-veteran-phone-412-light.png: size 824x2440 -> 824x2402
+✗ story-veteran-phone-360-dark.png: size 720x3934 -> 720x3712
+✗ story-veteran-phone-360-light.png: size 720x3934 -> 720x3712
+✗ story-veteran-phone-390-dark.png: size 780x3746 -> 780x3554
+✗ story-veteran-phone-390-light.png: size 780x3746 -> 780x3554
+✗ story-veteran-phone-412-dark.png: size 824x3590 -> 824x3390
+✗ story-veteran-phone-412-light.png: size 824x3590 -> 824x3390
+82 identical, 74 different; diff images in /tmp/claude-0/s/567888848672/scratchpad/w202-after-diff
