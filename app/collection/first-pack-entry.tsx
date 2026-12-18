@@ -10,9 +10,14 @@ import { firstPackOfferFor } from "./first-pack-offer";
 
 const FirstPackOpener = lazy(() => import("./first-pack").then((module) => ({ default: module.FirstPackOpener })));
 
-/** Whether the first pack is on offer here, the tap that opens it, and the opener to render while it is open. */
-export function useFirstPackEntry(returnFocus: () => HTMLElement | null) {
-  const offered = Boolean(firstPackOfferFor(useCareer(), { oriented: !needsOrientation() }));
+/**
+ * Whether the first pack is on offer here, the tap that opens it, and the opener to render while it is open. `enabled`:
+ * the screen is one that offers it (a screen that renders the hook for others, like the early gates, passes false), so
+ * nothing is checked or prefetched elsewhere.
+ */
+export function useFirstPackEntry(returnFocus: () => HTMLElement | null, { enabled = true }: { enabled?: boolean } = {}) {
+  const career = useCareer();
+  const offered = enabled && Boolean(firstPackOfferFor(career, { oriented: !needsOrientation() }));
   const [opening, setOpening] = useState(false);
   useEffect(() => { if (offered) import("./first-pack").catch((error) => softFailure("first-pack-prefetch", error)); }, [offered]);
   return {
