@@ -15,7 +15,7 @@ import { editionFor } from "../play/edition-policy";
 import { DetailModal } from "../ui/detail-modal";
 import { QuickstartSetup } from "./quickstart-setup";
 import { StoryPage } from "../story/backstory-page";
-import { launchOrientation } from "./orientation-launch";
+import { launchOrientation, needsOrientation } from "./orientation-launch";
 import { ModeCard } from "../play/mode-card";
 import { storedDuelToResume } from "../mat/saved-match";
 import { replaceRoute, serializeRoute, type QuickstartTopic, type SitePage } from "../shell/routing";
@@ -113,6 +113,13 @@ function FirstTurnPractice() {
   </section>;
 }
 
+/** Quick Start's hero actions. Orientation Day leads only for a player who still needs it; a veteran is offered a replay,
+ *  never their "first" fight (design study W1-06). */
+function QuickstartHeroActions({ readBriefing }: { readBriefing: () => void }) {
+  const [orientationDue] = useState(needsOrientation);
+  return <div className="quickstart-hero-actions">{storedDuelToResume() ? <a className="button primary" href={serializeRoute({ page: "playtest" })}>Return to your match</a> : <button type="button" className={`button ${orientationDue ? "primary" : "ghost"}`} onClick={launchOrientation}>{orientationDue ? "Play Orientation Day" : "Replay Orientation Day"}</button>}<button type="button" className={`button ${orientationDue ? "ghost" : "primary"} quickstart-briefing-link`} onClick={readBriefing}>Try your first turn</button><a className="button ghost quickstart-rules-link" href={serializeRoute({ page: "learn" })}>Training path</a></div>;
+}
+
 function QuickStartView({ goTo, topic }: { goTo: (view: ViewId) => void; topic?: QuickstartTopic }) {
   const [selectedMode, setSelectedMode] = useState<(typeof CANONICAL_GAME_MODES)[number] | null>(null);
   const [selectedPhase, setSelectedPhase] = useState(0);
@@ -129,7 +136,7 @@ function QuickStartView({ goTo, topic }: { goTo: (view: ViewId) => void; topic?:
         <div className="quickstart-kicker"><span className="quickstart-live-dot" /> Quick Start</div>
         <h1 id="quickstart-title">Learn the mat.<br /><em>Make it loud.</em></h1>
         <p className="quickstart-hero-lede">Try one turn or play a guided fight against the Crash Test Dummy.</p>
-        <div className="quickstart-hero-actions">{storedDuelToResume() ? <a className="button primary" href={serializeRoute({ page: "playtest" })}>Return to your match</a> : <button type="button" className="button primary" onClick={launchOrientation}>Play Orientation Day</button>}<button type="button" className="button ghost quickstart-briefing-link" onClick={readBriefing}>Try your first turn</button><a className="button ghost quickstart-rules-link" href={serializeRoute({ page: "learn" })}>Training path</a></div>
+        <QuickstartHeroActions readBriefing={readBriefing} />
       </div>
       <div className="quickstart-hero-visual"><div className="quickstart-hero-frame"><img src={headerQuickstartUrl} alt="A fighter chases a coupon-carrying ferret while an inspector tries to restore order" fetchPriority="high" decoding="async" /></div></div>
     </section>

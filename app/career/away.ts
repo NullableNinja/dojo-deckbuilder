@@ -12,6 +12,7 @@ import type { PaidTimeOffStatus, Payroll, SparringSheetFiling, TimesheetStatus }
 
 import { saveKey } from "../platform/save-manifest.ts";
 import { defineRecord } from "../platform/save-record.ts";
+import { reportAudit } from "../platform/internal-audit.ts";
 /** `mode`: the mode sparring belongs to (content/modes.json); reports accrue and play only while it is open (mode unlocks). */
 export const AWAY_RULES = awayJson as { hoursPerReport: number; maxReports: number; difficulty: string; mode?: string };
 { const errors = validateAwayRules(AWAY_RULES); if (errors.length) throw new Error(errors.join("; ")); }
@@ -47,6 +48,12 @@ export type AwayDeps = {
   edition: () => string;
   /** Whether sparring's mode (AWAY_RULES.mode) is open for this player; left out, it is. Paid Time Off accrues either way. */
   sparringOpen?: () => boolean;
+  /**
+   * The earliest the away clock may read: the start of the latest day filed before this visit (app/today/local-day.ts),
+   * or null for none. A departure edited back before it is raised to it, so editing the record cannot refill Paid Time
+   * Off or reports; an honest departure (after the last filing) is never touched, and accrual stays capped by the rules.
+   */
+  floor?: () => number | null;
 };
 
 const sparringOpen = (deps: Pick<AwayDeps, "sparringOpen">) => deps.sparringOpen?.() ?? true;
@@ -75,7 +82,11 @@ function writeAwayRecord(record: AwayRecord, storage: Store | null) {
 export function accrueNow(deps: AwayDeps) {
   const ptoRules = deps.career.paidTimeOff();
   const ptoHours = ptoRules && ptoRules.perHour > 0 ? Math.ceil(ptoRules.cap / ptoRules.perHour) : 0;
-  const before = readAwayRecord(deps.storage);
+  const stored = readAwayRecord(deps.storage);
+  const floor = deps.floor?.() ?? null;
+  const raised = floor !== null && stored.clock !== null && stored.clock < floor;
+  if (raised) reportAudit("audit-away-clock");
+  const before = raised ? { ...stored, clock: floor, spare: 0 } : stored;
   const accrued = accrueAway(before, AWAY_RULES, deps.now(), { ptoHours });
   // A player whose sparring mode is still sealed banks Paid Time Off but no reports: the clock moves on, nothing waits.
   const open = sparringOpen(deps);

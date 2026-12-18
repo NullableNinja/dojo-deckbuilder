@@ -58,6 +58,7 @@ const PAIRS = [
   ["app/mat/mat.css", ".playtest-shell--live .impact-readout > header span,\n.playtest-shell--live .impact-readout > span", "--pf-surface-raised", 4.5, "A11Y-3: the mat's Latest filing label"],
   ["app/mat/mat.css", "  .playtest-shell--live .live-mat-play--stage .mat-lane-toggle > span", "--pf-board-recess", 4.5, "A11Y-6: the mat's lane toggle label"],
   ["app/mat/mat.css", "  .playtest-shell--live .live-mat-play--stage .mat-lane-toggle > b", "--pf-board-recess", 4.5, "A11Y-7: the mat's lane toggle count (board soft ink)"],
+  ["app/mat/choice-dialog.css", "  .qd-choice__kind", "--pf-surface", 4.5, "A11Y-8: the decision sheet's card-kind label"],
 ];
 
 for (const [file, selector, surface, minimum, finding] of PAIRS) {
@@ -84,7 +85,11 @@ test("A11Y-4: the mat's combat cue word uses a text shade, not the bright frame 
   }
 });
 
-test("A11Y-5: the Forge's one-row step chips can be scrolled from the keyboard", () => {
-  assert.match(read("app/forge/forge-home.tsx"), /<ol className="forge-step-chips" aria-label="The five steps" tabIndex=\{0\}>/);
-  assert.match(read("app/forge/card-forge.css"), /\.forge-step-chips:focus-visible \{ outline: 3px solid var\(--pf-focus\);/);
+test("A11Y-5 / W1-21: the Forge's five steps wrap as plain text, so nothing needs keyboard scrolling or a tab stop", () => {
+  // The steps used to be one sideways-scrolling row of chips, made focusable so a keyboard could scroll it (A11Y-5). The
+  // design study (W1-21) made them plain wrapping text: with nothing to scroll, the list must not be a tab stop.
+  assert.match(read("app/forge/forge-home.tsx"), /<ol className="forge-step-chips" aria-label="The five steps">/);
+  const css = read("app/forge/card-forge.css");
+  assert.match(css, /\.forge-step-chips \{ display: flex; flex-wrap: wrap;/);
+  assert.doesNotMatch(css, /\.forge-step-chips \{[^}]*(overflow-x|nowrap)/, "no sideways scroll at any width");
 });

@@ -165,19 +165,13 @@ function BeforeYouGo({ open, onClose }: { open: boolean; onClose: () => void }) 
   </Sheet>;
 }
 
-/** The whole sheet: headline, totals, Timesheet and PTO, best moments, every report. */
-function WhileYouWereOut({ slip, open, onClose, onCollect, onDrill }: { slip: AwaySlip; open: boolean; onClose: () => void; onCollect: () => void; onDrill: () => void }) {
-  const titleId = useId();
-  const { state } = useCareer();
-  const counted = state?.receipts.find((receipt) => receipt.matchId === `away:${slip.id}`)?.counted;
-  const summary = useMemo(() => summariseSheet({ fighterName: fighterShortName(slip.fighterId), reports: slip.reports, merit: slip.merit, paid: slip.paid, names }), [slip]);
+/** Replays a report from the slip in the worker; closing the reel returns focus to the button that opened it. */
+function useReportReplay(slip: AwaySlip) {
   const [watching, setWatching] = useState<{ saved: SavedSession; decisive: boolean } | null>(null);
   const [loading, setLoading] = useState<string | null>(null);
   const [replayError, setReplayError] = useState(false);
   const watchedFrom = useRef<HTMLElement | null>(null);
   const closeReel = () => { setWatching(null); requestAnimationFrame(() => watchedFrom.current?.focus()); };
-  const status = careerStore.timesheet();
-  const pto = careerStore.paidTimeOff();
   const byN = new Map(slip.reports.map((report) => [report.n, report]));
   const watch = (n: number, decisive: boolean) => {
     const report = byN.get(n);
@@ -191,6 +185,18 @@ function WhileYouWereOut({ slip, open, onClose, onCollect, onDrill }: { slip: Aw
       else setReplayError(true);
     });
   };
+  return { watching, loading, replayError, watch, closeReel };
+}
+
+/** The whole sheet: headline, totals, Timesheet and PTO, best moments, every report. */
+function WhileYouWereOut({ slip, open, onClose, onCollect, onDrill }: { slip: AwaySlip; open: boolean; onClose: () => void; onCollect: () => void; onDrill: () => void }) {
+  const titleId = useId();
+  const { state } = useCareer();
+  const counted = state?.receipts.find((receipt) => receipt.matchId === `away:${slip.id}`)?.counted;
+  const summary = useMemo(() => summariseSheet({ fighterName: fighterShortName(slip.fighterId), reports: slip.reports, merit: slip.merit, paid: slip.paid, names }), [slip]);
+  const { watching, loading, replayError, watch, closeReel } = useReportReplay(slip);
+  const status = careerStore.timesheet();
+  const pto = careerStore.paidTimeOff();
   const watchButton = (n: number, decisive = false) => {
     const busy = loading === `${n}-${decisive}`;
     return <button type="button" className="away-watch" onClick={() => watch(n, decisive)} aria-label={decisive ? `Jump to decisive moment in report ${n}` : `Watch full replay of report ${n}`} aria-busy={busy} disabled={loading !== null}>

@@ -14,9 +14,9 @@ import { useId } from "react";
 import "./verdict-panel.css";
 
 /** A rubber stamp beside the verdict: `settled` inks it in the action colour (CASE CLOSED); otherwise it is soft ink (STILL OPEN). */
-export type VerdictStamp = { text: string; settled: boolean };
+type VerdictStamp = { text: string; settled: boolean };
 
-export type VerdictPanelProps = {
+type VerdictPanelProps = {
   /** The mode the verdict belongs to; names the region for assistive tech when there is no title. */
   label: string;
   /** The small line on top: the mode and where in it (`The Fundamentals · Stage 2`). */

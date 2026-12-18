@@ -45,9 +45,11 @@ test("words are whole words; Receipts only as the capitalised currency", () => {
 });
 
 test("an exception covers only its own file and text; a pending one is a warning", () => {
-  const cutlery = EXCEPTIONS.find((entry) => entry.word === "fork" && !entry.pending);
-  assert.deepEqual(reservedWordProblems(cutlery.file, { text: cutlery.text }, LADDER_ONLY, "x"), { errors: [], warnings: [] });
-  assert.equal(reservedWordProblems("elsewhere.json", { text: cutlery.text }, LADDER_ONLY, "x").errors.length, 1);
+  // A reviewed exception (the shape EXCEPTIONS entries take), passed in so the test does not depend on today's list.
+  const cutlery = { file: "chapters/dinner/events.json", word: "fork", text: "Forks on the left. Knives on the right.", why: "table cutlery" };
+  assert.deepEqual(reservedWordProblems(cutlery.file, { text: cutlery.text }, LADDER_ONLY, "x", [cutlery]), { errors: [], warnings: [] });
+  assert.equal(reservedWordProblems("elsewhere.json", { text: cutlery.text }, LADDER_ONLY, "x", [cutlery]).errors.length, 1);
+  assert.equal(reservedWordProblems(cutlery.file, { text: cutlery.text }, LADDER_ONLY, "x").errors.length, 1, "with no such exception listed, it is an error");
   const pending = EXCEPTIONS.find((entry) => entry.pending);
   const words = [...STORY_ONLY, ...LADDER_ONLY];
   const found = reservedWordProblems(pending.file, { text: pending.text }, words, "x");

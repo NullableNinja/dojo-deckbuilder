@@ -18,7 +18,7 @@ import { arenaCardDecor } from "./arena-card-fx";
 
 export const ZONES = ["High", "Mid", "Low"] as const;
 
-export type ArenaProps = PhoneMatProps["arena"] & { game: EngineGame; me: EngineSeat; them: EngineSeat; selected: EngineCard | null; selectedPreview: PreviewLine | null; still: boolean; onInspect: (card: MatCard) => void; onLoadout: (seat: number) => void; onLog: () => void };
+type ArenaProps = PhoneMatProps["arena"] & { game: EngineGame; me: EngineSeat; them: EngineSeat; selected: EngineCard | null; selectedPreview: PreviewLine | null; still: boolean; onInspect: (card: MatCard) => void; onLoadout: (seat: number) => void; onLog: () => void };
 
 export function PhoneArena({ game, me, them, incoming, exchange, latest, takeTheHit, thinking, vfx, location, selected, selectedPreview, still, onInspect, onLoadout, onLog }: ArenaProps) {
   const hotZone = game.pendingChoice?.zone ?? (selected ? selected.zone : incoming?.zone ?? exchange?.zone ?? exchange?.attackCard?.zone) ?? null;
@@ -46,7 +46,7 @@ export function PhoneArena({ game, me, them, incoming, exchange, latest, takeThe
   </section>;
 }
 
-export function IncomingStrike({ card, zone, attackTotal, damage, onInspect }: { card: EngineCard; zone?: string | null; attackTotal?: number; damage?: number; onInspect: (card: MatCard) => void }) {
+function IncomingStrike({ card, zone, attackTotal, damage, onInspect }: { card: EngineCard; zone?: string | null; attackTotal?: number; damage?: number; onInspect: (card: MatCard) => void }) {
   const label = `Incoming · ${zone && zone !== "—" ? zone : "Any"}`;
   return <button type="button" className="pm-incoming" data-tour="incoming" onClick={() => onInspect(card as MatCard)} aria-label={`${label}: ${card.name}${attackTotal === undefined ? "" : `, ${attackTotal} ATK`}${damage === undefined ? "" : `, ${damage} damage without a card`}. Inspect`}>
     <span><i className="pm-lane-icon" aria-hidden="true">◆</i> {label}{attackTotal === undefined ? "" : ` · ${attackTotal} ATK`}</span>
@@ -56,7 +56,7 @@ export function IncomingStrike({ card, zone, attackTotal, damage, onInspect }: {
 }
 
 /** How much of the fighter's box a standing fighter fills, top to toe. */
-export const STANDING_HEIGHT = .94;
+const STANDING_HEIGHT = .94;
 
 export function PhoneFighter({ game, seat, side, vfx, still, onLoadout }: { game: EngineGame; seat: EngineSeat; side: "player" | "ai"; vfx: Vfx | null; still: boolean; onLoadout: () => void }) {
   const fighter = seat.character as MatCard;
@@ -81,7 +81,7 @@ export function PhoneFighter({ game, seat, side, vfx, still, onLoadout }: { game
 }
 
 /** The middle of the arena shows the last exchange or the latest filing. */
-export function PhoneClash({ exchange, latest, me, onInspect, onLog }: { exchange: Exchange | null; latest: string | null; me: number; onInspect: (card: MatCard) => void; onLog: () => void }) {
+function PhoneClash({ exchange, latest, me, onInspect, onLog }: { exchange: Exchange | null; latest: string | null; me: number; onInspect: (card: MatCard) => void; onLog: () => void }) {
   if (exchange) {
     const hit = exchange.damage > 0;
     const yours = exchange.attacker === me;
@@ -100,7 +100,7 @@ export function PhoneClash({ exchange, latest, me, onInspect, onLog }: { exchang
   return <div className="pm-clash is-quiet"><p className="pm-latest">{latest ?? "The mat is ready."}</p></div>;
 }
 
-export function ClashCard({ card, ribbon, onInspect }: { card: EngineCard; ribbon: string; onInspect: (card: MatCard) => void }) {
+function ClashCard({ card, ribbon, onInspect }: { card: EngineCard; ribbon: string; onInspect: (card: MatCard) => void }) {
   return <button type="button" className={`pm-clash-card pm-clash-card--${cardKind(card)}`} onClick={() => onInspect(card as MatCard)} aria-label={`${ribbon}: ${card.name}. Inspect`}>
     <span className="pm-clash-ribbon">{ribbon}</span>
     <CardPicture card={card} lazy={false} />

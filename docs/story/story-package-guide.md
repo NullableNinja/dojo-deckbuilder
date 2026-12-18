@@ -9,7 +9,7 @@ A Story Package is a folder of plain JSON that a writer delivers. No code change
 ```
 content/story/packages/<packageId>/
   package.json              id, title, version, schemaVersion 1, saga.arcs (order), aliases, curses, rules (number overrides)
-  arcs/<arcId>.json          protagonistId (a fighter's Catalog ID), protagonistTags, chapters (4-6), next, rewards.onComplete
+  arcs/<arcId>.json          protagonistId (a fighter's Catalog ID), protagonistTags, chapters (4-6, or 1 for a case), format, next, rewards.onComplete
   chapters/<chapterId>/
     chapter.json             title, livingDojoNode, objective, laps, storyStops, bouts, rewards.firstClear, retells,
                              consolation.tornPage ({ id, title, text }: what a lost run still files on the Corkboard)
@@ -92,7 +92,7 @@ VARIANT: parry-3.printer-plain
 
 ## The rules a package must follow (checked by `npm run story:check`)
 
-- Every arc has 4 to 6 chapters; every playable chapter has a boss (`bouts.boss.opponentId`), a board and a script.
+- Every arc has 4 to 6 chapters, or is a **case** (`"format": "case"`, docs/story/rebuild-2026-12.md): one chapter for the fighter's whole testimony, held to the case bar: at least 12 first-run and 6 replay-only events of its own and no shared decks (`events.mix` chapter 1, act 0, global 0), a `setPiece` that is one of its story stops, a verdict bout never easier than its fights, and `livingDojoNodes` listing every Living Dojo chapter it files. A case's files are the writer's: `story:import` never generates them. Every playable chapter has a boss (`bouts.boss.opponentId`), a board and a script.
 - The protagonist fights every bout of their arc (a Story loan: the player does not need to own them) and never fights
   themselves.
 - A board has 24 to 40 spaces, every space has a way forward, and the start can be reached again from every space.

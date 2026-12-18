@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { demoEnv } from "../helpers/story-fixtures.mjs";
 import { emptySaga, recordChapterResult, sagaSpine } from "../../engine/story/saga.mjs";
+import { livingDojoNodesOf } from "../../engine/story/package.mjs";
 
 const STORY = JSON.parse(readFileSync("content/story/story-mode.json", "utf8"));
 const ENV = demoEnv();
@@ -20,7 +21,7 @@ test("every fighter the Classic boards held has an arc, with every Living Dojo c
     const arc = arcOf(campaign.id);
     assert.ok(arc, campaign.id);
     assert.equal(arc.act, campaign.act, campaign.id);
-    const nodes = arc.chapters.map((id) => PKG.chapters.get(id).livingDojoNode).filter(Boolean);
+    const nodes = arc.chapters.flatMap((id) => livingDojoNodesOf(PKG.chapters.get(id)));
     assert.deepEqual(nodes, campaign.chapters.map((chapter) => chapter.nodeId), `${campaign.id}: chapter completion files the same Living Dojo nodes`);
     for (const chapterId of arc.chapters) assert.ok(PKG.chapters.get(chapterId).playable, chapterId);
   }

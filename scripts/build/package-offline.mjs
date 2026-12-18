@@ -1,3 +1,5 @@
+// Packs the offline build into Paper-Fu-offline.zip: dist/, the local server and launchers for each platform
+// (npm run package:offline).
 import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { spawnSync } from "node:child_process";
 import { createRequire } from "node:module";

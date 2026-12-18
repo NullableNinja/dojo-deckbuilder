@@ -77,6 +77,9 @@ export type OrderStep = {
     kind: "infirmary";
     index: number;
 } | {
+    kind: "corridor";
+    index: number;
+} | {
     kind: "stop";
     reason: StopReason;
 };

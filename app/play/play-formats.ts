@@ -1,7 +1,7 @@
 // The four match formats Play deals, by id, and the name the top bar shows for each (docs/cleanup/lanes/lane-22.md,
 // LP-6). Pure data: the routing (#play/<format>) and the shell's top bar read it without loading the Play page.
 
-export const PLAY_FORMATS = ["quick-duel", "tag-team", "standard-clash", "boss-blitz"] as const;
+const PLAY_FORMATS = ["quick-duel", "tag-team", "standard-clash", "boss-blitz"] as const;
 export type PlayFormat = (typeof PLAY_FORMATS)[number];
 
 /** Boss Blitz tabs that can be opened directly. */

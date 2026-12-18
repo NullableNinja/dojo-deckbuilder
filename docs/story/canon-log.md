@@ -513,3 +513,13 @@ None.
 
 - `content/story/story-mode.json` still holds the old bridge text for the Belt Collector (line ~1364) and the Blurred Monk (line ~1612). The runtime shows the campaign script's `storyMode.bridge` first (`app/story-mode.ts`), so players see the new lines; the JSON copy is only a fallback and should be synced when that file is next edited.
 - Two side or non-listed win screens remain long but in budget: Doodle ch3 (about 960 characters, six beats, each one reveal from its brief's onScreen list) and Crane ch2 (about 960). Neither blocks.
+
+## The Casebook, Act I (December 2026, PR #111)
+
+How Act I is told changed; what happened did not. Status: **proposed**, for the continuity pass. The map from the old chapter references to the cases is in BIBLE.md, under "Act I is told as cases".
+
+- **Moved beats.** "The Administrator" is first read aloud in Coupon Carl's case, where Ducktape flinches (was Parry ch2). FOLDWELL on the terminal, and the night receptionist's "it is on my pay slip", move to Steve's case (was Parry ch2). The license renewal is told once on screen in Coach Karen's case (was Parry ch3). The Demonstration Clause is stated in Parry's case, at the falling class.
+- **One new name per case,** in this order: WX-19 (Parry), the Administrator (Carl), Foldwell (Steve), Clause 9 (Karen).
+- **The Field Agent's own hand.** The Agent finds the mustard receipt in the back pocket of Carl's PRICELESS sleeve (Bible: "What the Recruit finds"); Carl says so ("You found that one, not me").
+- **New props, proposed:** the refund drawer (Carl's case), and the Board bagging the Agent's folded black belt as an exhibit (Karen's case, when the Agent carried it).
+- **Kept from the retired chapters:** "needs nerve" in the margin of Parry's recipe card (now the set piece of Bento's case), and Parry's midnight call to Gramma ("the part about the spoon").

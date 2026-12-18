@@ -46,7 +46,7 @@ function counterAction(state: CareerState, series: SeriesStatus, readOnly: boole
   if (state.openDojo) return { kind: "none", label: "Open pack", note: "Open Dojo is on: switch it off in Personal Settings" };
   if (!series.unlocked) return { kind: "none", label: `Opens at Level ${series.unlockLevel}`, note: "Keep playing to open this series" };
   // A finished series sells no more packs: foils come from Foil Sheets (app/collection/foil-draw.tsx), never from tickets.
-  if (series.complete) return { kind: "none", label: "Filed", note: series.gilded ? "Every card filed, every foil too" : "Every card filed" };
+  if (series.complete) return { kind: "none", label: "Collected", note: series.gilded ? "Every card collected, every foil too" : "Every card collected" };
   if (tickets > 0) return { kind: "open", label: "Open for 1 ticket", note: `${plural(tickets, "Booster Ticket")} available` };
   if (PACK_ITEM && !shop.buyBlocker(state, PACK_ITEM.id)) return { kind: "buy", label: `Buy a pack · ${cashLabel(PACK_ITEM.price)}`, note: "Opened straight away" };
   return { kind: "earn", label: "Earn in Quick Duel", note: "Play your own turns and win to earn a Booster Ticket" };
@@ -54,12 +54,12 @@ function counterAction(state: CareerState, series: SeriesStatus, readOnly: boole
 
 /** The first reward a series pays, in a few words: "The Nerfhammer", "1 Gold Star". */
 const nextUnlock = (series: SeriesStatus) => (series.rewards[0] ? shortRewardLabel(series.rewards[0]) : null);
-/** What filing the whole series unlocks, said as the goal under the meter (UX-15): "File all 62 to unlock Mr. Clip". */
+/** What filing the whole series unlocks, said as the goal under the meter (UX-15): "Collect all 62 to unlock Mr. Clip". */
 const completionGoal = (series: SeriesStatus) => {
   const reward = series.completionReward;
   if (!reward || series.complete) return null;
   const name = shortRewardLabel(reward);
-  return reward.kind === "unlock-character" ? `File all ${series.total} to unlock fighter ${name}` : `File all ${series.total} to unlock ${name}`;
+  return reward.kind === "unlock-character" ? `Collect all ${series.total} to unlock fighter ${name}` : `Collect all ${series.total} to unlock ${name}`;
 };
 
 function SegmentedBar({ owned, total, label }: { owned: number; total: number; label: string }) {
@@ -87,7 +87,7 @@ function SeriesPicker({ series, chosen, onChoose }: { series: SeriesStatus[]; ch
       className={`${entry.unlocked ? "" : "is-locked"}${entry.complete ? " is-complete" : ""}`} onClick={() => onChoose(entry.id)} onKeyDown={(event) => move(event, index)}>
       {!isList && <PaperBag name={collectionSeriesName(entry.name)} size="sm" look={entry.look} />}
       <b>{collectionSeriesName(entry.name)}</b>
-      <small>{!entry.unlocked ? `Locked · Level ${entry.unlockLevel}` : entry.complete ? "Complete" : `${entry.owned}/${entry.total} filed`}</small>
+      <small>{!entry.unlocked ? `Locked · Level ${entry.unlockLevel}` : entry.complete ? "Complete" : `${entry.owned}/${entry.total} collected`}</small>
     </button>)}
     </div>
   </div>;
@@ -127,14 +127,14 @@ function CounterHero({ chosen, action, tickets, cash, onAct }: { chosen: SeriesS
     <div className="pack-counter-copy">
       <span className="eyebrow">Pack Counter</span>
       <h2 id="pack-counter-title">{name}</h2>
-      <p className="pack-counter-count"><b>{chosen.owned} / {chosen.total}</b> filed{chosen.foils ? ` · ${plural(chosen.foils, "foil")}` : ""}</p>
-      <SegmentedBar owned={chosen.owned} total={chosen.total} label={`${name}: ${chosen.owned} of ${chosen.total} filed`} />
+      <p className="pack-counter-count"><b>{chosen.owned} / {chosen.total}</b> collected{chosen.foils ? ` · ${plural(chosen.foils, "foil")}` : ""}</p>
+      <SegmentedBar owned={chosen.owned} total={chosen.total} label={`${name}: ${chosen.owned} of ${chosen.total} collected`} />
       {goal ? <p className="pack-counter-next pack-counter-goal">{goal}</p> : unlock && <p className="pack-counter-next">{chosen.complete ? "Paid" : "Next unlock"} · <b>{unlock}</b></p>}
       <p className="pack-counter-next pack-counter-wallet" aria-label="Collection wallet" id="pack-counter-ticket-balance">
         <span>{plural(tickets, "Booster Ticket")} available</span><span>{cashLabel(cash)} available</span>
       </p>
     </div>
-    <div className="pack-counter-bag"><PaperBag name={name} note={packSize ? `${plural(packSize, "card")} you do not own` : "Every card filed"} look={chosen.look} /></div>
+    <div className="pack-counter-bag"><PaperBag name={name} note={packSize ? `${plural(packSize, "card")} you do not own` : "Every card collected"} look={chosen.look} /></div>
     <button type="button" className={`button primary pack-counter-open${action.kind === "open" ? " is-one-line" : ""}`} onClick={onAct} disabled={action.kind === "none"} aria-describedby={action.kind === "open" ? "pack-counter-ticket-balance" : undefined}>
       <span>{action.label} {action.kind !== "none" && <span aria-hidden="true">→</span>}</span>
       {action.kind !== "open" && <small>{action.note}</small>}
@@ -175,7 +175,7 @@ export function PackCounter({ series, state, readOnly, seriesId }: { series: Ser
       <a className="button ghost" href={serializeRoute({ page: "manual", tab: "rewards", entry: "booster-ticket" })}>How to earn tickets</a>
     </div>
     <FileSheet open={reviewingMissing} onClose={() => setReviewingMissing(false)} eyebrow={collectionSeriesName(chosen.name)} title="Missing from your collection">
-      <p>{remaining ? `A pack contains up to ${plural(chosen.cardsPerPack, "new card")} from this list.` : "You have filed every card in this series."}</p>
+      <p>{remaining ? `A pack contains up to ${plural(chosen.cardsPerPack, "new card")} from this list.` : "You have collected every card in this series."}</p>
       <ul className="pack-counter-missing">{missingCards.map((key) => <li key={key}><a href={serializeRoute(libraryRoute(key))}>{cardName(key)}</a></li>)}</ul>
     </FileSheet>
     <SeriesPicker series={series} chosen={chosen.id} onChoose={choose} />

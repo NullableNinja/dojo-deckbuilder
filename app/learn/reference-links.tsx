@@ -1,3 +1,5 @@
+// Links between a paused match and the reference pages: leave the mat for search with the duel's position noted, then
+// offer "Return to match" only while that same saved duel is still there.
 import type { SavedSession } from "../mat/engine-session";
 import { ENGINE_DUEL_STORAGE_KEY } from "../play/launch-queue";
 import { defineRecord } from "../platform/save-record";

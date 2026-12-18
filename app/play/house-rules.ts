@@ -6,7 +6,7 @@ import rulesJson from "../data/rules.json" with { type: "json" };
 
 type QuickDuelSupportStatus = "supported" | "planned" | "not-applicable";
 
-export type QuickDuelHouseRule = {
+type QuickDuelHouseRule = {
   id: string;
   name: string;
   rule: string;

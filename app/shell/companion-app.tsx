@@ -1,5 +1,6 @@
 "use client";
 
+import { haptic } from "../ui/haptics.ts";
 import { CoffeeLink, CoffeeSlip } from "../platform/support-links";
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentProps, type ComponentType, type CSSProperties, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
 import { lazyWithRetry } from "./lazy-with-retry";
@@ -33,10 +34,10 @@ import { fieldTestStatus } from "../ladder/ladder-status";
 import { applyCosmetics, COSMETICS, equipped, useEquipped, worn } from "../collection/cosmetics";
 import { useEntitlements } from "../career/use-entitlements";
 import "../collection/cosmetics.css";
-import { launchOrientation, orientationStatus, skipOrientation, undoOrientationSkip } from "../learn/orientation-launch";
+import { launchOrientation, needsOrientation, skipOrientation, undoOrientationSkip } from "../learn/orientation-launch";
 import { CareerBand, useCareerSummary } from "../career/career-ui";
 import { navigate, readRoute, replaceRoute, subscribeToRoute, topLevelRoute, type SitePage, type SiteRoute } from "./routing";
-import { COLOPHON, SHELL_DESKTOP_QUERY, type Place } from "./site-navigation";
+import { COLOPHON, placeById, SHELL_DESKTOP_QUERY, type Place } from "./site-navigation";
 import { useShellOpenTasks } from "../today/use-open-tasks";
 import { documentTitle, routeOf, samePage, type RouteLoading, type RouteRow, type RouteShell } from "./routes";
 import type { DeskLive } from "./desk";
@@ -156,9 +157,7 @@ export type { ToastKind, ToastInput };
 type PaperToast = ToastInput & { id: number };
 
 let toastSequence = 0;
-const paperHaptic = (pattern: number | number[] = 8) => {
-  if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") navigator.vibrate(pattern);
-};
+const paperHaptic = (pattern: number | number[] = 8) => { haptic(pattern); };
 
 /* An internal route (gate "dev" in app/shell/routes.ts, the Design Lab: AGENTS.md) is never rendered or named by a
    production build, so its address opens Home there, with Home's title, tab, route attribute and aria-current. */
@@ -271,7 +270,7 @@ function deskLiveStrip(): DeskLive {
   if (match) return { eyebrow: "Pick up where you left off", title: `${match.label} · your match is waiting`, artUrl: HOME_FIGHTER_BY_ID.get(match.fighterId)?.art, route: { page: "playtest" } };
   const story = sagaStatus().active;
   if (story) return { eyebrow: "Pick up where you left off", title: `Story Mode · ${sagaRunLine(story)}`, artUrl: story.fighterId ? HOME_FIGHTER_BY_ID.get(story.fighterId)?.art : undefined, route: { page: "campaigns", story: { view: "board" } } };
-  if (!orientationStatus().completed) return { eyebrow: "Start here", title: "Your first match", introductory: true, route: { page: "playtest" } };
+  if (needsOrientation()) return { eyebrow: "Start here", title: "Your first match", introductory: true, route: { page: "playtest" } };
   return null;
 }
 
@@ -316,7 +315,7 @@ function HomeView({ goTo, displayName, avatar, pictureSrc, focusIncident }: { go
   const access = useModeAccess();
   const personnel = usePersonnel();
   const compact = useMediaQuery("(max-width: 860px), (max-width: 1099px) and (max-height: 500px) and (orientation: landscape)");
-  const [oriented, setOriented] = useState(() => orientationStatus().completed);
+  const [oriented, setOriented] = useState(() => !needsOrientation());
   const liveBoutChanges = useLiveBoutChanges();
   const hero = useMemo(() => HOME_ROSTER.length ? homeHero(sagaStatus(), personnel.fighters, HOME_ROSTER, readSavedMatch()) : null, [personnel, liveBoutChanges]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!hero) return null;
@@ -328,10 +327,10 @@ function HomeView({ goTo, displayName, avatar, pictureSrc, focusIncident }: { go
     setOriented(true);
     skipOrientation();
     notify({ group: "orientation", title: "Orientation skipped", message: "You can start Orientation again from Quick Start.", duration: 7000,
-      action: { label: "Undo", onAct: () => { undoOrientationSkip(); setOriented(orientationStatus().completed); } } });
+      action: { label: "Undo", onAct: () => { undoOrientationSkip(); setOriented(!needsOrientation()); } } });
   };
-  // A first visit leads with Orientation (Home's introduction: it holds cosmetic news), unless a match waits: then Resume is the one next action. On a phone with saved play, the active game gets the first screen.
-  const orientationBand = !oriented && hero.kind !== "match" && <section className="shell orientation-band" aria-labelledby="orientation-band-title">
+  // A first visit leads with Orientation (Home's introduction), unless a match waits; on a phone it is the lead card itself (W1-06), so the band is wide-only.
+  const orientationBand = !oriented && !compact && hero.kind !== "match" && <section className="shell orientation-band" aria-labelledby="orientation-band-title">
       <ShellHold reason="intro" /><span className="orientation-band-stamp" aria-hidden="true">NEW<br />AGENT</span>
       <div><span className="eyebrow">First day at the Department?</span><h2 id="orientation-band-title">Orientation Day</h2><p>Learn the turn in one guided fight with the Crash Test Dummy. About two minutes.</p></div>
       <div className="orientation-band-actions action-pair"><button type="button" className="button primary" onClick={launchOrientation}>Start Orientation Day</button><button type="button" className="button ghost" onClick={dismissOrientation}>I know the drill</button></div>
@@ -339,7 +338,7 @@ function HomeView({ goTo, displayName, avatar, pictureSrc, focusIncident }: { go
   return <main className="home-v3">
     {!resumeFirst && orientationBand}
     {/* 1. The player's own game: two paper standees (or one) on a cut-paper stage, and one action. */}
-    {compact ? <MobileDojoHome hero={hero} /> : <section className="bout" aria-labelledby="bout-title">
+    {compact ? <MobileDojoHome hero={hero} orientation={!oriented && hero.kind !== "match" ? { onStart: launchOrientation, onSkip: dismissOrientation } : undefined} /> : <section className="bout" aria-labelledby="bout-title">
       <div className="bout-stage" aria-hidden="true"><span className="bout-burst" /><span className="bout-curtain bout-curtain--left" /><span className="bout-curtain bout-curtain--right" /><span className="bout-floor" /></div>
       <div className="bout-copy shell">
         <span className="bout-eyebrow"><AgentAvatar fallback={AVATAR_IMAGES[avatar]} picture={pictureSrc} />Welcome back, {displayName} · {copy.status}</span>
@@ -465,7 +464,7 @@ export default function CompanionApp() {
   }, [presentationPreferences.toastDuration]);
   const dismissToast = useCallback((id: number) => setToasts((current) => current.filter((toast) => toast.id !== id)), []);
   // Booster Tickets waiting are lasting state, not an event (docs/design/pages/design.md, B10): no toast over the first
-  // screen. The Field Agent badge carries a dot, the ID card says how many, and Home shows the note.
+  // screen. The CARDS tab counts them, the ID card says how many, and Home shows the note.
   const ticketsWaiting = careerSummary?.tickets ?? 0;
   // Start cloud sync (inert unless this build has sign-in settings) and say once that the card faces changed.
   useEffect(() => {
@@ -707,7 +706,7 @@ export default function CompanionApp() {
     <Suspense fallback={null}><AwayLane quiet={route.page === "playtest"} /></Suspense>
     {desk && <Suspense fallback={null}><Desk route={route} focusSearch={desk.search} live={deskLive} summary={careerSummary} sealOf={sealOf} dots={openWork.at} onNavigate={goRoute} onClose={closeDesk} onSignIn={cloudEnabled && !framedPage() && !cloudSignedIn ? () => openCard("back") : undefined} /></Suspense>}
     <div key={routeKey} ref={stageRef} className="view-stage"><PageGuard onFault={route.page === "playtest" ? clearLaunch : undefined}><ModeGate route={route}>{routed?.page === "shell" ? <HomeView goTo={goTo} displayName={agent.displayName} avatar={avatar} pictureSrc={pictureSrc} focusIncident={route.page === "home" && route.notice === "weekly-incident"} /> : routed && <RoutedPage entry={routed} route={route} shell={pageShell} />}</ModeGate></PageGuard></div>
-    {!shellMatch && <ShellBar route={route} deskOpen={deskOpen} dots={openWork.at} onNavigate={goRoute} onDesk={toggleDesk} sealed={(page) => hidden(modeAccessNow.forPage(page))} />}
+    {!shellMatch && <ShellBar route={route} deskOpen={deskOpen} dots={openWork.at} packs={{ tab: placeById("collection")?.owner ?? "", count: ticketsWaiting }} onNavigate={goRoute} onDesk={toggleDesk} sealed={(page) => hidden(modeAccessNow.forPage(page))} />}
     {footer && <footer className="site-footer"><div className="shell footer-inner"><div className="brand footer-brand"><BrandMark /><span><b>DOJO</b><em>PAPER-FU // DECKBUILDER</em></span></div><p>{COLOPHON.motto}</p><span>{COLOPHON.filing}</span></div></footer>}
     {scrollProgress > .2 && route.page !== "campaigns" && <button className="back-to-top" onClick={() => window.scrollTo({ top: 0, behavior: paperScrollBehavior() })} aria-label="Back to top"><span aria-hidden="true">↑</span><b>Top</b></button>}
     <PaperToastStack toasts={toasts} home={view === "home"} onDismiss={dismissToast} />
