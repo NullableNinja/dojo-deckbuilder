@@ -67,6 +67,21 @@ test("#case-files links quietly land on Boss Blitz's Cases tab", async () => {
   } finally { delete globalThis.window; }
 });
 
+// The mode is Boss Blitz everywhere (docs/bosses-v3.md §11): its short and old names land on it, Cases kept.
+test("#boss-blitz, #bosses and #boss-rush quietly land on Boss Blitz", async () => {
+  const { parseRoute, readRoute } = await import("../../app/shell/routing.ts");
+  const blitz = { page: "playtest", format: "boss-blitz" };
+  for (const hash of ["#boss-blitz", "#bosses", "#boss-rush", "#/Boss-Rush/", "#bosses/ladder"]) assert.deepEqual(parseRoute(hash), blitz, hash);
+  for (const hash of ["#boss-blitz/cases", "#bosses/cases"]) assert.deepEqual(parseRoute(hash), { ...blitz, tab: "cases" }, hash);
+  const calls = [];
+  const location = { hash: "#boss-rush" };
+  globalThis.window = { location, history: { state: null, replaceState: (state, _title, hash) => { calls.push(hash); location.hash = hash; }, pushState: () => assert.fail("a redirect never pushes") } };
+  try {
+    assert.deepEqual(readRoute(), blitz);
+    assert.deepEqual(calls, ["#play/boss-blitz"], "the address bar is rewritten in place");
+  } finally { delete globalThis.window; }
+});
+
 test("#play names its format, and only Boss Blitz has a Cases tab", async () => {
   const { parseRoute, serializeRoute } = await import("../../app/shell/routing.ts");
   for (const format of ["quick-duel", "tag-team", "standard-clash", "boss-blitz"]) {

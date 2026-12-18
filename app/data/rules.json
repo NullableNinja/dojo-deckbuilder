@@ -321,7 +321,7 @@
           "content": [
             {
               "kind": "paragraph",
-              "text": "A solo or cooperative three-stage Boss Rush against a Rival, Mini-Boss, and Final Boss. Each player brings three Characters and uses Tag Team rules. Full rules appear in Section 14."
+              "text": "A solo or cooperative three-stage Boss Blitz ladder against a Rival, Mini-Boss, and Final Boss. Each player brings three Characters and uses Tag Team rules. Full rules appear in Section 14."
             }
           ]
         },
@@ -2074,7 +2074,7 @@
       "sections": [
         {
           "id": "boss-rush-setup",
-          "title": "Boss Rush Setup",
+          "title": "Boss Blitz Setup",
           "content": [
             {
               "kind": "paragraph",
@@ -3059,7 +3059,7 @@
       "category": "Assist",
       "summary": "Stuck on a tough bout? Open five Common cards, one of each type, and shuffle them into your deck for this bout only.",
       "rule": "Before the bout, the player alone opens a Care Package: five Common Market cards from the table's printing, exactly one Attack, one Defense, one Armor, one Weapon and one Consumable, chosen with the match's seeded random draw. They are shuffled into the player's deck for this bout only and never join the collection or a Story Mode run deck. If a type has no Common in that printing, the lowest rarity that has one is used.",
-      "notes": "An assist, off by default. The match pays normally, but a Care Package win never counts as clean or flawless, and the match summary, the replay and the Incident Report say \"Care Package used\". Shared matches (the Daily Bout, the Weekly Incident, the Quarterly Review, Kata Problems, Case Files and matches against a friend) always play without it.",
+      "notes": "An assist, off by default. The match pays normally, but a Care Package win never counts as clean or flawless, and the match summary, the replay and the Incident Report say \"Care Package used\". Shared matches (the Daily Bout, the Weekly Incident, the Quarterly Review, Kata Problems, Boss Blitz Cases and matches against a friend) always play without it.",
       "id": "care-package",
       "assist": true,
       "quickDuel": {

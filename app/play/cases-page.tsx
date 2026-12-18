@@ -13,6 +13,7 @@ import { newSeed } from "../mat/engine-session.ts";
 import { openActivityBout } from "../today/event-handoff.ts";
 import { PageTabs, type PageTab } from "../ui/page-tabs";
 import { BossRunBrief } from "./boss-run-brief";
+import { caseBossRules, caseLineup } from "./boss-rules";
 import "./cases.css";
 import { useMediaQuery } from "../ui/use-media-query";
 import { careerStore } from "../career/career";
@@ -36,8 +37,11 @@ const STAGES = ["Rival", "Mini-Boss", "Final Boss"];
 const shortName = (name = "") => name.split(/[,:]/)[0];
 const CASE_ART: Record<string, string> = { "refund-denial": vendingArt, "traffic-court": trafficArt, "seating-chart": seatingArt, "the-cabinet": archiveArt };
 
+/** The Case's Bosses: its revision 3 encounters once Bosses V3 is live (app/play/boss-rules.ts), else its Profiles. */
+const withCaseBosses = (file: CaseFile) => { const rules = caseBossRules(file.id); return rules.bossRevision ? rules : { bossProfiles: file.bosses }; };
+
 function openCase(file: CaseFile, team: string[]) {
-  openActivityBout({ mode: "dojo-drama", fighterId: team[0], opponentId: team[0], team, seed: newSeed(), table: matchTable("case", { ...file.table }, "dojo-drama"), difficulty: "certified", event: { kind: "case", id: file.id }, bossProfiles: file.bosses, auto: OFFERS_AUTO });
+  openActivityBout({ mode: "dojo-drama", fighterId: team[0], opponentId: team[0], team, seed: newSeed(), table: matchTable("case", { ...file.table }, "dojo-drama"), difficulty: "certified", event: { kind: "case", id: file.id }, ...withCaseBosses(file), auto: OFFERS_AUTO });
 }
 
 type CaseRecord = CaseProgress[string] | undefined;
@@ -52,9 +56,10 @@ function caseStatus(open: boolean, record: CaseRecord) {
 function BossLineup({ file, compact }: { file: CaseFile; compact: boolean }) {
   const [stage, setStage] = useState(0);
   // The Boss Profiles are the Second Printing's (the only printing a case deals).
-  const bosses = file.bosses.map((id) => secondBosses.get(id));
+  const lineup = caseLineup(file);
+  const bosses = lineup.map((id) => secondBosses.get(id));
   const artFor = (boss: Card | undefined) => boss ? fighterIllustrationUrl(boss) ?? artistUrl(boss) : undefined;
-  if (!compact) return <ol className="case-ladder">{bosses.map((boss, index) => <li key={file.bosses[index]}><img src={artFor(boss)} alt="" /><small>{STAGES[index]}</small><b>{shortName(boss?.name)}</b></li>)}</ol>;
+  if (!compact) return <ol className="case-ladder">{bosses.map((boss, index) => <li key={lineup[index]}><img src={artFor(boss)} alt="" /><small>{STAGES[index]}</small><b>{shortName(boss?.name)}</b></li>)}</ol>;
 
   const boss = bosses[stage];
   const rule = boss?.rulesText?.replace(/^Stage Fit: [^.]+\.\s*/i, "");
@@ -104,14 +109,14 @@ function CaseTeamPicker({ team, onPick }: { team: string[]; onPick: (slot: numbe
 function Briefing({ file, record, compact }: { file: CaseFile; record: CaseRecord; compact: boolean }) {
   const [team, setTeam] = useState<string[]>(file.team);
   const changeFighter = (slot: number, id: string) => setTeam((current) => current.includes(id) && current[slot] !== id ? current : current.map((entry, index) => index === slot ? id : entry));
-  const rival = secondBosses.get(file.bosses[0]);
+  const rival = secondBosses.get(caseLineup(file)[0]);
   const picker = <CaseTeamPicker team={team} onPick={changeFighter} />;
   return <section className={`case-briefing${record?.closed ? " is-closed" : ""}`} aria-labelledby="case-briefing-title">
     <span className="case-stamp" aria-hidden="true">{record?.closed ? "CLOSED" : `CASE ${file.number}`}</span>
     <span className="eyebrow">Case {file.number} · {caseStatus(true, record)}</span>
     <h3 id="case-briefing-title" className="case-title">{file.title}</h3>
     {!compact && <p>{file.briefing}</p>}
-    <BossRunBrief style="case" names={file.bosses.map((id) => shortName(secondBosses.get(id)?.name))} />
+    <BossRunBrief style="case" names={caseLineup(file).map((id) => shortName(secondBosses.get(id)?.name))} />
     <BossLineup file={file} compact={compact} />
     {compact && <details className="case-disclosure"><summary>Read the briefing</summary><p>{file.briefing}</p></details>}
     {compact ? <details className="case-disclosure"><summary>Change task force<span className="case-team-summary">{team.map((id, index) => `${index === 0 ? "Starter: " : ""}${shortName(FIGHTERS_BY_ID.get(id)?.name)}`).join(" · ")}</span></summary>{picker}</details> : picker}
@@ -144,7 +149,7 @@ function SealedSeries({ level }: { level: number }) {
     <span className="case-stamp" aria-hidden="true">SEALED</span>
     <span className="eyebrow">Boss Blitz · Cases</span>
     <h3 id="cases-sealed-title" className="case-title">The cabinet is locked</h3>
-    <p>The Case Files open at Clearance Level {level}. Until then, pick a team and climb a Boss ladder of your own.</p>
+    <p>Boss Blitz Cases open at Clearance Level {level}. Until then, pick a team and climb a Boss ladder of your own.</p>
   </section>;
 }
 

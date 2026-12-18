@@ -33,7 +33,7 @@ export const MATCH_EVENTS: Record<string, EventSpec> = {
   daily: { label: "Daily Bout", pays: true, shared: true, returnTo: { label: "Daily Bout desk", hash: "#today/daily" } },
   orientation: { label: "Orientation Day", pays: true, auto: false },
   incident: { label: "Weekly Incident", pays: true, shared: true, returnTo: { label: "Back to Weekly Incident", hash: "#home/weekly-incident" } },
-  case: { label: "Case Files", pays: true, shared: true },
+  case: { label: "Boss Blitz Cases", pays: true, shared: true },
   /** A fighter's chapter on the retired Classic boards (Story Mode v1): kept so a match saved then, and the career's
    * records of it, still read. It leads back to Story Mode. */
   story: { label: "Story Mode chapter", pays: true, banter: "campaign", returnTo: { label: "Back to Story Mode", hash: "#campaigns/story" } },

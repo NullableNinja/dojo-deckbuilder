@@ -22,6 +22,6 @@ export function CaseVerdict({ game, caseId, won, filed: prefiled }: { game: Engi
     <span className="case-verdict-stamp" aria-hidden="true">{won ? "CASE CLOSED" : "STILL OPEN"}</span>
     <div><h3 id="case-verdict-title">Case {file.number}: {file.title}</h3>
       <p>{won ? (next ? `Filed and closed. Case ${next.number}, ${next.title}, is now open.` : "Filed and closed.") : `Your task force cleared ${stages} of 3 stages. The case stays open for another attempt.`}</p>
-      <LeadOn label="Back to the Case Files" onPress={() => navigate({ page: "cases" })} /></div>
+      <LeadOn label="Back to the Cases" onPress={() => navigate({ page: "cases" })} /></div>
   </section>;
 }
