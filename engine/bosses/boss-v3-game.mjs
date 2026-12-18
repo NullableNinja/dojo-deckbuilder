@@ -22,6 +22,8 @@ import { actedTurnPassed, crack, createComposure, flusteredTurnPassed, refill } 
 
 export const BOSS_RULES_REVISION_V3 = 3;
 /** How much DEF a Flustered Boss loses until its lost turn has passed (docs/bosses-v3.md §4.2). */
+// Tuning: losing one turn alone was worth less than the answers cost; the open window makes Flustered a prize
+// (docs/decisions/bosses-v3-tuning.md).
 export const FLUSTERED_DEF_DROP = 2;
 
 /** The encounters of the game being built: the seat's constructor reads HP and Profiles before this class's fields exist. */
@@ -31,6 +33,8 @@ const number = (value) => Number.parseInt(String(value ?? 0), 10) || 0;
 /** What a memo line is about, for `bossMemoShows`. */
 const MEMO_KIND = { strike: (entry) => (entry.windup ? "windup" : "strike"), windup: () => "windup", guardUp: () => "guard", status: () => "status" };
 
+// The app picks the ladder with the seeded RNG and replays rebuild the exact fight from the setup, so the engine
+// draws no Profiles and takes every encounter from the setup (docs/decisions/bosses-v3-engine.md).
 function requireEncounters(config) {
   if (config.bossRevision !== BOSS_RULES_REVISION_V3) throw new Error(`Boss rules revision ${config.bossRevision} is not dealt by this game`);
   const encounters = config.bossEncounters;
@@ -83,6 +87,7 @@ export class SecondPrintingBossV3Game extends SecondPrintingBossGame {
 
   startEncounter(index) {
     super.startEncounter(index);
+    // The seat's constructor loads stage 0 before this class's fields exist; the constructor starts that stage itself.
     if (this.v3Encounters) this.startV3Stage(index);
   }
 
@@ -93,6 +98,7 @@ export class SecondPrintingBossV3Game extends SecondPrintingBossGame {
     boss.discard = []; boss.guardCard = null;
     this.reportShuffle(boss.id, "setup", boss.deck.length);
     this.v3 = {
+      // Base ATK and DEF are the Profile's own: revision 3 drops the Stage card's ATK bonus (docs/bosses-v3.md §4.5).
       stage: index, phase: -1, turns: 0, base: { atk: number(boss.character.stats?.ATK), def: number(boss.character.stats?.DEF) },
       parts: [], clocks: [], brokenParts: [], firedDeadlines: [], duePower: 0, aim: null, plan: null, lastHp: boss.hp,
       windup: null, guardToBreak: null, composure: createComposure(encounter.composure),
@@ -107,6 +113,7 @@ export class SecondPrintingBossV3Game extends SecondPrintingBossGame {
     const v3 = this.v3; const phase = this.v3Encounter().phases[index];
     Object.assign(v3, { phase: index, turns: 0 });
     Object.assign(this.boss, { atk: v3.base.atk + (phase.attackBonus ?? 0), def: v3.base.def + (phase.defenseBonus ?? 0) });
+    // Entering a new phase refills Composure (docs/bosses-v3.md §4.2).
     if (index > 0) refill(v3.composure);
     for (const step of phase.start ?? []) this.startStanding(step);
     this.v3Stats.phasesReached[v3.stage] = index + 1;
@@ -129,6 +136,8 @@ export class SecondPrintingBossV3Game extends SecondPrintingBossGame {
     if (next > v3.phase) this.enterV3Phase(next);
     const planned = [];
     if (v3.windup && !v3.windup.landing) {
+      // The landing keeps the wind-up's target spec and answer, so the strike posted a turn early is the one that lands
+      // (Codex #87, tests/engine/boss-v3.test.mjs).
       const { card, bonus, target, answerable } = v3.windup.entry;
       planned.push(v3.windup.landing = strikeEntry(this, card, { bonus, target, answerable, windup: true }, planned));
     }
@@ -195,7 +204,11 @@ export class SecondPrintingBossV3Game extends SecondPrintingBossGame {
     // The cards this turn played go back first, so the next plan can reserve them (a one-Attack Arsenal strikes every turn).
     this.boss.discard.push(...this.boss.played.splice(0));
     this.noteBossDamage();
+    // A lost turn ticks no deadline (the Boss is not acting), yet its turn script still moves on so the plan order
+    // stays predictable (docs/decisions/bosses-v3-engine.md).
     if (!lost) this.tickClocks();
+    // The Boss always acts on the turn after a Flustered one, so it is never locked out; pips cracked in that turn
+    // Fluster it once the turn is over (docs/bosses-v3.md §4.2).
     if (lost) flusteredTurnPassed(v3.composure);
     else if (actedTurnPassed(v3.composure)) this.onFlustered();
     v3.turns += 1;
@@ -241,6 +254,8 @@ export class SecondPrintingBossV3Game extends SecondPrintingBossGame {
   crackComposure(amount, sourceId = null) {
     if (!this.v3) return;
     const composure = this.v3.composure;
+    // Not counted in `answers`: they measure reading the memo, and cracking cards are a separate, optional boost
+    // (docs/decisions/bosses-v3-engine.md).
     const { cracked, flustered } = crack(composure, amount);
     if (cracked) this.emit({ type: "boss-composure", amount: cracked, source: sourceId, composure: composure.left, max: composure.max });
     if (flustered) this.onFlustered();
@@ -249,6 +264,7 @@ export class SecondPrintingBossV3Game extends SecondPrintingBossGame {
   onFlustered() {
     this.v3Stats.flustered += 1;
     this.emit({ type: "boss-flustered", encounter: this.v3Encounter().id });
+    // Flustered discards the face-up Guard and cancels a pending wind-up (docs/bosses-v3.md §4.2).
     this.v3.guardToBreak = null;
     this.discardBossGuard();
     this.cancelWindup("flustered");
@@ -257,6 +273,8 @@ export class SecondPrintingBossV3Game extends SecondPrintingBossGame {
   onBossAttackBlocked(defender, result, card = null) {
     super.onBossAttackBlocked(defender, result, card);
     const entry = this.v3?.plan?.steps.find((step) => step.verb === "strike" && step.card.instanceId === card?.instanceId);
+    // A Block answer needs a played Defense card as well as zero damage: Armor or DEF alone soaking a strike is not
+    // reading the memo (docs/decisions/bosses-v3-engine.md). An answer counts once per step (docs/bosses-v3.md §4.3).
     if (!entry || !entry.answerable || entry.answered || !result?.defense) return;
     entry.answered = true;
     this.answer("block", { card: entry.cardId, by: defender.id });
