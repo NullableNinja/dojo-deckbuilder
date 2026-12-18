@@ -24,3 +24,8 @@ export function sessionCard(game: CardNameSource, catalogId: unknown): EngineCar
 
 /** The printed name of a card anywhere in the session's catalog (commentary names cards that have left the table). */
 export const sessionCardName = (game: CardNameSource, catalogId: string): string => sessionCard(game, catalogId)?.name ?? tableCardName(game, catalogId) ?? "a card";
+
+/** What a scene reveal says about the scene it replaces: at the opening nothing; on a change the replaced Location's
+ *  name, read from the session's catalog because it has already left the table (null only if the catalog lacks it). */
+export const sceneChangeOf = (game: CardNameSource, previousId: string | null) =>
+  previousId === null ? { opening: true, leaving: null } : { opening: false, leaving: sessionCard(game, previousId)?.name ?? null };

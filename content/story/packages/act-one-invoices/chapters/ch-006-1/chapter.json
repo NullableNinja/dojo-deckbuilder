@@ -15,9 +15,10 @@
     "file": "board.json"
   },
   "objective": {
-    "kind": "key",
-    "count": 2,
-    "label": "Take the refund drawer key, then find two pupils who paid four cents",
+    "kind": "deliver",
+    "pickup": "a2",
+    "dropoff": "t00",
+    "label": "Carry the four-cent receipt to the front desk; a lost fight drops it",
     "reward": [
       {
         "kind": "deskItem.add",

@@ -204,8 +204,7 @@
       "x": 30.52,
       "y": 77.1,
       "wing": "locked-cupboard",
-      "objective": true,
-      "label": "A pupil who paid four cents"
+      "label": "The four-cent receipt"
     },
     {
       "id": "a3",
@@ -220,7 +219,6 @@
       "x": 29.56,
       "y": 61.82,
       "wing": "locked-cupboard",
-      "objective": true,
       "label": "A pupil who paid four cents"
     },
     {

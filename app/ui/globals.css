@@ -65,6 +65,9 @@
     --pf-focus: var(--pf-blue); --pf-focus-on-stage: var(--pf-brass-on-ink);
     /* Text placed on var(--pf-blue) fills (active chips, tabs, segmented controls). */
     --pf-on-blue: #fffaf0;
+    /* The ink-blue FILL of an active tab, chip, band or badge, and the cream on it (design study W1-16). Light is the same
+       ink-blue as --pf-blue; dark keeps a deep ink-blue, where --pf-blue itself turns pale grey for lines and text. */
+    --pf-blue-fill: #183f62; --pf-on-blue-fill: #fffaf0;
     /* Stage: the fight-night house (Home bout, game stage, scene reveal, header). Ink-navy in light mode. */
     --pf-stage: #0e2943; --pf-stage-deep: #081a2c; --pf-stage-glow: #24476d; --pf-stage-edge: #050d17;
     --pf-curtain-a: #8e2f24; --pf-curtain-b: #a63a2c; --pf-floor-top: #e9dcc2; --pf-floor-bottom: #d8c7a6; --pf-floor-seam: rgba(23, 38, 58, .14);
@@ -157,7 +160,7 @@
     --pf-canvas: #202328; --pf-canvas-deep: #181a1e; --pf-surface: #2a2e34; --pf-surface-raised: #343941; --pf-surface-dim: #25292e;
     --pf-ink: #f3f1ec; --pf-ink-soft: #d5d3ce; --pf-muted: #a9adb3; --pf-faint: #81868d; --pf-line: rgba(243, 241, 236, .14); --pf-line-strong: rgba(243, 241, 236, .38);
     --pf-blue: #cfd3d8; --pf-blue-deep: #15171a; --pf-action: #f3866c; --pf-on-action: #1b1310; --pf-action-text: var(--pf-action); --pf-action-deep: #b84535; --pf-brass: #e3b457; --pf-brass-soft: #5a4522; --pf-guard: #8fc6c4; --pf-guard-soft: #1e4046; --pf-violet: #c9adde; --pf-danger: #f0786d;
-    --pf-brass-on-ink: #ecd59c; --pf-brass-text: #e8bd62; --pf-focus: var(--pf-brass); --pf-on-blue: #16181b; --pf-scrim: rgba(8, 9, 11, .8);
+    --pf-brass-on-ink: #ecd59c; --pf-brass-text: #e8bd62; --pf-focus: var(--pf-brass); --pf-on-blue: #16181b; --pf-blue-fill: #2b5580; --pf-on-blue-fill: #fffaf0; --pf-scrim: rgba(8, 9, 11, .8);
     --pf-ink-panel: #2d3239;
     --pf-auto-tape: #3b5674; --pf-auto-tape-ink: #f3f1ec; --pf-auto-tape-edge: var(--pf-brass-on-ink);
     --pf-tour-scrim: rgba(6, 7, 9, .68); --pf-tour-ring: var(--pf-brass); --pf-tour-ring-shadow: rgba(0, 0, 0, .7);
@@ -381,7 +384,7 @@
   .quick-phases { display: grid; grid-template-columns: repeat(5, 1fr); border: 1px solid var(--pf-line); background: var(--pf-surface); }
   .quick-phases button { min-height: 190px; display: grid; align-content: start; gap: 22px; border: 0; border-right: 1px solid var(--pf-line); padding: 18px; color: var(--pf-ink); background: transparent; text-align: left; cursor: pointer; }
   .quick-phases button:last-child { border-right: 0; }
-  .quick-phases button:hover, .quick-phases button.active { color: var(--pf-on-blue); background: var(--pf-blue); }
+  .quick-phases button:hover, .quick-phases button.active { color: var(--pf-on-blue-fill); background: var(--pf-blue-fill); }
   .quick-phases button > span { width: 41px; height: 41px; display: grid; place-items: center; border: 2px solid var(--pf-action); color: var(--pf-action); font-family: var(--pf-display); font-size: 22px; }
   .quick-phases button:hover > span, .quick-phases button.active > span { border-color: var(--pf-brass); color: var(--pf-brass); }
   .quick-phases small { color: var(--pf-muted); font-family: var(--pf-mono); font-size: 8px; text-transform: uppercase; }
@@ -421,7 +424,7 @@
   .chapter-nav { position: sticky; top: 110px; max-height: calc(100vh - 128px); overflow: auto; border: 1px solid var(--pf-line); background: var(--pf-surface-raised); }
   .chapter-nav > span { display: block; padding: 14px; border-bottom: 1px solid var(--pf-line); color: var(--pf-action); font-family: var(--pf-mono); font-size: 8px; letter-spacing: .12em; text-transform: uppercase; }
   .chapter-nav button { width: 100%; display: grid; grid-template-columns: 26px 1fr; gap: 8px; border: 0; border-bottom: 1px solid var(--pf-line); padding: 11px 12px; color: var(--pf-ink); background: transparent; text-align: left; cursor: pointer; }
-  .chapter-nav button:hover, .chapter-nav button.active { color: var(--pf-on-blue); background: var(--pf-blue); }
+  .chapter-nav button:hover, .chapter-nav button.active { color: var(--pf-on-blue-fill); background: var(--pf-blue-fill); }
   .chapter-nav button b { color: var(--pf-action-text); font-family: var(--pf-mono); font-size: 8px; }
   .chapter-nav button span { font-size: 10px; line-height: 1.25; }
   .rule-article { max-width: 900px; padding: clamp(25px, 5vw, 56px); }
@@ -436,7 +439,7 @@
   .rule-bullets li + li { margin-top: 8px; }
   .table-scroll { overflow-x: auto; }
   .rule-table { width: 100%; border-collapse: collapse; font-size: 11px; }
-  .rule-table th { padding: 11px; color: #fffaf0; background: var(--pf-blue); text-align: left; }
+  .rule-table th { padding: 11px; color: var(--pf-on-blue-fill); background: var(--pf-blue-fill); text-align: left; }
   .rule-table td { border: 1px solid var(--pf-line); padding: 10px; color: var(--pf-ink-soft); vertical-align: top; }
   .rule-table tbody tr:nth-child(even) td { background: var(--pf-surface); }
   .rule-section-nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0 30px; }
@@ -497,7 +500,7 @@
   /* 44px hit area, small visual: the negative margin keeps the toast compact. */
   .paper-toast-close { width: 44px; height: 44px; margin: -10px -8px -10px 0; border: 0; color: var(--pf-muted); background: transparent; font-size: 18px; cursor: pointer; }
   .paper-toast-progress { position: absolute; inset: auto 0 0 0; height: 3px; transform-origin: left; background: var(--pf-action); animation: pf-toast-progress var(--toast-duration) linear both; }
-  .paper-toast--note .paper-toast-progress { background: var(--pf-blue); }
+  .paper-toast--note .paper-toast-progress { background: var(--pf-blue-fill); }
   .paper-toast--success .paper-toast-progress { background: var(--pf-guard); }
   .paper-toast--warning .paper-toast-progress { background: var(--pf-brass); }
   .paper-toast--stamp .paper-toast-progress { background: var(--pf-brass); }
@@ -689,7 +692,7 @@
   .search-dashboard-total { color: var(--pf-action); font-family: var(--pf-display); font-size: 30px; }
   .search-dashboard-filter-heading { display: flex; flex-wrap: wrap; gap: 7px; margin-block: 22px 14px; }
   .search-dashboard-filter-heading button { border: 1px solid var(--pf-line); padding: 8px 10px; color: var(--pf-muted); background: var(--pf-surface); font-family: var(--pf-mono); font-size: 9px; cursor: pointer; }
-  .search-dashboard-filter-heading button.active { color: var(--pf-on-blue); background: var(--pf-blue); }
+  .search-dashboard-filter-heading button.active { color: var(--pf-on-blue-fill); background: var(--pf-blue-fill); }
   .search-results-heading { margin-top: 35px; }
   .search-result-group { margin-top: 22px; }
   .search-result-group > header { display: flex; justify-content: space-between; border-bottom: 2px solid var(--pf-action); padding-bottom: 8px; }
