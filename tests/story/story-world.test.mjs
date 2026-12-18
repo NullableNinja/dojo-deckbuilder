@@ -158,3 +158,10 @@ test("a world. flag an authored story choice set is kept on a win, so a later ca
   const lost = recordChapterResult(PKG, emptySaga(PKG), { arcId: "arc-parry", chapterId: "parry-1", won: false, carry });
   assert.ok(!worldFlags(lost.saga).has("world.callback-choice"));
 });
+
+test("a replay never adds a callback flag: the first clear's answer is the one later cases remember", () => {
+  const first = recordChapterResult(PKG, emptySaga(PKG), { arcId: "arc-parry", chapterId: "parry-1", won: true, carry: { flags: ["world.parry-let-steve-fall"] } }).saga;
+  const replay = recordChapterResult(PKG, first, { arcId: "arc-parry", chapterId: "parry-1", won: true, carry: { flags: ["world.parry-asked-steve-first"] } }).saga;
+  assert.ok(worldFlags(replay).has("world.parry-let-steve-fall"));
+  assert.ok(!worldFlags(replay).has("world.parry-asked-steve-first"), "two contradictory answers are never both remembered");
+});

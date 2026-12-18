@@ -258,8 +258,9 @@ export function recordChapterResult(pkg, saga, { arcId, chapterId, won, receipt 
   const world = fireWorldChanges(pkg, next, { chapterId, won, revealed: revealedBy(pkg, chapterId, carry.scenes ?? []) });
   next.world = world.saga.world;
   // A world. flag set during the run can only come from authored story (a scene's choice: package-check refuses one on
-  // a random event); a win keeps it, so a later chapter can call back to the choice (rebuild doc §5.2).
-  if (won) next.world = { ...next.world, flags: union(next.world.flags, (carry.flags ?? []).filter((flag) => flag.startsWith("world."))) };
+  // a random event). The first clear keeps it, so a later chapter can call back to the choice (rebuild doc §5.2); a
+  // replay adds none, so a different answer on a replay never leaves two contradictory callbacks.
+  if (won && !previous.won) next.world = { ...next.world, flags: union(next.world.flags, (carry.flags ?? []).filter((flag) => flag.startsWith("world."))) };
   for (const reward of world.rewards) grant(reward.key, reward.rewards);
   next.credits = [...(next.credits ?? []), ...grants];
   next.run = null;
