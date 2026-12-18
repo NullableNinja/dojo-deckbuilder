@@ -52,7 +52,7 @@ function LibraryHeading({ artwork, compact }: { artwork: string; compact: boolea
       <ForgeGoldStarsLink />
     </div>
   </header>;
-  return <SectionHeader eyebrow="Card Library" title="Every card. Same dojo, new paperwork." intro="Every card in the game, collected in booster series with Booster Tickets. Open one for its full dossier." art={artwork} />;
+  return <SectionHeader page="Card Library" eyebrow="Card Library" title="Every card. Same dojo, new paperwork." intro="Every card in the game, collected in booster series with Booster Tickets. Open one for its full dossier." art={artwork} />;
 }
 
 /** Packs are opened in one place: the Collection's Pack Counter. */
