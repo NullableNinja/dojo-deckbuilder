@@ -1,0 +1,25 @@
+✗ crop-result-critical-desktop-dark.png: 2400 of 31540 pixels differ, in 300x8 at 16,71
+✗ crop-result-critical-desktop-light.png: 2400 of 31540 pixels differ, in 300x8 at 16,71
+✗ crop-result-critical-tablet-dark.png: 4992 of 62320 pixels differ, in 624x8 at 16,71
+✗ crop-result-critical-tablet-light.png: 4992 of 62320 pixels differ, in 624x8 at 16,71
+✗ crop-result-healthy-desktop-dark.png: 2400 of 31540 pixels differ, in 300x8 at 16,71
+✗ crop-result-healthy-desktop-light.png: 2400 of 31540 pixels differ, in 300x8 at 16,71
+✗ crop-result-healthy-tablet-dark.png: 4992 of 62320 pixels differ, in 624x8 at 16,71
+✗ crop-result-healthy-tablet-light.png: 4992 of 62320 pixels differ, in 624x8 at 16,71
+✗ crop-result-warning-desktop-dark.png: 2400 of 31540 pixels differ, in 300x8 at 16,71
+✗ crop-result-warning-desktop-light.png: 2400 of 31540 pixels differ, in 300x8 at 16,71
+✗ crop-result-warning-tablet-dark.png: 4992 of 62320 pixels differ, in 624x8 at 16,71
+✗ crop-result-warning-tablet-light.png: 4992 of 62320 pixels differ, in 624x8 at 16,71
+✗ result-critical-desktop-dark.png: 24017 of 1296000 pixels differ, in 1406x535 at 17,66
+✗ result-critical-desktop-light.png: 20703 of 1296000 pixels differ, in 1403x535 at 17,66
+✗ result-critical-tablet-dark.png: 4992 of 967600 pixels differ, in 624x8 at 180,231
+✗ result-critical-tablet-light.png: 4992 of 967600 pixels differ, in 624x8 at 180,231
+✗ result-healthy-desktop-dark.png: 24017 of 1296000 pixels differ, in 1406x535 at 17,66
+✗ result-healthy-desktop-light.png: 20703 of 1296000 pixels differ, in 1403x535 at 17,66
+✗ result-healthy-tablet-dark.png: 4992 of 967600 pixels differ, in 624x8 at 180,231
+✗ result-healthy-tablet-light.png: 4992 of 967600 pixels differ, in 624x8 at 180,231
+✗ result-warning-desktop-dark.png: 24017 of 1296000 pixels differ, in 1406x535 at 17,66
+✗ result-warning-desktop-light.png: 20703 of 1296000 pixels differ, in 1403x535 at 17,66
+✗ result-warning-tablet-dark.png: 4992 of 967600 pixels differ, in 624x8 at 180,231
+✗ result-warning-tablet-light.png: 4992 of 967600 pixels differ, in 624x8 at 180,231
+0 identical, 24 different; diff images in result-after-diff

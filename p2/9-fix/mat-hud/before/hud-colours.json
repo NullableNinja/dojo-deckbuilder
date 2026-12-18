@@ -1,0 +1,530 @@
+[
+ {
+  "state": "healthy",
+  "size": "tablet",
+  "theme": "light",
+  "huds": [
+   {
+    "classes": "hp-tier-healthy hp-band-5",
+    "fill": "rgba(0, 0, 0, 0)",
+    "before": "none",
+    "track": "rgb(58, 26, 26)",
+    "shield": null
+   },
+   {
+    "classes": "hp-tier-healthy hp-band-5 hp-rushed",
+    "fill": "rgba(0, 0, 0, 0)",
+    "before": "none",
+    "track": "rgb(58, 26, 26)",
+    "shield": null
+   }
+  ]
+ },
+ {
+  "state": "guarded",
+  "size": "tablet",
+  "theme": "light",
+  "huds": [
+   {
+    "classes": "hp-tier-healthy hp-band-5 hp-guarded",
+    "fill": "rgba(0, 0, 0, 0)",
+    "before": "none",
+    "track": "rgb(58, 26, 26)",
+    "shield": {
+     "glyph": "rgb(255, 255, 255)",
+     "fill": "rgba(0, 0, 0, 0)"
+    }
+   },
+   {
+    "classes": "hp-tier-healthy hp-band-5 hp-guarded",
+    "fill": "rgba(0, 0, 0, 0)",
+    "before": "none",
+    "track": "rgb(58, 26, 26)",
+    "shield": {
+     "glyph": "rgb(255, 255, 255)",
+     "fill": "rgba(0, 0, 0, 0)"
+    }
+   }
+  ]
+ },
+ {
+  "state": "rushed",
+  "size": "tablet",
+  "theme": "light",
+  "huds": [
+   {
+    "classes": "hp-tier-healthy hp-band-5 hp-rushed",
+    "fill": "rgba(0, 0, 0, 0)",
+    "before": "none",
+    "track": "rgb(58, 26, 26)",
+    "shield": null
+   },
+   {
+    "classes": "hp-tier-healthy hp-band-5 hp-rushed",
+    "fill": "rgba(0, 0, 0, 0)",
+    "before": "none",
+    "track": "rgb(58, 26, 26)",
+    "shield": null
+   }
+  ]
+ },
+ {
+  "state": "creased",
+  "size": "tablet",
+  "theme": "light",
+  "huds": [
+   {
+    "classes": "hp-tier-healthy hp-band-5 hp-creased",
+    "fill": "rgba(0, 0, 0, 0)",
+    "before": "none",
+    "track": "rgb(58, 26, 26)",
+    "shield": null
+   },
+   {
+    "classes": "hp-tier-healthy hp-band-5 hp-creased",
+    "fill": "rgba(0, 0, 0, 0)",
+    "before": "none",
+    "track": "rgb(58, 26, 26)",
+    "shield": null
+   }
+  ]
+ },
+ {
+  "state": "warning",
+  "size": "tablet",
+  "theme": "light",
+  "huds": [
+   {
+    "classes": "hp-tier-warning hp-band-3",
+    "fill": "rgba(0, 0, 0, 0)",
+    "before": "none",
+    "track": "rgb(58, 26, 26)",
+    "shield": null
+   },
+   {
+    "classes": "hp-tier-warning hp-band-4 hp-rushed",
+    "fill": "rgba(0, 0, 0, 0)",
+    "before": "none",
+    "track": "rgb(58, 26, 26)",
+    "shield": null
+   }
+  ]
+ },
+ {
+  "state": "critical",
+  "size": "tablet",
+  "theme": "light",
+  "huds": [
+   {
+    "classes": "hp-tier-critical hp-band-1",
+    "fill": "rgba(0, 0, 0, 0)",
+    "before": "none",
+    "track": "rgb(58, 26, 26)",
+    "shield": null
+   },
+   {
+    "classes": "hp-tier-critical hp-band-2 hp-rushed",
+    "fill": "rgba(0, 0, 0, 0)",
+    "before": "none",
+    "track": "rgb(58, 26, 26)",
+    "shield": null
+   }
+  ]
+ },
+ {
+  "state": "healthy",
+  "size": "tablet",
+  "theme": "dark",
+  "huds": [
+   {
+    "classes": "hp-tier-healthy hp-band-5",
+    "fill": "rgba(0, 0, 0, 0)",
+    "before": "none",
+    "track": "rgb(58, 26, 26)",
+    "shield": null
+   },
+   {
+    "classes": "hp-tier-healthy hp-band-5 hp-rushed",
+    "fill": "rgba(0, 0, 0, 0)",
+    "before": "none",
+    "track": "rgb(58, 26, 26)",
+    "shield": null
+   }
+  ]
+ },
+ {
+  "state": "guarded",
+  "size": "tablet",
+  "theme": "dark",
+  "huds": [
+   {
+    "classes": "hp-tier-healthy hp-band-5 hp-guarded",
+    "fill": "rgba(0, 0, 0, 0)",
+    "before": "none",
+    "track": "rgb(58, 26, 26)",
+    "shield": {
+     "glyph": "rgb(255, 255, 255)",
+     "fill": "rgba(0, 0, 0, 0)"
+    }
+   },
+   {
+    "classes": "hp-tier-healthy hp-band-5 hp-guarded",
+    "fill": "rgba(0, 0, 0, 0)",
+    "before": "none",
+    "track": "rgb(58, 26, 26)",
+    "shield": {
+     "glyph": "rgb(255, 255, 255)",
+     "fill": "rgba(0, 0, 0, 0)"
+    }
+   }
+  ]
+ },
+ {
+  "state": "rushed",
+  "size": "tablet",
+  "theme": "dark",
+  "huds": [
+   {
+    "classes": "hp-tier-healthy hp-band-5 hp-rushed",
+    "fill": "rgba(0, 0, 0, 0)",
+    "before": "none",
+    "track": "rgb(58, 26, 26)",
+    "shield": null
+   },
+   {
+    "classes": "hp-tier-healthy hp-band-5 hp-rushed",
+    "fill": "rgba(0, 0, 0, 0)",
+    "before": "none",
+    "track": "rgb(58, 26, 26)",
+    "shield": null
+   }
+  ]
+ },
+ {
+  "state": "creased",
+  "size": "tablet",
+  "theme": "dark",
+  "huds": [
+   {
+    "classes": "hp-tier-healthy hp-band-5 hp-creased",
+    "fill": "rgba(0, 0, 0, 0)",
+    "before": "none",
+    "track": "rgb(58, 26, 26)",
+    "shield": null
+   },
+   {
+    "classes": "hp-tier-healthy hp-band-5 hp-creased",
+    "fill": "rgba(0, 0, 0, 0)",
+    "before": "none",
+    "track": "rgb(58, 26, 26)",
+    "shield": null
+   }
+  ]
+ },
+ {
+  "state": "warning",
+  "size": "tablet",
+  "theme": "dark",
+  "huds": [
+   {
+    "classes": "hp-tier-warning hp-band-3",
+    "fill": "rgba(0, 0, 0, 0)",
+    "before": "none",
+    "track": "rgb(58, 26, 26)",
+    "shield": null
+   },
+   {
+    "classes": "hp-tier-warning hp-band-4 hp-rushed",
+    "fill": "rgba(0, 0, 0, 0)",
+    "before": "none",
+    "track": "rgb(58, 26, 26)",
+    "shield": null
+   }
+  ]
+ },
+ {
+  "state": "critical",
+  "size": "tablet",
+  "theme": "dark",
+  "huds": [
+   {
+    "classes": "hp-tier-critical hp-band-1",
+    "fill": "rgba(0, 0, 0, 0)",
+    "before": "none",
+    "track": "rgb(58, 26, 26)",
+    "shield": null
+   },
+   {
+    "classes": "hp-tier-critical hp-band-2 hp-rushed",
+    "fill": "rgba(0, 0, 0, 0)",
+    "before": "none",
+    "track": "rgb(58, 26, 26)",
+    "shield": null
+   }
+  ]
+ },
+ {
+  "state": "healthy",
+  "size": "desktop",
+  "theme": "light",
+  "huds": [
+   {
+    "classes": "hp-tier-healthy hp-band-5",
+    "fill": "rgba(0, 0, 0, 0)",
+    "before": "none",
+    "track": "rgb(58, 26, 26)",
+    "shield": null
+   },
+   {
+    "classes": "hp-tier-healthy hp-band-5 hp-rushed",
+    "fill": "rgba(0, 0, 0, 0)",
+    "before": "none",
+    "track": "rgb(58, 26, 26)",
+    "shield": null
+   }
+  ]
+ },
+ {
+  "state": "guarded",
+  "size": "desktop",
+  "theme": "light",
+  "huds": [
+   {
+    "classes": "hp-tier-healthy hp-band-5 hp-guarded",
+    "fill": "rgba(0, 0, 0, 0)",
+    "before": "none",
+    "track": "rgb(58, 26, 26)",
+    "shield": {
+     "glyph": "rgb(255, 255, 255)",
+     "fill": "rgba(0, 0, 0, 0)"
+    }
+   },
+   {
+    "classes": "hp-tier-healthy hp-band-5 hp-guarded",
+    "fill": "rgba(0, 0, 0, 0)",
+    "before": "none",
+    "track": "rgb(58, 26, 26)",
+    "shield": {
+     "glyph": "rgb(255, 255, 255)",
+     "fill": "rgba(0, 0, 0, 0)"
+    }
+   }
+  ]
+ },
+ {
+  "state": "rushed",
+  "size": "desktop",
+  "theme": "light",
+  "huds": [
+   {
+    "classes": "hp-tier-healthy hp-band-5 hp-rushed",
+    "fill": "rgba(0, 0, 0, 0)",
+    "before": "none",
+    "track": "rgb(58, 26, 26)",
+    "shield": null
+   },
+   {
+    "classes": "hp-tier-healthy hp-band-5 hp-rushed",
+    "fill": "rgba(0, 0, 0, 0)",
+    "before": "none",
+    "track": "rgb(58, 26, 26)",
+    "shield": null
+   }
+  ]
+ },
+ {
+  "state": "creased",
+  "size": "desktop",
+  "theme": "light",
+  "huds": [
+   {
+    "classes": "hp-tier-healthy hp-band-5 hp-creased",
+    "fill": "rgba(0, 0, 0, 0)",
+    "before": "none",
+    "track": "rgb(58, 26, 26)",
+    "shield": null
+   },
+   {
+    "classes": "hp-tier-healthy hp-band-5 hp-creased",
+    "fill": "rgba(0, 0, 0, 0)",
+    "before": "none",
+    "track": "rgb(58, 26, 26)",
+    "shield": null
+   }
+  ]
+ },
+ {
+  "state": "warning",
+  "size": "desktop",
+  "theme": "light",
+  "huds": [
+   {
+    "classes": "hp-tier-warning hp-band-3",
+    "fill": "rgba(0, 0, 0, 0)",
+    "before": "none",
+    "track": "rgb(58, 26, 26)",
+    "shield": null
+   },
+   {
+    "classes": "hp-tier-warning hp-band-4 hp-rushed",
+    "fill": "rgba(0, 0, 0, 0)",
+    "before": "none",
+    "track": "rgb(58, 26, 26)",
+    "shield": null
+   }
+  ]
+ },
+ {
+  "state": "critical",
+  "size": "desktop",
+  "theme": "light",
+  "huds": [
+   {
+    "classes": "hp-tier-critical hp-band-1",
+    "fill": "rgba(0, 0, 0, 0)",
+    "before": "none",
+    "track": "rgb(58, 26, 26)",
+    "shield": null
+   },
+   {
+    "classes": "hp-tier-critical hp-band-2 hp-rushed",
+    "fill": "rgba(0, 0, 0, 0)",
+    "before": "none",
+    "track": "rgb(58, 26, 26)",
+    "shield": null
+   }
+  ]
+ },
+ {
+  "state": "healthy",
+  "size": "desktop",
+  "theme": "dark",
+  "huds": [
+   {
+    "classes": "hp-tier-healthy hp-band-5",
+    "fill": "rgba(0, 0, 0, 0)",
+    "before": "none",
+    "track": "rgb(58, 26, 26)",
+    "shield": null
+   },
+   {
+    "classes": "hp-tier-healthy hp-band-5 hp-rushed",
+    "fill": "rgba(0, 0, 0, 0)",
+    "before": "none",
+    "track": "rgb(58, 26, 26)",
+    "shield": null
+   }
+  ]
+ },
+ {
+  "state": "guarded",
+  "size": "desktop",
+  "theme": "dark",
+  "huds": [
+   {
+    "classes": "hp-tier-healthy hp-band-5 hp-guarded",
+    "fill": "rgba(0, 0, 0, 0)",
+    "before": "none",
+    "track": "rgb(58, 26, 26)",
+    "shield": {
+     "glyph": "rgb(255, 255, 255)",
+     "fill": "rgba(0, 0, 0, 0)"
+    }
+   },
+   {
+    "classes": "hp-tier-healthy hp-band-5 hp-guarded",
+    "fill": "rgba(0, 0, 0, 0)",
+    "before": "none",
+    "track": "rgb(58, 26, 26)",
+    "shield": {
+     "glyph": "rgb(255, 255, 255)",
+     "fill": "rgba(0, 0, 0, 0)"
+    }
+   }
+  ]
+ },
+ {
+  "state": "rushed",
+  "size": "desktop",
+  "theme": "dark",
+  "huds": [
+   {
+    "classes": "hp-tier-healthy hp-band-5 hp-rushed",
+    "fill": "rgba(0, 0, 0, 0)",
+    "before": "none",
+    "track": "rgb(58, 26, 26)",
+    "shield": null
+   },
+   {
+    "classes": "hp-tier-healthy hp-band-5 hp-rushed",
+    "fill": "rgba(0, 0, 0, 0)",
+    "before": "none",
+    "track": "rgb(58, 26, 26)",
+    "shield": null
+   }
+  ]
+ },
+ {
+  "state": "creased",
+  "size": "desktop",
+  "theme": "dark",
+  "huds": [
+   {
+    "classes": "hp-tier-healthy hp-band-5 hp-creased",
+    "fill": "rgba(0, 0, 0, 0)",
+    "before": "none",
+    "track": "rgb(58, 26, 26)",
+    "shield": null
+   },
+   {
+    "classes": "hp-tier-healthy hp-band-5 hp-creased",
+    "fill": "rgba(0, 0, 0, 0)",
+    "before": "none",
+    "track": "rgb(58, 26, 26)",
+    "shield": null
+   }
+  ]
+ },
+ {
+  "state": "warning",
+  "size": "desktop",
+  "theme": "dark",
+  "huds": [
+   {
+    "classes": "hp-tier-warning hp-band-3",
+    "fill": "rgba(0, 0, 0, 0)",
+    "before": "none",
+    "track": "rgb(58, 26, 26)",
+    "shield": null
+   },
+   {
+    "classes": "hp-tier-warning hp-band-4 hp-rushed",
+    "fill": "rgba(0, 0, 0, 0)",
+    "before": "none",
+    "track": "rgb(58, 26, 26)",
+    "shield": null
+   }
+  ]
+ },
+ {
+  "state": "critical",
+  "size": "desktop",
+  "theme": "dark",
+  "huds": [
+   {
+    "classes": "hp-tier-critical hp-band-1",
+    "fill": "rgba(0, 0, 0, 0)",
+    "before": "none",
+    "track": "rgb(58, 26, 26)",
+    "shield": null
+   },
+   {
+    "classes": "hp-tier-critical hp-band-2 hp-rushed",
+    "fill": "rgba(0, 0, 0, 0)",
+    "before": "none",
+    "track": "rgb(58, 26, 26)",
+    "shield": null
+   }
+  ]
+ }
+]
