@@ -12,14 +12,11 @@
     "teamSize": 3
   },
   "quota": {
-    "$comment": "Hit Your Numbers on Today (docs/cleanup/plan.md 2.7 idea 3). A contract with \"kind\": \"quota\" is fought at a Quota table (the house rule quota, engine/table-rules/quota.mjs, scored by content/scoring.json quota): the job is still to win, and the fee is the tier's. Quarters met pay through the bout's own payroll line (content/packs.json earnRules.ideas quota), never through the Job Board. contractOfTheDay: one weekday a week, picked by a seeded rotation from `weekdays` (0 Sunday to 6 Saturday), the Daily Bout is played at the Quota table too, the same day for everyone.",
+    "$comment": "Hit Your Numbers on Today (docs/cleanup/plan.md 2.7 idea 3). A contract with \"kind\": \"quota\" is fought at a Quota table (the house rule quota, engine/table-rules/quota.mjs, scored by content/scoring.json quota): the job is still to win, and the fee is the tier's. Quarters met pay through the bout's own payroll line (content/packs.json earnRules.ideas quota), never through the Job Board. The weekly Contract of the Day format that played the Daily Bout at the Quota table is now the Daily Bout's hit-your-numbers challenge (content/daily-bout.json).",
     "label": "Quota",
-    "houseRules": ["quota"],
-    "contractOfTheDay": {
-      "enabled": true,
-      "label": "Hit Your Numbers",
-      "weekdays": [1, 2, 3, 4, 5]
-    }
+    "houseRules": [
+      "quota"
+    ]
   },
   "tiers": {
     "routine": {

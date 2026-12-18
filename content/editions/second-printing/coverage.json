@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "totals": {
-    "runs": 606,
+    "runs": 631,
     "blocked": 3,
     "unprogrammed": 0,
     "locked": 41
@@ -15,8 +15,8 @@
       "locked": 0
     },
     "Boss Attack": {
-      "total": 20,
-      "runs": 20,
+      "total": 44,
+      "runs": 44,
       "blocked": 0,
       "unprogrammed": 0,
       "locked": 0
@@ -29,8 +29,8 @@
       "locked": 0
     },
     "Boss Profile": {
-      "total": 14,
-      "runs": 14,
+      "total": 15,
+      "runs": 15,
       "blocked": 0,
       "unprogrammed": 0,
       "locked": 0
@@ -17286,6 +17286,618 @@
           "actualStrikeHpLoss",
           "eventTargetIsSourceBoss"
         ],
+        "resolvers": []
+      }
+    },
+    {
+      "catalogId": "DDB-BAT-BBZ-001",
+      "name": "Lane Closure Lariat",
+      "type": "Boss Attack",
+      "status": "runs",
+      "blockers": [],
+      "needs": {
+        "triggers": [
+          "onHit"
+        ],
+        "actions": [
+          "applyStatus",
+          "conditional"
+        ],
+        "targets": [
+          "opponent",
+          "self"
+        ],
+        "statuses": [
+          "Stapled"
+        ],
+        "conditions": [],
+        "resolvers": []
+      }
+    },
+    {
+      "catalogId": "DDB-BAT-BBZ-002",
+      "name": "Detour Sweep",
+      "type": "Boss Attack",
+      "status": "runs",
+      "blockers": [],
+      "needs": {
+        "triggers": [
+          "onDefenseDeclared"
+        ],
+        "actions": [
+          "conditional",
+          "modifyAttackPower"
+        ],
+        "targets": [
+          "self",
+          "source"
+        ],
+        "statuses": [],
+        "conditions": [
+          "defenderPlayedDefense"
+        ],
+        "resolvers": []
+      }
+    },
+    {
+      "catalogId": "DDB-BAT-BBZ-003",
+      "name": "Exact Change Jab",
+      "type": "Boss Attack",
+      "status": "runs",
+      "blockers": [],
+      "needs": {
+        "triggers": [
+          "onHit"
+        ],
+        "actions": [
+          "applyStatus",
+          "conditional"
+        ],
+        "targets": [
+          "opponent",
+          "self"
+        ],
+        "statuses": [
+          "Denied"
+        ],
+        "conditions": [],
+        "resolvers": []
+      }
+    },
+    {
+      "catalogId": "DDB-BAT-BBZ-004",
+      "name": "Jumbo Can Toss",
+      "type": "Boss Attack",
+      "status": "runs",
+      "blockers": [],
+      "needs": {
+        "triggers": [
+          "onHit"
+        ],
+        "actions": [
+          "applyStatus",
+          "conditional"
+        ],
+        "targets": [
+          "opponent",
+          "self"
+        ],
+        "statuses": [
+          "Crumpled"
+        ],
+        "conditions": [],
+        "resolvers": []
+      }
+    },
+    {
+      "catalogId": "DDB-BAT-BBZ-005",
+      "name": "Pending-Approval Palm",
+      "type": "Boss Attack",
+      "status": "runs",
+      "blockers": [],
+      "needs": {
+        "triggers": [
+          "onAttackDeclared"
+        ],
+        "actions": [
+          "conditional",
+          "modifyAttackPower"
+        ],
+        "targets": [
+          "self"
+        ],
+        "statuses": [],
+        "conditions": [
+          "hasFaceUpBossGuard"
+        ],
+        "resolvers": []
+      }
+    },
+    {
+      "catalogId": "DDB-BAT-BBZ-006",
+      "name": "Rubber-Stamp Uppercut",
+      "type": "Boss Attack",
+      "status": "runs",
+      "blockers": [],
+      "needs": {
+        "triggers": [
+          "onHit"
+        ],
+        "actions": [
+          "applyStatus",
+          "conditional"
+        ],
+        "targets": [
+          "opponent",
+          "self"
+        ],
+        "statuses": [
+          "Ink Blot"
+        ],
+        "conditions": [],
+        "resolvers": []
+      }
+    },
+    {
+      "catalogId": "DDB-BAT-BBZ-007",
+      "name": "Three-Stapler Salute",
+      "type": "Boss Attack",
+      "status": "runs",
+      "blockers": [],
+      "needs": {
+        "triggers": [
+          "onHit"
+        ],
+        "actions": [
+          "applyStatus",
+          "conditional"
+        ],
+        "targets": [
+          "opponent",
+          "self"
+        ],
+        "statuses": [
+          "Stapled"
+        ],
+        "conditions": [],
+        "resolvers": []
+      }
+    },
+    {
+      "catalogId": "DDB-BAT-BBZ-008",
+      "name": "Late-Filing Penalty",
+      "type": "Boss Attack",
+      "status": "runs",
+      "blockers": [],
+      "needs": {
+        "triggers": [
+          "onHit"
+        ],
+        "actions": [
+          "applyStatus",
+          "conditional"
+        ],
+        "targets": [
+          "opponent",
+          "self"
+        ],
+        "statuses": [
+          "Paper Cut"
+        ],
+        "conditions": [],
+        "resolvers": []
+      }
+    },
+    {
+      "catalogId": "DDB-BAT-BBZ-009",
+      "name": "Searing Objection",
+      "type": "Boss Attack",
+      "status": "runs",
+      "blockers": [],
+      "needs": {
+        "triggers": [
+          "onHit"
+        ],
+        "actions": [
+          "applyStatus",
+          "conditional"
+        ],
+        "targets": [
+          "opponent",
+          "self"
+        ],
+        "statuses": [
+          "Scorch"
+        ],
+        "conditions": [],
+        "resolvers": []
+      }
+    },
+    {
+      "catalogId": "DDB-BAT-BBZ-010",
+      "name": "Closing Argument",
+      "type": "Boss Attack",
+      "status": "runs",
+      "blockers": [],
+      "needs": {
+        "triggers": [
+          "onDefenseDeclared"
+        ],
+        "actions": [
+          "conditional",
+          "modifyAttackPower"
+        ],
+        "targets": [
+          "self",
+          "source"
+        ],
+        "statuses": [],
+        "conditions": [
+          "defenderPlayedDefense"
+        ],
+        "resolvers": []
+      }
+    },
+    {
+      "catalogId": "DDB-BAT-BBZ-011",
+      "name": "Slip Hazard Sweep",
+      "type": "Boss Attack",
+      "status": "runs",
+      "blockers": [],
+      "needs": {
+        "triggers": [
+          "onHit"
+        ],
+        "actions": [
+          "applyStatus",
+          "conditional"
+        ],
+        "targets": [
+          "opponent",
+          "self"
+        ],
+        "statuses": [
+          "Wet Floor"
+        ],
+        "conditions": [],
+        "resolvers": []
+      }
+    },
+    {
+      "catalogId": "DDB-BAT-BBZ-012",
+      "name": "Full Polish",
+      "type": "Boss Attack",
+      "status": "runs",
+      "blockers": [],
+      "needs": {
+        "triggers": [
+          "onAttackDeclared"
+        ],
+        "actions": [
+          "conditional",
+          "modifyAttackPower"
+        ],
+        "targets": [
+          "opponent",
+          "self"
+        ],
+        "statuses": [
+          "Wet Floor"
+        ],
+        "conditions": [
+          "hasStatus"
+        ],
+        "resolvers": []
+      }
+    },
+    {
+      "catalogId": "DDB-BAT-BBZ-013",
+      "name": "Allen-Key Jab",
+      "type": "Boss Attack",
+      "status": "runs",
+      "blockers": [],
+      "needs": {
+        "triggers": [
+          "onAttackDeclared"
+        ],
+        "actions": [
+          "piercing"
+        ],
+        "targets": [
+          "source"
+        ],
+        "statuses": [],
+        "conditions": [],
+        "resolvers": []
+      }
+    },
+    {
+      "catalogId": "DDB-BAT-BBZ-014",
+      "name": "Some-Assembly Haymaker",
+      "type": "Boss Attack",
+      "status": "runs",
+      "blockers": [],
+      "needs": {
+        "triggers": [
+          "onDefenseDeclared"
+        ],
+        "actions": [
+          "conditional",
+          "modifyAttackPower"
+        ],
+        "targets": [
+          "self",
+          "source"
+        ],
+        "statuses": [],
+        "conditions": [
+          "defenderPlayedDefense"
+        ],
+        "resolvers": []
+      }
+    },
+    {
+      "catalogId": "DDB-BAT-BBZ-015",
+      "name": "Total Recall",
+      "type": "Boss Attack",
+      "status": "runs",
+      "blockers": [],
+      "needs": {
+        "triggers": [
+          "afterResolve"
+        ],
+        "actions": [
+          "conditional"
+        ],
+        "targets": [
+          "self"
+        ],
+        "statuses": [],
+        "conditions": [
+          "attackBlocked"
+        ],
+        "resolvers": []
+      }
+    },
+    {
+      "catalogId": "DDB-BAT-BBZ-016",
+      "name": "Reserved-Seat Shove",
+      "type": "Boss Attack",
+      "status": "runs",
+      "blockers": [],
+      "needs": {
+        "triggers": [
+          "onHit"
+        ],
+        "actions": [
+          "applyStatus",
+          "conditional"
+        ],
+        "targets": [
+          "opponent",
+          "self"
+        ],
+        "statuses": [
+          "Crumpled"
+        ],
+        "conditions": [],
+        "resolvers": []
+      }
+    },
+    {
+      "catalogId": "DDB-BAT-BBZ-017",
+      "name": "Folding-Chair Verdict",
+      "type": "Boss Attack",
+      "status": "runs",
+      "blockers": [],
+      "needs": {
+        "triggers": [
+          "onHit"
+        ],
+        "actions": [
+          "applyStatus",
+          "conditional"
+        ],
+        "targets": [
+          "opponent",
+          "self"
+        ],
+        "statuses": [
+          "Denied"
+        ],
+        "conditions": [],
+        "resolvers": []
+      }
+    },
+    {
+      "catalogId": "DDB-BAT-BBZ-018",
+      "name": "Musical Chairs",
+      "type": "Boss Attack",
+      "status": "runs",
+      "blockers": [],
+      "needs": {
+        "triggers": [
+          "afterResolve"
+        ],
+        "actions": [
+          "conditional"
+        ],
+        "targets": [
+          "self"
+        ],
+        "statuses": [],
+        "conditions": [
+          "attackBlocked"
+        ],
+        "resolvers": []
+      }
+    },
+    {
+      "catalogId": "DDB-BAT-BBZ-019",
+      "name": "Drawer Slam",
+      "type": "Boss Attack",
+      "status": "runs",
+      "blockers": [],
+      "needs": {
+        "triggers": [
+          "onHit"
+        ],
+        "actions": [
+          "applyStatus",
+          "conditional"
+        ],
+        "targets": [
+          "opponent",
+          "self"
+        ],
+        "statuses": [
+          "Ink Blot"
+        ],
+        "conditions": [],
+        "resolvers": []
+      }
+    },
+    {
+      "catalogId": "DDB-BAT-BBZ-020",
+      "name": "Cross-Reference Kick",
+      "type": "Boss Attack",
+      "status": "runs",
+      "blockers": [],
+      "needs": {
+        "triggers": [
+          "onDefenseDeclared"
+        ],
+        "actions": [
+          "conditional",
+          "modifyAttackPower"
+        ],
+        "targets": [
+          "self",
+          "source"
+        ],
+        "statuses": [],
+        "conditions": [
+          "defenderPlayedDefense"
+        ],
+        "resolvers": []
+      }
+    },
+    {
+      "catalogId": "DDB-BAT-BBZ-021",
+      "name": "Final Index",
+      "type": "Boss Attack",
+      "status": "runs",
+      "blockers": [],
+      "needs": {
+        "triggers": [
+          "onHit"
+        ],
+        "actions": [
+          "applyStatus",
+          "conditional"
+        ],
+        "targets": [
+          "opponent",
+          "self"
+        ],
+        "statuses": [
+          "Paper Cut"
+        ],
+        "conditions": [],
+        "resolvers": []
+      }
+    },
+    {
+      "catalogId": "DDB-BAT-BBZ-022",
+      "name": "Quarterly Haymaker",
+      "type": "Boss Attack",
+      "status": "runs",
+      "blockers": [],
+      "needs": {
+        "triggers": [
+          "onDefenseDeclared"
+        ],
+        "actions": [
+          "conditional",
+          "modifyAttackPower"
+        ],
+        "targets": [
+          "self",
+          "source"
+        ],
+        "statuses": [],
+        "conditions": [
+          "defenderPlayedDefense"
+        ],
+        "resolvers": []
+      }
+    },
+    {
+      "catalogId": "DDB-BAT-BBZ-023",
+      "name": "Downsizing Sweep",
+      "type": "Boss Attack",
+      "status": "runs",
+      "blockers": [],
+      "needs": {
+        "triggers": [
+          "onHit"
+        ],
+        "actions": [
+          "applyStatus",
+          "conditional"
+        ],
+        "targets": [
+          "opponent",
+          "self"
+        ],
+        "statuses": [
+          "Crumpled"
+        ],
+        "conditions": [],
+        "resolvers": []
+      }
+    },
+    {
+      "catalogId": "DDB-BAT-BBZ-024",
+      "name": "All-Hands Slam",
+      "type": "Boss Attack",
+      "status": "runs",
+      "blockers": [],
+      "needs": {
+        "triggers": [
+          "afterResolve"
+        ],
+        "actions": [
+          "conditional"
+        ],
+        "targets": [
+          "self"
+        ],
+        "statuses": [],
+        "conditions": [
+          "attackBlocked"
+        ],
+        "resolvers": []
+      }
+    },
+    {
+      "catalogId": "DDB-BPR-BBZ-001",
+      "name": "The Regional Manager",
+      "type": "Boss Profile",
+      "status": "runs",
+      "blockers": [],
+      "needs": {
+        "triggers": [
+          "passive"
+        ],
+        "actions": [
+          "conditional"
+        ],
+        "targets": [
+          "self"
+        ],
+        "statuses": [],
+        "conditions": [],
         "resolvers": []
       }
     }

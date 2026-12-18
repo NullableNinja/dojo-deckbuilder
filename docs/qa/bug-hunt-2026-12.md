@@ -16,6 +16,8 @@ reason. Saves used were disposable local profiles only (a fresh guest and the Le
   and the tiebreakers name the winner, as engine/game-base.mjs `checkWinner` documents. Balance note for G3, not a
   defect: in Tag Team 2p the first seat wins 805 of 1,500 (53.7%); every other setup is even.
 - **Checks:** `ladder:check`, `story:check`, `content:check` pass; `shell:check` failed on the starting main (bug 1 below).
+- **Offline:** a first visit with the service worker on (Home, Play, Cards, Rules, Today online), then offline
+  reloads: only Home opened (bug 6). Unvisited pages say plainly that they are not available offline yet.
 - **Probes:** `scripts/probes/route-smoke.mjs` failed on Home and Cards (bug 3); `play-phone-check.mjs` clean.
 - **By hand at 390x844:** Quick Duel by hand, then Auto, reload mid-Auto (it resumed), Take over, back to Auto, Skip
   to result; reload on the result screen (paid once: one receipt, Merit unchanged). Fight a Friend pass and play.
@@ -34,6 +36,7 @@ reason. Saves used were disposable local profiles only (a fresh guest and the Le
 | 3 | `scripts/probes/route-smoke.mjs` | Home and Cards timed out on a phone in both themes: the compact Home's board is "Around the dojo" (no "Department Bulletin"), and the phone opens the Card Library in List view (rows, no tiles). | Found here; fixed on main first by e7eae04, which walks Home and Cards the way a phone shows them (and proves a no-results search fails), so this lane took main's version. | the probe itself (4 failures before, 0 after) |
 | 4 | Collection › Unlocks | At Level 30 the tab said "Next at Level 30" and the panel "Next up: The Crash Test Dummy, Examiner at Level 30", forever: the four Examiners reserved at Level 30 have no card yet, so no level can clear them. | A fighter still being written is never "next"; the tab reads "More coming soon" and the panel says how many are being written (app/collection/next-unlock.ts). | tests/collection/next-unlock.test.mjs |
 | 5 | Kata Problems mat (phone) | The player's strip read "Sensei Ducktape · You · You": Kata seats the player as "You", and the strip appended the seat name after "You". | The strip's line is one tested rule (app/mat/seat-label.ts) that never names "You" twice. | tests/mat/seat-label.test.mjs |
+| 6 | Offline after a first visit | Go offline right after a first visit and reload a page you already opened (Play, Cards, Rules): "This file couldn't be loaded". Home and its shared modules load before the service worker controls the page, so they never pass through it, and later pages reuse them from memory, so nothing ever kept them. A second online visit hid the bug. | Once the worker is active, the page names the build files it already loaded and the worker keeps those on its own build list (public/sw.js `KEEP_LOADED`, app/shell/loaded-assets.ts). No reload, no `controllerchange` listener (an open game is never reloaded). | tests/shell/offline-first-visit.test.mjs runs the real worker in a sandbox; end to end, first visit then offline: Play, Cards and Rules failed before and open after |
 
 ## Fixed elsewhere
 
