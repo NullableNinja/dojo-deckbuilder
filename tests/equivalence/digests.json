@@ -1757,8 +1757,8 @@
     "save-round-trip": {
       "cases": {
         "full": {
-          "bundleHash": "ef31287f0705597c",
-          "landedHash": "d94fcd330672402a",
+          "bundleHash": "b7c28ce7c3673427",
+          "landedHash": "553aebf0902d81a6",
           "landedKeys": [
             "paper-fu:auto-finished-v1",
             "paper-fu:auto-speed",
@@ -1815,6 +1815,7 @@
             "paper-fu:paper-fu-office-pool-v1",
             "paper-fu:paper-fu-orientation-v1",
             "paper-fu:paper-fu-pack-seen-v1",
+            "paper-fu:paper-fu-pass-and-play-slip-v1",
             "paper-fu:paper-fu-personnel-v1",
             "paper-fu:paper-fu-postcards-v1",
             "paper-fu:paper-fu-quarterly-review-v1",
@@ -1839,12 +1840,12 @@
             "paper-fu:save-stamps",
             "paper-fu:signin-reminder-v1"
           ],
-          "records": 77,
+          "records": 78,
           "transferIsLossless": true
         },
         "light": {
-          "bundleHash": "aecd4e6dc8549644",
-          "landedHash": "23b5a667d4e7a6cf",
+          "bundleHash": "52c304c68f661c23",
+          "landedHash": "ef77df0c5fbb237f",
           "landedKeys": [
             "paper-fu:auto-speed",
             "paper-fu:auto-style.c985fe8bbc61c3537c78a92e3be4d320",
@@ -1892,6 +1893,7 @@
             "paper-fu:paper-fu-office-pool-v1",
             "paper-fu:paper-fu-orientation-v1",
             "paper-fu:paper-fu-pack-seen-v1",
+            "paper-fu:paper-fu-pass-and-play-slip-v1",
             "paper-fu:paper-fu-personnel-v1",
             "paper-fu:paper-fu-quarterly-review-v1",
             "paper-fu:paper-fu-recent-searches-v1",
@@ -1912,7 +1914,7 @@
             "paper-fu:reminders-v1",
             "paper-fu:signin-reminder-v1"
           ],
-          "records": 65,
+          "records": 66,
           "transferIsLossless": true
         }
       },

@@ -91,6 +91,9 @@ export const SAVE_RECORDS: readonly SaveRecordSpec[] = [
   ...local("progress", ["paper-fu-temp-contract-v1"]),
   // Office Memos (app/play/office-memos/memo-store.ts): the house memos saved here and the memo the next friendly plays under.
   ...local("setting", ["paper-fu-office-memos-v1"]),
+  // The last pass-and-play slip (app/play/pass-and-play-slip.ts): names, fighters, Escalate and how defenses are answered.
+  // The friends' names are this player's, so the slip moves with the account slot and never shows to the next player.
+  ...local("setting", ["paper-fu-pass-and-play-slip-v1"], { player: true }),
   ...local("setting", [
     "paper-fu-theme", "paper-fu-sound-v1", "paper-fu-edition-v1", "ddb-experiments", "paper-fu-library-layout-v1",
     "paper-fu-card-layout-v1", "paper-fu-card-face-v1", "paper-fu-commentary-v1", "paper-fu-field-test-watch", "ddb-field-settings",
