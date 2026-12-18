@@ -36,9 +36,11 @@ test("the table is append-only: one route per line, sorted by hash", () => {
 test("every row's hash and preload aliases open its page, and its page's own address uses its hash", () => {
   for (const row of rows) {
     assert.equal(parseRoute(`#${row.hash}`).page, row.id, `#${row.hash}`);
-    // Today's desks are written under Today (#today/jobs; the menu, lane 38); their own hash still opens them.
+    // Today's desks are written under Today (#today/jobs; the menu, lane 38), Fight a Friend under Play (#play/friend)
+    // and Kata Problems under The Fundamentals (#fundamentals/practice; modes 13 -> 11); their own hash still opens them.
     const written = serializeRoute(topLevelRoute(row.id)).slice(1).split("/");
-    if (row.id !== "home") assert.ok(written[0] === row.hash || (written[0] === "today" && written[1] === row.hash), `${row.id} is written as #${row.hash}`);
+    const inside = { duel: ["play", "friend"], kata: ["fundamentals", "practice"] }[row.id];
+    if (row.id !== "home") assert.ok(written[0] === row.hash || (written[0] === "today" && written[1] === row.hash) || (inside && written[0] === inside[0] && written[1] === inside[1]), `${row.id} is written as #${row.hash}`);
     for (const alias of row.preload) assert.equal(parseRoute(`#${alias}`).page, row.id === "settings" && alias === "save" ? "save" : row.id, `#${alias} opens ${row.id}`);
   }
 });

@@ -2,7 +2,7 @@
 // A convenience only: the table option they produce is recorded in each game's setup, so saves and replays never
 // depend on this storage.
 import registry from "../../content/experimental/experiments.json" with { type: "json" };
-import { saveStorage } from "../platform/save-store.ts";
+import { saveStorage, tryWrite } from "../platform/save-store.ts";
 
 import { saveKey } from "../platform/save-manifest.ts";
 /** `visuals`: look-and-feel tests. They change only how the mat looks, so they never enter the engine's table option. */
@@ -33,7 +33,7 @@ export function loadExperimentSettings(): ExperimentSettings {
 }
 
 export function saveExperimentSettings(settings: ExperimentSettings) {
-  try { saveStorage.setItem(STORAGE_KEY, JSON.stringify(settings)); } catch { /* storage blocked: the switches last for this visit */ }
+  tryWrite(saveStorage, STORAGE_KEY, JSON.stringify(settings)); // storage blocked: the switches last for this visit
 }
 
 
